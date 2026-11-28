@@ -17,14 +17,13 @@ In the film I use 30 seconds to write a feature and 20 minutes to check it as an
 <figure>
   <video controls playsinline preload="metadata" width="1920" height="1080" poster="/articles/depot-agent-feedback-loop/film-poster-20261129.jpg" aria-label="Depot, built for the way we build now. A 3-minute 35-second captioned film by Dean Lofts.">
     <source src="/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4" type="video/mp4">
-    <track kind="captions" src="/articles/depot-agent-feedback-loop/depot-english.vtt" srclang="en" label="English">
   </video>
-  <figcaption>Depot — Built for the way we build now. 3 min 35 sec. <a href="/articles/depot-agent-feedback-loop/depot-transcript.txt">Read the transcript</a> · <a href="/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4" download>Download the video</a>.</figcaption>
+  <figcaption>Depot — Built for the way we build now. 3 min 35 sec. <a href="/articles/depot-agent-feedback-loop/depot-transcript.txt">Read the transcript</a> · <a href="/articles/depot-agent-feedback-loop/depot-english.vtt">English captions (VTT)</a> · <a href="/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4" download>Download the video</a>.</figcaption>
 </figure>
 
 ## Run the check while the change is still in front of you
 
-In a familiar GitHub Actions workflow, a push triggers CI. The result comes back after the patch has left the working tree, sometimes after the person or agent has started something else. Depot CI gives you another entry point. Once a repo and compatible workflow are configured, `depot ci run` can submit the check from the current working directory. Depot’s CLI describes the mechanism precisely. It uploads a patch to Depot Cache and applies it after checkout in the selected jobs. What the job checks out matters, especially with cross-repository reusable workflows. [Depot CI quickstart](https://depot.dev/docs/ci/quickstart) · [Working-tree and checkout behaviour](https://depot.dev/docs/cli/reference/depot-ci#depot-ci-run)
+In a familiar GitHub Actions workflow, a push triggers CI. The result comes back after the patch has left the working tree, sometimes after the person or agent has started something else. Depot CI gives you another entry point. Once a repo and compatible workflow are configured, `depot ci run` can submit the check from the current working directory. Depot’s CLI describes the mechanism precisely. It uploads a patch to Depot Cache and applies it after checkout in the selected jobs. A local run errors if a reusable workflow in another repository checks out this code. Depot recommends pushing the change and testing that commit in that case. [Depot CI quickstart](https://depot.dev/docs/ci/quickstart) · [Working-tree and checkout behaviour](https://depot.dev/docs/cli/reference/depot-ci#depot-ci-run)
 
 ```bash
 depot ci run --workflow .depot/workflows/ci.yml --job test
@@ -32,7 +31,17 @@ depot ci run --workflow .depot/workflows/ci.yml --job test
 
 That changes what a coding agent can do with a failure. Give it one job, let it read the failing assertion, and ask it to make the smallest repair. Run the same job again and carry the run ID and relevant log lines into the review. A reviewer can inspect the change and the check together. The project’s usual required checks and release approval still apply. [Depot’s coding agent loop guide](https://depot.dev/docs/ci/how-to-guides/coding-agents)
 
+<figure>
+  <a href="/articles/depot-agent-feedback-loop/depot-ci-runs.webp"><img src="/articles/depot-agent-feedback-loop/depot-ci-runs.webp" width="3600" height="2100" alt="Depot CI shows the depot/api repository on main with ci.yml selected, a list of recent runs and a workflow duration chart." loading="lazy" decoding="async"></a>
+  <figcaption>Depot’s November Runs view keeps recent results next to the timing history for the selected workflow. Open the screenshot for the full-size view. <a href="https://depot.dev/changelog">Depot’s November 2026 changelog</a>.</figcaption>
+</figure>
+
 There’s a small example you can try here. Unzip [Hello Depot](/articles/depot-agent-feedback-loop/hello-depot.zip), enter its directory and run `npm test`. Apply `git apply failing-health.patch` and run the test again. The expected state is `ok` and the patch returns `warming`. Reverse it with `git apply -R failing-health.patch` and rerun. I checked the pass, failure and recovery locally. The archive includes the Node test, Dockerfile and two CI workflows. Running the Depot version requires a configured demo repository and account.
+
+<figure>
+  <img src="/articles/depot-agent-feedback-loop/hello-depot-local-replay.webp" width="1440" height="630" alt="Side-by-side excerpts from the local Hello Depot test. The patched working tree returns warming and fails. With the patch reversed, the same test passes." loading="lazy" decoding="async">
+  <figcaption>Actual output from the local fixture, excerpted for comparison.</figcaption>
+</figure>
 
 ## Pick the layer where the wait happens
 
@@ -41,6 +50,11 @@ There’s a small example you can try here. Unzip [Hello Depot](/articles/depot-
 **GitHub Actions runner.** If the workflow itself is fine and jobs spend too long starting or executing, try changing one job’s runner label after connecting Depot. GitHub continues to schedule the workflow, and Depot supplies the runner. [Depot’s runner and CI comparison](https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners)
 
 **CI orchestration.** If the workflow needs to run from an unpushed working tree, Depot CI gives you the workflow engine, Linux sandbox and run controls. It accepts GitHub Actions YAML with documented differences. Start by migrating one simple job and leave required checks in place while you compare the results. [Depot CI and compatibility](https://depot.dev/docs/ci/overview)
+
+<figure>
+  <a href="/articles/depot-agent-feedback-loop/depot-ci-job-logs.webp"><img src="/articles/depot-agent-feedback-loop/depot-ci-job-logs.webp" width="2145" height="1172" alt="Depot CI job log viewer with a step expanded to show its output and timing." loading="lazy" decoding="async"></a>
+  <figcaption>In Depot’s log viewer, opening a step shows its output alongside the time it took. The CLI can fetch the same job log for an agent. <a href="https://depot.dev/docs/ci/observability/depot-ci-logs">Depot CI logs documentation</a>.</figcaption>
+</figure>
 
 The infrastructure underneath matters for short jobs and parallel sessions. Depot says CI and Sandboxes run on Depot Metal, which uses microVMs on bare-metal AWS EC2 with a separate storage tier backed by local NVMe SSDs and S3. Managed Agents connects supported providers to that sandbox infrastructure. The Sandbox SDK gives custom tools direct access to isolated Linux environments. Depot Code, Registry and Cache can cover more of the path, from Git to images to reusable build outputs, as each becomes useful. [Depot Metal architecture](https://depot.dev/blog/announcing-depot-metal) · [Managed Agents](https://depot.dev/docs/managed-agents/overview) · [Sandbox SDK](https://depot.dev/docs/api/sandbox-sdk-reference) · [Product directory](https://depot.dev/products)
 
