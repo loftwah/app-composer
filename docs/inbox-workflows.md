@@ -308,6 +308,11 @@ link. An administrator can accept parts, return feedback or explicitly close
 an incident after reviewing a delivered attempt. Reopening keeps the earlier
 closure and notes. Visitor enquiries remain in the same Inbox.
 
+Share artwork offers a quick Like on the card, preview and detail page.
+The reaction uses the current public revision and has an undo action. Existing
+notes and votes survive a quick reaction. The site header shows the current
+session and a signed-out artwork link returns through the existing sign-in.
+
 The Composer shared layout covers the indexable Composer pages named in
 `public-pages.mjs`. Mounted and standalone apps, Prints Desktop, and the
 Media Studio editor retain their own interaction and authentication. Link back

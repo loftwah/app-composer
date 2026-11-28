@@ -1,0 +1,27 @@
+---
+import { Heart } from "@lucide/astro";
+
+interface Props {
+  id: string;
+  revision?: string;
+  liked?: boolean;
+  signIn: string;
+  title: string;
+  anchor?: string;
+}
+
+const { id, revision, liked = false, signIn, title, anchor } = Astro.props;
+---
+<div class="share-quick-reaction" id={anchor}>
+  {revision ? (
+    <button type="button" data-share-quick-like data-like-id={id} data-like-revision={revision}
+      data-like-sign-in={signIn} aria-pressed={liked} aria-label={`Like ${title}`}>
+      <Heart size={16} aria-hidden="true" /> <span data-like-label>{liked ? "Liked" : "Like"}</span>
+    </button>
+  ) : (
+    <a href={signIn} aria-label={`Sign in to like ${title}`}>
+      <Heart size={16} aria-hidden="true" /> Sign in to like
+    </a>
+  )}
+  <span role="status" data-like-status></span>
+</div>

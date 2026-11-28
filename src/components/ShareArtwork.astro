@@ -1,17 +1,22 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, SlidersHorizontal, X } from '@lucide/astro';
-import { SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
+import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, galleryHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import ShareSections from './ShareSections.astro';
+import ShareQuickLike from './ShareQuickLike.astro';
 import '../styles/share-gallery.css';
 
 interface Props {
   catalogue: ReturnType<typeof galleryPage> | null;
   filters: ArtworkFilters;
   signedIn: boolean;
+  likes?: Map<string, string>;
 }
-const { catalogue, filters, signedIn } = Astro.props;
+const { catalogue, filters, signedIn, likes } = Astro.props;
+const revisions = signedIn && catalogue ? new Map(await Promise.all(catalogue.items.map(async (item) =>
+  [item.assetId, await artworkRevision(item)] as const,
+))) : new Map<string, string>();
 const shareCalendarHref = shareCalendarEntry(signedIn);
 const { query, project, sort, category, orientation, tag, after, legacy, liked } = filters;
 const href = (updates: Partial<ArtworkFilters> = {}) => galleryHref(filters, { after: '', ...updates });
@@ -163,7 +168,12 @@ const options = {
               <Maximize2 size={15} aria-hidden="true" />
             </div>
           </a>
+          <div class="gallery-tile-reactions">
+          <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
+            liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
+            signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
           {signedIn && <a class="gallery-tile-feedback" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>}
+          </div>
         </article>
       ))}
     </div>

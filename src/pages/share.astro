@@ -8,7 +8,7 @@ import { composerShareCollection, listShareArtwork, SHARE_CATALOGUE_ORIGIN } fro
 import { experiencePath, experiences, type ExperienceId } from "../lib/share-experiences.ts";
 import { artworkFilters, galleryPage, readArtworkCuration } from '../lib/share-gallery.ts';
 import { artworkSocialReview } from '../lib/decision-intelligence.ts';
-import { readLikedArtworkIds } from '../lib/share-feedback.ts';
+import { readArtworkLikes } from '../lib/share-feedback.ts';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { noindexFor } from '../lib/indexing.mjs';
 import { hasShareWallFilters, shareWallQuery } from '../lib/share-wall.ts';
@@ -38,10 +38,11 @@ const canBrowse = !filters.liked || Boolean(user);
 const shareData = filmsView || !canBrowse ? null : await Promise.all([
   composerShareCollection(filters.tag) ?? listShareArtwork(),
   readArtworkCuration(db).catch(() => []),
-  filters.liked && user ? readLikedArtworkIds(user.id, db).catch(() => null) : undefined,
+  user ? readArtworkLikes(user.id, db).catch(() => null) : undefined,
 ]);
 const artwork = shareData?.[0] ?? null;
-const likedIds = shareData?.[2];
+const likes = shareData?.[2];
+const likedIds = filters.liked ? likes && new Set(likes.keys()) : undefined;
 const ranked = filters.sort === 'clef' || filters.sort === 'clef-variety';
 const reviews = ranked && artwork ? new Map(await Promise.all(
   artwork.filter(item => !filters.liked || likedIds?.has(item.assetId)).map(async item =>
@@ -79,7 +80,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>
       )}
-      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(Astro.locals.user)} />
+      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} likes={likes ?? undefined} />
     </div>
   )}
 </Base>

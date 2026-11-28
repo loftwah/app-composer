@@ -206,7 +206,7 @@ test("artwork feedback stores the current public revision privately without ente
   const resolved = await resolve(record.id);
   assert.equal(resolved.status, 200);
   const revision = await artworkRevision(resolved.artwork);
-  const db = sqliteD1({ schema: migration("0040_share_feedback.sql") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql")].join("\n") });
   const call = (actor, url, payload) =>
     handleShareFeedback(
       new Request(
@@ -245,8 +245,26 @@ test("artwork feedback stores the current public revision privately without ente
     assert.deepEqual([...await readLikedArtworkIds("alice", db)], [record.id]);
     assert.deepEqual([...await readLikedArtworkIds("bob", db)], []);
     assert.deepEqual((await (await call("alice", base)).json()).items, []);
+    const quick = { ...key, action: "quick-like", liked: true };
+    const unlike = { ...quick, liked: false };
+    assert.equal((await call("", base, quick)).status, 401);
+    assert.equal((await call("alice", base, unlike)).status, 200);
+    const preserved = await (await call("alice", itemUrl)).json();
+    assert.equal(preserved.liked, false);
+    assert.equal(preserved.item.note, save.note);
+    assert.equal(preserved.item.vote, "up");
+    assert.equal((await call("alice", base, quick)).status, 200);
+    assert.equal((await call("bob", base, quick)).status, 200);
+    const bob = await (await call("bob", itemUrl)).json();
+    assert.equal(bob.liked, true);
+    assert.equal(bob.item, null);
+    await call("bob", base, unlike);
+    assert.equal((await (await call("bob", itemUrl)).json()).liked, false);
+    assert.deepEqual([...await readLikedArtworkIds("alice", db)], [record.id]);
+    assert.deepEqual([...await readLikedArtworkIds("bob", db)], []);
     record.original.version = "2";
     assert.equal((await call("alice", base, save)).status, 409);
+    assert.equal((await call("alice", base, quick)).status, 409);
     assert.equal(
       (await call("alice", base, { ...key, action: "remove" })).status,
       200,
