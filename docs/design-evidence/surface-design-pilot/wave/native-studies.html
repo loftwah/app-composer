@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App Composer native review studies</title>
+<style>
+  :root{color-scheme:dark;font:14px/1.45 system-ui,sans-serif;--back:#0d0d0d;--paper:#f2f2f2;--muted:#bebcba;--line:#454343;--panel:#171717;--accent:#ff8a49;--dark:#231006}
+  *{box-sizing:border-box}body{margin:0;color:var(--paper);background:var(--back)}
+  h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.45rem,4vw,2.1rem);letter-spacing:-.025em;line-height:1.14}h2{font-size:1rem}
+  a{color:var(--accent);text-decoration:none}a:hover{color:#ffc5a6}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  button,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;background:#222;min-height:40px;padding:.4rem .58rem}
+  button,select{cursor:pointer}button[aria-pressed=true],.go{background:var(--accent);border-color:var(--accent);color:var(--dark);font-weight:700}
+  summary{cursor:pointer;min-height:36px}textarea{width:100%;min-height:58px;resize:vertical}
+  main{padding:1rem;display:grid;gap:.9rem;min-width:0}
+  .head,.stack,.art,.panel,.reply{display:grid;gap:.55rem;align-content:start;min-width:0}
+  .head p,.muted,figcaption,footer{color:var(--muted)}.head p{max-width:57ch}
+  .bar,.actions,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}.bar{justify-content:space-between}
+  .two,.aside,.desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .aside{grid-template-columns:minmax(0,1.6fr) minmax(11rem,.75fr)}.desk{grid-template-columns:minmax(9rem,.6fr) minmax(0,1.45fr)}
+  .panel,.reply{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:.65rem}
+  .art img{border:1px solid var(--line);width:100%;height:auto;object-fit:contain;display:block;border-radius:5px}
+  .one img{max-height:43vh}.tile{display:grid;gap:.3rem}.tile strong{font-size:.95rem}
+  .thread{padding:.65rem .75rem;border-left:1px solid var(--accent);background:#151515;display:grid;gap:.35rem}
+  .thread strong{font-weight:700}.next{color:var(--accent);font-weight:650}
+  .quiet{border-block:1px solid var(--line);padding-block:.4rem;display:grid;gap:.55rem}
+  .rowlist{display:flex;flex-direction:column;align-items:stretch;gap:.4rem}.rowlist button{text-align:left}
+  .gap{gap:.65rem}.hidden{display:none}label{display:grid;gap:.2rem}
+  footer{font-size:.8rem;border-top:1px solid var(--line);padding-top:.45rem}
+  @media(max-width:560px){.aside,.desk{grid-template-columns:minmax(0,1fr)}main{padding:.7rem}.two{gap:.4rem}}
+</style>
+<main id="screen"></main>
+<script>
+const params=new URL(location.href).searchParams;
+const id=params.get('candidate')||'a';
+const mode=params.get('surface')||'review';
+const screen=document.querySelector('#screen');
+const initial='Gallery reaction strips';
+const alternativeTitles=[initial,'Immersive artwork stage','Artwork inspector','Editorial project page','Contextual side panel','Browsing workbench','Expanded collection','Sequential lookbook'];
+const why='The current artwork stage was retained. Feedback moved beside the title and the preview links to the contextual form.';
+const head=()=>`<section class="head"><p>Share · Creative review</p><h1>Which artwork detail should Share keep?</h1></section>`;
+const chooser=()=>`<label>Alternative<select data-candidate>${alternativeTitles.map(title=>`<option>${title}</option>`).join('')}</select></label>`;
+const pic=(candidate)=>`<figure class="art" data-image-pane="${candidate?'alternative':'baseline'}"><figcaption><strong ${candidate?'data-candidate-label':''}>${candidate?initial:'Current artwork detail'}</strong></figcaption><img src="./${candidate?'alternative':'baseline'}-evidence.webp" alt="${candidate?'Reactions on the gallery study':'The previous artwork detail'}"></figure>`;
+const pair=()=>`<div class="two">${pic(false)}${pic(true)}</div>`;
+const recommendation=()=>`<section class="panel"><h2>Suggested answer · Current artwork detail</h2><p>${why}</p><details><summary>Reasoning, trade-offs and sources</summary><a href="https://github.com/loftwah/app-composer/issues/1463">Eight-design evidence</a></details></section>`;
+const feedback=()=>`<div class="actions"><button data-event="feedback">Give feedback on this question</button><button data-event="keep">Choose current artwork detail</button></div>`;
+const inboxHead=()=>`<section class="head"><p>Owner feedback</p><h1>Build it. Keep it running.</h1></section>`;
+const raw='Delivery replay 2026/11/29. Opened the Workshop manifesto from filtered Share and reached this contextual form. This is a verification note.';
+const note=()=>`<article class="thread" aria-label="Original feedback"><strong>You · Improvement</strong><p>${raw}</p></article>`;
+const target=()=>`<a href="https://composer.loftwah.com/share/artwork/composer-workshop-01-manifesto">Open original target · 664c844f5e2e</a>`;
+const next=()=>`<p class="next">Agent to follow up</p><p class="muted">Open · Composer Share · Production</p>`;
+const reply=()=>`<form class="reply"><label>Action<select><option>Add a reply</option><option>Record an attempt</option></select></label><label>Your note<textarea></textarea></label><div class="actions"><button class="go" type="submit">Save update</button></div></form>`;
+const inboxFooter=()=>`<div class="actions"><a href="https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback">All owner feedback</a>${target()}</div>`;
+const reviews={
+ a:()=>`${head()}<section class="stack"><div class="bar"><h2>Compare designs</h2>${chooser()}</div>${pair()}</section>${recommendation()}${feedback()}`,
+ b:()=>`${head()}<div class="aside"><section class="stack">${chooser()}${pair()}</section><aside class="stack">${recommendation()}${feedback()}</aside></div>`,
+ c:()=>`${head()}<nav class="tabs"><button data-view="compare" aria-pressed="true">Compare</button><button data-view="reason">Reasoning</button><button data-view="feedback">Feedback</button></nav><section data-view-panel="compare" class="stack">${chooser()}${pair()}</section><section data-view-panel="reason" class="hidden">${recommendation()}</section><section data-view-panel="feedback" class="hidden">${feedback()}</section>`,
+ d:()=>`${head()}${recommendation()}<section class="aside"><div class="stack"><h2>Review the comparison</h2>${pair()}</div><div class="stack">${chooser()}${feedback()}</div></section>`,
+ e:()=>`<section class="stack"><div class="bar"><h2>Artwork detail comparison</h2>${chooser()}</div>${pair()}</section>${head()}${recommendation()}${feedback()}`,
+ f:()=>`${head()}<div class="desk"><aside class="panel"><h2>Current artwork detail</h2><p>Use the current release as the anchor.</p>${pic(false)}${feedback()}</aside><section class="stack one">${chooser()}${pic(true)}${recommendation()}</section></div>`,
+ g:()=>`${head()}${chooser()}<div class="actions"><button data-image="baseline" aria-pressed="true">Current artwork detail</button><button data-image="alternative">Alternative</button></div><section class="stack one">${pic(false)}${pic(true).replace('class="art"','class="art hidden"')}</section>${feedback()}`,
+ h:()=>`<section class="quiet">${head()}${feedback()}</section><section class="stack"><h2>Compare before deciding</h2>${chooser()}${pair()}</section><details><summary>Read the recommendation</summary>${recommendation()}</details>`
+};
+const inbox={
+ a:()=>`${inboxHead()}<section class="stack">${next()}${target()}${note()}</section>${reply()}${inboxFooter()}`,
+ b:()=>`${inboxHead()}<div class="aside"><section class="stack">${note()}${reply()}</section><aside class="panel">${next()}${target()}</aside></div>`,
+ c:()=>`${inboxHead()}<nav class="tabs"><button data-view="thread" aria-pressed="true">Conversation</button><button data-view="source">Original target</button><button data-view="reply">Reply</button></nav><section data-view-panel="thread" class="stack">${next()}${note()}</section><section data-view-panel="source" class="hidden">${target()}</section><section data-view-panel="reply" class="hidden">${reply()}</section>`,
+ d:()=>`<div class="desk"><aside class="panel"><h2>Owner feedback</h2><p>Open · Production</p>${target()}<p class="next">Agent to follow up</p></aside><section class="stack">${inboxHead()}${note()}${reply()}</section></div>`,
+ e:()=>`<section class="quiet"><h2>Agent to follow up</h2><p class="muted">This is open feedback on the Workshop artwork.</p>${target()}</section>${inboxHead()}${note()}${reply()}`,
+ f:()=>`${inboxHead()}<section class="panel">${note()}${next()}<details><summary>Reply or record an attempt</summary>${reply()}</details></section>${inboxFooter()}`,
+ g:()=>`${inboxHead()}<div class="two"><section class="stack"><h2>Original feedback</h2>${note()}${target()}</section><section class="stack"><h2>Next action</h2>${next()}${reply()}</section></div>`,
+ h:()=>`${inboxHead()}<div class="bar">${next()}<button data-event="open-reply">Add a reply</button></div><section class="quiet">${note()}${target()}</section><section id="composer" class="hidden">${reply()}</section>${inboxFooter()}`
+};
+const layout=mode==='inbox'?inbox:reviews;
+screen.innerHTML=(layout[id]||layout.a)()+`<p role="status" id="state" class="muted"></p><footer>Layout study · this page uses public artwork and a labelled verification note.</footer>`;
+screen.addEventListener('submit',e=>{e.preventDefault();document.querySelector('#state').textContent='Study only. Use native Inbox to save your reply.';});
+screen.addEventListener('change',e=>{if(e.target.hasAttribute('data-candidate'))screen.querySelectorAll('[data-candidate-label]').forEach(x=>x.textContent=e.target.value);});
+screen.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ for(const [key,attribute] of [['view','view-panel'],['image','image-pane']]){
+  if(!b.dataset[key])continue;
+  screen.querySelectorAll(`[data-${key}]`).forEach(t=>t.setAttribute('aria-pressed',t===b));
+  screen.querySelectorAll(`[data-${attribute}]`).forEach(section=>section.classList.toggle('hidden',section.getAttribute('data-'+attribute)!==b.dataset[key]));
+ }
+ if(b.dataset.event==='open-reply'){screen.querySelector('#composer').classList.remove('hidden');screen.querySelector('textarea').focus();}
+ else if(b.dataset.event)document.querySelector('#state').textContent='Study only. Use the native review to record feedback or choose an answer.';
+});
+</script>
+</html>

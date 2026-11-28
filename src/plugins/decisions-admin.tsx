@@ -592,6 +592,12 @@ function DecisionForm({
       <h2 tabIndex={-1} data-decision-heading>
         {decision.question}
       </h2>
+      {decision.baseline && (
+        <>
+          <p className="decision-context">{decision.context}</p>
+          <DesignComparison key={detail.briefRevision} decision={decision} />
+        </>
+      )}
       <OwnerFeedback
         key={`${decision.id}:${detail.briefRevision}`}
         target={{ type: "decision", id: decision.id, revision: detail.briefRevision }}
@@ -719,10 +725,7 @@ function DecisionForm({
               : "Clef found too little evidence to recommend an answer."}
         </p>
       )}
-      <p className="decision-context">{decision.context}</p>
-      {decision.baseline && (
-        <DesignComparison key={detail.briefRevision} decision={decision} />
-      )}
+      {!decision.baseline && <p className="decision-context">{decision.context}</p>}
       {detail.previousBrief && (
         <details className="decision-evidence">
           <summary>Feedback from the earlier question</summary>

@@ -215,8 +215,9 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   }
   return <>
     <h3>{context.title}</h3>
-    <p>{context.project} · {context.environment} · {state === "closed" ? "Satisfied" :
-      next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") : "Open · agent to follow up"}</p>
+    <p>{context.project} · {context.environment}</p>
+    <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? "Satisfied" :
+      next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") : "Agent to follow up"}</strong></p>
     <p><a href={context.url}>Open original target</a> · <code>{context.target.revision.slice(0, 12)}</code>
       {context.target.type === "film" && <>
         {" · "}{formatTime(context.target.startMs)}
@@ -224,7 +225,7 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
       </>}
     </p>
     {context.annotation && <p>Annotation · {context.annotation}</p>}
-    <ol className="owner-feedback-history">{events.map((entry) => (
+    <ol className="owner-feedback-history" aria-label="Feedback history">{events.map((entry) => (
       <li key={entry.id}>
         <strong>{entry.isOwner ? "You" : entry.actor}</strong>
         {" · "}{ownerActions[entry.kind as keyof typeof ownerActions] ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? entry.kind}

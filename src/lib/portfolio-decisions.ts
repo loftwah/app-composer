@@ -1,7 +1,8 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import briefs from "../data/portfolio-decisions.json";
-import { shareDesignReview } from "../data/share-design-review";
+import { shareDesignReview } from "../data/share-design-review.ts";
+import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
 import evidence from "../data/portfolio-decision-results.json";
 import followups from "../data/portfolio-decision-followups.json";
 import followupEvidence from "../data/portfolio-decision-followup-results.json";
@@ -10,7 +11,7 @@ import {
   decisionRecommendationKey,
   decisionRecommendationLifetimeMs,
 } from "./decision-recommendation.ts";
-import { designReviewCapture } from "./design-review-captures";
+import { hasDesignCapture } from "./design-review-captures.ts";
 import { feedbackFollowUps, replacedDecisions } from "./decision-followups.ts";
 import { interpretDecision, reviewDecision } from "./decision-review.ts";
 import { policyQuestions, socialReview } from "./decision-intelligence.ts";
@@ -87,7 +88,12 @@ const scored: Decision[] = [
   };
 });
 
-const initial = [shareDesignReview, ...feedbackFollowUps, ...scored];
+const initial: Decision[] = [
+  shareDesignReview,
+  ...portfolioDesignReviews,
+  ...feedbackFollowUps,
+  ...scored,
+];
 const seedBriefs = new Map(
   [...initial, ...interviewQuestions, ...policyQuestions].map((brief) => [
     brief.id,
@@ -580,7 +586,7 @@ export async function addDecision(
 ) {
   const { requestId, recommendation, ...brief } = input;
   for (const option of brief.options) {
-    if (option.capture && !designReviewCapture(option.capture.digest))
+    if (option.capture && !hasDesignCapture(option.capture.digest))
       throw new PluginRouteError(
         "INVALID_DESIGN_CAPTURE",
         "Use a capture from the reviewed design evidence.",

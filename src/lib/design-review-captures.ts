@@ -1,10 +1,20 @@
-const sources = import.meta.glob("../data/decision-art/capture/*.webp", {
-  eager: true,
-  import: "default",
-  query: "?inline",
-}) as Record<string, string>;
+import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
+import { shareDesignReview } from "../data/share-design-review.ts";
 
-export function designReviewCapture(digest: string) {
-  if (!/^[a-f0-9]{64}$/.test(digest)) return undefined;
-  return sources[`../data/decision-art/capture/${digest}.webp`];
+const inlineCaptures = new Set(
+  shareDesignReview.options.map((option) => option.capture.digest),
+);
+
+const storedCaptures = new Set(
+  portfolioDesignReviews.flatMap((decision) =>
+    decision.options.map((option) => option.capture.digest),
+  ),
+);
+
+export function storedDesignCapture(digest: string) {
+  return storedCaptures.has(digest) ? `design-review/v1/${digest}.webp` : undefined;
+}
+
+export function hasDesignCapture(digest: string) {
+  return inlineCaptures.has(digest) || storedCaptures.has(digest);
 }
