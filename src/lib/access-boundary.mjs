@@ -33,6 +33,13 @@ async function administrationGuard(request, runtime, resolved) {
     path.split("/").some((segment) => segment === "." || segment === "..")
   )
     return invalid();
+  // The stock EmDash media route serves shared R2 keys. Design captures are
+  // available only through the role-checked Decisions artwork route.
+  if (/^\/_emdash\/api\/media\/file\/design-review(?:\/|$)/i.test(path))
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   if (!path.startsWith("/_emdash")) return null;
   const team = runtime.CF_ACCESS_TEAM_DOMAIN,
     audience = runtime.CF_ACCESS_AUDIENCE,

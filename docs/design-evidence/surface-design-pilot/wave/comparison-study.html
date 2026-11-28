@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prints Desktop comparison study</title>
+<style>
+  :root{color-scheme:dark;font:14px/1.42 system-ui,sans-serif;--paper:#f8f0ed;--quiet:#c2b7c5;--back:#1a171f;--panel:#28222e;--line:#51465a;--accent:#ffab89;--act:#311b23}
+  *{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--paper)}h1,h2,h3,p,figure{margin:0}
+  header{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--line)}
+  header h1{font-size:1.7rem;line-height:1.1;letter-spacing:-.02em}
+  main{padding:1rem 1.3rem;display:grid;gap:1rem;min-width:0}
+  button{font:inherit;font-weight:620;color:inherit;background:#352c3d;border:1px solid var(--line);border-radius:7px;min-height:36px;padding:.35rem .65rem;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true],.go{background:var(--accent);color:var(--act);border-color:var(--accent)}
+  .bar,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+  .bar{justify-content:space-between}.bar p,.hint,small,.status{color:var(--quiet)}
+  .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .pair figure,.visual,.note,.tray,.detail{min-width:0}.box,.note,.tray,.detail{background:var(--panel);padding:.75rem;border:1px solid var(--line);border-radius:8px}
+  .column,.note,.tray,.detail,.visual{display:grid;gap:.6rem;align-content:start}
+  .visual figcaption{display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+  .visual img{display:block;width:180px;height:180px;object-fit:cover;margin-inline:auto;border-radius:8px;background:#201a27}
+  .full .visual img{width:100%;height:auto;max-height:min(38vh,320px);object-fit:contain}
+  .prominent .visual img{width:100%;max-width:550px;height:auto;max-height:min(50vh,350px);object-fit:contain}
+  .visual figcaption strong{font-size:1.05rem}.visual figcaption small{white-space:nowrap}
+  .selected{color:var(--accent)}.note strong{font-size:.93rem}.note p{max-width:48ch;font-size:.9rem}
+  .aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,29%);gap:1rem}
+  .left{grid-template-columns:minmax(230px,30%) minmax(0,1fr)}
+  .fold{border-top:1px solid var(--line);padding-top:.5rem}.fold summary{cursor:pointer;min-height:36px}
+  .large-pair,.center{min-height:240px}.center{display:grid;place-items:center}
+  .rail{display:grid;gap:.4rem}.rail button{text-align:left}.aside .pair{gap:.5rem}
+  .status{min-height:1.4em}.editor{border-top:1px solid var(--line);padding-top:.6rem}
+  .compare-sub{font-size:.85rem;color:var(--quiet)}.selected-line{border-top:1px solid var(--line);padding-top:.6rem}
+  .gone{display:none}.caption{color:var(--quiet);font-size:.8rem}.panel-column{display:grid;gap:.7rem;align-content:start}
+  @media(max-width:850px){.aside,.left{grid-template-columns:minmax(0,1fr)}.pair{gap:.65rem}.visual img{max-width:100%}}
+</style>
+<header><h1>Higher Than Before</h1><div class="actions"><button type="button" data-size="square" aria-pressed="true">Square crop</button><button type="button" data-size="full">Full view</button><button type="button" data-action="draft">Prompt draft</button></div></header>
+<main>
+  <div class="bar"><p>180 × 180 point centre crop</p><p>Saved comparison</p></div>
+  <div id="study"></div>
+  <p class="status" role="status" id="status"></p>
+  <p class="caption">Layout study using the released Higher Than Before cover and poster. Actions are simulated.</p>
+</main>
+<script>
+const current=new URL(location.href).searchParams.get('candidate')??'a';
+const sources={
+  cover:{file:'cover.webp',title:'Album cover',status:'Selected',tag:'selected',reason:'Keep the LoftwahFM badge and the air around the lettering in the square cover.'},
+  poster:{file:'poster.webp',title:'Release poster',status:'Rejected',tag:'rejected',reason:'Avoid the centred poster crop. It loses the small LoftwahFM badge and crowds the top edge.'}
+};
+const picture=id=>{const x=sources[id];return `<figure class="visual"><figcaption><strong>${x.title}</strong><small class="${x.tag}">${x.status}</small></figcaption><img src="./${x.file}" alt="${x.title} for Higher Than Before"></figure>`};
+const note=id=>{const x=sources[id];return `<section class="note" aria-label="${x.title} reference"><strong class="${x.tag}">${x.status} · ${x.title}</strong><p>180px square album tile</p><p>${x.reason}</p><div class="actions"><button type="button" data-note="${id}">Review note</button>${id==='cover'?'<button type="button" data-action="open">Open selected print</button>':''}</div></section>`};
+const pair=()=>`<div class="pair">${picture('cover')}${picture('poster')}</div>`;
+const notes=()=>`<div class="pair">${note('cover')}${note('poster')}</div>`;
+const open=()=>`<button class="go" type="button" data-action="open">Open selected print</button>`;
+const layouts={
+ a:()=>`<div class="column"><div class="large-pair">${pair()}</div><details class="fold"><summary>Reference notes</summary>${notes()}</details><div class="actions selected-line"><span>Album cover selected for the album tile.</span>${open()}</div></div>`,
+ b:()=>`<div class="pair"><section class="column">${picture('cover')}${note('cover')}</section><section class="column">${picture('poster')}${note('poster')}</section></div>`,
+ c:()=>`<div class="aside"><div class="column"><div class="large-pair">${pair()}</div></div><aside class="panel-column"><h2>Comparison inspector</h2>${note('cover')}${note('poster')}</aside></div>`,
+ d:()=>`<div class="aside left"><aside class="panel-column"><h2>Reference notebook</h2>${note('cover')}${note('poster')}</aside><section class="column"><div class="bar"><h2>Saved comparison</h2>${open()}</div>${pair()}</section></div>`,
+ e:()=>`<div class="column"><div class="detail"><div class="bar"><strong>Selected for the square album tile · Album cover</strong>${open()}</div><p>${sources.cover.reason}</p></div>${pair()}<details class="fold"><summary>Why the poster was rejected</summary>${note('poster')}</details></div>`,
+ f:()=>`<div class="column">${pair()}<section class="detail editor" aria-label="Editing reference note"><div class="bar"><h2>Reference notes · Album cover</h2><button type="button" data-note="poster">See poster note</button></div><div class="actions"><button>Candidate</button><button aria-pressed="true">Selected</button><button>Rejected</button></div><p>${sources.cover.reason}</p><div class="actions"><button data-action="save">Save reference</button>${open()}</div></section></div>`,
+ g:()=>`<div class="aside"><div class="column prominent">${picture('cover')}${note('cover')}</div><aside class="column">${picture('poster')}${note('poster')}</aside></div>`,
+ h:()=>`<div class="aside left"><aside class="tray"><h2>Saved comparison</h2><div class="rail"><button data-pick="cover" aria-pressed="true">Album cover · Selected</button><button data-pick="poster">Release poster · Rejected</button></div><small>180px square album tile</small>${open()}</aside><div class="column"><section data-panel="cover" class="column">${picture('cover')}${note('cover')}</section><section data-panel="poster" class="column gone">${picture('poster')}${note('poster')}</section></div></div>`
+};
+const root=document.getElementById('study');root.innerHTML=(layouts[current]||layouts.a)();
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button');if(!b)return;
+ if(b.dataset.size){root.classList.toggle('full',b.dataset.size==='full');document.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ if(b.dataset.pick){root.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));root.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('gone',x.dataset.panel!==b.dataset.pick))}
+ const action=b.dataset.action;
+ const status=document.getElementById('status');
+ if(b.dataset.note)status.textContent=sources[b.dataset.note].reason;
+ if(action==='draft')status.textContent='In Prints, Prompt draft reopens the pair and the saved reasons.';
+ if(action==='open')status.textContent='In Prints, this action opens the selected album cover for original export.';
+ if(action==='save')status.textContent='Study only. The live app saves this note inside its local draft.';
+});
+</script>
+</html>

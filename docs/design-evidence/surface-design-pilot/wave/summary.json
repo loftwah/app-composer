@@ -1,0 +1,83 @@
+{
+  "home": {
+    "title": "Composer home",
+    "choice": "current",
+    "basis": "The desktop group preferred a visible row of task links. Phone results diverged after reversal, and the released home already leads to Ready and the app library. Keep the current opening.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 33678,
+    "id": "design-review-home"
+  },
+  "ready": {
+    "title": "Ready",
+    "choice": "g",
+    "basis": "The same three clear entry routes led both phone rounds. Keep the real readiness workflow and offer its existing Configure path alongside the first-agent and existing-agent actions.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 33668,
+    "id": "design-review-ready"
+  },
+  "init": {
+    "title": "Init",
+    "choice": "current",
+    "basis": "The editor-and-preview arrangement led both phone task rounds. The live form already saved, reopened and exported the tested spec. Preserve its validated inputs and recheck placement with saved and invalid drafts before changing the editor.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 33668,
+    "id": "design-review-init"
+  },
+  "projects": {
+    "title": "Projects",
+    "choice": "g",
+    "basis": "The working product links led the phone task in both orders, while desktop was mixed. Make the existing signed-out Image Tools path easier to find. Keep the case study and signed-in Open your Studio path.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 33558,
+    "id": "design-review-projects"
+  },
+  "gallery": {
+    "title": "Share gallery",
+    "choice": "current",
+    "basis": "The lead-artwork idea consistently helped the desktop task. The phone result changed with order. Keep the live filter and preview because returning to the same search and artwork was verified.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 33638,
+    "id": "design-review-gallery"
+  },
+  "decisions": {
+    "title": "Native Decisions",
+    "choice": "c",
+    "basis": "The compare-first tab treatment led content, character and continuity in both direct rounds. Put the real comparison near its question. Keep the existing ballot, rationale and saved-response paths.",
+    "scope": "Primary desktop task panel; baseline excludes surrounding private navigation and records. The evidence includes public artwork or the labelled operator note.",
+    "requests": 5,
+    "tokens": 14061,
+    "id": "design-review-decisions"
+  },
+  "inbox": {
+    "title": "Private Inbox",
+    "choice": "g",
+    "basis": "The treatment with original feedback and next action led content, character and feasibility in both direct rounds. Separate the visible next actor from the project label, preserving exact words and the existing reply flow.",
+    "scope": "Primary desktop task panel; baseline excludes surrounding private navigation and records. The evidence includes public artwork or the labelled operator note.",
+    "requests": 5,
+    "tokens": 11515,
+    "id": "design-review-inbox"
+  },
+  "studio": {
+    "title": "Media Studio Image Workbench",
+    "choice": "h",
+    "basis": "The full-width Original and Output switch led phone task, character and continuity in both orders. The production implementation retains the desktop pair and independent output bytes.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 33972,
+    "id": "design-review-studio"
+  },
+  "prints": {
+    "title": "Prints Desktop comparison",
+    "choice": "current",
+    "basis": "The direct task choices changed when the images were reversed at both sizes. Keep the native square comparison and the saved pair, which already delivered a verified original export.",
+    "scope": "Desktop and representative small viewport; matched public task and primary load/result state. Key unsupported controls remain simulated.",
+    "requests": 10,
+    "tokens": 35974,
+    "id": "design-review-prints"
+  }
+}
