@@ -1,0 +1,447 @@
+1
+00:00:00,000 --> 00:00:01,280
+In my last video,
+
+2
+00:00:01,320 --> 00:00:03,640
+I talked about how Depot is building infrastructure
+
+3
+00:00:03,640 --> 00:00:06,080
+for software engineering in the age of AI.
+
+4
+00:00:06,240 --> 00:00:08,560
+But what happens when we connect that infrastructure
+
+5
+00:00:08,560 --> 00:00:10,960
+to the entire product development lifecycle?
+
+6
+00:00:11,240 --> 00:00:12,720
+Let me show you what that could look
+
+7
+00:00:12,720 --> 00:00:14,280
+like using four platforms.
+
+8
+00:00:15,320 --> 00:00:17,080
+PostHog, T3 Code,
+
+9
+00:00:17,120 --> 00:00:19,040
+Depot, and something I've
+
+10
+00:00:19,040 --> 00:00:21,200
+been building myself called App Composer.
+
+11
+00:00:21,320 --> 00:00:23,800
+App Composer is my platform for building
+
+12
+00:00:23,800 --> 00:00:25,800
+and delivering applications using
+
+13
+00:00:25,800 --> 00:00:28,200
+AI agents and Cloudflare's infrastructure.
+
+14
+00:00:28,200 --> 00:00:31,600
+Imagine somebody visits App Composer on their phone.
+
+15
+00:00:31,840 --> 00:00:34,680
+They find something they like, try to interact with it,
+
+16
+00:00:34,800 --> 00:00:36,320
+get redirected to sign in,
+
+17
+00:00:36,320 --> 00:00:38,160
+and never finish what they were doing.
+
+18
+00:00:38,240 --> 00:00:40,720
+Unless somebody complains, we might never know.
+
+19
+00:00:41,040 --> 00:00:42,000
+Enter PostHog.
+
+20
+00:00:42,160 --> 00:00:45,200
+Product analytics helps us identify where users drop out.
+
+21
+00:00:45,480 --> 00:00:48,000
+Session replay helps us investigate what happened.
+
+22
+00:00:48,280 --> 00:00:49,360
+Error tracking helps us
+
+23
+00:00:49,360 --> 00:00:50,920
+understand what might have gone wrong.
+
+24
+00:00:50,960 --> 00:00:52,880
+We're no longer asking AI agents
+
+25
+00:00:52,880 --> 00:00:54,720
+to randomly improve our application.
+
+26
+00:00:54,800 --> 00:00:56,040
+We're giving them evidence.
+
+27
+00:00:56,200 --> 00:00:58,160
+Now let's open T3 Code.
+
+28
+00:00:58,200 --> 00:01:01,200
+An open-source interface for working with coding agents.
+
+29
+00:01:01,320 --> 00:01:03,360
+One agent investigates the problem.
+
+30
+00:01:03,560 --> 00:01:05,200
+Another implements a solution.
+
+31
+00:01:05,560 --> 00:01:07,240
+Another develops a regression test.
+
+32
+00:01:07,560 --> 00:01:09,760
+Supported agents can even access relevant
+
+33
+00:01:09,760 --> 00:01:11,640
+PostHog insights through MCP.
+
+34
+00:01:11,720 --> 00:01:13,280
+But now we've hit the same problem
+
+35
+00:01:13,280 --> 00:01:14,920
+we talked about in the first video.
+
+36
+00:01:15,000 --> 00:01:16,400
+Writing code isn't enough.
+
+37
+00:01:16,520 --> 00:01:18,120
+How do we know it actually works?
+
+38
+00:01:18,280 --> 00:01:20,800
+This is where Depot becomes incredibly powerful.
+
+39
+00:01:20,800 --> 00:01:23,480
+Traditionally, we'd commit our changes,
+
+40
+00:01:23,720 --> 00:01:26,040
+push them to GitHub, wait for CI,
+
+41
+00:01:26,400 --> 00:01:29,000
+download dependencies, run our tests,
+
+42
+00:01:29,240 --> 00:01:31,760
+discover something broke, and do the entire thing again.
+
+43
+00:01:31,760 --> 00:01:33,640
+Now multiply that by
+
+44
+00:01:33,640 --> 00:01:35,560
+every agent working on your codebase.
+
+45
+00:01:35,560 --> 00:01:38,080
+That's an enormous amount of wasted time.
+
+46
+00:01:38,360 --> 00:01:40,840
+With Depot CI, we can run workflows
+
+47
+00:01:40,840 --> 00:01:43,080
+directly against our local working directory.
+
+48
+00:01:43,200 --> 00:01:45,040
+Before we've even committed anything.
+
+49
+00:01:45,120 --> 00:01:46,880
+Depot takes our local changes
+
+50
+00:01:46,880 --> 00:01:49,040
+and applies them inside the CI environment.
+
+51
+00:01:49,040 --> 00:01:51,320
+Our agents can run real workflows
+
+52
+00:01:51,320 --> 00:01:53,400
+against the code they're actively developing,
+
+53
+00:01:53,720 --> 00:01:56,240
+execute targeted jobs, examine logs,
+
+54
+00:01:56,520 --> 00:01:58,240
+investigate failures, and iterate.
+
+55
+00:01:58,320 --> 00:02:00,760
+With optimised compute, shared caching,
+
+56
+00:02:00,760 --> 00:02:03,160
+and custom execution images, we can avoid
+
+57
+00:02:03,160 --> 00:02:05,760
+repeating expensive setup work unnecessarily.
+
+58
+00:02:05,920 --> 00:02:07,840
+This fundamentally changes the relationship
+
+59
+00:02:07,840 --> 00:02:09,800
+between an AI agent and CI.
+
+60
+00:02:10,160 --> 00:02:11,800
+CI is no longer just something that
+
+61
+00:02:11,800 --> 00:02:13,280
+happens after you've written the code.
+
+62
+00:02:13,280 --> 00:02:14,880
+It becomes a tool the agent
+
+63
+00:02:14,880 --> 00:02:16,760
+can use while it's writing the code.
+
+64
+00:02:16,800 --> 00:02:19,360
+And with Depot's Managed Agents and Sandboxes,
+
+65
+00:02:19,400 --> 00:02:21,720
+we can take that idea beyond our own computers.
+
+66
+00:02:22,080 --> 00:02:24,160
+Imagine multiple agents operating in
+
+67
+00:02:24,160 --> 00:02:26,080
+isolated environments with access
+
+68
+00:02:26,080 --> 00:02:28,360
+to shared infrastructure and rapid feedback.
+
+69
+00:02:28,680 --> 00:02:30,880
+We're moving beyond the limitations of a single
+
+70
+00:02:30,880 --> 00:02:32,760
+developer working on a single laptop.
+
+71
+00:02:33,040 --> 00:02:35,720
+Once our App Composer change has passed validation,
+
+72
+00:02:35,840 --> 00:02:38,960
+we can review it, merge it, and deploy it to Cloudflare.
+
+73
+00:02:38,960 --> 00:02:40,200
+But we're still not finished.
+
+74
+00:02:40,200 --> 00:02:42,400
+Using PostHog feature flags,
+
+75
+00:02:42,400 --> 00:02:44,560
+we can progressively introduce the change.
+
+76
+00:02:44,640 --> 00:02:46,080
+We measure whether more people
+
+77
+00:02:46,080 --> 00:02:47,880
+successfully complete the interaction.
+
+78
+00:02:47,960 --> 00:02:49,240
+We watch for errors.
+
+79
+00:02:49,320 --> 00:02:50,600
+We compare the outcomes.
+
+80
+00:02:50,680 --> 00:02:53,480
+If something goes wrong, we can disable the flagged
+
+81
+00:02:53,480 --> 00:02:55,800
+behaviour without waiting for another deployment.
+
+82
+00:02:56,160 --> 00:02:57,880
+We've connected product intelligence,
+
+83
+00:02:58,320 --> 00:03:01,160
+AI-assisted engineering, infrastructure and software
+
+84
+00:03:01,160 --> 00:03:03,680
+delivery into a continuous feedback loop.
+
+85
+00:03:03,920 --> 00:03:06,440
+PostHog helps us understand what needs improving.
+
+86
+00:03:06,440 --> 00:03:08,560
+T3 Code gives us a place
+
+87
+00:03:08,560 --> 00:03:10,760
+to coordinate the agents doing the work.
+
+88
+00:03:11,040 --> 00:03:12,960
+Depot gives those agents the infrastructure
+
+89
+00:03:12,960 --> 00:03:15,400
+to establish whether their work actually works.
+
+90
+00:03:15,600 --> 00:03:17,280
+And App Composer brings it together
+
+91
+00:03:17,280 --> 00:03:18,880
+into something people can use.
+
+92
+00:03:19,080 --> 00:03:20,720
+Here's a particularly cool detail.
+
+93
+00:03:21,280 --> 00:03:22,920
+PostHog themselves use Depot.
+
+94
+00:03:22,920 --> 00:03:25,400
+According to Depot's published case study,
+
+95
+00:03:25,440 --> 00:03:27,560
+they reduced their Docker build times from two
+
+96
+00:03:27,560 --> 00:03:29,760
+and a half hours to less than three minutes.
+
+97
+00:03:29,920 --> 00:03:32,080
+That's a 55-fold improvement.
+
+98
+00:03:32,240 --> 00:03:35,080
+The foundations for this future are already here.
+
+99
+00:03:35,120 --> 00:03:37,760
+And I think this is where software engineering is heading.
+
+100
+00:03:37,880 --> 00:03:40,480
+Not towards generating as much code as possible.
+
+101
+00:03:40,720 --> 00:03:43,120
+Towards continuously identifying problems,
+
+102
+00:03:43,320 --> 00:03:46,120
+implementing solutions, validating changes,
+
+103
+00:03:46,120 --> 00:03:47,480
+and measuring real outcomes.
+
+104
+00:03:47,480 --> 00:03:49,920
+The faster we complete that loop,
+
+105
+00:03:49,960 --> 00:03:52,520
+the faster we can make genuinely better software.
+
+106
+00:03:52,720 --> 00:03:54,920
+And that's why I think Depot is going to be such
+
+107
+00:03:54,920 --> 00:03:57,800
+an important platform in 2026 and beyond.
+
+108
+00:03:58,200 --> 00:04:00,640
+Intelligence is becoming increasingly abundant.
+
+109
+00:04:01,120 --> 00:04:03,560
+Execution is becoming increasingly important.
+
+110
+00:04:03,720 --> 00:04:05,200
+Build at machine speed.
+
+111
+00:04:05,280 --> 00:04:06,520
+Ship with confidence.
+
+112
+00:04:06,640 --> 00:04:07,800
+depot.dev

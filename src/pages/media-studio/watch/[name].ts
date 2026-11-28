@@ -14,6 +14,18 @@ const files: Record<string, { type: string; key: string }> = {
     type: "video/mp4",
     key: "articles/depot-agent-feedback-loop/20261129/depot-1080p25-v1.mp4",
   },
+  "depot-part-two-20261129.mp4": {
+    type: "video/mp4",
+    key: "articles/depot-agent-feedback-loop/20261129/depot-part-two-clean-v2.mp4",
+  },
+  "depot-part-two-captioned-20261129.mp4": {
+    type: "video/mp4",
+    key: "articles/depot-agent-feedback-loop/20261129/depot-part-two-captioned-v2.mp4",
+  },
+  "depot-part-two-vertical-20261129.mp4": {
+    type: "video/mp4",
+    key: "articles/depot-agent-feedback-loop/20261129/depot-part-two-promo-vertical-v2.mp4",
+  },
   // NotebookLM originals stay outside Git. The briefing exposes these exact four objects.
   "notebooklm-idea-to-operation-20261120.mp4": { type: "video/mp4", key: "notebooklm/20261120/From_Idea_to_Operation.mp4" },
   "notebooklm-prompts-to-production-20261120.m4a": { type: "audio/mp4", key: "notebooklm/20261120/From_AI_Prompts_to_Production_Software.m4a" },
