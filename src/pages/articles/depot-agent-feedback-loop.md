@@ -33,7 +33,7 @@ That changes what a coding agent can do with a failure. Give it one job, let it 
 
 <figure>
   <a href="/articles/depot-agent-feedback-loop/depot-ci-runs.webp"><img src="/articles/depot-agent-feedback-loop/depot-ci-runs.webp" width="3600" height="2100" alt="Depot CI shows the depot/api repository on main with ci.yml selected, a list of recent runs and a workflow duration chart." loading="lazy" decoding="async"></a>
-  <figcaption>Depot’s November Runs view keeps recent results next to the timing history for the selected workflow. Open the screenshot for the full-size view. <a href="https://depot.dev/changelog">Depot’s November 2026 changelog</a>.</figcaption>
+  <figcaption>Depot’s November Runs view keeps recent results next to the timing history for the selected workflow. Open the screenshot for the full-size view. <a href="https://depot.dev/changelog/2026-11-05-depot-ci-dashboard">Depot’s announcement of the Runs view</a>.</figcaption>
 </figure>
 
 There’s a small example you can try here. Unzip [Hello Depot](/articles/depot-agent-feedback-loop/hello-depot.zip), enter its directory and run `npm test`. Apply `git apply failing-health.patch` and run the test again. The expected state is `ok` and the patch returns `warming`. Reverse it with `git apply -R failing-health.patch` and rerun. I checked the pass, failure and recovery locally. The archive includes the Node test, Dockerfile and two CI workflows. Running the Depot version requires a configured demo repository and account.
