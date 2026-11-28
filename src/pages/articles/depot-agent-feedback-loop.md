@@ -25,9 +25,9 @@ In the film I use 30 seconds to write a feature and 20 minutes to check it as an
 
 In a familiar GitHub Actions workflow, a push triggers CI. The result comes back after the patch has left the working tree, sometimes after the person or agent has started something else. Depot CI gives you another entry point. Once a repo and compatible workflow are configured, `depot ci run` can submit the check from the current working directory. Depot’s CLI describes the mechanism precisely. It uploads a patch to Depot Cache and applies it after checkout in the selected jobs. A local run errors if a reusable workflow in another repository checks out this code. Depot recommends pushing the change and testing that commit in that case. [Depot CI quickstart](https://depot.dev/docs/ci/quickstart) · [Working-tree and checkout behaviour](https://depot.dev/docs/cli/reference/depot-ci#depot-ci-run)
 
-```bash
-depot ci run --workflow .depot/workflows/ci.yml --job test
-```
+<pre tabindex="0" aria-label="Depot CI command"><code>depot ci run \
+  --workflow .depot/workflows/ci.yml \
+  --job test</code></pre>
 
 That changes what a coding agent can do with a failure. Give it one job, let it read the failing assertion, and ask it to make the smallest repair. Run the same job again and carry the run ID and relevant log lines into the review. A reviewer can inspect the change and the check together. The project’s usual required checks and release approval still apply. [Depot’s coding agent loop guide](https://depot.dev/docs/ci/how-to-guides/coding-agents)
 
