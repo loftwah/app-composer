@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
-import { isPrintsHost, printsOrigin, printsPreviewVersion, printsShare, printsShareAlt } from '../../lib/prints-site.mjs';
+import { isPrintsHost, printsOrigin, printsMacPreviewVersion, printsShare, printsShareAlt } from '../../lib/prints-site.mjs';
 
 const product = isPrintsHost(Astro.url);
 const home = product ? '/' : '/prints-desktop';
@@ -11,7 +11,7 @@ const description = 'Compare two published images, save a favourite, export the 
 const watch = product ? '/watch' : '/prints-desktop/watch';
 const story = product ? '/story' : '/prints-desktop/story';
 const make = product ? '/make' : '/prints-desktop/make';
-const release = `v${printsPreviewVersion}`;
+const release = `v${printsMacPreviewVersion}`;
 const macSource = `git clone --branch ${release} --depth 1 ${repo}.git
 cd prints-desktop
 cargo run --locked --release`;
@@ -61,6 +61,7 @@ cargo run --locked --release`;
         <li>Press Escape to return to the archive. Select the version you want and choose <strong>Add to favourites</strong> in the details panel. If the panel is closed, choose <strong>Show details</strong>. Open <strong>Favourites</strong> to check that your pick is there.</li>
         <li>Choose <strong>Export original</strong> and save a copy to a folder you can find again. Open the exported file to check it. Quit and reopen Prints Desktop, then return to <strong>Favourites</strong> to confirm your pick is still there.</li>
       </ol>
+      <p>On Apple Silicon v{printsMacPreviewVersion}, choose <strong>Square crop</strong> to inspect both editions at 180 points. Use <strong>Reference notes</strong> on either print to save its purpose, selection or rejection and the reason. <strong>Prompt draft</strong> brings the same pair back or opens the selected print.</p>
       <figure class="lesson-image">
         <img src="/prints-desktop/archive-compare-v0.4.0.webp" width="1280" height="790" alt="The square Higher Than Before cover and the taller release poster in the native Compare formats view." loading="lazy" decoding="async" />
         <figcaption>Compare formats in the v0.4.0 Mac preview. <a href={watch}>Watch the comparison in the app <ArrowUpRight size={14} aria-hidden="true" /></a></figcaption>

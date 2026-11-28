@@ -1,0 +1,135 @@
+---
+import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+
+const title = 'Three workflows, before and after';
+const description = 'Follow an artwork note back to its Inbox thread, inspect a 512-pixel Studio export, and reopen a comparison choice in Prints Desktop.';
+const captures = '/campaign/design-wave-20261129/';
+const composerArtwork = '/share/artwork/composer-workshop-01-manifesto';
+const printsRelease = 'https://github.com/loftwah/prints-desktop/releases/tag/v0.6.2';
+---
+
+<Base title={title} description={description}>
+  <article class="workflow-replay">
+    <header>
+      <a class="workflow-back" href="/share"><ArrowLeft size={16} aria-hidden="true" /> Share</a>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <nav aria-label="Workflow replays">
+        <a href="#composer">App Composer</a>
+        <a href="#studio">Media Studio</a>
+        <a href="#prints">Prints Desktop</a>
+      </nav>
+    </header>
+
+    <section id="composer" aria-labelledby="composer-title">
+      <h2 id="composer-title">Find the artwork again after feedback</h2>
+      <p>Share already had quick likes and private notes. On the artwork page those controls followed downloads and ranking information. They now sit beside the artwork title. The preview gives the administrator a direct link to the contextual form.</p>
+      <div class="workflow-pair">
+        <figure>
+          <a href={captures + 'composer-baseline-1440.webp'}><img src={captures + 'composer-baseline-1440.webp'} width="1440" height="950" alt="Previous artwork detail with sharing and download controls before the feedback links." /></a>
+          <figcaption>Before · Download and ranking came first.</figcaption>
+        </figure>
+        <figure>
+          <a href={captures + 'composer-after-1440-dark.webp'}><img src={captures + 'composer-after-1440-dark.webp'} width="1440" height="950" alt="Released artwork detail with the like and private-note links grouped directly below the title." loading="lazy" /></a>
+          <figcaption>After · Feedback sits by the title.</figcaption>
+        </figure>
+      </div>
+      <p>In signed-in Chrome, the same verification note reopened after Inbox reload. Closing the original preview restored the “Build it” search and moved keyboard focus back to the artwork. The signed-out page kept the note’s return anchor in the sign-in link.</p>
+      <p>We compared eight design studies with the existing artwork detail. Clef’s phone finalist result changed when the image order was reversed. The release keeps the existing artwork stage and moves the feedback controls. The comparison covers this artwork detail. Real use still decides whether the placement works for you.</p>
+      <div class="workflow-links">
+        <a href={composerArtwork}>Open the artwork <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a href="https://github.com/loftwah/app-composer/pull/1467">Composer release evidence</a>
+      </div>
+    </section>
+
+    <section id="studio" aria-labelledby="studio-title">
+      <h2 id="studio-title">Inspect the file at its output size</h2>
+      <p>With the Workshop poster cropped to a 512 × 512 square, the old fitted phone preview showed 326 pixels across. <strong>Actual output pixels</strong> shows all 512 CSS pixels in a scrollable preview. On the same 390-pixel-wide replay, the download row moved from 8,336 to 2,523 pixels below the top of the document.</p>
+      <figure>
+        <a href={captures + 'studio-output-512.webp'}><img src={captures + 'studio-output-512.webp'} width="1158" height="611" alt="Studio shows the original Workshop poster beside its cropped 512-pixel square after exposure correction." loading="lazy" /></a>
+        <figcaption>The released comparison after a square crop and exposure correction.</figcaption>
+      </figure>
+      <p>We downloaded the corrected PNG, opened it outside Studio, used it as a new input and downloaded a revision. Both 512 × 512 PNGs matched the baseline file bytes. The image stayed on the device.</p>
+      <div class="workflow-links">
+        <a href="https://media.loftwah.com/tools/images">Try Image Workbench <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a href="https://github.com/loftwah/composer-media-studio/pull/718">Studio release evidence</a>
+      </div>
+    </section>
+
+    <section id="prints" aria-labelledby="prints-title">
+      <h2 id="prints-title">Keep the reason with the comparison</h2>
+      <p>A shortlist could keep the cover, while the reason for choosing it sat in a separate draft. In the Apple Silicon preview, comparison notes save the exact pair, purpose and reason. The draft can reopen the same comparison or open the selected original.</p>
+      <div class="workflow-pair">
+        <figure>
+          <a href={captures + 'prints-before.webp'}><img src={captures + 'prints-before.webp'} width="1100" height="740" alt="The original Prints comparison shows the Higher Than Before cover and poster at full proportions." loading="lazy" /></a>
+          <figcaption>Before · Compare the cover and poster at full proportions.</figcaption>
+        </figure>
+        <figure>
+          <a href={captures + 'prints-reopened.webp'}><img src={captures + 'prints-reopened.webp'} width="1100" height="740" alt="A reopened Prints draft shows which album artwork was selected, which was rejected, and the reasons for each." loading="lazy" /></a>
+          <figcaption>After · Reopen the pair with the selection and rejection reasons.</figcaption>
+        </figure>
+      </div>
+      <p>We compared the editions in a 180-point square, chose the cover for its badge and spacing, and reopened the saved draft. The exported cover matched all 644,789 original bytes. A separate local agent session read the saved reasons and selected the cover by its retained ID.</p>
+      <div class="workflow-links">
+        <a href={printsRelease}>Get the Apple Silicon preview <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a href="https://github.com/loftwah/prints-desktop/pull/45">Prints release evidence</a>
+      </div>
+    </section>
+
+    <footer>These replays used the same artwork at defined browser widths or an isolated Apple Silicon profile. Their positions and file matches describe those runs. Physical phones, Windows and Linux were outside this replay.</footer>
+  </article>
+</Base>
+
+<style>
+  .workflow-replay {
+    width: min(100% - 2rem, 69rem);
+    margin-inline: auto;
+    padding-block: 1.5rem 4rem;
+    display: grid;
+    gap: 3rem;
+  }
+  .workflow-replay :is(header, section) {
+    display: grid;
+    gap: .85rem;
+  }
+  .workflow-replay :is(h1, h2, p, figure) { margin: 0; }
+  .workflow-replay :is(p, footer) { max-width: 70ch; }
+  .workflow-replay section {
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--color-border);
+    scroll-margin-top: 1.2rem;
+  }
+  .workflow-replay h1 { max-width: 20ch; }
+  .workflow-replay h2 { text-wrap: balance; }
+  .workflow-back, .workflow-links a, .workflow-replay nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: .4rem;
+    width: fit-content;
+  }
+  .workflow-links, .workflow-replay nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .1rem 1rem;
+  }
+  .workflow-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+    gap: 1rem;
+  }
+  .workflow-replay figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: .5rem;
+  }
+  .workflow-replay figcaption {
+    color: var(--color-muted);
+    margin-top: .45rem;
+    font-size: .9rem;
+  }
+  .workflow-replay footer { color: var(--color-muted); }
+</style>
