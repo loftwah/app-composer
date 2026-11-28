@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import { frontmatter as depot } from "./depot-agent-feedback-loop.md";
 import { frontmatter as decisions } from "./asking-the-ai-twice.md";
 import { frontmatter as agentSearch } from "./cloudflare-search-for-agents.md";
 import { frontmatter as storage } from "./why-databases-rewrite-data.md";
@@ -17,6 +18,7 @@ interface ArticleSummary {
 }
 
 const articles = [
+  { frontmatter: depot as ArticleSummary, href: "/articles/depot-agent-feedback-loop" },
   { frontmatter: decisions as ArticleSummary, href: "/articles/asking-the-ai-twice" },
   { frontmatter: agentSearch as ArticleSummary, href: "/articles/cloudflare-search-for-agents" },
   { frontmatter: spin as ArticleSummary, href: "/articles/why-we-built-spin" },

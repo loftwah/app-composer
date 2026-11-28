@@ -1,0 +1,58 @@
+AI has fundamentally changed software engineering.
+We can now have multiple agents writing features, fixing bugs, reviewing code, and building entire applications simultaneously.
+But there's a problem.
+We're producing software at machine speed and trying to deliver it through infrastructure designed for humans.
+Your agent can write a feature in 30 seconds.
+Your CI pipeline might take 20 minutes to tell you whether it works.
+That's ridiculous.
+And that's where Depot comes in.
+Depot started by making Docker builds ridiculously fast.
+But what they've built since then is something considerably more ambitious.
+An entire software delivery platform designed for the age of AI.
+Let's start with container builds.
+Instead of hammering your laptop or rebuilding dependencies on disposable CI runners,
+Depot gives you powerful remote builders with persistent shared caching and native support for both x86 and Arm.
+Change Docker build to Depot build.
+Same Dockerfile.
+Familiar commands.
+Completely different infrastructure.
+And the results can be extraordinary.
+According to Depot's customer case study, PostHog achieved a 55-fold improvement in Docker build performance.
+We're talking hours down to minutes.
+But container builds are just the beginning.
+If you're already using GitHub Actions, you can switch to Depot's managed runners by changing a label in your workflow.
+Or you can go further.
+Depot CI is an entirely programmable CI engine that supports existing GitHub Actions workflow syntax, runs on Depot's infrastructure, and gives developers and agents direct control over execution.
+Here's where things get really interesting.
+You don't even need to commit your changes to test them.
+Run your CI workflow directly from your working directory.
+Get the results.
+Investigate failures.
+Fix them.
+Try again before you've even opened a pull request.
+Think about what that means for autonomous coding agents.
+Instead of generating code, pushing it somewhere, and waiting for another system to tell them what went wrong, agents can actively participate in the process of validating their own work.
+And now, with Depot Managed Agents and Sandboxes, those agents have somewhere to work.
+Claude Code, OpenAI, Devin, Amp, or even your own custom agents through the Sandbox SDK.
+Isolated compute.
+Shared caches.
+Configurable environments.
+Centralized visibility.
+Shared MCP integrations.
+You're no longer limited by the resources available on your laptop, and your team can see what's actually happening.
+Underneath all of this is Depot Metal, their own optimized compute and storage architecture, built using bare-metal infrastructure, microVMs, and high-performance NVMe storage.
+This isn't just another dashboard sitting on top of somebody else's CI service.
+They're engineering the infrastructure itself.
+And with Depot Code, Registry, and Cache, they're bringing more of the software delivery lifecycle together.
+The beauty is that you don't have to adopt everything at once.
+Keep GitHub.
+Keep your existing tools.
+Keep your cloud provider.
+Start with whatever is slowing you down, and expand from there.
+Because the real competitive advantage in 2026 and beyond isn't simply how quickly you can generate code, it's how quickly you can turn an idea into working software that you can actually trust.
+The future belongs to teams that can build, test, learn, and ship continuously, without drowning in infrastructure complexity.
+AI has given us the ability to build at machine speed.
+Depot is building the infrastructure to make that speed useful.
+Stop waiting.
+Start shipping.
+depot.dev

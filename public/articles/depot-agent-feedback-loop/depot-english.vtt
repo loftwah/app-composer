@@ -1,0 +1,271 @@
+WEBVTT
+
+00:00.000 --> 00:03.040
+AI has fundamentally changed software engineering.
+
+00:03.240 --> 00:05.880
+We can now have multiple agents writing features,
+
+00:05.960 --> 00:08.080
+fixing bugs, reviewing code,
+
+00:08.080 --> 00:10.520
+and building entire applications simultaneously.
+
+00:10.720 --> 00:12.080
+But there's a problem.
+
+00:12.160 --> 00:14.720
+We're producing software at machine speed and trying
+
+00:14.720 --> 00:17.280
+to deliver it through infrastructure designed for humans.
+
+00:17.440 --> 00:19.920
+Your agent can write a feature in 30 seconds.
+
+00:20.160 --> 00:21.840
+Your CI pipeline might take
+
+00:21.840 --> 00:23.880
+20 minutes to tell you whether it works.
+
+00:24.000 --> 00:24.960
+That's ridiculous.
+
+00:25.160 --> 00:27.000
+And that's where Depot comes in.
+
+00:27.360 --> 00:30.560
+Depot started by making Docker builds ridiculously fast.
+
+00:30.640 --> 00:32.440
+But what they've built since then is
+
+00:32.440 --> 00:34.160
+something considerably more ambitious.
+
+00:34.360 --> 00:36.080
+An entire software delivery
+
+00:36.080 --> 00:38.280
+platform designed for the age of AI.
+
+00:38.640 --> 00:40.280
+Let's start with container builds.
+
+00:40.440 --> 00:42.680
+Instead of hammering your laptop or rebuilding
+
+00:42.680 --> 00:44.880
+dependencies on disposable CI runners,
+
+00:45.240 --> 00:48.520
+Depot gives you powerful remote builders with persistent shared
+
+00:48.520 --> 00:51.720
+caching and native support for both x86 and Arm.
+
+00:52.360 --> 00:54.160
+Change Docker build to Depot build.
+
+00:54.160 --> 00:55.440
+Same Dockerfile.
+
+00:55.560 --> 00:56.560
+Familiar commands.
+
+00:56.760 --> 00:58.200
+Completely different infrastructure.
+
+00:58.440 --> 01:00.240
+And the results can be extraordinary.
+
+01:00.800 --> 01:02.920
+According to Depot's customer case study,
+
+01:03.280 --> 01:06.840
+PostHog achieved a 55-fold improvement in Docker build performance.
+
+01:06.880 --> 01:08.920
+We're talking hours down to minutes.
+
+01:09.000 --> 01:11.040
+But container builds are just the beginning.
+
+01:11.160 --> 01:13.240
+If you're already using GitHub Actions,
+
+01:13.280 --> 01:15.360
+you can switch to Depot's managed runners
+
+01:15.360 --> 01:17.280
+by changing a label in your workflow.
+
+01:17.360 --> 01:18.360
+Or you can go further.
+
+01:18.360 --> 01:20.440
+Depot CI is an entirely
+
+01:20.440 --> 01:22.760
+programmable CI engine that supports
+
+01:22.760 --> 01:25.120
+existing GitHub Actions workflow syntax,
+
+01:25.320 --> 01:27.080
+runs on Depot's infrastructure,
+
+01:27.200 --> 01:30.600
+and gives developers and agents direct control over execution.
+
+01:31.040 --> 01:33.040
+Here's where things get really interesting.
+
+01:33.200 --> 01:35.760
+You don't even need to commit your changes to test them.
+
+01:36.040 --> 01:38.840
+Run your CI workflow directly from your working directory.
+
+01:38.960 --> 01:39.920
+Get the results.
+
+01:40.040 --> 01:41.240
+Investigate failures.
+
+01:41.480 --> 01:41.920
+Fix them.
+
+01:41.920 --> 01:45.320
+Try again before you've even opened a pull request.
+
+01:45.720 --> 01:48.800
+Think about what that means for autonomous coding agents.
+
+01:49.400 --> 01:52.040
+Instead of generating code, pushing it somewhere,
+
+01:52.280 --> 01:54.640
+and waiting for another system to tell them what went wrong,
+
+01:54.920 --> 01:56.480
+agents can actively participate
+
+01:56.480 --> 01:58.760
+in the process of validating their own work.
+
+01:58.760 --> 02:00.280
+And now,
+
+02:00.320 --> 02:02.800
+with Depot Managed Agents and Sandboxes,
+
+02:02.840 --> 02:04.680
+those agents have somewhere to work.
+
+02:04.760 --> 02:07.880
+Claude Code, OpenAI, Devin, Amp,
+
+02:07.880 --> 02:11.000
+or even your own custom agents through the Sandbox SDK.
+
+02:11.440 --> 02:12.680
+Isolated compute.
+
+02:13.000 --> 02:14.000
+Shared caches.
+
+02:14.520 --> 02:15.880
+Configurable environments.
+
+02:16.320 --> 02:17.400
+Centralized visibility.
+
+02:17.880 --> 02:19.520
+Shared MCP integrations.
+
+02:19.560 --> 02:22.840
+You're no longer limited by the resources available on your laptop,
+
+02:22.840 --> 02:25.320
+and your team can see what's actually happening.
+
+02:26.040 --> 02:28.040
+Underneath all of this is Depot Metal,
+
+02:28.240 --> 02:31.080
+their own optimized compute and storage architecture,
+
+02:31.120 --> 02:33.080
+built using bare-metal infrastructure,
+
+02:33.440 --> 02:36.520
+microVMs, and high-performance NVMe storage.
+
+02:37.080 --> 02:39.280
+This isn't just another dashboard sitting
+
+02:39.280 --> 02:41.520
+on top of somebody else's CI service.
+
+02:41.600 --> 02:44.200
+They're engineering the infrastructure itself.
+
+02:44.800 --> 02:47.440
+And with Depot Code, Registry, and Cache,
+
+02:47.520 --> 02:50.440
+they're bringing more of the software delivery lifecycle together.
+
+02:50.600 --> 02:53.600
+The beauty is that you don't have to adopt everything at once.
+
+02:53.640 --> 02:54.680
+Keep GitHub.
+
+02:55.160 --> 02:56.520
+Keep your existing tools.
+
+02:56.520 --> 02:57.760
+Keep your cloud provider.
+
+02:57.920 --> 03:01.000
+Start with whatever is slowing you down, and expand from there.
+
+03:01.480 --> 03:04.280
+Because the real competitive advantage in 2026
+
+03:04.280 --> 03:07.680
+and beyond isn't simply how quickly you can generate code,
+
+03:07.760 --> 03:10.240
+it's how quickly you can turn an idea into
+
+03:10.240 --> 03:12.840
+working software that you can actually trust.
+
+03:13.280 --> 03:15.800
+The future belongs to teams that can build,
+
+03:15.920 --> 03:18.120
+test, learn, and ship continuously,
+
+03:18.280 --> 03:20.480
+without drowning in infrastructure complexity.
+
+03:20.680 --> 03:23.600
+AI has given us the ability to build at machine speed.
+
+03:23.600 --> 03:27.040
+Depot is building the infrastructure to make that speed useful.
+
+03:27.200 --> 03:28.000
+Stop waiting.
+
+03:28.240 --> 03:28.920
+Start shipping.
+
+03:29.080 --> 03:30.280
+depot.dev
