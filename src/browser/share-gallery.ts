@@ -514,6 +514,8 @@ export function mountShareGallery(wall: HTMLElement) {
       if (!piece) throw Error("Artwork preview missing");
       // Use document-relative public links even while the gallery history
       // entry has the artwork's permanent URL.
+      // The full artwork page owns hydration of the private feedback panel.
+      piece.querySelector("[data-full-page-owner-feedback]")?.remove();
       content.replaceChildren(piece);
       mountArtworkActions(piece, request.signal);
       if (feedbackOpener || location.hash === "#artwork-feedback")

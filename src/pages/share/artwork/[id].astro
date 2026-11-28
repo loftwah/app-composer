@@ -24,7 +24,7 @@ for (const key of ['view', 'art', 'project', 'category', 'orientation', 'tag', '
   const value = Astro.url.searchParams.get(key);
   if (value && (key !== 'view' || value === 'liked')) filters.set(key, value.slice(0, 128));
 }
-const browseHref = filters.size ? `/share?${filters}#artwork-${artwork?.assetId ?? ''}` : '/share';
+const browseHref = '/share' + (filters.size ? `?${filters}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
 const feedbackRevision = artwork && Astro.locals.user?.role === 50 ? await artworkRevision(artwork) : null;
 const format = artwork?.previewUrl.split('.').pop()?.toLowerCase();
 const shareType = format === 'png' || format === 'webp' ? `image/${format}` : 'image/jpeg';
@@ -39,16 +39,18 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
     <a href={browseHref}><ArrowLeft size={16} aria-hidden="true" /> Browse artwork</a>
   </nav>
   {artwork ? (
-    <ShareArtworkDetail artwork={artwork} signedIn={Boolean(Astro.locals.user)} tags={tags} browseQuery={filters.toString()} />
+    <ShareArtworkDetail artwork={artwork} signedIn={Boolean(Astro.locals.user)} tags={tags} browseQuery={filters.toString()}>
+      <Fragment slot="owner-feedback">
+        {feedbackRevision && <OwnerFeedback client:load target={{type:"artwork",id:artwork.assetId,revision:feedbackRevision}}
+          label="Give feedback on this artwork" openAt="owner-artwork-feedback" />}
+      </Fragment>
+    </ShareArtworkDetail>
   ) : (
     <section class="artwork-state">
       <h1>{title}</h1>
       <p>{result.status === 404 ? 'This piece is no longer in the public catalogue or the link is incomplete.' : 'The catalogue did not respond. Reload this page to try again.'}</p>
     </section>
   )}
-  {artwork && feedbackRevision &&
-    <OwnerFeedback client:load target={{type:"artwork",id:artwork.assetId,revision:feedbackRevision}}
-      label="Give feedback on this artwork" />}
   <Fragment slot="page-share" />
 </Base>
 

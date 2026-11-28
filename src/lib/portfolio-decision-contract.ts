@@ -13,6 +13,8 @@ export const adminDecisions =
   "/_emdash/admin/plugins/composer-decisions/review";
 export const decisionPreview = (id: string) =>
   `/_emdash/api/decision-art/${id}`;
+export const designCaptureUrl = (digest: string) =>
+  decisionPreview(`capture-${digest}`);
 
 export const maxDecisionImageBytes = 512 * 1024;
 export const decisionImageTypes = [
@@ -87,6 +89,13 @@ export const saveDecision = z
       });
   });
 
+const designCapture = z
+  .object({
+    digest: z.string().regex(/^[a-f0-9]{64}$/),
+    alt: text(300),
+  })
+  .strict();
+
 const option = z
   .object({
     id,
@@ -96,6 +105,7 @@ const option = z
     pro: text(300),
     con: text(300),
     preview: z.enum(["press", "signal", "parts"]).optional(),
+    capture: designCapture.optional(),
   })
   .strict();
 const fields = {
@@ -112,6 +122,7 @@ export const newDecision = z
     tags: z.array(text(32)).max(5).optional(),
     followUpTo: id.optional(),
     allowAll: z.boolean().optional(),
+    baseline: id.optional(),
     requestId: z
       .uuid()
       .regex(/^[a-f0-9-]+$/)
@@ -119,7 +130,7 @@ export const newDecision = z
     options: z
       .array(option.omit({ preview: true }))
       .min(2)
-      .max(5),
+      .max(9),
     recommendation: z
       .object({
         choice: id,
@@ -131,6 +142,24 @@ export const newDecision = z
   .strict()
   .superRefine((input, ctx) => {
     const ids = new Set(input.options.map((option) => option.id));
+    const captureCount = input.options.filter(
+      (option) => option.capture,
+    ).length;
+    if (
+      input.baseline
+        ? input.options.length !== 9 ||
+          captureCount !== 9 ||
+          new Set(input.options.map((option) => option.capture?.digest))
+            .size !== 9 ||
+          !ids.has(input.baseline)
+        : captureCount > 0 || input.options.length > 5
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["options"],
+        message:
+          "A design review requires a baseline and eight distinct versioned captures.",
+      });
     if (
       ids.size !== input.options.length ||
       ids.has("all-of-the-above") ||
@@ -153,6 +182,7 @@ export type Decision = {
   tags?: string[];
   followUpTo?: string;
   allowAll?: boolean;
+  baseline?: string;
   interview?: string;
   subject?: { assetId: string; revision: string; thumbnailUrl?: string };
   project: string;

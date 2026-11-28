@@ -200,6 +200,66 @@ html[data-mode="dark"] .portfolio-decisions {
   border-radius: 0.35rem;
 }
 
+.decision-comparison {
+  margin-block: 1.5rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--review-line);
+}
+
+.decision-comparison h3 {
+  margin: 0 0 0.5rem;
+  font-weight: 730;
+}
+
+.decision-comparison-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  margin-block-end: 1rem;
+}
+
+.decision-comparison-picker select {
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.65rem;
+  color: inherit;
+  background: var(--review-panel);
+  border: 1px solid var(--review-line);
+  border-radius: 0.4rem;
+}
+
+.decision-comparison-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.9rem;
+}
+
+.decision-comparison-pair figure {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  margin: 0;
+}
+
+.decision-comparison-pair figcaption span {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--review-muted);
+}
+
+.decision-comparison-pair a,
+.decision-comparison-pair img {
+  display: block;
+  width: 100%;
+}
+
+.decision-comparison-pair img {
+  height: auto;
+  border: 1px solid var(--review-line);
+  border-radius: 0.4rem;
+}
+
 .decision-choice-tools {
   min-height: 0.55rem;
 }
