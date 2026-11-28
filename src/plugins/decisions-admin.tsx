@@ -5,6 +5,7 @@ import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   adminDecisions,
   decisionPreview,
+  designCaptureUrl,
   decisionImageTypes,
   decisionImageUrl,
   decisionMediaUrl,
@@ -12,6 +13,7 @@ import {
   decisionReactionLabels,
   maxDecisionImageBytes,
   specialDecisionChoices,
+  type Decision,
   type DecisionReaction,
   type DecisionDetail,
   type DecisionResponse,
@@ -98,6 +100,67 @@ const loadResearch = (
 const startArtwork = async (assetId: string, revision: string) =>
   (await call<{ decision: { id: string } }>("artwork", { assetId, revision }))
     .decision.id;
+
+function DesignComparison({ decision }: { decision: Decision }) {
+  const alternatives = decision.options.filter(
+    (option) => option.id !== decision.baseline,
+  );
+  const baseline = decision.options.find(
+    (option) => option.id === decision.baseline,
+  );
+  const recommended = alternatives.find(
+    (option) => option.id === decision.recommendation?.choice,
+  );
+  const [candidateId, setCandidateId] = useState(
+    recommended?.id ?? alternatives[0]?.id,
+  );
+  const candidate = alternatives.find((option) => option.id === candidateId);
+  if (!baseline?.capture || !candidate?.capture) return null;
+
+  return (
+    <section
+      className="decision-comparison"
+      aria-labelledby="decision-comparison-title"
+    >
+      <h3 id="decision-comparison-title">Compare designs</h3>
+      <label className="decision-comparison-picker">
+        Alternative
+        <select
+          value={candidateId}
+          onChange={(event) => setCandidateId(event.currentTarget.value)}
+        >
+          {alternatives.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="decision-comparison-pair">
+        {[baseline, candidate].map((option) => {
+          if (!option.capture) return null;
+          const url = designCaptureUrl(option.capture.digest);
+          return (
+            <figure key={option.id}>
+              <figcaption>
+                <strong>{option.title}</strong>
+                <span>{option.pitch}</span>
+              </figcaption>
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open ${option.title} capture at full size (new tab)`}
+              >
+                <img src={url} alt={option.capture.alt} />
+              </a>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 const readinessLabels = {
   ready: "Ready for your decision",
@@ -657,6 +720,9 @@ function DecisionForm({
         </p>
       )}
       <p className="decision-context">{decision.context}</p>
+      {decision.baseline && (
+        <DesignComparison key={detail.briefRevision} decision={decision} />
+      )}
       {detail.previousBrief && (
         <details className="decision-evidence">
           <summary>Feedback from the earlier question</summary>

@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import briefs from "../data/portfolio-decisions.json";
+import { shareDesignReview } from "../data/share-design-review";
 import evidence from "../data/portfolio-decision-results.json";
 import followups from "../data/portfolio-decision-followups.json";
 import followupEvidence from "../data/portfolio-decision-followup-results.json";
@@ -9,6 +10,7 @@ import {
   decisionRecommendationKey,
   decisionRecommendationLifetimeMs,
 } from "./decision-recommendation.ts";
+import { designReviewCapture } from "./design-review-captures";
 import { feedbackFollowUps, replacedDecisions } from "./decision-followups.ts";
 import { interpretDecision, reviewDecision } from "./decision-review.ts";
 import { policyQuestions, socialReview } from "./decision-intelligence.ts";
@@ -85,7 +87,7 @@ const scored: Decision[] = [
   };
 });
 
-const initial = [...feedbackFollowUps, ...scored];
+const initial = [shareDesignReview, ...feedbackFollowUps, ...scored];
 const seedBriefs = new Map(
   [...initial, ...interviewQuestions, ...policyQuestions].map((brief) => [
     brief.id,
@@ -130,6 +132,9 @@ async function briefRevision(decision: Decision) {
     decision.id,
     decision.subject?.revision,
     decision.followUpTo,
+    ...(decision.baseline
+      ? [decision.baseline, decision.options.map((option) => option.capture)]
+      : []),
   ];
   const hash = await crypto.subtle.digest(
     "SHA-256",
@@ -379,7 +384,7 @@ export async function listDecisions(
           : !response.selected.length
             ? "context"
             : "selected",
-        hasArtwork: options.some((option) => Boolean(option.preview)),
+        hasArtwork: options.some((option) => Boolean(option.preview || option.capture)),
       };
     }),
   );
@@ -574,6 +579,14 @@ export async function addDecision(
   input: z.infer<typeof newDecision>,
 ) {
   const { requestId, recommendation, ...brief } = input;
+  for (const option of brief.options) {
+    if (option.capture && !designReviewCapture(option.capture.digest))
+      throw new PluginRouteError(
+        "INVALID_DESIGN_CAPTURE",
+        "Use a capture from the reviewed design evidence.",
+        400,
+      );
+  }
   if (brief.followUpTo) {
     await getBrief(db, owner, brief.followUpTo);
     if (brief.followUpTo === `brief-${requestId}`)

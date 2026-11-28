@@ -59,10 +59,11 @@ function useFeedbackWrite() {
   return { write, busy, error };
 }
 
-export default function OwnerFeedback({ target, label, player }: {
+export default function OwnerFeedback({ target, label, player, openAt }: {
   target: FeedbackTarget;
   label: string;
   player?: string;
+  openAt?: string;
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -79,6 +80,10 @@ export default function OwnerFeedback({ target, label, player }: {
   const [loading, setLoading] = useState(false);
   const { write, busy, error } = useFeedbackWrite();
   const targetJson = JSON.stringify(target);
+
+  useEffect(() => {
+    if (openAt && window.location.hash === `#${openAt}`) setOpen(true);
+  }, [openAt]);
 
   useEffect(() => {
     if (!open) return;

@@ -868,3 +868,19 @@ p.gallery-piece-section a {
 .share-quick-reaction [aria-pressed="true"] svg { fill: currentColor; }
 .share-quick-reaction :is(button, a):hover { color: var(--color-foreground); }
 .share-quick-reaction [data-like-status]:not(:empty) { display: block; font-size: .78rem; overflow-wrap: anywhere; }
+
+
+.gallery-piece-reactions {
+  margin-block: 0.85rem 1rem;
+}
+
+.gallery-preview-owner-feedback {
+  display: none;
+}
+
+.gallery-lightbox .gallery-preview-owner-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+}

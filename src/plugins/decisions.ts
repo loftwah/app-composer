@@ -10,6 +10,7 @@ import { askAboutArtwork, decisionResearch } from "../lib/decision-research.ts";
 import {
   decisionPriorityFactors,
   decisionPreview,
+  designCaptureUrl,
   newDecision,
   readDecisions,
   saveDecision,
@@ -71,17 +72,14 @@ export function createPlugin(options: { adminEntry: string }) {
           return {
             ...detail,
             url: new URL(detail.url, request.url).href,
-            artwork: detail.decision.options.flatMap((option) =>
-              option.preview
-                ? [
-                    {
-                      option: option.id,
-                      url: new URL(decisionPreview(option.preview), request.url)
-                        .href,
-                    },
-                  ]
-                : [],
-            ),
+            artwork: detail.decision.options.flatMap((option) => {
+              const path = option.capture
+                ? designCaptureUrl(option.capture.digest)
+                : option.preview && decisionPreview(option.preview);
+              return path
+                ? [{ option: option.id, url: new URL(path, request.url).href }]
+                : [];
+            }),
           };
         },
       },
