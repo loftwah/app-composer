@@ -1,15 +1,69 @@
 ---
-import { ThumbsUp, ThumbsDown } from "@lucide/astro";
 import type { shareFilms } from "../lib/share-films.ts";
 interface Props { film: (typeof shareFilms)[number] }
 const { film } = Astro.props;
 ---
 <div class="film-votes" role="group" aria-label={`Feedback on ${film.title}`} data-feedback-film={film.id} data-feedback-revision={film.revision} data-feedback-title={film.title}>
-  <button class="secondary" type="button" data-film-vote="up" aria-label={`Thumbs up for ${film.title}`} aria-pressed="false" aria-haspopup="dialog" disabled><ThumbsUp size={17} aria-hidden="true" /></button>
-  <button class="secondary" type="button" data-film-vote="down" aria-label={`Thumbs down for ${film.title}`} aria-pressed="false" aria-haspopup="dialog" disabled><ThumbsDown size={17} aria-hidden="true" /></button>
+  {(["up", "down"] as const).map((direction) => (
+    <button class="secondary" type="button" data-film-vote={direction} aria-label={`Thumbs ${direction} for ${film.title}`} aria-pressed="false" aria-haspopup="dialog" disabled>
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+        <g transform={direction === "down" ? "translate(0 32) scale(1 -1)" : undefined}>
+          <path class="vote-hand" d="M9.5 13.5H12c1.7-2.2 2.6-4.7 2.9-7.1.1-1.1.9-1.9 1.9-1.9 1.9 0 3 1.4 2.8 3.5l-.5 4.6h5.1c2.3 0 3.8 1.8 3.4 4l-1.2 6.5c-.4 2.1-2.1 3.7-4.3 3.7H17c-2.3 0-4.2-1.5-7.5-2.4Z" />
+          <rect class="vote-cuff" x="3.7" y="12.5" width="6.7" height="13.2" rx="2" />
+          <path class="vote-cuff-line" d="M6.6 22.4h.9" />
+          <path class="vote-spark" d="M25.9 4.7v4.2m-2.1-2.1H28" />
+        </g>
+      </svg>
+    </button>
+  ))}
 </div>
 <style>
-  .film-votes { display:flex; gap:6px; margin:5px 0 0; }
-  .film-votes button { display:grid; place-items:center; width:44px; min-height:44px; padding:0; }
-  .film-votes button[aria-pressed="true"] { border-color:var(--color-accent); color:var(--color-accent); background:var(--color-field); }
+  .film-votes {
+    display: flex;
+    gap: 8px;
+    margin: 5px 0 0;
+  }
+  .film-votes button {
+    --vote-fill: #fc5b05;
+    --vote-ink: #17181b;
+    --vote-paper: #fff8ef;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--vote-paper);
+    color: var(--vote-ink);
+  }
+  .film-votes button[data-film-vote="down"] {
+    --vote-fill: #bba3ff;
+    --vote-paper: #f3eeff;
+  }
+  .film-votes button:not(:disabled):hover {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 -3px 0 var(--vote-fill);
+  }
+  .film-votes button[aria-pressed="true"] {
+    background: var(--vote-fill);
+    border: 2px solid var(--vote-ink);
+    box-shadow: 0 0 0 2px var(--vote-fill);
+  }
+  .film-votes button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+  .vote-hand, .vote-cuff, .vote-cuff-line, .vote-spark {
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .vote-hand { fill: var(--vote-fill); }
+  .vote-cuff { fill: var(--vote-paper); }
+  .vote-cuff-line, .vote-spark { fill: none; }
+  @media (forced-colors: active) {
+    .film-votes button[aria-pressed="true"] { border: 2px solid Highlight; }
+  }
 </style>
