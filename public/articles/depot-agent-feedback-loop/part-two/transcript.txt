@@ -1,0 +1,65 @@
+In my last video, I talked about how Depot is building infrastructure for software engineering in the age of AI.
+But what happens when we connect that infrastructure to the entire product development lifecycle?
+Let me show you what that could look like using four platforms.
+PostHog, T3 Code, Depot, and something I've been building myself called App Composer.
+App Composer is my platform for building and delivering applications using AI agents and Cloudflare's infrastructure.
+Imagine somebody visits App Composer on their phone.
+They find something they like, try to interact with it, get redirected to sign in, and never finish what they were doing.
+Unless somebody complains, we might never know.
+Enter PostHog.
+Product analytics helps us identify where users drop out.
+Session replay helps us investigate what happened.
+Error tracking helps us understand what might have gone wrong.
+We're no longer asking AI agents to randomly improve our application.
+We're giving them evidence.
+Now let's open T3 Code.
+An open-source interface for working with coding agents.
+One agent investigates the problem.
+Another implements a solution.
+Another develops a regression test.
+Supported agents can even access relevant PostHog insights through MCP.
+But now we've hit the same problem we talked about in the first video.
+Writing code isn't enough.
+How do we know it actually works?
+This is where Depot becomes incredibly powerful.
+Traditionally, we'd commit our changes, push them to GitHub, wait for CI, download dependencies, run our tests, discover something broke, and do the entire thing again.
+Now multiply that by every agent working on your codebase.
+That's an enormous amount of wasted time.
+With Depot CI, we can run workflows directly against our local working directory.
+Before we've even committed anything.
+Depot takes our local changes and applies them inside the CI environment.
+Our agents can run real workflows against the code they're actively developing, execute targeted jobs, examine logs, investigate failures, and iterate.
+With optimised compute, shared caching, and custom execution images, we can avoid repeating expensive setup work unnecessarily.
+This fundamentally changes the relationship between an AI agent and CI.
+CI is no longer just something that happens after you've written the code.
+It becomes a tool the agent can use while it's writing the code.
+And with Depot's Managed Agents and Sandboxes, we can take that idea beyond our own computers.
+Imagine multiple agents operating in isolated environments with access to shared infrastructure and rapid feedback.
+We're moving beyond the limitations of a single developer working on a single laptop.
+Once our App Composer change has passed validation, we can review it, merge it, and deploy it to Cloudflare.
+But we're still not finished.
+Using PostHog feature flags, we can progressively introduce the change.
+We measure whether more people successfully complete the interaction.
+We watch for errors.
+We compare the outcomes.
+If something goes wrong, we can disable the flagged behaviour without waiting for another deployment.
+We've connected product intelligence, AI-assisted engineering, infrastructure and software delivery into a continuous feedback loop.
+PostHog helps us understand what needs improving.
+T3 Code gives us a place to coordinate the agents doing the work.
+Depot gives those agents the infrastructure to establish whether their work actually works.
+And App Composer brings it together into something people can use.
+Here's a particularly cool detail.
+PostHog themselves use Depot.
+According to Depot's published case study, they reduced their Docker build times from two and a half hours to less than three minutes.
+That's a 55-fold improvement.
+The foundations for this future are already here.
+And I think this is where software engineering is heading.
+Not towards generating as much code as possible.
+Towards continuously identifying problems, implementing solutions, validating changes, and measuring real outcomes.
+The faster we complete that loop, the faster we can make genuinely better software.
+And that's why I think Depot is going to be such an important platform in 2026 and beyond.
+Intelligence is becoming increasingly abundant.
+Execution is becoming increasingly important.
+Build at machine speed.
+Ship with confidence.
+depot.dev
