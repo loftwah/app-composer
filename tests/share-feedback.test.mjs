@@ -16,7 +16,7 @@ const make = (payload, requestOrigin = origin) => new Request(origin + "/api/sha
 } : undefined);
 
 test("film feedback is private, optionally reasoned, editable and scoped to the asset revision", async () => {
-  const db = sqliteD1({ schema: migration("0040_share_feedback.sql") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql")].join("\n") });
   const owner = "owner-a";
   const call = (payload, auth = owner, site = origin) => handleShareFeedback(make(payload, site), auth, db);
   try {

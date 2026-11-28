@@ -1,4 +1,8 @@
 ---
+import { env } from 'cloudflare:workers';
+import type { D1Database } from '@cloudflare/workers-types';
+import { readArtworkLikes } from '../lib/share-feedback.ts';
+import ShareQuickLike from './ShareQuickLike.astro';
 import { ArrowUpRight, Copy, Download, Maximize2, Package, Share2 } from '@lucide/astro';
 import { currentShareURL } from '../../public/brand/page-share-url.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
@@ -12,13 +16,21 @@ import '../styles/share-gallery.css';
 interface Props { artwork: CatalogueArtwork; signedIn: boolean; tags: string[]; browseQuery: string; }
 const { artwork, signedIn, tags, browseQuery } = Astro.props;
 const path = `/share/artwork/${artwork.assetId}`;
-const feedbackSignIn = '/_emdash/admin/login?' + new URLSearchParams({ redirect: browseQuery ? path + '?' + browseQuery : path });
+const signInAt = (id: string) => '/_emdash/admin/login?' + new URLSearchParams({
+  redirect: path + (browseQuery ? '?' + browseQuery : '') + '#' + id,
+});
+const feedbackSignIn = signInAt('artwork-feedback');
 const canonical = publicPageCanonical(path).href;
 const [revision, shareUrl] = await Promise.all([
   artworkRevision(artwork),
   currentShareURL(canonical, artwork.title.includes('App Composer') ? artwork.title : `${artwork.title} · App Composer`, artwork.alt, artwork.previewUrl),
 ]);
-const assessment = await socialReview(artwork.assetId, revision, artwork.thumbnailUrl, artwork);
+const db = (env as unknown as {DB?: D1Database}).DB;
+const person = Astro.locals.user;
+const [assessment, likes] = await Promise.all([
+  socialReview(artwork.assetId, revision, artwork.thumbnailUrl, artwork),
+  person ? readArtworkLikes(person.id, db).catch(() => null) : null,
+]);
 const postText = artworkPostText(artwork, canonical);
 const files = artworkFiles(artwork);
 const primary = files[0].url;
@@ -76,6 +88,8 @@ const packageData = JSON.stringify({
         </>
       ) : <p>Clef has no saved review that matches this artwork revision and thumbnail.</p>}
     </details>
+    <ShareQuickLike id={artwork.assetId} title={artwork.title} revision={signedIn ? revision : undefined}
+      liked={likes?.get(artwork.assetId) === revision} anchor="artwork-quick-like" signIn={signInAt("artwork-quick-like")} />
     {signedIn ? (
       <details id="artwork-feedback" class="gallery-piece-section gallery-feedback" data-artwork-review open>
         <summary>Private feedback</summary>
@@ -97,7 +111,7 @@ const packageData = JSON.stringify({
         </form>
       </details>
     ) : (
-      <div class="gallery-account gallery-feedback"><span>Private feedback is for invited collaborators.</span> <a href={feedbackSignIn}>Invited sign-in</a></div>
+      <div id="artwork-feedback" class="gallery-account gallery-feedback"><span>Private feedback is for invited collaborators.</span> <a href={feedbackSignIn}>Invited sign-in</a></div>
     )}
     <div class="gallery-piece-actions">
       <button class="secondary" type="button" data-gallery-package={packageData} hidden><Package size={16} aria-hidden="true" /> Download post package (ZIP)</button>

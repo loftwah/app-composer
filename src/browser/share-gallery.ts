@@ -3,12 +3,15 @@ import { buildArtworkPackage, readArtworkPackageBytes, type ArtworkPackageInput 
 
 import { mountArtworkImageActions } from "./share-artwork-image.ts";
 
+import { mountShareQuickLike, renderQuickLike } from "./share-quick-like.ts";
+
 const feedbackApi = "/api/share-feedback";
 
 type PackageData = Omit<ArtworkPackageInput, "bytes"> & { download: string };
 
 export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
   mountArtworkImageActions(piece, signal);
+  mountShareQuickLike(piece, signal);
   const copyStatus = piece.querySelector<HTMLElement>("[data-gallery-copy-status]");
   const linkFallback = piece.querySelector<HTMLInputElement>(
     "[data-gallery-copy-fallback]",
@@ -243,6 +246,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
       loaded = true;
       retry.hidden = true;
       show(result.item);
+      renderQuickLike(identity.assetId, identity.revision, Boolean(result.liked ?? result.item?.liked));
       status.textContent =
         action === "save"
           ? "Private feedback saved."
@@ -329,6 +333,7 @@ function mountMasonry(grid: HTMLElement) {
 export function mountShareGallery(wall: HTMLElement) {
   const grid = wall.querySelector<HTMLElement>("[data-artwork-grid]");
   if (!grid) return;
+  mountShareQuickLike(grid);
   const dialog = wall.querySelector<HTMLDialogElement>(
     "[data-gallery-dialog]",
   )!;

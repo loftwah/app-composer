@@ -17,7 +17,8 @@ const save = z.strictObject({
   note: z.string().trim().max(1000),
 });
 const remove = z.strictObject({ ...key, action: z.literal("remove") });
-const mutation = z.discriminatedUnion("action", [save, remove]);
+const quick = z.strictObject({ ...key, action: z.literal("quick-like"), liked: z.boolean() });
+const mutation = z.discriminatedUnion("action", [save, remove, quick]);
 const maxBody = 8192;
 
 async function readMutation(request: Request) {
@@ -53,26 +54,31 @@ export interface ShareFeedback {
   reasons: string[];
   note: string;
   updatedAt: string;
+  liked: boolean;
 }
-type StoredFeedback = Omit<ShareFeedback, "reasons"> & { reasons: string };
+type StoredFeedback = Omit<ShareFeedback, "reasons" | "liked"> & { reasons: string; liked: number; quickOnly: number };
 const fields = `asset_id AS assetId, asset_revision AS revision, asset_title AS title,
-  asset_url AS href, vote, reasons, note, updated_at AS updatedAt`;
-const decode = (row: StoredFeedback): ShareFeedback => ({
-  ...row, reasons: JSON.parse(row.reasons) as string[],
+  asset_url AS href, vote, reasons, note, updated_at AS updatedAt, COALESCE(quick_like,vote='up') AS liked, quick_only AS quickOnly`;
+const decode = ({ quickOnly: _quickOnly, ...row }: StoredFeedback): ShareFeedback => ({
+  ...row, liked: Boolean(row.liked), reasons: JSON.parse(row.reasons) as string[],
 });
 const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "private, no-store", Vary: "Cookie" } });
 
-export async function readLikedArtworkIds(actorId: string, db?: D1Database) {
+export async function readArtworkLikes(actorId: string, db?: D1Database) {
   if (!db) throw new Error("Feedback unavailable");
-  const { results } = await db.prepare(`SELECT asset_id AS assetId FROM (
-    SELECT asset_id, vote, ROW_NUMBER() OVER (
-      PARTITION BY asset_id ORDER BY updated_at DESC, vote ASC, asset_revision
+  const { results } = await db.prepare(`SELECT asset_id AS assetId, asset_revision AS revision FROM (
+    SELECT asset_id, asset_revision, COALESCE(quick_like,vote='up') AS liked, ROW_NUMBER() OVER (
+      PARTITION BY asset_id ORDER BY julianday(updated_at) DESC, vote ASC, asset_revision
     ) AS latest
     FROM composer_share_feedback
     WHERE actor_id=? AND asset_url LIKE '/share/artwork/%'
-  ) WHERE latest=1 AND vote='up'`).bind(actorId).all<{assetId: string}>();
-  return new Set(results.map(({ assetId }) => assetId));
+  ) WHERE latest=1 AND liked=1`).bind(actorId).all<{assetId: string; revision: string}>();
+  return new Map(results.map(({ assetId, revision }) => [assetId, revision]));
+}
+
+export async function readLikedArtworkIds(actorId: string, db?: D1Database) {
+  return new Set((await readArtworkLikes(actorId, db)).keys());
 }
 
 export async function handleShareFeedback(request: Request, actorId: string | undefined, db: D1Database | undefined, resolveArtwork = publicShareArtwork) {
@@ -87,10 +93,10 @@ export async function handleShareFeedback(request: Request, actorId: string | un
         const row = await db.prepare(`SELECT ${fields} FROM composer_share_feedback
           WHERE actor_id=? AND asset_id=? AND asset_revision=?`)
           .bind(actorId, input.data.assetId, input.data.revision).first<StoredFeedback>();
-        return reply({ item: row ? decode(row) : null });
+        return reply({ item: row && !row.quickOnly ? decode(row) : null, liked: Boolean(row?.liked) });
       }
       const { results } = await db.prepare(`SELECT ${fields} FROM composer_share_feedback
-        WHERE actor_id=? AND asset_url NOT LIKE '/share/artwork/%' ORDER BY updated_at DESC, asset_id, asset_revision LIMIT 100`).bind(actorId).all<StoredFeedback>();
+        WHERE actor_id=? AND quick_only=0 AND asset_url NOT LIKE '/share/artwork/%' ORDER BY updated_at DESC, asset_id, asset_revision LIMIT 100`).bind(actorId).all<StoredFeedback>();
       return reply({ items: results.map(decode) });
     } catch {
       return reply({ error: "Your feedback could not be loaded. Try again." }, 503);
@@ -124,13 +130,29 @@ export async function handleShareFeedback(request: Request, actorId: string | un
         return reply({ error: "That artwork version changed. Reopen it to review the current piece." }, 409);
       asset = { title: result.artwork.title, href: `/share/artwork/${result.artwork.assetId}` };
     }
+    if (input.action === "quick-like") {
+      if (!input.liked) {
+        await db.prepare(`UPDATE composer_share_feedback SET quick_like=0,
+          updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+          WHERE actor_id=? AND asset_id=? AND asset_revision=?`)
+          .bind(actorId, input.assetId, input.revision).run();
+      } else {
+        await db.prepare(`INSERT INTO composer_share_feedback
+          (actor_id,asset_id,asset_revision,asset_title,asset_url,vote,reasons,note,quick_like,quick_only,updated_at)
+          VALUES (?,?,?,?,?,'up','[]','',1,1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+          ON CONFLICT(actor_id,asset_id,asset_revision) DO UPDATE SET
+          quick_like=1,updated_at=excluded.updated_at`)
+          .bind(actorId, input.assetId, input.revision, asset.title, asset.href).run();
+      }
+      return reply({ liked: input.liked });
+    }
     const suggested: readonly string[] = (film ? filmFeedbackReasons : artworkReasons)[input.vote];
     if (input.reasons.some((reason) => !suggested.includes(reason)))
       return reply({ error: "Choose reasons from the suggestions or add a note." }, 400);
     const row = await db.prepare(`INSERT INTO composer_share_feedback
       (actor_id,asset_id,asset_revision,asset_title,asset_url,vote,reasons,note)
       VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(actor_id,asset_id,asset_revision) DO UPDATE SET
-      vote=excluded.vote,reasons=excluded.reasons,note=excluded.note,updated_at=CURRENT_TIMESTAMP
+      vote=excluded.vote,reasons=excluded.reasons,note=excluded.note,quick_like=NULL,quick_only=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       RETURNING ${fields}`)
       .bind(actorId, input.assetId, input.revision, asset.title, asset.href, input.vote, JSON.stringify([...new Set(input.reasons)]), input.note)
       .first<StoredFeedback>();

@@ -323,7 +323,7 @@
   color: var(--color-foreground);
 }
 
-.gallery-tile > .gallery-tile-feedback {
+.gallery-tile-reactions .gallery-tile-feedback {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
@@ -334,7 +334,7 @@
   color: var(--color-accent);
 }
 
-.gallery-tile-feedback:hover { text-decoration: underline; }
+.gallery-tile-feedback:hover { color: var(--color-foreground); }
 
 .gallery-tile > a:is(:hover, :focus-visible) :is(h2, .gallery-caption svg) {
   color: var(--color-accent);
@@ -844,3 +844,27 @@ p.gallery-piece-section a {
   margin: .85rem 0 0;
   max-inline-size: 65ch;
 }
+
+.gallery-tile-reactions {
+  display: flex;
+  align-items: start;
+  gap: .25rem 1rem;
+  flex-wrap: wrap;
+}
+.share-quick-reaction :is(button, a) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .4rem;
+  background: transparent;
+  color: var(--color-accent);
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.share-quick-reaction [aria-pressed="true"] svg { fill: currentColor; }
+.share-quick-reaction :is(button, a):hover { color: var(--color-foreground); }
+.share-quick-reaction [data-like-status]:not(:empty) { display: block; font-size: .78rem; overflow-wrap: anywhere; }

@@ -259,3 +259,13 @@
     padding: 8px;
   }
 }
+
+.site-header .site-account {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  white-space: nowrap;
+  padding-inline: .35rem;
+  font-size: .8rem;
+  font-weight: 650;
+}

@@ -268,7 +268,7 @@ async function feedback(
       .prepare(
         `SELECT asset_id AS id, asset_revision AS revision, asset_title AS title, asset_url AS href,
       vote, reasons, note, updated_at AS updatedAt FROM composer_share_feedback
-      WHERE actor_id=? ORDER BY updated_at DESC, asset_id, asset_revision`,
+      WHERE actor_id=? AND (quick_only=0 OR quick_like=1) ORDER BY updated_at DESC, asset_id, asset_revision`,
       )
       .bind(owner)
       .all<{
