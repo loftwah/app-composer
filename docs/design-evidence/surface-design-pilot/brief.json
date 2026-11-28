@@ -1,0 +1,114 @@
+{
+  "schema": "composer.surface-design-brief/1",
+  "status": "provisional-prototypes-awaiting-content-and-visual-review",
+  "id": "share-artwork-feedback",
+  "project": "App Composer Share",
+  "purpose": "Inspect artwork, understand its source and reuse, leave a quick private reaction or useful note, and return to the same browsing context.",
+  "why": "The owner reported that account state and feedback are not clear while looking at Share work.",
+  "owner": {
+    "repository": "loftwah/app-composer",
+    "component": "src/components/ShareArtworkDetail.astro",
+    "data": "src/lib/share-feedback.ts",
+    "productIssue": "https://github.com/loftwah/app-composer/issues/477",
+    "implementationIssue": "https://github.com/loftwah/app-composer/issues/1459",
+    "comparisonIssue": "https://github.com/loftwah/app-composer/issues/1463"
+  },
+  "source": {
+    "baseline": "not-captured",
+    "prototype": "share-feedback.html",
+    "prototypeSha256": "5abd46b01249bf0a04fd2a82f9f2036544fb6e56a96d49658dc74f390f8e9bd3",
+    "artwork": "composer-workshop-01-manifesto",
+    "artworkSha256": "c6564804dcee3f6cbf7a66c77e09511947234da85c63207d96fcd143e4a7e2db"
+  },
+  "disposition": {
+    "proposed": "improve",
+    "why": "Existing artwork browsing and reaction storage serve a real task; identity and interaction presentation need improvement.",
+    "clef": "not-run",
+    "ownerAcceptance": "not-requested-or-claimed"
+  },
+  "contentExplanation": "Lead with the actual artwork, title/project and clear account state. Keep immediate up/down feedback and optional notes alongside it; show saved or failed state. Secondary source, download/reuse and owner work belong near the work without replacing it. A like is distinct from approval, publication and owner satisfaction.",
+  "essential": [
+    "artwork",
+    "title and project",
+    "accurate account state",
+    "up/down reaction",
+    "optional note",
+    "saved/failed state",
+    "return to collection context"
+  ],
+  "secondary": [
+    "source and credits",
+    "reuse/download",
+    "existing evaluation evidence",
+    "authorised improvement thread"
+  ],
+  "contentAlternatives": [
+    "Persistent reaction strip on the item",
+    "Artwork-led stage with compact action dock",
+    "Dedicated inspector alongside artwork",
+    "Context-preserving side panel or expansion"
+  ],
+  "contentAssessment": {
+    "status": "not-run",
+    "next": "Run bounded purpose/content questions with actual source and owner report; revise the provisional designs if the brief changes."
+  },
+  "coverage": {
+    "designs": 8,
+    "requiredCandidates": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "roles": [
+      "guest",
+      "collaborator",
+      "admin"
+    ],
+    "prototypeStates": [
+      "ready",
+      "liked",
+      "error",
+      "expired",
+      "empty"
+    ],
+    "captures": 0,
+    "liveVerified": false
+  },
+  "candidateConcepts": {
+    "A": "Gallery with reaction strips",
+    "B": "Immersive artwork stage",
+    "C": "Studio inspector",
+    "D": "Editorial project page",
+    "E": "Contextual side panel",
+    "F": "Browsing workbench",
+    "G": "Expand-in-place collection",
+    "H": "Sequential lookbook"
+  },
+  "evaluation": {
+    "status": "not-run",
+    "actualBaselineRequired": true,
+    "actualRenderedCandidatesRequired": true,
+    "shortlist": null,
+    "winner": null
+  },
+  "implementation": {
+    "status": "not-started",
+    "issue": "https://github.com/loftwah/app-composer/issues/1459"
+  },
+  "blockers": [
+    "Actual rendering unavailable in local execution environment; connected browser rejected data URL preview.",
+    "Existing authorised Cloudflare runner required for genuine Clef inference."
+  ],
+  "evidence": [
+    "https://github.com/loftwah/app-composer/issues/1459",
+    "https://github.com/loftwah/app-composer/issues/1432",
+    "https://github.com/loftwah/app-composer/issues/1125",
+    "https://github.com/loftwah/app-composer/blob/main/docs/design-evidence/20261128/README.md"
+  ]
+}
+

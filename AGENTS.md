@@ -4,6 +4,10 @@
 
 Apply [the ambitious outcomes guidance](docs/ambitious-outcomes.md) when planning, delegating or executing an authorised task. Establish the intended user result, use relevant raw evidence and professional methods, and choose the concrete tools or disciplines that improve it. Supply ordinary missing work and carry the result through the existing delivery route. Preserve the task boundary, BYO agents, two active implementation units, the routine 120-second budget and proportionate independent verification. [#426](https://github.com/loftwah/app-composer/issues/426) owns observed adoption; recording this guidance alone does not prove the product outcome.
 
+## Every surface design programme
+
+Apply [the portfolio surface design programme](docs/portfolio-surface-design.md) when selecting or executing design work. Every view, material control and applicable state across the portfolio needs a purpose, owner and explicit disposition; retained design units receive eight meaningful alternatives, Clef content and actual-image comparisons, and implementation through the owning project. Keep current baselines, project identity, rejected candidates, uncertainty and owner feedback. [#1125](https://github.com/loftwah/app-composer/issues/1125) owns coverage; [#1463](https://github.com/loftwah/app-composer/issues/1463) owns the missing comparison integration. This is a staged delivery programme, not a new gate for unrelated changes. Preserve the two active units, routine 120-second target, existing access/spend boundaries and separate evidence for model preference, live delivery and owner satisfaction.
+
 ## Product work first — owner direction, 6 November 2026
 
 Deliver the requested useful product outcome. Testing, review and release evidence support that work; they are not separate campaigns or reasons to defer it. Choose checks for the actual change and its risks, run them once at the appropriate point, and continue through integration and the authorised production release. Do not expand a task into an audit, test-recovery project or qualification programme without a concrete defect or an explicit request.

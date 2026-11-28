@@ -1,0 +1,173 @@
+# Portfolio surface design
+
+Owner direction: **2026/11/28 Australia/Melbourne (AEDT, UTC+11) / 2026/11/28 UTC**.
+
+Every view and everything an owner or user can see or touch across App Composer and the portfolio is in scope. The delivery programme is [#1125](https://github.com/loftwah/app-composer/issues/1125); [#1463](https://github.com/loftwah/app-composer/issues/1463) owns the missing eight-candidate comparison integration. Existing [surface inventory #605](https://github.com/loftwah/app-composer/issues/605#issuecomment-6969416736), [purpose/journey worklist #623](https://github.com/loftwah/app-composer/issues/623#issuecomment-6969442045) and [portfolio ownership #600](https://github.com/loftwah/app-composer/issues/600) remain authoritative.
+
+## Intended result
+
+For every actual surface, explain why it exists, who uses it, what belongs in it and why, what owns it, and whether it should be kept, improved, combined, moved or retired. Use Clef to assess evidence-backed content alternatives. Generate eight materially different designs, compare their actual renders with Clef, implement the best supported direction through the owning project and retain actual results and feedback.
+
+A justified decision to retain an existing view can be a good result. A picture, a model preference, an implemented release and owner satisfaction are separate facts. This is an ongoing delivery programme; it is not a new prerequisite for every unrelated product fix.
+
+## Coverage and ownership
+
+The [source census](design-evidence/surface-design-pilot/source-census.json) is a versioned seed, not an exhaustive live audit. At source `bfe978f03b10185349577f4c30060800c224fd0b`, it records 119 Astro page templates, 21 Composer admin page registrations, two additional app panels, 19 candidate project repositories and four historical dispositions. Dynamic route instances, native EmDash pages, components, states, standalone apps and native desktop experiences still require inspection. The earlier #605 census had 90 templates; the older imported portfolio snapshot omits Prints Desktop.
+
+Current project coverage includes App Composer and its Share/admin/tools, Media Studio, Prints Desktop, Paperwork, Launch Kit, LDraw, Link Check, Here / there, Linkarooie, Hello World, Carry / forward, Bubbles, Fighter, SHOALSHOT, Protocol 11, MAX, LoftwahFM, Foilbury and Liferaft. Source/catalogue membership is not a fresh claim about live health.
+
+Woodhouse remains historical; Pirates is paused; Plans With You and Asset Hunter are retired in the existing records. Their visible surfaces and disposition remain explicit. Do not silently relaunch a frozen product or remove data based on a model judgement.
+
+Inventory all relevant:
+
+- Pages, native windows, workspaces, editors, gameplay, onboarding and administration.
+- Navigation, menus, tabs, panels, dialogs, forms, tables, charts, media players, cards, tooltips and material controls.
+- Role and sign-in differences, empty/loading/error/denied/success/recovery/offline states.
+- Desktop, phone and applicable native-platform treatments.
+- Embeds, downloads, share previews, outputs and the transitions between views.
+
+Each surface record needs a stable ID, source revision, real route/native entry point, parent and consumers, user/role/job, entry/exit, purpose, product/repository/component/data owner, implementation owner, data or capability source, current evidence, disposition/reason and status. Unknown or inaccessible records stay visible. Distinguish enumerated, explained, rendered, evaluated, selected, implemented, live-verified and owner-feedback coverage.
+
+## Explain before generating
+
+A reasoning agent writes a brief from the actual code, screenshots, tasks, user reports and retained preferences. It explains what can be in the view, what should be there, why the view exists, which real action it supports, what owns the data/implementation, where responsibilities overlap and what is unsupported.
+
+Give Clef bounded questions with the same evidence. Ask whether a distinct user job is justified, what content is essential, what belongs elsewhere, what could combine, and what needs more evidence. Keep `insufficient evidence` available. Lack of usage or an empty dataset is not proof that a recovery, security or accessibility surface is obsolete. Recommendations to retire a view must identify affected routes, links, workflows and data before any implementation.
+
+Retain the source, content alternatives, questions, model/version, result, uncertainty and the reasoning agent's explanation. Clef's probabilities are model judgements. They are not measured user success or permission to remove a capability.
+
+## Eight alternatives and a separate baseline
+
+Eight alternatives must represent different information hierarchy, layout, interaction, composition or character. Eight colour swaps are one premise. Use the same factual content, supported functionality, actual artwork, task and constraints across alternatives. Preserve accepted product identity and owner preferences.
+
+Each candidate includes its required responsive/platform treatment and material states. Shared components can reuse their eight alternatives with explicit mappings and fit checks in every consuming view. This avoids duplicating identical generation work while preserving complete coverage.
+
+Use existing Stitch projects/exports when useful and available, implementation-native HTML/component prototypes where appropriate, and image generation for original raster artwork when that is the design need. Preserve editable originals, prompts, references, methods, rendered captures, rejected work and costs. Stitch quota is not a reason to stop all useful design work or create duplicate accounts.
+
+Judge neighbouring views together. A locally attractive design that breaks navigation, loses context or makes the product feel inconsistent is not a successful selection.
+
+The [previous design review](design-evidence/20261128/README.md) records the material failure to avoid: better action findability came with less artwork and character, and the owner considered the overall result a regression. Task clarity and creative quality both need evidence. Follow [visual direction](visual-direction.md#portfolio-design-bar) and preserve each game's or application's own identity.
+
+## Prepare real evidence for Clef
+
+The no-dependency planner reuses the existing evaluator rather than introducing a new service:
+
+```sh
+node scripts/prepare-surface-design-review.mjs prepare manifest.json output/design-review
+node scripts/prepare-surface-design-review.mjs verify manifest.json output/design-review/plan.json
+```
+
+The input schema is `composer.surface-design/1`:
+
+```json
+{
+  "schema": "composer.surface-design/1",
+  "id": "share-artwork-feedback",
+  "project": "App Composer Share",
+  "purpose": "Inspect artwork and leave a reaction without losing browsing context.",
+  "revision": "exact-source-revision",
+  "identity": "Use the existing Composer identity and preserve artwork prominence.",
+  "contentExplanation": "Artwork, identity, immediate reaction and optional detail support the task.",
+  "owner": {
+    "repository": "loftwah/app-composer",
+    "component": "src/components/ShareArtworkDetail.astro"
+  },
+  "evidence": ["Public-safe source or issue reference"],
+  "contentAlternatives": ["Explain alternative content arrangements"],
+  "states": [{
+    "id": "guest-phone",
+    "role": "guest",
+    "task": "Find how to react to the current artwork.",
+    "description": "Signed out, with contextual sign-in visible.",
+    "width": 390,
+    "height": 844
+  }],
+  "baseline": {
+    "id": "current",
+    "concept": "Existing view",
+    "revision": "exact-baseline-revision",
+    "images": {
+      "guest-phone": {
+        "path": "captures/current-guest-phone.png",
+        "sha256": "actual-64-character-sha256"
+      }
+    }
+  },
+  "candidates": [{
+    "id": "a",
+    "concept": "Describe a materially different layout hypothesis",
+    "revision": "exact-candidate-revision",
+    "images": {
+      "guest-phone": {
+        "path": "captures/a-guest-phone.png",
+        "sha256": "actual-64-character-sha256"
+      }
+    }
+  }]
+}
+```
+
+The example is schematic. Supply **exactly eight** candidates, a separate actual baseline, and an actual PNG/hash for every declared state in every candidate. Image dimensions must match the recorded viewport. Do not use fictional fixtures or a reconstructed design as a production baseline.
+
+The planner checks PNG structure, chunk integrity, dimensions, size and exact supplied hashes. It requires distinct candidate concepts and image files; those checks do not prove creative diversity. It writes only a new output directory and preserves existing runs.
+
+Outputs:
+
+| File | Purpose |
+| --- | --- |
+| `plan.json` | Input revision/hash, capture hashes and neutral option-to-candidate mapping |
+| `methods.json` | Text-only purpose and content questions |
+| `<state-id>/visual.json` | Three image groups: baseline + 3, baseline + 3, baseline + 2 |
+
+`verify` rechecks the source, captures, receipt integrity and generated method/visual manifests. It detects edited mappings or reordered image inputs; it does not certify a future provider response.
+
+[Clef-flash's current official input contract](https://developers.cloudflare.com/workers-ai/models/clef-flash/) permits at most four embedded images per request, with documented size limits. The planner enforces four images, 4 MiB per image, 16 megapixels per image and 8 MiB combined decoded bytes. Keep screenshots readable. Do not compress eight full pages into an unreadable collage to bypass the limit.
+
+On an already authorised runner with the existing Cloudflare credentials, use the current evaluator:
+
+```sh
+node --env-file=.env scripts/evaluate-decision-research.mjs --methods output/design-review/methods.json
+node --env-file=.env scripts/evaluate-decision-research.mjs --visual output/design-review/guest-phone/visual.json
+```
+
+Use the runtime's established secret injection if it does not use `.env`; never copy credentials into source or issue evidence. Each state uses its own directory, preserving the existing evaluator's output filenames. Record actual calls/tokens/cost and failures under the current budget. Preparation itself performs **zero provider calls**.
+
+The first implementation slice prepares bounded review input. It does not yet orchestrate a global shortlist, persist the full comparison in native Decisions, invoke a model, publish assets or deploy UI. Those gaps remain in #1463.
+
+## Interpret the results and implement
+
+Keep criterion-level task clarity, content sufficiency, character/artwork, continuity and feasible implementation separate. Use neutral IDs, the same inputs/viewports and a repeated baseline. Examine close finalists together, reversing order where that can resolve bias; preserve ties, disagreement and `none improves baseline`. Results from separate batches do not establish a globally calibrated ranking.
+
+Keep all eight originals inspectable alongside any shortlist. The current Decisions creation contract accepts at most five options and fixed preview keys; #1463 extends this through #1432. A transparent linked shortlist is an interim option, not evidence that an eight-way native review already works.
+
+A screenshot cannot prove authentication, keyboard access, persistence, focus return or recovery. Implement the selected direction in the owning codebase, exercise the affected journey and compare the actual result with the mockup. Record adaptations explicitly.
+
+Link surface → brief/content assessment → candidates → Clef results → decision → issue/PR → deployed or packaged result → owner response. Use existing Decisions, Inbox, Share evidence and MCP, preserving permissions and revision checks. Private project information and owner feedback stay private. A positive reaction need not create an issue; actionable dissatisfaction can become or continue an owner incident.
+
+## First proof: Share artwork and feedback
+
+[#1459](https://github.com/loftwah/app-composer/issues/1459) owns the immediate problem: account state and feedback are not obvious while browsing. The [eight-variant prototype](design-evidence/surface-design-pilot/share-feedback.html) explores the same artwork and existing up/down/note capabilities across:
+
+| Candidate | Hypothesis |
+| --- | --- |
+| A | Gallery and detail use a consistent visible reaction strip |
+| B | An immersive artwork stage keeps immediate feedback in a compact dock |
+| C | A large artwork view and studio inspector separate inspection from action |
+| D | An editorial layout explains the project and places feedback near the title |
+| E | A contextual panel preserves the collection behind the selected item |
+| F | A workbench supports rapid review with a thumbnail rail |
+| G | An expanded item keeps the viewer in the collection |
+| H | A sequential lookbook provides a clear review rhythm |
+
+The HTML is a prototype. Its role and save states are simulated and make no account or feedback writes. It is not a ninth production baseline, a selected winner, a Clef result or a production fix. Preserve these labels in any capture.
+
+Prove a real baseline and the same state/content before inference. Actual implementation must show identity accurately, make reaction/note accessible, preserve gallery context, save/reopen/change permitted test feedback and handle the relevant failure states. Keep #1459 open until the owner explicitly reports satisfaction.
+
+## Delivery and upkeep
+
+At most two implementation units are active. Routine work retains the **120-second first-edit-to-verified-destination target**, with proportionate checks and a recorded cause/next step on overrun. Larger design exploration has its own scope and budget; it does not inflate every routine release.
+
+Repository-only tooling/documentation finishes on main with focused checks; do not redeploy unchanged runtime code. Product changes require the owning project's real deployed/packaged proof. Do not describe an unrun model assessment, a generated mockup or an issue update as a completed redesign.
+
+Add new or changed surfaces to the existing inventory and maintenance process. Track coverage, useful improvements, regressions, retained preferences and actual usage. Use existing entitlements and bounded batches; do not assume the owner's unrelated training budget authorises this programme's spending.
+
