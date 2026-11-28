@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import AfterlightWall from '../components/AfterlightWall.astro';
 import PrintsFirstSteps from '../components/PrintsFirstSteps.astro';
 import PrintsArchive from '../components/PrintsArchive.astro';
-import { isPrintsHost, printsOrigin, printsPreviewVersion as version, printsShare, printsShareAlt, printsWorkshopShareFolder, printsDownloadShareFolder, printsWorkflowShareFolder, printsPosterStudy } from '../lib/prints-site.mjs';
+import { isPrintsHost, printsOrigin, printsPreviewVersion as version, printsMacPreviewVersion as macVersion, printsShare, printsShareAlt, printsWorkshopShareFolder, printsDownloadShareFolder, printsWorkflowShareFolder, printsPosterStudy } from '../lib/prints-site.mjs';
 import { builds } from '../lib/prints-downloads.mjs';
 import PrintsWalkthrough from '../components/PrintsWalkthrough.astro';
 import { printsCurrentMedia, printsCurrentVideo } from '../lib/prints-video.mjs';
@@ -11,7 +11,11 @@ import { ArrowDownToLine, ArrowRight, ArrowUpRight } from '@lucide/astro';
 
 const site = 'https://github.com/loftwah/prints-desktop';
 const release = `${site}/releases/tag/v${version}`;
-const downloadUrl = (file: string) => `${site}/releases/download/v${version}/prints-desktop-${version}-${file}`;
+const buildVersion = (file: string) => file === 'macos-arm64.zip' ? macVersion : version;
+const downloadUrl = (file: string) => {
+  const tagged = buildVersion(file);
+  return `${site}/releases/download/v${tagged}/prints-desktop-${tagged}-${file}`;
+};
 const asset = '/prints-desktop/';
 const archive = printsCurrentMedia + 'contact-sheet.webp';
 const compare = printsCurrentMedia + 'compare.webp';
@@ -188,17 +192,18 @@ const schema = {
     <section class="editorial releases" id="downloads" tabindex="-1" aria-labelledby="downloads-title">
       <div>
         <h2 id="downloads-title">Get Prints Desktop.</h2>
-        <p>Choose your v{version} preview. It includes the Loftwah Creative Archive and Afterlight, plus a working draft, connected comparison and optional local agent access.</p>
+        <p>Choose a preview with the Loftwah Creative Archive, Afterlight and a working draft. Apple Silicon v{macVersion} adds saved comparison notes and square crop inspection.</p>
         <p><a class="quiet-link" href={printsOrigin + '/downloads'}>Download statistics <ArrowUpRight size={16} aria-hidden="true" /></a></p>
         <a class="quiet-link" href={`${routePrefix}/guide#install`}>Installation and source build <ArrowUpRight size={16} aria-hidden="true" /></a>
-        <a class="quiet-link" href={release}>Release notes, signing status and checksums <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a class="quiet-link" href={`${site}/releases/tag/v${macVersion}`}>Apple Silicon release notes <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a class="quiet-link" href={release}>Linux and Windows release notes <ArrowUpRight size={16} aria-hidden="true" /></a>
       </div>
       <div>
         <ul class="builds" aria-label="Platform downloads">
           {builds.map(({ label, detail, file }) => (
             <li>
               <a class="build-download" href={downloadUrl(file)}>
-                <span><strong>{label}</strong><span>{detail}</span></span>
+                <span><strong>{label}</strong><span>{detail} · v{buildVersion(file)}</span></span>
                 <ArrowDownToLine size={20} aria-hidden="true" />
               </a>
               <a class="build-sha" href={downloadUrl(file) + '.sha256'} aria-label={`${label} ${detail} SHA-256 checksum`}>SHA-256</a>

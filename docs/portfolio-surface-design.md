@@ -132,13 +132,13 @@ node --env-file=.env scripts/evaluate-decision-research.mjs --visual output/desi
 
 Use the runtime's established secret injection if it does not use `.env`; never copy credentials into source or issue evidence. Each state uses its own directory, preserving the existing evaluator's output filenames. Record actual calls/tokens/cost and failures under the current budget. Preparation itself performs **zero provider calls**.
 
-The first implementation slice prepares bounded review input. It does not yet orchestrate a global shortlist, persist the full comparison in native Decisions, invoke a model, publish assets or deploy UI. Those gaps remain in #1463.
+The preparation CLI writes bounded review inputs. Run the existing evaluator with those inputs and retain its output beside the capture revisions. The [first-wave evidence](design-evidence/surface-design-pilot/first-wave.md) links both to the native artwork review and released attempt.
 
 ## Interpret the results and implement
 
 Keep criterion-level task clarity, content sufficiency, character/artwork, continuity and feasible implementation separate. Use neutral IDs, the same inputs/viewports and a repeated baseline. Examine close finalists together, reversing order where that can resolve bias; preserve ties, disagreement and `none improves baseline`. Results from separate batches do not establish a globally calibrated ranking.
 
-Keep all eight originals inspectable alongside any shortlist. The current Decisions creation contract accepts at most five options and fixed preview keys; #1463 extends this through #1432. A transparent linked shortlist is an interim option, not evidence that an eight-way native review already works.
+Keep all eight originals inspectable alongside any shortlist. Native Decisions supports a registered versioned capture for the baseline and each alternative in a nine-option review. The screenshot references resolve through the administrator image route.
 
 A screenshot cannot prove authentication, keyboard access, persistence, focus return or recovery. Implement the selected direction in the owning codebase, exercise the affected journey and compare the actual result with the mockup. Record adaptations explicitly.
 

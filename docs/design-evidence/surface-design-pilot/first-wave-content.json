@@ -1,0 +1,776 @@
+{
+  "schema": "composer.surface-content-assessment/1",
+  "model": "@cf/cloudflare/clef-flash",
+  "source": "First-wave public and synthetic evidence only.",
+  "usage": {
+    "requests": 9,
+    "inputTokens": 4551
+  },
+  "batches": [
+    {
+      "model": "@cf/cloudflare/clef-flash",
+      "evaluated": "2026-11-28T14:24:38.148Z",
+      "results": [
+        {
+          "state": {
+            "surface": "composer-home",
+            "task": "Signed-out visitors pick a next action, while people returning need direct app links.",
+            "observed": "Home at 36e69a22 presents an owned app outcome, visual examples and separate launcher/account navigation.",
+            "states": "A new visitor can identify a starting action. Returning searches, actual navigation abandonment and independent preference remain unmeasured.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep Get Ready primary while preserving Apps and working examples.",
+                "b": "Put the portfolio project list before any creation action.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "uncertain",
+              "probabilities": {
+                "distinct": 0.3577,
+                "overlap": 0.25,
+                "uncertain": 0.3923
+              },
+              "confidence": 0.0165
+            },
+            "content": {
+              "type": "choice",
+              "choice": "uncertain",
+              "probabilities": {
+                "a": 0.2587,
+                "b": 0.3108,
+                "uncertain": 0.4305
+              },
+              "confidence": 0.0233
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "recovery",
+              "probabilities": {
+                "default": 0.046,
+                "recovery": 0.8106,
+                "both": 0.1109,
+                "uncertain": 0.0325
+              },
+              "confidence": 0.5634
+            }
+          }
+        },
+        {
+          "state": {
+            "surface": "ready",
+            "task": "A creator decides whether their environment is ready, and carries the same assistance choice into configuration.",
+            "observed": "The public Ready route exposes local preparation, support details and the Configure step at /init?assistance=easy for the guided flow.",
+            "states": "Readiness status can be unknown or missing. An assembly plan is not proof that a host installed tools.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep the next action visible alongside what the user or agent must prepare.",
+                "b": "Move environment preparation into Init after the user starts filling the app brief.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "distinct",
+              "probabilities": {
+                "distinct": 0.4448,
+                "overlap": 0.3194,
+                "uncertain": 0.2358
+              },
+              "confidence": 0.0332
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.6948,
+                "b": 0.1443,
+                "uncertain": 0.1609
+              },
+              "confidence": 0.2941
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "default",
+              "probabilities": {
+                "default": 0.328,
+                "recovery": 0.1383,
+                "both": 0.2823,
+                "uncertain": 0.2514
+              },
+              "confidence": 0.0262
+            }
+          }
+        },
+        {
+          "state": {
+            "surface": "init",
+            "task": "A signed-out creator configures a recipe, saves, reloads and exports a valid portable spec.",
+            "observed": "The real Init supports preview, project settings, recipe selection, imports with replacement, Save draft and Download spec. The Workshop replay exported 1,131 bytes after reload.",
+            "states": "New, dirty, saved, failed validation and import replacement may have different next actions.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep save and preview/export shortcuts visible and bring recovery next to the form.",
+                "b": "Combine every choice and export into one long form action.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "distinct",
+              "probabilities": {
+                "distinct": 0.4461,
+                "overlap": 0.2714,
+                "uncertain": 0.2825
+              },
+              "confidence": 0.0287
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.5513,
+                "b": 0.0814,
+                "uncertain": 0.3673
+              },
+              "confidence": 0.1682
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "both",
+              "probabilities": {
+                "default": 0.1882,
+                "recovery": 0.2426,
+                "both": 0.3279,
+                "uncertain": 0.2413
+              },
+              "confidence": 0.0134
+            }
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "inputHash": "012b76094dfd057acbfcef4b6a6258fb86ed4f455a332a99f12557b22ce90ea2",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 489,
+            "output_tokens": 0
+          }
+        },
+        {
+          "inputHash": "fbf88424c8b9b71b5998449bc6cf67c547204393aa719fd32c2aaf04a822dd0d",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 496,
+            "output_tokens": 0
+          }
+        },
+        {
+          "inputHash": "1ce305ead9e6f3444fd25a0805a35438341bed9b8ebef33b7f1df89622861ab3",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 502,
+            "output_tokens": 0
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 1487,
+        "requests": 3
+      }
+    },
+    {
+      "model": "@cf/cloudflare/clef-flash",
+      "evaluated": "2026-11-28T14:24:38.190Z",
+      "results": [
+        {
+          "state": {
+            "surface": "projects",
+            "task": "A visitor finds a working reference project and returns to its owning tool when ready.",
+            "observed": "Projects groups the showcased catalogue and other groups, and offers separate Studio story, image editor and signed-in Studio entry.",
+            "states": "The new visitor and a returning owner have different intent. Private project data and direct resume belong to the owning app.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep owned tasks and live product links close to their project examples.",
+                "b": "Replace the group structure with lead case studies only.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "distinct",
+              "probabilities": {
+                "distinct": 0.4225,
+                "overlap": 0.3089,
+                "uncertain": 0.2686
+              },
+              "confidence": 0.0191
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.699,
+                "b": 0.0726,
+                "uncertain": 0.2284
+              },
+              "confidence": 0.3191
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "recovery",
+              "probabilities": {
+                "default": 0.0924,
+                "recovery": 0.6847,
+                "both": 0.098,
+                "uncertain": 0.1249
+              },
+              "confidence": 0.3367
+            }
+          }
+        },
+        {
+          "state": {
+            "surface": "share-gallery",
+            "task": "A visitor filters published work, opens the right poster and returns with the same filter and artwork focus.",
+            "observed": "Share has catalogue filters, a seeded shuffle, quick likes and a native preview. The owner replay returned to the Build it filter and same tile.",
+            "states": "Catalogue loading and unavailable responses, no matches, signed-out liked list and keyboard focus matter.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep filter and current account state visible, with contextual reaction and a preview return.",
+                "b": "Route each opening to standalone detail and ask the user to restore filters.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "distinct",
+              "probabilities": {
+                "distinct": 0.4145,
+                "overlap": 0.3312,
+                "uncertain": 0.2543
+              },
+              "confidence": 0.0192
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.8066,
+                "b": 0.0974,
+                "uncertain": 0.096
+              },
+              "confidence": 0.504
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "both",
+              "probabilities": {
+                "default": 0.1821,
+                "recovery": 0.3107,
+                "both": 0.3117,
+                "uncertain": 0.1955
+              },
+              "confidence": 0.0201
+            }
+          }
+        },
+        {
+          "state": {
+            "surface": "decisions",
+            "task": "The administrator compares design evidence, selects an answer and can reopen their exact feedback.",
+            "observed": "The native review supports baseline plus eight capture references, a pair view, a ballot, recommendation reasoning, sources and distinct response history.",
+            "states": "The owner may keep the baseline, find a missing capture, encounter a stale brief or return to an earlier reply.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep the baseline next to the alternative, with evidence and feedback preserved farther down the form.",
+                "b": "Replace the pair with a single crowded nine-image contact sheet as the main comparison.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "overlap",
+              "probabilities": {
+                "distinct": 0.2983,
+                "overlap": 0.3881,
+                "uncertain": 0.3136
+              },
+              "confidence": 0.0069
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.7152,
+                "b": 0.0583,
+                "uncertain": 0.2265
+              },
+              "confidence": 0.3493
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "recovery",
+              "probabilities": {
+                "default": 0.1699,
+                "recovery": 0.4322,
+                "both": 0.3097,
+                "uncertain": 0.0882
+              },
+              "confidence": 0.0924
+            }
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "inputHash": "23550d83151102708a8482c613b83ff11c282651c3675f41b60879a7cf2170dd",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 488,
+            "output_tokens": 0
+          }
+        },
+        {
+          "inputHash": "81f9f6be1e9d9433666651bce92a6f7268d205ca86f01c081dd924cee8798cd4",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 502,
+            "output_tokens": 0
+          }
+        },
+        {
+          "inputHash": "ad45b18ca7c81c5f3b3be002c197a66977b52ed58c285c9503d15fc3a66580cf",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 503,
+            "output_tokens": 0
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 1493,
+        "requests": 3
+      }
+    },
+    {
+      "model": "@cf/cloudflare/clef-flash",
+      "evaluated": "2026-11-28T14:24:38.579Z",
+      "results": [
+        {
+          "state": {
+            "surface": "owner-inbox",
+            "task": "The administrator reads the exact original note, sees the next action and opens prior attempts.",
+            "observed": "Native Inbox preserves private context plus target revision, note events and issue or attempt links. A labelled note survived an actual reload.",
+            "states": "A released attempt can still be open for owner review. Private records are not sent to this evaluator.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Show source and latest saved note with an explicit next action; retain earlier evidence on the same thread.",
+                "b": "Flatten the Inbox into a list of open and closed items with no preserved conversation context.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "distinct",
+              "probabilities": {
+                "distinct": 0.3844,
+                "overlap": 0.2906,
+                "uncertain": 0.325
+              },
+              "confidence": 0.0068
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.9523,
+                "b": 0.0192,
+                "uncertain": 0.0285
+              },
+              "confidence": 0.8622
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "default",
+              "probabilities": {
+                "default": 0.456,
+                "recovery": 0.1489,
+                "both": 0.2787,
+                "uncertain": 0.1164
+              },
+              "confidence": 0.0951
+            }
+          }
+        },
+        {
+          "state": {
+            "surface": "studio-images",
+            "task": "A signed-out creator crops and corrects the owned Workshop image, inspects a 512 square and exports or revises it.",
+            "observed": "The last fitted phone preview showed 326 px and the export was 8,336 px down. The released preview shows all 512 CSS pixels in a scroll region. Both exported files retained the same bytes.",
+            "states": "Processing, stale result, target-size miss and transparency should stay visible. Publication and import are distinct from download.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Place planned size, actual output view and export/reuse near the image. Keep original, batch and technical controls available.",
+                "b": "Show all crop, transform and receipt settings before the main preview.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "uncertain",
+              "probabilities": {
+                "distinct": 0.3444,
+                "overlap": 0.2703,
+                "uncertain": 0.3853
+              },
+              "confidence": 0.0102
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.8022,
+                "b": 0.0638,
+                "uncertain": 0.134
+              },
+              "confidence": 0.4983
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "both",
+              "probabilities": {
+                "default": 0.2385,
+                "recovery": 0.1912,
+                "both": 0.316,
+                "uncertain": 0.2543
+              },
+              "confidence": 0.0106
+            }
+          }
+        },
+        {
+          "state": {
+            "surface": "prints-comparison",
+            "task": "An offline creator chooses which real album art works in a square. The exact decision informs the next action after reopening.",
+            "observed": "v0.6.1 supported full view, shortlist and exact export. v0.6.2 stores decision reason and purpose with both artwork identities and offers a 180-point square and draft return.",
+            "states": "A source can be unavailable, notes can change, and a local agent suggestion is attributed separately from human choice.",
+            "instruction": "Assess public or synthetic replay evidence only. Separate task fit from owner preference and live acceptance."
+          },
+          "questions": {
+            "purpose": {
+              "type": "choice",
+              "instructions": "Does the task justify a distinct surface here?",
+              "criteria": {
+                "distinct": "A distinct user task exists here.",
+                "overlap": "Another existing surface serves the same task equally.",
+                "uncertain": "Insufficient evidence."
+              }
+            },
+            "content": {
+              "type": "choice",
+              "instructions": "Which content direction best serves the supplied task and why should it be considered?",
+              "criteria": {
+                "a": "Keep artwork prominent, offer discreet per-print notes, and reopen the saved pair or selected print.",
+                "b": "Use the existing favourite and free-text draft to approximate a reference decision.",
+                "uncertain": "The supplied evidence is inconclusive."
+              }
+            },
+            "recovery": {
+              "type": "choice",
+              "instructions": "What needs evidence before changing the work?",
+              "criteria": {
+                "default": "The default task and first action.",
+                "recovery": "The recovery and role/return states.",
+                "both": "Both the default task and difficult states.",
+                "uncertain": "Insufficient evidence."
+              }
+            }
+          },
+          "imageHashes": [],
+          "answers": {
+            "purpose": {
+              "type": "choice",
+              "choice": "distinct",
+              "probabilities": {
+                "distinct": 0.4002,
+                "overlap": 0.2829,
+                "uncertain": 0.3169
+              },
+              "confidence": 0.0109
+            },
+            "content": {
+              "type": "choice",
+              "choice": "a",
+              "probabilities": {
+                "a": 0.906,
+                "b": 0.0325,
+                "uncertain": 0.0615
+              },
+              "confidence": 0.7384
+            },
+            "recovery": {
+              "type": "choice",
+              "choice": "recovery",
+              "probabilities": {
+                "default": 0.2219,
+                "recovery": 0.4116,
+                "both": 0.2513,
+                "uncertain": 0.1152
+              },
+              "confidence": 0.0601
+            }
+          }
+        }
+      ],
+      "receipts": [
+        {
+          "inputHash": "0dcc5b05592b87c7a067a7571c7e9c4c38be6a314031b73590e12ee6ce3e953b",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 505,
+            "output_tokens": 0
+          }
+        },
+        {
+          "inputHash": "e093c89fbfd254095760770755fbe3aed73fb288c75ecc25518947549db47175",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 539,
+            "output_tokens": 0
+          }
+        },
+        {
+          "inputHash": "985e9700dcc4924380b88dbd2f19607a9c46a9648b5d6e791af7ef4ee35f9d5f",
+          "questions": 3,
+          "usage": {
+            "input_tokens": 527,
+            "output_tokens": 0
+          }
+        }
+      ],
+      "usage": {
+        "inputTokens": 1571,
+        "requests": 3
+      }
+    }
+  ]
+}

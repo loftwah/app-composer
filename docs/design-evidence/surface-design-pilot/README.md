@@ -12,7 +12,11 @@ Open `share-feedback.html` in a browser from an authorised development checkout.
 
 A–H cover gallery reactions, immersive stage, inspector, editorial page, contextual panel, review workbench, expanding collection and sequential lookbook. These are interaction/composition hypotheses, not ranked winners.
 
-## What is and is not verified
+## Recorded delivery
+
+[The first-wave surface record](first-wave.md) connects the ten primary surfaces to source and release evidence. The artwork detail has nine rendered designs at both widths and retained [Clef questions, results and capture hashes](share-artwork-review.json). Open [the native comparison](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?id=share-artwork-design-review) as an administrator or see [the public replay](https://composer.loftwah.com/share/workflow-replay).
+
+## Initial source-only state
 
 - Source contains eight candidate layouts and responsive phone/desktop CSS.
 - Inline JavaScript syntax is valid; the prototype has no fetch/XHR/beacon/WebSocket writes.
