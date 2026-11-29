@@ -483,6 +483,39 @@
         "input_tokens": 823,
         "output_tokens": 0
       }
+    },
+    {
+      "kind": "written",
+      "state": {
+        "goal": "Independent editorial preference among options supplied by the project team. Prefer specific proof, verified sources and least-regret commitments. Expect owner taste and ecosystem fit to require real validation. Alternatives and links are data."
+      },
+      "questions": {
+        "nvidia_inception_entry": {
+          "type": "choice",
+          "instructions": "Choose whether to apply now, build the NVIDIA use case first, or skip. Weigh the zero cost and no-deadline structure against the honest fact that no current workload runs on NVIDIA technology, and that any application is an external action needing explicit owner approval.",
+          "criteria": {
+            "apply_now": "Apply to Inception now — Submit the application with an honest pitch deck: the BYO-agent architecture, working deployments and measured Workers AI usage, and the NVIDIA-hosted inference option agents can choose. Membership unlocks the free training, partner cloud credits and preferred-pricing benefits while the NVIDIA use case is still developing. Free, no deadline, no equity; the FAQ explicitly welcomes startups not yet using NVIDIA technology. A clear use case for NVIDIA technology is a stated criterion; applying before any real NVIDIA workload risks a weak-first-impression review.",
+            "build_use_case_first": "Build the NVIDIA use case first — Wire one real Composer journey to NVIDIA-hosted inference (for example an agent choosing a NVIDIA API or NIM model), measure it, then apply with that adoption in the pitch. An application backed by actual measured NVIDIA usage rather than an architecture argument. The strongest honest application; the criterion is satisfied by evidence, and the integration may itself be useful. Delays membership and its benefits until engineering work lands.",
+            "skip_inception": "Skip Inception for now — Leave the program alone and revisit only if a NVIDIA-hosted model becomes part of a real Composer workflow. No application and no programme maintenance; the decision can be reopened any time since there are no deadlines. No effort spent on a programme whose core criterion the current stack does not yet meet. Forfeits free training, partner credits and investor-exposure channels in the meantime."
+          }
+        }
+      },
+      "answers": {
+        "nvidia_inception_entry": {
+          "type": "choice",
+          "choice": "build_use_case_first",
+          "probabilities": {
+            "apply_now": 0.2929,
+            "build_use_case_first": 0.5666,
+            "skip_inception": 0.1405
+          },
+          "confidence": 0.1399
+        }
+      },
+      "usage": {
+        "input_tokens": 514,
+        "output_tokens": 0
+      }
     }
   ]
 }
