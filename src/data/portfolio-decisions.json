@@ -613,5 +613,49 @@
         "con": "Forfeits the jury exposure, wildcard path and the structured global stage."
       }
     ]
+  },
+  {
+    "id": "nvidia-inception-entry",
+    "project": "App Composer",
+    "question": "Should App Composer apply to the NVIDIA Inception program?",
+    "context": "NVIDIA Inception is free: no fees, equity, deadlines or cohorts (verified 2026-11-30 UTC, official program page). Criteria: a working website, incorporated, under 10 years old, a clear use case for NVIDIA technology, one active founder. Excluded: consultancies, crypto-associated companies, cloud service providers, resellers, public companies. The FAQ states NVIDIA GPUs or SDKs are not required to join. Benefits: free Deep Learning Institute training, preferred NVIDIA pricing, free cloud credits from NVIDIA and partners, eligibility-gated investor exposure. The application needs business and product details plus a pitch deck. The current production stack does not use NVIDIA technology directly; agents may choose NVIDIA-hosted inference, but that is architecture, not measured adoption.",
+    "target": "Choose whether to apply now, build the NVIDIA use case first, or skip. Weigh the zero cost and no-deadline structure against the honest fact that no current workload runs on NVIDIA technology, and that any application is an external action needing explicit owner approval.",
+    "maxSelections": 1,
+    "sources": [
+      {
+        "label": "NVIDIA Inception program page (retrieved 2026-11-30 UTC)",
+        "url": "https://www.nvidia.com/en-us/startups/"
+      },
+      {
+        "label": "Qualification owner (#1317)",
+        "url": "https://github.com/loftwah/app-composer/issues/1317"
+      }
+    ],
+    "options": [
+      {
+        "id": "apply-now",
+        "title": "Apply to Inception now",
+        "pitch": "Submit the application with an honest pitch deck: the BYO-agent architecture, working deployments and measured Workers AI usage, and the NVIDIA-hosted inference option agents can choose.",
+        "outcome": "Membership unlocks the free training, partner cloud credits and preferred-pricing benefits while the NVIDIA use case is still developing.",
+        "pro": "Free, no deadline, no equity; the FAQ explicitly welcomes startups not yet using NVIDIA technology.",
+        "con": "A clear use case for NVIDIA technology is a stated criterion; applying before any real NVIDIA workload risks a weak-first-impression review."
+      },
+      {
+        "id": "build-use-case-first",
+        "title": "Build the NVIDIA use case first",
+        "pitch": "Wire one real Composer journey to NVIDIA-hosted inference (for example an agent choosing a NVIDIA API or NIM model), measure it, then apply with that adoption in the pitch.",
+        "outcome": "An application backed by actual measured NVIDIA usage rather than an architecture argument.",
+        "pro": "The strongest honest application; the criterion is satisfied by evidence, and the integration may itself be useful.",
+        "con": "Delays membership and its benefits until engineering work lands."
+      },
+      {
+        "id": "skip-inception",
+        "title": "Skip Inception for now",
+        "pitch": "Leave the program alone and revisit only if a NVIDIA-hosted model becomes part of a real Composer workflow.",
+        "outcome": "No application and no programme maintenance; the decision can be reopened any time since there are no deadlines.",
+        "pro": "No effort spent on a programme whose core criterion the current stack does not yet meet.",
+        "con": "Forfeits free training, partner credits and investor-exposure channels in the meantime."
+      }
+    ]
   }
 ]
