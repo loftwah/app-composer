@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="en-AU" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex">
+  <title>Australian Evidence Desk — App Composer design study</title>
+  <style>
+    :root{
+      --bg:#111114;
+      --panel:#19191e;
+      --panel2:#212128;
+      --ink:#f9f8f5;
+      --muted:#b9b8c1;
+      --line:#3c3b43;
+      --orange:#fc5b05;
+      --accent:#fc5b05;
+      --cyan:#83e5eb;
+      --purple:#c5afff;
+      --lime:#cfef88;
+      --softOrange:#ffc6ac;
+      --dark:#111114;
+      --shadow:0 24px 80px #0004
+    }
+    html[data-theme=light]{
+      --accent:#b93800;
+      --bg:#fafaf8;
+      --panel:#fff;
+      --panel2:#efefec;
+      --ink:#17171b;
+      --muted:#5f5f69;
+      --line:#c9c9cd;
+      --cyan:#0a666e;
+      --purple:#6541aa;
+      --lime:#415c14;
+      --softOrange:#a33d13;
+      --shadow:0 24px 80px #0001
+    }
+    *{
+      box-sizing:border-box
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family:Arial,Helvetica,sans-serif;
+      line-height:1.5
+    }
+    button,a,input{
+      font:inherit
+    }
+    button,a{
+      touch-action:manipulation
+    }
+    button{
+      cursor:pointer
+    }
+    a{
+      color:inherit;
+      text-decoration:none
+    }
+    button:focus-visible,a:focus-visible,summary:focus-visible{
+      outline:3px solid var(--cyan);
+      outline-offset:4px
+    }
+    button{
+      border:0
+    }
+    button:disabled{
+      cursor:default
+    }
+    button,details{
+      border-radius:0
+    }
+    .skip{
+      position:absolute;
+      top:-80px;
+      left:20px;
+      padding:12px;
+      background:var(--orange);
+      color:var(--dark);
+      z-index:30
+    }
+    .skip:focus{
+      top:8px
+    }
+    .shell{
+      max-width:1440px;
+      margin:auto;
+      padding:0 48px
+    }
+    .eyebrow{
+      font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.13em;
+      font-weight:600
+    }
+    .muted{
+      color:var(--muted)
+    }
+    .orange{
+      color:var(--accent)
+    }
+    .mono{
+      font-family:ui-monospace,SFMono-Regular,Consolas,monospace
+    }
+    h1,h2,h3,p{
+      margin:0
+    }
+    h1,h2,h3{
+      line-height:1.05;
+      letter-spacing:-.045em
+    }
+    p{
+      max-width:76ch
+    }
+    h1{
+      font-size:76px;
+      line-height:.99;
+      max-width:900px;
+      font-weight:750
+    }
+    h2{
+      font-size:34px
+    }
+    h3{
+      font-size:22px
+    }
+    strong{
+      font-weight:700
+    }
+    .top{
+      height:80px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:1px solid var(--line);
+      gap:24px
+    }
+    .brand{
+      font-size:20px;
+      font-weight:750;
+      letter-spacing:-.07em;
+      white-space:nowrap
+    }
+    .brand span{
+      color:var(--accent)
+    }
+    .brand-sub{
+      padding-left:22px;
+      border-left:1px solid var(--line);
+      margin-left:22px;
+      letter-spacing:.13em;
+      font-size:10px;
+      font-weight:600
+    }
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:20px
+    }
+    .top-actions a{
+      font-size:13px;
+      color:var(--muted)
+    }
+    .theme{
+      width:40px;
+      height:40px;
+      border:1px solid var(--line);
+      color:var(--ink);
+      background:var(--panel);
+      display:grid;
+      place-items:center
+    }
+    .theme svg{
+      width:18px;
+      height:18px
+    }
+    .study-banner{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      align-items:center;
+      padding:12px 0;
+      color:var(--muted);
+      font-size:11px;
+      border-bottom:1px solid var(--line)
+    }
+    .study-banner b{
+      font-weight:600;
+      color:var(--ink)
+    }
+    .study-banner .status{
+      display:flex;
+      align-items:center;
+      gap:7px
+    }
+    .dot{
+      height:6px;
+      width:6px;
+      background:var(--orange);
+      display:inline-block;
+      border-radius:50%;
+      flex:0 0 auto
+    }
+    .concept-nav{
+      display:flex;
+      gap:2px;
+      padding:16px 0 24px;
+      flex-wrap:wrap
+    }
+    .concept-nav button{
+      color:var(--muted);
+      background:transparent;
+      padding:10px 15px;
+      border:1px solid transparent;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:12px
+    }
+    .concept-nav .key{
+      font-family:ui-monospace,Consolas,monospace;
+      width:23px;
+      height:23px;
+      border:1px solid var(--line);
+      display:grid;
+      place-items:center;
+      font-size:10px
+    }
+    .concept-nav button[aria-pressed=true]{
+      color:var(--ink);
+      border-color:var(--line);
+      background:var(--panel)
+    }
+    .concept-nav button[aria-pressed=true] .key{
+      background:var(--orange);
+      border-color:var(--accent);
+      color:var(--dark);
+      font-weight:800
+    }
+    .public-pill{
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      padding:7px 10px;
+      border:1px solid var(--line);
+      display:inline-flex;
+      gap:8px;
+      align-items:center
+    }
+    .public-pill svg{
+      width:11px;
+      height:11px
+    }
+    .intro-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:26px
+    }
+    .intro-row .eyebrow{
+      color:var(--accent)
+    }
+    .btn{
+      padding:14px 18px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:28px;
+      font-size:13px;
+      font-weight:700;
+      border:1px solid var(--line);
+      color:var(--ink);
+      background:var(--panel)
+    }
+    .btn.primary{
+      background:var(--orange);
+      color:#111114;
+      border-color:var(--accent)
+    }
+    .btn .arrow{
+      font-size:20px;
+      line-height:.8
+    }
+    .btn.small{
+      padding:10px 14px;
+      font-size:12px;
+      gap:16px
+    }
+    .text-link{
+      display:inline-flex;
+      align-items:center;
+      gap:12px;
+      font-size:12px;
+      font-weight:700;
+      color:var(--ink)
+    }
+    .text-link:after{
+      content:'↗';
+      color:var(--accent)
+    }
+    .summary-tabs{
+      display:flex;
+      gap:18px;
+      margin-bottom:14px;
+      align-items:center
+    }
+    .summary-tabs button{
+      padding:0 0 7px;
+      color:var(--muted);
+      background:none;
+      border-bottom:2px solid transparent;
+      font-size:12px
+    }
+    .summary-tabs button[aria-selected=true]{
+      color:var(--ink);
+      border-color:var(--accent);
+      font-weight:700
+    }
+    .summary-copy{
+      font-size:17px;
+      line-height:1.65;
+      color:var(--muted)
+    }
+    .summary-copy strong{
+      color:var(--ink)
+    }
+    .small-note{
+      font-size:11px;
+      line-height:1.65;
+      color:var(--muted)
+    }
+    .section-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:24px;
+      gap:18px
+    }
+    .section-top h2{
+      font-size:27px
+    }
+    .section{
+      margin-top:42px
+    }
+    .thin-rule{
+      height:1px;
+      background:var(--line);
+      margin:32px 0
+    }
+    .tag{
+      display:inline-block;
+      padding:4px 7px;
+      background:var(--panel2);
+      font-size:10px;
+      font-weight:600;
+      color:var(--muted)
+    }
+    .tag.cyan{
+      background:#83e5eb15;
+      color:var(--cyan)
+    }
+    .tag.orange{
+      background:#fc5b0515;
+      color:var(--softOrange)
+    }
+    .tag.purple{
+      background:#c5afff15;
+      color:var(--purple)
+    }
+    .tag.lime{
+      background:#cfef8815;
+      color:var(--lime)
+    }
+    .label{
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-family:ui-monospace,Consolas,monospace;
+      color:var(--muted)
+    }
+    /* A — a public editorial decision brief. */     .a-hero{
+      display:grid;
+      grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);
+      gap:66px;
+      border-bottom:1px solid var(--line);
+      padding-bottom:36px
+    }
+    .a-hero h1{
+      margin:0 0 25px
+    }
+    .a-hero .question{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:15px
+    }
+    .a-hero .summary{
+      max-width:660px
+    }
+    .a-hero .buttons{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:27px
+    }
+    .decision-slip{
+      border:1px solid var(--line);
+      padding:28px;
+      align-self:stretch;
+      position:relative;
+      background:var(--panel)
+    }
+    .decision-slip:before{
+      content:'';
+      height:5px;
+      background:var(--orange);
+      position:absolute;
+      left:-1px;
+      right:-1px;
+      top:-1px
+    }
+    .decision-slip .number{
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      margin-bottom:40px
+    }
+    .decision-slip h2{
+      font-size:32px;
+      margin:13px 0 15px
+    }
+    .decision-slip p{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.7
+    }
+    .decision-slip .verdicts{
+      border-top:1px solid var(--line);
+      margin-top:29px;
+      padding-top:18px;
+      display:grid;
+      gap:10px
+    }
+    .verdict{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      font-size:11px
+    }
+    .verdict span{
+      color:var(--muted)
+    }
+    .verdict strong{
+      font-weight:600
+    }
+    .a-columns{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:32px;
+      margin-top:31px
+    }
+    .fact-col{
+      padding-right:25px;
+      border-right:1px solid var(--line)
+    }
+    .fact-col:last-child{
+      border-right:0;
+      padding-right:0
+    }
+    .fact-col .index{
+      font-family:ui-monospace,monospace;
+      color:var(--accent);
+      font-size:12px;
+      margin-bottom:12px
+    }
+    .fact-col h3{
+      font-size:23px;
+      margin-bottom:12px
+    }
+    .fact-col p{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.7
+    }
+    .fact-col .text-link{
+      margin-top:17px
+    }
+    .a-bottom{
+      display:grid;
+      grid-template-columns:1.6fr 1fr;
+      gap:40px
+    }
+    .next-step{
+      padding:22px;
+      background:var(--orange);
+      color:var(--dark)
+    }
+    .next-step h3{
+      font-size:27px;
+      margin:12px 0
+    }
+    .next-step p{
+      font-size:13px;
+      line-height:1.7
+    }
+    .next-step a{
+      margin-top:20px
+    }
+    .next-step .text-link:after{
+      color:var(--dark)
+    }
+    /* B — an atlas organised around the evidence actually available. */     .b-hero{
+      display:grid;
+      grid-template-columns:1.15fr 1fr;
+      gap:50px;
+      align-items:end;
+      padding:0 0 30px
+    }
+    .b-hero h1{
+      font-size:62px
+    }
+    .b-hero .summary-copy{
+      font-size:15px
+    }
+    .b-workspace{
+      display:grid;
+      grid-template-columns:220px minmax(0,1fr) 278px;
+      border:1px solid var(--line);
+      min-height:428px
+    }
+    .b-sidebar{
+      padding:22px;
+      background:var(--panel);
+      border-right:1px solid var(--line)
+    }
+    .b-sidebar h3{
+      font-size:19px;
+      margin:9px 0 24px
+    }
+    .layer{
+      width:100%;
+      color:var(--muted);
+      background:transparent;
+      padding:13px 0;
+      text-align:left;
+      border-bottom:1px solid var(--line);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px
+    }
+    .layer[aria-pressed=true]{
+      color:var(--accent);
+      font-weight:700
+    }
+    .b-main{
+      padding:25px 25px 20px;
+      min-width:0
+    }
+    .b-main .matrix-title{
+      display:flex;
+      justify-content:space-between;
+      margin-bottom:20px
+    }
+    .b-main h3{
+      font-size:22px
+    }
+    .matrix{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:5px;
+      table-layout:fixed;
+      margin-left:-5px
+    }
+    .matrix th{
+      text-align:left;
+      font-size:10px;
+      font-weight:500;
+      color:var(--muted);
+      padding-bottom:9px
+    }
+    .matrix th:first-child{
+      width:38%
+    }
+    .matrix td{
+      font-size:10px;
+      line-height:1.4;
+      text-align:center;
+      height:57px;
+      padding:9px
+    }
+    .matrix th[scope=row],.matrix td:first-child{
+      text-align:left;
+      font-size:12px;
+      color:var(--ink);
+      padding-left:0;
+      padding-right:15px;
+      font-weight:400;
+      vertical-align:middle
+    }
+    .heat-yes{
+      background:#83e5eb;
+      color:#102f32
+    }
+    .heat-limited{
+      background:#392b1d;
+      color:#f9be7b
+    }
+    .heat-consent{
+      background:#372845;
+      color:#ddc6ff
+    }
+    .heat-na{
+      background:var(--panel2);
+      color:var(--muted)
+    }
+    html[data-theme=light] .heat-limited{
+      background:#ffe0b8;
+      color:#743e05
+    }
+    html[data-theme=light] .heat-consent{
+      background:#e6d7ff;
+      color:#4f2477
+    }
+    .legend{
+      display:flex;
+      gap:16px;
+      font-size:10px;
+      flex-wrap:wrap;
+      margin:16px 0
+    }
+    .legend span{
+      display:flex;
+      align-items:center;
+      gap:7px
+    }
+    .legend i{
+      display:inline-block;
+      width:8px;
+      height:8px
+    }
+    .b-inspector{
+      padding:25px;
+      background:var(--panel);
+      border-left:1px solid var(--line)
+    }
+    .b-inspector h3{
+      font-size:26px;
+      line-height:1.1;
+      margin:13px 0 14px
+    }
+    .b-inspector p{
+      font-size:12px;
+      line-height:1.8;
+      color:var(--muted)
+    }
+    .b-inspector .flag{
+      font-size:10px;
+      font-weight:700;
+      color:var(--softOrange);
+      margin:20px 0 12px;
+      display:block
+    }
+    .b-inspector .text-link{
+      margin-top:24px
+    }
+    .b-footer{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:30px;
+      margin-top:30px
+    }
+    .b-footer h3{
+      font-size:20px;
+      margin:9px 0
+    }
+    .b-footer p{
+      font-size:12px;
+      line-height:1.75;
+      color:var(--muted)
+    }
+    /* C — compare the work before committing to it. */     .c-hero{
+      display:grid;
+      grid-template-columns:1.3fr 1fr;
+      gap:70px;
+      align-items:end;
+      margin-bottom:32px
+    }
+    .c-hero h1{
+      font-size:62px
+    }
+    .c-hero p{
+      font-size:14px
+    }
+    .comparison{
+      border:1px solid var(--line);
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed
+    }
+    .comparison th,.comparison td{
+      text-align:left;
+      padding:20px 18px;
+      border-bottom:1px solid var(--line);
+      border-right:1px solid var(--line);
+      vertical-align:top
+    }
+    .comparison th{
+      font-weight:400
+    }
+    .comparison th:first-child,.comparison td:first-child{
+      width:15%;
+      font-size:11px;
+      color:var(--muted)
+    }
+    .comparison th:not(:first-child){
+      width:21.25%
+    }
+    .comparison .recommended{
+      background:#fc5b050c;
+      border-top:4px solid var(--orange)
+    }
+    .comparison .option-head{
+      font-size:22px;
+      font-weight:700;
+      letter-spacing:-.04em;
+      line-height:1.1;
+      margin:14px 0 12px
+    }
+    .comparison td{
+      font-size:12px;
+      line-height:1.7
+    }
+    .comparison .id{
+      color:var(--accent);
+      font-family:ui-monospace,monospace;
+      font-size:11px
+    }
+    .comparison .choice-note{
+      font-size:10px;
+      color:var(--muted)
+    }
+    .c-summary{
+      display:grid;
+      grid-template-columns:2fr 1fr;
+      gap:45px;
+      margin-top:30px
+    }
+    .c-summary .recommendation{
+      display:flex;
+      gap:22px;
+      background:var(--panel);
+      padding:24px
+    }
+    .c-summary .recommendation .symbol{
+      font-size:36px;
+      color:var(--accent);
+      line-height:1
+    }
+    .c-summary h3{
+      font-size:21px;
+      margin-bottom:9px
+    }
+    .c-summary p{
+      font-size:13px;
+      color:var(--muted)
+    }
+    .mobile-options{
+      display:none
+    }
+    /* D — a finite experiment with an honest completion state. */     .d-hero{
+      display:grid;
+      grid-template-columns:1.35fr 1fr;
+      gap:65px;
+      margin-bottom:32px;
+      align-items:end
+    }
+    .d-hero h1{
+      font-size:64px
+    }
+    .d-hero .summary-copy{
+      font-size:15px
+    }
+    .d-banner{
+      padding:20px 23px;
+      background:var(--orange);
+      color:var(--dark);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:28px
+    }
+    .d-banner h2{
+      font-size:27px;
+      margin-bottom:7px
+    }
+    .d-banner p{
+      font-size:12px
+    }
+    .d-banner .btn{
+      background:var(--dark);
+      color:#fff;
+      border-color:var(--dark);
+      white-space:nowrap
+    }
+    .steps{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:0;
+      margin-top:31px;
+      border:1px solid var(--line)
+    }
+    .step{
+      padding:23px;
+      border-right:1px solid var(--line);
+      min-height:290px
+    }
+    .step:last-child{
+      border-right:0
+    }
+    .step .step-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:35px
+    }
+    .step .digit{
+      font-size:32px;
+      color:var(--accent);
+      letter-spacing:-.08em
+    }
+    .step h3{
+      font-size:23px;
+      margin-bottom:14px
+    }
+    .step p{
+      font-size:12px;
+      line-height:1.8;
+      color:var(--muted)
+    }
+    .step .output{
+      margin-top:20px;
+      font-size:11px;
+      border-top:1px solid var(--line);
+      padding-top:13px;
+      color:var(--ink)
+    }
+    .d-lower{
+      display:grid;
+      grid-template-columns:1.4fr 1fr;
+      gap:48px;
+      margin-top:32px
+    }
+    .d-lower h3{
+      font-size:23px;
+      margin:10px 0 13px
+    }
+    .d-lower p{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.8
+    }
+    .measure-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      border-top:1px solid var(--line);
+      padding:11px 0;
+      gap:20px;
+      font-size:12px
+    }
+    .measure-row strong{
+      font-weight:500;
+      color:var(--muted)
+    }
+    /* Shared evidence, publication and source detail. */     .alternatives{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:0;
+      border:1px solid var(--line)
+    }
+    .alternative{
+      padding:20px;
+      border-right:1px solid var(--line)
+    }
+    .alternative:last-child{
+      border-right:0
+    }
+    .alternative h3{
+      font-size:18px;
+      margin:12px 0
+    }
+    .alternative p{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.75
+    }
+    .alternative a{
+      margin-top:15px
+    }
+    .disclosure{
+      margin-top:36px;
+      border-top:1px solid var(--line)
+    }
+    details{
+      border-bottom:1px solid var(--line)
+    }
+    summary{
+      cursor:pointer;
+      list-style:none;
+      padding:21px 0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:14px;
+      font-weight:600;
+      gap:20px
+    }
+    summary::-webkit-details-marker{
+      display:none
+    }
+    summary:after{
+      content:'+';
+      font-size:24px;
+      color:var(--accent);
+      font-weight:400
+    }
+    details[open] summary:after{
+      content:'−'
+    }
+    .detail-body{
+      padding:2px 0 24px;
+      max-width:1100px
+    }
+    .detail-body p{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.8
+    }
+    .detail-body p+p{
+      margin-top:13px
+    }
+    .sources{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px 40px
+    }
+    .source{
+      display:grid;
+      grid-template-columns:30px 1fr;
+      gap:10px;
+      padding:11px 0;
+      border-bottom:1px solid var(--line)
+    }
+    .source .source-id{
+      color:var(--accent);
+      font-family:ui-monospace,monospace;
+      font-size:11px;
+      padding-top:3px
+    }
+    .source a{
+      font-size:13px;
+      font-weight:600;
+      display:block
+    }
+    .source a:after{
+      content:' ↗';
+      color:var(--accent)
+    }
+    .source p{
+      font-size:11px;
+      line-height:1.7;
+      margin-top:5px
+    }
+    .footer{
+      display:flex;
+      justify-content:space-between;
+      gap:30px;
+      margin-top:40px;
+      padding:25px 0 32px;
+      border-top:1px solid var(--line);
+      font-size:11px;
+      color:var(--muted)
+    }
+    .footer p{
+      max-width:750px
+    }
+    .footer .domain{
+      color:var(--ink);
+      font-weight:700
+    }
+    .toast{
+      position:fixed;
+      right:24px;
+      bottom:24px;
+      background:var(--ink);
+      color:var(--bg);
+      font-size:13px;
+      padding:14px 20px;
+      z-index:40;
+      box-shadow:var(--shadow)
+    }
+    .toast:empty{
+      display:none
+    }
+    [hidden]{
+      display:none!important
+    }
+    .concept-note{
+      font-size:10px;
+      color:var(--muted);
+      padding-bottom:16px
+    }
+    .sr-only{
+      position:absolute;
+      width:1px;
+      height:1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap
+    }
+    @media(max-width:1100px){
+      .shell{
+        padding:0 30px
+      }
+      h1{
+        font-size:60px
+      }
+      .a-hero{
+        gap:35px
+      }
+      .b-workspace{
+        grid-template-columns:180px minmax(0,1fr)
+      }
+      .b-inspector{
+        grid-column:1/-1;
+        border-left:0;
+        border-top:1px solid var(--line);
+        display:grid;
+        grid-template-columns:1fr 2fr;
+        gap:15px
+      }
+      .b-inspector h3{
+        font-size:22px;
+        margin:0
+      }
+      .b-inspector .flag{
+        margin:0
+      }
+      .b-inspector .text-link{
+        margin:0
+      }
+      .c-hero,.d-hero{
+        gap:30px
+      }
+      .c-hero h1,.d-hero h1,.b-hero h1{
+        font-size:50px
+      }
+      .comparison th,.comparison td{
+        padding:15px 12px
+      }
+      .comparison .option-head{
+        font-size:19px
+      }
+      .brand-sub{
+        display:none
+      }
+    }
+    @media(max-width:700px){
+      .shell{
+        padding:0 20px
+      }
+      .top{
+        height:67px;
+        gap:12px
+      }
+      .brand{
+        font-size:19px
+      }
+      .top-actions{
+        gap:12px
+      }
+      .top-actions a{
+        display:none
+      }
+      .theme{
+        width:37px;
+        height:37px
+      }
+      .study-banner{
+        font-size:10px;
+        line-height:1.5;
+        align-items:flex-start;
+        gap:12px
+      }
+      .study-banner>span:first-child{
+        max-width:230px
+      }
+      .study-banner .status{
+        font-size:9px;
+        white-space:nowrap;
+        margin-top:2px
+      }
+      .concept-nav{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:5px;
+        padding:15px 0 22px
+      }
+      .concept-nav button{
+        padding:9px;
+        font-size:11px;
+        gap:8px
+      }
+      .concept-nav .key{
+        width:22px;
+        height:22px
+      }
+      .intro-row{
+        align-items:flex-start;
+        gap:10px;
+        margin-bottom:22px
+      }
+      .intro-row .eyebrow{
+        font-size:9px;
+        line-height:1.7;
+        max-width:180px
+      }
+      .public-pill{
+        font-size:8px;
+        padding:6px 7px;
+        white-space:nowrap;
+        gap:6px
+      }
+      h1{
+        font-size:49px;
+        letter-spacing:-.06em
+      }
+      .a-hero{
+        grid-template-columns:1fr;
+        gap:28px;
+        padding-bottom:26px
+      }
+      .a-hero h1{
+        margin-bottom:24px
+      }
+      .a-hero .question{
+        font-size:11px;
+        margin-bottom:12px
+      }
+      .summary-copy{
+        font-size:15px;
+        line-height:1.75
+      }
+      .summary-tabs{
+        gap:18px;
+        margin-bottom:14px
+      }
+      .summary-tabs button{
+        font-size:11px
+      }
+      .a-hero .buttons{
+        gap:10px;
+        margin-top:20px
+      }
+      .btn{
+        padding:12px 14px;
+        font-size:12px;
+        gap:19px
+      }
+      .decision-slip{
+        padding:22px
+      }
+      .decision-slip .number{
+        margin-bottom:20px
+      }
+      .decision-slip h2{
+        font-size:28px
+      }
+      .decision-slip .verdicts{
+        margin-top:22px
+      }
+      .a-columns{
+        grid-template-columns:1fr;
+        gap:0;
+        margin-top:26px
+      }
+      .fact-col{
+        border-right:0;
+        border-bottom:1px solid var(--line);
+        padding:0 0 23px;
+        margin-bottom:23px
+      }
+      .fact-col:last-child{
+        padding-bottom:0;
+        border-bottom:0;
+        margin-bottom:0
+      }
+      .a-bottom{
+        grid-template-columns:1fr;
+        gap:28px
+      }
+      .section{
+        margin-top:32px
+      }
+      .section-top{
+        margin-bottom:20px
+      }
+      .section-top h2{
+        font-size:24px
+      }
+      .section-top .small-note{
+        max-width:120px;
+        text-align:right;
+        font-size:9px
+      }
+      .alternatives{
+        grid-template-columns:1fr 1fr
+      }
+      .alternative{
+        padding:16px
+      }
+      .alternative:nth-child(2){
+        border-right:0
+      }
+      .alternative:nth-child(-n+2){
+        border-bottom:1px solid var(--line)
+      }
+      .alternative h3{
+        font-size:17px
+      }
+      .alternative p{
+        font-size:11px
+      }
+      .alternative .text-link{
+        font-size:10px
+      }
+      .b-hero,.c-hero,.d-hero{
+        grid-template-columns:1fr;
+        gap:26px
+      }
+      .b-hero h1,.c-hero h1,.d-hero h1{
+        font-size:49px
+      }
+      .b-workspace{
+        display:block
+      }
+      .b-sidebar{
+        border-right:0;
+        border-bottom:1px solid var(--line);
+        padding:18px
+      }
+      .b-sidebar h3{
+        margin:8px 0 15px
+      }
+      .b-sidebar .layers{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        column-gap:22px
+      }
+      .layer{
+        font-size:11px;
+        padding:10px 0
+      }
+      .b-main{
+        padding:18px 12px
+      }
+      .b-main .matrix-title{
+        gap:12px
+      }
+      .b-main h3{
+        font-size:19px
+      }
+      .b-main .matrix-title .tag{
+        font-size:8px;
+        height:fit-content;
+        white-space:nowrap
+      }
+      .matrix th{
+        font-size:8px
+      }
+      .matrix th:first-child{
+        width:31%
+      }
+      .matrix th[scope=row],.matrix td:first-child{
+        font-size:10px;
+        line-height:1.5;
+        padding-right:5px
+      }
+      .matrix td{
+        font-size:8px;
+        height:58px;
+        padding:6px 3px
+      }
+      .legend{
+        font-size:8px;
+        gap:10px
+      }
+      .b-inspector{
+        display:block;
+        padding:20px
+      }
+      .b-inspector h3{
+        margin:14px 0
+      }
+      .b-inspector .flag{
+        margin:17px 0 8px
+      }
+      .b-inspector .text-link{
+        margin-top:16px
+      }
+      .b-footer{
+        grid-template-columns:1fr;
+        gap:22px
+      }
+      .comparison{
+        display:none
+      }
+      .mobile-options{
+        display:grid;
+        gap:12px
+      }
+      .mobile-option{
+        padding:22px;
+        border:1px solid var(--line);
+        background:var(--panel)
+      }
+      .mobile-option.recommended{
+        border-top:4px solid var(--orange)
+      }
+      .mobile-option h3{
+        font-size:25px;
+        margin:13px 0
+      }
+      .mobile-option p{
+        font-size:12px;
+        color:var(--muted);
+        line-height:1.8;
+        margin-top:10px
+      }
+      .mobile-option .label{
+        display:block;
+        margin-bottom:5px
+      }
+      .mobile-option .text-link{
+        margin-top:15px
+      }
+      .c-summary{
+        grid-template-columns:1fr;
+        gap:25px;
+        margin-top:24px
+      }
+      .c-summary .recommendation{
+        padding:20px;
+        gap:17px
+      }
+      .c-summary .recommendation .symbol{
+        font-size:28px
+      }
+      .d-banner{
+        display:block;
+        padding:22px
+      }
+      .d-banner h2{
+        font-size:27px
+      }
+      .d-banner .btn{
+        margin-top:20px
+      }
+      .steps{
+        grid-template-columns:1fr 1fr;
+        margin-top:22px
+      }
+      .step{
+        padding:18px;
+        min-height:290px
+      }
+      .step:nth-child(2){
+        border-right:0
+      }
+      .step:nth-child(-n+2){
+        border-bottom:1px solid var(--line)
+      }
+      .step .step-header{
+        display:block;
+        margin-bottom:23px
+      }
+      .step .step-header .tag{
+        display:block;
+        width:fit-content;
+        margin-top:10px;
+        font-size:9px
+      }
+      .step h3{
+        font-size:22px
+      }
+      .step p{
+        font-size:11px
+      }
+      .step .output{
+        font-size:10px
+      }
+      .d-lower{
+        grid-template-columns:1fr;
+        gap:27px
+      }
+      .sources{
+        grid-template-columns:1fr
+      }
+      .disclosure{
+        margin-top:30px
+      }
+      summary{
+        font-size:12px;
+        padding:18px 0
+      }
+      .detail-body p{
+        font-size:12px
+      }
+      .footer{
+        display:block;
+        margin-top:28px;
+        font-size:10px;
+        line-height:1.8
+      }
+      .footer .domain{
+        margin-top:13px;
+        display:block
+      }
+      .toast{
+        left:20px;
+        right:20px;
+        bottom:20px;
+        font-size:12px
+      }
+      .concept-note{
+        font-size:9px;
+        line-height:1.6
+      }
+    }
+    @media(prefers-reduced-motion:no-preference){
+      button,a{
+        transition:background-color .15s,color .15s,border-color .15s
+      }
+      .concept-nav button:hover{
+        border-color:var(--line)
+      }
+      .btn:hover{
+        filter:brightness(1.08)
+      }
+    }
+    @media print{
+      .top-actions,.study-banner,.concept-nav,.concept-note,.footer,.buttons,.export{
+        display:none
+      }
+      .shell{
+        padding:0
+      }
+      body{
+        background:#fff;
+        color:#000
+      }
+      details:not([open])>.detail-body{
+        display:block
+      }
+      .decision-slip,.a-hero{
+        break-inside:avoid
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the brief</a>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="https://composer.loftwah.com" aria-label="App Composer home">app<span>composer</span><span class="brand-sub">Australian Evidence Desk</span></a>
+      <div class="top-actions"><a href="#sources">Evidence &amp; sources</a><a href="https://github.com/loftwah/app-composer/issues/1477">Issue #1477 ↗</a><button class="theme" id="theme" aria-label="Switch to light theme" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
+    </header>
+    <div class="study-banner"><span><b>Interactive design study.</b> Public draft; not connected to production.</span><span class="status"><span class="dot"></span>Clef: not run</span></div>
+    <nav class="concept-nav" aria-label="Compare four design concepts">
+      <button data-view="a" aria-pressed="true"><span class="key">A</span>Decision brief</button><button data-view="b" aria-pressed="false"><span class="key">B</span>Evidence atlas</button><button data-view="c" aria-pressed="false"><span class="key">C</span>Compare options</button><button data-view="d" aria-pressed="false"><span class="key">D</span>Action board</button>
+    </nav>
+    <p class="concept-note">Switching a concept changes this local preview only. It does not record an owner decision or publish anything.</p>
+    <main id="main" tabindex="-1"></main>
+    <section class="disclosure" aria-label="Evidence and publication details">
+      <details id="sources"><summary>Open the source notebook <span class="muted">09 primary sources</span></summary><div class="detail-body"><p style="margin-bottom:16px">Research checked 2026/11/29 AEDT (UTC+11) / 2026/11/29 UTC. This study links to sources; it has not imported statistical series. Live layers must retain each source’s period, geography and classification version.</p><div class="sources" id="source-list"></div></div></details>
+      <details id="method"><summary>How we would test this <span class="muted">Method, not results</span></summary><div class="detail-body"><p><strong>Practical outcome:</strong> can someone reach a correct, relevant official next step with less effort? Compare the navigator with ordinary source lookup on the same small set of manually checked tasks. Record correctness, citation support, completion time, abstentions, known inference cost and failure cases.</p><p><strong>Fair consideration:</strong> examine worker, employer, apprentice and regional perspectives. Preserve the strongest evidence against the recommendation. Repeat relevant policy questions with party labels removed or swapped and examine unexplained changes. Fair consideration does not require equal weight for unsupported claims.</p><p><strong>Design review:</strong> use the same brief and viewport across the four candidates. Assess task clarity, source visibility, public/private clarity, visual character, keyboard access and mobile use separately. Clef is a proposed evaluator; it has not run on these designs. Model preference, an agent recommendation, an owner decision and measured user success remain separate records.</p></div></details>
+      <details id="publication"><summary>What becomes public? <span class="muted">Selected snapshot only</span></summary><div class="detail-body"><p>Only an explicitly selected, versioned public brief should appear here. Its question, evidence, alternatives, recommendation and permitted previews can be published. The original private Decision, private product feedback, attachments, account details and later replies remain private.</p><p>Publishing one version does not publish future changes automatically. Corrections create another public version. Withdrawal must remove the app-controlled page, API, discovery entries and share derivatives; copies already saved by other people cannot be recalled.</p><p>This design study contains public-source research and an agent proposal. It does not connect to Composer's private Decisions, send feedback, store an owner vote or change production publication settings.</p></div></details>
+    </section>
+    <footer class="footer"><p>Independent Australian research, built with App Composer. Recommendations are open to challenge; evidence, limitations and outcomes stay visible. <a href="https://github.com/loftwah/app-composer/issues/1477" style="color:var(--ink)">Follow issue #1477 ↗</a></p><a class="domain" href="https://composer.loftwah.com">composer.loftwah.com ↗</a></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    'use strict';
+    const sourceData=[       ['01','Occupation Shortage List','Jobs and Skills Australia','https://www.jobsandskills.gov.au/data/occupation-shortage','Point-in-time shortage assessments. Shortage is not a vacancy guarantee or a measure of severity.'],       ['02','Internet Vacancy Index','Jobs and Skills Australia','https://www.jobsandskills.gov.au/data/internet-vacancy-index','Aggregate online job-advertisement data, with its own coverage and reference periods.'],       ['03','IVI methodology','Jobs and Skills Australia','https://www.jobsandskills.gov.au/data/internet-vacancy-index/methodology','Metropolitan data uses whole capital-city labour markets. Do not invent suburb-level demand.'],       ['04','Jobs and Skills Atlas','Jobs and Skills Australia','https://www.jobsandskills.gov.au/jobs-and-skills-atlas','An existing government explorer. A new tool must improve the path from evidence to action.'],       ['05','Training reports','training.gov.au','https://training.gov.au/reports','Registered training and provider information. A provider listing does not verify a person’s qualification.'],       ['06','Incentives Explorer','Australian Apprenticeships','https://www.apprenticeships.gov.au/support-and-resources/incentives-explorer/','An official starting point; providers must confirm eligibility.'],       ['07','AusTender OCDS API','AusTender','https://github.com/austender/austender-ocds-api','Machine-readable procurement notices and amendments.'],       ['08','Procurement statistics','Australian Government Department of Finance','https://www.finance.gov.au/government/procurement/statistics-australian-government-procurement-contracts-','Contract values are commitments or maximums, not actual expenditure.'],       ['09','VET transcripts and employers','Unique Student Identifier','https://www.usi.gov.au/usi-vet-transcripts/vet-transcripts-and-employers','Individual transcript verification requires permission and authoritative checks.']     ];
+    const options=[       {
+      id:'01',name:'Skills pathways',short:'Skills navigator',tag:'Recommended first',tagClass:'orange',benefit:'Turn occupation evidence into a clear training or apprenticeship next step.',limit:'Existing tools already cover much of the data. We must demonstrate less effort and a correct next step.',measure:'Time to a correct, sourced next step.',source:0
+    }
+    ,       {
+      id:'02',name:'Procurement explorer',short:'Procurement explainer',tag:'Feasible next',tagClass:'cyan',benefit:'Explain contract notices, amendments and published audit findings.',limit:'Contract values are not money spent. An unusual pattern does not establish wrongdoing.',measure:'Correct explanation of a notice and its limits.',source:7
+    }
+    ,       {
+      id:'03',name:'Qualification help',short:'Qualification assistant',tag:'Consent required',tagClass:'purple',benefit:'Guide a person or employer through authoritative verification.',limit:'No public master list of individual qualifications. Missing information means unverified.',measure:'Correct verification route without a false allegation.',source:8
+    }
+    ,       {
+      id:'04',name:'Admin guidance',short:'Administrative guide',tag:'Research scope',tagClass:'lime',benefit:'Explain an official process and help someone find the right next action.',limit:'Rules and personal circumstances matter. Eligibility and decisions stay with the responsible service.',measure:'Correct next action on a bounded official process.',source:5
+    }
+    ];
+    const summaries={
+      plain:'Start with a <strong>skills and apprenticeship navigator</strong>. Help someone understand the evidence, find the right official support and leave with a useful next step. Measure whether it makes that task easier.',tech:'Reuse Composer’s <strong>Decisions, research and Share</strong>. Keep source revisions, supported geography and classification explicit. Publish an allowlisted snapshot; compare the result with ordinary source lookup.'
+    }
+    ;
+    const main=document.getElementById('main');
+    let current='a';
+    let summaryMode='plain';
+    const pill='<span class="public-pill"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c3 3 3 9 0 12M8 2c-3 3-3 9 0 12"/></svg>Public draft</span>';
+    function intro(label){
+      return '<div class="intro-row"><span class="eyebrow">Australian Evidence Desk / '+label+'</span>'+pill+'</div>'
+    }
+    function summary(){
+      return '<div class="summary"><div class="summary-tabs" role="tablist" aria-label="Choose summary audience"><button role="tab" id="plain-tab" data-summary="plain" aria-selected="'+(summaryMode==='plain')+'" tabindex="'+(summaryMode==='plain'?'0':'-1')+'" aria-controls="summary-copy">TL;DR · everyone</button><button role="tab" id="tech-tab" data-summary="tech" aria-selected="'+(summaryMode==='tech')+'" tabindex="'+(summaryMode==='tech'?'0':'-1')+'" aria-controls="summary-copy">TL;DR · technical</button></div><p class="summary-copy" id="summary-copy" role="tabpanel" aria-labelledby="'+(summaryMode==='plain'?'plain-tab':'tech-tab')+'">'+summaries[summaryMode]+'</p></div>'
+    }
+    function link(source,label){
+      return '<a class="text-link" href="'+sourceData[source][3]+'">'+label+'</a>'
+    }
+    function alternatives(){
+      return '<section class="section"><div class="section-top"><h2>What is within reach?</h2><span class="small-note">Four options. Different limits.</span></div><div class="alternatives">'+options.map(x=>'<article class="alternative"><span class="tag '+x.tagClass+'">'+x.tag+'</span><h3>'+x.short+'</h3><p>'+x.benefit+'</p>'+link(x.source,'Inspect evidence')+'</article>').join('')+'</div></section>'
+    }
+    function a(){
+      return intro('Decision 001')+'<section class="a-hero"><div><p class="question">Where can AI make a useful difference in Australia?</p><h1>Make the next<br>step <span class="orange">clearer.</span></h1>'+summary()+'<div class="buttons"><a class="btn primary" href="#sources" data-open="sources">Inspect the evidence <span class="arrow">↗</span></a><button class="btn export">Export public brief <span class="arrow">↓</span></button></div></div><aside class="decision-slip" aria-label="Current research recommendation"><div class="number"><span>RESEARCH DECISION</span><span>001 / AU</span></div><span class="tag orange">Agent recommendation</span><h2>Skills pathways<br>first.</h2><p>A useful starting point with public evidence, an official next action and a result we can test.</p><div class="verdicts"><div class="verdict"><span>Research status</span><strong>Initial assessment</strong></div><div class="verdict"><span>Clef assessment</span><strong>Not run</strong></div><div class="verdict"><span>Owner verdict</span><strong>Not recorded</strong></div><div class="verdict"><span>User benefit</span><strong>To be measured</strong></div></div></aside></section><section class="a-columns" aria-label="Evidence and limits"><article class="fact-col"><div class="index">01 / WHAT WE KNOW</div><h3>The data exists.</h3><p>Shortage assessments, recruitment activity and registered training can support a useful explanation. They describe different things.</p>'+link(0,'Read JSA’s assessment')+'</article><article class="fact-col"><div class="index">02 / STRONGEST CHALLENGE</div><h3>There is already an atlas.</h3><p>The government already helps people explore jobs and skills. Our contribution needs to make a practical next step easier.</p>'+link(3,'Try the existing atlas')+'</article><article class="fact-col"><div class="index">03 / WHAT WE CAN TEST</div><h3>Less effort. Correct action.</h3><p>Compare ordinary source lookup with the navigator: accuracy, time, source support and where it should say “we don’t know”.</p><a class="text-link" href="#method" data-open="method">See the evaluation plan</a></article></section>'+alternatives()+'<section class="section"><div class="section-top"><h2>What the evidence can support.</h2><span class="small-note">Qualitative source coverage.<br>Not shortage severity.</span></div><div class="b-main" style="border:1px solid var(--line)">'+matrix()+'<p class="small-note" style="margin-top:13px">Public data, limitations and permission requirements are different states. A future geographic map must preserve the metric, period, source and supported geography.</p></div></section><section class="section a-bottom"><div><span class="label">Publication boundary</span><h2 style="margin:12px 0 16px">A public decision.<br>A private feedback history.</h2><p class="summary-copy">Publish the selected brief and its evidence. Keep the original feedback, account details and later private replies in their existing protected records.</p></div><div class="next-step"><span class="eyebrow">The first useful journey</span><h3>Occupation → evidence<br>→ official next step.</h3><p>Start with a bounded skills question. Preserve uncertainty and check the result against the original source.</p>'+link(5,'Explore official apprenticeship support')+'</div></section>'
+    }
+    function matrix(){
+      return '<table class="matrix" aria-label="Qualitative public evidence coverage"><thead><tr><th scope="col">Evidence layer</th><th scope="col">Public source</th><th scope="col">Local detail</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Skills shortage</th><td class="heat-yes">Available</td><td class="heat-limited">National / state</td><td class="heat-limited">Needs context</td></tr><tr><th scope="row">Recruitment activity</th><td class="heat-yes">Available</td><td class="heat-limited">Region limits</td><td class="heat-limited">Ads ≠ vacancies</td></tr><tr><th scope="row">Training / support</th><td class="heat-yes">Available</td><td class="heat-limited">Check provider</td><td class="heat-yes">Official route</td></tr><tr><th scope="row">Contract notices</th><td class="heat-yes">Available</td><td class="heat-limited">Check scope</td><td class="heat-limited">Not expenditure</td></tr><tr><th scope="row">Individual credentials</th><td class="heat-consent">Consent</td><td class="heat-na">Not a public map</td><td class="heat-consent">Verify with consent</td></tr></tbody></table>'
+    }
+    function b(){
+      return intro('Evidence coverage')+'<section class="b-hero"><div><span class="label">Where can AI make a useful difference in Australia?</span><h1 style="margin-top:13px">Know what the<br><span class="orange">map can say.</span></h1></div>'+summary()+'</section><section class="b-workspace" aria-label="Explore source coverage"><aside class="b-sidebar"><span class="label">Evidence layers</span><h3>Choose a question.</h3><div class="layers"><button class="layer" data-layer="0" aria-pressed="true">Skills &amp; training <span>↗</span></button><button class="layer" data-layer="1" aria-pressed="false">Procurement <span>↗</span></button><button class="layer" data-layer="2" aria-pressed="false">Qualifications <span>↗</span></button><button class="layer" data-layer="3" aria-pressed="false">Admin guidance <span>↗</span></button></div><p class="small-note" style="margin-top:24px">A source-coverage heat map. No invented local shortage scores.</p></aside><div class="b-main"><div class="matrix-title"><h3>What can we support?</h3><span class="tag cyan">Evidence availability</span></div>'+matrix()+'<div class="legend"><span><i style="background:#83e5eb"></i>Public evidence</span><span><i style="background:#f9be7b"></i>Limits to check</span><span><i style="background:#c5afff"></i>Permission needed</span></div><p class="small-note">Qualitative source coverage; not shortage severity. Each future geographic layer needs its own metric, period, source and missing-data treatment.</p></div><aside class="b-inspector" id="layer-detail"></aside></section><section class="b-footer"><article><span class="label">Regional honesty</span><h3>Melbourne is not Sunbury.</h3><p>IVI metropolitan data covers the whole capital-city labour market. A postcode lookup cannot create suburb-level demand measurements.</p></article><article><span class="label">Strongest challenge</span><h3>Start with what already works.</h3><p>JSA’s Atlas exists. The first experiment must demonstrate a better path from evidence to an appropriate next action.</p></article><article><span class="label">Assessment state</span><h3>Recommendation, then proof.</h3><p>Skills pathways first is an agent proposal. Clef has not run; an owner verdict and measured user benefit are still absent.</p></article></section>'+alternatives()
+    }
+    function c(){
+      return intro('Compare the options')+'<section class="c-hero"><div><span class="label">Where can AI make a useful difference in Australia?</span><h1 style="margin-top:13px">Choose the work<br><span class="orange">we can prove.</span></h1></div>'+summary()+'</section><table class="comparison" aria-label="Compare four proposed Australian AI experiments"><thead><tr><th scope="col"><span class="label">The decision</span><p style="margin-top:12px;font-size:12px">Which useful result should we attempt first?</p></th>'+options.map((x,i)=>'<th scope="col" class="'+(i===0?'recommended':'')+'"><span class="id">'+x.id+' / AU</span><div class="option-head">'+x.name+'</div><span class="tag '+x.tagClass+'">'+x.tag+'</span></th>').join('')+'</tr></thead><tbody><tr><th scope="row">Useful result</th>'+options.map(x=>'<td>'+x.benefit+'</td>').join('')+'</tr><tr><th scope="row">Strongest challenge</th>'+options.map(x=>'<td>'+x.limit+'</td>').join('')+'</tr><tr><th scope="row">What we measure</th>'+options.map(x=>'<td>'+x.measure+'</td>').join('')+'</tr><tr><th scope="row">Evidence</th>'+options.map(x=>'<td>'+link(x.source,'Open source')+'</td>').join('')+'</tr></tbody></table><div class="mobile-options">'+options.map((x,i)=>'<article class="mobile-option '+(i===0?'recommended':'')+'"><span class="tag '+x.tagClass+'">'+x.tag+'</span><h3>'+x.name+'</h3><p>'+x.benefit+'</p><p><span class="label">Strongest challenge</span>'+x.limit+'</p><p><span class="label">What we measure</span>'+x.measure+'</p>'+link(x.source,'Inspect evidence')+'</article>').join('')+'</div><section class="c-summary"><div class="recommendation"><div class="symbol">↗</div><div><h3>Start with skills. Keep the counterargument.</h3><p>The existing JSA Atlas is the baseline to learn from. Select this option only if the navigator can help someone reach a correct next step with less effort.</p></div></div><div><span class="label">Decision record</span><div class="verdicts" style="display:grid;gap:9px;margin-top:13px"><div class="verdict"><span>Agent recommendation</span><strong>Skills pathways</strong></div><div class="verdict"><span>Clef assessment</span><strong>Not run</strong></div><div class="verdict"><span>Owner verdict</span><strong>Not recorded</strong></div></div></div></section>'
+    }
+    function d(){
+      const steps=[['01','Read the evidence','Reviewed sources','Public datasets already cover skills, recruitment and training. Preserve their definitions and limitations.','Output · a sourced question'],['02','Make the next step','Proposed build','Turn a bounded occupation question into evidence, relevant support and a route to an official provider.','Output · a useful navigator'],['03','Compare the result','Not run','Test the same tasks with ordinary source lookup. Record correct next steps, effort and uncertainty.','Output · measured findings'],['04','Publish what holds','Pending outcome','Release the selected brief, methodology and observed result. Keep private feedback private.','Output · a versioned public brief']];
+      return intro('A bounded experiment')+'<section class="d-hero"><div><span class="label">Where can AI make a useful difference in Australia?</span><h1 style="margin-top:13px">One useful result.<br><span class="orange">Then the next.</span></h1></div>'+summary()+'</section><section class="d-banner"><div><h2>First experiment: skills pathways.</h2><p>Agent recommendation · owner verdict not recorded · Clef evaluation not run</p></div><a class="btn small" href="#method" data-open="method">Inspect the experiment <span class="arrow">↗</span></a></section><section class="steps" aria-label="Proposed experiment stages">'+steps.map(x=>'<article class="step"><div class="step-header"><span class="digit">'+x[0]+'</span><span class="tag '+(x[0]==='01'?'cyan':'')+'">'+x[2]+'</span></div><h3>'+x[1]+'</h3><p>'+x[3]+'</p><div class="output">'+x[4]+'</div></article>').join('')+'</section><section class="d-lower"><div><span class="label">The reason to build</span><h3>Help someone act on the evidence.</h3><p>Government tools already make the data explorable. Our hypothesis is that a guided explanation and a checked official next step reduce the work a person has to do. That hypothesis needs a comparison.</p>'+link(3,'Inspect the existing Atlas')+'</div><div><span class="label">Success is still to be measured</span><h3>Keep the result observable.</h3><div class="measure-row"><span>Correct next step</span><strong>Compare with source</strong></div><div class="measure-row"><span>Effort / completion time</span><strong>Compare with baseline</strong></div><div class="measure-row"><span>Missing evidence</span><strong>Say what is unknown</strong></div></div></section>'+alternatives()
+    }
+    const templates={
+      a,b,c,d
+    }
+    ;
+    const layerDetails=[       ['Recommended first','Skills & training','Use shortage evidence to explain context, then find relevant training and official support.','Region limit','IVI metropolitan values do not describe a single suburb.',0],       ['Feasible next','Procurement','Make notices, amendments and source documents easier to understand.','Interpretation limit','Contract values are commitments or maximums, not actual spending.',7],       ['Consent required','Qualifications','Help someone follow an official verification process with their permission.','Evidence limit','Missing records must remain unverified; they do not prove fraud.',8],       ['Research scope','Admin guidance','Choose one official process and help someone understand the next step.','Decision limit','Confirm current rules and personal eligibility with the responsible service.',5]     ];
+    function layer(index){
+      const x=layerDetails[index];
+      document.getElementById('layer-detail').innerHTML='<span class="tag orange">'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p><span class="flag">'+x[3]+'</span><p>'+x[4]+'</p>'+link(x[5],'Read the source');
+      document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.layer)===index)));
+    }
+    function render(view,updateUrl=true){
+      current=templates[view]?view:'a';
+      main.innerHTML=templates[current]();
+      document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===current)));
+      document.title=['Decision brief','Evidence atlas','Compare options','Action board'][['a','b','c','d'].indexOf(current)]+' — Australian Evidence Desk';
+      if(current==='b')layer(0);
+      if(updateUrl){
+        const u=new URL(location.href);
+        u.searchParams.set('view',current);
+        history.replaceState(null,'',u);
+      }
+      bindMain();
+    }
+    function bindMain(){
+      document.querySelectorAll('[data-summary]').forEach(b=>{
+        b.addEventListener('click',()=>setSummary(b.dataset.summary));
+        b.addEventListener('keydown',e=>{
+          if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+            e.preventDefault();
+            const next=b.dataset.summary==='plain'?'tech':'plain';
+            setSummary(next);
+            document.querySelector('[data-summary="'+next+'"]').focus();
+          }
+        }
+        );
+      }
+      );
+      document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>layer(Number(b.dataset.layer))));
+      document.querySelectorAll('[data-open]').forEach(a=>a.addEventListener('click',()=>{
+        document.getElementById(a.dataset.open).open=true;
+      }
+      ));
+      document.querySelectorAll('.export').forEach(b=>b.addEventListener('click',exportBrief));
+    }
+    function setSummary(mode){
+      summaryMode=mode;
+      document.getElementById('summary-copy').innerHTML=summaries[mode];
+      document.getElementById('summary-copy').setAttribute('aria-labelledby',mode==='plain'?'plain-tab':'tech-tab');
+      document.querySelectorAll('[data-summary]').forEach(b=>{
+        const selected=b.dataset.summary===mode;
+        b.setAttribute('aria-selected',String(selected));
+        b.tabIndex=selected?0:-1;
+      }
+      );
+    }
+    function exportBrief(){
+      const lines=['# Australian Evidence Desk: skills pathways first','','Public draft / agent recommendation. Clef not run. Owner verdict not recorded.','','## TL;DR for everyone','Help someone understand skills evidence, find official support and reach a correct next step with less effort.','','## TL;DR for technical readers','Reuse Composer Decisions, research and Share. Keep source revisions, supported geography and classification explicit. Publish an allowlisted snapshot.','','## Proposed first experiment','Compare a skills and apprenticeship navigator against ordinary source lookup on the same manually checked tasks. Measure correct next steps, citation support, effort and uncertainty.','','## Strongest challenge','Jobs and Skills Australia already provides an Atlas. A new tool must show a practical improvement.','','## Publication boundary','This is public research and an agent proposal. Private product feedback, account details, private attachments and later private replies are not included.','','## Other options',...options.slice(1).map(x=>'- '+x.short+': '+x.benefit+' '+x.limit),'','## Sources',...sourceData.map(s=>'- '+s[1]+' ('+s[2]+'): '+s[3]+' — '+s[4])];
+      const blob=new Blob([lines.join('\n')+'\n'],{
+        type:'text/markdown;charset=utf-8'
+      }
+      );
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download='australian-evidence-public-brief.md';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      document.getElementById('toast').textContent='Public draft exported. No feedback or owner decision was saved.';
+      setTimeout(()=>document.getElementById('toast').textContent='',6000);
+    }
+    document.getElementById('source-list').innerHTML=sourceData.map(s=>'<article class="source"><span class="source-id">'+s[0]+'</span><div><a href="'+s[3]+'">'+s[1]+'</a><p>'+s[2]+' · '+s[4]+'</p></div></article>').join('');
+    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.view)));
+    document.getElementById('theme').addEventListener('click',()=>{
+      const light=document.documentElement.dataset.theme!=='light';
+      document.documentElement.dataset.theme=light?'light':'dark';
+      const b=document.getElementById('theme');
+      b.setAttribute('aria-pressed',String(light));
+      b.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
+    }
+    );
+    document.querySelectorAll('.top-actions a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+      const target=document.getElementById(a.hash.slice(1));
+      if(target instanceof HTMLDetailsElement)target.open=true;
+    }
+    ));
+    window.addEventListener('popstate',()=>render(new URLSearchParams(location.search).get('view')||'a',false));
+    render(new URLSearchParams(location.search).get('view')||'a',false);
+  </script>
+</body>
+</html>
