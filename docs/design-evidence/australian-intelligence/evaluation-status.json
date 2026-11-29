@@ -1,0 +1,67 @@
+{
+  "schema": "composer.civic-design-assessment/1",
+  "issue": 1477,
+  "source_baseline": "3d37d3e02ed9ca81fcd455a4d06211011f5019b3",
+  "purpose": "Choose the most useful public entry to Australian evidence and decisions",
+  "candidate_ids": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "new_surface": true,
+  "production_baseline": null,
+  "agent_recommendation": {
+    "candidate": "A",
+    "reason": "Lead with a readable decision brief and retain B source coverage, C alternatives and D progress as deeper views.",
+    "method": "Independent source and information-architecture review; not rendered visual evaluation",
+    "confidence_percent": 89
+  },
+  "owner_verdict": null,
+  "clef": {
+    "status": "not_run",
+    "model": "@cf/cloudflare/clef-flash",
+    "requests": 0,
+    "input_tokens": 0,
+    "cost_usd": 0,
+    "reason": "No authorised Cloudflare evaluator credentials in this session; no actual rendered PNG captures available."
+  },
+  "browser_capture": {
+    "status": "blocked",
+    "reasons": [
+      "Local Chromium is not installed; official install returned HTTP 403.",
+      "Cloud browser security policy rejects local-file URLs; no bypass attempted."
+    ]
+  },
+  "production": {
+    "status": "not_deployed",
+    "reason": "This change is a source-only design study. Native publication, ingestion and deployed journey remain open in issue 1477."
+  },
+  "rubric": [
+    {
+      "id": "comprehension",
+      "weight": 0.25
+    },
+    {
+      "id": "evidence_uncertainty",
+      "weight": 0.25
+    },
+    {
+      "id": "next_action",
+      "weight": 0.2
+    },
+    {
+      "id": "mobile_accessibility",
+      "weight": 0.15
+    },
+    {
+      "id": "composer_character",
+      "weight": 0.1
+    },
+    {
+      "id": "implementation_simplicity",
+      "weight": 0.05
+    }
+  ]
+}
+
