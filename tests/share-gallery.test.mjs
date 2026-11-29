@@ -276,6 +276,118 @@ test("artwork feedback stores the current public revision privately without ente
   }
 });
 
+test("editing artwork feedback preserves an explicit quick like or unlike beside the saved vote", async () => {
+  const base = "https://composer.test/api/share-feedback";
+  const record = {
+    id: "quiet-lantern",
+    visibility: "public",
+    project: "bubbles",
+    title: "Quiet lantern",
+    alt: "A quiet lantern",
+    credit: "Bubbles",
+    thumbnailUrl: "https://woodhouse.loftwah.com/campaign/quiet-lantern.jpg",
+    previewUrl: "https://woodhouse.loftwah.com/campaign/quiet-lantern.jpg",
+    shareUrl: "https://woodhouse.loftwah.com/share/bubbles/",
+    original: {
+      url: "https://woodhouse.loftwah.com/campaign/quiet-lantern.png",
+      version: "1",
+    },
+  };
+  const resolve = (id) =>
+    publicShareArtwork(id, {
+      fetch: async () => Response.json({ version: 1, asset: record }),
+    });
+  const resolved = await resolve(record.id);
+  assert.equal(resolved.status, 200);
+  const revision = await artworkRevision(resolved.artwork);
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql")].join("\n") });
+  const call = (actor, url, payload) =>
+    handleShareFeedback(
+      new Request(
+        url,
+        payload
+          ? {
+              method: "POST",
+              headers: {
+                Origin: new URL(base).origin,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(payload),
+            }
+          : undefined,
+      ),
+      actor,
+      db,
+      resolve,
+    );
+  const key = { assetId: record.id, revision };
+  const itemUrl = base + "?" + new URLSearchParams(key);
+  const read = async (actor) => await (await call(actor, itemUrl)).json();
+  try {
+    const firstNote = "Keep the warm glow behind the glass.";
+    const save = { ...key, action: "save", vote: "up", reasons: [], note: firstNote };
+    assert.equal((await call("casey", base, save)).status, 200);
+    assert.equal((await read("casey")).liked, true);
+    assert.deepEqual([...await readLikedArtworkIds("casey", db)], [record.id]);
+
+    const unlike = { ...key, action: "quick-like", liked: false };
+    assert.equal((await call("casey", base, unlike)).status, 200);
+    const unliked = await read("casey");
+    assert.equal(unliked.liked, false);
+    assert.equal(unliked.item.note, firstNote);
+    assert.equal(unliked.item.vote, "up");
+    assert.equal((await readLikedArtworkIds("casey", db)).size, 0);
+
+    const editedNote = "Still warm, though the crop could breathe more.";
+    assert.equal((await call("casey", base, { ...save, note: editedNote })).status, 200);
+    const edited = await read("casey");
+    assert.equal(edited.liked, false);
+    assert.equal(edited.item.note, editedNote);
+    assert.equal((await readLikedArtworkIds("casey", db)).size, 0);
+
+    const like = { ...key, action: "quick-like", liked: true };
+    assert.equal((await call("casey", base, like)).status, 200);
+    const liked = await read("casey");
+    assert.equal(liked.liked, true);
+    assert.equal(liked.item.note, editedNote);
+    assert.deepEqual([...await readLikedArtworkIds("casey", db)], [record.id]);
+
+    const criticalNote = "The crop hides the lantern; reframe before featuring it.";
+    assert.equal((await call("casey", base, {
+      ...key, action: "save", vote: "down", reasons: ["Crop or framing"], note: criticalNote,
+    })).status, 200);
+    const critical = await read("casey");
+    assert.equal(critical.liked, true);
+    assert.equal(critical.item.vote, "down");
+    assert.equal(critical.item.note, criticalNote);
+    assert.deepEqual([...await readLikedArtworkIds("casey", db)], [record.id]);
+
+    assert.equal((await call("casey", base, unlike)).status, 200);
+    assert.equal((await read("casey")).liked, false);
+    assert.equal((await call("casey", base, save)).status, 200);
+    const unlikedAgain = await read("casey");
+    assert.equal(unlikedAgain.liked, false);
+    assert.equal(unlikedAgain.item.note, firstNote);
+    assert.equal((await readLikedArtworkIds("casey", db)).size, 0);
+    assert.equal((await call("casey", base, { ...key, action: "remove" })).status, 200);
+    const removed = await read("casey");
+    assert.equal(removed.item, null);
+    assert.equal((await readLikedArtworkIds("casey", db)).size, 0);
+
+    const danaSave = { ...key, action: "save", vote: "up", reasons: [], note: "Lovely palette." };
+    assert.equal((await call("dana", base, danaSave)).status, 200);
+    assert.equal((await read("dana")).liked, true);
+    assert.deepEqual([...await readLikedArtworkIds("dana", db)], [record.id]);
+    assert.equal((await call("dana", base, {
+      ...danaSave, vote: "down", reasons: ["Hard to read"], note: "The title text is too small.",
+    })).status, 200);
+    assert.equal((await read("dana")).liked, false);
+    assert.equal((await readLikedArtworkIds("dana", db)).size, 0);
+  } finally {
+    db.cleanup();
+  }
+});
+
 test("native admin curation returns data for the EmDash envelope and requires an administrator", async () => {
   const { manageShareArtwork } =
     await import("../src/lib/share-gallery-admin.ts");
