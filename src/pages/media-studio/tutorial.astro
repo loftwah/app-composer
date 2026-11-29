@@ -1,13 +1,22 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TutorialQuickStart from '../../components/TutorialQuickStart.astro';
+import ShareFilmFeedback from '../../components/ShareFilmFeedback.astro';
+import ShareFilmVotes from '../../components/ShareFilmVotes.astro';
 import { mediaStudioQuickStart } from '../../lib/tutorial-quick-start.mjs';
+import { shareFilms } from '../../lib/share-films.ts';
 const hero = '/media-studio/studio-library-20261114.jpg';
 const init = '/media-studio/init-media-20261114.jpg';
 const sound = '/media-studio/studio-sound-20261114.jpg';
 const storyboard = '/media-studio/studio-storyboard-20261114.jpg';
 const audioAsset = '/media-studio/studio-audio-20261114.jpg';
 const publicPage = '/media-studio/studio-public-20261114.jpg';
+const pippaClip = shareFilms.find((film) => film.id === 'pippa-clip');
+const afterHoursTrim = shareFilms.find((film) => film.id === 'after-hours-trim');
+const signInAt = (anchor: string) => '/_emdash/admin/login?redirect=' + encodeURIComponent('/media-studio/tutorial#' + anchor);
+if (!pippaClip || !afterHoursTrim) {
+  throw new Error('The tutorial feedback demos need the pippa-clip and after-hours-trim share films.');
+}
 
 const chapters = [
   ['target', 'Understand the target app'],
@@ -533,6 +542,7 @@ opencode mcp auth media-studio</code></pre>
       </video>
       <figcaption>Silent, edited browser recording of the live tool, followed by the exported clip. File selection was automated and waits were cut. <a href="https://media.loftwah.com/p/9UX85ricWNKOeA96">Original animation and credit</a>: Woodhouse artwork, GPT Image 2.6 via Fal, animated with MiniMax H3 Max Turbo. Pippa is an illustration. <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4" download>Download the demo</a>.</figcaption>
     </figure>
+    <ShareFilmVotes film={pippaClip} signIn={signInAt('pippa-demo')} />
     <h3>Fighter, with music</h3>
     <p>We clipped Fighter gameplay and added music using Studio’s local tools, then exported this 720p film.</p>
     <figure class="figure pippa-demo">
@@ -558,6 +568,7 @@ opencode mcp auth media-studio</code></pre>
       </video>
       <figcaption>Silent browser recording, edited to remove waits; file selection was automated. After Hours is by LoftwahFM, made with Suno. <a class="audio-demo-desktop-link" href="/media-studio/demos/after-hours-audio-trim-20261115.mp4" download>Download the recording</a><a class="audio-demo-phone-link" href="/media-studio/demos/after-hours-audio-trim-phone-20261115.mp4" download>Download the phone recording</a>.</figcaption>
     </figure>
+    <ShareFilmVotes film={afterHoursTrim} signIn={signInAt('audio-trim-demo')} />
   </section>
 
   <section id="film" class="step">
@@ -625,6 +636,8 @@ curl -s -o /dev/null -w '%&#123;http_code&#125;\n' https://your-studio.example/a
       <div><dt>Blank media card after publishing</dt><dd>Check the asset revision and its publications. Withdrawal revokes the page; hiding only removes the card.</dd></div>
     </dl>
   </section>
+
+  <ShareFilmFeedback />
 
   <section class="end">
     <h2>Start</h2>
