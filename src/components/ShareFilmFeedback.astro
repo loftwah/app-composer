@@ -46,15 +46,25 @@
     const close = form.querySelector<HTMLButtonElement>("[data-feedback-close]")!;
     const save = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
     let items: ShareFeedback[] = [];
+    let signedOut = false;
     let selected: {assetId:string;revision:string;vote:"up"|"down"} | undefined;
     let busy = false;
+    const pending = new Set<string>();
+
+    class FeedbackError extends Error {
+      status: number;
+      constructor(message: string, status: number) {
+        super(message);
+        this.status = status;
+      }
+    }
 
     async function feedbackRequest(payload?: object) {
       const response = await fetch("/api/share-feedback", payload ? {
         method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
       } : undefined);
       const result = await response.json();
-      if (!response.ok) throw Error(result.error);
+      if (!response.ok) throw new FeedbackError(result.error, response.status);
       return result;
     }
 
@@ -106,7 +116,7 @@
       }));
       for (const group of groups) {
         const current = items.find((item) => item.assetId === group.dataset.feedbackFilm && item.revision === group.dataset.feedbackRevision);
-        for (const button of group.querySelectorAll<HTMLButtonElement>("button")) {
+        for (const button of group.querySelectorAll<HTMLButtonElement>("button[data-film-vote]")) {
           button.disabled = false;
           button.setAttribute("aria-pressed", String(current?.vote === button.dataset.filmVote));
         }
@@ -119,36 +129,95 @@
       try {
         const result = await feedbackRequest();
         items = result.items;
+        signedOut = false;
         render();
-      } catch {
-        status.textContent = "Your feedback could not be loaded.";
-        retry.hidden = false;
+      } catch (error) {
+        if (error instanceof FeedbackError && error.status === 401) {
+          signedOut = true;
+          render("Sign in to give feedback.");
+        } else {
+          status.textContent = "Your feedback could not be loaded.";
+          retry.hidden = false;
+        }
+      }
+    }
+
+    function openDialog(assetId: string, revision: string, vote: "up" | "down", title: string) {
+      const existing = items.find((item) => item.assetId === assetId && item.revision === revision);
+      selected = {assetId, revision, vote};
+      note.value = existing?.note ?? "";
+      asset.textContent = `${title} · ${vote === "up" ? "Thumbs up" : "Thumbs down"}`;
+      reasons.replaceChildren(...filmFeedbackReasons[vote].map((reason) => {
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "reason";
+        checkbox.value = reason;
+        checkbox.checked = existing?.reasons.includes(reason) ?? false;
+        label.append(checkbox, reason);
+        return label;
+      }));
+      remove.hidden = !existing;
+      dialogStatus.textContent = "";
+      dialog.showModal();
+    }
+
+    async function quickVote(group: HTMLElement, button: HTMLButtonElement, vote: "up" | "down", filmStatus: HTMLElement) {
+      const {feedbackFilm:assetId, feedbackRevision:revision, feedbackTitle:title} = group.dataset;
+      if (!assetId || !revision || !title) return;
+      const key = assetId + ":" + revision;
+      if (pending.has(key)) return;
+      const removing = button.getAttribute("aria-pressed") === "true";
+      pending.add(key);
+      button.disabled = true;
+      filmStatus.textContent = "";
+      try {
+        const result = await feedbackRequest(removing
+          ? {action: "remove", assetId, revision}
+          : {action: "save", assetId, revision, vote, reasons: [], note: ""});
+        items = items.filter((item) => item.assetId !== assetId || item.revision !== revision);
+        if (result.item) items.unshift(result.item);
+        render();
+        if (removing) {
+          filmStatus.textContent = "Removed your film feedback.";
+        } else {
+          const detail = document.createElement("button");
+          detail.type = "button";
+          detail.className = "secondary";
+          detail.textContent = "Add detail";
+          detail.setAttribute("aria-haspopup", "dialog");
+          detail.addEventListener("click", () => openDialog(assetId, revision, vote, title));
+          filmStatus.replaceChildren(`Saved — thumbs ${vote}. `, detail);
+        }
+      } catch (error) {
+        const failure = removing ? "Could not remove your film feedback." : "Could not save your film feedback.";
+        filmStatus.textContent = error instanceof Error && error.message ? error.message : failure;
+      } finally {
+        pending.delete(key);
+        button.disabled = false;
       }
     }
 
     for (const group of groups) {
-      for (const button of group.querySelectorAll<HTMLButtonElement>("button")) {
+      for (const button of group.querySelectorAll<HTMLButtonElement>("button[data-film-vote]")) {
         button.addEventListener("click", () => {
-          const {feedbackFilm:assetId, feedbackRevision:revision, feedbackTitle:title} = group.dataset;
+          const {feedbackFilm:assetId, feedbackRevision:revision} = group.dataset;
           const vote = button.dataset.filmVote;
-          if (!assetId || !revision || (vote !== "up" && vote !== "down")) return;
-          const existing = items.find((item) => item.assetId === assetId && item.revision === revision);
-          selected = {assetId, revision, vote};
-          note.value = existing?.note ?? "";
-          asset.textContent = `${title} · ${vote === "up" ? "Thumbs up" : "Thumbs down"}`;
-          reasons.replaceChildren(...filmFeedbackReasons[vote].map((reason) => {
-            const label = document.createElement("label");
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.name = "reason";
-            checkbox.value = reason;
-            checkbox.checked = existing?.reasons.includes(reason) ?? false;
-            label.append(checkbox, reason);
-            return label;
-          }));
-          remove.hidden = !existing;
-          dialogStatus.textContent = "";
-          dialog.showModal();
+          const filmStatus = group.querySelector<HTMLElement>("[data-film-status]");
+          if (!assetId || !revision || !filmStatus || (vote !== "up" && vote !== "down")) return;
+          if (!signedOut) {
+            void quickVote(group, button, vote, filmStatus);
+            return;
+          }
+          const signIn = group.dataset.filmSignIn;
+          if (signIn) {
+            const link = document.createElement("a");
+            link.href = signIn;
+            link.textContent = "Sign in to continue";
+            filmStatus.replaceChildren(link);
+          } else {
+            filmStatus.textContent = "Sign in to give feedback.";
+          }
         });
       }
     }
