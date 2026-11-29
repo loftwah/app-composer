@@ -18,7 +18,7 @@ published: "2026-11-29"
 
 These were my first two videos in this style. My background is primarily hands-on engineering, alongside music production and social media. I bring engineering judgement and production instincts to the work, and I'm developing my technical-video craft. I want to make Depot the easiest place for developers and agents to get evidence they can trust before they ship.
 
-I built the [independent interview lab](https://github.com/loftwah/depot-educator-lab) to show how I'd approach that work. [Start here](https://github.com/loftwah/depot-educator-lab/blob/main/docs/START_HERE.md) for the proposal, or read the [success horizons](https://github.com/loftwah/depot-educator-lab/blob/main/docs/SUCCESS_HORIZONS.md) for the milestones and decisions I'd agree with Depot. The lab's new uncut human recording and independent human replay are pending. Remote Depot execution remains unverified.
+I built the [independent interview lab](https://github.com/loftwah/depot-educator-lab) to show how I'd approach that work. [Start here](https://github.com/loftwah/depot-educator-lab/blob/main/docs/START_HERE.md) for the proposal, see where [my existing work fits](https://github.com/loftwah/depot-educator-lab/blob/main/docs/EXISTING_WORK_FIT.md), or read the [success horizons](https://github.com/loftwah/depot-educator-lab/blob/main/docs/SUCCESS_HORIZONS.md) for the milestones and decisions I'd agree with Depot. The lab's new uncut human recording and independent human replay are pending. Remote Depot execution remains unverified.
 
 [Watch the films](#part-one) · [Run the local proof](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md). If we're discussing the proposal, I'd start with one real customer problem and what a developer should be able to do after the lesson.
 
@@ -164,5 +164,29 @@ Depot reports **55× faster Docker builds** for PostHog. Part Two’s narration 
 - **Part one** · [Captioned film](/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4) · [Transcript](/articles/depot-agent-feedback-loop/depot-transcript.txt) · [Hello Depot fixture](/articles/depot-agent-feedback-loop/hello-depot.zip)
 - **Part two** · [Clean master](/media-studio/watch/depot-part-two-20261129.mp4) · [Burned-in captions](/media-studio/watch/depot-part-two-captioned-20261129.mp4) · [45-second vertical cut](/media-studio/watch/depot-part-two-vertical-20261129.mp4) · [SRT](/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.srt) · [VTT](/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.vtt)
 - **Thumbnail set** · [Primary](/articles/depot-agent-feedback-loop/part-two/thumbnail-primary.jpg) · [Before the commit](/articles/depot-agent-feedback-loop/part-two/thumbnail-alt-ci.jpg) · [Can your agent prove it works?](/articles/depot-agent-feedback-loop/part-two/thumbnail-alt-agents.jpg) · [Close the loop](/articles/depot-agent-feedback-loop/part-two/thumbnail-alt-loop.jpg)
+
+<h2 id="portfolio-fit">What my existing work can teach</h2>
+
+Hands-on engineering gives me problems I can reproduce and explain, from a check failing on an uncommitted change to a reviewer needing to know which revision passed. Music production informs my pacing and sound. Social-media work informs how I frame a short and give viewers a useful next step. These films were my first two in this style, and I want to develop the video craft against a clear editorial bar.
+
+- [App Composer](https://github.com/loftwah/app-composer) uses Astro, React and Cloudflare Workers. Its feedback and Decisions work gives me a lesson about retaining the original note, rejecting a stale revision and making the reviewed work inspectable. Composer keeps its guarded Cloudflare release.
+- [Media Studio](https://github.com/loftwah/composer-media-studio) uses Vite, React and Workers to organise production and export media. Its source, plan and export receipts give me a lesson about linking a deliverable to its reviewed inputs. It has its own Cloudflare release.
+- [Prints Desktop](https://github.com/loftwah/prints-desktop) is a Rust and Rune workspace for reviewing and exporting artwork. It gives me a lesson about scoped agent access and what a native package check can establish. It keeps its own desktop release and platform checks.
+- [Foilbury](https://github.com/loftwah/card-collector-bot) uses Astro, React and Workers for its collectible-card app and scoped agent commands. It gives me a lesson about access and retries. It keeps its own Cloudflare release and access boundaries.
+
+These projects stay with their current owners in their own `loftwah` repositories. The [portfolio-fit map](https://github.com/loftwah/depot-educator-lab/blob/main/docs/EXISTING_WORK_FIT.md) links the relevant code, receipts and owning issues.
+
+### First project lesson after P0
+
+After the uncut P0 proof and its independent replay, I'd use one Composer feedback behaviour. Show the original note surviving a retry, then show a stale update being refused. The direct local command is `node --test tests/owner-feedback.test.mjs`. At [the checked source revision](https://github.com/loftwah/app-composer/blob/b5392b6a414d5c31077b7c16d80312e52119e46b/tests/owner-feedback.test.mjs), all five tests passed on macOS with the pinned Node 26.13.1 and the existing dependencies, including Zod 4.6.7. Use the repository’s pnpm 12.19.0 lockfile for setup. The synthetic fixture uses Node's TypeScript support, in-memory SQLite and the checked-in migration. It ran with an empty environment. Keep the complete P0 master in the editor and use ordinary timecoded notes. Composer’s current film-feedback path accepts one film and positions up to 35 seconds.
+
+[Lab issue #2](https://github.com/loftwah/depot-educator-lab/issues/2) owns the lesson and replay. Any product changes go through the existing [feedback](https://github.com/loftwah/app-composer/issues/1432) and [Decisions](https://github.com/loftwah/app-composer/issues/1463) issues. Qualify a clean Linux replay and retain one real failure and repair before proposing one scoped Depot CI job with approved access and budget. Depot CI supports personal GitHub repositories such as these with approved repository access. Depot's GitHub Actions runner product requires organisation-owned repositories. Keep the repositories where they are and keep deployment secrets in their current release systems. Remote execution remains unverified until there is an authorised run and a receipt. [Depot product comparison](https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners)
+
+### What I'd agree with Depot first
+
+- Which public personal project, if any, would serve the first customer problem? Who approves the example, access and public claims?
+- Which code, media and tools count as pre-existing IP, and what reuse would we agree to? Which new deliverables would Depot own and maintain?
+- Who funds demo compute, equipment and production tools? How would we handle overlapping work and time on outside projects?
+- Which company-produced work could I later show in my portfolio, and who would review it before publication? [Working agreement](https://github.com/loftwah/depot-educator-lab/blob/main/docs/WORKING_AGREEMENT.md)
 
 [Explore Depot](https://depot.dev/) · [Explore App Composer](/learn) · [Follow @loftwah on X](https://x.com/loftwah)
