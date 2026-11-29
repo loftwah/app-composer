@@ -79,13 +79,13 @@ const films = [
             <a href={film.src} download>Download film</a>
             {film.transcript && <a href={film.transcript}>Transcript</a>}
           </nav>
-          {signedIn && <ShareFilmVotes film={film.feedback} />}
+          <ShareFilmVotes film={film.feedback} signIn={'/_emdash/admin/login?redirect=' + encodeURIComponent('/share?view=films#' + film.id)} />
         </div>
       </li>
     ))}
   </ul>
 
-  {signedIn && <ShareFilmFeedback />}
+  <ShareFilmFeedback />
 
   <nav class="films-detail" aria-label="More about the films">
     <a href="/share?tag=operation-world-domination">Operation World Domination <ArrowUpRight size={14} aria-hidden="true" /></a>
