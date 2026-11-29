@@ -10,7 +10,17 @@ published: "2026-11-29"
 
 *By Dean Lofts*
 
-[Part one · Run CI before the commit](#part-one) · [Part two · From customer behaviour to deployed code](#part-two) · [Films and downloads](#series-resources)
+[Part one · Run CI before the commit](#part-one) · [Part two · From customer behaviour to deployed code](#part-two) · [Films and downloads](#series-resources) · [Interview lab](#interview-lab)
+
+<h2 id="interview-lab">The developer education proposal</h2>
+
+**Dean Lofts — Melbourne, Australia. Australia is not listed among the advertised hiring regions; eligibility and working overlap need confirmation.** [Depot careers](https://depot.dev/careers)
+
+These were my first two videos in this style. My background is primarily hands-on engineering, alongside music production and social media. I bring engineering judgement and production instincts to the work, and I'm developing my technical-video craft. I want to make Depot the easiest place for developers and agents to get evidence they can trust before they ship.
+
+I built the [independent interview lab](https://github.com/loftwah/depot-educator-lab) to show how I'd approach that work. [Start here](https://github.com/loftwah/depot-educator-lab/blob/main/docs/START_HERE.md) for the proposal, or read the [success horizons](https://github.com/loftwah/depot-educator-lab/blob/main/docs/SUCCESS_HORIZONS.md) for the milestones and decisions I'd agree with Depot. The lab's new uncut human recording and independent human replay are pending. Remote Depot execution remains unverified.
+
+[Watch the films](#part-one) · [Run the local proof](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md). If we're discussing the proposal, I'd start with one real customer problem and what a developer should be able to do after the lesson.
 
 <h2 id="part-one">Part one · Built for the way we build now</h2>
 
