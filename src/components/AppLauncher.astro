@@ -11,7 +11,7 @@ const appsHref = composerHome === '/' ? '/apps' : new URL('/apps', composerHome)
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
 <div class="app-launcher">
- <button type="button" class="secondary apps-trigger" data-open-apps aria-label="Open apps" title="Apps and shortcuts (Ctrl/Cmd+K)" aria-haspopup="dialog"><Grid3x3 size={20} aria-hidden="true"/><span>Apps</span><kbd>⌘K / Ctrl K</kbd></button>
+ <button type="button" class="secondary apps-trigger" data-open-apps aria-label="Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K." title="Apps and shortcuts (Ctrl/Cmd+K)" aria-haspopup="dialog"><Grid3x3 size={20} aria-hidden="true"/><span>Apps</span><kbd>⌘K / Ctrl K</kbd></button>
  <noscript><a class="apps-fallback" href={appsHref} aria-label="Browse all apps"><Grid3x3 size={20} aria-hidden="true"/><span>Browse all apps</span></a></noscript>
  <dialog data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
   <div class="dialog-heading">
