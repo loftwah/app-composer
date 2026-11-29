@@ -6,6 +6,21 @@ cover: "/articles/depot-agent-feedback-loop/cover-20261129.jpg"
 coverAlt: "Depot wordmark on purple artwork reading AI writes fast. Can CI keep up?"
 coverCaption: "Cover artwork from the accompanying film."
 published: "2026-11-29"
+readerStart:
+  overview:
+    summary: "The sooner a project checks a change, the sooner someone can fix it. The first film follows that loop from the developer’s desk."
+    label: "Watch Part One"
+    href: "#part-one"
+  developer:
+    summary: "Run the same test before, during and after a deliberate failure. The example uses Node.js, npm and Git on your machine."
+    label: "Run the local example"
+    href: "#try-the-fixture"
+  prompt: |
+    Help me replay Hello Depot from https://composer.loftwah.com/articles/depot-agent-feedback-loop/hello-depot.zip. Confirm Node.js, npm and Git are available. Unpack it into a fresh temporary folder and inspect the README, package script and patch before running anything.
+
+    Run npm test, apply failing-health.patch with git apply, then run npm test again. Save the expected failure where the test wanted ok and got warming. Run git apply -R failing-health.patch, then run the same test again. Report the three exit codes, the failed assertion and whether the patch was restored.
+
+    Keep the replay local and confined to the temporary folder. Leave existing repositories, credentials and deployments untouched. If a prerequisite is missing or a different failure occurs, report it before proceeding.
 ---
 
 *By Dean Lofts*
@@ -39,6 +54,8 @@ That changes what a coding agent can do with a failure. Give it one job, let it 
   <a href="/articles/depot-agent-feedback-loop/depot-ci-runs.webp"><img src="/articles/depot-agent-feedback-loop/depot-ci-runs.webp" width="3600" height="2100" alt="Depot CI shows the depot/api repository on main with ci.yml selected, a list of recent runs and a workflow duration chart." loading="lazy" decoding="async"></a>
   <figcaption>Depot’s November Runs view keeps recent results next to the timing history for the selected workflow. Open the screenshot for the full-size view. <a href="https://depot.dev/changelog/2026-11-05-depot-ci-dashboard">Depot’s announcement of the Runs view</a>.</figcaption>
 </figure>
+
+<h3 id="try-the-fixture">Try the example locally</h3>
 
 There’s a small example you can try here. Unzip [Hello Depot](/articles/depot-agent-feedback-loop/hello-depot.zip), enter its directory and run `npm test`. Apply `git apply failing-health.patch` and run the test again. The expected state is `ok` and the patch returns `warming`. Reverse it with `git apply -R failing-health.patch` and rerun. I checked the pass, failure and recovery locally. The archive includes the Node test, Dockerfile and two CI workflows. Running the Depot version requires a configured demo repository and account.
 
