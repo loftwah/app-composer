@@ -152,7 +152,7 @@ export async function handleShareFeedback(request: Request, actorId: string | un
     const row = await db.prepare(`INSERT INTO composer_share_feedback
       (actor_id,asset_id,asset_revision,asset_title,asset_url,vote,reasons,note)
       VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(actor_id,asset_id,asset_revision) DO UPDATE SET
-      vote=excluded.vote,reasons=excluded.reasons,note=excluded.note,quick_like=NULL,quick_only=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+      vote=excluded.vote,reasons=excluded.reasons,note=excluded.note,quick_like=composer_share_feedback.quick_like,quick_only=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       RETURNING ${fields}`)
       .bind(actorId, input.assetId, input.revision, asset.title, asset.href, input.vote, JSON.stringify([...new Set(input.reasons)]), input.note)
       .first<StoredFeedback>();
