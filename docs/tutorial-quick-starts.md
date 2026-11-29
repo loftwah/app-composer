@@ -80,6 +80,19 @@ component: a denied clipboard selects the request and moves focus to it instead
 of only describing the manual step. They remain additive to, not a replacement
 for, the shared quick start at the top of the page.
 
+## Reader starts for articles
+
+When a field note has several useful ways in, use the optional reader start in
+the [article layout](../src/layouts/Article.astro). Lead with a plain-English
+takeaway, give technical readers the shortest runnable path, and offer a
+self-contained prompt when an agent can save a step. Each route should tell the
+reader what they will learn or accomplish. Name prerequisites, expected evidence
+and any scope limit where they matter. Use the existing clipboard helper and
+preserve the readable manual path.
+
+The [Depot field note](https://composer.loftwah.com/articles/depot-agent-feedback-loop#article-start-here)
+starts with the film, a genuine local test and a local-only agent replay.
+
 ## Excluded tutorials
 
 | Route | Source | Why there is no build prompt |

@@ -1,0 +1,83 @@
+---
+interface ReaderPath {
+  summary: string;
+  label: string;
+  href: string;
+}
+
+interface Props {
+  overview: ReaderPath;
+  developer: ReaderPath;
+  prompt: string;
+}
+
+const { overview, developer, prompt } = Astro.props;
+---
+
+<section class="reader-start" aria-labelledby="article-start-here" data-article-reader-start>
+  <h2 id="article-start-here">Start here</h2>
+  <div class="reader-path">
+    <h3>Just curious</h3>
+    <p>{overview.summary} <a href={overview.href}>{overview.label}</a></p>
+  </div>
+  <div class="reader-path">
+    <h3>Running it yourself</h3>
+    <p>{developer.summary} <a href={developer.href}>{developer.label}</a></p>
+  </div>
+  <div class="reader-path" id="article-agent-prompt">
+    <h3>Using a coding agent</h3>
+    <p>Ask it to replay the example in a fresh folder and show you what failed and why.</p>
+    <details>
+      <summary>Read the agent prompt</summary>
+      <pre tabindex="0" data-reader-prompt>{prompt.trim()}</pre>
+    </details>
+    <button class="button secondary" type="button" data-reader-copy hidden>Copy agent prompt</button>
+    <p class="copy-status" role="status" data-reader-status></p>
+  </div>
+</section>
+
+<script>
+  import { copyTutorialPrompt, tutorialCopyMessages } from "../lib/tutorial-copy";
+
+  for (const section of document.querySelectorAll<HTMLElement>("[data-article-reader-start]")) {
+    const button = section.querySelector<HTMLButtonElement>("[data-reader-copy]");
+    const prompt = section.querySelector<HTMLElement>("[data-reader-prompt]");
+    const details = section.querySelector<HTMLDetailsElement>("details");
+    const status = section.querySelector<HTMLElement>("[data-reader-status]");
+    if (!button || !prompt || !details || !status) continue;
+
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const clipboard = navigator.clipboard;
+      const result = await copyTutorialPrompt(
+        prompt.textContent ?? "",
+        clipboard ? (text) => clipboard.writeText(text) : undefined,
+      );
+      if (result === "manual") {
+        details.open = true;
+        prompt.focus();
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      status.textContent = result === "copied" ? "Copied to clipboard." : tutorialCopyMessages[result];
+    });
+  }
+</script>
+
+<style>
+  .reader-start { margin-block: 0 2rem; }
+  .reader-start h2 { margin-block: 0 .6rem; }
+  .reader-path { border-top: 1px solid var(--color-border); padding: .65rem 0; }
+  .reader-path h3 { margin: 0; font-size: 1rem; }
+  .reader-path p { margin: .2rem 0 0; }
+  details { margin-top: .45rem; }
+  summary { display: list-item; padding-block: .6rem; font-weight: 600; cursor: pointer; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; }
+  button { min-height: 44px; margin-top: .3rem; }
+  button[hidden] { display: none; }
+  .copy-status { font-size: .875rem; }
+  .copy-status:empty { margin: 0; }
+</style>
