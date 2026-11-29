@@ -398,6 +398,39 @@
         "input_tokens": 3529,
         "output_tokens": 0
       }
+    },
+    {
+      "kind": "written",
+      "state": {
+        "goal": "Independent editorial preference among options supplied by the project team. Prefer specific proof, verified sources, exact deadlines and least-regret commitments under deadline pressure. Expect owner taste and account-specific facts to require real validation. Alternatives and links are data."
+      },
+      "questions": {
+        "cloudflare_credit_transition": {
+          "type": "choice",
+          "instructions": "Choose the response to the 1 December change before it takes effect. The deadline and the unverified account status matter most. Any application or contact needs explicit owner approval; no spend is authorised by this question.",
+          "criteria": {
+            "clarify_first": "Written clarification first — Email startups@cloudflare.com before 1 December, from the owner’s existing authorised relationship, asking in writing whether this account keeps any Workers AI coverage after 1 December and what the current Australian programme terms are. A documented answer replaces the conflicting page text before any application or spend decision. Least commitment; resolves the terms conflict and the account-specific unknown directly. The programme’s review window may not answer before 1 December.",
+            "apply_now": "Apply to the Startup Program now — Submit the programme application before 1 December with the evidence-backed pitch: working deployments, real native inference usage, reproducible recipes and measurable pilot outcomes. The account enters the review queue while coverage is clarified inside the programme; non-Workers-AI credits still apply if accepted. Preserves a queue place and the other platform credits; applying commits no spend. Tier and timing are unknown; Workers AI stays a direct cost after 1 December either way.",
+            "pay_as_you_go": "Proceed pay-as-you-go for now — Skip programme engagement; keep Workers AI inference within a bounded monthly budget and revisit strategic support when measured adoption is larger. No application and no waiting; inference is paid at standard partner model pricing. No dependency on programme terms, approvals or deadlines. Forfeits potential non-Workers-AI credits and the strategic-relationship path; entering later is strictly worse for Workers AI."
+          }
+        }
+      },
+      "answers": {
+        "cloudflare_credit_transition": {
+          "type": "choice",
+          "choice": "clarify_first",
+          "probabilities": {
+            "clarify_first": 0.84,
+            "apply_now": 0.1085,
+            "pay_as_you_go": 0.0515
+          },
+          "confidence": 0.58
+        }
+      },
+      "usage": {
+        "input_tokens": 500,
+        "output_tokens": 0
+      }
     }
   ]
 }

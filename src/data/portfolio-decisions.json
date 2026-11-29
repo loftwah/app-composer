@@ -54,7 +54,10 @@
     "target": "For a new indie builder, prioritise understanding the product and finding a useful first action. Consider the art-removal regression.",
     "maxSelections": 1,
     "sources": [
-      { "label": "Current homepage", "url": "https://composer.loftwah.com/" },
+      {
+        "label": "Current homepage",
+        "url": "https://composer.loftwah.com/"
+      },
       {
         "label": "First impression and roadmap",
         "url": "https://github.com/loftwah/app-composer/issues/7"
@@ -95,7 +98,10 @@
     "target": "Pick the best starting point for reaching one useful item and understanding reuse. Consider both deliberate lookup and browsing.",
     "maxSelections": 1,
     "sources": [
-      { "label": "Share", "url": "https://composer.loftwah.com/share" },
+      {
+        "label": "Share",
+        "url": "https://composer.loftwah.com/share"
+      },
       {
         "label": "Discovery and library workload",
         "url": "https://github.com/loftwah/app-composer/issues/1020"
@@ -176,7 +182,10 @@
     "target": "Choose the strongest honest proof for a visitor deciding whether to try Studio. Check that the evidence gives Studio a distinctive voice.",
     "maxSelections": 1,
     "sources": [
-      { "label": "Studio", "url": "https://media.loftwah.com/" },
+      {
+        "label": "Studio",
+        "url": "https://media.loftwah.com/"
+      },
       {
         "label": "Studio creative experience",
         "url": "https://github.com/loftwah/composer-media-studio/issues/67"
@@ -217,7 +226,10 @@
     "target": "For a person who has a PDF ready, balance an immediate clear action, perceived trust and distinctiveness. Avoid relying on actual personal documents.",
     "maxSelections": 1,
     "sources": [
-      { "label": "Paperwork", "url": "https://paperwork.loftwah.com/" },
+      {
+        "label": "Paperwork",
+        "url": "https://paperwork.loftwah.com/"
+      },
       {
         "label": "Paperwork project scope",
         "url": "https://github.com/loftwah/app-composer/issues/264"
@@ -258,7 +270,10 @@
     "target": "Recommend a visibly lively opening that lets a new visitor add choices and spin within seconds. Treat the prior Clef tie as unresolved evidence.",
     "maxSelections": 1,
     "sources": [
-      { "label": "Spin", "url": "https://spin.loftwah.com/" },
+      {
+        "label": "Spin",
+        "url": "https://spin.loftwah.com/"
+      },
       {
         "label": "Spin tracking",
         "url": "https://github.com/loftwah/app-composer/issues/1280"
@@ -460,6 +475,54 @@
         "outcome": "Both tools become easier to recognise and use on a phone.",
         "pro": "Puts creative intensity and first-action performance in the same test.",
         "con": "Two separate apps need specific visual and workflow decisions."
+      }
+    ]
+  },
+  {
+    "id": "cloudflare-credit-transition",
+    "project": "App Composer",
+    "question": "How should App Composer respond to Cloudflare’s startup-credit change before 1 December 2026?",
+    "context": "Cloudflare’s official Startup Program page (verified 2026-11-30 UTC) states: “Effective Dec 1 and for all incoming startups: Workers AI is not covered by credits. For existing startups until Dec 1: Workers AI is covered up to a $2,500 cap for Tier 3, $10,000 for Tier 2, and $50,000 for Tier 1 (standard partner model pricing applies).” AI Gateway is not covered by credits. Current tiers: $10k (bootstrapped, under $1M raised), $100k (under $5M, affiliated partner), $350k ($5M+). The page’s terms paragraph still shows the old $50,000 Workers AI allowance, so the governing text conflicts and written clarification is warranted. The historical Workers Launchpad pages no longer resolve. Account-specific programme status, balances and grandfathering are not publicly visible.",
+    "target": "Choose the response to the 1 December change before it takes effect. The deadline and the unverified account status matter most. Any application or contact needs explicit owner approval; no spend is authorised by this question.",
+    "maxSelections": 1,
+    "sources": [
+      {
+        "label": "Cloudflare Startup Program terms (retrieved 2026-11-30 UTC)",
+        "url": "https://www.cloudflare.com/startups/"
+      },
+      {
+        "label": "Qualification brief (#1315)",
+        "url": "https://github.com/loftwah/app-composer/issues/1315"
+      },
+      {
+        "label": "Owner opportunity direction (#117)",
+        "url": "https://github.com/loftwah/app-composer/issues/117"
+      }
+    ],
+    "options": [
+      {
+        "id": "clarify-first",
+        "title": "Written clarification first",
+        "pitch": "Email startups@cloudflare.com before 1 December, from the owner’s existing authorised relationship, asking in writing whether this account keeps any Workers AI coverage after 1 December and what the current Australian programme terms are.",
+        "outcome": "A documented answer replaces the conflicting page text before any application or spend decision.",
+        "pro": "Least commitment; resolves the terms conflict and the account-specific unknown directly.",
+        "con": "The programme’s review window may not answer before 1 December."
+      },
+      {
+        "id": "apply-now",
+        "title": "Apply to the Startup Program now",
+        "pitch": "Submit the programme application before 1 December with the evidence-backed pitch: working deployments, real native inference usage, reproducible recipes and measurable pilot outcomes.",
+        "outcome": "The account enters the review queue while coverage is clarified inside the programme; non-Workers-AI credits still apply if accepted.",
+        "pro": "Preserves a queue place and the other platform credits; applying commits no spend.",
+        "con": "Tier and timing are unknown; Workers AI stays a direct cost after 1 December either way."
+      },
+      {
+        "id": "pay-as-you-go",
+        "title": "Proceed pay-as-you-go for now",
+        "pitch": "Skip programme engagement; keep Workers AI inference within a bounded monthly budget and revisit strategic support when measured adoption is larger.",
+        "outcome": "No application and no waiting; inference is paid at standard partner model pricing.",
+        "pro": "No dependency on programme terms, approvals or deadlines.",
+        "con": "Forfeits potential non-Workers-AI credits and the strategic-relationship path; entering later is strictly worse for Workers AI."
       }
     ]
   }
