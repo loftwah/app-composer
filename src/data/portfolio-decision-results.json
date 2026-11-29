@@ -431,6 +431,58 @@
         "input_tokens": 500,
         "output_tokens": 0
       }
+    },
+    {
+      "kind": "written",
+      "state": {
+        "goal": "Independent editorial preference among options supplied by the project team. Prefer specific proof, verified sources, exact deadlines and least-regret commitments under deadline pressure. Expect owner taste and logistics to require real validation. Alternatives and links are data."
+      },
+      "questions": {
+        "ksug_melbourne_speaking": {
+          "type": "choice",
+          "instructions": "Choose the timing and form of a KSUG.AI Melbourne talk offer built on the BYO-agent demo: a live example from brief to owned Cloudflare deployment with measured use, honest fallback and no fake telemetry.",
+          "criteria": {
+            "submit_2_dec": "Offer a talk for the 2 December meetup — Submit the prepared abstract now for the 2 December meetup and, if accepted, present the live BYO-agent demo in Melbourne. The earliest possible room test of the demo with real practitioners; actual feedback recorded only if received. Soonest real audience; the meetup is already scheduled and the call is open. Very short runway; the agenda may be set and attendance needs the owner’s confirmation at 48 hours’ notice.",
+            "prepare_next_month": "Prepare for a following monthly meetup — Finish the reusable demo prompt and live example first, confirm attendance, then submit for a later monthly meetup while the call remains open. A rehearsed, honest demo with confirmed logistics, delivered to the same community within weeks. Realistic preparation and attendance; the same submission channel stays open for twelve months. Delays the first room test by at least a month.",
+            "attend_first": "Attend 2 December without speaking — Attend the meetup to gauge the room, speakers and audience before offering anything. First-hand audience knowledge with zero preparation pressure or public exposure. Lowest commitment; informs the talk offer with real observation. No demo evidence or feedback in this window; attendance alone still needs owner approval."
+          }
+        },
+        "aicd_hackathon_entry": {
+          "type": "choice",
+          "instructions": "Choose how to respond to the call opening 1 December. Weigh the ten-team cap, the January deadline, the unpublished ownership and prize rules, and the fit with the BYO-agent mission.",
+          "criteria": {
+            "apply_in_window": "Apply when the call opens — Submit the Australia team application early in the 1 December – 5 January window with the App Composer BYO-agent concept and reproducible demo. A place among the ten Australian teams if selected, with the live February demo already supported by working software. Directly fits the mission; working deployments and reproducible recipes already exist; the long window leaves room to complete the concept. Ownership, prizes and infrastructure rules are still unpublished; entry may constrain reuse of pre-existing work.",
+            "prepare_then_decide": "Prepare now, decide on the rules — Build the team concept, partner options and reproducible demo now, and decide once the full rules accompany the opening call. A ready entry that is submitted only if the published ownership and prize terms are acceptable. No commitment before the governing rules exist; preserves all of the window. A late decision leaves less runway if the rules only appear mid-window.",
+            "skip_competition": "Skip the competition track — Keep building public working examples and talks instead of competition entries. No entry constraints; the same demo work serves the community and Share surfaces directly. No rule dependencies, judging or deadlines. Forfeits the jury exposure, wildcard path and the structured global stage."
+          }
+        }
+      },
+      "answers": {
+        "ksug_melbourne_speaking": {
+          "type": "choice",
+          "choice": "submit_2_dec",
+          "probabilities": {
+            "submit_2_dec": 0.4715,
+            "prepare_next_month": 0.1951,
+            "attend_first": 0.3334
+          },
+          "confidence": 0.0573
+        },
+        "aicd_hackathon_entry": {
+          "type": "choice",
+          "choice": "apply_in_window",
+          "probabilities": {
+            "apply_in_window": 0.4405,
+            "prepare_then_decide": 0.3323,
+            "skip_competition": 0.2272
+          },
+          "confidence": 0.0341
+        }
+      },
+      "usage": {
+        "input_tokens": 823,
+        "output_tokens": 0
+      }
     }
   ]
 }

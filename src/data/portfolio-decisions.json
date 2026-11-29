@@ -525,5 +525,93 @@
         "con": "Forfeits potential non-Workers-AI credits and the strategic-relationship path; entering later is strictly worse for Workers AI."
       }
     ]
+  },
+  {
+    "id": "ksug-melbourne-speaking",
+    "project": "App Composer",
+    "question": "Should we offer a talk at KSUG.AI Melbourne, and on what timing?",
+    "context": "KSUG.AI Australia #73 meets on 2 December 2026 at Level 13, 555 Collins St, Melbourne; the Sessionize call for speakers has been open since 26 November 2026 and stays open until 26 November 2027. The volunteer KubeSmart & AI user group runs monthly meetups on multi-cloud, cloud-native, Kubernetes and AI topics (verified 2026-11-30 UTC). The next meetup is roughly 48 hours away, so a submission for it presumes an open agenda slot; later months give more preparation room. Attendance and any submission need explicit owner approval; no automatic registration or commitment is made by this question.",
+    "target": "Choose the timing and form of a KSUG.AI Melbourne talk offer built on the BYO-agent demo: a live example from brief to owned Cloudflare deployment with measured use, honest fallback and no fake telemetry.",
+    "maxSelections": 1,
+    "sources": [
+      {
+        "label": "KSUG.AI Australia #73 call for speakers (Sessionize, retrieved 2026-11-30 UTC)",
+        "url": "https://sessionize.com/ksug-au"
+      },
+      {
+        "label": "Community qualification brief (#1318)",
+        "url": "https://github.com/loftwah/app-composer/issues/1318"
+      }
+    ],
+    "options": [
+      {
+        "id": "submit-2-dec",
+        "title": "Offer a talk for the 2 December meetup",
+        "pitch": "Submit the prepared abstract now for the 2 December meetup and, if accepted, present the live BYO-agent demo in Melbourne.",
+        "outcome": "The earliest possible room test of the demo with real practitioners; actual feedback recorded only if received.",
+        "pro": "Soonest real audience; the meetup is already scheduled and the call is open.",
+        "con": "Very short runway; the agenda may be set and attendance needs the owner’s confirmation at 48 hours’ notice."
+      },
+      {
+        "id": "prepare-next-month",
+        "title": "Prepare for a following monthly meetup",
+        "pitch": "Finish the reusable demo prompt and live example first, confirm attendance, then submit for a later monthly meetup while the call remains open.",
+        "outcome": "A rehearsed, honest demo with confirmed logistics, delivered to the same community within weeks.",
+        "pro": "Realistic preparation and attendance; the same submission channel stays open for twelve months.",
+        "con": "Delays the first room test by at least a month."
+      },
+      {
+        "id": "attend-first",
+        "title": "Attend 2 December without speaking",
+        "pitch": "Attend the meetup to gauge the room, speakers and audience before offering anything.",
+        "outcome": "First-hand audience knowledge with zero preparation pressure or public exposure.",
+        "pro": "Lowest commitment; informs the talk offer with real observation.",
+        "con": "No demo evidence or feedback in this window; attendance alone still needs owner approval."
+      }
+    ]
+  },
+  {
+    "id": "aicd-hackathon-entry",
+    "project": "App Composer",
+    "question": "Should App Composer enter the AICD Global Hackathon 2027 Australia round?",
+    "context": "The Australia round of App + Agent runs ten teams building an app and its AI agent, presenting a live 20-minute online demo to the Australia jury (verified 2026-11-30 UTC). The call for teams opens Tuesday 1 December 2026 and closes Tuesday 5 January 2027; teams announced 10 January; country demo day 8–21 February 2027 (Australia time); winners advance to an Oceania final and continental finals 6–7 March, results 15 March; world final Saturday 24 April 2027. The Australia lead, judges and partners appear once they confirm in writing; team size, ownership, prizes and pre-existing-infrastructure rules are not yet published. No registration or submission is made by this question; every external action needs explicit owner approval.",
+    "target": "Choose how to respond to the call opening 1 December. Weigh the ten-team cap, the January deadline, the unpublished ownership and prize rules, and the fit with the BYO-agent mission.",
+    "maxSelections": 1,
+    "sources": [
+      {
+        "label": "AICD Global Hackathon 2027 Australia round (retrieved 2026-11-30 UTC)",
+        "url": "https://aicommunitydays.ai/hackathon/australia"
+      },
+      {
+        "label": "Community qualification brief (#1318)",
+        "url": "https://github.com/loftwah/app-composer/issues/1318"
+      }
+    ],
+    "options": [
+      {
+        "id": "apply-in-window",
+        "title": "Apply when the call opens",
+        "pitch": "Submit the Australia team application early in the 1 December – 5 January window with the App Composer BYO-agent concept and reproducible demo.",
+        "outcome": "A place among the ten Australian teams if selected, with the live February demo already supported by working software.",
+        "pro": "Directly fits the mission; working deployments and reproducible recipes already exist; the long window leaves room to complete the concept.",
+        "con": "Ownership, prizes and infrastructure rules are still unpublished; entry may constrain reuse of pre-existing work."
+      },
+      {
+        "id": "prepare-then-decide",
+        "title": "Prepare now, decide on the rules",
+        "pitch": "Build the team concept, partner options and reproducible demo now, and decide once the full rules accompany the opening call.",
+        "outcome": "A ready entry that is submitted only if the published ownership and prize terms are acceptable.",
+        "pro": "No commitment before the governing rules exist; preserves all of the window.",
+        "con": "A late decision leaves less runway if the rules only appear mid-window."
+      },
+      {
+        "id": "skip-competition",
+        "title": "Skip the competition track",
+        "pitch": "Keep building public working examples and talks instead of competition entries.",
+        "outcome": "No entry constraints; the same demo work serves the community and Share surfaces directly.",
+        "pro": "No rule dependencies, judging or deadlines.",
+        "con": "Forfeits the jury exposure, wildcard path and the structured global stage."
+      }
+    ]
   }
 ]
