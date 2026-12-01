@@ -44,3 +44,18 @@ export const appComposerTour = {
   durationSeconds: 137,
   revision: "5a161c6ca7cc7785116f1f39be850b9464c0faefea6f9bde00c843ae7929f3c2",
 };
+
+export const appComposerTourDownloads = {
+  film: `${appComposerTourMedia.film.url}?download=1`,
+  captioned: `${appComposerTourMedia.captioned.url}?download=1`,
+};
+
+export const appComposerTourArticle = {
+  path: "/articles/app-composer-tour",
+  title: "Build the world you want",
+  description: "A tour of App Composer, with a working sandbox you can try, projects you can explore and a public record of how the pieces came together.",
+  cover: appComposerTourMedia.artwork.url,
+  coverAlt: "App Composer tour artwork reading Build the world you want, with stills from the projects in the film.",
+  coverCaption: "Official tour artwork featuring projects from the film.",
+  published: "2026-12-01",
+};
