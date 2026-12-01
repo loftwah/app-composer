@@ -131,7 +131,7 @@ function AppPage() {
         <PostcardJourney />
       ) : null}
       {errors[selected] ? (
-        <div role="alert">
+        <div className="ca-connection-error" role="alert">
           <p>{errors[selected]}</p>
           <button type="button" onClick={() => void reload()}>
             Check connection again

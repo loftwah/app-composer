@@ -102,8 +102,27 @@ test("a reference pin mismatch refuses before the owner API is called", async ()
   );
   assert.equal(result.ok, false);
   assert.equal(result.code, "SOURCE");
+  assert.ok(result.message.includes(operatorRevision));
+  assert.ok(result.message.includes(referenceRevision.showcase));
   assert.equal(f.calls.reference.length, 1);
+  assert.equal(f.calls.reference[0].headers.get("Authorization"), null);
   assert.equal(f.calls.operator.length, 0);
+});
+
+test("an invalid release identity is refused without reflecting provider text", async () => {
+  const invalidRevision = "FICTIONAL_UNRELATED_FIELD";
+  const f = runtime({
+    guestbook: referenceRevision.guestbook,
+    showcase: invalidRevision,
+  });
+  const result = await invoke(
+    { app: "showcase", site: "creator-hub", action: "snapshot" },
+    f,
+  );
+  assert.equal(result.code, "SOURCE");
+  assert.doesNotMatch(result.message, new RegExp(invalidRevision));
+  assert.equal(f.calls.reference.length, 1);
+  assert.equal(f.calls.reference[0].headers.get("Authorization"), null);
 });
 
 test("the operator pair remains the default and keeps its own connections", async () => {

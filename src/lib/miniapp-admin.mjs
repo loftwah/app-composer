@@ -384,11 +384,17 @@ export async function manageMiniapps(ctx, runtime, pins, referenceApps) {
         if (!identity.ok)
             return fail("UNAVAILABLE", "The connected app could not be verified. Refresh before retrying.");
         const build = await responseJSON(identity, 16384);
+        const expectedRevision = selectedPins[app];
         if (!record(build) ||
             build.app !== app ||
-            build.revision !== selectedPins[app] ||
-            build.dataVersion !== 1)
-            return fail("SOURCE", "The connected app differs from the reviewed composition. Ask your agent to check the release.");
+            build.dataVersion !== 1 ||
+            typeof build.revision !== "string" ||
+            !/^[a-f0-9]{40}$/.test(build.revision) ||
+            typeof expectedRevision !== "string" ||
+            !/^[a-f0-9]{40}$/.test(expectedRevision))
+            return fail("SOURCE", "The connected app could not confirm its app identity and data version. Ask your agent to check the selected deployment.");
+        if (build.revision !== expectedRevision)
+            return fail("SOURCE", `The connected app is serving ${build.revision}. This deployment expects reviewed source ${expectedRevision}. Ask your agent to compare the two revisions before managing this app.`);
         const response = await send(path, {
             method: reading ? "GET" : "POST",
             headers: {
