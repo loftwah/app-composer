@@ -138,6 +138,7 @@ if (process.argv[2] === 'stdio') {
     const guideDiscovery = agentGuide && arm !== 'navigation' && /^  endpoint:.*\.well-known\/search/m.test(body);
     await appendFile(logPath, JSON.stringify({
       ...receipt, requestedMs, finishedMs: Math.round(performance.now() - start), isSearch,
+      ...(process.argv[7] === '--wall-clock' && { originMs: Math.round(performance.timeOrigin + start) }),
       discovered: Boolean((metadata['agent:method'] === 'GET' && approvedEndpoint(metadata['agent:endpoint'], origin)) || guideDiscovery),
       ...(isSearch ? { sources: sourceUrls(body, origin) } : {}),
     }) + '\n');
