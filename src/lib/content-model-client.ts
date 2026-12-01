@@ -1,6 +1,8 @@
+import {handoffAgentFromParams,withHandoffAgent} from './ready-handoff';
 import {contentPatternSummaries,contentPattern,contentPatternSample} from '../../lib/content-model/patterns.mjs';
 import {starterModel,maxModelBytes,fieldTypes,validateContentModel,visibleModelFields,validateModelValues,emdashSeed,contentModelHandoff,contentModelDownloadNames,contentProjectHandoff,type ContentModel,type ContentField,type FieldKind} from '../../lib/content-model/index.mjs';
 const key='composer:content-model:v1';
+const selectedAgent = handoffAgentFromParams(new URLSearchParams(location.search));
 let projectHandoffRevision=0;
 let model:ContentModel=structuredClone(starterModel),valid:ContentModel|null=null,sample:Record<string,unknown>={},generation=0;
 const editor=document.querySelector<HTMLFormElement>('[data-model-editor]')!,preview=document.querySelector<HTMLFormElement>('[data-model-preview]')!;
@@ -148,7 +150,7 @@ function refresh(): boolean {
 
   try {
     seedOutput.textContent = JSON.stringify(emdashSeed(valid), null, 2);
-    promptOutput.textContent = contentModelHandoff(valid);
+    promptOutput.textContent = withHandoffAgent(contentModelHandoff(valid), selectedAgent);
     setDisabled(exportButtons, false);
     message.textContent = 'Model ready to preview or export.';
     return true;
@@ -169,7 +171,7 @@ function fill(input: unknown): boolean {
   return refresh();
 }
 function download(value:unknown,name:string){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
-async function copy(text:string,design=false,project=false){const revision=projectHandoffRevision;try{await navigator.clipboard.writeText(text);if(project&&revision!==projectHandoffRevision)return;message.textContent='Copied. Paste into your authorised agent in the intended project.';}catch{if(project&&revision!==projectHandoffRevision)return;if(design||project){const output=document.querySelector<HTMLElement>(project?'[data-model-project-prompt]':'[data-model-design-request]')!;if(project)(output as HTMLTextAreaElement).value=text;else output.textContent=text;output.hidden=false;message.textContent=project?'Clipboard access failed. Select and copy the new-project request below.':'Clipboard access failed. Select and copy the field-design request above.';if(project){output.focus();(output as HTMLTextAreaElement).select();}}else{const details=document.querySelector('[data-model-prompt]')!.closest('details')!;details.open=true;message.textContent='Clipboard access failed. Read and copy the implementation handoff below.';}}}
+async function copy(request:string,design=false,project=false){const text=withHandoffAgent(request,selectedAgent);const revision=projectHandoffRevision;try{await navigator.clipboard.writeText(text);if(project&&revision!==projectHandoffRevision)return;message.textContent='Copied. Paste into your authorised agent in the intended project.';}catch{if(project&&revision!==projectHandoffRevision)return;if(design||project){const output=document.querySelector<HTMLElement>(project?'[data-model-project-prompt]':'[data-model-design-request]')!;if(project)(output as HTMLTextAreaElement).value=text;else output.textContent=text;output.hidden=false;message.textContent=project?'Clipboard access failed. Select and copy the new-project request below.':'Clipboard access failed. Select and copy the field-design request above.';if(project){output.focus();(output as HTMLTextAreaElement).select();}}else{const details=document.querySelector('[data-model-prompt]')!.closest('details')!;details.open=true;message.textContent='Clipboard access failed. Read and copy the implementation handoff below.';}}}
 editor.addEventListener('submit',event=>event.preventDefault());
 editor.querySelector('[data-model-label]')!.addEventListener('input',refresh);editor.querySelector('[data-model-collection]')!.addEventListener('input',refresh);editor.querySelector('[data-model-groups]')!.addEventListener('change',()=>{refresh();renderEditor();});
 function sampleChanged(){document.querySelector('[data-model-values]')!.textContent='No sample checked for the current entries.';document.querySelector('[data-model-values-message]')!.textContent='Sample entries changed. Check them again.';}

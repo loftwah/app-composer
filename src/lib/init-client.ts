@@ -2,7 +2,7 @@ import { INIT_DRAFT_KEY as key } from './init-resume.mjs';
 import { HANDOFF_KEY } from './workbench';
 import {renderAppPreview} from './app-preview';
 import {currentAssistance} from './assistance';
-import {agentContextLine, handoffAgentFromParams} from './ready-handoff';
+import {handoffAgentFromParams, withHandoffAgent} from './ready-handoff';
 import {presetRecommendation,recommendationSpec,assistedHandoff,initialRecommendation} from './init-recommendations.mjs';
 import {setupPreferenceKey,validateSetupPreferences} from '../../lib/get-ready/preferences.mjs';
 import {validateSpec,validText,presets,specVersion,maintenanceRevision,mediaStudioRevision,mediaVideoDurations,defaultMediaStudio,mediaStudioRecovery} from './spec.mjs';
@@ -13,10 +13,9 @@ import {globalAppSettings as appSettings,selectedSources,appConfiguration} from 
 const form=document.querySelector<HTMLFormElement>('#init-form')!;
 const message=document.querySelector<HTMLElement>('#message')!;
 const handoffStatus=document.querySelector<HTMLElement>('#handoff-status')!;
-const agentContext = agentContextLine(handoffAgentFromParams(new URLSearchParams(location.search)));
+const selectedAgent = handoffAgentFromParams(new URLSearchParams(location.search));
 function initAgentHandoff(spec: ReturnType<typeof read>) {
- const handoff = assistedHandoff(spec, currentAssistance());
- return agentContext ? agentContext + '\n\n' + handoff : handoff;
+ return withHandoffAgent(assistedHandoff(spec, currentAssistance()), selectedAgent);
 }
 let decisions:Record<string,string>={},displayedPreset='composition';
 let importedStudioSource: ReturnType<typeof validateSpec>['sources'][number] | undefined;

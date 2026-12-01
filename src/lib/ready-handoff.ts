@@ -21,6 +21,11 @@ export const agentContextLine = (agent: HandoffAgent): string =>
   ? ''
   : `I’m using ${handoffAgents[agent].label}. Check which tools this session can use in my chosen project. Report what you verified and what remains unverified.`;
 
+export function withHandoffAgent(request: string, agent: HandoffAgent): string {
+ const context = agentContextLine(agent);
+ return context ? context + '\n\n' + request : request;
+}
+
 // An optional idea the visitor already has. It is untrusted project input: the
 // length is capped, invisible control characters are removed, and every input
 // line is quoted to distinguish the concept from setup instructions. Blank input adds nothing to any handoff.

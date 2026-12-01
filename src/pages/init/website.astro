@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import recoveryBrief from '../../../public/benchmarks/astro-starter/brief.json';
 import { astroWebsiteToolchain } from '../../lib/astro-website-spec.mjs';
-import { agentContextLine, handoffAgentFromParams, handoffAgents, handoffQuery } from '../../lib/ready-handoff';
+import { handoffAgentFromParams, handoffAgents, handoffQuery } from '../../lib/ready-handoff';
 const selectedAgent = handoffAgentFromParams(Astro.url.searchParams);
 const agentLabel = selectedAgent === 'any' ? null : handoffAgents[selectedAgent].label;
 const examples = Astro.url.searchParams.getAll('example');
@@ -14,7 +14,7 @@ const example = examples.length === 1 && examples[0] === 'astro-rehearsal' ? rec
 <p class="lede">Describe a small site and write its first post. Your coding agent can turn this brief into an Astro website you can preview locally.</p>
 {example && <p class="small"><a href="/benchmarks#astro-starter-rehearsal">Astro starter recovery rehearsal</a> · Fictional brief. Your saved draft is still available under Reopen saved spec.</p>}
 
-<form id="website-form" data-agent-context={agentContextLine(selectedAgent)}>
+<form id="website-form">
  <button class="secondary" type="button" id="website-open-file" aria-describedby="website-file-help" disabled>Open a spec file</button>
  <input id="website-file" type="file" accept="application/json,.json" hidden/>
  <p id="website-file-help" class="small">Open an exported website JSON file to replace the fields below. Save when you’re ready.</p>
@@ -127,13 +127,15 @@ const example = examples.length === 1 && examples[0] === 'astro-rehearsal' ? rec
 <noscript><p>This local editor needs JavaScript to save, open, download and copy. The fields above still show exactly what the specification contains.</p></noscript>
 
 <script>
+import { handoffAgentFromParams, withHandoffAgent } from '../../lib/ready-handoff';
 import { astroWebsiteSchema, normalizeAstroWebsiteSpec, astroWebsiteAgentTask } from '../../lib/astro-website-spec.mjs';
 import { astroWebsitePublishingSchema, astroWebsitePublishingTask, normalizeAstroWebsitePublishingSetup, astroWebsiteUpdateTask } from '../../lib/astro-website-publishing.mjs';
 
 const storageKey = 'app-composer:astro-website:v1';
 const publishingStorageKey = 'app-composer:astro-website-publishing:v1';
 const form = document.querySelector<HTMLFormElement>('#website-form')!;
-const withAgent = (task: string) => form.dataset.agentContext ? form.dataset.agentContext + '\n\n' + task : task;
+const selectedAgent = handoffAgentFromParams(new URLSearchParams(location.search));
+const withAgent = (task: string) => withHandoffAgent(task, selectedAgent);
 const status = document.querySelector<HTMLElement>('#website-status')!;
 const specOut = document.querySelector<HTMLElement>('#website-spec')!;
 const promptOut = document.querySelector<HTMLElement>('#website-prompt')!;
