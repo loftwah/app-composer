@@ -64,7 +64,9 @@ test('Astro and the client use the shared validation and query builder', () => {
   assert.ok(handoff.includes('handoffAgentFromParams(Astro.url.searchParams)'));
   assert.ok(handoff.includes('browserCheckHref(selectedAgent)'));
   assert.ok(handoff.includes('selected={id===selectedAgent}'));
-  assert.ok(handoff.includes("agentContextLine(selectedAgent)+'\\n\\n'+initial.prompt"));
+  assert.ok(handoff.includes("withHandoffAgent(initial.prompt,selectedAgent)"));
+  assert.ok(handoff.includes("withHandoffAgent(task.prompt,agentId)"));
+  assert.ok(!handoff.includes("agentChoice.hidden=task!==readyTasks.setup"));
   assert.ok(handoff.includes('const agentId=handoffAgent(agentSelector?.value);'));
   assert.ok(handoff.includes('browserCheckAnchor.href=browserCheckHref(agentId);'));
   assert.ok(handoff.includes("browserTaskAnchor.href=readyTaskHref('browser',agentId);"));

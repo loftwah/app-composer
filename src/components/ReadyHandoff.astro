@@ -1,5 +1,5 @@
 ---
-import { browserCheckHref, handoffAgentFromParams, agentContextLine, handoffAgents, readyTasks, conceptInputLimit } from '../lib/ready-handoff';
+import { browserCheckHref, handoffAgentFromParams, withHandoffAgent, handoffAgents, readyTasks, conceptInputLimit } from '../lib/ready-handoff';
 import { Copy, Download } from '@lucide/astro';
 const { preferences=false, chooseAgent=preferences }=Astro.props;
 const selected=Astro.url.searchParams.get('task');
@@ -7,7 +7,7 @@ const taskId=selected&&Object.hasOwn(readyTasks,selected)?selected as keyof type
 const initial=readyTasks[taskId];
 const browserTask=taskId==='browser';
 const selectedAgent=chooseAgent?handoffAgentFromParams(Astro.url.searchParams):'any';
-const initialPrompt=taskId==='setup'&&selectedAgent!=='any'?agentContextLine(selectedAgent)+'\n\n'+initial.prompt:initial.prompt;
+const initialPrompt=withHandoffAgent(initial.prompt,selectedAgent);
 ---
 <div data-ready-handoff data-use-setup-preferences={preferences ? "true" : undefined}>
  <label>What should the agent do?
@@ -100,7 +100,7 @@ const initialPrompt=taskId==='setup'&&selectedAgent!=='any'?agentContextLine(sel
   }
 </style>
 <script>
-import {readyTasks,handoffAgent,handoffAgentParam,agentContextLine,conceptContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
+import {readyTasks,handoffAgent,handoffAgentParam,withHandoffAgent,conceptContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
 import {setupPreferenceHandoff,assistanceHandoff} from '../../lib/get-ready/preferences.mjs';
 import {currentAssistance} from '../lib/assistance';
 for(const container of document.querySelectorAll<HTMLElement>('[data-ready-handoff]')){
@@ -141,7 +141,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   const task=readyTasks[selector.value as keyof typeof readyTasks]??readyTasks.setup;
   const browserTask=task===readyTasks.browser;
   const agentId=handoffAgent(agentSelector?.value);
-  let text=task.prompt,failure='';
+  let text=withHandoffAgent(task.prompt,agentId),failure='';
   setDisabled(false);
   help.textContent=task.help;
   copyLabel.textContent=browserTask?'Copy browser check':'Copy agent handoff';
@@ -156,12 +156,8 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
     link.href=url.pathname+url.search+url.hash;
    }
   }
-  if(agentChoice)agentChoice.hidden=task!==readyTasks.setup;
+  if(agentChoice)agentChoice.hidden=false;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
-  if(task===readyTasks.setup){
-   const hostContext=agentContextLine(agentId);
-   if(hostContext)text=hostContext+'\n\n'+text;
-  }
   if(!browserTask)text+=assistanceHandoff(currentAssistance());
   if(!browserTask&&container.dataset.useSetupPreferences){
    const form=document.querySelector<HTMLFormElement>('[data-setup-preferences]');
