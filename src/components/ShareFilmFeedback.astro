@@ -30,6 +30,45 @@
   import type { ShareFeedback } from "../lib/share-feedback.ts";
 
   const groups = [...document.querySelectorAll<HTMLElement>("[data-feedback-film]")];
+  const filmList = document.querySelector<HTMLElement>("[data-share-films]");
+  const pageUrl = new URL(location.href);
+  const returnTime = pageUrl.searchParams.get("at");
+  if (filmList && returnTime && /^\d{1,5}(?:\.\d)?$/.test(returnTime)) {
+    const film = document.getElementById(pageUrl.hash.slice(1));
+    const video = film?.querySelector("video");
+    if (film && filmList.contains(film) && video) {
+      const seek = () => {
+        if (Number.isFinite(video.duration)) {
+          video.currentTime = Math.min(Number(returnTime), video.duration);
+        }
+      };
+      if (video.readyState >= 1) {
+        seek();
+      } else {
+        video.addEventListener("loadedmetadata", seek, { once: true });
+        video.preload = "metadata";
+        video.load();
+      }
+    }
+  }
+
+  function signInAtFilmPosition(group: HTMLElement, signIn: string) {
+    const film = group.closest(".film");
+    if (!filmList?.contains(group) || !film?.id) return signIn;
+    const video = film.querySelector("video");
+    const seconds = Math.round((video?.currentTime ?? 0) * 10) / 10;
+    if (!Number.isFinite(seconds) || seconds <= 0) return signIn;
+    const login = new URL(signIn, location.origin);
+    const redirect = login.searchParams.get("redirect");
+    if (login.origin !== location.origin || !redirect) return signIn;
+    const target = new URL(redirect, location.origin);
+    if (target.origin !== location.origin || target.pathname !== "/share" ||
+        target.searchParams.get("view") !== "films" || target.hash !== "#" + film.id) return signIn;
+    target.searchParams.set("at", String(seconds));
+    login.searchParams.set("redirect", target.pathname + target.search + target.hash);
+    return login.pathname + login.search;
+  }
+
   const section = document.querySelector<HTMLElement>(".film-feedback");
   if (section) {
     const status = section.querySelector<HTMLElement>("[data-feedback-status]")!;
@@ -212,7 +251,7 @@
           const signIn = group.dataset.filmSignIn;
           if (signIn) {
             const link = document.createElement("a");
-            link.href = signIn;
+            link.href = signInAtFilmPosition(group, signIn);
             link.textContent = "Sign in to continue";
             filmStatus.replaceChildren(link);
           } else {
