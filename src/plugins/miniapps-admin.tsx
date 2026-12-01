@@ -308,16 +308,31 @@ function AppPage() {
                 {site === "creator-hub" ? (
                   <>
                     <p>
-                      This reference pair runs in the operator’s Cloudflare
-                      account. Here / there and Linkarooie each keep their own
-                      Worker, database
-                      {selected === "guestbook" ? " and photo bucket" : ""} and
-                      owner credential.
+                      This reference runs in the operator’s Cloudflare account.
+                      Each app keeps its own Worker, database and owner
+                      credential. Here / there also owns the private photo
+                      bucket.
                     </p>
                     <p>
-                      The panel calls each app’s own management API. It does not
-                      copy the contribution or private media into Composer, and
-                      the app enforces who may see it.
+                      In the{" "}
+                      <a
+                        href={reference.apps[selected].origin + "/owner"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline"
+                      >
+                        {names[selected]} owner studio
+                      </a>
+                      , use the app’s own sign-in and choose{" "}
+                      <strong>
+                        {selected === "guestbook"
+                          ? "Export gallery metadata"
+                          : "Export your collection"}
+                      </strong>
+                      .{" "}
+                      {selected === "guestbook"
+                        ? "The export includes settings and gallery records. Photo files are stored separately."
+                        : "The export includes profile settings and collection records. Photos stay with their source."}
                     </p>
                   </>
                 ) : (
