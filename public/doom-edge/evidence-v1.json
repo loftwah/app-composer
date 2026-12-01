@@ -86,7 +86,9 @@
     "version": "91f100d6-8308-44df-b2e8-0c8dfc6c0c32",
     "frames": 387,
     "distinct": 1,
-    "guestKeyRecorded": false
+    "guestKeyRecorded": false,
+    "displayedFps": 10.260036096208674,
+    "inputAckMedianMs": 93.60000002384186
   },
   "browser": {
     "detail": "The same paced ARM64 executable also played in Chrome-local Unkernel, with guest networking disabled. It displayed its first frame in 467 ms and logged seven guest key presses. In that run the browser hosted Linux and the engine.",

@@ -3,8 +3,16 @@ import Base from '../layouts/Base.astro';
 import { doomEdge as project } from '../lib/doom-edge.mjs';
 import evidence from '../../public/doom-edge/evidence-v1.json';
 
-const { kernel, direct, recovery, browser } = evidence;
+const { failedGame, kernel, direct, recovery, browser } = evidence;
 const playback = '/doom-edge/session-d9f0afcc.webp';
+const quickstart = [
+  'git clone https://github.com/loftwah/app-composer.git',
+  'cd app-composer',
+  'pnpm install --frozen-lockfile',
+  'stage=$(mktemp -d)',
+  './labs/doom-edge/prepare.sh "$stage/lab"',
+  'pnpm exec wrangler dev --config "$stage/lab/game/wrangler.jsonc" --port 8790',
+].join('\n');
 const mb = (bytes: number) => (bytes / 1_048_576).toFixed(2) + ' MiB';
 const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
 ---
@@ -15,109 +23,131 @@ const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
     <header class="doom-front">
       <div class="headline">
         <h1>Can a Cloudflare Durable Object run <em>DOOM?</em></h1>
-        <p>Yes. We played the DOOM engine in a single-core Linux guest inside a deployed Durable Object. The browser sent keys and received pixels.</p>
+        <p>The first run delivered {failedGame.frames} frames. They all showed the same picture. After we changed the game clock, we could finally turn a corner inside DOOM running in a Linux guest on Cloudflare.</p>
         <nav aria-label="Project links">
           <a class="primary" href="#film">Watch the film</a>
-          <a href="#reproduce">Reproduce the experiment</a>
+          <a href="#reproduce">Run it locally</a>
         </nav>
       </div>
       <figure class="proof">
-        <a href="#gameplay" aria-label="Watch the uninterrupted live session"><img src={playback} alt="Freedoom’s corridor and game HUD, captured from a real Durable Object framebuffer." width={726} height={452} fetchpriority="high" /></a>
-        <figcaption><span>Live guest framebuffer</span><code>320×200 / {kernel.id}</code></figcaption>
+        <a href="#gameplay" aria-label="Watch the unedited live session"><img src={playback} alt="A corridor and the Freedoom game HUD from the successful Durable Object run." width={726} height={452} fetchpriority="high" /></a>
+        <figcaption><span>Guest framebuffer from the successful run</span><code>320 × 200 / {kernel.id}</code></figcaption>
       </figure>
     </header>
 
     <div class="reading">
       <section id="film" aria-labelledby="film-title" class="section">
-        <h2 id="film-title">From shell prompt to playable game</h2>
-        <video controls playsinline preload="none" poster={project.cover} width={1920} height={1080} aria-label="Can a Cloudflare Durable Object run DOOM?">
+        <h2 id="film-title">Watch the experiment</h2>
+        <video controls playsinline preload="none" poster={project.cover} width={1920} height={1080} aria-label={project.title}>
           <source src={project.feature} type="video/mp4" />
           <track kind="captions" src={project.captions} srclang="en" label="English captions" />
           <a href={project.feature}>Download the film</a>
         </video>
         <ul class="file-links">
-          <li><a href={project.transcript}>Transcript</a></li>
-          <li><a href={project.short}>Vertical short</a></li>
-          <li><a href="/doom-edge/doom-short-v1.vtt">Short captions</a></li>
-          <li><a href="/doom-edge/doom-architecture-v1.mp4">Architecture animation</a></li>
-          <li><a href="/doom-edge/media-kit-v1.zip" download>Edit sources and capture kit</a></li>
-          <li><a href="/doom-edge/promo-kit-v1.zip" download>Thumbnails and social kit</a></li>
-          <li><a href="/share?view=films#doom-edge">App Composer Share</a></li>
+          <li><a href={project.transcript}>Read the transcript</a></li>
+          <li><a href={project.short}>Watch the vertical short</a></li>
+          <li><a href={project.shortCaptions}>Download short captions</a></li>
+          <li><a href="/share?view=films#doom-edge">Watch on App Composer Share</a></li>
         </ul>
+      </section>
+
+      <section id="attempts" aria-labelledby="attempts-title" class="section">
+        <h2 id="attempts-title">The stream worked. The game was stuck.</h2>
+        <p>The browser showed {failedGame.displayedFps.toFixed(2)} FPS and a {ms(failedGame.inputAckMedianMs)} median key acknowledgement. Both readings beat the working run. The canvas stayed on the startup wipe. The decoded pixels had one fingerprint across all {failedGame.frames} frames, and the guest reported zero key reads. An acknowledgement showed that the key had reached the host. We needed evidence that the game was reading it.</p>
+        <p>That was our second snag. The first local Worker failed during module loading with <code>TypeError: Invalid URL string</code>. The browser SDK resolved optional assets from <code>import.meta.url</code>. We supplied the precompiled kernel as a static Worker module and used an inert base for the unused assets.</p>
+        <p>A deployed probe booted a one-CPU BusyBox guest with 48 MiB of RAM. A statically imported JavaScript Promise Integration test suspended and resumed with <code>42</code>. A separate probe of dynamic Wasm compilation returned <code>Wasm code generation disallowed by embedder</code>, so the ARM64 interpreter ran with its runtime recompiler disabled.</p>
+        <p>To get past the wipe, we put pacing in the host. The object offers three or four game tics per slice. The ARM64 program advances a virtual game clock, including the short waits during the wipe. Linux still receives the keys and the engine still draws the picture. The change resolved the observed freeze. The trace left the exact failing timer or scheduler path unresolved.</p>
+        <p><a href={project.evidence}>Open the freeze and boot receipts</a> · <a href="https://developers.cloudflare.com/workers/runtime-apis/web-standards/">Cloudflare’s runtime rules</a></p>
       </section>
 
       <section id="method" aria-labelledby="method-title" class="section split">
         <div>
-          <h2 id="method-title">Who draws the frame?</h2>
-          <p>In November 2026, <a href="https://x.com/ahmadaccino/status/2127426416476045593">@ahmadaccino suggested GTA VI in a Durable Object unikernel</a>. The post names no implementation. We picked <a href="https://github.com/pithings/unkernel/tree/3ef745b6d1bbe3c0af1f96cb0ed5591bf7ea2d56">Unkernel</a> as the candidate and started with a much smaller game.</p>
-          <p>Unkernel compiles a full Linux kernel to Wasm and interprets ARM64 user-space instructions. The guest runs a native Linux build of doomgeneric, using Freedoom 0.13.0 Phase 1 for the data. A fixed, read-only 9P mount supplies the executable and WAD. The guest’s network is off.</p>
-          <p><a href="https://blog.cloudflare.com/doom-multiplayer-workers/">Cloudflare’s 2021 multiplayer experiment</a> used a Durable Object to relay packets between engines running in browsers. Here, the <a href="https://github.com/cloudflare/workerd">workerd</a>-based Cloudflare runtime executes and renders the game before the browser gets its pixels.</p>
+          <h2 id="method-title">Where DOOM actually runs</h2>
+          <p>In November 2026, @ahmadaccino suggested getting GTA VI into a Durable Object unikernel. We started with a smaller game and a real Linux kernel compiled to WebAssembly. Unkernel interprets ARM64 userspace, so we could run doomgeneric as a separate Linux executable from a fixed, read-only mount. The guest’s network stays off.</p>
+          <p>Keyboard events go into Linux’s evdev device. DOOM draws to <code>/dev/fb0</code>. The object reads that buffer, compresses it and sends it back to the browser over the WebSocket. In this run the browser loaded HTML, CSS and JavaScript to send input and display frames.</p>
+          <p><a href="https://x.com/ahmadaccino/status/2127426416476045593">Original challenge</a> · <a href="https://github.com/pithings/unkernel/tree/3ef745b6d1bbe3c0af1f96cb0ed5591bf7ea2d56">Pinned Unkernel source</a></p>
         </div>
         <ol class="architecture" aria-label="Input and frame path">
-          <li><strong>Browser</strong><span>Key events in. Canvas pixels out.</span></li>
-          <li><strong>Worker</strong><span>Authorises one WebSocket and routes it.</span></li>
-          <li><strong>Durable Object</strong><span>Hosts a static Wasm module and paces the engine.</span></li>
-          <li><strong>Unkernel Linux</strong><span>One CPU, ARM64 interpreter, evdev and framebuffer.</span></li>
-          <li><strong>DOOM engine</strong><span>Consumes input in the guest. Draws to <code>/dev/fb0</code>.</span></li>
+          <li><strong>Browser</strong><span>Sends keys and displays received frames.</span></li>
+          <li><strong>Worker</strong><span>Authorises and routes the WebSocket.</span></li>
+          <li><strong>Durable Object</strong><span>Hosts the static Wasm module and paces the game.</span></li>
+          <li><strong>Unkernel Linux</strong><span>Interprets the ARM64 executable and exposes input and display devices.</span></li>
+          <li><strong>DOOM engine</strong><span>Reads evdev input and draws the framebuffer.</span></li>
         </ol>
       </section>
 
-      <section id="attempts" aria-labelledby="attempts-title" class="section">
-        <h2 id="attempts-title">Where it broke</h2>
-        <ol class="attempts">
-          <li><h3>The browser SDK assumed a browser</h3><p>The first local Worker failed during module load with <code>TypeError: Invalid URL string</code>. Its SDK tried to resolve optional assets from <code>import.meta.url</code>. We supplied the pinned kernel as a static module and gave the unused asset URLs an inert base.</p></li>
-          <li><h3>Linux booted with the interpreter</h3><p>The deployed object booted the single-core kernel and returned a shell marker. A precompiled JavaScript Promise Integration test suspended and resumed with <code>42</code>. Cloudflare rejected dynamic Wasm compilation. Guest JIT stayed off throughout.</p></li>
-          <li><h3>The first frame froze</h3><p>The first game deployment delivered 387 copies of the same startup wipe. Even though the host accepted key edges, the guest emitted no consumed-key markers. We changed the port to use a host-paced game clock. The guest then took 3 or 4 engine tics per slice, still reading evdev and drawing its own frames.</p></li>
-        </ol>
+      <section id="picture" aria-labelledby="picture-title" class="section">
+        <h2 id="picture-title">Why this looks different from 1993 DOOM</h2>
+        <p>The engine is DOOM, through the doomgeneric source port. The maps, monsters and art are Freedoom Phase 1’s. The project supplies its own game data for a DOOM-compatible engine, so those corridors and creatures differ from id Software’s commercial game.</p>
+        <p>There’s also a display quirk. The engine produces a 320 × 200 raster. With square pixels, that’s an 8:5 picture like the one in the original lab view. DOS-era DOOM filled a 4:3 CRT with that same grid, which gave each pixel more height. Scaling it to 320 × 240 or 640 × 480 restores the intended proportions. The raw proof below keeps the original lab view. Display scaling changes the shape of the picture independently of the game’s speed.</p>
+        <figure class="picture-comparison">
+          <a href="/doom-edge/classic-vs-cloudflare-v3.jpg" aria-label="View the full-size DOOM and Freedoom comparison">
+            <img src="/doom-edge/classic-vs-cloudflare-v3.jpg" alt="A local classic DOOM shareware corridor on the left and a Freedoom Phase 1 corridor rendered in the Durable Object on the right." width={1600} height={780} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>Classic DOOM shareware running locally on the left. Freedoom Phase 1 running in the Durable Object on the right. Both views use 4:3 display proportions.</figcaption>
+        </figure>
+        <p><a href="https://freedoom.github.io/about.html">Freedoom project and game data</a> · <a href="https://www.chocolate-doom.org/wiki/index.php/Setup/Display_configuration">Chocolate Doom on aspect ratio</a></p>
       </section>
 
       <section id="gameplay" aria-labelledby="gameplay-title" class="section">
-        <h2 id="gameplay-title">One uninterrupted live run</h2>
-        <video controls playsinline preload="none" poster={playback} width={1280} height={720} aria-label="Uninterrupted recording of the private live Durable Object session">
+        <h2 id="gameplay-title">Unedited gameplay proof</h2>
+        <video controls playsinline preload="none" poster={playback} width={1280} height={720} aria-label="Unedited recording of the live Durable Object session">
           <source src={project.gameplay} type="video/webm" />
-          <a href={project.gameplay}>Download gameplay evidence</a>
+          <a href={project.gameplay}>Download the unedited WebM</a>
         </video>
-        <p>The browser and Cloudflare logs both report session <code>{kernel.id}</code> and Worker version <code>{kernel.version}</code>. The browser fetched HTML, CSS and client JavaScript. The guest log recorded the framebuffer open, first draw and consumed keys. The WebSocket delivered {kernel.distinct} distinct pixel digests across {kernel.frames} displayed frames.</p>
-        <p><a href={project.lab}>Open the private play console</a> <span class="muted">The hosted slot requires a lab key. For public hands-on use, run the same code locally.</span></p>
+        <p>Watch the corridor move as the player turns. The same session ID, <code>{kernel.id}</code>, and Worker version, <code>{kernel.version}</code>, appear in the browser capture and Cloudflare trace. That trace records a guest first draw and evdev reads for movement, fire and use. The browser recorded {kernel.distinct} distinct pixel digests across {kernel.frames} displayed frames in {kernel.sampleSeconds.toFixed(1)} seconds.</p>
+        <p><a href={project.gameplay} download>Download the unedited WebM</a> · <a href={project.evidence}>Inspect the matching receipts</a></p>
       </section>
 
       <section id="measurements" aria-labelledby="measurements-title" class="section">
-        <h2 id="measurements-title">What the run cost</h2>
+        <h2 id="measurements-title">Playing at about six FPS</h2>
+        <p>You can see a beat between input and motion in the capture. For the Linux run, the median key-to-acknowledged-frame delay was {ms(kernel.inputMedianMs)}. That measures when the browser painted a frame carrying the host’s acknowledgement, including transport and decode time. The timing of the first visible response to a particular key is a separate measurement.</p>
         <div class="table-scroll" role="region" aria-label="Runtime measurements" tabindex="0">
           <table>
-            <thead><tr><th scope="col">Measurement</th><th scope="col">Linux guest in the DO</th><th scope="col">Direct Wasm control</th></tr></thead>
+            <thead><tr><th scope="col">Measurement</th><th scope="col">Linux guest in the Durable Object</th><th scope="col">Direct Wasm in the same Worker</th></tr></thead>
             <tbody>
-              <tr><th scope="row">DO start to first frame</th><td>{ms(kernel.serverFirstMs)}</td><td>{direct ? ms(direct.serverFirstMs) : 'See control receipt'}</td></tr>
-              <tr><th scope="row">Browser connect to first display</th><td>{ms(kernel.clientFirstMs)}</td><td>{direct ? ms(direct.clientFirstMs) : 'See control receipt'}</td></tr>
-              <tr><th scope="row">Delivered frames per second</th><td>{kernel.fps.toFixed(2)}</td><td>{direct ? direct.fps.toFixed(2) : '—'}</td></tr>
-              <tr><th scope="row">Key to acknowledged frame, median / p95</th><td>{ms(kernel.inputMedianMs)} / {ms(kernel.inputP95Ms)}</td><td>{direct ? ms(direct.inputMedianMs) + ' / ' + ms(direct.inputP95Ms) : '—'}</td></tr>
-              <tr><th scope="row">Memory measured</th><td>{kernel.guestMiB} MiB guest allocation</td><td>{direct ? mb(direct.wasmMemoryBytes) + ' linear Wasm memory' : '—'}</td></tr>
-              <tr><th scope="row">Cloudflare CPU for the run</th><td>{(kernel.cpuMs / 1000).toFixed(2)} s</td><td>{direct?.cpuMs ? (direct.cpuMs / 1000).toFixed(2) + ' s' : '—'}</td></tr>
-              <tr><th scope="row">Compressed frame payload</th><td>{mb(kernel.payloadBytes)} over {kernel.sampleSeconds.toFixed(1)} s</td><td>{direct ? mb(direct.payloadBytes) + ' over ' + direct.sampleSeconds.toFixed(1) + ' s' : '—'}</td></tr>
+              <tr><th scope="row">Session start to first frame inside the object</th><td>{ms(kernel.serverFirstMs)}</td><td>{ms(direct.serverFirstMs)}</td></tr>
+              <tr><th scope="row">Browser connect to first displayed frame</th><td>{ms(kernel.clientFirstMs)}</td><td>{ms(direct.clientFirstMs)}</td></tr>
+              <tr><th scope="row">Displayed frames per second</th><td>{kernel.fps.toFixed(2)}</td><td>{direct.fps.toFixed(2)}</td></tr>
+              <tr><th scope="row">Key to acknowledged frame, median / p95</th><td>{ms(kernel.inputMedianMs)} / {ms(kernel.inputP95Ms)}</td><td>{ms(direct.inputMedianMs)} / {ms(direct.inputP95Ms)}</td></tr>
+              <tr><th scope="row">Memory reported</th><td>{kernel.guestMiB} MiB guest allocation</td><td>{mb(direct.wasmMemoryBytes)} linear Wasm memory</td></tr>
+              <tr><th scope="row">Cloudflare CPU for the run</th><td>{(kernel.cpuMs / 1000).toFixed(2)} s</td><td>{(direct.cpuMs / 1000).toFixed(3)} s</td></tr>
+              <tr><th scope="row">Compressed frame payload</th><td>{mb(kernel.payloadBytes)} over {kernel.sampleSeconds.toFixed(1)} s</td><td>{mb(direct.payloadBytes)} over {direct.sampleSeconds.toFixed(1)} s</td></tr>
             </tbody>
           </table>
         </div>
-        <p>These are individual runs from Chrome in Melbourne. FPS counts the frames the browser displayed, and the key measurement ends when it draws the frame acknowledging a key. It includes network and decoding time. Guest allocation and Wasm linear memory measure different things. Peak isolate memory and on-the-wire protocol overhead were unavailable.</p>
-        <p>At the <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">published Workers Paid overage rate</a>, about 42 seconds of DO duration at its billed 128 MB allocation contributes roughly <strong>US$0.00007</strong> before request and storage charges. We had no itemised billing record for the run. The 4.55-second client startup and 560 ms DO-side startup use different clock boundaries.</p>
+        <p>The direct Wasm control compiled the same engine sources to WASI and used the same Freedoom data. These are individual runs from Chrome in Melbourne, with {kernel.inputSamples} key-latency samples for Linux and {direct.inputSamples} for direct Wasm. Frame cadence is separate from game tics. The two memory figures measure different allocations.</p>
+        <p>At the published Workers Paid overage rate, about 42 seconds at the 128 MB billing allocation contributes roughly <strong>US$0.00007</strong> for duration. That estimate excludes request and storage charges and monthly allowances. We measured payload bytes before protocol overhead and have no isolated bill for the run. <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Object pricing</a></p>
         <p>{recovery.detail}</p>
-        <p><a href={project.evidence}>Download the benchmark receipt</a></p>
       </section>
 
-      <section id="reproduce" aria-labelledby="reproduce-title" class="section split">
-        <div>
-          <h2 id="reproduce-title">Build it on your own machine</h2>
-          <p>The recipe pins the engine, game data, Linux/Wasm SDK and native build image. It stages a small shell probe and the two engines with a private key. Local workerd exercises both execution paths without a live deployment.</p>
-          <p><a href={project.repository}>Source, setup and teardown</a> · <a href={project.issue}>Experiment record</a></p>
-        </div>
+      <section id="prior-art" aria-labelledby="prior-art-title" class="section">
+        <h2 id="prior-art-title">Where the earlier experiments ran</h2>
+        <p>In 2021, Celso Martinho’s Cloudflare multiplayer port used a Durable Object to route messages between players. Each browser ran the engine and rendered its own frames. Here, the object renders remotely and the browser receives the pixels. <a href="https://blog.cloudflare.com/doom-multiplayer-workers/">Cloudflare’s 2021 write-up</a> · <a href="https://github.com/cloudflare/doom">Browser and router source</a></p>
+        <p>Julian Wood’s 15 October 2026 Lambda Web Functions experiment is the closest match. His setup pins the same doomgeneric revision and extracts the same Freedoom Phase 1 WAD. His server owns the clock and sends frames to the browser. It runs the engine directly as WASI in Node.js. Inputs arrive as HTTP POSTs and frames return in a binary HTTP stream. A DynamoDB input log lets another environment rebuild the session. Wood reports 17.5 streamed FPS on his setup, with a different host, transport and sample. <a href="https://www.wooditwork.com/freedoom-on-lambda-web-functions/">Julian Wood’s experiment</a> · <a href="https://github.com/julianwood/freedoom-lambda-web-functions/blob/main/scripts/setup.js">Engine and data pins</a></p>
+        <p>HermitOS’s DOOM port links doomgeneric and its operating system into one bootable image for QEMU. Our guest is a full Linux kernel with a separate ARM64 game process. <a href="https://github.com/hermit-os/Doom/tree/4d5428e4c557c2ce91ae31ae949405be2f52d8b9">HermitOS DOOM source</a></p>
+      </section>
+
+      <section id="reproduce" aria-labelledby="reproduce-title" class="section">
+        <h2 id="reproduce-title">Run it on your machine</h2>
+        <p>You’ll need the repository’s Node version and pnpm, Git and GitHub CLI, Docker capable of running Linux ARM64 containers, plus gzip, unzip and shasum. The script downloads and verifies WASI SDK 34.0 on Apple Silicon. On Intel Macs and other hosts, set <code>DOOM_WASI_CC</code> to the absolute path to clang from that SDK before running the script.</p>
+        <pre class="lab-commands" tabindex="0" aria-label="Commands to run the lab locally"><code>{quickstart}</code></pre>
+        <ol class="lab-steps">
+          <li><p>Open <a href="http://localhost:8790/">localhost:8790</a> and enter the <code>LAB_KEY</code> value from <code>$stage/lab/game/.dev.vars</code>. Keep the staging directory and key private. This starts the ARM64 game in the local Linux guest.</p></li>
+          <li><p>Focus the game display. Use arrows to move and turn, left Ctrl to fire, and Space to use. End that session before opening <a href="http://localhost:8790/#direct">localhost:8790/#direct</a> for the direct Wasm control. Use the same key and controls.</p></li>
+          <li><p>Check that the picture changes as you play. For a recorded check, run the recipe’s capture script and match the browser session ID to Wrangler’s <code>doom-run</code> line. In the Linux run, look for <code>DOOM_GUEST_FIRST_DRAW</code> and <code>DOOM_GUEST_KEY</code> alongside distinct decoded frame digests. The frame counter can keep moving during a freeze.</p></li>
+        </ol>
+        <p>Stop Wrangler after the run. Save any recordings you want to keep, then remove the temporary directory you created. For a cloud replay, use your own authorised Cloudflare account and a fresh Worker name. <a href={project.repository}>Shell probe, recording commands and pinned sources</a> · <a href={project.repository + '#a-bounded-cloudflare-replay'}>Optional deployment and teardown</a> · <a href={project.issue}>Experiment record</a></p>
         <div class="comparison">
-          <h3>Other execution paths</h3>
-          <p>{browser.detail} <a href="/doom-edge/doom-browser-comparison-v1.mp4">Watch the browser comparison</a>.</p>
-          <p>We inspected Unikraft’s KVM targets and the Composer Fungi/Oyster path. They suit VM workloads with a managed Linux execution environment. The DO already supplied the target evidence, so no Oyster machine was provisioned for this run.</p>
+          <h3>Another run on the same executable</h3>
+          <p>{browser.detail}</p>
+          <p>The <a href={project.lab}>hosted play console</a> requires a lab key. The local recipe above generates its own key.</p>
         </div>
       </section>
+
       <section aria-labelledby="credits-title" class="section credits">
         <h2 id="credits-title">Credits</h2>
-        <p>DOOM engine by id Software via <a href="https://github.com/ozkl/doomgeneric">doomgeneric</a> (GPL). Game data by the <a href="https://github.com/freedoom/freedoom/releases/tag/v0.13.0">Freedoom contributors</a> (BSD-3-Clause). Linux-on-Wasm and the ARM64 interpreter by <a href="https://github.com/pithings/unkernel">Pooya Parsa and Unkernel contributors</a>. Unkernel supplies a full Linux kernel and a guest CPU interpreter. The term unikernel usually refers to a single-purpose application and its OS services built together. The film uses game footage from this run, the actual logs and an original score.</p>
+        <p>DOOM engine by id Software via <a href="https://github.com/ozkl/doomgeneric">doomgeneric</a> (GPL). Game data by the <a href="https://github.com/freedoom/freedoom/releases/tag/v0.13.0">Freedoom contributors</a> (BSD-3-Clause). Linux-on-Wasm and the ARM64 interpreter by <a href="https://github.com/pithings/unkernel">Pooya Parsa and the Unkernel contributors</a>. The film opens with a local capture of the original id Software shareware. The cloud capture uses Freedoom, with game audio disabled. Narration uses the Loftwah voice with Eleven v4. <a href="https://bethesda.net/en-US/news/bethesda-video-policy">Bethesda’s fan video policy</a></p>
       </section>
     </div>
   </article>
@@ -149,16 +179,20 @@ const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
   .architecture { padding: 0; margin: 0; list-style: none; border-top: 3px solid var(--color-accent); }
   .architecture li { padding: 10px 0; display: grid; gap: 2px; border-bottom: 1px solid var(--color-border); }
   .architecture span, .muted { color: var(--color-muted); }
-  .attempts { margin: 0; padding-left: 1.5rem; }
-  .attempts li + li { margin-top: 1.3rem; }
-  .attempts h3, .comparison h3 { margin: 0 0 .35rem; font-size: 1.28rem; }
-  .attempts p { margin-top: 0; }
+  .comparison h3 { margin: 0 0 .35rem; font-size: 1.28rem; }
   .table-scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   th, td { text-align: start; padding: .7rem .65rem; border-bottom: 1px solid var(--color-border); }
   thead th { border-top: 3px solid var(--color-accent); }
   th[scope="row"] { font-weight: 600; }
-  .comparison { border-top: 3px solid var(--color-accent); padding-top: .7rem; }
+  .picture-comparison { margin: 1.35rem 0; }
+  .picture-comparison a, .picture-comparison img { display: block; }
+  .picture-comparison img { width: 100%; height: auto; border-radius: 6px; }
+  .picture-comparison figcaption { max-width: 68ch; margin-top: .65rem; color: var(--color-muted); font-size: .9rem; }
+  .lab-commands { margin-block: 1.35rem; overflow-x: auto; }
+  .lab-steps { padding-left: 1.45rem; }
+  .lab-steps p { margin-block: .65rem; }
+  .comparison { max-width: 68ch; margin-top: 2rem; border-top: 3px solid var(--color-accent); padding-top: .7rem; }
   code { overflow-wrap: anywhere; }
   @media (max-width: 740px) {
     .doom-front, .split { grid-template-columns: minmax(0, 1fr); }
