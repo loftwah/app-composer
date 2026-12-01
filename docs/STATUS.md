@@ -6,7 +6,8 @@ Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://
 
 The [project](https://composer.loftwah.com/tinnitus-lab) introduces a silent
 workbench with three fictional examples, a downloadable appointment note,
-hearing-report illustrations, an evidence heat map and a roadmap. The
+fictional hearing reports and an AI roadmap that explains eleven limits,
+possibilities, prerequisites and tests. The
 [sourced field note](https://composer.loftwah.com/articles/tinnitus-lab),
 [Share artwork](https://composer.loftwah.com/share?tag=tinnitus-lab) and
 [research record](tinnitus-lab/README.md) accompany it. Audio, private records,
