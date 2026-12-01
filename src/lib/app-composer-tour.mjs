@@ -22,7 +22,7 @@ function promoMedia(edition) {
 }
 
 export const appComposerTourMedia = {
-  ...landscapeMedia("v5"),
+  ...landscapeMedia("v6"),
   ...promoMedia("v5"),
   artwork: media("poster.jpg", "image/jpeg", "app-composer-tour-artwork-20261201-v3.jpg"),
   poster: media("thumbnail.jpg", "image/jpeg", "app-composer-tour-poster-20261201-v3.jpg"),
@@ -32,6 +32,7 @@ export const appComposerTourMedia = {
 export const appComposerTourHistoricalMedia = [
   ...Object.values(landscapeMedia("v3")),
   ...Object.values(landscapeMedia("v4")),
+  ...Object.values(landscapeMedia("v5")),
   ...Object.values(promoMedia("v3")),
 ];
 
@@ -40,6 +41,6 @@ export const appComposerTour = {
   title: "App Composer platform tour",
   description: "Tour App Composer, the apps, games and creative work we use, and how people can build and run their own projects with agents.",
   artworkAlt: "App Composer platform tour. Build the world you want.",
-  durationSeconds: 171,
-  revision: "72d6a36e681450129f806ed769fdecaa0fb29c0e36d6daba82cfe2a28d060fbc",
+  durationSeconds: 137,
+  revision: "5a161c6ca7cc7785116f1f39be850b9464c0faefea6f9bde00c843ae7929f3c2",
 };
