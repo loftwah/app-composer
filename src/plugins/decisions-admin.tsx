@@ -31,6 +31,7 @@ import type {
 import type { z } from "zod";
 import OwnerFeedback from "../components/OwnerFeedback";
 import { DecisionResponseContent } from "./decision-response-content";
+import { DecisionAuthor } from "./decision-author";
 import "./decisions-admin.css";
 
 class StaleDecisionResponse extends Error {}
@@ -47,11 +48,14 @@ function readImage(file: File) {
 }
 
 const overview = "overview";
+const authoring = "new";
 const isResearchView = (value: string | null): value is ResearchView =>
   researchViews.some((view) => view === value);
 function questionLocation(id: string) {
   const query = new URLSearchParams(
-    id === overview || isResearchView(id) ? { view: id } : { id },
+    id === overview || id === authoring || isResearchView(id)
+      ? { view: id }
+      : { id },
   );
   return `${adminDecisions}?${query}`;
 }
@@ -64,7 +68,7 @@ const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
 
 async function call<T>(
-  route: "read" | "record" | "research" | "artwork",
+  route: "read" | "record" | "research" | "artwork" | "add",
   payload: object,
   signal?: AbortSignal,
 ) {
@@ -1079,8 +1083,9 @@ function DecisionsPage() {
   const params = new URLSearchParams(search);
   const view = params.get("view");
   const research = isResearchView(view) ? view : null;
+  const adding = view === authoring;
   const requested =
-    research ?? (view === overview ? overview : params.get("id"));
+    research ?? (view === overview || adding ? view : params.get("id"));
   const router = useRouter();
   const [decisions, setDecisions] = useState<DecisionSummary[]>([]);
   const [sessionOrder, setSessionOrder] = useState<string[]>([]);
@@ -1131,7 +1136,7 @@ function DecisionsPage() {
         return;
       }
       const next =
-        id && id !== overview
+        id && id !== overview && id !== authoring
           ? await call<DecisionDetail>("read", { id }, signal)
           : undefined;
       if (!signal.aborted) setDetail(next);
@@ -1194,6 +1199,11 @@ function DecisionsPage() {
             <p>
               {completed} of {active.length} questions reviewed in this queue
             </p>
+          )}
+          {!research && !adding && !loading && !loadError && (
+            <button type="button" onClick={() => go(authoring, false)}>
+              New decision
+            </button>
           )}
         </div>
         {!research && active.length > 0 && (
@@ -1293,7 +1303,27 @@ function DecisionsPage() {
               </button>
             </div>
           )}
-          {!loading && !loadError && detail && (
+          {!loading && !loadError && adding && (
+            <DecisionAuthor
+              close={() => go(overview, false)}
+              save={async (input) => {
+                const id = `brief-${input.requestId}`;
+                const added = await call<{ decision: Decision }>("add", input);
+                const saved = await call<DecisionDetail>("read", { id });
+                if (
+                  saved.decision.id !== id ||
+                  JSON.stringify(saved.decision) !==
+                    JSON.stringify(added.decision) ||
+                  !/^[a-f0-9]{64}$/.test(saved.briefRevision)
+                ) {
+                  throw new Error("The saved brief could not be verified.");
+                }
+                setStatus("Private decision saved.");
+                go(id);
+              }}
+            />
+          )}
+          {!loading && !loadError && !adding && detail && (
             <>
               {position >= 0 && (
                 <p className="decision-position">
@@ -1315,7 +1345,7 @@ function DecisionsPage() {
               />
             </>
           )}
-          {!loading && !loadError && !detail && (
+          {!loading && !loadError && !adding && !detail && (
             <QuestionIndex
               decisions={primaryQuestions}
               onGo={(id) => void go(id)}
