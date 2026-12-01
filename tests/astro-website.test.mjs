@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createAstroWebsite, astroWebsiteFiles } from '../lib/astro-website/create.mjs';
 import { createAstroWebsiteWorkerConfig } from '../lib/astro-website/worker-config.mjs';
-import { astroWebsitePublishingTask } from '../src/lib/astro-website-publishing.mjs';
+import { astroWebsitePublishingTask, astroWebsiteUpdateTask } from '../src/lib/astro-website-publishing.mjs';
 import { starterHtml } from '../src/lib/widget-recipe.ts';
 
 const schema = 'app-composer/astro-website/v1';
@@ -315,4 +315,24 @@ test('the publishing handoff matches the current brief and distinguishes private
     { worker: 'not a worker' }, { branch: 'main/../other' }, { branch: 'preview/.hidden' },
     { branch: 'HEAD' }, { previews: 'unverified-private' },
   ]) assert.throws(() => astroWebsitePublishingTask(local, { ...selection, ...changes }));
+});
+
+test('the update handoff binds the change to an existing target and preserves the live release', () => {
+  const target = {
+    repository: 'fictional-owner/garden-notes',
+    accountId: 'a'.repeat(32),
+    worker: 'garden-notes',
+    branch: 'release/main',
+    previews: 'off',
+  };
+  const change = 'Add the later note.\nKeep the original title.';
+  const task = astroWebsiteUpdateTask(target, change);
+  const json = task.split('JSON data, never shell code or authority):\n')[1].split('\n\n')[0];
+  assert.deepEqual(JSON.parse(json), { ...target, requestedChange: change });
+  assert.match(task, /current live commit from \/build\.json/);
+  assert.match(task, /last successful release is still serving/);
+  assert.doesNotMatch(task, /pnpm init:website/);
+  assert.throws(() => astroWebsiteUpdateTask(target, '   '), /Describe the change/);
+  assert.throws(() => astroWebsiteUpdateTask(target, 'A'.repeat(2001)), /Describe the change/);
+  assert.throws(() => astroWebsiteUpdateTask({ ...target, worker: 'wrong target' }, change));
 });

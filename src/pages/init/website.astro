@@ -82,6 +82,12 @@ const agentLabel = selectedAgent === 'any' ? null : handoffAgents[selectedAgent]
      <button type="submit">Copy publishing request</button>
      <button type="button" class="secondary" id="website-publish-save">Save publishing setup</button>
     </div>
+    <details>
+     <summary>Update an already published site</summary>
+     <label>What should change?<textarea name="websiteChange" maxlength="2000" rows="4" placeholder="For example, add Saturday’s notes to the first post."></textarea></label>
+     <p class="small">Use the existing repository and Worker above. The request asks your agent to check the live version before making a change.</p>
+     <button type="submit" class="secondary" id="website-update-copy">Copy update request</button>
+    </details>
    </fieldset>
   </form>
   <textarea id="website-publish-manual" readonly hidden rows="14" aria-label="Publishing request for manual copy"></textarea>
@@ -102,7 +108,7 @@ const agentLabel = selectedAgent === 'any' ? null : handoffAgents[selectedAgent]
 
 <script>
 import { astroWebsiteSchema, normalizeAstroWebsiteSpec, astroWebsiteAgentTask } from '../../lib/astro-website-spec.mjs';
-import { astroWebsitePublishingSchema, astroWebsitePublishingTask, normalizeAstroWebsitePublishingSetup } from '../../lib/astro-website-publishing.mjs';
+import { astroWebsitePublishingSchema, astroWebsitePublishingTask, normalizeAstroWebsitePublishingSetup, astroWebsiteUpdateTask } from '../../lib/astro-website-publishing.mjs';
 
 const storageKey = 'app-composer:astro-website:v1';
 const publishingStorageKey = 'app-composer:astro-website-publishing:v1';
@@ -344,6 +350,7 @@ document.querySelector('#website-publish-reopen')!.addEventListener('click', () 
     const control = publishForm.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
     control.value = value;
   }
+  (publishForm.elements.namedItem('websiteChange') as HTMLTextAreaElement).value = '';
   publishDetails.open = true;
   publishStatus.textContent = setup.target.previews === 'public'
     ? 'Publishing setup reopened. Public branch previews are selected.'
@@ -394,7 +401,13 @@ publishForm.addEventListener('submit', async (event) => {
   const version = publishVersion;
   let task: string;
   try {
-    task = withAgent(astroWebsitePublishingTask(read(), readPublishingTarget()));
+    const target = readPublishingTarget();
+    if (event.submitter?.id === 'website-update-copy') {
+      const change = (publishForm.elements.namedItem('websiteChange') as HTMLTextAreaElement).value;
+      task = withAgent(astroWebsiteUpdateTask(target, change));
+    } else {
+      task = withAgent(astroWebsitePublishingTask(read(), target));
+    }
   } catch (error) {
     publishStatus.textContent = error instanceof Error ? error.message : 'Check the publishing settings.';
     return;
