@@ -1,0 +1,1 @@
+Own the requested outcome through implementation and independent verification in this workspace. Preserve the owner's work. If the first change only partly achieves the outcome, continue. When a real limit is reached, record what happened and the next executable step.

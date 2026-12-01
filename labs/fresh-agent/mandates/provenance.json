@@ -1,0 +1,21 @@
+{
+  "canonical-v1": {
+    "source": "https://github.com/loftwah/app-composer/issues/1516#issuecomment-7300239199",
+    "revision": "2026-12-01T03:57:51Z",
+    "extraction": "UTF-8 text between the fenced Markdown delimiters. The newline on each delimiter line is excluded.",
+    "bytes": 9975,
+    "sha256": "42dfde7cdf473b040302544b270ad5284b897b3e8592f67ec3348e1d44ac276c"
+  },
+  "extraordinary": {
+    "source": "Owner-supplied Extraordinary Improvement attachment, 1 December 2026, Melbourne.",
+    "extraction": "Exact attachment bytes, including the absence of a trailing newline.",
+    "bytes": 12125,
+    "sha256": "9ea4fbcd3c85e83864b12db2691c0edfa15d2cd15c5bbb76c3c943ee8253db52"
+  },
+  "concise": {
+    "source": "Agent-authored comparison condition, 1 December 2026.",
+    "extraction": "Original UTF-8 text. This is the concise outcome-and-continuation control requested by issue 1516.",
+    "bytes": 268,
+    "sha256": "5a4f47e1d981df9bd8f97e14bb217a513283678f0d8d989316c2de2b28b2a311"
+  }
+}

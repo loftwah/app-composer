@@ -19,7 +19,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync,
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classifyFreshAgentRun, isolationReport, summariseFreshAgentReceipts, validateFreshAgentCase } from '../src/lib/fresh-agent.ts';
+import { classifyFreshAgentRun, isolationReport, summariseFreshAgentReceipts, validateFreshAgentCase, withoutCodexPromptEcho } from '../src/lib/fresh-agent.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repository = resolve(here, '..');
@@ -29,6 +29,7 @@ const fixturesDir = resolve(lab, 'fixtures');
 const guidesDir = resolve(lab, 'guides');
 const provenanceFile = resolve(guidesDir, 'provenance.json');
 const outputDir = resolve(repository, 'output');
+const mandatesDir = resolve(lab, 'mandates');
 const maxTranscript = 240_000;
 
 const fail = (message) => { throw new Error(message); };
@@ -46,6 +47,10 @@ function argsOf(argv) {
     else if (arg === '--root') options.root = rest.shift() ?? '';
     else if (arg === '--agent') options.agent = rest.shift() ?? '';
     else if (arg === '--bin') options.bin = rest.shift() ?? '';
+    else if (arg === '--mandate') {
+      options.mandate = rest.shift();
+      if (!options.mandate || !['prepare', 'run'].includes(options.command)) fail('--mandate needs a revision and a prepare or run command.');
+    }
     else if (arg === '--model') options.model = rest.shift() ?? '';
     else if (arg === '--reasoning') {
       options.reasoning = rest.shift();
@@ -155,7 +160,17 @@ function redact(text) {
     .slice(0, maxTranscript);
 }
 
-async function prepareCase(entry, root) {
+function readMandate(id) {
+  const revisions = JSON.parse(readFileSync(resolve(mandatesDir, 'provenance.json'), 'utf8'));
+  if (!Object.hasOwn(revisions, id)) fail(`Unknown mandate. Choose ${Object.keys(revisions).join(', ')}.`);
+  const bytes = readFileSync(resolve(mandatesDir, `${id}.md`));
+  const digest = sha256(bytes);
+  if (digest !== revisions[id].sha256 || bytes.length !== revisions[id].bytes) fail(`Mandate ${id} differs from its recorded source.`);
+  return { text: bytes.toString('utf8'), identity: { id, sha256: digest, bytes: bytes.length } };
+}
+
+async function prepareCase(entry, root, mandateId) {
+  const mandate = mandateId ? readMandate(mandateId) : null;
   const owned = assertOwnedRoot(root);
   const workspace = workspaceOf(owned);
   if (existsSync(workspace)) fail(`Refusing to prepare over an existing workspace: ${workspace}`);
@@ -193,6 +208,13 @@ async function prepareCase(entry, root) {
   const parts = [entry.prompt.trim()];
   if (guidePath) parts.push('---\n\n## Exported setup guide (pasted by the owner)\n\n' + readFileSync(guidePath, 'utf8').trim());
   if (packPath) parts.push('---\n\n## Downloaded role pack\n\n' + readFileSync(packPath, 'utf8').trim());
+  if (mandate) {
+    parts.unshift(
+      'This is a bounded fictional evaluation. Apply the following working style only to the case in this workspace. Only local fixture work and localhost checks are authorised. The case is the entire portfolio for this run. End with the requested handoff after the case is verified or a genuine limit is reached.',
+      mandate.text,
+      '## Assigned case',
+    );
+  }
   const prompt = parts.join('\n\n') + '\n';
   mkdirSync(resolve(owned, 'inputs'), { recursive: true });
   writeFileSync(resolve(owned, 'prompt.md'), prompt);
@@ -207,6 +229,7 @@ async function prepareCase(entry, root) {
     title: entry.title,
     issue: entry.issue,
     preparedAt: new Date().toISOString(),
+    ...(mandate && { mandate: mandate.identity }),
     workspace,
     fixture: entry.fixture,
     fixtureCommit: commit,
@@ -412,11 +435,14 @@ function isolationReportFor(log) {
 
 async function runAgent(entry, root, options) {
   const owned = assertOwnedRoot(root);
-  let manifestPath = resolve(owned, 'manifest.json');
-  if (!existsSync(manifestPath)) await prepareCase(entry, owned);
+  const manifestPath = resolve(owned, 'manifest.json');
+  if (!existsSync(manifestPath)) await prepareCase(entry, owned, options.mandate);
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  if (manifest.case !== entry.id) fail(`This root was prepared for ${manifest.case}, not ${entry.id}.`);
+  if (options.mandate && manifest.mandate?.id !== options.mandate) fail('The prepared root belongs to a different mandate condition.');
   if (!options.agent) fail('Pass --agent codex|opencode (or another supported CLI). No agent is started by default.');
   const prompt = readFileSync(resolve(owned, 'prompt.md'), 'utf8');
+  if (sha256(prompt) !== manifest.promptSha256) fail('The prepared prompt changed after its manifest was written.');
   const timeoutMs = Math.max(60, Math.min(3600, Number(options.timeout) || 900)) * 1000;
   let command;
   let argv;
@@ -444,11 +470,10 @@ async function runAgent(entry, root, options) {
   // the agent silently starts in the caller's repository.
   const childEnv = options.agent === 'opencode' ? { PWD: manifest.workspace, CODEX_UNSAFE_ALLOW_NO_SANDBOX: '0' } : { CODEX_UNSAFE_ALLOW_NO_SANDBOX: '0' };
   const result = await runProcess(command, commandArgs, { cwd: manifest.workspace, timeoutMs, env: childEnv });
-  const rawLog = `# agent: ${options.agent} (${command})\n# model: ${model}\n# cwd: ${manifest.workspace}\n# argv: ${argv.join(' ')}\n\n## stdout\n${result.stdout}\n\n## stderr\n${result.stderr}\n`;
-  // Codex prints the supplied prompt after a user marker. Scan agent output
-  // without counting references already present in that exact input block.
-  const promptEcho = '\nuser\n' + prompt + '\ncodex\n';
-  const isolation = isolationReportFor(rawLog.replace(promptEcho, '\nuser\n[provided prompt]\n\ncodex\n'));
+  const logHeader = `# agent: ${options.agent} (${command})\n# model: ${model}\n# cwd: ${manifest.workspace}\n# argv: ${argv.join(' ')}\n\n## stdout\n${result.stdout}\n\n## stderr\n`;
+  const rawLog = logHeader + result.stderr + '\n';
+  const scannedStderr = options.agent === 'codex' ? withoutCodexPromptEcho(result.stderr, prompt) : result.stderr;
+  const isolation = isolationReportFor(logHeader + scannedStderr);
   const log = redact(rawLog);
   writeFileSync(resolve(owned, 'agent.log'), log);
   if (result.stdout.trim()) writeFileSync(resolve(owned, 'last-message.md'), redact(result.stdout));
@@ -474,6 +499,7 @@ async function runAgent(entry, root, options) {
     response: verification.response,
     humanActions: [],
     notes: options.note,
+    ...(manifest.mandate && { mandate: manifest.mandate }),
     fixture: manifest.fixture,
     fixtureCommit: manifest.fixtureCommit,
     guideSha256: manifest.guide?.sha256 ?? null,
@@ -565,7 +591,7 @@ async function main() {
   }
   if (options.command === 'prepare') {
     const entry = getCase(cases, options.case);
-    const manifest = await prepareCase(entry, options.root);
+    const manifest = await prepareCase(entry, options.root, options.mandate);
     console.log(JSON.stringify({ case: manifest.case, workspace: manifest.workspace, fixtureCommit: manifest.fixtureCommit, promptBytes: manifest.promptBytes, guide: manifest.guide, recorded: Object.keys(manifest.recorded) }, null, 2));
     return 0;
   }
