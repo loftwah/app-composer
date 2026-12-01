@@ -50,12 +50,16 @@ One call appeared in the outer trace. The catalogue server recorded two reads. T
 
 ## Four attempts, one dependency
 
+<div class="table-scroll" role="region" aria-label="Two-role attempt results" tabindex="0">
+
 | Run order | Mode | Elapsed | Outer calls | Catalogue reads | Recorded model steps |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 1 | Direct | 49.69 s | 4 | 4 | 3 |
 | 2 | Native Code Mode | 22.74 s | 2 | 3 | 3 |
 | 3 | Native Code Mode | 32.37 s | 3 | 3 | 4 |
 | 4 | Direct | 20.95 s | 3 | 3 | 3 |
+
+</div>
 
 The prompt asked for a bare JSON array. In the fourth run, the model wrapped the right answer in a Markdown code fence. A person could read it; a program expecting JSON had to strip the fence first. In a separate raw-output check, three of the four answers parsed directly.
 
@@ -73,12 +77,16 @@ One agent wrote `text.slice(Math.max(0, idx-100), idx+500)` around the word “O
 
 The other Code Mode run returned document text. Its two tool results totalled **55,229 bytes** and it found every label. Both direct runs also found every label. All four read the same **58,388 bytes** over HTTP. The tools reported different amounts of text back to the agent. We could measure both sides on this workload.
 
+<div class="table-scroll" role="region" aria-label="Six-role attempt results" tabindex="0">
+
 | Run | Time | Tool-result bytes | Correct labels |
 | --- | ---: | ---: | ---: |
 | Direct 1 | 22.28 s | 58,904 | 12/12 |
 | Code Mode 1 | 80.86 s | 8,884 | 10/12 |
 | Code Mode 2 | 21.36 s | 55,229 | 12/12 |
 | Direct 2 | 18.83 s | 58,904 | 12/12 |
+
+</div>
 
 On this workload the two native runs had a median of 51.11 seconds against 20.55 seconds direct. Median uncached input was 5.5% higher for native. We’re keeping direct calls for these catalogue jobs. A complete section parser might behave differently. Our offline checker extracted all six rows and their compact JSON is just 340 UTF-8 bytes. None of the four agents returned that exact representation as its intermediate tool result. [Protocol and offline checker](https://github.com/loftwah/app-composer/blob/main/benchmarks/code-mode/six-packs.md).
 
