@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import child from 'node:child_process';import {syncBuiltinESMExports} from 'node:module';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';import {createHash} from 'node:crypto';
-import {createContentProject,contentProjectFiles} from '../lib/content-model/project.mjs';import {starterModel,emdashSeed} from '../lib/content-model/index.mjs';import {contentPattern,contentPatternSummaries} from '../lib/content-model/patterns.mjs';import {validateSeed} from 'emdash/seed';
+import {createContentProject,contentProjectFiles} from '../lib/content-model/project.mjs';import {starterModel,emdashSeed,contentProjectHandoff} from '../lib/content-model/index.mjs';import {contentPattern,contentPatternSummaries} from '../lib/content-model/patterns.mjs';import {validateSeed} from 'emdash/seed';
 import {childDirectory} from '../lib/get-ready/project-write.mjs';
 const fixture=()=>fs.realpathSync(fs.mkdtempSync(join(tmpdir(),'composer-project-recipe-'))),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 function tree(path){return fs.readdirSync(path,{withFileTypes:true}).map(entry=>[entry.name,entry.isDirectory()?tree(join(path,entry.name)):entry.isSymbolicLink()?'link':hash(fs.readFileSync(join(path,entry.name)))]);}
@@ -76,6 +76,16 @@ test('only the generated site seed selects its bundled native integer widget; po
 });
 test('native integer editing preserves an explicit zero and clears an empty control to null',async()=>{
  const {numberInputValue}=await import('../lib/content-model/site-template/src/lib/number-input.mjs');assert.equal(numberInputValue(''),null);for(const value of ['0','-1','1','50','51'])assert.equal(numberInputValue(value),Number(value));
+});
+test('a generated site and its agent request declare the same supported toolchain',()=>{
+ const {files}=contentProjectFiles(starterModel);
+ const manifest=JSON.parse(files['package.json']);
+ const node=files['.node-version'].toString('utf8').trim();
+ const pnpm=manifest.packageManager.slice('pnpm@'.length);
+ assert.equal(manifest.engines.node,`>=${node} <${Number(node)+1}`);
+ assert.equal(manifest.engines.pnpm,pnpm);
+ const handoff=contentProjectHandoff(starterModel);
+ assert.ok(handoff.includes(`Node ${node} from its .node-version and pnpm ${pnpm}`));
 });
 test('a fresh generated site emits Prettier-formatted launch-kit-branding.json',()=>{
  const branding=contentProjectFiles(starterModel).files['src/launch-kit-branding.json'].toString('utf8');

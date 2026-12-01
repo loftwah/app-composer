@@ -8,7 +8,7 @@ Your field model is `src/content-model.json`; its native EmDash schema is `seed/
 
 ## Run locally
 
-An authorised agent checks the project’s current instructions, Node22, pnpm12.9.1 and package/lockfile first, then installs the frozen dependencies with lifecycle scripts disabled:
+Select Node 22 from `.node-version` and pnpm 12.9.1 from `package.json` in this folder. Check both versions before installing the frozen dependencies with lifecycle scripts disabled:
 
 ```
 pnpm install --frozen-lockfile --ignore-scripts
