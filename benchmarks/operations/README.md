@@ -12,6 +12,8 @@ Two of the protocols below were inspired by [Rhys Sullivan's long-horizon observ
 | PERF-HILL-01 | Can an agent find and **prove** a useful, safe performance improvement? | [#1120](https://github.com/loftwah/app-composer/issues/1120) | [perf-hill-01.md](perf-hill-01.md) |
 | AGENT-HORIZON-01 | Can the maintenance loop operate repeatedly without hallucinated progress, runaway costs or unsafe actions? | [#1121](https://github.com/loftwah/app-composer/issues/1121) | [agent-horizon-01.md](agent-horizon-01.md) |
 
+The [improvement-mandate comparison](../../labs/fresh-agent/README.md#compare-improvement-mandates) uses the existing fresh-agent evaluator to compare the canonical and Extraordinary Improvement prompts against a concise control. [#1516](https://github.com/loftwah/app-composer/issues/1516) owns the evaluation.
+
 ## Existing components: do not fork
 
 - [#601](https://github.com/loftwah/app-composer/issues/601) owns the evaluation/result contract, [#935](https://github.com/loftwah/app-composer/issues/935) qualified execution, [#933](https://github.com/loftwah/app-composer/issues/933) discovery/history and [#613](https://github.com/loftwah/app-composer/issues/613) optional approved public proof.
