@@ -1,10 +1,16 @@
-import { astroWebsiteAgentTask } from './astro-website-spec.mjs';
+import { astroWebsiteAgentTask, normalizeAstroWebsiteSpec } from './astro-website-spec.mjs';
 import { createAstroWebsiteWorkerConfig } from '../../lib/astro-website/worker-config.mjs';
 import starterPackage from '../../lib/astro-website/template/package.json' with { type: 'json' };
 
 const wrangler = 'pnpm dlx wrangler@4.158.0';
+export const astroWebsitePublishingSchema = 'app-composer/astro-website-publishing/v1';
+const targetFields = ['repository', 'accountId', 'worker', 'branch', 'previews'];
 
-export function astroWebsitePublishingTask(spec, input) {
+function normalizeAstroWebsitePublishingTarget(input) {
+  if (!input || typeof input !== 'object' || Object.keys(input).length !== targetFields.length ||
+      targetFields.some(field => !Object.hasOwn(input, field) || typeof input[field] !== 'string')) {
+    throw new Error('Check the five publishing settings.');
+  }
   const repository = input.repository.trim();
   const accountId = input.accountId.trim().toLowerCase();
   const worker = input.worker.trim();
@@ -28,7 +34,24 @@ export function astroWebsitePublishingTask(spec, input) {
     throw new Error('Choose whether to allow public preview builds.');
   }
 
-  const publicPreviews = input.previews === 'public';
+  return { repository, accountId, worker, branch, previews: input.previews };
+}
+
+export function normalizeAstroWebsitePublishingSetup(input) {
+  if (!input || typeof input !== 'object' || input.schema !== astroWebsitePublishingSchema ||
+      Object.keys(input).length !== 3 || !Object.hasOwn(input, 'spec') || !Object.hasOwn(input, 'target')) {
+    throw new Error('The saved publishing setup is not a supported version.');
+  }
+  return {
+    schema: astroWebsitePublishingSchema,
+    spec: normalizeAstroWebsiteSpec(input.spec),
+    target: normalizeAstroWebsitePublishingTarget(input.target),
+  };
+}
+
+export function astroWebsitePublishingTask(spec, input) {
+  const { repository, accountId, worker, branch, previews } = normalizeAstroWebsitePublishingTarget(input);
+  const publicPreviews = previews === 'public';
   const selected = {
     githubRepository: repository,
     sourceVisibility: 'private',

@@ -53,7 +53,7 @@ import Base from '../../layouts/Base.astro';
 <section class="website-scope" id="workers-builds" aria-labelledby="workers-builds-heading">
  <h2 id="workers-builds-heading">Publish with GitHub and Cloudflare</h2>
  <p>When your local site is ready, prepare a publishing request for the same project. Your source stays in a private GitHub repository. The live site will be public on <code>workers.dev</code> after you approve publishing.</p>
- <details>
+ <details id="website-publish-details">
   <summary>Choose a publishing target</summary>
   <form id="website-publish-form">
    <fieldset disabled>
@@ -69,12 +69,18 @@ import Base from '../../layouts/Base.astro';
      <option value="public">Allow public branch previews</option>
     </select></label>
     <p class="small">A private repository can still produce a public preview. Use only approved public content if you enable previews.</p>
-    <button type="submit">Copy publishing request</button>
+    <div class="actions">
+     <button type="submit">Copy publishing request</button>
+     <button type="button" class="secondary" id="website-publish-save">Save publishing setup</button>
+    </div>
    </fieldset>
   </form>
-  <p id="website-publish-status" class="small" role="status" aria-live="polite"></p>
   <textarea id="website-publish-manual" readonly hidden rows="14" aria-label="Publishing request for manual copy"></textarea>
  </details>
+ <div class="actions">
+  <button type="button" class="secondary" id="website-publish-reopen" disabled>Reopen publishing setup</button>
+ </div>
+ <p id="website-publish-status" class="small" role="status" aria-live="polite"></p>
 </section>
 
 <section class="website-scope" id="night-signal" aria-labelledby="night-signal-heading">
@@ -87,15 +93,36 @@ import Base from '../../layouts/Base.astro';
 
 <script>
 import { astroWebsiteSchema, normalizeAstroWebsiteSpec, astroWebsiteAgentTask } from '../../lib/astro-website-spec.mjs';
-import { astroWebsitePublishingTask } from '../../lib/astro-website-publishing.mjs';
+import { astroWebsitePublishingSchema, astroWebsitePublishingTask, normalizeAstroWebsitePublishingSetup } from '../../lib/astro-website-publishing.mjs';
 
 const storageKey = 'app-composer:astro-website:v1';
+const publishingStorageKey = 'app-composer:astro-website-publishing:v1';
 const form = document.querySelector<HTMLFormElement>('#website-form')!;
 const status = document.querySelector<HTMLElement>('#website-status')!;
 const specOut = document.querySelector<HTMLElement>('#website-spec')!;
 const promptOut = document.querySelector<HTMLElement>('#website-prompt')!;
 const manual = document.querySelector<HTMLTextAreaElement>('#website-manual')!;
 const copyStatus = document.querySelector<HTMLElement>('#website-copy-status')!;
+const copyControls = document.querySelectorAll<HTMLFieldSetElement | HTMLButtonElement>(
+  '#website-form fieldset, #website-publish-form fieldset, #website-save, #website-reopen, #website-download, #website-copy, #website-publish-reopen',
+);
+let copyInFlight = false;
+function lockCopyControls(locked: boolean) {
+  copyInFlight = locked;
+  for (const control of copyControls) control.disabled = locked;
+}
+async function withCopyLock(copy: () => Promise<void>) {
+  const previousFocus = document.activeElement;
+  lockCopyControls(true);
+  try {
+    await copy();
+  } finally {
+    lockCopyControls(false);
+    if (document.activeElement === document.body && previousFocus instanceof HTMLElement) {
+      previousFocus.focus();
+    }
+  }
+}
 let copyVersion = 0;
 function resetCopy() {
   copyVersion++;
@@ -138,6 +165,18 @@ function show(spec: WebsiteSpec): string {
   return json;
 }
 
+function restoreSpec(spec: WebsiteSpec) {
+  resetCopy();
+  title.value = spec.title;
+  description.value = spec.description;
+  about.value = spec.about;
+  postTitle.value = spec.firstPost.title;
+  postDescription.value = spec.firstPost.description;
+  postDate.value = spec.firstPost.date;
+  postBody.value = spec.firstPost.body;
+  show(spec);
+}
+
 function report(message: string, error = false) {
   status.textContent = message;
   status.dataset.state = error ? 'error' : 'success';
@@ -174,16 +213,7 @@ document.querySelector<HTMLButtonElement>('#website-reopen')!.addEventListener('
     return;
   }
   try {
-    const spec = normalizeAstroWebsiteSpec(parsed);
-    resetCopy();
-    title.value = spec.title;
-    description.value = spec.description;
-    about.value = spec.about;
-    postTitle.value = spec.firstPost.title;
-    postDescription.value = spec.firstPost.description;
-    postDate.value = spec.firstPost.date;
-    postBody.value = spec.firstPost.body;
-    show(spec);
+    restoreSpec(normalizeAstroWebsiteSpec(parsed));
     report('Saved spec reopened.');
   } catch (error) {
     report('The saved spec is not a supported version. Current fields are unchanged. ' + (error instanceof Error ? error.message : ''), true);
@@ -208,6 +238,7 @@ document.querySelector<HTMLButtonElement>('#website-download')!.addEventListener
 });
 
 document.querySelector<HTMLButtonElement>('#website-copy')!.addEventListener('click', async () => {
+  if (copyInFlight) return;
   let task: string;
   try {
     task = astroWebsiteAgentTask(read());
@@ -218,25 +249,28 @@ document.querySelector<HTMLButtonElement>('#website-copy')!.addEventListener('cl
   resetCopy();
   const request = copyVersion;
   promptOut.textContent = task;
-  try {
-    await navigator.clipboard.writeText(task);
-    if (request !== copyVersion) return;
-    manual.hidden = true;
-    manual.value = '';
-    copyStatus.textContent = 'Request copied. Paste it into your coding agent.';
-    copyStatus.dataset.state = 'copied';
-  } catch {
-    if (request !== copyVersion) return;
-    manual.value = task;
-    manual.hidden = false;
-    manual.focus();
-    manual.select();
-    copyStatus.textContent = 'Clipboard access is unavailable. Select and copy the request below.';
-    copyStatus.dataset.state = 'manual';
-  }
+  await withCopyLock(async () => {
+    try {
+      await navigator.clipboard.writeText(task);
+      if (request !== copyVersion) return;
+      manual.hidden = true;
+      manual.value = '';
+      copyStatus.textContent = 'Request copied. Paste it into your coding agent.';
+      copyStatus.dataset.state = 'copied';
+    } catch {
+      if (request !== copyVersion) return;
+      manual.value = task;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      copyStatus.textContent = 'Clipboard access is unavailable. Select and copy the request below.';
+      copyStatus.dataset.state = 'manual';
+    }
+  });
 });
 
 const publishForm = document.querySelector<HTMLFormElement>('#website-publish-form')!;
+const publishDetails = document.querySelector<HTMLDetailsElement>('#website-publish-details')!;
 const publishStatus = document.querySelector<HTMLElement>('#website-publish-status')!;
 const publishManual = document.querySelector<HTMLTextAreaElement>('#website-publish-manual')!;
 let publishVersion = 0;
@@ -248,44 +282,99 @@ function resetPublish() {
   publishManual.hidden = true;
 }
 
+function readPublishingTarget() {
+  const values = new FormData(publishForm);
+  const value = (key: string) => String(values.get(key) ?? '');
+  return {
+    repository: value('repository'), accountId: value('accountId'), worker: value('worker'),
+    branch: value('branch'), previews: value('previews'),
+  };
+}
+
+document.querySelector('#website-publish-save')!.addEventListener('click', () => {
+  let setup;
+  try {
+    setup = normalizeAstroWebsitePublishingSetup({
+      schema: astroWebsitePublishingSchema, spec: read(), target: readPublishingTarget(),
+    });
+  } catch (error) {
+    publishStatus.textContent = error instanceof Error ? error.message : 'Check the publishing settings.';
+    return;
+  }
+  try {
+    localStorage.setItem(publishingStorageKey, JSON.stringify(setup));
+    publishStatus.textContent = 'Brief and publishing target saved together in this browser.';
+  } catch {
+    publishStatus.textContent = 'This browser could not save the publishing setup. Your current fields are unchanged.';
+  }
+});
+
+document.querySelector('#website-publish-reopen')!.addEventListener('click', () => {
+  let stored;
+  try {
+    stored = localStorage.getItem(publishingStorageKey);
+  } catch {
+    publishStatus.textContent = 'This browser cannot read the publishing setup. Your current fields are unchanged.';
+    return;
+  }
+  if (!stored) {
+    publishStatus.textContent = 'No saved publishing setup in this browser. Save a brief and target first.';
+    return;
+  }
+  let setup;
+  try {
+    setup = normalizeAstroWebsitePublishingSetup(JSON.parse(stored));
+  } catch {
+    publishStatus.textContent = 'The saved publishing setup could not be reopened. Your current fields are unchanged.';
+    return;
+  }
+  resetPublish();
+  restoreSpec(setup.spec);
+  for (const [name, value] of Object.entries(setup.target)) {
+    const control = publishForm.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+    control.value = value;
+  }
+  publishDetails.open = true;
+  publishStatus.textContent = setup.target.previews === 'public'
+    ? 'Publishing setup reopened. Public branch previews are selected.'
+    : 'Publishing setup reopened. Branch previews are off.';
+});
+
 form.addEventListener('input', resetPublish);
 form.addEventListener('reset', resetPublish);
 document.querySelector('#website-reopen')!.addEventListener('click', resetPublish);
 publishForm.addEventListener('input', resetPublish);
 publishForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (copyInFlight) return;
   resetPublish();
   const version = publishVersion;
-  const values = new FormData(publishForm);
-  const value = (key: string) => String(values.get(key) ?? '');
   let task: string;
   try {
-    task = astroWebsitePublishingTask(read(), {
-      repository: value('repository'), accountId: value('accountId'), worker: value('worker'),
-      branch: value('branch'), previews: value('previews'),
-    });
+    task = astroWebsitePublishingTask(read(), readPublishingTarget());
   } catch (error) {
     publishStatus.textContent = error instanceof Error ? error.message : 'Check the publishing settings.';
     return;
   }
 
-  try {
-    await navigator.clipboard.writeText(task);
-    if (version !== publishVersion) return;
-    publishStatus.textContent = 'Publishing request copied. Paste it into your coding agent.';
-  } catch {
-    if (version !== publishVersion) return;
-    publishManual.value = task;
-    publishManual.hidden = false;
-    publishManual.focus();
-    publishManual.select();
-    publishStatus.textContent = 'Clipboard access is unavailable. Select and copy the publishing request below.';
-  }
+  await withCopyLock(async () => {
+    try {
+      await navigator.clipboard.writeText(task);
+      if (version !== publishVersion) return;
+      publishStatus.textContent = 'Publishing request copied. Paste it into your coding agent.';
+    } catch {
+      if (version !== publishVersion) return;
+      publishDetails.open = true;
+      publishManual.value = task;
+      publishManual.hidden = false;
+      publishManual.focus();
+      publishManual.select();
+      publishStatus.textContent = 'Clipboard access is unavailable. Select and copy the publishing request below.';
+    }
+  });
 });
 
-for (const control of document.querySelectorAll<HTMLFieldSetElement | HTMLButtonElement>(
-  '#website-form fieldset, #website-publish-form fieldset, #website-save, #website-reopen, #website-download, #website-copy',
-)) control.disabled = false;
+lockCopyControls(false);
 try {
   show(read());
   if (localStorage.getItem(storageKey)) report('A saved spec is available on this device.');
