@@ -24,9 +24,9 @@ Open the local URL printed by Astro. The dev server binds to localhost. Use the 
 1. Open the exact `http://localhost:PORT/_emdash/admin` address printed by your agent. Enter a site title and optional tagline, leave the empty-site option selected, then choose **Continue**.
 2. Enter your owner email and name, then choose **Continue**. Choose **Create passkey** and finish your browser’s credential-manager prompt. The agent cannot supply your fingerprint, PIN or consent. This local passkey is bound to localhost; it is not a production sign-in credential.
 3. Wait for **Passkey created**, then choose **Open the dashboard**. If EmDash shows its login page, choose **Sign in with Passkey** and use the passkey you just created. Dismiss the first-run welcome with **Get Started**.
-4. On the dashboard, choose the shortcut bearing your collection’s name. Fill its required fields and choose **Save**. This creates a draft. Open the local public homepage in another tab: the draft should be absent.
-5. Return to the editor and choose **Publish now**, then confirm **Publish now** in its dialog. Refresh the public page: the entry should now appear with its supported fields and repeating rows.
-6. To revise a live entry, edit its fields and choose **Save**. Visitors keep seeing the old published version. Choose **Publish changes** and confirm only when the revision is ready.
+4. On the dashboard, choose the shortcut bearing your collection’s name. Fill its required fields and choose **Save draft**. Open the local public homepage in another tab: the draft should be absent.
+5. Return to the editor and choose **Publish now**, then confirm **Publish now** in its dialog. Choose **Live View**. The editor opens the same individual entry address that visitors reach from the collection.
+6. To revise a live entry, edit its fields and wait for **Saved**, or choose **Save** if it is visible. Open the same address in a signed-out tab to see the previous publication. Choose **Publish changes**, confirm, then reload that tab to read the revision.
 
 Custom top-level short/long-text length limits and whole-number ranges are compiled into the native schema. The same rules validate the model’s starting values and the Composer preview. Native editing enforces those limits on new or changed entries; this recipe does not rewrite existing stored content. Repeating-row custom limits are refused because the pinned native row validator does not apply them.
 
@@ -45,6 +45,15 @@ The original pinned editor also converted an empty number control to `0`. The bu
 If passkey creation is cancelled, remain on the setup screen and try again through the browser. Seeing **Passkey created** is a successful registration, not an instruction to create another credential. Keep the same localhost hostname; changing to a numeric IP changes the passkey context. A credential created for local testing does not establish production account recovery. Configure and verify the chosen production authentication/recovery separately before accepting valuable content.
 
 `pnpm build` compiles the Cloudflare Worker. It does not deploy or prove account ownership. The supplied `pnpm deploy` refuses execution: the all-zero D1 ID and local resource names are placeholders, not an authorised destination.
+
+## Move your workshops to another generated site
+
+1. In the source admin, open **Settings → Transfer** and choose **Export site**. When **Export ready** appears, choose **Download as one file** for a small collection. Store the `.emdash` package privately. It contains drafts, revisions and author emails.
+2. Generate a fresh site from the same model. During setup choose **Import an existing EmDash site** and create the destination owner’s passkey. Open **Settings → Transfer** and choose the package. EmDash checks whether the destination can receive it.
+3. Review the record counts, map each source author to a destination user and choose which site title to keep. Read the list of starter content that will be removed before confirming **Start import**. An occupied destination with entries cannot receive this transfer.
+4. When the import shows **Verified**, open a published entry at its original `/entries/CONTENT_ID` path on the destination. Edit it as the destination owner. Check the old title in a signed-out tab, publish the changes, then refresh both sites. Only the destination should show the new title.
+
+The [local workshop rehearsal](https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md#transfer-a-workshop-to-a-new-owner) records a transfer between two fictional owners. The package includes the source collection settings. If an older source used a different URL pattern, check **Live View** against the collection’s public entry link after import.
 
 ## Try local D1 recovery
 
