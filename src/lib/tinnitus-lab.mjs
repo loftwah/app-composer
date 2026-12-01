@@ -2,21 +2,21 @@
 export const scenarios = [
   {
     id: "sleep", name: "Ringing at bedtime", description: "Sam notices a steady ring when getting ready to sleep. The example hearing report shows thresholds in the expected range at the frequencies tested.",
-    character: "Ringing", priority: "Sleep", comfort: "Ordinary sound feels comfortable", shape: "Steady tone",
+    character: "Ringing", priority: "Sleep", comfort: "Mostly comfortable", shape: "Steady tone",
     chart: { left: [10, 10, 5, 10, 10, 15], right: [10, 5, 10, 15, 15, 15] },
     question: "What support is available if tinnitus is disrupting sleep?",
     diary: ["Uninterrupted evening routine", null, "Harder to settle at bedtime"],
   },
   {
     id: "conversation", name: "Buzzing during conversation", description: "Alex notices a buzz and finds group conversation tiring. The fictional report shows higher thresholds at higher frequencies.",
-    character: "Buzzing", priority: "Conversation", comfort: "Ordinary sound feels comfortable", shape: "Irregular buzz",
+    character: "Buzzing", priority: "Conversation", comfort: "Mostly comfortable", shape: "Irregular buzz",
     chart: { left: [15, 20, 25, 35, 45, 55], right: [15, 15, 20, 30, 40, 50] },
     question: "Can we review the hearing results and discuss options for group conversations?",
     diary: ["Managed a quiet conversation", "Group conversation took extra effort", null],
   },
   {
     id: "comfort", name: "Hissing and sound sensitivity", description: "Jo describes a hiss and finds some everyday sounds uncomfortable. No hearing report is available in this example.",
-    character: "Hissing", priority: "Sound comfort", comfort: "Some everyday sounds feel uncomfortable", shape: "Broad texture",
+    character: "Hissing", priority: "Sound comfort", comfort: "Some feel uncomfortable", shape: "Broad texture",
     chart: null,
     question: "How can we talk about sound sensitivity and make the appointment comfortable?",
     diary: [null, "Left a noisy room early", "Stayed for a quiet visit"],
@@ -26,7 +26,7 @@ export const scenarios = [
 export const choices = {
   character: ["Ringing", "Buzzing", "Hissing", "Mixed", "Other", "Not sure", "Skip"],
   priority: ["Sleep", "Conversation", "Concentration", "Sound comfort", "Other", "Not sure", "Skip"],
-  comfort: ["Ordinary sound feels comfortable", "Some everyday sounds feel uncomfortable", "Other", "Not sure", "Skip"],
+  comfort: ["Mostly comfortable", "Some feel uncomfortable", "Other", "Not sure", "Skip"],
 };
 export const frequencies = [250, 500, 1000, 2000, 4000, 8000];
 export const defaultScenario = scenarios[0];
