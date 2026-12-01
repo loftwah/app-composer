@@ -122,6 +122,20 @@ Keep the SQL in your private rehearsal folder.
 See the [Wrangler D1 command reference](https://developers.cloudflare.com/d1/wrangler-commands/)
 for the local export and execute options.
 
+### Find and withdraw a published title
+
+Generate a fresh project with
+[the search model](../../public/benchmarks/emdash-starter/search-model.json).
+It calls its title field `workshop_title`. After opening the generated site's
+native EmDash editor, save a fictional title as a draft and search for its
+words as a signed-out visitor. Publish it and follow the result to its entry.
+Save a different search word in a draft edit. The visitor still sees the
+original result until publication. Publish the edit and verify the same entry
+address under the new title. Return the entry to draft and verify the search
+miss plus the entry's 404. Check the search response uses `Cache-Control: no-store`.
+[EmDash documents the native search API](https://docs.emdashcms.com/reference/api/#search).
+The original restore exercise and this search exercise use separate local databases.
+
 ## The six journeys
 
 | Journey | A successful creator outcome | Wishlist themes |

@@ -7,7 +7,7 @@ import { validateContentModel } from "../lib/content-model.mjs";
 const model = validateContentModel(modelInput);
 import ContentLayout from "../layouts/ContentLayout.astro";
 import ContentFields from "../components/ContentFields.astro";
-import { entryTitle, entryPath } from "../lib/entry.mjs";
+import { entryTitle, entryPath, titleField } from "../lib/entry.mjs";
 import CollectionPages from "../components/CollectionPages.astro";
 import { collectionRequest, collectionAddress } from "../lib/collection.mjs";
 const { field, page, value, valid, where } = collectionRequest(
@@ -42,6 +42,7 @@ const paginated =
   }
 >
   <h1>{model.label}</h1>
+  {titleField(model) && <p><a href="/search">Find an entry by title</a></p>}
   {field && (
     <form
       class="collection-filter"

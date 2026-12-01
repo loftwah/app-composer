@@ -84,6 +84,13 @@ Official guidance: https://docs.emdashcms.com/agent-skills/ and https://docs.emd
 
 ## Individual entry pages
 
+New generated projects with a title field also have **Find an entry by title**.
+The first unconditional short-text field is both the visitor's title and the sole
+searchable field in this recipe's native EmDash seed. Search is a same-site GET
+request that uses EmDash's published title search in D1 and links to the stable
+entry ID. Search result pages are noindex and are served with no-store. The
+portable schema export and existing deployed sites keep their current settings.
+
 Each entry title in the collection links to `/entries/CONTENT_ID`, using the native stable content ID rather than an editable title or slug. Renaming a title keeps that address. The detail page repeats the same visible model fields, groups, date formatting and escaped values as the collection, with one first-level title and a keyboard-accessible route back. It works without JavaScript. Native D1 queries are restricted to the selected collection, explicit published status and the exact bounded ID. Missing, unpublished or removed entries return 404; a database failure returns 503. Detail responses are not cached. The native authenticated preview/edit context is owned by EmDash and is not a public permission grant; public acceptance here uses ordinary unauthenticated requests.
 
 Individual titles and short descriptions supply page and Open Graph metadata. These local pages stay noindex/nofollow; no canonical origin, share artwork, indexing approval or production deployment is invented. Review those separately for the actual public site. The source recipe creates new projects only and never adds routes to an existing owner project automatically.

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { validateContentModel, emdashSeed } from "./index.mjs";
 import { collectionFilter } from "./site-template/src/lib/collection.mjs";
+import { titleField } from "./site-template/src/lib/entry.mjs";
 import { selectedFile } from "../get-ready/project-files.mjs";
 import { childDirectory, mutate } from "../get-ready/project-write.mjs";
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -41,6 +42,7 @@ const templateFiles = [
   "src/lib/number-input.mjs",
   "src/live.config.ts",
   "src/pages/index.astro",
+  "src/pages/search.astro",
   "src/pages/entries/[id]/index.astro",
   "src/layouts/ContentLayout.astro",
   "src/launch-kit-branding.json",
@@ -169,15 +171,18 @@ function collectContentProjectFiles(
   ])
     add(name, name);
   const portableSeed = emdashSeed(model),
-    filter = collectionFilter(model);
+    filter = collectionFilter(model),
+    title = titleField(model);
   const seed = {
     ...portableSeed,
     collections: portableSeed.collections.map((collection) => ({
       ...collection,
       urlPattern: "/entries/{id}",
+      ...(title ? { supports: [...collection.supports, "search"], titleField: title } : {}),
       fields: collection.fields.map((field) => ({
         ...field,
         ...(filter?.key === field.slug ? { indexed: true } : {}),
+        ...(title === field.slug ? { searchable: true } : {}),
         ...(field.type === "integer"
           ? { widget: "composer-content-fields:integer" }
           : model.fields.find((item) => item.key === field.slug)?.type ===

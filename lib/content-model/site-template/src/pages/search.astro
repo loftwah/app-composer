@@ -1,0 +1,76 @@
+---
+import { search } from "emdash";
+import ContentLayout from "../layouts/ContentLayout.astro";
+import modelInput from "../content-model.json";
+import { validateContentModel } from "../lib/content-model.mjs";
+import { entryPath, titleField } from "../lib/entry.mjs";
+
+const model = validateContentModel(modelInput);
+const values = Astro.url.searchParams.getAll("q");
+const query = values[0]?.trim() ?? "";
+const bounded = values.length <= 1 && query.length <= 120;
+const terms = bounded ? (query.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []) : [];
+const invalid = !bounded || terms.length > 12 || (query.length > 0 && terms.length === 0);
+const enabled = Boolean(titleField(model));
+const limit = 20;
+let results: { title: string; href: string }[] = [];
+let more = false;
+let unavailable = false;
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+if (!enabled) {
+  Astro.response.status = 404;
+} else if (invalid) {
+  Astro.response.status = 400;
+} else if (terms.length) {
+  try {
+    const response = await search(terms.join(" "), {
+      collections: [model.collection],
+      status: "published",
+      scope: "title",
+      limit,
+    });
+    results = response.items.flatMap(({ title, id }) => {
+      const href = entryPath(id);
+      return title?.trim() && href ? [{ title, href }] : [];
+    });
+    more = Boolean(response.nextCursor);
+  } catch {
+    Astro.response.status = 503;
+    unavailable = true;
+  }
+}
+---
+<ContentLayout title={"Find an entry · " + model.label}>
+  <h1>Find an entry</h1>
+  {enabled && <form method="get" action="/search" class="entry-search">
+    <label for="entry-query">Words in the title</label>
+    <input id="entry-query" type="search" name="q" value={query.slice(0, 120)} maxlength="120" required />
+    <button type="submit">Search published entries</button>
+  </form>}
+  {!enabled ? (
+    <p>Browse the collection to find an entry.</p>
+  ) : invalid ? (
+    <p role="alert">Enter up to 12 words from a title.</p>
+  ) : unavailable ? (
+    <p role="alert">Search is temporarily unavailable.</p>
+  ) : results.length ? (
+    <ul class="search-results">
+      {results.map(({ title, href }) => <li><a href={href}>{title}</a></li>)}
+    </ul>
+  ) : query ? (
+    <p>No published titles match. Try a different word.</p>
+  ) : (
+    <p>Enter a word you remember from the title.</p>
+  )}
+  {more && <p>Showing the first {limit} results. Refine the words to narrow them down.</p>}
+  <p><a href="/#content">Browse all entries</a></p>
+</ContentLayout>
+<style>
+  .entry-search { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-block:1rem; }
+  .entry-search label { flex-basis:100%; font-weight:650; }
+  .entry-search input:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+  .entry-search input { flex:1 1 14rem; min-inline-size:0; max-inline-size:32rem; min-block-size:44px; padding-inline:.75rem; border:1px solid var(--muted); border-radius:8px; background:var(--surface); color:var(--foreground); }
+  .entry-search button, .search-results a { min-block-size:44px; }
+  .search-results a { display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:.18em; }
+</style>

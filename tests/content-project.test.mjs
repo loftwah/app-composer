@@ -76,6 +76,24 @@ test('only the generated site seed selects its bundled native integer widget; po
  for(const field of seed.collections[0].fields.filter(field=>field.type!=='integer'&&field.slug!=='workshop_date'))assert.equal(field.widget,undefined);
  assert.equal(JSON.parse(site.files['package.json']).dependencies['emdash'],'1.5.0');assert.equal(JSON.parse(site.files['package.json']).dependencies['@emdash-cms/cloudflare'],'1.5.0');assert.equal(JSON.parse(site.files['package.json']).dependencies['@cloudflare/kumo'],'2.15.0');for(const name of ['src/lib/editor-fields.tsx','src/lib/number-input.mjs'])assert.equal(hash(site.files[name]),site.provenance.files[name]);
 });
+test('generated search indexes only the public title field in the owning collection', () => {
+ const model = structuredClone(starterModel);
+ model.fields[0].key = 'workshop_title';
+ const project = contentProjectFiles(model);
+ const [collection] = JSON.parse(project.files['seed/seed.json']).collections;
+ assert.equal(validateSeed(JSON.parse(project.files['seed/seed.json'])).valid, true);
+ assert.ok(collection.supports.includes('search'));
+ assert.equal(collection.titleField, 'workshop_title');
+ assert.deepEqual(collection.fields.filter(field => field.searchable).map(field => field.slug), ['workshop_title']);
+ assert.ok(!emdashSeed(model).collections[0].supports.includes('search'));
+ assert.match(project.files['src/pages/search.astro'].toString(), /status: "published"/);
+ assert.equal(hash(project.files['src/pages/search.astro']), project.provenance.files['src/pages/search.astro']);
+ const noTitle = structuredClone(starterModel);
+ noTitle.fields = noTitle.fields.map(field => field.type === 'string' ? {...field, type:'text'} : field);
+ const [unsearchable] = JSON.parse(contentProjectFiles(noTitle).files['seed/seed.json']).collections;
+ assert.ok(!unsearchable.supports.includes('search'));
+});
+
 test('native integer editing preserves an explicit zero and clears an empty control to null',async()=>{
  const {numberInputValue}=await import('../lib/content-model/site-template/src/lib/number-input.mjs');assert.equal(numberInputValue(''),null);for(const value of ['0','-1','1','50','51'])assert.equal(numberInputValue(value),Number(value));
 });
