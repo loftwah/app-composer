@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-01",
+  "scope": "Fictional workshop in a generated local EmDash site",
+  "recipeSource": "00aacdef0f69a79fab44c0af7cdeaab71618a866",
+  "toolchain": { "node": "22.23.4", "pnpm": "12.9.1", "emdash": "1.5.0" },
+  "ownerSetup": "Native setup with a virtual localhost passkey",
+  "checks": {
+    "initialDraftHidden": true,
+    "explicitPublishVisible": true,
+    "onlineJoiningLinkVisible": true,
+    "unpublishedRevisionHidden": true,
+    "publishedRevisionRetainsEntryAddress": true,
+    "inPersonJoiningLinkHidden": true,
+    "missingEntryStatus": 404,
+    "restartRetainsPublishedRevision": true,
+    "localStagingNoindex": true
+  }
+}

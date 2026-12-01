@@ -53,6 +53,33 @@ pilot.
    Workers and their commit records. Restore the date, then confirm the candidate
    builds again. Stop both local Workers and remove the rehearsal's worktrees when done.
 
+## Rehearse native EmDash editing locally
+
+Use the [exact workshop model](../../public/benchmarks/emdash-starter/model.json)
+and compare your results with the [recorded rehearsal](../../public/benchmarks/emdash-starter/result.json).
+This run used a virtual localhost passkey and an isolated local database.
+The independently owned hosted project remains open in [#425](https://github.com/loftwah/app-composer/issues/425).
+
+1. From the App Composer checkout, run
+   `pnpm init:site --model public/benchmarks/emdash-starter/model.json --destination "$rehearsal_root/workshops"`
+   with an existing, unlinked absolute rehearsal parent.
+2. In the generated folder, use Node 22 and pnpm 12.9.1. Run
+   `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm build` and `pnpm dev`.
+   Follow the generated README to set up a temporary owner at the printed
+   localhost address. Use a separate signed-out browser context to read the site.
+3. Save a workshop draft titled “Bring a field notebook to repair”. Set Format
+   to Online and use `https://example.test/repair-night` as the fictional
+   joining link. Confirm the visitor cannot see the draft, then publish.
+   Open the visitor’s individual entry and confirm the link is present.
+4. Change the title to “Repair a field notebook together” and the Format to
+   In person. Save the edit, check that the visitor still sees the previous
+   publication, then publish the changes. Confirm the same entry address
+   shows the new title and hides the joining link.
+5. Check that `/entries/nonexistent-workshop` gives 404 and that the localhost
+   staging pages use noindex. Stop and restart the same local site, then reopen
+   the published entry in a fresh signed-out context. Stop the local service
+   and remove your rehearsal folder when done.
+
 ## The six journeys
 
 | Journey | A successful creator outcome | Wishlist themes |

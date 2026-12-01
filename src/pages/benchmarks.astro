@@ -8,6 +8,7 @@ import freeFirst from '../../benchmarks/cloudflare-composition/cases/free-first-
 import cloudflareCampaign from '../../benchmarks/cloudflare-composition/cases/scenarios.json';
 import cloudflareProfiles from '../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
 import starterRehearsal from '../../public/benchmarks/astro-starter/result.json';
+import emdashRehearsal from '../../public/benchmarks/emdash-starter/result.json';
 import { ArrowRight, CheckCircle2, CircleSlash, XCircle } from '@lucide/astro';
 const seconds = (ms: number) => (ms / 1000).toFixed(1) + ' s';
 const source = typeof results.source === 'string' ? results.source : 'unknown';
@@ -117,6 +118,13 @@ const icon: Record<string, typeof CheckCircle2> = {pass: CheckCircle2, fail: XCi
    </ul>
    <p class="small">Git-connected publishing, branch previews and rollback on a hosted Cloudflare account remain open in <a href="https://github.com/loftwah/app-composer/issues/972">#972</a>.</p>
    <p><a href="/init/website?example=astro-rehearsal#website-post-preview">Try the same brief in the editor</a> · <a href="/benchmarks/astro-starter/brief.json" download>Download the fictional brief</a> · <a href="/benchmarks/astro-starter/result.json">View the recorded result</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md#rehearse-an-astro-starter-release-locally">Repeat the rehearsal</a></p>
+  </article>
+  <article class="bench-section" id="emdash-starter-rehearsal" aria-labelledby="emdash-starter-rehearsal-title">
+   <h3 id="emdash-starter-rehearsal-title">EmDash native editing rehearsal</h3>
+   <p class="small">{emdashRehearsal.scope} · {emdashRehearsal.date}</p>
+   <p>An owner saved a workshop draft in native EmDash. A signed-out reader saw it only after publication. An unpublished edit stayed private, then a second publication updated the same address and hid the meeting link when the workshop moved in person.</p>
+   <p>The revised entry survived a local restart. The site stayed in staging and a missing entry returned HTTP {emdashRehearsal.checks.missingEntryStatus}.</p>
+   <p><a href="/init/content">Open the content model editor</a> · <a href="/benchmarks/emdash-starter/model.json" download>Download the exact model</a> · <a href="/benchmarks/emdash-starter/result.json">View the result</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md#rehearse-native-emdash-editing-locally">Repeat the rehearsal</a></p>
   </article>
   <ul class="bench-cf-grid" aria-label="Cloudflare creator journeys">
    {cloudflareCampaign.cases.map((journey) => (
