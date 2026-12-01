@@ -34,12 +34,12 @@ const duration = `${Math.floor(tour.durationSeconds / 60)}:${String(tour.duratio
     <figcaption>App Composer platform tour · {duration} · 1080p</figcaption>
   </figure>
 
-  <p id="downloads">
-    <a href={downloads.film} download>Download the MP4</a> ·
-    <a href={downloads.captioned} download>Download with captions on the video</a> ·
-    <a href={media.transcript.url}>Read the transcript</a> ·
-    <a href={tour.path}>See the trailers on Composer Share</a>
-  </p>
+  <nav id="downloads" class="tour-downloads" aria-label="Tour video and downloads">
+    <a href={downloads.film} download>Download the MP4</a>
+    <a href={downloads.captioned} download>Captioned MP4</a>
+    <a href={media.transcript.url}>Read the transcript</a>
+    <a href={tour.path}>See the trailers</a>
+  </nav>
 
   <h2>Try the handoff yourself</h2>
 
@@ -92,3 +92,19 @@ const duration = `${Math.floor(tour.durationSeconds / 60)}:${String(tour.duratio
     <a href="https://github.com/loftwah/app-composer/blob/main/docs/roadmap.md">Read the roadmap</a>.
   </p>
 </Article>
+
+
+<style>
+  .tour-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    row-gap: 0.125rem;
+  }
+
+  .tour-downloads a {
+    align-items: center;
+    display: inline-flex;
+    min-height: 44px;
+  }
+</style>
