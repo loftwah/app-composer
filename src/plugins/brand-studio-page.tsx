@@ -79,6 +79,8 @@ export function BrandStudioPage() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
+  const [copying, setCopying] = useState(false);
+  const controlsBusy = busy || copying;
   const [screen, setScreen] = useState<BrandPreviewScreen>("overview");
   const [reviewed, setReviewed] = useState(false);
   const [restoreVersion, setRestoreVersion] = useState<number>();
@@ -95,12 +97,16 @@ export function BrandStudioPage() {
   );
   useNavigationGuard({
     changed: dirty,
-    pending: busy,
+    pending: controlsBusy,
     onPending: () =>
-      setError("Wait for the saved appearance result before leaving."),
+      setError(
+        copying
+          ? "Wait for the preview request to finish copying before leaving."
+          : "Wait for the saved appearance result before leaving.",
+      ),
   });
   async function load() {
-    if (pending.current) return;
+    if (pending.current || copying) return;
     pending.current = true;
     setBusy(true);
     setError("");
@@ -168,7 +174,7 @@ export function BrandStudioPage() {
     );
   }
   const change = (patch: Partial<AdminBrandConfig>) => {
-    if (!busy && form) {
+    if (!controlsBusy && form) {
       setForm({ ...form, ...patch });
       setReviewed(false);
       setNotice("");
@@ -178,7 +184,7 @@ export function BrandStudioPage() {
     action: "save" | "publish" | "rollback",
     targetVersion?: number,
   ) {
-    if (!saved || !form || pending.current) return;
+    if (!saved || !form || pending.current || copying) return;
     pending.current = true;
     setBusy(true);
     setError("");
@@ -245,7 +251,7 @@ export function BrandStudioPage() {
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }
   async function importFile(file?: File) {
-    if (!file || pending.current || !saved) return;
+    if (!file || pending.current || copying || !saved) return;
     pending.current = true;
     setBusy(true);
     try {
@@ -290,7 +296,7 @@ export function BrandStudioPage() {
     (entry) => entry.version === restoreVersion,
   );
   return (
-    <section className="composer-brand-studio" aria-busy={busy}>
+    <section className="composer-brand-studio" aria-busy={controlsBusy}>
       <header className="bs-header">
         <img src={approvedMark} alt="" width="48" height="48" />
         <div>
@@ -310,7 +316,7 @@ export function BrandStudioPage() {
         {busy ? "Confirming saved appearance…" : notice}
       </p>
       {!saved || !form ? (
-        <button disabled={busy} onClick={() => void load()}>
+        <button disabled={controlsBusy} onClick={() => void load()}>
           Reload appearance
         </button>
       ) : (
@@ -352,7 +358,7 @@ export function BrandStudioPage() {
           <div className="bs-workspace">
             <form onSubmit={submit} className="bs-form">
               <h2>Appearance</h2>
-              <fieldset disabled={busy}>
+              <fieldset disabled={controlsBusy}>
                 <legend className="bs-visually-hidden">
                   Supported appearance choices
                 </legend>
@@ -721,7 +727,7 @@ export function BrandStudioPage() {
                 <select
                   aria-label="Screen"
                   value={screen}
-                  disabled={busy}
+                  disabled={controlsBusy}
                   onChange={(e) =>
                     setScreen(brandPreviewScreen.parse(e.target.value))
                   }
@@ -773,6 +779,7 @@ export function BrandStudioPage() {
                   screen={screen}
                   build={build.commit}
                   disabled={busy || dirty}
+                  onCopyingChange={setCopying}
                 />
               )}
               <div className="bs-publish">
@@ -788,14 +795,14 @@ export function BrandStudioPage() {
                 <label className="bs-check">
                   <input
                     type="checkbox"
-                    disabled={busy || dirty || !saved.revision}
+                    disabled={controlsBusy || dirty || !saved.revision}
                     checked={reviewed}
                     onChange={(e) => setReviewed(e.target.checked)}
                   />
                   I reviewed the saved draft on the screens I need.
                 </label>
                 <button
-                  disabled={busy || dirty || !reviewed || !saved.revision}
+                  disabled={controlsBusy || dirty || !reviewed || !saved.revision}
                   onClick={() => void mutate("publish", saved.revision)}
                 >
                   Publish saved appearance
@@ -847,7 +854,7 @@ export function BrandStudioPage() {
                       {entry.event !== "draft" &&
                         entry.version !== saved.publishedVersion && (
                           <button
-                            disabled={busy || dirty}
+                            disabled={controlsBusy || dirty}
                             onClick={() => setRestoreVersion(entry.version)}
                           >
                             Review restore of version {entry.version}
@@ -889,13 +896,13 @@ export function BrandStudioPage() {
                 )}
                 <div className="bs-actions">
                   <button
-                    disabled={busy || dirty}
+                    disabled={controlsBusy || dirty}
                     onClick={() => void mutate("rollback", restore.version)}
                   >
                     Confirm restore of version {restore.version}
                   </button>
                   <button
-                    disabled={busy}
+                    disabled={controlsBusy}
                     onClick={() => setRestoreVersion(undefined)}
                   >
                     Cancel restore
@@ -904,7 +911,7 @@ export function BrandStudioPage() {
               </section>
             )}
             <button
-              disabled={busy}
+              disabled={controlsBusy}
               onClick={() => {
                 if (
                   !dirty ||

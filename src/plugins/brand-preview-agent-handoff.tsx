@@ -15,11 +15,13 @@ export function BrandPreviewAgentHandoff({
   screen,
   build,
   disabled,
+  onCopyingChange,
 }: {
   snapshot: BrandSnapshot;
   screen: BrandPreviewScreen;
   build: string;
   disabled: boolean;
+  onCopyingChange: (copying: boolean) => void;
 }) {
   const [viewport, setViewport] =
     useState<keyof typeof brandPreviewSizes>("Desktop");
@@ -55,6 +57,7 @@ export function BrandPreviewAgentHandoff({
     request.current = controller;
     setStatus("Checking the saved preview…");
     setBusy(true);
+    onCopyingChange(true);
     try {
       const query = new URLSearchParams({
         action: "preview-handoff",
@@ -136,6 +139,7 @@ export function BrandPreviewAgentHandoff({
         setBusy(false);
         request.current = null;
       }
+      if (!request.current) onCopyingChange(false);
     }
   }
 
