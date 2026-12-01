@@ -122,6 +122,7 @@ export function BrandStudioPage() {
   const alive = useRef(true),
     pending = useRef(false);
   const importControl = useRef<HTMLInputElement>(null);
+  const returnPaste = useRef<HTMLTextAreaElement>(null);
   const returnHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (returned) returnHeading.current?.focus();
@@ -317,20 +318,25 @@ export function BrandStudioPage() {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }
-  async function importFile(file?: File) {
-    if (!file || pending.current || copying || !saved) return;
+  async function reviewImport(
+    readText: () => string | Promise<string>,
+    returnOnly = false,
+  ) {
+    if (pending.current || copying || !saved) return;
     pending.current = true;
     setBusy(true);
     setError("");
     try {
-      if (file.size > 8000)
-        throw Error("Choose an appearance JSON file smaller than 8 KB.");
-      const data: unknown = JSON.parse(await file.text());
+      const text = await readText();
+      if (new TextEncoder().encode(text).length > 8000)
+        throw Error("Use appearance or agent return JSON of 8 KB or less.");
+      const data: unknown = JSON.parse(text);
       if (
-        data &&
-        typeof data === "object" &&
-        "schema" in data &&
-        data.schema === brandReturnVersion
+        returnOnly ||
+        (data &&
+          typeof data === "object" &&
+          "schema" in data &&
+          data.schema === brandReturnVersion)
       ) {
         if (dirty)
           throw new Error(
@@ -348,6 +354,7 @@ export function BrandStudioPage() {
           setReturned(stage);
           setError("");
           setNotice("Agent return ready for review.");
+          if (returnOnly && returnPaste.current) returnPaste.current.value = "";
         }
         return;
       }
@@ -367,9 +374,11 @@ export function BrandStudioPage() {
     } catch (error) {
       if (!alive.current) return;
       setError(
-        error instanceof Error && !(error.name === "ZodError")
+        error instanceof Error && !["ZodError", "SyntaxError"].includes(error.name)
           ? error.message
-          : "Use a Composer appearance or agent return JSON file with supported fields. Current entries were retained.",
+          : returnOnly
+            ? "Paste the full agent return JSON. Current entries were retained."
+            : "Use a Composer appearance or agent return JSON file with supported fields. Current entries were retained.",
       );
     } finally {
       pending.current = false;
@@ -692,14 +701,42 @@ export function BrandStudioPage() {
                     type="file"
                     accept="application/json,.json"
                     onChange={(e) => {
-                      void importFile(e.target.files?.[0]);
+                      const file = e.target.files?.[0];
                       e.target.value = "";
+                      if (file)
+                        void reviewImport(() => {
+                          if (file.size > 8000)
+                            throw Error("Choose an appearance JSON file of 8 KB or less.");
+                          return file.text();
+                        });
                     }}
                   />
                 </label>
                 <p className="bs-hint">
                   Accepts appearance JSON or a return from your latest request in this browser.
                 </p>
+                <details className="bs-return-paste">
+                  <summary>Paste an agent return</summary>
+                  <label>
+                    Agent return JSON
+                    <textarea
+                      ref={returnPaste}
+                      rows={5}
+                      spellCheck={false}
+                    />
+                  </label>
+                  <p className="bs-hint">
+                    Use the return from your latest preview request in this browser.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void reviewImport(() => returnPaste.current?.value ?? "", true)
+                    }
+                  >
+                    Review pasted return
+                  </button>
+                </details>
               </fieldset>
               <p className="bs-state">
                 {dirty
