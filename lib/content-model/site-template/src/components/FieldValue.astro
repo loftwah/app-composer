@@ -1,30 +1,25 @@
 ---
 import ScalarValue from "./ScalarValue.astro";
+import { publicRepeaterRows } from "../lib/entry.mjs";
 import type { ContentField } from "../lib/content-model.mjs";
 interface Props {
   field: ContentField;
   value: unknown;
 }
 const { field, value } = Astro.props;
+const rows = field.type === "repeater" ? publicRepeaterRows(field, value) : [];
 ---
 
-{field.type === "repeater" && Array.isArray(value) ? (
+{rows.length ? (
   <ol class="rows">
-    {value.map((row: unknown) => (
+    {rows.map((row) => (
       <li>
         <dl>
-          {(field.fields ?? []).map((sub) => (
+          {row.map(({ field: sub, value: cell }) => (
             <div>
               <dt>{sub.label}</dt>
               <dd>
-                <ScalarValue
-                  field={sub}
-                  value={
-                    row && typeof row === "object" && !Array.isArray(row)
-                      ? (row as Record<string, unknown>)[sub.key]
-                      : undefined
-                  }
-                />
+                <ScalarValue field={sub} value={cell} />
               </dd>
             </div>
           ))}
@@ -33,5 +28,8 @@ const { field, value } = Astro.props;
     ))}
   </ol>
 ) : (
-  <ScalarValue field={field} value={value} />
+  <ScalarValue
+    field={field}
+    value={field.type === "repeater" ? undefined : value}
+  />
 )}

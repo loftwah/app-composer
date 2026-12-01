@@ -87,6 +87,15 @@ test('a generated site and its agent request declare the same supported toolchai
  const handoff=contentProjectHandoff(starterModel);
  assert.ok(handoff.includes(`Node ${node} from its .node-version and pnpm ${pnpm}`));
 });
+test('public content omits empty optional values and retains meaningful zero and No',async()=>{
+ const {hasPublicValue,publicRepeaterRows}=await import('../lib/content-model/site-template/src/lib/entry.mjs');
+ for(const value of [null,undefined,'','  '])assert.equal(hasPublicValue(value),false);
+ for(const value of [0,false,'0','sample'])assert.equal(hasPublicValue(value),true);
+ const field={type:'repeater',fields:[{key:'quantity'},{key:'provided'},{key:'note'}]};
+ assert.deepEqual(publicRepeaterRows(field,[null,{note:''},{quantity:0,provided:false,note:' '}]),[
+  [{field:{key:'quantity'},value:0},{field:{key:'provided'},value:false}],
+ ]);
+});
 test('a fresh generated site emits Prettier-formatted launch-kit-branding.json',()=>{
  const branding=contentProjectFiles(starterModel).files['src/launch-kit-branding.json'].toString('utf8');
  assert.equal(branding,JSON.stringify(JSON.parse(branding),null,2)+'\n');

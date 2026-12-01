@@ -1,33 +1,51 @@
 ---
 import modelInput from "../content-model.json";
-import { validateContentModel } from "../lib/content-model.mjs";
-const model = validateContentModel(modelInput);
-import { visibleModelFields } from "../lib/content-model.mjs";
-import { titleField } from "../lib/entry.mjs";
+import {
+  validateContentModel,
+  visibleModelFields,
+} from "../lib/content-model.mjs";
+import {
+  hasPublicValue,
+  publicRepeaterRows,
+  titleField,
+} from "../lib/entry.mjs";
 import FieldValue from "./FieldValue.astro";
 interface Props {
   values: Record<string, unknown>;
   detail?: boolean;
 }
 const { values, detail = false } = Astro.props;
+const model = validateContentModel(modelInput);
 const Heading = detail ? "h2" : "h3";
 const heading = titleField(model);
+const visible = visibleModelFields(model, values).filter((field) => {
+  if (field.key === heading) return false;
+  if (field.required) return true;
+  const value = values[field.key];
+  return field.type === "repeater"
+    ? publicRepeaterRows(field, value).length > 0
+    : hasPublicValue(value);
+});
+const groups = model.groups
+  .map((name) => ({
+    name,
+    fields: visible.filter((field) => field.group === name),
+  }))
+  .filter(({ fields }) => fields.length);
 ---
 
-{model.groups.map((group) => (
+{groups.map(({ name, fields }) => (
   <section>
-    <Heading>{group}</Heading>
+    <Heading>{name}</Heading>
     <dl class="fields">
-      {visibleModelFields(model, values)
-        .filter((field) => field.group === group && field.key !== heading)
-        .map((field) => (
-          <div>
-            <dt>{field.label}</dt>
-            <dd>
-              <FieldValue field={field} value={values[field.key]} />
-            </dd>
-          </div>
-        ))}
+      {fields.map((field) => (
+        <div>
+          <dt>{field.label}</dt>
+          <dd>
+            <FieldValue field={field} value={values[field.key]} />
+          </dd>
+        </div>
+      ))}
     </dl>
   </section>
 ))}

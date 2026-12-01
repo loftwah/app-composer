@@ -1,4 +1,4 @@
-import type { ContentModel } from "./content-model.mjs";
+import type { ContentField, ContentModel } from "./content-model.mjs";
 // Stable native content IDs keep entry links independent of editable titles.
 export function entryPath(id: unknown): string | null {
   return typeof id === "string" && /^[A-Za-z0-9_-]{1,120}$/.test(id)
@@ -38,4 +38,24 @@ export function entryDescription(
   return characters.length > 160
     ? characters.slice(0, 159).join("").trimEnd() + "…"
     : characters.join("");
+}
+
+export function hasPublicValue(value: unknown): boolean {
+  return (
+    value !== null &&
+    value !== undefined &&
+    (typeof value !== "string" || value.trim().length > 0)
+  );
+}
+
+export function publicRepeaterRows(field: ContentField, value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((row: unknown) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return [];
+    const values = row as Record<string, unknown>;
+    const cells = (field.fields ?? [])
+      .filter((sub) => hasPublicValue(values[sub.key]))
+      .map((sub) => ({ field: sub, value: values[sub.key] }));
+    return cells.length ? [cells] : [];
+  });
 }
