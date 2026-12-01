@@ -344,3 +344,18 @@ Existing feedback observer grants cover contextual feedback. Agent-initiated
 intake, scheduled review and email delivery are tracked in
 [#117](https://github.com/loftwah/app-composer/issues/117) and
 [#1498](https://github.com/loftwah/app-composer/issues/1498).
+
+### Feedback on owner delivery emails
+
+Format release updates with `ownerDeliveryMessage` from
+`lib/delivery/owner-email.mjs`, then send them through the existing
+`deliverResend` transport and invited-recipient policy. Pass the numeric comment
+ID of the exact GitHub #11 release receipt as `receiptId`. The private feedback
+link opens the existing owner form with that receipt attached. A sign-in keeps
+the exact destination. Use a stable delivery idempotency key and verify receipt
+using the existing owner communication path.
+
+Supply `replyTo` only for a confirmed receiving address monitored for Composer
+feedback. Otherwise the message directs the owner to the private feedback link.
+Provider receiving and email-to-Inbox threading are tracked in
+[#1498](https://github.com/loftwah/app-composer/issues/1498).

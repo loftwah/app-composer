@@ -1,12 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
+import OwnerFeedback from '../components/OwnerFeedback.tsx';
+import { deliveryFeedback } from '../../lib/delivery/owner-email.mjs';
 import release from '../lib/release.json';
 import build from '../lib/build.json';
 import {composition,mountedApps} from '../lib/composition';
 
+const receiptIds = Astro.url.searchParams.getAll('delivery');
+const delivery = receiptIds.length === 1 ? deliveryFeedback(receiptIds[0]) : null;
+const owner = Astro.locals.user;
+const signIn = delivery && '/_emdash/admin/login?' + new URLSearchParams({ redirect: delivery.path });
 const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
 ---
-<Base title="Verified release evidence" description="Actual source identities, deployed outcomes and remaining App Composer acceptance gates. Preparation and production are distinct."><h1>Release evidence and current status</h1><p class="lede">{release.state}</p><p>This Composer build is source <code>{build.commit}</code>.</p>
+<Base ownerFeedback={!delivery} title="Verified release evidence" description="Actual source identities, deployed outcomes and remaining App Composer acceptance gates. Preparation and production are distinct."><h1>Release evidence and current status</h1><p class="lede">{release.state}</p><p>This Composer build is source <code>{build.commit}</code>.</p>
+{delivery && (
+  <section id="delivery-feedback" class="section" aria-labelledby="delivery-feedback-heading">
+    <h2 id="delivery-feedback-heading">Private feedback on this delivery</h2>
+    <p><a href={delivery.receipt}>Read the delivery receipt</a>. Your note and the receipt stay together in the owner Inbox.</p>
+    {owner?.role === 50 ? (
+      <OwnerFeedback client:load autoOpen target={{type:'page',path:'/release',revision:build.commit}}
+        label="Give feedback on this delivery" contextAnnotation={delivery.receipt} />
+    ) : !owner ? (
+      <p><a class="button" href={signIn}>Sign in to give feedback</a></p>
+    ) : (
+      <p>Sign in with a Composer administrator account to give private feedback.</p>
+    )}
+  </section>
+)}
 <p><a href="/discover">Open the working tools and walkthroughs →</a></p>
 <section class="section"><h2>Serving now</h2><p>Composition <code>{composition.id.slice(0,12)}</code>, activated {lockDate}. Each app runs at its own origin and is mounted on Composer at the path below. Both serve the same pinned revision, and that route’s <code>build.json</code> returns it.</p>
 <div class="table-wrap"><table><thead><tr><th>App</th><th>Standalone origin</th><th>Mounted on Composer</th><th>Source revision</th></tr></thead><tbody>{mountedApps.map(app=><tr><td>{app.name} <span class="small">v{app.version}</span><br/>{' '}<a href={app.repository}>Repository</a></td><td><a href={app.url}>{app.url.replace('https://','')}</a></td><td><a href={app.route}>{app.route}</a></td><td><code>{app.short}</code></td></tr>)}</tbody></table></div>

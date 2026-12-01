@@ -109,3 +109,20 @@ test("persisted message key and minimal provider identity survive without exposi
   );
   assert.equal(calls, 0);
 });
+
+test("owner delivery mail points to its exact private feedback entry", async () => {
+  const { deliveryFeedback, ownerDeliveryMessage } = await import("../lib/delivery/owner-email.mjs");
+  const receiptId = "7307614501";
+  const feedback = deliveryFeedback(receiptId);
+  assert.equal(feedback.receipt, "https://github.com/loftwah/app-composer/issues/11#issuecomment-7307614501");
+  assert.equal(feedback.path, "/release?delivery=7307614501#delivery-feedback");
+  const ownMessage = ownerDeliveryMessage({ to: "owner@example.test", subject: "Delivery", text: "An outcome.", receiptId });
+  assert.equal(ownMessage.replyTo, undefined);
+  assert.match(ownMessage.text, /Leave private feedback on this delivery/);
+  assert.ok(ownMessage.text.endsWith(feedback.url));
+  const receiving = ownerDeliveryMessage({ ...ownMessage, text: "An outcome.", receiptId, replyTo: "replies@example.test" });
+  assert.equal(receiving.replyTo, "replies@example.test");
+  assert.match(receiving.text, /Reply to this email/);
+  for (const id of ["0", "1#other", "1&delivery=2", "https://example.test/", 1])
+    assert.equal(deliveryFeedback(id), null);
+});
