@@ -1,8 +1,9 @@
 ---
 import { ArrowRight, ShieldCheck } from '@lucide/astro';
+const { readyHref = '/ready' } = Astro.props;
 ---
 <div class="init-readiness" data-init-readiness>
- <ShieldCheck size={22} aria-hidden="true"/><div><strong data-init-ready-label>Configure now, verify before deployment.</strong><p data-init-ready-detail>You can explore without setup. Your agent checks the environment in Get Ready before building or changing a live app.</p><p data-init-ready-workspace hidden></p></div><a href="/ready">Get Ready <ArrowRight size={16} aria-hidden="true"/></a>
+ <ShieldCheck size={22} aria-hidden="true"/><div><strong data-init-ready-label>Configure now, verify before deployment.</strong><p data-init-ready-detail>You can explore without setup. Your agent checks the environment in Get Ready before building or changing a live app.</p><p data-init-ready-workspace hidden></p></div><a href={readyHref}>Get Ready <ArrowRight size={16} aria-hidden="true"/></a>
 </div>
 <script>
 import {savedReadyReport,readyReportEvent} from '../lib/ready-session';
