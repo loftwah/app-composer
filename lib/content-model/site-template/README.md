@@ -46,6 +46,16 @@ If passkey creation is cancelled, remain on the setup screen and try again throu
 
 `pnpm build` compiles the Cloudflare Worker. It does not deploy or prove account ownership. The supplied `pnpm deploy` refuses execution: the all-zero D1 ID and local resource names are placeholders, not an authorised destination.
 
+## Try local D1 recovery
+
+After publishing fictional content, stop the local server and export the
+`DB` binding with Wrangler’s `d1 export --local` command. In a fresh generated
+folder using the same model, load that private SQL with `d1 execute --local`
+before the first app start. Verify the published entry on localhost, including
+its address and conditional fields. The [replay with exact commands](https://composer.loftwah.com/benchmarks#emdash-starter-rehearsal)
+records the local content proof. Hosted databases, media and account recovery
+each need their own verified procedure.
+
 ## Before any cloud deployment
 
 Use Get Ready for the actual selected project and account. Review source ownership, the intended domain, app-owned D1/R2, admin protection, privacy, backup/restore and cost before preparing its real deployment configuration. Do not reuse App Composer’s account, domains, storage, credentials or admin policy. A Worker’s code rollback does not restore data. No schema replacement or automatic migration of an existing site is supported by this new-project recipe.

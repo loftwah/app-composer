@@ -80,6 +80,28 @@ The independently owned hosted project remains open in [#425](https://github.com
    the published entry in a fresh signed-out context. Stop the local service
    and remove your rehearsal folder when done.
 
+### Restore the local workshop database
+
+Keep the two source folders and their D1 states separate. The rehearsal used
+Wrangler 4.158.0 with the `DB` binding from each generated `wrangler.jsonc`.
+Keep the SQL in your private rehearsal folder.
+
+1. After publishing the revision, stop the first local server. From that
+   generated folder, run
+   `wrangler d1 export DB --local --config wrangler.jsonc --output "$rehearsal_root/workshop.sql"`.
+2. Generate another site from the same model into a new folder. Before its
+   first start, enter that folder and run
+   `wrangler d1 execute DB --local --config wrangler.jsonc --file "$rehearsal_root/workshop.sql"`.
+3. Start the restored local site. Visit the same entry path on the new
+   localhost origin. Verify its published title and fields, the hidden joining
+   link, staging noindex and the response to a missing entry.
+4. Stop the restored service and remove your disposable source folders and
+   SQL after recording the result. The evidence here covers a local D1 content
+   readback. Hosted recovery, media and owner sign-in are tracked in [#425](https://github.com/loftwah/app-composer/issues/425).
+
+See the [Wrangler D1 command reference](https://developers.cloudflare.com/d1/wrangler-commands/)
+for the local export and execute options.
+
 ## The six journeys
 
 | Journey | A successful creator outcome | Wishlist themes |

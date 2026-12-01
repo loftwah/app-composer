@@ -11,6 +11,15 @@
     "detailHeightAfter": 710,
     "screenshot": "/benchmarks/emdash-starter/published-workshop-390.png"
   },
+  "coldRestore": {
+    "wrangler": "4.158.0",
+    "mode": "Local D1 SQL export and import into a generated project with a fresh local D1",
+    "originalEntryAddressPreserved": true,
+    "publishedFieldsPreserved": true,
+    "conditionalLinkStillHidden": true,
+    "missingEntryStatus": 404,
+    "localStagingNoindex": true
+  },
   "checks": {
     "initialDraftHidden": true,
     "explicitPublishVisible": true,
