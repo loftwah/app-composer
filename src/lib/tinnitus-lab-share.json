@@ -17,13 +17,13 @@
     "stage": "launch card",
     "reviewedAt": "2026-12-01",
     "projectUrl": "https://composer.loftwah.com/tinnitus-lab",
-    "sourceUrl": "https://composer.loftwah.com/tinnitus-lab/sources-20261201.json",
-    "previewUrl": "https://composer.loftwah.com/tinnitus-lab/og-20261201.jpg",
-    "thumbnailUrl": "https://composer.loftwah.com/tinnitus-lab/thumbnail-20261201.webp",
+    "sourceUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/sources-20261201.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/og-20261201.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/thumbnail-20261201.webp",
     "thumbnailWidth": 480,
     "thumbnailHeight": 252,
     "original": {
-      "url": "https://composer.loftwah.com/tinnitus-lab/og-20261201.jpg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/og-20261201.jpg",
       "label": "Link card · 1200 × 630",
       "width": 1200,
       "height": 630,
@@ -32,23 +32,24 @@
     },
     "formats": [
       {
-        "url": "https://composer.loftwah.com/tinnitus-lab/square-20261201.jpg",
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/square-20261201.jpg",
         "label": "Square card",
         "width": 1080,
         "height": 1080
       },
       {
-        "url": "https://composer.loftwah.com/tinnitus-lab/vertical-20261201.jpg",
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/vertical-20261201.jpg",
         "label": "Vertical card",
         "width": 1080,
         "height": 1920
       },
       {
-        "url": "https://composer.loftwah.com/tinnitus-lab/youtube-20261201.jpg",
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/youtube-20261201.jpg",
         "label": "YouTube thumbnail",
         "width": 1280,
         "height": 720
       }
-    ]
+    ],
+    "kitUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/share-kit-20261201.zip"
   }
 ]

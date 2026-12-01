@@ -26,6 +26,10 @@
     {
       "name": "youtube-20261201.jpg",
       "sha256": "3e5d36badaf8288bc9eba3e7655950e29c8a3105bdc7e2de1eba94a32fd865ff"
+    },
+    {
+      "name": "architecture-20261201.svg",
+      "sha256": "741cb59f9c4cd04779915f43e63b267a38d64789921cd524ed63e5d11a075a22"
     }
   ]
 }

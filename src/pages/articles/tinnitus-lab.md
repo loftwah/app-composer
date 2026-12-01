@@ -2,7 +2,7 @@
 layout: ../../layouts/Article.astro
 title: "What happens between tinnitus appointments?"
 description: "A field note on hearing care, useful questions and the limits of self-service. Includes a silent App Composer demonstration built entirely from fictional examples."
-cover: "/tinnitus-lab/og-20261201.jpg"
+cover: "/campaign/tinnitus-lab-20261201/og-20261201.jpg"
 coverAlt: "Tinnitus Lab. Between appointments. Fine orange and sage signal lines on pine green, with the App Composer mark and composer.loftwah.com."
 coverCaption: "Tinnitus Lab launch artwork. The signal drawing is abstract."
 published: "2026-12-01"

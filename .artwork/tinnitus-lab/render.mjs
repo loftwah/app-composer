@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const { chromium } = await import(pathToFileURL(process.env.ART_PLAYWRIGHT_MODULE).href);
-const asset = new URL("../../public/tinnitus-lab/", import.meta.url);
+const asset = new URL("../../public/campaign/tinnitus-lab-20261201/", import.meta.url);
 const brand = new URL("../../public/brand/", import.meta.url);
 const font = (await readFile(new URL("space-latin-20261018.woff2", brand))).toString("base64");
 const mark = (await readFile(new URL("composer-mark-reverse-20261022b.svg", brand))).toString("base64");

@@ -39,15 +39,16 @@ const questions = {
   "Sound comfort": scenarios[2].question,
 };
 
-/** @param {typeof defaultScenario} scenario @param {Record<string, string>} observations */
+/** @param {typeof defaultScenario} scenario @param {Partial<Record<keyof typeof choices, string>>} observations */
 export function appointmentNote(scenario, observations) {
   const lines = /** @type {Array<keyof typeof choices>} */ (Object.keys(choices))
     .flatMap((key) => {
       const value = observations[key];
       return value && value !== "Skip" && choices[key].includes(value) ? [`${labels[key]}: ${value}`] : [];
     });
-  const question = Object.hasOwn(questions, observations.priority)
-    ? questions[/** @type {keyof typeof questions} */ (observations.priority)]
+  const priority = observations.priority ?? "";
+  const question = Object.hasOwn(questions, priority)
+    ? questions[/** @type {keyof typeof questions} */ (priority)]
     : "What would be helpful to cover in this appointment?";
   return ["Tinnitus Lab · fictional example", `Example: ${scenario.name}`, "", ...lines,
     "", `Question to discuss: ${question}`].join("\n");
@@ -82,6 +83,6 @@ export const tinnitusLab = {
   issue: "https://github.com/loftwah/app-composer/issues/1526",
   description: "Explore what happens between noticing tinnitus and talking to a clinician. Try a silent, fictional appointment-prep workbench and read the research behind it.",
   article: "/articles/tinnitus-lab",
-  cover: "/tinnitus-lab/og-20261201.jpg",
+  cover: "/campaign/tinnitus-lab-20261201/og-20261201.jpg",
   coverAlt: "Tinnitus Lab. Between appointments. Fine orange and sage signal lines on pine green, with the App Composer mark and composer.loftwah.com.",
 };
