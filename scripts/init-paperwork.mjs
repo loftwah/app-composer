@@ -13,7 +13,7 @@ import {
 import { resolve, dirname, join, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateManifest } from "./contracts.mjs";
-import { validatePaperworkConfig } from "../lib/paperwork/config.mjs";
+import { maxPaperworkConfigBytes, validatePaperworkConfig } from "../lib/paperwork/config.mjs";
 const sourcePin = JSON.parse(
   readFileSync(
     new URL("../lib/paperwork/source.json", import.meta.url),
@@ -149,7 +149,7 @@ if (
     );
   const value = (flag) => args[args.indexOf(flag) + 1];
   const configFile = value("--config");
-  if (lstatSync(configFile).size > 2048)
+  if (lstatSync(configFile).size > maxPaperworkConfigBytes)
     throw Error("Configuration is too large.");
   console.log(
     JSON.stringify(
