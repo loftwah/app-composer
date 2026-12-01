@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { publicFilmAsset } from '../src/lib/public-film-assets.ts';
+
+const root = new URL('../', import.meta.url);
+const config = await readFile(new URL('wrangler.jsonc', root), 'utf8');
+const first = config.match(/"run_worker_first"\s*:\s*(\[[^\]]*\])/s);
+const routes = JSON.parse(first[1]);
+const files = [
+  'agent-search-discovery-replay-20261127.mp4',
+  'agent-search-live-20261127.mp4',
+  'paperwork-rehearsal-20261127.mp4',
+  'prints-creator-workflow-050.mp4',
+];
+
+for (const file of files) {
+  test(`the article player can seek in the reviewed ${file}`, async () => {
+    const path = '/articles/' + file;
+    const url = 'https://composer.loftwah.com' + path;
+    const bytes = await readFile(new URL('public' + path, root));
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    const range = 'bytes 256-511/' + bytes.length;
+    assert.ok(routes.includes(path), 'The exact film must reach the range handler.');
+    const request = new Request(url, {headers: {Range: 'bytes=256-511'}});
+    const assets = {
+      async fetch(request) {
+        assert.equal(request.url, url);
+        return new Response(bytes, {headers: {'content-type': 'video/mp4', 'content-length': String(bytes.length)}});
+      },
+    };
+    const storage = {
+      async open() {
+        return {
+          async match(request) {
+            assert.equal(request.url, url + '?film-sha256=' + digest);
+            assert.equal(request.headers.get('range'), 'bytes=256-511');
+            return new Response(bytes.subarray(256, 512), {
+              status: 206, headers: {'content-type': 'video/mp4', 'content-length': '256', 'content-range': range},
+            });
+          },
+        };
+      },
+    };
+    const result = await publicFilmAsset(request, assets, storage);
+    assert.equal(result?.status, 206);
+    assert.equal(result.headers.get('content-range'), range);
+    assert.deepEqual(Buffer.from(await result.arrayBuffer()), bytes.subarray(256, 512));
+  });
+}

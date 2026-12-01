@@ -55,8 +55,12 @@ for (const { file, bytes, sha256 } of [
   const href = mapFilmRoot + file;
   films.set(href, { href, bytes, sha256 });
 }
-// The Animate article plays these reviewed cuts through the same public range transport.
+// Versioned article films share the reviewed static range transport.
 for (const [href, bytes, sha256] of [
+  ["/articles/agent-search-discovery-replay-20261127.mp4", 197245, "a44f2532fe22eaa739df0313e8418575bb769779c2a64848f78f798f923b0d32"],
+  ["/articles/agent-search-live-20261127.mp4", 115946, "2cd0c10107ab861645577717aeff8659332aa0ceff8f4e888fc89dabb170f379"],
+  ["/articles/paperwork-rehearsal-20261127.mp4", 447166, "18fc84d95b61fb8d9c0fde629f7155ac86cef19b3998eda27fbde5584d644f93"],
+  ["/articles/prints-creator-workflow-050.mp4", 1235905, "ab5354f377b71960affd0bb10c3a4105d64a4c08e667c6466d5fd968362ad4cb"],
   ["/benchmarks/animate-01/count-me-in.mp4", 1110344, "1767d0b1659e83431fc5ac3a34e33e98947205c87a50bfb92645b376428245b8"],
   ["/benchmarks/animate-01/dispatch.mp4", 755455, "666574a5eb6cf99f927824f2e09e3b58a919cdc6fa6f06e4698307a1f88d2255"],
   ["/benchmarks/animate-01/portrait.mp4", 1192513, "15c14c68a17f734917cabd1022aca33b5e3aa16fab8423f4540ccd96c65e6ea4"],
