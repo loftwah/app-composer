@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tinnitus Lab · Audio bench</title>
+  <link rel="stylesheet" href="/bench.css">
+  <script type="module" src="/bench.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="project">Tinnitus Lab</p>
+      <h1>Audio bench</h1>
+      <p>Compare two short background textures. Use a silent output for engineering checks, or select an explicit output on a measured bench.</p>
+    </header>
+
+    <noscript><p>Enable JavaScript to use the local bench.</p></noscript>
+    <div id="bench-controls" hidden>
+      <section class="setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set up the output</h2>
+        <label for="output">Audio output</label>
+        <div class="output">
+          <select id="output" autocomplete="off"><option value="silent">Silent verification output</option></select>
+          <button id="choose-output" type="button" hidden>Choose another output</button>
+        </div>
+        <p id="output-help" class="small">Physical playback requires an explicit device the browser can verify. Start with the silent output.</p>
+        <label class="consent" hidden>
+          <input id="checked-output" type="checkbox" aria-describedby="output-help" autocomplete="off">
+          I’ve verified this specific output on the measurement bench.
+        </label>
+      </section>
+
+      <section class="comparison" aria-labelledby="compare-title">
+        <div class="heading">
+          <div><h2 id="compare-title">Compare A and B</h2><p>Each preview lasts four seconds. You can stop it at any time.</p></div>
+          <button id="stop" class="stop" type="button" disabled>Stop</button>
+        </div>
+        <div class="sounds">
+          <div><label for="sound-a">Sound A</label><select id="sound-a" autocomplete="off"></select><button type="button" data-play="a">Play A</button></div>
+          <div><label for="sound-b">Sound B</label><select id="sound-b" autocomplete="off"></select><button type="button" data-play="b">Play B</button></div>
+        </div>
+        <p id="status" role="status">Ready. This page starts silent.</p>
+      </section>
+
+      <section aria-labelledby="note-title">
+        <h2 id="note-title">Keep a preference</h2>
+        <p>If you made an audible comparison, you can save what you noticed as a local note. All changes stay in this tab.</p>
+        <fieldset>
+          <legend>Which felt more comfortable?</legend>
+          <label><input type="radio" name="preference" value="a"> A</label>
+          <label><input type="radio" name="preference" value="b"> B</label>
+          <label><input type="radio" name="preference" value="neither"> Neither</label>
+          <label><input type="radio" name="preference" value="unsure"> Unsure</label>
+          <label><input type="radio" name="preference" value="skip" checked> Skip</label>
+        </fieldset>
+        <button id="download" type="button">Download preference note</button>
+      </section>
+    </div>
+    <p class="small">Engineering prototype. The bench caps the digital signal. Sound pressure, hearing thresholds and clinical outcomes require separate measurements.</p>
+  </main>
+</body>
+</html>

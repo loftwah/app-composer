@@ -36,3 +36,22 @@ test("hearing reports keep missing and measured values distinct", () => {
     }
   }
 });
+
+test("silent hearing replay draws bounded example levels after fictional button presses", async () => {
+  const { exampleTrials, nextDemoLevel, recordDemoResponse, replayLength } = await import("../src/lib/tinnitus-hearing-replay.mjs");
+  let trace = recordDemoResponse([], true);
+  assert.equal(trace[0].level, 30);
+  assert.equal(nextDemoLevel(trace), 20);
+  trace = recordDemoResponse(trace, false);
+  assert.equal(nextDemoLevel(trace), 25);
+  for (const ear of ["left", "right"]) {
+    for (const frequency of [500, 1000, 4000]) {
+      const sample = exampleTrials(ear, frequency);
+      assert.equal(sample.length, replayLength);
+      assert.ok(sample.every(({ level }) => level >= 5 && level <= 65));
+      assert.equal(recordDemoResponse(sample, true), sample);
+    }
+  }
+  assert.notDeepEqual(exampleTrials("left", 4000), exampleTrials("right", 4000));
+  assert.deepEqual(exampleTrials("unspecified", 500), []);
+});

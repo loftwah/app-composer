@@ -48,3 +48,9 @@ Work tracks [clinical research #1527](https://github.com/loftwah/app-composer/is
 ## Launch media
 
 The [launch handoff](launch-handoff.md) links to the share kit, launch clip, raw Chrome recording, editable render and 64 ranked wireframes. The kit includes the proposed 2:40 voice script and provisional SRT. The longer rendered owner presentation remains subject to approval.
+
+## Audio and psychology prototypes
+
+- [Night-waking guide](https://composer.loftwah.com/tinnitus-lab/night) uses a fictional bedroom example to explain tinnitus-focused CBT, ACT and an idea from CBT-I. It includes a short bedside card and sources.
+- [Silent hearing-test replay](https://composer.loftwah.com/tinnitus-lab/hearing-replay) shows example level changes, ear and frequency selections, a trial chart and a fictional CSV. The main workbench shows complete example audiograms.
+- [Local audio bench](../../labs/tinnitus-audio/README.md) explains loopback-only A/B playback, default silent routing, and the routes to validated tools. The offline renderer creates synthetic WAVs and FFmpeg waveform and spectrogram images. [Agent handoff](../../labs/tinnitus-audio/agent-handoff.md).
