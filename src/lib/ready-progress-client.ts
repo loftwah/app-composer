@@ -3,6 +3,9 @@ import {savedReportKey,savedReadyReport,announceReadyReport} from './ready-sessi
 import {handoffAgent, handoffAgentFromParams, handoffAgentParam} from './ready-handoff';
 const container=document.querySelector<HTMLElement>('[data-ready-progress]')!;
 const fileInput=container.querySelector<HTMLInputElement>('[data-progress-file]')!;
+const paste=container.querySelector<HTMLDetailsElement>('[data-progress-paste]')!;
+const pasted=paste.querySelector<HTMLTextAreaElement>('textarea')!;
+const maxReportBytes=16_384;
 const message=container.querySelector<HTMLElement>('[data-progress-message]')!;
 const remember=container.querySelector<HTMLInputElement>('[data-remember-progress]')!;
 let report:ReadinessReport|null=null,generation=0,timer:ReturnType<typeof setTimeout>|undefined;
@@ -62,19 +65,64 @@ function refresh(){
  if(report.expiresAt&&Date.parse(report.expiresAt)>Date.now())boundaries.push(Date.parse(report.expiresAt));
  const next=Math.min(...boundaries);if(Number.isFinite(next))timer=setTimeout(refresh,Math.max(1,next-Date.now()+1));
 }
-fileInput.addEventListener('change',async()=>{
- const attempt=++generation,file=fileInput.files?.[0];if(!file)return;
- try{
-  if(file.size>16384)throw Error('Choose a Get Ready progress report under 16 KB.');
-  const text=await file.text();if(attempt!==generation)return;
-  const selected=validateReadinessReport(JSON.parse(text));report=selected;refresh();message.textContent='Report opened on this device. No setup action was run.';
-  if(remember.checked){try{localStorage.setItem(savedReportKey,JSON.stringify(selected));message.textContent+=' Remembered for your next visit.';}catch{remember.checked=false;message.textContent+=' This browser could not remember it; the report remains open here.';}}
- }catch(error){if(attempt!==generation)return;message.textContent=(error instanceof SyntaxError?'This is not a JSON progress report. Ask your agent for the redacted export.':error instanceof Error?error.message:'The report could not be read.')+(report?' Your previous report is still shown.':'');}
+function openReport(text: string) {
+ if (text.length > maxReportBytes || new TextEncoder().encode(text).byteLength > maxReportBytes) {
+  throw Error('Use a Get Ready progress report under 16 KB.');
+ }
+ const selected = validateReadinessReport(JSON.parse(text));
+ report = selected;
+ refresh();
+ message.textContent = 'Report opened on this device. No setup action was run.';
+ if (remember.checked) {
+  try {
+   localStorage.setItem(savedReportKey, JSON.stringify(selected));
+   message.textContent += ' Remembered for your next visit.';
+  } catch {
+   remember.checked = false;
+   message.textContent += ' This browser could not remember it; the report remains open here.';
+  }
+ }
+}
+
+function showOpenError(error: unknown) {
+ const detail = error instanceof SyntaxError ? 'This is not a JSON progress report. Ask your agent for the redacted export.'
+  : error instanceof Error ? error.message : 'The report could not be read.';
+ message.textContent = detail + (report ? ' Your previous report is still shown.' : '');
+}
+
+fileInput.addEventListener('change', async () => {
+ const attempt = ++generation;
+ const file = fileInput.files?.[0];
+ fileInput.value = '';
+ if (!file) return;
+ try {
+  if (file.size > maxReportBytes) throw Error('Use a Get Ready progress report under 16 KB.');
+  const text = await file.text();
+  if (attempt === generation) openReport(text);
+ } catch (error) {
+  if (attempt === generation) showOpenError(error);
+ }
 });
-container.querySelector('[data-clear-progress]')!.addEventListener('click',()=>{generation++;report=null;remember.checked=false;fileInput.value='';announceReadyReport(null);refresh();try{localStorage.removeItem(savedReportKey);message.textContent='Report cleared from this page and device.';}catch{message.textContent='Report cleared from this page. Browser storage could not be changed; an older saved report may return on another visit. Check this browser’s storage settings.';}});
+
+paste.querySelector('[data-open-progress-paste]')!.addEventListener('click', () => {
+ generation++;
+ try {
+  if (pasted.value.length > maxReportBytes + 32) throw Error('Use a Get Ready progress report under 16 KB.');
+  const text = pasted.value.trim();
+  const fenced = text.match(/^\x60{3}(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n\x60{3}$/i);
+  openReport(fenced?.[1] ?? text);
+  pasted.value = '';
+  paste.open = false;
+  paste.querySelector('summary')?.focus();
+ } catch (error) {
+  showOpenError(error);
+ }
+});
+container.querySelector('[data-clear-progress]')!.addEventListener('click',()=>{generation++;report=null;remember.checked=false;fileInput.value='';pasted.value='';announceReadyReport(null);refresh();try{localStorage.removeItem(savedReportKey);message.textContent='Report cleared from this page and device.';}catch{message.textContent='Report cleared from this page. Browser storage could not be changed; an older saved report may return on another visit. Check this browser’s storage settings.';}});
 remember.addEventListener('change',()=>{try{if(remember.checked&&report){localStorage.setItem(savedReportKey,JSON.stringify(report));message.textContent='Redacted report saved on this device. It still expires and grants no permissions.';}else{localStorage.removeItem(savedReportKey);message.textContent=remember.checked?'Your next report will be remembered on this device.':'Saved report removed; the open report stays on this page.';}}catch{remember.checked=false;message.textContent='The browser could not change its saved report. Check storage permissions; this page still works without remembering it.';}});
 try{const saved=savedReadyReport();if(saved){report=saved;remember.checked=true;refresh();message.textContent='Redacted report restored from this device. Its freshness is rechecked.';}}catch{message.textContent='The saved report could not be read and has not been changed. Open a current redacted export to replace it.';}
 remember.disabled=false;
 window.addEventListener('pageshow',()=>{if(report)refresh();});
 
 fileInput.disabled=false;
+paste.hidden=false;
