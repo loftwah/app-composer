@@ -269,7 +269,34 @@ const animateExample: ShareExample = {
   ],
 };
 
-export const shareExamples = [animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop, creatorHubExample];
+const raceCover = {
+  src: '/articles/tool-call-race/cover.jpg', width: 1200, height: 630,
+  alt: 'One call, two reads. The manifest branches to the QA and programmer files.',
+};
+const toolCallRace: ShareExample = {
+  id: 'tool-call-race',
+  title: 'Tool Call Race',
+  description: 'Replay a coding agent’s four attempts to find two answers in the public role catalogue.',
+  href: '/demo/examples/tool-call-race',
+  lead: raceCover,
+  items: [
+    {
+      title: 'Run the two traces side by side',
+      image: raceCover, href: '/benchmarks/tool-call-race', action: 'Open the replay',
+      description: 'Follow each recorded tool call, page read and model step. The fastest run finished in 20.95 seconds.',
+      source: { href: '/articles/one-call-many-reads', label: 'Read the experiment', note: 'The raw answer from that run failed a plain JSON parse.' },
+    },
+    {
+      title: 'Take the link cover',
+      image: { src: '/articles/tool-call-race/directions.webp', width: 1110, height: 233, alt: 'Three cover studies: a speedway poster, a read log and the selected branching map.' },
+      href: raceCover.src, action: 'Download the cover', download: true,
+      description: 'The selected map shows the two documents read inside a single execute call.',
+      source: { href: 'https://github.com/loftwah/app-composer/tree/main/.artwork/tool-call-race', label: 'Cover sources and comparison', note: 'Three original compositions compared at feed size. The map led both orderings in the Clef review.' },
+    },
+  ],
+};
+
+export const shareExamples = [toolCallRace, animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop, creatorHubExample];
 
 
 // Old pages and their tool names still open the same public examples.

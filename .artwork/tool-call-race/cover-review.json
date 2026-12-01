@@ -1,0 +1,110 @@
+{
+  "model": "@cf/cloudflare/clef-flash",
+  "evaluated": "2026-12-01T09:47:41.215Z",
+  "results": [
+    {
+      "state": {
+        "audience": "Developers seeing a 360px feed card for a measured, read-only tool orchestration experiment",
+        "imageOrder": [
+          "speedway",
+          "read log",
+          "catalogue map"
+        ],
+        "evidence": "The manifest identifies QA and programmer. The first native run read both in its second execute call. A first direct run also opened architect.md."
+      },
+      "questions": {
+        "cover": {
+          "type": "choice",
+          "instructions": "Select the cover which most clearly shows a newcomer what happened in the experiment while remaining legible at thumbnail size. Evaluate the actual images. Choose tie if ambiguous.",
+          "criteria": {
+            "speedway": "Orange speedway poster",
+            "log": "Dark read log with timings",
+            "map": "Violet branching catalogue map",
+            "tie": "No clear winner"
+          }
+        }
+      },
+      "imageHashes": [
+        "6e68397c1a642e80826fb3573f8cabf580317c14958cecceff81ea90338cd011",
+        "1d7b8ee9a8077a2e63619ecb1e89069e427eefd4efb19e72a5c29a691b948423",
+        "cb8fc8cc039b16736acc243dfd4e5da96d52aa21ef0586d856475b8fe78811ee"
+      ],
+      "answers": {
+        "cover": {
+          "type": "choice",
+          "choice": "map",
+          "probabilities": {
+            "speedway": 0.1255,
+            "log": 0.124,
+            "map": 0.7135,
+            "tie": 0.037
+          },
+          "confidence": 0.3888
+        }
+      }
+    },
+    {
+      "state": {
+        "audience": "Developers seeing a 360px feed card for a measured, read-only tool orchestration experiment",
+        "imageOrder": [
+          "catalogue map",
+          "read log",
+          "speedway"
+        ],
+        "evidence": "The manifest identifies QA and programmer. The first native run read both in its second execute call. A first direct run also opened architect.md."
+      },
+      "questions": {
+        "cover": {
+          "type": "choice",
+          "instructions": "Select the cover which most clearly shows a newcomer what happened in the experiment while remaining legible at thumbnail size. Evaluate the actual images. Choose tie if ambiguous.",
+          "criteria": {
+            "speedway": "Orange speedway poster",
+            "log": "Dark read log with timings",
+            "map": "Violet branching catalogue map",
+            "tie": "No clear winner"
+          }
+        }
+      },
+      "imageHashes": [
+        "cb8fc8cc039b16736acc243dfd4e5da96d52aa21ef0586d856475b8fe78811ee",
+        "1d7b8ee9a8077a2e63619ecb1e89069e427eefd4efb19e72a5c29a691b948423",
+        "6e68397c1a642e80826fb3573f8cabf580317c14958cecceff81ea90338cd011"
+      ],
+      "answers": {
+        "cover": {
+          "type": "choice",
+          "choice": "map",
+          "probabilities": {
+            "speedway": 0.0441,
+            "log": 0.0475,
+            "map": 0.8744,
+            "tie": 0.034
+          },
+          "confidence": 0.6932
+        }
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "inputHash": "63c02aeab734ec3477407c2bfc4deede3b8ed5b1e104d4ff542f2269e0e70769",
+      "questions": 1,
+      "usage": {
+        "input_tokens": 474,
+        "output_tokens": 0
+      }
+    },
+    {
+      "inputHash": "fc8aab1c70f2d122d41f823ccf06e55488c73659190abe789926dfa98770d932",
+      "questions": 1,
+      "usage": {
+        "input_tokens": 474,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 948,
+    "requests": 2
+  }
+}
