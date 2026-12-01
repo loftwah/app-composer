@@ -18,7 +18,8 @@ const save = z.strictObject({
 });
 const remove = z.strictObject({ ...key, action: z.literal("remove") });
 const quick = z.strictObject({ ...key, action: z.literal("quick-like"), liked: z.boolean() });
-const mutation = z.discriminatedUnion("action", [save, remove, quick]);
+const filmVote = z.strictObject({ ...key, action: z.literal("film-vote"), vote: z.enum(["up", "down"]) });
+const mutation = z.discriminatedUnion("action", [save, remove, quick, filmVote]);
 const maxBody = 8192;
 
 async function readMutation(request: Request) {
@@ -124,6 +125,8 @@ export async function handleShareFeedback(request: Request, actorId: string | un
       // be public and match the exact revision the visitor opened.
       if (shareFilms.some((item) => item.id === input.assetId))
         return reply({ error: "That film version changed. Reload to review the current cut." }, 409);
+      if (input.action === "film-vote")
+        return reply({ error: "That film version changed. Reload to review the current cut." }, 409);
       const result = await resolveArtwork(input.assetId);
       if (result.status === 503) return reply({ error: "Artwork is temporarily unavailable." }, 503);
       if (result.status !== 200 || await artworkRevision(result.artwork) !== input.revision)
@@ -147,14 +150,20 @@ export async function handleShareFeedback(request: Request, actorId: string | un
       return reply({ liked: input.liked });
     }
     const suggested: readonly string[] = (film ? filmFeedbackReasons : artworkReasons)[input.vote];
-    if (input.reasons.some((reason) => !suggested.includes(reason)))
+    const reasons = input.action === "save" ? input.reasons : [];
+    const note = input.action === "save" ? input.note : "";
+    if (reasons.some((reason) => !suggested.includes(reason)))
       return reply({ error: "Choose reasons from the suggestions or add a note." }, 400);
+    // An inline vote changes the reaction. A detailed save explicitly replaces the note.
+    const updateDetails = input.action === "film-vote"
+      ? "reasons=CASE WHEN composer_share_feedback.vote=excluded.vote THEN composer_share_feedback.reasons ELSE '[]' END"
+      : "reasons=excluded.reasons,note=excluded.note";
     const row = await db.prepare(`INSERT INTO composer_share_feedback
       (actor_id,asset_id,asset_revision,asset_title,asset_url,vote,reasons,note)
       VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(actor_id,asset_id,asset_revision) DO UPDATE SET
-      vote=excluded.vote,reasons=excluded.reasons,note=excluded.note,quick_like=composer_share_feedback.quick_like,quick_only=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+      vote=excluded.vote,${updateDetails},quick_like=composer_share_feedback.quick_like,quick_only=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       RETURNING ${fields}`)
-      .bind(actorId, input.assetId, input.revision, asset.title, asset.href, input.vote, JSON.stringify([...new Set(input.reasons)]), input.note)
+      .bind(actorId, input.assetId, input.revision, asset.title, asset.href, input.vote, JSON.stringify([...new Set(reasons)]), note)
       .first<StoredFeedback>();
     if (!row) throw Error("Save did not return a row");
     return reply({ item: decode(row) });

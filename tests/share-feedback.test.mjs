@@ -32,6 +32,14 @@ test("film feedback is private, optionally reasoned, editable and scoped to the 
     const {item} = await receipt.json();
     assert.deepEqual([item.revision, item.note, item.reasons], [first.revision, save.note, save.reasons]);
     assert.equal(Object.hasOwn(item, "actorId"), false);
+    const vote = {action:"film-vote", assetId:first.id, revision:first.revision, vote:"up"};
+    assert.equal((await call(vote, "")).status, 401);
+    assert.equal((await call({...vote, revision:"a".repeat(64)})).status, 409);
+    assert.equal((await call({...vote, note:"Do not replace the saved note."})).status, 400);
+    const repeated = (await (await call({...vote,vote:"down"})).json()).item;
+    assert.deepEqual([repeated.vote, repeated.note, repeated.reasons], ["down", save.note, save.reasons]);
+    const changed = (await (await call(vote)).json()).item;
+    assert.deepEqual([changed.vote, changed.note, changed.reasons], ["up", save.note, []]);
     const revised = await call({...save, vote:"up", reasons:[], note:""});
     assert.equal((await revised.json()).item.vote, "up");
     await call({...save, assetId:second.id, revision:second.revision});

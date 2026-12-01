@@ -1,9 +1,9 @@
 ---
-interface Props { assetId?: string }
-const { assetId } = Astro.props;
+interface Props { film?: { id: string; revision: string } }
+const { film } = Astro.props;
 ---
 
-<section class="film-feedback" aria-labelledby="my-feedback" data-feedback-asset-id={assetId}>
+<section class="film-feedback" aria-labelledby="my-feedback" data-feedback-asset-id={film?.id} data-feedback-asset-revision={film?.revision}>
   <h3 id="my-feedback">Your film feedback</h3>
   <p>Your votes and notes are private. Copy a saved review to bring it into a conversation with your agent.</p>
   <p data-feedback-status role="status">Loading your feedback…</p>
@@ -89,7 +89,10 @@ const { assetId } = Astro.props;
     const remove = form.querySelector<HTMLButtonElement>("[data-feedback-remove]")!;
     const close = form.querySelector<HTMLButtonElement>("[data-feedback-close]")!;
     const save = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
-    const assetId = section.dataset.feedbackAssetId;
+    const { feedbackAssetId: assetScope, feedbackAssetRevision: revisionScope } = section.dataset;
+    const scope = assetScope && revisionScope
+      ? new URLSearchParams({ assetId: assetScope, revision: revisionScope })
+      : undefined;
     let items: ShareFeedback[] = [];
     let signedOut = false;
     let selected: {assetId:string;revision:string;vote:"up"|"down"} | undefined;
@@ -105,7 +108,8 @@ const { assetId } = Astro.props;
     }
 
     async function feedbackRequest(payload?: object) {
-      const response = await fetch("/api/share-feedback", payload ? {
+      const endpoint = !payload && scope ? "/api/share-feedback?" + scope : "/api/share-feedback";
+      const response = await fetch(endpoint, payload ? {
         method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
       } : undefined);
       const result = await response.json();
@@ -135,6 +139,10 @@ const { assetId } = Astro.props;
       }
     }
 
+    function feedbackFor(group: HTMLElement) {
+      return items.find((item) => item.assetId === group.dataset.feedbackFilm && item.revision === group.dataset.feedbackRevision);
+    }
+
     function render(message?: string) {
       status.textContent = message ?? (items.length ? "" : "Choose a thumb on a film to leave feedback.");
       list.hidden = !items.length;
@@ -160,7 +168,10 @@ const { assetId } = Astro.props;
         return row;
       }));
       for (const group of groups) {
-        const current = items.find((item) => item.assetId === group.dataset.feedbackFilm && item.revision === group.dataset.feedbackRevision);
+        const current = feedbackFor(group);
+        const details = group.querySelector<HTMLButtonElement>("[data-film-details]")!;
+        details.hidden = !current;
+        details.textContent = current?.note || current?.reasons.length ? "Edit details" : "Add details";
         for (const button of group.querySelectorAll<HTMLButtonElement>("button[data-film-vote]")) {
           button.disabled = false;
           button.setAttribute("aria-pressed", String(current?.vote === button.dataset.filmVote));
@@ -173,7 +184,7 @@ const { assetId } = Astro.props;
       status.textContent = "Loading your feedback…";
       try {
         const result = await feedbackRequest();
-        items = (result.items as ShareFeedback[]).filter((item) => !assetId || item.assetId === assetId);
+        items = scope ? (result.item ? [result.item] : []) : result.items;
         signedOut = false;
         render();
       } catch (error) {
@@ -208,42 +219,37 @@ const { assetId } = Astro.props;
     }
 
     async function quickVote(group: HTMLElement, button: HTMLButtonElement, vote: "up" | "down", filmStatus: HTMLElement) {
-      const {feedbackFilm:assetId, feedbackRevision:revision, feedbackTitle:title} = group.dataset;
-      if (!assetId || !revision || !title) return;
+      const {feedbackFilm:assetId, feedbackRevision:revision} = group.dataset;
+      if (!assetId || !revision) return;
       const key = assetId + ":" + revision;
       if (pending.has(key)) return;
       const removing = button.getAttribute("aria-pressed") === "true";
       pending.add(key);
-      button.disabled = true;
+      const details = group.querySelector<HTMLButtonElement>("[data-film-details]")!;
+      button.disabled = details.disabled = true;
       filmStatus.textContent = "";
       try {
         const result = await feedbackRequest(removing
           ? {action: "remove", assetId, revision}
-          : {action: "save", assetId, revision, vote, reasons: [], note: ""});
+          : {action: "film-vote", assetId, revision, vote});
         items = items.filter((item) => item.assetId !== assetId || item.revision !== revision);
         if (result.item) items.unshift(result.item);
         render();
-        if (removing) {
-          filmStatus.textContent = "Removed your film feedback.";
-        } else {
-          const detail = document.createElement("button");
-          detail.type = "button";
-          detail.className = "secondary";
-          detail.textContent = "Add detail";
-          detail.setAttribute("aria-haspopup", "dialog");
-          detail.addEventListener("click", () => openDialog(assetId, revision, vote, title));
-          filmStatus.replaceChildren(`Saved — thumbs ${vote}. `, detail);
-        }
+        filmStatus.textContent = removing ? "Removed your film feedback." : `Saved thumbs ${vote}.`;
       } catch (error) {
         const failure = removing ? "Could not remove your film feedback." : "Could not save your film feedback.";
         filmStatus.textContent = error instanceof Error && error.message ? error.message : failure;
       } finally {
         pending.delete(key);
-        button.disabled = false;
+        button.disabled = details.disabled = false;
       }
     }
 
     for (const group of groups) {
+      group.querySelector("[data-film-details]")!.addEventListener("click", () => {
+        const item = feedbackFor(group);
+        if (item) openDialog(item.assetId, item.revision, item.vote, item.title);
+      });
       for (const button of group.querySelectorAll<HTMLButtonElement>("button[data-film-vote]")) {
         button.addEventListener("click", () => {
           const {feedbackFilm:assetId, feedbackRevision:revision} = group.dataset;
