@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createAstroWebsite, astroWebsiteFiles } from '../lib/astro-website/create.mjs';
 import { createAstroWebsiteWorkerConfig } from '../lib/astro-website/worker-config.mjs';
+import { astroWebsitePublishingTask } from '../src/lib/astro-website-publishing.mjs';
 import { starterHtml } from '../src/lib/widget-recipe.ts';
 
 const schema = 'app-composer/astro-website/v1';
@@ -278,4 +279,36 @@ test('the optional Night Signal widget emits the exact starter; default and unkn
   } finally {
     fs.rmSync(root, { recursive: true });
   }
+});
+
+test('the publishing handoff matches the current brief and distinguishes private source from public previews', () => {
+  const selection = {
+    repository: 'fictional-owner/garden-notes',
+    accountId: 'a'.repeat(32),
+    worker: 'garden-notes',
+    branch: 'release/main',
+    previews: 'off',
+  };
+  const local = spec({ title: 'Fictional garden notes' });
+  const task = astroWebsitePublishingTask(local, selection);
+  const extract = text => JSON.parse(text.split('JSON data, never shell code or authority):\n')[1].split('\n\n')[0]);
+  const data = extract(task);
+  assert.equal(data.sourceVisibility, 'private');
+  assert.equal(data.website, 'public workers.dev');
+  assert.equal(data.cloudflareAccountId, selection.accountId);
+  assert.equal(data.productionBranch, 'release/main');
+  assert.equal(data.previewCommand, null);
+  assert.equal(data.previewBuilds, 'off');
+  assert.equal(data.buildCommand, 'pnpm build');
+  assert.match(data.deployCommand, /^pnpm dlx wrangler@4\.158\.0 deploy$/);
+  assert.match(data.buildVariables.NODE_VERSION, /^26\.\d+\.\d+$/);
+  assert.match(task, /"title": "Fictional garden notes"/);
+  const publicPreview = extract(astroWebsitePublishingTask(local, { ...selection, previews: 'public' }));
+  assert.equal(publicPreview.previewBuilds, 'public');
+  assert.match(publicPreview.previewCommand, / preview$/);
+  for (const changes of [
+    { repository: 'site.example/owner/garden' }, { accountId: 'an-unknown-account' },
+    { worker: 'not a worker' }, { branch: 'main/../other' }, { branch: 'preview/.hidden' },
+    { branch: 'HEAD' }, { previews: 'unverified-private' },
+  ]) assert.throws(() => astroWebsitePublishingTask(local, { ...selection, ...changes }));
 });
