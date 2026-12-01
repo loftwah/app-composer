@@ -18,11 +18,21 @@ const initHref = '/init' + handoffQuery(undefined, selectedAgent);
   <label>Open a saved configuration<input id="paperwork-file" type="file" accept="application/json,.json" disabled /></label>
   <label>Title<input name="title" value="Paperwork" required maxlength="80"/></label><label>Introduction<textarea name="intro" maxlength="240">Fill the fields. Write on the page. Add your signature.</textarea></label><label>Starting theme<select name="theme"><option value="midnight">Dark</option><option value="daylight">Light</option></select></label><div class="actions"><button type="submit">Download configuration</button><button type="button" class="secondary" id="paperwork-copy">Copy creation request</button></div><p id="paperwork-status" role="status" aria-live="polite"></p></form>
 <section class="section"><h2>Reproduce the app.</h2><p>Give the configuration to {selectedAgent === 'any' ? 'your agent' : <strong>{handoffAgents[selectedAgent].label}</strong>} in an authorised workspace. The existing Init command copies the exact reviewed source into a new directory and applies these three settings. It preserves existing projects and performs no install or deployment.</p><pre><code>{`git clone https://github.com/loftwah/app-composer-paperwork.git
-cd app-composer-paperwork
-git checkout ${source.commit}
-# From the App Composer checkout:
+git -C app-composer-paperwork checkout --detach ${source.commit}
+# Run in the App Composer checkout, using your own absolute paths:
 pnpm init:paperwork --source /absolute/app-composer-paperwork \\
-  --destination /absolute/new-paperwork --config /absolute/paperwork.json`}</code></pre><p>In the new project: <code>pnpm install --frozen-lockfile</code>, <code>pnpm check</code>, <code>pnpm build</code>, then review its own target and release guard. The generated Cloudflare target is deliberately unconfigured. The reference target belongs to this reference instance; a reproduced project needs its own reviewed target before deployment.</p><p>Configuration contains interface text and theme only. PDFs and signatures never enter Composer, a specification or a database.</p><a href={source.repository+'/tree/'+source.commit}>Inspect the exact source</a></section>
+  --destination /absolute/new-paperwork --config /absolute/paperwork.json`}</code></pre>
+<h3>Save your first local revision</h3>
+<p>Open the newly generated folder and initialise its own Git repository. Review the staged files before committing. The browser checks and built app use this commit to identify the version you tested.</p>
+<pre><code>{`cd /absolute/new-paperwork
+git init -b main
+git add .
+git diff --cached --stat
+git commit -m "Prepare my Paperwork app"
+pnpm install --frozen-lockfile
+pnpm check
+pnpm build`}</code></pre>
+<p>For a later wording or theme change, edit <code>public/paperwork.json</code> in the same project, commit the change and rebuild. The prepared copy stays local. Its bundled <code>pnpm deploy</code> guard accepts only the original Paperwork service. Publishing your copy needs a separately reviewed release path for your own repository and Cloudflare target.</p><p>Configuration contains interface text and theme only. PDFs and signatures never enter Composer, a specification or a database.</p><a href={source.repository+'/tree/'+source.commit}>Inspect the exact source</a></section>
 <script src="../../lib/paperwork-client.ts"></script>
 </Base>
 <style>h1,h2{overflow-wrap:break-word}#paperwork-config{max-width:680px}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{margin-block:16px}</style>
