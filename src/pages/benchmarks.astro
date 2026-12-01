@@ -124,7 +124,7 @@ const icon: Record<string, typeof CheckCircle2> = {pass: CheckCircle2, fail: XCi
    <p class="small">{emdashRehearsal.scope} · {emdashRehearsal.date}</p>
    <p>An owner saved a workshop draft in native EmDash. A signed-out reader saw it only after publication. An unpublished edit stayed private, then a second publication updated the same address and hid the meeting link when the workshop moved in person.</p>
    <p>The revised entry survived a local restart. The site stayed in staging and a missing entry returned HTTP {emdashRehearsal.checks.missingEntryStatus}.</p>
-   <p><a href="/init/content">Open the content model editor</a> · <a href="/benchmarks/emdash-starter/model.json" download>Download the exact model</a> · <a href="/benchmarks/emdash-starter/result.json">View the result</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md#rehearse-native-emdash-editing-locally">Repeat the rehearsal</a></p>
+   <p><a href={emdashRehearsal.readerPresentation.screenshot}>See the local workshop screenshot</a> · <a href="/init/content">Open the content model editor</a> · <a href="/benchmarks/emdash-starter/model.json" download>Download the exact model</a> · <a href="/benchmarks/emdash-starter/result.json">View the result</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md#rehearse-native-emdash-editing-locally">Repeat the rehearsal</a></p>
   </article>
   <ul class="bench-cf-grid" aria-label="Cloudflare creator journeys">
    {cloudflareCampaign.cases.map((journey) => (

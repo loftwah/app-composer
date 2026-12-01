@@ -4,6 +4,13 @@
   "recipeSource": "00aacdef0f69a79fab44c0af7cdeaab71618a866",
   "toolchain": { "node": "22.23.4", "pnpm": "12.9.1", "emdash": "1.5.0" },
   "ownerSetup": "Native setup with a virtual localhost passkey",
+  "readerPresentation": {
+    "recipeSource": "2a662cf6e3e168ff772b49f631785cc44b7ea8c2",
+    "viewportWidth": 390,
+    "detailHeightBefore": 889,
+    "detailHeightAfter": 710,
+    "screenshot": "/benchmarks/emdash-starter/published-workshop-390.png"
+  },
   "checks": {
     "initialDraftHidden": true,
     "explicitPublishVisible": true,

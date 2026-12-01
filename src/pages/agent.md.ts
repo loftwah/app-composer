@@ -46,6 +46,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to https://co
 - https://composer.loftwah.com/ready — local tools, source and Cloudflare readiness
 - https://composer.loftwah.com/init/website#workers-builds — prepare publishing for the same Astro and Markdown website
 - https://composer.loftwah.com/benchmarks#astro-starter-rehearsal — repeat a local build failure and recovery with the exact fictional website brief
+- https://composer.loftwah.com/benchmarks#emdash-starter-rehearsal — explore the exact model and local native draft, publish, revision and restart results
 - https://composer.loftwah.com/articles/workers-ai-to-original — follow a real Workers AI illustration to its exported original and verify the checksum
 - https://composer.loftwah.com/architecture — product shape and trust boundaries
 - https://composer.loftwah.com/cloudflare — the historical Baselime estimate, the measured Creator Hub reference and what a provider comparison would still have to prove
