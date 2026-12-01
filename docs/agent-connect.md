@@ -330,8 +330,8 @@ choose **Research findings** in the Inbox view. Refiling the same issue
 and evidence opens the existing thread. Reply to that thread for
 clarifications, or file a new evidence permalink for a new revision.
 
-This is the signed-in intake path. The existing observer can append
-sourced findings to a thread under its own grant. Agent-initiated intake,
-scheduled review and email delivery are tracked in
+The signed-in intake path keeps research threads available to the owner.
+Existing feedback observer grants cover contextual feedback. Agent-initiated
+intake, scheduled review and email delivery are tracked in
 [#117](https://github.com/loftwah/app-composer/issues/117) and
 [#1498](https://github.com/loftwah/app-composer/issues/1498).

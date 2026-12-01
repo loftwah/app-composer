@@ -52,12 +52,16 @@ export async function readThread(db: D1Database, owner: string, id: string) {
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
 
-export async function listThreads(db: D1Database, owner: string, key = "", query = "", kind = "") {
+export async function listThreads(db: D1Database, owner: string, key = "", query = "", view: "research" | "feedback" | "" = "") {
   const { results } = await db.prepare(`SELECT first.thread_id AS id
     FROM composer_owner_feedback first
     WHERE first.owner_id=? AND first.revision=1
       AND (?='' OR json_extract(first.context, '$.key')=?)
-      AND (?='' OR first.kind=?)
+      AND CASE ?
+        WHEN 'research' THEN first.kind='research'
+        WHEN 'feedback' THEN first.kind<>'research'
+        ELSE 1
+      END
       AND (?='' OR instr(lower(first.context), lower(?)) > 0 OR EXISTS (
         SELECT 1 FROM composer_owner_feedback message
         WHERE message.owner_id=first.owner_id AND message.thread_id=first.thread_id
@@ -65,7 +69,7 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
       ))
     ORDER BY (SELECT MAX(created_at) FROM composer_owner_feedback latest
       WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id) DESC, first.thread_id
-    LIMIT 25`).bind(owner, key, key, kind, kind, query, query, query).all<{ id: string }>();
+    LIMIT 25`).bind(owner, key, key, view, query, query, query).all<{ id: string }>();
   const threads = await Promise.all(results.map(({ id }) => readThread(db, owner, id)));
   return threads.flatMap((thread) => thread ? [thread] : []);
 }

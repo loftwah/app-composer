@@ -39,16 +39,16 @@ export async function resolveFeedbackObserver(db: D1Database, owner: string, aut
 }
 
 export async function readObserverThreads(db: D1Database, owner: string, input: z.infer<typeof readFeedbackEvidence>) {
-  if (!input.threadId) return { threads: await listThreads(db, owner, input.targetKey) };
+  if (!input.threadId) return { threads: await listThreads(db, owner, input.targetKey, "", "feedback") };
   const thread = await readThread(db, owner, input.threadId);
-  if (!thread) throw new FeedbackError("Feedback thread unavailable.", 404);
+  if (!thread || thread.context.target.type === "research") throw new FeedbackError("Feedback thread unavailable.", 404);
   return { thread };
 }
 
 export async function addObserverFinding(db: D1Database, owner: string, grant: { id: string; name: string },
   input: z.infer<typeof postFeedbackFinding>) {
   const thread = await readThread(db, owner, input.threadId);
-  if (!thread) throw new FeedbackError("Feedback thread unavailable.", 404);
+  if (!thread || thread.context.target.type === "research") throw new FeedbackError("Feedback thread unavailable.", 404);
   if (!thread.events.some(({ id }) => id === input.requestId)) {
     if (thread.events.at(-1)?.revision !== input.revision)
       throw new FeedbackError("The thread changed. Reload it before adding your finding.", 409);

@@ -7,7 +7,7 @@ import { feedbackMutation, researchFinding } from "../src/lib/owner-feedback-con
 import { appendFeedback, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
-  readFeedbackEvidence, resolveFeedbackObserver,
+  readFeedbackEvidence, readObserverThreads, resolveFeedbackObserver,
 } from "../src/lib/owner-feedback-observer.ts";
 
 function fixture(t) {
@@ -162,6 +162,14 @@ test("research intake deduplicates by evidence, retains Decision provenance and 
   assert.equal((await listThreads(db, "admin", "", "issues/1504", "research")).length, 1);
   assert.equal((await listThreads(db, "admin", "", "", "research")).length, 1);
   assert.equal(await readThread(db, "other-admin", first.id), null);
+  const scope = { workspace: "app-composer" };
+  assert.deepEqual((await readObserverThreads(db, "admin", scope)).threads.map(({ id }) => id),
+    [input.requestId]);
+  await assert.rejects(readObserverThreads(db, "admin", { ...scope, threadId: first.id }), { status: 404 });
+  await assert.rejects(addObserverFinding(db, "admin", { id: "grant", name: "Observer" }, {
+    ...scope, threadId: first.id, revision: 1, requestId: crypto.randomUUID(),
+    kind: "finding", note: "Update", evidence: [finding.report],
+  }), { status: 404 });
   await assert.rejects(persist({ ...concurrent, note: "A changed recommendation" }), { status: 409 });
   assert.equal(researchFinding.safeParse({ ...finding, report: "https://user:pass@example.org/report" }).success, false);
   assert.equal(researchFinding.safeParse({ ...finding, issue: "https://example.org/issues/1504" }).success, false);
