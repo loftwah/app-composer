@@ -30,6 +30,8 @@ use the authorised voice and look, keep the intended background and export
 speech-only A-roll. Retain the isolated narration. Use the actual speech
 as the edit clock and keep one active narration track. Align captions to the
 read, check names and casing, and preserve natural speech and lip sync.
+Keep connected questions and lists intact, and review the rendered opening
+at normal speed for natural cadence before release.
 Let the presenter orient the viewer and land the takeaway. Give technical
 details and visible interactions the space they need at normal speed.
 
