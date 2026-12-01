@@ -2,9 +2,9 @@
 layout: ../../layouts/Article.astro
 title: "What happens between tinnitus appointments?"
 description: "A field note on hearing care, useful questions and the limits of self-service. Includes a silent App Composer demonstration built entirely from fictional examples."
-cover: "/campaign/tinnitus-lab-20261201/og-20261201.jpg"
-coverAlt: "Tinnitus Lab. Between appointments. Fine orange and sage signal lines on pine green, with the App Composer mark and composer.loftwah.com."
-coverCaption: "Tinnitus Lab launch artwork. The signal drawing is abstract."
+cover: "/campaign/tinnitus-lab-20261201/ai-roadmap-og-20261201.jpg"
+coverAlt: "Tinnitus Lab. What could AI do between appointments? Cream lettering on navy beside an open notebook and orange pencil in late-afternoon light. App Composer. composer.loftwah.com."
+coverCaption: "Editorial artwork for Tinnitus Lab. The notebook scene was generated with ImageGen."
 published: "2026-12-01"
 ownerFeedback: false
 ---
@@ -54,10 +54,16 @@ For sudden hearing loss in Australia, go to your local emergency department. If 
 
 The costs of real workflows depend on eligibility, hardware, clinician time, pricing and ongoing support. Those costs, Australian register status of individual products, and comparable completion rates have yet to be verified. The workbench makes zero model calls. We have no measured estimate of clinical minutes saved, automation percentage or treatment benefit.
 
+## What we’d want AI to do
+
+Give someone a messy page of notes and return a draft they can check line by line. Explain a hearing report in everyday language, with the original chart and values still in view. If support spans several appointments, help the person recall what they agreed to try and what they still want to ask. A useful assistant would preserve uncertainty as carefully as it preserves dates and numbers.
+
+The harder ideas need different things. Referral needs a current local pathway, clinician-owned rules and a reliable way to get urgent advice even when a model fails. Hearing measurements need validated methods and the right equipment. A therapist-led programme needs qualified oversight, a safety plan and evidence for the actual intervention. The [AI roadmap](/tinnitus-lab#evidence) sets out the best case, the prerequisites and a way to test each idea.
+
 ## What to test next
 
 Start with a simple comparison. Give both groups the same fictional appointment goal. One gets a static checklist. The other uses the workbench. Check whether each note preserves uncertainty, includes a useful question and avoids diagnostic claims. Measure time, assistance, task completion and accessibility separately. Log failures in the research record with a source revision and an explanation.
 
 An agent might later help navigate approved sources. First compare it with structured cards and human review. Require traceable citations and a fixed, reviewed approach to escalation. Never pass health records into the public project or use model confidence as a clinical probability. A private descriptive case study, if consented to and reviewed, could tell us whether the tools fit one person’s routine. It could not establish that a treatment worked.
 
-[Try the fictional workbench](/tinnitus-lab#workbench) · [See the capability heat map and roadmap](/tinnitus-lab#evidence) · [Follow the public project](https://github.com/loftwah/app-composer/issues/1526).
+[Try the fictional workbench](/tinnitus-lab#workbench) · [Explore the AI roadmap](/tinnitus-lab#evidence) · [Follow the public project](https://github.com/loftwah/app-composer/issues/1526).

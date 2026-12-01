@@ -18,13 +18,14 @@ Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
 ## Tinnitus Lab · 1 December 2026
 
-A first-party public research surface in the Composer shell. Pine ink, sage
-gridlines, a pale note sheet and an orange signal line connect the project,
-the browser workbench and the launch graphics. Use the approved Composer
-mark on share artwork. The illustrated signal is abstract. The hearing
-chart has axes, ear labels, distinct marks and an exact-values table.
-The fictional example stays legible with JavaScript off, and sound is absent
-from the experience.
+A first-party public research surface in the Composer shell. Navy ink and
+blue note paper frame a quiet editorial notebook photograph. Peach marks
+the main action and written details use long, ruled rows with native
+disclosures. Each roadmapped capability gives a reason for its limit, a
+best case, prerequisites, a test and relevant sources. The lab note
+keeps the source's dark-on-paper contrast. Fictional hearing charts keep
+ear, units and access to exact values. The public workbench stays silent
+and renders a complete example with JavaScript off.
 
 ## Share discovery and feedback — 28 November 2026 AEDT
 

@@ -1,7 +1,8 @@
 ---
-import { ArrowDown, ArrowDownToLine, ArrowRight, AudioLines } from "@lucide/astro";
+import { ArrowDown, ArrowDownToLine, ArrowRight, Plus } from "@lucide/astro";
 import Base from "../layouts/Base.astro";
-import { appointmentNote, capabilities, choices, defaultScenario, frequencies, scenarios, sources, tinnitusLab } from "../lib/tinnitus-lab.mjs";
+import { appointmentNote, choices, defaultScenario, frequencies, scenarios, sources, tinnitusLab } from "../lib/tinnitus-lab.mjs";
+import { tinnitusLabRoadmap } from "../data/tinnitus-lab-roadmap";
 import "../styles/tinnitus-lab.css";
 
 export const prerender = true;
@@ -19,26 +20,83 @@ const fields = [
   <div class="tinnitus-lab">
     <header class="lab-opening">
       <div class="lab-wrap lab-hero">
-        <div>
-          <h1>Tinnitus Lab</h1>
-          <p class="lab-tagline">Between appointments.</p>
-          <p class="lab-deck">A research project about the everyday side of tinnitus. Explore what you might bring up at an appointment, and see which parts software can help with.</p>
+        <div class="lab-hero-copy">
+          <h1>Tinnitus <br />Lab<span>.</span></h1>
+          <p class="lab-tagline">Help between appointments.</p>
+          <p class="lab-deck">The appointment ends. Later, you think of the question you meant to ask. What could AI do to make the next conversation easier?</p>
           <nav class="lab-actions" aria-label="Tinnitus Lab">
-            <a class="lab-primary" href="#workbench">Try the workbench <ArrowDown size={18} aria-hidden="true" /></a>
-            <a href={tinnitusLab.article}>Read the research <ArrowRight size={17} aria-hidden="true" /></a>
+            <a class="lab-primary" href="#evidence">Explore what AI could do <ArrowDown size={18} aria-hidden="true" /></a>
+            <a href="#workbench">Try the silent demo <ArrowRight size={17} aria-hidden="true" /></a>
           </nav>
         </div>
         <figure class="lab-figure">
-          <img src="/campaign/tinnitus-lab-20261201/signal-20261201.svg" width="720" height="500" alt="" fetchpriority="high" />
-          <figcaption><AudioLines size={17} aria-hidden="true" /> Silent by design <span>Fictional examples only</span></figcaption>
+          <img src="/campaign/tinnitus-lab-20261201/appointment-notebook-20261201.webp" width="1280" height="960" alt="An open notebook and orange pencil on a kitchen table in late-afternoon light." fetchpriority="high" />
         </figure>
       </div>
     </header>
 
+    <section id="evidence" class="lab-wrap lab-section lab-evidence" aria-labelledby="evidence-title">
+      <div class="lab-evidence-lead">
+        <h2 id="evidence-title">What would we actually want AI to do?</h2>
+        <div>
+          <p>Imagine bringing one good question to an appointment, understanding the report you take home and remembering what you agreed to try. Each step is a different kind of problem.</p>
+          <p>Start with a better note and clearer answers. Then work with care teams on ways to use real records or measurements safely. The ideas below are proposals. Today’s fictional demo uses a template.</p>
+        </div>
+      </div>
+
+      <nav class="lab-index" aria-label="Explore the AI roadmap">
+        {tinnitusLabRoadmap.map((chapter) => <a href={`#${chapter.id}`}>{chapter.title} <ArrowDown size={16} aria-hidden="true" /></a>)}
+      </nav>
+
+      {tinnitusLabRoadmap.map((chapter) => (
+        <section class="lab-chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
+          <div class="lab-chapter-intro">
+            <h3 id={`${chapter.id}-title`}>{chapter.title}</h3>
+            <p>{chapter.intro}</p>
+          </div>
+          <div class="lab-chapter-entries">
+            {chapter.entries.map((entry) => (
+              <details class="lab-entry" id={entry.id} open={entry.id === "history"}>
+                <summary>
+                  <span><strong>{entry.title}</strong><span class="lab-entry-brief">{entry.brief}</span></span>
+                  <Plus size={22} aria-hidden="true" />
+                </summary>
+                <div class="lab-entry-body">
+                  <p class="lab-entry-limit"><strong>Why there’s a limit</strong> {entry.why}</p>
+                  <dl>
+                    <div><dt>Best case</dt><dd>{entry.could}</dd></div>
+                    <div><dt>What has to be true first</dt><dd>{entry.needs}</dd></div>
+                  </dl>
+                  <p class="lab-entry-test"><strong>How we’d find out</strong> {entry.test}</p>
+                  <ul class="lab-entry-sources" aria-label="Sources">
+                    {entry.evidence.map((source) => <li><a href={source.url}>{source.title}</a></li>)}
+                  </ul>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+
+    <section class="lab-try-next" aria-labelledby="next-title">
+      <div class="lab-wrap lab-section lab-next-grid">
+        <div>
+          <h2 id="next-title">One useful question is a good start.</h2>
+          <p>Before asking AI to remember a whole care journey, we’d hand it one messy note. Can it keep the detail that matters and drop the clutter? We’d put it up against a short checklist and let people and clinicians judge the result.</p>
+          <a href="#workbench">Try the version we can test today <ArrowDown size={18} aria-hidden="true" /></a>
+        </div>
+        <figure>
+          <blockquote>“I can hear people talking. It’s keeping up over dinner that wears me out.”</blockquote>
+          <figcaption>Alex’s fictional example</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="workbench" class="lab-wrap lab-section" aria-labelledby="workbench-title">
       <div class="lab-heading">
         <h2 id="workbench-title">Make an appointment note</h2>
-        <p>Start with a fictional example. See how a description, a daily-life priority and a question can fit onto one page. Changes stay in this tab.</p>
+        <p>Choose a fictional person, change what matters to them and download a sample note. The demo stays silent and uses a fixed template in this tab.</p>
       </div>
       <tinnitus-workbench>
         <div class="lab-board">
@@ -130,7 +188,7 @@ const fields = [
 
     <section class="lab-reference">
       <div class="lab-wrap lab-section lab-reading">
-        <div class="lab-heading"><h2>Questions between visits</h2><p>Evidence-linked reading and practical questions to take into a conversation with a clinician.</p></div>
+        <div class="lab-heading"><h2>Questions between visits</h2><p>A few questions you might still have when you get home.</p></div>
         <dl>
           <div><dt>Can tinnitus happen with a normal hearing report?</dt><dd>Yes. Tinnitus often accompanies hearing loss and can also occur when routine thresholds are in the expected range. <a href={sources.nice.url}>NICE guidance</a></dd></div>
           <div><dt>What if ordinary sounds feel uncomfortable?</dt><dd>Describe which situations are difficult and ask how the appointment can accommodate sound sensitivity. <a href={sources.va.url}>VA/DoD guideline</a></dd></div>
@@ -140,30 +198,17 @@ const fields = [
       </div>
     </section>
 
-    <section id="evidence" class="lab-wrap lab-section" aria-labelledby="evidence-title">
-      <div class="lab-heading"><h2 id="evidence-title">Where software fits</h2><p>This heat map ranks the fit for self-service. It records research judgements about the work involved, with evidence links alongside them.</p></div>
-      <div class="lab-matrix" role="region" aria-label="Tinnitus capability heat map" tabindex="0">
-        <table>
-          <thead><tr><th scope="col">Capability</th><th scope="col">Self-service fit</th><th scope="col">Priority</th><th scope="col">Next question</th></tr></thead>
-          <tbody>{capabilities.map((item) => (
-            <tr><th scope="row">{item.name}</th><td><span class="lab-fit" data-fit={item.fit}>{item.fit}</span></td><td>{item.decision}</td><td>{item.next} <a href={sources[item.source].url}>{item.evidence}</a></td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <div class="lab-roadmap">
-        <h3>Roadmap</h3>
-        <ol>
-          <li><strong>Live</strong><span>Public education, fictional workbench and downloadable example notes.</span></li>
-          <li><strong>Next</strong><span>Compare a static checklist with the workbench for clarity, effort and note usefulness.</span></li>
-          <li><strong>Review first</strong><span>Private records, audio, personalised referrals, agent assistance and clinical functionality.</span></li>
-        </ol>
+    <section class="lab-wrap lab-section lab-publication" aria-labelledby="publication-title">
+      <div class="lab-heading">
+        <h2 id="publication-title">Read it. Share it.</h2>
+        <p>The source-backed field note, the short silent film and new share graphics are available to read, send or download.</p>
       </div>
       <div class="lab-actions">
-        <a href={tinnitusLab.article}>Read the research notes <ArrowRight size={17} aria-hidden="true" /></a>
-        <a href="/campaign/tinnitus-lab-20261201/workbench-preview-20261201.mp4">Watch the silent walkthrough <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href={tinnitusLab.article}>Read the research <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href="/campaign/tinnitus-lab-20261201/workbench-preview-20261201.mp4">Watch the launch walkthrough <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/share?tag=tinnitus-lab">Open the share artwork <ArrowRight size={17} aria-hidden="true" /></a>
-        <a href="/campaign/tinnitus-lab-20261201/share-kit-20261201b.zip" download>Download the share kit <ArrowDownToLine size={17} aria-hidden="true" /></a>
-        <a href={tinnitusLab.issue}>Follow the project on GitHub <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href="/campaign/tinnitus-lab-20261201/ai-roadmap-share-kit-20261201.zip" download>Download the share kit <ArrowDownToLine size={17} aria-hidden="true" /></a>
+        <a href={tinnitusLab.issue}>Follow Tinnitus Lab on GitHub <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
     </section>
   </div>

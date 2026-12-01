@@ -1,5 +1,58 @@
 [
   {
+    "id": "tinnitus-lab-ai-roadmap",
+    "title": "Tinnitus Lab · What could AI do between appointments?",
+    "project": "tinnitus-lab",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "App Composer",
+    "kind": "project artwork",
+    "alt": "Tinnitus Lab. What could AI do between appointments? Cream lettering on navy beside an open notebook and orange pencil in late-afternoon light. App Composer. composer.loftwah.com.",
+    "description": "Editorial artwork for the Tinnitus Lab AI roadmap. The field guide explores eleven ideas, why they have limits and what would need to be true first.",
+    "caption": "Explore what AI could do between tinnitus appointments. Each idea comes with a best case, a prerequisite and a way to test it.",
+    "tags": [
+      "tinnitus-lab"
+    ],
+    "use": "social",
+    "stage": "project artwork",
+    "reviewedAt": "2026-12-01",
+    "projectUrl": "https://composer.loftwah.com/tinnitus-lab#evidence",
+    "sourceUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-sources-20261201.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-og-20261201.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-thumb-20261201.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-og-20261201.jpg",
+      "label": "Link card · 1200 × 630",
+      "width": 1200,
+      "height": 630,
+      "sha256": "0a33bc072e88afbd57000b3e23cd004be711aa8ff86eb6b82c144f29ff4a428a",
+      "version": "20261201-ai-roadmap"
+    },
+    "formats": [
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-square-20261201.jpg",
+        "label": "Square card",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-vertical-20261201.jpg",
+        "label": "Vertical card",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-youtube-20261201.jpg",
+        "label": "YouTube thumbnail",
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "kitUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-share-kit-20261201.zip"
+  },
+  {
     "id": "tinnitus-lab-between-appointments",
     "title": "Tinnitus Lab · Between appointments",
     "project": "tinnitus-lab",

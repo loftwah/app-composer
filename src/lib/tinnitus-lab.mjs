@@ -54,20 +54,6 @@ export function appointmentNote(scenario, observations) {
     "", `Question to discuss: ${question}`].join("\n");
 }
 
-export const capabilities = /** @type {const} */ ([
-  { name: "History & daily impact", path: "History, context, what matters to the person", decision: "Build", fit: "High", evidence: "Guideline", next: "Test note usefulness and time to prepare.", source: "nice" },
-  { name: "Referral & escalation", path: "GP, emergency care, audiology or ENT as appropriate", decision: "Link out", fit: "Limited", evidence: "Australian guidance", next: "Validate fixed referral copy with a clinician before personalised rules.", source: "healthdirect" },
-  { name: "Ear examination", path: "Otoscopy and tympanometry when indicated", decision: "Clinician", fit: "None", evidence: "Guideline", next: "Keep examination and interpretation in care.", source: "nice" },
-  { name: "Hearing tests", path: "Calibrated air/bone, speech or speech-in-noise as indicated", decision: "Clinician", fit: "None", evidence: "Guideline", next: "Compare validated screening separately. Reject browser threshold claims.", source: "who" },
-  { name: "Reading an audiogram", path: "Review a clinician’s report and confirm both ears and units", decision: "Prototype", fit: "High", evidence: "Guideline", next: "Prove label comprehension using fictional reports.", source: "nice" },
-  { name: "Sound character & comfort", path: "Describe sound and sensitivity in ordinary language", decision: "Prototype", fit: "Partial", evidence: "Guideline", next: "Study visual examples first. Defer pitch, bandwidth and audio A/B.", source: "nice" },
-  { name: "Education & counselling", path: "Explain results, agree priorities and plan a follow-up", decision: "Build", fit: "High", evidence: "Guideline", next: "Compare sourced cards with a static guide.", source: "va" },
-  { name: "CBT & ACT", path: "Qualified support for tinnitus-related distress", decision: "Research", fit: "Limited", evidence: "Guideline + trials", next: "Compare guided workflows with clinician review. Keep treatment out of the demo.", source: "trial" },
-  { name: "Sound support & devices", path: "Comfortable sound choices and hearing devices when appropriate", decision: "Defer", fit: "Limited", evidence: "Guidelines differ", next: "Review output safety and the evidence for each intended use.", source: "va" },
-  { name: "Sleep & concentration", path: "Discuss functional goals and other factors with a clinician", decision: "Build", fit: "High", evidence: "Guideline", next: "Test a goal-first note without daily symptom prompts.", source: "nice" },
-  { name: "Follow-up & outcomes", path: "Agree review intervals and suitable validated measures", decision: "Research", fit: "Partial", evidence: "Guideline", next: "Check TFI/THI licensing and avoid replacing missing values with zero.", source: "nice" },
-]);
-
 export const sources = {
   healthdirect: { title: "healthdirect · Tinnitus", url: "https://www.healthdirect.gov.au/symptoms/tinnitus" },
   hearingLoss: { title: "healthdirect · Hearing loss", url: "https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss" },
@@ -81,8 +67,8 @@ export const tinnitusLab = {
   id: "tinnitus-lab", title: "Tinnitus Lab", path: "/tinnitus-lab",
   url: "https://composer.loftwah.com/tinnitus-lab",
   issue: "https://github.com/loftwah/app-composer/issues/1526",
-  description: "Explore what happens between noticing tinnitus and talking to a clinician. Try a silent, fictional appointment-prep workbench and read the research behind it.",
+  description: "Imagine better support between tinnitus appointments. See what AI could realistically do, what it would take, and try the silent appointment-note demo.",
   article: "/articles/tinnitus-lab",
-  cover: "/campaign/tinnitus-lab-20261201/og-20261201.jpg",
-  coverAlt: "Tinnitus Lab. Between appointments. Fine orange and sage signal lines on pine green, with the App Composer mark and composer.loftwah.com.",
+  cover: "/campaign/tinnitus-lab-20261201/ai-roadmap-og-20261201.jpg",
+  coverAlt: "Tinnitus Lab. What could AI do between appointments? Cream lettering on navy beside an open notebook and orange pencil in late-afternoon light. App Composer. composer.loftwah.com.",
 };

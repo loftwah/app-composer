@@ -4,13 +4,13 @@ Public project page and silent, fictional appointment-prep workbench. Persuade i
 
 ## Direction contract
 
-THESIS: Turn an everyday difficulty into a question someone can take to an appointment.
+THESIS: Show where AI could make the work between appointments easier and what it would take to get there.
 
-OWN-WORLD: Composer typography, pine ink, sage gridlines, paper notes, orange marks. Use plotted geometry where visitors inspect a visual example.
+OWN-WORLD: Composer typography, navy ink, blue note paper and warm peach accents. Use one documentary-style notebook image to make the opening feel human.
 
-STORY: See a credible research project, choose a fictional example, read a hearing chart or see why a chart is missing, and leave with a clearly marked example note.
+STORY: Start from the question someone thinks of after an appointment. Read the best case and prerequisites for each idea, then try the working fictional note.
 
-FIRST VIEWPORT: Large project name and primary action flank an abstract signal graphic. A simple legend grounds it in a sound-free demo. The workbench begins immediately below.
+FIRST VIEWPORT: The title and two routes sit beside the notebook image. The AI roadmap leads with a question and a brief scene anyone can picture.
 
 FORM: Code-led field guide and working appointment sheet inside the existing Composer shell. seed: none (unavailable)
 

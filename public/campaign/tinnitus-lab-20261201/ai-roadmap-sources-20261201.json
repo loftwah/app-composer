@@ -1,0 +1,31 @@
+{
+  "project": "https://composer.loftwah.com/tinnitus-lab#evidence",
+  "image": "Generated editorial still life by App Composer using OpenAI ImageGen on 1 December 2026. Fictional scene, no patient record and no identifiable patient.",
+  "render": "https://github.com/loftwah/app-composer/blob/main/.artwork/tinnitus-lab/render-roadmap.mjs",
+  "files": [
+    {
+      "name": "appointment-notebook-20261201.webp",
+      "sha256": "bad9c9fae804bba00b670e8e70e09603014f8891c5ef2f54ecebcf54bd27e19f"
+    },
+    {
+      "name": "ai-roadmap-og-20261201.jpg",
+      "sha256": "0a33bc072e88afbd57000b3e23cd004be711aa8ff86eb6b82c144f29ff4a428a"
+    },
+    {
+      "name": "ai-roadmap-square-20261201.jpg",
+      "sha256": "57e5b200c75a2a02891b55923b7894e2bda222c33f0925a86520979d1fb97d07"
+    },
+    {
+      "name": "ai-roadmap-vertical-20261201.jpg",
+      "sha256": "a5de0fd16972204e3adff7d2b3c9e1619cf0865f0550554721eb2adbeb05284a"
+    },
+    {
+      "name": "ai-roadmap-youtube-20261201.jpg",
+      "sha256": "bb5feb9eb6ad06567a29ecf3d65e98685b936b7c1be104e48aad798db122c103"
+    },
+    {
+      "name": "ai-roadmap-thumb-20261201.webp",
+      "sha256": "16f61bc1de9ad8619ceaedbb1f7555af1700e74d0dd114252053521ffeeb4b6b"
+    }
+  ]
+}
