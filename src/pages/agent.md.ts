@@ -43,6 +43,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to https://co
 - https://composer.loftwah.com/roles — six bounded agent role packs
 - https://composer.loftwah.com/resources — change, incident, pipeline and hook runbooks
 - https://composer.loftwah.com/ready — local tools, source and Cloudflare readiness
+- https://composer.loftwah.com/init/website#workers-builds — prepare publishing for the same Astro and Markdown website
 - https://composer.loftwah.com/architecture — product shape and trust boundaries
 - https://composer.loftwah.com/cloudflare — the historical Baselime estimate, the measured Creator Hub reference and what a provider comparison would still have to prove
 - https://composer.loftwah.com/launcher — the maintained launcher interaction recipe with a runnable density study
