@@ -46,7 +46,7 @@
     "frames": 144,
     "seconds": 6,
     "pictureRenderSeconds": [
-      3.40,
+      3.4,
       3.22
     ],
     "decodedVideoFrameListSHA256": "d454524fb2b4782ccfa8ccc458e66959964789870392d7911f700ee1d814e5ba",
@@ -81,7 +81,7 @@
         "id": "dispatch",
         "width": 1920,
         "height": 1080,
-        "pictureRenderSeconds": 4.60,
+        "pictureRenderSeconds": 4.6,
         "bytes": 755455
       },
       {
@@ -114,5 +114,35 @@
     "one local host",
     "one example and one original brief",
     "human creative preference, broader portability and multi-engine comparison open"
-  ]
+  ],
+  "alternateEngine": {
+    "engine": "Remotion",
+    "version": "4.0.506",
+    "runtime": "same Apple Silicon Mac, Chromium 159.0.8154.6, two workers",
+    "width": 1920,
+    "height": 1080,
+    "frames": 450,
+    "fps": 30,
+    "seconds": 15,
+    "bytes": 1070084,
+    "independentPictureRenderSeconds": [
+      20.42,
+      17.82
+    ],
+    "timingIncludes": "CLI bundling, browser frames and picture encoding",
+    "decodedVideoFrameListSHA256": "ebdd0a4e9434edac5b19b0e3dc37e5f308ac4dbf16f2979bef2b1ec54bbf3a6e",
+    "identicalDecodedVideoFrames": 450,
+    "autoMuxAudio": {
+      "integratedLufs": -70,
+      "truePeak": "negative infinity",
+      "source": "renderer-generated silent AAC"
+    },
+    "explicitMuxAudio": {
+      "decodedAudioMD5": "2275f08a3fe80d233d72dde91b192812",
+      "integratedLufs": -16.1,
+      "truePeakDbfs": -2.8,
+      "inputs": "same separately encoded soundtrack in both picture files"
+    },
+    "limits": "same one brief, different authored layouts, single host"
+  }
 }

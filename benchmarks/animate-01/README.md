@@ -46,3 +46,21 @@ embedding, writing the score, authoring and final audio muxing.
 
 [Play the published film](https://composer.loftwah.com/articles/rebuild-a-tiny-film)
 · [Machine-readable measurements](../../public/benchmarks/animate-01/results.json)
+
+## Remotion comparison
+
+`source/remotion/index.tsx` is the editable alternate timeline. Use the
+[existing Remotion 4.0.506 workspace](https://github.com/loftwah/media-studio-showcase-video/tree/f77dc8bd7ea8061f393ade35cddd7e36fc7e2ee4)
+with the same captured images and font, in an owned scratch directory. Put
+`ready.png`, `hello.png`, `SpaceGrotesk.ttf` and the generated `score.wav`
+in its `public/` directory. The public evidence names the browser build used.
+
+```sh
+./node_modules/.bin/remotion render src/index.tsx ComposerFilm picture.mp4 --public-dir=public --concurrency=2 --codec=h264 --crf=14 --pixel-format=yuv420p --image-format=png
+ffmpeg -i public/score.wav -af 'loudnorm=I=-16:TP=-2:LRA=9' -c:a aac -b:a 160k -ar 48000 -t 15 score.m4a
+ffmpeg -i picture.mp4 -i score.m4a -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart remotion.mp4
+```
+
+Use the same mastered AAC for the other cuts when comparing exact decoded
+audio. The explicit stream mapping avoids retaining the silent track that
+the Remotion picture export contains.

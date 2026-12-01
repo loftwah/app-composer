@@ -34,8 +34,24 @@ Two local exports of the [pinned Animate isometric demo](https://github.com/cth9
 
 We froze one locally synthesized PCM score for the original cuts. All three finished files decoded to the same audio hash and measured −16.1 LUFS. A title-only revision changed all 150 frames of the opening beat and zero of the remaining 300 source frames. Each full 15-second picture render and encode took roughly 4.6 seconds on this Mac with two browser workers. Screen capture, score generation, authoring and final audio muxing are outside that timing. The experiment made zero paid service or inference calls.
 
+## The same brief in a second engine
+
+We rendered the same 15-second brief, source screenshots, wording, font and soundtrack in the existing Remotion 4.0.506 toolchain. Its full-width receipt puts both hashes next to one another. Dispatch remains the lead because its first shot makes the agent selection and Copy action larger.
+
+<figure>
+  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/benchmarks/animate-01/remotion.jpg" aria-label="Remotion cut of A live address">
+    <source src="/benchmarks/animate-01/remotion.mp4" type="video/mp4">
+    <track kind="captions" src="/benchmarks/animate-01/captions.vtt" srclang="en" label="English">
+  </video>
+  <figcaption><strong>Remotion comparison.</strong> The same source captures and timing in an editable React timeline.</figcaption>
+</figure>
+
+The two independent Remotion CLI runs took **20.42 and 17.82 seconds**, including their bundle and encode. All 450 decoded picture frames matched. The authored Animate exports took about 4.6 seconds. These runs compare the two builds on this Mac. Their layouts and bundling paths differ, so the timings do not establish a universal engine ranking.
+
+The first Remotion picture export contained a silent AAC stream. An automatic mux kept that stream, producing a 15-second clip that silently passed a stream-presence check. We encoded the approved score by itself and explicitly mapped it into both picture files. Their decoded audio now matches exactly at −16.1 LUFS. For repeatable audio across renderers, retain the mastered track and select it explicitly during muxing.
+
 ## Rebuild or revise the cut
 
 Use the [editable scene, capture and score sources](https://github.com/loftwah/app-composer/tree/main/benchmarks/animate-01) and the [machine-readable results](/benchmarks/animate-01/results.json). The same-timing portrait render uses its own composition. The title edit and the fixed audio can be checked independently.
 
-The result qualifies a local renderer for deterministic pictures and source-led drafts. Multi-engine comparison, repeat trials on fresh briefs and human creative review remain open. The current Mac FFmpeg lacks the text rendering filters used by Animate’s review utility, so the contact strips were extracted directly from the MP4s.
+The result qualifies a local renderer for deterministic pictures and source-led drafts. Repeat trials on fresh briefs, broader portability and human creative review remain open. The current Mac FFmpeg lacks the text rendering filters used by Animate’s review utility, so the contact strips were extracted directly from the MP4s.
