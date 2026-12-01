@@ -54,6 +54,11 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
         <button type="button" class="button" data-setup-copy><Copy size={18} aria-hidden="true" /> Copy setup guide</button>
         <button type="button" class="button secondary" data-setup-download><Download size={18} aria-hidden="true" /> Download Markdown</button>
       </div>
+      <div class="setup-import" data-setup-controls hidden>
+        <label for="setup-import">Open a saved Markdown guide</label>
+        <input id="setup-import" type="file" accept=".md,.markdown" data-setup-import aria-describedby="setup-import-help" />
+        <p class="field-help" id="setup-import-help">Opening a file replaces the preview. Download any edits you want to keep first.</p>
+      </div>
       <p class="setup-status" role="status" aria-live="polite" data-setup-status>Editable template · project details are delegated to inspection.</p>
       <button type="button" class="button secondary setup-rebuild" data-setup-rebuild hidden>Apply details to a fresh guide</button>
       <label for="setup-preview" class="preview-label">Markdown preview · edits are included in copy and download</label>
@@ -110,6 +115,10 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
   .setup-guide>p { color:var(--color-muted); font-size:.9rem; margin:12px 0 18px; }
   .setup-actions { display:flex; flex-wrap:wrap; gap:10px; }
   .setup-actions .button { font-size:.88rem; padding:11px 15px; min-height:44px; }
+  .setup-import { display:grid; gap:.35rem; margin-top:1rem; }
+  .setup-import input { min-height:44px; max-width:100%; }
+  .setup-import label { font-weight:600; }
+  .setup-import .field-help { margin:0; }
   .setup-guide .setup-status { min-height:24px; margin:12px 0 8px; color:var(--color-foreground); font-size:.84rem; }
   .setup-rebuild { margin-bottom:14px; }
   .preview-label { display:block; color:var(--color-muted); font-size:.8rem; margin-bottom:8px; }

@@ -13,7 +13,7 @@ export function initProjectSetup(): void {
   if (!form || !preview || !status || !rebuild) return;
   let edited = false;
   let storageAvailable = true;
-  let copyGeneration = 0;
+  let generation = 0;
 
   const announce = (message: string) => { status.textContent = message; };
   const readForm = () => {
@@ -33,8 +33,13 @@ export function initProjectSetup(): void {
     (form.elements.namedItem('deploy') as HTMLInputElement).checked = details.deploy;
   };
   const save = () => {
+    if (preview.value.length > maxDraftLength) {
+      storageAvailable = false;
+      announce('This guide is too long to save in this browser. Download the full guide before leaving.');
+      return;
+    }
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ version: setupGuideVersion, details: readForm(), guide: preview.value.slice(0, maxDraftLength), edited }));
+      localStorage.setItem(storageKey, JSON.stringify({ version: setupGuideVersion, details: readForm(), guide: preview.value, edited }));
       storageAvailable = true;
     } catch {
       storageAvailable = false;
@@ -64,6 +69,7 @@ export function initProjectSetup(): void {
         fillForm(draft.details);
         preview.value = draft.guide;
         edited = draft.edited === true;
+        rebuild.hidden = !edited;
         announce('Restored the guide saved in this browser. Review it against your current project before use.');
       }
     }
@@ -88,7 +94,7 @@ export function initProjectSetup(): void {
   }
   form.addEventListener('submit', (event) => event.preventDefault());
   form.addEventListener('input', () => {
-    copyGeneration += 1;
+    generation += 1;
     if (edited) {
       rebuild.hidden = false;
       save();
@@ -96,21 +102,53 @@ export function initProjectSetup(): void {
     } else regenerate();
   });
   preview.addEventListener('input', () => {
-    copyGeneration += 1;
+    generation += 1;
     edited = true;
+    rebuild.hidden = false;
     save();
     if (storageAvailable) announce('Your guide edits are saved here and included in copy and download.');
   });
-  rebuild.addEventListener('click', regenerate);
+  rebuild.addEventListener('click', () => {
+    generation += 1;
+    regenerate();
+  });
+  const importFile = workspace.querySelector<HTMLInputElement>('[data-setup-import]');
+  importFile?.addEventListener('change', async () => {
+    const file = importFile.files?.[0];
+    importFile.value = '';
+    if (!file) return;
+    const operation = ++generation;
+    if (!/\.(?:md|markdown)$/i.test(file.name) || file.size > maxDraftLength * 4) {
+      announce('Choose a Markdown file with up to 60,000 characters. Your current guide is still open.');
+      return;
+    }
+    try {
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      if (operation !== generation) return;
+      if (!text.trim() || text.length > maxDraftLength || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text)) {
+        announce('Open a non-empty Markdown guide with up to 60,000 characters. Your current guide is still open.');
+        return;
+      }
+      preview.value = text;
+      edited = true;
+      rebuild.hidden = false;
+      save();
+      if (storageAvailable) announce('Opened and saved the Markdown guide in this browser. Review it before giving it to your agent.');
+      preview.focus();
+      preview.setSelectionRange(0, 0);
+    } catch {
+      if (operation === generation) announce('This file could not be read as Markdown. Your current guide is still open.');
+    }
+  });
   workspace.querySelector('[data-setup-copy]')?.addEventListener('click', async () => {
-    const generation = ++copyGeneration;
+    const operation = ++generation;
     const text = preview.value;
     if (!text.trim()) { announce('The guide is empty. Apply your details to create a fresh guide first.'); rebuild.hidden = false; return; }
     try {
       if (!navigator.clipboard?.writeText) { manualCopy(); return; }
       await navigator.clipboard.writeText(text);
-      if (generation === copyGeneration) announce('Setup guide copied. Paste it into your coding agent.');
-    } catch { if (generation === copyGeneration) manualCopy(); }
+      if (operation === generation) announce('Setup guide copied. Paste it into your coding agent.');
+    } catch { if (operation === generation) manualCopy(); }
   });
   workspace.querySelector('[data-setup-download]')?.addEventListener('click', () => {
     if (!preview.value.trim()) { announce('The guide is empty. Apply your details to create a fresh guide first.'); rebuild.hidden = false; return; }
@@ -123,7 +161,7 @@ export function initProjectSetup(): void {
     announce('Markdown download started. It contains the same guide shown in the preview.');
   });
   workspace.querySelector('[data-setup-reset]')?.addEventListener('click', () => {
-    copyGeneration += 1;
+    generation += 1;
     fillForm(defaultSetupDetails);
     preview.value = renderProjectSetupGuide(defaultSetupDetails);
     edited = false;
