@@ -4,6 +4,8 @@
 
 ## Research and decisions
 
+Read the [AI roadmap](https://composer.loftwah.com/tinnitus-lab#evidence) for a plain-language wishlist and prerequisites for each capability.
+
 Evidence reviewed on 1 December 2026. Fit describes the opportunity for meaningful self-service. **High** means the visitor can complete the information task. **Partial** means a demonstration can explain one part. **Limited** means software can support a qualified workflow or signpost care. **None** means keep the activity with qualified care. The fit labels do not grade safety or treatment efficacy. Rankings below are reasoned research judgements. No model was used to score clinical confidence.
 
 | Capability | Problem, current pathway and beneficiaries | Evidence and dependencies | Decision, cost driver and proposed measure |

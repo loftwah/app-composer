@@ -5,7 +5,8 @@
 - [Live project and fictional workbench](https://composer.loftwah.com/tinnitus-lab)
 - [Source-backed field note](https://composer.loftwah.com/articles/tinnitus-lab)
 - [Composer Share artwork](https://composer.loftwah.com/share?tag=tinnitus-lab)
-- [Share kit](https://composer.loftwah.com/campaign/tinnitus-lab-20261201/share-kit-20261201b.zip) with four graphics, posting copy, an architecture diagram, a 2:40 presenter script, provisional SRT, podcast and live demo adaptations, and the finished short
+- [AI roadmap share kit](https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-share-kit-20261201.zip) with new editorial cards and post copy. [Image and render provenance](https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-sources-20261201.json).
+- [Original launch kit](https://composer.loftwah.com/campaign/tinnitus-lab-20261201/share-kit-20261201b.zip) with four graphics, posting copy, an architecture diagram, a 2:40 presenter script, provisional SRT, podcast and live demo adaptations, and the finished short
 - [Silent 22-second walkthrough](https://composer.loftwah.com/campaign/tinnitus-lab-20261201/workbench-preview-20261201.mp4)
 
 ## Design and edit sources
