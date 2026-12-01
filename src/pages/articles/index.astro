@@ -2,6 +2,7 @@
 import { appComposerTourArticle } from "../../lib/app-composer-tour.mjs";
 import { doomEdge } from "../../lib/doom-edge.mjs";
 import Base from "../../layouts/Base.astro";
+import { frontmatter as codeMode } from "./one-call-many-reads.md";
 import { frontmatter as depot } from "./depot-agent-feedback-loop.md";
 import { frontmatter as decisions } from "./asking-the-ai-twice.md";
 import { frontmatter as animate } from "./rebuild-a-tiny-film.md";
@@ -22,6 +23,7 @@ interface ArticleSummary {
 }
 
 const articles = [
+  { frontmatter: codeMode as ArticleSummary, href: "/articles/one-call-many-reads" },
   { frontmatter: tinnitus as ArticleSummary, href: "/articles/tinnitus-lab" },
   { frontmatter: appComposerTourArticle, href: appComposerTourArticle.path },
   { frontmatter: doomEdge, href: doomEdge.path },
