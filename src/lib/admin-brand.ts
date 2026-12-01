@@ -48,6 +48,7 @@ const command = z.discriminatedUnion("action", [
     .object({
       action: z.literal("save"),
       expectedRevision: z.number().int().min(0),
+      expectedBuild: brandBuildRevision.optional(),
       config: adminBrandConfig,
     })
     .strict(),
@@ -247,6 +248,15 @@ export async function manageAdminBrand(
       );
     if (input.action === "read" || input.action === "preview-handoff")
       throw new BrandError("INVALID", "Use the read-only appearance route.");
+    if (
+      input.action === "save" &&
+      input.expectedBuild &&
+      input.expectedBuild !== build.commit
+    )
+      throw new BrandError(
+        "CONFLICT",
+        "Composer changed since the preview was reviewed. The returned change was not saved.",
+      );
     const before = await state(db, target);
     if ((before?.revision ?? 0) !== input.expectedRevision)
       throw new BrandError(

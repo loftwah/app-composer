@@ -7,9 +7,11 @@ import { manageAdminBrand, adminBrandStyles } from "../src/lib/admin-brand.ts";
 import {
   adminBrandCss,
   brandDefaults,
+  brandReturnVersion,
   brandSkinName,
   compareAdminBrand,
   normaliseAdminBrandConfig,
+  stageBrandAppearanceReturn,
 } from "../src/lib/admin-brand-contract.ts";
 import {
   hapticsAvailable,
@@ -341,6 +343,116 @@ const writeRequest = (action) =>
       "Content-Type": "application/json",
     },
   });
+
+test("an agent return changes only supported settings of its exact saved preview", async (t) => {
+  const { db } = fixture(t);
+  const service = runtime(db);
+  const save = (fields) =>
+    manageAdminBrand(
+      {
+        user: admin,
+        request: writeRequest("save"),
+        input: { action: "save", ...fields },
+      },
+      service,
+    );
+  const config = {
+    ...brandDefaults(target),
+    skin: "workshop-press",
+    skinPressure: 4,
+  };
+  const first = await save({ expectedRevision: 0, config });
+  const returnFile = {
+    schema: brandReturnVersion,
+    base: {
+      target,
+      origin,
+      build: build.commit,
+      revision: 1,
+      screen: "workflows",
+      viewport: "Phone",
+    },
+    changes: { footerLabel: "Updated footer" },
+  };
+  const stage = stageBrandAppearanceReturn(
+    returnFile,
+    first,
+    build.commit,
+    origin,
+  );
+  assert.deepEqual(stage.candidate, { ...first.draft, ...returnFile.changes });
+  assert.throws(
+    () =>
+      stageBrandAppearanceReturn(
+        {
+          ...returnFile,
+          changes: { footerLabel: "Updated footer", skinPressure: 4 },
+        },
+        { ...first, draft: brandDefaults(target) },
+        build.commit,
+        origin,
+      ),
+    /Edge pressure requires/,
+  );
+  assert.deepEqual(
+    stage.differences.map(({ key }) => key),
+    ["footerLabel"],
+  );
+  assert.throws(
+    () => stageBrandAppearanceReturn(returnFile, first, "b".repeat(40), origin),
+    /original preview changed/,
+  );
+  assert.throws(
+    () =>
+      stageBrandAppearanceReturn(
+        returnFile,
+        first,
+        build.commit,
+        "https://another.example",
+      ),
+    /different account/,
+  );
+  assert.throws(() =>
+    stageBrandAppearanceReturn(
+      { ...returnFile, changes: { palette: "arbitrary" } },
+      first,
+      build.commit,
+      origin,
+    ),
+  );
+  assert.throws(
+    () =>
+      stageBrandAppearanceReturn(
+        { ...returnFile, changes: {} },
+        first,
+        build.commit,
+        origin,
+      ),
+    /does not change/,
+  );
+  assert.equal(
+    (
+      await save({
+        expectedRevision: 1,
+        expectedBuild: "b".repeat(40),
+        config: stage.candidate,
+      })
+    ).code,
+    "CONFLICT",
+  );
+  const next = await save({
+    expectedRevision: 1,
+    expectedBuild: build.commit,
+    config: stage.candidate,
+  });
+  assert.equal(next.revision, 2);
+  assert.deepEqual(next.draft, stage.candidate);
+  assert.equal(next.publishedVersion, first.publishedVersion);
+  assert.throws(
+    () => stageBrandAppearanceReturn(returnFile, next, build.commit, origin),
+    /original preview changed/,
+  );
+});
 
 test("the owner handoff confirms the current saved preview and build before copying", async (t) => {
   const { db } = fixture(t);

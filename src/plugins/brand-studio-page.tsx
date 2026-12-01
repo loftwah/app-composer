@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import build from "../lib/build.json" with { type: "json" };
 import {
@@ -10,13 +16,16 @@ import {
   brandPreviewScreen,
   brandPreviewScreens,
   brandPreviewSizes,
+  brandReturnVersion,
   approvedMark,
   compareAdminBrand,
   adminReadingPresets,
   skinPressureNames,
+  stageBrandAppearanceReturn,
   type AdminBrandConfig,
   type BrandPreviewScreen,
   type BrandSnapshot,
+  type StagedBrandAppearanceReturn,
 } from "../lib/admin-brand-contract";
 import {
   hapticsAvailable,
@@ -36,6 +45,21 @@ import "../styles/appearance-skins.generated.css";
 import "./brand-studio-page.css";
 
 const BASE = "/_emdash/api/plugins/composer-stacks/";
+function openPreview(
+  event: MouseEvent<HTMLAnchorElement>,
+  viewport: keyof typeof brandPreviewSizes,
+) {
+  const { width, height } = brandPreviewSizes[viewport];
+  const opened = window.open(
+    event.currentTarget.href,
+    "_blank",
+    `popup=yes,width=${width},height=${height}`,
+  );
+  if (opened) {
+    opened.opener = null;
+    event.preventDefault();
+  }
+}
 function deviceStorage(): Storage | undefined {
   try {
     return window.localStorage;
@@ -84,12 +108,20 @@ export function BrandStudioPage() {
   const [screen, setScreen] = useState<BrandPreviewScreen>("overview");
   const [reviewed, setReviewed] = useState(false);
   const [restoreVersion, setRestoreVersion] = useState<number>();
+  const [returned, setReturned] = useState<
+    StagedBrandAppearanceReturn & { version?: number }
+  >();
   const [sensory, setSensory] = useState<SkinSensoryPreference>(sensoryOff);
   const [support, setSupport] = useState({ sound: false, haptics: false });
   const [reducedMotion, setReducedMotion] = useState(false);
   const [cueNote, setCueNote] = useState("");
   const alive = useRef(true),
     pending = useRef(false);
+  const importControl = useRef<HTMLInputElement>(null);
+  const returnHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (returned) returnHeading.current?.focus();
+  }, [returned]);
   const dirty = !!(
     form &&
     saved &&
@@ -117,6 +149,7 @@ export function BrandStudioPage() {
         setForm(next.draft);
         setReviewed(false);
         setRestoreVersion(undefined);
+        setReturned(undefined);
       }
     } catch (error) {
       if (alive.current)
@@ -183,8 +216,18 @@ export function BrandStudioPage() {
   async function mutate(
     action: "save" | "publish" | "rollback",
     targetVersion?: number,
+    returnedChange?: StagedBrandAppearanceReturn,
   ) {
     if (!saved || !form || pending.current || copying) return;
+    if (
+      returnedChange &&
+      (dirty || saved.revision !== returnedChange.base.revision)
+    ) {
+      setError(
+        "Review the original saved preview with no unsaved edits before saving this return.",
+      );
+      return;
+    }
     pending.current = true;
     setBusy(true);
     setError("");
@@ -194,7 +237,10 @@ export function BrandStudioPage() {
         action === "save"
           ? {
               expectedRevision: saved.revision,
-              config: adminBrandConfig.parse(form),
+              config: returnedChange?.candidate ?? adminBrandConfig.parse(form),
+              ...(returnedChange
+                ? { expectedBuild: returnedChange.base.build }
+                : {}),
             }
           : {
               expectedRevision: saved.revision,
@@ -202,17 +248,33 @@ export function BrandStudioPage() {
               target: saved.target,
             };
       const next = await call(action, fields);
+      if (
+        returnedChange &&
+        (next.revision !== returnedChange.base.revision + 1 ||
+          JSON.stringify(next.draft) !==
+            JSON.stringify(returnedChange.candidate))
+      )
+        throw new Error(
+          "The returned draft could not be confirmed. Reload the saved appearance before retrying.",
+        );
       if (alive.current) {
         setSaved(next);
         setForm(next.draft);
         setReviewed(false);
         setRestoreVersion(undefined);
+        setReturned(
+          returnedChange
+            ? { ...returnedChange, version: next.revision }
+            : undefined,
+        );
         setNotice(
-          action === "save"
-            ? "Draft saved. Open an actual admin preview before publishing."
-            : action === "publish"
-              ? "Appearance published. Reload an admin tab to see the saved result."
-              : "Previous published appearance restored as a new version. Earlier versions are retained.",
+          returnedChange
+            ? "Returned change saved as a private draft."
+            : action === "save"
+              ? "Draft saved. Open an actual admin preview before publishing."
+              : action === "publish"
+                ? "Appearance published. Reload an admin tab to see the saved result."
+                : "Previous published appearance restored as a new version. Earlier versions are retained.",
         );
       }
     } catch (error) {
@@ -254,16 +316,50 @@ export function BrandStudioPage() {
     if (!file || pending.current || copying || !saved) return;
     pending.current = true;
     setBusy(true);
+    setError("");
     try {
       if (file.size > 8000)
         throw Error("Choose an appearance JSON file smaller than 8 KB.");
-      const next = adminBrandConfig.parse(JSON.parse(await file.text()));
+      const data: unknown = JSON.parse(await file.text());
+      if (
+        data &&
+        typeof data === "object" &&
+        "schema" in data &&
+        data.schema === brandReturnVersion
+      ) {
+        if (dirty)
+          throw new Error(
+            "Save or reload your unsaved edits before importing an agent return.",
+          );
+        const latest = await call("read");
+        if (
+          latest.revision !== saved.revision ||
+          JSON.stringify(latest.target) !== JSON.stringify(saved.target)
+        )
+          throw new Error(
+            "The saved appearance changed. Reload it before importing the return.",
+          );
+        const stage = stageBrandAppearanceReturn(
+          data,
+          latest,
+          build.commit,
+          window.location.origin,
+        );
+        if (alive.current) {
+          setReturned(stage);
+          setError("");
+          setNotice("Agent return ready for review.");
+        }
+        return;
+      }
+      const next = adminBrandConfig.parse(data);
       if (JSON.stringify(next.target) !== JSON.stringify(saved.target))
         throw Error(
           "That file belongs to another account, app or environment. Its configuration was not applied.",
         );
       if (!alive.current) return;
       setForm(next);
+      setReturned(undefined);
       setReviewed(false);
       setNotice(
         "Imported into this form. Review and save a draft before publishing.",
@@ -274,7 +370,7 @@ export function BrandStudioPage() {
       setError(
         error instanceof Error && !(error.name === "ZodError")
           ? error.message
-          : "Use a version 1 Composer appearance file with supported choices. Current entries were retained.",
+          : "Use a Composer appearance or agent return JSON file with supported fields. Current entries were retained.",
       );
     } finally {
       pending.current = false;
@@ -593,6 +689,7 @@ export function BrandStudioPage() {
                 <label className="bs-import">
                   Import configuration
                   <input
+                    ref={importControl}
                     type="file"
                     accept="application/json,.json"
                     onChange={(e) => {
@@ -601,6 +698,9 @@ export function BrandStudioPage() {
                     }}
                   />
                 </label>
+                <p className="bs-hint">
+                  Accepts appearance JSON and agent return files.
+                </p>
               </fieldset>
               <p className="bs-state">
                 {dirty
@@ -741,29 +841,21 @@ export function BrandStudioPage() {
               </label>
               {preview ? (
                 <div className="bs-preview-links">
-                  {Object.entries(brandPreviewSizes).map(
-                    ([label, { width, height }]) => (
-                      <a
-                        key={label}
-                        href={preview}
-                        target="_blank"
-                        rel="noopener"
-                        onClick={(event) => {
-                          const opened = window.open(
-                            preview,
-                            "_blank",
-                            `popup=yes,width=${width},height=${height}`,
-                          );
-                          if (opened) {
-                            opened.opener = null;
-                            event.preventDefault();
-                          }
-                        }}
-                      >
-                        Open {label} preview
-                      </a>
-                    ),
-                  )}
+                  {(
+                    Object.keys(
+                      brandPreviewSizes,
+                    ) as (keyof typeof brandPreviewSizes)[]
+                  ).map((label) => (
+                    <a
+                      key={label}
+                      href={preview}
+                      target="_blank"
+                      rel="noopener"
+                      onClick={(event) => openPreview(event, label)}
+                    >
+                      Open {label} preview
+                    </a>
+                  ))}
                 </div>
               ) : (
                 <p>Save the first draft to open its preview.</p>
@@ -781,6 +873,85 @@ export function BrandStudioPage() {
                   disabled={busy || dirty}
                   onCopyingChange={setCopying}
                 />
+              )}
+              {returned && (
+                <section
+                  className="bs-return"
+                  aria-labelledby="bs-return-title"
+                >
+                  <h3 id="bs-return-title" tabIndex={-1} ref={returnHeading}>
+                    Agent return
+                  </h3>
+                  <p className="bs-hint">
+                    {brandPreviewScreens[returned.base.screen]} ·{" "}
+                    {returned.base.viewport} · original version{" "}
+                    {returned.base.revision}
+                    {returned.version
+                      ? ` · returned version ${returned.version}`
+                      : ""}
+                  </p>
+                  <dl className="bs-differences">
+                    {returned.differences.map(
+                      ({ key, label, before, after }) => (
+                        <div key={key}>
+                          <dt>{label}</dt>
+                          <dd>
+                            {before} → <strong>{after}</strong>
+                          </dd>
+                        </div>
+                      ),
+                    )}
+                  </dl>
+                  <div className="bs-preview-links">
+                    <a
+                      href={brandPreviewPath(
+                        returned.base.screen,
+                        returned.base.revision,
+                      )}
+                      target="_blank"
+                      rel="noopener"
+                      onClick={(event) =>
+                        openPreview(event, returned.base.viewport)
+                      }
+                    >
+                      Open original preview
+                    </a>
+                    {returned.version ? (
+                      <a
+                        href={brandPreviewPath(
+                          returned.base.screen,
+                          returned.version,
+                        )}
+                        target="_blank"
+                        rel="noopener"
+                        onClick={(event) =>
+                          openPreview(event, returned.base.viewport)
+                        }
+                      >
+                        Open returned preview
+                      </a>
+                    ) : (
+                      <button
+                        className="bs-primary"
+                        type="button"
+                        disabled={controlsBusy || dirty}
+                        onClick={() => void mutate("save", undefined, returned)}
+                      >
+                        Save returned change as draft
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={controlsBusy}
+                      onClick={() => {
+                        setReturned(undefined);
+                        importControl.current?.focus();
+                      }}
+                    >
+                      {returned.version ? "Close comparison" : "Discard return"}
+                    </button>
+                  </div>
+                </section>
               )}
               <div className="bs-publish">
                 <h3>Publish deliberately</h3>

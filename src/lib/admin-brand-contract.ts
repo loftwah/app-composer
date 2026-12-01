@@ -129,6 +129,63 @@ export function brandPreviewPath(screen: BrandPreviewScreen, revision: number) {
   return `/_emdash/admin/plugins/composer-stacks/${screen}?brandPreview=${revision}`;
 }
 
+export const brandReturnVersion = "composer.admin-brand-return/1";
+const brandSettings = adminBrandConfig.shape;
+export const brandAppearanceReturn = z.strictObject({
+  schema: z.literal(brandReturnVersion),
+  base: z.strictObject({
+    target: brandTarget,
+    origin: z.url(),
+    build: brandBuildRevision,
+    revision: z.number().int().positive(),
+    screen: brandPreviewScreen,
+    viewport: z.enum(["Desktop", "Phone"]),
+  }),
+  changes: z.strictObject({
+    siteName: brandSettings.siteName.optional(),
+    footerLabel: brandSettings.footerLabel.optional(),
+    density: brandSettings.density.optional(),
+    typeScale: brandSettings.typeScale.optional(),
+    skin: brandSettings.skin.removeDefault().optional(),
+    skinPressure: brandSettings.skinPressure.removeDefault().optional(),
+  }),
+});
+
+export function stageBrandAppearanceReturn(
+  input: unknown,
+  saved: BrandSnapshot,
+  build: string,
+  origin: string,
+) {
+  const { base, changes } = brandAppearanceReturn.parse(input);
+  if (
+    base.origin !== origin ||
+    base.target.account !== saved.target.account ||
+    base.target.environment !== saved.target.environment
+  )
+    throw new Error(
+      "This return belongs to a different account or environment.",
+    );
+  if (base.build !== build || base.revision !== saved.revision)
+    throw new Error(
+      "The original preview changed. Review the current draft before requesting another change.",
+    );
+  const candidate = adminBrandConfig.parse({ ...saved.draft, ...changes });
+  const differences = compareAdminBrand(saved.draft, candidate);
+  if (
+    candidate.skinPressure !== saved.draft.skinPressure &&
+    !differences.some(({ key }) => key === "skinPressure")
+  )
+    throw new Error("Edge pressure requires an appearance skin that uses it.");
+  if (!differences.length)
+    throw new Error("The return does not change the reviewed appearance.");
+  return { base, candidate, differences };
+}
+
+export type StagedBrandAppearanceReturn = ReturnType<
+  typeof stageBrandAppearanceReturn
+>;
+
 /** Compare only supported appearance fields; scope can never be imported away.
  * Edge pressure is reported only when the Workshop press skin is in play, so
  * the review never claims a visible change the saved skin ignores. */
