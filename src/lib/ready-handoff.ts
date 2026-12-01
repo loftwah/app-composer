@@ -95,7 +95,7 @@ export const handoffQuery = (task?: keyof typeof readyTasks, agent: HandoffAgent
 
 export const browserCheckHref = (agent: HandoffAgent = 'any'): string => browserCheckPath + handoffQuery(undefined, agent);
 
-export const readyTaskHref = (task: 'browser' | 'setup', agent: HandoffAgent = 'any'): string =>
+export const readyTaskHref = (task: keyof typeof readyTasks, agent: HandoffAgent = 'any'): string =>
  '/ready' + handoffQuery(task, agent) + '#agent-start';
 
 // Default consumers retain the complete setup handoff.
