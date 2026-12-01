@@ -34,6 +34,29 @@ test('product questions return canonical Markdown sources for the requested host
   }
 });
 
+test('new public proof resolves to the relevant reference with unsupported claims excluded', async () => {
+  for (const [query, source] of [
+    ['EmDash D1 cold restore', '/benchmarks#emdash-starter-rehearsal'],
+    ['EmDash restore same entry', '/benchmarks#emdash-starter-rehearsal'],
+    ['Workers AI exact original', '/articles/workers-ai-to-original'],
+    ['Creator Hub postcard moderation', '/creator-hub#journey'],
+    ['Creator Hub second revision', '/creator-hub#follow-up'],
+  ]) {
+    const get = await publicAgentSearch(route(composer, query));
+    const post = await publicAgentSearch(new Request(composer + '/.well-known/search', {
+      method: 'QUERY', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({q: query}),
+    }));
+    const markdown = await get.text();
+    assert.equal(post.status, 200, query);
+    assert.equal(await post.text(), markdown, query);
+    assert.equal(markdown.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + composer + source, query);
+  }
+  for (const query of ['EmDash remote restore proven', 'Creator Hub private owner credential']) {
+    const response = await publicAgentSearch(route(composer, query));
+    assert.match(await response.text(), /No matching source/, query);
+  }
+});
+
 test('unanswerable queries abstain and the documentation endpoint never opens other routes', async () => {
   const response = await publicAgentSearch(route(prints, 'Can Prints detect a lunar eclipse?'));
   assert.match(await response.text(), /No matching source/);
