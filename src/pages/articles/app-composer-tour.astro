@@ -1,0 +1,94 @@
+---
+import Article from "../../layouts/Article.astro";
+import {
+  appComposerTour as tour,
+  appComposerTourArticle as article,
+  appComposerTourDownloads as downloads,
+  appComposerTourMedia as media,
+} from "../../lib/app-composer-tour.mjs";
+
+const duration = `${Math.floor(tour.durationSeconds / 60)}:${String(tour.durationSeconds % 60).padStart(2, "0")}`;
+---
+
+<Article frontmatter={article}>
+  <p><em>By Dean Lofts</em></p>
+
+  <p>
+    I started by making things with WordPress. I liked how quickly an idea could become something somebody else could use.
+    Working in DevOps made me care about what happened a week later, when a person needed to change it, or when something
+    broke and someone had to work out why. Building tools for AI agents brought those two jobs together for me.
+  </p>
+
+  <p>
+    That’s what I wanted the App Composer tour to show. You bring an idea and the AI agent you already use.
+    Composer gives you working examples, reusable pieces and a path to run the result on accounts you control.
+    The part I care about most is being able to come back to that same project and change it.
+  </p>
+
+  <figure id="film">
+    <video controls playsinline preload="none" width="1280" height="720"
+      poster="/articles/app-composer-tour/founder.webp" aria-label="App Composer platform tour presented by Dean Lofts">
+      <source src={media.film.url} type={media.film.type} />
+      <track kind="captions" src={media.captions.url} srclang="en" label="English" default />
+    </video>
+    <figcaption>App Composer platform tour · {duration} · 1080p</figcaption>
+  </figure>
+
+  <p id="downloads">
+    <a href={downloads.film} download>Download the MP4</a> ·
+    <a href={downloads.captioned} download>Download with captions on the video</a> ·
+    <a href={media.transcript.url}>Read the transcript</a> ·
+    <a href={tour.path}>See the trailers on Composer Share</a>
+  </p>
+
+  <h2>Try the handoff yourself</h2>
+
+  <p>
+    In the film I turn the sample site into <strong>Animation Workshop</strong>. You can do the same thing in the public sandbox.
+    Change the project name and theme, see the preview update, then choose <strong>Download blueprint</strong>.
+    The page shows which settings the file carries and which stay in the browser. The sandbox stops at the preview and export.
+    A deployment happens separately, on your accounts, when you decide to ship. <a href="/demo">Open the sandbox</a>.
+  </p>
+
+  <figure>
+    <img src="/articles/app-composer-tour/animation-workshop.webp" width="1440" height="810"
+      alt="The Animation Workshop sandbox preview beside the downloadable blueprint and the list of project settings it carries."
+      loading="lazy" decoding="async" />
+    <figcaption>The sandbox after exporting the Animation Workshop blueprint.</figcaption>
+  </figure>
+
+  <p>
+    If you’re starting a real project, give your agent the blueprint and one thing it should help you make.
+    Include an example of what good looks like and a check you can repeat. For a workshop site, that might be opening
+    the public page on a phone and making sure somebody can find the latest film in one tap. Once you have a change you
+    can inspect, you can decide whether to release it or give the agent another round of feedback.
+    <a href="/init">Start a project in Init</a> · <a href="/articles/cloudflare-app-rehearsal">Read our deployment rehearsal</a>.
+  </p>
+
+  <h2>See where the pieces go</h2>
+
+  <p>
+    The projects in the film have different jobs. Bubbles is a game you can play. Paperwork lets you work on a PDF
+    in your browser. Composer Share is where you can see the finished <em>Who Keeps the Map?</em> campaign and open its film
+    and materials. <a href="https://bubbles.loftwah.com/">Play Bubbles</a> ·
+    <a href="https://paperwork.loftwah.com/">Open Paperwork</a> ·
+    <a href="/share/who-keeps-the-map">Explore the campaign</a>.
+  </p>
+
+  <p>
+    Cloudflare is the first deployment target for the supported app path. Each independent app keeps its own source,
+    data and release. The work with Oyster cloud computers and the wider Fungi ecosystem is exploratory.
+    <a href="/architecture">Read the architecture</a> · <a href="/release">See the verified releases</a>.
+  </p>
+
+  <h2>Follow a decision from issue to release</h2>
+
+  <p>
+    The sandbox has a short paper trail you can follow. The original GitHub issue asked for a demo where a visitor could make
+    and keep something useful. The implementation added the live preview and blueprint handoff you see in the film.
+    The roadmap shows where we want to take that experience next, including how people return to improve a project after release.
+    <a href="https://github.com/loftwah/app-composer/issues/603">Read the sandbox brief</a> ·
+    <a href="https://github.com/loftwah/app-composer/commit/6c9f5ef">See the implementation</a> ·
+    <a href="https://github.com/loftwah/app-composer/blob/main/docs/roadmap.md">Read the roadmap</a>.
+  </p>
+</Article>

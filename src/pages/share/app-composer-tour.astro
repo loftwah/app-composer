@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { appComposerTour as tour, appComposerTourMedia as media } from '../../lib/app-composer-tour.mjs';
+import { appComposerTour as tour, appComposerTourArticle as article, appComposerTourDownloads as downloads, appComposerTourMedia as media } from '../../lib/app-composer-tour.mjs';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const canonical = publicPageCanonical(tour.path);
@@ -31,12 +31,12 @@ const videoMetadata = {
     <video controls playsinline preload="none" poster={media.poster.url} width="1920" height="1080" aria-labelledby="tour-title">
       <source src={media.film.url} type="video/mp4" />
       <track kind="captions" src={media.captions.url} srclang="en" label="English captions" default />
-      <a href={media.film.url} download>Download the platform tour</a>
+      <a href={downloads.film} download>Download the platform tour</a>
     </video>
 
     <nav class="files" aria-label="Platform tour downloads">
-      <a href={media.film.url} download>Download film</a>
-      <a href={media.captioned.url} download>Captioned film</a>
+      <a href={downloads.film} download>Download 1080p MP4</a>
+      <a href={downloads.captioned} download>Download captioned MP4</a>
       <a href={media.transcript.url}>Transcript</a>
       <a href={media.captions.url} download>VTT captions</a>
       <a href={media.subtitles.url} download>SRT captions</a>
@@ -56,6 +56,7 @@ const videoMetadata = {
       <h2 id="explore-work">Explore the work</h2>
       <p>Open the projects and inspect how they were built. The roadmap sets out the next milestones, and the release record links to what has been verified.</p>
       <nav class="files" aria-label="Projects and development records">
+        <a href={article.path}>Read the companion article</a>
         <a href="/projects">Projects</a>
         <a href="/architecture">Architecture</a>
         <a href="https://github.com/loftwah/app-composer/issues">GitHub issues</a>

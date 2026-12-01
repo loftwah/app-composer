@@ -70,6 +70,11 @@ const files: Record<string, { type: string; key: string }> = {
   },
 };
 
+const tourAttachmentNames = new Map([
+  [appComposerTourMedia.film.publicName, "app-composer-platform-tour.mp4"],
+  [appComposerTourMedia.captioned.publicName, "app-composer-platform-tour-captioned.mp4"],
+]);
+
 function notFound() {
   return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 }
@@ -121,6 +126,10 @@ export const GET: APIRoute = async ({ params, request }) => {
   if (!object) return notFound();
   const headers = new Headers();
   headers.set("Content-Type", file.type);
+  const attachment = tourAttachmentNames.get(name);
+  if (attachment && new URL(request.url).searchParams.get("download") === "1") {
+    headers.set("Content-Disposition", `attachment; filename="${attachment}"`);
+  }
   headers.set("Cache-Control", file.type.startsWith("video/") ? "public, max-age=86400" : "public, max-age=3600");
   headers.set("Content-Length", String(range ? range.length : object.size));
   headers.set("Accept-Ranges", "bytes");
