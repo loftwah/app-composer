@@ -53,3 +53,7 @@
 .owner-feedback-list span { margin-inline-start: .6rem; }
 .owner-feedback-list p, .owner-feedback-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .owner-feedback-search { display: flex !important; justify-content: flex-start; }
+
+.owner-research-form label { width: min(100%, 42rem); }
+.owner-research-form input { width: 100%; box-sizing: border-box; font-size: 1rem; }
+.owner-research-links { padding-inline-start: 1.25rem; }

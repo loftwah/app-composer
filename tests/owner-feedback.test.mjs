@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { feedbackMutation } from "../src/lib/owner-feedback-contract.ts";
-import { appendFeedback, listThreads, readThread, saveOwnerFeedback } from "../src/lib/owner-feedback.ts";
+import { feedbackMutation, researchFinding } from "../src/lib/owner-feedback-contract.ts";
+import { appendFeedback, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
   readFeedbackEvidence, resolveFeedbackObserver,
@@ -137,4 +137,32 @@ test("owner can record visible delivery evidence independently of satisfaction",
   assert.equal(delivered.awaiting, "attempt");
   assert.equal(delivered.events[1].context.evidence.length, 1);
   assert.equal((await save(update("satisfied", 2, "I reviewed this release."))).state, "closed");
+});
+
+test("research intake deduplicates by evidence, retains Decision provenance and stays owner-scoped", async (t) => {
+  const { db, input, save } = fixture(t);
+  await save(input);
+  const finding = researchFinding.parse({
+    action: "research", requestId: crypto.randomUUID(), title: "An evidence-backed outcome",
+    issue: "https://github.com/Loftwah/app-composer/issues/1504",
+    report: "https://github.com/loftwah/app-composer/blob/1234/report.md",
+    decision: "https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?id=example",
+    note: "Run the smaller trial before adopting.",
+  });
+  const decision = { id: "example", revision: "d".repeat(64) };
+  const persist = (value) => saveResearchFinding(db, "admin", value,
+    { build: "b".repeat(40), environment: "local" }, async () => decision);
+  const concurrent = { ...finding, requestId: crypto.randomUUID(), issue: finding.issue.toLowerCase() };
+  const [first, repeated] = await Promise.all([persist(finding), persist(concurrent)]);
+  assert.equal(first.id, repeated.id);
+  assert.equal(first.events.length, 1);
+  assert.equal(first.next, null);
+  assert.equal(first.context.incident, false);
+  assert.deepEqual(first.context.target, { type: "research", report: finding.report, decision });
+  assert.equal((await listThreads(db, "admin", "", "issues/1504", "research")).length, 1);
+  assert.equal((await listThreads(db, "admin", "", "", "research")).length, 1);
+  assert.equal(await readThread(db, "other-admin", first.id), null);
+  await assert.rejects(persist({ ...concurrent, note: "A changed recommendation" }), { status: 409 });
+  assert.equal(researchFinding.safeParse({ ...finding, report: "https://user:pass@example.org/report" }).success, false);
+  assert.equal(researchFinding.safeParse({ ...finding, issue: "https://example.org/issues/1504" }).success, false);
 });

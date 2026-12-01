@@ -10,10 +10,10 @@ import { getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
-  feedbackKey, feedbackMutation, feedbackTarget,
+  feedbackKey, feedbackMutation, feedbackTarget, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
-import { FeedbackError, listThreads, readThread, saveOwnerFeedback } from "../lib/owner-feedback.ts";
+import { FeedbackError, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
 export const prerender = false;
 
@@ -23,6 +23,7 @@ const readInput = z.strictObject({
   thread: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
+  kind: z.literal("research").optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -77,13 +78,13 @@ const route: APIRoute = async ({ locals, request, url }) => {
   const db = runtime.DB;
   try {
     if (request.method === "GET") {
-      const { thread, target, query } = readInput.parse(Object.fromEntries(url.searchParams));
+      const { thread, target, query, kind } = readInput.parse(Object.fromEntries(url.searchParams));
       if (thread) {
         const item = await readThread(db, owner.id, thread);
         return item ? json({ thread: item }) : json({ error: "Feedback thread unavailable." }, 404);
       }
       const key = target ? feedbackKey(feedbackTarget.parse(JSON.parse(target))) : "";
-      return json({ threads: await listThreads(db, owner.id, key, query) });
+      return json({ threads: await listThreads(db, owner.id, key, query, kind) });
     }
     if (request.headers.get("Origin") !== url.origin ||
       request.headers.get("Content-Type")?.split(";")[0] !== "application/json")
@@ -104,7 +105,27 @@ const route: APIRoute = async ({ locals, request, url }) => {
       body += decoder.decode(chunk.value, { stream: true });
     }
     body += decoder.decode();
-    const value = feedbackMutation.parse(JSON.parse(body));
+    const payload: unknown = JSON.parse(body);
+    if (payload && typeof payload === "object" && "action" in payload && payload.action === "research") {
+      const value = researchFinding.parse(payload);
+      const thread = await saveResearchFinding(db, owner.id, value, {
+        build: build.commit, environment: runtime.RESOURCE_ENVIRONMENT ?? "local",
+      }, async (link) => {
+        const destination = URL.parse(link, url.origin);
+        const id = destination?.searchParams.get("id");
+        if (destination?.origin !== url.origin || destination.pathname !== adminDecisions ||
+          destination.username || destination.password || !id || !/^[a-z][a-z0-9-]{1,63}$/.test(id))
+          throw new FeedbackError("Use a link to a Decision in this Composer workspace.", 400);
+        const detail = await getDecision(db, owner.id, id).catch((error: unknown) => {
+          if (error instanceof Error && "code" in error && error.code === "NOT_FOUND")
+            throw new FeedbackError("That Decision is unavailable in this workspace.", 404);
+          throw error;
+        });
+        return { id, revision: detail.briefRevision };
+      });
+      return json({ thread });
+    }
+    const value = feedbackMutation.parse(payload);
     return json({ thread: await saveOwnerFeedback(db, owner.id, value,
       (target) => contextFor(target, db, owner.id, url.origin)) });
   } catch (error) {

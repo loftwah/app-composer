@@ -7,6 +7,7 @@ import {
   type FeedbackEvent,
   type FeedbackTarget,
   type FeedbackThread,
+  type researchFinding,
 } from "./owner-feedback-contract.ts";
 
 type Row = Omit<FeedbackEvent, "context" | "isOwner"> & { context: string; ownerActor: number };
@@ -21,7 +22,7 @@ function decode(row: Row): FeedbackEvent {
 export function feedbackThread(events: FeedbackEvent[]): FeedbackThread {
   const first = events[0];
   let state: FeedbackThread["state"] = "open";
-  let next: FeedbackThread["next"] = "agent";
+  let next: FeedbackThread["next"] = first.kind === "research" ? null : "agent";
   let awaiting: FeedbackThread["awaiting"] = null;
   for (const { kind } of events.slice(1)) {
     if (kind === "satisfied") {
@@ -51,11 +52,12 @@ export async function readThread(db: D1Database, owner: string, id: string) {
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
 
-export async function listThreads(db: D1Database, owner: string, key = "", query = "") {
+export async function listThreads(db: D1Database, owner: string, key = "", query = "", kind = "") {
   const { results } = await db.prepare(`SELECT first.thread_id AS id
     FROM composer_owner_feedback first
     WHERE first.owner_id=? AND first.revision=1
       AND (?='' OR json_extract(first.context, '$.key')=?)
+      AND (?='' OR first.kind=?)
       AND (?='' OR instr(lower(first.context), lower(?)) > 0 OR EXISTS (
         SELECT 1 FROM composer_owner_feedback message
         WHERE message.owner_id=first.owner_id AND message.thread_id=first.thread_id
@@ -63,7 +65,7 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
       ))
     ORDER BY (SELECT MAX(created_at) FROM composer_owner_feedback latest
       WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id) DESC, first.thread_id
-    LIMIT 25`).bind(owner, key, key, query, query, query).all<{ id: string }>();
+    LIMIT 25`).bind(owner, key, key, kind, kind, query, query, query).all<{ id: string }>();
   const threads = await Promise.all(results.map(({ id }) => readThread(db, owner, id)));
   return threads.flatMap((thread) => thread ? [thread] : []);
 }
@@ -112,6 +114,46 @@ export async function appendFeedback(
   return readThread(db, owner, threadId);
 }
 
+export async function saveResearchFinding(
+  db: D1Database,
+  owner: string,
+  input: z.infer<typeof researchFinding>,
+  context: Pick<FeedbackContext, "environment" | "build">,
+  resolveDecision: (link: string) => Promise<{ id: string; revision: string }>,
+) {
+  // The same issue and evidence permalink identify one result, including across browser sessions.
+  const issue = input.issue.toLowerCase();
+  const report = new URL(input.report).href;
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(JSON.stringify([issue, report]))));
+  const hex = Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const threadId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20)}`;
+  const decision = input.decision ? await resolveDecision(input.decision) : undefined;
+  const sameFinding = (thread: FeedbackThread) => {
+    const { title, target } = thread.context;
+    if (target.type === "research" && title === input.title &&
+      thread.events[0].note === input.note && target.decision?.id === decision?.id) return thread;
+    throw new FeedbackError("This evidence is already in the Inbox. Find it by issue link and add a reply, or save a new evidence revision.", 409);
+  };
+  const existing = await readThread(db, owner, threadId);
+  if (existing) return sameFinding(existing);
+  try {
+    return await appendFeedback(db, owner, {
+      requestId: input.requestId, threadId, revision: 0, kind: "research",
+      note: input.note, actor: "owner", context: {
+        ...context, incident: false, key: `research:${issue}`,
+        project: new URL(issue).pathname.split("/")[2],
+        title: input.title, url: issue,
+        target: { type: "research", report, ...(decision ? { decision } : {}) },
+      },
+    });
+  } catch (error) {
+    if (!(error instanceof FeedbackError) || error.status !== 409) throw error;
+    const concurrent = await readThread(db, owner, threadId);
+    if (!concurrent) throw error;
+    return sameFinding(concurrent);
+  }
+}
 
 export async function saveOwnerFeedback(
   db: D1Database,
@@ -142,7 +184,7 @@ export async function saveOwnerFeedback(
     if (thread.events.at(-1)?.revision !== input.revision)
       throw new FeedbackError("The thread changed. Reload it before adding your update.", 409);
     const allowed = input.action === "reply" ||
-      (input.action === "attempt" && thread.state === "open") ||
+      (input.action === "attempt" && thread.state === "open" && thread.context.target.type !== "research") ||
       (thread.context.incident && (thread.state === "closed" ? input.action === "reopen" :
         input.action !== "reopen" &&
         (input.action !== "satisfied" || thread.events.some((event) => event.kind === "attempt"))));
