@@ -54,7 +54,7 @@ The first Remotion picture export contained a silent AAC stream. An automatic mu
 
 For the next brief, we opened [Paperwork’s public sample](https://paperwork.loftwah.com/), wrote “Count me in.” on the actual form, and downloaded the PDF. An independent PDF reader found that sentence in the chosen red ink. The browser recorded no document upload or other write request during the flow.
 
-<figure style="max-width: 390px">
+<figure class="portrait-film">
   <video controls playsinline preload="metadata" width="1080" height="1920" poster="/benchmarks/animate-01/count-me-in.jpg" aria-label="Count me in, a 15-second Paperwork demonstration">
     <source src="/benchmarks/animate-01/count-me-in.mp4" type="video/mp4">
     <track kind="captions" src="/benchmarks/animate-01/count-me-in.vtt" srclang="en" label="English">
