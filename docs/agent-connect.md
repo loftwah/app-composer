@@ -347,15 +347,22 @@ intake, scheduled review and email delivery are tracked in
 
 ### Feedback on owner delivery emails
 
-Format release updates with `ownerDeliveryMessage` from
-`lib/delivery/owner-email.mjs`, then send them through the existing
-`deliverResend` transport and invited-recipient policy. Pass the numeric comment
-ID of the exact GitHub #11 release receipt as `receiptId`. The private feedback
-link opens the existing owner form with that receipt attached. A sign-in keeps
-the exact destination. Use a stable delivery idempotency key and verify receipt
-using the existing owner communication path.
+Use `node --env-file=.env scripts/delivery-owner-mail.mjs --file <delivery.json>`
+to preview release mail. The file has `subject`, `text` and the numeric GitHub
+#11 release comment ID `receiptId`. Add `--send` once when authorised. The
+transport uses the existing invited-recipient allowlist and keeps a stable
+provider idempotency key for the receipt. Reconcile an uncertain send before
+retry, and verify arrival through the owner’s existing mail connection.
 
-Supply `replyTo` only for a confirmed receiving address monitored for Composer
-feedback. Otherwise the message directs the owner to the private feedback link.
-Provider receiving and email-to-Inbox threading are tracked in
-[#1498](https://github.com/loftwah/app-composer/issues/1498).
+Keep `COMPOSER_OWNER_EMAIL` and the confirmed receiving address
+`COMPOSER_OWNER_REPLY_TO` in the ignored environment. With the latter unset,
+updates offer the private feedback link. Sign-in keeps the exact delivery
+context, which is attached to the note saved in the existing owner Inbox.
+
+An operator can check an exact pair of sent and received provider records with
+`--check-reply <receiptId> <sentId> <receivedId>`. It verifies the designated
+participants, the provider’s DMARC result and the original Message-ID. It
+prints only the check status unless asked for `--show-text`. Mail content
+remains correspondence for review. There are no automatic Inbox writes or
+approvals. [#1498](https://github.com/loftwah/app-composer/issues/1498) owns
+automatic threading.

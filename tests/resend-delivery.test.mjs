@@ -126,3 +126,35 @@ test("owner delivery mail points to its exact private feedback entry", async () 
   for (const id of ["0", "1#other", "1&delivery=2", "https://example.test/", 1])
     assert.equal(deliveryFeedback(id), null);
 });
+
+test("only authenticated replies to the exact owner delivery expose bounded text", async () => {
+  const { deliveryFeedback, ownerDeliveryReply } = await import("../lib/delivery/owner-email.mjs");
+  const route = {
+    receiptId: "7307614501", from: "composer@example.test",
+    owner: "owner@example.test", replyTo: "inbox@example.test",
+  };
+  const sent = {
+    from: route.from, to: [route.owner], reply_to: [route.replyTo],
+    message_id: "<delivery@example.test>", created_at: "2026-12-01T00:00:00Z",
+    text: "Delivered.\n\n" + deliveryFeedback(route.receiptId).url,
+  };
+  const received = {
+    from: 'Owner <OWNER@example.test>', to: [route.replyTo],
+    created_at: "2026-12-01T00:00:30Z",
+    headers: { "in-reply-to": sent.message_id },
+    authentication: { dmarc: "pass" },
+    text: "Keep the shortcut.\r\n\r\nOn Tuesday:\r\n> Previous message\r\n",
+  };
+  const check = (data) => ownerDeliveryReply(sent, { ...received, ...data }, route);
+  assert.deepEqual(check({ text: "Keep the shortcut.\n\nOn Tuesday, Composer wrote:\n> Earlier text" }), {
+    status: "matched", receiptId: route.receiptId, note: "Keep the shortcut.",
+  });
+  assert.deepEqual(check({ from: "unexpected@example.test" }), { status: "unmatched-reply" });
+  assert.deepEqual(check({ headers: { "in-reply-to": "<another@example.test>" } }), { status: "unmatched-reply" });
+  assert.deepEqual(check({ to: ["elsewhere@example.test"] }), { status: "unmatched-reply" });
+  assert.deepEqual(check({ authentication: { dmarc: "fail" }, headers: { ...received.headers, "authentication-results": "dmarc=pass" } }), { status: "unverified-sender" });
+  assert.deepEqual(check({ text: "x".repeat(4001) }), { status: "review-message-text" });
+  assert.deepEqual(check({ text: null, html: "<p>Text in HTML only</p>" }), { status: "review-message-text" });
+  assert.deepEqual(ownerDeliveryReply({ ...sent, to: ["someone-else@example.test"] }, received, route),
+    { status: "unmatched-delivery" });
+});
