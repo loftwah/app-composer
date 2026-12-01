@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import { sources, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import "../../styles/tinnitus-lab.css";
+export const prerender = true;
+const sleep = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7853203/";
+---
+<Base title="When tinnitus is hard to ignore at night"
+  description="Walk through a fictional night waking and see how tinnitus-focused CBT, acceptance skills and insomnia support approach the moment."
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <article class="tinnitus-lab lab-guide">
+    <header class="lab-wrap lab-guide-intro">
+      <a href="/tinnitus-lab">← Tinnitus Lab</a>
+      <h1>Awake in a quiet room.</h1>
+      <p>You wake up. The bedroom is quiet, the ringing stands out, and your mind jumps to how tomorrow will go. This fictional example shows what a small response could look like in that moment.</p>
+      <p><a href="/campaign/tinnitus-lab-20261201/quiet-night-card-20261201.txt" download>Download the short bedside card</a></p>
+    </header>
+
+    <section class="lab-wrap lab-guide-section" aria-labelledby="moment">
+      <h2 id="moment">What’s making this moment harder?</h2>
+      <details open>
+        <summary>The thought is “Tomorrow’s ruined”</summary>
+        <div class="lab-guide-answer">
+          <p><strong>Notice the jump.</strong> “I’m awake and I can hear the ringing” describes the moment. “I’ll be awake all night” is a prediction. CBT can help you notice the prediction and how it changes what you do next.</p>
+          <p><strong>Try a more accurate thought.</strong> “I’m awake right now. I don’t know how the rest of the night will go. I can give myself a quiet few minutes.” It’s fine to still feel frustrated.</p>
+        </div>
+      </details>
+      <details>
+        <summary>I keep checking whether the sound has changed</summary>
+        <div class="lab-guide-answer">
+          <p><strong>Give the checking a name.</strong> “There’s the urge to test it again.” An acceptance-based approach makes room for the sound and the urge while you choose where to put your attention.</p>
+          <p><strong>Pick something undemanding.</strong> You might let your attention rest on the weight of the blanket or the feel of the pillow. There’s no score to record and no sound you have to match.</p>
+        </div>
+      </details>
+      <details>
+        <summary>I’m wide awake and getting more frustrated</summary>
+        <div class="lab-guide-answer">
+          <p>One approach used in CBT for insomnia is to get up when you’re unable to sleep, if it’s safe and practical for you. Do something quiet in dim light, like reading a few pages, and return to bed when you feel sleepy. You can use how you feel as the cue without watching the clock.</p>
+          <p>CBT for insomnia is a programme with several parts. A GP or qualified sleep clinician can help you decide whether recurrent waking needs a separate assessment. <a href={sleep}>AASM insomnia guideline</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-reference">
+      <div class="lab-wrap lab-guide-section">
+        <h2>How CBT fits</h2>
+        <div class="lab-guide-columns">
+          <div>
+            <h3>Tinnitus-focused CBT</h3>
+            <p>A clinician helps you map what happened, the thoughts that followed, what you felt, and what you did. Together you practise a response that fits real situations, such as waking at night or trying to follow a conversation.</p>
+          </div>
+          <div>
+            <h3>Acceptance and commitment therapy</h3>
+            <p>ACT can help you notice a thought like “I can’t cope with this” without letting it dictate the next action. In the bedroom, that might mean choosing a quiet activity even though the ringing is still present.</p>
+          </div>
+          <div>
+            <h3>What support could look like</h3>
+            <p>NICE includes psychologist-provided digital tinnitus CBT, group approaches including ACT, and individual CBT in stepped care for tinnitus-related distress. Ask what the programme involves, how support works between sessions and what progress would look like for you.</p>
+          </div>
+        </div>
+        <h3>Practise in daylight, too</h3>
+        <p>At dinner, “I’ve lost the thread” can turn into “There’s no point joining in.” A smaller next step might be asking one person to repeat a sentence. Before bed, noticing “I’m already planning for another bad night” gives you a chance to choose a quiet activity before worry takes over. A therapist can help you find examples and practise at a pace that suits you.</p>
+        <p>If sleep disruption or tinnitus distress keeps affecting daily life, bring one concrete example to your GP or hearing clinician. <a href={sources.nice.url}>NICE tinnitus guidance</a> · <a href="https://www.healthdirect.gov.au/treatments-and-self-care/cognitive-behaviour-therapy-cbt">healthdirect on CBT</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/35156936/">Trial of audiologist-guided internet CBT</a> · <a href={sources.healthdirect.url}>Australian tinnitus information</a></p>
+      </div>
+    </section>
+  </article>
+</Base>

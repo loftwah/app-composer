@@ -7,10 +7,12 @@ Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://
 The [project](https://composer.loftwah.com/tinnitus-lab) introduces a silent
 workbench with three fictional examples, a downloadable appointment note,
 fictional hearing reports and an AI roadmap that explains eleven limits,
-possibilities, prerequisites and tests. The
+possibilities, prerequisites and tests. The [night-waking guide](https://composer.loftwah.com/tinnitus-lab/night),
+[silent hearing-test replay](https://composer.loftwah.com/tinnitus-lab/hearing-replay)
+and loopback-only audio bench extend the prototypes. The
 [sourced field note](https://composer.loftwah.com/articles/tinnitus-lab),
 [Share artwork](https://composer.loftwah.com/share?tag=tinnitus-lab) and
-[research record](tinnitus-lab/README.md) accompany it. Audio, private records,
+[research record](tinnitus-lab/README.md) accompany it. Public audio, private records,
 case-study publication, clinical workflows and model inference remain separate
 work in [#1526](https://github.com/loftwah/app-composer/issues/1526). Use
 [#11](https://github.com/loftwah/app-composer/issues/11) for exact release evidence.

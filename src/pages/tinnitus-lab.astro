@@ -46,6 +46,8 @@ const fields = [
 
       <nav class="lab-index" aria-label="Explore the AI roadmap">
         {tinnitusLabRoadmap.map((chapter) => <a href={`#${chapter.id}`}>{chapter.title} <ArrowDown size={16} aria-hidden="true" /></a>)}
+        <a href="#audio">Headphone options <ArrowDown size={16} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/night">Night-waking guide <ArrowRight size={16} aria-hidden="true" /></a>
       </nav>
 
       {tinnitusLabRoadmap.map((chapter) => (
@@ -77,6 +79,33 @@ const fields = [
           </div>
         </section>
       ))}
+    </section>
+
+    <section id="audio" class="lab-reference" aria-labelledby="audio-title">
+      <div class="lab-wrap lab-section lab-reading">
+        <div class="lab-heading">
+          <h2 id="audio-title">What headphones can do</h2>
+          <p>Playing a sound, screening hearing and measuring hearing thresholds ask different questions. There are working routes for each.</p>
+        </div>
+        <div class="lab-audio-paths">
+          <article>
+            <h3>Try a sound preference</h3>
+            <p>Our local audio bench compares two short background textures and lets you save what you noticed. It starts silent. Audible engineering playback requires a verified device on a measured bench. The public demo stays silent during review.</p>
+            <a href="https://github.com/loftwah/app-composer/tree/main/labs/tinnitus-audio">Open the local audio bench instructions <ArrowRight size={16} aria-hidden="true" /></a>
+          </article>
+          <article>
+            <h3>Check speech in noise</h3>
+            <p>WHO’s hearWHO screen uses spoken digits over noise. It can give you a reason to arrange a full hearing assessment.</p>
+            <a href={sources.who.url}>See how hearWHO works <ArrowRight size={16} aria-hidden="true" /></a>
+          </article>
+          <article>
+            <h3>Measure on a supported setup</h3>
+            <p>Apple’s Hearing Test uses specific AirPods and a compatible iPhone or iPad. It checks earbud fit and room noise and reports hearing levels by frequency. Bring the result to a clinician if you want help putting it in context.</p>
+            <a href={sources.appleHearing.url}>Check what Apple supports <ArrowRight size={16} aria-hidden="true" /></a>
+            <a href="/tinnitus-lab/hearing-replay">Try the silent hearing-test replay <ArrowRight size={16} aria-hidden="true" /></a>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="lab-try-next" aria-labelledby="next-title">
@@ -189,6 +218,7 @@ const fields = [
     <section class="lab-reference">
       <div class="lab-wrap lab-section lab-reading">
         <div class="lab-heading"><h2>Questions between visits</h2><p>A few questions you might still have when you get home.</p></div>
+        <p><a href="/tinnitus-lab/night">Read the night-waking guide and CBT example <ArrowRight size={16} aria-hidden="true" /></a></p>
         <dl>
           <div><dt>Can tinnitus happen with a normal hearing report?</dt><dd>Yes. Tinnitus often accompanies hearing loss and can also occur when routine thresholds are in the expected range. <a href={sources.nice.url}>NICE guidance</a></dd></div>
           <div><dt>What if ordinary sounds feel uncomfortable?</dt><dd>Describe which situations are difficult and ask how the appointment can accommodate sound sensitivity. <a href={sources.va.url}>VA/DoD guideline</a></dd></div>

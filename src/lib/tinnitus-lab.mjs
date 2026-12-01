@@ -60,6 +60,7 @@ export const sources = {
   nice: { title: "NICE NG155 · Assessment and management", url: "https://www.nice.org.uk/guidance/ng155/chapter/Recommendations" },
   va: { title: "VA/DoD · Tinnitus guideline", url: "https://www.healthquality.va.gov/guidelines/CD/tinnitus/index.asp" },
   who: { title: "WHO · hearWHO", url: "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-hearing-checks-and-the-hearwho-app" },
+  appleHearing: { title: "Apple · Check your setup and take a hearing test", url: "https://support.apple.com/en-au/120991" },
   trial: { title: "Beukes et al. · Guided internet CBT trial", url: "https://pubmed.ncbi.nlm.nih.gov/30286238/" },
 };
 

@@ -1,0 +1,148 @@
+---
+import Base from "../../layouts/Base.astro";
+import { sources, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import { supportedFrequencies } from "../../lib/tinnitus-hearing-replay.mjs";
+import "../../styles/tinnitus-lab.css";
+export const prerender = true;
+const asha = "https://www.asha.org/practice-portal/clinical-topics/hearing-loss/";
+---
+<Base title="Hearing test replay"
+  description="Follow the buttons and charts in a silent fictional hearing-test replay."
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <article class="tinnitus-lab lab-guide">
+    <header class="lab-wrap lab-guide-intro">
+      <a href="/tinnitus-lab#audio">← Tinnitus Lab audio options</a>
+      <h1>From button presses to a hearing chart.</h1>
+      <p>At a hearing test, the pitch of a tone and its presentation level are two different settings. This silent replay lets you play the part of a fictional patient and see how the levels and responses make a trace.</p>
+    </header>
+
+    <section class="lab-wrap lab-guide-section" aria-labelledby="replay-title">
+      <h2 id="replay-title">Take the fictional patient’s seat</h2>
+      <p>Choose an ear and frequency. “Heard” moves the next fictional level down. “Missed” moves it up. The replay only produces a trial chart. <a href="/tinnitus-lab#workbench">See a completed fictional audiogram</a>.</p>
+      <tinnitus-hearing-replay class="lab-replay">
+        <div data-replay-controls hidden>
+          <div class="lab-replay-options">
+            <label>Ear <select data-ear autocomplete="off"><option value="left">Left</option><option value="right">Right</option></select></label>
+            <label>Frequency <select data-frequency autocomplete="off">{supportedFrequencies.map((hz) => <option value={hz}>{hz.toLocaleString("en-AU")} Hz</option>)}</select></label>
+          </div>
+          <div class="lab-replay-actions">
+            <button type="button" data-response="heard">Heard</button>
+            <button type="button" data-response="missed">Missed</button>
+            <button type="button" class="secondary" data-example>Load fictional example</button>
+            <button type="button" class="secondary" data-clear>Start over</button>
+            <button type="button" class="secondary" data-replay-download disabled>Download fictional trials</button>
+          </div>
+          <p data-replay-status role="status">Trial 1 starts at an example level of 30 dB HL. No audio plays.</p>
+        </div>
+        <noscript><p>Example: a heard response at 30 moves the next example level to 20. A missed response at 20 moves it to 25. Enable JavaScript to make a trace.</p></noscript>
+        <svg class="lab-trial-chart" viewBox="0 0 520 230" role="img" aria-label="Fictional presentation level by trial. The exact responses also appear in the table.">
+          {[10, 20, 30, 40, 50, 60].map((level) => <g><line x1="50" x2="490" y1={200-(level-5)*2.8} y2={200-(level-5)*2.8} /><text x="15" y={205-(level-5)*2.8}>{level}</text></g>)}
+          <text x="15" y="19">Example dB HL</text>
+          {Array.from({ length: 8 }, (_, index) => <text x={54 + index * 61} y="210" text-anchor="middle">{index + 1}</text>)}
+          <text x="268" y="226" text-anchor="middle">Trial number</text>
+          <g data-trial-points />
+        </svg>
+        <details>
+          <summary>View the exact trial data</summary>
+          <table><thead><tr><th scope="col">Trial</th><th scope="col">Example level (dB HL)</th><th scope="col">Response</th></tr></thead><tbody data-trial-table><tr><td colspan="3">No trial responses yet.</td></tr></tbody></table>
+        </details>
+      </tinnitus-hearing-replay>
+    </section>
+
+    <section class="lab-reference">
+      <div class="lab-wrap lab-guide-section">
+        <h2>What to put on a chart</h2>
+        <div class="lab-guide-columns">
+          <div><h3>Pure tones</h3><p>An audiologist uses calibrated equipment and repeats presentations to estimate hearing thresholds. An audiogram plots threshold by frequency and distinguishes each ear and air or bone conduction.</p></div>
+          <div><h3>Speech and speech in noise</h3><p>These answer a different question: how well someone recognises speech under the conditions tested. Chart the score or signal-to-noise ratio alongside the test and conditions.</p></div>
+          <div><h3>Tympanometry and emissions</h3><p>These use specialised probes. Tympanometry looks at how the middle-ear system moves as pressure changes. Otoacoustic emissions record a response from the inner ear. They have their own traces and are used where appropriate.</p></div>
+        </div>
+        <p>A hearing test’s tone frequency is part of the stimulus. Tinnitus pitch matching asks what a perceived sound resembles. NICE advises against pitch or loudness matching for routine tinnitus assessment. <a href={asha}>ASHA adult hearing assessment</a> · <a href="https://www.asha.org/policy/gl2005-00014/">ASHA pure-tone procedure</a> · <a href={sources.nice.url}>NICE tinnitus guidance</a></p>
+      </div>
+    </section>
+    <section class="lab-wrap lab-guide-section" aria-labelledby="signal-title">
+      <h2 id="signal-title">A signal has a chart too</h2>
+      <p>FFmpeg analysed one of the bench’s four-second sound textures. The image shows frequency content over time and uses digital full scale (dBFS). A hearing chart shows someone’s thresholds. Neither this image nor the fictional trial chart contains a person’s result.</p>
+      <figure class="lab-signal-figure">
+        <img src="/campaign/tinnitus-lab-20261201/bench-rain-spectrum-20261201.webp" width="1384" height="548" loading="lazy" alt="Spectrogram of a four-second synthetic rain texture. Energy is stronger at lower frequencies and tapers at the start and end." />
+        <figcaption>Generated by FFmpeg from a bench signal. <a href="https://github.com/loftwah/app-composer/tree/main/labs/tinnitus-audio">Reproduce the input and chart locally</a>.</figcaption>
+      </figure>
+    </section>
+  </article>
+</Base>
+
+<script>
+  import { exampleTrialCsv, exampleTrials, nextDemoLevel, recordDemoResponse, replayLength } from "../../lib/tinnitus-hearing-replay.mjs";
+
+  customElements.define("tinnitus-hearing-replay", class extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>("[data-replay-controls]")!;
+      const ear = this.querySelector<HTMLSelectElement>("[data-ear]")!;
+      const frequency = this.querySelector<HTMLSelectElement>("[data-frequency]")!;
+      const status = this.querySelector<HTMLElement>("[data-replay-status]")!;
+      const table = this.querySelector<HTMLTableSectionElement>("[data-trial-table]")!;
+      const points = this.querySelector<SVGGElement>("[data-trial-points]")!;
+      const responses = [...this.querySelectorAll<HTMLButtonElement>("[data-response]")];
+      const download = this.querySelector<HTMLButtonElement>("[data-replay-download]")!;
+      let trials: { level: number; heard: boolean }[] = [];
+      const namespace = "http://www.w3.org/2000/svg";
+
+      const render = () => {
+        const completed = trials.length >= replayLength;
+        status.textContent = completed
+          ? "Trace complete. Change the ear or frequency, or start over to make a new trace."
+          : `Trial ${trials.length + 1} · example level ${nextDemoLevel(trials)} dB HL. No audio plays.`;
+        for (const button of responses) button.disabled = completed;
+        download.disabled = trials.length === 0;
+        points.replaceChildren();
+        table.replaceChildren();
+        if (!trials.length) {
+          const cell = table.insertRow().insertCell();
+          cell.colSpan = 3;
+          cell.textContent = "No trial responses yet.";
+        }
+        const path = document.createElementNS(namespace, "polyline");
+        const coords = trials.map((trial, index) => [54 + index * 61, 200 - (trial.level - 5) * 2.8]);
+        path.setAttribute("points", coords.map((pair) => pair.join(",")).join(" "));
+        points.append(path);
+        trials.forEach((trial, index) => {
+          const [x, y] = coords[index];
+          const marker = document.createElementNS(namespace, "circle");
+          marker.setAttribute("cx", String(x));
+          marker.setAttribute("cy", String(y));
+          marker.setAttribute("r", "5");
+          points.append(marker);
+          const row = table.insertRow();
+          [index + 1, trial.level, trial.heard ? "Heard" : "Missed"].forEach((value) => {
+            row.insertCell().textContent = String(value);
+          });
+        });
+      };
+
+      for (const button of responses) button.onclick = () => {
+        trials = recordDemoResponse(trials, button.dataset.response === "heard");
+        render();
+        if (trials.length >= replayLength) this.querySelector<HTMLButtonElement>("[data-clear]")?.focus();
+      };
+      const clear = () => { trials = []; render(); };
+      ear.onchange = clear;
+      frequency.onchange = clear;
+      this.querySelector<HTMLButtonElement>("[data-clear]")!.onclick = clear;
+      this.querySelector<HTMLButtonElement>("[data-example]")!.onclick = () => {
+        trials = exampleTrials(ear.value, Number(frequency.value));
+        render();
+      };
+      download.onclick = () => {
+        const csv = exampleTrialCsv(ear.value, Number(frequency.value), trials);
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "tinnitus-lab-fictional-hearing-trials.csv";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      controls.hidden = false;
+      render();
+    }
+  });
+</script>

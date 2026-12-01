@@ -105,11 +105,11 @@ export const tinnitusLabRoadmap = [
       {
         id: "hearing-tests", title: "Make hearing checks easier to access",
         brief: "Help someone tell whether a validated screening tool or a full hearing assessment answers their question.",
-        why: "A screen and a clinical threshold answer different questions. Headphones, background noise and device settings affect sound levels. A browser alone can’t establish clinical dB HL.",
-        could: "Guide someone to a validated screen such as hearWHO and explain its purpose. With a compatible clinical system, help prepare instructions or route incomplete results for review.",
+        why: "A screen and a hearing threshold answer different questions. A defined, tested device setup can measure thresholds. A browser volume control by itself gives you no calibration.",
+        could: "Guide someone to a validated speech-in-noise screen such as hearWHO. If they have a supported Apple setup, explain how to find its hearing test and bring the report to an appointment.",
         needs: "Validated screening for its intended setting. Clinical threshold testing additionally needs calibrated equipment, appropriate conditions and qualified interpretation.",
         test: "Compare results with the right clinical reference. Check referral accuracy and whether the approach works across devices and listening environments.",
-        evidence: [sources.who, sources.nice, devices],
+        evidence: [sources.who, sources.appleHearing, sources.nice, devices],
       },
       {
         id: "sound-character", title: "Find words for the sound and what feels comfortable",
@@ -124,7 +124,7 @@ export const tinnitusLabRoadmap = [
         id: "sound-support", title: "Find sound options a person can actually use",
         brief: "Help someone keep track of what feels comfortable and bring that information to their hearing team.",
         why: "What a person can tolerate varies. Guidelines take different positions on sound therapy, and professional hearing devices come with fitting and device-specific controls.",
-        could: "Help compare options the clinician or validated programme has made available. Let the person record preferences for a short check-in and keep playback controls within the supported device workflow.",
+        could: "Start with a short, deliberate A/B of neutral background textures and an easy Stop button. Help someone put their own preference into words. Clinical programmes and fitted hearing devices would need their own workflow.",
         needs: "Evidence for the specific use, compatible equipment, safe output and stop behaviour, human fitting where required, and a defined decision about what the software is claiming to do.",
         test: "Measure comfort, withdrawal, stop reliability and daily-life impact. Test any therapeutic claim separately against an appropriate comparison.",
         evidence: [sources.nice, sources.va, devices],

@@ -158,3 +158,54 @@ tinnitus-workbench { display: block; }
   .lab-index a + a { border-top: 1px solid var(--lab-rule); }
   .lab-entry summary { padding-inline: .12rem; }
 }
+
+.lab-audio-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3rem 2rem;
+}
+.lab-audio-paths article {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--lab-rule);
+  padding-top: 1rem;
+}
+.lab-audio-paths h3 { margin: 0; }
+.lab-audio-paths p { margin: .55rem 0 .8rem; color: var(--lab-muted); }
+.lab-audio-paths a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-top: auto; }
+.lab-audio-paths a svg { flex: none; }
+@media (max-width: 800px) {
+  .lab-audio-paths { grid-template-columns: 1fr; }
+}
+
+.lab-guide-intro {
+  padding-block: clamp(2.3rem, 6vw, 5.2rem) clamp(1.35rem, 3.5vw, 3rem);
+}
+.lab-guide-intro > a { color: var(--lab-link); }
+.lab-guide-intro h1 { font-size: clamp(2.65rem, 7vw, 5rem); max-width: 14ch; margin: .35em 0 .45em; }
+.lab-guide-intro p { font-size: clamp(1.04rem, 2.2vw, 1.22rem); color: var(--lab-muted); }
+.lab-guide-section { padding-block: clamp(1.65rem, 4vw, 3.3rem); }
+.lab-guide-section h2 { margin: 0 0 1rem; }
+.lab-guide-section a { color: var(--lab-link); }
+.lab-guide-section details { max-width: 880px; margin: 0; border-top: 1px solid var(--lab-rule); }
+.lab-guide-section summary { padding: .65rem .2rem; color: var(--lab-link); }
+.lab-guide-answer { padding: .35rem clamp(.7rem, 3vw, 1.4rem); margin-bottom: .5rem; background: var(--lab-sheet); }
+.lab-guide-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 2rem; }
+.lab-guide-columns h3 { margin: 0; }
+.lab-guide-columns > div { border-top: 1px solid var(--lab-rule); padding-top: 1rem; }
+.lab-replay { display: block; }
+.lab-replay-options, .lab-replay-actions { display: flex; flex-wrap: wrap; gap: .55rem 1rem; }
+.lab-replay-options label { flex: 1 1 160px; max-width: 260px; margin: .4rem 0 .75rem; }
+.lab-replay-actions button { min-height: 44px; }
+.lab-trial-chart { width: min(100%, 680px); display: block; margin: 1rem 0; border: 1px solid var(--lab-rule); background: var(--lab-sheet); padding: .4rem; }
+.lab-trial-chart line { stroke: var(--lab-rule); }
+.lab-trial-chart text { fill: var(--lab-ink); font-size: 13px; }
+.lab-trial-chart polyline { stroke: var(--lab-link); fill: none; stroke-width: 2; }
+.lab-trial-chart circle { fill: var(--lab-accent); }
+@media (max-width: 800px) {
+  .lab-guide-columns { grid-template-columns: 1fr; }
+}
+
+.lab-signal-figure { max-width: 920px; margin: 1rem 0; }
+.lab-signal-figure img { display: block; width: 100%; height: auto; }
+.lab-signal-figure figcaption { margin-top: .6rem; color: var(--lab-muted); font-size: .9rem; }
