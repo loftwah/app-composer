@@ -23,6 +23,8 @@ const sites = new Map([
     ['Rehearse Astro starter recovery', '/benchmarks#astro-starter-rehearsal',
       'astro markdown starter rehearsal rehearse recovery recover local wrangler worker website build failed failure restore git revision source benchmark',
       'Download a fictional website brief and replay the local Wrangler rehearsal. Two Workers retained their own source and responses during a failed build. Hosted previews and rollback have a separate pilot.'],
+    ['Replay the Tool Call Race', '/benchmarks/tool-call-race', 'opencode code mode direct tools benchmark race model steps outer calls catalogue page reads tokens timing role packs',
+      'Replay four measured OpenCode attempts on the same public role catalogue and inspect the exact calls, page reads, answers and checks.'],
     ['Rehearse native EmDash editing and publishing', '/benchmarks#emdash-starter-rehearsal',
       'emdash cms native editing local workshop publish restart draft revision content model site example seed owner recipe preview public staging noindex reader d1 cold restore sql export import title search withdraw',
       'Try native EmDash editing with the exact workshop model. After a local D1 SQL export and import into a fresh generated project, the published entry kept the same address and fields. The benchmark also shows newly generated public title search and how a withdrawn entry disappears from its results.'],
