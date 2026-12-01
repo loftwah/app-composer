@@ -42,3 +42,7 @@ Treat actual behaviour, claims and intended use as review inputs. Before introdu
 - **Descriptive case-study design.** Ask for consent before collecting any data and before each public disclosure. Agree which existing clinician findings the participant wants to discuss, what daily-life goal matters and how rarely to check in. Keep usual care unchanged. Keep recordings or documents outside the public project. Establish export, deletion and a stop path before collection. Review functional observations, usability and time separately from symptom loudness. No causal conclusions from one person’s observations. No participants have been enrolled through this release.
 
 Work tracks [clinical research #1527](https://github.com/loftwah/app-composer/issues/1527), [browser tools #1528](https://github.com/loftwah/app-composer/issues/1528), [education #1529](https://github.com/loftwah/app-composer/issues/1529), [privacy #1530](https://github.com/loftwah/app-composer/issues/1530), [evaluation #1531](https://github.com/loftwah/app-composer/issues/1531) and [publication #1532](https://github.com/loftwah/app-composer/issues/1532).
+
+## Launch media
+
+The silent short uses a real Chrome recording of the pre-release workbench and the first-party title artwork. The simulation uses fictional records. The editable sequence is [render-preview.py](../../.artwork/tinnitus-lab/render-preview.py). The kit also contains the proposed 2:40 voice script and provisional SRT. The longer rendered owner presentation remains subject to approval.

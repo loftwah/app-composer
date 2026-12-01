@@ -55,7 +55,7 @@ tinnitus-workbench { display: block; }
 .lab-field + .lab-field { margin-top: .7rem; }
 .lab-note { background: #e2eace; color: #1a332e; border-inline-start: 1px solid var(--lab-rule); }
 .lab-note h3 { margin: 0 0 .85rem; }
-.lab-note pre { background: none; display: block; border-block: 1px solid #8ca18d; border-radius: 0; padding: .9rem 0; font: 500 1rem/1.65 system-ui, sans-serif; min-height: 13rem; }
+.lab-note pre { background: none; color: inherit; display: block; border-block: 1px solid #8ca18d; border-radius: 0; padding: .9rem 0; font: 500 1rem/1.65 system-ui, sans-serif; min-height: 13rem; }
 .lab-note .lab-primary { background: #1d4839; color: #fffdf4; }
 .lab-note .lab-primary:hover { background: #2a614e; }
 .lab-note .lab-primary:focus-visible { outline-color: #1d4839; }
