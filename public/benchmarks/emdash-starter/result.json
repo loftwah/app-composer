@@ -11,6 +11,19 @@
     "detailHeightAfter": 710,
     "screenshot": "/benchmarks/emdash-starter/published-workshop-390.png"
   },
+  "nativeTransfer": {
+    "scope": "Two local fictional owners with separate passkeys and databases",
+    "entries": 1,
+    "fields": 6,
+    "revisions": 2,
+    "media": 0,
+    "packageBytes": 14336,
+    "packageSha256": "1fa30630d7d7faaddfd9b7449ae79a62dd262d6b8bf61152e209b0557b867bef",
+    "verificationReceiptSha256": "d9783e2258511dc03a8f16a757e915d97e7ff2e3680c6b4ea6e164142dd122c4",
+    "sourceTitleAfterDestinationPublication": "Lantern repair night",
+    "destinationTitleAfterPublication": "Lantern repair on Thursday",
+    "recipeLiveViewFix": "2364f7d0a22005f7dd9fab884d4b1c2b63b19db8"
+  },
   "coldRestore": {
     "wrangler": "4.158.0",
     "mode": "Local D1 SQL export and import into a generated project with a fresh local D1",
