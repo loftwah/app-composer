@@ -41,6 +41,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to https://co
 - https://composer.loftwah.com/capabilities — verified app operations as a machine-readable catalogue
 - https://composer.loftwah.com/widgets/recipes.json — public machine-readable index of widget recipes, starters and downloads
 - https://composer.loftwah.com/roles — six bounded agent role packs
+- https://composer.loftwah.com/agent#connect-agent — workspace owners can open the signed-in proposal-only connection screen
 - https://composer.loftwah.com/resources — change, incident, pipeline and hook runbooks
 - https://composer.loftwah.com/ready — local tools, source and Cloudflare readiness
 - https://composer.loftwah.com/init/website#workers-builds — prepare publishing for the same Astro and Markdown website
