@@ -519,7 +519,7 @@ export function mountShareGallery(wall: HTMLElement) {
       content.replaceChildren(piece);
       mountArtworkActions(piece, request.signal);
       if (feedbackOpener || location.hash === "#artwork-feedback")
-        piece.querySelector<HTMLElement>("[data-artwork-review] summary")?.focus();
+        piece.querySelector<HTMLElement>("#artwork-feedback :is(summary, a)")?.focus();
     } catch {
       if (request.signal.aborted) return;
       message.textContent = "Couldn’t load the preview. ";

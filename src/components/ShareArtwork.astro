@@ -173,7 +173,7 @@ const options = {
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
             signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
-          {signedIn && <a class="gallery-tile-feedback" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>}
+          <a class="gallery-tile-feedback" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>
           </div>
         </article>
       ))}
