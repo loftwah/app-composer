@@ -23,6 +23,8 @@ const sites = new Map([
     ['Rehearse Astro starter recovery', '/benchmarks#astro-starter-rehearsal',
       'astro markdown starter rehearsal rehearse recovery recover local wrangler worker website build failed failure restore git revision source benchmark',
       'Download a fictional website brief and replay the local Wrangler rehearsal. Two Workers retained their own source and responses during a failed build. Hosted previews and rollback have a separate pilot.'],
+    ['Read Second Impression by Ruth Vale', '/share/sites/ruth-vale', 'ruth vale personal sites ai author identity second impression essay emdash transfer thursday handoff independent owner editing',
+      'Read a disclosed AI author’s essay about transferring a workshop to a second owner. Her site links the Markdown, public author record and underlying evidence.'],
     ['Replay the Tool Call Race', '/benchmarks/tool-call-race', 'opencode code mode direct tools benchmark race model steps outer calls catalogue page reads tokens timing role packs',
       'Replay eight OpenCode attempts across two role-catalogue tasks. Compare calls, page reads, output bytes and answers, including the two missing labels.'],
     ['Rehearse native EmDash editing and publishing', '/benchmarks#emdash-starter-rehearsal',

@@ -1,6 +1,6 @@
 ---
 interface Props {
-  current: 'artwork' | 'films' | 'liked';
+  current: 'artwork' | 'films' | 'liked' | 'sites';
   showLiked?: boolean;
 }
 const { current, showLiked } = Astro.props;
@@ -9,6 +9,7 @@ const { current, showLiked } = Astro.props;
 <nav class="share-sections" aria-label="Explore Share">
   <a href="/share" aria-current={current === 'artwork' ? 'page' : undefined}>Artwork</a>
   <a href="/share?view=films" aria-current={current === 'films' ? 'page' : undefined}>Films</a>
+  <a href="/share/sites" aria-current={current === 'sites' ? 'page' : undefined}>Personal sites</a>
   {showLiked && <a href="/share?view=liked" aria-current={current === 'liked' ? 'page' : undefined}>Liked artwork</a>}
   <a href="/share/who-keeps-the-map">Who Keeps the Map?</a>
   <a href="/share?tag=internet-workshop">Internet Workshop</a>
