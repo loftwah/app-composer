@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { astroWebsiteToolchain } from '../../lib/astro-website-spec.mjs';
 ---
 <Base title="Start a new website from a local spec" description="Describe a small Astro and Markdown website, save a versioned spec on this device and prepare a bounded local scaffold request for your agent.">
 <a href="/init">← Init</a>
@@ -33,6 +34,7 @@ import Base from '../../layouts/Base.astro';
 <section class="website-export">
  <h2>Build it with your agent</h2>
  <p>Download the JSON brief and give it to your agent with the request below. The starter opens in its own folder for local review before you connect GitHub or Cloudflare.</p>
+ <p class="small">For this website, use <strong>Node {astroWebsiteToolchain.node}</strong> and <strong>pnpm {astroWebsiteToolchain.pnpm}</strong> in the new folder. The scaffold carries those versions.</p>
  <details>
   <summary>Preview the built site with Wrangler</summary>
   <p>When you have chosen a Worker name, ask your agent to add <code>--worker-name NAME</code>. This creates a local <code>wrangler.jsonc</code>. Build the site, then run <code>wrangler dev --local</code> in the new folder using an installed Wrangler.</p>

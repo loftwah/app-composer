@@ -74,6 +74,7 @@ test('the local CLI writes only the reviewed template and the spec-derived site 
     assert.equal(fs.existsSync(join(destination, '.git')), false);
     assert.equal(fs.existsSync(join(destination, 'src/pages/posts/[slug]/index.astro')), true);
     assert.equal(fs.existsSync(join(destination, 'src/pages/build.json.ts')), true);
+    assert.equal(fs.readFileSync(join(destination, '.node-version'), 'utf8'), '26.13.1\n');
     assert.equal(hash(fs.readFileSync(join(destination, 'package.json'))), hash(fs.readFileSync(join(templateRoot, 'package.json'))));
   } finally {
     fs.rmSync(root, { recursive: true });

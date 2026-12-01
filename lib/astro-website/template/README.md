@@ -40,7 +40,10 @@ executable instructions.
 
 ## Run locally
 
-Use Node 26.13.1 and pnpm 12.19.0. `pnpm-lock.yaml` pins the dependencies so installs are reproducible.
+Use Node 26.13.1 and pnpm 12.19.0. `.node-version` records the required Node version.
+If your version manager does not read it, select Node 26.13.1 in the terminal.
+Check `node --version` and `pnpm --version` before installing. The lockfile
+pins the project dependencies.
 
 ```sh
 pnpm install --frozen-lockfile

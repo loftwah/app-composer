@@ -3,7 +3,13 @@
 // access and performs no build, upload or deployment. The generated handoff
 // treats every user-entered value as untrusted product text.
 
+import starterPackage from "../../lib/astro-website/template/package.json" with { type: "json" };
+
 export const astroWebsiteSchema = "app-composer/astro-website/v1";
+export const astroWebsiteToolchain = Object.freeze({
+  node: starterPackage.engines.node.match(/\d+\.\d+\.\d+/)[0],
+  pnpm: starterPackage.engines.pnpm,
+});
 
 // The only supported optional widget: the exact LoftwahFM Night Signal recipe
 // id/version. Any other value is refused before the scaffold writes files.
@@ -115,6 +121,7 @@ export function astroWebsiteAgentTask(spec) {
     "- src/content/posts/first-post.md with YAML frontmatter (title, description, date, draft:false) followed by the starting text. Future edits can use Markdown.",
     "- wrangler.jsonc only when --worker-name NAME is supplied: a local Workers Static Assets config pointing at dist/ using that name. NAME must be 1-63 lowercase letters, digits or hyphens, with no leading or trailing hyphen. Include it when I choose a name for this new Worker.",
     "- public/radio/index.html only when --widget loftwahfm-night-signal-v1 is supplied: the exact LoftwahFM Night Signal starter page as a separate page. After pnpm dev, open http://localhost:4321/radio/ and press Play on the LoftwahFM page. The provider loads only on that page and nothing autoplays. loftwahfm-night-signal-v1 is the only supported widget value; leave the flag out for a plain site.",
+    `Use Node ${astroWebsiteToolchain.node} and pnpm ${astroWebsiteToolchain.pnpm} in the new site folder. Check both versions before installing dependencies. If needed, select the pinned version with your existing version manager. Ask before any global tool installation.`,
     "The new site works from its own files. Read its README, run pnpm install --frozen-lockfile and pnpm build in the new folder, and check the home page and the first post. Use pnpm dev to preview locally, or, if Wrangler is already installed, serve dist/ with wrangler dev --local using the generated config.",
     "",
     "Boundaries for this step:",

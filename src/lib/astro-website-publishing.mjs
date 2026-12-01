@@ -1,6 +1,5 @@
-import { astroWebsiteAgentTask, normalizeAstroWebsiteSpec } from './astro-website-spec.mjs';
+import { astroWebsiteAgentTask, astroWebsiteToolchain, normalizeAstroWebsiteSpec } from './astro-website-spec.mjs';
 import { createAstroWebsiteWorkerConfig } from '../../lib/astro-website/worker-config.mjs';
-import starterPackage from '../../lib/astro-website/template/package.json' with { type: 'json' };
 
 const wrangler = 'pnpm dlx wrangler@4.158.0';
 export const astroWebsitePublishingSchema = 'app-composer/astro-website-publishing/v1';
@@ -62,8 +61,8 @@ export function astroWebsitePublishingTask(spec, input) {
     previewBuilds: publicPreviews ? 'public' : 'off',
     rootDirectory: '.',
     buildVariables: {
-      NODE_VERSION: starterPackage.engines.node.match(/\d+\.\d+\.\d+/)[0],
-      PNPM_VERSION: starterPackage.engines.pnpm,
+      NODE_VERSION: astroWebsiteToolchain.node,
+      PNPM_VERSION: astroWebsiteToolchain.pnpm,
       SKIP_DEPENDENCY_INSTALL: '1',
     },
     buildCommand: 'pnpm install --frozen-lockfile && pnpm build',
