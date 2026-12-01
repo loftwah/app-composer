@@ -1,12 +1,12 @@
 ---
 import { browserCheckHref, handoffAgentFromParams, agentContextLine, handoffAgents, readyTasks, conceptInputLimit } from '../lib/ready-handoff';
 import { Copy, Download } from '@lucide/astro';
-const { preferences=false }=Astro.props;
+const { preferences=false, chooseAgent=preferences }=Astro.props;
 const selected=Astro.url.searchParams.get('task');
 const taskId=selected&&Object.hasOwn(readyTasks,selected)?selected as keyof typeof readyTasks:'setup';
 const initial=readyTasks[taskId];
 const browserTask=taskId==='browser';
-const selectedAgent=preferences?handoffAgentFromParams(Astro.url.searchParams):'any';
+const selectedAgent=chooseAgent?handoffAgentFromParams(Astro.url.searchParams):'any';
 const initialPrompt=taskId==='setup'&&selectedAgent!=='any'?agentContextLine(selectedAgent)+'\n\n'+initial.prompt:initial.prompt;
 ---
 <div data-ready-handoff data-use-setup-preferences={preferences ? "true" : undefined}>
@@ -15,7 +15,7 @@ const initialPrompt=taskId==='setup'&&selectedAgent!=='any'?agentContextLine(sel
  </label>
  <p data-ready-help class="small" role="status">{initial.help}</p>
  <p class="small" data-browser-check-link hidden={!browserTask}><a href={browserCheckHref(selectedAgent)}>Open the practice page</a></p>
- {preferences && <label data-ready-agent-choice hidden>Which coding agent do you use?
+ {chooseAgent && <label data-ready-agent-choice hidden>Which coding agent do you use?
   <select data-ready-agent>{Object.entries(handoffAgents).map(([id,agent])=><option value={id} selected={id===selectedAgent}>{agent.label}</option>)}</select>
  </label>}
  {preferences && <details data-ready-concept hidden>
@@ -100,7 +100,7 @@ const initialPrompt=taskId==='setup'&&selectedAgent!=='any'?agentContextLine(sel
   }
 </style>
 <script>
-import {readyTasks,handoffAgent,agentContextLine,conceptContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
+import {readyTasks,handoffAgent,handoffAgentParam,agentContextLine,conceptContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
 import {setupPreferenceHandoff,assistanceHandoff} from '../../lib/get-ready/preferences.mjs';
 import {currentAssistance} from '../lib/assistance';
 for(const container of document.querySelectorAll<HTMLElement>('[data-ready-handoff]')){
@@ -119,6 +119,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const copyLabel=container.querySelector<HTMLElement>('[data-ready-copy-label]')!;
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
+ const guideLinks=agentSelector ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-agent-link]') : [];
  const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
  // A clipboard result only describes the request it started from. revision moves
  // whenever the generated text changes and attempt names the latest copy action,
@@ -148,6 +149,12 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   browserCheckLink.hidden=!browserTask;
   browserCheckAnchor.href=browserCheckHref(agentId);
   if(browserTaskAnchor)browserTaskAnchor.href=readyTaskHref('browser',agentId);
+  for(const link of guideLinks){
+   const url=new URL(link.href);
+   if(agentId==='any')url.searchParams.delete(handoffAgentParam);
+   else url.searchParams.set(handoffAgentParam,agentId);
+   link.href=url.pathname+url.search+url.hash;
+  }
   if(agentChoice)agentChoice.hidden=task!==readyTasks.setup;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
   if(task===readyTasks.setup){
