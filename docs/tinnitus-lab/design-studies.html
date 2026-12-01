@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinnitus Lab · Design studies</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f3f1e6;color:#1a332e;font:16px/1.45 system-ui,sans-serif}
+  header,main{width:min(1200px,100% - 36px);margin:auto}
+  header{padding:48px 0 32px;border-bottom:1px solid #a8baab}
+  h1,h2,h3,p{margin:0} h1{font-size:clamp(40px,8vw,76px);line-height:1;letter-spacing:-.055em}
+  header p{max-width:72ch;margin-top:1rem}
+  section{margin:32px 0;border-bottom:1px solid #a8baab;padding-bottom:32px}
+  section h2{font-size:28px;letter-spacing:-.04em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+  article{border:1px solid #a8baab;background:#fdfbf3;padding:14px}
+  article.chosen{border-color:#416e54;background:#e8edda}
+  article p{font-size:13px;margin-top:8px}
+  .mock{display:grid;gap:5px;padding:9px;background:#142e26;color:#f7f1e4;height:155px;margin-top:10px;font-size:11px;overflow:hidden;border:1px solid #557364}
+  .mock>*{min-width:0;padding:4px 6px;border:1px solid #759283;display:flex;align-items:center}
+  .mock h4{margin:0;font-size:13px;line-height:1.1;letter-spacing:-.03em}
+  .mock .action{background:#ffad80;color:#25372d;font-weight:700}
+  .mock .support{background:#e1ebd1;color:#1a332e}
+  .mock .visual{color:#d5ead0;border-style:dashed}
+  .sheet{grid-template:'title title' auto 'input support' 1fr 'action support' auto / 1fr 1fr}
+  .story{grid-template:'title title' auto 'visual visual' 1fr 'input action' auto / 1fr 1fr}
+  .steps{grid-template:'title title title' auto 'input visual support' 1fr 'action action action' auto / 1fr 1fr 1fr}
+  .list{grid-template:'title' auto 'input' 1fr 'support' 1fr 'action' auto / 1fr}
+  .proof{grid-template:'title visual' auto 'support visual' 1fr 'action visual' auto / 1fr 1.25fr}
+  .rail{grid-template:'title title' auto 'input support' 1fr 'input visual' 1fr 'input action' auto / .82fr 1.18fr}
+  .focus{grid-template:'title' auto 'input' 1fr 'action' auto / 1fr}
+  .desk{grid-template:'title title title' auto 'input visual support' 1fr 'action visual support' auto / 1fr 1fr 1fr}
+  .mock h4{grid-area:title}.mock .input{grid-area:input}.mock .support{grid-area:support}.mock .visual{grid-area:visual}.mock .action{grid-area:action}
+  .mock .omit{display:none}
+  .rank{font-size:12px;font-weight:700;color:#3d624d}
+  footer{width:min(1200px,100% - 36px);margin:auto;padding:0 0 36px}
+  @media print {section{break-after:page}.grid{grid-template-columns:repeat(4,1fr)}article{break-inside:avoid}}
+</style>
+<header>
+  <h1>Tinnitus Lab design studies</h1>
+  <p>Eight low-fidelity alternatives for each view. These compare what appears first and what the visitor can do. All examples are fictional. The ranking is an editorial judgement based on visible task, proximity of supporting information and likely phone reading order. It is neither a user study nor a Clef model result.</p>
+</header>
+<main></main>
+<footer>App Composer · Tinnitus Lab · 1 December 2026 · Concept wireframes</footer>
+<script>
+  const layouts = [
+    ["sheet","Side-by-side note","Keep the interaction alongside its result.",["title","input","support","action"]],
+    ["story","Editorial lead","Give the subject room before introducing the task.",["title","visual","input","action"]],
+    ["steps","Three-stage journey","Set an explicit order for a newcomer.",["title","input","visual","support","action"]],
+    ["list","Single reading column","Lead with the simplest linear reading order.",["title","input","support","action"]],
+    ["proof","Visual evidence lead","Place the chart or art in view beside the task.",["title","support","visual","action"]],
+    ["rail","Persistent context","Keep selection visible while the detail changes.",["title","input","support","visual","action"]],
+    ["focus","One action","Put a single action on each screen.",["title","input","action"]],
+    ["desk","Comparison desk","Show several kinds of evidence at once.",["title","input","visual","support","action"]],
+  ];
+  const views = [
+    ["Project landing", "Tinnitus Lab", "Fictional examples only", "Silent illustrated signal", "Read the evidence", "Try the workbench", ["story","proof","sheet","list","focus","steps","rail","desk"], "The editorial lead introduces the identity and keeps the primary action in the first view."],
+    ["Intake", "Make an appointment note", "Choose a fictional example", "Three example contexts", "Note updates beside choices", "Download example", ["sheet","list","rail","steps","focus","proof","desk","story"], "A live note beside the choices makes the result visible while editing and stacks naturally on phone."],
+    ["Sound Lab", "Explore the sound description", "Select ringing, buzz or hiss", "Silent texture drawing", "Illustration of the example", "Return to the note", ["proof","list","sheet","rail","story","focus","steps","desk"], "The illustration needs room and a nearby text explanation. It stays in a disclosure."],
+    ["Audiogram viewer", "Read the fictional hearing report", "Pick the example report", "Ear markers and dB HL", "Exact values by ear", "Expand the table", ["proof","list","rail","sheet","desk","steps","story","focus"], "The chart and exact values answer different reading needs. A missing report replaces the chart."],
+    ["Comfort profile", "Sound comfort", "Mostly comfortable / other / skip", "Comfort a fictional person reports", "One useful question", "Return to the note", ["sheet","list","focus","rail","steps","proof","story","desk"], "A short fixed choice belongs alongside its role in the note. No standalone intake or audio test is required."],
+    ["Education", "Questions between visits", "Start with a plain-language question", "Four questions in a field guide", "Source beside the answer", "Open the field note", ["list","sheet","story","rail","steps","proof","focus","desk"], "A reading sequence with sources beside the claims gives visitors direct access to the material."],
+    ["Progress", "See a fictional follow-up", "Focus on the daily-life goal", "Three fictional visits", "Missing stays blank", "Return to the note", ["list","sheet","proof","rail","steps","desk","focus","story"], "A short list makes uneven observations visible without suggesting a clinical trend."],
+    ["Evidence and decisions", "Where software fits", "Compare capabilities", "Fit, priority and next question", "Open the source", "Read the roadmap", ["desk","rail","list","sheet","proof","story","steps","focus"], "A table allows side-by-side comparison with accessible row headings and a scrolling region on mobile."],
+  ];
+  const text = (element, value, className) => {
+    const node = document.createElement(element);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  };
+  for (const [view,title,input,visual,support,action,ranks,reason] of views) {
+    const section = document.createElement("section");
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    section.append(text("h2",view),text("p",reason),grid);
+    for (const [rank,key] of ranks.entries()) {
+      const [,name,tradeoff,areas] = layouts.find(([layout]) => layout === key);
+      const article = document.createElement("article");
+      if (rank===0) article.className="chosen";
+      const mock = document.createElement("div");
+      mock.className="mock "+key;
+      for (const [area,value] of Object.entries({title,input,visual,support,action})) {
+        mock.append(text(area==="title"?"h4":"span",value,area+(areas.includes(area)?"":" omit")));
+      }
+      article.append(text("div",rank===0?"Leading concept":"Rank "+(rank+1),"rank"),text("h3",name),mock,text("p",tradeoff));
+      grid.append(article);
+    }
+    document.querySelector("main").append(section);
+  }
+</script>
+</html>
