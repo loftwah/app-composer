@@ -1,13 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { astroWebsiteToolchain } from '../../lib/astro-website-spec.mjs';
+import { agentContextLine, handoffAgentFromParams, handoffAgents, handoffQuery } from '../../lib/ready-handoff';
+const selectedAgent = handoffAgentFromParams(Astro.url.searchParams);
+const agentLabel = selectedAgent === 'any' ? null : handoffAgents[selectedAgent].label;
 ---
 <Base title="Start a new website from a local spec" description="Describe a small Astro and Markdown website, save a versioned spec on this device and prepare a bounded local scaffold request for your agent.">
-<a href="/init">← Init</a>
+<a href={'/init'+handoffQuery(undefined, selectedAgent)}>← Init</a>
 <h1>Try a new website</h1>
 <p class="lede">Describe a small site and write its first post. Your coding agent can turn this brief into an Astro website you can preview locally.</p>
 
-<form id="website-form">
+<form id="website-form" data-agent-context={agentContextLine(selectedAgent)}>
  <fieldset disabled>
   <legend>Site</legend>
   <label>Site title<input name="title" required maxlength="120" value="Notes from the studio"/></label>
@@ -33,7 +36,7 @@ import { astroWebsiteToolchain } from '../../lib/astro-website-spec.mjs';
 
 <section class="website-export">
  <h2>Build it with your agent</h2>
- <p>Download the JSON brief and give it to your agent with the request below. The starter opens in its own folder for local review before you connect GitHub or Cloudflare.</p>
+ <p>Download the JSON brief and give it to {agentLabel ? <strong>{agentLabel}</strong> : 'your agent'} with the request below. The starter opens in its own folder for local review before you connect GitHub or Cloudflare.</p>
  <p class="small">For this website, use <strong>Node {astroWebsiteToolchain.node}</strong> and <strong>pnpm {astroWebsiteToolchain.pnpm}</strong> in the new folder. The scaffold carries those versions.</p>
  <details>
   <summary>Preview the built site with Wrangler</summary>
@@ -100,6 +103,7 @@ import { astroWebsitePublishingSchema, astroWebsitePublishingTask, normalizeAstr
 const storageKey = 'app-composer:astro-website:v1';
 const publishingStorageKey = 'app-composer:astro-website-publishing:v1';
 const form = document.querySelector<HTMLFormElement>('#website-form')!;
+const withAgent = (task: string) => form.dataset.agentContext ? form.dataset.agentContext + '\n\n' + task : task;
 const status = document.querySelector<HTMLElement>('#website-status')!;
 const specOut = document.querySelector<HTMLElement>('#website-spec')!;
 const promptOut = document.querySelector<HTMLElement>('#website-prompt')!;
@@ -163,7 +167,7 @@ function read(): WebsiteSpec {
 function show(spec: WebsiteSpec): string {
   const json = JSON.stringify(spec, null, 2);
   specOut.textContent = json;
-  promptOut.textContent = astroWebsiteAgentTask(spec);
+  promptOut.textContent = withAgent(astroWebsiteAgentTask(spec));
   return json;
 }
 
@@ -243,7 +247,7 @@ document.querySelector<HTMLButtonElement>('#website-copy')!.addEventListener('cl
   if (copyInFlight) return;
   let task: string;
   try {
-    task = astroWebsiteAgentTask(read());
+    task = withAgent(astroWebsiteAgentTask(read()));
   } catch (error) {
     report(error instanceof Error ? error.message : 'Check the fields before copying.', true);
     return;
@@ -353,7 +357,7 @@ publishForm.addEventListener('submit', async (event) => {
   const version = publishVersion;
   let task: string;
   try {
-    task = astroWebsitePublishingTask(read(), readPublishingTarget());
+    task = withAgent(astroWebsitePublishingTask(read(), readPublishingTarget()));
   } catch (error) {
     publishStatus.textContent = error instanceof Error ? error.message : 'Check the publishing settings.';
     return;
