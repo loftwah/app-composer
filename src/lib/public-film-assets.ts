@@ -55,6 +55,16 @@ for (const { file, bytes, sha256 } of [
   const href = mapFilmRoot + file;
   films.set(href, { href, bytes, sha256 });
 }
+// The Animate article plays these reviewed cuts through the same public range transport.
+for (const [href, bytes, sha256] of [
+  ["/benchmarks/animate-01/count-me-in.mp4", 1110344, "1767d0b1659e83431fc5ac3a34e33e98947205c87a50bfb92645b376428245b8"],
+  ["/benchmarks/animate-01/dispatch.mp4", 755455, "666574a5eb6cf99f927824f2e09e3b58a919cdc6fa6f06e4698307a1f88d2255"],
+  ["/benchmarks/animate-01/portrait.mp4", 1192513, "15c14c68a17f734917cabd1022aca33b5e3aa16fab8423f4540ccd96c65e6ea4"],
+  ["/benchmarks/animate-01/remotion.mp4", 1070084, "7c569646977adf30266a2b2f8b92e71d23cc8a8f1b7f5d9f8fda6ee0fd20743d"],
+  ["/benchmarks/animate-01/signal.mp4", 1174094, "b5dd01ad284f156e1c65f7763bd2b981e6dbfdc0260ef4003bd5bcd66428884a"],
+] as const) {
+  films.set(href, { href, bytes, sha256 });
+}
 interface Assets {
   fetch(request: Request): Promise<Response>;
 }
