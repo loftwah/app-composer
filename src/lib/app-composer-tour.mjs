@@ -14,22 +14,32 @@ function landscapeMedia(edition) {
   };
 }
 
+function promoMedia(edition) {
+  return {
+    trailer: media("trailer-30s.mp4", "video/mp4", `app-composer-tour-trailer-30s-20261201-${edition}.mp4`, edition),
+    short: media("social-15s.mp4", "video/mp4", `app-composer-tour-social-15s-20261201-${edition}.mp4`, edition),
+  };
+}
+
 export const appComposerTourMedia = {
-  ...landscapeMedia("v4"),
-  trailer: media("trailer-30s.mp4", "video/mp4", "app-composer-tour-trailer-30s-20261201-v3.mp4"),
-  short: media("social-15s.mp4", "video/mp4", "app-composer-tour-social-15s-20261201-v3.mp4"),
+  ...landscapeMedia("v5"),
+  ...promoMedia("v5"),
   artwork: media("poster.jpg", "image/jpeg", "app-composer-tour-artwork-20261201-v3.jpg"),
   poster: media("thumbnail.jpg", "image/jpeg", "app-composer-tour-poster-20261201-v3.jpg"),
   transcript: media("transcript.txt", "text/plain; charset=utf-8", "app-composer-tour-transcript-20261201-v3.txt"),
 };
 
-export const appComposerTourHistoricalMedia = Object.values(landscapeMedia("v3"));
+export const appComposerTourHistoricalMedia = [
+  ...Object.values(landscapeMedia("v3")),
+  ...Object.values(landscapeMedia("v4")),
+  ...Object.values(promoMedia("v3")),
+];
 
 export const appComposerTour = {
   path: "/share/app-composer-tour",
   title: "App Composer platform tour",
-  description: "Take a three-minute tour of App Composer. See the apps, games and creative work we use, and how people can build and run their own projects with agents.",
+  description: "Tour App Composer, the apps, games and creative work we use, and how people can build and run their own projects with agents.",
   artworkAlt: "App Composer platform tour. Build the world you want.",
-  durationSeconds: 180,
-  revision: "67bafb026b01efd382f6103e0724d70978e9d58b902d4dfd6249d0c50d6b108f",
+  durationSeconds: 171,
+  revision: "72d6a36e681450129f806ed769fdecaa0fb29c0e36d6daba82cfe2a28d060fbc",
 };
