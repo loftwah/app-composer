@@ -38,6 +38,21 @@ const agentLabel = selectedAgent === 'any' ? null : handoffAgents[selectedAgent]
 
 <p id="website-status" class="message" role="status" aria-live="polite">Save a draft to reopen it in this browser.</p>
 
+<details id="website-post-preview">
+ <summary>Preview the first post</summary>
+ <p class="small">Read your draft on this device. Build the Astro site to see its full layout.</p>
+ <p id="website-preview-empty" class="small">Complete the site and first-post fields to preview them.</p>
+ <article class="website-first-post" aria-labelledby="website-preview-post-title" hidden>
+  <header>
+   <p id="website-preview-site-title" class="small"></p>
+   <h2 id="website-preview-post-title"></h2>
+   <p><time id="website-preview-date"></time></p>
+   <p id="website-preview-description"></p>
+  </header>
+  <p id="website-preview-body"></p>
+ </article>
+</details>
+
 <section class="website-export">
  <h2>Build it with your agent</h2>
  <p>Download the JSON brief and give it to {agentLabel ? <strong>{agentLabel}</strong> : 'your agent'} with the request below. The starter opens in its own folder for local review before you connect GitHub or Cloudflare.</p>
@@ -159,6 +174,36 @@ const postBody = field('postBody');
 
 type WebsiteSpec = ReturnType<typeof normalizeAstroWebsiteSpec>;
 
+const previewDetails = document.querySelector<HTMLDetailsElement>('#website-post-preview')!;
+const firstPost = previewDetails.querySelector<HTMLElement>('.website-first-post')!;
+const emptyPreview = document.querySelector<HTMLElement>('#website-preview-empty')!;
+const previewDate = document.querySelector<HTMLTimeElement>('#website-preview-date')!;
+const previewSiteTitle = document.querySelector<HTMLElement>('#website-preview-site-title')!;
+const previewPostTitle = document.querySelector<HTMLElement>('#website-preview-post-title')!;
+const previewDescription = document.querySelector<HTMLElement>('#website-preview-description')!;
+const previewBody = document.querySelector<HTMLElement>('#website-preview-body')!;
+
+function renderPostPreview(spec?: WebsiteSpec) {
+  if (!previewDetails.open) return;
+  try {
+    const { title, firstPost: post } = spec ?? read();
+    previewSiteTitle.textContent = title;
+    previewPostTitle.textContent = post.title;
+    previewDate.dateTime = post.date;
+    previewDate.textContent = post.date;
+    previewDescription.textContent = post.description;
+    previewBody.textContent = post.body;
+    firstPost.hidden = false;
+    emptyPreview.hidden = true;
+  } catch {
+    firstPost.hidden = true;
+    emptyPreview.hidden = false;
+  }
+}
+
+previewDetails.addEventListener('toggle', () => renderPostPreview());
+form.addEventListener('input', () => renderPostPreview());
+
 function read(): WebsiteSpec {
   return normalizeAstroWebsiteSpec({
     schema: astroWebsiteSchema,
@@ -191,6 +236,7 @@ function restoreSpec(spec: WebsiteSpec) {
   postDate.value = spec.firstPost.date;
   postBody.value = spec.firstPost.body;
   show(spec);
+  renderPostPreview(spec);
 }
 
 function report(message: string, error = false) {
@@ -443,6 +489,11 @@ try {
  #website-form{max-width:680px}
  #website-form label{margin-block:16px}
  #website-form textarea{min-height:72px}
+ #website-post-preview{max-width:680px}
+ .website-first-post{background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;margin-block:16px;padding:clamp(18px,4vw,32px);overflow-wrap:anywhere}
+ .website-first-post header{border-bottom:1px solid var(--color-border);margin-bottom:20px}
+ .website-first-post header h2{font-size:clamp(1.55rem,4vw,2.1rem)}
+ #website-preview-body{white-space:pre-wrap;margin-bottom:0}
  #website-status:empty,#website-file-status:empty{margin:0}
  #website-status[data-state=error],#website-file-status[data-state=error]{color:var(--color-error, #e06c75)}
  #website-manual,#website-publish-manual{width:100%;margin-top:12px}
