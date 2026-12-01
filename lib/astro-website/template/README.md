@@ -88,3 +88,9 @@ Point a static host (for example Cloudflare Workers Static Assets) at `dist/`.
 Add a `site` value to `astro.config.mjs` when the real hostname is known to emit
 canonical URLs. Deployment, branch previews, domains and recovery are separate
 choices handled by Composer, not by this scaffold.
+
+The generated `/build.json` reports the full Git commit supplied by Workers
+Builds. Compare it with the GitHub commit and provider build for the exact
+preview or live URL you opened. A local build reports `{"commit":null}`. The
+record identifies the source used for that build. It carries no account
+credentials and grants no permission to publish.

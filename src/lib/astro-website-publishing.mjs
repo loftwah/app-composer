@@ -41,8 +41,9 @@ export function astroWebsitePublishingTask(spec, input) {
     buildVariables: {
       NODE_VERSION: starterPackage.engines.node.match(/\d+\.\d+\.\d+/)[0],
       PNPM_VERSION: starterPackage.engines.pnpm,
+      SKIP_DEPENDENCY_INSTALL: '1',
     },
-    buildCommand: 'pnpm build',
+    buildCommand: 'pnpm install --frozen-lockfile && pnpm build',
     deployCommand: wrangler + ' deploy',
     previewCommand: publicPreviews ? wrangler + ' preview' : null,
   };
@@ -59,7 +60,7 @@ export function astroWebsitePublishingTask(spec, input) {
     publicPreviews
       ? '4. Public branch Previews are selected. Use only content approved for public access, verify the unauthenticated Preview and record its immutable Deployment URL separately. Verify the Preview branch did not change production.'
       : '4. Keep branch Preview Builds off. If I later need a private Preview, configure and verify access protection before enabling it. A private GitHub repository does not make a Preview private.',
-    '5. After an approved push, verify the exact Git commit, Cloudflare build and production HTTPS result. Return my repository, Worker, build and website links and the path of the first Markdown post. To change the same site, edit that post, use the chosen preview policy, and verify the resulting production build. If interrupted, inspect the existing Git and Cloudflare state before retrying.',
+    '5. After an approved push, verify that /build.json on the exact HTTPS URL matches the Git commit and Cloudflare build. Return my repository, Worker, build and website links and the path of the first Markdown post. To change the same site, edit that post, use the chosen preview policy, and compare the new production /build.json with that change. If interrupted, inspect the existing Git and Cloudflare state before retrying.',
     '',
     'Cloudflare configuration: https://developers.cloudflare.com/workers/ci-cd/builds/configuration/',
     'GitHub repository access: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/',

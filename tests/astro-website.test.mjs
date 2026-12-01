@@ -73,6 +73,7 @@ test('the local CLI writes only the reviewed template and the spec-derived site 
     assert.equal(fs.existsSync(join(destination, 'node_modules')), false);
     assert.equal(fs.existsSync(join(destination, '.git')), false);
     assert.equal(fs.existsSync(join(destination, 'src/pages/posts/[slug]/index.astro')), true);
+    assert.equal(fs.existsSync(join(destination, 'src/pages/build.json.ts')), true);
     assert.equal(hash(fs.readFileSync(join(destination, 'package.json'))), hash(fs.readFileSync(join(templateRoot, 'package.json'))));
   } finally {
     fs.rmSync(root, { recursive: true });
@@ -299,7 +300,9 @@ test('the publishing handoff matches the current brief and distinguishes private
   assert.equal(data.productionBranch, 'release/main');
   assert.equal(data.previewCommand, null);
   assert.equal(data.previewBuilds, 'off');
-  assert.equal(data.buildCommand, 'pnpm build');
+  assert.equal(data.buildCommand, 'pnpm install --frozen-lockfile && pnpm build');
+  assert.equal(data.buildVariables.SKIP_DEPENDENCY_INSTALL, '1');
+  assert.match(task, /\/build\.json on the exact HTTPS URL/);
   assert.match(data.deployCommand, /^pnpm dlx wrangler@4\.158\.0 deploy$/);
   assert.match(data.buildVariables.NODE_VERSION, /^26\.\d+\.\d+$/);
   assert.match(task, /"title": "Fictional garden notes"/);
