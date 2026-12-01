@@ -1,0 +1,14 @@
+[
+  {
+    "url": "https://composer.loftwah.com/ready?agent=cursor#agent-start",
+    "title": "Get Ready: your first working environment · App Composer",
+    "sha": "fd766b38d08d309e93be62d8b7b9929d830887ce",
+    "asset": "ready.png"
+  },
+  {
+    "url": "https://ready.loftwah.com/",
+    "title": "Hello from Loftwah. · App Composer",
+    "sha": "b09cb883b15bea812e50cb82d8a31e3eae321b7e",
+    "asset": "hello.png"
+  }
+]

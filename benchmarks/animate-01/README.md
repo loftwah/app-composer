@@ -1,0 +1,48 @@
+# Animate pilot · A live address
+
+This is a 15-second App Composer research film with two distinct 16:9 cuts and
+a separately composed 9:16 Signal cut. All variants use the checked public
+product captures in `source/`, the same 30 fps beat sheet and the same score.
+
+- Upstream Animate 0.4.0, MIT, commit
+  `7e5eb56feb2dd573f890e1b7b34748af43d58263`. Use a reviewed copy from
+  [the pinned upstream tree](https://github.com/cth9191/animate/tree/7e5eb56feb2dd573f890e1b7b34748af43d58263).
+  The renderer ran in an offline scratch sandbox with owner files inaccessible.
+- Node 24.22.3, Playwright 1.66.0-alpha-2026-11-18, Chromium 159.0.8154.6,
+  FFmpeg 9.0.2, macOS arm64. Supply Playwright through an existing, compatible
+  environment. No install is performed by these scripts.
+- The two captures came from public App Composer pages at the recorded
+  revisions. App Composer includes the bundled Space Grotesk and its
+  [OFL notice](../../public/resources/v1/fonts/OFL.txt). The score is original
+  synthesized PCM with no providers, voices or imported tracks.
+
+From this directory, in an owned scratch location, copy `source/` and the
+repository's `public/resources/v1/fonts/SpaceGrotesk.ttf` into the scratch
+`source/` directory. Use the exact frozen PNGs for the measured comparison.
+`capture.mjs` refreshes the PNGs from the current public sites and therefore
+starts a new comparison with different evidence.
+
+```sh
+cd source
+python3 embed.py
+python3 score.py
+# Set ANIMATE_RUNNER to tools/export.mjs in the reviewed Animate skill directory.
+sh render.sh ticket
+sh render.sh signal
+sh render.sh portrait
+node compare-frames.mjs
+```
+
+Optional `ANIMATE_NODE` selects the exact Node executable. The render script
+uses macOS `time -l`, removes its frame sequence after each successful render,
+and leaves a clip, contact strip and time log in `outputs/`. The asset embedding
+keeps the HTML local and prevents file-origin pixels from tainting the Canvas.
+The original PNGs and typography remain separate editable inputs.
+
+For the title-only check, `compare-frames.mjs` opens the artwork twice with the
+same inputs, changes only the first title by URL parameter, and checks all 450
+source frame hashes. The render clocks exclude product capture, asset
+embedding, writing the score, authoring and final audio muxing.
+
+[Play the published film](https://composer.loftwah.com/articles/rebuild-a-tiny-film)
+· [Machine-readable measurements](../../public/benchmarks/animate-01/results.json)

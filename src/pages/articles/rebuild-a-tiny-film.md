@@ -1,0 +1,41 @@
+---
+layout: "../../layouts/Article.astro"
+title: "A tiny film you can rebuild"
+description: "We made a 15-second App Composer film from real product captures, compared two cuts, and found why identical picture frames can still produce different audio."
+cover: "/benchmarks/animate-01/cover.jpg"
+coverAlt: "Frame from Dispatch showing the real Get Ready handoff with Cursor selected and a three-step progress rail."
+coverCaption: "Dispatch puts the existing coding agent and the handoff action at the centre of its first shot."
+published: "2026-12-01"
+---
+
+## Start with something the viewer can verify
+
+Open [Get Ready](/ready?agent=cursor#agent-start), choose your coding agent, then follow the setup guide for your own environment. The film uses the maintained [public Hello reference](https://ready.loftwah.com/) and its [served build record](https://ready.loftwah.com/build.json). It shows how to check a released build against its Git source. It shows Cursor being selected in the handoff. The automated setup reference was verified with Codex on the supported Mac path.
+
+<figure>
+  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/benchmarks/animate-01/dispatch.jpg" aria-label="Dispatch cut of A live address">
+    <source src="/benchmarks/animate-01/dispatch.mp4" type="video/mp4">
+    <track kind="captions" src="/benchmarks/animate-01/captions.vtt" srclang="en" label="English">
+  </video>
+  <figcaption><strong>Dispatch.</strong> Three beats in 15 seconds. Bring your coding agent, open the public Hello example, and compare the released and served build records.</figcaption>
+</figure>
+
+We checked Hello’s full deployed SHA against the [Git commit for that release](https://github.com/loftwah/app-composer-hello/commit/b09cb883b15bea812e50cb82d8a31e3eae321b7e) and display its first 12 characters in the film. Two later commits on main changed the delivery tooling and contributor guidance. The footage represents the same deployed product.
+
+## Same brief, different shots
+
+We held the product captures, length, text and soundtrack fixed. Dispatch puts each action on a paper-like record with the next step visible. Signal uses a dark field, a continuous orange line and the radio artwork from the public Hello page. The [landscape Signal cut](/benchmarks/animate-01/signal.mp4) and its [portrait reframe](/benchmarks/animate-01/portrait.mp4) show how the same evidence reads in a different layout.
+
+One independent reviewer compared three frames per cut with neutral labels. They chose Dispatch for the technical article because the chosen agent and Copy action were easier to read at 540 pixels wide. They also found that a single hash left the final claim unproven. We revised the ending to reveal the public HTTPS address, Git release and served build in sequence. This was a visual review from stills. Motion and audio were outside its scope.
+
+## What actually repeated
+
+Two local exports of the [pinned Animate isometric demo](https://github.com/cth9191/animate/tree/7e5eb56feb2dd573f890e1b7b34748af43d58263/plugins/animate/skills/animate/styles/isometric/demo) each produced 144 frames at 1080 × 1920. All decoded picture hashes matched. The pre-encode audio differed in 77 of 288,000 sample frames, each by one 16-bit step. Re-encoding the same WAV twice gave identical AAC. Encoding the two different WAVs reproduced the difference between the actual exports. Audibility was outside the test.
+
+We froze one locally synthesized PCM score for the original cuts. All three finished files decoded to the same audio hash and measured −16.1 LUFS. A title-only revision changed all 150 frames of the opening beat and zero of the remaining 300 source frames. Each full 15-second picture render and encode took roughly 4.6 seconds on this Mac with two browser workers. Screen capture, score generation, authoring and final audio muxing are outside that timing. The experiment made zero paid service or inference calls.
+
+## Rebuild or revise the cut
+
+Use the [editable scene, capture and score sources](https://github.com/loftwah/app-composer/tree/main/benchmarks/animate-01) and the [machine-readable results](/benchmarks/animate-01/results.json). The same-timing portrait render uses its own composition. The title edit and the fixed audio can be checked independently.
+
+The result qualifies a local renderer for deterministic pictures and source-led drafts. Multi-engine comparison, repeat trials on fresh briefs and human creative review remain open. The current Mac FFmpeg lacks the text rendering filters used by Animate’s review utility, so the contact strips were extracted directly from the MP4s.

@@ -1,0 +1,118 @@
+{
+  "id": "animate-01",
+  "date": "2026-12-01",
+  "upstream": {
+    "repository": "https://github.com/cth9191/animate",
+    "commit": "7e5eb56feb2dd573f890e1b7b34748af43d58263",
+    "version": "0.4.0",
+    "license": "MIT"
+  },
+  "environment": {
+    "platform": "macOS arm64",
+    "execution": "offline scratch with home file reads denied except runtime and browser caches",
+    "node": "24.22.3",
+    "chromium": "159.0.8154.6",
+    "ffmpeg": "9.0.2",
+    "playwright": "1.66.0-alpha-2026-11-18",
+    "workers": 2,
+    "paidCalls": 0
+  },
+  "captures": [
+    {
+      "url": "https://composer.loftwah.com/ready?agent=cursor#agent-start",
+      "title": "Get Ready: your first working environment · App Composer",
+      "sha": "fd766b38d08d309e93be62d8b7b9929d830887ce",
+      "asset": "ready.png"
+    },
+    {
+      "url": "https://ready.loftwah.com/",
+      "title": "Hello from Loftwah. · App Composer",
+      "sha": "b09cb883b15bea812e50cb82d8a31e3eae321b7e",
+      "asset": "hello.png"
+    }
+  ],
+  "publishedHello": {
+    "source": "https://github.com/loftwah/app-composer-hello/commit/b09cb883b15bea812e50cb82d8a31e3eae321b7e",
+    "readback": "https://ready.loftwah.com/build.json",
+    "fullSha": "b09cb883b15bea812e50cb82d8a31e3eae321b7e",
+    "mainAtCapture": "4ff6ee5d39a73cdef44fa0ebfdb695c7adec8340",
+    "changesAfterRelease": "contributor guidance and release reporting"
+  },
+  "stockDemo": {
+    "formats": [
+      "1080x1920"
+    ],
+    "rate": 24,
+    "frames": 144,
+    "seconds": 6,
+    "pictureRenderSeconds": [
+      3.40,
+      3.22
+    ],
+    "decodedVideoFrameListSHA256": "d454524fb2b4782ccfa8ccc458e66959964789870392d7911f700ee1d814e5ba",
+    "identicalVideoFrames": 144,
+    "decodedAudioMD5": [
+      "d31968fb436a7165a3970bfeeb5bf8fc",
+      "6870cf39da37d3cab7ca8e441f0e3dbc"
+    ],
+    "audioSampleFrames": 288000,
+    "differentPcmFrames": 77,
+    "differentMusicStemPcmFrames": 66,
+    "sfxStemPcmIdentical": true,
+    "maxPcmStepDifference": 1,
+    "decodedAacResidualRmsDbfs": -54.11,
+    "sameWavEncodedTwiceIdentically": true,
+    "audibility": "unassessed"
+  },
+  "original": {
+    "rate": 30,
+    "frames": 450,
+    "seconds": 15,
+    "frontCapturesSha256": [
+      "d3b935f59ea9c32262efab08b509c0c9e20ea3e450cc4a1b637e0810921bd6ee",
+      "c66b8aa2630cd7ffdcaf6c570746030eccdb74e4937bc88cb669fe701f330660"
+    ],
+    "scoreSha256": "4b85712730e8e9b7eb5094951b450ee71359a35321dc5e0d001098d89260d9aa",
+    "decodedAudioMD5": "2275f08a3fe80d233d72dde91b192812",
+    "integratedLufs": -16.1,
+    "truePeakDbfs": -2.8,
+    "cuts": [
+      {
+        "id": "dispatch",
+        "width": 1920,
+        "height": 1080,
+        "pictureRenderSeconds": 4.60,
+        "bytes": 755455
+      },
+      {
+        "id": "signal",
+        "width": 1920,
+        "height": 1080,
+        "pictureRenderSeconds": 4.64,
+        "bytes": 1174094
+      },
+      {
+        "id": "portrait",
+        "width": 1080,
+        "height": 1920,
+        "pictureRenderSeconds": 4.56,
+        "bytes": 1192513
+      }
+    ],
+    "titleEdit": {
+      "changedFirstBeat": 150,
+      "changedLater": 0
+    },
+    "visualReview": {
+      "scope": "one independent reviewer, neutral labels, three decoded stills, 540px wide",
+      "selected": "dispatch",
+      "legibilityAndEvidence": "visible choice and handoff with a larger crop",
+      "change": "align Git source and HTTPS build identity in final beat"
+    }
+  },
+  "limits": [
+    "one local host",
+    "one example and one original brief",
+    "human creative preference, broader portability and multi-engine comparison open"
+  ]
+}

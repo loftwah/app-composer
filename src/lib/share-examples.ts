@@ -246,7 +246,30 @@ const agentSearchExample: ShareExample = {
   ],
 };
 
-export const shareExamples = [agentSearchExample, firstAppRehearsal, signalAndType, printShop, creatorHubExample];
+const animateCover = {
+  src: '/benchmarks/animate-01/cover.jpg', width: 1200, height: 630,
+  alt: 'A close crop of Get Ready with Cursor selected and the Copy agent handoff button.',
+};
+
+const animateExample: ShareExample = {
+  id: 'animate-01',
+  title: 'A tiny film you can rebuild',
+  description: 'Watch a real App Composer handoff, the live Hello reference and the proof behind the film.',
+  href: '/demo/examples/animate-01',
+  lead: animateCover,
+  items: [
+    {
+      title: 'Watch Dispatch',
+      image: animateCover,
+      href: '/articles/rebuild-a-tiny-film',
+      action: 'Play the film and read the comparison',
+      description: 'A 15-second film, two visual approaches and a title edit checked frame by frame.',
+      source: { href: '/benchmarks#animate-01', label: 'Benchmarks Studio', note: 'Timed local builds, decoded hashes and editable sources.' },
+    },
+  ],
+};
+
+export const shareExamples = [animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop, creatorHubExample];
 
 
 // Old pages and their tool names still open the same public examples.
