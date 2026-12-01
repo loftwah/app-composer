@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { feedbackMutation, researchFinding } from "../src/lib/owner-feedback-contract.ts";
-import { appendFeedback, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
+import { appendFeedback, decisionAgentOutcomes, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
   readFeedbackEvidence, readObserverThreads, resolveFeedbackObserver,
@@ -173,4 +173,58 @@ test("research intake deduplicates by evidence, retains Decision provenance and 
   await assert.rejects(persist({ ...concurrent, note: "A changed recommendation" }), { status: 409 });
   assert.equal(researchFinding.safeParse({ ...finding, report: "https://user:pass@example.org/report" }).success, false);
   assert.equal(researchFinding.safeParse({ ...finding, issue: "https://example.org/issues/1504" }).success, false);
+});
+
+test("agent outcomes retain a same-grant history on one decision revision", async t => {
+  const { db, sql, input, save, update } = fixture(t);
+  const expires = new Date(Date.now() + 3600000).toISOString();
+  const insert = sql.prepare("INSERT INTO _emdash_api_tokens VALUES (?, ?, ?, ?, ?, ?)");
+  const agents = [];
+  for (const label of ["A", "B"]) {
+    const token = "ec_pat_" + label.repeat(43);
+    insert.run(label, "admin", createHash("sha256").update(token).digest("base64url"), "Agent " + label,
+      JSON.stringify([observerScope]), expires);
+    agents.push(await resolveFeedbackObserver(db, "admin", "Bearer " + token));
+  }
+  const target = { type: "decision", id: "fixture-brief", revision: "a".repeat(64) };
+  const opening = await save({ ...input, target });
+  const data = { workspace: "app-composer", threadId: opening.id, revision: 1, requestId: crypto.randomUUID(),
+    kind: "agent-decision", note: "Keep the local proof", rationale: "The published URL was verified.",
+    evidence: ["https://example.test/verified"] };
+  const propose = (changes = {}, agent = agents[0]) => addObserverFinding(db, "admin", agent,
+    postFeedbackFinding.parse({ ...data, ...changes }));
+  const changed = { requestId: crypto.randomUUID(), revision: 2, kind: "amend-decision",
+    supersedes: data.requestId, note: "Keep the second proof", rationale: "The first link moved." };
+  const { thread } = await propose();
+  assert.equal(thread.next, opening.next);
+  assert.equal((await propose()).thread.events.length, 2);
+  await assert.rejects(propose({ note: "Changed retry" }), { status: 409 });
+  await assert.rejects(propose(changed, agents[1]), { status: 409 });
+  await assert.rejects(propose({ ...changed, revision: 1 }), { status: 409 });
+  await propose(changed);
+  assert.equal((await propose(changed)).thread.events.length, 3);
+  const current = await decisionAgentOutcomes(db, "admin", target);
+  assert.deepEqual(current.map(row => [row.note, row.rationale, row.actor]), [[changed.note, changed.rationale, "Agent A"]]);
+  assert.deepEqual(await decisionAgentOutcomes(db, "other", target), []);
+  assert.deepEqual(await decisionAgentOutcomes(db, "admin", { ...target, revision: "b".repeat(64) }), []);
+  await assert.rejects(propose({ ...changed, requestId: crypto.randomUUID(), revision: 3 }), { status: 409 });
+  const withdraw = { ...changed, requestId: crypto.randomUUID(), revision: 3, supersedes: changed.requestId,
+    kind: "withdraw-decision", note: "Withdraw the second proof", rationale: "The receipt was incomplete." };
+  await propose(withdraw);
+  assert.equal((await decisionAgentOutcomes(db, "admin", target))[0].kind, "withdraw-decision");
+  assert.equal((await propose()).thread.events.length, 4);
+  await assert.rejects(propose({ ...changed, requestId: crypto.randomUUID(), revision: 4, supersedes: withdraw.requestId }), { status: 409 });
+  const history = await readThread(db, "admin", opening.id);
+  assert.deepEqual(history.events.map(event => event.kind), ["problem","agent-decision","amend-decision","withdraw-decision"]);
+  assert.deepEqual(history.events.slice(1).map(event => event.isOwner), [false,false,false]);
+  const film = await save({ ...input, requestId: crypto.randomUUID() });
+  await assert.rejects(propose({ threadId: film.id, requestId: crypto.randomUUID() }), { status: 404 });
+  await save({ ...update("attempt", 4, "Owner reviewed a fixture"), evidence:data.evidence });
+  await save(update("satisfied", 5, "Close this fixture"));
+  await assert.rejects(propose({ revision: 6, requestId: crypto.randomUUID() }), { status: 409 });
+  sql.prepare("DELETE FROM _emdash_api_tokens WHERE id=?").run(agents[0].id);
+  await assert.rejects(propose(withdraw), { status: 409 });
+  assert.equal(postFeedbackFinding.safeParse({ ...data, kind:"recommendation" }).success, false);
+  assert.equal(postFeedbackFinding.safeParse({ ...data, actor:"Owner" }).success, false);
+  assert.equal(postFeedbackFinding.safeParse({ ...data, kind:"amend-decision" }).success, false);
 });

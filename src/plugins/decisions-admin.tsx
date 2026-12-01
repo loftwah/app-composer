@@ -29,7 +29,7 @@ import type {
   ResearchReply,
 } from "../lib/decision-research-contract";
 import type { z } from "zod";
-import OwnerFeedback from "../components/OwnerFeedback";
+import OwnerFeedback, { DecisionAgentOutcomes } from "../components/OwnerFeedback";
 import { DecisionResponseContent } from "./decision-response-content";
 import { DecisionAuthor } from "./decision-author";
 import "./decisions-admin.css";
@@ -631,6 +631,7 @@ function DecisionForm({
           <DesignComparison key={detail.briefRevision} decision={decision} />
         </>
       )}
+      <DecisionAgentOutcomes key={detail.briefRevision} id={decision.id} revision={detail.briefRevision} />
       <OwnerFeedback
         key={`${decision.id}:${detail.briefRevision}`}
         target={{ type: "decision", id: decision.id, revision: detail.briefRevision }}

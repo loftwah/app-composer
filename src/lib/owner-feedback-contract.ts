@@ -108,6 +108,28 @@ export type FeedbackContext = {
   annotation?: string;
 };
 
+export const agentOutcomeLabels = {
+  "agent-decision": "Agent decision",
+  "amend-decision": "Amended agent decision",
+  "withdraw-decision": "Withdrawn agent decision",
+} as const;
+
+export type AgentOutcomeKind = keyof typeof agentOutcomeLabels;
+export function isAgentOutcomeKind(kind: string): kind is AgentOutcomeKind {
+  return Object.hasOwn(agentOutcomeLabels, kind);
+}
+
+export type AgentOutcome = {
+  id: string;
+  threadId: string;
+  revision: number;
+  actor: string;
+  kind: AgentOutcomeKind;
+  note: string;
+  rationale: string;
+  evidence: string[];
+};
+
 export type FeedbackEvent = {
   id: string;
   threadId: string;
@@ -118,7 +140,7 @@ export type FeedbackEvent = {
   isOwner: boolean;
   note: string;
   createdAt: string;
-  context: FeedbackContext | { evidence?: string[] };
+  context: FeedbackContext | { evidence?: string[]; rationale?: string; outcomeId?: string; supersedes?: string };
 };
 
 export type FeedbackThread = {

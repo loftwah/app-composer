@@ -13,7 +13,7 @@ import {
   feedbackKey, feedbackMutation, feedbackTarget, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
-import { FeedbackError, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
+import { FeedbackError, decisionAgentOutcomes, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
 export const prerender = false;
 
@@ -23,7 +23,7 @@ const readInput = z.strictObject({
   thread: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.literal("research").optional(),
+  kind: z.enum(["research", "agent-outcomes"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -79,6 +79,12 @@ const route: APIRoute = async ({ locals, request, url }) => {
   try {
     if (request.method === "GET") {
       const { thread, target, query, kind } = readInput.parse(Object.fromEntries(url.searchParams));
+      if (kind === "agent-outcomes") {
+        const decision = feedbackTarget.parse(JSON.parse(target ?? "null"));
+        if (decision.type !== "decision" || thread || query)
+          return json({ error: "Select a decision brief to read its agent outcomes." }, 400);
+        return json({ outcomes: await decisionAgentOutcomes(db, owner.id, decision) });
+      }
       if (thread) {
         const item = await readThread(db, owner.id, thread);
         return item ? json({ thread: item }) : json({ error: "Feedback thread unavailable." }, 404);
