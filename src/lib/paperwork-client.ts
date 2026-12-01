@@ -57,7 +57,7 @@ form.onsubmit = (event) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status.textContent =
-      "Configuration downloaded. Nothing deployed; documents stay in Paperwork.";
+      "Configuration downloaded. Open the Paperwork preview below and choose this file.";
   } catch (error) {
     status.textContent =
       error instanceof Error ? error.message : "Check the configuration.";
