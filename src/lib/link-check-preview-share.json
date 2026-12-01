@@ -1,0 +1,43 @@
+[
+  {
+    "id": "link-check-preview",
+    "title": "Link Check · See what your links share",
+    "project": "linkcheck",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "Loftwah · Link Check",
+    "kind": "published product artwork",
+    "alt": "Link Check. See what your links share. A magnifying glass with a lightning bolt over a page preview on cyan.",
+    "description": "The cyan card puts Link Check’s own magnifier on the preview it inspects. The comparison shows the previous orbital artwork, the live cyan card, and a concept using an actual inspection result. Each was rendered at 320 pixels in a simulated 16:9 feed crop.",
+    "caption": "A link is more than its address. Inspect the title, image and search metadata people see when you share it.",
+    "tags": [
+      "link-check-preview",
+      "open-graph"
+    ],
+    "use": "social",
+    "stage": "share poster",
+    "reviewedAt": "2026-12-01",
+    "projectUrl": "https://share.loftwah.com/",
+    "sourceUrl": "https://composer.loftwah.com/campaign/link-check-preview-20261201/sources.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/link-check-preview-20261201/linkcheck-share-inspection-20261201.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/link-check-preview-20261201/thumbnail.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/link-check-preview-20261201/linkcheck-share-inspection-20261201.jpg",
+      "label": "Live card · 1200 × 630",
+      "width": 1200,
+      "height": 630,
+      "sha256": "c2bd02772c600dfe419488c85614ae0b7224c69bb25a42edb81e19c8ebb5c62a",
+      "version": "20261201"
+    },
+    "formats": [
+      {
+        "url": "https://composer.loftwah.com/campaign/link-check-preview-20261201/feed-comparison.jpg",
+        "label": "Three cards · 320 px feed comparison",
+        "width": 960,
+        "height": 180
+      }
+    ]
+  }
+]

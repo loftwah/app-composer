@@ -1,0 +1,20 @@
+{
+  "schema": "composer.share-source/1",
+  "date": "2026-12-01",
+  "project": "https://github.com/loftwah/app-composer-linkcheck",
+  "issue": "https://github.com/loftwah/app-composer-linkcheck/issues/57",
+  "sourceCommit": "3416b6742404187b7ecd3e3f7c127532db8130b9",
+  "workerVersion": "13b1ce7a-2657-4e72-8791-d4b4028c1f06",
+  "liveImage": "https://share.loftwah.com/brand/linkcheck-share-inspection-20261201.jpg",
+  "liveImageSha256": "c2bd02772c600dfe419488c85614ae0b7224c69bb25a42edb81e19c8ebb5c62a",
+  "baselineImage": "https://share.loftwah.com/brand/linkcheck-share-20261018.jpg",
+  "baselineImageSha256": "8cb94b790018f1d2ed374c052fa3f9e215004700ca65c223bf5aa673fefc4167",
+  "comparison": "https://composer.loftwah.com/campaign/link-check-preview-20261201/feed-comparison.jpg",
+  "comparisonOrder": [
+    "Previous orbital card",
+    "Selected cyan card",
+    "Actual inspection screenshot composition"
+  ],
+  "method": "Authored layout and deterministic Pillow 11.3.0 rendering using Link Check’s bundled Space Grotesk. Playwright captured the live inspection of composer.loftwah.com for the screenshot comparison. The contact sheet represents a centre crop, not a platform unfurl.",
+  "observed": "Browser, Twitterbot, Facebook, LinkedIn and Discord user agents returned the new image from the canonical homepage. Native platform rendering and shared-link cache refresh were not observed."
+}
