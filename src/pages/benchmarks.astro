@@ -7,6 +7,7 @@ import results from '../../benchmarks/results/latest.json';
 import freeFirst from '../../benchmarks/cloudflare-composition/cases/free-first-01-20261127.json';
 import cloudflareCampaign from '../../benchmarks/cloudflare-composition/cases/scenarios.json';
 import cloudflareProfiles from '../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
+import starterRehearsal from '../../public/benchmarks/astro-starter/result.json';
 import { ArrowRight, CheckCircle2, CircleSlash, XCircle } from '@lucide/astro';
 const seconds = (ms: number) => (ms / 1000).toFixed(1) + ' s';
 const source = typeof results.source === 'string' ? results.source : 'unknown';
@@ -102,6 +103,21 @@ const icon: Record<string, typeof CheckCircle2> = {pass: CheckCircle2, fail: XCi
   <h2 id="cloudflare-campaign-title">Cloudflare creation and operations</h2>
   <p>Can someone go from an idea to a working, owned application, supervise real changes, recover from problems and keep improving it? The <a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/cloudflare-composition">CF-COMPOSE campaign</a> defines six required end-to-end creator journeys and nine additional real-product profiles. These are evaluation definitions, <strong>not claims that Cloudflare or App Composer has passed the journeys.</strong></p>
   <p class="small"><strong>Required journey status:</strong> {cloudflareCampaign.cases.filter((item) => item.evidenceStatus === 'not-run').length} of {cloudflareCampaign.cases.length} not run. <strong>Real-product profile status:</strong> {cloudflareProfiles.profiles.filter((item) => item.status === 'not-run').length} of {cloudflareProfiles.profiles.length} not run. The original local foundation's checks are not full-journey results.</p>
+  <article class="bench-section" id="astro-starter-rehearsal" aria-labelledby="astro-starter-rehearsal-title">
+   <h3 id="astro-starter-rehearsal-title">Astro starter recovery rehearsal</h3>
+   <p class="small">{starterRehearsal.scope} · {starterRehearsal.date}</p>
+   <p>Two locally running Workers served their own Git revisions while a third build failed. Astro identified the missing date in the first post. Restoring the date let the candidate build again.</p>
+   <ul class="bench-cf-grid" aria-label="Observed local Worker responses after the candidate failed">
+    {starterRehearsal.activeWorkersAfterFailure.map((worker) => (
+     <li>
+      <strong>{worker.postHasLaterEdit ? 'Later edit' : 'First build'}</strong>
+      <p class="small"><code>{worker.commit.slice(0, 7)}</code> · Home {worker.home} · Post {worker.post} · Missing page {worker.missing}</p>
+     </li>
+    ))}
+   </ul>
+   <p class="small">Git-connected publishing, branch previews and rollback on a hosted Cloudflare account remain open in <a href="https://github.com/loftwah/app-composer/issues/972">#972</a>.</p>
+   <p><a href="/benchmarks/astro-starter/brief.json" download>Download the fictional brief</a> · <a href="/benchmarks/astro-starter/result.json">View the recorded result</a> · <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md#rehearse-an-astro-starter-release-locally">Repeat the rehearsal</a></p>
+  </article>
   <ul class="bench-cf-grid" aria-label="Cloudflare creator journeys">
    {cloudflareCampaign.cases.map((journey) => (
     <li>

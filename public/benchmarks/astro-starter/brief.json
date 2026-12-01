@@ -1,0 +1,12 @@
+{
+  "schema": "app-composer/astro-website/v1",
+  "title": "Fictional Garden Notes",
+  "description": "A small place for working notes and recent writing.",
+  "about": "A short introduction for the about page. Say who is writing and what readers will find here.",
+  "firstPost": {
+    "title": "A first note",
+    "description": "A one-line summary for the post index.",
+    "date": "2026-11-20",
+    "body": "Here is the first update from the studio."
+  }
+}

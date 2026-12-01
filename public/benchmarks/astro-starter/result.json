@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-01",
+  "scope": "Local Wrangler rehearsal using a fictional website brief",
+  "toolchain": {
+    "node": "26.13.1",
+    "pnpm": "12.19.0",
+    "wrangler": "4.158.0"
+  },
+  "dryRun": {
+    "assets": 9,
+    "bindings": 0
+  },
+  "failedCandidateStatus": 1,
+  "diagnosed": "first-post: date",
+  "activeWorkersAfterFailure": [
+    {
+      "commit": "a34550fb793770e9919f4194b4761726bd03a58e",
+      "postHasLaterEdit": false,
+      "home": 200,
+      "post": 200,
+      "missing": 404
+    },
+    {
+      "commit": "69eccb8e76cd0a78729963a438a8f0135dbf46d2",
+      "postHasLaterEdit": true,
+      "home": 200,
+      "post": 200,
+      "missing": 404
+    }
+  ],
+  "rebuiltStatus": 0
+}

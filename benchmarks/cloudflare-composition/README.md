@@ -23,6 +23,36 @@ journeys start **not-run**. The scenario JSON is a versioned procedure, not an
 executor or an automatically ingested Benchmarks Studio result. This directory
 does not change the deployed catalogue or add a release gate.
 
+## Rehearse an Astro starter release locally
+
+Use the [fictional brief](../../public/benchmarks/astro-starter/brief.json) and
+compare outcomes with the [1 December result](../../public/benchmarks/astro-starter/result.json).
+The run used Node 26.13.1, pnpm 12.19.0 and Wrangler 4.158.0. It covered static
+build identity and isolation between local processes. Hosted Git integration,
+branch previews and rollback still require the separate [#972](https://github.com/loftwah/app-composer/issues/972)
+pilot.
+
+1. From the App Composer checkout, create a fresh local site with
+   `pnpm init:website --spec public/benchmarks/astro-starter/brief.json --destination "$rehearsal_root/first" --worker-name garden-notes`.
+   Set `rehearsal_root` to an existing, unlinked absolute directory you own.
+   Initialise a local Git repository in the generated site, commit the starter,
+   and run `pnpm install --frozen-lockfile`.
+2. In that checkout, build from the first commit with
+   `WORKERS_CI=1 WORKERS_CI_COMMIT_SHA="$(git rev-parse HEAD)" pnpm build`.
+   Run `pnpm exec wrangler dev --ip 127.0.0.1 --port 8787 --inspector-port 9229`.
+   The build variables simulate Workers Builds locally. There is no provider login or deploy.
+3. In a sibling Git worktree, append “A verified later note for the same site.”
+   to `src/content/posts/first-post.md` and commit. Install and build the same way,
+   then run a second Wrangler process on port `8788` with inspector port `9230`.
+   Both Workers should serve `/` and `/posts/first-post/` with status 200 and
+   a missing path with status 404. Each `/build.json` should report its worktree's full
+   commit. The added line should appear only in the second Worker.
+4. Use a third worktree for the candidate. Remove the `date` line in
+   `src/content/posts/first-post.md` and build. Expect a nonzero exit with
+   `first-post` and a required `date` in the diagnostic. Recheck both running
+   Workers and their commit records. Restore the date, then confirm the candidate
+   builds again. Stop both local Workers and remove the rehearsal's worktrees when done.
+
 ## The six journeys
 
 | Journey | A successful creator outcome | Wishlist themes |
