@@ -1,4 +1,5 @@
 ---
+import MissingLabels from "./MissingLabels.astro";
 import Base from "../../layouts/Base.astro";
 import { Play, StepForward, RotateCcw } from "@lucide/astro";
 import {
@@ -50,6 +51,7 @@ const labels = {
       {Object.entries(workloads).map(([id, item]) => (
         <a href={item.path} aria-current={workload === id ? "page" : undefined}>{item.shortName}</a>
       ))}
+      {workload === "six-packs" && <a href="#missing-labels">Try the excerpt</a>}
       <a class="race-compare-link" href="#outcomes">Compare outcomes ↓</a>
     </nav>
 
@@ -258,6 +260,8 @@ const labels = {
       </p>
       <p class="race-sr" role="status" data-announcement></p>
     </section>
+
+    {workload === "six-packs" && <MissingLabels />}
 
     <section id="outcomes" class="race-section">
       <h2>Outcomes by task and tool mode</h2>

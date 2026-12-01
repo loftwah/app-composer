@@ -1,0 +1,86 @@
+---
+import packs from "../../../benchmarks/code-mode/six-pack-windows.json";
+import receipt from "../../../benchmarks/code-mode/six-pack-pilot.json";
+import { inspectWindow, maxBoundary, originalBoundary } from "../../lib/code-mode/label-window";
+
+const initial = inspectWindow(packs, originalBoundary);
+const compact = JSON.stringify(initial.rows.map(({id, first, last}) => ({id, first, last})));
+const observed = receipt.trials.find(trial => trial.id === "role-packs-2-native")!.tools[1];
+const example = initial.rows.find(row => row.id === "programmer")!;
+---
+<section id="missing-labels" class="race-section label-exercise" aria-labelledby="missing-labels-title">
+  <h2 id="missing-labels-title">Find the missing labels</h2>
+  <p>One Code Mode run kept 100 characters before “Output” and 500 after its start. How far must the excerpt extend to include the final label in every pack?</p>
+  <div class="boundary-control" data-boundary-control hidden>
+    <label for="excerpt-boundary">Characters from “Output” <output for="excerpt-boundary" data-boundary-value>{originalBoundary}</output></label>
+    <input id="excerpt-boundary" type="range" min="350" max={maxBoundary} step="1" value={originalBoundary} />
+    <button type="button" class="secondary" data-boundary-reset disabled>Reset to 500</button>
+  </div>
+  <noscript><p>The table shows the original 500-character setting.</p></noscript>
+  <p class="boundary-result" role="status">
+    <strong data-retained>{initial.retained} of {initial.rows.length} final labels visible</strong>
+    <span data-excerpt-bytes>{initial.bytes.toLocaleString("en-AU")} UTF-8 bytes across the six excerpts</span>
+  </p>
+  <table>
+    <thead><tr><th scope="col">Pack</th><th scope="col">Last visible label</th><th scope="col">Full section</th></tr></thead>
+    <tbody>{initial.rows.map(row => <tr data-pack={row.id}>
+      <th scope="row">{row.id}</th><td><span data-visible>{row.visibleLast}</span><small data-missing hidden={row.complete}>Final label missing</small></td><td>{row.last}</td>
+    </tr>)}</tbody>
+  </table>
+  <details>
+    <summary>Inspect the programmer excerpt</summary>
+    <pre data-example>{example.excerpt}</pre>
+  </details>
+  <details>
+    <summary>Extract the complete sections · {new TextEncoder().encode(compact).length} UTF-8 bytes</summary>
+    <p>Read from the “Output” heading to the next heading at the same level. Collect the first and last bold list labels, then serialize the six rows as compact JSON.</p>
+    <pre>{compact}</pre>
+  </details>
+  <p class="boundary-method">The 500-character call emitted {observed.outputUtf8Bytes.toLocaleString("en-AU")} bytes including its headings and return value. This reconstruction counts only the six sliced strings. It uses JavaScript UTF-16 indices and recognises a label once its closing Markdown bold marker is visible. The compact JSON size is calculated locally. <a class="race-inspect" href="#trace-role-packs-2-native">Inspect the recorded run</a></p>
+</section>
+
+<script>
+  import packs from "../../../benchmarks/code-mode/six-pack-windows.json";
+  import { inspectWindow, originalBoundary } from "../../lib/code-mode/label-window";
+
+  const exercise = document.querySelector<HTMLElement>(".label-exercise");
+  if (exercise) {
+    const input = exercise.querySelector<HTMLInputElement>("#excerpt-boundary")!;
+    const reset = exercise.querySelector<HTMLButtonElement>("[data-boundary-reset]")!;
+    const update = () => {
+      reset.disabled = input.valueAsNumber === originalBoundary;
+      const result = inspectWindow(packs, input.valueAsNumber);
+      exercise.querySelector<HTMLOutputElement>("[data-boundary-value]")!.value = input.value;
+      exercise.querySelector("[data-retained]")!.textContent = result.retained + " of " + result.rows.length + " final labels visible";
+      exercise.querySelector("[data-excerpt-bytes]")!.textContent = result.bytes.toLocaleString("en-AU") + " UTF-8 bytes across the six excerpts";
+      for (const row of result.rows) {
+        const tr = exercise.querySelector<HTMLElement>(`[data-pack="${row.id}"]`)!;
+        tr.querySelector("[data-visible]")!.textContent = row.visibleLast ?? "None";
+        tr.querySelector<HTMLElement>("[data-missing]")!.hidden = row.complete;
+        if (row.id === "programmer") exercise.querySelector("[data-example]")!.textContent = row.excerpt;
+      }
+    };
+    input.addEventListener("input", update);
+    reset.addEventListener("click", () => {
+      input.value = String(originalBoundary);
+      update();
+    });
+    exercise.querySelector<HTMLElement>("[data-boundary-control]")!.hidden = false;
+  }
+</script>
+
+<style>
+  .boundary-control { max-width: 40rem; margin-block: 1rem; }
+  .boundary-control label { display: flex; justify-content: space-between; font-weight: 650; }
+  .boundary-control input { display: block; width: 100%; margin: 0; min-height: 2.75rem; accent-color: var(--color-accent-text); }
+  .boundary-control output { font-variant-numeric: tabular-nums; }
+  .boundary-control button { font-size: 0.875rem; }
+  .boundary-result, .label-exercise small { display: grid; }
+  .label-exercise small, .label-exercise .boundary-method { font-size: 0.9rem; }
+  .label-exercise [hidden] { display: none; }
+  .label-exercise pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+  @media (max-width: 460px) {
+    .label-exercise th, .label-exercise td { padding-inline: 0.2rem; }
+    .label-exercise tbody th { overflow-wrap: normal; }
+  }
+</style>
