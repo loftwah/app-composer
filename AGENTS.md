@@ -56,6 +56,15 @@ explicitly limited to fictional data. Keep existing privacy and publication
 boundaries. [Share #477](https://github.com/loftwah/app-composer/issues/477) and
 [Bluesky #604](https://github.com/loftwah/app-composer/issues/604) track the Share workflow.
 
+## Video production
+
+Voice-only is the default. Add music only when MP specifically requests it
+for that video. Follow the latest direction for the final cut, including a
+request to remove music. Keep clean presenter footage and isolated narration,
+then cut and caption against the actual read. Use the
+[video production guide](docs/video-production.md) for story, evidence, craft
+and delivery.
+
 ## Routine change-to-production service target — current owner direction
 
 **Two minutes maximum for a routine change, from the first relevant edit through verified production.** Focused testing, review, integration, build, upload and live verification share this one budget. Record the first edit time and carry it through handoffs and retries.
