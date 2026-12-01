@@ -46,6 +46,12 @@ const studio = `Reference implementation: https://github.com/loftwah/composer-me
 const capability = `The independent Worker owns its D1 projects, jobs, allowance and publication records and R2 originals and outputs. Retain the single budget and job authority. Supported paths include uploads, library, Workers AI stills and reference variations; fal-backed masked fill/outpaint, cutout, upscale, image-to-video and sound; saved storyboards and browser audio mix. Song plans retain manually timed caption cues, export SRT or WebVTT, and a matching saved storyboard can burn those saved captions into a local MP4 on a compatible device; there is no automatic transcription. Keep originals and versions. Publishing and withdrawal are deliberate; any automatic first-party gallery publication requires its separate opt-in and rights confirmation. Fal features require my own funded key and an approved request. The documented fal compose route has returned a provider 403; show it as unavailable until actually proved, and do not retry paid failures or present locally finished output as an in-product render.`;
 const verify = `Run the repository's focused checks and the existing guarded deployment for my owned target. Verify the deployed source identity and a real affected user journey. Check signed-out private API denial, authorised project boundaries, budget and publication/withdrawal. Show me the actual links and results, and explicitly list anything untested or blocked. Do not create a second generation queue, credential store or destructive migration.`;
 
+const pippaAnimationId = '9UX85ricWNKOeA96';
+export const pippaClipExample = Object.freeze({
+  published: `https://media.loftwah.com/p/${pippaAnimationId}`,
+  editor: `https://media.loftwah.com/tools/video-clip#public-video=${pippaAnimationId}`,
+});
+
 export const mediaStudioQuickStart = validateQuickStart({
   title: 'Quick start',
   summary: 'Build an independent studio for saved images, video and sound, or adapt the workflow to an app you already own. Your Cloudflare resources hold the work; optional model providers charge for their own requests.',

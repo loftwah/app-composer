@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import TutorialQuickStart from '../../components/TutorialQuickStart.astro';
 import ShareFilmFeedback from '../../components/ShareFilmFeedback.astro';
 import ShareFilmVotes from '../../components/ShareFilmVotes.astro';
-import { mediaStudioQuickStart } from '../../lib/tutorial-quick-start.mjs';
+import { mediaStudioQuickStart, pippaClipExample } from '../../lib/tutorial-quick-start.mjs';
 import { shareFilms } from '../../lib/share-films.ts';
 const hero = '/media-studio/studio-library-20261114.jpg';
 const init = '/media-studio/init-media-20261114.jpg';
@@ -533,14 +533,14 @@ opencode mcp auth media-studio</code></pre>
   <section id="pippa-demo" class="step">
     <p class="kicker">A real example</p>
     <h2>Make a clip and poster</h2>
-    <p>Watch a Pippa animation become a four-second portrait clip and a poster in the <a href="https://media.loftwah.com/tools/video-clip">free clip and frame tool</a>.</p>
+    <p><a href={pippaClipExample.editor}>Try the same Pippa animation</a> and select <strong>Load published video</strong>. Follow the recording to make a four-second portrait clip and a poster, or <a href="https://media.loftwah.com/tools/video-clip">edit your own video</a>.</p>
     <figure class="figure">
       <video controls playsinline preload="none" poster="/media-studio/demos/pippa-clip-workflow-poster-20261115.jpg" width="1280" height="900">
         <source src="/media-studio/demos/pippa-clip-workflow-20261115.mp4" type="video/mp4" />
         <track kind="captions" src="/media-studio/demos/pippa-clip-workflow-20261115.vtt" srclang="en" label="English captions" default />
         <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4">Download the Pippa demo</a>
       </video>
-      <figcaption>Silent, edited browser recording of the live tool, followed by the exported clip. File selection was automated and waits were cut. <a href="https://media.loftwah.com/p/9UX85ricWNKOeA96">Original animation and credit</a>: Woodhouse artwork, GPT Image 2.6 via Fal, animated with MiniMax H3 Max Turbo. Pippa is an illustration. <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4" download>Download the demo</a>.</figcaption>
+      <figcaption>Silent, edited browser recording of the live tool, followed by the exported clip. File selection was automated and waits were cut. <a href={pippaClipExample.published}>Original animation and credit</a>: Woodhouse artwork, GPT Image 2.6 via Fal, animated with MiniMax H3 Max Turbo. Pippa is an illustration. <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4" download>Download the demo</a>.</figcaption>
     </figure>
     <ShareFilmVotes film={pippaClip} signIn={signInAt('pippa-demo')} />
     <h3>Fighter, with music</h3>
