@@ -66,4 +66,4 @@ Start with a simple comparison. Give both groups the same fictional appointment 
 
 An agent might later help navigate approved sources. First compare it with structured cards and human review. Require traceable citations and a fixed, reviewed approach to escalation. Never pass health records into the public project or use model confidence as a clinical probability. A private descriptive case study, if consented to and reviewed, could tell us whether the tools fit one person’s routine. It could not establish that a treatment worked.
 
-[Try the fictional workbench](/tinnitus-lab#workbench) · [See the capability heat map and roadmap](/tinnitus-lab#evidence) · [Follow the public project](https://github.com/loftwah/app-composer/issues/1526).
+[Try the fictional workbench](/tinnitus-lab#workbench) · [Explore the AI roadmap](/tinnitus-lab#evidence) · [Follow the public project](https://github.com/loftwah/app-composer/issues/1526).
