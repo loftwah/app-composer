@@ -119,7 +119,6 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const copyLabel=container.querySelector<HTMLElement>('[data-ready-copy-label]')!;
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
- const agentLinks=agentSelector ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-agent-link]') : [];
  const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
  // A clipboard result only describes the request it started from. revision moves
  // whenever the generated text changes and attempt names the latest copy action,
@@ -149,11 +148,13 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   browserCheckLink.hidden=!browserTask;
   browserCheckAnchor.href=browserCheckHref(agentId);
   if(browserTaskAnchor)browserTaskAnchor.href=readyTaskHref('browser',agentId);
-  for(const link of agentLinks){
-   const url=new URL(link.href);
-   if(agentId==='any')url.searchParams.delete(handoffAgentParam);
-   else url.searchParams.set(handoffAgentParam,agentId);
-   link.href=url.pathname+url.search+url.hash;
+  if(agentSelector) {
+   for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-ready-agent-link]')){
+    const url=new URL(link.href);
+    if(agentId==='any')url.searchParams.delete(handoffAgentParam);
+    else url.searchParams.set(handoffAgentParam,agentId);
+    link.href=url.pathname+url.search+url.hash;
+   }
   }
   if(agentChoice)agentChoice.hidden=task!==readyTasks.setup;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;

@@ -1,5 +1,6 @@
 import {validateReadinessReport,inspectReadinessReport,progressChecks,progressOperationLabels,progressStep,progressHelp,progressWorkspace,type ReadinessReport} from '../../lib/get-ready/report.mjs';
 import {savedReportKey,savedReadyReport,announceReadyReport} from './ready-session';
+import {handoffAgent, handoffAgentFromParams, handoffAgentParam} from './ready-handoff';
 const container=document.querySelector<HTMLElement>('[data-ready-progress]')!;
 const fileInput=container.querySelector<HTMLInputElement>('[data-progress-file]')!;
 const message=container.querySelector<HTMLElement>('[data-progress-message]')!;
@@ -9,7 +10,17 @@ const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',age
 const node=(tag:string,text:string,className='')=>{const element=document.createElement(tag);element.textContent=text;element.className=className;return element;};
 function helpLink(step:Pick<ReadinessReport['checks'][number],'id'|'state'|'recovery'>,current=false){
  const help=progressHelp(step,current);if(!help)return null;
- const paragraph=node('p','','small'),link=document.createElement('a');link.textContent=help.label;link.href=help.href;link.className='underline';paragraph.append(link);return paragraph;
+ const picker=document.querySelector<HTMLSelectElement>('[data-ready-agent]');
+ const selected=picker?handoffAgent(picker.value):handoffAgentFromParams(new URL(location.href).searchParams);
+ const target=new URL(help.href, location.origin);
+ if(selected!=='any')target.searchParams.set(handoffAgentParam, selected);
+ const paragraph=node('p','','small'),link=document.createElement('a');
+ link.textContent=help.label;
+ link.href=target.pathname+target.search+target.hash;
+ link.dataset.readyAgentLink='';
+ link.className='underline';
+ paragraph.append(link);
+ return paragraph;
 }
 function refresh(){
  clearTimeout(timer);
