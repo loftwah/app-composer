@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.000
+[Electronic score] Keyboard input crosses the
+network to Linux evdev. Game pixels flow from
+the guest framebuffer through the Durable
+Object to the browser.
+
+00:00:09.000 --> 00:00:17.000
+Cloudflare's 2021 demo drew DOOM in the
+browser and routed packets through a Durable
+Object.
+
+00:00:17.000 --> 00:00:25.000
+The browser comparison runs the same kernel
+and game locally with networking, persistence
+and JIT disabled.

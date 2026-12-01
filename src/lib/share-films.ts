@@ -1,7 +1,16 @@
 import { z } from "zod";
+import { doomEdge } from "./doom-edge.mjs";
 import { readBoundedJson } from "./share-catalogue-asset.ts";
 
 export const studioFilmPath = "/media-studio/watch/studio-social-kit";
+
+export const doomEdgeFilm = {
+  id: "doom-edge",
+  title: doomEdge.title,
+  href: doomEdge.path,
+  detail: "2 min 25 sec · The engine runs in a single-core Linux guest inside a deployed Durable Object.",
+  revision: "f51e5bd4847785bc3466505da319c0f03505421a38376c7f648e0f1391501625",
+} as const;
 
 export const shareFilms = [
   { id: "studio-social-kit", title: "One image. Four social sizes.", href: `${studioFilmPath}.mp4`, revision: "f7f72173c14167a47f86e83b3078eff5ebeef8e6e4248734edec1c5a3f1f3c2a" },
@@ -13,6 +22,7 @@ export const shareFilms = [
   { id: "paper-light", title: "Paper & Light", href: "https://media.loftwah.com/p/Na9FNUB_VhzZ7zA9", detail: "A finished film assembled in Media Studio", revision: "f2658e4afa20463a88dd346cff7b8c19dcf94f37c675a7651ce76a421c68cc67" },
   { id: "setup-to-software", title: "From setup to software", href: "https://woodhouse.loftwah.com/share/app-composer/app-composer-20261014.mp4", detail: "15 seconds · App Composer product film", revision: "d7a8d4325ea7be6bfb847e94b2eb3323922e6463635e1f5555ea87dc79be4e0e" },
   { id: "creator-hub", title: "Turn a live example into your own draft", href: "/demo/examples/creator-hub#walkthrough-film", detail: "22 seconds · Creator Hub", revision: "5346a34ad08abf9ed74999ede97f62f0d290782ba1e585dc67b8bb62ecc0a00d" },
+  doomEdgeFilm,
 ] as const;
 
 // Reasons are suggestions, not scores. A note can disagree with its vote.

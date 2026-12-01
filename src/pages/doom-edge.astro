@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+import { doomEdge as project } from '../lib/doom-edge.mjs';
+import evidence from '../../public/doom-edge/evidence-v1.json';
+
+const { kernel, direct, recovery, browser } = evidence;
+const playback = '/doom-edge/session-d9f0afcc.webp';
+const mb = (bytes: number) => (bytes / 1_048_576).toFixed(2) + ' MiB';
+const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
+---
+
+<Base title={project.title} description={project.description} shareImage={project.cover}
+  shareAlt={project.coverAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630} ogType="article" homePage>
+  <article class="doom-story">
+    <header class="doom-front">
+      <div class="headline">
+        <h1>Can a Cloudflare Durable Object run <em>DOOM?</em></h1>
+        <p>Yes. We played the DOOM engine in a single-core Linux guest inside a deployed Durable Object. The browser sent keys and received pixels.</p>
+        <nav aria-label="Project links">
+          <a class="primary" href="#film">Watch the film</a>
+          <a href="#reproduce">Reproduce the experiment</a>
+        </nav>
+      </div>
+      <figure class="proof">
+        <a href="#gameplay" aria-label="Watch the uninterrupted live session"><img src={playback} alt="Freedoom’s corridor and game HUD, captured from a real Durable Object framebuffer." width={726} height={452} fetchpriority="high" /></a>
+        <figcaption><span>Live guest framebuffer</span><code>320×200 / {kernel.id}</code></figcaption>
+      </figure>
+    </header>
+
+    <div class="reading">
+      <section id="film" aria-labelledby="film-title" class="section">
+        <h2 id="film-title">From shell prompt to playable game</h2>
+        <video controls playsinline preload="none" poster={project.cover} width={1920} height={1080} aria-label="Can a Cloudflare Durable Object run DOOM?">
+          <source src={project.feature} type="video/mp4" />
+          <track kind="captions" src={project.captions} srclang="en" label="English captions" />
+          <a href={project.feature}>Download the film</a>
+        </video>
+        <ul class="file-links">
+          <li><a href={project.transcript}>Transcript</a></li>
+          <li><a href={project.short}>Vertical short</a></li>
+          <li><a href="/doom-edge/doom-short-v1.vtt">Short captions</a></li>
+          <li><a href="/doom-edge/doom-architecture-v1.mp4">Architecture animation</a></li>
+          <li><a href="/doom-edge/media-kit-v1.zip" download>Edit sources and capture kit</a></li>
+          <li><a href="/doom-edge/promo-kit-v1.zip" download>Thumbnails and social kit</a></li>
+          <li><a href="/share?view=films#doom-edge">App Composer Share</a></li>
+        </ul>
+      </section>
+
+      <section id="method" aria-labelledby="method-title" class="section split">
+        <div>
+          <h2 id="method-title">Who draws the frame?</h2>
+          <p>In November 2026, <a href="https://x.com/ahmadaccino/status/2127426416476045593">@ahmadaccino suggested GTA VI in a Durable Object unikernel</a>. The post names no implementation. We picked <a href="https://github.com/pithings/unkernel/tree/3ef745b6d1bbe3c0af1f96cb0ed5591bf7ea2d56">Unkernel</a> as the candidate and started with a much smaller game.</p>
+          <p>Unkernel compiles a full Linux kernel to Wasm and interprets ARM64 user-space instructions. The guest runs a native Linux build of doomgeneric, using Freedoom 0.13.0 Phase 1 for the data. A fixed, read-only 9P mount supplies the executable and WAD. The guest’s network is off.</p>
+          <p><a href="https://blog.cloudflare.com/doom-multiplayer-workers/">Cloudflare’s 2021 multiplayer experiment</a> used a Durable Object to relay packets between engines running in browsers. Here, the <a href="https://github.com/cloudflare/workerd">workerd</a>-based Cloudflare runtime executes and renders the game before the browser gets its pixels.</p>
+        </div>
+        <ol class="architecture" aria-label="Input and frame path">
+          <li><strong>Browser</strong><span>Key events in. Canvas pixels out.</span></li>
+          <li><strong>Worker</strong><span>Authorises one WebSocket and routes it.</span></li>
+          <li><strong>Durable Object</strong><span>Hosts a static Wasm module and paces the engine.</span></li>
+          <li><strong>Unkernel Linux</strong><span>One CPU, ARM64 interpreter, evdev and framebuffer.</span></li>
+          <li><strong>DOOM engine</strong><span>Consumes input in the guest. Draws to <code>/dev/fb0</code>.</span></li>
+        </ol>
+      </section>
+
+      <section id="attempts" aria-labelledby="attempts-title" class="section">
+        <h2 id="attempts-title">Where it broke</h2>
+        <ol class="attempts">
+          <li><h3>The browser SDK assumed a browser</h3><p>The first local Worker failed during module load with <code>TypeError: Invalid URL string</code>. Its SDK tried to resolve optional assets from <code>import.meta.url</code>. We supplied the pinned kernel as a static module and gave the unused asset URLs an inert base.</p></li>
+          <li><h3>Linux booted with the interpreter</h3><p>The deployed object booted the single-core kernel and returned a shell marker. A precompiled JavaScript Promise Integration test suspended and resumed with <code>42</code>. Cloudflare rejected dynamic Wasm compilation. Guest JIT stayed off throughout.</p></li>
+          <li><h3>The first frame froze</h3><p>The first game deployment delivered 387 copies of the same startup wipe. Even though the host accepted key edges, the guest emitted no consumed-key markers. We changed the port to use a host-paced game clock. The guest then took 3 or 4 engine tics per slice, still reading evdev and drawing its own frames.</p></li>
+        </ol>
+      </section>
+
+      <section id="gameplay" aria-labelledby="gameplay-title" class="section">
+        <h2 id="gameplay-title">One uninterrupted live run</h2>
+        <video controls playsinline preload="none" poster={playback} width={1280} height={720} aria-label="Uninterrupted recording of the private live Durable Object session">
+          <source src={project.gameplay} type="video/webm" />
+          <a href={project.gameplay}>Download gameplay evidence</a>
+        </video>
+        <p>The browser and Cloudflare logs both report session <code>{kernel.id}</code> and Worker version <code>{kernel.version}</code>. The browser fetched HTML, CSS and client JavaScript. The guest log recorded the framebuffer open, first draw and consumed keys. The WebSocket delivered {kernel.distinct} distinct pixel digests across {kernel.frames} displayed frames.</p>
+        <p><a href={project.lab}>Open the private play console</a> <span class="muted">The hosted slot requires a lab key. For public hands-on use, run the same code locally.</span></p>
+      </section>
+
+      <section id="measurements" aria-labelledby="measurements-title" class="section">
+        <h2 id="measurements-title">What the run cost</h2>
+        <div class="table-scroll" role="region" aria-label="Runtime measurements" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Measurement</th><th scope="col">Linux guest in the DO</th><th scope="col">Direct Wasm control</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">DO start to first frame</th><td>{ms(kernel.serverFirstMs)}</td><td>{direct ? ms(direct.serverFirstMs) : 'See control receipt'}</td></tr>
+              <tr><th scope="row">Browser connect to first display</th><td>{ms(kernel.clientFirstMs)}</td><td>{direct ? ms(direct.clientFirstMs) : 'See control receipt'}</td></tr>
+              <tr><th scope="row">Delivered frames per second</th><td>{kernel.fps.toFixed(2)}</td><td>{direct ? direct.fps.toFixed(2) : '—'}</td></tr>
+              <tr><th scope="row">Key to acknowledged frame, median / p95</th><td>{ms(kernel.inputMedianMs)} / {ms(kernel.inputP95Ms)}</td><td>{direct ? ms(direct.inputMedianMs) + ' / ' + ms(direct.inputP95Ms) : '—'}</td></tr>
+              <tr><th scope="row">Memory measured</th><td>{kernel.guestMiB} MiB guest allocation</td><td>{direct ? mb(direct.wasmMemoryBytes) + ' linear Wasm memory' : '—'}</td></tr>
+              <tr><th scope="row">Cloudflare CPU for the run</th><td>{(kernel.cpuMs / 1000).toFixed(2)} s</td><td>{direct?.cpuMs ? (direct.cpuMs / 1000).toFixed(2) + ' s' : '—'}</td></tr>
+              <tr><th scope="row">Compressed frame payload</th><td>{mb(kernel.payloadBytes)} over {kernel.sampleSeconds.toFixed(1)} s</td><td>{direct ? mb(direct.payloadBytes) + ' over ' + direct.sampleSeconds.toFixed(1) + ' s' : '—'}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>These are individual runs from Chrome in Melbourne. FPS counts the frames the browser displayed, and the key measurement ends when it draws the frame acknowledging a key. It includes network and decoding time. Guest allocation and Wasm linear memory measure different things. Peak isolate memory and on-the-wire protocol overhead were unavailable.</p>
+        <p>At the <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">published Workers Paid overage rate</a>, about 42 seconds of DO duration at its billed 128 MB allocation contributes roughly <strong>US$0.00007</strong> before request and storage charges. We had no itemised billing record for the run. The 4.55-second client startup and 560 ms DO-side startup use different clock boundaries.</p>
+        <p>{recovery.detail}</p>
+        <p><a href={project.evidence}>Download the benchmark receipt</a></p>
+      </section>
+
+      <section id="reproduce" aria-labelledby="reproduce-title" class="section split">
+        <div>
+          <h2 id="reproduce-title">Build it on your own machine</h2>
+          <p>The recipe pins the engine, game data, Linux/Wasm SDK and native build image. It stages a small shell probe and the two engines with a private key. Local workerd exercises both execution paths without a live deployment.</p>
+          <p><a href={project.repository}>Source, setup and teardown</a> · <a href={project.issue}>Experiment record</a></p>
+        </div>
+        <div class="comparison">
+          <h3>Other execution paths</h3>
+          <p>{browser.detail} <a href="/doom-edge/doom-browser-comparison-v1.mp4">Watch the browser comparison</a>.</p>
+          <p>We inspected Unikraft’s KVM targets and the Composer Fungi/Oyster path. They suit VM workloads with a managed Linux execution environment. The DO already supplied the target evidence, so no Oyster machine was provisioned for this run.</p>
+        </div>
+      </section>
+      <section aria-labelledby="credits-title" class="section credits">
+        <h2 id="credits-title">Credits</h2>
+        <p>DOOM engine by id Software via <a href="https://github.com/ozkl/doomgeneric">doomgeneric</a> (GPL). Game data by the <a href="https://github.com/freedoom/freedoom/releases/tag/v0.13.0">Freedoom contributors</a> (BSD-3-Clause). Linux-on-Wasm and the ARM64 interpreter by <a href="https://github.com/pithings/unkernel">Pooya Parsa and Unkernel contributors</a>. Unkernel supplies a full Linux kernel and a guest CPU interpreter. The term unikernel usually refers to a single-purpose application and its OS services built together. The film uses game footage from this run, the actual logs and an original score.</p>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .doom-story { --signal: #ff7535; --ink: #211713; --cream: #fff0e5; }
+  .doom-front { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: end; gap: clamp(20px, 5vw, 74px); background: var(--signal); color: var(--ink); padding: clamp(28px, 5vw, 80px) max(5vw, calc((100% - 1300px) / 2)); }
+  .headline h1 { max-width: 14ch; font-size: clamp(2.6rem, 5.2vw, 5.75rem); line-height: .97; letter-spacing: -.04em; margin: 0 0 .34em; font-weight: 780; }
+  .headline em { font-style: normal; border-bottom: .065em solid currentColor; }
+  .headline p { max-width: 47ch; font-size: clamp(1rem, 1.6vw, 1.3rem); line-height: 1.5; }
+  .headline nav { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 23px; }
+  .headline a { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+  .headline a.primary { background: var(--ink); color: var(--cream); padding: 10px 14px; text-decoration: none; border-radius: 6px; }
+  .headline a:focus-visible { outline-color: var(--ink); outline-offset: 4px; }
+  .proof { margin: 0; background: var(--ink); color: var(--cream); border-radius: 6px; overflow: clip; }
+  .proof a { display: block; }
+  .proof a:focus-visible { outline-offset: -6px; outline-color: var(--cream); }
+  .proof img, video { width: 100%; height: auto; display: block; background: #100e0c; }
+  .proof figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding: 10px 14px; font-size: .89rem; }
+  .proof figcaption code { color: var(--cream); background: transparent; font-size: .88em; }
+  .reading { width: min(100% - 40px, 1050px); margin: 0 auto; padding-bottom: 3rem; }
+  .section { padding: clamp(32px, 6vw, 70px) 0; border-bottom: 1px solid var(--color-border); scroll-margin-top: 5rem; }
+  .section h2 { font-size: clamp(1.9rem, 4.5vw, 3.35rem); line-height: 1.05; letter-spacing: -.032em; margin: 0 0 .8em; text-wrap: balance; }
+  .section p { max-width: 68ch; line-height: 1.58; }
+  video { aspect-ratio: 16 / 9; border-radius: 6px; }
+  .file-links { list-style: none; padding: 0; margin: 14px 0 0; display: flex; gap: 6px 22px; flex-wrap: wrap; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: clamp(20px, 6vw, 76px); }
+  .architecture { padding: 0; margin: 0; list-style: none; border-top: 3px solid var(--color-accent); }
+  .architecture li { padding: 10px 0; display: grid; gap: 2px; border-bottom: 1px solid var(--color-border); }
+  .architecture span, .muted { color: var(--color-muted); }
+  .attempts { margin: 0; padding-left: 1.5rem; }
+  .attempts li + li { margin-top: 1.3rem; }
+  .attempts h3, .comparison h3 { margin: 0 0 .35rem; font-size: 1.28rem; }
+  .attempts p { margin-top: 0; }
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: start; padding: .7rem .65rem; border-bottom: 1px solid var(--color-border); }
+  thead th { border-top: 3px solid var(--color-accent); }
+  th[scope="row"] { font-weight: 600; }
+  .comparison { border-top: 3px solid var(--color-accent); padding-top: .7rem; }
+  code { overflow-wrap: anywhere; }
+  @media (max-width: 740px) {
+    .doom-front, .split { grid-template-columns: minmax(0, 1fr); }
+    .doom-front { padding: 24px 20px 28px; }
+    .reading { width: calc(100% - 40px); }
+    table { min-width: 530px; }
+  }
+</style>

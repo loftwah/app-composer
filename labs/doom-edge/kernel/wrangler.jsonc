@@ -1,0 +1,11 @@
+{
+  "name": "composer-doom-kernel-1509",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-13",
+  "workers_dev": true,
+  "preview_urls": false,
+  "limits": { "cpu_ms": 1000 },
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "LAB", "class_name": "KernelProbe" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KernelProbe"] }]
+}

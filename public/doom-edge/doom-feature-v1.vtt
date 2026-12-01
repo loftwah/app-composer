@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+[Electronic score] Live footage. A Cloudflare
+Durable Object draws the DOOM framebuffer.
+
+00:00:04.000 --> 00:00:13.000
+A post dared someone to run GTA VI in a
+Durable Object unikernel. We started with
+DOOM.
+
+00:00:13.000 --> 00:00:19.000
+The experiment asks the Durable Object to draw
+the game frames.
+
+00:00:19.000 --> 00:00:27.000
+Cloudflare's 2021 demo drew DOOM in the
+browser and routed packets through a Durable
+Object.
+
+00:00:27.000 --> 00:00:33.000
+Local workerd stopped during SDK startup with
+‘Invalid URL string’ before Linux booted.
+
+00:00:33.000 --> 00:00:42.000
+A precompiled Unkernel module, one guest CPU,
+interpreter only, and 48 MiB of guest RAM.
+
+00:00:42.000 --> 00:00:52.000
+The Melbourne Cloudflare request returned HTTP
+200 and a BusyBox shell marker. In-runtime
+boot-to-marker measured 60 milliseconds once.
+
+00:00:52.000 --> 00:01:01.000
+Keyboard input crosses the network to Linux
+evdev. Game pixels flow from the guest
+framebuffer through the Durable Object to the
+browser.
+
+00:01:01.000 --> 00:01:07.000
+The first live build sent 387 packets with one
+unique picture. No guest key marker appeared.
+
+00:01:07.000 --> 00:01:16.000
+The host advances the guest in slices of three
+or four game tics. Linux still reads input and
+draws.
+
+00:01:16.000 --> 00:01:37.000
+Uninterrupted live capture. Arrows move and
+turn. Control fires. Space uses doors.
+
+00:01:37.000 --> 00:01:46.000
+The live guest reported the first draw and
+actual key input. Browser telemetry and
+Cloudflare logs have the same session ID.
+
+00:01:46.000 --> 00:01:56.000
+224 displayed frames, 222 unique. 5.93 FPS and
+170 ms median input to acknowledged frame.
+
+00:01:56.000 --> 00:02:03.000
+Direct Wasm control. The Durable Object runs
+the engine without a Linux guest. This capture
+reached 10 FPS.
+
+00:02:03.000 --> 00:02:10.000
+The same engine plays inside Unkernel on this
+device. The server does not run this
+comparison.
+
+00:02:10.000 --> 00:02:17.000
+The browser comparison runs the same kernel
+and game locally with networking, persistence
+and JIT disabled.
+
+00:02:17.000 --> 00:02:25.000
+Get the source, raw captures and reproduction
+instructions at composer.loftwah.com.

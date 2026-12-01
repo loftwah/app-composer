@@ -3,13 +3,28 @@ import { ArrowUpRight } from '@lucide/astro';
 import ShareSections from './ShareSections.astro';
 import ShareFilmVotes from './ShareFilmVotes.astro';
 import ShareFilmFeedback from './ShareFilmFeedback.astro';
-import { shareFilms, studioFilmPath } from '../lib/share-films.ts';
+import { doomEdge } from "../lib/doom-edge.mjs";
+import { doomEdgeFilm, shareFilms, studioFilmPath } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
 const [socialKit, studioTeaser, workshop] = shareFilms;
 const workshopWatch = '/brand/campaign/take-it-with-you-20261118';
 const teaserWatch = '/media-studio/watch/media-studio-teaser-recut';
 const films = [
+  {
+    feedback: doomEdgeFilm,
+    id: doomEdgeFilm.id,
+    title: doomEdgeFilm.title,
+    detail: doomEdgeFilm.detail,
+    src: doomEdge.feature,
+    poster: doomEdge.cover,
+    captions: doomEdge.captions,
+    transcript: doomEdge.transcript,
+    caseStudy: doomEdge.path,
+    width: 1920,
+    height: 1080,
+    portrait: false,
+  },
   {
     feedback: workshop,
     id: workshop.id,
@@ -78,6 +93,7 @@ const films = [
           <nav class="film-actions" aria-label={`${film.title} files`}>
             <a href={film.src} download>Download film</a>
             {film.transcript && <a href={film.transcript}>Transcript</a>}
+            {film.caseStudy && <a href={film.caseStudy}>Experiment and bench results</a>}
           </nav>
           <ShareFilmVotes film={film.feedback} signIn={'/_emdash/admin/login?redirect=' + encodeURIComponent('/share?view=films#' + film.id)} />
         </div>

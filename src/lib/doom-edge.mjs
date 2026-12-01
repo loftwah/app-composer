@@ -1,0 +1,16 @@
+export const doomEdge = {
+  title: "Can a Cloudflare Durable Object run DOOM?",
+  description: "We played DOOM inside single-core Linux on a Cloudflare Durable Object. See the frame-by-frame proof, the failed first attempt and the source.",
+  path: "/doom-edge",
+  cover: "/doom-edge/doom-og-v1.jpg",
+  coverAlt: "Who drew that frame? A real Freedoom frame from the Durable Object experiment beside the title.",
+  feature: "/doom-edge/doom-feature-v1.mp4",
+  captions: "/doom-edge/doom-feature-v1.vtt",
+  transcript: "/doom-edge/doom-transcript-v1.txt",
+  gameplay: "/doom-edge/doom-uninterrupted-d9f0afcc.webm",
+  short: "/doom-edge/doom-short-v1.mp4",
+  evidence: "/doom-edge/evidence-v1.json",
+  lab: "https://composer-doom-game-1509.loftwah.workers.dev",
+  repository: "https://github.com/loftwah/app-composer/tree/main/labs/doom-edge",
+  issue: "https://github.com/loftwah/app-composer/issues/1509",
+};
