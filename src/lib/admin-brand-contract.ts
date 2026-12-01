@@ -98,6 +98,37 @@ export const brandSnapshot = z
 export type BrandVersion = z.infer<typeof brandVersion>;
 export type BrandSnapshot = z.infer<typeof brandSnapshot>;
 
+export const brandPreviewScreens = {
+  overview: "Needs attention",
+  enquiries: "Inbox",
+  workflows: "Workflows",
+  connections: "Connections",
+  outcomes: "Analytics",
+  stacks: "Creator stacks",
+} as const;
+export const brandPreviewScreen = z.enum(
+  Object.keys(brandPreviewScreens) as (keyof typeof brandPreviewScreens)[],
+);
+export const brandPreviewSizes = {
+  Desktop: { width: 1280, height: 900 },
+  Phone: { width: 390, height: 844 },
+} as const;
+export const brandBuildRevision = z.string().regex(/^[a-f0-9]{40}$/);
+export const brandPreviewHandoff = z.strictObject({
+  ok: z.literal(true),
+  target: brandTarget,
+  revision: z.number().int().positive(),
+  build: brandBuildRevision,
+  screen: brandPreviewScreen,
+  preview: z.url(),
+});
+export type BrandPreviewScreen = z.infer<typeof brandPreviewScreen>;
+export type BrandPreviewHandoff = z.infer<typeof brandPreviewHandoff>;
+
+export function brandPreviewPath(screen: BrandPreviewScreen, revision: number) {
+  return `/_emdash/admin/plugins/composer-stacks/${screen}?brandPreview=${revision}`;
+}
+
 /** Compare only supported appearance fields; scope can never be imported away.
  * Edge pressure is reported only when the Workshop press skin is in play, so
  * the review never claims a visible change the saved skin ignores. */

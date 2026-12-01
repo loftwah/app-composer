@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
+import build from "../lib/build.json" with { type: "json" };
 import {
   adminBrandConfig,
   adminBrandSkins,
   brandSkinName,
   brandSnapshot,
+  brandPreviewPath,
+  brandPreviewScreen,
+  brandPreviewScreens,
+  brandPreviewSizes,
   approvedMark,
   compareAdminBrand,
   adminReadingPresets,
   skinPressureNames,
   type AdminBrandConfig,
+  type BrandPreviewScreen,
   type BrandSnapshot,
 } from "../lib/admin-brand-contract";
 import {
@@ -25,6 +31,7 @@ import {
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 import { SkinSpecimen } from "../components/SkinSpecimen";
 import { SplitCompare } from "../components/SplitCompare";
+import { BrandPreviewAgentHandoff } from "./brand-preview-agent-handoff";
 import "../styles/appearance-skins.generated.css";
 import "./brand-studio-page.css";
 
@@ -36,14 +43,6 @@ function deviceStorage(): Storage | undefined {
     return undefined;
   }
 }
-const SCREENS = [
-  ["overview", "Needs attention"],
-  ["enquiries", "Inbox"],
-  ["workflows", "Workflows"],
-  ["connections", "Connections"],
-  ["outcomes", "Analytics"],
-  ["stacks", "Creator stacks"],
-] as const;
 async function call(
   action: string,
   fields: Record<string, unknown> = {},
@@ -80,7 +79,7 @@ export function BrandStudioPage() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
-  const [screen, setScreen] = useState("overview");
+  const [screen, setScreen] = useState<BrandPreviewScreen>("overview");
   const [reviewed, setReviewed] = useState(false);
   const [restoreVersion, setRestoreVersion] = useState<number>();
   const [sensory, setSensory] = useState<SkinSensoryPreference>(sensoryOff);
@@ -277,7 +276,7 @@ export function BrandStudioPage() {
     }
   }
   const preview = saved?.revision
-    ? `/_emdash/admin/plugins/composer-stacks/${screen}?brandPreview=${saved.revision}`
+    ? brandPreviewPath(screen, saved.revision)
     : null;
   const differences =
     saved && form && saved.published
@@ -723,9 +722,11 @@ export function BrandStudioPage() {
                   aria-label="Screen"
                   value={screen}
                   disabled={busy}
-                  onChange={(e) => setScreen(e.target.value)}
+                  onChange={(e) =>
+                    setScreen(brandPreviewScreen.parse(e.target.value))
+                  }
                 >
-                  {SCREENS.map(([path, label]) => (
+                  {Object.entries(brandPreviewScreens).map(([path, label]) => (
                     <option key={path} value={path}>
                       {label}
                     </option>
@@ -734,30 +735,29 @@ export function BrandStudioPage() {
               </label>
               {preview ? (
                 <div className="bs-preview-links">
-                  {[
-                    ["Desktop", 1280, 900],
-                    ["Phone", 390, 844],
-                  ].map(([label, width, height]) => (
-                    <a
-                      key={label}
-                      href={preview}
-                      target="_blank"
-                      rel="noopener"
-                      onClick={(event) => {
-                        const opened = window.open(
-                          preview,
-                          "_blank",
-                          `popup=yes,width=${width},height=${height}`,
-                        );
-                        if (opened) {
-                          opened.opener = null;
-                          event.preventDefault();
-                        }
-                      }}
-                    >
-                      Open {label} preview
-                    </a>
-                  ))}
+                  {Object.entries(brandPreviewSizes).map(
+                    ([label, { width, height }]) => (
+                      <a
+                        key={label}
+                        href={preview}
+                        target="_blank"
+                        rel="noopener"
+                        onClick={(event) => {
+                          const opened = window.open(
+                            preview,
+                            "_blank",
+                            `popup=yes,width=${width},height=${height}`,
+                          );
+                          if (opened) {
+                            opened.opener = null;
+                            event.preventDefault();
+                          }
+                        }}
+                      >
+                        Open {label} preview
+                      </a>
+                    ),
+                  )}
                 </div>
               ) : (
                 <p>Save the first draft to open its preview.</p>
@@ -767,6 +767,14 @@ export function BrandStudioPage() {
                 previews can be checked at 390px; use the native theme menu to
                 inspect light and dark.
               </p>
+              {preview && (
+                <BrandPreviewAgentHandoff
+                  snapshot={saved}
+                  screen={screen}
+                  build={build.commit}
+                  disabled={busy || dirty}
+                />
+              )}
               <div className="bs-publish">
                 <h3>Publish deliberately</h3>
                 <p>

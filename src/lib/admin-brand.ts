@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import type { APIContext } from "astro";
 import { z } from "zod";
+import build from "./build.json" with { type: "json" };
 import {
   adminBrandConfig,
   brandTarget,
@@ -8,6 +9,10 @@ import {
   adminBrandCss,
   approvedMark,
   approvedFavicon,
+  brandBuildRevision,
+  brandPreviewHandoff,
+  brandPreviewPath,
+  brandPreviewScreen,
   normaliseAdminBrandConfig,
   type AdminBrandConfig,
   type BrandTarget,
@@ -29,6 +34,16 @@ export interface BrandContext {
 const version = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const command = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read") }).strict(),
+  z.strictObject({
+    action: z.literal("preview-handoff"),
+    revision: z
+      .string()
+      .regex(/^[1-9][0-9]*$/)
+      .transform(Number)
+      .pipe(version),
+    build: brandBuildRevision,
+    screen: brandPreviewScreen,
+  }),
   z
     .object({
       action: z.literal("save"),
@@ -102,6 +117,14 @@ async function storedVersion(
     )
     .bind(scopeOf(target), selected)
     .first<VersionRow>();
+}
+async function previewConfig(
+  db: D1Database,
+  target: BrandTarget,
+  selected: number,
+) {
+  const row = await storedVersion(db, target, selected);
+  return row ? parsedConfig(row.config_json, target) : null;
 }
 async function snapshot(
   db: D1Database,
@@ -183,6 +206,29 @@ export async function manageAdminBrand(
       throw new BrandError("INVALID", "Choose each appearance operation once.");
     const input = command.parse(ctx.input);
     if (ctx.request.method === "GET") {
+      if (input.action === "preview-handoff") {
+        const current = await state(db, target);
+        if (
+          input.build !== build.commit ||
+          input.revision !== current?.revision ||
+          !(await previewConfig(db, target, input.revision))
+        )
+          throw new BrandError(
+            "CONFLICT",
+            "The saved preview or Composer build changed. Reload and review the current preview before copying.",
+          );
+        return brandPreviewHandoff.parse({
+          ok: true,
+          target,
+          revision: input.revision,
+          build: build.commit,
+          screen: input.screen,
+          preview: new URL(
+            brandPreviewPath(input.screen, input.revision),
+            requestUrl.origin,
+          ).href,
+        });
+      }
       if (input.action !== "read")
         throw new BrandError(
           "INVALID",
@@ -199,7 +245,7 @@ export async function manageAdminBrand(
         "FORBIDDEN",
         "Save appearance from the signed-in administration form.",
       );
-    if (input.action === "read")
+    if (input.action === "read" || input.action === "preview-handoff")
       throw new BrandError("INVALID", "Use the read-only appearance route.");
     const before = await state(db, target);
     if ((before?.revision ?? 0) !== input.expectedRevision)
@@ -379,9 +425,13 @@ export async function prepareAdminBrand(
       ? version.parse(Number(previewText))
       : current?.published_version;
     if (!selected) return null;
-    const row = await storedVersion(db, target, selected);
-    if (!row || (!preview && row.event === "draft")) return null;
-    const config = parsedConfig(row.config_json, target);
+    const row = !preview ? await storedVersion(db, target, selected) : null;
+    const config = preview
+      ? await previewConfig(db, target, selected)
+      : row && row.event !== "draft"
+        ? parsedConfig(row.config_json, target)
+        : null;
+    if (!config) return null;
     const emdash = context.locals.emdash;
     context.locals.emdash = {
       ...emdash,

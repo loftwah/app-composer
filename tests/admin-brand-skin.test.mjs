@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
+import build from "../src/lib/build.json" with { type: "json" };
 import { manageAdminBrand, adminBrandStyles } from "../src/lib/admin-brand.ts";
 import {
   adminBrandCss,
@@ -340,6 +341,64 @@ const writeRequest = (action) =>
       "Content-Type": "application/json",
     },
   });
+
+test("the owner handoff confirms the current saved preview and build before copying", async (t) => {
+  const { db } = fixture(t);
+  const service = runtime(db);
+  const save = (expectedRevision) =>
+    manageAdminBrand(
+      {
+        user: admin,
+        request: writeRequest("save"),
+        input: {
+          action: "save",
+          expectedRevision,
+          config: brandDefaults(target),
+        },
+      },
+      service,
+    );
+  const read = (patch = {}, user = admin, configured = service) => {
+    const input = {
+      action: "preview-handoff",
+      revision: "1",
+      screen: "overview",
+      build: build.commit,
+      ...patch,
+    };
+    return manageAdminBrand(
+      {
+        user,
+        request: new Request(
+          `${origin}/_emdash/api/plugins/composer-stacks/brandRead?${new URLSearchParams(input)}`,
+        ),
+        input,
+      },
+      configured,
+    );
+  };
+  assert.equal((await read()).code, "CONFLICT");
+  assert.equal((await save(0)).revision, 1);
+  assert.deepEqual(await read(), {
+    ok: true,
+    target,
+    revision: 1,
+    build: build.commit,
+    screen: "overview",
+    preview: `${origin}/_emdash/admin/plugins/composer-stacks/overview?brandPreview=1`,
+  });
+  assert.equal((await read({ build: "b".repeat(40) })).code, "CONFLICT");
+  assert.equal((await read({ screen: "../users" })).code, "INVALID");
+  assert.equal((await read({}, { id: "editor", role: 40 })).code, "FORBIDDEN");
+  assert.equal((await read({}, null)).code, "FORBIDDEN");
+  assert.equal(
+    (await read({}, admin, { ...service, RESOURCE_ACCOUNT_ID: "other" })).code,
+    "CONFLICT",
+  );
+  assert.equal((await save(1)).revision, 2);
+  assert.equal((await read()).code, "CONFLICT");
+  assert.equal((await read({ revision: "2" })).revision, 2);
+});
 
 test("a retained version row saved without a skin still loads, then saves and reopens the press", async (t) => {
   const { db, sqlite } = fixture(t);
