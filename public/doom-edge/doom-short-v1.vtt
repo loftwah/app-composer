@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+[Electronic score] Live footage. A Cloudflare
+Durable Object draws the DOOM framebuffer.
+
+00:00:03.000 --> 00:00:08.000
+A post dared someone to run GTA VI in a
+Durable Object unikernel. We started with
+DOOM.
+
+00:00:08.000 --> 00:00:12.000
+The first live build sent 387 packets with one
+unique picture. No guest key marker appeared.
+
+00:00:12.000 --> 00:00:17.000
+The host advances the guest in slices of three
+or four game tics. Linux still reads input and
+draws.
+
+00:00:17.000 --> 00:00:24.000
+Uninterrupted live capture. Arrows move and
+turn. Control fires. Space uses doors.
+
+00:00:24.000 --> 00:00:30.000
+224 displayed frames, 222 unique. 5.93 FPS and
+170 ms median input to acknowledged frame.
+
+00:00:30.000 --> 00:00:34.000
+Get the source, raw captures and reproduction
+instructions at composer.loftwah.com.

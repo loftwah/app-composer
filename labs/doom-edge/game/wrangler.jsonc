@@ -1,0 +1,13 @@
+{
+  "name": "composer-doom-game-1509",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-13",
+  "workers_dev": true,
+  "preview_urls": false,
+  "limits": { "cpu_ms": 12000 },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "version_metadata": { "binding": "VERSION" },
+  "assets": { "directory": "assets", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "DoomLab" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DoomLab"] }]
+}

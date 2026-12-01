@@ -1,4 +1,5 @@
 ---
+import { doomEdge } from "../../lib/doom-edge.mjs";
 import Base from "../../layouts/Base.astro";
 import { frontmatter as depot } from "./depot-agent-feedback-loop.md";
 import { frontmatter as decisions } from "./asking-the-ai-twice.md";
@@ -18,6 +19,7 @@ interface ArticleSummary {
 }
 
 const articles = [
+  { frontmatter: doomEdge, href: doomEdge.path },
   { frontmatter: depot as ArticleSummary, href: "/articles/depot-agent-feedback-loop" },
   { frontmatter: decisions as ArticleSummary, href: "/articles/asking-the-ai-twice" },
   { frontmatter: agentSearch as ArticleSummary, href: "/articles/cloudflare-search-for-agents" },

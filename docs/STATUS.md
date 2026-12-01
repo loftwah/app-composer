@@ -2,6 +2,19 @@
 
 Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://github.com/loftwah/app-composer/issues/11) records exact release receipts and later changes. [Historical observations](history/status-through-20261018.md) retain the earlier record.
 
+## DOOM inside a Durable Object · 1 December 2026 AEDT
+
+The [DOOM experiment](https://composer.loftwah.com/doom-edge) records a
+single-core Unkernel Linux guest running the native ARM64 doomgeneric engine
+in a deployed Cloudflare Durable Object. Session `d9f0afcc` displayed 224
+frames over 37.6 seconds. Its 222 distinct pixel digests and guest key markers
+match the Cloudflare receipt from Worker `f7e7120b-ce7e-4c3e-b21d-c9861a194265`.
+Direct engine Wasm and Chrome-local Unkernel are separately recorded controls.
+The private console verified cookie authorization, same-session reconnect and
+release on Worker `a1aa8611-9219-465e-bc78-b337e1a96ebc`. Film, raw capture,
+caption tracks, benchmark receipt and reproduction recipe are linked from
+the public article. [Issue #1509](https://github.com/loftwah/app-composer/issues/1509).
+
 ## Contextual owner feedback · 28 November 2026 AEDT
 
 The [Inbox](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback)

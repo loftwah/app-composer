@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>DOOM at the edge | App Composer</title>
+  <link rel="stylesheet" href="/game.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="https://composer.loftwah.com/doom-edge">App Composer / Experiment</a>
+      <h1>DOOM at the edge</h1>
+      <p id="execution">ARM64 DOOM &rarr; Unkernel Linux &rarr; Cloudflare Durable Object</p>
+    </header>
+    <div class="rig">
+      <section aria-label="Remote game display">
+        <div class="screen">
+          <canvas width="320" height="200" tabindex="0" aria-label="Live remote DOOM framebuffer. Arrow keys move, left control fires, and space uses doors."></canvas>
+          <div class="screen-id"><span id="display-status">Awaiting connection</span><span>320 × 200</span></div>
+        </div>
+        <p class="controls">Focus the display. <kbd>Arrow keys</kbd> move and turn · <kbd>Ctrl</kbd> fires · <kbd>Space</kbd> uses doors.</p>
+      </section>
+      <aside aria-label="Session telemetry">
+        <h2>Run telemetry</h2>
+        <dl>
+          <div><dt>Session</dt><dd id="session-id">—</dd></div>
+          <div><dt>Worker version</dt><dd id="version">—</dd></div>
+          <div><dt>Guest memory</dt><dd id="memory">—</dd></div>
+          <div><dt>First frame</dt><dd id="first">—</dd></div>
+          <div><dt>Frames displayed</dt><dd id="frames">—</dd></div>
+          <div><dt>Input to acknowledged frame</dt><dd id="latency">—</dd></div>
+          <div><dt>Payload received</dt><dd id="transfer">—</dd></div>
+        </dl>
+        <form>
+          <label for="key">Private lab key</label>
+          <div class="connection">
+            <input id="key" type="password" required minlength="64" maxlength="64" autocomplete="off" spellcheck="false">
+            <button id="connect">Connect</button>
+          </div>
+        </form>
+        <button class="secondary" id="stop" type="button" disabled>End session</button>
+        <p id="status" role="status">One authorised player at a time. Sessions end after 65 seconds.</p>
+      </aside>
+    </div>
+    <footer>Game engine and rendering run remotely. This browser sends keys and draws received pixel buffers. Game audio is disabled.</footer>
+  </main>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
