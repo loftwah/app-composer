@@ -276,7 +276,7 @@ const raceCover = {
 const toolCallRace: ShareExample = {
   id: 'tool-call-race',
   title: 'Tool Call Race',
-  description: 'Replay a coding agent’s four attempts to find two answers in the public role catalogue.',
+  description: 'Watch the race, download the short and compare eight recorded attempts at two catalogue jobs.',
   href: '/demo/examples/tool-call-race',
   lead: raceCover,
   items: [
@@ -285,6 +285,12 @@ const toolCallRace: ShareExample = {
       image: raceCover, href: '/benchmarks/tool-call-race', action: 'Open the replay',
       description: 'Follow each recorded tool call, page read and model step. The fastest run finished in 20.95 seconds.',
       source: { href: '/articles/one-call-many-reads', label: 'Read the experiment', note: 'The raw answer from that run failed a plain JSON parse.' },
+    },
+    {
+      title: 'Find the two missing labels',
+      image: raceCover, href: '/benchmarks/tool-call-race/six-packs', action: 'Replay the six-document task',
+      description: 'One program returned shorter excerpts and lost the last field in two role documents.',
+      source: { href: '/benchmarks/tool-call-race/six-packs.json', label: 'Download the four traces', note: 'Every run read the same 58,388 bytes from the catalogue.' },
     },
     {
       title: 'Take the link cover',
