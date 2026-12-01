@@ -80,6 +80,26 @@ The independently owned hosted project remains open in [#425](https://github.com
    the published entry in a fresh signed-out context. Stop the local service
    and remove your rehearsal folder when done.
 
+### Transfer a workshop to a new owner
+
+Two local sites generated from the same workshop model used separate fictional
+owners, passkeys and databases. On the source, **Settings → Transfer → Export
+site → Download as one file** produced a 14,336-byte `.emdash` package with one
+entry, two revisions and six fields. The source's occupied collection was
+ineligible for import. On the empty destination, the operator selected the
+file, mapped the source author to the new owner and kept the destination
+site title. EmDash verified the import. Its package digest was
+`sha256:1fa30630d7d7faaddfd9b7449ae79a62dd262d6b8bf61152e209b0557b867bef`
+and its receipt digest was
+`sha256:d9783e2258511dc03a8f16a757e915d97e7ff2e3680c6b4ea6e164142dd122c4`.
+
+The same entry path returned “Lantern repair night” on both sites. The
+destination owner edited it to “Lantern repair on Thursday”. A signed-out
+reader still saw the previous title after autosave. After **Publish changes**,
+the destination reader saw the Thursday title and the source reader still saw
+the original. The fixture had no media. Hosted transfer and independent
+participant operation remain open in [#425](https://github.com/loftwah/app-composer/issues/425).
+
 ### Restore the local workshop database
 
 Keep the two source folders and their D1 states separate. The rehearsal used

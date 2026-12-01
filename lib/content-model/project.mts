@@ -174,6 +174,7 @@ function collectContentProjectFiles(
     ...portableSeed,
     collections: portableSeed.collections.map((collection) => ({
       ...collection,
+      urlPattern: "/entries/{id}",
       fields: collection.fields.map((field) => ({
         ...field,
         ...(filter?.key === field.slug ? { indexed: true } : {}),
