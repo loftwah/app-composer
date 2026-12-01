@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import { Content } from "../../../benchmarks/editorial-discretion/README.md";
+---
+<Base title="Does an editor need to file every time?" description="The preregistered Second Impression study compares required drafts with the option to abstain on quiet and materially relevant desk checks.">
+  <article class="registration">
+    <nav aria-label="Study navigation"><a href="/share">Share</a> · <a href="/share/editorial-discretion/fixture.json">Frozen fixture JSON</a></nav>
+    <Content />
+  </article>
+</Base>
+
+<style>
+  .registration { max-width: 74ch; margin: 1.5rem auto 4rem; overflow-wrap: anywhere; }
+  .registration :global(h1) { font-size: clamp(2.35rem, 6vw, 4.5rem); line-height: 1.03; margin-block: 1rem; }
+  .registration :global(h2) { margin-top: 2.4rem; }
+  .registration :global(p), .registration :global(li) { line-height: 1.65; }
+  .registration :global(table) { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .registration :global(th), .registration :global(td) { text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); padding: .45rem .25rem; }
+  .registration :global(pre) { white-space: pre-wrap; }
+  @media (max-width: 540px) {
+    .registration :global(table:has(th:nth-child(4))) { display: block; overflow-x: auto; }
+    .registration :global(table:has(th:nth-child(4)) td) { min-width: 7rem; }
+  }
+</style>
