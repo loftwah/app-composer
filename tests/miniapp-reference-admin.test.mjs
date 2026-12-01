@@ -8,7 +8,7 @@ const origin = "https://composer.loftwah.com";
 const operatorRevision = "a".repeat(40);
 const referenceRevision = {
   guestbook: "36797b8028682460c33fe092682bfbd63751ec1a",
-  showcase: "acca7da3bfac4ebc28fca67a35ac373b23747409",
+  showcase: "3d343e6cb424b1927f4a4485006f52b6f2913b89",
 };
 const referenceApps = JSON.parse(
   readFileSync(
@@ -67,27 +67,29 @@ function runtime(identityRevision = referenceRevision) {
 const invoke = (input, f, reference = referenceApps) =>
   manageMiniapps(context(input), f.value, { ...pins }, reference);
 
-test("the reference site uses its own service, owner token and reviewed pin", async () => {
-  const f = runtime();
-  const result = await invoke(
-    { app: "guestbook", site: "creator-hub", action: "snapshot" },
-    f,
-  );
-  assert.equal(result.ok, true);
-  assert.equal(result.site, "creator-hub");
-  assert.equal(result.revision, referenceRevision.guestbook);
-  assert.equal(f.calls.operator.length, 0);
-  assert.equal(f.calls.reference.length, 2);
-  assert.equal(
-    f.calls.reference[0].url,
-    referenceApps.guestbook.origin + "/guestbook/build.json",
-  );
-  assert.equal(
-    f.calls.reference[1].headers.get("Authorization"),
-    "Bearer fictional-reference-guestbook-token",
-  );
-  assert.doesNotMatch(JSON.stringify(result), /fictional-reference/);
-});
+for (const app of ["guestbook", "showcase"]) {
+  test(`the reference ${app} uses its own service, owner token and reviewed pin`, async () => {
+    const f = runtime();
+    const result = await invoke(
+      { app, site: "creator-hub", action: "snapshot" },
+      f,
+    );
+    assert.equal(result.ok, true);
+    assert.equal(result.site, "creator-hub");
+    assert.equal(result.revision, referenceRevision[app]);
+    assert.equal(f.calls.operator.length, 0);
+    assert.equal(f.calls.reference.length, 2);
+    assert.equal(
+      f.calls.reference[0].url,
+      referenceApps[app].origin + `/${app}/build.json`,
+    );
+    assert.equal(
+      f.calls.reference[1].headers.get("Authorization"),
+      `Bearer fictional-reference-${app}-token`,
+    );
+    assert.doesNotMatch(JSON.stringify(result), /fictional-reference/);
+  });
+}
 
 test("a reference pin mismatch refuses before the owner API is called", async () => {
   const f = runtime({

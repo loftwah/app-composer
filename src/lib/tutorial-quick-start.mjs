@@ -1,3 +1,4 @@
+import creatorHubReference from "../../config/creator-hub-reference.json" with { type: "json" };
 import mediaStudioSource from "../../config/media-studio-standalone.json" with { type: "json" };
 
 // Tutorial content is data: copied text and the visible prompt use the same value.
@@ -205,6 +206,15 @@ ${readOnly}` },
   ],
 });
 
+function creatorHubSource({ repository, commit }) {
+  return { url: `${repository}/tree/${commit}`, revision: commit.slice(0, 7) };
+}
+
+const creatorHubSources = {
+  guestbook: creatorHubSource(creatorHubReference.apps.guestbook),
+  showcase: creatorHubSource(creatorHubReference.apps.showcase),
+};
+
 export const creatorHubQuickStart = validateQuickStart({
   title: 'Quick start',
   summary: 'Build your own two-app Creator Hub from the reference, or add a reviewed guestbook and a curated profile to an app you already run. The live reference belongs to its operator; your build uses your own accounts and domain.',
@@ -216,13 +226,13 @@ export const creatorHubQuickStart = validateQuickStart({
   },
   links: [
     { label: 'Open the live reference', href: 'https://creator-hub.loftwah.com/' },
-    { label: 'Here / there source at 36797b8', href: 'https://github.com/loftwah/creator-hub-guestbook/tree/36797b8028682460c33fe092682bfbd63751ec1a' },
-    { label: 'Linkarooie source at acca7da', href: 'https://github.com/loftwah/creator-hub-showcase/tree/acca7da3bfac4ebc28fca67a35ac373b23747409' },
+    { label: `Here / there source at ${creatorHubSources.guestbook.revision}`, href: creatorHubSources.guestbook.url },
+    { label: `Linkarooie source at ${creatorHubSources.showcase.revision}`, href: creatorHubSources.showcase.url },
     { label: 'Start this composition', href: '/init?start=creator-hub' },
   ],
   prompts: [
     { id: 'reproduce', kind: 'reproduce', label: 'Build my own Creator Hub', text: `Goal
-Build my own Creator Hub with two independent apps: a moderated guestbook that accepts contributions and a Linkarooie profile that curates approved work and links. Use https://composer.loftwah.com/creator-hub as the reference and copy the reviewed source at its exact pin: Here / there at https://github.com/loftwah/creator-hub-guestbook/tree/36797b8028682460c33fe092682bfbd63751ec1a (revision 36797b8) and Linkarooie at https://github.com/loftwah/creator-hub-showcase/tree/acca7da3bfac4ebc28fca67a35ac373b23747409 (revision acca7da).
+Build my own Creator Hub with two independent apps: a moderated guestbook that accepts contributions and a Linkarooie profile that curates approved work and links. Use https://composer.loftwah.com/creator-hub as the reference and copy the reviewed source at its exact pin: Here / there at ${creatorHubSources.guestbook.url} (revision ${creatorHubSources.guestbook.revision}) and Linkarooie at ${creatorHubSources.showcase.url} (revision ${creatorHubSources.showcase.revision}).
 
 Prerequisites
 - My own GitHub account, Cloudflare account and a hostname I control.
@@ -278,7 +288,7 @@ Ask me to sign in, approve permissions, change access, authorise a migration, pu
 Explain the Creator Hub reference at https://composer.loftwah.com/creator-hub and the two apps behind it.
 
 Prerequisites
-- Read the reference page, Here / there at revision 36797b8 (https://github.com/loftwah/creator-hub-guestbook/tree/36797b8028682460c33fe092682bfbd63751ec1a), Linkarooie at revision acca7da (https://github.com/loftwah/creator-hub-showcase/tree/acca7da3bfac4ebc28fca67a35ac373b23747409), their build identities and the Init plan.
+- Read the reference page, Here / there at revision ${creatorHubSources.guestbook.revision} (${creatorHubSources.guestbook.url}), Linkarooie at revision ${creatorHubSources.showcase.revision} (${creatorHubSources.showcase.url}), their build identities and the Init plan.
 - Use only public source and published evidence.
 
 What to explain

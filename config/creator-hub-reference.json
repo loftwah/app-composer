@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-11-11",
+  "reviewed": "2026-12-01",
   "label": "Creator Hub reference",
   "note": "Fictional creator content. Both apps run in the operator's Cloudflare account on the operator's domain, with their own repositories, Workers, D1 databases and Here / there R2 bucket.",
   "apps": {
@@ -11,7 +11,7 @@
     },
     "showcase": {
       "repository": "https://github.com/loftwah/creator-hub-showcase",
-      "commit": "acca7da3bfac4ebc28fca67a35ac373b23747409",
+      "commit": "3d343e6cb424b1927f4a4485006f52b6f2913b89",
       "origin": "https://creator-hub.loftwah.com",
       "worker": "creator-hub-showcase"
     }
