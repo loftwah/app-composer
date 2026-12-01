@@ -30,9 +30,11 @@ use the authorised voice and look, keep the intended background and export
 speech-only A-roll. Retain the isolated narration. Use the actual speech
 as the edit clock and keep one active narration track. Align captions to the
 read, check names and casing, and preserve natural speech and lip sync.
-Use the measured runtime of the continuous natural-speed read. Preserve its
-own pauses without adding silence inside or between passages to reach a
-target duration.
+Use the measured runtime of the continuous read by default. Treat a stated
+duration as approximate unless the owner requests an exact runtime. Preserve
+the natural pauses without adding silence to reach a target duration. If the
+owner requests a playback-speed change, keep the voice pitch and retime the
+picture, captions and chapter markers together.
 Keep connected questions and lists intact, and review the rendered opening
 at normal speed for natural cadence before release.
 Let the presenter orient the viewer and land the takeaway. Give technical
