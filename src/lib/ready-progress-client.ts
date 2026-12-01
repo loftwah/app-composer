@@ -9,7 +9,7 @@ const maxReportBytes=16_384;
 const message=container.querySelector<HTMLElement>('[data-progress-message]')!;
 const remember=container.querySelector<HTMLInputElement>('[data-remember-progress]')!;
 let report:ReadinessReport|null=null,generation=0,timer:ReturnType<typeof setTimeout>|undefined;
-const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',agent:'Codex workspace'};
+const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',agent:'Coding-agent session'};
 const node=(tag:string,text:string,className='')=>{const element=document.createElement(tag);element.textContent=text;element.className=className;return element;};
 function helpLink(step:Pick<ReadinessReport['checks'][number],'id'|'state'|'recovery'>,current=false){
  const help=progressHelp(step,current);if(!help)return null;

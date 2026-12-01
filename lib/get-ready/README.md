@@ -65,6 +65,11 @@ Official references reviewed 14 October 2026: https://developers.cloudflare.com/
 Selection requires corroborating evidence: a nonempty `OPENCODE_SESSION_ID` from the real OpenCode child (which also supplies `OPENCODE` and `OPENCODE_TERMINAL`) **and** a successful `opencode --version` in the exact `opencode vMAJOR.MINOR.PATCH` format. A CLI merely present on PATH, or an inherited `CODEX_THREAD_ID`/Codex marker, cannot satisfy this explicit selection. The version probe receives PATH only. The output contains a validated version string and check results. No markers or credentials enter the output. The Codex default checks and evidence are unchanged.
 
 The CLI reuses the existing GitHub, Cloudflare and HTTPS checks. It prints the validated OpenCode version and the four check outcomes in plain text. Exit status is nonzero when any check is incomplete.
+Add `--report` to return the same redacted JSON format that Get Ready accepts.
+For example, `get-ready --inspect-agent opencode --workspace /absolute/project --report`
+prints the report to standard output. A nonzero exit can accompany a valid
+incomplete report. The inspection does not write a private receipt.
+
 
 
 ## Inspect the actual output project
