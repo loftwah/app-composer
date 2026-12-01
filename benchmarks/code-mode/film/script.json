@@ -1,0 +1,18 @@
+{
+  "feature": [
+    ["parse", "The fastest run gave me the right answer in twenty-one seconds. Watch what happens when I actually use it. JSON dot parse. Syntax error. Three backticks. That's the whole bug."],
+    ["brief", "I gave OpenCode a real App Composer catalogue. Find the shortest and longest role names at version one point zero point zero. Then open those two documents and give me the first and last output fields. The answer has to drop straight into another program."],
+    ["direct", "A direct tool call reads one page. Here's the first run. The agent opens the manifest, reads both role packs, and throws in the architect for good measure. Nobody asked for the architect."],
+    ["batch", "In Code Mode, OpenCode can write JavaScript that calls the same tools. Here's the actual code. One call gets the manifest. The next asks for both role packs together. Two outer calls, three page reads. Watch the timestamps. The little server still handled those reads one after the other."],
+    ["recovery", "Now swap to the other Code Mode run. It tried to call the server by name. Error. No page came back. Then it used execute and got the same answer. That detour cost it a whole extra model step."],
+    ["results", "We ran each mode twice, reversing the order. All four got the fields right. Three returned JSON you could parse. Code Mode's median was twenty-two percent faster, but it used more uncached input tokens. And that twenty-one second run with the backticks? Direct calls."],
+    ["cta", "I'm keeping direct calls as the baseline. Open the Tool Call Race on App Composer, switch the runs, and play the traces yourself."]
+  ],
+  "portrait": [
+    ["parse", "Twenty-one seconds. Fastest run. Right answer. JSON dot parse. Syntax error. OpenCode put backticks around the JSON."],
+    ["batch", "We raced direct tool calls against Code Mode on a real catalogue. Watch this one. One execute call reads the manifest. The next gets two role packs. Two calls outside. Three reads inside."],
+    ["recovery", "Another run tried the wrong tool, got an error, and recovered. One more model step."],
+    ["results", "Four runs got the facts right. Three gave us usable JSON. Code Mode's median was faster and it used more input tokens."],
+    ["cta", "Play the Tool Call Race on App Composer. The two runs you pick change the story."]
+  ]
+}

@@ -1,0 +1,9 @@
+Twenty-one seconds. Fastest run. Right answer. JSON dot parse. Syntax error. OpenCode put backticks around the JSON.
+
+We raced direct tool calls against Code Mode on a real catalogue. Watch this one. One execute call reads the manifest. The next gets two role packs. Two calls outside. Three reads inside.
+
+Another run tried the wrong tool, got an error, and recovered. One more model step.
+
+Four runs got the facts right. Three gave us usable JSON. Code Mode's median was faster and it used more input tokens.
+
+Play the Tool Call Race on App Composer. The two runs you pick change the story.
