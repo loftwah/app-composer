@@ -85,7 +85,7 @@ const films = [
 ];
 ---
 
-<section class="share-films" aria-labelledby="films-heading" data-share-films>
+<section class="share-films" aria-labelledby="films-heading">
   <header class="films-heading">
     <h1 id="films-heading">Films<span aria-hidden="true">.</span></h1>
     <div class="films-intro">
@@ -96,7 +96,7 @@ const films = [
 
   <ul class="film-list" role="list">
     {films.map((film) => (
-      <li class:list={['film', film.id === appComposerTourFilm.id && 'film-feature']} id={film.id}>
+      <li class:list={['film', film.id === appComposerTourFilm.id && 'film-feature']} id={film.id} data-share-film>
         <video controls playsinline preload="none" poster={film.poster} width={film.width} height={film.height}
           class:list={['film-player', film.portrait && 'film-player-portrait']} aria-labelledby={`${film.id}-title`}>
           <source src={film.src} type="video/mp4" />

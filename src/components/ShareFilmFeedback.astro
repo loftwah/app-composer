@@ -1,4 +1,9 @@
-<section class="film-feedback" aria-labelledby="my-feedback">
+---
+interface Props { assetId?: string }
+const { assetId } = Astro.props;
+---
+
+<section class="film-feedback" aria-labelledby="my-feedback" data-feedback-asset-id={assetId}>
   <h3 id="my-feedback">Your film feedback</h3>
   <p>Your votes and notes are private. Copy a saved review to bring it into a conversation with your agent.</p>
   <p data-feedback-status role="status">Loading your feedback…</p>
@@ -30,13 +35,12 @@
   import type { ShareFeedback } from "../lib/share-feedback.ts";
 
   const groups = [...document.querySelectorAll<HTMLElement>("[data-feedback-film]")];
-  const filmList = document.querySelector<HTMLElement>("[data-share-films]");
   const pageUrl = new URL(location.href);
   const returnTime = pageUrl.searchParams.get("at");
-  if (filmList && returnTime && /^\d{1,5}(?:\.\d)?$/.test(returnTime)) {
+  if (returnTime && /^\d{1,5}(?:\.\d)?$/.test(returnTime)) {
     const film = document.getElementById(pageUrl.hash.slice(1));
     const video = film?.querySelector("video");
-    if (film && filmList.contains(film) && video) {
+    if (film?.hasAttribute("data-share-film") && video) {
       const seek = () => {
         if (Number.isFinite(video.duration)) {
           video.currentTime = Math.min(Number(returnTime), video.duration);
@@ -53,8 +57,8 @@
   }
 
   function signInAtFilmPosition(group: HTMLElement, signIn: string) {
-    const film = group.closest(".film");
-    if (!filmList?.contains(group) || !film?.id) return signIn;
+    const film = group.closest("[data-share-film]");
+    if (!film?.id) return signIn;
     const video = film.querySelector("video");
     const seconds = Math.round((video?.currentTime ?? 0) * 10) / 10;
     if (!Number.isFinite(seconds) || seconds <= 0) return signIn;
@@ -62,8 +66,9 @@
     const redirect = login.searchParams.get("redirect");
     if (login.origin !== location.origin || !redirect) return signIn;
     const target = new URL(redirect, location.origin);
-    if (target.origin !== location.origin || target.pathname !== "/share" ||
-        target.searchParams.get("view") !== "films" || target.hash !== "#" + film.id) return signIn;
+    if (target.origin !== location.origin || target.pathname !== pageUrl.pathname ||
+        target.searchParams.get("view") !== pageUrl.searchParams.get("view") ||
+        target.hash !== "#" + film.id) return signIn;
     target.searchParams.set("at", String(seconds));
     login.searchParams.set("redirect", target.pathname + target.search + target.hash);
     return login.pathname + login.search;
@@ -84,6 +89,7 @@
     const remove = form.querySelector<HTMLButtonElement>("[data-feedback-remove]")!;
     const close = form.querySelector<HTMLButtonElement>("[data-feedback-close]")!;
     const save = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const assetId = section.dataset.feedbackAssetId;
     let items: ShareFeedback[] = [];
     let signedOut = false;
     let selected: {assetId:string;revision:string;vote:"up"|"down"} | undefined;
@@ -167,7 +173,7 @@
       status.textContent = "Loading your feedback…";
       try {
         const result = await feedbackRequest();
-        items = result.items;
+        items = (result.items as ShareFeedback[]).filter((item) => !assetId || item.assetId === assetId);
         signedOut = false;
         render();
       } catch (error) {
@@ -254,6 +260,7 @@
             link.href = signInAtFilmPosition(group, signIn);
             link.textContent = "Sign in to continue";
             filmStatus.replaceChildren(link);
+            link.focus();
           } else {
             filmStatus.textContent = "Sign in to give feedback.";
           }
