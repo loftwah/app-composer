@@ -1,0 +1,31 @@
+{
+  "project": "https://composer.loftwah.com/tinnitus-lab",
+  "source": "https://github.com/loftwah/app-composer/blob/main/.artwork/tinnitus-lab/render.mjs",
+  "kind": "App Composer artwork. Abstract signal geometry and the approved App Composer mark.",
+  "files": [
+    {
+      "name": "og-20261201.jpg",
+      "sha256": "14dcfc64043ade5d0fb30ccfc3246bc532a73f8c6b240dc1b69cc11fddeb77c1"
+    },
+    {
+      "name": "signal-20261201.svg",
+      "sha256": "db458367f28434e9af612131cc059235b64e15d92a0c4b4ed205ace6d7f17a46"
+    },
+    {
+      "name": "square-20261201.jpg",
+      "sha256": "03f887b4ca8bacf08f6466c82996d591fc3f0576d6187c87ea8c9e3cfb64d8f7"
+    },
+    {
+      "name": "thumbnail-20261201.webp",
+      "sha256": "d9006cd449ecf43d14a331529652ac0ca5bc474286cf4a4f54e0c099a31e5a90"
+    },
+    {
+      "name": "vertical-20261201.jpg",
+      "sha256": "01bf36a1ed312ec231a5594297471e794316cc328353b4055189510ab9d808b8"
+    },
+    {
+      "name": "youtube-20261201.jpg",
+      "sha256": "3e5d36badaf8288bc9eba3e7655950e29c8a3105bdc7e2de1eba94a32fd865ff"
+    }
+  ]
+}

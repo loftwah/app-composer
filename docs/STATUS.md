@@ -2,6 +2,18 @@
 
 Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://github.com/loftwah/app-composer/issues/11) records exact release receipts and later changes. [Historical observations](history/status-through-20261018.md) retain the earlier record.
 
+## Tinnitus Lab public milestone · 1 December 2026 AEDT
+
+The [project](https://composer.loftwah.com/tinnitus-lab) introduces a silent
+workbench with three fictional examples, a downloadable appointment note,
+hearing-report illustrations, an evidence heat map and a roadmap. The
+[sourced field note](https://composer.loftwah.com/articles/tinnitus-lab),
+[Share artwork](https://composer.loftwah.com/share?tag=tinnitus-lab) and
+[research record](tinnitus-lab/README.md) accompany it. Audio, private records,
+case-study publication, clinical workflows and model inference remain separate
+work in [#1526](https://github.com/loftwah/app-composer/issues/1526). Use
+[#11](https://github.com/loftwah/app-composer/issues/11) for exact release evidence.
+
 ## DOOM inside a Durable Object · 1 December 2026 AEDT
 
 The [DOOM experiment](https://composer.loftwah.com/doom-edge) records a

@@ -1,5 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
+import { tinnitusLabDecisions } from "../data/tinnitus-lab-decisions.ts";
 import briefs from "../data/portfolio-decisions.json";
 import { shareDesignReview } from "../data/share-design-review.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
@@ -89,6 +90,7 @@ const scored: Decision[] = [
 });
 
 const initial: Decision[] = [
+  ...tinnitusLabDecisions,
   shareDesignReview,
   ...portfolioDesignReviews,
   ...feedbackFollowUps,

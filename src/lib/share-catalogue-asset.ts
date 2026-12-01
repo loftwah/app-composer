@@ -3,6 +3,7 @@
 // can only resolve its own public image origin. Downloads and Calendar bind
 // the catalogue revision and the image bytes without using credentials.
 import { z } from "zod";
+import tinnitusLabShare from "./tinnitus-lab-share.json" with { type: "json" };
 import computerClub from "./computer-club-share-20261122.json" with { type: "json" };
 import workshopShare from "./workshop-share-20261122.json" with { type: "json" };
 import shareResources from "./share-resources-20261120.json" with { type: "json" };
@@ -33,6 +34,7 @@ interface ComposerShareRecord {
 }
 
 const nativeCollections = new Map<string, readonly ComposerShareRecord[]>([
+  ["tinnitus-lab", tinnitusLabShare],
   ["workshop-series", workshopShare],
   ["internet-workshop", internetWorkshop],
   ["computer-club", computerClub],

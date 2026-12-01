@@ -9,6 +9,7 @@ interface Props {
     cover: string;
     coverAlt: string;
     coverCaption?: string;
+    ownerFeedback?: boolean;
     published: string;
     publishedLabel?: string;
     readerStart?: {
@@ -27,7 +28,7 @@ const {
 const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(published));
 ---
 
-<Base title={title} description={description} shareImage={cover} shareAlt={coverAlt} shareWidth={1200} shareHeight={630} ogType="article">
+<Base title={title} description={description} shareImage={cover} shareAlt={coverAlt} shareWidth={1200} shareHeight={630} ogType="article" ownerFeedback={Astro.props.frontmatter.ownerFeedback}>
   <meta slot="head" property="article:published_time" content={published} />
   <article class="field-note">
     <header>

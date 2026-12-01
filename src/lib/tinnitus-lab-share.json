@@ -1,0 +1,54 @@
+[
+  {
+    "id": "tinnitus-lab-between-appointments",
+    "title": "Tinnitus Lab · Between appointments",
+    "project": "tinnitus-lab",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "App Composer",
+    "kind": "project launch artwork",
+    "alt": "Tinnitus Lab. Between appointments. Fine orange and sage signal lines on pine green, with the App Composer mark and composer.loftwah.com.",
+    "description": "Launch artwork for the silent fictional workbench. Read the project’s research or download four layouts and media copy.",
+    "caption": "Tinnitus Lab explores the work that happens between hearing appointments. Try the silent, fictional workbench.",
+    "tags": [
+      "tinnitus-lab"
+    ],
+    "use": "social",
+    "stage": "launch card",
+    "reviewedAt": "2026-12-01",
+    "projectUrl": "https://composer.loftwah.com/tinnitus-lab",
+    "sourceUrl": "https://composer.loftwah.com/tinnitus-lab/sources-20261201.json",
+    "previewUrl": "https://composer.loftwah.com/tinnitus-lab/og-20261201.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/tinnitus-lab/thumbnail-20261201.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/tinnitus-lab/og-20261201.jpg",
+      "label": "Link card · 1200 × 630",
+      "width": 1200,
+      "height": 630,
+      "sha256": "14dcfc64043ade5d0fb30ccfc3246bc532a73f8c6b240dc1b69cc11fddeb77c1",
+      "version": "20261201"
+    },
+    "formats": [
+      {
+        "url": "https://composer.loftwah.com/tinnitus-lab/square-20261201.jpg",
+        "label": "Square card",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "url": "https://composer.loftwah.com/tinnitus-lab/vertical-20261201.jpg",
+        "label": "Vertical card",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "url": "https://composer.loftwah.com/tinnitus-lab/youtube-20261201.jpg",
+        "label": "YouTube thumbnail",
+        "width": 1280,
+        "height": 720
+      }
+    ]
+  }
+]
