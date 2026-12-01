@@ -1,0 +1,36 @@
+{
+  "id": "animate-01-paperwork",
+  "capture": {
+    "origin": "https://paperwork.loftwah.com",
+    "build": "6ee8d0e172364a4069cb4df5086c06f59fd612fb",
+    "viewport": [
+      540,
+      920
+    ],
+    "filename": "Garden form-completed.pdf",
+    "verifiedInk": "#b62b25",
+    "verifiedRows": [
+      "Count me in."
+    ],
+    "browserWriteRequests": []
+  },
+  "render": {
+    "engine": "Animate 0.4.0",
+    "upstream": "7e5eb56feb2dd573f890e1b7b34748af43d58263",
+    "workers": 2,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "frames": 450,
+    "durationSeconds": 15,
+    "pictureExportSeconds": [
+      6.65,
+      6.58
+    ],
+    "decodedPictureSha256": "f3249a1c0958289939f3a756227d2385a1ce878a3cae8099e65bff9422a0de9d",
+    "decodedAudioSha256": "ba01738402a60cc19f7580fd5ddbfc66a22e7b55e5f7ddc884f0b3df6620e505",
+    "integratedLufs": -16.0,
+    "truePeakDbfs": -2.4,
+    "paidCalls": 0
+  }
+}

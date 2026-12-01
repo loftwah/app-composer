@@ -50,8 +50,22 @@ The two independent Remotion CLI runs took **20.42 and 17.82 seconds**, includin
 
 The first Remotion picture export contained a silent AAC stream. An automatic mux kept that stream, producing a 15-second clip that silently passed a stream-presence check. We encoded the approved score by itself and explicitly mapped it into both picture files. Their decoded audio now matches exactly at −16.1 LUFS. For repeatable audio across renderers, retain the mastered track and select it explicitly during muxing.
 
+## The same method on a real PDF
+
+For the next brief, we opened [Paperwork’s public sample](https://paperwork.loftwah.com/), wrote “Count me in.” on the actual form, and downloaded the PDF. An independent PDF reader found that sentence in the chosen red ink. The browser recorded no document upload or other write request during the flow.
+
+<figure style="max-width: 390px">
+  <video controls playsinline preload="metadata" width="1080" height="1920" poster="/benchmarks/animate-01/count-me-in.jpg" aria-label="Count me in, a 15-second Paperwork demonstration">
+    <source src="/benchmarks/animate-01/count-me-in.mp4" type="video/mp4">
+    <track kind="captions" src="/benchmarks/animate-01/count-me-in.vtt" srclang="en" label="English">
+  </video>
+  <figcaption><strong>Count me in.</strong> Open the sample, choose Text and write on the page, then save a PDF copy. The final shot crops the exported page to show the finished note.</figcaption>
+</figure>
+
+Animate exported the 450 portrait frames in 6.65 and 6.58 seconds on the same Mac. Both exports had identical decoded pictures. A new original score was synthesized and mastered locally. The film used no paid calls. [Get the editable source](https://github.com/loftwah/app-composer/tree/main/benchmarks/animate-01/paperwork) or [download the measurements](/benchmarks/animate-01/paperwork.json).
+
 ## Rebuild or revise the cut
 
 Use the [editable scene, capture and score sources](https://github.com/loftwah/app-composer/tree/main/benchmarks/animate-01) and the [machine-readable results](/benchmarks/animate-01/results.json). The same-timing portrait render uses its own composition. The title edit and the fixed audio can be checked independently.
 
-The result qualifies a local renderer for deterministic pictures and source-led drafts. Repeat trials on fresh briefs, broader portability and human creative review remain open. The current Mac FFmpeg lacks the text rendering filters used by Animate’s review utility, so the contact strips were extracted directly from the MP4s.
+The result qualifies a local renderer for deterministic pictures and source-led drafts. Further trials, broader portability and human creative review remain open. The current Mac FFmpeg lacks the text rendering filters used by Animate’s review utility, so the contact strips were extracted directly from the MP4s.
