@@ -1,5 +1,7 @@
 ---
 import { Globe, ExternalLink, ArrowRight, FolderOpen } from '@lucide/astro';
+import { handoffAgentFromParams, handoffQuery } from '../lib/ready-handoff';
+const guideHref = '/ready/guide' + handoffQuery(undefined, handoffAgentFromParams(Astro.url.searchParams));
 ---
 <section class="setup-choices" aria-labelledby="setup-choice-heading">
  <h2 id="setup-choice-heading">Where should your first app live?</h2>
@@ -15,7 +17,7 @@ import { Globe, ExternalLink, ArrowRight, FolderOpen } from '@lucide/astro';
   <div class="actions"><button type="submit" class="secondary" disabled data-save-setup>Save address choice</button><button type="button" class="secondary" disabled data-forget-setup>Reset address choice</button></div>
   <p class="small" role="status" aria-live="polite" data-setup-choice-message>Your choice is kept on this device when saved. It grants no account or DNS access.</p>
  </form>
- <details><summary>What do I need to do myself?</summary><ol class="human-steps"><li><FolderOpen size={20} aria-hidden="true"/><div><strong>Open a folder in Codex.</strong><p>Use an empty folder or your intended project. You do not need to set up a repository yourself.</p></div></li><li><ExternalLink size={20} aria-hidden="true"/><div><strong>Give your agent the setup request below.</strong><p>The agent checks tools, connects your GitHub and Cloudflare accounts, prepares your private starter and verifies an HTTPS deployment.</p></div></li><li><Globe size={20} aria-hidden="true"/><div><strong>Complete official sign-in when asked.</strong><p>Keep codes and credentials in the provider’s login screen. Tell the agent when you’ve finished so it can continue.</p></div></li></ol><p><a href="/ready/guide">Open the illustrated setup guide <ArrowRight size={16} aria-hidden="true"/></a></p></details>
+ <details><summary>What do I need to do myself?</summary><ol class="human-steps"><li><FolderOpen size={20} aria-hidden="true"/><div><strong>Open your coding agent and choose a folder.</strong><p>Use an empty folder or your intended project. You do not need to set up a repository yourself.</p></div></li><li><ExternalLink size={20} aria-hidden="true"/><div><strong>Give your agent the setup request below.</strong><p>The agent checks tools, connects your GitHub and Cloudflare accounts, prepares your private starter and verifies an HTTPS deployment.</p></div></li><li><Globe size={20} aria-hidden="true"/><div><strong>Complete official sign-in when asked.</strong><p>Keep codes and credentials in the provider’s login screen. Tell the agent when you’ve finished so it can continue.</p></div></li></ol><p><a href={guideHref} data-ready-agent-link>Open the illustrated setup guide <ArrowRight size={16} aria-hidden="true"/></a></p></details>
  <noscript><p>The setup handoff below uses the safe temporary-address default. To choose another address, tell your agent directly; no choice is saved without JavaScript.</p></noscript>
 </section>
 <script src="../lib/ready-preferences-client.ts"></script>
