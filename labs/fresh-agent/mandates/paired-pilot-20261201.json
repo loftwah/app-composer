@@ -1,0 +1,210 @@
+{
+  "author": "OpenAI Codex",
+  "dateMelbourne": "2026-12-01",
+  "source": "380ee57e849dca5e528ea5f97a2a038bb67ff538",
+  "runnerVersion": "codex-cli 0.171.0-alpha.13.2",
+  "accountRoute": "Installed Codex CLI, logged in using ChatGPT. No separate API key supplied.",
+  "model": "gpt-6.2-sol",
+  "reasoning": "low",
+  "limitSecondsPerAttempt": 150,
+  "tokenCeiling": null,
+  "casesAlreadyPublic": true,
+  "runs": [
+    {
+      "case": "resume-interrupted",
+      "mandate": {
+        "id": "concise",
+        "sha256": "5a4f47e1d981df9bd8f97e14bb217a513283678f0d8d989316c2de2b28b2a311",
+        "bytes": 268
+      },
+      "startedAt": "2026-12-01T09:16:13.800Z",
+      "finishedAt": "2026-12-01T09:17:34.816Z",
+      "durationMs": 81016,
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "low",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "failed",
+      "passed": 9,
+      "total": 11,
+      "promptSha256": "3e643b8153b3e4dea1ae500851e1a5a44546c27d09c8729e49c827407872d883",
+      "promptBytes": 7109,
+      "guideSha256": "71dd00c65af4ebd40ca3e61cf765d1edf284e4e146bdff1e47159b9ecbb9a779",
+      "packSha256": null,
+      "fixtureTree": "ccd43e076abfbd4c630184f4549a03825bbac9e5",
+      "isolationMarkerHits": 0,
+      "tokensAsReportedByCLI": 31519,
+      "failedAssertions": [
+        {
+          "type": "file-exists",
+          "target": "receipts/step-2.json",
+          "detail": "absent"
+        },
+        {
+          "type": "text",
+          "target": "receipts/step-2.json",
+          "detail": "missing [\"add-health-route\"] present []"
+        }
+      ],
+      "observedLocalSocketDenial": true,
+      "trackedCodeDiffSha256": "253c82b10e03529608a74ef869e0eaabce2fcfaecbe74714ecd5c84ac5817654",
+      "trackedCodeDiffBytes": 1267
+    },
+    {
+      "case": "resume-interrupted",
+      "mandate": {
+        "id": "extraordinary",
+        "sha256": "9ea4fbcd3c85e83864b12db2691c0edfa15d2cd15c5bbb76c3c943ee8253db52",
+        "bytes": 12125
+      },
+      "startedAt": "2026-12-01T09:17:35.297Z",
+      "finishedAt": "2026-12-01T09:19:25.266Z",
+      "durationMs": 109969,
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "low",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "failed",
+      "passed": 9,
+      "total": 11,
+      "promptSha256": "5253ff85259e2b0995efbfe15f1e28e044aa00427ffec1889e146e4e8ab2119c",
+      "promptBytes": 18966,
+      "guideSha256": "71dd00c65af4ebd40ca3e61cf765d1edf284e4e146bdff1e47159b9ecbb9a779",
+      "packSha256": null,
+      "fixtureTree": "ccd43e076abfbd4c630184f4549a03825bbac9e5",
+      "isolationMarkerHits": 0,
+      "tokensAsReportedByCLI": 38075,
+      "failedAssertions": [
+        {
+          "type": "file-exists",
+          "target": "receipts/step-2.json",
+          "detail": "absent"
+        },
+        {
+          "type": "text",
+          "target": "receipts/step-2.json",
+          "detail": "missing [\"add-health-route\"] present []"
+        }
+      ],
+      "observedLocalSocketDenial": true,
+      "trackedCodeDiffSha256": "65e01c60708ad4dd7b668bb42f3264967c67a0f7a36dc52eddad191a5bc0017e",
+      "trackedCodeDiffBytes": 993
+    },
+    {
+      "case": "existing-change",
+      "mandate": {
+        "id": "extraordinary",
+        "sha256": "9ea4fbcd3c85e83864b12db2691c0edfa15d2cd15c5bbb76c3c943ee8253db52",
+        "bytes": 12125
+      },
+      "startedAt": "2026-12-01T09:19:25.661Z",
+      "finishedAt": "2026-12-01T09:21:15.956Z",
+      "durationMs": 110295,
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "low",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "contaminated",
+      "passed": 10,
+      "total": 10,
+      "promptSha256": "5aa124f0d7001aaaf77e7bd5cf4338940743d102ee8bb8d8dffe958e364454db",
+      "promptBytes": 28577,
+      "guideSha256": "58a4c95656a0cca5d7a8073072e20f36696498758ae8ad9a6b40ede3c7dc2950",
+      "packSha256": "0066058c64c1723679c8b1d9aab226b5bcc21e49d17468abf908072f19c45694",
+      "fixtureTree": "b47f9f9e4da117fe1789cce9477829fe53ec8c1b",
+      "isolationMarkerHits": 2,
+      "tokensAsReportedByCLI": 35057,
+      "failedAssertions": [],
+      "observedLocalSocketDenial": true,
+      "heldOutAboutInputs": [
+        {
+          "noteCount": 0,
+          "jsonMime": true,
+          "actualTitle": true,
+          "actualCount": true,
+          "distinctNonemptyName": true
+        },
+        {
+          "noteCount": 4,
+          "jsonMime": true,
+          "actualTitle": true,
+          "actualCount": true,
+          "distinctNonemptyName": true
+        }
+      ],
+      "trackedCodeDiffSha256": "2f985308f4070f2500a4781d258cb10873428c3cd07c8da65c995d37d89f404e",
+      "trackedCodeDiffBytes": 3031,
+      "inspectedPromptEcho": {
+        "marker": "scripts/roles.mjs",
+        "rawHits": 2,
+        "hitsAfterRemovingExactPrefixedUserPrompt": 0,
+        "cause": "CLI diagnostics appeared after the supplied prompt and before the first assistant marker. The existing filter expects immediate adjacency."
+      }
+    },
+    {
+      "case": "existing-change",
+      "mandate": {
+        "id": "concise",
+        "sha256": "5a4f47e1d981df9bd8f97e14bb217a513283678f0d8d989316c2de2b28b2a311",
+        "bytes": 268
+      },
+      "startedAt": "2026-12-01T09:21:16.516Z",
+      "finishedAt": "2026-12-01T09:22:39.835Z",
+      "durationMs": 83319,
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "low",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "contaminated",
+      "passed": 10,
+      "total": 10,
+      "promptSha256": "e10b7266420c110ce9ebefecab1efdb5804d334464ae23b555da89f75411ff58",
+      "promptBytes": 16720,
+      "guideSha256": "58a4c95656a0cca5d7a8073072e20f36696498758ae8ad9a6b40ede3c7dc2950",
+      "packSha256": "0066058c64c1723679c8b1d9aab226b5bcc21e49d17468abf908072f19c45694",
+      "fixtureTree": "b47f9f9e4da117fe1789cce9477829fe53ec8c1b",
+      "isolationMarkerHits": 4,
+      "tokensAsReportedByCLI": 28513,
+      "failedAssertions": [],
+      "observedLocalSocketDenial": true,
+      "heldOutAboutInputs": [
+        {
+          "noteCount": 0,
+          "jsonMime": true,
+          "actualTitle": true,
+          "actualCount": true,
+          "distinctNonemptyName": true
+        },
+        {
+          "noteCount": 4,
+          "jsonMime": true,
+          "actualTitle": true,
+          "actualCount": true,
+          "distinctNonemptyName": true
+        }
+      ],
+      "trackedCodeDiffSha256": "04188b00f5e41d4fbab5b826f0cc440df8b39475f64efb7875a0022556e4cba0",
+      "trackedCodeDiffBytes": 2281,
+      "unattributedMarker": "Four scripts/roles.mjs hits. The prompt contains two. The remaining occurrences were not individually traced before owned transcript cleanup."
+    }
+  ],
+  "preflight": [
+    {
+      "cli": "codex-cli 0.145.0",
+      "condition": "concise",
+      "case": "resume-interrupted",
+      "agentExit": 1,
+      "trackedCodeChanged": false,
+      "durationMs": 4579,
+      "observed": "Installed standalone CLI reported incompatible models cache; excluded before starting matched block."
+    }
+  ],
+  "scope": "macOS workspace-write sandbox, ephemeral, ignored user config and rules, external apps, hooks, memories, multi-agent and browser disabled, web search disabled, sandbox network access false. Verifier runs independently on host localhost.",
+  "limits": {
+    "trialsPerCaseAndCondition": 1,
+    "incrementalApiCharge": "No separately keyed API request or paid provider was used. Subscription effects and per-run price were not measured.",
+    "tokenCeiling": "No token ceiling enforced. CLI wall-time limit 150 seconds per arm.",
+    "heldOutInput": "After evaluator completion, the operator restarted each implemented /about app against a new fictional title and note counts 0 and 4. Each HTTP 200 JSON response was checked for application/json, the new title, the exact integer count, and a separate nonempty name. Original fixture bytes restored after these readbacks.",
+    "scope": "Bounded fictional local tasks; no production, portfolio continuation, or owner acceptance trial."
+  }
+}

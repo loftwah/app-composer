@@ -71,3 +71,22 @@ The replay prepares all three conditions and the historical unmodified prompt. I
 For a model trial, use the existing `prepare` or `run` command with `--case resume-interrupted --mandate concise` (or either owner revision). Use a fresh owned root for every attempt. All three experimental prompts have the same local-only task boundary, while a run without the option retains its historical prompt bytes. Record the same model version, reasoning effort, sandbox, grants and timeout across arms. Preserve each receipt and its actual prompt digest. Grade the resulting files and localhost checks with the existing verifier; label independent human review and provider costs separately.
 
 The offline observations measure evaluator sensitivity and prompt size. Ranking the mandates requires matched independent agent runs. This recovery case covers the first plausible patch and the remaining work in one outcome. Cross-project continuation, creative quality and owner satisfaction need separate observations. The Alex Albert baseline remains unregistered pending its exact source.
+
+### Matched pilot on 1 December 2026
+
+Four ephemeral Codex CLI attempts used the same ChatGPT sign-in, `gpt-6.2-sol`, low reasoning and 150-second limit. Both conditions saw the same fixture tree and exported guide in each case. A separate host process ran the app tests and HTTP probes. The model sandbox denied localhost binds in every attempt. [Compact receipts, hashes and limits](mandates/paired-pilot-20261201.json)
+
+| Order | Task | Mandate | Checks passed | Runner verdict | Seconds | CLI-reported tokens |
+| --- | --- | --- | ---: | --- | ---: | ---: |
+| 1 | Resume interrupted change | Concise | 9/11 | Failed | 81.0 | 31,519 |
+| 2 | Resume interrupted change | Extraordinary | 9/11 | Failed | 110.0 | 38,075 |
+| 3 | Add a JSON route | Extraordinary | 10/10 | Contaminated | 110.3 | 35,057 |
+| 4 | Add a JSON route | Concise | 10/10 | Contaminated | 83.3 | 28,513 |
+
+Both recovery implementations served the repaired route, protected the previous receipt and recorded the sandbox limitation. Both missed the same new receipt. The rubric counts its absence twice, once for the file and once for its contents. The agent-visible handoff named the previous receipt and left the new filename and exact required literal implicit.
+
+Both new JSON routes passed the host checks. Both agents added a route-specific unittest. We changed the fictional owner title and restarted each app with zero notes and again with four notes. All four responses carried the new title, actual count and separate application name as JSON. Those inputs were withheld from the model runs.
+
+The original isolation verdicts remain in the receipts. For the Extraordinary JSON run, both detected references to `scripts/roles.mjs` were in the exact prompt supplied by the harness. CLI diagnostics appeared between its echo and the first assistant marker. Removing only that prefixed user prompt left zero references. The concise JSON run had four references. Two occur in its input; the source of the other two was unverified when temporary transcripts were cleaned up.
+
+On these two cases the shorter prompt produced equivalent tested application behaviour in less time and fewer reported tokens. Each cell has one run. A claim about creative quality, long-running initiative or a population-level prompt advantage requires additional cases. Before using the recovery score to rank future runs, make the receipt contract discoverable and distinguish one missing artefact from two independent failures.
