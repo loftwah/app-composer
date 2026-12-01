@@ -2,13 +2,12 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { appComposerTourHistoricalMedia, appComposerTourMedia } from "../../../lib/app-composer-tour.mjs";
 
-type StoredObject = {
-  body: ReadableStream | null;
-  size: number;
-  httpEtag: string;
-  writeHttpMetadata(headers: Headers): void;
+type StoredMetadata = { size: number; httpEtag: string };
+type StoredObject = StoredMetadata & { body: ReadableStream | null };
+type Bucket = {
+  get(key: string, options?: { range?: { offset: number; length: number } }): Promise<StoredObject | null>;
+  head(key: string): Promise<StoredMetadata | null>;
 };
-type Bucket = { get(key: string, options?: { range?: { offset: number; length: number } }): Promise<StoredObject | null>; head(key: string): Promise<{ size: number } | null> };
 
 const files: Record<string, { type: string; key: string }> = {
   ...Object.fromEntries([...Object.values(appComposerTourMedia), ...appComposerTourHistoricalMedia].map(
@@ -101,10 +100,10 @@ function parseRange(header: string | null, size: number) {
 /** Range-capable film delivery from the app's own bucket, so HTML video can
  * seek. The response is a real 206 with Content-Range; a whole-file 200 is only
  * used when the request has no Range. */
-export const GET: APIRoute = async ({ params, request }) => {
+const watch: APIRoute = async ({ params, request }) => {
   const name = String(params.name ?? "");
+  if (!Object.hasOwn(files, name)) return notFound();
   const file = files[name];
-  if (!file) return notFound();
   const bucket = (env as unknown as { MEDIA?: Bucket }).MEDIA;
   if (!bucket) return new Response("Media storage is unavailable", { status: 503 });
   const head = await bucket.head(file.key);
@@ -119,7 +118,7 @@ export const GET: APIRoute = async ({ params, request }) => {
         "Cache-Control": "no-store",
       },
     });
-  const object = await bucket.get(
+  const object = request.method === "HEAD" ? head : await bucket.get(
     file.key,
     range ? { range: { offset: range.offset, length: range.length } } : undefined,
   );
@@ -136,10 +135,9 @@ export const GET: APIRoute = async ({ params, request }) => {
   if (range) headers.set("Content-Range", `bytes ${range.start}-${range.end}/${head.size}`);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("etag", object.httpEtag);
-  return new Response(object.body, { status: range ? 206 : 200, headers });
+  const body = "body" in object ? object.body : null;
+  return new Response(body, { status: range ? 206 : 200, headers });
 };
 
-export const HEAD: APIRoute = async (context) => {
-  const response = await GET(context);
-  return new Response(null, { status: response.status, headers: response.headers });
-};
+export const GET = watch;
+export const HEAD = watch;
