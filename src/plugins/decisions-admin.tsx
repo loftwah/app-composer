@@ -184,6 +184,25 @@ const meaningLabels = {
   delegated: "Owner delegated the question",
 };
 
+// Eligibility comes from the latest index. The session order is for progress
+// and revisiting answers, and can still contain answered or deferred questions.
+type ReviewQueue = {
+  interview?: string;
+  readiness: "ready" | "unassessed";
+};
+
+function nextReview(entries: DecisionSummary[], current: string, queue: ReviewQueue, skip: boolean) {
+  const position = entries.findIndex(entry => entry.id === current);
+  const order = skip && position >= 0
+    ? [...entries.slice(position + 1), ...entries.slice(0, position)]
+    : entries;
+  return order.find(entry => {
+    if (entry.id === current || entry.archived || entry.status !== "open") return false;
+    if (queue.interview) return entry.interview === queue.interview;
+    return !entry.interview && entry.nextActor === "owner" && entry.readiness === queue.readiness;
+  })?.id;
+}
+
 function QuestionIndex({
   decisions,
   onGo,
@@ -376,6 +395,7 @@ function DecisionForm({
   previous,
   next,
   onSave,
+  onAdvance,
   onGo,
   backTo,
 }: {
@@ -384,6 +404,7 @@ function DecisionForm({
   previous?: string;
   next?: string;
   onSave: (response: DecisionResponse, announce?: boolean) => void;
+  onAdvance: (skip: boolean) => void;
   onGo: (id: string) => void;
   backTo: string;
 }) {
@@ -439,7 +460,7 @@ function DecisionForm({
         )),
   });
 
-  async function move(id: string, suggestedChoice?: string) {
+  async function move(id: string | null, suggestedChoice?: string) {
     if (moving.current || pending) return;
     if (!suggestedChoice && isDirty && empty) {
       setError("Choose an answer or leave feedback, or select Undo changes.");
@@ -483,7 +504,8 @@ function DecisionForm({
         restore(saved.response);
         setConflict(undefined);
       }
-      onGo(id);
+      if (id === null) onAdvance(!isDirty && !suggestedChoice);
+      else onGo(id);
     } catch (failure) {
       if (failure instanceof StaleDecisionRecommendation) {
         setStaleSuggestion(failure.message);
@@ -568,7 +590,6 @@ function DecisionForm({
     }
   }
 
-  const advance = next ?? backTo;
   const backLabel =
     backTo === "intel"
       ? "Intelligence"
@@ -657,7 +678,7 @@ function DecisionForm({
                   type="button"
                   className="decision-primary"
                   disabled={pending}
-                  onClick={() => void move(advance, preferred.id)}
+                  onClick={() => void move(null, preferred.id)}
                 >
                   {pending
                     ? "Saving…"
@@ -775,7 +796,7 @@ function DecisionForm({
       <form
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
           event.preventDefault();
-          void move(advance);
+          void move(null);
         }}
       >
         <fieldset disabled={pending} ref={choiceGroup}>
@@ -1096,8 +1117,9 @@ function DecisionsPage() {
     research ?? (view === overview || adding ? view : params.get("id"));
   const router = useRouter();
   const [decisions, setDecisions] = useState<DecisionSummary[]>([]);
-  const [sessionOrder, setSessionOrder] = useState<string[]>([]);
+  const [sessionOrder, setSessionOrder] = useState({ ready: [] as string[], unassessed: [] as string[] });
   const reviewStarted = useRef(false);
+  const advancing = useRef<{ from: string; queue: ReviewQueue; skip: boolean; target: string; fallback: string } | null>(null);
   const [detail, setDetail] = useState<DecisionDetail>();
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -1132,9 +1154,22 @@ function DecisionsPage() {
       const ready = index.decisions.filter(
         (entry) => !entry.interview && entry.readiness === "ready",
       );
-      if (!reviewStarted.current || requested === overview) {
-        setSessionOrder(ready.map(({ id }) => id));
-        reviewStarted.current = true;
+      const unassessed = index.decisions.filter(entry => !entry.interview && entry.readiness === "unassessed");
+      const reset = !reviewStarted.current || requested === overview;
+      reviewStarted.current = true;
+      setSessionOrder(previous => {
+        const retain = (ids: string[], entries: DecisionSummary[]) =>
+          [...new Set([...(reset ? [] : ids), ...entries.map(entry => entry.id)])];
+        return { ready: retain(previous.ready, ready), unassessed: retain(previous.unassessed, unassessed) };
+      });
+      const transition = advancing.current;
+      if (transition && requested === transition.target) {
+        const next = nextReview(index.decisions, transition.from, transition.queue, transition.skip) ?? transition.fallback;
+        advancing.current = null;
+        if (next !== requested) {
+          router.history.replace(questionLocation(next), undefined, { ignoreBlocker: true });
+          return;
+        }
       }
       const id = requested ?? ready[0]?.id;
       if (!requested && id) {
@@ -1171,11 +1206,15 @@ function DecisionsPage() {
 
   const interview = detail?.decision.interview;
   const primaryQuestions = decisions.filter((entry) => !entry.interview);
+  const queue: ReviewQueue = {
+    interview,
+    readiness: detail && sessionOrder.unassessed.includes(detail.decision.id) ? "unassessed" : "ready",
+  };
   const active = interview
     ? decisions.filter(
         (entry) => !entry.archived && entry.interview === interview,
       )
-    : sessionOrder.flatMap(
+    : sessionOrder[queue.readiness].flatMap(
         (id) => primaryQuestions.find((entry) => entry.id === id) ?? [],
       );
   const backTo =
@@ -1186,6 +1225,13 @@ function DecisionsPage() {
         : interview
           ? "projects"
           : overview;
+  function advance(skip: boolean) {
+    if (!detail) return;
+    const from = detail.decision.id;
+    const target = nextReview(decisions, from, queue, skip) ?? backTo;
+    advancing.current = { from, queue, skip, target, fallback: backTo };
+    go(target);
+  }
   const completed = active.filter((entry) => entry.status !== "open").length;
   const position = detail
     ? active.findIndex((entry) => entry.id === detail.decision.id)
@@ -1343,7 +1389,8 @@ function DecisionsPage() {
                 detail={detail}
                 position={position + 1}
                 previous={active[position - 1]?.id}
-                next={position === -1 ? undefined : active[position + 1]?.id}
+                next={nextReview(decisions, detail.decision.id, queue, false)}
+                onAdvance={advance}
                 onGo={go}
                 backTo={backTo}
                 onSave={(response, announce = true) => {
