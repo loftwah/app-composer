@@ -8,8 +8,8 @@ export const doomEdgeFilm = {
   id: "doom-edge",
   title: doomEdge.title,
   href: doomEdge.path,
-  detail: "2 min 25 sec · The engine runs in a single-core Linux guest inside a deployed Durable Object.",
-  revision: "f51e5bd4847785bc3466505da319c0f03505421a38376c7f648e0f1391501625",
+  detail: "The first 387 frames all showed the same picture. Follow the fix and watch the DOOM engine run in a Linux guest inside a Durable Object.",
+  revision: "d5c40b45d16e93ec3ad05c30e9bb63ace634aaf92638d3acca7ba8c7e1d0eaf2",
 } as const;
 
 export const shareFilms = [

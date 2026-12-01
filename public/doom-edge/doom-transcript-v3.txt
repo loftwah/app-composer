@@ -1,0 +1,17 @@
+This is the DOOM I remember.
+
+And this is what a Cloudflare Durable Object sent back.
+
+Same engine, different maps and art. The server run uses Freedoom.
+
+Someone asked about running GTA VI in a Durable Object. A game that came on floppy disks felt like a more responsible first mistake.
+
+The first build booted Linux and sent 387 frames. All the same picture. The numbers looked great. The game was frozen.
+
+So we gave the engine a clock it could use. The host tells the game when to take its next step. Linux reads the key, and the game draws the frame.
+
+You can see the camera turn. Linux logged the key press, and the pixels changed.
+
+Cloudflare had already routed multiplayer DOOM. Julian Wood ran the engine directly on Lambda. We wanted to know if a Durable Object could run Linux and the native Arm game. It could.
+
+Six frames a second. At that speed, every shot is a considered decision.
