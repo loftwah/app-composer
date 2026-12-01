@@ -145,6 +145,20 @@ test('adversarial text becomes literal text and cannot inject frontmatter or HTM
   }
 });
 
+test('plain starter notes escape structural Markdown markers and bare links', () => {
+  const original = spec();
+  const body = 'Title marker\n---\n\n1. First\n2) Second\n\n- Dash\n+ Plus\n\n| one | two |\n| --- | --- |\n\nhttps://example.invalid/path\nwww.example.invalid\neditor@example.invalid';
+  const { files } = astroWebsiteFiles({ ...original, firstPost: { ...original.firstPost, body } });
+  const post = files['src/content/posts/first-post.md'].toString('utf8');
+  assert.match(post, /Title marker\n&#45;--/);
+  assert.match(post, /1&#46; First\n2&#41; Second/);
+  assert.match(post, /&#45; Dash\n&#43; Plus/);
+  assert.match(post, /&#124; one &#124; two &#124;/);
+  assert.ok(post.includes('https<span>:</span>//example.invalid/path'));
+  assert.ok(post.includes('www<span>.</span>example.invalid'));
+  assert.ok(post.includes('editor<span>@</span>example.invalid'));
+});
+
 test('an interrupted write keeps partial output and never auto-replaces it', () => {
   const root = fixture(), destination = join(root, 'site'), original = child.spawnSync;
   let groups = 0, swapped = false;
