@@ -45,4 +45,4 @@ Work tracks [clinical research #1527](https://github.com/loftwah/app-composer/is
 
 ## Launch media
 
-The silent short uses a real Chrome recording of the pre-release workbench and the first-party title artwork. The simulation uses fictional records. The editable sequence is [render-preview.py](../../.artwork/tinnitus-lab/render-preview.py). The kit also contains the proposed 2:40 voice script and provisional SRT. The longer rendered owner presentation remains subject to approval.
+The [launch handoff](launch-handoff.md) links to the share kit, launch clip, raw Chrome recording, editable render and 64 ranked wireframes. The kit includes the proposed 2:40 voice script and provisional SRT. The longer rendered owner presentation remains subject to approval.
