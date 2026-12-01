@@ -19,7 +19,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync,
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classifyFreshAgentRun, isolationReport, summariseFreshAgentReceipts, validateFreshAgentCase } from '../src/lib/fresh-agent.ts';
+import { classifyFreshAgentRun, isolationReport, summariseFreshAgentReceipts, validateFreshAgentCase, withoutCodexPromptEcho } from '../src/lib/fresh-agent.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repository = resolve(here, '..');
@@ -470,11 +470,10 @@ async function runAgent(entry, root, options) {
   // the agent silently starts in the caller's repository.
   const childEnv = options.agent === 'opencode' ? { PWD: manifest.workspace, CODEX_UNSAFE_ALLOW_NO_SANDBOX: '0' } : { CODEX_UNSAFE_ALLOW_NO_SANDBOX: '0' };
   const result = await runProcess(command, commandArgs, { cwd: manifest.workspace, timeoutMs, env: childEnv });
-  const rawLog = `# agent: ${options.agent} (${command})\n# model: ${model}\n# cwd: ${manifest.workspace}\n# argv: ${argv.join(' ')}\n\n## stdout\n${result.stdout}\n\n## stderr\n${result.stderr}\n`;
-  // Codex prints the supplied prompt after a user marker. Scan agent output
-  // without counting references already present in that exact input block.
-  const promptEcho = '\nuser\n' + prompt + '\ncodex\n';
-  const isolation = isolationReportFor(rawLog.replace(promptEcho, '\nuser\n[provided prompt]\n\ncodex\n'));
+  const logHeader = `# agent: ${options.agent} (${command})\n# model: ${model}\n# cwd: ${manifest.workspace}\n# argv: ${argv.join(' ')}\n\n## stdout\n${result.stdout}\n\n## stderr\n`;
+  const rawLog = logHeader + result.stderr + '\n';
+  const scannedStderr = options.agent === 'codex' ? withoutCodexPromptEcho(result.stderr, prompt) : result.stderr;
+  const isolation = isolationReportFor(logHeader + scannedStderr);
   const log = redact(rawLog);
   writeFileSync(resolve(owned, 'agent.log'), log);
   if (result.stdout.trim()) writeFileSync(resolve(owned, 'last-message.md'), redact(result.stdout));

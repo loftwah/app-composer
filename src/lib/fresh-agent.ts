@@ -12,6 +12,18 @@ export interface IsolationReport {
 
 export type FreshAgentOutcome = 'passed' | 'refused-as-expected' | 'failed' | 'contaminated';
 
+/** Codex writes the initial user input to stderr. Its diagnostics can appear
+ * immediately after the input. Remove only the exact bytes in that first turn. */
+export function withoutCodexPromptEcho(stderr: string, prompt: string): string {
+  const turn = /^(user|codex|exec|thinking|assistant|tool)\r?\n/m.exec(stderr);
+  if (!prompt || turn?.[1] !== 'user') return stderr;
+  const header = stderr.slice(0, turn.index);
+  if (!/(?:^|\n)session id: [a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}\r?\n--------\r?\n$/i.test(header)) return stderr;
+  const start = turn.index + turn[0].length;
+  if (!stderr.startsWith(prompt, start)) return stderr;
+  return stderr.slice(0, start) + '[provided prompt]\n' + stderr.slice(start + prompt.length);
+}
+
 /** Count references to evaluation-only material in a session transcript. */
 export function isolationReport(log: string, markers: readonly string[]): IsolationReport {
   const hits: Record<string, number> = {};
