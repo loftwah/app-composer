@@ -1,3 +1,4 @@
+import { deliveryFeedback } from "../../lib/delivery/owner-email.mjs";
 import type { D1Database } from "@cloudflare/workers-types";
 import type { z } from "zod";
 import {
@@ -60,10 +61,15 @@ export async function readThread(
 }
 
 export async function listThreads(db: D1Database, owner: string, key = "", query = "", view: "research" | "feedback" | "" = "") {
+  // The first release-email flow stored the exact receipt as an annotation on /release.
+  const legacyReceipt = key.startsWith("delivery:") ? deliveryFeedback(key.slice("delivery:".length))?.receipt : null;
   const { results } = await db.prepare(`SELECT first.thread_id AS id
     FROM composer_owner_feedback first
     WHERE first.owner_id=? AND first.revision=1
-      AND (?='' OR json_extract(first.context, '$.key')=?)
+      AND (?='' OR json_extract(first.context, '$.key')=? OR (
+        json_extract(first.context, '$.key')='page:/release'
+        AND json_extract(first.context, '$.annotation')=?
+      ))
       AND CASE ?
         WHEN 'research' THEN first.kind='research'
         WHEN 'feedback' THEN first.kind<>'research'
@@ -76,7 +82,7 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
       ))
     ORDER BY (SELECT MAX(created_at) FROM composer_owner_feedback latest
       WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id) DESC, first.thread_id
-    LIMIT 25`).bind(owner, key, key, view, query, query, query).all<{ id: string }>();
+    LIMIT 25`).bind(owner, key, key, legacyReceipt ?? null, view, query, query, query).all<{ id: string }>();
   const threads = await Promise.all(results.map(({ id }) => readThread(db, owner, id)));
   return threads.flatMap((thread) => thread ? [thread] : []);
 }

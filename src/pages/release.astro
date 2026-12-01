@@ -18,8 +18,8 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
     <h2 id="delivery-feedback-heading">Private feedback on this delivery</h2>
     <p><a href={delivery.receipt}>Read the delivery receipt</a>. Your note and the receipt stay together in the owner Inbox.</p>
     {owner?.role === 50 ? (
-      <OwnerFeedback client:load autoOpen target={{type:'page',path:'/release',revision:build.commit}}
-        label="Give feedback on this delivery" contextAnnotation={delivery.receipt} />
+      <OwnerFeedback client:load autoOpen target={{type:'delivery',id:receiptIds[0],revision:build.commit}}
+        label="Give feedback on this delivery" />
     ) : !owner ? (
       <p><a class="button" href={signIn}>Sign in to give feedback</a></p>
     ) : (

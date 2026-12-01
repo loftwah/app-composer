@@ -21,6 +21,7 @@ export const feedbackTarget = z.discriminatedUnion("type", [
     path: z.string().max(220).regex(/^\/(?:[a-z0-9][a-z0-9/-]*)?$/),
     revision,
   }),
+  z.strictObject({ type: z.literal("delivery"), id: z.string().regex(/^[1-9][0-9]{0,19}$/), revision }),
   z.strictObject({ type: z.literal("artwork"), id, revision }),
   z.strictObject({
     type: z.literal("film"),

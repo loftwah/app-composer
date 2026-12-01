@@ -3,6 +3,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
 import build from "../lib/build.json";
+import { deliveryFeedback } from "../../lib/delivery/owner-email.mjs";
 import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper-v1.json";
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
 import { adminDecisions } from "../lib/portfolio-decision-contract.ts";
@@ -36,6 +37,12 @@ async function contextFor(target: FeedbackTarget, db: D1Database, owner: string,
     case "page":
       if (target.revision !== build.commit || !publicPagePaths.includes(target.path)) throw stale;
       return { ...context, project: "App Composer", title: target.path === "/" ? "App Composer home" : target.path, url: new URL(target.path, origin).href };
+    case "delivery": {
+      const delivery = deliveryFeedback(target.id);
+      if (!delivery || target.revision !== build.commit) throw stale;
+      return { ...context, project: "App Composer", title: `Delivery feedback · ${target.id}`,
+        url: new URL(delivery.path, origin).href };
+    }
     case "artwork": {
       const result = await publicShareArtwork(target.id);
       if (result.status === 503) throw new FeedbackError("The artwork catalogue is temporarily unavailable.", 503);

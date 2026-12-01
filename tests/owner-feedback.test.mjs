@@ -228,3 +228,19 @@ test("agent outcomes retain a same-grant history on one decision revision", asyn
   assert.equal(postFeedbackFinding.safeParse({ ...data, actor:"Owner" }).success, false);
   assert.equal(postFeedbackFinding.safeParse({ ...data, kind:"amend-decision" }).success, false);
 });
+
+test("delivery feedback stays with the exact receipt across versions and retains legacy comments", async (t) => {
+  const { db, input, save } = fixture(t);
+  const receipt = "7307969629";
+  const target = { type: "delivery", id: receipt, revision: input.target.revision };
+  const legacyTarget = { type: "page", path: "/release", revision: input.target.revision };
+  const legacy = await save({ ...input, target: legacyTarget,
+    annotation: `https://github.com/loftwah/app-composer/issues/11#issuecomment-${receipt}` });
+  const current = await save({ ...input, requestId: crypto.randomUUID(), target });
+  await save({ ...input, requestId: crypto.randomUUID(), target: { ...target, id: "7307614501" } });
+  await save({ ...input, requestId: crypto.randomUUID(), target: legacyTarget });
+  const currentRead = await listThreads(db, "admin", "delivery:" + receipt);
+  assert.deepEqual(new Set(currentRead.map(thread => thread.id)), new Set([legacy.id, current.id]));
+  assert.equal((await listThreads(db, "other-admin", "delivery:" + receipt)).length, 0);
+  assert.equal(feedbackMutation.safeParse({ ...input, target: { ...target, id: receipt + "&x=1" } }).success, false);
+});

@@ -99,13 +99,12 @@ function useFeedbackWrite() {
   return { write, busy, error };
 }
 
-export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false, contextAnnotation }: {
+export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false }: {
   target: FeedbackTarget;
   label: string;
   player?: string;
   openAt?: string;
   autoOpen?: boolean;
-  contextAnnotation?: string;
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -157,9 +156,8 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
     const exactTarget = target.type === "film" ? {
       ...target, startMs, ...(end ? { endMs: Math.round(Number(end) * 1000) } : {}),
     } : target;
-    const context = contextAnnotation ?? annotation.trim();
     const thread = await write({ action: "open", target: exactTarget, note, kind, incident,
-      ...(context ? { annotation: context } : {}),
+      ...(annotation.trim() ? { annotation: annotation.trim() } : {}),
     });
     if (!thread) return;
     setNote("");
@@ -204,13 +202,13 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
             {Object.entries(feedbackKinds).map(([value, name]) => <option value={value} key={value}>{name}</option>)}
           </select>
         </label>
-        {contextAnnotation ? null : <details>
+        <details>
           <summary>Add an annotation</summary>
           <label>Detail to look at
             <input type="text" maxLength={300} value={annotation} onChange={(event) => setAnnotation(event.target.value)} />
           </label>
           {annotation.trim() && <p>Preview · {annotation.trim()}</p>}
-        </details>}
+        </details>
         <label className="owner-feedback-check">
           <input type="checkbox" checked={incident} onChange={(event) => setIncident(event.target.checked)} /> Raise an incident
         </label>
