@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
-  feedbackEndpoint, feedbackInbox, feedbackKinds, ownerActions,
-  type FeedbackTarget, type FeedbackThread,
+  agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, isAgentOutcomeKind, ownerActions,
+  type AgentOutcome, type FeedbackTarget, type FeedbackThread,
 } from "../lib/owner-feedback-contract";
 import { adminDecisions } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
@@ -32,6 +32,44 @@ function ThreadList({ threads }: { threads: FeedbackThread[] }) {
       <p>{thread.events[0].note}</p>
     </li>
   ))}</ul>;
+}
+
+function OutcomeBody({ note, rationale, evidence }: Pick<AgentOutcome, "note" | "rationale" | "evidence">) {
+  return <div className="owner-feedback-outcome-body">
+    <p>{note}</p>
+    <p><strong>Reason</strong> · {rationale}</p>
+    <ul aria-label="Evidence">{evidence.map((href, index) => <li key={index}><a href={href}>{href}</a></li>)}</ul>
+  </div>;
+}
+
+export function DecisionAgentOutcomes({ id, revision }: { id: string; revision: string }) {
+  const [outcomes, setOutcomes] = useState<AgentOutcome[]>([]);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setOutcomes([]);
+    setError("");
+    const params = new URLSearchParams({ kind: "agent-outcomes",
+      target: JSON.stringify({ type: "decision", id, revision }) });
+    void call<{ outcomes: AgentOutcome[] }>(undefined, params, controller.signal)
+      .then(result => { if (!controller.signal.aborted) setOutcomes(result.outcomes); })
+      .catch((err: Error) => { if (!controller.signal.aborted) setError(err.message); });
+    return () => controller.abort();
+  }, [id, revision, attempt]);
+
+  if (error) return <p role="status">Agent outcomes could not be loaded.{" "}
+    <button type="button" onClick={() => setAttempt(n => n + 1)}>Retry agent outcomes</button></p>;
+  if (!outcomes.length) return null;
+  return <section className="owner-feedback-outcomes" aria-label="Agent decisions">
+    <h3>Agent decisions</h3>
+    <ul>{outcomes.map(outcome => <li key={outcome.id}>
+      <p><strong>{outcome.actor}</strong> · {agentOutcomeLabels[outcome.kind]}</p>
+      <OutcomeBody {...outcome} />
+      <a href={feedbackInbox + "?feedback=" + outcome.threadId}>Open Inbox history</a>
+    </li>)}</ul>
+    {outcomes.length === 25 && <p>Showing the latest 25. <a href={feedbackInbox + "#owner-feedback"}>Open Inbox</a></p>}
+  </section>;
 }
 
 function useFeedbackWrite() {
@@ -261,10 +299,13 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
     <ol className="owner-feedback-history" aria-label="Feedback history">{events.map((entry) => (
       <li key={entry.id}>
         <strong>{entry.isOwner ? "You" : entry.actor}</strong>
-        {" · "}{ownerActions[entry.kind as keyof typeof ownerActions] ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? (entry.kind === "research" ? "Research finding" : entry.kind)}
+        {" · "}{ownerActions[entry.kind as keyof typeof ownerActions] ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? (isAgentOutcomeKind(entry.kind) ? agentOutcomeLabels[entry.kind] : entry.kind === "research" ? "Research finding" : entry.kind)}
         {" · "}<time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString("en-AU", { timeZone: "Australia/Melbourne" })}</time>
-        <p>{entry.note}</p>
-        {"evidence" in entry.context && entry.context.evidence?.map((url) => <a href={url} key={url}>{url}</a>)}
+        {isAgentOutcomeKind(entry.kind) && "rationale" in entry.context && entry.context.rationale
+          ? <OutcomeBody note={entry.note} rationale={entry.context.rationale} evidence={entry.context.evidence ?? []} />
+          : <><p>{entry.note}</p>
+            {"evidence" in entry.context && entry.context.evidence?.map((url) => <a href={url} key={url}>{url}</a>)}</>}
+
       </li>
     ))}</ol>
     <form onSubmit={(event) => void submit(event)}>

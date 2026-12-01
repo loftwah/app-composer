@@ -308,6 +308,15 @@ Composer installation. Pass `workspace: "app-composer"`. A proposal needs the
 thread's latest revision, a request UUID to reuse on retry and at least one
 HTTPS evidence reference. The stored author is the named credential.
 
+On an existing open thread whose target is a decision, use `kind: "agent-decision"`.
+Put the action or outcome in `note`, explain it in `rationale`, and include its
+HTTPS `evidence` links. The private brief shows the named agent beside its
+decision. The owner's response keeps its own revision. To correct or withdraw
+an outcome, use `amend-decision` or `withdraw-decision` with a fresh request
+UUID and `supersedes` set to that outcome's latest event UUID. Use the same
+observer grant and latest thread revision. Inbox keeps every version. A
+withdrawn outcome is final; a later independent decision starts its own record.
+
 The plugin accepts only a named EmDash API token with exactly
 `mcp:tools:composer-feedback-observer` and an expiry within 30 days. Use the
 existing EmDash token settings to inspect expiry and last use or revoke the

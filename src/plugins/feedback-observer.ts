@@ -47,7 +47,7 @@ export function createPlugin() {
       },
       propose: {
         route: "propose", input: postFeedbackFinding,
-        description: "Append an attributed finding, recommendation or question to a current feedback thread with source links. Does not record a verdict, close an incident or execute work.",
+        description: "Append a sourced finding, recommendation or question. On an open decision feedback thread, record an agent decision with its outcome in note and its rationale. Amend or withdraw your own latest outcome by its event ID in supersedes. Owner answers remain separate.",
       },
     } },
   });

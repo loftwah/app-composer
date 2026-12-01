@@ -5,6 +5,7 @@ import {
   type feedbackMutation,
   type FeedbackContext,
   type FeedbackEvent,
+  type AgentOutcome,
   type FeedbackTarget,
   type FeedbackThread,
   type researchFinding,
@@ -45,9 +46,15 @@ export function feedbackThread(events: FeedbackEvent[]): FeedbackThread {
   return { id: first.threadId, context: first.context as FeedbackContext, state, next, awaiting, events };
 }
 
-export async function readThread(db: D1Database, owner: string, id: string) {
-  const { results } = await db.prepare(`SELECT ${fields} FROM composer_owner_feedback
-    WHERE owner_id=? AND thread_id=? ORDER BY revision`)
+export async function readThread(
+  db: D1Database, owner: string, id: string, scope: "owner" | "feedback" | "decision" = "owner",
+) {
+  const filter = scope === "owner" ? "" : `AND EXISTS (
+    SELECT 1 FROM composer_owner_feedback first WHERE first.owner_id=event.owner_id
+      AND first.thread_id=event.thread_id AND first.revision=1 AND first.kind<>'research'
+      ${scope === "decision" ? "AND json_extract(first.context,'$.target.type')='decision'" : ""})`;
+  const { results } = await db.prepare(`SELECT ${fields} FROM composer_owner_feedback event
+    WHERE owner_id=? AND thread_id=? ${filter} ORDER BY revision`)
     .bind(owner, id).all<Row>();
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
@@ -72,6 +79,28 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
     LIMIT 25`).bind(owner, key, key, view, query, query, query).all<{ id: string }>();
   const threads = await Promise.all(results.map(({ id }) => readThread(db, owner, id)));
   return threads.flatMap((thread) => thread ? [thread] : []);
+}
+
+/** Latest event in each outcome chain for this exact private brief revision. */
+export async function decisionAgentOutcomes(
+  db: D1Database, owner: string, target: Extract<FeedbackTarget, { type: "decision" }>,
+): Promise<AgentOutcome[]> {
+  const { results } = await db.prepare(`SELECT event.event_id AS id, event.thread_id AS threadId,
+    event.revision, event.actor, event.kind, event.note,
+    json_extract(event.context, '$.rationale') AS rationale,
+    json_extract(event.context, '$.evidence') AS evidence
+    FROM composer_owner_feedback first
+    JOIN composer_owner_feedback event ON event.owner_id=first.owner_id AND event.thread_id=first.thread_id
+    WHERE first.owner_id=? AND first.revision=1 AND json_extract(first.context,'$.key')=?
+      AND json_extract(first.context,'$.target.type')='decision' AND json_extract(first.context,'$.target.revision')=?
+      AND event.actor_id<>first.owner_id AND event.kind IN ('agent-decision','amend-decision','withdraw-decision')
+      AND NOT EXISTS (SELECT 1 FROM composer_owner_feedback later
+        WHERE later.owner_id=event.owner_id AND later.thread_id=event.thread_id AND later.revision>event.revision
+          AND json_extract(later.context,'$.outcomeId')=json_extract(event.context,'$.outcomeId'))
+    ORDER BY event.created_at DESC, event.event_id DESC LIMIT 25`)
+    .bind(owner, feedbackKey(target), target.revision)
+    .all<Omit<AgentOutcome, "evidence"> & { evidence: string }>();
+  return results.map(row => ({ ...row, evidence: JSON.parse(row.evidence) as string[] }));
 }
 
 export class FeedbackError extends Error {
