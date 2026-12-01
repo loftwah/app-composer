@@ -1,29 +1,38 @@
 ---
 layout: "../../layouts/Article.astro"
 title: "One call, two reads. Did the agent finish sooner?"
-description: "Replay four OpenCode sessions reading the same App Composer catalogue. See which documents each agent opened, how long it took and where a tool call went wrong."
+description: "Replay eight OpenCode sessions across two catalogue tasks. Watch one agent find the right facts in the wrong format and another lose two answers by cutting a document short."
 cover: "/articles/tool-call-race/cover.jpg"
 coverAlt: "One call, two reads. A line from manifest.json branches to qa.md and programmer.md."
 coverCaption: "The first native Code Mode run read the manifest, then opened both role documents inside its second execute call."
 published: "2026-12-01"
 readerStart:
   overview:
-    summary: "Four runs found the right fields. The fastest added formatting that made its answer unusable by a plain JSON parser."
+    summary: "The first race ended with the right facts in the wrong format. In the rematch, a shorter tool result cut off two answers."
     label: "Replay the four attempts"
     href: "/benchmarks/tool-call-race"
   developer:
-    summary: "OpenCode 2.3.2 ran the same read-only MCP task in direct and native Code Mode. Both outputs and underlying document reads were checked."
-    label: "Inspect the run receipts"
-    href: "https://github.com/loftwah/app-composer/blob/main/benchmarks/code-mode/pilot.json"
+    summary: "Compare direct tools with native Code Mode on two frozen workloads. Inspect the code, HTTP reads, raw answers and tool-result sizes."
+    label: "Inspect the six-document race"
+    href: "/benchmarks/tool-call-race/six-packs"
   prompt: |
     Inspect the public Code Mode experiment at https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode. Use the recorded pilot.json first. For each attempt, count the outer tool calls, actual catalogue reads and emitted model steps. Check the answer against the role pack documents and explain one difference between the two native attempts. Reading the receipts needs no model account or paid call.
 ---
 
-The fastest run finished in 20.95 seconds. Then its answer failed the next line of code: `JSON.parse(answer)`.
+The fastest run in our first race finished in 20.95 seconds. Then its answer failed `JSON.parse(answer)` on the next line.
 
 We gave OpenCode a small job from App Composer. Our public catalogue contains instructions for roles including QA and programmer. Each document says what to hand back at the end of a job. Find the shortest and longest role IDs at version 1.0.0, open those documents and report the first and last field under **Output**. The manifest tells the agent which documents it needs. [Open the catalogue](https://composer.loftwah.com/roles/v1/manifest.json).
 
 The two answers were **QA:** Verdict → Release blocker, and **programmer:** Reproduction → Reviewer. You can check the documents yourself. [QA pack](/roles/v1/qa.md) · [Programmer pack](/roles/v1/programmer.md)
+
+<figure id="watch">
+  <video controls playsinline preload="none" width="1280" height="720" poster="/articles/tool-call-race/feature-poster.jpg" aria-label="Tool Call Race, the first four runs">
+    <source src="/articles/tool-call-race/feature.mp4" type="video/mp4">
+    <track kind="captions" src="/articles/tool-call-race/feature.vtt" srclang="en" label="English">
+    <a href="/articles/tool-call-race/feature.mp4">Open the film</a>
+  </video>
+  <figcaption>Follow the first four runs in 95 seconds, narrated with Dean’s approved synthetic Loftwah voice. <a href="/articles/tool-call-race/feature-transcript.txt">Read the transcript</a> · <a href="/demo/examples/tool-call-race#short-film">Watch or download the 41-second portrait cut</a>.</figcaption>
+</figure>
 
 ## Watch what the agent actually opened
 
@@ -37,9 +46,11 @@ const [qa, prog] = await Promise.all([
 return { qa, prog };
 ```
 
-One call appeared in the outer trace. The catalogue server recorded two reads. The server handled them sequentially, and the program returned both full documents. A program that extracted only the four labels could have returned less text. We did not measure that version. [Step through the tool-call replay](/benchmarks/tool-call-race).
+One call appeared in the outer trace. The catalogue server recorded two reads. The server handled them sequentially, and the program returned both full documents. In our second experiment we asked the agent to extract the labels before returning its answer. [Step through the tool-call replay](/benchmarks/tool-call-race).
 
 ## Four attempts, one dependency
+
+<div class="table-scroll" role="region" aria-label="Two-role attempt results" tabindex="0">
 
 | Run order | Mode | Elapsed | Outer calls | Catalogue reads | Recorded model steps |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -47,6 +58,8 @@ One call appeared in the outer trace. The catalogue server recorded two reads. T
 | 2 | Native Code Mode | 22.74 s | 2 | 3 | 3 |
 | 3 | Native Code Mode | 32.37 s | 3 | 3 | 4 |
 | 4 | Direct | 20.95 s | 3 | 3 | 3 |
+
+</div>
 
 The prompt asked for a bare JSON array. In the fourth run, the model wrapped the right answer in a Markdown code fence. A person could read it; a program expecting JSON had to strip the fence first. In a separate raw-output check, three of the four answers parsed directly.
 
@@ -56,10 +69,37 @@ The first direct run also opened the architect pack. It still returned the corre
 
 For this catalogue task, I’d keep direct tools as the default. Across two runs per mode, median elapsed time was 35.32 seconds direct and 27.55 seconds native, about 22% lower. The predeclared threshold was 25%. Median reported uncached input rose from 11,425 to 12,179.5 tokens. The alternative threshold was a 20% reduction. One native run also failed the strict check that every outer invocation used its assigned tool. [Original experiment and thresholds](https://github.com/loftwah/app-composer/issues/1535).
 
-The next experiment I’d run is a larger catalogue with short answers scattered across long documents. Let the program extract the fields before returning anything to the model. That tests a reason to use Code Mode that this particular program left on the table.
+## The rematch with six documents
+
+For the rematch we kept the model, tool and catalogue. This time we asked for the first and last Output fields in **every** role pack, sorted by ID. The twelve correct labels and the stopping rules were written down before the first run. Each agent had seven reads, enough for the manifest and all six documents. [Replay the six-document race](/benchmarks/tool-call-race/six-packs).
+
+One agent wrote `text.slice(Math.max(0, idx-100), idx+500)` around the word “Output”. Its five outer tool results totalled **8,884 bytes**. But the excerpts ended before the architect’s final label, **Reviewers**, and the programmer’s final label, **Reviewer**. By the time it tried to check again, it had used all seven reads. Its final JSON parsed cleanly with two wrong answers.
+
+The other Code Mode run returned document text. Its two tool results totalled **55,229 bytes** and it found every label. Both direct runs also found every label. All four read the same **58,388 bytes** over HTTP. The tools reported different amounts of text back to the agent. We could measure both sides on this workload.
+
+<div class="table-scroll" role="region" aria-label="Six-role attempt results" tabindex="0">
+
+| Run | Time | Tool-result bytes | Correct labels |
+| --- | ---: | ---: | ---: |
+| Direct 1 | 22.28 s | 58,904 | 12/12 |
+| Code Mode 1 | 80.86 s | 8,884 | 10/12 |
+| Code Mode 2 | 21.36 s | 55,229 | 12/12 |
+| Direct 2 | 18.83 s | 58,904 | 12/12 |
+
+</div>
+
+On this workload the two native runs had a median of 51.11 seconds against 20.55 seconds direct. Median uncached input was 5.5% higher for native. We’re keeping direct calls for these catalogue jobs. A complete section parser might behave differently. Our offline checker extracted all six rows and their compact JSON is just 340 UTF-8 bytes. None of the four agents returned that exact representation as its intermediate tool result. [Protocol and offline checker](https://github.com/loftwah/app-composer/blob/main/benchmarks/code-mode/six-packs.md).
 
 ## Reproduce the comparison
 
-Start with the recorded JSON. It includes the prompt, model, per-document hashes, outer invocation inputs, tool timings, server reads and answer checks. The four runs used OpenCode 2.3.2 and `opencode-go/beam-free` in direct/native/native/direct order. Both arms read the same frozen public files through a loopback server. The fixture allowed up to six reads and two minutes per session. The recorded step costs were zero. An independent invoice was unavailable. [Reproduction files](https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode).
+Download the [two-role JSON](/benchmarks/tool-call-race/bookends.json) or the [six-role JSON](/benchmarks/tool-call-race/six-packs.json). Each includes the prompt, model, per-document hashes, outer invocation inputs, tool timings, server reads and answer checks. Both sets of four runs used OpenCode 2.3.2 and `opencode-go/beam-free` in direct/native/native/direct order. Both arms read the same frozen public files through a loopback server. Each session had two minutes and a read budget of six for the first workload or seven for the second. The recorded step costs were zero. An independent invoice was unavailable. [Reproduction files](https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode).
 
-This pilot measured a local MCP inside OpenCode. Cloudflare’s Code Mode runs generated code in a different execution environment. Comparing that backend, remote latency, mutations or recovery after an external write would require a separate experiment. [OpenCode tools](https://opencode.ai/docs/tools/) · [Cloudflare Code Mode](https://developers.cloudflare.com/agents/tools/codemode/how-it-works/).
+To independently check the second workload from the repository root, run this command.
+
+```sh
+node benchmarks/code-mode/verify-six-packs.mjs
+```
+
+This reads the frozen role documents, checks each recorded response against the corpus hash and reports each answer’s score. It runs offline.
+
+Both pilots measured a local MCP inside OpenCode. Cloudflare’s Code Mode runs generated code in a different execution environment. Comparing that backend, remote latency, mutations or recovery after an external write would require a separate experiment. [OpenCode tools](https://opencode.ai/docs/tools/) · [Cloudflare Code Mode](https://developers.cloudflare.com/agents/tools/codemode/how-it-works/).

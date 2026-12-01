@@ -1,0 +1,13 @@
+The fastest run gave me the right answer in twenty-one seconds. Watch what happens when I actually use it. JSON dot parse. Syntax error. Three backticks. That's the whole bug.
+
+I gave OpenCode a real App Composer catalogue. Find the shortest and longest role names at version one point zero point zero. Then open those two documents and give me the first and last output fields. The answer has to drop straight into another program.
+
+A direct tool call reads one page. Here's the first run. The agent opens the manifest, reads both role packs, and throws in the architect for good measure. Nobody asked for the architect.
+
+In Code Mode, OpenCode can write JavaScript that calls the same tools. Here's the actual code. One call gets the manifest. The next asks for both role packs together. Two outer calls, three page reads. Watch the timestamps. The little server still handled those reads one after the other.
+
+Now swap to the other Code Mode run. It tried to call the server by name. Error. No page came back. Then it used execute and got the same answer. That detour cost it a whole extra model step.
+
+We ran each mode twice, reversing the order. All four got the fields right. Three returned JSON you could parse. Code Mode's median was twenty-two percent faster, but it used more uncached input tokens. And that twenty-one second run with the backticks? Direct calls.
+
+I'm keeping direct calls as the baseline. Open the Tool Call Race on App Composer, switch the runs, and play the traces yourself.

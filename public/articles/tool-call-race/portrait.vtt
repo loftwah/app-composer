@@ -1,0 +1,94 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.525
+Twenty-one seconds.
+
+00:00:01.600 --> 00:00:02.565
+Fastest run.
+
+00:00:02.880 --> 00:00:03.805
+Right answer.
+
+00:00:03.920 --> 00:00:05.525
+JSON dot parse.
+
+00:00:05.680 --> 00:00:06.565
+Syntax error.
+
+00:00:06.880 --> 00:00:08.405
+OpenCode put backticks
+
+00:00:08.440 --> 00:00:09.565
+around the JSON.
+
+00:00:09.760 --> 00:00:11.285
+We raced direct tool calls
+
+00:00:11.360 --> 00:00:12.485
+against Code Mode on a
+
+00:00:12.560 --> 00:00:13.445
+real catalogue.
+
+00:00:13.680 --> 00:00:14.725
+Watch this one.
+
+00:00:14.880 --> 00:00:16.320
+One execute call reads the
+
+00:00:16.320 --> 00:00:17.125
+manifest.
+
+00:00:17.200 --> 00:00:18.640
+The next gets two role
+
+00:00:18.640 --> 00:00:19.125
+packs.
+
+00:00:19.360 --> 00:00:20.725
+Two calls outside.
+
+00:00:20.800 --> 00:00:22.245
+Three reads inside.
+
+00:00:22.560 --> 00:00:23.840
+Another run tried the wrong
+
+00:00:23.840 --> 00:00:25.160
+tool, got an error,
+
+00:00:25.160 --> 00:00:26.045
+and recovered.
+
+00:00:26.160 --> 00:00:27.365
+One more model step.
+
+00:00:27.680 --> 00:00:28.960
+Four runs got the facts
+
+00:00:28.960 --> 00:00:29.605
+right.
+
+00:00:29.680 --> 00:00:31.565
+Three gave us usable JSON.
+
+00:00:31.680 --> 00:00:32.880
+Code Mode's median was
+
+00:00:32.880 --> 00:00:34.640
+faster and it used more
+
+00:00:34.640 --> 00:00:35.605
+input tokens.
+
+00:00:35.920 --> 00:00:37.120
+Play the Tool Call Race
+
+00:00:37.120 --> 00:00:38.245
+on App Composer.
+
+00:00:38.320 --> 00:00:39.445
+The two runs you pick
+
+00:00:39.600 --> 00:00:40.720
+change the story.

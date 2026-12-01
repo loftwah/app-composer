@@ -1,0 +1,18 @@
+{
+ "feature":[
+  ["The fastest","winner"],["Watch what","raw"],["JSON dot parse","parse"],["Three backticks","fences"],
+  ["I gave OpenCode","brief"],["Find the shortest","manifest"],["Then open those","fields"],
+  ["A direct tool","direct"],["The agent opens","directlist"],["Nobody asked","architect"],
+  ["In Code Mode","native"],["Here's the actual code","code"],["One call gets","branch"],["Two outer calls","counts"],["Watch the timestamps","times"],
+  ["Now swap","recoverui"],["It tried to call","wrong"],["Then it used","recover"],["That detour","steps"],
+  ["We ran each","score"],["All four got","fieldscheck"],["Code Mode's median","medians"],["And that twenty-one","winner"],
+  ["I'm keeping","replay"],["Open the Tool Call Race","cta"]
+ ],
+ "portrait":[
+  ["Twenty-one seconds","winner"],["Right answer","raw"],["JSON dot parse","parse"],["OpenCode put","fences"],
+  ["We raced","native"],["One execute call","branch"],["The next gets","code"],["Two calls outside","counts"],
+  ["Another run tried","wrong"],["and recovered","recover"],["One more model","steps"],
+  ["Four runs got","fieldscheck"],["Code Mode's median","medians"],
+  ["Play the Tool","replay"],["The two runs","cta"]
+ ]
+}

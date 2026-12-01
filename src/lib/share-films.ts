@@ -33,6 +33,7 @@ export const shareFilms = [
   { id: "creator-hub", title: "Turn a live example into your own draft", href: "/demo/examples/creator-hub#walkthrough-film", detail: "22 seconds · Creator Hub", revision: "5346a34ad08abf9ed74999ede97f62f0d290782ba1e585dc67b8bb62ecc0a00d" },
   appComposerTourFilm,
   doomEdgeFilm,
+  { id: "tool-call-race", title: "Tool Call Race", href: "/articles/one-call-many-reads#watch", detail: "95 seconds · Replay four real OpenCode runs and find out why the fastest answer failed.", revision: "f7be261310ed5ef71eb18f9cbf4f4fb9851c997db618c54f3b23f01c984ad9d1" },
 ] as const;
 
 // Reasons are suggestions, not scores. A note can disagree with its vote.

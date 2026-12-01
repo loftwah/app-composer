@@ -22,6 +22,20 @@ const { example } = Astro.props;
           <a href="#post-drafts">See social post drafts</a>
         </p>
       )}
+      {example.id === 'tool-call-race' && (
+        <section id="short-film" class="race-film" aria-labelledby="short-title">
+          <video controls playsinline preload="none" width="720" height="1280" poster="/articles/tool-call-race/portrait-poster.jpg" aria-labelledby="short-title">
+            <source src="/articles/tool-call-race/portrait.mp4" type="video/mp4" />
+            <track kind="captions" src="/articles/tool-call-race/portrait.vtt" srclang="en" label="English" />
+          </video>
+          <div>
+            <h2 id="short-title">Twenty-one seconds to a syntax error</h2>
+            <p>In this 41-second cut, a coding agent finds the right fields. Three backticks break the handoff.</p>
+            <p><a href="/articles/tool-call-race/portrait.mp4" download>Download the portrait film</a> · <a href="/articles/tool-call-race/portrait-transcript.txt">Transcript</a> · <a href="/articles/tool-call-race/portrait.vtt" download>Captions</a></p>
+            <p><a href="/articles/one-call-many-reads#watch">Watch the 95-second film</a> · <a href="/articles/tool-call-race/feature.mp4" download>Download landscape MP4</a></p>
+          </div>
+        </section>
+      )}
       <ul class="example-list example-items">
         {example.items.map((item) => (
           <li>
@@ -63,6 +77,10 @@ const { example } = Astro.props;
 <style>
   .examples { max-width: 76rem; }
   .examples h1 { margin: 0.8rem 0 0.6rem; font-size: clamp(2.4rem, 5vw, 4.5rem); }
+  .race-film { display: flex; align-items: center; flex-wrap: wrap; gap: 1.25rem 2rem; padding-block: 1.25rem; border-block: 1px solid var(--color-border); max-width: 56rem; }
+  .race-film video { display: block; width: min(100%, 15rem); height: auto; border-radius: 8px; }
+  .race-film > div { flex: 1 1 18rem; }
+  .race-film h2 { margin-block: 0 .5rem; }
   .all-examples { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.5rem; }
   .example-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
   .example-list { list-style: none; padding: 0; margin: 0; max-width: 56rem; }

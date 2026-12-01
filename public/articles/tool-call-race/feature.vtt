@@ -1,0 +1,184 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.760
+The fastest run gave me the right
+
+00:00:01.760 --> 00:00:03.845
+answer in twenty-one seconds.
+
+00:00:04.160 --> 00:00:06.080
+Watch what happens when I actually use
+
+00:00:06.080 --> 00:00:06.405
+it.
+
+00:00:06.720 --> 00:00:08.245
+JSON dot parse.
+
+00:00:08.560 --> 00:00:09.525
+Syntax error.
+
+00:00:09.760 --> 00:00:11.005
+Three backticks.
+
+00:00:11.120 --> 00:00:12.405
+That's the whole bug.
+
+00:00:12.720 --> 00:00:14.960
+I gave OpenCode a real App Composer
+
+00:00:14.960 --> 00:00:15.765
+catalogue.
+
+00:00:15.920 --> 00:00:18.160
+Find the shortest and longest role names
+
+00:00:18.160 --> 00:00:20.800
+at version one point zero point zero.
+
+00:00:20.800 --> 00:00:22.920
+Then open those two documents and give
+
+00:00:22.920 --> 00:00:25.520
+me the first and last output fields.
+
+00:00:25.520 --> 00:00:27.365
+The answer has to drop straight into
+
+00:00:27.440 --> 00:00:28.600
+another program.
+
+00:00:28.600 --> 00:00:31.200
+A direct tool call reads one page.
+
+00:00:31.200 --> 00:00:32.560
+Here's the first run.
+
+00:00:32.560 --> 00:00:34.400
+The agent opens the manifest,
+
+00:00:34.400 --> 00:00:35.840
+reads both role packs,
+
+00:00:35.840 --> 00:00:37.280
+and throws in the architect for good
+
+00:00:37.280 --> 00:00:38.080
+measure.
+
+00:00:38.080 --> 00:00:40.240
+Nobody asked for the architect.
+
+00:00:40.240 --> 00:00:41.200
+In Code Mode,
+
+00:00:41.200 --> 00:00:43.685
+OpenCode can write JavaScript that calls the
+
+00:00:43.760 --> 00:00:44.040
+same
+
+00:00:44.320 --> 00:00:44.827
+tools.
+
+00:00:44.827 --> 00:00:46.400
+Here's the actual code.
+
+00:00:46.400 --> 00:00:48.200
+One call gets the manifest.
+
+00:00:48.200 --> 00:00:50.240
+The next asks for both role packs
+
+00:00:50.240 --> 00:00:51.120
+together.
+
+00:00:51.120 --> 00:00:52.240
+Two outer calls,
+
+00:00:52.240 --> 00:00:53.680
+three page reads.
+
+00:00:53.680 --> 00:00:55.040
+Watch the timestamps.
+
+00:00:55.040 --> 00:00:57.200
+The little server still handled those reads
+
+00:00:57.200 --> 00:00:58.645
+one after the other.
+
+00:00:58.680 --> 00:01:00.320
+Now swap to the other Code Mode
+
+00:01:00.320 --> 00:01:01.000
+run.
+
+00:01:01.000 --> 00:01:02.400
+It tried to call the server by
+
+00:01:02.400 --> 00:01:03.205
+name.
+
+00:01:03.280 --> 00:01:03.840
+Error.
+
+00:01:03.840 --> 00:01:05.360
+No page came back.
+
+00:01:05.360 --> 00:01:07.040
+Then it used execute and got the
+
+00:01:07.040 --> 00:01:08.245
+same answer.
+
+00:01:08.280 --> 00:01:10.245
+That detour cost it a whole extra
+
+00:01:10.280 --> 00:01:11.280
+model step.
+
+00:01:11.280 --> 00:01:12.880
+We ran each mode twice,
+
+00:01:12.880 --> 00:01:14.245
+reversing the order.
+
+00:01:14.320 --> 00:01:16.160
+All four got the fields right.
+
+00:01:16.160 --> 00:01:18.565
+Three returned JSON you could parse.
+
+00:01:18.600 --> 00:01:20.720
+Code Mode's median was twenty-two percent
+
+00:01:20.720 --> 00:01:23.200
+faster, but it used more uncached input
+
+00:01:23.200 --> 00:01:24.080
+tokens.
+
+00:01:24.080 --> 00:01:25.765
+And that twenty-one second run with the
+
+00:01:25.800 --> 00:01:26.640
+backticks?
+
+00:01:26.640 --> 00:01:27.973
+Direct calls.
+
+00:01:27.973 --> 00:01:29.605
+I'm keeping direct calls as the
+
+00:01:30.040 --> 00:01:30.640
+baseline.
+
+00:01:30.640 --> 00:01:32.080
+Open the Tool Call Race on App
+
+00:01:32.080 --> 00:01:33.867
+Composer, switch the runs,
+
+00:01:33.867 --> 00:01:35.360
+and play the traces yourself.
