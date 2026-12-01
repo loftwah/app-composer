@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { mediaStudioShareArtwork } from '../lib/site-share-artwork.mjs';
 import TutorialQuickStart from '../components/TutorialQuickStart.astro';
-import { mediaStudioQuickStart, pippaClipExample } from '../lib/tutorial-quick-start.mjs';
+import { afterHoursTrimExample, mediaStudioQuickStart, pippaClipExample } from '../lib/tutorial-quick-start.mjs';
 const hero = '/media-studio/studio-library-20261114.jpg';
 const sound = '/media-studio/studio-sound-20261114.jpg';
 const storyboard = '/media-studio/studio-storyboard-20261114.jpg';
@@ -278,6 +278,7 @@ url.searchParams.set("s", signature);`}</code></pre>
       </video>
       <figcaption>A silent, edited browser recording of the live tool, followed by the exported clip. File selection was automated and waits were cut. <a href={pippaClipExample.published}>Original animation and credit</a>: Woodhouse artwork, GPT Image 2.6 via Fal, animated with MiniMax H3 Max Turbo. Pippa is an illustration. <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4" download>Download the demo</a>.</figcaption>
     </figure>
+    <p><a href={afterHoursTrimExample.editor}>Edit the After Hours excerpt</a> to make a fifteen-second WAV with fades. <a href="/media-studio/tutorial#audio-trim-demo">Follow the audio lesson</a>.</p>
     <h3 id="fighter-after-hours">Fighter: After Hours</h3>
     <p>We clipped Fighter gameplay and added music using Studio’s local tools, then exported this 720p film. The accompanying square study is <a href="https://media.loftwah.com/p/yFSN93LOFy1ja4j0">Before the Bell</a>, a separate artwork made in Media Studio.</p>
     <figure class="figure pippa-demo">

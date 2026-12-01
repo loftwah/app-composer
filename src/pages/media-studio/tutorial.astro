@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import TutorialQuickStart from '../../components/TutorialQuickStart.astro';
 import ShareFilmFeedback from '../../components/ShareFilmFeedback.astro';
 import ShareFilmVotes from '../../components/ShareFilmVotes.astro';
-import { mediaStudioQuickStart, pippaClipExample } from '../../lib/tutorial-quick-start.mjs';
+import { afterHoursTrimExample, mediaStudioQuickStart, pippaClipExample } from '../../lib/tutorial-quick-start.mjs';
 import { shareFilms } from '../../lib/share-films.ts';
 const hero = '/media-studio/studio-library-20261114.jpg';
 const init = '/media-studio/init-media-20261114.jpg';
@@ -556,7 +556,8 @@ opencode mcp auth media-studio</code></pre>
 
   <section id="audio-trim-demo" class="step">
     <h2>Trim a song on your device</h2>
-    <p>We opened the full 4½-minute <a href="https://fm.loftwah.com/media/refined/After%20Hours.mp3">After Hours by LoftwahFM</a>, selected fifteen seconds and added fades in the <a href="https://media.loftwah.com/tools/audio-trim">audio trim tool</a>.</p>
+    <p><a href={afterHoursTrimExample.editor}>Edit the After Hours excerpt</a> and select <strong>Load After Hours excerpt</strong>. Set the start to 4 seconds and the end to 19, add a 1-second fade in and a 2-second fade out, then make and save your WAV.</p>
+    <p>The recording uses the <a href={afterHoursTrimExample.published}>full track by LoftwahFM</a>. You can also <a href="https://media.loftwah.com/tools/audio-trim">trim your own audio</a>.</p>
     <figure class="figure">
       <video class="audio-demo-desktop" controls playsinline preload="none" poster="/media-studio/demos/after-hours-audio-trim-poster-20261115.jpg" width="1280" height="900" aria-label="Recording of trimming After Hours in Media Studio">
         <source src="/media-studio/demos/after-hours-audio-trim-20261115.mp4" type="video/mp4" />

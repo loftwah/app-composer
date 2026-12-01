@@ -53,6 +53,11 @@ export const pippaClipExample = Object.freeze({
   editor: `https://media.loftwah.com/tools/video-clip#public-video=${pippaAnimationId}`,
 });
 
+export const afterHoursTrimExample = Object.freeze({
+  editor: "https://media.loftwah.com/tools/audio-trim#example=after-hours",
+  published: "https://fm.loftwah.com/media/refined/After%20Hours.mp3",
+});
+
 export const mediaStudioQuickStart = validateQuickStart({
   title: 'Quick start',
   summary: 'Build an independent studio for saved images, video and sound, or adapt the workflow to an app you already own. Your Cloudflare resources hold the work; optional model providers charge for their own requests.',
