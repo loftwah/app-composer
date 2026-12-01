@@ -43,6 +43,18 @@ export const feedbackEvidenceUrl = z.url({ protocol: /^https$/, hostname: z.rege
     return !url.username && !url.password;
   }, "Use an HTTPS source link without credentials.");
 
+export const researchFinding = z.strictObject({
+  action: z.literal("research"),
+  requestId: z.uuid(),
+  title: z.string().trim().min(1).max(160),
+  issue: z.string().trim().max(300).regex(
+    /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/issues\/[1-9][0-9]*$/,
+  ),
+  report: feedbackEvidenceUrl.max(2048),
+  decision: z.string().trim().max(2048).optional(),
+  note,
+});
+
 export const ownerActions = {
   reply: "Add a reply",
   keep: "Keep improving",
@@ -87,7 +99,11 @@ export type FeedbackContext = {
   url: string;
   environment: string;
   build: string;
-  target: FeedbackTarget;
+  target: FeedbackTarget | {
+    type: "research";
+    report: string;
+    decision?: { id: string; revision: string };
+  };
   incident: boolean;
   annotation?: string;
 };

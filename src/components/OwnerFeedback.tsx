@@ -3,6 +3,7 @@ import {
   feedbackEndpoint, feedbackInbox, feedbackKinds, ownerActions,
   type FeedbackTarget, type FeedbackThread,
 } from "../lib/owner-feedback-contract";
+import { adminDecisions } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
 
 async function call<T>(payload?: object, query = new URLSearchParams(), signal?: AbortSignal) {
@@ -26,7 +27,8 @@ function ThreadList({ threads }: { threads: FeedbackThread[] }) {
   return <ul className="owner-feedback-list">{threads.map((thread) => (
     <li key={thread.id}>
       <a href={feedbackInbox + "?feedback=" + thread.id}>{thread.context.title}</a>
-      <span>{thread.state === "closed" ? "Satisfied" : thread.next === "owner" ? "Ready for your review" : "Open"}</span>
+      <span>{thread.context.target.type === "research" ? "Research finding" :
+        thread.state === "closed" ? "Satisfied" : thread.next === "owner" ? "Ready for your review" : "Open"}</span>
       <p>{thread.events[0].note}</p>
     </li>
   ))}</ul>;
@@ -185,6 +187,28 @@ export default function OwnerFeedback({ target, label, player, openAt }: {
   </div>;
 }
 
+function ResearchFindingForm() {
+  const { write, busy, error } = useFeedbackWrite();
+  async function save(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const thread = await write({ action: "research", ...Object.fromEntries(fields) });
+    if (thread) window.location.assign(feedbackInbox + "?feedback=" + thread.id + "#owner-feedback");
+  }
+  return <details>
+    <summary>Record a research finding</summary>
+    <form className="owner-research-form" onSubmit={(event) => void save(event)}>
+      <label>Title <input name="title" required maxLength={160} /></label>
+      <label>GitHub issue link <input name="issue" type="url" required maxLength={300} /></label>
+      <label>Report or evaluation link <input name="report" type="url" required maxLength={2048} /></label>
+      <label>Decision link (optional) <input name="decision" type="url" maxLength={2048} /></label>
+      <label>Finding and next step <textarea name="note" rows={3} required maxLength={4000} /></label>
+      <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save finding"}</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  </details>;
+}
+
 function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   const [thread, setThread] = useState(initial);
   const [note, setNote] = useState("");
@@ -193,7 +217,9 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   const { write, busy, error } = useFeedbackWrite();
   const { context, events, next, state, awaiting } = thread;
   const revision = events.at(-1)!.revision;
-  const actions: (keyof typeof ownerActions)[] = state === "open" ? ["reply", "attempt"] : ["reply"];
+  const target = context.target;
+  const actions: (keyof typeof ownerActions)[] = ["reply"];
+  if (state === "open" && target.type !== "research") actions.push("attempt");
   if (context.incident) {
     if (state === "closed") actions.push("reopen");
     else {
@@ -216,19 +242,26 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   return <>
     <h3>{context.title}</h3>
     <p>{context.project} · {context.environment}</p>
-    <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? "Satisfied" :
-      next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") : "Agent to follow up"}</strong></p>
-    <p><a href={context.url}>Open original target</a> · <code>{context.target.revision.slice(0, 12)}</code>
-      {context.target.type === "film" && <>
-        {" · "}{formatTime(context.target.startMs)}
-        {context.target.endMs !== undefined && ` to ${formatTime(context.target.endMs)}`}
-      </>}
-    </p>
+    {target.type === "research" ? <ul className="owner-research-links">
+      <li><a href={context.url}>Owning GitHub issue</a></li>
+      <li><a href={target.report}>Research evidence</a></li>
+      {target.decision && <li><a href={adminDecisions + "?id=" + target.decision.id}>Open Decision</a>
+        {" · "}<code>{target.decision.revision.slice(0, 12)}</code></li>}
+    </ul> : <>
+      <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? "Satisfied" :
+        next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") : "Agent to follow up"}</strong></p>
+      <p><a href={context.url}>Open original target</a> · <code>{target.revision.slice(0, 12)}</code>
+        {target.type === "film" && <>
+          {" · "}{formatTime(target.startMs)}
+          {target.endMs !== undefined && ` to ${formatTime(target.endMs)}`}
+        </>}
+      </p>
+    </>}
     {context.annotation && <p>Annotation · {context.annotation}</p>}
     <ol className="owner-feedback-history" aria-label="Feedback history">{events.map((entry) => (
       <li key={entry.id}>
         <strong>{entry.isOwner ? "You" : entry.actor}</strong>
-        {" · "}{ownerActions[entry.kind as keyof typeof ownerActions] ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? entry.kind}
+        {" · "}{ownerActions[entry.kind as keyof typeof ownerActions] ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? (entry.kind === "research" ? "Research finding" : entry.kind)}
         {" · "}<time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString("en-AU", { timeZone: "Australia/Melbourne" })}</time>
         <p>{entry.note}</p>
         {"evidence" in entry.context && entry.context.evidence?.map((url) => <a href={url} key={url}>{url}</a>)}
@@ -258,7 +291,8 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   const [status, setStatus] = useState("Loading owner feedback…");
   const [threads, setThreads] = useState<FeedbackThread[]>([]);
   const [thread, setThread] = useState<FeedbackThread>();
-  const [filter, setFilter] = useState<"all" | "incidents" | "review">("all");
+  const [filter, setFilter] = useState<"all" | "incidents" | "review" | "research">("all");
+  const researchOnly = filter === "research";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -266,6 +300,7 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
     setThread(undefined);
     setThreads([]);
     const params = new URLSearchParams(selected ? { thread: selected } : { query: search });
+    if (!selected && researchOnly) params.set("kind", "research");
     void call<{ thread?: FeedbackThread; threads?: FeedbackThread[] }>(undefined, params, controller.signal)
       .then((result) => {
         setStatus("");
@@ -273,14 +308,15 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
         setThreads(result.threads ?? []);
       }).catch((err: Error) => { if (!controller.signal.aborted) setStatus(err.message); });
     return () => controller.abort();
-  }, [selected, search]);
+  }, [selected, search, researchOnly]);
 
-  const visible = threads.filter((item) => filter === "all" || (filter === "incidents"
+  const visible = threads.filter((item) => filter === "all" || filter === "research" || (filter === "incidents"
     ? item.context.incident && item.state === "open" : item.next === "owner"));
 
   return <section id="owner-feedback" className="owner-feedback owner-feedback-inbox" aria-label="Owner feedback">
     <h2>Owner feedback</h2>
     {selected ? <p><a href={feedbackInbox + "#owner-feedback"}>All owner feedback</a></p> : <>
+      <ResearchFindingForm />
       <form className="owner-feedback-search" onSubmit={(event) => { event.preventDefault(); setSearch(query); }}>
         <label>Search feedback
           <input type="search" value={query} maxLength={150} onChange={(event) => setQuery(event.target.value)} />
@@ -291,11 +327,12 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
         <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
           <option value="all">All feedback</option><option value="incidents">Open incidents</option>
           <option value="review">Needs your review</option>
+          <option value="research">Research findings</option>
         </select>
       </label>
     </>}
     {status ? <p role="status">{status}</p> : thread ?
       <ThreadDetail key={thread.id} initial={thread} /> : visible.length ?
-      <ThreadList threads={visible} /> : <p>No feedback matches this view.</p>}
+      <ThreadList threads={visible} /> : <p>{researchOnly ? "No research findings match this view." : "No feedback matches this view."}</p>}
   </section>;
 }

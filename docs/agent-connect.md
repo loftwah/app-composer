@@ -315,3 +315,23 @@ token. Enable the two MCP tools in EmDash Plugins only for the intended grant.
 Both Cloudflare Access and EmDash must accept the external client. Use a
 supported client credential for the MCP route and retain administrator browser
 credentials in their existing sign-in path.
+
+## Research findings in the owner Inbox
+
+Keep the full evidence and follow-up in the owning GitHub issue and its
+linked report or evaluation. For a finding worth bringing to the owner,
+open **Inbox → Record a research finding** in signed-in EmDash. Enter the
+GitHub issue, an exact evidence permalink, and the finding with its next
+step. Include the existing Decision link when owner judgement is needed.
+The Inbox records the linked brief revision at filing time.
+
+Use the private Inbox thread link for follow-up. Search by issue link or
+choose **Research findings** in the Inbox view. Refiling the same issue
+and evidence opens the existing thread. Reply to that thread for
+clarifications, or file a new evidence permalink for a new revision.
+
+This is the signed-in intake path. The existing observer can append
+sourced findings to a thread under its own grant. Agent-initiated intake,
+scheduled review and email delivery are tracked in
+[#117](https://github.com/loftwah/app-composer/issues/117) and
+[#1498](https://github.com/loftwah/app-composer/issues/1498).
