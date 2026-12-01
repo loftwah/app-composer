@@ -66,10 +66,8 @@ function Timeline({
   const [width, setWidth] = useState(700);
   useEffect(() => {
     if (!figure.current) return;
-    const observer = new ResizeObserver((entries) =>
-      setWidth(
-        Math.max(220, Math.min(700, Math.floor(entries[0].contentRect.width))),
-      ),
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(Math.max(220, Math.floor(entry.contentRect.width))),
     );
     observer.observe(figure.current);
     return () => observer.disconnect();
@@ -77,7 +75,11 @@ function Timeline({
   const index = Math.min(day, metric.daily.length - 1),
     point = metric.daily[index];
   const maximum = Math.max(1, ...metric.daily.map((value) => value.value ?? 0));
-  const step = (width - 80) / metric.daily.length;
+  const plotStart = 52;
+  const plotEnd = width - 20;
+  const step = (plotEnd - plotStart) / metric.daily.length;
+  const inset = Math.min(4, step / 4);
+  const markWidth = step - inset * 2;
   const retained = metric.key === "retained_snapshots";
   const state = dayStateText(
     point,
@@ -103,8 +105,8 @@ function Timeline({
         role="img"
         aria-label={`${metric.label}: ${quantity(metric.value)}. Selected ${point.date}: ${quantity(point.value)}. Daily values are available in the table below.`}
       >
-        <line className="co-axis" x1="52" y1="210" x2={width - 20} y2="210" />
-        <line className="co-grid" x1="52" y1="34" x2={width - 20} y2="34" />
+        <line className="co-axis" x1={plotStart} y1="210" x2={plotEnd} y2="210" />
+        <line className="co-grid" x1={plotStart} y1="34" x2={plotEnd} y2="34" />
         <text className="co-axis-label" x="42" y="39" textAnchor="end">
           {new Intl.NumberFormat("en-AU", {
             notation: "compact",
@@ -116,6 +118,8 @@ function Timeline({
         </text>
         {metric.daily.map((value, i) => {
           const selectedColumn = i === index;
+          const columnStart = plotStart + i * step;
+          const markStart = columnStart + inset;
           return (
             <g
               key={value.date}
@@ -131,29 +135,29 @@ function Timeline({
             >
               <rect
                 className="co-day-hit"
-                x={52 + i * step}
+                x={columnStart}
                 y="24"
-                width={Math.max(2, step)}
+                width={step}
                 height="196"
               />
               {value.value === null ? (
                 <path
                   className="co-gap"
-                  d={`M${58 + i * step} 200l${Math.max(3, step - 9)} -7`}
+                  d={`M${markStart} 200l${markWidth} -7`}
                 />
               ) : value.value === 0 ? (
                 <circle
                   className="co-zero"
-                  cx={56 + i * step + step / 2}
+                  cx={columnStart + step / 2}
                   cy="210"
-                  r="2.5"
+                  r={Math.min(2.5, markWidth / 2)}
                 />
               ) : (
                 <rect
                   className="co-bar"
-                  x={56 + i * step}
+                  x={markStart}
                   y={210 - (value.value / maximum) * 176}
-                  width={Math.max(3, step - 7)}
+                  width={markWidth}
                   height={(value.value / maximum) * 176}
                   rx="2"
                 />
@@ -162,8 +166,8 @@ function Timeline({
                 (isToday && value.date === windowEnd)) && (
                 <line
                   className="co-partial"
-                  x1={58 + i * step}
-                  x2={58 + i * step + Math.max(3, step - 9)}
+                  x1={markStart}
+                  x2={markStart + markWidth}
                   y1={
                     value.value === null
                       ? 222
