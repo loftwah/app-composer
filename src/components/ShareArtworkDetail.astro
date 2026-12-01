@@ -21,6 +21,8 @@ const signInAt = (id: string) => '/_emdash/admin/login?' + new URLSearchParams({
 });
 const feedbackSignIn = signInAt('artwork-feedback');
 const canonical = publicPageCanonical(path).href;
+const previewInspector = new URL("https://share.loftwah.com/");
+previewInspector.hash = "preview?" + new URLSearchParams({ page: canonical, image: artwork.previewUrl });
 const [revision, shareUrl] = await Promise.all([
   artworkRevision(artwork),
   currentShareURL(canonical, artwork.title.includes('App Composer') ? artwork.title : `${artwork.title} · App Composer`, artwork.alt, artwork.previewUrl),
@@ -131,6 +133,9 @@ const packageData = JSON.stringify({
       <button class="secondary" type="button" data-gallery-native={shareUrl} hidden><Share2 size={16} aria-hidden="true" /> Share link</button>
       <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
       <button class="secondary" type="button" data-gallery-copy-post hidden><Copy size={16} aria-hidden="true" /> Copy post text</button>
+      <a class="button secondary" href={previewInspector.href} target="_blank" rel="noreferrer">
+        Inspect link preview <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
     </div>
     <p role="status" data-gallery-copy-status></p>
     <p role="status" data-gallery-package-status></p>
