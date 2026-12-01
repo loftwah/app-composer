@@ -1,20 +1,42 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { hash } from '../agent-search/web.mjs';
+import { inspectWindow, maxBoundary, originalBoundary, prefixLength } from '../../src/lib/code-mode/label-window.ts';
 import { expected, prompt } from './six-packs.mjs';
 
 const receipt = JSON.parse(await readFile(process.argv[2] ?? new URL('six-pack-pilot.json', import.meta.url)));
 const corpus = new URL('../../public/roles/v1/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', corpus)));
+const windows = JSON.parse(await readFile(new URL('six-pack-windows.json', import.meta.url)));
 const source = [];
+const completeAt = new Map();
 for (const id of manifest.packs.map(pack => pack.id).sort()) {
   const markdown = await readFile(new URL(id + '.md', corpus), 'utf8');
   const section = markdown.split(/^## Output\s*$/m)[1].split(/^## /m)[0];
   const labels = [...section.matchAll(/^- \*\*([^\n]*?):\*\*/gm)].map(match => match[1]);
   assert.ok(labels.length >= 2);
+  // The reader's URL prefix precedes the entire window in every frozen document.
+  const readerText = `Public page http://127.0.0.1:12345/roles/v1/${id}.md · text/markdown\n${markdown.slice(0, 19_000)}`;
+  const start = readerText.indexOf('Output');
+  const window = windows.find(pack => pack.id === id).text;
+  assert.equal(window, readerText.slice(start - prefixLength, start + maxBoundary));
+  assert.ok(window.includes('\n## Stop and escalate'));
+  const lastMarker = '**' + labels.at(-1) + ':**';
+  const sectionStart = markdown.indexOf('## Output');
+  completeAt.set(id, markdown.indexOf(lastMarker, sectionStart) + lastMarker.length - markdown.indexOf('Output'));
   source.push({ id, first: labels[0], last: labels.at(-1) });
 }
 assert.deepEqual(source, expected);
+for (let boundary = 350; boundary <= maxBoundary; boundary++) {
+  const result = inspectWindow(windows, boundary);
+  for (const row of result.rows) assert.equal(row.complete, boundary >= completeAt.get(row.id));
+}
+const initial = inspectWindow(windows, originalBoundary);
+assert.deepEqual(initial.rows.map(({id, first, last}) => ({id, first, last})), expected);
+assert.equal(initial.bytes, 3606);
+assert.equal(Buffer.byteLength(JSON.stringify(expected)), 340);
+assert.deepEqual(initial.rows.filter(row => !row.complete).map(row => row.id), ['architect', 'programmer']);
+console.log('Complete final label boundaries in UTF-16 code units:', Object.fromEntries(completeAt));
 assert.deepEqual(source, receipt.expected);
 assert.equal(receipt.prompt, prompt);
 assert.equal(receipt.promptSha256, hash(prompt));
