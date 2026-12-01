@@ -8,7 +8,7 @@ coverCaption: "The first native Code Mode run read the manifest, then opened bot
 published: "2026-12-01"
 readerStart:
   overview:
-    summary: "Four agents found the right answer. One fetched a spare document. Another lost a turn trying to call a tool that didn’t exist."
+    summary: "Four runs found the right fields. The fastest added formatting that made its answer unusable by a plain JSON parser."
     label: "Replay the four attempts"
     href: "/benchmarks/tool-call-race"
   developer:
@@ -19,7 +19,7 @@ readerStart:
     Inspect the public Code Mode experiment at https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode. Use the recorded pilot.json first. For each attempt, count the outer tool calls, actual catalogue reads and emitted model steps. Check the answer against the role pack documents and explain one difference between the two native attempts. Reading the receipts needs no model account or paid call.
 ---
 
-The fastest run in this experiment used ordinary tool calls. So did the slowest.
+The fastest run finished in 20.95 seconds. Then its answer failed the next line of code: `JSON.parse(answer)`.
 
 We gave OpenCode a small job from App Composer. Our public catalogue contains instructions for roles including QA and programmer. Each document says what to hand back at the end of a job. Find the shortest and longest role IDs at version 1.0.0, open those documents and report the first and last field under **Output**. The manifest tells the agent which documents it needs. [Open the catalogue](https://composer.loftwah.com/roles/v1/manifest.json).
 
@@ -47,6 +47,8 @@ One call appeared in the outer trace. The catalogue server recorded two reads. T
 | 2 | Native Code Mode | 22.74 s | 2 | 3 | 3 |
 | 3 | Native Code Mode | 32.37 s | 3 | 3 | 4 |
 | 4 | Direct | 20.95 s | 3 | 3 | 3 |
+
+The prompt asked for a bare JSON array. In the fourth run, the model wrapped the right answer in a Markdown code fence. A person could read it; a program expecting JSON had to strip the fence first. In a separate raw-output check, three of the four answers parsed directly.
 
 The first direct run also opened the architect pack. It still returned the correct two answers. In the second native run, the model tried to call the namespace itself. That attempt returned an error and read zero documents. It recovered through two calls to `execute`. This is the run to watch if you want to understand why the outer call count alone tells you so little. [Run receipts](https://github.com/loftwah/app-composer/blob/main/benchmarks/code-mode/pilot.json).
 
