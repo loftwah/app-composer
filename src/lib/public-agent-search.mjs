@@ -20,6 +20,12 @@ const sites = new Map([
     ['Publish a website with Workers Builds', '/init/website#workers-builds',
       'astro markdown site website starter first app github private repository cloudflare worker workers branch preview publish deploy verify hosted commit build json source exact',
       'Draft an Astro and Markdown site, then prepare a Workers Builds request for your chosen private GitHub repository, Cloudflare account and production branch. Branch previews start off. On the published site, compare /build.json with the Git commit shown by Cloudflare.'],
+    ['Rehearse Astro starter recovery', '/benchmarks#astro-starter-rehearsal',
+      'astro markdown starter rehearsal rehearse recovery recover local wrangler worker website build failed failure restore git revision source benchmark',
+      'Download a fictional website brief and replay the local Wrangler rehearsal. Two Workers retained their own source and responses during a failed build. Hosted previews and rollback have a separate pilot.'],
+    ['Keep a byte-for-byte Workers AI original', '/articles/workers-ai-to-original',
+      'workers ai cloudflare ai gateway oyster fungi prints image illustration poster jpeg original generated generate verification verify export sha256 checksum compare local',
+      'Follow a real image routed through Workers AI, AI Gateway and Oyster. A later library read and the exported JPEG produced the same SHA-256 checksum. The guide shows the hosted creation and scoped read-only export steps.'],
     ['Read and recover a PDF in Paperwork', '/paperwork', 'pdf form paperwork fill edit document sign signature browser local offline recover',
       'Paperwork supports browser-local PDF form filling and visual signatures. The product guide links to the hosted editor and the portable recipe.'],
     ['Create and review media', '/media-studio', 'studio image video film audio media work published gallery tools creative local',
@@ -52,8 +58,8 @@ const aliases = new Map(Object.entries({
   building: 'build', deployment: 'deploy', deploying: 'deploy',
   setting: 'setup', agents: 'agent', composer: 'compose', composing: 'compose',
   applications: 'application', apps: 'app', capabilities: 'capability',
-  macbook: 'mac', signing: 'sign',
-  images: 'image', exporting: 'export', generating: 'generate',
+  macbook: 'mac', signing: 'sign', forms: 'form',
+  images: 'image', exporting: 'export', generated: 'generate', generating: 'generate',
 }));
 function tokens(value) {
   return [...new Set((value.toLowerCase().match(/[a-z0-9]+/g) ?? [])
