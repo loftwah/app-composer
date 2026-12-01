@@ -3,14 +3,31 @@ import { ArrowUpRight } from '@lucide/astro';
 import ShareSections from './ShareSections.astro';
 import ShareFilmVotes from './ShareFilmVotes.astro';
 import ShareFilmFeedback from './ShareFilmFeedback.astro';
+import { appComposerTourMedia } from '../lib/app-composer-tour.mjs';
 import { doomEdge } from "../lib/doom-edge.mjs";
-import { doomEdgeFilm, shareFilms, studioFilmPath } from '../lib/share-films.ts';
+import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
 const [socialKit, studioTeaser, workshop] = shareFilms;
 const workshopWatch = '/brand/campaign/take-it-with-you-20261118';
 const teaserWatch = '/media-studio/watch/media-studio-teaser-recut';
 const films = [
+  {
+    feedback: appComposerTourFilm,
+    id: appComposerTourFilm.id,
+    title: appComposerTourFilm.title,
+    detail: appComposerTourFilm.detail,
+    credit: 'Music by Loftwah · Joystick Symphony',
+    src: appComposerTourMedia.film.url,
+    poster: appComposerTourMedia.poster.url,
+    captions: appComposerTourMedia.captions.url,
+    transcript: appComposerTourMedia.transcript.url,
+    caseStudy: appComposerTourFilm.href,
+    caseStudyLabel: 'Tour, trailer and source links',
+    width: 1920,
+    height: 1080,
+    portrait: false,
+  },
   {
     feedback: doomEdgeFilm,
     id: doomEdgeFilm.id,
@@ -21,6 +38,7 @@ const films = [
     captions: doomEdge.captions,
     transcript: doomEdge.transcript,
     caseStudy: doomEdge.path,
+    caseStudyLabel: 'Experiment and bench results',
     width: 1920,
     height: 1080,
     portrait: false,
@@ -79,7 +97,7 @@ const films = [
 
   <ul class="film-list" role="list">
     {films.map((film) => (
-      <li class:list={['film', film.id === workshop.id && 'film-feature']} id={film.id}>
+      <li class:list={['film', film.id === appComposerTourFilm.id && 'film-feature']} id={film.id}>
         <video controls playsinline preload="none" poster={film.poster} width={film.width} height={film.height}
           class:list={['film-player', film.portrait && 'film-player-portrait']} aria-labelledby={`${film.id}-title`}>
           <source src={film.src} type="video/mp4" />
@@ -93,7 +111,7 @@ const films = [
           <nav class="film-actions" aria-label={`${film.title} files`}>
             <a href={film.src} download>Download film</a>
             {film.transcript && <a href={film.transcript}>Transcript</a>}
-            {film.caseStudy && <a href={film.caseStudy}>Experiment and bench results</a>}
+            {film.caseStudy && <a href={film.caseStudy}>{film.caseStudyLabel}</a>}
           </nav>
           <ShareFilmVotes film={film.feedback} signIn={'/_emdash/admin/login?redirect=' + encodeURIComponent('/share?view=films#' + film.id)} />
         </div>

@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import { appComposerTour as tour, appComposerTourMedia as media } from '../../lib/app-composer-tour.mjs';
+import { publicPageCanonical } from '../../lib/public-pages.mjs';
+
+const canonical = publicPageCanonical(tour.path);
+const videoMetadata = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: tour.title,
+  description: tour.description,
+  thumbnailUrl: new URL(media.poster.url, canonical).href,
+  contentUrl: new URL(media.film.url, canonical).href,
+  url: canonical.href,
+  uploadDate: '2026-12-01',
+  duration: `PT${tour.durationSeconds}S`,
+  inLanguage: 'en',
+};
+---
+
+<Base title={tour.title} description={tour.description} canonical={canonical.href}
+  shareImage={media.artwork.url} shareAlt={tour.artworkAlt} shareType="image/jpeg" ogType="article">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(videoMetadata)} />
+  <article class="tour">
+    <header>
+      <a class="back" href="/share?view=films">All films</a>
+      <h1 id="tour-title">{tour.title}</h1>
+      <p>Bring an idea and the agent you already use. See how App Composer connects the tools you need to make it, run it and keep improving it.</p>
+    </header>
+
+    <video controls playsinline preload="none" poster={media.poster.url} width="1920" height="1080" aria-labelledby="tour-title">
+      <source src={media.film.url} type="video/mp4" />
+      <track kind="captions" src={media.captions.url} srclang="en" label="English captions" default />
+      <a href={media.film.url} download>Download the platform tour</a>
+    </video>
+
+    <nav class="files" aria-label="Platform tour downloads">
+      <a href={media.film.url} download>Download film</a>
+      <a href={media.captioned.url} download>Captioned film</a>
+      <a href={media.transcript.url}>Transcript</a>
+      <a href={media.captions.url} download>VTT captions</a>
+      <a href={media.subtitles.url} download>SRT captions</a>
+    </nav>
+    <p class="music">Music by Loftwah · <a href="https://fm.loftwah.com/album/cartridge-funk">“Joystick Symphony” from <em>Cartridge Funk</em></a></p>
+
+    <section aria-labelledby="share-tour">
+      <h2 id="share-tour">Share the tour</h2>
+      <nav class="files" aria-label="Short cuts and artwork">
+        <a href={media.trailer.url}>30-second trailer</a>
+        <a href={media.short.url}>15-second social cut</a>
+        <a href={media.artwork.url} download>Share artwork</a>
+        <a href={media.poster.url} download>Landscape thumbnail</a>
+      </nav>
+    </section>
+
+    <section aria-labelledby="explore-work">
+      <h2 id="explore-work">Explore the work</h2>
+      <p>Open the projects and inspect how they were built. The roadmap sets out the next milestones, and the release record links to what has been verified.</p>
+      <nav class="files" aria-label="Projects and development records">
+        <a href="/projects">Projects</a>
+        <a href="/architecture">Architecture</a>
+        <a href="https://github.com/loftwah/app-composer/issues">GitHub issues</a>
+        <a href="https://github.com/loftwah/app-composer/blob/main/docs/roadmap.md">Roadmap</a>
+        <a href="/release">Release evidence</a>
+      </nav>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .tour {
+    width: min(100%, 72rem);
+    margin-inline: auto;
+    padding-block: .4rem 3rem;
+  }
+  .tour header { margin-block-end: clamp(1rem, 3vw, 2rem); }
+  .back, .files a {
+    align-items: center;
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    font-weight: 650;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5.9vw, 4.75rem);
+    letter-spacing: -.04em;
+    line-height: 1;
+    margin: .35rem 0 .55rem;
+    max-width: none;
+    text-wrap: balance;
+  }
+  p { max-width: 68ch; margin: 0; }
+  video {
+    aspect-ratio: 16 / 9;
+    background: var(--color-on-action);
+    border-radius: 6px;
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+  .files { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+  video + .files { margin-block-start: .55rem; }
+  .music { color: var(--color-muted); font-size: .9rem; margin-block-start: .45rem; }
+  section { border-block-start: 1px solid var(--color-border); margin-block-start: 1.5rem; padding-block-start: 1.2rem; }
+  h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 .25rem; }
+</style>

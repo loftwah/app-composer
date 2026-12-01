@@ -1,8 +1,17 @@
 import { z } from "zod";
+import { appComposerTour } from "./app-composer-tour.mjs";
 import { doomEdge } from "./doom-edge.mjs";
 import { readBoundedJson } from "./share-catalogue-asset.ts";
 
 export const studioFilmPath = "/media-studio/watch/studio-social-kit";
+
+export const appComposerTourFilm = {
+  id: "app-composer-tour",
+  title: appComposerTour.title,
+  href: appComposerTour.path,
+  detail: "Three minutes · App Composer, the ecosystem and what we’re building next.",
+  revision: appComposerTour.revision,
+} as const;
 
 export const doomEdgeFilm = {
   id: "doom-edge",
@@ -22,6 +31,7 @@ export const shareFilms = [
   { id: "paper-light", title: "Paper & Light", href: "https://media.loftwah.com/p/Na9FNUB_VhzZ7zA9", detail: "A finished film assembled in Media Studio", revision: "f2658e4afa20463a88dd346cff7b8c19dcf94f37c675a7651ce76a421c68cc67" },
   { id: "setup-to-software", title: "From setup to software", href: "https://woodhouse.loftwah.com/share/app-composer/app-composer-20261014.mp4", detail: "15 seconds · App Composer product film", revision: "d7a8d4325ea7be6bfb847e94b2eb3323922e6463635e1f5555ea87dc79be4e0e" },
   { id: "creator-hub", title: "Turn a live example into your own draft", href: "/demo/examples/creator-hub#walkthrough-film", detail: "22 seconds · Creator Hub", revision: "5346a34ad08abf9ed74999ede97f62f0d290782ba1e585dc67b8bb62ecc0a00d" },
+  appComposerTourFilm,
   doomEdgeFilm,
 ] as const;
 
