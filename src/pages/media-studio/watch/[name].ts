@@ -13,6 +13,8 @@ const files: Record<string, { type: string; key: string }> = {
   ...Object.fromEntries([...Object.values(appComposerTourMedia), ...appComposerTourHistoricalMedia].map(
     ({ publicName, type, key }) => [publicName, { type, key }],
   )),
+  "tool-call-race-feature-f7be2613.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/feature-f7be2613.mp4" },
+  "tool-call-race-portrait-874c588d.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/portrait-874c588d.mp4" },
   "depot-built-for-the-way-we-build-now-20261129.mp4": {
     type: "video/mp4",
     key: "articles/depot-agent-feedback-loop/20261129/depot-1080p25-v1.mp4",

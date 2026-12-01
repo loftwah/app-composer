@@ -27,7 +27,7 @@ The two answers were **QA:** Verdict → Release blocker, and **programmer:** Re
 
 <figure id="watch">
   <video controls playsinline preload="none" width="1280" height="720" poster="/articles/tool-call-race/feature-poster.jpg" aria-label="Tool Call Race, the first four runs">
-    <source src="/articles/tool-call-race/feature.mp4" type="video/mp4">
+    <source src="/media-studio/watch/tool-call-race-feature-f7be2613.mp4" type="video/mp4">
     <track kind="captions" src="/articles/tool-call-race/feature.vtt" srclang="en" label="English">
     <a href="/articles/tool-call-race/feature.mp4">Open the film</a>
   </video>
