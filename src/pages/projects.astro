@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { researchProjects } from '../lib/project-family.mjs';
 import { projectFamily, recordedDay } from '../lib/project-family.mjs';
 import { reviewLabel } from '../lib/date-label.mjs';
 import { ArrowRight } from '@lucide/astro';
@@ -84,6 +85,21 @@ const day = (value: string | null | undefined) => {
    </div>
   </div>
  </section>
+
+ {researchProjects.map((project) => (
+ <section class="family-feature" aria-labelledby={project.id + "-project"}>
+  <div>
+   <h2 id={project.id + "-project"}>{project.title}</h2>
+  </div>
+  <div>
+   <p>{project.description}</p>
+   <div class="family-actions">
+    <a href={project.path}>Open the research project <ArrowRight size={16} aria-hidden="true"/></a>
+    <a href={project.article}>Read the field note <ArrowRight size={16} aria-hidden="true"/></a>
+   </div>
+  </div>
+ </section>
+ ))}
 
  {groups.filter(group => group.projects.length > 0).map(group => (
   <section class="tier-group" id={`tier-${group.id}`} aria-labelledby={`tier-${group.id}-heading`}>

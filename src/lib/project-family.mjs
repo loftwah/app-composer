@@ -4,6 +4,10 @@
 // live URL, so the recorded status is the status the reader sees.
 import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json" with { type: "json" };
 
+import { tinnitusLab } from "./tinnitus-lab.mjs";
+
+export const researchProjects = Object.freeze([tinnitusLab]);
+
 export const inventoryPath = "docs/portfolio/woodhouse-inventory-20261116.json";
 
 // Strongest integration first. An empty tier stays visible instead of being

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Tinnitus Lab public workbench data path</title>
+  <desc id="desc">Composer serves fictional examples and source links. The browser holds selections in memory and downloads an example text file directly. Health records, audio, and inference are absent.</desc>
+  <rect width="1200" height="520" fill="#112c25"/>
+  <g font-family="system-ui, sans-serif" fill="#f8f4e5">
+    <text x="64" y="110" font-size="47" font-weight="700">Where the example goes</text>
+    <text x="64" y="155" font-size="24" fill="#c3ddaf">Tinnitus Lab · Public workbench</text>
+    <g fill="none" stroke="#779d84"><rect x="64" y="204" width="296" height="166"/><rect x="452" y="204" width="296" height="166"/><rect x="840" y="204" width="296" height="166"/></g>
+    <path d="M379 285h55m-15-10 15 10-15 10M767 285h55m-15-10 15 10-15 10" stroke="#ffad80" stroke-width="3" fill="none"/>
+    <g font-size="26" font-weight="700"><text x="86" y="257">App Composer</text><text x="474" y="257">Your browser tab</text><text x="862" y="257">Your download</text></g>
+    <g font-size="22" fill="#c3ddaf"><text x="86" y="306">Fictional examples</text><text x="86" y="339">and evidence links</text><text x="474" y="306">Fixed choices stay</text><text x="474" y="339">in browser memory</text><text x="862" y="306">A fictional note</text><text x="862" y="339">as a text file</text></g>
+    <text x="64" y="442" font-size="22" fill="#ffad80">Zero audio output. Zero health uploads. Zero model calls.</text>
+  </g>
+</svg>
