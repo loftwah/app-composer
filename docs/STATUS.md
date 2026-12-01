@@ -13,7 +13,9 @@ Direct engine Wasm and Chrome-local Unkernel are separately recorded controls.
 The private console verified cookie authorization, same-session reconnect and
 release on Worker `a1aa8611-9219-465e-bc78-b337e1a96ebc`. Film, raw capture,
 caption tracks, benchmark receipt and reproduction recipe are linked from
-the public article. [Issue #1509](https://github.com/loftwah/app-composer/issues/1509).
+the public article. The narrated revision uses the Loftwah voice with
+Eleven v4, shows the 4:3 original-shareware comparison and adds a local
+quickstart and the related Lambda, Cloudflare and HermitOS experiments. [Issue #1509](https://github.com/loftwah/app-composer/issues/1509).
 
 ## Contextual owner feedback · 28 November 2026 AEDT
 
