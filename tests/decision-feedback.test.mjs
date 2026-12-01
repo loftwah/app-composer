@@ -34,6 +34,7 @@ const { getDecision, listDecisions, recordDecision } =
   await import("../src/lib/portfolio-decisions.ts");
 const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
+const { reviewDecision } = await import("../src/lib/decision-review.ts");
 hooks.deregister();
 
 const owner = "fictional-owner";
@@ -268,4 +269,16 @@ test("malformed media produce validation errors without throwing", () => {
       false,
     );
   }
+});
+
+test("a new authored brief stays visible without an invented priority", async () => {
+  const brief = { id: "brief-8c0ed000-a6d0-4ff7-bb46-3d53ecd23c91" };
+  const review = await reviewDecision(brief, null);
+  assert.equal(review.readiness, "unassessed");
+  assert.equal(review.nextActor, "owner");
+  assert.equal(review.priority, undefined);
+  const unclear = await reviewDecision(brief, { kind: "unclear", reason: "Read the reply." });
+  assert.equal(unclear.readiness, "needs-evidence");
+  assert.equal(unclear.nextActor, "agent");
+  assert.equal((await reviewDecision({ id: "generic-earlier-question" }, null)).readiness, "needs-evidence");
 });

@@ -292,6 +292,12 @@ export async function reviewDecision(
       reason: priority.rationale,
       priority: scorePriority(priority),
     };
+  if (/^brief-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(decision.id))
+    return {
+      readiness: "unassessed",
+      nextActor: "owner",
+      reason: "This new brief has its own sources and options. A mission-priority assessment is pending.",
+    };
   // Interviews, artwork and policy prompts remain available on their own screens.
   return {
     readiness: "needs-evidence",

@@ -256,6 +256,7 @@ export type DecisionResponse = {
 
 export type DecisionReadiness =
   | "ready"
+  | "unassessed"
   | "needs-evidence"
   | "needs-reframing"
   | "already-answered"

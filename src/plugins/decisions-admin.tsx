@@ -168,6 +168,7 @@ function DesignComparison({ decision }: { decision: Decision }) {
 
 const readinessLabels = {
   ready: "Ready for your decision",
+  unassessed: "Unranked brief",
   "needs-evidence": "Needs evidence",
   "needs-reframing": "Needs reframing",
   "already-answered": "Direction available",
@@ -191,6 +192,7 @@ function QuestionIndex({
   onGo: (id: string) => void;
 }) {
   const ready = decisions.filter((entry) => entry.readiness === "ready");
+  const unassessed = decisions.filter((entry) => entry.readiness === "unassessed");
   const agent = decisions.filter((entry) => entry.nextActor === "agent");
   const deferred = decisions.filter((entry) => entry.readiness === "deferred");
   const earlier = decisions.filter((entry) => entry.readiness === "superseded");
@@ -239,11 +241,17 @@ function QuestionIndex({
           <h3>Ready for your decision</h3>
           {list(ready)}
         </>
-      ) : (
+      ) : unassessed.length ? null : (
         <p>
           No questions are ready for your decision. Agent work and saved
           responses are below.
         </p>
+      )}
+      {unassessed.length > 0 && (
+        <>
+          <h3>New briefs</h3>
+          {list(unassessed)}
+        </>
       )}
       {[
         { label: "Agent follow-up", entries: agent },
