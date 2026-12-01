@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
+import { appComposerTourMedia } from "../../../lib/app-composer-tour.mjs";
 
 type StoredObject = {
   body: ReadableStream | null;
@@ -10,6 +11,9 @@ type StoredObject = {
 type Bucket = { get(key: string, options?: { range?: { offset: number; length: number } }): Promise<StoredObject | null>; head(key: string): Promise<{ size: number } | null> };
 
 const files: Record<string, { type: string; key: string }> = {
+  ...Object.fromEntries(Object.values(appComposerTourMedia).map(
+    ({ publicName, type, key }) => [publicName, { type, key }],
+  )),
   "depot-built-for-the-way-we-build-now-20261129.mp4": {
     type: "video/mp4",
     key: "articles/depot-agent-feedback-loop/20261129/depot-1080p25-v1.mp4",
