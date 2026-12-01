@@ -131,16 +131,20 @@ export function brandPreviewPath(screen: BrandPreviewScreen, revision: number) {
 
 export const brandReturnVersion = "composer.admin-brand-return/1";
 const brandSettings = adminBrandConfig.shape;
+export const brandAppearanceReturnBase = z.strictObject({
+  target: brandTarget,
+  origin: z.url(),
+  build: brandBuildRevision,
+  revision: z.number().int().positive(),
+  screen: brandPreviewScreen,
+  viewport: z.enum(["Desktop", "Phone"]),
+});
+export type BrandAppearanceReturnBase = z.infer<
+  typeof brandAppearanceReturnBase
+>;
 export const brandAppearanceReturn = z.strictObject({
   schema: z.literal(brandReturnVersion),
-  base: z.strictObject({
-    target: brandTarget,
-    origin: z.url(),
-    build: brandBuildRevision,
-    revision: z.number().int().positive(),
-    screen: brandPreviewScreen,
-    viewport: z.enum(["Desktop", "Phone"]),
-  }),
+  base: brandAppearanceReturnBase,
   changes: z.strictObject({
     siteName: brandSettings.siteName.optional(),
     footerLabel: brandSettings.footerLabel.optional(),
@@ -156,6 +160,7 @@ export function stageBrandAppearanceReturn(
   saved: BrandSnapshot,
   build: string,
   origin: string,
+  lastRequest: unknown,
 ) {
   const { base, changes } = brandAppearanceReturn.parse(input);
   if (
@@ -169,6 +174,14 @@ export function stageBrandAppearanceReturn(
   if (base.build !== build || base.revision !== saved.revision)
     throw new Error(
       "The original preview changed. Review the current draft before requesting another change.",
+    );
+  const recorded = brandAppearanceReturnBase.safeParse(lastRequest);
+  if (
+    !recorded.success ||
+    JSON.stringify(recorded.data) !== JSON.stringify(base)
+  )
+    throw new Error(
+      "This return does not match the latest request from this browser. Copy a new request for this screen and size.",
     );
   const candidate = adminBrandConfig.parse({ ...saved.draft, ...changes });
   const differences = compareAdminBrand(saved.draft, candidate);

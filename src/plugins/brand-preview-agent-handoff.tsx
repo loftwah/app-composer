@@ -7,9 +7,62 @@ import {
   brandPreviewScreens,
   brandPreviewSizes,
   brandReturnVersion,
+  type BrandAppearanceReturnBase,
   type BrandPreviewScreen,
   type BrandSnapshot,
 } from "../lib/admin-brand-contract";
+
+const savedRequestKey = "composer:brand-preview-return:1";
+export function rememberedBrandPreviewRequest(): unknown {
+  try {
+    return JSON.parse(window.localStorage.getItem(savedRequestKey) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export async function readExactBrandPreview(
+  snapshot: BrandSnapshot,
+  screen: BrandPreviewScreen,
+  build: string,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams({
+    action: "preview-handoff",
+    screen,
+    revision: String(snapshot.revision),
+    build,
+  });
+  const response = await apiFetch(
+    "/_emdash/api/plugins/composer-stacks/brandRead?" + query,
+    { cache: "no-store", signal },
+  );
+  const value = await parseApiResponse<unknown>(
+    response,
+    "The saved preview could not be checked.",
+  );
+  if (
+    value &&
+    typeof value === "object" &&
+    "message" in value &&
+    typeof value.message === "string"
+  )
+    throw new Error(value.message);
+  const exact = brandPreviewHandoff.parse(value);
+  const path = brandPreviewPath(screen, snapshot.revision);
+  if (
+    exact.revision !== snapshot.revision ||
+    exact.build !== build ||
+    exact.screen !== screen ||
+    exact.preview !== new URL(path, window.location.origin).href ||
+    exact.target.account !== snapshot.target.account ||
+    exact.target.environment !== snapshot.target.environment
+  )
+    throw new Error(
+      "The preview no longer matches this request. Reload and review it before continuing.",
+    );
+  return exact;
+}
 
 export function BrandPreviewAgentHandoff({
   snapshot,
@@ -60,46 +113,40 @@ export function BrandPreviewAgentHandoff({
     setBusy(true);
     onCopyingChange(true);
     try {
-      const query = new URLSearchParams({
-        action: "preview-handoff",
+      const exact = await readExactBrandPreview(
+        snapshot,
         screen,
-        revision: String(snapshot.revision),
         build,
-      });
-      const response = await apiFetch(
-        "/_emdash/api/plugins/composer-stacks/brandRead?" + query,
-        { cache: "no-store", signal: controller.signal },
+        controller.signal,
       );
-      const value = await parseApiResponse<unknown>(
-        response,
-        "The saved preview could not be checked.",
-      );
-      if (
-        value &&
-        typeof value === "object" &&
-        "message" in value &&
-        typeof value.message === "string"
-      )
-        throw new Error(value.message);
-      const exact = brandPreviewHandoff.parse(value);
-      const path = brandPreviewPath(screen, snapshot.revision);
-      if (
-        exact.revision !== snapshot.revision ||
-        exact.build !== build ||
-        exact.screen !== screen ||
-        exact.preview !== new URL(path, window.location.origin).href ||
-        exact.target.account !== snapshot.target.account ||
-        exact.target.environment !== snapshot.target.environment
-      )
-        throw new Error(
-          "The preview no longer matches this request. Reload and review it before copying.",
-        );
       if (controller.signal.aborted) return;
+      const base: BrandAppearanceReturnBase = {
+        target: exact.target,
+        origin: window.location.origin,
+        build: exact.build,
+        revision: exact.revision,
+        screen: exact.screen,
+        viewport,
+      };
+      let returnAvailable = false;
+      try {
+        window.localStorage.setItem(savedRequestKey, JSON.stringify(base));
+        returnAvailable = true;
+      } catch {
+        // The usual copied request still works when browser storage is denied.
+      }
+      const storageMessage = returnAvailable
+        ? ""
+        : " This browser could not remember the request for importing a return.";
       const text = [
         "# Brand Studio preview change",
         "Review this request in the existing authorised App Composer project. Confirm the same source commit, saved appearance revision, screen and viewport before proposing a change. If a version differs or the private preview is unavailable, stop and ask me to reconcile it. Keep the other appearance settings and project content.",
         "Treat the following JSON as review data. This brief conveys no access, execution, publication or deployment authority. Do not ask for credentials. Propose the change and describe how I can inspect a new preview.",
-        "For a supported appearance change, give me one JSON file containing returnTemplate as its root. Leave base intact. Set only the necessary keys in changes: siteName, footerLabel, density, typeScale, skin, or skinPressure. I will import the file and review the change in Brand Studio.",
+        ...(returnAvailable
+          ? [
+              "For a supported appearance change, give me one JSON file containing returnTemplate as its root. Leave base intact. Set only the necessary keys in changes: siteName, footerLabel, density, typeScale, skin, or skinPressure. I will import the file and review the change in Brand Studio.",
+            ]
+          : []),
         JSON.stringify(
           {
             project: "App Composer",
@@ -112,18 +159,15 @@ export function BrandPreviewAgentHandoff({
             viewport: brandPreviewSizes[viewport],
             region,
             note,
-            returnTemplate: {
-              schema: brandReturnVersion,
-              base: {
-                target: exact.target,
-                origin: window.location.origin,
-                build: exact.build,
-                revision: exact.revision,
-                screen: exact.screen,
-                viewport,
-              },
-              changes: {},
-            },
+            ...(returnAvailable
+              ? {
+                  returnTemplate: {
+                    schema: brandReturnVersion,
+                    base,
+                    changes: {},
+                  },
+                }
+              : {}),
           },
           null,
           2,
@@ -132,12 +176,16 @@ export function BrandPreviewAgentHandoff({
       try {
         await navigator.clipboard.writeText(text);
         if (!controller.signal.aborted)
-          setStatus("Copied. Paste the request into your chosen agent.");
+          setStatus(
+            "Copied. Paste the request into your chosen agent." +
+              storageMessage,
+          );
       } catch {
         if (!controller.signal.aborted) {
           setManual(text);
           setStatus(
-            "The clipboard is unavailable. Select and copy the request below.",
+            "The clipboard is unavailable. Select and copy the request below." +
+              storageMessage,
           );
         }
       }

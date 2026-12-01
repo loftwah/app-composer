@@ -379,6 +379,7 @@ test("an agent return changes only supported settings of its exact saved preview
     first,
     build.commit,
     origin,
+    returnFile.base,
   );
   assert.deepEqual(stage.candidate, { ...first.draft, ...returnFile.changes });
   assert.throws(
@@ -391,6 +392,7 @@ test("an agent return changes only supported settings of its exact saved preview
         { ...first, draft: brandDefaults(target) },
         build.commit,
         origin,
+        returnFile.base,
       ),
     /Edge pressure requires/,
   );
@@ -399,7 +401,7 @@ test("an agent return changes only supported settings of its exact saved preview
     ["footerLabel"],
   );
   assert.throws(
-    () => stageBrandAppearanceReturn(returnFile, first, "b".repeat(40), origin),
+    () => stageBrandAppearanceReturn(returnFile, first, "b".repeat(40), origin, returnFile.base),
     /original preview changed/,
   );
   assert.throws(
@@ -409,6 +411,7 @@ test("an agent return changes only supported settings of its exact saved preview
         first,
         build.commit,
         "https://another.example",
+        returnFile.base,
       ),
     /different account/,
   );
@@ -418,6 +421,7 @@ test("an agent return changes only supported settings of its exact saved preview
       first,
       build.commit,
       origin,
+      returnFile.base,
     ),
   );
   assert.throws(
@@ -427,6 +431,7 @@ test("an agent return changes only supported settings of its exact saved preview
         first,
         build.commit,
         origin,
+        returnFile.base,
       ),
     /does not change/,
   );
@@ -449,9 +454,19 @@ test("an agent return changes only supported settings of its exact saved preview
   assert.deepEqual(next.draft, stage.candidate);
   assert.equal(next.publishedVersion, first.publishedVersion);
   assert.throws(
-    () => stageBrandAppearanceReturn(returnFile, next, build.commit, origin),
+    () => stageBrandAppearanceReturn(returnFile, next, build.commit, origin, returnFile.base),
     /original preview changed/,
   );
+  for (const base of [
+    { ...returnFile.base, screen: "overview" },
+    { ...returnFile.base, viewport: "Desktop" },
+    null,
+  ]) {
+    assert.throws(
+      () => stageBrandAppearanceReturn(returnFile, first, build.commit, origin, base),
+      /latest request from this browser/,
+    );
+  }
 });
 
 test("the owner handoff confirms the current saved preview and build before copying", async (t) => {

@@ -40,7 +40,11 @@ import {
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 import { SkinSpecimen } from "../components/SkinSpecimen";
 import { SplitCompare } from "../components/SplitCompare";
-import { BrandPreviewAgentHandoff } from "./brand-preview-agent-handoff";
+import {
+  BrandPreviewAgentHandoff,
+  readExactBrandPreview,
+  rememberedBrandPreviewRequest,
+} from "./brand-preview-agent-handoff";
 import "../styles/appearance-skins.generated.css";
 import "./brand-studio-page.css";
 
@@ -127,8 +131,9 @@ export function BrandStudioPage() {
     saved &&
     JSON.stringify(form) !== JSON.stringify(saved.draft)
   );
+  const pendingReturn = Boolean(returned && !returned.version);
   useNavigationGuard({
-    changed: dirty,
+    changed: dirty || pendingReturn,
     pending: controlsBusy,
     onPending: () =>
       setError(
@@ -331,20 +336,14 @@ export function BrandStudioPage() {
           throw new Error(
             "Save or reload your unsaved edits before importing an agent return.",
           );
-        const latest = await call("read");
-        if (
-          latest.revision !== saved.revision ||
-          JSON.stringify(latest.target) !== JSON.stringify(saved.target)
-        )
-          throw new Error(
-            "The saved appearance changed. Reload it before importing the return.",
-          );
         const stage = stageBrandAppearanceReturn(
           data,
-          latest,
+          saved,
           build.commit,
           window.location.origin,
+          rememberedBrandPreviewRequest(),
         );
+        await readExactBrandPreview(saved, stage.base.screen, stage.base.build);
         if (alive.current) {
           setReturned(stage);
           setError("");
@@ -699,7 +698,7 @@ export function BrandStudioPage() {
                   />
                 </label>
                 <p className="bs-hint">
-                  Accepts appearance JSON and agent return files.
+                  Accepts appearance JSON or a return from your latest request in this browser.
                 </p>
               </fieldset>
               <p className="bs-state">
@@ -1085,7 +1084,7 @@ export function BrandStudioPage() {
               disabled={controlsBusy}
               onClick={() => {
                 if (
-                  !dirty ||
+                  (!dirty && !pendingReturn) ||
                   window.confirm(
                     "Reload the saved appearance and discard these unsaved changes?",
                   )
