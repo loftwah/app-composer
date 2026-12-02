@@ -363,7 +363,7 @@ export function ComposerPriorityPanel({
               )}
               {data.owner.directionRevision && data.owner.directionSavedAt && (
                 <p className="priorities-meta">
-                  <a href={decisionResponseUrl(priorityDecisionId, data.owner.directionRevision)}>Focus set in revision {data.owner.directionRevision}</a>
+                  <a href={decisionResponseUrl(priorityDecisionId, data.owner.directionRevision)}>Direction recorded in revision {data.owner.directionRevision}</a>
                   {" · "}<time dateTime={data.owner.directionSavedAt}>{date(data.owner.directionSavedAt)}</time>
                 </p>
               )}

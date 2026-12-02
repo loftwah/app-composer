@@ -1659,7 +1659,7 @@ function ProjectFocusDecision() {
       </p>
       {data?.directionRevision && data.directionSavedAt && (
         <p className="cc-meta">
-          <a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Focus set in revision {data.directionRevision}</a>
+          <a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Direction recorded in revision {data.directionRevision}</a>
           {" · "}<time dateTime={data.directionSavedAt}>{stamp(data.directionSavedAt)}</time>
         </p>
       )}
