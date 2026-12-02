@@ -5,6 +5,7 @@ import ShareExperience from "../../../components/share-experiences/ShareExperien
 import { experienceArt, experienceOg, experiences, type ExperienceId } from "../../../lib/share-experiences.ts";
 import { cursedChoiceFromQuery } from "../../../lib/cursed-choices.ts";
 import { oneMustGoRoundFromQuery, oneMustGoStarter } from "../../../lib/one-must-go.ts";
+import { hotTakeFromQuery } from "../../../lib/hot-take-factory.ts";
 
 const id = Astro.params.game ?? "";
 if (!Object.hasOwn(experiences, id)) return new Response("Experience not found", { status: 404 });
@@ -16,9 +17,11 @@ const curseIndex = game === "cursed-choices" ? cursedChoiceFromQuery(Astro.url.s
 // Only a valid One Must Go built-in link may preselect its authored round. A
 // crafted or mixed query opens the owned poster round with no restored state.
 const mustGoRound = game === "one-must-go" ? oneMustGoRoundFromQuery(Astro.url.search) : oneMustGoStarter;
+// A challenge preselects only its authored prompt, never an opinion.
+const hotTakeIndex = game === "hot-take-factory" ? hotTakeFromQuery(Astro.url.search) : 0;
 ---
 
 {game === "top-nine" ? <TopNinePage /> : <Base title={experience.title} description={experience.description} shareImage={experienceOg(game)}
   shareType="image/jpeg" shareAlt={experience.imageDescription}>
-  <ShareExperience {game} experience={experience} art={experienceArt(game)} {curseIndex} {mustGoRound} />
+  <ShareExperience {game} experience={experience} art={experienceArt(game)} {curseIndex} {mustGoRound} {hotTakeIndex} />
 </Base>}
