@@ -108,12 +108,12 @@ export async function auditPublication(
     if (new URL(path, base).origin !== base.origin)
       throw Error("Asset must belong to selected origin");
     let result = await get(path);
-    if (downloads.includes(path)) {
+    if (downloads.includes(path) && /\.(?:zip|tgz|tar\.gz)$/i.test(path)) {
       // Workers Assets can temporarily serve an empty 5xx immediately after
       // activation. An available body or a different failure gets no retry.
       for (const wait of downloadRetryDelays) {
         if (!result || result.bytes.length || ![500, 502, 503, 504].includes(result.response.status)) break;
-        records.push({ path, status: result.response.status, outcome: "empty download response; retry scheduled" });
+        records.push({ path, status: result.response.status, outcome: "retrying after an empty download response" });
         await delay(wait);
         result = await get(path);
       }

@@ -70,12 +70,13 @@ function tar(name, data) {
   );
 }
 test("live publication retries empty download 5xx and still inspects the recovered archive", async () => {
-  const path = "/downloads/get-ready-core.tgz";
-  for (const [events, expectedCalls, expectedResult] of [
-    [[null, tar("package/README.md", "public fixture")], 2, true],
-    [[null, tar("package/README.md", canary)], 2, false],
-    [[null], 3, false],
-    [["non-empty server error"], 1, false],
+  const archive = "/downloads/get-ready-core.tgz";
+  for (const [path, events, expectedCalls, expectedResult] of [
+    [archive, [null, tar("package/README.md", "public fixture")], 2, true],
+    [archive, [null, tar("package/README.md", canary)], 2, false],
+    [archive, [null], 3, false],
+    [archive, ["non-empty server error"], 1, false],
+    ["/public.js", [null], 1, false],
   ]) {
     let calls = 0;
     const result = await auditPublication("https://fixture.example.test", {
