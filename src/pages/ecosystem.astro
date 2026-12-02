@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+
+const scope = 'https://github.com/loftwah/app-composer/issues/997';
+const publicProof = 'https://prints.loftwah.com/make#proof';
+const description = 'Try working examples from App Composer, Fungi and Cloudflare. Follow the public build plan and inspect the source and evidence for each result.';
+const projects = [
+  { name: 'App Composer', description: 'Prepare an agent handoff and keep the app’s source and Cloudflare deployment in your own accounts.', url: '/ready', label: 'Open Get Ready', source: '/architecture', sourceLabel: 'Architecture' },
+  { name: 'Fungi', description: 'Find the maintainers’ Apps, Computers and agent tools and choose a starting point that fits your work.', url: 'https://fungi.computer/', label: 'Open Fungi', source: 'https://docs.fungi.computer/ecosystem', sourceLabel: 'Ecosystem guide' },
+  { name: 'Oyster', description: 'Run Fungi Apps on a selected installation. The recorded Prints trial used its existing scoped MCP session.', url: 'https://docs.fungi.computer/oyster-quickstart', label: 'Try Oyster locally', source: 'https://github.com/fungi-computer/oyster', sourceLabel: 'Source' },
+  { name: 'Computer and Shed', description: 'A Computer is the workspace. Shed can start, inspect and stop a process there. The phone-to-Computer deployment trial remains planned.', url: 'https://docs.fungi.computer/concepts/computer', label: 'Computer guide', source: 'https://docs.fungi.computer/guides/call-an-app-from-your-own-server#run-a-process-with-shed', sourceLabel: 'Shed process guide' },
+  { name: 'Shiitake and the Fungi community', description: 'Shiitake is Fungi’s agent. Follow the community’s $SHIIT project and the proposed wallet-free contribution and credit path.', url: 'https://docs.fungi.computer/install', label: 'Install Shiitake', source: 'https://fungi.computer/funding', sourceLabel: 'Fungi community' },
+  { name: 'Prints and Prints Desktop', description: 'Prints generates and retains originals on Oyster. The separately released desktop app compares artwork, reopens drafts and exports the original.', url: 'https://prints.loftwah.com/', label: 'Open Prints Desktop', source: 'https://docs.fungi.computer/apps/prints', sourceLabel: 'Upstream Prints guide' },
+  { name: 'Media Studio', description: 'Manage media, versions, cuts and publication in a separate Studio project with its own access and job records.', url: 'https://media.loftwah.com/', label: 'Open Media Studio', source: '/media-studio#evidence', sourceLabel: 'Recorded workflow' },
+  { name: 'Cloudflare Workers and Workers AI', description: 'Run an owned application and measure native inference separately from external providers and the coding agent.', url: 'https://developers.cloudflare.com/workers/', label: 'Workers docs', source: '/cloudflare#workers-ai', sourceLabel: 'Costs and measured trial' },
+];
+---
+<Base title="The Composer and Fungi ecosystem" description={description} ogType="article"
+  shareImage="/articles/workers-ai-original-20261126.jpg"
+  shareAlt="Editorial illustration of a printing press producing an artwork and a paper receipt together">
+  <div class="ecosystem">
+    <header class="ecosystem-opening">
+      <div>
+        <h1>The Composer and Fungi ecosystem</h1>
+        <p class="lede">Follow the tools, decisions and source behind real apps and creative work. Start with something you can verify, then adapt the process to a project you own.</p>
+        <div class="live-start">
+          <h2>Try a working example</h2>
+          <p>Check that two published Workers AI images match the hashes in their Prints receipts. The check runs in your browser.</p>
+          <a class="button" href={publicProof}>Verify the two published images</a>
+        </div>
+      </div>
+      <figure class="ecosystem-hero">
+        <img src="/prints-desktop/release-art-v0.6.1/compare.webp" width="1280" height="790"
+          alt="Two versions of the Higher Than Before LoftwahFM artwork compared side by side in Prints Desktop" decoding="async" />
+        <figcaption>LoftwahFM artwork in Prints Desktop v0.6.1. <a href="https://prints.loftwah.com/watch">Watch the recorded native workflow.</a></figcaption>
+      </figure>
+    </header>
+
+    <nav class="ecosystem-nav" aria-label="On this page">
+      <a href="#evidence">Working examples</a>
+      <a href="#projects">Tools and sources</a>
+      <a href="#plan">Planned trials</a>
+      <a href="#contribute">Contribute</a>
+    </nav>
+
+    <section id="evidence" aria-labelledby="work-heading">
+      <h2 id="work-heading">What worked</h2>
+      <div class="evidence-list">
+        <article>
+          <h3>From model request to retained original</h3>
+          <p>On 25 November 2026, the configured Oyster and Prints workflow made three Lucid Origin requests. The retained 194,248-byte JPEG matched the exported original by SHA-256. The gallery’s public WebP check covers a separate pair of images. Billed cost and independent reproduction remain open.</p>
+          <a href="/articles/workers-ai-to-original">Read the exact-original walkthrough</a>
+        </article>
+        <article>
+          <h3>From a PDF edit to an owned app</h3>
+          <p>The founder exercised the released Paperwork reference, discarded a damaged import and recovered the work. A second trial qualified a fictional Paperwork remix locally. Independent publication and a later change on the same participant-owned deployment remain open.</p>
+          <a href="/articles/cloudflare-app-rehearsal">Read both Cloudflare app trials</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="projects" aria-labelledby="tools-heading">
+      <h2 id="tools-heading">The tools and where they fit</h2>
+      <ol class="workflow" role="list">
+        <li><strong>Describe the work.</strong> Give Composer or your agent a brief, approved inputs and a check you can repeat.</li>
+        <li><strong>Select a workspace.</strong> Connect only the Apps and tools available under your chosen Oyster installation or use your existing project environment.</li>
+        <li><strong>Make and keep the result.</strong> Ship code with its source or retain the media original, then verify the running result or the exported bytes.</li>
+      </ol>
+      <dl class="tool-list">
+        {projects.map(({ name, description, url, label, source, sourceLabel }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd><p>{description}</p><div class="row-links"><a href={url}>{label}</a><a href={source}>{sourceLabel}</a></div></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section id="plan" aria-labelledby="plan-heading">
+      <h2 id="plan-heading">What we plan to test</h2>
+      <ol class="trial-list">
+        <li><strong>Ship and change an app from a phone.</strong> An independent creator sends one idea to their configured agent, checks the result on their authorised Cloudflare target and returns to make a useful change. The trial records any desktop intervention, approval or manual handoff. <a href="https://github.com/loftwah/app-composer/issues/1575">Follow the Pub Test</a>.</li>
+        <li><strong>Recover the same artwork after an interruption.</strong> An independent creator uses Prints on their own installation, then verifies that a recovered original has the same bytes and receipt without ordering a second generation. <a href={scope}>Follow the recovery trial</a>.</li>
+        <li><strong>Credit a community contribution.</strong> A participant proposes a useful, rights-cleared project, builds it with an agent of their choice and receives named credit through the wallet-free path. <a href="https://github.com/loftwah/app-composer/issues/1096">Follow the community trial</a>.</li>
+      </ol>
+      <p>Published results will include the source revision, tool and model versions, the checks that ran, the actual handoffs, and measured usage and cost where available. Each result will state which steps still need independent proof.</p>
+    </section>
+
+    <section id="contribute" aria-labelledby="contribute-heading">
+      <h2 id="contribute-heading">Run a trial or adapt a result</h2>
+      <p>Use the linked sources, pick an example with material you have permission to publish, and record where the journey gets stuck. Share a reproducible result or a proposal in the public build log.</p>
+      <div class="row-links"><a class="button secondary" href={scope}>Open the public build log</a><a href="https://docs.fungi.computer/ecosystem">Go directly to the Fungi tools</a></div>
+      <p class="ecosystem-credit">The capture shows the Prints Desktop v0.6.1 interface and <a href="https://github.com/loftwah/prints-desktop/blob/v0.6.1/assets/archive/README.md">first-party LoftwahFM artwork</a>. Composer made the <a href="https://github.com/loftwah/app-composer/blob/main/docs/assets/prints-articles-20261126.md">editorial share illustration</a>.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ecosystem { max-width: 72rem; margin-inline: auto; }
+  .ecosystem-opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+  .ecosystem-opening h1 { font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1; margin: 0 0 1rem; max-width: 12ch; text-wrap: balance; }
+  .ecosystem-opening .lede { max-width: 42ch; }
+  .live-start { border-inline-start: 3px solid var(--color-accent); padding-inline-start: 1rem; margin-block: 1.4rem 0; }
+  .live-start h2 { margin: 0; font-size: 1.15rem; }
+  .live-start p { margin-block: .45rem .8rem; max-width: 40ch; }
+  .ecosystem-hero { margin: 0; }
+  .ecosystem-hero img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); }
+  .ecosystem-hero figcaption, .ecosystem-credit { color: var(--color-muted); font-size: .9rem; margin-block: .65rem 0; }
+  .ecosystem-nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-block: clamp(1.5rem, 6vw, 3rem); border-block: 1px solid var(--color-border); }
+  .ecosystem-nav a, .row-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .ecosystem > section { padding-block: clamp(1.5rem, 5vw, 3rem); margin: 0; border-block-end: 1px solid var(--color-border); scroll-margin-block-start: 5rem; }
+  .ecosystem > section h2 { font-size: clamp(1.6rem, 3.5vw, 2.7rem); margin: 0 0 1rem; }
+  .ecosystem > section > p { max-width: 68ch; }
+  .evidence-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; }
+  .evidence-list article { border-block-start: 2px solid var(--color-accent); padding-block-start: 1rem; }
+  .evidence-list h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  .evidence-list p { margin: 0 0 .75rem; }
+  .workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+  .workflow li { border-block-start: 1px solid var(--color-border); padding-block-start: .65rem; }
+  .workflow strong { display: block; margin-block-end: .3rem; }
+  .tool-list { margin: 0; border-block-start: 1px solid var(--color-border); }
+  .tool-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1rem; border-block-end: 1px solid var(--color-border); padding-block: .9rem .3rem; }
+  .tool-list dt { font-weight: 700; }
+  .tool-list dd, .tool-list p { margin: 0; }
+  .row-links { display: flex; gap: 0 1.2rem; flex-wrap: wrap; }
+  .trial-list { max-width: 68ch; padding-inline-start: 1.5rem; }
+  .trial-list li + li { margin-block-start: .85rem; }
+  @media (max-width: 730px) {
+    .ecosystem-opening, .evidence-list, .workflow, .tool-list > div { grid-template-columns: minmax(0, 1fr); }
+    .tool-list > div { gap: .35rem; }
+    .workflow { gap: .75rem; }
+  }
+</style>
