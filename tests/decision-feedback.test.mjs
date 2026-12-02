@@ -35,6 +35,8 @@ const { getDecision, listDecisions, recordDecision } =
 const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
 const { reviewDecision } = await import("../src/lib/decision-review.ts");
+const { readPriorityStatus } = await import("../src/lib/composer-priorities.ts");
+const { priorityDecisionId, usePriorityRecommendation } = await import("../src/lib/composer-priority-decision.ts");
 hooks.deregister();
 
 const owner = "fictional-owner";
@@ -80,13 +82,35 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
       return {
         bind(...args) {
           return {
-            first: async () => statement.get(...args) ?? null,
+            first: async (column) => {
+              const row = statement.get(...args);
+              return (column ? row?.[column] : row) ?? null;
+            },
             all: async () => ({ results: statement.all(...args) }),
           };
         },
       };
     },
   };
+  const focus = await getDecision(db, owner, priorityDecisionId);
+  const recordFocus = (revision, selected, note, briefRevision = focus.briefRevision, reaction = null) =>
+    recordDecision(db, owner, saveDecision.parse({
+      id: priorityDecisionId, revision, selected, note, briefRevision, reaction,
+    }));
+  assert.equal((await readPriorityStatus(db, owner)).revision, 0);
+  await assert.rejects(recordFocus(0, ["issue-1596"], "", "a".repeat(64)), { code: "STALE_BRIEF" });
+  await recordFocus(0, ["issue-1596"], "Prioritise source-linked understanding.");
+  assert.equal((await readPriorityStatus(db, owner)).candidate, "issue-1596");
+  await recordFocus(1, [], "Keep the same focus and verify the evidence.");
+  assert.equal((await readPriorityStatus(db, owner)).candidate, "issue-1596");
+  await assert.rejects(recordFocus(1, ["issue-117"], ""), { code: "STALE_RESPONSE" });
+  assert.equal((await readPriorityStatus(db, "other-owner")).revision, 0);
+  await recordFocus(2, ["issue-1596"], "I don't agree with this focus.", undefined, "needs-work");
+  assert.equal((await readPriorityStatus(db, owner)).status, "rejected");
+  assert.equal((await readPriorityStatus(db, owner)).candidate, null);
+  await recordFocus(3, [usePriorityRecommendation], "");
+  assert.equal((await readPriorityStatus(db, owner)).status, "recommendation");
+
   const read = (id, account = owner) => getDecision(db, account, id);
   const write = (input) =>
     recordDecision(

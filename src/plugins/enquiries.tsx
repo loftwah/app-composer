@@ -17,6 +17,7 @@ import {
 import { enquiryLabels, enquiryState } from "../lib/inbox-journey-contract";
 import { enquiriesLead } from "../lib/enquiries-lead";
 import { OwnerFeedbackInbox } from "../components/OwnerFeedback";
+import { InboxPriorityLink } from "./composer-priority-panel";
 import { InboxJourneyPanel } from "./inbox-journey-panel";
 import { workspaceSelection, confirmWorkspace } from "./stacks/workspace-scope";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
@@ -661,6 +662,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
   return (
     <div className="ce-inbox">
       <h1>Inbox</h1>
+      {!feedback && <InboxPriorityLink />}
       <OwnerFeedbackInbox selected={feedback} />
       {!feedback && <div
       className="ce-inbox"

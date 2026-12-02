@@ -34,6 +34,8 @@ import type { z } from "zod";
 import OwnerFeedback, { DecisionAgentOutcomes } from "../components/OwnerFeedback";
 import { DecisionResponseContent } from "./decision-response-content";
 import { DecisionAuthor } from "./decision-author";
+import { ComposerPriorityPanel } from "./composer-priority-panel";
+import { priorityDecisionId } from "../lib/composer-priority-decision";
 import "./decisions-admin.css";
 
 class StaleDecisionResponse extends Error {}
@@ -51,11 +53,12 @@ function readImage(file: File) {
 
 const overview = "overview";
 const authoring = "new";
+const priorities = "priorities";
 const isResearchView = (value: string | null): value is ResearchView =>
   researchViews.some((view) => view === value);
 function questionLocation(id: string) {
   const query = new URLSearchParams(
-    id === overview || id === authoring || isResearchView(id)
+    id === overview || id === authoring || id === priorities || isResearchView(id)
       ? { view: id }
       : { id },
   );
@@ -664,7 +667,9 @@ function DecisionForm({
   }
 
   const backLabel =
-    backTo === "intel"
+    backTo === priorities
+      ? "Composer priorities"
+      : backTo === "intel"
       ? "Intelligence"
       : backTo === "share"
         ? "Share index"
@@ -1219,9 +1224,10 @@ function DecisionsPage() {
   const params = new URLSearchParams(search);
   const view = params.get("view");
   const research = isResearchView(view) ? view : null;
+  const showingPriorities = view === priorities;
   const adding = view === authoring;
   const requested =
-    research ?? (view === overview || adding ? view : params.get("id"));
+    research ?? (view === overview || adding || showingPriorities ? view : params.get("id"));
   const router = useRouter();
   const [decisions, setDecisions] = useState<DecisionSummary[]>([]);
   const [questionFilters, setQuestionFilters] = useState(emptyQuestionFilters);
@@ -1246,7 +1252,7 @@ function DecisionsPage() {
     const { signal } = controller;
     setLoading(true);
     setLoadError("");
-    if (research) {
+    if (research || showingPriorities) {
       setDetail(undefined);
       setLoading(false);
       return () => controller.abort();
@@ -1300,7 +1306,7 @@ function DecisionsPage() {
         if (!signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [requested, research, attempt, router.history]);
+  }, [requested, research, showingPriorities, attempt, router.history]);
 
   useEffect(() => {
     if (!loading && focusNext.current) {
@@ -1330,7 +1336,9 @@ function DecisionsPage() {
         ) ?? [],
       );
   const backTo =
-    interview === "policy"
+    interview === priorities
+      ? priorities
+      : interview === "policy"
       ? "intel"
       : interview === "artwork"
         ? "share"
@@ -1349,7 +1357,7 @@ function DecisionsPage() {
     ? active.findIndex((entry) => entry.id === detail.decision.id)
     : -1;
 
-  const reviewing = Boolean(detail && !research && !adding);
+  const reviewing = Boolean(detail && !research && !adding && !showingPriorities);
 
   return (
     <section
@@ -1361,18 +1369,18 @@ function DecisionsPage() {
       <header className="decision-progress">
         <div>
           <h1 id="decisions-title">Decisions</h1>
-          {!reviewing && !research && active.length > 0 && (
+          {!reviewing && !research && !showingPriorities && active.length > 0 && (
             <p>
               {completed} of {active.length} questions reviewed in this queue
             </p>
           )}
-          {!reviewing && !research && !adding && !loading && !loadError && (
+          {!reviewing && !research && !showingPriorities && !adding && !loading && !loadError && (
             <button type="button" onClick={() => go(authoring, false)}>
               New decision
             </button>
           )}
         </div>
-        {!reviewing && !research && active.length > 0 && (
+        {!reviewing && !research && !showingPriorities && active.length > 0 && (
           <progress
             aria-label="Questions reviewed"
             value={completed}
@@ -1384,10 +1392,17 @@ function DecisionsPage() {
         <nav className="decision-research-nav" aria-label="Decision sections">
           <button
             type="button"
-            aria-current={!research && !interview ? "page" : undefined}
+            aria-current={!showingPriorities && !research && !interview ? "page" : undefined}
             onClick={() => go(overview, false)}
           >
             Reviews
+          </button>
+          <button
+            type="button"
+            aria-current={showingPriorities ? "page" : undefined}
+            onClick={() => go(priorities, false)}
+          >
+            Priorities
           </button>
           <button
             type="button"
@@ -1430,6 +1445,9 @@ function DecisionsPage() {
           </button>
         </nav>
       )}
+      {showingPriorities && (
+        <ComposerPriorityPanel openDecision={() => go(priorityDecisionId, false)} />
+      )}
       {research && (
         <DecisionResearch
           key={search}
@@ -1444,7 +1462,7 @@ function DecisionsPage() {
       <p className="decision-saved-status" role="status">
         {status}
       </p>
-      {!research && (
+      {!research && !showingPriorities && (
         <div aria-busy={loading}>
           {loading && <p role="status">Loading question…</p>}
           {!loading && loadError && (

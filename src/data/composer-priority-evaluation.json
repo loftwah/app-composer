@@ -1,0 +1,339 @@
+{
+  "schema": "composer-priority-evaluation-v1",
+  "model": "@cf/cloudflare/clef-flash",
+  "rubricVersion": "mission-2026-11-28.1-priorities-2026-12-02.1",
+  "evaluatedAt": "2026-12-02T08:59:11.045Z",
+  "rubric": "Mission and retained useful Workers AI 30, expected owner/customer impact 25, dependencies 20, evidence 15, timing 10, each evaluated on a 0–4 scale. Feasibility, effort, cost and risk adjust the weighted score by 0.8–1.0. Confidence is Clef's uncalibrated margin between its top evidence-status options.",
+  "usage": {
+    "requests": 2,
+    "inputTokens": 24992,
+    "outputTokens": 0,
+    "estimatedUsd": 0.0009497,
+    "latencyMs": 1774,
+    "reportedNeuronsBeforeRun": 40.32,
+    "freeDailyAllocationNeurons": 10000
+  },
+  "comparison": {
+    "baselineMethod": "Explicit open-issue priority prefix, then issue number ascending. Untiered work follows P1. The experiment awaiting a scheduled observation follows open issues.",
+    "baseline": [
+      "issue-1562",
+      "issue-117",
+      "issue-658",
+      "issue-663",
+      "issue-970",
+      "issue-1554",
+      "issue-1596",
+      "issue-1432",
+      "experiment-bluesky-film"
+    ],
+    "clef": [
+      "issue-1432",
+      "issue-658",
+      "issue-117",
+      "issue-970",
+      "issue-1554",
+      "issue-1562",
+      "issue-1596",
+      "issue-663",
+      "experiment-bluesky-film"
+    ],
+    "reorderedClef": [
+      "issue-1432",
+      "issue-1562",
+      "issue-1596",
+      "issue-117",
+      "issue-658",
+      "issue-970",
+      "issue-663",
+      "issue-1554",
+      "experiment-bluesky-film"
+    ],
+    "pairwiseAgreement": {
+      "matched": 21,
+      "compared": 36
+    },
+    "top3Agreement": 2,
+    "reorderedPairwiseAgreement": {
+      "matched": 26,
+      "compared": 36
+    },
+    "reorderedTop3Agreement": 1,
+    "ownerHeldOutCount": 0,
+    "ownerJudgement": "The owner asked for mission-first Clef recommendations. No independently ranked holdout owner order was available for this cohort.",
+    "ownerJudgementSourceUrl": "https://github.com/loftwah/app-composer/issues/1432#issuecomment-7237409420"
+  },
+  "runs": [
+    {
+      "order": "original",
+      "startedAt": "2026-12-02T08:59:09.270Z",
+      "latencyMs": 920,
+      "inputHash": "ec1f85834f6b282b45e85f7b99b557245cf3607289307426bffdaed95660a4b3",
+      "inputTokens": 12496,
+      "outputTokens": 0,
+      "questions": 63,
+      "rank": [
+        "issue-1432",
+        "issue-658",
+        "issue-117",
+        "issue-970",
+        "issue-1554",
+        "issue-1562",
+        "issue-1596",
+        "issue-663",
+        "experiment-bluesky-film"
+      ]
+    },
+    {
+      "order": "reverse",
+      "startedAt": "2026-12-02T08:59:10.191Z",
+      "latencyMs": 854,
+      "inputHash": "42ed5840cae7a1d69cfefb369565e20d5e88f28afa516b933afa18c4b46fb697",
+      "inputTokens": 12496,
+      "outputTokens": 0,
+      "questions": 63,
+      "rank": [
+        "issue-1432",
+        "issue-1562",
+        "issue-1596",
+        "issue-117",
+        "issue-658",
+        "issue-970",
+        "issue-663",
+        "issue-1554",
+        "experiment-bluesky-film"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "issue-1432",
+      "score": 58.19,
+      "confidence": 0.0479,
+      "evidenceStatus": "incident",
+      "factors": {
+        "mission": 2.6383,
+        "value": 3.1239,
+        "urgency": 2.1554,
+        "dependencies": 2.4097,
+        "evidence": 2.0703,
+        "feasibility": 2.0414
+      },
+      "title": "Let the owner review project and artwork decisions in EmDash and MCP",
+      "sourceUpdatedAt": "2026-12-02T08:49:14Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1432",
+      "sourceHash": "193bdfff5f062dc6b8184887f4fa5f5fc7e396c5071e3fa2c3f74daf5b7101fb",
+      "baselineRank": 8,
+      "clefRank": 1,
+      "reorderedClefRank": 1,
+      "rationale": "A small shared priority review can reuse existing live Decisions records and authoring.",
+      "limitation": "Multi-project ingestion and later owner and model outcomes require evidence."
+    },
+    {
+      "id": "issue-658",
+      "score": 55.58,
+      "confidence": 0.021,
+      "evidenceStatus": "actionable",
+      "factors": {
+        "mission": 2.4618,
+        "value": 2.8246,
+        "urgency": 1.8959,
+        "dependencies": 2.2651,
+        "evidence": 2.1678,
+        "feasibility": 2.4309
+      },
+      "title": "[P1 PROJECT COMMAND CENTRE] GitHub-native visual project map, agent progress and evidence-backed forecasts inside EmDash",
+      "sourceUpdatedAt": "2026-12-02T08:32:43Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/658",
+      "sourceHash": "7cf05896f865df6666815b3fb1417d018359b2fe475961932d052c94acbbb3a6",
+      "baselineRank": 3,
+      "clefRank": 2,
+      "reorderedClefRank": 5,
+      "rationale": "The native GitHub report reads approved public repos already. Its provenance is the shortest path to a real queue.",
+      "limitation": "The allowlist, bounded page and source availability constrain discovery."
+    },
+    {
+      "id": "issue-117",
+      "score": 55.33,
+      "confidence": 0.0101,
+      "evidenceStatus": "actionable",
+      "factors": {
+        "mission": 2.4885,
+        "value": 2.9105,
+        "urgency": 1.7062,
+        "dependencies": 2.1219,
+        "evidence": 2.1386,
+        "feasibility": 2.5195
+      },
+      "title": "[P1 INBOX] Owner work inbox: questions, updates, decisions, weekly review and reliable notifications",
+      "sourceUpdatedAt": "2026-12-02T08:32:40Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/117",
+      "sourceHash": "a5ad25a79f775f829b8966912f015a16b33c4dd894443c08ccbf3175779061a3",
+      "baselineRank": 2,
+      "clefRank": 3,
+      "reorderedClefRank": 4,
+      "rationale": "The existing Inbox can show a consequential decision or material outcome and link the evidence.",
+      "limitation": "The owner still needs to judge which correspondence is consequential."
+    },
+    {
+      "id": "issue-970",
+      "score": 55.15,
+      "confidence": 0.0267,
+      "evidenceStatus": "actionable",
+      "factors": {
+        "mission": 2.7847,
+        "value": 2.711,
+        "urgency": 1.5967,
+        "dependencies": 2.1339,
+        "evidence": 2.1186,
+        "feasibility": 2.2503
+      },
+      "title": "[P1 CLEF DECISION PILOT] Build, benchmark and showcase batched decision classifiers as reusable Composer blocks",
+      "sourceUpdatedAt": "2026-12-02T08:32:52Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/970",
+      "sourceHash": "cdc2c456e1c014a44d6ae4b2d31a52e9fd705d3863b881ec01a6918abb291f15",
+      "baselineRank": 5,
+      "clefRank": 4,
+      "reorderedClefRank": 6,
+      "rationale": "Earlier hosted Clef tests were order-sensitive. A priority replay directly tests a repeatable Workers AI workload.",
+      "limitation": "Feedback and media results do not establish priority ranking quality."
+    },
+    {
+      "id": "issue-1554",
+      "score": 51.88,
+      "confidence": 0.0015,
+      "evidenceStatus": "incident",
+      "factors": {
+        "mission": 2.2675,
+        "value": 2.6063,
+        "urgency": 1.9908,
+        "dependencies": 2.1162,
+        "evidence": 2.2048,
+        "feasibility": 2.1648
+      },
+      "title": "[P1 ATPROTO-01] AT Protocol as shared infrastructure — qualify portable publishing, identity, network events and portfolio apps",
+      "sourceUpdatedAt": "2026-12-02T08:32:58Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1554",
+      "sourceHash": "15e1239aec872bbe366ccaa318d240661262e09f1a945a49177cd48c9c1125f3",
+      "baselineRank": 6,
+      "clefRank": 5,
+      "reorderedClefRank": 8,
+      "rationale": "The native Bluesky receipt proves one AT publishing path. Qualifying other workflows would test its broader value.",
+      "limitation": "Spaces, portable publishing and signed two-network exchange are unqualified."
+    },
+    {
+      "id": "issue-1562",
+      "score": 47.69,
+      "confidence": 0.1901,
+      "evidenceStatus": "incident",
+      "factors": {
+        "mission": 2.1652,
+        "value": 2.7421,
+        "urgency": 1.9836,
+        "dependencies": 1.8864,
+        "evidence": 1.7613,
+        "feasibility": 1.5407
+      },
+      "title": "[P0 OWNER INCIDENT] Rebuild the entire EmDash admin experience — coherent, intuitive, genuinely pleasant to use",
+      "sourceUpdatedAt": "2026-12-02T08:08:19Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1562",
+      "sourceHash": "0768164c5d6eea6f95b705aca3d6cfeefb90addb8463e2899b38d740f220a2bf",
+      "baselineRank": 1,
+      "clefRank": 6,
+      "reorderedClefRank": 2,
+      "rationale": "The owner reported confusion with the whole admin. Compare matched owner tasks to guide the first native improvement.",
+      "limitation": "Owner satisfaction requires the owner's judgement."
+    },
+    {
+      "id": "issue-1596",
+      "score": 46.79,
+      "confidence": 0.0405,
+      "evidenceStatus": "preparation",
+      "factors": {
+        "mission": 2.3937,
+        "value": 2.4036,
+        "urgency": 1.7177,
+        "dependencies": 1.8008,
+        "evidence": 1.9188,
+        "feasibility": 1.5035
+      },
+      "title": "[P1 PROJECT-UNDERSTANDING-01] Living project intelligence map — evidence, self-understanding, contradictions and communication",
+      "sourceUpdatedAt": "2026-12-02T08:33:00Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1596",
+      "sourceHash": "a5804b520d6ffd1588059987e6811807504818f1a9480b11127fae2aeb866d22",
+      "baselineRank": 7,
+      "clefRank": 7,
+      "reorderedClefRank": 3,
+      "rationale": "Linking why, evidence and unknowns to Decisions can guide the next valuable task.",
+      "limitation": "The complete living revision and cross-project model remains proposed."
+    },
+    {
+      "id": "issue-663",
+      "score": 46.55,
+      "confidence": 0.6174,
+      "evidenceStatus": "waiting",
+      "factors": {
+        "mission": 2.2015,
+        "value": 2.2459,
+        "urgency": 1.2987,
+        "dependencies": 1.7993,
+        "evidence": 2.1216,
+        "feasibility": 2.3445
+      },
+      "title": "[P1 SOCIAL OPERATIONS] Run a calendar, queue, approvals and delivery history from one workspace",
+      "sourceUpdatedAt": "2026-12-02T08:32:47Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/663",
+      "sourceHash": "b113e770808ff6873e5d4123838f9834e306ac90f7b4aad7aa3bf8c45e05125c",
+      "baselineRank": 4,
+      "clefRank": 8,
+      "reorderedClefRank": 7,
+      "rationale": "An unattended Bluesky send and observation are already proven. The actionable gap is attributable outcome measurement.",
+      "limitation": "No controlled creative comparison or attributed customer action has been established."
+    },
+    {
+      "id": "experiment-bluesky-film",
+      "score": 26.56,
+      "confidence": 0.8989,
+      "evidenceStatus": "waiting",
+      "factors": {
+        "mission": 1.3374,
+        "value": 1.1231,
+        "urgency": 0.7353,
+        "dependencies": 0.7911,
+        "evidence": 1.549,
+        "feasibility": 2.5382
+      },
+      "title": "Who Keeps the Map? Bluesky film placement",
+      "sourceUpdatedAt": "2026-11-28T10:45:12.040Z",
+      "sourceUrl": "https://bsky.app/profile/loftwah.com/post/2sk6zrigkmikq",
+      "sourceHash": "6a9c1424c2d2be1995b350cbadb8b30885194eb4d2603d9cc9d9be1673ebfb6e",
+      "baselineRank": 9,
+      "clefRank": 9,
+      "reorderedClefRank": 9,
+      "rationale": "The campaign has a verified film placement and prepared alternatives. Wait for the scheduled read and compare treatments when a measurable destination and fair comparison are available.",
+      "limitation": "Day seven, attributable arrivals, listens and retained creator use are outstanding."
+    }
+  ],
+  "constraints": [
+    "Eight open App Composer issues and one existing Bluesky experiment only.",
+    "Rationales summarise human-selected source evidence. The model contributes typed scores and evidence status.",
+    "The baseline is a comparator and carries no owner authority.",
+    "Attribution, calibration and recurring refresh remain unmeasured."
+  ],
+  "experiment": {
+    "title": "Who Keeps the Map? Bluesky film placement",
+    "atUri": "at://did:plc:axc7n2yjep6ggdz7fuztluc4/app.bsky.feed.post/2sk6zrigkmikq",
+    "cid": "bafyreig4ynul44zklgklw7rgxkag7dhpspob7223ubeaxmqh7ef2hnno3y",
+    "approvalRevision": 1,
+    "sourceUrl": "https://bsky.app/profile/loftwah.com/post/2sk6zrigkmikq",
+    "experimentSourceUrl": "https://github.com/loftwah/app-composer/issues/663#issuecomment-7239342611",
+    "decisionSourceUrl": "https://github.com/loftwah/app-composer/issues/117#issuecomment-7238189128",
+    "upcomingWindowHours": 168,
+    "unknownOutcomes": [
+      "Attributed arrivals",
+      "Album listens",
+      "Retained creator use",
+      "Comparative effect of the paper treatment"
+    ],
+    "observationHash": "2abcea95e09504e6e5fa08af28650778d51d9e88aac69d4a8c960a8118d6c628"
+  }
+}

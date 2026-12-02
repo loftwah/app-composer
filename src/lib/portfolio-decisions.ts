@@ -17,6 +17,7 @@ import { hasDesignCapture } from "./design-review-captures.ts";
 import { feedbackFollowUps, replacedDecisions } from "./decision-followups.ts";
 import { interpretDecision, reviewDecision } from "./decision-review.ts";
 import { policyQuestions, socialReview } from "./decision-intelligence.ts";
+import { composerPriorityDecision, priorityDecisionId } from "./composer-priority-decision.ts";
 import { interviewQuestions } from "./decision-interviews.ts";
 import {
   artworkRevision,
@@ -98,7 +99,7 @@ const initial: Decision[] = [
   ...scored,
 ];
 const seedBriefs = new Map(
-  [...initial, ...interviewQuestions, ...policyQuestions].map((brief) => [
+  [...initial, ...interviewQuestions, ...policyQuestions, composerPriorityDecision].map((brief) => [
     brief.id,
     brief,
   ]),
@@ -438,7 +439,7 @@ export async function recordDecision(
 ) {
   const decision = await getBrief(db, owner, input.id);
   if (
-    input.briefRevision &&
+    (input.briefRevision || input.id === priorityDecisionId) &&
     input.briefRevision !== (await briefRevision(decision))
   )
     throw new PluginRouteError(
