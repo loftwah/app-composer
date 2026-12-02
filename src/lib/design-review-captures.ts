@@ -1,8 +1,14 @@
+import { openingDecisionEvidence } from "../data/decision-opening-evidence.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
 import { shareDesignReview } from "../data/share-design-review.ts";
 
 const inlineCaptures = new Set(
-  shareDesignReview.options.map((option) => option.capture.digest),
+  [
+    ...shareDesignReview.options.map((option) => option.capture.digest),
+    ...Object.values(openingDecisionEvidence).flatMap((evidence) =>
+      evidence.map(({ digest }) => digest),
+    ),
+  ],
 );
 
 const storedCaptures = new Set(

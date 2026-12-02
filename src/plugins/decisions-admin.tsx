@@ -107,7 +107,12 @@ const startArtwork = async (assetId: string, revision: string) =>
   (await call<{ decision: { id: string } }>("artwork", { assetId, revision }))
     .decision.id;
 
-function DesignComparison({ decision }: { decision: Decision }) {
+function DesignComparison({ decision, selected, choose, pending }: {
+  decision: Decision;
+  selected: string[];
+  choose: (id: string) => void;
+  pending: boolean;
+}) {
   const alternatives = decision.options.filter(
     (option) => option.id !== decision.baseline,
   );
@@ -164,6 +169,17 @@ function DesignComparison({ decision }: { decision: Decision }) {
           );
         })}
       </div>
+      {decision.maxSelections === 1 && (
+        <button
+          type="button"
+          className="decision-capture-choice"
+          disabled={pending}
+          aria-pressed={selected.includes(candidate.id)}
+          onClick={() => choose(candidate.id)}
+        >
+          Choose {candidate.title}
+        </button>
+      )}
     </section>
   );
 }
@@ -205,33 +221,53 @@ function nextReview(entries: DecisionSummary[], current: string, queue: ReviewQu
   })?.id;
 }
 
+type QuestionFilters = { query: string; project: string; category: string };
+const emptyQuestionFilters: QuestionFilters = { query: "", project: "", category: "" };
+
 function QuestionIndex({
   decisions,
+  filters,
+  setFilters,
   onGo,
 }: {
   decisions: DecisionSummary[];
+  filters: QuestionFilters;
+  setFilters: (filters: QuestionFilters) => void;
   onGo: (id: string) => void;
 }) {
-  const ready = decisions.filter((entry) => entry.readiness === "ready");
-  const unassessed = decisions.filter((entry) => entry.readiness === "unassessed");
-  const agent = decisions.filter((entry) => entry.nextActor === "agent");
-  const deferred = decisions.filter((entry) => entry.readiness === "deferred");
-  const earlier = decisions.filter((entry) => entry.readiness === "superseded");
+  const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filtering = Boolean(words.length || filters.project || filters.category);
+  const projects = [...new Set(decisions.map(({ project }) => project))].sort();
+  const categories = [...new Set(decisions.flatMap(({ category }) => category ?? []))].sort();
+  const matches = decisions.filter((entry) => {
+    if (filters.project && entry.project !== filters.project) return false;
+    if (filters.category && entry.category !== filters.category) return false;
+    const text = [entry.question, entry.project, entry.category, ...(entry.tags ?? [])]
+      .join(" ").toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+  const ready = matches.filter((entry) => entry.readiness === "ready");
+  const unassessed = matches.filter((entry) => entry.readiness === "unassessed");
+  const agent = matches.filter((entry) => entry.nextActor === "agent");
+  const deferred = matches.filter((entry) => entry.readiness === "deferred");
+  const earlier = matches.filter((entry) => entry.readiness === "superseded");
   const next = ready[0];
 
-  function list(entries: DecisionSummary[]) {
+  function list(entries: DecisionSummary[], showNextStep = false) {
     return (
       <ul>
         {entries.map((entry) => (
           <li key={entry.id}>
             <button type="button" onClick={() => onGo(entry.id)}>
               <span className="decision-index-question">
-                <small>{entry.project}</small>
+                <small>{entry.project}{entry.category && ` · ${entry.category}`}</small>
                 <span>{entry.question}</span>
+                {showNextStep && <span className="decision-index-reason">{entry.reason}</span>}
+                {filtering && entry.tags?.length ? (
+                  <span className="decision-index-reason">{entry.tags.join(" · ")}</span>
+                ) : null}
               </span>
-              <small data-status={entry.status}>
-                {entry.category ?? readinessLabels[entry.readiness]}
-              </small>
+              {showNextStep && <small>{readinessLabels[entry.readiness]}</small>}
             </button>
           </li>
         ))}
@@ -245,22 +281,48 @@ function QuestionIndex({
         <h2 id="decision-index-title" tabIndex={-1} data-decision-heading>
           Review questions
         </h2>
-        {next && (
-          <button
-            type="button"
-            className="decision-primary"
-            onClick={() => onGo(next.id)}
-          >
+        {next && !filtering && (
+          <button type="button" className="decision-primary" onClick={() => onGo(next.id)}>
             Start answering
           </button>
         )}
       </div>
-      {ready.length ? (
+      <div className="decision-research-form decision-question-filters" role="search" aria-label="Find decisions">
+        <label>
+          Search questions and tags
+          <input type="search" value={filters.query}
+            onChange={(event) => setFilters({ ...filters, query: event.currentTarget.value })} />
+        </label>
+        <label>
+          Project
+          <select value={filters.project}
+            onChange={(event) => setFilters({ ...filters, project: event.currentTarget.value })}>
+            <option value="">All projects</option>
+            {projects.map((project) => <option key={project}>{project}</option>)}
+          </select>
+        </label>
+        <label>
+          Category
+          <select value={filters.category}
+            onChange={(event) => setFilters({ ...filters, category: event.currentTarget.value })}>
+            <option value="">All categories</option>
+            {categories.map((category) => <option key={category}>{category}</option>)}
+          </select>
+        </label>
+        {filtering && (
+          <button type="button" onClick={() => setFilters(emptyQuestionFilters)}>Clear filters</button>
+        )}
+      </div>
+      {filtering && (
+        <p role="status">{matches.length === 1 ? "1 matching question" : `${matches.length} matching questions`}</p>
+      )}
+      {ready.length > 0 && (
         <>
-          <h3>Ready for your decision</h3>
+          <h3>Your turn</h3>
           {list(ready)}
         </>
-      ) : unassessed.length ? null : (
+      )}
+      {!filtering && !ready.length && !unassessed.length && (
         <p>
           You’re caught up.{" "}
           <a href={questionLocation("feedback")}>See your saved feedback</a>
@@ -273,20 +335,15 @@ function QuestionIndex({
         </>
       )}
       {[
-        { label: "Agent follow-up", entries: agent },
+        { label: "Agent follow-up", entries: agent, showNextStep: true },
         { label: "Deferred", entries: deferred },
         { label: "Earlier questions", entries: earlier },
       ]
         .filter(({ entries }) => entries.length > 0)
-        .map(({ label, entries }) => (
-          <details
-            className="decision-evidence decision-index-group"
-            key={label}
-          >
-            <summary>
-              {label} ({entries.length})
-            </summary>
-            {list(entries)}
+        .map(({ label, entries, showNextStep }) => (
+          <details className="decision-evidence decision-index-group" key={label} open={filtering || undefined}>
+            <summary>{label} ({entries.length})</summary>
+            {list(entries, showNextStep)}
           </details>
         ))}
     </section>
@@ -425,6 +482,7 @@ function DecisionForm({
   const [staleSuggestion, setStaleSuggestion] = useState("");
   const [conflict, setConflict] = useState<DecisionResponse>();
   const moving = useRef(false);
+  const submitResponse = useRef<HTMLButtonElement>(null);
   const { maxSelections, options, recommendation, recommendationReview } =
     decision;
   const single = maxSelections === 1;
@@ -648,8 +706,45 @@ function DecisionForm({
         )}
       </div>
       <p className="decision-context">{decision.context}</p>
+      {detail.openingEvidence && (
+        <section className="decision-opening-evidence" aria-labelledby="decision-opening-title">
+          <h3 id="decision-opening-title">Earlier phone layouts</h3>
+          <div>
+            {detail.openingEvidence.map(({ digest, title, alt }) => (
+              <figure key={digest}>
+                <a href={designCaptureUrl(digest)} target="_blank" rel="noreferrer"
+                  aria-label={`Open full capture: ${title} (new tab)`}>
+                  <img src={designCaptureUrl(digest)} alt={alt} />
+                </a>
+                <figcaption>{title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      {detail.relatedWork && (
+        <section className="decision-linked-work" aria-label="Linked work">
+          <a href={detail.relatedWork.result}>{detail.relatedWork.title}</a>
+          <a href={detail.relatedWork.issue}>Follow the work on GitHub</a>
+        </section>
+      )}
+      {detail.openingEvidence && detail.review.nextActor === "agent" && (
+        <p className="decision-follow-up-state">
+          <strong>Agent follow-up</strong>
+          <span>{detail.review.reason}</span>
+        </p>
+      )}
       {decision.baseline && (
-        <DesignComparison key={detail.briefRevision} decision={decision} />
+        <DesignComparison
+          key={detail.briefRevision}
+          decision={decision}
+          selected={selected}
+          pending={pending}
+          choose={(id) => {
+            setChoice(id, true);
+            submitResponse.current?.focus();
+          }}
+        />
       )}
       {detail.artworkPreview && (
         <figure className="decision-subject">
@@ -1043,6 +1138,7 @@ function DecisionForm({
               </button>
             )}
           <button
+            ref={submitResponse}
             type="submit"
             className="decision-primary"
             disabled={pending}
@@ -1123,6 +1219,7 @@ function DecisionsPage() {
     research ?? (view === overview || adding ? view : params.get("id"));
   const router = useRouter();
   const [decisions, setDecisions] = useState<DecisionSummary[]>([]);
+  const [questionFilters, setQuestionFilters] = useState(emptyQuestionFilters);
   const [sessionOrder, setSessionOrder] = useState({ ready: [] as string[], unassessed: [] as string[] });
   const reviewStarted = useRef(false);
   const advancing = useRef<{ from: string; queue: ReviewQueue; skip: boolean; target: string; fallback: string } | null>(null);
@@ -1397,6 +1494,8 @@ function DecisionsPage() {
           {!loading && !loadError && !adding && !detail && (
             <QuestionIndex
               decisions={primaryQuestions}
+              filters={questionFilters}
+              setFilters={setQuestionFilters}
               onGo={(id) => void go(id)}
             />
           )}

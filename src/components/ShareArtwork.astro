@@ -32,11 +32,11 @@ const facets = [
 ].filter(facet => facet.label);
 const ranked = sort === 'clef' || sort === 'clef-variety';
 const facetCount = [category, orientation !== 'any', tag].filter(Boolean).length;
-const showStarts = !liked && !after && !legacy && !facets.length && sort === 'featured';
+const artworkFirst = !liked && !legacy && !facets.length && (sort === 'featured' || sort === 'random');
 const starts = [
-  { title: 'Make a poster', description: 'Copy a brief and see the finished print.', href: '/prints-desktop/make#brief' },
-  { title: 'Build a palette', description: 'Sample the artwork and export the colours as CSS.', href: '/share/artwork/atlas-04-composer-family/palette' },
-  { title: 'Make a social kit', description: 'Export four sizes from one image in Media Studio.', href: 'https://media.loftwah.com/tools/images' },
+  { title: 'Make a poster', href: '/prints-desktop/make#brief' },
+  { title: 'Build a palette', href: '/share/artwork/atlas-04-composer-family/palette' },
+  { title: 'Make a social kit', href: 'https://media.loftwah.com/tools/images' },
 ];
 const options = {
   projects: [...new Set([...(catalogue?.projects ?? []), ...(project ? [project] : [])])],
@@ -44,11 +44,11 @@ const options = {
 };
 ---
 
-<section class="share-gallery" aria-labelledby="artwork-heading" data-share-artwork>
+<section class:list={["share-gallery", { "gallery-artwork-first": artworkFirst }]} aria-labelledby="artwork-heading" data-share-artwork>
   <header class="gallery-heading">
     <h1 id="artwork-heading">{liked ? 'Liked artwork' : <>Share<span>.</span></>}</h1>
     <div class="gallery-intro">
-      <p>{liked ? 'Artwork you’ve given a thumbs-up in private feedback.' : 'Artwork, sketches and posters across our projects.'}</p>
+      {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} />
     </div>
     {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle artwork</a> : null}
@@ -103,17 +103,6 @@ const options = {
     {filters.seed && <input type="hidden" name="seed" value={filters.seed} />}
   </form>}
 
-  {showStarts && (
-    <nav class="gallery-starts" aria-label="Make something with Share">
-      {starts.map(({ title, description, href }) => (
-        <a href={href}>
-          <span><strong>{title}</strong><span>{description}</span></span>
-          <ArrowUpRight size={23} aria-hidden="true" />
-        </a>
-      ))}
-    </nav>
-  )}
-
   {ranked && (
     <p class="gallery-ranking-note">
       Clef scored each reviewed artwork for its first impression in a social feed.
@@ -134,6 +123,7 @@ const options = {
     <details class="gallery-more">
       <summary>More from Share</summary>
       <nav class="gallery-related" aria-label="More to explore">
+        {starts.map(({ title, href: toolHref }) => <a href={toolHref}>{title} <ArrowUpRight size={13} aria-hidden="true" /></a>)}
         {tag === "computer-club" && <a href="/share/experiences/computer-club">Play Computer Club <ArrowUpRight size={13} aria-hidden="true" /></a>}
         <a href={shareCalendarHref}>{signedIn ? 'Share calendar' : 'Share calendar (invited access)'} <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/share/workflow-replay">Workflow replays <ArrowUpRight size={13} aria-hidden="true" /></a>
@@ -158,23 +148,23 @@ const options = {
             <div class="gallery-thumbnail" data-width={item.thumbnailSize?.width} data-height={item.thumbnailSize?.height}>
               <img src={item.thumbnailUrl} width={item.thumbnailSize?.width ?? undefined} height={item.thumbnailSize?.height ?? undefined}
                 alt={item.alt} loading={index < 5 && !after ? 'eager' : 'lazy'} decoding="async" fetchpriority={!after && index === 0 ? "high" : undefined} referrerpolicy="no-referrer" />
-              {item.featured && <span class="gallery-featured">Featured</span>}
+              {!artworkFirst && item.featured && <span class="gallery-featured">Featured</span>}
             </div>
-            <div class="gallery-caption">
+            {!artworkFirst && <div class="gallery-caption">
               <div>
                 <h2>{item.title}</h2>
                 <p>{artworkLabel(item.project)} <span aria-hidden="true">·</span> {artworkCategories[item.category]}</p>
                 {ranked && <p>{item.social ? `Clef · ${item.social.score.toFixed(2)} / 4` : 'Needs a current review'}</p>}
               </div>
               <Maximize2 size={15} aria-hidden="true" />
-            </div>
+            </div>}
           </a>
-          <div class="gallery-tile-reactions">
+          {(!artworkFirst || signedIn) && <div class="gallery-tile-reactions">
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
             signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
           <a class="gallery-tile-feedback" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>
-          </div>
+          </div>}
         </article>
       ))}
     </div>
