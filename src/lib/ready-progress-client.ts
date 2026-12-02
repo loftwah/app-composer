@@ -44,13 +44,15 @@ function refresh(){
  if(!report){container.querySelector('[data-ready-summary]')!.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';container.querySelector('[data-ready-init]')!.textContent='Explore app settings';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const {inspection}=inspectReadinessReport(report);
  const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>step.state!=='prepared'&&['human-authentication','human-permission'].includes(step.recovery??''));
- const followup=human?.recovery==='human-authentication'?'resume':'check';
+ const followup=inspection.ready?'check':'resume';
  recheck.dataset.readyRecheckTask=followup;
  recheck.href=readyTaskHref(followup,selectedAgent());
- recheck.textContent=followup==='resume'?readyTasks.resume.label:'Check again with your agent';
+ recheck.textContent=inspection.ready?'Check again with your agent'
+  :human?.recovery==='human-authentication'?'Continue after sign-in'
+  :readyTasks.resume.label;
  const stale=report.checks.some(check=>check.state==='verified'&&!inspection.capabilities[check.id]);
  container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':human?'Your action is needed':stale?'Recheck your environment':'Your agent has work to finish';
- container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':human?progressStep(human,false):stale?'The saved checks have expired or changed. Choose Check what is ready and let your agent return a fresh report.':'Give the report back to your agent so it can repair missing pieces and finish any pending setup. No extra sign-in is assumed.';
+ container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':human?progressStep(human,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying. You can also use the recheck below.';
  container.querySelector('[data-ready-init]')!.textContent=inspection.ready?'Continue to Init':'Explore app settings';
  announceReadyReport(report);
  const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(report.exportedAt));
