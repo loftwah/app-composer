@@ -1,5 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import comparison from "../data/composer-priority-evaluation.json";
+import issueTrial from "../../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
 import {
   blueskyObservationSchedule,
   blueskyObservationSchema,
@@ -314,6 +315,23 @@ export async function readComposerPriorities(
       evaluatedAt: comparison.evaluatedAt,
       usage: comparison.usage,
       comparison: comparison.comparison,
+      publicIssueTrial: {
+        url: "https://composer.loftwah.com/benchmarks/clef-public-issues.json",
+        model: issueTrial.model,
+        rubricVersion: issueTrial.rubricVersion,
+        evaluatedAt: issueTrial.evaluatedAt,
+        rubricMatches: issueTrial.rubricVersion === rubricVersion,
+        ageStatus: priorityEvaluationAge(issueTrial.evaluatedAt, now),
+        comparison: issueTrial.comparison,
+        sources: issueTrial.assessments.map(({ id, title, sourceUrl, sourceHash }) => {
+          const live = github.issues.find(({ number }) => `issue-${number}` === id);
+          return {
+            id, title, url: sourceUrl, evaluatedSourceRevision: sourceHash,
+            liveSourceRevision: live?.revision ?? null,
+            state: assessmentSourceStatus(live?.state ?? "unknown", live?.revision === sourceHash),
+          };
+        }),
+      },
     },
     candidates,
     recommendation,

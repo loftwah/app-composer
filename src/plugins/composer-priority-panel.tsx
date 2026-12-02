@@ -328,18 +328,20 @@ function PriorityRankTable({ candidates }: { candidates: Candidate[] }) {
   );
 }
 
+const prioritySourceLabels = {
+  matches: "Same source revision",
+  changed: "Source revision changed",
+  closed: "Issue closed",
+  unavailable: "Source unavailable",
+  unassessed: "No saved assessment",
+};
+
 function PrioritySourceGaps({ candidates, gaps }: {
   candidates: Candidate[];
   gaps: ComposerPriorities["recommendationEvidence"]["sourceGaps"];
 }) {
   if (!gaps.length) return null;
-  const labels = {
-    changed: "Source revision changed",
-    closed: "Issue closed",
-    unavailable: "Source unavailable",
-    unassessed: "No saved assessment",
-  };
-  const experimentLabels: Partial<typeof labels> = {
+  const experimentLabels: Partial<typeof prioritySourceLabels> = {
     changed: "See which observation inputs changed",
     unavailable: "Observation record unavailable",
   };
@@ -354,11 +356,39 @@ function PrioritySourceGaps({ candidates, gaps }: {
           return (
             <li key={id}>
               <a href={experiment ? "#priorities-film-evidence" : item.sourceUrl}>{item.title}</a>
-              <small>{(experiment && experimentLabels[state]) || labels[state]}</small>
+              <small>{(experiment && experimentLabels[state]) || prioritySourceLabels[state]}</small>
             </li>
           );
         })}
       </ul>
+    </details>
+  );
+}
+
+function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["publicIssueTrial"] }) {
+  const { reorderedPairwiseAgreement, reorderedTop3Agreement } = trial.comparison;
+  const gaps = trial.sources.filter(({ state }) => state !== "matches");
+  return (
+    <details>
+      <summary>Clef trial on public issues</summary>
+      <p>
+        {date(trial.evaluatedAt)} · {trial.rubricMatches ? "Current rubric" : "Earlier rubric"}
+      </p>
+      <p>
+        The two input orders agreed on {reorderedPairwiseAgreement.matched} of{" "}
+        {reorderedPairwiseAgreement.compared} pairs and shared {reorderedTop3Agreement} of their top three.
+      </p>
+      <p>{trial.sources.length - gaps.length} of {trial.sources.length} issue inputs still match the trial.</p>
+      {gaps.length > 0 && (
+        <ul className="priorities-source-list">
+          {gaps.map(({ id, title, url, state }) => (
+            <li key={id}><a href={url}>{title}</a><small>{prioritySourceLabels[state]}</small></li>
+          ))}
+        </ul>
+      )}
+      {trial.ageStatus === "expired" && <p>The trial is outside the current evaluation window.</p>}
+      {trial.ageStatus === "invalid-date" && <p>The trial date could not be confirmed.</p>}
+      <a href={trial.url}>Read the public trial receipt</a>
     </details>
   );
 }
@@ -580,8 +610,9 @@ export function ComposerPriorityPanel({
                 </p>
               )}
             </details>
+            {data.evaluation.publicIssueTrial && <PublicIssueTrial trial={data.evaluation.publicIssueTrial} />}
             <details>
-              <summary>How was the ranking assessed?</summary>
+              <summary>How was the mixed ranking assessed?</summary>
               <p>
                 {data.evaluation.model} · {data.evaluation.rubricVersion} ·{" "}
                 {date(data.evaluation.evaluatedAt)}

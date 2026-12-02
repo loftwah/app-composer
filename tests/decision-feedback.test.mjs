@@ -4,6 +4,7 @@ import { registerHooks } from "node:module";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import assessment from "../src/data/decision-recommendations.json" with { type: "json" };
+import publicIssueTrial from "../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
 import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 const cloudflareFixture = "data:text/javascript,export const env={};";
@@ -464,11 +465,22 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
       ...(scenario === "disagree" && index < 2 ? { reorderedClefRank: 2 - index } : {}),
     }));
     const fixture = encodeURIComponent("export default " + JSON.stringify({ ...receipt, assessments, rubricVersion: version }));
+    const publicFixture = encodeURIComponent(JSON.stringify({
+      model: publicIssueTrial.model,
+      rubricVersion: publicIssueTrial.rubricVersion,
+      comparison: publicIssueTrial.comparison,
+      evaluatedAt: now,
+      assessments: publicIssueTrial.assessments.map(({ id, title, sourceUrl }) => ({
+        id, title, sourceUrl, sourceHash: assessments.find((entry) => entry.id === id).sourceHash,
+      })),
+    }));
     const hook = registerHooks({
       resolve(specifier, context, next) {
-        return specifier === "../data/composer-priority-evaluation.json"
-          ? { url: "data:text/javascript," + fixture, shortCircuit: true }
-          : next(specifier, context);
+        if (specifier === "../data/composer-priority-evaluation.json")
+          return { url: "data:text/javascript," + fixture, shortCircuit: true };
+        if (specifier === "../../docs/evaluations/clef-public-issues-20261203.json")
+          return { url: "data:application/json," + publicFixture, shortCircuit: true };
+        return next(specifier, context);
       },
     });
     try {
@@ -479,6 +491,10 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
       assert.equal(snapshot.evaluation.configuredRubricVersion, rubricVersion);
       assert.equal(snapshot.evaluation.rubricChanged, scenario === "older");
       assert.equal(snapshot.evaluation.ageStatus, "current");
+      assert.equal(snapshot.evaluation.publicIssueTrial.rubricMatches, true);
+      assert.equal(snapshot.evaluation.publicIssueTrial.sources.length, 8);
+      assert.ok(snapshot.evaluation.publicIssueTrial.sources.every(({ state }) => state === "matches"));
+      assert.equal(snapshot.evaluation.publicIssueTrial.comparison.reorderedPairwiseAgreement.matched, 21);
       assert.ok(snapshot.candidates.every(({ assessmentSource }) => assessmentSource === "matches"));
       assert.deepEqual(snapshot.experiment.assessmentEvidence, {
         observationsChanged: false, windowChanged: false, savedWindowHours: 72, currentWindowHours: 72,
@@ -516,6 +532,9 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
         assert.equal(drift.candidates.find(({ id }) => id === receipt.assessments[1].id).assessmentSource, "changed");
         assert.equal(drift.recommendationEvidence.clefEligibility, scenario === "older" ? "outside-policy" : "sources-unconfirmed");
         assert.equal(drift.recommendationMethod, "baseline");
+        const evidence = drift.evaluation.publicIssueTrial.sources;
+        assert.equal(evidence.find(({ id }) => id === receipt.assessments[0].id).state, "closed");
+        assert.equal(evidence.find(({ id }) => id === receipt.assessments[1].id).state, "changed");
         assert.deepEqual(drift.recommendationEvidence.sourceGaps, [
           { id: receipt.assessments[0].id, state: "closed" },
           { id: receipt.assessments[1].id, state: "changed" },
@@ -678,11 +697,14 @@ test("scoped priorities opt in to public release evidence for both Understanding
   const user = { id: owner, role: 50 };
   const plain = await route.handler({ user, input: tool.input.parse({}) });
   assert.equal(Object.hasOwn(plain, "projectEvidence"), false);
+  assert.equal(plain.evaluation.publicIssueTrial.sources.length, 8);
+  assert.equal(plain.evaluation.publicIssueTrial.comparison.reorderedPairwiseAgreement.matched, 21);
   assert.deepEqual(builds, []);
   const input = tool.input.parse({ includeDelivery: true });
   const delivered = await route.handler({ user, input });
   assert.deepEqual(builds.toSorted(), [composer, studio]);
   assert.deepEqual(delivered.owner, plain.owner);
+  assert.deepEqual(delivered.evaluation.publicIssueTrial, plain.evaluation.publicIssueTrial);
   assert.deepEqual(delivered.servingBuild, plain.servingBuild);
   assert.deepEqual(delivered.projectEvidence.map((entry) => entry.repository), [composer, studio]);
   const [composerEvidence, studioEvidence] = delivered.projectEvidence;
