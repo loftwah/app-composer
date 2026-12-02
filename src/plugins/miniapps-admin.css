@@ -24,3 +24,7 @@
 .ca-connection-error p {
   overflow-wrap: anywhere;
 }
+
+.composer-admin a.ca-export-link {
+  text-decoration: underline;
+}

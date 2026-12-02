@@ -319,7 +319,7 @@ function AppPage() {
                         href={reference.apps[selected].origin + "/owner"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline"
+                        className="ca-export-link"
                       >
                         {names[selected]} owner studio
                       </a>
