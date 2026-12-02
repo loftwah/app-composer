@@ -16,7 +16,8 @@
 // identity read hits the repository's own public build.json, which is not
 // GitHub and does not spend the GitHub quota. A confirmed live identity adds
 // one page for its exact merged pull request. A direct pull read can confirm a
-// fresh default-branch merge before associations appear.
+// fresh default-branch merge before associations appear. Composer also reads
+// one page of comments on its release evidence issue, from the live commit time.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -67,7 +68,7 @@ import {
   type GithubPull,
   type GithubRepository,
 } from "./command-centre-contract.ts";
-import { priorityCandidates } from "./composer-priority-decision.ts";
+import { composerProjectRepository, priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 import { normalizePrioritySourceQuery } from "./priority-source-query.ts";
 
@@ -700,10 +701,15 @@ function readLiveIdentity(
       parsed.data.builtAt && !Number.isNaN(Date.parse(parsed.data.builtAt))
         ? new Date(parsed.data.builtAt).toISOString()
         : null;
+    const sourceDate = z.iso.datetime({ offset: true }).safeParse(parsed.data.sourceCommittedAt);
+    const sourceCommittedAt = sourceDate.success && Date.parse(sourceDate.data) <= now
+      ? new Date(sourceDate.data).toISOString()
+      : undefined;
     return {
       state: "ok" as const,
       url,
       readVia: readUrl === url ? null : readUrl,
+      sourceCommittedAt,
       fetchedAt,
       revision,
       app: parsed.data.app ?? null,
@@ -713,6 +719,32 @@ function readLiveIdentity(
         defaultBranchCommit === null ? null : revision === defaultBranchCommit,
     };
   })();
+}
+
+const releaseCommentLimit = 10;
+const releaseComment = z.looseObject({
+  id: z.number().int().positive(),
+  author_association: z.literal("OWNER"),
+  body: z.string().max(16_000),
+  minimized: z.null().optional(),
+});
+
+function composerReleaseReceipt(rows: unknown, revision: string) {
+  if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return undefined;
+  const base = `https://github.com/${composerProjectRepository}`;
+  const exactCommit = `${base}/commit/${revision}`;
+  let receiptId = 0;
+  for (const row of rows) {
+    const parsed = releaseComment.safeParse(row);
+    if (!parsed.success) continue;
+    const { id, body } = parsed.data;
+    const [heading, ...lines] = body.trimStart().split(/\r?\n/, 10);
+    if (!/^### (?:PRODUCTION_VERIFIED\b|MERGED_TO_MAIN · deployed\b)/.test(heading)) continue;
+    const claim = lines.find((line) => line.trim())
+      ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\((https:\/\/github\.com\/loftwah\/app-composer\/commit\/[a-f0-9]{40})\)/)?.[1];
+    if (claim === exactCommit && id > receiptId) receiptId = id;
+  }
+  return receiptId ? `${base}/issues/11#issuecomment-${receiptId}` : undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -1130,7 +1162,13 @@ async function readRepository(
   );
   if (liveIdentity.state === "ok" && metadata.ok) {
     const revision = liveIdentity.revision;
-    const associated = await read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`);
+    const since = liveIdentity.sourceCommittedAt;
+    const [associated, comments] = await Promise.all([
+      read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
+      repository === composerProjectRepository && since
+        ? read(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
+        : null,
+    ]);
     const parsed = parseGithub(githubCommitPullList, associated);
     const introducedRevision = (pull: z.infer<typeof githubCommitPull>) =>
       pull.state === "closed" &&
@@ -1149,6 +1187,7 @@ async function readRepository(
     }
     liveIdentity = {
       ...liveIdentity,
+      receiptUrl: comments?.ok ? composerReleaseReceipt(comments.data, revision) : undefined,
       mergedPullRequest: pull ? {
         number: pull.number,
         title: pull.title,

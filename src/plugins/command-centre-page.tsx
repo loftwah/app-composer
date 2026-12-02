@@ -412,7 +412,9 @@ function DeployedChange({
           </>
         )}
         {repository === composerProjectRepository && (
-          <a href="https://github.com/loftwah/app-composer/issues/11">Read the release receipts</a>
+          <a href={identity.receiptUrl ?? "https://github.com/loftwah/app-composer/issues/11"}>
+            {identity.receiptUrl ? "Read this release receipt" : "Read the release receipts"}
+          </a>
         )}
       </div>
     </>
