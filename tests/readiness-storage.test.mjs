@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,symlinkSync,lstatSync,linkSync,existsSync,chmodSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,symlinkSync,lstatSync,linkSync,existsSync,chmodSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';import {join} from 'node:path';
 import {runLocalReadiness,ReadinessFailure} from '../lib/get-ready/index.mjs';
 const fixture=()=>{const root=mkdtempSync(join(tmpdir(),'composer-storage-')),workspace=join(root,'workspace'),storage=join(workspace,'.private');mkdirSync(workspace);mkdirSync(storage);return {root,workspace,storage};};
 
@@ -35,4 +37,22 @@ test('owner edits during a tool probe stop later receipt writes and replaced loc
    if(target==='link-lock'){assert.equal(lstatSync(ownerPath).nlink,2);assert.equal(readFileSync(ownerPath,'utf8'),String(process.pid));}else assert.equal(readFileSync(ownerPath,'utf8'),'fictional owner edit');
   }finally{rmSync(root,{recursive:true});}
  }
+});
+
+
+test('the CLI names the interrupted workspace lock and preserves private progress',t=>{
+ const {root,workspace,storage}=fixture();
+ t.after(()=>rmSync(root,{recursive:true}));
+ const lock=join(storage,'readiness.lock');
+ const receipt=join(storage,'readiness.json');
+ writeFileSync(lock,String(process.pid));
+ writeFileSync(receipt,'fictional private progress');
+ const cli=fileURLToPath(new URL('../lib/get-ready/cli.mjs',import.meta.url));
+ const result=spawnSync(process.execPath,[cli,'--workspace',workspace,'--report'],{encoding:'utf8',timeout:10000});
+ assert.equal(result.status,1);
+ assert.equal(result.stdout,'');
+ assert.match(result.stderr,/verify the process recorded in \.private\/readiness\.lock has stopped before removing the lock/);
+ assert.ok(!result.stderr.includes(workspace));
+ assert.equal(readFileSync(lock,'utf8'),String(process.pid));
+ assert.equal(readFileSync(receipt,'utf8'),'fictional private progress');
 });
