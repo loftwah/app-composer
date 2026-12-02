@@ -22,3 +22,13 @@ Node `v26.14.0`, first start at `2026-12-02T15:04:04.591Z`. The public handle re
 | Cursor reconnect | 2 | 6,232 | 8,004 ms | First frame repeated the cursor `28917173582`. A later frame arrived before the time limit. |
 
 The observed duplicate shows why a consumer needs to deduplicate the boundary on reconnect. This run leaves cryptographic repository verification, sustained event processing, Worker lifecycle, archive replay and publishing for separate tests. [AT sync specification](https://atproto.com/specs/sync) · [Jetstream cursor semantics](https://bsky.network/docs/jetstream/#resuming-where-you-left-off)
+
+## Verify an upstream Standard.site article
+
+```sh
+node benchmarks/atproto/public-read.mjs --standard-site-reference
+```
+
+The probe follows the article's document link and the website's publication verification URL. It reads the publisher's public DID and asks the announced PDS for those two records. It checks that the document points to the publication, then resolves the publication URL and document path back to the same article. Five bounded public GETs completed this round trip on 3 December 2026 AEDT. [Reference article](https://standard.site/docs/verification) · [Publication verification](https://standard.site/.well-known/site.standard.publication)
+
+The report contains the PDS-returned identifiers and the checked URLs. Signature verification, aggregator indexing, and update or deletion behavior remain open. The separate Composer fixture still uses synthetic addresses. [Local Composer article mapping](standard-site-article.md)
