@@ -524,6 +524,8 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
           Composer scored {count.format(clefTrial.assessments.length)} backlog and experiment candidates in two input orders.
           The {count.format(clefTrial.usage.requests)} requests used {count.format(clefTrial.usage.inputTokens)} input tokens
           and {count.format(clefTrial.usage.outputTokens)} output tokens.
+          The original and reversed requests took {count.format(clefTrial.runs[0].latencyMs)} ms
+          and {count.format(clefTrial.runs[1].latencyMs)} ms respectively.
           Estimated cost before any allowance is US${clefTrialEstimate}. The invoice amount is unknown.
         </p>
         <p>

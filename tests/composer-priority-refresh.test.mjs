@@ -248,6 +248,9 @@ test("ranking verification replays the historical comparisons without sources or
   const report = await refresh(["--verify-receipt"], { fetcher: assert.fail, env: {} });
   assert.equal(report.status, "verified");
   assert.equal(report.candidates, 9);
+  assert.deepEqual(report.usage, {
+    requests: 2, inputTokens: 24992, outputTokens: 0, estimatedUsd: 0.0009497, latencyMs: 1774,
+  });
   assert.deepEqual(report.comparison, {
     pairwiseAgreement: { matched: 21, compared: 36 },
     top3Agreement: 2,
@@ -273,6 +276,11 @@ test("refresh refuses invalid rubric versions or inconsistent rankings before ca
     ["assessment ranks", (receipt) => { receipt.assessments[0].clefRank = 2; }],
     ["assessment ranks", (receipt) => { receipt.assessments[0].clefRank = "1"; }],
     ["agreement", (receipt) => { receipt.comparison.reorderedPairwiseAgreement.matched += 1; }],
+    ["usage", (receipt) => { receipt.usage.inputTokens -= 1; }],
+    ["usage", (receipt) => { receipt.usage.latencyMs = 0; }],
+    ["usage", (receipt) => { receipt.usage.estimatedUsd = 0; }],
+    ["run measurement", (receipt) => { receipt.runs[1].latencyMs = -1; }],
+    ["run measurement", (receipt) => { receipt.runs[1].inputHash = receipt.runs[0].inputHash; }],
   ];
   for (const [reason, corrupt] of scenarios) {
     const receipt = structuredClone(fixture.old);
