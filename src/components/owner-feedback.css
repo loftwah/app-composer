@@ -58,6 +58,9 @@
 .owner-research-form input { width: 100%; box-sizing: border-box; font-size: 1rem; }
 .owner-research-links { padding-inline-start: 1.25rem; }
 
+.owner-weekly-review { padding-block-end: .75rem; }
+.owner-weekly-review h3 { margin-block: .75rem .25rem; }
+
 .owner-feedback-outcomes { margin-block: 1rem; }
 .owner-feedback-outcomes > ul { padding-inline-start: 1.25rem; }
 .owner-feedback-outcomes > ul > li + li { margin-block-start: 1rem; }

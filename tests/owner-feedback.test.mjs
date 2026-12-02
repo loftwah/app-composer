@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/lib/owner-feedback-contract.ts";
 import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
-import { appendFeedback, decisionAgentOutcomes, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
+import { appendFeedback, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
   readFeedbackEvidence, readObserverThreads, resolveFeedbackObserver,
@@ -160,6 +160,30 @@ test("a reply to an agent question returns work to the agent without implying de
   assert.equal(replied.next, "agent");
   assert.equal(replied.awaiting, null);
   assert.deepEqual(await listThreads(db, "admin", "", "", "review"), []);
+});
+
+test("weekly Inbox review carries old open work, reports its cap and excludes other owners", async (t) => {
+  const { db, sql, input, save, update } = fixture(t);
+  const first = await save(input);
+  const attempt = await save({ ...update("attempt", 1, "A draft is available."),
+    evidence: ["https://example.test/revision"] });
+  sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE thread_id=?")
+    .run("2026-11-01T00:00:00Z", first.id);
+  const other = await save({ ...input, requestId: crypto.randomUUID() }, "other-owner");
+  for (let count = 0; count < 25; count++) {
+    await save({ ...input, requestId: crypto.randomUUID() });
+  }
+  const review = await listInboxReview(db, "admin", "review");
+  assert.equal(review.items.length, 1);
+  assert.equal(review.items[0].id, first.id);
+  assert.equal(review.items[0].updatedAt, "2026-11-01T00:00:00Z");
+  assert.equal(review.items[0].needsReview, 1);
+  assert.equal(Object.hasOwn(review.items[0], "note"), false);
+  const incidents = await listInboxReview(db, "admin", "incidents");
+  assert.equal(incidents.items.length, 25);
+  assert.equal(incidents.hasMore, true);
+  assert.ok(incidents.items.every(({ id }) => id !== other.id));
+  assert.equal((await readThread(db, "admin", first.id)).events.length, attempt.events.length);
 });
 
 test("owner can record visible delivery evidence independently of satisfaction", async (t) => {
