@@ -227,8 +227,8 @@ committed receipt.
 
 Use `pnpm priorities:refresh --run-free` to explicitly opt into a replay when
 the cohort or rubric changes, or the existing evaluation is more than 14 days
-old. Current evidence with the configured rubric skips both model calls. A missing, closed or
-unavailable cohort member preserves the previous receipt. The command uses the
+old. Current evidence with the configured rubric skips both model calls. A
+missing, closed or unavailable cohort member preserves the previous receipt. The command uses the
 existing Composer Workers AI credential (`CLOUDFLARE_ACCOUNT_ID`,
 `CLOUDFLARE_API_EMAIL` and `CLOUDFLARE_API_KEY`). It checks the UTC-day
 allocation before each request and leaves 1,000 neurons of safety margin for

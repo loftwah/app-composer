@@ -256,9 +256,12 @@ test("ranking verification replays the historical comparisons without sources or
   });
 });
 
-test("refresh refuses inconsistent stored rankings before calling a source", async (t) => {
+test("refresh refuses invalid rubric versions or inconsistent rankings before calling a source", async (t) => {
   const fixture = await setup(t);
   const scenarios = [
+    ["rubric version", (receipt) => { delete receipt.rubricVersion; }],
+    ["rubric version", (receipt) => { receipt.rubricVersion = { privateNote: "invalid" }; }],
+    ["rubric version", (receipt) => { receipt.rubricVersion = "r".repeat(129); }],
     ["cohort", (receipt) => { receipt.comparison.clef[1] = receipt.comparison.clef[0]; }],
     ["original", (receipt) => {
       [receipt.runs[0].rank[0], receipt.runs[0].rank[1]] = [receipt.runs[0].rank[1], receipt.runs[0].rank[0]];
@@ -273,6 +276,7 @@ test("refresh refuses inconsistent stored rankings before calling a source", asy
     const text = JSON.stringify(receipt);
     await writeFile(fixture.path, text);
     await assert.rejects(refresh(["--dry-run"], fixture), new RegExp(reason));
+    await assert.rejects(refresh(["--verify-receipt"], fixture), new RegExp(reason));
     assert.deepEqual(fixture.calls, []);
     assert.equal(await readFile(fixture.path, "utf8"), text);
   }

@@ -389,6 +389,8 @@ async function readExperiment(fetcher, env, expected) {
 }
 
 function pinMatches(previous) {
+  if (typeof previous?.rubricVersion !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(previous.rubricVersion))
+    throw Error("The existing receipt has an invalid rubric version.");
   const ids = [
     ...issueNumbers.map((number) => "issue-" + number),
     experimentId,
