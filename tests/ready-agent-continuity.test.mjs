@@ -4,6 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+import * as handoffModule from '../src/lib/ready-handoff.ts';
+import { assistanceHandoff, setupPreferenceHandoff } from '../lib/get-ready/preferences.mjs';
 import {
   agentContextLine,
   browserCheckHref,
@@ -88,7 +92,6 @@ test('the local Markdown download shares copy gating and keeps private input out
   assert.ok(handoff.includes("prompt.closest('details')!.open=true;"));
   assert.match(handoff, /const setDisabled=[\s\S]*?button.disabled=value;\s*downloadButton.disabled=value;/);
   assert.ok(handoff.includes('setDisabled(false);'));
-  assert.ok(handoff.includes('catch(error){setDisabled(true);'));
 
   const download = handoff.slice(handoff.indexOf("downloadButton.addEventListener('click'"));
   assert.ok(download.includes('attempt++;'), 'a clipboard write still in flight is retired');
@@ -99,3 +102,83 @@ test('the local Markdown download shares copy gating and keeps private input out
   assert.ok(!/anchor\.download[^;]*concept/i.test(download));
   assert.ok(!/localStorage|sessionStorage|fetch\(/.test(download));
 });
+
+test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
+  const fixture = read('src/components/ReadyHandoff.astro').split('<script>')[1].split('</script>')[0];
+  const script = ts.transpileModule(fixture.replace(/^import .*;$/gm, ''), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const field = (props = {}) => new EventTargetWithState(props);
+  const address = { value: 'partial-host' };
+  const picker = field({ value: 'setup' });
+  const button = field();
+  const download = field();
+  const share = field();
+  const prompt = field();
+  const message = field();
+  const recheck = field({ dataset: { readyRecheckTask: 'resume' } });
+  const selector = {
+    '[data-ready-task]': picker,
+    '[data-ready-agent]': field({ value: 'codex' }),
+    '[data-ready-concept-input]': field({ value: 'A fictional pub roster' }),
+    '[data-copy-ready]': button,
+    '[data-download-ready]': download,
+    '[data-share-ready]': share,
+    '[data-ready-prompt]': prompt,
+    '[data-ready-message]': message,
+    '[data-ready-help]': field(),
+    '[data-ready-copy-label]': field(),
+    '[data-browser-check-link]': field({ querySelector: () => field() }),
+  };
+  const form = { elements: { namedItem: (name) => name === 'setup-hostname' ? address : { value: 'existing-domain' } } };
+  const container = {
+    dataset: { useSetupPreferences: 'true' },
+    querySelector: (key) => selector[key] ?? null,
+    closest: () => null,
+  };
+  let copied;
+  runInNewContext(script, {
+    ...handoffModule, setupPreferenceHandoff, assistanceHandoff,
+    currentAssistance: () => ({ version: 1, level: 'easy' }),
+    navigator: { share() {}, clipboard: { writeText: async (value) => { copied = value; } } },
+    document: {
+      querySelector: (key) => ({
+        '[data-setup-preferences]': form,
+        '[data-ready-recheck-task]': recheck,
+      })[key] ?? null,
+      querySelectorAll: (key) => key === '[data-ready-handoff]' ? [container] : [],
+    },
+    window: field(),
+  });
+  for (const task of ['setup', 'resume', 'check', 'browser', 'setup']) {
+    if (task === 'resume') {
+      recheck.listeners.click({ button: 0, preventDefault() {} });
+      assert.equal(picker.value, 'resume');
+    } else {
+      picker.value = task;
+      await picker.listeners.change();
+    }
+    assert.equal(button.disabled, task === 'setup', task);
+    assert.equal(download.disabled, task === 'setup', task);
+    assert.equal(share.disabled, task === 'setup', task);
+    if (task === 'check' || task === 'resume') {
+      await button.listeners.click();
+      assert.equal(copied, prompt.textContent);
+      assert.match(copied, /explicitly confirmed existing target/);
+      assert.doesNotMatch(copied, /partial-host|fictional pub roster/);
+    }
+  }
+  address.value = 'hello.example.com';
+  await picker.listeners.change();
+  assert.equal(button.disabled, false);
+  assert.match(prompt.textContent, /hello\.example\.com/);
+  assert.match(prompt.textContent, /A fictional pub roster/);
+});
+
+class EventTargetWithState {
+  dataset = {};
+  listeners = {};
+  constructor(props) { Object.assign(this, props); }
+  addEventListener(type, listener) { this.listeners[type] = listener; }
+  focus() {}
+}

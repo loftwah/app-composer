@@ -133,7 +133,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  if(shareButton && typeof navigator.share==='function') shareButton.hidden=false;
  const briefImportByteLimit=conceptInputLimit * 4;
  const started=(attemptId:number,startedAt:number,task:string,text:string)=>attemptId===attempt&&startedAt===revision&&selector.value===task&&prompt.textContent===text;
- // All export actions use the same address validation and rendered handoff.
+ // Every export uses the same task-specific validation and rendered handoff.
  const setDisabled=(value:boolean)=>{
   button.disabled=value;
   downloadButton.disabled=value;
@@ -190,7 +190,16 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(!browserTask&&container.dataset.useSetupPreferences){
    const form=document.querySelector<HTMLFormElement>('[data-setup-preferences]');
    try{if(form)text+=setupPreferenceHandoff({version:1,destination:(form.elements.namedItem('destination') as RadioNodeList).value,hostname:(form.elements.namedItem('setup-hostname') as HTMLInputElement).value});}
-   catch(error){setDisabled(true);failure=error instanceof Error?error.message:'Choose a supported address.';text='Complete your address choice to use the setup request.';}
+   catch(error){
+    if(task===readyTasks.setup){
+     setDisabled(true);
+     failure=error instanceof Error?error.message:'Choose a supported address.';
+     text='Complete your address choice to use the setup request.';
+    }else{
+     help.textContent+=' You can run this read-only check before completing the setup address.';
+     text+='\n\nMy first-address choice is incomplete. Use only my selected workspace and an explicitly confirmed existing target. If I have not confirmed one, leave target-specific checks unresolved and continue independent checks. Report what still needs confirmation.';
+    }
+   }
   }
   if(task===readyTasks.setup&&!failure)text+=conceptContextBlock(conceptInput?.value??'');
   // Restored form state, help-level and pageshow events rerun this often. Only a
