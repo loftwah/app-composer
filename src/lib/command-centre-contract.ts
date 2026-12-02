@@ -419,6 +419,8 @@ const liveIdentitySection = z
     revision: sha,
     app: z.string().min(1).max(80).nullable(),
     builtAt: instant.nullable(),
+    sourceCommittedAt: instant.optional(),
+    receiptUrl: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/).optional(),
     // The latest default-branch commit read for this repository, when it was
     // confirmed. Null means the comparison itself is unknown.
     defaultBranchCommit: sha.nullable(),
@@ -627,6 +629,7 @@ export const liveIdentityPayload = z.looseObject({
   commit: z.string().regex(/^[a-f0-9]{40}$/).optional(),
   app: z.string().min(1).max(80).optional(),
   builtAt: z.string().max(40).optional(),
+  sourceCommittedAt: z.unknown().optional(),
 });
 
 const knownMergeableStates = new Set([

@@ -1290,6 +1290,45 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   assert.equal(partial.repo.liveIdentity.mergedPullRequest, null);
 });
 
+test("the exact live release receipt excludes unrelated and untrusted issue comments", async (t) => {
+  clearCommandCentreCache();
+  const responses = baseResponses();
+  responses["/build.json"] = () => json({
+    commit: headSha("a"), sourceCommittedAt: "2026-11-16T12:15:00+11:00",
+  });
+  const receipt = {
+    id: 7353040893,
+    author_association: "OWNER",
+    body: `### MERGED_TO_MAIN · deployed, signed-in check open · Recorded change\n\n- Production serves [source](https://github.com/${repository}/commit/${headSha("a")}) on Worker fixture.`,
+  };
+  const path = `/repos/${repository}/issues/11/comments`;
+  const unrelated = [
+    { ...receipt, id: 7353040894, author_association: "CONTRIBUTOR" },
+    { ...receipt, id: 7353040895, body: receipt.body.replace("MERGED_TO_MAIN · deployed", "DOCS_TOOLING_DONE") },
+    { ...receipt, id: 7353040896, body: receipt.body.replace("Production serves", "Earlier production served") },
+    { ...receipt, id: 7353040897, body: receipt.body.replace(headSha("a"), headSha("b")) },
+  ];
+  responses[path] = (url) => {
+    assert.equal(url.searchParams.get("per_page"), "10");
+    assert.equal(url.searchParams.get("since"), "2026-11-16T01:15:00Z");
+    return json([receipt, ...unrelated]);
+  };
+  const fixture = fixtureFetch(responses);
+  const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  const report = await read();
+  const link = `https://github.com/${repository}/issues/11#issuecomment-${receipt.id}`;
+  assert.equal(report.repo.liveIdentity.receiptUrl, link);
+  const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
+  assert.ok(renderBoard(board, report, "understanding").includes(`href="${link}">Read this release receipt`));
+
+  clearCommandCentreCache();
+  responses[path] = () => json(unrelated);
+  const partial = await read();
+  assert.equal(partial.repo.liveIdentity.state, "ok");
+  assert.equal(partial.repo.liveIdentity.receiptUrl, undefined);
+  assert.match(renderBoard(board, partial, "understanding"), /Read the release receipts/);
+});
+
 test("a freshly merged live commit can be verified directly while its association is missing", async () => {
   clearCommandCentreCache();
   const responses = baseResponses();
