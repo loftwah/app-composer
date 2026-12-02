@@ -332,6 +332,7 @@ export function makePublicIssueReceipt(candidates, runs, date) {
     rubricVersion,
     evaluatedAt: date,
     ...evidenceForRuns(candidates, runs, issueBaseline),
+    confidenceMeaning: "Clef's reported confidence for its evidence-status choice. Calibration and owner-rated ranking accuracy are unmeasured.",
     billedUsd: null,
     ownerRatedAccuracy: null,
     constraints: [

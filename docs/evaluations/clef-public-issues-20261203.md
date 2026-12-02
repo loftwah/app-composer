@@ -15,7 +15,9 @@ baseline sorted priority prefixes and then issue numbers. [Saved run](clef-publi
 Both model orders ranked the [priority review issue](https://github.com/loftwah/app-composer/issues/1432)
 first. The [admin usability incident](https://github.com/loftwah/app-composer/issues/1562)
 moved from sixth in the original order to second in the reversed order. The
-ranking remains sensitive to input order. Owner-rated accuracy is unmeasured.
+ranking remains sensitive to input order. The receipt's `confidence` field
+records Clef's confidence in its evidence-status choice. Calibration and
+owner-rated ranking accuracy remain unmeasured. [Cloudflare’s decision model documentation](https://developers.cloudflare.com/workers-ai/concepts/decision-models/)
 
 The two requests took 626 ms and 619 ms and used 22,372 input tokens in total.
 Estimated list cost is US$0.00085014. The run checked remaining free allocation

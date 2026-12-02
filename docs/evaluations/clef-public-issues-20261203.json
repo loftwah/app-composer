@@ -525,6 +525,7 @@
       "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
     }
   ],
+  "confidenceMeaning": "Clef's reported confidence for its evidence-status choice. Calibration and owner-rated ranking accuracy are unmeasured.",
   "billedUsd": null,
   "ownerRatedAccuracy": null,
   "constraints": [
