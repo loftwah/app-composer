@@ -1533,10 +1533,15 @@ test("the route reads a real allowlisted selection and never returns the token",
         { headers: { Origin: origin } },
       ),
     },
-    { GITHUB_TOKEN: "fixture-token-1234" },
+    { WOODHOUSE_GITHUB_TOKEN: "fixture-token-1234" },
     async (url, init) => {
       const parsed = new URL(url);
+      assert.equal(init.headers.Authorization, "Bearer fixture-token-1234");
       const responses = baseResponses();
+      if (parsed.pathname === "/repos/loftwah/liferaft") {
+        const response = await responses[`/repos/${repository}`]();
+        return json({ ...await response.json(), full_name: "loftwah/liferaft", html_url: "https://github.com/loftwah/liferaft" });
+      }
       const replacement = parsed.pathname.replace(
         "loftwah/liferaft",
         repository,
@@ -1557,6 +1562,33 @@ test("the route reads a real allowlisted selection and never returns the token",
   assert.equal(body.repo.forecast.state, "ok");
   assert.equal(body.repo.liveIdentity.state, "not-configured");
   assert.doesNotMatch(JSON.stringify(body), /fixture-token-1234/);
+});
+
+test("the command centre refuses credentialed issue and pull reads when the repository is private", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  const seen = [];
+  const { repo } = await readCommandCentre({
+    repository,
+    token: "fixture-token-1234",
+    fetch: async (url, init) => {
+      const parsed = new URL(url);
+      seen.push(parsed.pathname);
+      if (parsed.pathname === "/build.json") {
+        assert.equal(init.redirect, "manual");
+        assert.equal(init.headers.Authorization, undefined);
+        return json({ commit: headSha("a"), app: "app-composer" });
+      }
+      assert.equal(parsed.pathname, `/repos/${repository}`);
+      const response = await baseResponses()[`/repos/${repository}`]();
+      return json({ ...await response.json(), private: true });
+    },
+  });
+  assert.deepEqual(seen, [`/repos/${repository}`, "/build.json"]);
+  assert.equal(repo.issues.count.state, "unknown");
+  assert.equal(repo.openPullRequests.state, "unknown");
+  assert.equal(repo.defaultBranch, null);
+  assert.equal(repo.liveIdentity.state, "ok");
 });
 
 test("page registration uses the creator permission and the page map", () => {
@@ -1687,6 +1719,7 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
       default_branch: "main",
       archived: false,
       open_issues_count: 0,
+      private: false,
     });
   responses[`/repos/${repository}/pulls`] = () => json([]);
   responses[`/repos/${repository}/issues`] = (url) =>
@@ -1780,6 +1813,7 @@ test("a PR-full page never claims there are no open issues or no open work", asy
       default_branch: "main",
       archived: false,
       open_issues_count: 2,
+      private: false,
     });
   responses[`/repos/${repository}/issues`] = (url) =>
     json(url.searchParams.get("state") === "closed" ? [] : []);
@@ -1823,6 +1857,7 @@ test("a PR-full page never claims there are no open issues or no open work", asy
       default_branch: "main",
       archived: false,
       open_issues_count: 12,
+      private: false,
     });
   prWindow[`/repos/${repository}/pulls`] = () => json([]);
   prWindow[`/repos/${repository}/issues`] = (url) =>
