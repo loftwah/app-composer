@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
-  agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, isAgentOutcomeKind, ownerActions,
-  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReviewList,
+  agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, inboxReviewHref, isAgentOutcomeKind, ownerActions,
+  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory,
+  type InboxReviewList, type InboxReviewRecord, type InboxReviewThreads, type SavedInboxReview,
 } from "../lib/owner-feedback-contract";
-import type { CommandCentreRepo } from "../lib/command-centre-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
 
@@ -73,7 +73,7 @@ export function DecisionAgentOutcomes({ id, revision }: { id: string; revision: 
   </section>;
 }
 
-function useFeedbackWrite() {
+function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" = "thread") {
   const retry = useRef<{ signature: string; id: string }>(null);
   const working = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -87,9 +87,9 @@ function useFeedbackWrite() {
     setBusy(true);
     setError("");
     try {
-      const result = await call<{ thread: FeedbackThread }>({ ...payload, requestId: retry.current.id });
+      const result = await call<Record<typeof field, T>>({ ...payload, requestId: retry.current.id });
       retry.current = null;
-      return result.thread;
+      return result[field];
     } catch (err) {
       setError(err instanceof Error ? err.message : "Please try again.");
     } finally {
@@ -335,6 +335,9 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
 const inboxReviewDate = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium", timeZone: "Australia/Melbourne",
 });
+const inboxReviewTime = new Intl.DateTimeFormat("en-AU", {
+  dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne",
+});
 
 function WeeklyReviewThreads({ title, list, empty }: {
   title: string;
@@ -359,21 +362,36 @@ function WeeklyReviewThreads({ title, list, empty }: {
   </>;
 }
 
-function WeeklyReviewContent() {
-  type InboxLists = { review: InboxReviewList | null; incidents: InboxReviewList | null };
-  type ReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
-  const [lists, setLists] = useState<InboxLists>();
-  const [history, setHistory] = useState<ReleaseHistory | null>();
+function CurrentWeeklyReview({ onSave, busy, error }: {
+  onSave: () => void;
+  busy: boolean;
+  error: string;
+}) {
+  const [lists, setLists] = useState<InboxReviewThreads>();
+  const [history, setHistory] = useState<InboxReleaseHistory | null>();
   useEffect(() => {
     const request = new AbortController();
-    void call<InboxLists>(undefined, new URLSearchParams({ kind: "weekly-threads" }), request.signal)
+    void call<InboxReviewThreads>(undefined, new URLSearchParams({ kind: "weekly-threads" }), request.signal)
       .then((value) => { if (!request.signal.aborted) setLists(value); })
       .catch(() => { if (!request.signal.aborted) setLists({ review: null, incidents: null }); });
-    void call<{ history: ReleaseHistory }>(undefined, new URLSearchParams({ kind: "weekly-releases" }), request.signal)
+    void call<{ history: InboxReleaseHistory }>(undefined, new URLSearchParams({ kind: "weekly-releases" }), request.signal)
       .then((value) => { if (!request.signal.aborted) setHistory(value.history); })
       .catch(() => { if (!request.signal.aborted) setHistory(null); });
     return () => request.abort();
   }, []);
+  return <>
+    <div className="owner-weekly-actions">
+      <button type="button" onClick={onSave} disabled={busy}>{busy ? "Preparing review…" : "Prepare and save review"}</button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+    <WeeklyReviewSources lists={lists} history={history} />
+  </>;
+}
+
+function WeeklyReviewSources({ lists, history }: {
+  lists: InboxReviewThreads | undefined;
+  history: InboxReleaseHistory | null | undefined;
+}) {
   return <div className="owner-weekly-review">
     <p>Open work carries forward regardless of age.</p>
     {lists ? <>
@@ -399,11 +417,94 @@ function WeeklyReviewContent() {
   </div>;
 }
 
-function WeeklyReview() {
+function SavedWeeklyReview({ id, record, onAcknowledge, busy, error }: {
+  id: string;
+  record?: SavedInboxReview;
+  onAcknowledge: () => void;
+  busy: boolean;
+  error: string;
+}) {
+  const [loaded, setLoaded] = useState<SavedInboxReview>();
+  const [readError, setReadError] = useState("");
+  const saved = record ?? loaded;
+  useEffect(() => {
+    if (record) return;
+    const request = new AbortController();
+    void call<{ review: SavedInboxReview }>(undefined, new URLSearchParams({ kind: "weekly-saved", review: id }), request.signal)
+      .then(({ review }) => { if (!request.signal.aborted) setLoaded(review); })
+      .catch((failure: Error) => { if (!request.signal.aborted) setReadError(failure.message); });
+    return () => request.abort();
+  }, [id, record]);
+  return <>
+    <p><a href={feedbackInbox + "?weeklyReview=current#owner-feedback"}>Open current review</a></p>
+    {saved ? <>
+      <p>Saved <time dateTime={saved.savedAt}>{inboxReviewTime.format(new Date(saved.savedAt))}</time>
+        {" · "}Composer build <code>{saved.build.slice(0, 12)}</code></p>
+      <p><a href={inboxReviewHref(saved.id)}>Permalink to saved review</a></p>
+      <div className="owner-weekly-actions">
+        {saved.acknowledgedAt
+          ? <p role="status">Acknowledged <time dateTime={saved.acknowledgedAt}>{inboxReviewTime.format(new Date(saved.acknowledgedAt))}</time></p>
+          : <button type="button" disabled={busy} onClick={onAcknowledge}>{busy ? "Saving…" : "Acknowledge review"}</button>}
+        {error && <p role="alert">{error}</p>}
+      </div>
+      <WeeklyReviewSources lists={saved.snapshot} history={saved.snapshot.history} />
+    </> : readError ? <p role="alert">{readError}</p> : <p role="status">Reading saved review…</p>}
+  </>;
+}
+
+function SavedWeeklyReviewList() {
+  const [reviews, setReviews] = useState<InboxReviewRecord[] | null>();
+  useEffect(() => {
+    const request = new AbortController();
+    void call<{ reviews: InboxReviewRecord[] }>(undefined, new URLSearchParams({ kind: "weekly-saved" }), request.signal)
+      .then((value) => { if (!request.signal.aborted) setReviews(value.reviews); })
+      .catch(() => { if (!request.signal.aborted) setReviews(null); });
+    return () => request.abort();
+  }, []);
+  return reviews === undefined ? <p role="status">Reading saved reviews…</p> :
+    reviews === null ? <p role="status">Saved reviews could not be read.</p> :
+    reviews.length ? <>
+      <ul className="owner-feedback-list">
+        {reviews.map((review) => <li key={review.id}>
+          <a href={inboxReviewHref(review.id)}><time dateTime={review.savedAt}>{inboxReviewTime.format(new Date(review.savedAt))}</time></a>
+          <span>{review.acknowledgedAt ? "Acknowledged" : "Awaiting acknowledgement"}</span>
+        </li>)}
+      </ul>
+      {reviews.length === 20 && <p>Showing the latest 20 saved reviews.</p>}
+    </> : <p>No saved reviews yet.</p>;
+}
+
+function SavedWeeklyReviews({ revision }: { revision: number }) {
   const [open, setOpen] = useState(false);
   return <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Saved reviews</summary>
+    {open && <SavedWeeklyReviewList key={revision} />}
+  </details>;
+}
+
+function WeeklyReview({ selection }: { selection: string | null }) {
+  const [open, setOpen] = useState(Boolean(selection));
+  const [archiveRevision, setArchiveRevision] = useState(0);
+  const [savedReview, setSavedReview] = useState<SavedInboxReview>();
+  const { write, busy, error } = useFeedbackWrite<SavedInboxReview>("review");
+  const refreshArchive = () => setArchiveRevision((revision) => revision + 1);
+  const reviewId = savedReview?.id ?? (selection === "current" ? null : selection);
+  async function saveReview(input: object) {
+    const review = await write(input);
+    if (review) {
+      setSavedReview(review);
+      refreshArchive();
+    }
+  }
+  return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>Weekly review</summary>
-    {open && <WeeklyReviewContent />}
+    {open && <>
+      <SavedWeeklyReviews revision={archiveRevision} />
+      {reviewId
+        ? <SavedWeeklyReview key={reviewId} id={reviewId} record={savedReview} busy={busy} error={error}
+            onAcknowledge={() => void saveReview({ action: "acknowledge-weekly-review", review: reviewId })} />
+        : <CurrentWeeklyReview onSave={() => void saveReview({ action: "save-weekly-review" })} busy={busy} error={error} />}
+    </>}
   </details>;
 }
 
@@ -414,6 +515,7 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   const [threads, setThreads] = useState<FeedbackThread[]>([]);
   const [thread, setThread] = useState<FeedbackThread>();
   const [filter, setFilter] = useState<"all" | "incidents" | "review" | "research">("all");
+  const weeklyReview = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("weeklyReview");
   const emptyMessage = {
     all: "No feedback matches this view.",
     incidents: "No open incidents match this view.",
@@ -441,7 +543,7 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   return <section id="owner-feedback" className="owner-feedback owner-feedback-inbox" aria-label="Owner feedback">
     <h2>Owner feedback</h2>
     {selected ? <p><a href={feedbackInbox + "#owner-feedback"}>All owner feedback</a></p> : <>
-      <WeeklyReview />
+      <WeeklyReview selection={weeklyReview} />
       <ResearchFindingForm />
       <form className="owner-feedback-search" onSubmit={(event) => { event.preventDefault(); setSearch(query); }}>
         <label>Search feedback

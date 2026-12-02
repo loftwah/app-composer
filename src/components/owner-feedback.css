@@ -60,6 +60,7 @@
 
 .owner-weekly-review { padding-block-end: .75rem; }
 .owner-weekly-review h3 { margin-block: .75rem .25rem; }
+.owner-weekly-actions { margin-block: .55rem; }
 
 .owner-feedback-outcomes { margin-block: 1rem; }
 .owner-feedback-outcomes > ul { padding-inline-start: 1.25rem; }

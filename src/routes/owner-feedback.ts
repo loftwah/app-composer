@@ -8,11 +8,12 @@ import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
 import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
 import { readComposerReceiptHistory } from "../lib/command-centre.ts";
+import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../lib/inbox-weekly-review.ts";
 import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
-  feedbackKey, feedbackMutation, feedbackTarget, researchDecisionLink, researchFinding,
+  feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, researchDecisionLink, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
 import { FeedbackError, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
@@ -23,9 +24,10 @@ const runtime = env as unknown as { DB?: D1Database; RESOURCE_ENVIRONMENT?: stri
 const filmRevision = campaign.outputs["keep-a-copy.mp4"].sha256;
 const readInput = z.strictObject({
   thread: z.uuid().optional(),
+  review: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases", "weekly-saved"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -86,7 +88,15 @@ const route: APIRoute = async ({ locals, request, url }) => {
   const db = runtime.DB;
   try {
     if (request.method === "GET") {
-      const { thread, target, query, kind } = readInput.parse(Object.fromEntries(url.searchParams));
+      const { thread, target, query, kind, review: reviewId } = readInput.parse(Object.fromEntries(url.searchParams));
+      if (reviewId && kind !== "weekly-saved")
+        return json({ error: "Open that record in the saved weekly reviews." }, 400);
+      if (kind === "weekly-saved") {
+        if (thread || target || query) return json({ error: "Open the weekly review without a thread or search filter." }, 400);
+        if (!reviewId) return json({ reviews: await listSavedInboxReviews(db, owner.id) });
+        const review = await readSavedInboxReview(db, owner.id, reviewId);
+        return review ? json({ review }) : json({ error: "That weekly review is unavailable." }, 404);
+      }
       if (kind === "agent-outcomes") {
         const decision = feedbackTarget.parse(JSON.parse(target ?? "null"));
         if (decision.type !== "decision" || thread || query)
@@ -132,7 +142,15 @@ const route: APIRoute = async ({ locals, request, url }) => {
     }
     body += decoder.decode();
     const payload: unknown = JSON.parse(body);
-    if (payload && typeof payload === "object" && "action" in payload && payload.action === "research") {
+    const action = payload && typeof payload === "object" && "action" in payload ? payload.action : null;
+    if (action === "save-weekly-review" || action === "acknowledge-weekly-review") {
+      const value = inboxReviewMutation.parse(payload);
+      const review = value.action === "save-weekly-review"
+        ? await saveInboxReview(db, owner.id, value.requestId, build.commit)
+        : await acknowledgeInboxReview(db, owner.id, value.review);
+      return json({ review });
+    }
+    if (action === "research") {
       const value = researchFinding.parse(payload);
       const thread = await saveResearchFinding(db, owner.id, value, {
         build: build.commit, environment: runtime.RESOURCE_ENVIRONMENT ?? "local",
