@@ -240,5 +240,50 @@
     "verifiedOn": "2026-11-27",
     "updatedOn": "2026-11-27",
     "startsAt": null
+  },
+  {
+    "id": "acmd-pitch-2027",
+    "title": "ACMD Pitch 2027",
+    "organiser": "Aikenhead Centre for Medical Discovery",
+    "region": "melbourne",
+    "location": "Fitzroy, Melbourne",
+    "category": "funding",
+    "status": "open",
+    "summary": "Funding and coaching to advance a diagnostic, medical device or digital health project with an existing proof of concept. Expressions of interest close on 11 January 2027.",
+    "eligibility": "A clinician, clinician-researcher or researcher at an ACMD partner organisation leads the project, with a collaborator from another ACMD partner organisation.",
+    "terms": "Two A$100,000 and two A$20,000 grants for projects of up to one year. The organiser’s guidelines explain eligible costs and programme support.",
+    "source": "https://www.acmd.org.au/acmd-pitch-2027",
+    "sourceMarkers": [
+      "11 January 2027",
+      "other ACMD partner organisation"
+    ],
+    "action": "https://www.acmd.org.au/acmd-pitch-2027",
+    "endsAt": null,
+    "verifiedOn": "2026-12-02",
+    "updatedOn": "2026-12-02",
+    "startsAt": null,
+    "closesAt": "2027-01-11T06:00:00Z"
+  },
+  {
+    "id": "nvidia-inception",
+    "title": "NVIDIA Inception",
+    "organiser": "NVIDIA",
+    "region": "australia",
+    "location": "Australia and remote",
+    "category": "funding",
+    "status": "open",
+    "summary": "Startup support with AI developer tools, technical training and access to selected member offers.",
+    "eligibility": "Incorporated startups under 10 years old need a working website and at least one employee who is a developer. NVIDIA excludes consultancies, outsourced development firms, cryptocurrency companies, cloud providers, resellers, distributors and public companies.",
+    "terms": "There is no application fee, membership fee, equity requirement or fixed deadline. Selected offers and credits have separate eligibility.",
+    "source": "https://www.nvidia.com/en-au/startups/",
+    "sourceMarkers": [
+      "less than 10 years old",
+      "no application fees, deadlines, or cohorts"
+    ],
+    "action": "https://www.nvidia.com/en-au/startups/",
+    "endsAt": null,
+    "verifiedOn": "2026-12-02",
+    "updatedOn": "2026-12-02",
+    "startsAt": null
   }
 ]
