@@ -33,6 +33,7 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  .progress-paste label { display:block; margin:0 0 6px; }
  .progress-paste textarea { display:block; width:100%; resize:vertical; margin-bottom:10px; padding:10px; background:var(--color-background); color:var(--color-foreground); border:1px solid var(--color-control-border); border-radius:6px; }
  .progress-paste button { min-height:44px; }
+ .ready-progress :global(.ready-report-help) { display:inline-flex; align-items:center; min-height:44px; }
  .ready-summary{font-weight:600;margin:14px 0 6px}.remember-report{display:flex;gap:10px;align-items:flex-start;font-size:13px}.remember-report input{flex-shrink:0;width:18px;height:18px;margin:2px 0}.ready-init-link{width:100%;margin-top:16px}.ready-progress .actions{font-size:14px}.ready-progress .actions button,.ready-progress .actions .button{font-size:14px;padding-inline:14px}.ready-progress h2{max-width:20ch}.progress-checks{padding-left:24px;margin:24px 0}.progress-checks :global(li){padding:16px 0;border-top:1px solid var(--color-border);margin:0}.progress-checks :global(h3){font-size:1.15rem;letter-spacing:-.02em;margin:0 0 6px}.progress-checks :global(p){margin:8px 0}.ready-progress .actions{gap:12px;margin-bottom:0}.ready-progress input{max-width:100%}.ready-progress :global(.pass){color:var(--color-success)}.ready-progress :global(.needs-attention){color:var(--color-accent)}
 </style>
 <script src="../lib/ready-progress-client.ts"></script>

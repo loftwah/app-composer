@@ -6,7 +6,9 @@ import JourneyDiagram from '../../components/JourneyDiagram.astro';
 import { ArrowRight, Laptop, KeyRound, Globe, Rocket } from '@lucide/astro';
 const firstAgent = Astro.url.searchParams.get('start') === 'agent';
 const browserFirst = Astro.url.searchParams.get('next') === 'browser';
-const referenceView = Astro.url.searchParams.get('view') === 'reference';
+const view = Astro.url.searchParams.get('view');
+const reportView = view === 'report';
+const referenceView = view === 'reference' || reportView;
 const selectedAgent = handoffAgentFromParams(Astro.url.searchParams);
 const firstAgentParams = new URLSearchParams(handoffQuery(undefined, selectedAgent));
 const initHref = '/init' + handoffQuery(undefined, selectedAgent);
@@ -23,7 +25,9 @@ const reportHref = '/ready' + handoffQuery('check', selectedAgent) + '#progress-
 ---
 <Base title="Your first setup, step by step" description="A plain-language Get Ready guide: open your coding agent, hand over setup, handle account sign-in and check a real HTTPS app. Includes Cloudflare and Namecheap instructions.">
 <div class="guide-heading">
- {referenceView ? (
+ {reportView ? (
+  <><h1>Finish account sign-in.</h1><p class="lede">Your report is still open in the original tab. Return there after following these instructions.</p></>
+ ) : referenceView ? (
   <><h1>Set up your first app.</h1><p class="lede">Your idea is in the original Get Ready tab. Switch back to that tab to send your handoff when you’re finished reading.</p></>
  ) : (
   <><h1>You don’t need an app idea.</h1><p class="lede">Start with a place for your agent to work. It checks what’s missing and handles the technical setup. You sign in to your own accounts and approve changes that need your say.</p><div class="actions"><a href={firstAgentGuide} class="button" data-ready-agent-link>Set up your first agent <ArrowRight size={18} aria-hidden="true"/></a><a href="/learn">Follow the complete app tutorial</a></div></>
@@ -59,7 +63,9 @@ const reportHref = '/ready' + handoffQuery('check', selectedAgent) + '#progress-
   </details>
  </div>
 </section>
-<section class="guide-step"><div class="step-number" aria-hidden="true">2</div><div><h2><Rocket size={24} aria-hidden="true"/>Give the agent the setup job.</h2>{referenceView ? (
+<section class="guide-step"><div class="step-number" aria-hidden="true">2</div><div><h2><Rocket size={24} aria-hidden="true"/>Give the agent the setup job.</h2>{reportView ? (
+  <p>After signing in, choose <strong>Continue after sign-in</strong> in the original tab’s agent handoff.</p>
+ ) : referenceView ? (
   <p>Switch back to your original Get Ready tab. Keep <strong>Set up my first app</strong> selected and use <strong>Copy agent handoff</strong> or <strong>Share handoff</strong> when you’re ready.</p>
  ) : (
   <><p>Keep <strong>Set up my first app</strong> selected. Copy the handoff into your coding agent’s chat for that folder, or choose <strong>Share handoff</strong> if your device offers it. You can say “I don’t have a domain” or “I already use Cloudflare.” No project brief is needed.</p><ReadyHandoff chooseAgent/></>

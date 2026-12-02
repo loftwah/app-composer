@@ -17,11 +17,14 @@ function helpLink(step:Pick<ReadinessReport['checks'][number],'id'|'state'|'reco
  const selected=picker?handoffAgent(picker.value):handoffAgentFromParams(new URL(location.href).searchParams);
  const target=new URL(help.href, location.origin);
  if(selected!=='any')target.searchParams.set(handoffAgentParam, selected);
+ target.searchParams.set('view','report');
  const paragraph=node('p','','small'),link=document.createElement('a');
- link.textContent=help.label;
+ link.textContent=`${help.label} (opens in a new tab)`;
  link.href=target.pathname+target.search+target.hash;
+ link.target='_blank';
+ link.rel='noopener';
  link.dataset.readyAgentLink='';
- link.className='underline';
+ link.className='underline ready-report-help';
  paragraph.append(link);
  return paragraph;
 }
