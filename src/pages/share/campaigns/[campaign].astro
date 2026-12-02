@@ -1,0 +1,168 @@
+---
+import { ArrowLeft, ArrowUpRight, Copy, Download } from '@lucide/astro';
+import Base from '../../../layouts/Base.astro';
+import { noindexFor } from '../../../lib/indexing.mjs';
+import { publicPageCanonical } from '../../../lib/public-pages.mjs';
+import { artworkRevision, publicShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../../../lib/share-catalogue-asset.ts';
+import { campaignDraft, campaignPath, shareCampaign, shareCampaigns } from '../../../lib/share-campaigns.ts';
+
+const plan = shareCampaign(Astro.params.campaign);
+const requested = Astro.url.searchParams.get('placement');
+const placement = requested === null ? plan?.placements[0] : plan?.placements.find(item => item.id === requested);
+const result = plan && placement ? await publicShareArtwork(plan.artworkId) : { status: 404 } as const;
+const artwork = result.status === 200 ? result.artwork : null;
+Astro.response.status = result.status;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+
+const draft = plan && placement && artwork ? campaignDraft(plan, placement, artwork) : null;
+const revision = artwork ? await artworkRevision(artwork) : null;
+const artworkUrl = artwork ? `/share/artwork/${artwork.assetId}` : null;
+const artworkDownload = artwork && revision ? '/api/share-artwork-download?' + new URLSearchParams({
+  id: artwork.assetId,
+  file: '0',
+  revision,
+}) : null;
+const textDownload = (value: string) => 'data:text/plain;charset=utf-8,' + encodeURIComponent(value.toWellFormed());
+const canonical = plan && artwork ? publicPageCanonical(campaignPath(plan.id)).href : undefined;
+const format = artwork ? new URL(artwork.previewUrl).pathname.split('.').pop()?.toLowerCase() : null;
+const shareType = format === 'png' || format === 'webp' ? `image/${format}` : 'image/jpeg';
+const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' : 'Campaign unavailable';
+---
+
+<Base title={plan && artwork ? plan.title + ' · Share campaign' : unavailable}
+  description={plan && artwork ? plan.outcome : unavailable} canonical={canonical}
+  noindex={noindexFor(Astro.url.hostname, Boolean(artwork))}
+  shareImage={artwork?.previewUrl} shareAlt={artwork?.alt} shareType={artwork ? shareType : undefined}
+  shareWidth={null} shareHeight={null}>
+  <article class="campaign-kit" data-campaign-kit>
+    <a class="share-back" href="/share"><ArrowLeft size={16} aria-hidden="true" /> Share</a>
+    <nav class="campaign-nav" aria-label="Campaign project">
+      {shareCampaigns.map(item => (
+        <a href={campaignPath(item.id)} aria-current={item.id === plan?.id && artwork ? 'page' : undefined}>{item.title}</a>
+      ))}
+    </nav>
+    {plan && placement && artwork ? (
+      <>
+        <header class="campaign-header">
+          <h1>{plan.title}</h1>
+          <p>{plan.outcome}</p>
+          <a class="button" href={draft?.link ?? plan.landing.url}>
+            {plan.action} <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </header>
+        <div class="campaign-layout">
+          <figure class="campaign-artwork">
+            <img src={artwork.previewUrl} alt={artwork.alt} fetchpriority="high" decoding="async" referrerpolicy="no-referrer" />
+            <figcaption>
+              <p>{artwork.title} <span aria-hidden="true">·</span> {artwork.credit}</p>
+              <div class="campaign-links">
+                <a href={artworkDownload} download><Download size={16} aria-hidden="true" /> Download {artwork.original ? 'original artwork' : 'artwork preview'}</a>
+                <a href={artworkUrl}>Open artwork record <ArrowUpRight size={16} aria-hidden="true" /></a>
+              </div>
+            </figcaption>
+          </figure>
+          <section class="campaign-placement" aria-labelledby="placement-heading">
+            <h2 id="placement-heading">Where to share it</h2>
+            <nav class="campaign-nav placement-nav" aria-label="Share channel">
+              {plan.placements.map((item, index) => (
+                <a href={campaignPath(plan.id, item.id)} aria-current={item.id === placement.id ? 'page' : undefined}>
+                  {item.label}{index === 0 && <small>Recommended</small>}
+                </a>
+              ))}
+            </nav>
+            <dl>
+              <div><dt>Who it’s for</dt><dd>{placement.audience}</dd></div>
+              <div><dt>Why this fits</dt><dd>{placement.reason}</dd></div>
+              <div><dt>Effort</dt><dd>{placement.effort}</dd></div>
+            </dl>
+            {draft ? (
+              <div class="campaign-draft">
+                <div class="draft-heading">
+                  <label for="campaign-draft">Draft for {placement.label}</label>
+                  {draft.limit !== null && <span>{draft.characters} / {draft.limit} characters</span>}
+                </div>
+                <textarea id="campaign-draft" rows="6" readonly>{draft.text}</textarea>
+                <div class="campaign-links">
+                  <button class="secondary" type="button" data-copy-draft hidden><Copy size={16} aria-hidden="true" /> Copy draft</button>
+                  <a href={textDownload(draft.fileText)} download={draft.fileName}><Download size={16} aria-hidden="true" /> Draft and alt text (TXT)</a>
+                </div>
+                <p class="copy-status" role="status" data-copy-status></p>
+              </div>
+            ) : (
+              <p>A ready-to-copy draft is unavailable for this channel.</p>
+            )}
+            <div class="campaign-links campaign-sources">
+              <a href={textDownload(artwork.alt + '\n')} download={artwork.assetId + '-alt.txt'}>Download image alt text</a>
+              {artwork.sourceUrl && <a href={artwork.sourceUrl}>Artwork source <ArrowUpRight size={16} aria-hidden="true" /></a>}
+              <a href={plan.evidenceUrl}>Project evidence <ArrowUpRight size={16} aria-hidden="true" /></a>
+            </div>
+          </section>
+        </div>
+      </>
+    ) : (
+      <div class="campaign-header">
+        <h1>{unavailable}</h1>
+        <p>{result.status === 503 ? 'The artwork catalogue did not respond. Reload to try again.' : 'Choose an available campaign above.'}</p>
+      </div>
+    )}
+  </article>
+  <Fragment slot="page-share" />
+</Base>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-campaign-kit] [data-copy-draft]');
+  const field = document.querySelector<HTMLTextAreaElement>('#campaign-draft');
+  const status = document.querySelector<HTMLElement>('[data-campaign-kit] [data-copy-status]');
+  if (button && field && status) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = 'Draft copied.';
+      } catch {
+        field.focus();
+        field.select();
+        status.textContent = 'Draft selected. Copy the text from here.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .campaign-kit { max-width: 78rem; margin-inline: auto; padding-block-end: 3rem; }
+  .share-back, .campaign-nav, .campaign-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+  .share-back { width: fit-content; min-height: 44px; margin-block-end: .15rem; font-weight: 650; }
+  .campaign-nav { border-bottom: 1px solid var(--color-border); gap: 0 .9rem; }
+  .campaign-nav a { display: flex; flex-wrap: wrap; align-items: center; min-height: 44px; gap: .2rem .5rem; border-bottom: 2px solid transparent; font-weight: 600; color: var(--color-muted); }
+  .campaign-nav a[aria-current], .campaign-nav a:hover { color: var(--color-foreground); border-bottom-color: var(--color-accent); }
+  .campaign-header { margin-block: clamp(1.2rem, 3vw, 2.5rem); }
+  .campaign-header h1 { margin: 0 0 .5rem; font-size: clamp(2.2rem, 5vw, 4.25rem); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
+  .campaign-header p { margin: 0 0 .9rem; max-width: 64ch; }
+  .campaign-header .button, .campaign-links button { display: inline-flex; align-items: center; gap: .45rem; }
+  .campaign-links button[hidden] { display: none; }
+  .campaign-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
+  .campaign-artwork { margin: 0; }
+  .campaign-artwork img { display: block; width: 100%; max-height: min(90vh, 48rem); object-fit: contain; background: var(--color-surface); }
+  figcaption { border-bottom: 1px solid var(--color-border); padding: .6rem 0; }
+  figcaption p { margin: 0; color: var(--color-muted); font-size: .9rem; overflow-wrap: anywhere; }
+  .campaign-placement h2 { font-size: 1.4rem; margin: 0; }
+  .placement-nav small { color: var(--color-muted); font-size: .78rem; font-weight: 500; }
+  dl { display: grid; gap: .65rem; margin-block: .9rem 1.2rem; }
+  dt { font-size: .82rem; font-weight: 650; color: var(--color-muted); }
+  dd { margin: 0; }
+  .draft-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .2rem .6rem; }
+  .draft-heading label { font-weight: 650; }
+  .draft-heading span { font-size: .84rem; color: var(--color-muted); }
+  textarea { display: block; box-sizing: border-box; width: 100%; margin-block: .3rem .4rem; border: 1px solid var(--color-control-border); border-radius: 6px; padding: .65rem; font: inherit; font-size: max(16px, 1rem); background: var(--color-field); color: var(--color-foreground); resize: vertical; }
+  .campaign-links { gap: .1rem 1rem; }
+  .campaign-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .88rem; font-weight: 650; }
+  .campaign-links svg { flex: none; }
+  .campaign-sources { padding-block-start: .15rem; border-top: 1px solid var(--color-border); }
+  .copy-status { margin: 0; color: var(--color-muted); }
+  .copy-status:not(:empty) { padding-block: .4rem; }
+  @media (max-width: 47rem) {
+    .campaign-layout { grid-template-columns: minmax(0, 1fr); }
+    .campaign-artwork img { max-height: 70vh; }
+  }
+</style>
