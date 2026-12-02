@@ -9,6 +9,7 @@ import {
   type AgentOutcome,
   type FeedbackTarget,
   type FeedbackThread,
+  type ResearchDecisionReference,
   type researchFinding,
 } from "./owner-feedback-contract.ts";
 
@@ -182,7 +183,7 @@ export async function saveResearchFinding(
   owner: string,
   input: z.infer<typeof researchFinding>,
   context: Pick<FeedbackContext, "environment" | "build">,
-  resolveDecision: (link: string) => Promise<{ id: string; revision: string }>,
+  resolveDecision: (link: string) => Promise<ResearchDecisionReference>,
 ) {
   // The same issue and evidence permalink identify one result, including across browser sessions.
   const issue = input.issue.toLowerCase();
@@ -195,7 +196,8 @@ export async function saveResearchFinding(
   const sameFinding = (thread: FeedbackThread) => {
     const { title, target } = thread.context;
     if (target.type === "research" && title === input.title &&
-      thread.events[0].note === input.note && target.decision?.id === decision?.id) return thread;
+      thread.events[0].note === input.note && target.decision?.id === decision?.id &&
+      target.decision?.responseRevision === decision?.responseRevision) return thread;
     throw new FeedbackError("This evidence is already in the Inbox. Find it by issue link and add a reply, or save a new evidence revision.", 409);
   };
   const existing = await readThread(db, owner, threadId);

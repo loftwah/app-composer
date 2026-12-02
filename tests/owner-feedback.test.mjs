@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { feedbackMutation, researchFinding } from "../src/lib/owner-feedback-contract.ts";
+import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/lib/owner-feedback-contract.ts";
+import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
 import { appendFeedback, decisionAgentOutcomes, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
@@ -207,6 +208,43 @@ test("research intake deduplicates by evidence, retains Decision provenance and 
   await assert.rejects(persist({ ...concurrent, note: "A changed recommendation" }), { status: 409 });
   assert.equal(researchFinding.safeParse({ ...finding, report: "https://user:pass@example.org/report" }).success, false);
   assert.equal(researchFinding.safeParse({ ...finding, issue: "https://example.org/issues/1504" }).success, false);
+});
+
+test("research intake keeps an exact response link across retries and distinguishes a changed response", async (t) => {
+  const { db } = fixture(t);
+  const origin = "https://composer.loftwah.com";
+  const exact = origin + decisionResponseUrl("example", 2);
+  const current = origin + adminDecisions + "?id=example";
+  assert.deepEqual(researchDecisionLink(exact, origin), { id: "example", responseRevision: 2 });
+  assert.deepEqual(researchDecisionLink(current, origin), { id: "example", responseRevision: null });
+  for (const link of [
+    exact + "&revision=4", exact + "&id=other", exact + "&view=priorities",
+    exact.replace("revision=2", "revision=0"),
+    exact.replace("composer.loftwah.com", "example.test"),
+  ]) {
+    assert.equal(researchDecisionLink(link, origin), null, link);
+  }
+
+  const brief = "d".repeat(64);
+  const finding = researchFinding.parse({
+    action: "research", requestId: crypto.randomUUID(), title: "A result for the saved focus",
+    issue: "https://github.com/loftwah/app-composer/issues/1596",
+    report: "https://github.com/loftwah/app-composer/issues/11#issuecomment-100",
+    decision: exact, note: "Review the evidence in the saved response.",
+  });
+  const persist = (value) => saveResearchFinding(db, "admin", value,
+    { build: "b".repeat(40), environment: "local" }, async (link) => {
+      const target = researchDecisionLink(link, origin);
+      return { id: target.id, revision: brief, responseRevision: target.responseRevision ?? undefined };
+    });
+  const thread = await persist(finding);
+  assert.deepEqual((await readThread(db, "admin", thread.id)).context.target.decision, {
+    id: "example", revision: brief, responseRevision: 2,
+  });
+  assert.equal((await persist({ ...finding, requestId: crypto.randomUUID() })).id, thread.id);
+  await assert.rejects(persist({ ...finding, requestId: crypto.randomUUID(),
+    decision: origin + decisionResponseUrl("example", 3),
+  }), { status: 409 });
 });
 
 test("agent outcomes retain a same-grant history on one decision revision", async t => {

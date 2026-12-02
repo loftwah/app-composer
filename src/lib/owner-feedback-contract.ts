@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { adminDecisions, decisionResponseRevision, readDecisions } from "./portfolio-decision-contract.ts";
 
 export const feedbackInbox = "/_emdash/admin/plugins/composer-stacks/enquiries";
 export const feedbackEndpoint = "/_emdash/api/owner-feedback";
@@ -56,6 +57,24 @@ export const researchFinding = z.strictObject({
   note,
 });
 
+export function researchDecisionLink(link: string, origin: string) {
+  const url = URL.parse(link, origin);
+  if (url?.origin !== origin || url.pathname !== adminDecisions || url.username || url.password)
+    return null;
+  const ids = url.searchParams.getAll("id");
+  if (ids.length !== 1 || !readDecisions.safeParse({ id: ids[0] }).success) return null;
+  const responseRevision = decisionResponseRevision(url.searchParams);
+  if (url.searchParams.has("revision") && (responseRevision === null || url.searchParams.has("view")))
+    return null;
+  return { id: ids[0], responseRevision };
+}
+
+export type ResearchDecisionReference = {
+  id: string;
+  revision: string;
+  responseRevision?: number;
+};
+
 export const ownerActions = {
   reply: "Add a reply",
   keep: "Keep improving",
@@ -103,7 +122,7 @@ export type FeedbackContext = {
   target: FeedbackTarget | {
     type: "research";
     report: string;
-    decision?: { id: string; revision: string };
+    decision?: ResearchDecisionReference;
   };
   incident: boolean;
   annotation?: string;
