@@ -224,6 +224,32 @@ function CandidateDetail({ item }: { item: Candidate }) {
   );
 }
 
+function PriorityRankTable({ candidates }: { candidates: Candidate[] }) {
+  return (
+    <table className="priorities-rank-table">
+      <caption>Saved ranks by candidate</caption>
+      <thead>
+        <tr>
+          <th scope="col">Candidate</th>
+          <th scope="col">GitHub baseline</th>
+          <th scope="col">Clef</th>
+          <th scope="col">Reversed input</th>
+        </tr>
+      </thead>
+      <tbody>
+        {candidates.map(({ id, title, sourceUrl, assessment }) => assessment && (
+          <tr key={id}>
+            <th scope="row"><a href={sourceUrl}>{title}</a></th>
+            <td>{assessment.baselineRank}</td>
+            <td>{assessment.clefRank}</td>
+            <td>{assessment.reorderedClefRank}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function ComposerPriorityPanel({
   openDecision,
 }: {
@@ -448,6 +474,7 @@ export function ComposerPriorityPanel({
                   {reversedBaseline.top3Agreement} of the baseline’s top three.
                 </p>
               )}
+              <PriorityRankTable candidates={data.candidates} />
               <a href="https://github.com/loftwah/app-composer/blob/main/src/data/composer-priority-evaluation.json">
                 Read the evaluation receipt
               </a>
