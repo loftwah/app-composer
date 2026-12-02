@@ -12,6 +12,7 @@ import { artworkBlueskyDraft, artworkPostBrief, artworkPostText } from '../lib/s
 import { socialReview } from '../lib/decision-intelligence.ts';
 import { artworkCategories, artworkLabel } from '../lib/share-gallery.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
+import { campaignPath, shareCampaigns } from '../lib/share-campaigns.ts';
 import '../styles/share-gallery.css';
 
 interface Props { artwork: CatalogueArtwork; signedIn: boolean; tags: string[]; browseQuery: string; }
@@ -50,6 +51,7 @@ const primaryExtension = new URL(primary, canonical).pathname.split('.').at(-1)?
 // A reference fragment only: Studio reads the asset ID and revision to offer
 // its own Image Tools handoff. Composer never fetches or uploads anything.
 const studioToolsUrl = `https://media.loftwah.com/tools/images#${new URLSearchParams({'composer-artwork': artwork.assetId, revision})}`;
+const campaign = shareCampaigns.find((entry) => entry.artworkId === artwork.assetId);
 const shareCalendarHref = shareCalendarEntry(signedIn, { assetId: artwork.assetId, revision });
 const packageData = JSON.stringify({
   assetId: artwork.assetId,
@@ -124,6 +126,7 @@ const packageData = JSON.stringify({
           {signedIn ? 'Prepare in Share Calendar' : 'Prepare in Share Calendar (invited access)'}
           <ArrowUpRight size={16} aria-hidden="true" />
         </a>
+        {campaign && <a class="button secondary" href={campaignPath(campaign.id)}>Open campaign kit</a>}
       </div>
     )}
     {blueskyDraft && (
