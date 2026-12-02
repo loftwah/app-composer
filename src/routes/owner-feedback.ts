@@ -9,25 +9,26 @@ import campaign from "../../public/campaign/who-keeps-the-map/production-notes.j
 import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
 import { readComposerReceiptHistory } from "../lib/command-centre.ts";
 import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../lib/inbox-weekly-review.ts";
+import { readInboxReviewSchedule, updateInboxReviewSchedule } from "../lib/inbox-review-schedule.ts";
 import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
-  feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, researchDecisionLink, researchFinding,
+  feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, inboxScheduleMutation, researchDecisionLink, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
 import { FeedbackError, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
 export const prerender = false;
 
-const runtime = env as unknown as { DB?: D1Database; RESOURCE_ENVIRONMENT?: string };
+const runtime = env as unknown as { DB?: D1Database; RESOURCE_ENVIRONMENT?: string; PUBLIC_ORIGIN?: string };
 const filmRevision = campaign.outputs["keep-a-copy.mp4"].sha256;
 const readInput = z.strictObject({
   thread: z.uuid().optional(),
   review: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases", "weekly-saved"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-schedule"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -86,11 +87,16 @@ const route: APIRoute = async ({ locals, request, url }) => {
   if (!runtime.DB) return json({ error: "Owner feedback is temporarily unavailable." }, 503);
 
   const db = runtime.DB;
+  const schedulesAvailable = runtime.PUBLIC_ORIGIN === "https://composer.loftwah.com";
   try {
     if (request.method === "GET") {
       const { thread, target, query, kind, review: reviewId } = readInput.parse(Object.fromEntries(url.searchParams));
       if (reviewId && kind !== "weekly-saved")
         return json({ error: "Open that record in the saved weekly reviews." }, 400);
+      if (kind === "weekly-schedule") {
+        if (thread || target || query) return json({ error: "Open the weekly schedule without a thread or search filter." }, 400);
+        return json({ available: schedulesAvailable, schedule: schedulesAvailable ? await readInboxReviewSchedule(db, owner.id) : null });
+      }
       if (kind === "weekly-saved") {
         if (thread || target || query) return json({ error: "Open the weekly review without a thread or search filter." }, 400);
         if (!reviewId) return json({ reviews: await listSavedInboxReviews(db, owner.id) });
@@ -143,6 +149,10 @@ const route: APIRoute = async ({ locals, request, url }) => {
     body += decoder.decode();
     const payload: unknown = JSON.parse(body);
     const action = payload && typeof payload === "object" && "action" in payload ? payload.action : null;
+    if (action === "set-weekly-schedule" || action === "retry-weekly-schedule") {
+      if (!schedulesAvailable) return json({ error: "Weekly preparation runs on the production workspace." }, 409);
+      return json({ schedule: await updateInboxReviewSchedule(db, owner.id, inboxScheduleMutation.parse(payload)) });
+    }
     if (action === "save-weekly-review" || action === "acknowledge-weekly-review") {
       const value = inboxReviewMutation.parse(payload);
       const review = value.action === "save-weekly-review"

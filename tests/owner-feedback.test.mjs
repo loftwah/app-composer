@@ -7,6 +7,7 @@ import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/
 import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
 import { clearCommandCentreCache } from "../src/lib/command-centre.ts";
 import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../src/lib/inbox-weekly-review.ts";
+import { nextWeeklyInboxReview, readInboxReviewSchedule, runScheduledInboxReviews, updateInboxReviewSchedule } from "../src/lib/inbox-review-schedule.ts";
 import { appendFeedback, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
@@ -18,11 +19,24 @@ function fixture(t) {
   t.after(() => sql.close());
   sql.exec(readFileSync(new URL("../migrations/0050_owner_feedback.sql", import.meta.url), "utf8"));
   sql.exec(readFileSync(new URL("../migrations/0052_inbox_weekly_reviews.sql", import.meta.url), "utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0053_inbox_review_schedule.sql", import.meta.url), "utf8"));
+  sql.exec("CREATE TABLE users (id TEXT PRIMARY KEY, role INTEGER NOT NULL, disabled INTEGER NOT NULL)");
   sql.exec("CREATE TABLE _emdash_api_tokens (id TEXT, user_id TEXT, token_hash TEXT, name TEXT, scopes TEXT, expires_at TEXT)");
-  const db = { batch: (statements) => Promise.all(statements.map((statement) => statement.all())), prepare(query) {
+  const db = { async batch(statements) {
+    sql.exec("BEGIN IMMEDIATE");
+    try {
+      const results = statements.map((statement) => ({ results: statement.execute() }));
+      sql.exec("COMMIT");
+      return results;
+    } catch (error) {
+      sql.exec("ROLLBACK");
+      throw error;
+    }
+  }, prepare(query) {
     const statement = sql.prepare(query);
     return { bind(...values) {
       return {
+        execute: () => statement.all(...values),
         run: async () => statement.run(...values),
         first: async () => statement.get(...values),
         all: async () => ({ results: statement.all(...values) }),
@@ -64,6 +78,99 @@ test("exact source and owner text survive retries and a scoped, searchable read"
   assert.equal((await listThreads(db, "admin", "film:keep-a-copy", "keep the sound")).length, 1);
   assert.equal(await readThread(db, "other-admin", first.id), null);
   await assert.rejects(save(update("reply", 2, "wrong owner"), "other-admin"), { status: 404 });
+});
+
+test("the weekly schedule keeps Sunday 7 pm Melbourne over both DST changes", () => {
+  assert.equal(nextWeeklyInboxReview(new Date("2027-04-03T12:00:00Z")), "2027-04-04T09:00:00.000Z");
+  assert.equal(nextWeeklyInboxReview(new Date("2027-10-02T12:00:00Z")), "2027-10-03T08:00:00.000Z");
+  assert.equal(nextWeeklyInboxReview(new Date("2026-12-06T08:00:00Z")), "2026-12-13T08:00:00.000Z");
+});
+
+test("the existing weekly tick saves one review, bounds retries and rechecks admin scope", async (t) => {
+  const { db, sql, input, save } = fixture(t);
+  t.after(clearCommandCentreCache);
+  sql.prepare("INSERT INTO users VALUES (?,50,0)").run("admin");
+  sql.prepare("INSERT INTO users VALUES (?,50,0)").run("following-week");
+  sql.prepare("INSERT INTO users VALUES (?,50,0)").run("revoked");
+  const start = new Date("2026-12-03T06:00:00Z");
+  const command = (revision, enabled = true) => ({
+    action: "set-weekly-schedule", requestId: crypto.randomUUID(), revision, enabled,
+  });
+  await save(input);
+  const schedule = await updateInboxReviewSchedule(db, "admin", command(0), start);
+  await updateInboxReviewSchedule(db, "following-week", command(0), start);
+  await updateInboxReviewSchedule(db, "revoked", command(0), start);
+  sql.prepare("UPDATE users SET disabled=1 WHERE id=?").run("revoked");
+  assert.equal(schedule.dueAt, "2026-12-06T08:00:00.000Z");
+  await assert.rejects(updateInboxReviewSchedule(db, "admin", command(0), start), { status: 409 });
+  let available = false;
+  let blockSource = false;
+  let unblockSource;
+  let confirmSourceStarted;
+  const sourceStarted = new Promise((resolve) => { confirmSourceStarted = resolve; });
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (!available) return new Response(null, { status: 503 });
+    if (blockSource) {
+      confirmSourceStarted();
+      await new Promise((resolve) => { unblockSource = resolve; });
+    }
+    const repository = "loftwah/app-composer";
+    const path = new URL(url).pathname;
+    if (path === "/repos/" + repository) return Response.json({
+      full_name: repository, html_url: "https://github.com/" + repository,
+      default_branch: "main", private: false, archived: false, open_issues_count: 12,
+    });
+    return Response.json([]);
+  });
+  const due = new Date(schedule.dueAt);
+  const build = "a".repeat(40);
+  await runScheduledInboxReviews(db, start, build);
+  assert.equal((await readInboxReviewSchedule(db, "admin")).attempts, 0);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    clearCommandCentreCache();
+    await runScheduledInboxReviews(db, new Date(due.getTime() + attempt * 30 * 60_000), build);
+  }
+  const stopped = await readInboxReviewSchedule(db, "admin");
+  assert.equal(stopped.lastState, "sources-unavailable");
+  assert.equal(stopped.attempts, 3);
+  assert.equal(stopped.retryAt, "2026-12-13T08:00:00.000Z");
+  assert.equal(stopped.dueAt, schedule.dueAt);
+  assert.deepEqual(await listSavedInboxReviews(db, "admin"), []);
+  available = true;
+  clearCommandCentreCache();
+  const retry = new Date(due.getTime() + 2 * 60 * 60_000);
+  await updateInboxReviewSchedule(db, "admin", {
+    action: "retry-weekly-schedule", requestId: crypto.randomUUID(), revision: stopped.revision,
+  }, retry);
+  await Promise.all([
+    runScheduledInboxReviews(db, retry, build),
+    runScheduledInboxReviews(db, retry, build),
+  ]);
+  const prepared = await readInboxReviewSchedule(db, "admin");
+  assert.equal(prepared.dueAt, "2026-12-13T08:00:00.000Z");
+  assert.equal(prepared.lastState, "prepared");
+  const records = await listSavedInboxReviews(db, "admin");
+  assert.equal(records.length, 1);
+  assert.equal(records[0].id, prepared.lastReviewId);
+  assert.equal(records[0].scheduledFor, schedule.dueAt);
+  assert.equal(records[0].acknowledgedAt, null);
+  assert.deepEqual(await listSavedInboxReviews(db, "revoked"), []);
+  blockSource = true;
+  clearCommandCentreCache();
+  const followingRun = runScheduledInboxReviews(db, new Date(prepared.dueAt), build);
+  await sourceStarted;
+  const paused = await updateInboxReviewSchedule(db, "admin", command(prepared.revision, false), new Date(prepared.dueAt));
+  blockSource = false;
+  unblockSource();
+  await followingRun;
+  const recovered = await listSavedInboxReviews(db, "following-week");
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].scheduledFor, schedule.dueAt);
+  assert.equal((await readInboxReviewSchedule(db, "following-week")).dueAt, "2026-12-20T08:00:00.000Z");
+  assert.equal(paused.enabled, 0);
+  assert.equal(paused.retryAt, null);
+  await runScheduledInboxReviews(db, new Date("2026-12-13T08:00:00Z"), build);
+  assert.equal((await listSavedInboxReviews(db, "admin")).length, 1);
 });
 
 test("isolated incident retains partial acceptance, two attempts, closure and reopening", async (t) => {

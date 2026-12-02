@@ -195,12 +195,31 @@ export type InboxReviewRecord = {
   savedAt: string;
   acknowledgedAt: string | null;
   build: string;
+  scheduledFor: string | null;
 };
 export type SavedInboxReview = InboxReviewRecord & { snapshot: InboxReviewSnapshot };
+
+export type InboxReviewSchedule = {
+  revision: number;
+  enabled: 0 | 1;
+  dueAt: string | null;
+  retryAt: string | null;
+  attempts: number;
+  lastAttemptAt: string | null;
+  lastState: "prepared" | "sources-unavailable" | null;
+  lastReviewId: string | null;
+  lastPreparedAt: string | null;
+};
 
 export const inboxReviewMutation = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("save-weekly-review"), requestId: z.uuid() }),
   z.strictObject({ action: z.literal("acknowledge-weekly-review"), requestId: z.uuid(), review: z.uuid() }),
+]);
+
+const scheduleRevision = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER - 1);
+export const inboxScheduleMutation = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("set-weekly-schedule"), requestId: z.uuid(), revision: scheduleRevision, enabled: z.boolean() }),
+  z.strictObject({ action: z.literal("retry-weekly-schedule"), requestId: z.uuid(), revision: scheduleRevision }),
 ]);
 
 export function inboxReviewHref(id: string) {
