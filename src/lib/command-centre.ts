@@ -177,6 +177,7 @@ export function clearCommandCentreCache() {
   cache.clear();
   prioritySourceCache.clear();
   priorityIssueCache.clear();
+  composerReceiptHistoryCache.clear();
 }
 
 function headerNumber(headers: Headers, name: string): number | null {
@@ -804,6 +805,36 @@ async function readReceiptHistory(
     append(earlier);
   }
   return { state: "ok", items };
+}
+
+const composerReceiptHistoryCache = new Map<boolean, {
+  until: number;
+  result: ReturnType<typeof readReceiptHistory>;
+}>();
+
+export function readComposerReceiptHistory(runtime: Runtime, fetcher = fetch) {
+  const token = prioritySourceToken(runtime);
+  const credentialed = Boolean(token);
+  const now = Date.now();
+  const cached = composerReceiptHistoryCache.get(credentialed);
+  if (cached && now < cached.until) return cached.result;
+  const repository = composerProjectRepository;
+  const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const result = priorityRepositoryUnavailable(fetcher, repository, token, rate)
+    .then((reason) => reason ? unknown(reason) : readReceiptHistory(
+      (path) => githubGet(fetcher, `/repos/${repository}${path}`, token, rate),
+      now,
+    ));
+  const seconds = token ? commandCentreCacheSeconds : commandCentrePublicCacheSeconds;
+  const entry = { until: now + seconds * 1000, result };
+  composerReceiptHistoryCache.set(credentialed, entry);
+  void result.then((history) => {
+    if (history.state === "unknown" || history.reason)
+      entry.until = Math.min(entry.until, Date.now() + 60_000);
+  }, () => {
+    if (composerReceiptHistoryCache.get(credentialed) === entry) composerReceiptHistoryCache.delete(credentialed);
+  });
+  return result;
 }
 
 async function readLiveBranchDifference(

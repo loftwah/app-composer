@@ -2,24 +2,24 @@ import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import type { ComposerPriorityStatus } from "./composer-priorities.ts";
 
-async function readComposerPriorities<T>(summary: boolean, signal: AbortSignal) {
+async function readComposerPriorities<T>(summary: boolean, includeDelivery: boolean, signal: AbortSignal) {
   const response = await apiFetch("/_emdash/api/plugins/composer-decisions/priorities", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ summary }),
+    body: JSON.stringify({ summary, ...(includeDelivery && { includeDelivery }) }),
     cache: "no-store",
     signal,
   });
   return parseApiResponse<T>(response, "Composer priorities could not be loaded.");
 }
 
-export function useComposerPriorities<T>(summary: boolean) {
+export function useComposerPriorities<T>(summary: boolean, includeDelivery = false) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const request = new AbortController();
-    void readComposerPriorities<T>(summary, request.signal)
+    void readComposerPriorities<T>(summary, includeDelivery, request.signal)
       .then((result) => {
         if (!request.signal.aborted) setData(result);
       })
@@ -28,7 +28,7 @@ export function useComposerPriorities<T>(summary: boolean) {
           setError(reason instanceof Error ? reason.message : "Try again.");
       });
     return () => request.abort();
-  }, [summary, attempt]);
+  }, [summary, includeDelivery, attempt]);
   return {
     data,
     error,

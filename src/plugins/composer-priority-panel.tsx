@@ -2,11 +2,12 @@ import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
-import type { ComposerPriorities, ComposerPriorityStatus } from "../lib/composer-priorities.ts";
+import type { ComposerPriorities, InboxPriority } from "../lib/composer-priorities.ts";
 import type { ComposerPrioritiesResponse } from "./decisions.ts";
 
 import {
   commandCentreUrl,
+  composerIssueReviewUrl,
   composerProjectRepository,
   priorityDecisionId,
 } from "../lib/composer-priority-decision";
@@ -27,14 +28,28 @@ const date = (value: string) =>
   `${formatDate.format(new Date(value))} Melbourne`;
 
 export function InboxPriorityLink() {
-  const { data } = useComposerPriorities<ComposerPriorityStatus>(true);
+  const { data } = useComposerPriorities<InboxPriority>(true, true);
   if (!data) return null;
   return (
-    <p>
-      <a href={data.url}>Composer priorities</a>
-      {" · "}
-      {ownerFocusStatus(data)}
-    </p>
+    <div>
+      <p>
+        <a href={data.url}>Composer priorities</a>
+        {" · "}{ownerFocusStatus(data)}
+        {data.directionRevision && <>
+          {" · "}<a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Saved direction</a>
+        </>}
+      </p>
+      {data.issueNumber && (
+        <p>
+          <a href={composerIssueReviewUrl(composerProjectRepository, data.issueNumber)}>Review pinned issue #{data.issueNumber}</a>
+          {data.delivery ? <>
+            {" · "}<a href={data.delivery.url}>{data.delivery.title}</a>
+            {" · "}{data.delivery.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+          </> : !data.deliveryUnavailable && " · No related receipt in the recent sample."}
+          {data.deliveryUnavailable && " · Recent release history could not be fully checked."}
+        </p>
+      )}
+    </div>
   );
 }
 
