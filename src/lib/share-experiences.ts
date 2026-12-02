@@ -86,6 +86,15 @@ export const experiences = {
     imageDescription: "A vintage textbook cover holds a serious diagram of tiny chairs and a kettle inside a database cabinet, stamped “Wrong Answers Only”.",
     theme: "textbook",
   },
+  "hot-take-factory": {
+    title: "Hot Take Factory",
+    description: "Choose one of ten prompts, write your take and stamp a share card. Opinions stay in this tab.",
+    // The stage reuses the owned Internet Workshop stamping-machine poster;
+    // see public/campaign/internet-workshop-20261122/provenance.json.
+    slug: "hot-takes",
+    imageDescription: "An industrial stamping machine prints a hot take about meetings and README files.",
+    theme: "factory",
+  },
   "red-flag-court": {
     title: "Red Flag Court",
     description: "Call ten small computer habits green or red, one case at a time. Your verdicts stay in this tab.",
@@ -123,10 +132,9 @@ export const experiencePath = (id: ExperienceId) => `/share/experiences/${id}`;
 export const experienceArt = (id: ExperienceId) =>
   `/campaign/internet-workshop-20261122/${experiences[id].slug}-v1.jpg`;
 export const experienceOg = (id: ExperienceId) =>
-  // The tier-list, one-must-go, wrong-answers, tech-tournament and cursed-choices
-  // posters are already the 1200 × 630 artwork used for their social cards; no
-  // additional file is introduced.
-  id === "tier-list" || id === "one-must-go" || id === "wrong-answers" || id === "tech-tournament" || id === "cursed-choices"
+  // These posters are already the 1200 × 630 artwork used for their social
+  // cards; no additional file is introduced.
+  id === "tier-list" || id === "one-must-go" || id === "wrong-answers" || id === "hot-take-factory" || id === "tech-tournament" || id === "cursed-choices"
     ? `/campaign/internet-workshop-20261122/${experiences[id].slug}-v1.jpg`
     : `/campaign/internet-workshop-20261122/${experiences[id].slug}-og-v1.jpg`;
 
