@@ -269,8 +269,9 @@ export async function readComposerPriorities(
   const next =
     status.status === "pinned"
       ? (candidates.find(
-          ({ id, state }) =>
+          ({ id, state, blocked }) =>
             id === status.candidate &&
+            !blocked &&
             (state === "open" || state === "published"),
         ) ?? null)
       : status.status === "recommendation" || status.status === "delegated"
