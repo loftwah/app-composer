@@ -33,6 +33,7 @@ import {
   commandCentreReleaseLimit,
   commandCentreReport,
   commandCentreSchema,
+  composerReceiptScope,
   combineCheckState,
   githubCheckRunList,
   githubCombinedStatus,
@@ -737,6 +738,7 @@ const releaseComment = z.looseObject({
   minimized: z.null().optional(),
 });
 const composerReceiptIndex = `https://github.com/${composerProjectRepository}/issues/11`;
+const verificationScopePrefix = "- Verification scope · ";
 
 function releaseReceipts(rows: unknown, limit: number) {
   if (!Array.isArray(rows) || rows.length > limit) return null;
@@ -747,10 +749,15 @@ function releaseReceipts(rows: unknown, limit: number) {
     const [heading, ...lines] = body.trim().split(/\r?\n/, 10);
     const stage = heading.trimEnd().match(/^### (PRODUCTION_VERIFIED(?=$| · )|MERGED_TO_MAIN · deployed(?=$|, | · ))/)?.[1];
     if (!stage) return [];
-    const declaration = lines.find((line) => line.trim());
+    const declarationIndex = lines.findIndex((line) => line.trim());
+    const declaration = lines[declarationIndex];
     const claim = declaration?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\(https:\/\/github\.com\/loftwah\/app-composer\/commit\/([a-f0-9]{40})\)/);
     if (!claim || !declaration) return [];
     const [, revision] = claim;
+    const scopeLine = lines.slice(declarationIndex + 1).find((line) => line.trim());
+    const scope = stage === "PRODUCTION_VERIFIED" && scopeLine?.startsWith(verificationScopePrefix)
+      ? composerReceiptScope.safeParse(scopeLine.slice(verificationScopePrefix.length))
+      : null;
     const references = declaration.slice(claim[0].length).replace(/`[^`]*`/g, "");
     const issues = [...new Set(
       Array.from(references.matchAll(/\[[^\]\r\n]{1,160}\]\(https:\/\/github\.com\/loftwah\/app-composer\/issues\/([1-9]\d{0,7})\)/g), (match) => Number(match[1])),
@@ -763,6 +770,7 @@ function releaseReceipts(rows: unknown, limit: number) {
       stage: stage === "PRODUCTION_VERIFIED" ? "verified" as const : "deployed" as const,
       title: title.slice(0, 160) || `Release ${revision.slice(0, 12)}`,
       createdAt: date.success ? date.data : null,
+      ...(scope?.success && { verificationScope: scope.data }),
     }];
   }).sort((a, b) => b.id - a.id);
 }
@@ -785,10 +793,10 @@ async function readReceiptHistory(
   const seen = new Set<string>();
   const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
   const append = (page: NonNullable<ReturnType<typeof releaseReceipts>>) => {
-    for (const { revision, url, stage, issues, title, createdAt } of page) {
+    for (const { revision, url, stage, issues, title, createdAt, verificationScope } of page) {
       if (!createdAt || seen.has(revision)) continue;
       seen.add(revision);
-      items.push({ revision, url, stage, issues, title, createdAt });
+      items.push({ revision, url, stage, issues, title, createdAt, ...(verificationScope && { verificationScope }) });
       if (items.length === receiptHistoryLimit) break;
     }
   };
@@ -1098,8 +1106,11 @@ async function readRepository(
     return githubGet(fetcher, `${base}${path}`, token, rate);
   };
 
+  // GitHub must enforce public visibility on the comment request itself.
+  const publicReceiptRate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const readPublicReceipt = (path: string) => githubGet(fetcher, `${base}${path}`, null, publicReceiptRate);
   const receiptHistoryRead = repository === composerProjectRepository
-    ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(read, now) : unknown(metadata.reason))
+    ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(readPublicReceipt, now) : unknown(metadata.reason))
     : undefined;
 
   const [
@@ -1297,7 +1308,7 @@ async function readRepository(
     const [associated, comments, branchDifference] = await Promise.all([
       read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
       repository === composerProjectRepository && since
-        ? read(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
+        ? readPublicReceipt(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
         : null,
       defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
     ]);
@@ -1322,7 +1333,12 @@ async function readRepository(
       : undefined;
     liveIdentity = {
       ...liveIdentity,
-      receipt: receipt && { url: receipt.url, stage: receipt.stage, issues: receipt.issues },
+      receipt: receipt && {
+        url: receipt.url,
+        stage: receipt.stage,
+        issues: receipt.issues,
+        ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
+      },
       branchDifference,
       mergedPullRequest: pull ? {
         number: pull.number,

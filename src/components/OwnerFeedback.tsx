@@ -410,6 +410,7 @@ function WeeklyReviewSources({ lists, history }: {
               <a href={entry.url}>{entry.title}</a>
               <p>{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
                 {" · "}<time dateTime={entry.createdAt}>{inboxReviewDate.format(new Date(entry.createdAt))}</time></p>
+              {entry.verificationScope && <p>{entry.verificationScope}</p>}
             </li>
           ))}
         </ul> : <p>No receipts were found in the available sample.</p>}

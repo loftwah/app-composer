@@ -72,6 +72,7 @@ function InboxReleaseReceipt({ issueNumber, directionRevision }: {
       {" · "}{data.delivery.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
       {" · "}{priorityReceiptTiming(data.delivery.createdAt, data.directionSavedAt)}
       {" · "}<time dateTime={data.delivery.createdAt}>{date(data.delivery.createdAt)}</time>
+      {data.delivery.verificationScope && <> {data.delivery.verificationScope}</>}
     </> : !data.deliveryUnavailable && "No related receipt in the recent sample."}
     {data.deliveryUnavailable && <span role="status">
       {data.delivery && " · "}Recent release history could not be fully checked.
