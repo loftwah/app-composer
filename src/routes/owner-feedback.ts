@@ -7,7 +7,7 @@ import { deliveryFeedback } from "../../lib/delivery/owner-email.mjs";
 import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper-v1.json";
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
 import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
-import { readComposerReceiptHistory } from "../lib/command-centre.ts";
+import { readComposerReceiptHistory, readProjectFeedbackIdentity } from "../lib/command-centre.ts";
 import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../lib/inbox-weekly-review.ts";
 import { readInboxReviewSchedule, updateInboxReviewSchedule } from "../lib/inbox-review-schedule.ts";
 import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
@@ -73,6 +73,19 @@ async function contextFor(target: FeedbackTarget, db: D1Database, owner: string,
       const url = new URL(adminDecisions, origin);
       url.searchParams.set("id", target.id);
       return { ...context, project: detail.decision.project, title: detail.decision.question, url: url.href };
+    }
+    case "project": {
+      const evidence = await readProjectFeedbackIdentity(target.id);
+      if (evidence?.live.state !== "ok")
+        throw new FeedbackError("The project's production revision could not be confirmed. Try again.", 503);
+      if (evidence.live.revision !== target.revision)
+        throw new FeedbackError("Production moved to a different revision. Keep your note and reopen Project understanding to review the new evidence.", 409);
+      return {
+        ...context,
+        project: evidence.label,
+        title: "Project evidence · " + evidence.label,
+        url: "https://github.com/" + target.id + "/commit/" + target.revision,
+      };
     }
   }
 }

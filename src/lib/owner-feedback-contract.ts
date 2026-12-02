@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { adminDecisions, decisionResponseRevision, readDecisions } from "./portfolio-decision-contract.ts";
+import { composerProjectRepository, mediaStudioProjectRepository } from "./composer-priority-decision.ts";
 import type { CommandCentreRepo } from "./command-centre-contract.ts";
 
 export const feedbackInbox = "/_emdash/admin/plugins/composer-stacks/enquiries";
@@ -33,6 +34,11 @@ export const feedbackTarget = z.discriminatedUnion("type", [
     endMs: position.optional(),
   }),
   z.strictObject({ type: z.literal("decision"), id, revision }),
+  z.strictObject({
+    type: z.literal("project"),
+    id: z.enum([composerProjectRepository, mediaStudioProjectRepository]),
+    revision: z.string().regex(/^[a-f0-9]{40}$/),
+  }),
 ]);
 export type FeedbackTarget = z.infer<typeof feedbackTarget>;
 
