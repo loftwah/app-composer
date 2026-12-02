@@ -5,6 +5,11 @@ import type {
   ComposerPriorityStatus,
 } from "../lib/composer-priorities.ts";
 
+import {
+  commandCentreUrl,
+  composerProjectRepository,
+} from "../lib/composer-priority-decision";
+
 const endpoint = "/_emdash/api/plugins/composer-decisions/priorities";
 const sourceEndpoint = "/_emdash/api/plugins/composer-decisions/priority-source";
 const formatDate = new Intl.DateTimeFormat("en-AU", {
@@ -187,6 +192,7 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
       <nav className="priorities-pagination" aria-label="GitHub issue pages">
         <button type="button" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous page</button>
         <button type="button" disabled={!current?.hasNext} onClick={() => setPage((value) => value + 1)}>Next page</button>
+        <a href={commandCentreUrl(repository, repository === composerProjectRepository ? "understanding" : undefined)}>Open project in Command centre</a>
         <a href={`https://github.com/${repository}/issues`}>Search all on GitHub</a>
       </nav>
     </section>
@@ -249,6 +255,14 @@ export function ComposerPriorityPanel({
   openDecision: () => void;
 }) {
   const { data, error, retry } = usePriorities<ComposerPriorities>(false);
+  useEffect(() => {
+    if (!data) return;
+    const section = window.location.hash.slice(1);
+    if (section === "priorities-project-issues" || section === "priorities-evidence") {
+      document.getElementById(section)?.scrollIntoView();
+    }
+  }, [data]);
+
   return (
     <div className="composer-priorities">
       <header>
@@ -349,7 +363,7 @@ export function ComposerPriorityPanel({
             <h3 id="priorities-evidence">Project understanding</h3>
             <p>
               {data.mission}{" "}
-              <a href={data.missionUrl}>Read the product direction</a>
+              <a href={commandCentreUrl(composerProjectRepository, "understanding")}>Open the project understanding in Command centre</a>
             </p>
             <details>
               <summary>

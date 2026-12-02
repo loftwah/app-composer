@@ -16,7 +16,11 @@ import {
   type CommandCentreReviewSection,
   type CommandCentreUnknownSection,
 } from "../lib/command-centre-contract";
-import { composerPrioritiesUrl } from "../lib/composer-priority-decision";
+import {
+  composerFocusDecisionUrl,
+  composerPrioritiesUrl,
+  composerProjectRepository,
+} from "../lib/composer-priority-decision";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";
@@ -1409,19 +1413,23 @@ function DeliveryLens({ report }: { report: CommandCentreReport }) {
   );
 }
 
-const views = [
+const understandingView = { id: "understanding", label: "Understanding" } as const;
+const operationalViews = [
   { id: "pulse", label: "Pulse" },
   { id: "plan", label: "Plan" },
   { id: "delivery", label: "Delivery" },
 ] as const;
 
-export type CommandCentreView = (typeof views)[number]["id"];
+const projectViews = [understandingView, ...operationalViews] as const;
+export type CommandCentreView = (typeof projectViews)[number]["id"];
 
 function TabList({
   view,
   onChange,
+  views,
 }: {
   view: CommandCentreView;
+  views: readonly (typeof projectViews)[number][];
   onChange: (next: CommandCentreView) => void;
 }) {
   return (
@@ -1536,6 +1544,79 @@ function PulseLens({ report }: { report: CommandCentreReport }) {
   );
 }
 
+const understandingHistory = [
+  {
+    id: "portfolio-issue-review",
+    title: "Owners can review live issues across three projects",
+    change: "Composer, Media Studio and Liferaft now share issue review in Decisions. This gives an owner comparable source records before choosing what to pursue.",
+    revision: "a12ce7c68072597de4788be5bb831a0198d66dcc",
+    receipt: "7342398468",
+  },
+  {
+    id: "priority-source-recovery",
+    title: "An unavailable source now leaves priority evidence unknown",
+    change: "The previous assessment stays visible when GitHub cannot confirm a source. A fresh reading is required before that evidence can support the recommendation again.",
+    revision: "dd1bdf968c89f3504288487492c65c7f3650d7db",
+    receipt: "7341454932",
+  },
+  {
+    id: "owner-focus",
+    title: "A saved owner choice now guides the next review",
+    change: "The same focus decision is visible in Decisions and Inbox. The production replay confirmed a saved pin and its restoration.",
+    revision: "19945611768c97cdc04fd0f48a3d01463f34eb7b",
+    receipt: "7340477987",
+  },
+] as const;
+
+function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
+  const live = repo.liveIdentity;
+  return (
+    <section className="cc-section cc-understanding" aria-labelledby="cc-understanding-title">
+      <h3 id="cc-understanding-title">Project understanding</h3>
+      <p>Composer helps people build and run the software they want with their own agents, creative tools and infrastructure. Useful work on Cloudflare Workers AI is the commercial priority.</p>
+      <a href="https://github.com/loftwah/app-composer/blob/main/PRODUCT.md#product-purpose">Read the product direction</a>
+
+      <h4>What is live</h4>
+      {live.state === "ok" ? (
+        <p>
+          Production reports <a href={live.url}><code>{live.revision.slice(0, 12)}</code></a>.
+          {live.matchesDefaultBranch === true && " It matches the default branch."}
+          {live.matchesDefaultBranch === false && " The default branch is at a different revision."}
+          {live.matchesDefaultBranch === null && " The default branch could not be compared."}
+        </p>
+      ) : <p>{live.reason}</p>}
+
+      <h4>What changed</h4>
+      <ol className="cc-understanding-history">
+        {understandingHistory.map((entry) => (
+          <li key={entry.id}>
+            <details id={entry.id}>
+              <summary>{entry.title}</summary>
+              <p>{entry.change}</p>
+              <div className="cc-work-links">
+                <a href={`https://github.com/loftwah/app-composer/issues/11#issuecomment-${entry.receipt}`}>Production evidence</a>
+                <a href={`https://github.com/loftwah/app-composer/commit/${entry.revision}`}>Source revision</a>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+
+      <h4>Open questions</h4>
+      <ul className="cc-understanding-questions">
+        <li><a href="https://github.com/loftwah/app-composer/issues/1562">Is the admin pleasant to use?</a> The owner’s usability incident remains open. The live issue review establishes that one task works.</li>
+        <li><a href={`${composerPrioritiesUrl}#priorities-evidence`}>Did social discovery lead to sustained use?</a> The Bluesky film has a publication receipt and observation windows. Attributable arrivals, listens and returning creators are unknown.</li>
+      </ul>
+
+      <div className="cc-understanding-correction">
+        <h4>Correct the understanding</h4>
+        <p>Use the note on the existing focus decision to explain what changed, link the source or ask for further evidence.</p>
+        <a href={composerFocusDecisionUrl}>Open the focus decision</a>
+      </div>
+    </section>
+  );
+}
+
 export function CommandCentreBoard({
   report,
   initialView = "pulse",
@@ -1543,8 +1624,12 @@ export function CommandCentreBoard({
   report: CommandCentreReport;
   initialView?: CommandCentreView;
 }) {
-  const [view, setView] = useState<CommandCentreView>(initialView);
   const repo = report.repo;
+  const hasUnderstanding = repo.repository === composerProjectRepository;
+  const [view, setView] = useState<CommandCentreView>(
+    !hasUnderstanding && initialView === "understanding" ? "pulse" : initialView,
+  );
+  const views = hasUnderstanding ? projectViews : operationalViews;
   const selected = report.repositories.find(
     (entry) => entry.repository === report.selected,
   );
@@ -1556,7 +1641,7 @@ export function CommandCentreBoard({
           {report.repositories.map((entry) => (
             <li key={entry.repository}>
               <a
-                href={"?repo=" + encodeURIComponent(entry.repository)}
+                href={`?repo=${encodeURIComponent(entry.repository)}${view === "understanding" && entry.repository === composerProjectRepository ? "&view=understanding" : ""}`}
                 aria-current={
                   entry.repository === report.selected ? "page" : undefined
                 }
@@ -1621,7 +1706,12 @@ export function CommandCentreBoard({
         )}
       </header>
 
-      <TabList view={view} onChange={setView} />
+      <nav className="cc-work-links" aria-label="Project work">
+        <a href={`${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`}>Review project issues</a>
+        {hasUnderstanding && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
+        <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
+      </nav>
+      <TabList view={view} onChange={setView} views={views} />
       <div
         className="cc-panel"
         role="tabpanel"
@@ -1629,6 +1719,7 @@ export function CommandCentreBoard({
         aria-labelledby={`cc-tab-${view}`}
         tabIndex={0}
       >
+        {view === "understanding" && <ProjectUnderstanding repo={repo} />}
         {view === "pulse" && <PulseLens report={report} />}
         {view === "plan" && <PlanLens report={report} />}
         {view === "delivery" && <DeliveryLens report={report} />}
@@ -1670,6 +1761,9 @@ export function CommandCentrePage() {
 }
 
 function CommandCentre({ search }: { search: string }) {
+  const initialView = new URLSearchParams(search).get("view") === "understanding"
+    ? "understanding"
+    : "pulse";
   const [report, setReport] = useState<CommandCentreReport>();
   const [error, setError] = useState("");
   const [generation, setGeneration] = useState(0);
@@ -1699,18 +1793,8 @@ function CommandCentre({ search }: { search: string }) {
       aria-labelledby="command-centre-title"
     >
       <header className="cc-page-head">
-        <p className="cc-kicker">Composer · first-party repositories</p>
         <h1 id="command-centre-title">Command centre</h1>
-        <p className="cc-lede">
-          Real issue, pull-request, review, release and blocked state for the
-          maintained Composer repositories, plus a live build identity where one
-          is published. Read-only: nothing here writes, approves, merges, deploys
-          or turns a closure into a live claim. Issue state, pull-request state
-          and live release identity are three different facts and stay separate.
-        </p>
-        {report && (
-          <p><a href={`${composerPrioritiesUrl}&repo=${encodeURIComponent(report.repo.repository)}`}>Review project issues in Decisions</a></p>
-        )}
+        <p className="cc-lede">Choose a project to review its work, check deliveries and see what needs a decision.</p>
       </header>
 
       {!report && !error && <p role="status">Reading the source…</p>}
@@ -1724,7 +1808,7 @@ function CommandCentre({ search }: { search: string }) {
         </div>
       )}
 
-      {report && <CommandCentreBoard report={report} />}
+      {report && <CommandCentreBoard report={report} initialView={initialView} />}
     </section>
   );
 }

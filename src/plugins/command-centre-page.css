@@ -793,3 +793,51 @@
     padding: 13px;
   }
 }
+
+.cc-work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.cc-work-links a {
+  align-content: center;
+  min-height: 44px;
+}
+
+.cc-understanding h3 {
+  font-size: 1.3rem;
+}
+
+.cc-understanding h4 {
+  margin-top: 24px;
+}
+
+.cc-understanding-history,
+.cc-understanding-questions {
+  max-width: 72ch;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-understanding-history li,
+.cc-understanding-questions li {
+  margin: 0;
+  border-top: 1px solid var(--cc-rule);
+}
+
+.cc-understanding-questions li {
+  padding-block: 10px;
+}
+
+.cc-understanding-history summary {
+  align-content: center;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cc-understanding-correction {
+  padding: 0 0 10px;
+  border-top: 1px solid var(--cc-rule);
+}
