@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { refresh } from "../scripts/evaluate-composer-priorities.mjs";
-import { digest, issueNumbers } from "../scripts/composer-priority-rubric.mjs";
+import { digest, issueNumbers, rubricVersion } from "../scripts/composer-priority-rubric.mjs";
 
 const clock = () => "2026-12-02T09:00:00.000Z";
 const committed = new URL(
@@ -65,6 +65,7 @@ async function setup(
     refusal = 0,
     neurons = 40,
     closed = false,
+    storedRubricVersion = rubricVersion,
     duringRun,
   } = {},
 ) {
@@ -74,6 +75,7 @@ async function setup(
   t.after(() => rm(directory, { recursive: true, force: true }));
   const path = join(directory, "receipt.json");
   const old = JSON.parse(await readFile(committed, "utf8"));
+  old.rubricVersion = storedRubricVersion;
   const issues = issueNumbers.map((number) => {
     const issue = {
       number,
@@ -289,6 +291,28 @@ test("an unchanged exact cohort skips Workers AI even when explicitly requested"
     "appview",
   ]);
   assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+});
+
+test("an older rubric needs replay even when all nine sources still match", async (t) => {
+  const fixture = await setup(t, { storedRubricVersion: "previous-rubric" });
+  const publicCheck = await refresh(["--dry-run"], { ...fixture, env: {} });
+  assert.equal(publicCheck.status, "incomplete");
+  assert.equal(publicCheck.rubricChanged, true);
+  assert.equal(publicCheck.evaluation.existingRubricVersion, "previous-rubric");
+  assert.equal(publicCheck.evaluation.rubricVersion, rubricVersion);
+  await assert.rejects(refresh(["--run-free"], { ...fixture, env: {} }), /cohort is incomplete/);
+
+  const scoped = await refresh(["--dry-run", "--check-experiment"], fixture);
+  assert.equal(scoped.expired, false);
+  assert(scoped.sources.every(({ status }) => status === "unchanged"));
+  assert.equal(scoped.status, "refresh-available");
+  assert.ok(!fixture.calls.includes("model"));
+  assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+
+  const rerun = await refresh(["--run-free"], fixture);
+  assert.equal(rerun.status, "refreshed");
+  assert.deepEqual(fixture.calls.slice(-4), ["allocation", "model", "allocation", "model"]);
+  assert.equal(JSON.parse(await readFile(fixture.path, "utf8")).rubricVersion, rubricVersion);
 });
 
 test("two vetted response orders update the pinned JSON only after an exact evidence change", async (t) => {
