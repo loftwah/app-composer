@@ -10,6 +10,13 @@ import {referenceInstallArgs,referenceInstallEnvironment,referenceReleaseEnviron
 
 const context=()=>({workspace:'/fictional/hello',repo:'fixture/hello',source:'a'.repeat(40),dirty:false,target:{origin:'https://hello.example.test',repo:'fixture/hello'},account:'b'.repeat(32),worker:'fictional-hello'});
 const adapter=(overrides={},calls=[])=>({checks:recipe.checks.map(id=>({id,label:id,action:'Complete official authentication.',verify:async()=>{calls.push(id);if(overrides[id])return overrides[id]();return {checked:true};}}))});
+const releaseObservation = () => {
+  const { target, repo, source, account, worker } = context();
+  return { url: target.origin, repository: repo, commit: source, account, domain: { worker } };
+};
+const uploadedRelease = () => ({
+  ...releaseObservation(), worker: context().worker, version: '78687861-1b3d-4274-a378-350b7501b8c6',
+});
 
 test('reference release receives the selected scope rather than inherited Hello defaults',()=>{
  const selected=context();
@@ -191,7 +198,7 @@ test('a clean source commit during GitHub lookup cannot replace reviewed prepara
 });
 
 test('the supported deployment is explicit, runs after fresh prerequisites and still requires HTTPS proof',async()=>{
-  const calls=[],a=adapter({},calls);a.deployReference=async()=>{calls.push('deploy');return {version:'fictional'};};
+  const calls=[],a=adapter({https:releaseObservation},calls);a.deployReference=async()=>{calls.push('deploy');return uploadedRelease();};
   const verified=await runReadinessSession(createReadinessSession(context()),a,()=>{},{operation:'deploy-reference'});
   assert.deepEqual(calls,['agent','github','cloudflare','deploy','https']);assert.equal(verified.operation.state,'performed');assert.equal(verified.state,'verified');
   const noAction=[];await runReadinessSession(createReadinessSession(context()),{...adapter({},noAction),deployReference:async()=>noAction.push('deploy')});assert.ok(!noAction.includes('deploy'));
@@ -203,6 +210,38 @@ test('the supported deployment is explicit, runs after fresh prerequisites and s
   const outage=await runReadinessSession(createReadinessSession(context()),{...adapter({github:async()=>{throw new ReadinessFailure('unavailable');}}),deployReference:async()=>{executed=true;}},()=>{},{operation:'deploy-reference'});
   assert.equal(executed,false);assert.equal(outage.operation.state,'blocked');assert.equal(outage.state,'failed');assert.equal(outage.expiresAt,null);
   assert.equal(inspectReadiness(outage).next.find(check=>check.check==='github').recovery,'agent-retry');
+});
+
+test('owned deployment keeps the uploaded version private and fails when final HTTPS reports a different release', async () => {
+  for (const observed of [
+    { ...releaseObservation(), commit: 'c'.repeat(40) },
+    { ...releaseObservation(), url: 'https://other.example.test' },
+    { ...releaseObservation(), account: 'd'.repeat(32) },
+    { ...releaseObservation(), domain: { worker: 'different-worker' } },
+    { ...releaseObservation(), repository: 'other/hello' },
+  ]) {
+    const snapshots = [];
+    let uploads = 0;
+    const selected = {
+      ...adapter({ https: () => observed }),
+      deployOwnedReference: async () => { uploads++; return uploadedRelease(); },
+    };
+    const result = await runReadinessSession(createReadinessSession(context()), selected,
+      state => snapshots.push(structuredClone(state)), { operation: 'deploy-owned-reference' });
+    assert.equal(uploads, 1);
+    assert.equal(result.state, 'failed');
+    assert.equal(result.expiresAt, null);
+    assert.equal(result.checks.https.issue.code, 'source');
+    assert.equal(result.checks.https.evidence, undefined);
+    assert.equal(snapshots.at(-1).operation.evidence.version, uploadedRelease().version);
+  }
+  const result = await runReadinessSession(createReadinessSession(context()), {
+    ...adapter({ https: releaseObservation }), updateOwnedReference: async () => uploadedRelease(),
+  }, () => {}, { operation: 'update-owned-reference',
+    previousDeployment: { source: 'c'.repeat(40), version: '00da331d-eadb-4c07-96ac-d0e6dfa3f311' },
+  });
+  assert.equal(result.state, 'verified');
+  assert.equal(result.checks.https.evidence.commit, result.operation.evidence.commit);
 });
 
 test('cancellation, unknown context secrets, duplicate check adapters and arbitrary operations fail closed',async()=>{
@@ -243,7 +282,7 @@ test('failed reference intent remains visible through read-only resume until exp
  assert.equal(inspectReadiness(resumed).ready,false);assert.ok(inspectReadiness(resumed).next.some(item=>item.operation==='deploy-reference'));
  const setup=await runReadinessSession(createReadinessSession(context(),resumed),{...adapter(),installReferenceTools:async()=>({changed:false})},()=>{},{operation:'install-reference-tools'});
  assert.equal(setup.operation.state,'performed');assert.equal(setup.state,'failed');assert.ok(inspectReadiness(setup).next.some(item=>item.operation==='deploy-reference'));
- const repaired={...adapter(),deployReference:async()=>({version:'fictional-retry'})};
+ const repaired={...adapter({https:releaseObservation}),deployReference:async()=>uploadedRelease()};
  const retried=await runReadinessSession(createReadinessSession(context(),setup),repaired,()=>{},{operation:'deploy-reference'});
  assert.equal(retried.state,'verified');assert.equal(inspectReadiness(retried).ready,true);assert.deepEqual(inspectReadiness(retried).next,[]);
  const cancelled=await runReadinessSession(createReadinessSession(context(),failed),selected,()=>{},{cancel:true});
