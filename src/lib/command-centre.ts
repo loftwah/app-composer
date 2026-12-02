@@ -17,6 +17,7 @@
 // GitHub and does not spend the GitHub quota. That is at most 17 requests, never
 // an unbounded query.
 import { PluginRouteError } from "emdash";
+import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
 import {
   blockedLabelNames,
@@ -64,6 +65,7 @@ import {
 } from "./command-centre-contract.ts";
 import { priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
+import { normalizePrioritySourceQuery } from "./priority-source-query.ts";
 
 const api = "https://api.github.com";
 const userAgent =
@@ -391,11 +393,20 @@ export const prioritySourceRepositories = commandCentreRepositories.map(
   ({ repository }) => repository,
 );
 export const prioritySourceMaxPage = 1000;
+const prioritySourcePageSize = 25;
+// GitHub exposes at most 1,000 results for one search query.
+const prioritySearchMaxPage = 1000 / prioritySourcePageSize;
+const prioritySearchResult = z.object({
+  items: githubIssueList.max(prioritySourcePageSize),
+  total_count: z.number().int().nonnegative(),
+  incomplete_results: z.boolean(),
+});
 type PrioritySourceRepository = (typeof commandCentreRepositories)[number]["repository"];
 export type PrioritySourceSelection = {
   repository: PrioritySourceRepository;
   state: "all" | "open" | "closed";
   page: number;
+  query?: string;
 };
 
 function priorityIssueLabels(issue: GithubIssue) {
@@ -444,25 +455,72 @@ async function fetchPrioritySourcePage(
   token: string | null,
   prior?: PrioritySourcePage,
 ): Promise<PrioritySourcePage> {
-  const { repository, state, page } = selection;
+  const { repository, state, page, query } = selection;
   const fetchedAt = new Date().toISOString();
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
-  const unavailable = (reason: string) => ({
-    ...selection, fetchedAt, reason, issues: [], hasNext: false, etag: null,
-  });
+  const emptyPage = { ...selection, fetchedAt, reason: null, issues: [], hasNext: false, etag: null, incomplete: false };
+  const unavailable = (reason: string) => ({ ...emptyPage, reason });
   const reason = await priorityRepositoryUnavailable(fetcher, repository, token, rate);
   if (reason) return unavailable(reason);
-  const params = new URLSearchParams({ state, page: String(page), per_page: "25", sort: "updated", direction: "desc" });
+  const params = new URLSearchParams({ state, page: String(page), per_page: String(prioritySourcePageSize), sort: "updated", direction: "desc" });
+  if (query) {
+    const number = /^#?([1-9]\d{0,7})$/.exec(query)?.[1];
+    if (number && page !== 1) return emptyPage;
+    params.delete("state");
+    params.delete("direction");
+    params.set("order", "desc");
+    const stateQualifier = state === "all" ? "" : " is:" + state;
+    const literal = 'repo:' + repository + ' is:public is:issue in:title,body' + stateQualifier + ' "' + query + '"';
+    params.set("q", literal);
+    const path = number ? "/repos/" + repository + "/issues/" + number : "/search/issues?" + params;
+    // Exact lookup lacks a visibility qualifier. An anonymous read can only
+    // return public data, including if visibility changes after the metadata read.
+    const response = await githubGet(fetcher, path, number ? null : token, rate, prior?.etag ?? undefined);
+    if (response.ok && response.status === 304 && prior) return { ...prior, fetchedAt };
+    if (number && !response.ok && response.status === 404) return emptyPage;
+
+    if (number) {
+      const parsed = parseGithub(githubIssue, response);
+      if (!parsed.ok) return unavailable(parsed.reason);
+      const issue = parsed.data;
+      if (issue.number !== Number(number) || issue.repository_url !== api + "/repos/" + repository)
+        return unavailable("GitHub did not confirm the requested issue in this repository.");
+      if (issue.pull_request) return emptyPage;
+      if (!isIssueInRepository(repository, issue))
+        return unavailable("GitHub did not confirm the requested issue in this repository.");
+      const issues = state === "all" || state === issue.state ? [issue] : [];
+      return { ...emptyPage, issues: await readPortfolioIssueRows(repository, issues), etag: response.ok ? response.etag ?? null : null };
+    }
+
+    const parsed = parseGithub(prioritySearchResult, response);
+    if (!parsed.ok) return unavailable(parsed.reason);
+    const { items, total_count: total, incomplete_results: incomplete } = parsed.data;
+    if (items.some((issue) => !isIssueInRepository(repository, issue) || (state !== "all" && state !== issue.state)))
+      return unavailable("GitHub did not confirm the search results in this public repository.");
+    return {
+      ...emptyPage, issues: await readPortfolioIssueRows(repository, items),
+      hasNext: page < prioritySearchMaxPage && response.ok && /;\s*rel="next"/i.test(response.link ?? ""),
+      incomplete: incomplete || total > prioritySearchMaxPage * prioritySourcePageSize,
+      etag: response.ok ? response.etag ?? null : null,
+    };
+  }
+
   const response = await githubGet(fetcher, `/repos/${repository}/issues?${params}`, token, rate, prior?.etag ?? undefined);
   if (response.ok && response.status === 304 && prior)
     return { ...prior, fetchedAt };
   const parsed = parseGithub(githubIssueList, response);
   if (!parsed.ok) return unavailable(parsed.reason);
   return {
-    ...selection, fetchedAt, reason: null, issues: await readPortfolioIssueRows(repository, parsed.data),
+    ...emptyPage, issues: await readPortfolioIssueRows(repository, parsed.data),
     hasNext: page < prioritySourceMaxPage && response.ok && /;\s*rel="next"/i.test(response.link ?? ""),
     etag: response.ok ? response.etag ?? null : null,
   };
+}
+
+function isIssueInRepository(repository: string, issue: GithubIssue) {
+  return issue.repository_url === api + "/repos/" + repository &&
+    issue.html_url === "https://github.com/" + repository + "/issues/" + issue.number &&
+    priorityIssueSchema.safeParse(issue).success;
 }
 
 type PrioritySourcePage = {
@@ -471,6 +529,7 @@ type PrioritySourcePage = {
   issues: Awaited<ReturnType<typeof readPortfolioIssueRows>>;
   reason: string | null;
   hasNext: boolean;
+  incomplete: boolean;
 } & PrioritySourceSelection;
 
 const prioritySourceCache = new Map<string, {
@@ -481,14 +540,17 @@ const prioritySourceCache = new Map<string, {
 
 export async function readPortfolioPriorityPage(
   runtime: Runtime,
-  selection: PrioritySourceSelection,
+  requested: PrioritySourceSelection,
   fetcher = fetch,
 ) {
+  const selection = { ...requested, query: normalizePrioritySourceQuery(requested.query ?? "") || undefined };
   const project = commandCentreRepositories.find(({ repository }) => repository === selection.repository);
-  if (!project || !Number.isInteger(selection.page) || selection.page < 1 || selection.page > prioritySourceMaxPage)
+  const maxPage = selection.query ? prioritySearchMaxPage : prioritySourceMaxPage;
+  if (!project || !["all", "open", "closed"].includes(selection.state) ||
+      !Number.isInteger(selection.page) || selection.page < 1 || selection.page > maxPage)
     throw new Error("Invalid priority source selection.");
   const token = prioritySourceToken(runtime);
-  const key = JSON.stringify([Boolean(token), selection.repository, selection.state, selection.page]);
+  const key = JSON.stringify([Boolean(token), selection.repository, selection.state, selection.page, selection.query]);
   const cached = prioritySourceCache.get(key);
   const now = Date.now();
   if (cached && now < cached.expires) {
@@ -506,7 +568,7 @@ export async function readPortfolioPriorityPage(
   try {
     const { etag: _, ...content } = entry.page = await entry.pending;
     const ttl = token ? commandCentreCacheSeconds : commandCentrePublicCacheSeconds;
-    entry.expires = Date.now() + (content.reason ? Math.min(ttl, 60) : ttl) * 1000;
+    entry.expires = Date.now() + (content.reason || content.incomplete ? Math.min(ttl, 60) : ttl) * 1000;
     return { ...content, label: project.label };
   } catch (error) {
     if (prioritySourceCache.get(key) === entry) prioritySourceCache.delete(key);

@@ -4,6 +4,7 @@ import { definePlugin, PluginRouteError } from "emdash";
 import { z } from "zod";
 import { readComposerPriorities, readPriorityStatus } from "../lib/composer-priorities.ts";
 import { prioritySourceMaxPage, prioritySourceRepositories, readPortfolioPriorityPage } from "../lib/command-centre.ts";
+import { prioritySourceQueryLimit } from "../lib/priority-source-query.ts";
 import {
   artworkBriefInput,
   feedbackInput,
@@ -49,6 +50,7 @@ const sourcePageRead = z.object({
   repository: z.enum(prioritySourceRepositories),
   state: z.enum(["all", "open", "closed"]),
   page: z.number().int().min(1).max(prioritySourceMaxPage),
+  query: z.string().max(prioritySourceQueryLimit).optional(),
 }).strict();
 
 export function createPlugin(options: { adminEntry: string }) {
@@ -75,11 +77,11 @@ export function createPlugin(options: { adminEntry: string }) {
       "priority-source": {
         methods: ["POST"],
         permission: "plugins:manage",
-        request: { body: "json", maxBytes: 256 },
+        request: { body: "json", maxBytes: 1024 },
         input: sourcePageRead,
         handler: async ({ input, user }) => {
           database(user);
-          return readPortfolioPriorityPage(env as unknown as { GITHUB_TOKEN?: unknown }, sourcePageRead.parse(input));
+          return readPortfolioPriorityPage(env as unknown as { GITHUB_TOKEN?: unknown; WOODHOUSE_GITHUB_TOKEN?: unknown }, sourcePageRead.parse(input));
         },
       },
       read: {

@@ -10,6 +10,10 @@ import {
   commandCentreUrl,
   composerProjectRepository,
 } from "../lib/composer-priority-decision";
+import {
+  normalizePrioritySourceQuery,
+  prioritySourceQueryLimit,
+} from "../lib/priority-source-query";
 
 const sourceEndpoint = "/_emdash/api/plugins/composer-decisions/priority-source";
 const formatDate = new Intl.DateTimeFormat("en-AU", {
@@ -43,13 +47,14 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
   });
   const [state, setState] = useState<SourceState>("all");
   const [page, setPage] = useState(1);
+  const [searchText, setSearchText] = useState("");
   const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data?: SourcePage; error?: string }>();
-  const initial = state === "all" && page === 1 && attempt === 0
+  const initial = !query && state === "all" && page === 1 && attempt === 0
     ? sources.find((source) => source.repository === repository)
     : undefined;
-  const requestKey = JSON.stringify([repository, state, page, attempt]);
+  const requestKey = JSON.stringify([repository, state, page, query, attempt]);
 
   useEffect(() => {
     if (initial) return;
@@ -57,7 +62,7 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
     void apiFetch(sourceEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ repository, state, page }),
+      body: JSON.stringify({ repository, state, page, query: query || undefined }),
       cache: "no-store",
       signal: request.signal,
     }).then((response) => parseApiResponse<SourcePage>(response, "GitHub issues could not be loaded."))
@@ -67,16 +72,12 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
         if (!request.signal.aborted) setLoaded({ key: requestKey, error: "GitHub issues could not be loaded." });
       });
     return () => request.abort();
-  }, [initial, repository, state, page, requestKey]);
+  }, [initial, repository, state, page, query, requestKey]);
 
   const result = loaded?.key === requestKey ? loaded : undefined;
   const current = initial ?? result?.data;
   const reason = current?.reason ?? result?.error;
-  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  const issues = current?.issues.filter((issue) => {
-    const text = [`#${issue.number}`, issue.title, issue.milestone ?? "", ...issue.labels].join(" ").toLocaleLowerCase();
-    return terms.every((term) => text.includes(term));
-  });
+  const issues = current?.issues ?? [];
 
   return (
     <section aria-labelledby="priorities-project-issues">
@@ -88,6 +89,8 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
             if (selected) setRepository(selected.repository);
             setPage(1);
             setAttempt(0);
+            setSearchText("");
+            setQuery("");
           }}>
             {sources.map((source) => <option key={source.repository} value={source.repository}>{source.label}</option>)}
           </select>
@@ -104,20 +107,35 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
             <option value="closed">Closed</option>
           </select>
         </label>
-        <label>Search this page
-          <input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Title, number or label" />
-        </label>
       </div>
-      {!current && !reason && <p role="status">Reading GitHub…</p>}
+      <form className="priorities-filters priorities-search" onSubmit={(event) => {
+        event.preventDefault();
+        setQuery(normalizePrioritySourceQuery(searchText));
+        setPage(1);
+        setAttempt(0);
+      }}>
+        <label>Search this project’s issues
+          <input type="search" value={searchText} maxLength={prioritySourceQueryLimit} onChange={(event) => setSearchText(event.currentTarget.value)} placeholder="Title, description or #123" />
+        </label>
+        <button type="submit">Search GitHub</button>
+        {query && <button type="button" onClick={() => {
+          setSearchText("");
+          setQuery("");
+          setPage(1);
+          setAttempt(0);
+        }}>Clear search</button>}
+      </form>
+      {!current && !reason && <p role="status">{query ? "Searching GitHub…" : "Reading GitHub…"}</p>}
       {reason && (
         <p role="alert">{reason}{" "}<button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>
       )}
       {current && !reason && (
         <>
           <p className="priorities-meta" role="status">
-            {issues?.length ?? 0} of {current.issues.length} issues on page {page} · Checked {date(current.fetchedAt)}
+            {issues.length} {query ? "search result" : "issue"}{issues.length === 1 ? "" : "s"} on page {page} · Checked {date(current.fetchedAt)}
+            {current.incomplete && " · GitHub returned a partial result. More issues may match."}
           </p>
-          {issues?.length ? (
+          {issues.length > 0 ? (
             <ul className="priorities-source-list">
               {issues.map((issue) => (
                 <li key={issue.id}>
@@ -127,7 +145,9 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
                 </li>
               ))}
             </ul>
-          ) : <p>{terms.length ? "No issues match this page’s search." : "No GitHub issues on this page."}</p>}
+          ) : <p>{current.incomplete
+            ? "GitHub has not returned any matches yet."
+            : query ? "No issues match this search." : "No GitHub issues on this page."}</p>}
         </>
       )}
       <nav className="priorities-pagination" aria-label="GitHub issue pages">
