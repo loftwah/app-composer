@@ -1,8 +1,25 @@
 import type { OverviewSnapshot } from "./overview-contract";
+import type { InventoryResource } from "./resource-inventory-contract";
 
 export type AttentionItem = OverviewSnapshot["items"][number];
 export type AttentionSource = OverviewSnapshot["sources"][number];
 export type SourceId = AttentionSource["id"];
+
+const archivedConfigurationCodes = new Set<InventoryResource["findings"][number]["code"]>([
+  "source-drift", "unapplied-settings", "stale-check",
+]);
+
+export function workspaceResourceFindings(
+  resource: Pick<InventoryResource, "bindings" | "findings">,
+  bindingsAndOperationsComplete: boolean,
+) {
+  const archivedOnly = bindingsAndOperationsComplete && resource.bindings.length > 0 &&
+    resource.bindings.every(({ stackStatus }) => stackStatus === "archived");
+  if (!archivedOnly) return resource.findings;
+  // Archived stacks cannot be configured until restored. Keep unfinished
+  // operations and other resource warnings visible for reconciliation.
+  return resource.findings.filter(({ code }) => !archivedConfigurationCodes.has(code));
+}
 
 // The selected app comes first, then workspace-wide records. Ties break on the
 // latest actual observation, then the retained count, then the stable id.

@@ -14,6 +14,7 @@ import {
 } from "./overview-contract.ts";
 import { APP_ID, ENVIRONMENT_ID, WORKSPACE_ID } from "./admin-scope.ts";
 import { readResourceInventory } from "./resource-inventory.ts";
+import { workspaceResourceFindings } from "./overview-attention.ts";
 import { orderAttentionHref, readOrderAttention } from "./order-attention.ts";
 import { readPluginTrustAttention } from "./plugin-trust-attention.ts";
 import {
@@ -273,7 +274,7 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
             id === "notifications"
               ? "Only the latest 30 notification records shown per visitor book, up to 100 matching records in total. Older problems may remain. Provider health and the live application are not checked."
               : id === "resources"
-                ? "Composer's own stored resource records for this account, in every recorded environment. It counts the resources App resources shows as needing attention, unknown, stale or unbound. No Cloudflare read, tag change or billing check happens here."
+                ? "Saved resource findings for this account. Configuration history for archived stacks stays in App resources. This is a read of Composer records."
                 : id === "delivery"
                   ? "Only recorded production release receipts that failed or lack an independent live read, newest 20. Recording is evidence, not approval; no Worker version or live source is read here."
                   : id === "orders"
@@ -362,8 +363,8 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       );
     });
     await collect("resources", async () => {
-      // One shared read with the App resources screen, so the two surfaces
-      // cannot report different problem counts for this workspace.
+      // Use the same records as App resources, then select actionable work
+      // for Workspace home.
       const inventory = await readResourceInventory(db, {
         workspace,
         account: target.account,
@@ -377,33 +378,24 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       });
       return inventory.resources
         .filter((resource) => resource.status !== "in-step")
-        .map((resource) => {
-          const attention = resource.findings.filter(
-            (finding) => finding.severity === "attention",
-          );
-          const unknown = resource.findings.filter(
-            (finding) => finding.severity === "unknown",
-          );
-          const lead = attention[0] ?? unknown[0] ?? resource.findings[0];
-          return {
+        .flatMap((resource) => {
+          const findings = workspaceResourceFindings(resource, inventory.bindingsAndOperationsComplete);
+          const lead = findings.find(({ severity }) => severity === "attention") ??
+            findings.find(({ severity }) => severity === "unknown") ?? findings[0];
+          if (!lead) return [];
+          return [{
             id: "resources:" + resource.id,
             source: "resources" as const,
             app: resource.app,
-            title:
-              lead?.title ??
-              (resource.status === "unbound"
-                ? "A recorded app resource is not used by a saved stack"
-                : "A recorded app resource needs a look"),
-            summary:
-              lead?.detail ??
-              "Open App resources to compare the recorded state with its saved stack.",
+            title: lead.title,
+            summary: lead.detail,
             action: "Open App resources",
             href: link("resources", "ri-resource-" + resource.id),
             count: 1,
             firstObserved: resource.recordedAt,
             lastObserved:
               resource.lastConfirmedOperation?.at ?? resource.recordedAt,
-          };
+          }];
         });
     });
     if (user.role !== 50)
