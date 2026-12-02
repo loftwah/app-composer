@@ -26,7 +26,7 @@ The host may additionally select the known `--account ACCOUNT_ID --reference-wor
 
 ## What the tools do
 
-- `get_ready_check` rechecks the fixed environment through the shared doctor and saves private progress in the selected workspace. It returns only a redacted dated report. It does not install, authenticate, create repositories, change DNS, deploy or retry setup.
+- `get_ready_check` rechecks the fixed environment through the shared doctor and returns only a redacted dated report. An existing release receipt for another target is preserved while the check runs in memory. It does not install, authenticate, create repositories, change DNS, deploy or retry setup.
 - `get_ready_inspect` reads this connection’s last completed redacted result. It makes no provider calls and does not open a different receipt.
 - `get_ready_project`, when enabled by the host, reads fixed project metadata and preserved skill entrypoints without writes or project execution. Matching files do not prove agent discovery/use.
 - `get_ready_domain`, when enabled by the host, reads the exact selected Cloudflare zone, nameservers and DNSSEC/DS observations. It does not change DNS or prove global propagation/HTTPS.
