@@ -1,14 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { categories, opportunities, opportunityDate, opportunityStatus, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, opportunities, opportunityDate, opportunityDateTime, opportunityStatus, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const item = opportunities().find(record => record.id === Astro.params.id);
 if (!item) return new Response('Opportunity not found', { status: 404 });
 const now = Date.now();
 const status = opportunityStatus(item, now);
-const eventDate = item.startsAt && new Intl.DateTimeFormat('en-AU', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Australia/Melbourne' }).format(new Date(item.startsAt));
+const eventDate = item.startsAt && opportunityDateTime(item.startsAt);
 const type = categories[item.category as keyof typeof categories];
-const watch = status === 'watch' || status === 'past' || status === 'paused';
+const deadline = item.closesAt && opportunityDateTime(item.closesAt);
+const watch = status === 'watch' || status === 'past' || status === 'paused' || status === 'closed';
 ---
 <Base title={item.title} description={item.summary}>
   <article class="opportunity">
@@ -19,6 +20,7 @@ const watch = status === 'watch' || status === 'past' || status === 'paused';
     <dl>
       <dt>Organiser</dt><dd>{item.organiser}</dd>
       {eventDate && <><dt>Starts</dt><dd><time datetime={item.startsAt}>{eventDate}</time> Melbourne time</dd></>}
+      {deadline && <><dt>Applications {status === 'closed' ? 'closed' : 'close'}</dt><dd><time datetime={item.closesAt}>{deadline}</time> Melbourne time</dd></>}
       <dt>Eligibility</dt><dd>{item.eligibility}</dd>
       <dt>Cost or funding</dt><dd>{item.terms}</dd>
       <dt>Last source check</dt><dd><time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time>{staleOpportunity(item, now) && ' · Needs recheck'}</dd>

@@ -13,7 +13,7 @@ export const categories = {
 };
 export const statuses = {
   open: 'Open', ongoing: 'Ongoing', upcoming: 'Upcoming', watch: 'Watch',
-  paused: 'Paused', past: 'Past event',
+  paused: 'Paused', past: 'Past event', closed: 'Closed',
 };
 export type Opportunity = (typeof entries)[number];
 const day = 86_400_000;
@@ -22,6 +22,7 @@ const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Australia/Melbourne'
 
 export function opportunityStatus(record: Opportunity, now: number): keyof typeof statuses {
   if (record.endsAt && Date.parse(record.endsAt) <= now) return 'past';
+  if (record.closesAt && Date.parse(record.closesAt) <= now) return 'closed';
   return record.status as keyof typeof statuses;
 }
 
@@ -32,6 +33,10 @@ export function staleOpportunity(record: Opportunity, now: number) {
 
 export function opportunityDate(date: string) {
   return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
+}
+
+export function opportunityDateTime(date: string) {
+  return new Intl.DateTimeFormat('en-AU', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Australia/Melbourne' }).format(new Date(date));
 }
 
 export function opportunities() {
