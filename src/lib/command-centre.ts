@@ -60,6 +60,7 @@ import {
   type CommandCentreReport,
   type CommandCentreUnknownSection,
   type GithubPull,
+  type GithubRepository,
 } from "./command-centre-contract.ts";
 import { priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
@@ -574,8 +575,8 @@ function readLiveIdentity(
     let response: Response;
     try {
       response = await fetcher(readUrl, {
-        // A redirect would leave the registered source; refuse it outright.
-        redirect: "error",
+        // Return redirects as non-success responses without following them.
+        redirect: "manual",
         headers: {
           Accept: "application/json",
           "User-Agent": liveIdentityUserAgent,
@@ -854,52 +855,46 @@ async function readRepository(
 ): Promise<{ repo: CommandCentreRepo; rateLimit: RateLimit }> {
   const checkedAt = new Date(now).toISOString();
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const base = `/repos/${repository}`;
+  const metadataRead = githubGet(fetcher, base, token, rate);
+  const publicMetadata = metadataRead.then((result): Parsed<GithubRepository> => {
+    const metadata = parseGithub(githubRepository, result);
+    if (!metadata.ok) return metadata;
+    if (metadata.data.private !== false || metadata.data.full_name.toLowerCase() !== repository)
+      return { ok: false, reason: "GitHub no longer confirms this as the selected public repository." };
+    return metadata;
+  });
+  const read = async (path: string): Promise<GetResult> => {
+    // A credential can access more than the public portfolio. Check the exact
+    // repository before following any scoped issue or pull-request URLs.
+    if (token) {
+      const metadata = await publicMetadata;
+      if (!metadata.ok) return { ok: false, status: null, reason: metadata.reason };
+    }
+    return githubGet(fetcher, `${base}${path}`, token, rate);
+  };
 
   const [
     metadataResult,
+    metadata,
     pullResult,
     labelResult,
     releaseResult,
     recentResult,
     closedResult,
   ] = await Promise.all([
-    githubGet(fetcher, `/repos/${repository}`, token, rate),
+    metadataRead,
+    publicMetadata,
     // One bounded page of open pull requests. It carries both the confirmed
     // count (through the Link header) and the detail rows, so a repository with
     // no open issues and two open pull requests is described accurately.
-    githubGet(
-      fetcher,
-      `/repos/${repository}/pulls?state=open&sort=updated&direction=desc&per_page=100`,
-      token,
-      rate,
-    ),
-    githubGet(
-      fetcher,
-      `/repos/${repository}/labels?per_page=100`,
-      token,
-      rate,
-    ),
-    githubGet(
-      fetcher,
-      `/repos/${repository}/releases?per_page=${commandCentreReleaseLimit}`,
-      token,
-      rate,
-    ),
-    githubGet(
-      fetcher,
-      `/repos/${repository}/issues?state=open&sort=updated&direction=desc&per_page=100`,
-      token,
-      rate,
-    ),
-    githubGet(
-      fetcher,
-      `/repos/${repository}/issues?state=closed&sort=updated&direction=desc&per_page=100`,
-      token,
-      rate,
-    ),
+    read("/pulls?state=open&sort=updated&direction=desc&per_page=100"),
+    read("/labels?per_page=100"),
+    read(`/releases?per_page=${commandCentreReleaseLimit}`),
+    read("/issues?state=open&sort=updated&direction=desc&per_page=100"),
+    read("/issues?state=closed&sort=updated&direction=desc&per_page=100"),
   ]);
 
-  const metadata = parseGithub(githubRepository, metadataResult);
   const pulls = parseGithub(githubPullList, pullResult);
   const pullDetail = parseGithub(githubPullDetailList, pullResult);
   const labels = parseGithub(githubLabelList, labelResult);
@@ -1063,7 +1058,7 @@ async function readRepository(
     commit.state === "ok" ? (commit.latest?.sha ?? null) : null,
     now,
   );
-  const projects = projectsAvailability(metadataResult, token);
+  const projects = projectsAvailability(metadata.ok ? metadataResult : { ...metadata, status: null }, token);
 
   const closedPageComplete = closed.ok
     ? !(closedResult.ok && closedResult.link !== null)
@@ -1273,7 +1268,7 @@ export async function manageCommandCentre(
     // Response would serialize it as an empty `data: {}` for the admin page.
     return await readCommandCentre({
       repository: requested,
-      token: readToken(runtime.GITHUB_TOKEN),
+      token: prioritySourceToken(runtime),
       fetch: fetcher,
     });
   } catch {
