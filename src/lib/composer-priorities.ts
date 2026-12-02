@@ -9,12 +9,14 @@ import { readComposerPriorityIssues } from "./command-centre.ts";
 import {
   blueskyExperimentId,
   blueskyExperimentUrl,
+  composerPriorityDecision,
   composerPrioritiesUrl,
   priorityCandidates,
   priorityDecisionId,
   requestPriorityEvidence,
   usePriorityRecommendation,
 } from "./composer-priority-decision.ts";
+import { interpretDecision } from "./decision-review.ts";
 import { shareItemHref } from "./share-calendar.ts";
 import { decisionHistory } from "./portfolio-decisions.ts";
 import {
@@ -34,24 +36,28 @@ export function readPriorityChoice(
   const candidate = priorityCandidates.find(
     ({ number }) => choice === `issue-${number}`,
   );
+  const interpretation = interpretDecision(
+    composerPriorityDecision,
+    response,
+  )?.kind;
   const status =
-    candidate || choice === blueskyExperimentId
-      ? "pinned"
-      : choice === requestPriorityEvidence
-        ? "needs-evidence"
-        : choice === "defer-this-question"
-          ? "deferred"
-          : choice === "delegate-this-question"
-            ? "delegated"
-            : choice && choice !== usePriorityRecommendation
-              ? "rejected"
-              : "recommendation";
+    choice === "defer-this-question"
+      ? "deferred"
+      : choice === "delegate-this-question"
+        ? "delegated"
+        : choice === requestPriorityEvidence
+          ? "needs-evidence"
+          : interpretation === "rejects-premise" || interpretation === "mixed"
+            ? "rejected"
+            : candidate || choice === blueskyExperimentId
+              ? "pinned"
+              : choice && choice !== usePriorityRecommendation
+                ? "rejected"
+                : "recommendation";
   return {
     status,
     candidate: status === "pinned" ? (choice ?? null) : null,
-    title:
-      candidate?.title ??
-      (choice === blueskyExperimentId ? experimentTitle : null),
+    title: status === "pinned" ? (candidate?.title ?? experimentTitle) : null,
     revision: response?.revision ?? 0,
     savedAt: response?.savedAt ?? null,
   } as const;
@@ -66,10 +72,10 @@ export async function readPriorityStatus(db: D1Database, owner: string) {
       ? await db
           .prepare(
             `SELECT json_extract(selected, '$[0]') AS choice FROM composer_decision_responses
-         WHERE owner_id=? AND decision_id=? AND json_array_length(selected)>0
+         WHERE owner_id=? AND decision_id=? AND revision<? AND json_array_length(selected)>0
          ORDER BY revision DESC LIMIT 1`,
           )
-          .bind(owner, priorityDecisionId)
+          .bind(owner, priorityDecisionId, response.revision)
           .first<string>("choice")
       : null;
   return {

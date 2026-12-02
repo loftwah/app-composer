@@ -65,7 +65,7 @@ function ownerStatus(owner: ComposerPriorityStatus) {
     case "delegated":
       return "You delegated the focus decision.";
     case "rejected":
-      return "You rejected the current focus question.";
+      return "Your feedback put the focus decision on hold.";
     case "recommendation":
       return owner.revision
         ? "Your latest decision leaves the focus open to recommendations."

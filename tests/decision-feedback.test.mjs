@@ -93,9 +93,9 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     },
   };
   const focus = await getDecision(db, owner, priorityDecisionId);
-  const recordFocus = (revision, selected, note, briefRevision = focus.briefRevision) =>
+  const recordFocus = (revision, selected, note, briefRevision = focus.briefRevision, reaction = null) =>
     recordDecision(db, owner, saveDecision.parse({
-      id: priorityDecisionId, revision, selected, note, briefRevision,
+      id: priorityDecisionId, revision, selected, note, briefRevision, reaction,
     }));
   assert.equal((await readPriorityStatus(db, owner)).revision, 0);
   await assert.rejects(recordFocus(0, ["issue-1596"], "", "a".repeat(64)), { code: "STALE_BRIEF" });
@@ -105,7 +105,10 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   assert.equal((await readPriorityStatus(db, owner)).candidate, "issue-1596");
   await assert.rejects(recordFocus(1, ["issue-117"], ""), { code: "STALE_RESPONSE" });
   assert.equal((await readPriorityStatus(db, "other-owner")).revision, 0);
-  await recordFocus(2, [usePriorityRecommendation], "");
+  await recordFocus(2, ["issue-1596"], "I don't agree with this focus.", undefined, "needs-work");
+  assert.equal((await readPriorityStatus(db, owner)).status, "rejected");
+  assert.equal((await readPriorityStatus(db, owner)).candidate, null);
+  await recordFocus(3, [usePriorityRecommendation], "");
   assert.equal((await readPriorityStatus(db, owner)).status, "recommendation");
 
   const read = (id, account = owner) => getDecision(db, account, id);
