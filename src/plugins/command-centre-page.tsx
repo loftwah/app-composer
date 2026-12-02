@@ -1641,6 +1641,34 @@ function ProjectFocusDecision() {
   );
 }
 
+function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
+  return (
+    <details>
+      <summary>Recent release receipts</summary>
+      {history?.state === "ok" ? (
+        <>
+          <p className="cc-meta">Up to five revisions from the newest page of receipts updated in the past seven days.</p>
+          {history.items.length ? (
+            <ol className="cc-understanding-history">
+              {history.items.map((entry) => (
+                <li key={entry.revision}>
+                  <a href={entry.url}>{entry.title}</a>
+                  <p className="cc-meta">
+                    <time dateTime={entry.createdAt}>{stamp(entry.createdAt)}</time>
+                    {" · "}{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+                    {" · "}<a href={`https://github.com/${composerProjectRepository}/commit/${entry.revision}`}><code>{entry.revision.slice(0, 12)}</code></a>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          ) : <p>No release receipts were found in this page.</p>}
+        </>
+      ) : <p>{history?.reason ?? "Recent release receipts are unavailable."}</p>}
+      <a href="https://github.com/loftwah/app-composer/issues/11">Open the full release record</a>
+    </details>
+  );
+}
+
 function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
   const live = repo.liveIdentity;
   return (
@@ -1664,7 +1692,9 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
 
       <ProjectFocusDecision />
 
-      <h4>Earlier changes</h4>
+      <RecentReleaseReceipts history={repo.receiptHistory} />
+
+      <h4>Selected earlier changes</h4>
       <ol className="cc-understanding-history">
         {understandingHistory.map((entry) => (
           <li key={entry.id}>
