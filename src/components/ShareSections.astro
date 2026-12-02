@@ -13,7 +13,7 @@ const { current, showLiked, showCollections = true } = Astro.props;
   <a href="/share" aria-current={current === 'artwork' ? 'page' : undefined}>Artwork</a>
   <a href="/share?view=films" aria-current={current === 'films' ? 'page' : undefined}>Films</a>
   <a href="/share/sites" aria-current={current === 'sites' ? 'page' : undefined}>Personal sites</a>
-  {showLiked && <a href="/share?view=liked" aria-current={current === 'liked' ? 'page' : undefined} aria-label="Liked artwork">Liked</a>}
+  {showLiked && <a href="/share?view=liked" aria-current={current === 'liked' ? 'page' : undefined} aria-label="Liked artwork">{showCollections ? "Liked artwork" : "Liked"}</a>}
   {showCollections && <ShareCollectionLinks />}
 </nav>
 
@@ -24,7 +24,7 @@ const { current, showLiked, showCollections = true } = Astro.props;
     align-items: center;
     gap: 0 clamp(.75rem, 3vw, 1.75rem);
   }
-  .share-sections a {
+  .share-sections :global(a) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -34,7 +34,7 @@ const { current, showLiked, showCollections = true } = Astro.props;
     font-size: .9rem;
     font-weight: 650;
   }
-  .share-sections :is(a:hover, a[aria-current]) {
+  .share-sections :global(a:is(:hover, [aria-current])) {
     border-block-end-color: var(--color-brand);
     color: var(--color-foreground);
   }
