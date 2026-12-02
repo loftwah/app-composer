@@ -31,7 +31,7 @@ const initialPrompt=withHandoffAgent(initial.prompt,selectedAgent);
  </details>}
  <div class="ready-actions">
   <button class="button" data-copy-ready disabled><Copy size={18} aria-hidden="true"/><span data-ready-copy-label>{browserTask ? 'Copy browser check' : 'Copy agent handoff'}</span></button>
-  {preferences && <button class="button secondary" type="button" data-share-ready hidden disabled><Share2 size={18} aria-hidden="true"/><span>Share handoff</span></button>}
+  <button class="button secondary" type="button" data-share-ready hidden disabled><Share2 size={18} aria-hidden="true"/><span>Share handoff</span></button>
   <button class="button secondary" data-download-ready disabled><Download size={18} aria-hidden="true"/><span>Download handoff (.md)</span></button>
  </div>
  <p data-ready-message role="status" aria-live="polite" class="message"></p>
