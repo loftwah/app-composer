@@ -147,7 +147,7 @@ const schema = {
               <p>Compare the SHA-256 of the public WebP with the published receipt. The archived JPEG has its own checksum.</p>
               <p><code data-expected-sha256>{entry.displaySha256}</code></p>
               <button class="secondary" type="button" data-verify-print data-print-url={proofRoot + entry.image} hidden>Check the file</button>
-              <p class="status" data-print-check-status role="status"></p>
+              <p class="file-proof-status" data-print-check-status role="status"></p>
             </details>
           </figure>
         ))}
@@ -203,6 +203,7 @@ const schema = {
       status.textContent = 'Checking the public WebP…';
       try {
         const response = await fetch(path, {
+          cache: 'no-cache',
           credentials: 'omit',
           signal: AbortSignal.timeout(10_000),
         });
@@ -269,7 +270,7 @@ const schema = {
   .generated-examples figcaption span { color: var(--color-muted); }
   .file-proof code { overflow-wrap: anywhere; }
   .file-proof button { min-height: 44px; }
-  .file-proof .status:empty { display: none; }
+  .file-proof-status { margin: 0; font-size: .85rem; }
   .trial { margin: 14px 0; }
   .trial-image { display: block; }
   .trial img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
