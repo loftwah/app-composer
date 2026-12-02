@@ -14,6 +14,21 @@ On 3 December 2026 AEDT, production served App Composer `27f129e59e43d3a60aa7a63
 
 The measured layout and interaction checks used viewport emulation, desktop Chromium, HTTP reads or a synthetic form, as identified in each receipt. Physical-phone capture time, mobile-data delivery time, the real-device share target, approval count and billed cost remain unmeasured.
 
+## Local rehearsal of the first owned-app trial
+
+On 3 December 2026 AEDT, a clean WebKit context at 393 CSS pixels opened the public Init form and downloaded two Hello specifications. Composer served [`eaa4743e`](https://github.com/loftwah/app-composer/commit/eaa4743eb87754d64ec68fc45f3d496e8d1d5a08). The rehearsal checked out [`b09cb883`](https://github.com/loftwah/app-composer-hello/commit/b09cb883b15bea812e50cb82d8a31e3eae321b7e), the source reported by the [maintained Hello reference](https://ready.loftwah.com/build.json).
+
+Both downloaded JSON files passed the repository’s `init:hello` planning command for the same fictional target. The rehearsal applied each reviewed configuration to a disposable checkout, committed it locally and started the actual Hello Worker using Wrangler 4.158.0 in local mode. Each HTTP response contained the intended copy, and each local `/build.json` reported the matching Git revision.
+
+| Scripted observation | First preview | Follow-up preview |
+| --- | --- | --- |
+| Useful result | **Book Swap at the Pub** said to bring a book on Saturday at 2 pm. | The same app moved the swap to 3 pm and added a meeting point by the front door. |
+| Specification interaction and download | 74 ms | 43 ms |
+| Local start to checked response | 731 ms | 618 ms |
+| End-to-end interval measured by the rehearsal | 3,366 ms, including source checkout and browser start | 1,519 ms from starting the edit to checking the response |
+
+These are observations from one scripted rehearsal on the development Mac. It made two local commits and no provider writes, and the temporary checkout was removed. The participant’s capture time, physical-phone interaction, remote execution, signed-out HTTPS publication, actual approval count and billable cost remain unmeasured.
+
 ## Run the three acceptance trials
 
 Start each trial in the owner's existing phone agent conversation, with the phone on mobile data. At least one configured happy-path trial must reach a verified useful outcome entirely from the phone. Desktop intervention and manual prompt relay disqualify that run from phone-only acceptance. Confirm the intended account and the already authorised execution target before any changes. Existing provider sign-in, project selection and runner preparation count as one-time setup. Record them when they occur. The [mobile release desk profile](../../../benchmarks/cloudflare-composition/cases/real-product-profiles.json) covers the existing-project trial in more detail. [Remote executor decision and pilot gates](https://github.com/loftwah/app-composer/issues/772)
