@@ -21,6 +21,7 @@ import {
   composerFocusDecisionUrl,
   composerPrioritiesUrl,
   priorityCandidates,
+  priorityIssueForChoice,
   priorityDecisionId,
   requestPriorityEvidence,
   usePriorityRecommendation,
@@ -38,9 +39,7 @@ const experimentTitle = "Review the Bluesky film placement";
 
 function readPriorityChoice(response: DecisionResponse | null) {
   const choice = response?.selected[0];
-  const candidate = priorityCandidates.find(
-    ({ number }) => choice === `issue-${number}`,
-  );
+  const candidate = priorityIssueForChoice(choice);
   const interpretation = interpretDecision(
     composerPriorityDecision,
     response,
@@ -100,7 +99,7 @@ export async function readInboxPriority(
 ): Promise<InboxPriority> {
   const status = await readPriorityStatus(db, owner);
   const issue = status.status === "pinned"
-    ? priorityCandidates.find(({ number }) => `issue-${number}` === status.candidate)
+    ? priorityIssueForChoice(status.candidate)
     : undefined;
   if (!issue) return status;
   const history = await readComposerReceiptHistory();

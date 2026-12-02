@@ -2,7 +2,7 @@ import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
-import type { ComposerPriorities, InboxPriority } from "../lib/composer-priorities.ts";
+import type { ComposerPriorities, ComposerPriorityStatus, InboxPriority } from "../lib/composer-priorities.ts";
 import type { ComposerPrioritiesResponse } from "./decisions.ts";
 
 import {
@@ -10,6 +10,7 @@ import {
   composerIssueReviewUrl,
   composerProjectRepository,
   priorityDecisionId,
+  priorityIssueForChoice,
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import {
@@ -28,8 +29,9 @@ const date = (value: string) =>
   `${formatDate.format(new Date(value))} Melbourne`;
 
 export function InboxPriorityLink() {
-  const { data } = useComposerPriorities<InboxPriority>(true, true);
+  const { data } = useComposerPriorities<ComposerPriorityStatus>(true);
   if (!data) return null;
+  const issue = data.status === "pinned" ? priorityIssueForChoice(data.candidate) : undefined;
   return (
     <div>
       <p>
@@ -39,18 +41,39 @@ export function InboxPriorityLink() {
           {" · "}<a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Saved direction</a>
         </>}
       </p>
-      {data.issueNumber && (
+      {issue && (
         <p>
-          <a href={composerIssueReviewUrl(composerProjectRepository, data.issueNumber)}>Review pinned issue #{data.issueNumber}</a>
-          {data.delivery ? <>
-            {" · "}<a href={data.delivery.url}>{data.delivery.title}</a>
-            {" · "}{data.delivery.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
-          </> : !data.deliveryUnavailable && " · No related receipt in the recent sample."}
-          {data.deliveryUnavailable && " · Recent release history could not be fully checked."}
+          <a href={composerIssueReviewUrl(composerProjectRepository, issue.number)}>Review pinned issue #{issue.number}</a>
+          {" · "}<InboxReleaseReceipt
+            key={`${data.directionRevision}:${issue.number}`}
+            issueNumber={issue.number}
+            directionRevision={data.directionRevision}
+          />
         </p>
       )}
     </div>
   );
+}
+
+function InboxReleaseReceipt({ issueNumber, directionRevision }: {
+  issueNumber: number;
+  directionRevision: number | null;
+}) {
+  const { data, error } = useComposerPriorities<InboxPriority>(true, true);
+  if (error) return <span role="status">Recent release history could not be checked.</span>;
+  if (!data) return <span role="status">Checking recent release receipts…</span>;
+  if (data.issueNumber !== issueNumber || data.directionRevision !== directionRevision) {
+    return <span role="status">The saved direction changed. Open Composer priorities for the latest.</span>;
+  }
+  return <>
+    {data.delivery ? <>
+      <a href={data.delivery.url}>{data.delivery.title}</a>
+      {" · "}{data.delivery.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+    </> : !data.deliveryUnavailable && "No related receipt in the recent sample."}
+    {data.deliveryUnavailable && <span role="status">
+      {data.delivery && " · "}Recent release history could not be fully checked.
+    </span>}
+  </>;
 }
 
 type Candidate = ComposerPriorities["candidates"][number];
