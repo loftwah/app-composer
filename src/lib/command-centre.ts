@@ -32,6 +32,7 @@ import {
   githubCheckRunList,
   githubCombinedStatus,
   githubCommitList,
+  githubIssue,
   githubIssueList,
   githubLabelList,
   githubPullDetailList,
@@ -60,6 +61,7 @@ import {
   type CommandCentreUnknownSection,
   type GithubPull,
 } from "./command-centre-contract.ts";
+import { priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 
 const api = "https://api.github.com";
@@ -304,6 +306,59 @@ function readToken(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const token = value.trim();
   return token.length >= 8 && token.length <= 500 ? token : null;
+}
+
+const priorityIssueSchema = githubIssue.refine(
+  (issue) => !issue.pull_request && (issue.state === "open" || issue.state === "closed"),
+);
+
+async function fetchComposerPriorityIssues(token: string | null) {
+  const repository = commandCentreRepositories[0].repository;
+  const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const issues = await Promise.all(priorityCandidates.map(async ({ number }) => {
+    const path = `/repos/${repository}/issues/${number}`;
+    const parsed = parseGithub(priorityIssueSchema, await githubGet(fetch, path, token, rate));
+    if (!parsed.ok || parsed.data.number !== number)
+      return { number, state: "unknown" as const };
+    const issue = parsed.data;
+    const labels = issue.labels.map((label) => typeof label === "string" ? label : label.name).sort();
+    const revision = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(JSON.stringify([issue.title, issue.body ?? "", issue.state, labels])),
+    );
+    return {
+      number,
+      state: issue.state === "open" ? "open" as const : "closed" as const,
+      title: issue.title,
+      updatedAt: issue.updated_at,
+      labels,
+      revision: Array.from(new Uint8Array(revision), (byte) => byte.toString(16).padStart(2, "0")).join(""),
+    };
+  }));
+  return { issues, fetchedAt: new Date().toISOString() };
+}
+
+type PriorityIssuesPromise = ReturnType<typeof fetchComposerPriorityIssues>;
+
+// One shared scope of public data. Concurrent owner and agent views share the
+// same pending/bounded read. Partial results retry sooner without a tight loop.
+const priorityIssueCache = new Map<boolean, { until: number; result: PriorityIssuesPromise }>();
+export function readComposerPriorityIssues(runtime: Runtime) {
+  const token = readToken(runtime.GITHUB_TOKEN);
+  const hasToken = Boolean(token);
+  const now = Date.now();
+  const cached = priorityIssueCache.get(hasToken);
+  if (cached && now < cached.until) return cached.result;
+  const seconds = token ? commandCentreCacheSeconds : commandCentrePublicCacheSeconds;
+  const entry = { until: now + seconds * 1000, result: fetchComposerPriorityIssues(token) };
+  priorityIssueCache.set(hasToken, entry);
+  void entry.result.then(({ issues }) => {
+    if (issues.every(({ state }) => state === "unknown"))
+      entry.until = Math.min(entry.until, Date.now() + 60_000);
+  }, () => {
+    if (priorityIssueCache.get(hasToken) === entry) priorityIssueCache.delete(hasToken);
+  });
+  return entry.result;
 }
 
 function githubLinks(repository: string) {

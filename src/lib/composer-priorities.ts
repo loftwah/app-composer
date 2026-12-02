@@ -1,0 +1,291 @@
+import type { D1Database } from "@cloudflare/workers-types";
+import comparison from "../data/composer-priority-evaluation.json";
+import {
+  blueskyObservationSchedule,
+  blueskyObservationSchema,
+  type BlueskyObservation,
+} from "./bluesky-observation-contract.ts";
+import { readComposerPriorityIssues } from "./command-centre.ts";
+import {
+  blueskyExperimentId,
+  blueskyExperimentUrl,
+  composerPrioritiesUrl,
+  priorityCandidates,
+  priorityDecisionId,
+  requestPriorityEvidence,
+  usePriorityRecommendation,
+} from "./composer-priority-decision.ts";
+import { shareItemHref } from "./share-calendar.ts";
+import { decisionHistory } from "./portfolio-decisions.ts";
+import {
+  adminDecisions,
+  type DecisionResponse,
+} from "./portfolio-decision-contract.ts";
+
+const repository = "https://github.com/loftwah/app-composer";
+const maximumEvaluationAge = 14 * 86_400_000;
+const experimentTitle = "Review the Bluesky film placement";
+const decisionUrl = `${adminDecisions}?id=${priorityDecisionId}`;
+
+export function readPriorityChoice(
+  response: DecisionResponse | null,
+  choice = response?.selected[0],
+) {
+  const candidate = priorityCandidates.find(
+    ({ number }) => choice === `issue-${number}`,
+  );
+  const status =
+    candidate || choice === blueskyExperimentId
+      ? "pinned"
+      : choice === requestPriorityEvidence
+        ? "needs-evidence"
+        : choice === "defer-this-question"
+          ? "deferred"
+          : choice === "delegate-this-question"
+            ? "delegated"
+            : choice && choice !== usePriorityRecommendation
+              ? "rejected"
+              : "recommendation";
+  return {
+    status,
+    candidate: status === "pinned" ? (choice ?? null) : null,
+    title:
+      candidate?.title ??
+      (choice === blueskyExperimentId ? experimentTitle : null),
+    revision: response?.revision ?? 0,
+    savedAt: response?.savedAt ?? null,
+  } as const;
+}
+
+export async function readPriorityStatus(db: D1Database, owner: string) {
+  const history = await decisionHistory(db, owner, priorityDecisionId);
+  const response = history.revisions[0] ?? null;
+  // A context-only revision does not silently remove an explicit owner pin or hold.
+  const previousChoice =
+    response && !response.selected.length
+      ? await db
+          .prepare(
+            `SELECT json_extract(selected, '$[0]') AS choice FROM composer_decision_responses
+         WHERE owner_id=? AND decision_id=? AND json_array_length(selected)>0
+         ORDER BY revision DESC LIMIT 1`,
+          )
+          .bind(owner, priorityDecisionId)
+          .first<string>("choice")
+      : null;
+  return {
+    ...readPriorityChoice(
+      response,
+      response?.selected[0] ?? previousChoice ?? undefined,
+    ),
+    decisionUrl,
+    url: composerPrioritiesUrl,
+  };
+}
+
+async function readFilmExperiment(db: D1Database, owner: string, now: string) {
+  const { atUri, cid, approvalRevision } = comparison.experiment;
+  // Use the exact published receipt and an existing workspace membership. No
+  // workspace is provisioned and no other publication or account is exported.
+  const rows = await db
+    .prepare(
+      `SELECT d.workspace_id AS workspaceId,d.published_at AS publishedAt,
+      d.item_id AS itemId,d.approval_revision AS approvalRevision,o.window_hours AS windowHours,
+      o.due_at AS dueAt,o.attempted_at AS attemptedAt,o.retry_at AS retryAt,o.lease_until AS leaseUntil,
+      o.observed_at AS observedAt,o.attempts,o.likes,o.replies,o.reposts,o.quotes,
+      o.last_failure AS lastFailure,o.failed_at AS failedAt
+     FROM creator_share_deliveries d
+     JOIN creator_members m ON m.workspace_id=d.workspace_id AND m.user_id=? AND m.role='owner'
+     LEFT JOIN creator_share_bluesky_observations o ON d.idempotency_key=o.delivery_key
+     WHERE d.state='published' AND d.provider_uri=? AND d.provider_cid=? AND d.approval_revision=?
+     ORDER BY d.item_id,o.window_hours`,
+    )
+    .bind(owner, atUri, cid, approvalRevision)
+    .all<
+      Omit<BlueskyObservation, "windowHours"> & {
+        windowHours: BlueskyObservation["windowHours"] | null;
+        workspaceId: string;
+        publishedAt: string | null;
+      }
+    >();
+  const delivery = rows.results[0];
+  if (!delivery?.publishedAt) return null;
+  const observations = rows.results.flatMap(
+    ({ workspaceId, publishedAt: _, ...row }) =>
+      workspaceId === delivery.workspaceId &&
+      row.itemId === delivery.itemId &&
+      row.windowHours !== null
+        ? [blueskyObservationSchema.parse(row)]
+        : [],
+  );
+  const windows = blueskyObservationSchedule(
+    delivery.publishedAt,
+    observations,
+    now,
+  ).map(({ hours, dueAt, row, status }) => ({
+    hours,
+    dueAt,
+    status,
+    observedAt: row?.observedAt ?? null,
+    likes: row?.likes ?? null,
+    replies: row?.replies ?? null,
+    reposts: row?.reposts ?? null,
+    quotes: row?.quotes ?? null,
+  }));
+  return {
+    publishedAt: delivery.publishedAt,
+    cid,
+    url: blueskyExperimentUrl,
+    evidenceUrl: comparison.experiment.experimentSourceUrl,
+    calendarUrl: shareItemHref(delivery.workspaceId, delivery.itemId),
+    approvalRevision,
+    windows,
+  };
+}
+
+export async function readComposerPriorities(
+  db: D1Database,
+  owner: string,
+  runtime: Parameters<typeof readComposerPriorityIssues>[0],
+) {
+  const now = new Date().toISOString();
+  const [github, status, experiment] = await Promise.all([
+    readComposerPriorityIssues(runtime),
+    readPriorityStatus(db, owner),
+    readFilmExperiment(db, owner, now).catch(() => null),
+  ]);
+  const recent =
+    Date.parse(now) - Date.parse(comparison.evaluatedAt) <=
+    maximumEvaluationAge;
+  const items = priorityCandidates.map(({ number, title, outcome }) => {
+    const id = `issue-${number}`;
+    const live = github.issues.find((issue) => issue.number === number);
+    const assessment = comparison.assessments.find((entry) => entry.id === id);
+    return {
+      id,
+      title,
+      outcome,
+      type: "Issue" as const,
+      state: live?.state ?? "unknown",
+      sourceTitle: live?.title ?? null,
+      sourceUrl: `${repository}/issues/${number}`,
+      sourceUpdatedAt: live?.updatedAt ?? null,
+      sourceRevision: live?.revision ?? null,
+      labels: live?.labels ?? [],
+      assessment: assessment ?? null,
+      current:
+        recent &&
+        Boolean(
+          live?.state === "open" &&
+          assessment &&
+          live.revision === assessment.sourceHash,
+        ),
+    };
+  });
+  const assessment = comparison.assessments.find(
+    (entry) => entry.id === blueskyExperimentId,
+  );
+  const observations = experiment?.windows
+    .filter((window) => window.observedAt)
+    .map(({ hours, observedAt, likes, replies, reposts, quotes }) => [
+      hours,
+      observedAt,
+      likes,
+      replies,
+      reposts,
+      quotes,
+    ]);
+  const digest =
+    observations &&
+    (await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(JSON.stringify(observations)),
+    ));
+  const sameExperiment =
+    digest &&
+    Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("") === comparison.experiment.observationHash;
+  const candidates = [
+    ...items,
+    {
+      id: blueskyExperimentId,
+      title: experimentTitle,
+      outcome:
+        "Check whether the observed result warrants another measurement.",
+      type: "Experiment" as const,
+      state: experiment ? ("published" as const) : ("unknown" as const),
+      sourceTitle: null,
+      sourceUrl: blueskyExperimentUrl,
+      sourceUpdatedAt: experiment?.publishedAt ?? null,
+      sourceRevision: experiment?.cid ?? null,
+      labels: [],
+      assessment: assessment ?? null,
+      current: recent && Boolean(sameExperiment && assessment),
+    },
+  ].sort(
+    (a, b) =>
+      (a.assessment?.clefRank ?? Infinity) -
+      (b.assessment?.clefRank ?? Infinity),
+  );
+
+  const evaluatedFirst = candidates.find(
+    ({ current, assessment }) =>
+      current &&
+      assessment?.clefRank === 1 &&
+      assessment.reorderedClefRank === 1,
+  );
+  const urgency = (candidate: (typeof candidates)[number]) => {
+    const tier = candidate.sourceTitle?.match(/^\[P([0-9])\b/i);
+    return tier ? Number(tier[1]) : 2;
+  };
+  const baselineFirst = candidates
+    .filter(({ state }) => state === "open")
+    .sort(
+      (a, b) =>
+        urgency(a) - urgency(b) ||
+        a.id.localeCompare(b.id, "en", { numeric: true }),
+    )[0];
+  const recommendation = evaluatedFirst ?? baselineFirst ?? null;
+  const recommendationMethod = evaluatedFirst
+    ? "clef"
+    : baselineFirst
+      ? "baseline"
+      : null;
+  const next =
+    status.status === "pinned"
+      ? (candidates.find(
+          ({ id, state }) =>
+            id === status.candidate &&
+            (state === "open" || state === "published"),
+        ) ?? null)
+      : status.status === "recommendation" || status.status === "delegated"
+        ? recommendation
+        : null;
+  return {
+    project: "App Composer",
+    mission:
+      "Help people build, ship and run useful projects. Grow sustained Cloudflare Workers AI use through real applications and workflows.",
+    missionUrl: `${repository}/blob/main/PRODUCT.md#product-purpose`,
+    fetchedAt: github.fetchedAt,
+    evaluation: {
+      model: comparison.model,
+      rubricVersion: comparison.rubricVersion,
+      evaluatedAt: comparison.evaluatedAt,
+      usage: comparison.usage,
+      comparison: comparison.comparison,
+    },
+    candidates,
+    recommendation,
+    recommendationMethod,
+    owner: status,
+    next,
+    experiment,
+  };
+}
+
+export type ComposerPriorities = Awaited<
+  ReturnType<typeof readComposerPriorities>
+>;
+export type ComposerPriorityStatus = Awaited<
+  ReturnType<typeof readPriorityStatus>
+>;

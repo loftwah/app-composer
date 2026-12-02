@@ -180,6 +180,7 @@ satisfy the Access policy. In EmDash Plugins, an administrator enables the
 | --- | --- |
 | `composer-decisions__read` | Call with `{}` for mission order, readiness and next actor. Pass `{"id":"composer-art"}` for the brief, its revision, the original response and the separate interpretation. Preview links open in the signed-in admin browser. |
 | `composer-decisions__record` | Save choices and context after explicit owner direction. Send `id`, the current `briefRevision`, the response `revision` (or 0), the full `selected` list and the full `note`. Read again after a stale-revision response. |
+| `composer-decisions__priorities` | Read the App Composer focus, eligible next work, source revisions, earlier Clef assessment and scoped Bluesky evidence. Read `composer-priority-focus` for its current response and history. Save a changed focus through `composer-decisions__record` only with explicit owner direction. |
 | `composer-decisions__feedback` | Search your private question responses and Share artwork reactions. Use `query`, `feedbackProject`, `category` and `page` to find the source material. |
 | `composer-decisions__add` | Add a private brief with distinct options, sources, a choice limit and recommendation evidence. Add `category`, `tags` and `followUpTo` when the brief responds to a previous question. Supply a client UUID in `requestId` and reuse it on retries. |
 

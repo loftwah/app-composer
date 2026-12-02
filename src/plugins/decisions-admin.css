@@ -881,3 +881,110 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
   color: var(--review-muted);
   font-size: 0.875rem;
 }
+
+.composer-priorities {
+  display: grid;
+  gap: 1.75rem;
+  padding-block: 0.5rem 1.5rem;
+}
+
+.composer-priorities h2,
+.composer-priorities h3,
+.composer-priorities p {
+  margin: 0;
+}
+
+.composer-priorities h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.24;
+}
+
+.composer-priorities h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.composer-priorities p + p,
+.composer-priorities h2 + p,
+.composer-priorities h3 + p {
+  margin-top: 0.35rem;
+}
+
+.composer-priorities a {
+  color: var(--review-accent);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.composer-priorities .priorities-meta,
+.priorities-list small {
+  color: var(--review-muted);
+  font-size: 0.875rem;
+}
+
+.priorities-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem;
+  border: 1px solid var(--review-line);
+  border-radius: 0.8rem;
+  background: var(--review-hover);
+}
+
+.priorities-focus > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.portfolio-decisions .priorities-action {
+  background: var(--review-fill);
+  color: var(--review-ink);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.priorities-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0 0;
+  border-top: 1px solid var(--review-line);
+}
+
+.composer-priorities details {
+  border-bottom: 1px solid var(--review-line);
+}
+
+.composer-priorities summary {
+  padding: 0.7rem 0.25rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.composer-priorities summary:hover {
+  background: var(--review-hover);
+}
+
+.priorities-list summary > small {
+  display: block;
+  padding-inline-start: 1rem;
+  font-weight: 500;
+}
+
+.priorities-candidate-body,
+.composer-priorities details[open] {
+  padding-bottom: 0.65rem;
+}
+
+.priorities-candidate-body {
+  padding-inline: 1rem 0.25rem;
+}
+
+.composer-priorities a:focus-visible,
+.composer-priorities summary:focus-visible {
+  outline: 2px solid var(--review-accent);
+  outline-offset: 3px;
+}

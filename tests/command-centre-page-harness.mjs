@@ -26,11 +26,8 @@ export async function loadCommandCentrePage(t) {
     "utf8",
   )
     .replace('import "./command-centre-page.css";', "")
-    .replace(
-      'from "../lib/command-centre-contract"',
-      `from ${JSON.stringify(
-        pathToFileURL(join(root, "src/lib/command-centre-contract.ts")).href,
-      )}`,
+    .replace(/from "\.\.\/lib\/([a-z-]+)"/g, (_, module) =>
+      `from ${JSON.stringify(pathToFileURL(join(root, `src/lib/${module}.ts`)).href)}`,
     );
   const compiled = ts.transpileModule(source, {
     compilerOptions: {
