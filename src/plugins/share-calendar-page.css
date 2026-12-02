@@ -802,7 +802,10 @@
   align-items: flex-start;
   font-size: 0.9rem;
 }
-.sc-bluesky-confirm input {
+.composer-share-calendar .sc-bluesky-confirm input[type="checkbox"] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
   margin-top: 3px;
   flex: none;
 }
