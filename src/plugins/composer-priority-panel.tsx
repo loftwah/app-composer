@@ -11,6 +11,7 @@ import {
   composerProjectRepository,
   priorityDecisionId,
   priorityIssueForChoice,
+  priorityReceiptTiming,
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import {
@@ -69,6 +70,8 @@ function InboxReleaseReceipt({ issueNumber, directionRevision }: {
     {data.delivery ? <>
       <a href={data.delivery.url}>{data.delivery.title}</a>
       {" · "}{data.delivery.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+      {" · "}{priorityReceiptTiming(data.delivery.createdAt, data.directionSavedAt)}
+      {" · "}<time dateTime={data.delivery.createdAt}>{date(data.delivery.createdAt)}</time>
     </> : !data.deliveryUnavailable && "No related receipt in the recent sample."}
     {data.deliveryUnavailable && <span role="status">
       {data.delivery && " · "}Recent release history could not be fully checked.

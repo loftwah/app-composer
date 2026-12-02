@@ -24,7 +24,7 @@ import {
   readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
 import { parseIssueRelationships } from "../src/lib/command-centre-relationships.ts";
-import { composerIssueReviewUrl } from "../src/lib/composer-priority-decision.ts";
+import { composerIssueReviewUrl, priorityReceiptTiming } from "../src/lib/composer-priority-decision.ts";
 import { linkedPrioritySourceQuery } from "../src/lib/priority-source-query.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import {
@@ -38,6 +38,14 @@ const repository = "loftwah/app-composer";
 const checkedNow = Date.parse("2026-11-16T03:20:00.000Z");
 const day = 86_400_000;
 const ago = (days) => new Date(checkedNow - days * day).toISOString();
+
+test("focus evidence distinguishes receipt posting order at GitHub's precision", () => {
+  const receipt = "2026-12-03T00:00:02Z";
+  assert.equal(priorityReceiptTiming(receipt, "2026-12-03T00:00:01.999Z"), "Posted after the focus was saved");
+  assert.equal(priorityReceiptTiming(receipt, "2026-12-03T00:00:03.001Z"), "Posted before the focus was saved");
+  assert.equal(priorityReceiptTiming(receipt, "2026-12-03T00:00:02.500Z"), "Receipt order relative to the saved focus is unknown");
+  assert.equal(priorityReceiptTiming(receipt, null), "Receipt order relative to the saved focus is unknown");
+});
 
 function json(data, { status = 200, headers = {} } = {}) {
   return new Response(JSON.stringify(data), {

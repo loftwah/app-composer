@@ -55,6 +55,15 @@ export function priorityIssueForChoice(choice: string | null | undefined) {
   return priorityCandidates.find(({ number }) => choice === `issue-${number}`);
 }
 
+export function priorityReceiptTiming(receiptCreatedAt: string, directionSavedAt: string | null) {
+  const receiptSecond = Math.floor(Date.parse(receiptCreatedAt) / 1000);
+  const directionSecond = Math.floor(Date.parse(directionSavedAt ?? "") / 1000);
+  // GitHub supplies receipt creation times to the nearest recorded second.
+  if (receiptSecond < directionSecond) return "Posted before the focus was saved";
+  if (receiptSecond > directionSecond) return "Posted after the focus was saved";
+  return "Receipt order relative to the saved focus is unknown";
+}
+
 export const blueskyExperimentId = "experiment-bluesky-film";
 export const blueskyExperimentUrl =
   "https://bsky.app/profile/loftwah.com/post/2sk6zrigkmikq";
