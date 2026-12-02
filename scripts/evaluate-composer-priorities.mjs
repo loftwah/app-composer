@@ -21,6 +21,7 @@ import {
   neuronsPerMillion,
   rubricVersion,
   scoreRun,
+  verifyRankingReceipt,
 } from "./composer-priority-rubric.mjs";
 
 const receiptFile = fileURLToPath(
@@ -38,15 +39,17 @@ const maximumTwoRequestsNeurons = Math.ceil(
 const protocolVersion = "2025-11-25";
 const mcpPriorityTool = "composer-decisions__priorities";
 const observationWindows = [0, 24, 72, 168];
-const emptyOptions = { describe: false, experiment: false, run: false };
+const emptyOptions = { describe: false, verifyReceipt: false, experiment: false, run: false };
 const help = `Composer priorities evaluation
 
   pnpm priorities:refresh --describe
+  pnpm priorities:refresh --verify-receipt
   pnpm priorities:refresh --dry-run
   pnpm priorities:refresh --dry-run --check-experiment
   pnpm priorities:refresh --run-free
 
 --describe                        Print the evaluation boundaries without network or credentials.
+--verify-receipt                  Verify stored candidate ranks and recompute agreement offline.
 --dry-run                         Read eight public GitHub issues and report revision drift.
 --dry-run --check-experiment      Also check the exact existing Bluesky experiment via owner MCP.
 --run-free                        Refresh stale evidence with two bounded Clef-flash calls only
@@ -64,6 +67,8 @@ function parseArgs(args) {
     case "--help":
     case "--describe":
       return { ...emptyOptions, describe: true };
+    case "--verify-receipt":
+      return { ...emptyOptions, verifyReceipt: true };
     case "--dry-run --check-experiment":
       return { ...emptyOptions, experiment: true };
     case "--run-free":
@@ -557,6 +562,14 @@ export async function refresh(
   const original = await readFile(path, "utf8");
   const previous = JSON.parse(original);
   pinMatches(previous);
+  const comparison = verifyRankingReceipt(previous);
+  if (options.verifyReceipt)
+    return {
+      status: "verified",
+      evaluatedAt: previous.evaluatedAt,
+      candidates: previous.assessments.length,
+      comparison,
+    };
   const tasks = issueNumbers.map((number) => readIssue(fetcher, number));
   const [issues, [experimentRead]] = await Promise.all([
     Promise.allSettled(tasks),
