@@ -22,6 +22,7 @@ import {
   requestPriorityEvidence,
   usePriorityRecommendation,
 } from "./composer-priority-decision.ts";
+import { rubricVersion } from "./composer-priority-rubric-version.mjs";
 import { interpretDecision } from "./decision-review.ts";
 import { shareItemHref } from "./share-calendar.ts";
 import { decisionHistory } from "./portfolio-decisions.ts";
@@ -164,7 +165,9 @@ export async function readComposerPriorities(
     readFilmExperiment(db, owner, now).catch(() => null),
     readPortfolioPrioritySources(runtime),
   ]);
-  const recent =
+  const rubricChanged = comparison.rubricVersion !== rubricVersion;
+  const evaluationCurrent =
+    !rubricChanged &&
     Date.parse(now) - Date.parse(comparison.evaluatedAt) <=
     maximumEvaluationAge;
   const items = priorityCandidates.map(({ number, title, outcome }) => {
@@ -186,7 +189,7 @@ export async function readComposerPriorities(
       blocked: isBlockedPriorityIssue(labels),
       assessment: assessment ?? null,
       current:
-        recent &&
+        evaluationCurrent &&
         Boolean(
           live?.state === "open" &&
           assessment &&
@@ -237,7 +240,7 @@ export async function readComposerPriorities(
       labels: [],
       blocked: false,
       assessment: assessment ?? null,
-      current: recent && Boolean(sameExperiment && assessment),
+      current: evaluationCurrent && Boolean(sameExperiment && assessment),
     },
   ].sort(
     (a, b) =>
@@ -292,6 +295,8 @@ export async function readComposerPriorities(
     evaluation: {
       model: comparison.model,
       rubricVersion: comparison.rubricVersion,
+      configuredRubricVersion: rubricVersion,
+      rubricChanged,
       evaluatedAt: comparison.evaluatedAt,
       usage: comparison.usage,
       comparison: comparison.comparison,

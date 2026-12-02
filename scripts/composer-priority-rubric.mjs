@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
+import { rubricVersion } from "../src/lib/composer-priority-rubric-version.mjs";
+
+export { rubricVersion };
 
 export const model = "@cf/cloudflare/clef-flash";
-export const rubricVersion = "mission-2026-11-28.1-priorities-2026-12-02.2";
 export const issueNumbers = [1562, 1432, 1596, 658, 970, 117, 1554, 663];
 export const experimentId = "experiment-bluesky-film";
 export const contextLimit = 24_576;
