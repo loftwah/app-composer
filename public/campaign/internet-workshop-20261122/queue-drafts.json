@@ -1028,18 +1028,18 @@
       "asset": "https://composer.loftwah.com/campaign/internet-workshop-20261122/hot-takes-v1.jpg",
       "imageSha256": "ec02f9a949cdb0563e7470c55e1540fd32afc986f03e8bf9a9144444dff89831",
       "artworkUrl": "https://composer.loftwah.com/share/artwork/composer-internet-30-hot-takes",
-      "link": "https://composer.loftwah.com/share/artwork/composer-internet-30-hot-takes",
+      "link": "https://composer.loftwah.com/share/experiences/hot-take-factory",
       "placement": "draft",
       "scheduledAt": null,
       "dimensions": [
         1200,
         630
       ],
-      "caption": "Some meetings should be README files. Which meeting would you replace with one clear decision and something you can run?",
+      "caption": "Some meetings should be README files. Choose a work order, write your hot take and stamp a card, or challenge a friend to answer the same prompt.",
       "alt": "Industrial stamping machine prints a hot take about meetings and README files. App Composer Internet Workshop.",
       "stillFormat": "wide",
-      "shortBrief": "Show a blank page turning into one plain record: owner, decision, next move.",
-      "status": "Social prompt or concept",
+      "shortBrief": "Choose a work order, write a take and show the portrait card leaving the press. Invite viewers to make their own.",
+      "status": "Playable",
       "alternateImages": {
         "square": {
           "url": "https://composer.loftwah.com/campaign/internet-workshop-20261122/hot-takes-square-v1.jpg",
