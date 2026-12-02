@@ -34,10 +34,8 @@ const repository = "https://github.com/loftwah/app-composer";
 const maximumEvaluationAge = 14 * 86_400_000;
 const experimentTitle = "Review the Bluesky film placement";
 
-export function readPriorityChoice(
-  response: DecisionResponse | null,
-  choice = response?.selected[0],
-) {
+function readPriorityChoice(response: DecisionResponse | null) {
+  const choice = response?.selected[0];
   const candidate = priorityCandidates.find(
     ({ number }) => choice === `issue-${number}`,
   );
@@ -63,31 +61,32 @@ export function readPriorityChoice(
     status,
     candidate: status === "pinned" ? (choice ?? null) : null,
     title: status === "pinned" ? (candidate?.title ?? experimentTitle) : null,
-    revision: response?.revision ?? 0,
-    savedAt: response?.savedAt ?? null,
   } as const;
 }
 
 export async function readPriorityStatus(db: D1Database, owner: string) {
-  const history = await decisionHistory(db, owner, priorityDecisionId);
-  const response = history.revisions[0] ?? null;
-  // A context-only revision does not silently remove an explicit owner pin or hold.
-  const previousChoice =
-    response && !response.selected.length
-      ? await db
-          .prepare(
-            `SELECT json_extract(selected, '$[0]') AS choice FROM composer_decision_responses
-         WHERE owner_id=? AND decision_id=? AND revision<? AND json_array_length(selected)>0
-         ORDER BY revision DESC LIMIT 1`,
-          )
-          .bind(owner, priorityDecisionId, response.revision)
-          .first<string>("choice")
-      : null;
+  let history = await decisionHistory(db, owner, priorityDecisionId);
+  const latest = history.revisions[0];
+  let direction: DecisionResponse | null = null;
+  // Notes can reject a focus without selecting a choice. Later context does
+  // not release that hold or replace another direction explicitly set earlier.
+  for (;;) {
+    direction = history.revisions.find((response) =>
+      response.selected.length > 0 || readPriorityChoice(response).status === "rejected",
+    ) ?? null;
+    if (direction || !history.hasMore) break;
+    history = await decisionHistory(
+      db,
+      owner,
+      priorityDecisionId,
+      history.revisions.at(-1)!.revision,
+    );
+  }
   return {
-    ...readPriorityChoice(
-      response,
-      response?.selected[0] ?? previousChoice ?? undefined,
-    ),
+    ...readPriorityChoice(direction),
+    revision: latest?.revision ?? 0,
+    savedAt: latest?.savedAt ?? null,
+    directionRevision: direction?.revision ?? null,
     decisionUrl: composerFocusDecisionUrl,
     url: composerPrioritiesUrl,
   };

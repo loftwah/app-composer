@@ -311,6 +311,9 @@ export function ComposerPriorityPanel({
                 <p className="priorities-meta">
                   Decision revision {data.owner.revision} ·{" "}
                   {date(data.owner.savedAt)}
+                  {data.owner.directionRevision !== null &&
+                    data.owner.directionRevision !== data.owner.revision &&
+                    ` · Focus set in revision ${data.owner.directionRevision}`}
                 </p>
               )}
             </div>

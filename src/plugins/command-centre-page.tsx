@@ -1580,7 +1580,11 @@ function ProjectFocusDecision() {
         {data ? ownerFocusStatus(data) : error ? "Focus decision details are unavailable." : "Reading the focus decision…"}
       </p>
       {data?.savedAt && (
-        <p className="cc-meta">Revision {data.revision} · <time dateTime={data.savedAt}>{stamp(data.savedAt)}</time></p>
+        <p className="cc-meta">
+          Revision {data.revision} · <time dateTime={data.savedAt}>{stamp(data.savedAt)}</time>
+          {data.directionRevision !== null && data.directionRevision !== data.revision &&
+            ` · Focus set in revision ${data.directionRevision}`}
+        </p>
       )}
       <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
     </div>
