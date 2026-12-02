@@ -120,6 +120,7 @@ interface Runtime {
   // Present on the shared plugin environment; not read by this route.
   DB?: unknown;
   GITHUB_TOKEN?: unknown;
+  WOODHOUSE_GITHUB_TOKEN?: unknown;
 }
 
 interface Context {
@@ -468,7 +469,9 @@ export async function readPortfolioPriorityPage(
   const project = commandCentreRepositories.find(({ repository }) => repository === selection.repository);
   if (!project || !Number.isInteger(selection.page) || selection.page < 1 || selection.page > prioritySourceMaxPage)
     throw new Error("Invalid priority source selection.");
-  const token = readToken(runtime.GITHUB_TOKEN);
+  // Reuse the existing portfolio GitHub connection when no dedicated reader
+  // is configured. The public repository check applies with either token.
+  const token = readToken(runtime.GITHUB_TOKEN) ?? readToken(runtime.WOODHOUSE_GITHUB_TOKEN);
   const key = JSON.stringify([Boolean(token), selection.repository, selection.state, selection.page]);
   const cached = prioritySourceCache.get(key);
   const now = Date.now();
