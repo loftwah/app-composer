@@ -1333,7 +1333,12 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
     id: 7353040900,
     body: receipt.body.replace("MERGED_TO_MAIN · deployed, signed-in check open", "PRODUCTION_VERIFIED"),
   };
-  responses[path] = () => json([verified, ...unrelated, receipt]);
+  const misleadingHeading = {
+    ...verified,
+    id: verified.id + 1,
+    body: verified.body.replace("PRODUCTION_VERIFIED", "PRODUCTION_VERIFIED?"),
+  };
+  responses[path] = () => json([verified, ...unrelated, misleadingHeading, receipt]);
   const verifiedReport = await read();
   const verifiedLink = `https://github.com/${repository}/issues/11#issuecomment-${verified.id}`;
   assert.deepEqual(verifiedReport.repo.liveIdentity.receipt, { url: verifiedLink, stage: "verified" });

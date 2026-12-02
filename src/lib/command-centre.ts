@@ -738,8 +738,8 @@ function composerReleaseReceipt(rows: unknown, revision: string) {
     const parsed = releaseComment.safeParse(row);
     if (!parsed.success) continue;
     const { id, body } = parsed.data;
-    const [heading, ...lines] = body.trimStart().split(/\r?\n/, 10);
-    const stage = heading.match(/^### (PRODUCTION_VERIFIED|MERGED_TO_MAIN · deployed)\b/)?.[1];
+    const [heading, ...lines] = body.trim().split(/\r?\n/, 10);
+    const stage = heading.trimEnd().match(/^### (PRODUCTION_VERIFIED(?=$| · )|MERGED_TO_MAIN · deployed(?=$|, | · ))/)?.[1];
     if (!stage) continue;
     const claim = lines.find((line) => line.trim())
       ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\((https:\/\/github\.com\/loftwah\/app-composer\/commit\/[a-f0-9]{40})\)/)?.[1];
