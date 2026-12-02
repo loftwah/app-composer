@@ -208,7 +208,8 @@ Run `pnpm priorities:refresh --describe` for the model and source boundaries.
 recomputes both agreement comparisons offline. Use the scoped checks below to
 verify whether the sources have changed.
 `pnpm priorities:refresh --dry-run` compares eight public GitHub issue
-revisions against the pinned evaluation. It can run without credentials and
+revisions against the pinned evaluation and shows the saved and configured
+rubric versions. It can run without credentials and
 reports the scoped experiment as unknown. Add `--check-experiment` to verify
 the existing approved Bluesky receipt through the owner’s scoped Decisions MCP
 grant and the matching public AppView record.
@@ -225,9 +226,9 @@ owner responses stay out of inference input, terminal reports and the
 committed receipt.
 
 Use `pnpm priorities:refresh --run-free` to explicitly opt into a replay when
-the cohort changes or the existing evaluation is more than 14 days old. An
-unchanged current cohort skips both model calls. A missing, closed or
-unavailable cohort member preserves the previous receipt. The command uses the
+the cohort or rubric changes, or the existing evaluation is more than 14 days
+old. Current evidence with the configured rubric skips both model calls. A
+missing, closed or unavailable cohort member preserves the previous receipt. The command uses the
 existing Composer Workers AI credential (`CLOUDFLARE_ACCOUNT_ID`,
 `CLOUDFLARE_API_EMAIL` and `CLOUDFLARE_API_KEY`). It checks the UTC-day
 allocation before each request and leaves 1,000 neurons of safety margin for

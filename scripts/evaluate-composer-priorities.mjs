@@ -50,7 +50,7 @@ const help = `Composer priorities evaluation
 
 --describe                        Print the evaluation boundaries without network or credentials.
 --verify-receipt                  Verify stored candidate ranks and recompute agreement offline.
---dry-run                         Read eight public GitHub issues and report revision drift.
+--dry-run                         Read eight public GitHub issues and compare source and rubric versions.
 --dry-run --check-experiment      Also check the exact existing Bluesky experiment via owner MCP.
 --run-free                        Refresh stale evidence with two bounded Clef-flash calls only
                                   after checking free entitlement. Replace the receipt atomically.
@@ -389,6 +389,8 @@ async function readExperiment(fetcher, env, expected) {
 }
 
 function pinMatches(previous) {
+  if (typeof previous?.rubricVersion !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(previous.rubricVersion))
+    throw Error("The existing receipt has an invalid rubric version.");
   const ids = [
     ...issueNumbers.map((number) => "issue-" + number),
     experimentId,
@@ -567,6 +569,7 @@ export async function refresh(
     return {
       status: "verified",
       evaluatedAt: previous.evaluatedAt,
+      rubricVersion: previous.rubricVersion,
       candidates: previous.assessments.length,
       comparison,
     };
@@ -621,15 +624,22 @@ export async function refresh(
   const expired =
     Date.parse(clock()) - Date.parse(previous.evaluatedAt) > maximumAge;
   const changed = sourceDrift.some(({ status }) => status === "changed");
-  const evaluation = { existing: previous.evaluatedAt, model, rubricVersion };
+  const rubricChanged = previous.rubricVersion !== rubricVersion;
+  const evaluation = {
+    existing: previous.evaluatedAt,
+    existingRubricVersion: previous.rubricVersion,
+    model,
+    rubricVersion,
+  };
   const summary = {
     status: complete
-      ? changed || expired
+      ? changed || expired || rubricChanged
         ? "refresh-available"
         : "unchanged"
       : "incomplete",
     sources: sourceDrift,
     expired,
+    rubricChanged,
     evaluation,
   };
   if (!options.run || summary.status === "unchanged") return summary;
