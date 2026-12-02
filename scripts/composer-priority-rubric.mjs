@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { comparePriorityOrders } from "../src/lib/composer-priority-agreement.mjs";
 import { rubricVersion } from "../src/lib/composer-priority-rubric-version.mjs";
 
 export { rubricVersion };
@@ -202,27 +203,13 @@ export function scoreRun(
   };
 }
 
-function pairwise(a, b) {
-  const bPositions = new Map(b.map((id, index) => [id, index]));
-  let matched = 0;
-  let compared = 0;
-  for (let left = 0; left < a.length; left++) {
-    for (let right = left + 1; right < a.length; right++) {
-      compared++;
-      if (bPositions.get(a[left]) < bPositions.get(a[right])) matched++;
-    }
-  }
-  return { matched, compared };
-}
-const topThree = (a, b) =>
-  a.slice(0, 3).filter((id) => b.slice(0, 3).includes(id)).length;
-
 function rankingAgreement(baseline, clef, reorderedClef) {
+  const original = comparePriorityOrders(baseline, clef);
+  const reordered = comparePriorityOrders(clef, reorderedClef);
   return {
-    pairwiseAgreement: pairwise(baseline, clef),
-    top3Agreement: topThree(baseline, clef),
-    reorderedPairwiseAgreement: pairwise(clef, reorderedClef),
-    reorderedTop3Agreement: topThree(clef, reorderedClef),
+    ...original,
+    reorderedPairwiseAgreement: reordered.pairwiseAgreement,
+    reorderedTop3Agreement: reordered.top3Agreement,
   };
 }
 

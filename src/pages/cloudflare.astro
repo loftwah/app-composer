@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import CloudflareOperatingDiagram from "../components/CloudflareOperatingDiagram.astro";
 import { ArrowRight, Database, Globe2 } from "@lucide/astro";
 import clefTrial from "../data/composer-priority-evaluation.json";
+import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 
 const repository = "https://github.com/loftwah/app-composer";
 const evidence = `${repository}/blob/main/docs/evidence/cloudflare-review-20261112/README.md`;
@@ -26,6 +27,12 @@ const inferenceEstimate = (input: number, output: number) =>
 const clefTrialDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "long", timeZone: "UTC" });
 const clefTrialEstimate = clefTrial.usage.estimatedUsd.toFixed(5);
 const clefOrderAgreement = clefTrial.comparison.reorderedPairwiseAgreement;
+const clefOriginalComparison = clefTrial.comparison.pairwiseAgreement;
+const clefReversedComparison = comparePriorityOrders(
+  clefTrial.comparison.baseline,
+  clefTrial.comparison.reorderedClef,
+);
+const clefAdminIssue = clefTrial.assessments.find(({ id }) => id === "issue-1562");
 
 const accessDocs =
   "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/";
@@ -521,8 +528,22 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
         </p>
         <p>
           The runs agreed on {clefOrderAgreement.matched} of {clefOrderAgreement.compared} candidate pairs
-          and shared {clefTrial.comparison.reorderedTop3Agreement} of their top three. Owner-rated accuracy remains unmeasured.
+          and shared {clefTrial.comparison.reorderedTop3Agreement} of their top three.
         </p>
+        <p>
+          Against the issue-priority baseline, the original run agreed on
+          {" "}{clefOriginalComparison.matched} of {clefOriginalComparison.compared} pairs and shared
+          {" "}{clefTrial.comparison.top3Agreement} of the baseline’s top three. The reversed run agreed on
+          {" "}{clefReversedComparison.pairwiseAgreement.matched} of {clefReversedComparison.pairwiseAgreement.compared} pairs and shared
+          {" "}{clefReversedComparison.top3Agreement} of the baseline’s top three. Owner-rated accuracy remains unmeasured.
+        </p>
+        {clefAdminIssue && (
+          <p>
+            The <a href={clefAdminIssue.sourceUrl}>admin usability issue</a> ranked
+            {" "}{clefAdminIssue.baselineRank} in the baseline, {clefAdminIssue.clefRank} in the original run
+            and {clefAdminIssue.reorderedClefRank} in the reversed run.
+          </p>
+        )}
         <p class="small">
           <a href={`${modelDocs}/clef-flash/`}>Read the Clef Flash model documentation</a>
           {" · "}

@@ -1,3 +1,4 @@
+import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
@@ -226,6 +227,10 @@ export function ComposerPriorityPanel({
   openDecision: () => void;
 }) {
   const { data, error, retry } = useComposerPriorities<ComposerPriorities>(false);
+  const comparison = data?.evaluation.comparison;
+  const reversedBaseline = comparison
+    ? comparePriorityOrders(comparison.baseline, comparison.reorderedClef)
+    : null;
   useEffect(() => {
     if (!data) return;
     const section = window.location.hash.slice(1);
@@ -415,6 +420,16 @@ export function ComposerPriorityPanel({
                 {data.evaluation.comparison.reorderedPairwiseAgreement.compared}{" "}
                 candidate pairs the same way. Owner ranking accuracy remains unmeasured.
               </p>
+              {comparison && reversedBaseline && (
+                <p>
+                  Against the GitHub baseline, the original run agreed on{" "}
+                  {comparison.pairwiseAgreement.matched} of {comparison.pairwiseAgreement.compared}{" "}
+                  pairs and shared {comparison.top3Agreement} of the baseline’s top three.
+                  The reversed run agreed on {reversedBaseline.pairwiseAgreement.matched} of{" "}
+                  {reversedBaseline.pairwiseAgreement.compared} pairs and shared{" "}
+                  {reversedBaseline.top3Agreement} of the baseline’s top three.
+                </p>
+              )}
               <a href="https://github.com/loftwah/app-composer/blob/main/src/data/composer-priority-evaluation.json">
                 Read the evaluation receipt
               </a>
