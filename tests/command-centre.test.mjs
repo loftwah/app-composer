@@ -21,6 +21,7 @@ import {
   manageCommandCentre,
   readCommandCentre,
   readComposerPriorityIssues,
+  readComposerReceiptHistory,
   readProjectEvidence,
   readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
@@ -1686,6 +1687,44 @@ test("release history fills a short newest page from one preceding page", async 
   const unknown = await read();
   assert.equal(unknown.repo.receiptHistory.state, "unknown");
   assert.match(renderBoard(board, unknown, "understanding"), /did not identify the newest page/);
+});
+
+test("release history keeps the latest exact receipt when pagination shifts during the read", async () => {
+  clearCommandCentreCache();
+  const responses = baseResponses();
+  const path = `/repos/${repository}/issues/11/comments`;
+  const receipt = (id, revision, stage, detail) => ({
+    id, author_association: "OWNER", created_at: new Date().toISOString(),
+    body: [
+      `### ${stage} · ${detail}`,
+      "",
+      `- Production serves [source](https://github.com/${repository}/commit/${revision}).`,
+      "- Verification scope · Same-source verification in the saved sample.",
+    ].join("\n"),
+  });
+  const old = receipt(103, headSha("a"), "MERGED_TO_MAIN · deployed", "Initial deployment");
+  const checked = receipt(107, headSha("a"), "PRODUCTION_VERIFIED", "Observed live check");
+  const other = receipt(106, headSha("b"), "MERGED_TO_MAIN · deployed", "Another deployment");
+  const pages = [];
+  responses[path] = (url, init) => {
+    assert.equal(init.headers.Authorization, undefined);
+    assert.equal(url.searchParams.get("per_page"), "20");
+    const page = url.searchParams.get("page");
+    pages.push(page);
+    if (page === "3") return json([other, old]);
+    if (page === "2") return json([checked]);
+    return json([], { headers: { link: `<https://api.github.com${path}?per_page=20&page=3>; rel="last"` } });
+  };
+  const fixture = fixtureFetch(responses);
+  const history = await readComposerReceiptHistory(fixture.fetch);
+  assert.equal(history.state, "ok");
+  assert.deepEqual(pages, [null, "3", "2"]);
+  assert.deepEqual(history.items.map(({ revision, stage, url }) => [revision, stage, url.split("-").at(-1)]), [
+    [headSha("a"), "verified", "107"],
+    [headSha("b"), "deployed", "106"],
+  ]);
+  assert.equal(history.items[0].verificationScope, "Same-source verification in the saved sample.");
+  clearCommandCentreCache();
 });
 
 test("a freshly merged live commit can be verified directly while its association is missing", async () => {
