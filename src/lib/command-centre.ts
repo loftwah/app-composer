@@ -147,6 +147,7 @@ type GetResult =
       data: unknown;
       status: number;
       link: string | null;
+      etag?: string | null;
       // Classic personal access tokens report granted scopes on every
       // response. Fine-grained tokens do not, which is itself a readable state.
       scopes: string | null;
@@ -161,6 +162,7 @@ const cache = new Map<string, CachedRepository>();
 
 export function clearCommandCentreCache() {
   cache.clear();
+  prioritySourceCache.clear();
 }
 
 function headerNumber(headers: Headers, name: string): number | null {
@@ -200,6 +202,7 @@ async function githubGet(
   path: string,
   token: string | null,
   rate: RateLimit,
+  etag?: string,
 ): Promise<GetResult> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
@@ -207,10 +210,12 @@ async function githubGet(
     "User-Agent": userAgent,
   };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (etag) headers["If-None-Match"] = etag;
   let response: Response;
   try {
     response = await fetcher(api + path, {
       headers,
+      redirect: "error",
       signal:
         typeof AbortSignal.timeout === "function"
           ? AbortSignal.timeout(requestTimeoutMs)
@@ -231,6 +236,8 @@ async function githubGet(
   noteRateLimit(rate, response.headers);
   const link = response.headers.get("link");
   const scopes = response.headers.get("x-oauth-scopes");
+  if (etag && response.status === 304)
+    return { ok: true, data: null, status: 304, link, scopes, etag };
   if (!response.ok) {
     if (response.status === 404)
       return {
@@ -278,7 +285,7 @@ async function githubGet(
       reason: "GitHub returned a response that was not JSON.",
     };
   }
-  return { ok: true, data, status: response.status, link, scopes };
+  return { ok: true, data, status: response.status, link, scopes, etag: response.headers.get("etag") };
 }
 
 function parseGithub<T>(
@@ -321,18 +328,14 @@ async function fetchComposerPriorityIssues(token: string | null) {
     if (!parsed.ok || parsed.data.number !== number)
       return { number, state: "unknown" as const };
     const issue = parsed.data;
-    const labels = issue.labels.map((label) => typeof label === "string" ? label : label.name).sort();
-    const revision = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(JSON.stringify([issue.title, issue.body ?? "", issue.state, labels])),
-    );
+    const labels = priorityIssueLabels(issue);
     return {
       number,
       state: issue.state === "open" ? "open" as const : "closed" as const,
       title: issue.title,
       updatedAt: issue.updated_at,
       labels,
-      revision: Array.from(new Uint8Array(revision), (byte) => byte.toString(16).padStart(2, "0")).join(""),
+      revision: await priorityIssueRevision(issue, labels),
     };
   }));
   return { issues, fetchedAt: new Date().toISOString() };
@@ -359,6 +362,143 @@ export function readComposerPriorityIssues(runtime: Runtime) {
     if (priorityIssueCache.get(hasToken) === entry) priorityIssueCache.delete(hasToken);
   });
   return entry.result;
+}
+
+export const prioritySourceRepositories = commandCentreRepositories.map(
+  ({ repository }) => repository,
+);
+export const prioritySourceMaxPage = 1000;
+type PrioritySourceRepository = (typeof commandCentreRepositories)[number]["repository"];
+export type PrioritySourceSelection = {
+  repository: PrioritySourceRepository;
+  state: "all" | "open" | "closed";
+  page: number;
+};
+
+function priorityIssueLabels(issue: GithubIssue) {
+  return issue.labels.map((label) => typeof label === "string" ? label : label.name).sort();
+}
+
+async function priorityIssueRevision(issue: GithubIssue, labels: string[]) {
+  const revision = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify([issue.title, issue.body ?? "", issue.state, labels])),
+  );
+  return Array.from(new Uint8Array(revision), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function isBlockedPriorityIssue(labels: string[]) {
+  return labels.some((label) => /^(?:status:\s*)?blocked$/i.test(label.trim()));
+}
+
+function readPortfolioIssueRows(repository: string, rows: GithubIssue[]) {
+  const unique = new Map<number, GithubIssue>();
+  for (const issue of rows) {
+    if (priorityIssueSchema.safeParse(issue).success && !unique.has(issue.number))
+      unique.set(issue.number, issue);
+  }
+  return Promise.all([...unique.values()].map(async (issue) => {
+    const labels = priorityIssueLabels(issue);
+    return {
+      id: `${repository}#${issue.number}`,
+      number: issue.number,
+      title: issue.title,
+      state: issue.state === "open" ? "open" as const : "closed" as const,
+      reason: typeof issue.state_reason === "string" ? issue.state_reason : null,
+      url: `https://github.com/${repository}/issues/${issue.number}`,
+      updatedAt: issue.updated_at,
+      labels,
+      milestone: issue.milestone?.title ?? null,
+      blocked: isBlockedPriorityIssue(labels),
+      revision: await priorityIssueRevision(issue, labels),
+    };
+  }));
+}
+
+async function fetchPrioritySourcePage(
+  fetcher: typeof fetch,
+  selection: PrioritySourceSelection,
+  token: string | null,
+  prior?: PrioritySourcePage,
+): Promise<PrioritySourcePage> {
+  const { repository, state, page } = selection;
+  const fetchedAt = new Date().toISOString();
+  const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const unavailable = (reason: string) => ({
+    ...selection, fetchedAt, reason, issues: [], hasNext: false, etag: null,
+  });
+  // A configured credential may see private repositories. Confirm that the
+  // selected source is still public and maintained before reading its issues.
+  const metadata = parseGithub(githubRepository, await githubGet(fetcher, `/repos/${repository}`, token, rate));
+  if (!metadata.ok) return unavailable(metadata.reason);
+  if (metadata.data.private !== false || metadata.data.archived || metadata.data.full_name.toLowerCase() !== repository)
+    return unavailable("GitHub no longer confirms this as a maintained public repository.");
+  const params = new URLSearchParams({ state, page: String(page), per_page: "25", sort: "updated", direction: "desc" });
+  const response = await githubGet(fetcher, `/repos/${repository}/issues?${params}`, token, rate, prior?.etag ?? undefined);
+  if (response.ok && response.status === 304 && prior)
+    return { ...prior, fetchedAt };
+  const parsed = parseGithub(githubIssueList, response);
+  if (!parsed.ok) return unavailable(parsed.reason);
+  return {
+    ...selection, fetchedAt, reason: null, issues: await readPortfolioIssueRows(repository, parsed.data),
+    hasNext: page < prioritySourceMaxPage && response.ok && /;\s*rel="next"/i.test(response.link ?? ""),
+    etag: response.ok ? response.etag ?? null : null,
+  };
+}
+
+type PrioritySourcePage = {
+  etag: string | null;
+  fetchedAt: string;
+  issues: Awaited<ReturnType<typeof readPortfolioIssueRows>>;
+  reason: string | null;
+  hasNext: boolean;
+} & PrioritySourceSelection;
+
+const prioritySourceCache = new Map<string, {
+  expires: number;
+  page?: PrioritySourcePage;
+  pending: Promise<PrioritySourcePage>;
+}>();
+
+export async function readPortfolioPriorityPage(
+  runtime: Runtime,
+  selection: PrioritySourceSelection,
+  fetcher = fetch,
+) {
+  const project = commandCentreRepositories.find(({ repository }) => repository === selection.repository);
+  if (!project || !Number.isInteger(selection.page) || selection.page < 1 || selection.page > prioritySourceMaxPage)
+    throw new Error("Invalid priority source selection.");
+  const token = readToken(runtime.GITHUB_TOKEN);
+  const key = JSON.stringify([Boolean(token), selection.repository, selection.state, selection.page]);
+  const cached = prioritySourceCache.get(key);
+  const now = Date.now();
+  if (cached && now < cached.expires) {
+    const { etag: _, ...content } = await cached.pending;
+    return { ...content, label: project.label };
+  }
+  const entry = {
+    expires: Infinity,
+    page: undefined as PrioritySourcePage | undefined,
+    pending: fetchPrioritySourcePage(fetcher, selection, token, cached?.page),
+  };
+  prioritySourceCache.delete(key);
+  prioritySourceCache.set(key, entry);
+  if (prioritySourceCache.size > 32) prioritySourceCache.delete(prioritySourceCache.keys().next().value!);
+  try {
+    const { etag: _, ...content } = entry.page = await entry.pending;
+    const ttl = token ? commandCentreCacheSeconds : commandCentrePublicCacheSeconds;
+    entry.expires = Date.now() + (content.reason ? Math.min(ttl, 60) : ttl) * 1000;
+    return { ...content, label: project.label };
+  } catch (error) {
+    if (prioritySourceCache.get(key) === entry) prioritySourceCache.delete(key);
+    throw error;
+  }
+}
+
+export function readPortfolioPrioritySources(runtime: Runtime) {
+  return Promise.all(prioritySourceRepositories.map((repository) =>
+    readPortfolioPriorityPage(runtime, { repository, state: "all", page: 1 }),
+  ));
 }
 
 function githubLinks(repository: string) {

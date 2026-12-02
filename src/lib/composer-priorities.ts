@@ -6,7 +6,11 @@ import {
   nextBlueskyObservationWindow,
   type BlueskyObservation,
 } from "./bluesky-observation-contract.ts";
-import { readComposerPriorityIssues } from "./command-centre.ts";
+import {
+  isBlockedPriorityIssue,
+  readComposerPriorityIssues,
+  readPortfolioPrioritySources,
+} from "./command-centre.ts";
 import {
   blueskyExperimentId,
   blueskyExperimentUrl,
@@ -155,10 +159,11 @@ export async function readComposerPriorities(
   runtime: Parameters<typeof readComposerPriorityIssues>[0],
 ) {
   const now = new Date().toISOString();
-  const [github, status, experiment] = await Promise.all([
+  const [github, status, experiment, portfolio] = await Promise.all([
     readComposerPriorityIssues(runtime),
     readPriorityStatus(db, owner),
     readFilmExperiment(db, owner, now).catch(() => null),
+    readPortfolioPrioritySources(runtime),
   ]);
   const recent =
     Date.parse(now) - Date.parse(comparison.evaluatedAt) <=
@@ -179,9 +184,7 @@ export async function readComposerPriorities(
       sourceUpdatedAt: live?.updatedAt ?? null,
       sourceRevision: live?.revision ?? null,
       labels,
-      blocked: labels.some((label) =>
-        /^(?:status:\s*)?blocked$/i.test(label.trim()),
-      ),
+      blocked: isBlockedPriorityIssue(labels),
       assessment: assessment ?? null,
       current:
         recent &&
@@ -300,6 +303,7 @@ export async function readComposerPriorities(
     owner: status,
     next,
     experiment,
+    portfolio,
   };
 }
 
