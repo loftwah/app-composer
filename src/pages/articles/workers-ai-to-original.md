@@ -21,6 +21,8 @@ The selected illustration was a 1,024 × 512 JPEG of 194,248 bytes. In a later o
 
 On the Mac, the released Prints Desktop build opened the original and the composed artwork side by side. The native Save dialog exported the illustration. The later read and the exported file both had SHA-256 `5bba254c526ea61b840638bd82c7a5c0792a28458df7045850099b268ef23808`. That checks the original at the byte level across the two reads and the desktop export. [Release and platform evidence](https://github.com/loftwah/prints-desktop/issues/4#issuecomment-7162865302)
 
+In the [Prints workshop](https://prints.loftwah.com/make#proof), your browser can independently check two earlier published WebP files against their receipt. The JPEG hashes in that receipt refer to the archived originals.
+
 ## Keep the desktop credential scoped
 
 The live generation run used the existing owner-authorised Oyster connection. Prints Desktop’s normal connection uses a revocable named App key scoped to one Prints installation with `apps.read`. It can browse compatible libraries and export originals. A first-time connection also needs a gallery folder selected on the intended Oyster Computer. Choose that folder in web Prints before connecting the desktop. [Prints Desktop connection guide](https://prints.loftwah.com/guide#connect)

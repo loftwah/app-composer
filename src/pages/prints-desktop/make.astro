@@ -133,15 +133,22 @@ const schema = {
 
     <section id="proof" class="proof" aria-labelledby="proof-title">
       <h2 id="proof-title">Two prints that came back.</h2>
-      <p>These studies came from real Oyster MCP calls to Prints using Cloudflare Workers AI. Each receipt records the prompt, model, dimensions and original JPEG hash.</p>
+      <p>These studies came from real Oyster MCP calls to Prints using Cloudflare Workers AI. Open a prompt, then check that the public WebP matches the file recorded in its receipt.</p>
       <div class="generated-examples">
         {proof.images.map((entry, index) => (
-          <figure>
+          <figure data-published-print>
             <a href={proofRoot + entry.image}>
               <img src={proofRoot + entry.image} width={entry.width} height={entry.height} loading="lazy" decoding="async" alt={index === 0 ? 'Oxide-red coastal contours and a compass printed on bone paper.' : 'A brass printing tool and oxide-red ink resting over a paper shoreline study.'} />
             </a>
             <figcaption><strong>{index === 0 ? 'Coastal survey' : 'Shoreline press'}</strong><span>{index === 0 ? 'Lucid Origin' : 'Phoenix 1.0'} · {entry.width} × {entry.height}</span></figcaption>
             <details><summary>Read the prompt</summary><p>{entry.prompt}</p></details>
+            <details class="file-proof">
+              <summary>Verify the published file</summary>
+              <p>Compare the SHA-256 of the public WebP with the published receipt. The archived JPEG has its own checksum.</p>
+              <p><code data-expected-sha256>{entry.displaySha256}</code></p>
+              <button class="secondary" type="button" data-verify-print data-print-url={proofRoot + entry.image} hidden>Check the file</button>
+              <p class="status" data-print-check-status role="status"></p>
+            </details>
           </figure>
         ))}
       </div>
@@ -158,7 +165,7 @@ const schema = {
         <div><dt><a href="https://docs.fungi.computer/guides/run-your-own-oyster">Oyster</a></dt><dd>The App host. People open Apps in the browser and authorised agents can call them over MCP. You can run the host on your own Cloudflare account and decide who can use it.</dd></div>
         <div><dt><a href="https://docs.fungi.computer/apps/prints">Prints and Darkroom</a></dt><dd>Prints accepts the brief, tracks the result and saves it on your Computer. Darkroom connects supported model providers. Prints Desktop gives you a separate local workspace for comparing and exporting images.</dd></div>
         <div><dt><a href="https://developers.cloudflare.com/workers-ai/">Cloudflare</a></dt><dd>Workers hosts your deployed Oyster App infrastructure. Containers run the Computers, and Workers AI can run inference without a GPU on your desk. Your account holds the deployment and usage controls. This site uses Workers and D1 for its aggregate download report. <a href="https://developers.cloudflare.com/ai-gateway/">AI Gateway</a> adds visibility and controls for model calls you route through it.</dd></div>
-        <div><dt><a href="https://composer.loftwah.com/share">App Composer Share</a></dt><dd>The publishing end. Put the selected image, caption and credit in front of people. Keep the originals and process notes in the project.</dd></div>
+        <div><dt><a href="https://composer.loftwah.com/share">Composer Share</a></dt><dd>The publishing end. Put the selected image, caption and credit in front of people. Keep the originals and process notes in the project.</dd></div>
       </dl>
     </section>
 
@@ -180,6 +187,40 @@ const schema = {
     </section>
   </article>
 </Base>
+
+<script>
+  for (const print of document.querySelectorAll<HTMLElement>('[data-published-print]')) {
+    const button = print.querySelector<HTMLButtonElement>('[data-verify-print]');
+    const expected = print.querySelector('[data-expected-sha256]')?.textContent?.trim();
+    const status = print.querySelector('[data-print-check-status]');
+    const path = button?.dataset.printUrl;
+    if (!button || !expected || !status || !path || !crypto.subtle) continue;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      button.setAttribute('aria-disabled', 'true');
+      status.textContent = 'Checking the public WebP…';
+      try {
+        const response = await fetch(path, {
+          credentials: 'omit',
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok) throw new Error(`File request returned ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const actual = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+        status.textContent = actual === expected
+          ? `Matches the published receipt · ${new Intl.NumberFormat().format(bytes.byteLength)} bytes checked.`
+          : 'The file does not match the published receipt.';
+      } catch {
+        status.textContent = 'Couldn’t check the file. Try again.';
+      } finally {
+        button.removeAttribute('aria-disabled');
+      }
+    });
+  }
+</script>
 
 <style>
   .workshop { --rule: var(--color-border); }
@@ -226,6 +267,9 @@ const schema = {
   .proof { border-block: 1px solid var(--rule); padding-block: clamp(18px,4vw,44px); }
   .generated-examples { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 16px; margin: 17px 0 10px; }
   .generated-examples figcaption span { color: var(--color-muted); }
+  .file-proof code { overflow-wrap: anywhere; }
+  .file-proof button { min-height: 44px; }
+  .file-proof .status:empty { display: none; }
   .trial { margin: 14px 0; }
   .trial-image { display: block; }
   .trial img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
