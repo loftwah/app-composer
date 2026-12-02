@@ -1149,7 +1149,9 @@ test("project switching keeps each repository's own read and cache", async (t) =
     const wrongRevision = { ...studioNote, id: studioNote.id + 1, body: studioNote.body.replace(headSha("a"), headSha("b")) };
     const wrongPull = { ...studioNote, id: studioNote.id + 2, body: studioNote.body.replaceAll("728", "702") };
     const wrongAuthor = { ...studioNote, id: studioNote.id + 3, author_association: "MEMBER" };
-    return json([wrongRevision, wrongPull, wrongAuthor, ...(includeExactStudioNote ? [studioNote] : [])]);
+    if (url.searchParams.get("page") === "2") return json(includeExactStudioNote ? [studioNote] : []);
+    const last = `https://api.github.com${url.pathname}?per_page=10&page=2`;
+    return json([wrongRevision, wrongPull, wrongAuthor], { headers: { link: `<${last}>; rel="last"` } });
   };
   const fixture = fixtureFetch(responses);
   const composer = await readCommandCentre({
@@ -1444,6 +1446,59 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   assert.equal(unconfirmed.repo.liveIdentity.branchDifference, null);
   assert.equal(unconfirmed.repo.complete, false);
   assert.match(renderBoard(board, unconfirmed, "understanding"), /GitHub could not confirm the commit counts/);
+});
+
+test("the live receipt finds a newer verification on a later comment page in both project views", async () => {
+  clearCommandCentreCache();
+  const responses = baseResponses();
+  const path = `/repos/${repository}/issues/11/comments`;
+  const sha = headSha("a");
+  responses["/build.json"] = () => json({ commit: sha, sourceCommittedAt: "2026-11-16T01:15:00Z" });
+  const receipt = (id, stage, revision = sha) => ({
+    id, author_association: "OWNER",
+    created_at: "2026-11-16T01:20:00Z",
+    body: [
+      `### ${stage} · Fixture`,
+      "",
+      `- Production serves [source](https://github.com/${repository}/commit/${revision}). [#1596](https://github.com/${repository}/issues/1596) remains open.`,
+      "- Verification scope · A fictional public check passed.",
+    ].join("\n"),
+  });
+  const first = receipt(435, "MERGED_TO_MAIN · deployed");
+  const verified = receipt(617, "PRODUCTION_VERIFIED");
+  responses[path] = (url, init) => {
+    assert.equal(init.headers.Authorization, undefined);
+    if (url.searchParams.get("per_page") === "20") return json([]);
+    assert.equal(url.searchParams.get("since"), "2026-11-16T01:15:00Z");
+    const page = url.searchParams.get("page");
+    if (page === "8") return json([verified]);
+    if (page === "9") return json([receipt(622, "PRODUCTION_VERIFIED", headSha("b")),
+      { ...verified, id: 623, author_association: "CONTRIBUTOR" }]);
+    assert.equal(page, null);
+    return json([first], { headers: { link: `<https://api.github.com${path}?per_page=10&page=9>; rel="last"` } });
+  };
+  const fixture = fixtureFetch(responses);
+  const known = {
+    url: `https://github.com/${repository}/issues/11#issuecomment-${verified.id}`,
+    stage: "verified", issues: [1596], verificationScope: "A fictional public check passed.",
+  };
+  const owner = await readCommandCentre({ repository, token: "fixture-dashboard-token", now: checkedNow, fetch: fixture.fetch });
+  assert.deepEqual(owner.repo.liveIdentity.receipt, known);
+  const [scoped] = await readProjectEvidence(fixture.fetch);
+  assert.deepEqual(scoped.liveIdentity.receipt, known);
+  const exact = fixture.requests.filter(({ url }) => {
+    const parsed = new URL(url);
+    return parsed.pathname === path && parsed.searchParams.get("per_page") === "10";
+  });
+  assert.deepEqual(exact.map(({ url }) => new URL(url).searchParams.get("page") ?? "1").sort(), ["1", "1", "8", "8", "9", "9"]);
+
+  clearCommandCentreCache();
+  const reply = responses[path];
+  responses[path] = (url, init) => url.searchParams.has("page") ? json(null, { status: 503 }) : reply(url, init);
+  const limited = await readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  assert.equal(limited.repo.liveIdentity.receipt.stage, "deployed");
+  assert.match(limited.repo.liveIdentity.receipt.url, /issuecomment-435$/);
+  clearCommandCentreCache();
 });
 
 test("the exact live release receipt excludes unrelated and untrusted issue comments", async (t) => {

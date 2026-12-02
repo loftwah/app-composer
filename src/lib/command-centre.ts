@@ -1117,6 +1117,20 @@ async function readDefaultCommit(
   return { commit: { state: "ok", latest: latest ? mapCommit(latest) : null }, pullHint };
 }
 
+async function readLiveReceiptPages(read: (path: string) => Promise<GetResult>, since: string) {
+  const path = `/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`;
+  const first = await read(path);
+  if (!first.ok) return [];
+  const last = lastPageFromLink(first.link);
+  if (last === null || last === 1) return [first.data];
+
+  // A later comment can verify a previously recorded deployment. Read the
+  // two newest pages at most, plus the first page as a fallback.
+  const pages = last > 2 ? [last, last - 1] : [last];
+  const newer = await Promise.all(pages.map((page) => read(`${path}&page=${page}`)));
+  return [...newer.flatMap((result) => result.ok ? [result.data] : []), first.data];
+}
+
 async function readProjectLiveEvidence(
   fetcher: typeof fetch,
   entry: RepositoryEntry,
@@ -1133,9 +1147,7 @@ async function readProjectLiveEvidence(
   const defaultRevision = liveIdentity.matchesDefaultBranch === false ? liveIdentity.defaultBranchCommit : null;
   const [associated, comments, branchDifference] = await Promise.all([
     read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
-    projectUnderstandingAvailable(repository) && since
-      ? readPublicReceipt(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
-      : null,
+    projectUnderstandingAvailable(repository) && since ? readLiveReceiptPages(readPublicReceipt, since) : [],
     defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
   ]);
   const parsed = parseGithub(githubCommitPullList, associated);
@@ -1154,8 +1166,8 @@ async function readProjectLiveEvidence(
     if (direct.ok && String(direct.data.number) === branch.pullHint && introducedRevision(direct.data))
       pull = direct.data;
   }
-  const receipt = repository === composerProjectRepository && comments?.ok
-    ? releaseReceipts(comments.data, releaseCommentLimit)?.find((entry) => entry.revision === revision)
+  const receipt = repository === composerProjectRepository
+    ? comments.flatMap((page) => releaseReceipts(page, releaseCommentLimit) ?? []).find((entry) => entry.revision === revision)
     : undefined;
   return {
     ...liveIdentity,
@@ -1164,8 +1176,8 @@ async function readProjectLiveEvidence(
       stage: receipt.stage,
       issues: receipt.issues,
       ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
-    } : repository === mediaStudioProjectRepository && comments?.ok && pull
-      ? studioDeploymentReceipt(comments.data, revision, pull.number)
+    } : repository === mediaStudioProjectRepository && pull
+      ? comments.flatMap((page) => studioDeploymentReceipt(page, revision, pull.number) ?? [])[0]
       : undefined,
     branchDifference,
     mergedPullRequest: pull ? {
