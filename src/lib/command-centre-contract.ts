@@ -408,10 +408,15 @@ export type CommandCentrePullRequestSection = z.infer<
 // evidence, never an inference from a closed issue or a merged pull request.
 // ---------------------------------------------------------------------------
 
+export const composerReceiptScope = z.string().min(1).max(420).refine(
+  (text) => text.trim() === text && !/[<>\p{Cc}\p{Cf}]/u.test(text),
+);
+
 const composerReceipt = z.object({
   url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
   stage: z.enum(["deployed", "verified"]),
   issues: z.array(z.number().int().positive().max(10_000_000)).max(4),
+  verificationScope: composerReceiptScope.optional(),
 });
 
 const composerReceiptHistory = z.object({

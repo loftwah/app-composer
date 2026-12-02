@@ -93,6 +93,10 @@ tracked in [Woodhouse #171](https://github.com/loftwah/woodhouse-new/issues/171)
   what changed, why it matters, where/how to inspect it, verified scope and
   remaining limits. Include relevant inspected, public-safe screenshots when
   useful; never secrets, private content or unapproved artwork.
+- In a `PRODUCTION_VERIFIED` receipt on #11, put `- Verification scope · ` on
+  the first nonblank line after the exact production declaration. Summarise the
+  observed live check and any important limit in one plain-text line up to 420
+  characters. Projects and Inbox display that line with the exact receipt.
 - Preserve the existing native `pnpm delivery:announce --file <announcement.json> [--send]`
   command (`scripts/delivery-channel.mjs`). Its release owner must verify main
   and production claims before sending: `deployed: true` is only for verified

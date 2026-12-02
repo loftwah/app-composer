@@ -484,7 +484,7 @@ function DeployedChange({
       {repository === composerProjectRepository && (
         <p className="cc-hint">
           {receipt?.stage === "verified"
-            ? "The receipt records a live behaviour check. Open it for the verification scope."
+            ? receipt.verificationScope ?? "The receipt records a live behaviour check. Open it for the verification scope."
             : receipt?.stage === "deployed"
               ? "The receipt records deployment. A live behaviour check is unconfirmed here."
               : "No release receipt for this exact revision was found in the available records."}
@@ -1721,6 +1721,7 @@ function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receipt
           {" · "}<time dateTime={receipt.createdAt}>{stamp(receipt.createdAt)}</time>
         </p>
       )}
+      {receipt?.verificationScope && <p className="cc-meta">{receipt.verificationScope}</p>}
       <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
     </div>
   );
@@ -1744,6 +1745,7 @@ function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receip
                     {" · "}{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
                     {" · "}<a href={`https://github.com/${composerProjectRepository}/commit/${entry.revision}`}><code>{entry.revision.slice(0, 12)}</code></a>
                   </p>
+                  {entry.verificationScope && <p className="cc-meta">{entry.verificationScope}</p>}
                   <ReceiptIssues issues={entry.issues} />
                 </li>
               ))}

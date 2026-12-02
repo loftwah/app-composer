@@ -1432,10 +1432,12 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   }
 
   clearCommandCentreCache();
+  const verificationScope = "The public guide opened Init and copied a fictional draft on phone and desktop. Physical iPhone delivery remains open.";
   const verified = {
     ...receipt,
     id: 7353040900,
-    body: receipt.body.replace("MERGED_TO_MAIN · deployed, signed-in check open", "PRODUCTION_VERIFIED"),
+    body: receipt.body.replace("MERGED_TO_MAIN · deployed, signed-in check open", "PRODUCTION_VERIFIED")
+      .split("\n").toSpliced(3, 0, `- Verification scope · ${verificationScope}`).join("\n"),
   };
   const misleadingHeading = {
     ...verified,
@@ -1445,11 +1447,24 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   responses[path] = () => json([verified, ...unrelated, misleadingHeading, receipt]);
   const verifiedReport = await read();
   const verifiedLink = `https://github.com/${repository}/issues/11#issuecomment-${verified.id}`;
-  assert.deepEqual(verifiedReport.repo.liveIdentity.receipt, { url: verifiedLink, stage: "verified", issues: [1575, 772] });
+  assert.deepEqual(verifiedReport.repo.liveIdentity.receipt, { url: verifiedLink, stage: "verified", issues: [1575, 772], verificationScope });
   for (const view of ["understanding", "delivery"]) {
     const html = renderBoard(board, verifiedReport, view);
     assert.ok(html.includes(`href="${verifiedLink}">Read this release receipt`));
-    assert.match(html, /The receipt records a live behaviour check\. Open it for the verification scope\./);
+    assert.ok(html.includes(verificationScope));
+  }
+
+  for (const body of [
+    verified.body.replace("- Verification scope · ", "> - Verification scope · "),
+    verified.body.replace(verificationScope, "<markup>"),
+    verified.body.replace(verificationScope, "a".repeat(421)),
+    verified.body.replace("PRODUCTION_VERIFIED", "MERGED_TO_MAIN · deployed"),
+  ]) {
+    clearCommandCentreCache();
+    responses[path] = () => json([{ ...verified, body }]);
+    const report = await read();
+    assert.equal(report.repo.liveIdentity.receipt.url, verifiedLink);
+    assert.equal(report.repo.liveIdentity.receipt.verificationScope, undefined);
   }
 
   clearCommandCentreCache();
@@ -1476,6 +1491,7 @@ test("release history fills a short newest page from one preceding page", async 
   const deployed = receipt(103, headSha("a"), "MERGED_TO_MAIN · deployed", "A fresh change");
   deployed.body += ` [Related item](https://github.com/${repository}/issues/1432).`;
   const verified = receipt(104, headSha("b"), "PRODUCTION_VERIFIED", "New behaviour");
+  verified.body += "\n- Verification scope · The public sample ran in desktop Chromium.";
   const pages = [];
   const nextUrl = `https://api.github.com${path}?per_page=20&page=3`;
   let earlierStatus = 200;
@@ -1493,6 +1509,7 @@ test("release history fills a short newest page from one preceding page", async 
   const report = await read();
   assert.deepEqual(pages, [null, "3", "2"]);
   assert.equal(report.repo.receiptHistory.state, "ok");
+  assert.equal(report.repo.receiptHistory.items[0].verificationScope, "The public sample ran in desktop Chromium.");
   assert.deepEqual(report.repo.receiptHistory.items.map(({stage,title}) => [stage,title]), [
     ["verified", "New behaviour"], ["deployed", "A fresh change"], ["verified", "Prior page release"],
   ]);
