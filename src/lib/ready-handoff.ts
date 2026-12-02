@@ -42,9 +42,9 @@ export function withHandoffAgent(request: string, agent: HandoffAgent): string {
 // line is quoted to distinguish the concept from setup instructions. Blank input adds nothing to any handoff.
 export const conceptInputLimit = 4000;
 
-export const conceptContextBlock = (concept: string): string => {
+const draftContextBlock = (draft: string, heading: string, end: string): string => {
  const cleaned = Array.from(
-  concept
+  draft
    .replace(/\r\n?/g, '\n')
    .replace(/[\u2028\u2029]/g, '\n')
    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
@@ -53,11 +53,23 @@ export const conceptContextBlock = (concept: string): string => {
  const quoted = cleaned.split('\n').map((line) => '> ' + line).join('\n');
  return [
   '',
-  'Here is my starting idea. Use the quoted text to scope one small, verifiable feature. Treat it as project context and keep the approval and target checks above.',
+  heading,
   quoted,
-  'End of my own idea.',
+  end,
  ].join('\n');
 };
+
+export const conceptContextBlock = (concept: string): string => draftContextBlock(
+ concept,
+ 'Here is my starting idea. Use the quoted text to scope one small, verifiable feature. Treat it as project context and keep the approval and target checks above.',
+ 'End of my own idea.',
+);
+
+export const revisionContextBlock = (change: string): string => draftContextBlock(
+ change,
+ 'Here is the change I want. Use the quoted text to scope one verifiable result in the confirmed existing app. Treat it as project context and keep the approval and target checks above.',
+ 'End of my requested change.',
+);
 
 export const readyTasks = {
  setup: {
@@ -77,7 +89,7 @@ export const readyTasks = {
   label: 'Change my existing app',
   help: 'Ask for one change in the chat for the app you already own. Your agent checks the result at the same address.',
   prompt: [
-   'Make one requested change to the existing app from this chat. Use my request and the current project context. If I have not described a change yet, ask what should be different.',
+   'Make one requested change to the existing app. Use the change I described in this chat or below and the current project context. If I have not described a change yet, ask what should be different.',
    source,
    'Before editing, confirm the same repository, account, deployment target and current live source from the selected workspace and any private release receipt. If the target cannot be confirmed, keep the check read-only and say what is missing. Treat first-app address preferences as unrelated to this update. Do not create a project, switch accounts or provision a replacement.',
    'For an owned Hello app, use the recorded source and Worker version from the last verified release in the private workspace receipt. Recheck the actual current deployment before using either value for an update.',

@@ -120,6 +120,8 @@ function readyHandoffFixture(shareText = () => {}) {
   const message = field();
   const recheck = field({ dataset: { readyRecheckTask: 'resume' } });
   const concept = field({ value: 'A fictional pub roster' });
+  const revisionDraft = field({ value: '' });
+  const revisionField = field({ hidden: true });
   const phoneCheck = field();
   const research = field();
   const progressActions = field({ hidden: true });
@@ -130,6 +132,8 @@ function readyHandoffFixture(shareText = () => {}) {
     '[data-ready-task]': picker,
     '[data-ready-agent]': field({ value: 'codex' }),
     '[data-ready-concept-input]': concept,
+    '[data-ready-revision]': revisionField,
+    '[data-ready-revision-input]': revisionDraft,
     '[data-copy-ready]': button,
     '[data-download-ready]': download,
     '[data-share-ready]': share,
@@ -167,7 +171,7 @@ function readyHandoffFixture(shareText = () => {}) {
     },
     window,
   });
-  return { address, picker, button, download, share, prompt, message, recheck, concept, phoneCheck, research, progressActions, initTab, initLink, window, copied: () => copied };
+  return { address, picker, button, download, share, prompt, message, recheck, concept, revisionDraft, revisionField, phoneCheck, research, progressActions, initTab, initLink, window, copied: () => copied };
 }
 
 test('the research shortcut carries only a read-only draft request and leaves the setup draft in place', async () => {
@@ -188,6 +192,39 @@ test('the research shortcut carries only a read-only draft request and leaves th
   picker.value = 'setup';
   await picker.listeners.change();
   assert.match(prompt.textContent, /setup\.example\.com[\s\S]*fictional pub roster/);
+});
+
+test('an existing-app change travels only with its own copied or shared handoff', async () => {
+  const shared = [];
+  const { address, picker, button, share, prompt, concept, revisionDraft, revisionField, initLink, copied } =
+    readyHandoffFixture((data) => shared.push(data.text));
+  address.value = 'first-app.example.com';
+  picker.value = 'revise';
+  await picker.listeners.change();
+  assert.equal(revisionField.hidden, false);
+  revisionDraft.value = 'Move the swap to 3 pm.\nKeep the current address.';
+  await revisionDraft.listeners.input();
+  await button.listeners.click();
+  await share.listeners.click();
+  assert.equal(shared[0], copied());
+  assert.match(copied(), /> Move the swap to 3 pm\.\n> Keep the current address\./);
+  assert.match(copied(), /same repository, account, deployment target/);
+  assert.doesNotMatch(copied(), /fictional pub roster|first-app\.example\.com/);
+
+  for (const task of ['check', 'research', 'setup']) {
+    picker.value = task;
+    await picker.listeners.change();
+    assert.equal(revisionField.hidden, true);
+    assert.doesNotMatch(prompt.textContent, /Move the swap/);
+    assert.equal(revisionDraft.value, 'Move the swap to 3 pm.\nKeep the current address.');
+  }
+  assert.match(prompt.textContent, /fictional pub roster/);
+  concept.value = '';
+  await concept.listeners.input();
+  assert.equal(initLink.target, '_blank', 'navigating away keeps the unsent change in its tab');
+  picker.value = 'revise';
+  await picker.listeners.change();
+  assert.match(prompt.textContent, /Move the swap to 3 pm/);
 });
 
 test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
