@@ -1256,6 +1256,18 @@ test("a live revision that differs from the default branch is a mismatch, not a 
     { ...livePull, number: 1623, base: { ...livePull.base, repo: { full_name: "other-owner/other-project" } } },
   ];
   responses[livePullsPath] = () => json([...unrelated, livePull]);
+  const comparisonPath = `/repos/${repository}/compare/${headSha("d")}...${headSha("a")}`;
+  const comparisonRecord = {
+    html_url: `https://github.com/${repository}/compare/${headSha("d")}...${headSha("a")}`,
+    status: "ahead", ahead_by: 1, behind_by: 0,
+    base_commit: { sha: headSha("d") },
+    merge_base_commit: { sha: headSha("d") },
+    files: [{ filename: "docs/agent-connect.md" }],
+  };
+  responses[comparisonPath] = (url) => {
+    assert.equal(url.searchParams.get("per_page"), "1");
+    return json(comparisonRecord);
+  };
   const fixture = fixtureFetch(responses);
   const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
   const report = await read();
@@ -1265,12 +1277,15 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   assert.equal(report.repo.liveIdentity.defaultBranchCommit, headSha("a"));
   assert.equal(report.repo.liveIdentity.matchesDefaultBranch, false);
   assert.equal(report.repo.liveIdentity.mergedPullRequest.number, 1620);
+  assert.deepEqual(report.repo.liveIdentity.branchDifference, { ahead: 1, behind: 0, paths: ["docs/agent-connect.md"] });
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const comparison = `https://github.com/${repository}/compare/${headSha("d")}..${headSha("a")}`;
   for (const view of ["understanding", "delivery"]) {
     const html = renderBoard(board, report, view);
     assert.ok(html.includes(`href="${comparison}"`), view);
     assert.ok(html.includes(`href="https://github.com/${repository}/commit/${headSha("a")}"`), view);
+    assert.match(html, /The default branch is 1 commit ahead of production/);
+    assert.match(html, /docs\/agent-connect\.md/);
   }
   assert.ok(fixture.calls.includes(livePullsPath + "?per_page=10"));
   assert.ok(!fixture.calls.some((path) => path.includes(headSha("a") + "/pulls")));
@@ -1288,6 +1303,33 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   const partial = await read();
   assert.equal(partial.repo.liveIdentity.state, "ok");
   assert.equal(partial.repo.liveIdentity.mergedPullRequest, null);
+
+  clearCommandCentreCache();
+  responses[comparisonPath] = () => json({
+    ...comparisonRecord,
+    status: "diverged", ahead_by: 3, behind_by: 2,
+    merge_base_commit: { sha: headSha("c") },
+  });
+  const diverged = await read();
+  assert.deepEqual(diverged.repo.liveIdentity.branchDifference, { ahead: 3, behind: 2, paths: [] });
+  assert.match(renderBoard(board, diverged, "understanding"), /3 commits only on the default branch and 2 commits only in production/);
+
+  clearCommandCentreCache();
+  responses[comparisonPath] = () => json({
+    ...comparisonRecord,
+    status: "behind", ahead_by: 0, behind_by: 1,
+    merge_base_commit: { sha: headSha("a") },
+  });
+  const behind = await read();
+  assert.deepEqual(behind.repo.liveIdentity.branchDifference, { ahead: 0, behind: 1, paths: [] });
+  assert.match(renderBoard(board, behind, "delivery"), /Production is 1 commit ahead of the default branch/);
+
+  clearCommandCentreCache();
+  responses[comparisonPath] = () => json({ ...comparisonRecord, html_url: "https://github.com/another/project/compare/a...b" });
+  const unconfirmed = await read();
+  assert.equal(unconfirmed.repo.liveIdentity.branchDifference, null);
+  assert.equal(unconfirmed.repo.complete, false);
+  assert.match(renderBoard(board, unconfirmed, "understanding"), /GitHub could not confirm the commit counts/);
 });
 
 test("the exact live release receipt excludes unrelated and untrusted issue comments", async (t) => {
