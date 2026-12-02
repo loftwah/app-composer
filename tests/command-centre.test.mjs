@@ -102,6 +102,79 @@ test("portfolio issue pages deduplicate, revalidate and drop a source that becom
   assert.deepEqual(unavailable.issues, []);
 });
 
+test("portfolio text search is literal, repository scoped and cached separately from listing", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  const searched = [];
+  const row = { ...issue(1575), state: "closed", repository_url: "https://api.github.com/repos/" + repository };
+  const read = (path, options) => {
+    const url = new URL(path);
+    assert.equal(url.origin, "https://api.github.com");
+    assert.equal(options.redirect, "manual");
+    if (url.pathname === "/repos/" + repository)
+      return json({ full_name: repository, html_url: "https://github.com/" + repository, default_branch: "main", archived: false, private: false, open_issues_count: 2 });
+    if (url.pathname === "/repos/" + repository + "/issues") return json([]);
+    assert.equal(url.pathname, "/search/issues");
+    assert.equal(url.searchParams.get("per_page"), "25");
+    const literal = url.searchParams.get("q");
+    searched.push(literal);
+    const items = literal.includes("foreign")
+      ? [{ ...row, repository_url: "https://api.github.com/repos/other/private" }]
+      : [row];
+    return json({ items, total_count: 51, incomplete_results: true }, { headers: { link: linkHeader(3) } });
+  };
+  const base = { repository, state: "closed", page: 1 };
+  const query = 'Pub Test ＂ OR repo:other/private \\';
+  const result = await readPortfolioPriorityPage({}, { ...base, query }, read);
+  await readPortfolioPriorityPage({}, { ...base, query }, read);
+  assert.deepEqual(searched, ['repo:loftwah/app-composer is:public is:issue in:title,body is:closed "Pub Test OR repo:other/private"']);
+  assert.deepEqual(result.issues.map(({ number }) => number), [1575]);
+  assert.equal(result.incomplete, true);
+  assert.equal(result.hasNext, true);
+  assert.equal((await readPortfolioPriorityPage({}, base, read)).issues.length, 0);
+  const mismatch = await readPortfolioPriorityPage({}, { ...base, query: "foreign" }, read);
+  assert.equal(mismatch.issues.length, 0);
+  assert.match(mismatch.reason, /in this public repository/);
+  await assert.rejects(readPortfolioPriorityPage({}, { ...base, query, page: 41 }, read), /Invalid/);
+});
+
+test("portfolio exact lookup is public and distinguishes wrong state, absence and unknown", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  let privateRepository = false;
+  let exactReads = 0;
+  const read = (path, options) => {
+    const { pathname } = new URL(path);
+    if (pathname === "/repos/" + repository) {
+      assert.equal(options.headers.Authorization, "Bearer fixture-credential");
+      return json({ full_name: repository, html_url: "https://github.com/" + repository, default_branch: "main", archived: false, private: privateRepository, open_issues_count: 2 });
+    }
+    assert.equal(options.headers.Authorization, undefined);
+    exactReads++;
+    const number = Number(pathname.split("/").at(-1));
+    if (number === 1576) return json({}, { status: 404 });
+    if (number === 1577) return json({}, { status: 503 });
+    return json({ ...issue(number), state: "closed", repository_url: "https://api.github.com/repos/" + repository });
+  };
+  const runtime = { WOODHOUSE_GITHUB_TOKEN: "fixture-credential" };
+  const base = { repository, state: "all", page: 1, query: "#1575" };
+  const match = await readPortfolioPriorityPage(runtime, base, read);
+  assert.equal(match.issues[0].number, 1575);
+  assert.equal(match.hasNext, false);
+  const filtered = await readPortfolioPriorityPage(runtime, { ...base, state: "open" }, read);
+  const missing = await readPortfolioPriorityPage(runtime, { ...base, query: "1576" }, read);
+  for (const result of [filtered, missing]) {
+    assert.equal(result.reason, null);
+    assert.deepEqual(result.issues, []);
+  }
+  const unavailable = await readPortfolioPriorityPage(runtime, { ...base, query: "1577" }, read);
+  assert.match(unavailable.reason, /503/);
+  privateRepository = true;
+  const privateSource = await readPortfolioPriorityPage(runtime, { ...base, query: "1578" }, read);
+  assert.match(privateSource.reason, /maintained public repository/);
+  assert.equal(exactReads, 4);
+});
+
 test("ranked issues reuse the portfolio credential and stop when their source becomes private", async (t) => {
   clearCommandCentreCache();
   t.after(clearCommandCentreCache);
