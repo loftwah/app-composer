@@ -25,11 +25,7 @@ import {
   type SourceId,
 } from "../lib/overview-attention";
 import { adminTime, utcTime } from "../lib/admin-time";
-import {
-  commandCentreUrl,
-  composerPrioritiesUrl,
-  composerProjectRepository,
-} from "../lib/composer-priority-decision";
+import { WorkspaceShortcuts } from "./activity-journal";
 import "./overview-page.css";
 
 const ENDPOINT = "/_emdash/api/plugins/composer-stacks/overviewRead";
@@ -211,18 +207,9 @@ export function Overview({ search }: { search: string }) {
     <div className="co-overview" aria-busy={busy}>
       <header className="co-heading">
         <div>
-          <h1>Needs attention</h1>
-          <p>
-            See saved problems for your workspace and open the record behind
-            each one.
-          </p>
-          {snapshot?.workspace.role === "owner" && (
-            <p>
-              <a href={commandCentreUrl(composerProjectRepository, "understanding")}>Command centre</a>
-              {" · "}
-              <a href={composerPrioritiesUrl}>Composer priorities</a>
-            </p>
-          )}
+          <h1>Workspace home</h1>
+          {snapshot?.workspace.role === "owner" && <WorkspaceShortcuts />}
+          <p>See what needs attention in the selected workspace.</p>
         </div>
       </header>
 

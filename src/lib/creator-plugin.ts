@@ -73,7 +73,7 @@ export function creatorPlugin(adminEntry: string, runtime: Runtime) {
         },
         { path: "/enquiries", label: "Inbox", icon: "inbox", group: "Review" },
         { path: "/workflows", label: "Workflows", icon: "arrows-clockwise", group: "Workspace" },
-        { path: "/overview", label: "Needs attention", icon: "warning", group: "Workspace" },
+        { path: "/overview", label: "Workspace home", icon: "house", group: "Workspace" },
         { path: "/orders", label: "Orders", icon: "receipt", group: "Workspace" },
         { path: "/connections", label: "Connections", icon: "plugs", group: "Workspace" },
         { path: "/resources", label: "App resources", icon: "cloud", group: "Projects" },

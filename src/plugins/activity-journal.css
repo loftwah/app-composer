@@ -2,21 +2,23 @@
   --journal-rule: color-mix(in srgb, currentColor 18%, transparent);
   min-width: 0;
 }
-.composer-activity-journal nav {
+.composer-workspace-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
 }
-.composer-activity-journal nav a {
+.composer-workspace-links a {
   align-content: center;
   min-height: 44px;
   font-weight: 600;
 }
-.composer-activity-journal a {
+.composer-activity-journal a,
+.composer-workspace-links a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.composer-activity-journal a:hover {
+.composer-activity-journal a:hover,
+.composer-workspace-links a:hover {
   text-decoration-thickness: 2px;
 }
 .composer-activity-journal ul {
