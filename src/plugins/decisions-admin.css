@@ -1036,6 +1036,47 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
   font-weight: 500;
 }
 
+.priorities-rank-table {
+  width: 100%;
+  max-width: 52rem;
+  margin-block: 1rem 0.75rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  line-height: 1.35;
+}
+
+.priorities-rank-table caption {
+  margin-bottom: 0.4rem;
+  font-weight: 650;
+  text-align: start;
+}
+
+.priorities-rank-table :is(th, td) {
+  padding: 0.55rem 0.3rem;
+  border-bottom: 1px solid var(--review-line);
+  vertical-align: top;
+}
+
+.priorities-rank-table thead th {
+  color: var(--review-muted);
+  font-size: 0.825rem;
+  font-weight: 650;
+}
+
+.priorities-rank-table th:first-child {
+  width: 46%;
+  text-align: start;
+}
+
+.priorities-rank-table thead th:last-child {
+  width: 21%;
+}
+
+.priorities-rank-table :is(td, th:not(:first-child)) {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .priorities-candidate-body,
 .composer-priorities details[open] {
   padding-bottom: 0.65rem;
