@@ -386,8 +386,9 @@ function LiveIdentityStat({
   );
 }
 
-function BranchDifference({ difference }: {
+function BranchDifference({ difference, repoUrl }: {
   difference: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>["branchDifference"];
+  repoUrl: string;
 }) {
   if (!difference) return <p className="cc-hint">GitHub could not confirm the commit counts for these revisions.</p>;
   const { ahead, behind, paths } = difference;
@@ -401,6 +402,19 @@ function BranchDifference({ difference }: {
             ? `The default branch is ${commits(ahead)} ahead of production.`
             : `Production is ${commits(behind)} ahead of the default branch.`}
       </p>
+      {difference.commits && (
+        <details className="cc-evidence-disclosure">
+          <summary>Commits on the default branch since production</summary>
+          <ul className="cc-understanding-questions">
+            {difference.commits.map(({ sha, subject }) => (
+              <li key={sha}><a href={`${repoUrl}/commit/${sha}`}>{subject}</a></li>
+            ))}
+          </ul>
+          {ahead > difference.commits.length && (
+            <p className="cc-hint">Showing the first {difference.commits.length} commits. Open the comparison for the full list.</p>
+          )}
+        </details>
+      )}
       {paths.length > 0 && (
         <details className="cc-evidence-disclosure">
           <summary>Changed paths in the GitHub comparison</summary>
@@ -449,7 +463,7 @@ function DeployedChange({
       {identity.mergedPullRequest === null && (
         <p>GitHub did not confirm an exact merged pull request for this revision.</p>
       )}
-      {branchRevision && <BranchDifference difference={identity.branchDifference} />}
+      {branchRevision && <BranchDifference difference={identity.branchDifference} repoUrl={repoUrl} />}
       <div className="cc-work-links">
         <a href={`${repoUrl}/commit/${identity.revision}`}>View the deployed source</a>
         {branchRevision && (

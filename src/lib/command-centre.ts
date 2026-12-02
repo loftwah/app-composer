@@ -25,6 +25,7 @@ import { isCreatorRole } from "./creator-access.ts";
 import {
   blockedLabelNames,
   commandCentreCacheSeconds,
+  commandCentreComparisonCommitLimit,
   commandCentreLabelLimit,
   commandCentreProbedPullRequestLimit,
   commandCentrePublicCacheSeconds,
@@ -812,14 +813,30 @@ async function readLiveBranchDifference(
   defaultRevision: string,
 ) {
   const range = `${liveRevision}...${defaultRevision}`;
-  const parsed = parseGithub(githubCommitComparison, await read(`/compare/${range}?per_page=1`));
+  const parsed = parseGithub(githubCommitComparison,
+    await read(`/compare/${range}?per_page=${commandCentreComparisonCommitLimit}`));
   if (!parsed.ok || parsed.data.html_url !== `https://github.com/${repository}/compare/${range}` ||
       parsed.data.base_commit.sha !== liveRevision) return null;
   const {
     status, ahead_by: ahead, behind_by: behind, merge_base_commit: mergeBase, files,
+    commits,
   } = parsed.data;
-  if (status === "ahead" && ahead > 0 && behind === 0 && mergeBase.sha === liveRevision)
-    return { ahead, behind, paths: (files ?? []).slice(0, 5).map(({ filename }) => filename) };
+  if (status === "ahead" && ahead > 0 && behind === 0 && mergeBase.sha === liveRevision) {
+    const comparisonShas = new Set(commits?.map(({ sha }) => sha));
+    const expectedCommits = Math.min(ahead, commandCentreComparisonCommitLimit);
+    const validSample = commits?.length === expectedCommits &&
+      comparisonShas.size === expectedCommits && !comparisonShas.has(liveRevision) &&
+      comparisonShas.has(defaultRevision) === (ahead === expectedCommits);
+    return {
+      ahead,
+      behind,
+      paths: (files ?? []).slice(0, 5).map(({ filename }) => filename),
+      commits: validSample ? commits.map(({ sha, commit }) => ({
+        sha,
+        subject: commit.message.split(/\r?\n/, 1)[0]?.trim().slice(0, 180) || sha.slice(0, 12),
+      })) : undefined,
+    };
+  }
   if (status === "behind" && behind > 0 && ahead === 0 && mergeBase.sha === defaultRevision)
     return { ahead, behind, paths: [] };
   if (status === "diverged" && ahead > 0 && behind > 0 && mergeBase.sha !== liveRevision && mergeBase.sha !== defaultRevision)
