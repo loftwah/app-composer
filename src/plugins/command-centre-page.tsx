@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useLocation } from "@tanstack/react-router";
+import { useLocation, useRouter } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   commandCentreReport,
@@ -17,9 +17,11 @@ import {
   type CommandCentreUnknownSection,
 } from "../lib/command-centre-contract";
 import {
+  commandCentreUrl,
   composerFocusDecisionUrl,
   composerPrioritiesUrl,
   composerProjectRepository,
+  type CommandCentreView,
 } from "../lib/composer-priority-decision";
 import "./command-centre-page.css";
 
@@ -1421,7 +1423,6 @@ const operationalViews = [
 ] as const;
 
 const projectViews = [understandingView, ...operationalViews] as const;
-export type CommandCentreView = (typeof projectViews)[number]["id"];
 
 function TabList({
   view,
@@ -1619,16 +1620,16 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
 
 export function CommandCentreBoard({
   report,
-  initialView = "pulse",
+  requestedView,
+  onViewChange,
 }: {
   report: CommandCentreReport;
-  initialView?: CommandCentreView;
+  requestedView: CommandCentreView;
+  onViewChange: (next: CommandCentreView) => void;
 }) {
   const repo = report.repo;
   const hasUnderstanding = repo.repository === composerProjectRepository;
-  const [view, setView] = useState<CommandCentreView>(
-    !hasUnderstanding && initialView === "understanding" ? "pulse" : initialView,
-  );
+  const view = !hasUnderstanding && requestedView === "understanding" ? "pulse" : requestedView;
   const views = hasUnderstanding ? projectViews : operationalViews;
   const selected = report.repositories.find(
     (entry) => entry.repository === report.selected,
@@ -1641,7 +1642,7 @@ export function CommandCentreBoard({
           {report.repositories.map((entry) => (
             <li key={entry.repository}>
               <a
-                href={`?repo=${encodeURIComponent(entry.repository)}${view === "understanding" && entry.repository === composerProjectRepository ? "&view=understanding" : ""}`}
+                href={commandCentreUrl(entry.repository, view === "understanding" && entry.repository !== composerProjectRepository ? "pulse" : view)}
                 aria-current={
                   entry.repository === report.selected ? "page" : undefined
                 }
@@ -1655,11 +1656,6 @@ export function CommandCentreBoard({
       </nav>
 
       <header className="cc-board-head">
-        <p className="cc-kicker">
-          {report.cached
-            ? `Cached read · ${report.cacheAgeSeconds}s old`
-            : "Live read in this request"}
-        </p>
         <h2>{selected?.label ?? repo.repository}</h2>
         <p className="cc-repo">
           <code>{repo.repository}</code>
@@ -1670,38 +1666,10 @@ export function CommandCentreBoard({
           <span aria-hidden="true"> · </span>
           <span>Source: {report.source.label}</span>
         </p>
-        <p className="cc-meta">
-          Fetched {stamp(report.fetchedAt)} ·{" "}
-          {report.cached
-            ? `served from the ${report.cacheSeconds}-second cache`
-            : "not cached"}{" "}
-          ·{" "}
-          {repo.complete
-            ? "every read section was confirmed"
-            : "partial read — unknown sections stay unknown"}
-        </p>
-        {report.rateLimit.remaining !== null && (
-          <p className="cc-rate">
-            {report.source.label} quota: {report.rateLimit.remaining}
-            {report.rateLimit.limit !== null
-              ? ` of ${report.rateLimit.limit}`
-              : ""}{" "}
-            left
-            {report.rateLimit.resetAt
-              ? ` · resets ${utcClock(report.rateLimit.resetAt)} UTC`
-              : ""}
-            .
-          </p>
-        )}
+        {!repo.complete && <p className="cc-hint">Partial read. Some sources could not be confirmed.</p>}
         {repo.archived === true && (
           <p className="cc-archived">
             This repository is archived. Its open state is historical.
-          </p>
-        )}
-        {repo.archived === null && (
-          <p className="cc-hint">
-            Repository metadata could not be confirmed, so the archived state is
-            unknown.
           </p>
         )}
       </header>
@@ -1711,7 +1679,7 @@ export function CommandCentreBoard({
         {hasUnderstanding && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
         <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
       </nav>
-      <TabList view={view} onChange={setView} views={views} />
+      <TabList view={view} onChange={onViewChange} views={views} />
       <div
         className="cc-panel"
         role="tabpanel"
@@ -1725,57 +1693,68 @@ export function CommandCentreBoard({
         {view === "delivery" && <DeliveryLens report={report} />}
       </div>
 
-      <section className="cc-limits" aria-labelledby="cc-limits-title">
-        <h3 id="cc-limits-title">What this view does not do</h3>
+      <details className="cc-limits">
+        <summary>Source details</summary>
+        <p className="cc-meta">
+          Fetched {stamp(report.fetchedAt)} ·{" "}
+          {report.cached ? `served from the ${report.cacheSeconds}-second cache` : "not cached"}
+          {repo.complete && " · every read section was confirmed"}
+        </p>
+        {report.rateLimit.remaining !== null && (
+          <p className="cc-rate">
+            {report.source.label} quota: {report.rateLimit.remaining}
+            {report.rateLimit.limit !== null ? ` of ${report.rateLimit.limit}` : ""}{" "}
+            left{report.rateLimit.resetAt ? ` · resets ${utcClock(report.rateLimit.resetAt)} UTC` : ""}.
+          </p>
+        )}
+        {repo.archived === null && <p className="cc-hint">Repository archive status could not be confirmed.</p>}
         <ul>
           {report.limits.map((limit) => (
             <li key={limit}>{limit}</li>
           ))}
         </ul>
-      </section>
-
-      <footer className="cc-foot">
-        <p>
-          Effective cache: {report.cacheSeconds}-second window · this response
-          is{" "}
-          {report.cached
-            ? `${report.cacheAgeSeconds} seconds old`
-            : "fresh in this request"}
-          .
-        </p>
-        {report.cacheSeconds > 60 && (
+        <div className="cc-foot">
           <p>
-            No {report.source.label} credential is configured, so the longer
-            window keeps the public 60-request hourly quota realistic. A cached
-            read can be up to {Math.floor(report.cacheSeconds / 60)} minutes old.
+            Effective cache: {report.cacheSeconds}-second window · this response
+            is{" "}
+            {report.cached
+              ? `${report.cacheAgeSeconds} seconds old`
+              : "fresh in this request"}
+            .
           </p>
-        )}
-      </footer>
+          {report.cacheSeconds > 60 && (
+            <p>
+              No {report.source.label} credential is configured. A cached read
+              can be up to {Math.floor(report.cacheSeconds / 60)} minutes old.
+            </p>
+          )}
+        </div>
+      </details>
     </>
   );
 }
 
 export function CommandCentrePage() {
   const search = useLocation({ select: (location) => location.searchStr });
-  return <CommandCentre key={search} search={search} />;
+  const params = new URLSearchParams(search);
+  const repository = params.get("repo") ?? "";
+  const view = projectViews.find(({ id }) => id === params.get("view"))?.id ?? "pulse";
+  return <CommandCentre key={repository} repository={repository} view={view} />;
 }
 
-function CommandCentre({ search }: { search: string }) {
-  const initialView = new URLSearchParams(search).get("view") === "understanding"
-    ? "understanding"
-    : "pulse";
+function CommandCentre({ repository, view }: { repository: string; view: CommandCentreView }) {
+  const router = useRouter();
   const [report, setReport] = useState<CommandCentreReport>();
   const [error, setError] = useState("");
   const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    const repo = new URLSearchParams(search).get("repo") ?? "";
     setReport(undefined);
     setError("");
     void (async () => {
       try {
-        const next = await loadCommandCentre(repo, controller.signal);
+        const next = await loadCommandCentre(repository, controller.signal);
         if (!controller.signal.aborted) setReport(next);
       } catch {
         if (!controller.signal.aborted)
@@ -1785,7 +1764,7 @@ function CommandCentre({ search }: { search: string }) {
       }
     })();
     return () => controller.abort();
-  }, [search, generation]);
+  }, [repository, generation]);
 
   return (
     <section
@@ -1808,7 +1787,11 @@ function CommandCentre({ search }: { search: string }) {
         </div>
       )}
 
-      {report && <CommandCentreBoard report={report} initialView={initialView} />}
+      {report && (
+        <CommandCentreBoard report={report} requestedView={view} onViewChange={(next) => {
+          if (next !== view) router.history.replace(commandCentreUrl(repository, next));
+        }} />
+      )}
     </section>
   );
 }
