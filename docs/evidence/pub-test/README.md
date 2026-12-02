@@ -16,7 +16,7 @@ The measured layout and interaction checks used viewport emulation, desktop Chro
 
 ## Run the three acceptance trials
 
-Start each trial in the owner's existing phone agent conversation, with the phone on mobile data. Confirm the intended account and the already authorised execution target before any changes. Existing provider sign-in, project selection and runner preparation count as one-time setup. Record them when they occur. The [mobile release desk profile](../../../benchmarks/cloudflare-composition/cases/real-product-profiles.json) covers the existing-project trial in more detail. [Remote executor decision and pilot gates](https://github.com/loftwah/app-composer/issues/772)
+Start each trial in the owner's existing phone agent conversation, with the phone on mobile data. At least one configured happy-path trial must reach a verified useful outcome entirely from the phone. Desktop intervention and manual prompt relay disqualify that run from phone-only acceptance. Confirm the intended account and the already authorised execution target before any changes. Existing provider sign-in, project selection and runner preparation count as one-time setup. Record them when they occur. The [mobile release desk profile](../../../benchmarks/cloudflare-composition/cases/real-product-profiles.json) covers the existing-project trial in more detail. [Remote executor decision and pilot gates](https://github.com/loftwah/app-composer/issues/772)
 
 | Trial | Useful result to verify |
 | --- | --- |
