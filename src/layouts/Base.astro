@@ -253,7 +253,7 @@ Astro.csp?.insertScriptResource(
       </nav>}
       <div class="header-utilities">
         {composerHeader && !spinProduct && (
-          <a class={accountClasses} href={accountHref} aria-label={accountDescription} title={accountDescription}><UserRound size={16} aria-hidden="true" />{accountLabel}</a>
+          <a class={accountClasses} href={accountHref} aria-label={accountDescription} title={accountDescription}><UserRound size={16} aria-hidden="true" /><span>{accountLabel}</span></a>
         )}
         {composerHeader && Astro.props.launcher !== false && <AppLauncher {composerHome} />}
         <button
