@@ -3,6 +3,7 @@ import { useLocation, useRouter } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   commandCentreReport,
+  findIssueReleaseReceipt,
   utcClock,
   type CommandCentreChecksSection,
   type CommandCentreForecast,
@@ -1686,9 +1687,7 @@ function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receipt
   const issue = data?.status === "pinned"
     ? priorityCandidates.find(({ number }) => data.candidate === `issue-${number}`)
     : undefined;
-  const receipt = issue && history?.state === "ok"
-    ? history.items.find(({ issues }) => issues.includes(issue.number))
-    : undefined;
+  const receipt = issue ? findIssueReleaseReceipt(history, issue.number) : undefined;
   return (
     <div className="cc-focus-decision">
       <h4>Current focus decision</h4>

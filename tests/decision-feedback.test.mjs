@@ -530,7 +530,7 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
   }
 });
 
-test("native and scoped priorities identify the exact build that served the owner snapshot", async (t) => {
+test("native and scoped priorities return the exact serving build and recent pinned delivery", async (t) => {
   const directionTime = "2026-12-02T19:00:00Z";
   const contextTime = "2026-12-02T20:00:00Z";
   const rows = [{
@@ -577,6 +577,48 @@ test("native and scoped priorities identify the exact build that served the owne
   assert.equal(summary.revision, 4);
   assert.equal(summary.directionSavedAt, directionTime);
   assert.equal(Object.hasOwn(summary, "servingBuild"), false);
+  assert.equal(Object.hasOwn(summary, "delivery"), false);
+  const repository = "loftwah/app-composer";
+  const github = "https://github.com/" + repository;
+  const receiptsPath = `/repos/${repository}/issues/11/comments`;
+  const reads = [];
+  fixtureEnv.GITHUB_TOKEN = "fictional-test-token";
+  t.after(() => { delete fixtureEnv.GITHUB_TOKEN; });
+  let publicRepository = true;
+  const release = (id, issue, digest) => ({
+    id, author_association: "OWNER", created_at: contextTime,
+    body: `### MERGED_TO_MAIN · deployed, signed-in check open · Release ${id}\n\n- Production serves [source](${github}/commit/${digest.repeat(40)}). [#${issue}](${github}/issues/${issue}) remains open.`,
+  });
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(new Headers(options.headers).has("Authorization"), false);
+    const path = new URL(url).pathname;
+    reads.push(path);
+    if (path === `/repos/${repository}`) return Response.json({
+      full_name: repository, html_url: github, default_branch: "main",
+      private: !publicRepository, archived: false, open_issues_count: 19,
+    });
+    if (path === receiptsPath) return Response.json([release(3, 1432, "a"), release(2, 1596, "b")]);
+    throw Error("Unexpected source " + path);
+  });
+  const deliveryInput = tool.input.parse({ summary: true, includeDelivery: true });
+  const pinned = await route.handler({ user, input: deliveryInput });
+  assert.equal(pinned.directionRevision, 3);
+  assert.equal(pinned.issueNumber, 1596);
+  assert.equal(pinned.delivery.url, github + "/issues/11#issuecomment-2");
+  assert.equal(pinned.delivery.stage, "deployed");
+  assert.equal(pinned.deliveryUnavailable, false);
+  assert.deepEqual(await route.handler({ user, input: deliveryInput }), pinned);
+  const otherOwner = await route.handler({ user: { id: "different-owner", role: 50 }, input: deliveryInput });
+  assert.equal(Object.hasOwn(otherOwner, "delivery"), false);
+  assert.deepEqual(reads, [`/repos/${repository}`, receiptsPath]);
+  clearCommandCentreCache();
+  publicRepository = false;
+  const unavailable = await route.handler({ user, input: deliveryInput });
+  assert.equal(unavailable.issueNumber, 1596);
+  assert.equal(unavailable.delivery, null);
+  assert.equal(unavailable.deliveryUnavailable, true);
+  assert.deepEqual(reads, [`/repos/${repository}`, receiptsPath, `/repos/${repository}`]);
+  t.after(clearCommandCentreCache);
   await assert.rejects(route.handler({ user: { id: owner, role: 40 }, input: {} }), { code: "FORBIDDEN" });
   assert.equal(tool.input.safeParse({ owner: "other-owner" }).success, false);
 });

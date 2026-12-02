@@ -9,9 +9,11 @@ import {
 } from "./bluesky-observation-contract.ts";
 import {
   isBlockedPriorityIssue,
+  readComposerReceiptHistory,
   readComposerPriorityIssues,
   readPortfolioPrioritySources,
 } from "./command-centre.ts";
+import { findIssueReleaseReceipt } from "./command-centre-contract.ts";
 import {
   blueskyExperimentId,
   blueskyExperimentUrl,
@@ -90,6 +92,23 @@ export async function readPriorityStatus(db: D1Database, owner: string) {
     directionSavedAt: direction?.savedAt ?? null,
     decisionUrl: composerFocusDecisionUrl,
     url: composerPrioritiesUrl,
+  };
+}
+
+export async function readInboxPriority(
+  db: D1Database, owner: string,
+): Promise<InboxPriority> {
+  const status = await readPriorityStatus(db, owner);
+  const issue = status.status === "pinned"
+    ? priorityCandidates.find(({ number }) => `issue-${number}` === status.candidate)
+    : undefined;
+  if (!issue) return status;
+  const history = await readComposerReceiptHistory();
+  return {
+    ...status,
+    issueNumber: issue.number,
+    delivery: findIssueReleaseReceipt(history, issue.number) ?? null,
+    deliveryUnavailable: history.state === "unknown" || Boolean(history.reason),
   };
 }
 
@@ -318,3 +337,8 @@ export type ComposerPriorities = Awaited<
 export type ComposerPriorityStatus = Awaited<
   ReturnType<typeof readPriorityStatus>
 >;
+export type InboxPriority = ComposerPriorityStatus & {
+  issueNumber?: number;
+  delivery?: ReturnType<typeof findIssueReleaseReceipt> | null;
+  deliveryUnavailable?: boolean;
+};
