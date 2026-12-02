@@ -292,6 +292,10 @@ function PrioritySourceGaps({ candidates, gaps }: {
     unavailable: "Source unavailable",
     unassessed: "No saved assessment",
   };
+  const experimentLabels: Partial<typeof labels> = {
+    changed: "Observation evidence or timing changed",
+    unavailable: "Observation record unavailable",
+  };
   return (
     <details>
       <summary>Source gaps for Clef’s saved ranking ({gaps.length} of {candidates.length})</summary>
@@ -303,7 +307,7 @@ function PrioritySourceGaps({ candidates, gaps }: {
           return (
             <li key={id}>
               <a href={experiment ? "#priorities-film-evidence" : item.sourceUrl}>{item.title}</a>
-              <small>{experiment && state === "unavailable" ? "Observation record unavailable" : labels[state]}</small>
+              <small>{(experiment && experimentLabels[state]) || labels[state]}</small>
             </li>
           );
         })}
