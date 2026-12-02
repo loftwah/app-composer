@@ -85,10 +85,9 @@ its exact `source`, and `evidence.recordedAt` to its `generatedAt`. Check all
 named results for `pass` before recording evidence. A blocked run can exit zero.
 
 `UNDERSTANDING-01` runs fictional cases through the working code with no
-network or provider access. The matched comparison in
-[#1596](https://github.com/loftwah/app-composer/issues/1596) still needs fresh
-agents, the same fixed comprehension tasks with and without the map, an actual
-scoped session and independent owner review.
+network or provider access. The [four fresh-agent trials](../../docs/evaluations/understanding-fresh-agents-20261203.md)
+compare public source recovery with and without the project map. Actual scoped
+session and owner review remain open in [#1596](https://github.com/loftwah/app-composer/issues/1596).
 
 ## Cloudflare creation campaign
 
