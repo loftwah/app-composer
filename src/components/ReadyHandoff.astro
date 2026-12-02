@@ -263,7 +263,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  browserTaskAnchor?.addEventListener('click',event=>{
   if(hasIdea())openLocalTask(event,'browser');
  });
- recheckTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'check'));
+ recheckTaskAnchor?.addEventListener('click',event=>{
+  openLocalTask(event,recheckTaskAnchor.dataset.readyRecheckTask==='resume'?'resume':'check');
+ });
  selector.addEventListener('change',updateAfterIdeaChange);
  agentSelector?.addEventListener('change',update);
  conceptInput?.addEventListener('input',updateAfterIdeaChange);
