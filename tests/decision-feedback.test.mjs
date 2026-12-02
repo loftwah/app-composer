@@ -388,6 +388,7 @@ test("a GitHub rate limit preserves the owner priorities view with unknown sourc
   assert.equal(snapshot.next, null);
   assert.equal(snapshot.recommendationEvidence.baseline, null);
   assert.equal(snapshot.recommendationEvidence.sourceGaps.length, 9);
+  assert.ok(snapshot.evaluation.publicIssueTrial.sources.every(({ state }) => state === "unavailable"));
 });
 
 test("priority evidence explains shared first place, a blocked winner, disagreement and rubric drift", async (t) => {

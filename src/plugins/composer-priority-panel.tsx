@@ -378,7 +378,7 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
         The two input orders agreed on {reorderedPairwiseAgreement.matched} of{" "}
         {reorderedPairwiseAgreement.compared} pairs and shared {reorderedTop3Agreement} of their top three.
       </p>
-      <p>{trial.sources.length - gaps.length} of {trial.sources.length} issue inputs still match the trial.</p>
+      <p>{trial.sources.length - gaps.length} of {trial.sources.length} issue inputs were confirmed to match the trial.</p>
       {gaps.length > 0 && (
         <ul className="priorities-source-list">
           {gaps.map(({ id, title, url, state }) => (
