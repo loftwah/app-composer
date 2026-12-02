@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createReadinessSession,inspectReadiness,recipe} from '../lib/get-ready/index.mjs';
-import {readinessReport,validateReadinessReport,inspectReadinessReport,progressStep,progressHelp,progressWorkspace} from '../lib/get-ready/report.mjs';
+import {agentWorkspaceInactive,readinessReport,validateReadinessReport,inspectReadinessReport,progressStep,progressHelp,progressWorkspace} from '../lib/get-ready/report.mjs';
 const now=Date.parse('2026-10-14T00:00:00.000Z');
 function fixture(){return {version:2,recipe:recipe.id,state:'verified',expiresAt:new Date(now+3600000).toISOString(),context:{account:'fictional-secret-account',workspace:'/fictional/private-path',repo:'private-owner/private-repo'},checks:Object.fromEntries(recipe.checks.map(id=>[id,{state:'verified',verifiedAt:new Date(now).toISOString(),evidence:{secret:'fictional-secret'}}]))};}
 
@@ -35,6 +35,17 @@ test('cancelled and incomplete sessions produce explicit reports with no fabrica
  const session=createReadinessSession({workspace:'/fictional/empty'});
  session.state='cancelled';session.expiresAt=null;
  const report=readinessReport(session,now);assert.equal(report.checks.every(c=>c.state==='not_started'),true);assert.equal(inspectReadinessReport(report,now).inspection.ready,false);
+});
+
+test('an inactive agent report points back to the same workspace and conversation',()=>{
+ const session=createReadinessSession({workspace:'/fictional/empty'});
+ session.state='action_required';
+ session.checks.agent={state:'action_required',issue:{recovery:'agent-recheck',tools:[{tool:'agent',state:'inactive'}]}};
+ const {checks}=readinessReport(session,now);
+ const inactive=checks.find(agentWorkspaceInactive);
+ assert.equal(inactive.id,'agent');
+ assert.match(progressStep(inactive,false),/same authorised workspace.*original conversation.*Leave the task pending/);
+ assert.equal(progressHelp(inactive),null);
 });
 
 test('account help identifies supported services and unfinished acquisition without guessing the HTTPS credential',()=>{

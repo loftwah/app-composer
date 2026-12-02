@@ -191,6 +191,13 @@ test('an incomplete first address gates setup but never prevents read-only recov
   assert.equal(button.disabled, false);
   assert.match(prompt.textContent, /hello\.example\.com/);
   assert.match(prompt.textContent, /A fictional pub roster/);
+  for (const task of ['check', 'resume']) {
+    picker.value = task;
+    await picker.listeners.change();
+    await button.listeners.click();
+    assert.match(copied(), /explicitly confirmed existing target/);
+    assert.doesNotMatch(copied(), /hello\.example\.com|First-address preference|fictional pub roster/);
+  }
 });
 
 test('the device share result sends the user back to their agent, with copy available', async () => {
