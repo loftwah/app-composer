@@ -9,6 +9,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { nextBlueskyObservationWindow } from "../src/lib/bluesky-observation-contract.ts";
+import { priorityEvaluationAge } from "../src/lib/composer-priority-rubric-version.mjs";
 import { comparePriorityOrders } from "../src/lib/composer-priority-agreement.mjs";
 import { readJsonRpcReply } from "../src/lib/media-capability.mjs";
 import {
@@ -32,7 +33,6 @@ const receiptFile = fileURLToPath(
 const githubRepository = "loftwah/app-composer";
 const mcpUrl = "https://composer.loftwah.com/_emdash/api/mcp";
 const cloudflare = "https://api.cloudflare.com/client/v4";
-const maximumAge = 14 * 86_400_000;
 const freeAllocation = 10_000;
 const reserveNeurons = 1_000;
 const maximumTwoRequestsNeurons = Math.ceil(
@@ -581,6 +581,9 @@ export async function refresh(
         previous.comparison.reorderedClef,
       ),
     };
+  const ageStatus = priorityEvaluationAge(previous.evaluatedAt, clock());
+  if (options.run && ageStatus === "invalid-date")
+    throw Error("The evaluation date cannot be reconciled with the current clock. The receipt was preserved.");
   const tasks = issueNumbers.map((number) => readIssue(fetcher, number));
   const [issues, [experimentRead]] = await Promise.all([
     Promise.allSettled(tasks),
@@ -629,18 +632,18 @@ export async function refresh(
     ({ status, state }) =>
       (status === "unchanged" || status === "changed") && state !== "closed",
   );
-  const expired =
-    Date.parse(clock()) - Date.parse(previous.evaluatedAt) > maximumAge;
+  const expired = ageStatus === "expired";
   const changed = sourceDrift.some(({ status }) => status === "changed");
   const rubricChanged = previous.rubricVersion !== rubricVersion;
   const evaluation = {
     existing: previous.evaluatedAt,
     existingRubricVersion: previous.rubricVersion,
+    ageStatus,
     model,
     rubricVersion,
   };
   const summary = {
-    status: complete
+    status: complete && ageStatus !== "invalid-date"
       ? changed || expired || rubricChanged
         ? "refresh-available"
         : "unchanged"

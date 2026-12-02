@@ -22,7 +22,7 @@ import {
   requestPriorityEvidence,
   usePriorityRecommendation,
 } from "./composer-priority-decision.ts";
-import { rubricVersion } from "./composer-priority-rubric-version.mjs";
+import { priorityEvaluationAge, rubricVersion } from "./composer-priority-rubric-version.mjs";
 import { interpretDecision } from "./decision-review.ts";
 import { shareItemHref } from "./share-calendar.ts";
 import { decisionHistory } from "./portfolio-decisions.ts";
@@ -31,7 +31,6 @@ import {
 } from "./portfolio-decision-contract.ts";
 
 const repository = "https://github.com/loftwah/app-composer";
-const maximumEvaluationAge = 14 * 86_400_000;
 const experimentTitle = "Review the Bluesky film placement";
 
 function readPriorityChoice(response: DecisionResponse | null) {
@@ -152,6 +151,16 @@ async function readFilmExperiment(db: D1Database, owner: string, now: string) {
   };
 }
 
+function assessmentSourceStatus(
+  state: "open" | "closed" | "published" | "unknown",
+  matches: boolean | null,
+) {
+  if (state === "unknown") return "unavailable";
+  if (state === "closed") return "closed";
+  if (matches === null) return "unassessed";
+  return matches ? "matches" : "changed";
+}
+
 export async function readComposerPriorities(
   db: D1Database,
   owner: string,
@@ -165,21 +174,24 @@ export async function readComposerPriorities(
     readPortfolioPrioritySources(runtime),
   ]);
   const rubricChanged = comparison.rubricVersion !== rubricVersion;
-  const evaluationCurrent =
-    !rubricChanged &&
-    Date.parse(now) - Date.parse(comparison.evaluatedAt) <=
-    maximumEvaluationAge;
+  const ageStatus = priorityEvaluationAge(comparison.evaluatedAt, now);
+  const evaluationCurrent = !rubricChanged && ageStatus === "current";
   const items = priorityCandidates.map(({ number, title, outcome }) => {
     const id = `issue-${number}`;
     const live = github.issues.find((issue) => issue.number === number);
     const assessment = comparison.assessments.find((entry) => entry.id === id);
     const labels = live?.labels ?? [];
+    const state = live?.state ?? "unknown";
+    const assessmentSource = assessmentSourceStatus(
+      state,
+      assessment ? live?.revision === assessment.sourceHash : null,
+    );
     return {
       id,
       title,
       outcome,
       type: "Issue" as const,
-      state: live?.state ?? "unknown",
+      state,
       sourceTitle: live?.title ?? null,
       sourceUrl: `${repository}/issues/${number}`,
       sourceUpdatedAt: live?.updatedAt ?? null,
@@ -187,13 +199,8 @@ export async function readComposerPriorities(
       labels,
       blocked: isBlockedPriorityIssue(labels),
       assessment: assessment ?? null,
-      current:
-        evaluationCurrent &&
-        Boolean(
-          live?.state === "open" &&
-          assessment &&
-          live.revision === assessment.sourceHash,
-        ),
+      assessmentSource,
+      current: evaluationCurrent && assessmentSource === "matches",
     };
   });
   const assessment = comparison.assessments.find(
@@ -223,6 +230,11 @@ export async function readComposerPriorities(
     Array.from(new Uint8Array(digest), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("") === comparison.experiment.observationHash;
+  const experimentState = experiment ? "published" : "unknown";
+  const experimentAssessmentSource = assessmentSourceStatus(
+    experimentState,
+    assessment ? Boolean(sameExperiment) : null,
+  );
   const candidates = [
     ...items,
     {
@@ -231,7 +243,7 @@ export async function readComposerPriorities(
       outcome:
         "Check whether the observed result warrants another measurement.",
       type: "Experiment" as const,
-      state: experiment ? ("published" as const) : ("unknown" as const),
+      state: experimentState,
       sourceTitle: null,
       sourceUrl: blueskyExperimentUrl,
       sourceUpdatedAt: experiment?.publishedAt ?? null,
@@ -239,7 +251,8 @@ export async function readComposerPriorities(
       labels: [],
       blocked: false,
       assessment: assessment ?? null,
-      current: evaluationCurrent && Boolean(sameExperiment && assessment),
+      assessmentSource: experimentAssessmentSource,
+      current: evaluationCurrent && experimentAssessmentSource === "matches",
     },
   ].sort(
     (a, b) =>
@@ -296,6 +309,7 @@ export async function readComposerPriorities(
       rubricVersion: comparison.rubricVersion,
       configuredRubricVersion: rubricVersion,
       rubricChanged,
+      ageStatus,
       evaluatedAt: comparison.evaluatedAt,
       usage: comparison.usage,
       comparison: comparison.comparison,

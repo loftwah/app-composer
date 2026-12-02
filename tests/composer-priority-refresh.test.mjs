@@ -244,6 +244,20 @@ test("describe is offline and public dry-run reports exact issue drift without p
   assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
 });
 
+test("a future-dated assessment cannot spend a repeat request", async (t) => {
+  const fixture = await setup(t);
+  fixture.old.evaluatedAt = new Date(Date.parse(clock()) + 86400000).toISOString();
+  const saved = JSON.stringify(fixture.old);
+  await writeFile(fixture.path, saved);
+  const dryRun = await refresh(["--dry-run", "--check-experiment"], fixture);
+  assert.equal(dryRun.status, "incomplete");
+  assert.equal(dryRun.evaluation.ageStatus, "invalid-date");
+  await assert.rejects(refresh(["--run-free"], fixture), /evaluation date/);
+  assert.ok(!fixture.calls.includes("allocation"));
+  assert.ok(!fixture.calls.includes("model"));
+  assert.equal(await readFile(fixture.path, "utf8"), saved);
+});
+
 test("ranking verification replays the historical comparisons without sources or credentials", async () => {
   const report = await refresh(["--verify-receipt"], { fetcher: assert.fail, env: {} });
   assert.equal(report.status, "verified");
