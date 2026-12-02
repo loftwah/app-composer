@@ -1,9 +1,9 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { readComposerReceiptHistory } from "./command-centre.ts";
 import { captureInboxReviewThreads, FeedbackError } from "./owner-feedback.ts";
-import type { InboxReviewRecord, SavedInboxReview } from "./owner-feedback-contract.ts";
+import type { InboxReviewRecord, InboxReviewSnapshot, SavedInboxReview } from "./owner-feedback-contract.ts";
 
-const metadata = "id, build, saved_at AS savedAt, acknowledged_at AS acknowledgedAt";
+const metadata = "id, build, saved_at AS savedAt, acknowledged_at AS acknowledgedAt, scheduled_for AS scheduledFor";
 
 export async function listSavedInboxReviews(db: D1Database, owner: string) {
   const { results } = await db.prepare(`SELECT ${metadata} FROM composer_inbox_weekly_reviews
@@ -17,18 +17,23 @@ export async function readSavedInboxReview(db: D1Database, owner: string, id: st
   return row ? { ...row, snapshot: JSON.parse(row.snapshot) } : null;
 }
 
-export async function saveInboxReview(db: D1Database, owner: string, id: string, build: string) {
-  const existing = await readSavedInboxReview(db, owner, id);
-  if (existing) return existing;
+export async function prepareInboxReview(db: D1Database, owner: string): Promise<InboxReviewSnapshot> {
   const [threads, history] = await Promise.all([
     captureInboxReviewThreads(db, owner),
     readComposerReceiptHistory().catch(() => ({
       state: "unknown" as const, reason: "Recent release receipts could not be checked.",
     })),
   ]);
+  return { ...threads, history };
+}
+
+export async function saveInboxReview(db: D1Database, owner: string, id: string, build: string) {
+  const existing = await readSavedInboxReview(db, owner, id);
+  if (existing) return existing;
+  const snapshot = await prepareInboxReview(db, owner);
   await db.prepare(`INSERT INTO composer_inbox_weekly_reviews (owner_id,id,build,saved_at,snapshot)
     VALUES (?,?,?,?,?) ON CONFLICT(owner_id,id) DO NOTHING`).bind(
-    owner, id, build, new Date().toISOString(), JSON.stringify({ ...threads, history }),
+    owner, id, build, new Date().toISOString(), JSON.stringify(snapshot),
   ).run();
   const saved = await readSavedInboxReview(db, owner, id);
   if (!saved) throw new FeedbackError("The review could not be saved. Try again.", 503);

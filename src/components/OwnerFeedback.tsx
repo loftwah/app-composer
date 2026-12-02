@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
   agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, inboxReviewHref, isAgentOutcomeKind, ownerActions,
   type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory,
-  type InboxReviewList, type InboxReviewRecord, type InboxReviewThreads, type SavedInboxReview,
+  type InboxReviewList, type InboxReviewRecord, type InboxReviewSchedule, type InboxReviewThreads, type SavedInboxReview,
 } from "../lib/owner-feedback-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
@@ -73,7 +73,7 @@ export function DecisionAgentOutcomes({ id, revision }: { id: string; revision: 
   </section>;
 }
 
-function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" = "thread") {
+function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" | "schedule" = "thread") {
   const retry = useRef<{ signature: string; id: string }>(null);
   const working = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -440,6 +440,7 @@ function SavedWeeklyReview({ id, record, onAcknowledge, busy, error }: {
     {saved ? <>
       <p>Saved <time dateTime={saved.savedAt}>{inboxReviewTime.format(new Date(saved.savedAt))}</time>
         {" · "}Composer build <code>{saved.build.slice(0, 12)}</code></p>
+      {saved.scheduledFor && <p>Scheduled for <time dateTime={saved.scheduledFor}>{inboxReviewTime.format(new Date(saved.scheduledFor))}</time> Melbourne</p>}
       <p><a href={inboxReviewHref(saved.id)}>Permalink to saved review</a></p>
       <div className="owner-weekly-actions">
         {saved.acknowledgedAt
@@ -482,6 +483,60 @@ function SavedWeeklyReviews({ revision }: { revision: number }) {
   </details>;
 }
 
+function WeeklyReviewSchedule() {
+  const [schedule, setSchedule] = useState<InboxReviewSchedule | null>();
+  const [readError, setReadError] = useState(false);
+  const { write, busy, error } = useFeedbackWrite<InboxReviewSchedule>("schedule");
+  useEffect(() => {
+    const request = new AbortController();
+    void call<{ schedule: InboxReviewSchedule | null }>(undefined, new URLSearchParams({ kind: "weekly-schedule" }), request.signal)
+      .then((value) => { if (!request.signal.aborted) setSchedule(value.schedule); })
+      .catch(() => { if (!request.signal.aborted) setReadError(true); });
+    return () => request.abort();
+  }, []);
+  if (readError) return <p role="status">The weekly schedule could not be checked.</p>;
+  if (schedule === undefined) return <p role="status">Reading the weekly schedule…</p>;
+  if (!schedule) return <p>Weekly preparation is available in production.</p>;
+  const { enabled, revision, dueAt, retryAt, lastState, lastAttemptAt, lastReviewId, lastPreparedAt } = schedule;
+  const overdue = dueAt && Date.parse(dueAt) <= Date.now();
+  async function change(retry = false) {
+    const value = await write(retry
+      ? { action: "retry-weekly-schedule", revision }
+      : { action: "set-weekly-schedule", revision, enabled: !enabled });
+    if (value) setSchedule(value);
+  }
+  return <section className="owner-weekly-actions" aria-label="Weekly preparation schedule">
+    <h3>Automatic preparation</h3>
+    <p>Sunday at 7 pm Melbourne time. Saved reviews appear in Inbox.</p>
+    <p role="status">
+      {enabled && dueAt ? <>{overdue ? "Review due since " : "Next scheduled review "}<time dateTime={dueAt}>{inboxReviewTime.format(new Date(dueAt))}</time></>
+        : revision ? "Paused." : "Off."}
+    </p>
+    {lastPreparedAt && lastReviewId && <p>
+      <a href={inboxReviewHref(lastReviewId)}>Last review prepared</a>{" "}
+      <time dateTime={lastPreparedAt}>{inboxReviewTime.format(new Date(lastPreparedAt))}</time>
+    </p>}
+    {enabled && lastState === "sources-unavailable" && lastAttemptAt && <p>
+      Sources were unavailable <time dateTime={lastAttemptAt}>{inboxReviewTime.format(new Date(lastAttemptAt))}</time>.
+      {retryAt ? <> Next attempt <time dateTime={retryAt}>{inboxReviewTime.format(new Date(retryAt))}</time>.</> : " Automatic retries stopped."}
+    </p>}
+    <button type="button" disabled={busy} onClick={() => void change()}>
+      {enabled ? "Pause weekly preparation" : revision ? "Resume weekly preparation" : "Enable weekly preparation"}
+    </button>
+    {enabled && lastState === "sources-unavailable" && !retryAt &&
+      <button type="button" disabled={busy} onClick={() => void change(true)}>Retry preparation</button>}
+    {error && <p role="alert">{error}</p>}
+  </section>;
+}
+
+function WeeklyReviewScheduleDisclosure() {
+  const [visited, setVisited] = useState(false);
+  return <details onToggle={(event) => { if (event.currentTarget.open) setVisited(true); }}>
+    <summary>Weekly preparation schedule</summary>
+    {visited && <WeeklyReviewSchedule />}
+  </details>;
+}
+
 function WeeklyReview({ selection }: { selection: string | null }) {
   const [open, setOpen] = useState(Boolean(selection));
   const [archiveRevision, setArchiveRevision] = useState(0);
@@ -498,6 +553,7 @@ function WeeklyReview({ selection }: { selection: string | null }) {
   }
   return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>Weekly review</summary>
+    <WeeklyReviewScheduleDisclosure />
     {open && <>
       <SavedWeeklyReviews revision={archiveRevision} />
       {reviewId
