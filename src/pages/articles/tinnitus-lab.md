@@ -9,11 +9,30 @@ published: "2026-12-02"
 ownerFeedback: false
 ---
 
-Sam wakes in the middle of the night and hears a steady ring. The hearing report says the thresholds were in the expected range at the frequencies tested. There’s still a question the report can’t answer: what can Sam bring to the next appointment so this conversation starts with sleep? Sam is fictional. The gap between appointments is the premise of this case study.
+An independent App Composer research project about what people could do between hearing-care appointments. The public lab uses fictional information and works without an account.
 
-**In brief.** A phone could make it easier to revisit approved information, understand a hearing report and prepare one useful question when a clinic is closed. The patient chooses what to share. The audiologist still assesses the person and makes care decisions. A phone or interpreter-assisted option matters as much as the web version. This is an independent proposal, with no Hearing Australia affiliation or endorsement.
+<section class="article-audiences" aria-labelledby="reader-summary">
+  <h2 id="reader-summary">In brief</h2>
+  <dl>
+    <div><dt>People living with tinnitus and their families</dt><dd>Open a dim night guide, work through a fictional CBT example, or see what you might want to ask at an appointment. <a href="/tinnitus-lab/#start">Start here in Tinnitus Lab</a>.</dd></div>
+    <div><dt>Audiologists and care teams</dt><dd>See which observations a fictional patient withholds, what appears in the clinician preview and how the approved note downloads. <a href="/tinnitus-lab/#workbench">Try the patient handoff</a>.</dd></div>
+    <div><dt>Hearing Australia and other care providers</dt><dd>Explore a way to extend existing phone, video and in-person services with accessible education and a patient-reviewed handoff. The project is independent of Hearing Australia. <a href="#a-pilot-worth-running">See the proposed pilot</a>.</dd></div>
+    <div><dt>Technical, privacy and governance teams</dt><dd>The Astro and Cloudflare prototype uses authored content, fixed fixtures and browser-local export. Review the evidence that would be required before processing clinical information. <a href="#where-the-service-could-run">Read the deployment and governance options</a>.</dd></div>
+  </dl>
+</section>
 
-**For builders.** [The working lab](/tinnitus-lab) is an Astro research surface in App Composer’s existing Cloudflare and EmDash deployment. The public app uses synthetic data, browser-side templates, fixed educational text and an explicit approval step before exporting a fictional note. There’s no health-record upload or model inference. A future private pilot would need approved infrastructure, verified data flows, constrained retrieval, clinical review and a measured comparison with the current non-AI flow.
+## Watch the film
+
+<figure id="film">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/campaign/tinnitus-lab-20261202/care-film-poster-v2.jpg" aria-label="Dean Lofts presents Tinnitus Lab, Care beyond the appointment.">
+    <source src="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" type="video/mp4">
+    <track kind="captions" srclang="en-AU" label="English (Australia)" src="/campaign/tinnitus-lab-20261202/care-film.en-AU.vtt">
+    <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4">Download the film</a>
+  </video>
+  <figcaption>Dean Lofts · 2 min 36 sec. <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" download>Download the film</a>.</figcaption>
+</figure>
+
+[Start here in Tinnitus Lab](/tinnitus-lab/#start) · [Try the CBT walkthrough](/tinnitus-lab/practice) · [Visit App Composer](/).
 
 ## The night before the next appointment
 
@@ -26,7 +45,7 @@ Hearing Australia already offers phone and video appointments, tinnitus counsell
   <li><strong>At follow-up</strong><span>Agree on a goal with the clinician and revisit it together.</span></li>
 </ol>
 
-Sam can [read the night guide](/tinnitus-lab/night) or wait until morning, then select a sleep goal and check the wording of an appointment note. Alex, who finds group conversations tiring, might instead bring a question about a report. Jo might bring a sound-comfort preference and no report at all. Missing information stays missing, and a blank follow-up entry never means the person improved.
+Sam can [read the night guide](/tinnitus-lab/night), [try a fictional CBT walkthrough](/tinnitus-lab/practice), or wait until morning, then select a sleep goal and check the wording of an appointment note. Alex, who finds group conversations tiring, might instead bring a question about a report. Jo might bring a sound-comfort preference and no report at all. Missing information stays missing, and a blank follow-up entry never means the person improved.
 
 Someone with sudden hearing loss should go to their local emergency department. Persistent tinnitus, tinnitus in one ear, or a sound that follows the pulse is worth discussing with a clinician. The lab offers information and links. It has no monitored inbox or staffed after-hours service. [healthdirect hearing loss](https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss) · [healthdirect tinnitus](https://www.healthdirect.gov.au/symptoms/tinnitus) · [NICE referral guidance](https://www.nice.org.uk/guidance/ng155/chapter/Recommendations).
 
@@ -74,6 +93,12 @@ Reviewing the patient’s account, checking the ear, choosing tests and explaini
 
 The WHO’s hearWHO uses a validated digits-in-noise method to screen hearing. An uncalibrated browser cannot reproduce clinical thresholds. NICE recommends against routine tinnitus pitch or loudness matching. Digital CBT trials studied structured programmes, including an audiologist-guided intervention. NICE includes CBT and, in group settings, ACT among psychological options for tinnitus-related distress. Evidence on sound support depends on the specific approach. NICE gave no practice recommendation for sound therapy and the VA/DoD guideline gives therapeutic sound a weak recommendation for self-care. These findings concern particular interventions and populations. [WHO hearWHO](https://www.who.int/teams/noncommunicable-diseases/sensory-functions-disability-and-rehabilitation/hearwho) · [NICE recommendations](https://www.nice.org.uk/guidance/ng155/chapter/Recommendations) · [Guided internet CBT trial](https://pubmed.ncbi.nlm.nih.gov/35156936/) · [VA/DoD guideline](https://www.healthquality.va.gov/guidelines/CD/tinnitus/index.asp).
 
+## Where existing tools set the bar
+
+MindEar and Oto offer structured support. A trial of Tinnibot and Oto’s clinical research give evaluators a stronger starting point than our fictional demo. SilentCloud also offers prescription and clinician follow-up tools. AudZone covers Australian clinical documentation and audiogram extraction, and Freequency has home exercises, journalling and a practitioner dashboard. Hearing Australia already offers remote care and compatible hearing-aid support. Its DVA pilot added Lenire as an option for some participants in November. [Tinnibot trial](https://doi.org/10.1016/j.invent.2026.100944) · [Oto Pro](https://joinoto.com/professionals) · [SilentCloud](https://silentcloud.com/) · [AudZone](https://www.audzone.com.au/) · [Freequency](https://freequency.app/healthcare) · [Hearing Australia app](https://www.hearing.com.au/hearing-products/app/) · [DVA pilot update](https://www.dva.gov.au/news/latest-stories/new-lenire-tinnitus-treatment-now-available-through-dva-pilot).
+
+A narrower question is worth testing here. Can someone open the lab without an account, read one thing with its source attached, trace a hearing chart to a row of exact values and take only the note they approved to an audiologist? The public tools show those steps with fictional information. A head-to-head task study would establish how much effort each path takes. The recently published TIDE model offers a clinical framework for connecting education, cognitive-behavioural strategies, mindfulness and sound within clinician-guided care. [Competitive capability register and benchmark protocol](https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/competitive-benchmark.md) · [TIDE framework](https://pubs.asha.org/doi/10.1044/2026_AJA-26-00156).
+
 ## Give AI one job at a time
 
 Start with the fixed template and glossary. Then test whether a constrained assistant can take an approved set of observations, explain a reviewed source in someone’s preferred language or detail level, and produce a draft they can correct. Show the original source and wording alongside the draft. A missing value stays blank. If the source or requested translation is unavailable, provide the reviewed text and a way to seek human help. Escalation stays with a reviewed, deterministic pathway. A model never clears a warning sign.
@@ -84,6 +109,12 @@ Start with the fixed template and glossary. Then test whether a constrained assi
 </p>
 
 Measure patient effort, comprehension and accessibility, including with interpreters and assistive technology. Give clinicians and reception staff equivalent fictional records and measure correction time, routing errors and burden. Compare source fidelity, translation drift, missed escalation, latency, tokens and cost against a static checklist and a deterministic template. A clinician must be able to trace any forwarded statement to what the patient approved. There are no measured patient outcomes or clinician minutes saved in this release. [Evaluation protocol and results](https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/evaluation.md).
+
+## Three ways to handle information
+
+- **The public lab.** Try the tools with fictional examples. You can skip personal information altogether.
+- **On your own device.** [Download the standalone appointment worksheet](/tinnitus-lab/tools/appointment-worksheet.html). Open the saved file offline and enter only what you choose. It holds entries in the tab and saves a local text copy on request.
+- **In a private organisation instance.** A separate, approved Composer deployment could use the organisation’s own identity, clinician permissions, storage, audit and retention. Real information entering an organisation’s records would follow that organisation’s reviewed data flows and handling rules.
 
 ## Where the service could run
 

@@ -1,0 +1,122 @@
+{
+  "model": "@cf/cloudflare/clef-flash",
+  "evaluated": "2026-12-02T12:36:30.146Z",
+  "results": [
+    {
+      "state": {
+        "brief": "Signed-out public Tinnitus Lab phone entry. Main tasks are the night guide, fictional hearing report and fictional appointment note."
+      },
+      "questions": {
+        "first_action": {
+          "type": "choice",
+          "instructions": "Which public phone layout makes three concrete next steps easiest to identify without scrolling? Use visible cues only. Judge onboarding, not clinical value.",
+          "criteria": {
+            "A": "First image",
+            "B": "Second image"
+          }
+        },
+        "visual": {
+          "type": "choice",
+          "instructions": "Which presentation feels more intentional and specific to care between appointments? Use visible cues only, and weigh composition and readability.",
+          "criteria": {
+            "A": "First image",
+            "B": "Second image"
+          }
+        }
+      },
+      "imageHashes": [
+        "d85bf10251799a495487f1a72eb7379576e0ea72f6075d072d73a4dce5741596",
+        "a13206e8b3d9c3b10702dabcbd9b98fd2b7fb55718107937950c6b31af5292be"
+      ],
+      "answers": {
+        "first_action": {
+          "type": "choice",
+          "choice": "B",
+          "probabilities": {
+            "A": 0.0444,
+            "B": 0.9556
+          },
+          "confidence": 0.8304
+        },
+        "visual": {
+          "type": "choice",
+          "choice": "B",
+          "probabilities": {
+            "A": 0.0828,
+            "B": 0.9172
+          },
+          "confidence": 0.6964
+        }
+      }
+    },
+    {
+      "state": {
+        "brief": "Signed-out public Tinnitus Lab phone entry. Main tasks are the night guide, fictional hearing report and fictional appointment note."
+      },
+      "questions": {
+        "first_action": {
+          "type": "choice",
+          "instructions": "Which public phone layout makes three concrete next steps easiest to identify without scrolling? Use visible cues only. Judge onboarding, not clinical value.",
+          "criteria": {
+            "A": "First image",
+            "B": "Second image"
+          }
+        },
+        "visual": {
+          "type": "choice",
+          "instructions": "Which presentation feels more intentional and specific to care between appointments? Use visible cues only, and weigh composition and readability.",
+          "criteria": {
+            "A": "First image",
+            "B": "Second image"
+          }
+        }
+      },
+      "imageHashes": [
+        "a13206e8b3d9c3b10702dabcbd9b98fd2b7fb55718107937950c6b31af5292be",
+        "d85bf10251799a495487f1a72eb7379576e0ea72f6075d072d73a4dce5741596"
+      ],
+      "answers": {
+        "first_action": {
+          "type": "choice",
+          "choice": "A",
+          "probabilities": {
+            "A": 0.9516,
+            "B": 0.0484
+          },
+          "confidence": 0.8156
+        },
+        "visual": {
+          "type": "choice",
+          "choice": "B",
+          "probabilities": {
+            "A": 0.4086,
+            "B": 0.5914
+          },
+          "confidence": 0.0334
+        }
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "inputHash": "a08fdda0cb19592d02b1c00c7d99b701e91813496ac00918b66e459782dc8512",
+      "questions": 2,
+      "usage": {
+        "input_tokens": 891,
+        "output_tokens": 0
+      }
+    },
+    {
+      "inputHash": "6897d6a1077f36c711d1436a8f1df00b7952ae8681b7d6d01bfecf7858936717",
+      "questions": 2,
+      "usage": {
+        "input_tokens": 891,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 1782,
+    "requests": 2
+  }
+}

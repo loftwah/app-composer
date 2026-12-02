@@ -102,6 +102,13 @@ const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU"
     min-height: 44px;
     font-weight: 650;
   }
+  .prose :global(.article-audiences) { border-block: 1px solid var(--color-border); margin-block: 1.5rem 2.1rem; padding-block: 1.05rem .1rem; }
+  .prose :global(.article-audiences h2) { margin: 0 0 .45rem; }
+  .prose :global(.article-audiences dl) { margin: 0; }
+  .prose :global(.article-audiences dl > div) { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.45fr); gap: .5rem 1.15rem; padding-block: .7rem; border-top: 1px solid var(--color-border); }
+  .prose :global(.article-audiences dt) { font-weight: 700; }
+  .prose :global(.article-audiences dd) { margin: 0; }
+  @media (max-width: 680px) { .prose :global(.article-audiences dl > div) { grid-template-columns: 1fr; gap: .2rem; } }
   .prose :global(.article-demo-link) { padding-block: .3rem .8rem; border-block: 1px solid var(--color-border); }
   .prose :global(.article-demo-link > span) { display: block; }
   .prose :global(.article-capabilities > div) {

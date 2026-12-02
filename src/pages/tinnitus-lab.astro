@@ -21,27 +21,36 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
   shareAlt={tinnitusLab.coverAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630} homePage ownerFeedback={false}>
   <div class="tinnitus-lab">
     <header class="lab-opening">
-      <div class="lab-wrap lab-hero">
-        <div class="lab-hero-copy">
-          <h1>Tinnitus <br />Lab<span>.</span></h1>
-          <p class="lab-tagline">Tinnitus doesn’t follow appointment times. Why should support?</p>
-          <p class="lab-deck">An independent proposal for extending the reach of hearing care in Australia. Try what works today with a fictional example.</p>
-          <nav class="lab-actions" aria-label="Tinnitus Lab">
-            <a class="lab-primary" href="#workbench">Try the silent demo <ArrowDown size={18} aria-hidden="true" /></a>
-            <a href={tinnitusLab.article}>Read the case study <ArrowRight size={17} aria-hidden="true" /></a>
-          </nav>
+      <div class="lab-wrap lab-front">
+        <div class="lab-front-copy">
+          <h1>Tinnitus Lab<span>.</span></h1>
+          <p class="lab-front-lead">Care beyond the appointment.</p>
+          <p class="lab-front-description">Try what you could do on a difficult night, after a hearing test, or before you see an audiologist. An independent App Composer research project.</p>
+          <a class="lab-film-link" href={`${tinnitusLab.article}#film`}>Watch the film and read the case study <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
-        <figure class="lab-figure">
-          <img src="/campaign/tinnitus-lab-20261201/appointment-notebook-20261201.webp" width="1280" height="960" alt="An open notebook and orange pencil on a kitchen table in late-afternoon light." fetchpriority="high" />
-        </figure>
+        <nav class="lab-start" aria-labelledby="start-here" id="start">
+          <h2 id="start-here">Start here</h2>
+          <a href="/tinnitus-lab/night">
+            <span><strong>I’m awake right now</strong><small>Open the night guide or try a fictional CBT exercise.</small></span>
+            <ArrowRight size={22} aria-hidden="true" />
+          </a>
+          <a href="#hearing-report">
+            <span><strong>I want to read a hearing report</strong><small>Follow the chart back to its exact fictional values.</small></span>
+            <ArrowDown size={22} aria-hidden="true" />
+          </a>
+          <a href="#workbench">
+            <span><strong>I have an appointment coming up</strong><small>Choose what goes into a fictional note.</small></span>
+            <ArrowDown size={22} aria-hidden="true" />
+          </a>
+        </nav>
       </div>
     </header>
 
-    <section class="lab-reference lab-quick" aria-label="Find support between visits">
+    <section class="lab-reference lab-quick" aria-label="Explore Tinnitus Lab">
       <div class="lab-wrap lab-quick-links">
-        <a href="/tinnitus-lab/night">Read the night-waking guide <ArrowRight size={17} aria-hidden="true" /></a>
-        <a href="#education-preview">Choose language or detail <ArrowDown size={17} aria-hidden="true" /></a>
-        <a href="#evidence">Explore the AI roadmap <ArrowDown size={17} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/answers">Find an answer with its source <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href="#evidence">Explore the research roadmap <ArrowDown size={17} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/hearing-replay">Try the silent hearing replay <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
     </section>
 
@@ -79,8 +88,8 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
             <noscript><p>This is the bedtime example. Enable JavaScript to change selections, approve and download a fictional note.</p></noscript>
           </div>
           <div class="lab-note">
-            <h3>Clinician preview</h3>
-            <p class="lab-preview-explainer">Check the text before approving. This demo sends nothing to a clinic.</p>
+            <h3>What the clinician would see</h3>
+            <p class="lab-preview-explainer">Preview your choices, then approve a local copy. Nothing is sent to a clinic.</p>
             <pre data-note>{defaultHandoff.text}</pre>
             <div class="lab-approval" data-controls hidden>
               <label><input type="checkbox" data-approve aria-describedby="tinnitus-preview-status" /> Approve this fictional note</label>
@@ -91,8 +100,13 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         </div>
 
         <div class="lab-inspect">
-          <details open>
-            <summary>Read the fictional hearing report</summary>
+          <details open id="hearing-report">
+            <summary>Read a fictional hearing report</summary>
+            <label for="tinnitus-report-example" data-controls hidden>Choose a fictional report
+              <select id="tinnitus-report-example" data-report-picker autocomplete="off">
+                {scenarios.map((scenario) => <option value={scenario.id}>{scenario.name}</option>)}
+              </select>
+            </label>
             {scenarios.map((scenario) => (
               <div data-hearing={scenario.id} hidden={scenario.id !== defaultScenario.id}>
                 {scenario.chart ? (
@@ -111,9 +125,11 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
                     <details class="lab-values">
                       <summary>View exact thresholds</summary>
                       <table>
+                        <caption>Fictional source values for {scenario.name}</caption>
                         <thead><tr><th scope="col">Hz</th><th scope="col">Left (dB HL)</th><th scope="col">Right (dB HL)</th></tr></thead>
                         <tbody>{frequencies.map((f, i) => <tr><th scope="row">{f}</th><td>{scenario.chart?.left[i]}</td><td>{scenario.chart?.right[i]}</td></tr>)}</tbody>
                       </table>
+                      <a class="lab-report-download" href={`data:text/csv;charset=utf-8,${encodeURIComponent(["frequency_hz,left_db_hl,right_db_hl", ...frequencies.map((frequency, i) => [frequency, scenario.chart?.left[i], scenario.chart?.right[i]].join(","))].join("\n")+"\n")}`} download={`tinnitus-lab-fictional-${scenario.id}-air-conduction.csv`}>Download the fictional source values</a>
                     </details>
                   </>
                 ) : <p>There’s no hearing report in this example. Missing information stays blank.</p>}
@@ -136,8 +152,8 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
             ))}
           </details>
           <details>
-            <summary>See a fictional follow-up</summary>
-            <p>These examples focus on what the person could do that day. A blank entry means there was no observation.</p>
+            <summary>Follow a fictional hearing journey</summary>
+            <p>These visits follow what mattered in daily life. A blank entry means there was no observation.</p>
             {scenarios.map((scenario) => (
               <ol class="lab-diary" data-diary={scenario.id} hidden={scenario.id !== defaultScenario.id}>
                 {scenario.diary.map((entry, i) => (
@@ -149,6 +165,13 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         </div>
       </tinnitus-workbench>
     </section>
+
+    <aside class="lab-reference" aria-labelledby="offline-worksheet">
+      <div class="lab-wrap lab-offline">
+        <div><h2 id="offline-worksheet">Bring your own questions</h2><p>Download a standalone worksheet and open the file on your device. It works offline and lets you save a text copy when you choose.</p></div>
+        <a href="/tinnitus-lab/tools/appointment-worksheet.html" download>Download the offline worksheet <ArrowDownToLine size={17} aria-hidden="true" /></a>
+      </div>
+    </aside>
 
     <section id="education-preview" class="lab-reference" aria-labelledby="education-title">
       <div class="lab-wrap lab-section lab-reading">
@@ -275,7 +298,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         <p>Open the case study or share it with someone who works in hearing care.</p>
       </div>
       <div class="lab-actions">
-        <a href={tinnitusLab.article}>Read the case study <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href={`${tinnitusLab.article}#film`}>Watch the film and read the case study <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/campaign/tinnitus-lab-20261201/workbench-preview-20261201.mp4">Watch the launch walkthrough <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/share?tag=tinnitus-lab">Open the share artwork <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/campaign/tinnitus-lab-20261202/care-share-kit.zip" download>Download the share kit <ArrowDownToLine size={17} aria-hidden="true" /></a>
@@ -291,6 +314,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
   class TinnitusWorkbench extends HTMLElement {
     connectedCallback() {
       const picker = this.querySelector<HTMLSelectElement>("[data-scenario]");
+      const reportPicker = this.querySelector<HTMLSelectElement>("[data-report-picker]");
       const note = this.querySelector<HTMLElement>("[data-note]");
       const status = this.querySelector<HTMLElement>("[data-status]");
       const download = this.querySelector<HTMLButtonElement>("[data-download]");
@@ -311,8 +335,9 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         status.textContent = handoff.hasDetails ? "Review and approve the current note to download it." : "The note has no details to approve.";
       };
       picker.value = defaultScenario.id;
-      picker.onchange = () => {
+      const changeScenario = () => {
         const current = scenario();
+        if (reportPicker) reportPicker.value = current.id;
         for (const input of inputs) {
           const key = input.dataset.choice as keyof typeof choices;
           input.value = current[key];
@@ -323,6 +348,11 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
           }
         }
         updateNote();
+      };
+      picker.onchange = changeScenario;
+      if (reportPicker) reportPicker.onchange = () => {
+        picker.value = reportPicker.value;
+        changeScenario();
       };
       for (const input of [...inputs, ...includes]) input.onchange = updateNote;
       approve.onchange = () => {

@@ -1,0 +1,232 @@
+1
+00:00:00,000 --> 00:00:01,380
+I live with tinnitus.
+
+2
+00:00:01,680 --> 00:00:04,280
+During my time in the
+Royal Australian Navy,
+
+3
+00:00:04,300 --> 00:00:07,099
+I was once caught outside on HMAS Anzac
+
+4
+00:00:07,100 --> 00:00:09,980
+when the ship’s gun fired,
+without hearing protection.
+
+5
+00:00:10,080 --> 00:00:13,680
+I also spent hours working
+in communications centres,
+
+6
+00:00:13,780 --> 00:00:18,020
+ashore and at sea, around equipment
+with loud, high-pitched alarms.
+
+7
+00:00:18,540 --> 00:00:22,020
+Today, I experience a persistent,
+high-pitched ringing.
+
+8
+00:00:22,240 --> 00:00:24,100
+My everyday hearing seems fine,
+
+9
+00:00:24,100 --> 00:00:26,200
+but when I wake up in the
+middle of the night,
+
+10
+00:00:26,200 --> 00:00:28,740
+that ringing can make getting
+back to sleep difficult.
+
+11
+00:00:28,740 --> 00:00:31,100
+As a software engineer,
+that got me thinking.
+
+12
+00:00:31,500 --> 00:00:33,479
+Hearing Australia already provides
+
+13
+00:00:33,480 --> 00:00:36,160
+tinnitus counselling and remote hearing care.
+
+14
+00:00:36,200 --> 00:00:39,159
+It’s also working with the
+Department of Veterans’ Affairs
+
+15
+00:00:39,160 --> 00:00:42,440
+to improve access to treatment
+for eligible veterans.
+
+16
+00:00:42,880 --> 00:00:45,960
+What could technology contribute
+between those appointments?
+
+17
+00:00:46,500 --> 00:00:50,019
+Imagine waking up at night and having
+somewhere to revisit information
+
+18
+00:00:50,020 --> 00:00:53,039
+and coping strategies recommended
+by your healthcare team.
+
+19
+00:00:53,040 --> 00:00:55,319
+A digital companion could explain
+
+20
+00:00:55,320 --> 00:00:58,420
+professionally reviewed resources
+in plain language,
+
+21
+00:00:58,480 --> 00:01:00,680
+help you understand your hearing reports,
+
+22
+00:01:00,800 --> 00:01:02,839
+record questions for your next appointment,
+
+23
+00:01:02,840 --> 00:01:06,060
+and make information accessible
+in your preferred language.
+
+24
+00:01:06,180 --> 00:01:10,180
+It could also provide clear guidance
+on seeking professional help.
+
+25
+00:01:10,360 --> 00:01:14,220
+Sudden hearing loss, for example,
+requires urgent medical attention.
+
+26
+00:01:14,320 --> 00:01:16,239
+Now imagine being the audiologist.
+
+27
+00:01:16,240 --> 00:01:18,030
+With the patient’s permission,
+
+28
+00:01:18,030 --> 00:01:20,770
+you could receive a summary
+they’ve reviewed themselves,
+
+29
+00:01:20,780 --> 00:01:24,780
+explaining how tinnitus affects
+their sleep, daily life and wellbeing.
+
+30
+00:01:24,960 --> 00:01:27,420
+Rather than replacing clinical judgement,
+
+31
+00:01:27,600 --> 00:01:31,340
+the technology could help make appointments
+more productive and personal.
+
+32
+00:01:31,440 --> 00:01:34,100
+That’s what we’re exploring with Tinnitus Lab,
+
+33
+00:01:34,200 --> 00:01:36,980
+an independent Composer research project.
+
+34
+00:01:37,290 --> 00:01:41,479
+We’ve built an experimental workbench
+using fictional patient information
+
+35
+00:01:41,480 --> 00:01:44,359
+to explore what this experience
+could look like.
+
+36
+00:01:44,360 --> 00:01:48,600
+Using Composer and Cloudflare,
+we can prototype ideas,
+
+37
+00:01:48,720 --> 00:01:51,799
+test accessibility,
+evaluate AI responses
+
+38
+00:01:51,800 --> 00:01:54,560
+and explore different
+deployment architectures.
+
+39
+00:01:54,900 --> 00:01:57,740
+But healthcare demands more
+than working software.
+
+40
+00:01:57,960 --> 00:02:01,280
+Real patient information requires
+appropriate privacy,
+
+41
+00:02:01,420 --> 00:02:03,320
+security and clinical governance.
+
+42
+00:02:03,520 --> 00:02:06,559
+Any clinical capabilities would
+need proper validation
+
+43
+00:02:06,560 --> 00:02:09,579
+and applicable Australian
+regulatory approvals.
+
+44
+00:02:09,580 --> 00:02:14,239
+We’d want to work alongside audiologists
+and people living with tinnitus
+
+45
+00:02:14,240 --> 00:02:17,820
+to establish whether these tools
+genuinely improve access,
+
+46
+00:02:17,940 --> 00:02:21,100
+understanding and the experience
+of receiving care.
+
+47
+00:02:21,180 --> 00:02:24,780
+Not just whether the technology works,
+but whether it helps.
+
+48
+00:02:25,020 --> 00:02:27,480
+Tinnitus doesn’t follow appointment times.
+
+49
+00:02:27,580 --> 00:02:28,819
+Why should support?
+
+50
+00:02:28,820 --> 00:02:31,140
+Build the world you want, with Composer.
