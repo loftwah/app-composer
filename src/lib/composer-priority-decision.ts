@@ -58,6 +58,11 @@ export const usePriorityRecommendation = "use-recommendation";
 export const requestPriorityEvidence = "request-evidence";
 
 export const composerPrioritiesUrl = `${adminDecisions}?view=priorities`;
+export function composerIssueReviewUrl(repository: string, issue: number) {
+  const params = new URLSearchParams({ view: "priorities", repo: repository, issue: String(issue) });
+  return `${adminDecisions}?${params}#priorities-project-issues`;
+}
+
 export const priorityDecisionId = "composer-priority-focus";
 export const composerFocusDecisionUrl = `${adminDecisions}?id=${priorityDecisionId}`;
 

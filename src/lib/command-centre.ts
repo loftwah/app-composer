@@ -73,7 +73,7 @@ import {
 } from "./command-centre-contract.ts";
 import { composerProjectRepository, priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
-import { normalizePrioritySourceQuery } from "./priority-source-query.ts";
+import { normalizePrioritySourceQuery, prioritySourceIssueNumber } from "./priority-source-query.ts";
 
 const api = "https://api.github.com";
 const userAgent =
@@ -472,7 +472,7 @@ async function fetchPrioritySourcePage(
   if (reason) return unavailable(reason);
   const params = new URLSearchParams({ state, page: String(page), per_page: String(prioritySourcePageSize), sort: "updated", direction: "desc" });
   if (query) {
-    const number = /^#?([1-9]\d{0,7})$/.exec(query)?.[1];
+    const number = prioritySourceIssueNumber(query);
     if (number && page !== 1) return emptyPage;
     params.delete("state");
     params.delete("direction");

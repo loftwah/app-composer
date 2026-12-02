@@ -12,6 +12,7 @@ import {
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import {
+  linkedPrioritySourceQuery,
   normalizePrioritySourceQuery,
   prioritySourceQueryLimit,
 } from "../lib/priority-source-query";
@@ -42,14 +43,18 @@ type SourcePage = ComposerPriorities["portfolio"][number];
 type SourceState = SourcePage["state"];
 
 function ProjectIssues({ sources }: { sources: SourcePage[] }) {
-  const [repository, setRepository] = useState(() => {
-    const linked = new URLSearchParams(window.location.search).get("repo");
-    return (sources.find((source) => source.repository === linked) ?? sources[0]).repository;
-  });
+  const params = new URLSearchParams(window.location.search);
+  const linkedRepositories = params.getAll("repo");
+  const linked = linkedRepositories.length === 1
+    ? sources.find((source) => source.repository === linkedRepositories[0])
+    : undefined;
+  const initialRepository = (linked ?? sources[0]).repository;
+  const initialQuery = linkedPrioritySourceQuery(params, initialRepository);
+  const [repository, setRepository] = useState(initialRepository);
   const [state, setState] = useState<SourceState>("all");
   const [page, setPage] = useState(1);
-  const [searchText, setSearchText] = useState("");
-  const [query, setQuery] = useState("");
+  const [searchText, setSearchText] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data?: SourcePage; error?: string }>();
   const initial = !query && state === "all" && page === 1 && attempt === 0
