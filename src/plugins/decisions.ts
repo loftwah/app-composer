@@ -57,7 +57,7 @@ export function createPlugin(options: { adminEntry: string }) {
     version: "1.0.0",
     admin: {
       entry: options.adminEntry,
-      pages: [{ path: "/review", label: "Decisions", icon: "list-checks" }],
+      pages: [{ path: "/review", label: "Decisions", icon: "list-checks", group: "Review" }],
     },
     routes: {
       priorities: {

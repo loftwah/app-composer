@@ -195,7 +195,7 @@ export function createPlugin(options: { adminEntry: string }) {
     version: "1.0.0",
     admin: {
       entry: options.adminEntry,
-      pages: [{ path: "/media", label: "Images & video", icon: "image" }],
+      pages: [{ path: "/media", label: "Images & video", icon: "image", group: "Publishing" }],
     },
     routes: {
       read: {

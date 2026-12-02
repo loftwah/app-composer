@@ -8,6 +8,7 @@ import { EnquiriesPage } from "./enquiries";
 import { ResourceInventoryPage } from "./resource-inventory-page";
 import { WorkflowsPage } from "./workflows-page";
 import { OverviewPage } from "./overview-page";
+import { ActivityJournal } from "./activity-journal";
 import { OrdersPage } from "./orders-page";
 import { ConnectionsPage } from "./connections-page";
 import { IncidentsPage } from "./incidents-page";
@@ -2182,4 +2183,8 @@ export const pages: PluginAdminExports["pages"] = {
   "/share-calendar": ShareCalendarPage,
   "/share-artwork": ShareArtworkPage,
   "/share-connections": ShareConnectionsPage,
+};
+
+export const widgets: PluginAdminExports["widgets"] = {
+  "activity-journal": ActivityJournal,
 };
