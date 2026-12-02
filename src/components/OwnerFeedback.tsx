@@ -486,6 +486,7 @@ function SavedWeeklyReviews({ revision }: { revision: number }) {
 function WeeklyReviewSchedule() {
   const [schedule, setSchedule] = useState<InboxReviewSchedule | null>();
   const [readError, setReadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { write, busy, error } = useFeedbackWrite<InboxReviewSchedule>("schedule");
   useEffect(() => {
     const request = new AbortController();
@@ -493,17 +494,24 @@ function WeeklyReviewSchedule() {
       .then((value) => { if (!request.signal.aborted) setSchedule(value.schedule); })
       .catch(() => { if (!request.signal.aborted) setReadError(true); });
     return () => request.abort();
-  }, []);
-  if (readError) return <p role="status">The weekly schedule could not be checked.</p>;
+  }, [attempt]);
+  function refresh() {
+    setReadError(false);
+    setSchedule(undefined);
+    setAttempt((value) => value + 1);
+  }
+  if (readError) return <p role="status">The weekly schedule could not be checked.{" "}
+    <button type="button" onClick={refresh}>Reload schedule</button></p>;
   if (schedule === undefined) return <p role="status">Reading the weekly schedule…</p>;
   if (!schedule) return <p>Weekly preparation is available in production.</p>;
-  const { enabled, revision, dueAt, retryAt, lastState, lastAttemptAt, lastReviewId, lastPreparedAt } = schedule;
+  const { enabled, revision, dueAt, retryAt, lastState, lastAttemptAt, lastReviewId, lastPreparedAt, attempts } = schedule;
   const overdue = dueAt && Date.parse(dueAt) <= Date.now();
   async function change(retry = false) {
     const value = await write(retry
       ? { action: "retry-weekly-schedule", revision }
       : { action: "set-weekly-schedule", revision, enabled: !enabled });
     if (value) setSchedule(value);
+    else refresh();
   }
   return <section className="owner-weekly-actions" aria-label="Weekly preparation schedule">
     <h3>Automatic preparation</h3>
@@ -518,12 +526,12 @@ function WeeklyReviewSchedule() {
     </p>}
     {enabled && lastState === "sources-unavailable" && lastAttemptAt && <p>
       Sources were unavailable <time dateTime={lastAttemptAt}>{inboxReviewTime.format(new Date(lastAttemptAt))}</time>.
-      {retryAt ? <> Next attempt <time dateTime={retryAt}>{inboxReviewTime.format(new Date(retryAt))}</time>.</> : " Automatic retries stopped."}
+      {retryAt && <> Next attempt <time dateTime={retryAt}>{inboxReviewTime.format(new Date(retryAt))}</time>.</>}
     </p>}
     <button type="button" disabled={busy} onClick={() => void change()}>
       {enabled ? "Pause weekly preparation" : revision ? "Resume weekly preparation" : "Enable weekly preparation"}
     </button>
-    {enabled && lastState === "sources-unavailable" && !retryAt &&
+    {enabled && lastState === "sources-unavailable" && attempts >= 3 &&
       <button type="button" disabled={busy} onClick={() => void change(true)}>Retry preparation</button>}
     {error && <p role="alert">{error}</p>}
   </section>;

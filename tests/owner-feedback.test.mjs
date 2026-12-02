@@ -90,6 +90,7 @@ test("the existing weekly tick saves one review, bounds retries and rechecks adm
   const { db, sql, input, save } = fixture(t);
   t.after(clearCommandCentreCache);
   sql.prepare("INSERT INTO users VALUES (?,50,0)").run("admin");
+  sql.prepare("INSERT INTO users VALUES (?,50,0)").run("following-week");
   sql.prepare("INSERT INTO users VALUES (?,50,0)").run("revoked");
   const start = new Date("2026-12-03T06:00:00Z");
   const command = (revision, enabled = true) => ({
@@ -97,6 +98,7 @@ test("the existing weekly tick saves one review, bounds retries and rechecks adm
   });
   await save(input);
   const schedule = await updateInboxReviewSchedule(db, "admin", command(0), start);
+  await updateInboxReviewSchedule(db, "following-week", command(0), start);
   await updateInboxReviewSchedule(db, "revoked", command(0), start);
   sql.prepare("UPDATE users SET disabled=1 WHERE id=?").run("revoked");
   assert.equal(schedule.dueAt, "2026-12-06T08:00:00.000Z");
@@ -131,7 +133,7 @@ test("the existing weekly tick saves one review, bounds retries and rechecks adm
   const stopped = await readInboxReviewSchedule(db, "admin");
   assert.equal(stopped.lastState, "sources-unavailable");
   assert.equal(stopped.attempts, 3);
-  assert.equal(stopped.retryAt, null);
+  assert.equal(stopped.retryAt, "2026-12-13T08:00:00.000Z");
   assert.equal(stopped.dueAt, schedule.dueAt);
   assert.deepEqual(await listSavedInboxReviews(db, "admin"), []);
   available = true;
@@ -161,6 +163,10 @@ test("the existing weekly tick saves one review, bounds retries and rechecks adm
   blockSource = false;
   unblockSource();
   await followingRun;
+  const recovered = await listSavedInboxReviews(db, "following-week");
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].scheduledFor, schedule.dueAt);
+  assert.equal((await readInboxReviewSchedule(db, "following-week")).dueAt, "2026-12-20T08:00:00.000Z");
   assert.equal(paused.enabled, 0);
   assert.equal(paused.retryAt, null);
   await runScheduledInboxReviews(db, new Date("2026-12-13T08:00:00Z"), build);

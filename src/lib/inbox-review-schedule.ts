@@ -63,7 +63,7 @@ export async function updateInboxReviewSchedule(
     const row = await statement.first<InboxReviewSchedule>();
     if (row) return row;
   }
-  throw new FeedbackError("The weekly schedule changed or is unavailable. Reopen it and try again.", 409);
+  throw new FeedbackError("The weekly schedule changed or could not be saved. Check the current setting and try again.", 409);
 }
 
 type DueReview = { owner: string; dueAt: string; retryAt: string; revision: number; attempts: number };
@@ -74,8 +74,12 @@ async function recordScheduledReview(db: D1Database, row: DueReview, scheduledTi
   const snapshot = await prepareInboxReview(db, row.owner).catch(() => null);
   const attemptedAt = new Date().toISOString();
   if (!snapshot || snapshot.history.state === "unknown" || snapshot.history.reason) {
-    const attempts = row.attempts + 1;
-    const retryAt = attempts < maximumAttempts ? new Date(scheduledTime.getTime() + retryDelay).toISOString() : null;
+    const attempts = Math.min(row.attempts + 1, maximumAttempts);
+    // Keep the missed slot pending. After the short retries, the same slot
+    // gets another chance on the normal weekly cadence.
+    const retryAt = attempts < maximumAttempts
+      ? new Date(scheduledTime.getTime() + retryDelay).toISOString()
+      : nextWeeklyInboxReview(scheduledTime);
     await db.prepare(`UPDATE composer_inbox_review_schedule
       SET attempts=?,retry_at=?,last_attempt_at=?,last_state='sources-unavailable' WHERE ${stillDue}`)
       .bind(attempts, retryAt, attemptedAt, ...bindings).run();
