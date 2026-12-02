@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BLUESKY_APP_PASSWORD_SETTING,
+  BLUESKY_ERROR_MAX_BYTES,
   BLUESKY_IMAGE_MAX_BYTES,
+  BLUESKY_JSON_MAX_BYTES,
   blueskyPostPermalink,
   BLUESKY_TID_LENGTH,
   blueskyPostRkey,
@@ -103,6 +105,60 @@ test("createSession sends the app password once and returns bounded tokens only"
   );
   assert.equal(fake.list[0].init.method, "POST");
   assert.doesNotMatch(JSON.stringify(result), /abcd-efgh-ijkl-mnop/);
+});
+
+test("session creation stops reading oversized JSON and error responses", async () => {
+  for (const [status, maxBytes, expectedCode] of [
+    [200, BLUESKY_JSON_MAX_BYTES, "unavailable"],
+    [429, BLUESKY_ERROR_MAX_BYTES, "rate_limited"],
+  ]) {
+    let chunksRead = 0;
+    let cancelled = false;
+    const chunk = new TextEncoder().encode("é".repeat(maxBytes / 8));
+    const stream = new ReadableStream({
+      pull(controller) {
+        if (++chunksRead <= 9) controller.enqueue(chunk);
+        else controller.close();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const result = await createBlueskySession(
+      { identifier: handle, password: "fictional-app-password" },
+      { fetch: async () => new Response(stream, { status }) },
+    );
+    assert.equal(result.code, expectedCode);
+    assert.equal(cancelled, true);
+    assert.ok(chunksRead < 9, "stop before reading the whole stream");
+  }
+});
+
+test("session creation cancels a stalled body at the transport timeout", async () => {
+  let finish;
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      finish = () => controller.close();
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const finishTimer = setTimeout(() => {
+    if (!cancelled) finish();
+  }, 250);
+  try {
+    const result = await createBlueskySession(
+      { identifier: handle, password: "fictional-app-password" },
+      { fetch: async () => new Response(stream), timeoutMs: 20 },
+    );
+    assert.equal(result.code, "timeout");
+    assert.equal(result.transport, true);
+    assert.equal(cancelled, true);
+  } finally {
+    clearTimeout(finishTimer);
+  }
 });
 
 test("a rejected session is needs_auth, never a generic failure", async () => {
