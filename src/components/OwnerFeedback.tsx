@@ -420,7 +420,7 @@ function WeeklyReviewSources({ lists, history }: {
 function SavedWeeklyReview({ id, initial, onAcknowledged }: {
   id: string;
   initial?: SavedInboxReview;
-  onAcknowledged: () => void;
+  onAcknowledged: (review: SavedInboxReview) => void;
 }) {
   const [saved, setSaved] = useState(initial);
   const [readError, setReadError] = useState("");
@@ -437,7 +437,7 @@ function SavedWeeklyReview({ id, initial, onAcknowledged }: {
     const review = await write({ action: "acknowledge-weekly-review", review: id });
     if (review) {
       setSaved(review);
-      onAcknowledged();
+      onAcknowledged(review);
     }
   }
   return <>
@@ -501,12 +501,16 @@ function WeeklyReview({ selection }: { selection: string | null }) {
       refreshArchive();
     }
   }
+  function acknowledge(review: SavedInboxReview) {
+    setPrepared((current) => current?.id === review.id ? review : current);
+    refreshArchive();
+  }
   return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>Weekly review</summary>
     {open && <>
       <SavedWeeklyReviews revision={archiveRevision} />
       {reviewId
-        ? <SavedWeeklyReview key={reviewId} id={reviewId} initial={prepared} onAcknowledged={refreshArchive} />
+        ? <SavedWeeklyReview key={reviewId} id={reviewId} initial={prepared} onAcknowledged={acknowledge} />
         : <CurrentWeeklyReview onSave={() => void prepare()} busy={busy} error={error} />}
     </>}
   </details>;
