@@ -142,7 +142,9 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "blueprint-roundtrip",
       "live-demo",
       "obs-01",
+      "personal-model-01",
       "sandbox-save-reopen",
+      "understanding-01",
       "voxel-film-01",
     ],
   );

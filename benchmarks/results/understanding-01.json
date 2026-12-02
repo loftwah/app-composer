@@ -1,0 +1,66 @@
+{
+  "source": "a4663429695ddd0d4333e27c5f3c921aaebdb45f",
+  "generatedAt": "2026-12-02T20:19:08.364Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 5,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 5
+  },
+  "suites": [
+    {
+      "id": "UNDERSTANDING-01",
+      "name": "Project understanding fixture replay",
+      "status": "pass",
+      "durationMs": 952,
+      "checks": [
+        {
+          "id": "owner-direction-and-scope",
+          "name": "native and scoped priorities return the exact serving build and recent pinned delivery",
+          "status": "pass",
+          "detail": "The route and scoped tool read the same serving source and operative direction. A later note leaves the direction intact, and another owner cannot read the first owner's delivery context.",
+          "module": "understanding-01"
+        },
+        {
+          "id": "branch-and-deployment-diverge",
+          "name": "a live revision that differs from the default branch is a mismatch, not a pass",
+          "status": "pass",
+          "detail": "The deployed revision and default branch stay distinct when the two sources disagree.",
+          "module": "understanding-01"
+        },
+        {
+          "id": "exact-receipt-and-stage",
+          "name": "the exact live release receipt excludes unrelated and untrusted issue comments",
+          "status": "pass",
+          "detail": "The exact release receipt rejects indirect or untrusted source claims and distinguishes deployment from live verification.",
+          "module": "understanding-01"
+        },
+        {
+          "id": "unknown-source-preserved",
+          "name": "a GitHub rate limit preserves the owner priorities view with unknown sources",
+          "status": "pass",
+          "detail": "An unavailable GitHub source stays unknown while the owner priorities view remains available.",
+          "module": "understanding-01"
+        },
+        {
+          "id": "inbox-review-preserves-history",
+          "name": "weekly review capture is immutable and acknowledged independently of its threads",
+          "status": "pass",
+          "detail": "An acknowledged weekly review still holds its captured source, thread and revision after later work. A different owner cannot read or acknowledge it.",
+          "module": "understanding-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "UNDERSTANDING-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Record an exact run of this fixture pack before publishing an outcome."
+    }
+  }
+}

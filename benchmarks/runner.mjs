@@ -215,7 +215,9 @@ export async function runSuitePack(pack, options = {}) {
       ),
     );
   }
-  const checks = results.flatMap((result) => result.checks);
+  const checks = results.flatMap((result) =>
+    result.checks.map((check) => ({ ...check, module: result.id })),
+  );
   const status = checks.some((check) => check.status === "fail")
     ? "fail"
     : checks.some((check) => check.status === "blocked")

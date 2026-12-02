@@ -119,6 +119,23 @@ test('the runner runs only the checks a pack names', async () => {
   assert.equal(new Set(result.checks.map((check) => check.id)).size, 6);
 });
 
+test('a named result binds its exact pack, module and check to the declared receipt', async () => {
+  const pack = await findSuiteSpec('FLOW-01');
+  const result = await runSuitePack(pack);
+  const receipt = {
+    source: spec.evidence.source,
+    generatedAt: spec.evidence.recordedAt,
+    pack: { id: spec.id, schema: spec.schema, providerFree: true },
+    suites: [result],
+  };
+  assert.equal(validateBenchmarkSuite(spec, { results: receipt }).summary.evidenceState, 'recorded');
+  assert.equal(validateBenchmarkSuite(spec, {
+    results: { ...receipt, pack: { ...receipt.pack, id: 'OTHER-01' } },
+  }).summary.evidenceState, 'not-run');
+  result.checks[0].module = 'another-module';
+  assert.equal(validateBenchmarkSuite(spec, { results: receipt }).summary.evidenceState, 'not-run');
+});
+
 test('a pack check that the module does not return fails instead of passing', async () => {
   const fake = {
     spec: { schema: 'benchmark-suite/v1' },

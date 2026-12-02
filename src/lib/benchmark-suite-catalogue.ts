@@ -1,17 +1,22 @@
 import { assertBenchmarkSuite } from './benchmark-suite.mjs';
 
-const definitions = import.meta.glob([
+const definitions = import.meta.glob<{ evidence?: { file?: string } }>([
   '../../benchmarks/suites/*.json',
   '../../benchmarks/cloudflare-composition/cf-compose-01.json',
 ], { eager: true, import: 'default' });
+const committedResults = import.meta.glob('../../benchmarks/results/*.json', { eager: true, import: 'default' });
 
-export function benchmarkSuiteCatalogue(results?: unknown) {
+export function benchmarkSuiteCatalogue() {
   return Object.entries(definitions)
     .sort(([left], [right]) => left.localeCompare(right))
-    .map(([path, spec]) => ({
-      file: path.split('/').at(-1) ?? path,
-      inCloudflareDirectory: path.startsWith('../../benchmarks/cloudflare-composition/'),
-      spec,
-      summary: assertBenchmarkSuite(spec, { results }),
-    }));
+    .map(([path, spec]) => {
+      const results = committedResults[`../../${spec?.evidence?.file}`];
+      return {
+        file: path.split('/').at(-1) ?? path,
+        inCloudflareDirectory: path.startsWith('../../benchmarks/cloudflare-composition/'),
+        spec,
+        results,
+        summary: assertBenchmarkSuite(spec, { results }),
+      };
+    });
 }
