@@ -47,6 +47,17 @@ export function opportunityPath(id: string) {
   return '/opportunities/' + id;
 }
 
+// Feed subscriptions follow public region and type choices. A one-off search
+// or visibility setting does not become part of the subscription address.
+export function opportunityFeedScope(input: URLSearchParams) {
+  const scope = new URLSearchParams();
+  const region = input.get('region') ?? '';
+  const category = input.get('category') ?? '';
+  if (Object.hasOwn(regions, region)) scope.set('region', region);
+  if (Object.hasOwn(categories, category)) scope.set('category', category);
+  return scope;
+}
+
 const actionable = new Set(['open', 'ongoing', 'upcoming']);
 export function filterOpportunities(params: URLSearchParams, now: number) {
   const q = (params.get('q') ?? '').trim().slice(0, 120);

@@ -1,20 +1,27 @@
 import type { APIRoute } from 'astro';
-import { opportunities, opportunityPath, opportunityStatus, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunityFeedScope, opportunityPath, opportunityStatus, regions, statuses } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
 const xml = (text: string) => text.replace(/[&<>"']/g, match => entities[match]);
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = ({ url }) => {
   const now = Date.now();
-  const home = publicPageCanonical('/opportunities').href;
-  const items = opportunities().map(item => {
+  const scope = opportunityFeedScope(url.searchParams);
+  const home = publicPageCanonical('/opportunities');
+  home.search = scope.toString();
+  const labels = [regions[scope.get('region') as keyof typeof regions], categories[scope.get('category') as keyof typeof categories]].filter(Boolean);
+  const title = ['Australian AI opportunities', ...labels].join(' · ');
+  scope.set('show', 'all');
+  const records = filterOpportunities(scope, now).matches;
+  records.sort((a, b) => b.updatedOn.localeCompare(a.updatedOn));
+  const items = records.map(item => {
     const url = publicPageCanonical(opportunityPath(item.id)).href;
     const date = new Date(item.updatedOn + 'T00:00:00+11:00').toUTCString();
     const status = statuses[opportunityStatus(item, now)];
     return `<item><title>${xml(item.title)}</title><link>${xml(url)}</link><guid>${xml(url)}</guid><pubDate>${date}</pubDate><description>${xml(`${status} · ${item.location}. ${item.summary}`)}</description></item>`;
   }).join('\n');
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Australian AI opportunities</title><link>${xml(home)}</link><description>Verified opportunities and status changes.</description>${items}</channel></rss>\n`, {
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${xml(title)}</title><link>${xml(home.href)}</link><description>Verified opportunities and status changes.</description>${items}</channel></rss>\n`, {
     headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },
   });
 };
