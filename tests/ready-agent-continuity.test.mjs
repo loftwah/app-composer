@@ -258,7 +258,7 @@ test('the free-first sheet preserves the ready draft through the shared referenc
 });
 
 test('Get Ready asks for a brief same-chat result before any optional report', () => {
-  for (const task of ['setup', 'check', 'resume']) {
+  for (const task of ['setup', 'revise', 'check', 'resume']) {
     const { prompt } = readyTasks[task];
     assert.match(prompt, /Reply in this same chat first/);
     assert.match(prompt, /measured elapsed time and cost/);
@@ -268,6 +268,22 @@ test('Get Ready asks for a brief same-chat result before any optional report', (
     assert.doesNotMatch(prompt, /give me the redacted JSON so I can paste/i);
   }
   assert.doesNotMatch(readyTasks.browser.prompt, /For optional detail, offer the redacted progress report/);
+});
+
+test('an existing-app change uses the same target and ignores first-app address choices', async () => {
+  const { address, picker, button, prompt, copied } = readyHandoffFixture();
+  picker.value = 'revise';
+  address.value = 'https://wrong-first-address.example.test/';
+  await picker.listeners.change();
+  assert.equal(button.disabled, false);
+  await button.listeners.click();
+  assert.equal(copied(), prompt.textContent);
+  assert.match(copied(), /same repository, account, deployment target and current live source/);
+  assert.match(copied(), /keep the check read-only/);
+  assert.match(copied(), /update-owned-reference/);
+  assert.match(copied(), /changed behaviour at the same HTTPS address/);
+  assert.doesNotMatch(copied(), /wrong-first-address|fictional pub roster|genuinely new app/);
+  assert.equal(readyTaskHref('revise', 'codex'), '/ready?task=revise&agent=codex#agent-start');
 });
 
 test('saved progress can be rechecked after any interruption without assuming sign-in', () => {
