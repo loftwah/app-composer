@@ -1,0 +1,32 @@
+[
+  {
+    "id": "doom-edge-cover",
+    "title": "Can a Cloudflare Durable Object run DOOM?",
+    "project": "app-composer",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "App Composer · Freedoom contributors",
+    "kind": "editorial composition",
+    "alt": "Film cover reading “Can it run DOOM?” beside a Freedoom corridor and the game’s HUD from the Cloudflare experiment.",
+    "description": "The published cover for the App Composer film about running the DOOM engine in a Cloudflare Durable Object.",
+    "caption": "DOOM ran inside a Cloudflare Durable Object. My first run streamed 387 identical frames. Pacing the game clock from the host finally let me turn a corner. Film, raw run and reproduction here.",
+    "tags": ["doom-edge", "cloudflare", "app-composer"],
+    "use": "social",
+    "stage": "share poster",
+    "reviewedAt": "2026-12-01",
+    "projectUrl": "https://composer.loftwah.com/doom-edge",
+    "sourceUrl": "https://composer.loftwah.com/campaign/doom-edge/sources.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/doom-edge/doom-og-v3.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/doom-edge/thumbnail.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/doom-edge/doom-og-v3.jpg",
+      "label": "Film cover · 1200 × 630",
+      "width": 1200,
+      "height": 630,
+      "sha256": "27b981f054b3c8865984a2d12fefa18c072e3b8afe9ebb434ce2aa138b8ebc2a",
+      "version": "doom-cover-v3"
+    }
+  }
+]

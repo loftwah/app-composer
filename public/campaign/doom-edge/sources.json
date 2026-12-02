@@ -1,0 +1,11 @@
+{
+  "project": "App Composer",
+  "article": "https://composer.loftwah.com/doom-edge",
+  "original": "https://composer.loftwah.com/doom-edge/doom-og-v3.jpg",
+  "sourceSha256": "27b981f054b3c8865984a2d12fefa18c072e3b8afe9ebb434ce2aa138b8ebc2a",
+  "gameplay": "Freedoom Phase 1 running in a Linux guest inside a Cloudflare Durable Object",
+  "gameDataCredit": "Freedoom contributors",
+  "gameDataLicense": "BSD-3-Clause",
+  "gameDataSource": "https://github.com/freedoom/freedoom/releases/tag/v0.13.0",
+  "reuse": "unconfirmed"
+}

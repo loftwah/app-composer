@@ -10,6 +10,7 @@ import shareResources from "./share-resources-20261120.json" with { type: "json"
 import internetWorkshop from "./internet-workshop-20261122.json" with { type: "json" };
 import spinShare from "./spin-share-20261127.json" with { type: "json" };
 import linkCheckPreview from "./link-check-preview-share.json" with { type: "json" };
+import doomEdgeShare from "./doom-edge-share.json" with { type: "json" };
 import keepTheMap from "./who-keeps-the-map-share.json" with { type: "json" };
 import operationWorldDomination from "./operation-world-domination-share.json" with { type: "json" };
 import {
@@ -41,6 +42,7 @@ const nativeCollections = new Map<string, readonly ComposerShareRecord[]>([
   ["operation-world-domination", operationWorldDomination],
   ["spin", spinShare],
   ["link-check-preview", linkCheckPreview],
+  ["doom-edge", doomEdgeShare],
   ["who-keeps-the-map", keepTheMap],
   ...Object.entries(shareResources),
 ]);
