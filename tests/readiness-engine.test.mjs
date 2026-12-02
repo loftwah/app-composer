@@ -307,6 +307,33 @@ test('an acknowledged upload survives interrupted provider verification and is n
   assert.equal(confirmations, 2);
 });
 
+test('the upload remains protected if the final HTTPS check fails after the adapter finishes', async () => {
+  let uploads = 0;
+  let observed = { ...releaseObservation(), commit: 'c'.repeat(40) };
+  const selected = {
+    ...adapter({ https: () => observed }),
+    deployOwnedReference: async (_input, { recordUpload }) => {
+      uploads++;
+      const evidence = uploadedRelease();
+      await recordUpload(evidence);
+      return evidence;
+    },
+  };
+  const run = (previous, operation) => runReadinessSession(createReadinessSession(context(), previous), selected,
+    () => {}, { operation });
+  const initial = await run(null, 'deploy-owned-reference');
+  assert.equal(initial.operation.state, 'performed');
+  assert.equal(initial.state, 'failed');
+  assert.equal(initial.pendingRelease.verificationRequired, true);
+  observed = releaseObservation();
+  const duplicate = await run(initial, 'deploy-owned-reference');
+  assert.equal(duplicate.operation.state, 'blocked');
+  assert.equal(uploads, 1);
+  const missingConfirmation = await run(duplicate, null);
+  assert.equal(missingConfirmation.state, 'failed');
+  assert.equal(missingConfirmation.verifiedRelease, undefined);
+});
+
 test('later checks retain the last verified release for the same app without reusing it as a current check', async () => {
   const original = context();
   const selected = {
