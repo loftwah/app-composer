@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
   agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, inboxReviewHref, isAgentOutcomeKind, ownerActions,
   type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory,
-  type InboxReviewList, type InboxReviewRecord, type InboxReviewSchedule, type InboxReviewThreads, type SavedInboxReview,
+  type InboxReviewComparison, type InboxReviewList, type InboxReviewRecord, type InboxReviewSchedule, type InboxReviewThreads, type SavedInboxReview,
 } from "../lib/owner-feedback-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
@@ -433,6 +433,47 @@ function WeeklyReviewSources({ lists, history }: {
   </div>;
 }
 
+function WeeklyReviewChanges({ id }: { id: string }) {
+  const [comparison, setComparison] = useState<InboxReviewComparison | null>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const request = new AbortController();
+    const query = new URLSearchParams({ kind: "weekly-comparison", review: id });
+    void call<{ comparison: InboxReviewComparison | null }>(undefined, query, request.signal)
+      .then((result) => { if (!request.signal.aborted) setComparison(result.comparison); })
+      .catch((failure: Error) => { if (!request.signal.aborted) setError(failure.message); });
+    return () => request.abort();
+  }, [id]);
+  if (error) return <p role="alert">{error}</p>;
+  if (comparison === undefined) return <p role="status">Comparing saved reviews…</p>;
+  if (!comparison) return <p>No earlier saved review is available.</p>;
+  const { previous, threads, threadsLimited, receipts, receiptReadIncomplete } = comparison;
+  return <>
+    <p><a href={inboxReviewHref(previous.id)}>Previous review</a>{" · "}
+      <time dateTime={previous.savedAt}>{inboxReviewTime.format(new Date(previous.savedAt))}</time></p>
+    <h4>Thread revisions</h4>
+    {threads.length > 0 ? <ul className="owner-feedback-list">
+      {threads.map((thread) => <li key={thread.id}>
+        <a href={feedbackInbox + "?feedback=" + thread.id}>{thread.title}</a>
+        <p>{thread.project} · Revision {thread.previousRevision} to {thread.revision}</p>
+      </li>)}
+    </ul> : <p>No revision changes were recorded for threads visible in both reviews.</p>}
+    {threadsLimited && <p>The saved thread samples are incomplete.</p>}
+    <h4>Release evidence from the saved sample</h4>
+    <p>Each review samples up to five receipts from a seven-day GitHub lookup.</p>
+    {receipts === null ? <p>Release evidence was unavailable when this review was saved.</p> :
+      receipts.length > 0 ? <ul className="owner-feedback-list">
+        {receipts.map(({ receipt, kind }) => <li key={receipt.revision}>
+          <a href={receipt.url}>{receipt.title}</a>
+          <p>{kind === "verification-confirmed" ? "Live behaviour check newly recorded" :
+            receipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}</p>
+          {receipt.verificationScope && <p>{receipt.verificationScope}</p>}
+        </li>)}
+      </ul> : <p>No release changes could be confirmed in the saved sample.</p>}
+    {receiptReadIncomplete && <p>A saved GitHub read was incomplete or unavailable.</p>}
+  </>;
+}
+
 function SavedWeeklyReview({ id, record, onAcknowledge, busy, error }: {
   id: string;
   record?: SavedInboxReview;
@@ -442,6 +483,7 @@ function SavedWeeklyReview({ id, record, onAcknowledge, busy, error }: {
 }) {
   const [loaded, setLoaded] = useState<SavedInboxReview>();
   const [readError, setReadError] = useState("");
+  const [showChanges, setShowChanges] = useState(false);
   const saved = record ?? loaded;
   useEffect(() => {
     if (record) return;
@@ -464,6 +506,10 @@ function SavedWeeklyReview({ id, record, onAcknowledge, busy, error }: {
           : <button type="button" disabled={busy} onClick={onAcknowledge}>{busy ? "Saving…" : "Acknowledge review"}</button>}
         {error && <p role="alert">{error}</p>}
       </div>
+      <details onToggle={(event) => setShowChanges(event.currentTarget.open)}>
+        <summary>Changes since the previous review</summary>
+        {showChanges && <WeeklyReviewChanges id={saved.id} />}
+      </details>
       <WeeklyReviewSources lists={saved.snapshot} history={saved.snapshot.history} />
     </> : readError ? <p role="alert">{readError}</p> : <p role="status">Reading saved review…</p>}
   </>;

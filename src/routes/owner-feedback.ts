@@ -8,7 +8,7 @@ import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
 import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
 import { readComposerReceiptHistory, readProjectFeedbackIdentity } from "../lib/command-centre.ts";
-import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../lib/inbox-weekly-review.ts";
+import { acknowledgeInboxReview, compareSavedInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../lib/inbox-weekly-review.ts";
 import { readInboxReviewSchedule, updateInboxReviewSchedule } from "../lib/inbox-review-schedule.ts";
 import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
@@ -28,7 +28,7 @@ const readInput = z.strictObject({
   review: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-schedule"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -104,17 +104,21 @@ const route: APIRoute = async ({ locals, request, url }) => {
   try {
     if (request.method === "GET") {
       const { thread, target, query, kind, review: reviewId } = readInput.parse(Object.fromEntries(url.searchParams));
-      if (reviewId && kind !== "weekly-saved")
+      if (reviewId && kind !== "weekly-saved" && kind !== "weekly-comparison")
         return json({ error: "Open that record in the saved weekly reviews." }, 400);
       if (kind === "weekly-schedule") {
         if (thread || target || query) return json({ error: "Open the weekly schedule without a thread or search filter." }, 400);
         return json({ available: schedulesAvailable, schedule: schedulesAvailable ? await readInboxReviewSchedule(db, owner.id) : null });
       }
-      if (kind === "weekly-saved") {
+      if (kind === "weekly-saved" || kind === "weekly-comparison") {
         if (thread || target || query) return json({ error: "Open the weekly review without a thread or search filter." }, 400);
+        if (kind === "weekly-comparison" && !reviewId) return json({ error: "Choose a saved review to compare." }, 400);
         if (!reviewId) return json({ reviews: await listSavedInboxReviews(db, owner.id) });
         const review = await readSavedInboxReview(db, owner.id, reviewId);
-        return review ? json({ review }) : json({ error: "That weekly review is unavailable." }, 404);
+        if (!review) return json({ error: "That weekly review is unavailable." }, 404);
+        return kind === "weekly-comparison"
+          ? json({ comparison: await compareSavedInboxReview(db, owner.id, review) })
+          : json({ review });
       }
       if (kind === "agent-outcomes") {
         const decision = feedbackTarget.parse(JSON.parse(target ?? "null"));
