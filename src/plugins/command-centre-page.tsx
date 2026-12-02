@@ -25,6 +25,7 @@ import {
   composerProjectRepository,
   priorityCandidates,
   priorityDecisionId,
+  priorityReceiptTiming,
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
@@ -1716,6 +1717,8 @@ function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receipt
           The latest related receipt in this history is{" "}
           <a href={receipt.url}>{receipt.title}</a>
           {" · "}{receipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+          {" · "}{priorityReceiptTiming(receipt.createdAt, data?.directionSavedAt ?? null)}
+          {" · "}<time dateTime={receipt.createdAt}>{stamp(receipt.createdAt)}</time>
         </p>
       )}
       <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
