@@ -461,6 +461,9 @@ test("detects missing MCP consent and a missed observation with no new counters"
   const drift = await refresh(["--dry-run", "--check-experiment"], missed);
   assert.equal(drift.status, "refresh-available");
   assert.equal(drift.sources.at(-1).status, "changed");
+  assert.deepEqual(drift.sources.at(-1).assessmentEvidence, {
+    observationsChanged: false, windowChanged: true, savedWindowHours: 72, currentWindowHours: null,
+  });
   assert.ok(!missed.calls.includes("model"));
 });
 

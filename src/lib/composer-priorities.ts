@@ -3,7 +3,8 @@ import comparison from "../data/composer-priority-evaluation.json";
 import {
   blueskyObservationSchedule,
   blueskyObservationSchema,
-  nextBlueskyObservationWindow,
+  blueskyObservationEvidence,
+  compareBlueskyObservationEvidence,
   type BlueskyObservation,
 } from "./bluesky-observation-contract.ts";
 import {
@@ -149,6 +150,7 @@ async function readFilmExperiment(db: D1Database, owner: string, now: string) {
     calendarUrl: shareItemHref(delivery.workspaceId, delivery.itemId),
     approvalRevision,
     windows,
+    assessmentEvidence: compareBlueskyObservationEvidence(comparison.experiment, await blueskyObservationEvidence(windows)),
   };
 }
 
@@ -207,34 +209,11 @@ export async function readComposerPriorities(
   const assessment = comparison.assessments.find(
     (entry) => entry.id === blueskyExperimentId,
   );
-  const observations = experiment?.windows
-    .filter((window) => window.observedAt)
-    .map(({ hours, observedAt, likes, replies, reposts, quotes }) => [
-      hours,
-      observedAt,
-      likes,
-      replies,
-      reposts,
-      quotes,
-    ]);
-  const digest =
-    observations &&
-    (await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(JSON.stringify(observations)),
-    ));
-  const sameExperiment =
-    digest &&
-    experiment &&
-    nextBlueskyObservationWindow(experiment.windows) ===
-      comparison.experiment.upcomingWindowHours &&
-    Array.from(new Uint8Array(digest), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join("") === comparison.experiment.observationHash;
+  const evidence = experiment?.assessmentEvidence;
   const experimentState = experiment ? "published" : "unknown";
   const experimentAssessmentSource = assessmentSourceStatus(
     experimentState,
-    assessment ? Boolean(sameExperiment) : null,
+    assessment ? Boolean(evidence && !evidence.windowChanged && !evidence.observationsChanged) : null,
   );
   const candidates = [
     ...items,
