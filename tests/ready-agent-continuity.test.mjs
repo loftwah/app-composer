@@ -120,6 +120,7 @@ function readyHandoffFixture(shareText = () => {}) {
   const message = field();
   const recheck = field({ dataset: { readyRecheckTask: 'resume' } });
   const concept = field({ value: 'A fictional pub roster' });
+  const phoneCheck = field();
   const progressActions = field({ hidden: true });
   const initTab = field({ hidden: true });
   const initLink = field({ querySelector: () => initTab });
@@ -141,7 +142,7 @@ function readyHandoffFixture(shareText = () => {}) {
   const container = {
     dataset: { useSetupPreferences: 'true' },
     querySelector: (key) => selector[key] ?? null,
-    closest: () => null,
+    closest: () => ({ querySelector: (key) => key === '[data-ready-phone-task-link]' ? phoneCheck : null }),
   };
   let copied;
   runInNewContext(script, {
@@ -162,7 +163,7 @@ function readyHandoffFixture(shareText = () => {}) {
     },
     window,
   });
-  return { address, picker, button, download, share, prompt, message, recheck, concept, progressActions, initTab, initLink, window, copied: () => copied };
+  return { address, picker, button, download, share, prompt, message, recheck, concept, phoneCheck, progressActions, initTab, initLink, window, copied: () => copied };
 }
 
 test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
@@ -326,4 +327,21 @@ test('all Get Ready links to Init share the state-preserving behavior', () => {
     assert.match(link, /data-ready-open-init(?:\s|>)/);
     assert.match(link, /data-ready-init-tab hidden/);
   }
+});
+
+test('the phone workspace link chooses a read-only check in place', () => {
+  const { concept, picker, phoneCheck, prompt } = readyHandoffFixture();
+  assert.equal(phoneCheck.href, '/ready?task=check&agent=codex#agent-start');
+  phoneCheck.listeners.click({ button: 0, ctrlKey: true, preventDefault: assert.fail });
+  assert.equal(picker.value, 'setup');
+  let handled = false;
+  phoneCheck.listeners.click({ button: 0, preventDefault() { handled = true; } });
+  assert.equal(handled, true);
+  assert.equal(picker.value, 'check');
+  assert.equal(concept.value, 'A fictional pub roster');
+  assert.match(prompt.textContent, /verify whether this session can read the selected workspace/);
+  assert.match(prompt.textContent, /whether work can continue after I leave the chat/);
+  assert.match(prompt.textContent, /say that persistence is unknown/);
+  assert.match(prompt.textContent, /Do not install tools, create repositories, change origins or DNS, or deploy/);
+  assert.doesNotMatch(prompt.textContent, /A fictional pub roster/);
 });

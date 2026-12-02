@@ -122,7 +122,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const copyLabel=container.querySelector<HTMLElement>('[data-ready-copy-label]')!;
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
- const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
+ const agentStart=container.closest('#agent-start');
+ const browserTaskAnchor=agentStart?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
+ const phoneTaskAnchor=agentStart?.querySelector<HTMLAnchorElement>('[data-ready-phone-task-link]');
  const recheckTaskAnchor=conceptInput ? document.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]') : null;
  const setupGuides=conceptInput ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-setup-guide]') : [];
  const hasIdea=()=>Boolean(conceptInput?.value.trim());
@@ -177,6 +179,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   browserCheckAnchor.rel=practiceInNewTab?'noopener':'';
   browserCheckAnchor.textContent=practiceInNewTab?'Open the practice page in a new tab':'Open the practice page';
   if(browserTaskAnchor)browserTaskAnchor.href=readyTaskHref('browser',agentId);
+  if(phoneTaskAnchor)phoneTaskAnchor.href=readyTaskHref('check',agentId);
   if(agentSelector) {
    for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-ready-agent-link]')){
     const url=new URL(link.href);
@@ -285,6 +288,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  browserTaskAnchor?.addEventListener('click',event=>{
   if(hasIdea())openLocalTask(event,'browser');
  });
+ phoneTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'check'));
  recheckTaskAnchor?.addEventListener('click',event=>{
   openLocalTask(event,recheckTaskAnchor.dataset.readyRecheckTask==='resume'?'resume':'check');
  });

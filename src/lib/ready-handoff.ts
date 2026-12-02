@@ -75,7 +75,13 @@ export const readyTasks = {
  check: {
   label: 'Check what is ready',
   help: 'A read-only check. Find missing tools or access without installing, creating repositories or deploying.',
-  prompt: 'Check my environment without changing it. '+source+' Run the read-only doctor against this actual workspace, using only my explicitly selected account and existing deployment target if available. Do not install tools, create repositories, change origins or DNS, or deploy. Do not select another person’s account or domain. Separate missing tools, human sign-in, denied access, provider interruptions and unsupported cases. Continue independent checks and report their actual results; saving the private receipt is allowed. Explain the next safe step without executing it.' + chatResult,
+  prompt: [
+   'Check my environment without changing it.',
+   source,
+   'If I’m using a phone, tell me where the work would run. Use the tools already available to verify whether this session can read the selected workspace and whether it has a connection to an explicitly confirmed existing deployment target. Report separately whether work can continue after I leave the chat or switch away. Use observed evidence or say that persistence is unknown. If this session is chat-only, name the missing capability and ask me to select an existing authorised workspace.',
+   'Run the read-only doctor against this actual workspace when reachable, using only my explicitly selected account and existing deployment target if available. Do not install tools, create repositories, change origins or DNS, or deploy. Do not select another person’s account or domain.',
+   'Separate missing tools, human sign-in, denied access, provider interruptions and unsupported cases. Continue independent checks and report their actual results. Saving the private receipt is allowed. Explain the next safe step without executing it.',
+  ].join('\n\n') + chatResult,
  },
  resume: {
   label: 'Recheck saved progress',
