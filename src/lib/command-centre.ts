@@ -740,8 +740,8 @@ function composerReleaseReceipt(rows: unknown, revision: string) {
     const { id, body } = parsed.data;
     const [heading, ...lines] = body.trimStart().split(/\r?\n/, 10);
     if (!/^### (?:PRODUCTION_VERIFIED\b|MERGED_TO_MAIN · deployed\b)/.test(heading)) continue;
-    const claim = lines.find((line) => line.startsWith("- "))
-      ?.match(/\bProduction serves \[[^\]\r\n]{1,100}\]\((https:\/\/github\.com\/loftwah\/app-composer\/commit\/[a-f0-9]{40})\)/)?.[1];
+    const claim = lines.find((line) => line.trim())
+      ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\((https:\/\/github\.com\/loftwah\/app-composer\/commit\/[a-f0-9]{40})\)/)?.[1];
     if (claim === exactCommit && id > receiptId) receiptId = id;
   }
   return receiptId ? `${base}/issues/11#issuecomment-${receiptId}` : undefined;

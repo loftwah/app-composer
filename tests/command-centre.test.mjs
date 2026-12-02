@@ -1307,6 +1307,8 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
     { ...receipt, id: 7353040895, body: receipt.body.replace("MERGED_TO_MAIN · deployed", "DOCS_TOOLING_DONE") },
     { ...receipt, id: 7353040896, body: receipt.body.replace("Production serves", "Earlier production served") },
     { ...receipt, id: 7353040897, body: receipt.body.replace(headSha("a"), headSha("b")) },
+    { ...receipt, id: 7353040898, body: receipt.body.replace("- Production serves", "- Earlier report quoted Production serves") },
+    { ...receipt, id: 7353040899, body: receipt.body.replace("- Production serves", "```md\n- Production serves") },
   ];
   responses[path] = (url) => {
     assert.equal(url.searchParams.get("per_page"), "10");
