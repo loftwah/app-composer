@@ -382,6 +382,31 @@ function LiveIdentityStat({
   );
 }
 
+function DeployedChange({
+  repository,
+  identity,
+}: {
+  repository: string;
+  identity: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>;
+}) {
+  return (
+    <>
+      {identity.mergedPullRequest && (
+        <p>Released change <a href={identity.mergedPullRequest.url}>{identity.mergedPullRequest.title}</a>.</p>
+      )}
+      {identity.mergedPullRequest === null && (
+        <p>GitHub did not confirm an exact merged pull request for this revision.</p>
+      )}
+      <div className="cc-work-links">
+        <a href={`https://github.com/${repository}/commit/${identity.revision}`}>View the deployed source</a>
+        {repository === composerProjectRepository && (
+          <a href="https://github.com/loftwah/app-composer/issues/11">Read the release receipts</a>
+        )}
+      </div>
+    </>
+  );
+}
+
 function LiveIdentitySection({
   repo,
   checkedAt,
@@ -421,10 +446,10 @@ function LiveIdentitySection({
                   }.`
                 : "The default-branch commit is unknown, so whether this matches is not claimed."}
           </p>
+          <DeployedChange repository={repo.repository} identity={section} />
           <p className="cc-hint">
-            Deployment evidence from the published build identity. It is not read
-            from an issue or a pull request, and it is not a check that a
-            particular closure shipped.
+            Deployment evidence from the published build identity. Verify the
+            affected behaviour separately.
           </p>
         </div>
       ) : section.state === "not-configured" ? (
@@ -1608,15 +1633,7 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
             {live.matchesDefaultBranch === false && " The default branch is at a different revision."}
             {live.matchesDefaultBranch === null && " The default branch could not be compared."}
           </p>
-          {live.mergedPullRequest ? (
-            <p>Released change <a href={live.mergedPullRequest.url}>{live.mergedPullRequest.title}</a>.</p>
-          ) : (
-            <p>GitHub did not confirm an exact merged pull request for this revision.</p>
-          )}
-          <div className="cc-work-links">
-            <a href={`https://github.com/${repo.repository}/commit/${live.revision}`}>View the deployed source</a>
-            <a href="https://github.com/loftwah/app-composer/issues/11">Read the release receipts</a>
-          </div>
+          <DeployedChange repository={repo.repository} identity={live} />
         </>
       ) : <p>{live.reason}</p>}
 

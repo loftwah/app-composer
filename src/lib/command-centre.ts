@@ -14,9 +14,9 @@
 // counts. Review and check state costs three reads per pull request, so it is
 // read for the two most recently updated pull requests only. An opt-in live
 // identity read hits the repository's own public build.json, which is not
-// GitHub and does not spend the GitHub quota. For Composer only, one final page
-// looks for the exact pull request that introduced the live revision. A direct
-// pull read can confirm a fresh default-branch merge before associations appear.
+// GitHub and does not spend the GitHub quota. A confirmed live identity adds
+// one page for its exact merged pull request. A direct pull read can confirm a
+// fresh default-branch merge before associations appear.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -67,7 +67,7 @@ import {
   type GithubPull,
   type GithubRepository,
 } from "./command-centre-contract.ts";
-import { composerProjectRepository, priorityCandidates } from "./composer-priority-decision.ts";
+import { priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 import { normalizePrioritySourceQuery } from "./priority-source-query.ts";
 
@@ -1128,7 +1128,7 @@ async function readRepository(
     commit.state === "ok" ? (commit.latest?.sha ?? null) : null,
     now,
   );
-  if (liveIdentity.state === "ok" && metadata.ok && repository === composerProjectRepository) {
+  if (liveIdentity.state === "ok" && metadata.ok) {
     const revision = liveIdentity.revision;
     const associated = await read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`);
     const parsed = parseGithub(githubCommitPullList, associated);
