@@ -108,3 +108,6 @@ const reconnect = await sampleStream(8_000, initial.lastSequence);
 console.log(JSON.stringify({
   startedAt, node: process.version, post, stream: { endpoint: streamEndpoint, collection: streamCollection, initial, reconnect },
 }, null, 2));
+const normalStoppages = new Set(['time_limit', 'frame_count_limit']);
+if ([initial, reconnect].some(sample => !sample.opened || !normalStoppages.has(sample.reason)))
+  process.exitCode = 1;
