@@ -39,7 +39,7 @@ if (command === 'plan') {
   assert.ok(published.ok);
   assert.equal(sha(await published.text()), sha(fixtureText), 'Public fixture differs from the registration');
   const cli = process.env.OPENCODE_CLI;
-  if (!cli) throw Error('Set OPENCODE_CLI to the reviewed signed-in OpenCode Go binary.');
+  if (!cli) throw Error('Set OPENCODE_CLI to the reviewed signed-in OpenCode binary.');
   assert.equal(sha(await readFile(cli)), cliHash);
   const version = execFileSync(cli, ['--version'], { encoding: 'utf8' }).trim();
   assert.equal(version, 'opencode v2.3.2');
