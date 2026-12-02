@@ -18,12 +18,13 @@ if (matches.length !== 1) {
 
 const generator = await import(new URL(matches[0], directory).href);
 
-// The bundler also minifies export names, so accept the readable name when it
-// survives and otherwise the single minified alias that carries it.
-const resolved = generator.generateFieldSchema ?? generator.n;
-
-if (typeof resolved !== 'function') {
-  throw new Error(`${matches[0]} does not export a field-schema generator`);
+// The bundler can swap export aliases between releases, but keeps the
+// function’s declared name in the published module.
+const fieldGenerators = Object.values(generator).filter(
+  (value) => typeof value === 'function' && value.name === 'generateFieldSchema',
+);
+if (fieldGenerators.length !== 1) {
+  throw new Error(`${matches[0]} must export exactly one generateFieldSchema function`);
 }
 
-export const nativeFieldSchema = resolved;
+export const [nativeFieldSchema] = fieldGenerators;

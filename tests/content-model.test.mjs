@@ -8,7 +8,7 @@ const sample=()=>structuredClone(starterModel);
 test('portable field structure validates against the actual installed EmDash seed implementation',()=>{
  const model=validateContentModel(sample()),seed=emdashSeed(model),check=validateSeed(seed);assert.equal(check.valid,true,JSON.stringify(check));assert.equal(seed.collections[0].routable,false);assert.deepEqual(seed.collections[0].supports,['drafts','revisions']);assert.equal(seed.collections[0].fields.find(field=>field.slug==='materials').validation.subFields.length,2);assert.doesNotMatch(JSON.stringify(seed),/when|group|token|secret/);assert.match(contentModelHandoff(model),/Native EmDash admin is not claimed to hide conditional fields/);
 });
-test('underscore collection identifiers pass the actual installed EmDash 1.5 seed validator',()=>{
+test('underscore collection identifiers pass the installed EmDash seed validator',()=>{
  const model=sample();model.collection='community_workshops';const clean=validateContentModel(model);assert.equal(clean.collection,'community_workshops');assert.deepEqual(validateContentModel(clean),clean);
  const seed=emdashSeed(clean);assert.equal(seed.collections[0].slug,'community_workshops');const check=validateSeed(seed);assert.equal(check.valid,true,JSON.stringify(check));assert.match(contentModelHandoff(clean),/community_workshops/);assert.match(contentProjectHandoff(clean),/community_workshops/);
 });
