@@ -33,6 +33,7 @@ import {
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
+import OwnerFeedback from "../components/OwnerFeedback";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";
@@ -1725,7 +1726,7 @@ function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receipt
         </p>
       )}
       {receipt?.verificationScope && <p className="cc-meta">{receipt.verificationScope}</p>}
-      <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
+      <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to review or change the selected priority.</p>
     </div>
   );
 }
@@ -1793,7 +1794,7 @@ function ComposerUnderstandingNotes({ history }: { history: CommandCentreRepo["r
   );
 }
 
-function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
+function ProjectUnderstanding({ repo, canFileFeedback }: { repo: CommandCentreRepo; canFileFeedback?: boolean }) {
   const live = repo.liveIdentity;
   const studio = repo.repository === mediaStudioProjectRepository;
   return (
@@ -1814,6 +1815,13 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
             {live.matchesDefaultBranch === null && " The default branch could not be compared."}
           </p>
           <DeployedChange repository={repo.repository} identity={live} />
+          {canFileFeedback && (
+            <OwnerFeedback
+              key={live.revision}
+              target={{ type: "project", id: studio ? mediaStudioProjectRepository : composerProjectRepository, revision: live.revision }}
+              label="Correct or request evidence"
+            />
+          )}
         </>
       ) : <p>{live.reason}</p>}
 
@@ -1896,7 +1904,7 @@ export function CommandCentreBoard({
         aria-labelledby={`cc-tab-${view}`}
         tabIndex={0}
       >
-        {view === "understanding" && <ProjectUnderstanding repo={repo} />}
+        {view === "understanding" && <ProjectUnderstanding repo={repo} canFileFeedback={report.canFileProjectFeedback} />}
         {view === "pulse" && <PulseLens report={report} />}
         {view === "plan" && <PlanLens report={report} />}
         {view === "delivery" && <DeliveryLens report={report} />}

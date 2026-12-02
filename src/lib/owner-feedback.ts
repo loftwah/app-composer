@@ -56,7 +56,8 @@ export async function readThread(
   const filter = scope === "owner" ? "" : `AND EXISTS (
     SELECT 1 FROM composer_owner_feedback first WHERE first.owner_id=event.owner_id
       AND first.thread_id=event.thread_id AND first.revision=1 AND first.kind<>'research'
-      ${scope === "decision" ? "AND json_extract(first.context,'$.target.type')='decision'" : ""})`;
+      ${scope === "decision" ? "AND json_extract(first.context,'$.target.type')='decision'" :
+        "AND COALESCE(json_extract(first.context,'$.target.type'),'')<>'project'"})`;
   const { results } = await db.prepare(`SELECT ${fields} FROM composer_owner_feedback event
     WHERE owner_id=? AND thread_id=? ${filter} ORDER BY revision`)
     .bind(owner, id).all<Row>();
@@ -112,7 +113,7 @@ function inboxRowsStatement(
       ))
       AND CASE ?
         WHEN 'research' THEN first.kind='research'
-        WHEN 'feedback' THEN first.kind<>'research'
+        WHEN 'feedback' THEN first.kind<>'research' AND COALESCE(json_extract(first.context,'$.target.type'),'')<>'project'
         WHEN 'incidents' THEN ${openIncident}
         WHEN 'incident-follow-up' THEN ${openIncident} AND NOT COALESCE(needsReview,0)
         WHEN 'review' THEN needsReview

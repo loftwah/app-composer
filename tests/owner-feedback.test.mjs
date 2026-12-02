@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { DatabaseSync } from "node:sqlite";
 import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/lib/owner-feedback-contract.ts";
 import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
@@ -78,6 +79,66 @@ test("exact source and owner text survive retries and a scoped, searchable read"
   assert.equal((await listThreads(db, "admin", "film:keep-a-copy", "keep the sound")).length, 1);
   assert.equal(await readThread(db, "other-admin", first.id), null);
   await assert.rejects(save(update("reply", 2, "wrong owner"), "other-admin"), { status: 404 });
+});
+
+test("project evidence requests save the observed project and revision to the private Inbox", async (t) => {
+  const { db, input } = fixture(t);
+  const fixtureRuntime = "data:text/javascript,export const env={};";
+  const hooks = registerHooks({
+    resolve(specifier, context, next) {
+      if (specifier === "cloudflare:workers") return { url: fixtureRuntime, shortCircuit: true };
+      if (specifier === "../lib/share-catalogue-asset.ts" || specifier === "./share-catalogue-asset.ts") {
+        return {
+          url: "data:text/javascript,export const publicShareArtwork=()=>({status:404});export const artworkRevision=()=>'';export const sha256Bytes=()=>'';",
+          shortCircuit: true,
+        };
+      }
+      return next(specifier, specifier.endsWith(".json") ? { ...context, importAttributes: { type: "json" } } : context);
+    },
+    load(url, context, next) {
+      return next(url, url.endsWith(".json") ? { ...context, importAttributes: { type: "json" } } : context);
+    },
+  });
+  const { env } = await import(fixtureRuntime);
+  env.DB = db;
+  const { POST } = await import("../src/routes/owner-feedback.ts").finally(() => hooks.deregister());
+  const source = "a".repeat(40);
+  let live = source;
+  const fetcher = t.mock.method(globalThis, "fetch", async (url, { redirect }) => {
+    assert.equal(url, "https://composer-media-studio.loftwah.workers.dev/build.json");
+    assert.equal(redirect, "manual");
+    return Response.json({ commit: live });
+  });
+  const project = { type: "project", id: "loftwah/composer-media-studio", revision: source };
+  const payload = { ...input, target: project, incident: false, kind: "question", note: "Please verify the Studio consent path." };
+  const endpoint = new URL("https://composer.loftwah.com/_emdash/api/owner-feedback");
+  const post = (body, role = 50, headers = {}) => POST({
+    request: new Request(endpoint, { method: "POST", headers: {
+      Origin: endpoint.origin, "Content-Type": "application/json", ...headers,
+    }, body: JSON.stringify(body) }),
+    url: endpoint,
+    locals: { user: { id: "admin", role } },
+  });
+
+  assert.equal((await post(payload, 30)).status, 403);
+  assert.equal((await post(payload, 50, { Authorization: "Bearer fixture-token" })).status, 403);
+  assert.equal((await post({ ...payload, target: { ...project, id: "other/project" } })).status, 400);
+  assert.equal(fetcher.mock.callCount(), 0);
+  const first = await post(payload);
+  assert.equal(first.status, 200);
+  const { thread } = await first.json();
+  assert.deepEqual(thread.context.target, project);
+  assert.equal(thread.context.project, "Composer Media Studio");
+  assert.equal(thread.context.url, "https://github.com/loftwah/composer-media-studio/commit/" + source);
+  assert.equal((await readThread(db, "admin", thread.id)).events[0].note, payload.note);
+  assert.equal(await readThread(db, "other-admin", thread.id), null);
+  assert.equal(await readThread(db, "admin", thread.id, "feedback"), null);
+  assert.deepEqual(await listThreads(db, "admin", "project:" + project.id, "", "feedback"), []);
+  assert.equal((await listThreads(db, "admin", "project:" + project.id)).length, 1);
+  live = "b".repeat(40);
+  assert.equal((await (await post(payload)).json()).thread.events.length, 1);
+  assert.equal((await post({ ...payload, requestId: crypto.randomUUID() })).status, 409);
+  assert.equal(fetcher.mock.callCount(), 2);
 });
 
 test("the weekly schedule keeps Sunday 7 pm Melbourne over both DST changes", () => {

@@ -1180,6 +1180,9 @@ test("project switching keeps each repository's own read and cache", async (t) =
   assert.match(studioUnderstanding, /A live behaviour check is unconfirmed here/);
   assert.ok(studioUnderstanding.includes(`href="${studioNoteUrl}"`));
   assert.doesNotMatch(studioUnderstanding, /Current focus decision|Open the focus decision/);
+  assert.doesNotMatch(studioUnderstanding, /Correct or request evidence/);
+  assert.match(renderBoard(board, { ...studio, canFileProjectFeedback: true }, "understanding"), /Correct or request evidence/);
+  assert.match(renderBoard(board, { ...composer, canFileProjectFeedback: true }, "understanding"), /Correct or request evidence/);
   assert.ok(renderBoard(board, composer, "understanding").includes("repo=loftwah%2Fcomposer-media-studio&amp;view=understanding"));
   assert.ok(
     fixture.calls.some((call) =>
@@ -2066,6 +2069,7 @@ test("the route reads a real allowlisted selection and never returns the token",
     "the route must return a plain report for EmDash to wrap as data",
   );
   commandCentreReport.parse(body);
+  assert.equal(body.canFileProjectFeedback, true);
   assert.equal(body.selected, "loftwah/liferaft");
   assert.equal(body.repo.issues.count.value, 6);
   assert.equal(body.repo.forecast.state, "ok");

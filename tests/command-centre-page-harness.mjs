@@ -21,23 +21,25 @@ export async function loadCommandCentrePage(t) {
   mkdirSync(join(root, ".private"), { recursive: true });
   const directory = mkdtempSync(join(root, ".private/command-centre-ui-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const source = readFileSync(
-    join(root, "src/plugins/command-centre-page.tsx"),
-    "utf8",
-  )
-    .replace('import "./command-centre-page.css";', "")
-    .replace(/from "\.\.\/lib\/([a-z-]+)"/g, (_, module) =>
-      `from ${JSON.stringify(pathToFileURL(join(root, `src/lib/${module}.ts`)).href)}`,
-    );
-  const compiled = ts.transpileModule(source, {
-    compilerOptions: {
-      jsx: ts.JsxEmit.ReactJSX,
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ES2022,
-    },
-  });
+  const compile = (sourcePath, output) => {
+    const source = readFileSync(join(root, sourcePath), "utf8")
+      .replace(/^import "\.\/[^"]+\.css";$/gm, "")
+      .replace('from "../components/OwnerFeedback"', 'from "./feedback.mjs"')
+      .replace(/from "\.\.\/lib\/([a-z-]+)(?:\.ts)?"/g, (_, module) =>
+        `from ${JSON.stringify(pathToFileURL(join(root, `src/lib/${module}.ts`)).href)}`,
+      );
+    const compiled = ts.transpileModule(source, {
+      compilerOptions: {
+        jsx: ts.JsxEmit.ReactJSX,
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022,
+      },
+    });
+    writeFileSync(output, compiled.outputText);
+  };
   const target = join(directory, "page.mjs");
-  writeFileSync(target, compiled.outputText);
+  compile("src/components/OwnerFeedback.tsx", join(directory, "feedback.mjs"));
+  compile("src/plugins/command-centre-page.tsx", target);
   return import(pathToFileURL(target).href);
 }
 

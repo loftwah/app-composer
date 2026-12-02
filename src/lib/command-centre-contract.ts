@@ -576,6 +576,7 @@ export const commandCentreReport = z
       })
       .strict(),
     repo: commandCentreRepo,
+    canFileProjectFeedback: z.boolean().optional(),
     limits: z.array(z.string().min(1).max(240)).max(8),
   })
   .strict();

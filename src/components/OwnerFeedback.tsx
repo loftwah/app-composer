@@ -30,6 +30,7 @@ function ThreadList({ threads }: { threads: FeedbackThread[] }) {
       <a href={feedbackInbox + "?feedback=" + thread.id}>{thread.context.title}</a>
       <span>{thread.context.target.type === "research" ? "Research finding" :
         thread.state === "closed" ? "Satisfied" : thread.next === "owner" ? "Ready for your review" : "Open"}</span>
+      {thread.context.target.type === "project" && <span><code>{thread.context.target.revision.slice(0, 12)}</code></span>}
       <p>{thread.events[0].note}</p>
     </li>
   ))}</ul>;
@@ -111,7 +112,7 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(autoOpen);
   const [note, setNote] = useState("");
-  const [kind, setKind] = useState<keyof typeof feedbackKinds>("improvement");
+  const [kind, setKind] = useState<keyof typeof feedbackKinds>(target.type === "project" ? "question" : "improvement");
   const [incident, setIncident] = useState(false);
   const [annotation, setAnnotation] = useState("");
   const [startMs, setStartMs] = useState(0);
@@ -186,7 +187,7 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
       </div>
       <p className="owner-feedback-context">{target.type === "page" ? target.path : target.id} · <code>{target.revision.slice(0, 12)}</code></p>
       <form onSubmit={(event) => void submit(event)}>
-        <label>What would you like to keep or change?
+        <label>{target.type === "project" ? "What should we correct or verify?" : "What would you like to keep or change?"}
           <textarea rows={3} name="note" required maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} />
         </label>
         {target.type === "film" && <fieldset>
@@ -213,7 +214,8 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
         <label className="owner-feedback-check">
           <input type="checkbox" checked={incident} onChange={(event) => setIncident(event.target.checked)} /> Raise an incident
         </label>
-        <button type="submit" disabled={busy || !note.trim()}>{busy ? "Saving…" : "Save feedback"}</button>
+        <button type="submit" disabled={busy || !note.trim()}>{busy ? "Saving…" :
+          target.type === "project" ? "Save to Inbox" : "Save feedback"}</button>
         {error && <p role="alert">{error}</p>}
         {saved && <p role="status">Saved. <a href={feedbackInbox + "?feedback=" + saved}>Open your thread</a></p>}
       </form>
@@ -293,8 +295,9 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
       </li>}
     </ul> : <>
       <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? "Satisfied" :
-        next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") : "Agent to follow up"}</strong></p>
-      <p><a href={context.url}>Open original target</a> · <code>{target.revision.slice(0, 12)}</code>
+        next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") :
+          target.type === "project" ? "Evidence request open" : "Agent to follow up"}</strong></p>
+      <p><a href={context.url}>{target.type === "project" ? "Open the source revision" : "Open original target"}</a> · <code>{target.revision.slice(0, 12)}</code>
         {target.type === "film" && <>
           {" · "}{formatTime(target.startMs)}
           {target.endMs !== undefined && ` to ${formatTime(target.endMs)}`}

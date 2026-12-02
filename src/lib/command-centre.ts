@@ -118,7 +118,7 @@ export const commandCentreRepositories = [
 const source = { id: "github", label: "GitHub" } as const;
 
 const limits = [
-  "Read-only public source state. This view never writes, approves, merges, deploys or creates an issue.",
+  "GitHub and production evidence are read-only. Owners can save a private Inbox note separately.",
   "Issue state, pull-request and review state, and live release identity are three different facts. None is inferred from another.",
   "Counts come from the source's own open total and one bounded page of items; a section that could not be confirmed stays unknown and is never shown as zero.",
   "Review and check state is read for the two most recently updated open pull requests; the rest say so instead of looking clean.",
@@ -725,6 +725,12 @@ function readLiveIdentity(
         defaultBranchCommit === null ? null : revision === defaultBranchCommit,
     };
   })();
+}
+
+export async function readProjectFeedbackIdentity(repository: string, fetcher: typeof fetch = fetch) {
+  const entry = commandCentreRepositories.find((entry) => entry.repository === repository);
+  if (!entry || !projectUnderstandingAvailable(entry.repository)) return null;
+  return { label: entry.label, live: await readLiveIdentity(fetcher, entry, null, Date.now()) };
 }
 
 const releaseCommentLimit = 10;
@@ -1627,11 +1633,15 @@ export async function manageCommandCentre(
     // Return the plain report object, not a raw Response. EmDash wraps plain
     // plugin route results as `{ success: true, data: report }`; returning a
     // Response would serialize it as an empty `data: {}` for the admin page.
-    return await readCommandCentre({
+    const report = await readCommandCentre({
       repository: requested,
       token: prioritySourceToken(runtime),
       fetch: fetcher,
     });
+    return {
+      ...report,
+      canFileProjectFeedback: ctx.user.role === 50 && !ctx.request.headers.has("Authorization"),
+    };
   } catch {
     return reject(
       "UNAVAILABLE",
