@@ -4,6 +4,7 @@ import {
   publicationPrivateValues,
 } from "../scripts/check-publication.mjs";
 import assert from "node:assert/strict";
+import { auditPublication } from "../scripts/audit-publication.mjs";
 import {
   mkdtempSync,
   mkdirSync,
@@ -68,6 +69,37 @@ function tar(name, data) {
     ]),
   );
 }
+test("live publication retries empty download 5xx and still inspects the recovered archive", async () => {
+  const archive = "/downloads/get-ready-core.tgz";
+  for (const [path, events, expectedCalls, expectedResult] of [
+    [archive, [null, tar("package/README.md", "public fixture")], 2, true],
+    [archive, [null, tar("package/README.md", canary)], 2, false],
+    [archive, [null], 3, false],
+    [archive, ["non-empty server error"], 1, false],
+    ["/public.js", [null], 1, false],
+  ]) {
+    let calls = 0;
+    const result = await auditPublication("https://fixture.example.test", {
+      values: [canary],
+      downloads: [path],
+      downloadRetryDelays: [0, 0],
+      fetcher: async (url) => {
+        if (url.pathname === "/") return new Response("<title>Public fixture</title>");
+        if (url.pathname !== path) return new Response(null, { status: 404 });
+        const body = events[Math.min(calls++, events.length - 1)];
+        return new Response(body, { status: Buffer.isBuffer(body) ? 200 : 500 });
+      },
+    });
+    assert.equal(calls, expectedCalls);
+    assert.equal(result.ok, expectedResult);
+    if (expectedResult)
+      assert.ok(result.records.some(({ path: name, outcome }) => name === path && outcome.includes("archive members inspected")));
+    if (events[1] && !expectedResult)
+      assert.ok(result.findings.some(({ label }) => label === "configured private value"));
+    assert.ok(!JSON.stringify(result).includes(canary));
+  }
+});
+
 function zip(name, text) {
   const data = Buffer.from(text),
     packed = deflateRawSync(data),

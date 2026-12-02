@@ -1,6 +1,7 @@
 import { publicationPrivateValues } from "./check-publication.mjs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   archiveMembers,
   textFindings,
@@ -20,7 +21,12 @@ const risky = [
 ];
 export async function auditPublication(
   origin,
-  { fetcher = fetch, values = publicationPrivateValues(), downloads = [] } = {},
+  {
+    fetcher = fetch,
+    values = publicationPrivateValues(),
+    downloads = [],
+    downloadRetryDelays = [2000, 5000, 10000],
+  } = {},
 ) {
   const records = [],
     findings = [];
@@ -101,7 +107,17 @@ export async function auditPublication(
   for (const path of [...assets].slice(0, 100)) {
     if (new URL(path, base).origin !== base.origin)
       throw Error("Asset must belong to selected origin");
-    const result = await get(path);
+    let result = await get(path);
+    if (downloads.includes(path) && /\.(?:zip|tgz|tar\.gz)$/i.test(path)) {
+      // Workers Assets can temporarily serve an empty 5xx immediately after
+      // activation. An available body or a different failure gets no retry.
+      for (const wait of downloadRetryDelays) {
+        if (!result || result.bytes.length || ![500, 502, 503, 504].includes(result.response.status)) break;
+        records.push({ path, status: result.response.status, outcome: "retrying after an empty download response" });
+        await delay(wait);
+        result = await get(path);
+      }
+    }
     if (!result) continue;
     if (!result.response.ok) {
       findings.push({ path, label: "public asset unavailable" });
