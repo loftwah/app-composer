@@ -5,6 +5,7 @@ import ShareFilmVotes from './ShareFilmVotes.astro';
 import ShareFilmFeedback from './ShareFilmFeedback.astro';
 import { appComposerTourMedia } from '../lib/app-composer-tour.mjs';
 import { doomEdge } from "../lib/doom-edge.mjs";
+import doomEdgeShare from "../lib/doom-edge-share.json";
 import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
@@ -111,6 +112,7 @@ const films = [
             <a href={film.src} download>Download film</a>
             {film.transcript && <a href={film.transcript}>Transcript</a>}
             {film.caseStudy && <a href={film.caseStudy}>{film.caseStudyLabel}</a>}
+            {film.id === doomEdgeFilm.id && <a href={'/share/artwork/' + doomEdgeShare[0].id}>Share artwork</a>}
           </nav>
           <ShareFilmVotes film={film.feedback} signIn={'/_emdash/admin/login?redirect=' + encodeURIComponent('/share?view=films#' + film.id)} />
         </div>
