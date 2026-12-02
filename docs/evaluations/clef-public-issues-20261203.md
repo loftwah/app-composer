@@ -53,6 +53,33 @@ owner-rated accuracy remain unmeasured.
 The repeat took 857 ms and 616 ms and used 22,372 input tokens. Its estimated
 list cost was US$0.00085014. [Machine-readable comparison](https://composer.loftwah.com/benchmarks/clef-public-issues/repeatability.json)
 
+## Release receipts after the repeat
+
+The 45-minute sample covers receipts posted after `2026-12-02T22:02:27.203Z`
+through `2026-12-02T22:47:27.203Z`. All six comments on the
+[release index](https://github.com/loftwah/app-composer/issues/11) in this window
+matched the [receipt parser](https://github.com/loftwah/app-composer/blob/4779688b85cccfacd28954f374526c8fb6d6c60a/src/lib/command-centre.ts#L750),
+and all six commits were ancestors of `main`. Coverage counts distinct ranked
+issues explicitly linked in those receipts. [Captured receipts](clef-public-issues-outcomes-20261203.json)
+
+| Saved ranking | Top three with a receipt | Top three with a live-verification receipt | Top three with a receipt after excluding benchmark work |
+| --- | ---: | ---: | ---: |
+| GitHub baseline | 1 of 3 | 0 of 3 | 1 of 3 |
+| Clef original order, both rounds | 3 of 3 | 1 of 3 | 1 of 3 |
+| Clef reversed order, both rounds | 2 of 3 | 0 of 3 | 1 of 3 |
+
+The [public repeat](https://github.com/loftwah/app-composer/issues/11#issuecomment-7360242982)
+and [its addition to Decisions](https://github.com/loftwah/app-composer/issues/11#issuecomment-7361080385)
+are benchmark work. Excluding them leaves the same
+[weekly Inbox deployment](https://github.com/loftwah/app-composer/issues/11#issuecomment-7360924934)
+for every top three. It links to Inbox and Project Understanding, and its
+signed-in check remains open. The three remaining receipts concern the Pub Test,
+outside this eight-issue cohort.
+
+The sample measures documented delivery from an active session. It leaves
+causal impact, owner acceptance and independently judged ranking accuracy
+unknown. No new inference was run for this comparison.
+
 ## Reproduce
 
 The `--run-public-free` command reads the same eight public issues and prints

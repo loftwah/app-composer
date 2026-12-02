@@ -6,7 +6,8 @@ import test from "node:test";
 import assessment from "../src/data/decision-recommendations.json" with { type: "json" };
 import publicIssueTrial from "../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
 import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
-import { comparePublicIssueRepeats } from "../src/lib/composer-priority-agreement.mjs";
+import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
+import { comparePublicIssueRepeats, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
 import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
@@ -21,6 +22,25 @@ test("public issue repeatability requires the exact saved requests", () => {
     { ...publicIssueRepeat.runs[0], rank: publicIssueRepeat.runs[0].rank.slice(1) }, publicIssueRepeat.runs[1],
   ] };
   assert.equal(comparePublicIssueRepeats(publicIssueTrial, missingRank), null);
+});
+
+test("public ranking receipt coverage separates the benchmark's releases from other work", () => {
+  const { receipts, after, through, sourceCommentCount } = publicIssueOutcomes;
+  const orders = [publicIssueTrial.comparison.baseline,
+    ...publicIssueTrial.runs.map(({ rank }) => rank), ...publicIssueRepeat.runs.map(({ rank }) => rank)];
+  assert.equal(after, publicIssueRepeat.evaluatedAt);
+  assert.equal(Date.parse(through) - Date.parse(after), 45 * 60 * 1000);
+  assert.equal(receipts.length, sourceCommentCount);
+  assert.equal(new Set(receipts.map(({ revision }) => revision)).size, receipts.length);
+  assert.ok(receipts.every(({ createdAt }) => Date.parse(createdAt) > Date.parse(after) && Date.parse(createdAt) <= Date.parse(through)));
+  const stats = orders.map((order) => summarizePriorityReceiptCoverage(order, receipts));
+  assert.deepEqual(stats.map(({ allReceipts }) => allReceipts.issuesWithReceipt), [1, 3, 2, 3, 2]);
+  assert.deepEqual(stats.map(({ allReceipts }) => allReceipts.issuesWithVerifiedReceipt), [0, 1, 0, 1, 0]);
+  for (const { excludingBenchmarkWork } of stats) assert.deepEqual(excludingBenchmarkWork, {
+    issuesWithReceipt: 1,
+    issuesWithVerifiedReceipt: 0,
+    receiptRevisions: ["5f5e8adab755d71dc1af52d7861dbde2fa082238"],
+  });
 });
 
 const cloudflareFixture = "data:text/javascript,export const env={};";

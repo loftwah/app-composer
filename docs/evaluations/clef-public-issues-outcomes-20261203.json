@@ -1,0 +1,78 @@
+{
+  "after": "2026-12-02T22:02:27.203Z",
+  "through": "2026-12-02T22:47:27.203Z",
+  "releaseIndex": "https://github.com/loftwah/app-composer/issues/11",
+  "receiptParserSource": "https://github.com/loftwah/app-composer/blob/4779688b85cccfacd28954f374526c8fb6d6c60a/src/lib/command-centre.ts#L750",
+  "sourceCommentCount": 6,
+  "receipts": [
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7360242982",
+      "revision": "b43c70a2611177a1bccf395a9ad4036985f3b1bc",
+      "createdAt": "2026-12-02T22:06:52Z",
+      "issues": [
+        970,
+        601
+      ],
+      "stage": "verified",
+      "title": "Clef Flash comparison with identical-input repeats",
+      "benchmarkWork": true
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7360613505",
+      "revision": "75dc4a72033dc4aa0f6feb608120fba016853b3f",
+      "createdAt": "2026-12-02T22:22:52Z",
+      "issues": [
+        1575
+      ],
+      "stage": "verified",
+      "title": "Recover an acknowledged Hello upload after interrupted verification",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7360667800",
+      "revision": "7a92e004f0ebaca2612fc704587004142114e936",
+      "createdAt": "2026-12-02T22:25:15Z",
+      "issues": [
+        1575
+      ],
+      "stage": "verified",
+      "title": "Explain how to resume after an interrupted Get Ready process",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7360770236",
+      "revision": "c91862d824d50508be6da2b17ae6790cb95db434",
+      "createdAt": "2026-12-02T22:29:43Z",
+      "issues": [
+        1575
+      ],
+      "stage": "verified",
+      "title": "Recover the earlier Hello upload after a new local commit",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7360924934",
+      "revision": "5f5e8adab755d71dc1af52d7861dbde2fa082238",
+      "createdAt": "2026-12-02T22:36:37Z",
+      "issues": [
+        1596,
+        117
+      ],
+      "stage": "deployed",
+      "title": "Saved weekly reviews retain resolved and reopened evidence requests",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7361080385",
+      "revision": "ee4edd55375a1afd63d4f04d0235e93a8ee34434",
+      "createdAt": "2026-12-02T22:43:40Z",
+      "issues": [
+        970,
+        1432
+      ],
+      "stage": "deployed",
+      "title": "Clef repeatability evidence in Decisions",
+      "benchmarkWork": true
+    }
+  ]
+}
