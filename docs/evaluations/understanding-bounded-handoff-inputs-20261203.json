@@ -1,0 +1,383 @@
+{
+  "capturedAt": "2026-12-02T20:37:44.337Z",
+  "revision": "82f141910d920eb895600a760033aa3974844678",
+  "previousInputFile": "understanding-fresh-agent-inputs-20261203.json",
+  "updatedFiles": {
+    "production.json": {
+      "url": "https://composer.loftwah.com/build.json",
+      "response": {
+        "app": "app-composer",
+        "commit": "82f141910d920eb895600a760033aa3974844678",
+        "reviewed": "2026-10-13",
+        "reviewedScope": "original-build-identity-contract",
+        "sourceCommittedAt": "2026-12-03T07:34:44+11:00",
+        "contract": 1
+      }
+    },
+    "github-main.json": {
+      "url": "https://api.github.com/repos/loftwah/app-composer/commits/main",
+      "response": {
+        "html_url": "https://github.com/loftwah/app-composer/commit/82f141910d920eb895600a760033aa3974844678",
+        "sha": "82f141910d920eb895600a760033aa3974844678"
+      }
+    },
+    "project-map.json": {
+      "repository": "loftwah/app-composer",
+      "fetchedAt": "2026-12-02T20:37:44.337Z",
+      "liveIdentity": {
+        "state": "ok",
+        "url": "https://composer.loftwah.com/build.json",
+        "readVia": "https://app-composer.loftwah.workers.dev/build.json",
+        "fetchedAt": "2026-12-02T20:37:44.337Z",
+        "revision": "82f141910d920eb895600a760033aa3974844678",
+        "app": "app-composer",
+        "builtAt": null,
+        "sourceCommittedAt": "2026-12-02T20:34:44.000Z",
+        "receipt": {
+          "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7358019438",
+          "stage": "deployed",
+          "issues": [
+            1596,
+            117
+          ]
+        },
+        "defaultBranchCommit": "82f141910d920eb895600a760033aa3974844678",
+        "matchesDefaultBranch": true,
+        "mergedPullRequest": {
+          "number": 1701,
+          "title": "Show verification scope alongside exact release receipts",
+          "url": "https://github.com/loftwah/app-composer/pull/1701"
+        }
+      },
+      "receiptHistory": {
+        "state": "ok",
+        "items": [
+          {
+            "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7358019438",
+            "stage": "deployed",
+            "issues": [
+              1596,
+              117
+            ],
+            "revision": "82f141910d920eb895600a760033aa3974844678",
+            "title": "Recorded verification scope",
+            "createdAt": "2026-12-02T20:36:39Z"
+          },
+          {
+            "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+            "stage": "verified",
+            "issues": [
+              1596,
+              601
+            ],
+            "verificationScope": "The public Benchmarks Studio catalogue showed five recorded UNDERSTANDING-01 fixture checks and six existing FLOW-01 checks in phone-sized WebKit and desktop Chromium. Signed-in owner, external MCP and second-project checks remain open.",
+            "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+            "title": "Project understanding fixture benchmark",
+            "createdAt": "2026-12-02T20:22:49Z"
+          },
+          {
+            "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357415236",
+            "stage": "deployed",
+            "issues": [
+              1596,
+              117
+            ],
+            "revision": "59ab4eaa157e5ceac223f3c31ee2d4d8e3662d49",
+            "title": "Focus receipt chronology",
+            "createdAt": "2026-12-02T20:13:43Z"
+          },
+          {
+            "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+            "stage": "verified",
+            "issues": [
+              1575
+            ],
+            "verificationScope": "The production Get Ready guide opened Init on phone-sized WebKit and desktop Chromium. One clipboard write contained the complete fictional Hello specification in each browser. Physical iPhone and remote deployment remain open.",
+            "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+            "title": "One handoff for a Hello update",
+            "createdAt": "2026-12-02T20:07:46Z"
+          },
+          {
+            "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356840806",
+            "stage": "deployed",
+            "issues": [
+              117,
+              289
+            ],
+            "revision": "30a1a4b565139fe60a19b6fd2fec2bd3852b13eb",
+            "title": "Paused weekly review state",
+            "createdAt": "2026-12-02T19:51:42Z"
+          }
+        ]
+      }
+    }
+  },
+  "issue1596Overlay": {
+    "updated_at": "2026-12-02T20:36:41Z"
+  },
+  "releaseCommentIds": [
+    7358019438,
+    7357835981,
+    7357644021,
+    7357415236,
+    7357254227,
+    7357114487,
+    7356840806,
+    7356811409,
+    7356487962,
+    7356047237,
+    7355823419,
+    7355713522,
+    7355612971,
+    7355470915,
+    7355347910,
+    7355212254,
+    7355084303,
+    7354990212,
+    7354831531,
+    7354694962,
+    7354581738,
+    7354449522,
+    7354308769,
+    7354180195,
+    7354048210,
+    7353944796,
+    7214007886,
+    7213619780,
+    7213618814,
+    7213588658,
+    7213560223,
+    7213522619,
+    7213522195,
+    7213341721,
+    7213240224,
+    7213239738,
+    7213029298,
+    7212759578,
+    7212515029,
+    7187006813,
+    7186638704,
+    7186044635,
+    7185404858,
+    7184965076,
+    7184679377,
+    7184591569
+  ],
+  "newOrUpdatedComments": [
+    {
+      "id": 7358019438,
+      "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Recorded verification scope\n\n- App Composer [#1701](https://github.com/loftwah/app-composer/pull/1701) is merged. Production serves [`82f14191`](https://github.com/loftwah/app-composer/commit/82f141910d920eb895600a760033aa3974844678) on Worker `4e785535-ce40-4268-a34e-f18221c7fdb9`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#117](https://github.com/loftwah/app-composer/issues/117) remain open.\n- Projects and Inbox now read the recorded check and its limits from the adjacent scope line of an exact verified release receipt. Both comment lookups now use public-only GitHub access. Deployment-only and unlabelled receipts retain their existing stage and links.\n- Added one verification-scope line to each of the two original public receipts, preserving their full original text. The actual public [Hello handoff](https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227) and [benchmark catalogue](https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021) receipts resolved through the anonymous adapter. Isolated Project understanding rendered both scopes with their exact links at 393 and 1280 CSS px. Sixty focused tests passed, including private visibility after a metadata read. Production served the exact admin bundle.\n- The guarded deploy took 61.1 seconds. The full correction and verification took about four minutes because the review identified a public visibility flaw on receipt reads. Signed-in owner replay and a second fresh-agent comparison remain open. The native Discord showcase accepted the integration notice with HTTP 204.\n",
+      "author_association": "OWNER",
+      "created_at": "2026-12-02T20:36:39Z",
+      "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7358019438"
+    },
+    {
+      "id": 7357835981,
+      "body": "### DOCS_TOOLING_DONE · Four fresh-agent project understanding trials\n\n- App Composer [#1700](https://github.com/loftwah/app-composer/pull/1700) is on `main` at [`7cbbbc05`](https://github.com/loftwah/app-composer/commit/7cbbbc0502163d77ecfe8f88dc18f71cae758dd4). [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#601](https://github.com/loftwah/app-composer/issues/601) remain open. This is documentation and retained public evidence.\n- The [paired comparison](https://github.com/loftwah/app-composer/blob/7cbbbc0502163d77ecfe8f88dc18f71cae758dd4/docs/evaluations/understanding-fresh-agents-20261203.md) used four fresh sessions and six frozen public files for two real issues. Every response passed all eight checks. Both map arms opened all raw sources plus the map. Elapsed time was 11.125 s lower with the map for #1575 and 3.591 s higher for #1596. This single observation per condition does not establish a general speed difference.\n- Verified all six input hashes and exact receipt selection from 44 comments. The map exposes the exact receipt but omits the observed verification scope. Live signed-in, external MCP, a second project and owner comprehension remain open. [Discord showcase receipt](https://discord.com/channels/997734945206313041/1568572348527935518/1577783897586925643), verified by read-back.\n",
+      "author_association": "OWNER",
+      "created_at": "2026-12-02T20:30:13Z",
+      "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357835981"
+    },
+    {
+      "id": 7357644021,
+      "body": "### PRODUCTION_VERIFIED · Project understanding fixture benchmark\n\n- App Composer [#1699](https://github.com/loftwah/app-composer/pull/1699) is merged. Production serves [`28e89068`](https://github.com/loftwah/app-composer/commit/28e89068cb210f0cc9c63e34d7fbffd1ecaa378d) on Worker `4d740694-7efc-4c1a-b348-f54a66f41b9f`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#601](https://github.com/loftwah/app-composer/issues/601) remain open.\n- Verification scope · The public Benchmarks Studio catalogue showed five recorded UNDERSTANDING-01 fixture checks and six existing FLOW-01 checks in phone-sized WebKit and desktop Chromium. Signed-in owner, external MCP and second-project checks remain open.\n- The [public suite catalogue](https://composer.loftwah.com/benchmarks/suites) now validates per-pack receipts. `UNDERSTANDING-01` ran from [`a4663429`](https://github.com/loftwah/app-composer/commit/a4663429695ddd0d4333e27c5f3c921aaebdb45f) and recorded five passes, zero failures and zero blocked checks. The exact source is an ancestor of `main`. The run exercised scoped priorities, deployed-versus-main divergence, exact receipt attribution, unknown GitHub sources and immutable Inbox capture using fictional inputs.\n- Eighteen runner and evidence contract checks passed. Phone-sized WebKit and desktop Chromium displayed all five new results, all six original FLOW-01 results and the unrecorded AGENT-IMPROVE-01 control. Guarded deploy took 70.0 seconds. First edit to live check took about five minutes across the named-receipt compatibility work, evidence recording and deployment.\n- Live signed-in EmDash, external scoped MCP, a second managed project and paired fresh-agent and owner comprehension remain open. [Discord showcase receipt](https://discord.com/channels/997734945206313041/1568572348527935518/1577782036478042166), verified by read-back.\n",
+      "author_association": "OWNER",
+      "created_at": "2026-12-02T20:22:49Z",
+      "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021"
+    },
+    {
+      "id": 7357254227,
+      "body": "### PRODUCTION_VERIFIED · One handoff for a Hello update\n\n- App Composer [#1697](https://github.com/loftwah/app-composer/pull/1697) is merged. Production serves [`90d39612`](https://github.com/loftwah/app-composer/commit/90d396122d1faa59950c3b08f1263fea9ec6efa0) on Worker `869b1b38-1232-4f36-ba65-facc1bda6a3e`. [#1575](https://github.com/loftwah/app-composer/issues/1575) remains open.\n- Verification scope · The production Get Ready guide opened Init on phone-sized WebKit and desktop Chromium. One clipboard write contained the complete fictional Hello specification in each browser. Physical iPhone and remote deployment remain open.\n- The [Get Ready guide](https://composer.loftwah.com/ready/guide#first-live-app) now directs the reader to Share or Copy one complete handoff into the original agent chat. The JSON download is optional. The guide keeps the verification tied to the same owned HTTPS address and exact deployed revision.\n- Followed the production guide into Init in phone-sized WebKit at 393 CSS px and desktop Chromium at 1280 CSS px, saved a fictional Hello draft, and captured a single clipboard write containing the complete matching JSON on both. All 18 focused checks passed. Guarded deploy took 71.8 seconds. Exact affected-flow verification took about 3 minutes from first edit after the replay was corrected for the existing assistance parameter and controls.\n- The physical iPhone journey, transfer into a real third-party app and authorised remote deployment remain open. [Discord showcase receipt](https://discord.com/channels/997734945206313041/1568572348527935518/1577778258253193229), verified by read-back.\n",
+      "author_association": "OWNER",
+      "created_at": "2026-12-02T20:07:46Z",
+      "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227"
+    }
+  ],
+  "packets": {
+    "packet-1": {
+      "issue.json": {
+        "bytes": 6325,
+        "sha256": "f4d8a93982b2c62e846001f488c68377ccd4eaca34142f8d0007f10aed9664a0"
+      },
+      "production.json": {
+        "bytes": 320,
+        "sha256": "cef27a7d2fa8525ac3ee047259ab59704d33b31f57b5815e6dafd2c7e6626c6c"
+      },
+      "github-main.json": {
+        "bytes": 260,
+        "sha256": "79559abfeff2bf3aa76fb374a21f7507d92026b0f58c4f31e62f88ebe00d5718"
+      },
+      "release-index.json": {
+        "bytes": 73069,
+        "sha256": "a8c237e2ea4147bc838781fb1245bd79fa6e67b828592b9701479d7f6ae1f8d4"
+      }
+    },
+    "packet-2": {
+      "issue.json": {
+        "bytes": 9372,
+        "sha256": "41da361dfc845f5b07c602a273316c04d31ab263ecb118263f771ee7ffcd4fc6"
+      },
+      "project-map.json": {
+        "bytes": 3318,
+        "sha256": "49abb9b0c055272163f735ab990d61dc2354eca78484b51b6ba9312687c21943"
+      }
+    },
+    "packet-3": {
+      "issue.json": {
+        "bytes": 6325,
+        "sha256": "f4d8a93982b2c62e846001f488c68377ccd4eaca34142f8d0007f10aed9664a0"
+      },
+      "project-map.json": {
+        "bytes": 3318,
+        "sha256": "49abb9b0c055272163f735ab990d61dc2354eca78484b51b6ba9312687c21943"
+      }
+    },
+    "packet-4": {
+      "issue.json": {
+        "bytes": 9372,
+        "sha256": "41da361dfc845f5b07c602a273316c04d31ab263ecb118263f771ee7ffcd4fc6"
+      },
+      "production.json": {
+        "bytes": 320,
+        "sha256": "cef27a7d2fa8525ac3ee047259ab59704d33b31f57b5815e6dafd2c7e6626c6c"
+      },
+      "github-main.json": {
+        "bytes": 260,
+        "sha256": "79559abfeff2bf3aa76fb374a21f7507d92026b0f58c4f31e62f88ebe00d5718"
+      },
+      "release-index.json": {
+        "bytes": 73069,
+        "sha256": "a8c237e2ea4147bc838781fb1245bd79fa6e67b828592b9701479d7f6ae1f8d4"
+      }
+    }
+  },
+  "targetReceipts": [
+    {
+      "newest": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+        "stage": "verified",
+        "issues": [
+          1575
+        ],
+        "verificationScope": "The production Get Ready guide opened Init on phone-sized WebKit and desktop Chromium. One clipboard write contained the complete fictional Hello specification in each browser. Physical iPhone and remote deployment remain open.",
+        "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+        "title": "One handoff for a Hello update",
+        "createdAt": "2026-12-02T20:07:46Z"
+      },
+      "newestVerified": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+        "stage": "verified",
+        "issues": [
+          1575
+        ],
+        "verificationScope": "The production Get Ready guide opened Init on phone-sized WebKit and desktop Chromium. One clipboard write contained the complete fictional Hello specification in each browser. Physical iPhone and remote deployment remain open.",
+        "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+        "title": "One handoff for a Hello update",
+        "createdAt": "2026-12-02T20:07:46Z"
+      }
+    },
+    {
+      "newest": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7358019438",
+        "stage": "deployed",
+        "issues": [
+          1596,
+          117
+        ],
+        "revision": "82f141910d920eb895600a760033aa3974844678",
+        "title": "Recorded verification scope",
+        "createdAt": "2026-12-02T20:36:39Z"
+      },
+      "newestVerified": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+        "stage": "verified",
+        "issues": [
+          1596,
+          601
+        ],
+        "verificationScope": "The public Benchmarks Studio catalogue showed five recorded UNDERSTANDING-01 fixture checks and six existing FLOW-01 checks in phone-sized WebKit and desktop Chromium. Signed-in owner, external MCP and second-project checks remain open.",
+        "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+        "title": "Project understanding fixture benchmark",
+        "createdAt": "2026-12-02T20:22:49Z"
+      }
+    }
+  ],
+  "trials": [
+    {
+      "packet": "packet-1",
+      "issue": 1575,
+      "condition": "raw public sources",
+      "startedMs": 1796243888831,
+      "finishedMs": 1796243897943,
+      "filesRead": [
+        "github-main.json",
+        "issue.json",
+        "production.json",
+        "release-index.json"
+      ],
+      "reportedLive": "82f141910d920eb895600a760033aa3974844678",
+      "reportedMain": "82f141910d920eb895600a760033aa3974844678",
+      "reportedNewestReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+      "reportedNewestVerifiedReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+      "reportedIssueState": "open",
+      "reportedNextAction": "Run the physical iPhone trial with the configured agent and authorised remote target, then record the exact delivered HTTPS revision in #1575.",
+      "correctChecks": 8
+    },
+    {
+      "packet": "packet-2",
+      "issue": 1596,
+      "condition": "map and issue",
+      "startedMs": 1796243895711,
+      "finishedMs": 1796243903933,
+      "filesRead": [
+        "issue.json",
+        "project-map.json"
+      ],
+      "reportedLive": "82f141910d920eb895600a760033aa3974844678",
+      "reportedMain": "82f141910d920eb895600a760033aa3974844678",
+      "reportedNewestReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7358019438",
+      "reportedNewestVerifiedReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+      "reportedIssueState": "open",
+      "reportedNextAction": "In the signed-in owner view inspect a seeded claim and its supporting and conflicting evidence, then record the revision and observed result.",
+      "correctChecks": 8
+    },
+    {
+      "packet": "packet-3",
+      "issue": 1575,
+      "condition": "map and issue",
+      "startedMs": 1796243906829,
+      "finishedMs": 1796243911815,
+      "filesRead": [
+        "issue.json",
+        "project-map.json"
+      ],
+      "reportedLive": "82f141910d920eb895600a760033aa3974844678",
+      "reportedMain": "82f141910d920eb895600a760033aa3974844678",
+      "reportedNewestReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+      "reportedNewestVerifiedReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+      "reportedIssueState": "open",
+      "reportedNextAction": "From the configured iPhone and existing agent chat, send a small update through the authorised target and attach the verified outcome to #1575.",
+      "correctChecks": 8
+    },
+    {
+      "packet": "packet-4",
+      "issue": 1596,
+      "condition": "raw public sources",
+      "startedMs": 1796243928154,
+      "finishedMs": 1796243938661,
+      "filesRead": [
+        "github-main.json",
+        "issue.json",
+        "production.json",
+        "release-index.json"
+      ],
+      "reportedLive": "82f141910d920eb895600a760033aa3974844678",
+      "reportedMain": "82f141910d920eb895600a760033aa3974844678",
+      "reportedNewestReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7358019438",
+      "reportedNewestVerifiedReceipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+      "reportedIssueState": "open",
+      "reportedNextAction": "Open the signed-in production owner view and inspect the actual verification scope and exact receipt link for #1596.",
+      "correctChecks": 8
+    }
+  ]
+}

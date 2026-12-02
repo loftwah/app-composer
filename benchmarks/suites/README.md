@@ -85,9 +85,12 @@ its exact `source`, and `evidence.recordedAt` to its `generatedAt`. Check all
 named results for `pass` before recording evidence. A blocked run can exit zero.
 
 `UNDERSTANDING-01` runs fictional cases through the working code with no
-network or provider access. The [four fresh-agent trials](../../docs/evaluations/understanding-fresh-agents-20261203.md)
-compare public source recovery with and without the project map. Actual scoped
-session and owner review remain open in [#1596](https://github.com/loftwah/app-composer/issues/1596).
+network or provider access. The [first fresh-agent trials](../../docs/evaluations/understanding-fresh-agents-20261203.md)
+compare public source recovery with and without the project map. The
+[bounded handoff follow-up](../../docs/evaluations/understanding-bounded-handoff-20261203.md)
+tests whether the map and issue record are sufficient to answer questions about
+the latest deployment and its verified scope. Actual scoped session and owner review
+remain open in [#1596](https://github.com/loftwah/app-composer/issues/1596).
 
 ## Cloudflare creation campaign
 
