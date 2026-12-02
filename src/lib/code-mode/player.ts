@@ -1,3 +1,6 @@
+import { currentClipboard } from "../current-clipboard";
+import { raceMomentPath } from "./moment";
+
 type RaceEvent = { at: number; kind: string; label: string };
 
 function startRace(root: HTMLElement) {
@@ -9,6 +12,10 @@ function startRace(root: HTMLElement) {
   const step = get<HTMLButtonElement>("[data-step]");
   const speed = get<HTMLSelectElement>("[data-speed]");
   const status = get("[data-announcement]");
+  const copy = get<HTMLButtonElement>("[data-copy-moment]");
+  const shareStatus = get("[data-moment-status]");
+  const shareUrl = get<HTMLInputElement>("[data-moment-url]");
+  const clipboard = currentClipboard();
   const lanes = [...root.querySelectorAll<HTMLElement>("[data-run]")];
   const events: Record<string, RaceEvent[]> = JSON.parse(
     get("[data-race-events]").textContent || "{}",
@@ -20,6 +27,12 @@ function startRace(root: HTMLElement) {
     previous = 0,
     frame = 0;
   let times: number[] = [];
+
+  function dismissSharedLink() {
+    clipboard.invalidate();
+    shareUrl.hidden = true;
+    shareStatus.textContent = "";
+  }
 
   function paint(at: number) {
     elapsed = Math.min(at, limit);
@@ -68,8 +81,9 @@ function startRace(root: HTMLElement) {
       status.textContent = "Replay complete.";
     }
   }
-  function reset() {
+  function reset(at = 0) {
     stop();
+    dismissSharedLink();
     const selected = visible();
     limit = Math.max(...selected.map((lane) => Number(lane.dataset.duration)));
     times = [
@@ -78,7 +92,7 @@ function startRace(root: HTMLElement) {
       ),
     ].sort((a, b) => a - b);
     seek.max = String(limit);
-    paint(0);
+    paint(at);
   }
 
   for (const select of root.querySelectorAll<HTMLSelectElement>(
@@ -95,6 +109,7 @@ function startRace(root: HTMLElement) {
   }
   seek.addEventListener("input", () => {
     stop();
+    dismissSharedLink();
     paint(Number(seek.value));
   });
   play.addEventListener("click", () => {
@@ -102,6 +117,7 @@ function startRace(root: HTMLElement) {
       stop();
       return;
     }
+    dismissSharedLink();
     if (elapsed >= limit) paint(0);
     previous = performance.now();
     play.dataset.playing = "true";
@@ -111,10 +127,30 @@ function startRace(root: HTMLElement) {
   });
   step.addEventListener("click", () => {
     stop();
+    dismissSharedLink();
     paint(times.find((time) => time > elapsed) ?? limit);
     status.textContent = visible()
       .map((lane) => lane.querySelector("[data-observation]")!.textContent)
       .join(". ");
+  });
+  copy.addEventListener("click", () => {
+    stop();
+    dismissSharedLink();
+    const selected = visible();
+    const direct = selected.find((lane) => lane.dataset.mode === "direct")!.dataset.run!;
+    const native = selected.find((lane) => lane.dataset.mode === "native")!.dataset.run!;
+    const path = raceMomentPath(root.dataset.replayPath!, direct, native, Math.floor(elapsed));
+    const url = new URL(path, root.dataset.replayOrigin).href;
+    void clipboard.write(url, {
+      copied: () => { shareStatus.textContent = "Replay link copied."; },
+      denied: () => {
+        shareUrl.value = url;
+        shareUrl.hidden = false;
+        shareUrl.focus();
+        shareUrl.select();
+        shareStatus.textContent = "Copy the selected replay link.";
+      },
+    });
   });
   get("[data-reset]").addEventListener("click", () => {
     reset();
@@ -133,6 +169,6 @@ function startRace(root: HTMLElement) {
   }
   get("[data-transport]").hidden = false;
   root.dataset.interactive = "true";
-  reset();
+  reset(Number(root.dataset.start));
 }
 document.querySelectorAll<HTMLElement>("[data-race]").forEach(startRace);

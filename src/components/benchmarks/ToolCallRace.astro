@@ -1,7 +1,8 @@
 ---
 import MissingLabels from "./MissingLabels.astro";
 import Base from "../../layouts/Base.astro";
-import { Play, StepForward, RotateCcw } from "@lucide/astro";
+import { Link2, Play, StepForward, RotateCcw } from "@lucide/astro";
+import { readRaceMoment } from "../../lib/code-mode/moment";
 import {
   workloads, type Workload, timeScale, outerBytes, returnedBytes, modeResult,
   seconds,
@@ -14,6 +15,9 @@ interface Props { workload: Workload }
 const {workload} = Astro.props;
 const task = workloads[workload];
 const pilot = task.receipt;
+const moment = readRaceMoment(pilot.trials, Astro.url.searchParams);
+const activeRun = (trial: (typeof pilot.trials)[number]) =>
+  trial.id === (trial.mode === "direct" ? moment.direct : moment.native);
 const scale = timeScale(pilot.trials);
 const metrics = ["Correct fields", "Bare JSON", "Allowed outer tools only", "Median uncached input tokens", "Median elapsed time"];
 const modes = ["direct", "native"];
@@ -37,7 +41,8 @@ const labels = {
   shareImage="/articles/tool-call-race/cover.jpg"
   shareAlt="One call, two reads. A line from manifest.json branches to qa.md and programmer.md."
 >
-  <article class="tool-race" data-race data-scale={scale}>
+  <article class="tool-race" data-race data-scale={scale} data-start={moment.elapsedMs}
+    data-replay-path={task.path} data-replay-origin={(Astro.site ?? Astro.url).origin}>
     <header class="race-intro">
       <a href="/benchmarks">Benchmarks Studio</a>
       <h1>Tool Call Race</h1>
@@ -99,6 +104,10 @@ const labels = {
             <RotateCcw size={15} aria-hidden="true" />
             Reset
           </button>
+          <button type="button" data-copy-moment>
+            <Link2 size={16} aria-hidden="true" />
+            Copy replay link
+          </button>
           <label>
             Speed{" "}
             <select data-speed aria-label="Playback speed">
@@ -110,6 +119,8 @@ const labels = {
             </select>
           </label>
         </div>
+        <input class="race-share-url" data-moment-url type="url" aria-label="Replay link" readonly hidden />
+        <p class="race-share-status" data-moment-status role="status"></p>
       </div>
       <div class="race-lanes">
         {modes.map((mode) => (
@@ -127,18 +138,18 @@ const labels = {
                     aria-label={laneNames[mode] + " recorded run"}
                   >
                     {runs(mode).map((trial, index) => (
-                      <option value={trial.id}>{index + 1}</option>
+                      <option value={trial.id} selected={activeRun(trial)}>{index + 1}</option>
                     ))}
                   </select>
                 </label>
               )}
             </header>
-            {runs(mode).map((trial, index) => (
+            {runs(mode).map((trial) => (
               <div
                 data-run={trial.id}
                 data-mode={mode}
                 data-duration={trial.elapsedMs}
-                hidden={index > 0}
+                hidden={!activeRun(trial)}
               >
                 <div class="race-summary">
                   <strong>
@@ -238,6 +249,7 @@ const labels = {
       </div>
 
       <noscript>
+        {moment.elapsedMs > 0 && <p>Shared playback position: {seconds(moment.elapsedMs)} s after launch.</p>}
         <p>Read the event transcripts below for every recorded run.</p>
       </noscript>
       <p class="race-legend">
