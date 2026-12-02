@@ -204,7 +204,7 @@ function CandidateDetail({ item }: { item: Candidate }) {
           </p>
         )}
         {item.state === "open" && item.assessment && !item.current && (
-          <p>The source or assessment age requires another review.</p>
+          <p>This assessment needs another review before use.</p>
         )}
         {item.labels.length > 0 && (
           <p className="priorities-meta">{item.labels.join(" · ")}</p>
@@ -287,7 +287,13 @@ export function ComposerPriorityPanel({
                   <a href={data.recommendation.sourceUrl}>View source</a>
                 </p>
               )}
-              {data.recommendationMethod === "baseline" && (
+              {data.evaluation.rubricChanged && (
+                <p className="priorities-meta">
+                  The ranking uses an earlier rubric. A new Clef assessment is
+                  needed before its ranking can guide focus.
+                </p>
+              )}
+              {!data.evaluation.rubricChanged && data.recommendationMethod === "baseline" && (
                 <p className="priorities-meta">
                   Clef’s cohort needs a fresh assessment.
                 </p>
@@ -296,7 +302,7 @@ export function ComposerPriorityPanel({
                 data.recommendation?.assessment && (
                   <p>{data.recommendation.assessment.rationale}</p>
                 )}
-              {!data.recommendation && (
+              {!data.evaluation.rubricChanged && !data.recommendation && (
                 <p className="priorities-meta">
                   Clef’s evaluated sources need a fresh reading or assessment.
                 </p>
@@ -391,6 +397,9 @@ export function ComposerPriorityPanel({
                 {data.evaluation.model} · {data.evaluation.rubricVersion} ·{" "}
                 {date(data.evaluation.evaluatedAt)}
               </p>
+              {data.evaluation.rubricChanged && (
+                <p>Current rubric {data.evaluation.configuredRubricVersion}</p>
+              )}
               <p>
                 The two runs{" "}
                 {data.evaluation.comparison.clef[0] ===

@@ -328,3 +328,65 @@ test("a GitHub rate limit preserves the owner priorities view with unknown sourc
   assert.equal(snapshot.owner.revision, 0);
   assert.equal(snapshot.next, null);
 });
+
+test("superseded rubric keeps matching source evidence without steering the recommendation", async (t) => {
+  const { digest, rubricVersion } = await import("../scripts/composer-priority-rubric.mjs");
+  const { priorityCandidates } = await import("../src/lib/composer-priority-decision.ts");
+  const now = new Date().toISOString();
+  const repository = "loftwah/app-composer";
+  const githubUrl = "https://github.com/" + repository;
+  const issues = priorityCandidates.map(({ number, title }, index) => ({
+    number, title: index === 1 ? "[P0] " + title : title, state: "open",
+    updated_at: now, labels: [], html_url: githubUrl + "/issues/" + number,
+  }));
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const path = new URL(url).pathname;
+    if (path === "/repos/" + repository)
+      return Response.json({
+        full_name: repository, html_url: githubUrl, default_branch: "main",
+        private: false, archived: false, open_issues_count: issues.length,
+      });
+    const issue = issues.find(({ number }) => path === "/repos/" + repository + "/issues/" + number);
+    return issue ? Response.json(issue) : new Response(null, { status: 404 });
+  });
+  const receipt = {
+    evaluatedAt: now,
+    experiment: { observationHash: digest([]), upcomingWindowHours: 24 },
+    assessments: [
+      ...issues.map(({ number, title, state, labels }, index) => ({
+        id: "issue-" + number, sourceHash: digest([title, "", state, labels]),
+        clefRank: index + 1, reorderedClefRank: index + 1,
+      })),
+      { id: "experiment-bluesky-film", clefRank: 9, reorderedClefRank: 9 },
+    ],
+  };
+  const db = {
+    prepare: (query) => ({ bind: () => ({ all: async () => ({
+      results: query.includes("creator_share_deliveries")
+        ? [{ publishedAt: now, windowHours: null }]
+        : [],
+    }) }) }),
+  };
+  for (const [version, expected] of [[rubricVersion, "clef"], ["previous-rubric", "baseline"]]) {
+    const fixture = encodeURIComponent("export default " + JSON.stringify({ ...receipt, rubricVersion: version }));
+    const hook = registerHooks({
+      resolve(specifier, context, next) {
+        return specifier === "../data/composer-priority-evaluation.json"
+          ? { url: "data:text/javascript," + fixture, shortCircuit: true }
+          : next(specifier, context);
+      },
+    });
+    try {
+      const module = await import("../src/lib/composer-priorities.ts?rubric=" + version);
+      const snapshot = await module.readComposerPriorities(db, owner, { GITHUB_TOKEN: "fictional-test-token" });
+      assert.equal(snapshot.evaluation.rubricVersion, version);
+      assert.equal(snapshot.evaluation.configuredRubricVersion, rubricVersion);
+      assert.equal(snapshot.evaluation.rubricChanged, expected === "baseline");
+      assert.equal(snapshot.recommendationMethod, expected);
+      assert.equal(snapshot.next.id, receipt.assessments[expected === "clef" ? 0 : 1].id);
+      assert.ok(snapshot.candidates.every(({ current, assessment }) => assessment && current === (expected === "clef")));
+    } finally {
+      hook.deregister();
+    }
+  }
+});
