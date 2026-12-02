@@ -364,6 +364,15 @@
   .campaign-destinations a:nth-child(n+3) { border-top: 1px solid var(--home-hero-rule); }
   .composer-home .campaign-apps a { align-items: flex-start; flex-direction: column; font-size: .8rem; }
 }
+@media (max-width: 400px) {
+  .campaign-apps { grid-template-columns: 1fr; }
+  .composer-home .campaign-apps a {
+    align-items: center;
+    flex-direction: row;
+    padding-inline: .8rem;
+  }
+  .campaign-apps a + a { border-inline-start: 0; border-block-start: 1px solid currentColor; }
+}
 .home-features {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(16px,2.5vw,38px);}
 .home-features img {width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #17181b; display: block;}
 .home-features h3 {font-size: 1.45rem; margin: .65rem 0 .25rem;}

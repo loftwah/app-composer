@@ -271,3 +271,16 @@
   font-weight: 650;
   border-radius: 6px;
 }
+
+@media (max-width: 420px) {
+  .site-header .site-account {
+    inline-size: 44px;
+    min-inline-size: 44px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .site-header .site-account > span {
+    display: none;
+  }
+}
