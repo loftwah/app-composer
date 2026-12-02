@@ -268,3 +268,18 @@ test('saved progress can be rechecked after any interruption without assuming si
   assert.match(prompt, /Do not automatically retry an unfinished operation/);
   assert.match(prompt, /If no matching receipt exists, say so and inspect the current environment read-only/);
 });
+
+test('setup uses the existing idea and verifies the target before starter creation', async () => {
+  const { address, picker, button, prompt, copied } = readyHandoffFixture();
+  address.value = 'hello.example.com';
+  await picker.listeners.change();
+  await button.listeners.click();
+  assert.equal(copied(), prompt.textContent);
+  assert.match(copied(), /Use my idea if it is already in this chat or included below/);
+  assert.match(copied(), /Start with a read-only check of the selected workspace/);
+  assert.match(copied(), /continue an existing app only in the intended, authorised project/);
+  assert.match(copied(), /For a genuinely new app in a confirmed empty workspace/);
+  assert.match(copied(), /ask once before writing/);
+  assert.match(copied(), /> A fictional pub roster/);
+  assert.doesNotMatch(copied(), /Prepare my environment before asking for an app idea/);
+});
