@@ -129,6 +129,7 @@ test('plain and technical searches return maintained results', () => {
   const fixtures = [
     ['make a site', 'tasks', 'have-an-idea'],
     ['publish', 'tasks', 'publish-share'],
+    ['Bluesky scheduling', 'tasks', 'publish-share'],
     ['fix a broken app', 'tasks', 'improve-operate'],
     ['new to agents', 'tasks', 'new-to-agents'],
     ['codex', 'tasks', 'new-to-agents'],
