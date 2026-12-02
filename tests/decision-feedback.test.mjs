@@ -35,7 +35,7 @@ const { getDecision, listDecisions, recordDecision } =
 const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
 const { reviewDecision } = await import("../src/lib/decision-review.ts");
-const { readPriorityStatus } = await import("../src/lib/composer-priorities.ts");
+const { readComposerPriorities, readPriorityStatus } = await import("../src/lib/composer-priorities.ts");
 const { priorityDecisionId, usePriorityRecommendation } = await import("../src/lib/composer-priority-decision.ts");
 hooks.deregister();
 
@@ -313,4 +313,18 @@ test("a new authored brief stays visible without an invented priority", async ()
   assert.equal(unclear.readiness, "needs-evidence");
   assert.equal(unclear.nextActor, "agent");
   assert.equal((await reviewDecision({ id: "generic-earlier-question" }, null)).readiness, "needs-evidence");
+});
+
+test("a GitHub rate limit preserves the owner priorities view with unknown sources", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response(null, {
+    status: 403,
+    headers: { "x-ratelimit-remaining": "0" },
+  }));
+  const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }) }) }) };
+  const snapshot = await readComposerPriorities(db, owner, {});
+  assert.equal(snapshot.candidates.length, 9);
+  assert.ok(snapshot.candidates.every(({ state, labels, blocked }) =>
+    state === "unknown" && labels.length === 0 && !blocked));
+  assert.equal(snapshot.owner.revision, 0);
+  assert.equal(snapshot.next, null);
 });
