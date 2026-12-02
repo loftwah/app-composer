@@ -1,6 +1,6 @@
-# App Composer
+# Composer
 
-App Composer is an open-source platform for creating, shipping and running projects with AI agents. It brings together creative tools, reusable building blocks and production infrastructure so people can direct the work and keep control of what they make.
+Composer is an open-source platform for creating, shipping and running projects with AI agents. It brings together creative tools, reusable building blocks and production infrastructure so people can direct the work and keep control of what they make.
 
 ## Origins: from Woodhouse to App Composer
 
@@ -87,7 +87,7 @@ This is a locally runnable third-party implementation with its own adapter, **no
 
 Owner administration retains this installation's Cloudflare Access and native EmDash permission boundaries. Specs and exports are data, never credentials or execution authority. Code rollback, configuration rollback and content/media recovery have different coverage. New accounts, permissions, invitations, purchases and public arbitrary builds are separate gates.
 
-App Composer stays the product identity. Loftwah is its first reference creator; personal material belongs only on the appropriate owner surfaces. Artwork provenance and font licences travel with the assets. Real UI captures demonstrate software; generated artwork never substitutes for a screenshot.
+Composer is the public product name. Loftwah is its first reference creator; personal material belongs only on the appropriate owner surfaces. Artwork provenance and font licences travel with the assets. Real UI captures demonstrate software; generated artwork never substitutes for a screenshot.
 
 [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [MIT licence](LICENSE)
 

@@ -49,7 +49,7 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
 
     <noscript>
       <p class="note">Search needs JavaScript. Everything below is plain HTML: six task cards, the full prompt templates, the commands and recovery notes, and the technical reference. Open “Prerequisites, current limit and the full prompt” on any card to read or select a prompt.</p>
-      <p class="note">Following an older link to one of this page’s former sections? Every section is preserved in <a href="/docs/how-it-works">How App Composer works</a>:{' '}
+      <p class="note">Following an older link to one of this page’s former sections? Every section is preserved in <a href="/docs/how-it-works">How Composer works</a>:{' '}
         {docsReferenceSections.map((section, index) => <span>{index ? ' · ' : ''}<a href={`/docs/how-it-works#${section.id}`}>{section.title}</a></span>)}
       </p>
     </noscript>
@@ -149,7 +149,7 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
             <li>Read all six tasks and the {totalLinks} indexed reference and guide links.</li>
             <li>Search, filter and open any prompt template.</li>
             <li>Copy a template or select it by hand. Nothing runs and nothing is sent anywhere.</li>
-            <li>Read the complete technical reference at <a href="/docs/how-it-works">How App Composer works</a>.</li>
+            <li>Read the complete technical reference at <a href="/docs/how-it-works">How Composer works</a>.</li>
           </ul>
         </div>
         <div>
@@ -167,8 +167,8 @@ const totalLinks = docsReferenceSections.length + docsGuideLinks.length;
         <summary>Exact commands, file paths and failure recovery</summary>
         <div class="docs-operate-body">
           <h3>Run this documentation checkout</h3>
-          <p>These commands build and check App Composer itself. They do not build your project, and <code>pnpm deploy</code> releases this site, never yours. Node 26.13.1 and pnpm 12.19.0 are the reviewed pair in <code>README.md</code>; the supported floors are Node 22.23.5+, 24.22.3+ or 26.13.1+.</p>
-          <pre tabindex="0" role="region" aria-label="Exact App Composer commands"><code>{`# install the pinned dependencies once
+          <p>These commands build and check Composer itself. They do not build your project, and <code>pnpm deploy</code> releases this site, never yours. Node 26.13.1 and pnpm 12.19.0 are the reviewed pair in <code>README.md</code>; the supported floors are Node 22.23.5+, 24.22.3+ or 26.13.1+.</p>
+          <pre tabindex="0" role="region" aria-label="Exact Composer commands"><code>{`# install the pinned dependencies once
 pnpm install --frozen-lockfile
 
 # run the source checks, then local Astro on 127.0.0.1
@@ -209,7 +209,7 @@ pnpm deploy`}</code></pre>
     <section class="docs-reference" id="reference" data-docs-group aria-labelledby="docs-reference-heading">
       <div class="docs-section-head">
         <h2 id="docs-reference-heading">Technical reference</h2>
-        <p>The exact behaviour behind each task. The complete former <code>/docs</code> article is preserved at <a href="/docs/how-it-works">How App Composer works</a>, including MCP, app contracts, updates and content projects.</p>
+        <p>The exact behaviour behind each task. The complete former <code>/docs</code> article is preserved at <a href="/docs/how-it-works">How Composer works</a>, including MCP, app contracts, updates and content projects.</p>
       </div>
       <div class="docs-reference-columns">
         <details class="docs-reference-group" data-docs-auto-open>

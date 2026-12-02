@@ -4,10 +4,10 @@ import GetReadyDownload from '../../components/GetReadyDownload.astro';
 import JourneyDiagram from '../../components/JourneyDiagram.astro';
 import { docsReferenceSections } from '../../lib/docs-hub';
 ---
-<Base title="How App Composer works" description="Understand the supported agent-operated workflow, independent app contracts, ownership, configuration, updates and safe rollback.">
+<Base title="How Composer works" description="Understand the supported agent-operated workflow, independent app contracts, ownership, configuration, updates and safe rollback.">
   <nav class="docs-breadcrumb" aria-label="Breadcrumb"><a href="/docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">How it works</span></nav>
   <p class="docs-reference-return"><a href="/docs">Start with a task instead</a> · <a href="/prompts">Open the prompt desk</a></p>
-<h1>How App Composer works</h1><p class="lede">App Composer prepares an environment and connects independently maintained apps. An authorised agent carries out the work; EmDash manages the catalogue.</p><p><a href="/learn">First time? Follow the complete app tutorial</a> · <a href="/ready/guide">Detailed setup help</a></p><p><a href="/architecture">Read the original visual architecture explainers</a></p>  <nav class="docs-toc" aria-label="On this page">
+<h1>How Composer works</h1><p class="lede">Composer prepares an environment and connects independently maintained apps. An authorised agent carries out the work; EmDash manages the catalogue.</p><p><a href="/learn">First time? Follow the complete app tutorial</a> · <a href="/ready/guide">Detailed setup help</a></p><p><a href="/architecture">Read the original visual architecture explainers</a></p>  <nav class="docs-toc" aria-label="On this page">
     <h2>On this page</h2>
     <ol>{docsReferenceSections.map(section => <li><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>
   </nav>
@@ -15,7 +15,7 @@ import { docsReferenceSections } from '../../lib/docs-hub';
   <aside class="section" id="run-your-own-composer" aria-labelledby="run-your-own-composer-heading">
     <h2 id="run-your-own-composer-heading">Run your own Composer</h2>
     <p><a href="/ready">Get Ready</a> helps you launch your own app with your agent, GitHub source and Cloudflare account.</p>
-    <p>Operating the full App Composer catalogue and editor requires your own Cloudflare account, D1, R2 and KV resources, the service bindings listed in the source, and operator-managed Cloudflare Access, EmDash and credentials. This site's release guard targets the Loftwah reference installation. An independent full Composer deployment remains unverified. You can run a local development checkout, and other production runtimes are experimental.</p>
+    <p>Operating the full Composer catalogue and editor requires your own Cloudflare account, D1, R2 and KV resources, the service bindings listed in the source, and operator-managed Cloudflare Access, EmDash and credentials. This site's release guard targets the Loftwah reference installation. An independent full Composer deployment remains unverified. You can run a local development checkout, and other production runtimes are experimental.</p>
     <p><a href="https://github.com/loftwah/app-composer#run-locally">Run the source locally</a> · <a href="https://github.com/loftwah/app-composer/blob/main/wrangler.jsonc">Review the Worker bindings</a> · <a href="/cloudflare">See the reference hosting setup and costs</a></p>
   </aside>
   <p class="docs-reference-footer"><a href="/docs">Back to the task-first documentation</a> · <a href="/prompts">Open the prompt desk</a></p>

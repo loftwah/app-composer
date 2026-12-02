@@ -5,6 +5,7 @@ import { readArtworkLikes } from '../lib/share-feedback.ts';
 import ShareQuickLike from './ShareQuickLike.astro';
 import { ArrowUpRight, Copy, Download, Maximize2, Package, Share2 } from '@lucide/astro';
 import { currentShareURL } from '../../public/brand/page-share-url.mjs';
+import { composerPageTitle } from '../lib/site-share-artwork.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { artworkFiles, artworkRevision, SHARE_CATALOGUE_ORIGIN, type CatalogueArtwork } from '../lib/share-catalogue-asset.ts';
 import { artworkPostBrief, artworkPostText } from '../lib/share-artwork-post.ts';
@@ -25,7 +26,7 @@ const previewInspector = new URL("https://share.loftwah.com/");
 previewInspector.hash = "preview?" + new URLSearchParams({ page: canonical, image: artwork.previewUrl });
 const [revision, shareUrl] = await Promise.all([
   artworkRevision(artwork),
-  currentShareURL(canonical, artwork.title.includes('App Composer') ? artwork.title : `${artwork.title} · App Composer`, artwork.alt, artwork.previewUrl),
+  currentShareURL(canonical, composerPageTitle(artwork.title), artwork.alt, artwork.previewUrl),
 ]);
 const db = (env as unknown as {DB?: D1Database}).DB;
 const person = Astro.locals.user;
