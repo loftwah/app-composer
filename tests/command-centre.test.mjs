@@ -59,6 +59,7 @@ test("portfolio issue pages deduplicate, revalidate and drop a source that becom
   const read = (path, options) => {
     const url = new URL(path);
     assert.equal(url.origin, "https://api.github.com");
+    assert.equal(options.redirect, "manual");
     if (url.pathname === `/repos/${project}`) {
       return json({ full_name: project, html_url: `https://github.com/${project}`, default_branch: "main", archived: false, private: isPrivate, open_issues_count: 2 });
     }
