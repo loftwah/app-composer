@@ -211,10 +211,10 @@ verify whether the sources have changed.
 `pnpm priorities:refresh --dry-run` compares eight public GitHub issue
 revisions against the pinned evaluation and shows its age and rubric status.
 The native and MCP priorities response also gives the source relationship for
-each saved assessment through `assessmentSource`. It can run without credentials and
-reports the scoped experiment as unknown. Add `--check-experiment` to verify
-the existing approved Bluesky receipt through the owner’s scoped Decisions MCP
-grant and the matching public AppView record.
+each saved assessment through `assessmentSource`. The public dry run works
+without credentials and reports the scoped experiment as unknown. Add
+`--check-experiment` to verify the existing approved Bluesky receipt through the
+owner’s scoped Decisions MCP grant and the matching public AppView record.
 
 For the scoped check, provide the existing owner-issued
 `COMPOSER_DECISIONS_MCP_TOKEN` and an existing Cloudflare Access session in
