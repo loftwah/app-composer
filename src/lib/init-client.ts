@@ -275,7 +275,7 @@ shareButton.addEventListener('click', async () => {
   if (current()) handoffStatus.textContent = 'Check your agent conversation for the full handoff.';
  } catch (error) {
   if (current()) handoffStatus.textContent = error instanceof DOMException && error.name === 'AbortError'
-   ? 'Sharing cancelled. You can share again or copy the handoff.'
+   ? 'You can try sharing again, or copy the handoff.'
    : 'This device couldn’t share the handoff. Copy it instead.';
  } finally {
   sharing = false;
