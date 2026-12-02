@@ -263,9 +263,9 @@ export async function readComposerPriorities(
 
   // Relative ranks rely on the full evaluated cohort, even when the
   // original first candidate itself has not changed.
-  const sourceGaps = candidates
-    .filter(({ assessmentSource }) => assessmentSource !== "matches")
-    .map(({ id, assessmentSource }) => ({ id, state: assessmentSource }));
+  const sourceGaps = candidates.flatMap(({ id, assessmentSource }) =>
+    assessmentSource === "matches" ? [] : [{ id, state: assessmentSource }],
+  );
   const sharedFirst = candidates.find(({ assessment }) =>
     assessment?.clefRank === 1 && assessment.reorderedClefRank === 1,
   );

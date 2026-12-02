@@ -281,6 +281,41 @@ function PriorityRankTable({ candidates }: { candidates: Candidate[] }) {
   );
 }
 
+function PrioritySourceGaps({ candidates, gaps }: {
+  candidates: Candidate[];
+  gaps: ComposerPriorities["recommendationEvidence"]["sourceGaps"];
+}) {
+  if (!gaps.length) return null;
+  const labels = {
+    changed: "Source revision changed",
+    closed: "Issue closed",
+    unavailable: "Source unavailable",
+    unassessed: "No saved assessment",
+  };
+  const experimentLabels: Partial<typeof labels> = {
+    changed: "Observation evidence or timing changed",
+    unavailable: "Observation record unavailable",
+  };
+  return (
+    <details>
+      <summary>Source gaps for Clef’s saved ranking ({gaps.length} of {candidates.length})</summary>
+      <ul className="priorities-source-list">
+        {gaps.map(({ id, state }) => {
+          const item = candidates.find((candidate) => candidate.id === id);
+          if (!item) return null;
+          const experiment = item.type === "Experiment";
+          return (
+            <li key={id}>
+              <a href={experiment ? "#priorities-film-evidence" : item.sourceUrl}>{item.title}</a>
+              <small>{(experiment && experimentLabels[state]) || labels[state]}</small>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
 export function ComposerPriorityPanel({
   openDecision,
 }: {
@@ -366,12 +401,7 @@ export function ComposerPriorityPanel({
               {data.evaluation.ageStatus === "invalid-date" && (
                 <p className="priorities-meta">The evaluation date cannot be confirmed against the current time.</p>
               )}
-              {evidence?.clefEligibility === "sources-unconfirmed" && (
-                <p className="priorities-meta">
-                  Clef needs matching source evidence for {evidence.sourceGaps.length} of {data.candidates.length} candidates.
-                  {" "}<a href="#priorities-queue">Review the affected candidates</a>
-                </p>
-              )}
+              {evidence && <PrioritySourceGaps candidates={data.candidates} gaps={evidence.sourceGaps} />}
               {evidence?.clefEligibility === "no-shared-first" && (
                 <p className="priorities-meta">Clef’s two runs have no shared first choice.</p>
               )}
@@ -442,7 +472,7 @@ export function ComposerPriorityPanel({
               </p>
             )}
             <details>
-              <summary>
+              <summary id="priorities-film-evidence">
                 What have we learnt from the Bluesky film placement?
               </summary>
               <p>
