@@ -70,9 +70,9 @@ export const readyTasks = {
   prompt: 'Check my environment without changing it. '+source+' Run the read-only doctor against this actual workspace, using only my explicitly selected account and existing deployment target if available. Do not install tools, create repositories, change origins or DNS, or deploy. Do not select another person’s account or domain. Separate missing tools, human sign-in, denied access, provider interruptions and unsupported cases. Continue independent checks and report their actual results; saving the private receipt is allowed. Explain the next safe step without executing it.' + chatResult,
  },
  resume: {
-  label: 'Continue after sign-in',
-  help: 'The agent rechecks saved progress after you finish an account login. Failed setup operations are inspected before another attempt.',
-  prompt: 'I have finished the account sign-in step. Recheck my saved Get Ready progress. '+source+' Find the private receipt in this actual workspace and verify that its account, repository and target still match my intended environment. Run fresh read-only checks; a saved green receipt grants no permission. Do not install, create repositories, change origins or DNS, or deploy during this recheck. Do not automatically retry an unfinished operation, change its destination, overwrite partial work or delete anything. If no matching receipt exists, say so and inspect the current environment read-only. Report which checks recovered and the next specific setup step, with any needed approval.' + chatResult,
+  label: 'Recheck saved progress',
+  help: 'Use this after signing in or when setup stopped. Your agent checks the same workspace before another attempt.',
+  prompt: 'Recheck my saved Get Ready progress after an interruption. '+source+' Find the private receipt in this actual workspace and verify that its account, repository and target still match my intended environment. Run fresh read-only checks; a saved green receipt grants no permission. Do not install, create repositories, change origins or DNS, or deploy during this recheck. Do not automatically retry an unfinished operation, change its destination, overwrite partial work or delete anything. If no matching receipt exists, say so and inspect the current environment read-only. Report which checks recovered and the next specific setup step, with any needed approval.' + chatResult,
  },
  browser: {
   label: 'Check if my agent can inspect websites',

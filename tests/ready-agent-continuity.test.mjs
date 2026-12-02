@@ -258,3 +258,13 @@ test('Get Ready asks for a brief same-chat result before any optional report', (
   }
   assert.doesNotMatch(readyTasks.browser.prompt, /For optional detail, offer the redacted progress report/);
 });
+
+test('saved progress can be rechecked after any interruption without assuming sign-in', () => {
+  const { label, prompt } = readyTasks.resume;
+  assert.equal(label, 'Recheck saved progress');
+  assert.match(prompt, /^Recheck my saved Get Ready progress after an interruption\./);
+  assert.doesNotMatch(prompt, /I have finished the account sign-in step/);
+  assert.match(prompt, /Find the private receipt in this actual workspace/);
+  assert.match(prompt, /Do not automatically retry an unfinished operation/);
+  assert.match(prompt, /If no matching receipt exists, say so and inspect the current environment read-only/);
+});
