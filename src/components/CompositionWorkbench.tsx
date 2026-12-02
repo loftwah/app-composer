@@ -910,7 +910,7 @@ export default function CompositionWorkbench({
                 <p>
                   Here / there and Linkarooie are maintained in separate
                   repositories. These links show the exact app versions included
-                  in this App Composer build. Changes in this demo stay in your
+                  in this Composer build. Changes in this demo stay in your
                   browser.
                 </p>
                 {sources.map((source) => (

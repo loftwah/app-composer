@@ -16,7 +16,7 @@ Creators, developers and teams who want to make and run something they own. Begi
 App Composer was born from [Woodhouse](https://github.com/loftwah/woodhouse-new) and has succeeded it as the active product and engineering operations platform. Woodhouse's factory, portfolio and agent-delivery work remains an important reference and public record, but new shared capabilities and necessary migrations belong in App Composer or their independently owned project. Carry forward the smallest useful, tested contracts instead of copying whole systems, maintaining dual authority or requiring Woodhouse for runtime, CI/CD or project management. Woodhouse can remain online without continuing as the coordinating platform.
 
 ## Product Purpose
-App Composer is an open-source, AI-native creation and operations platform. Its purpose is to let people express an outcome and shape it to their taste while agents coordinate the tools and work needed to bring it to life. The person directs the outcome, approves consequential actions and retains control of their work, source, data and accounts.
+Composer is an open-source, AI-native creation and operations platform. Its purpose is to let people express an outcome and shape it to their taste while agents coordinate the tools and work needed to bring it to life. The person directs the outcome, approves consequential actions and retains control of their work, source, data and accounts.
 
 ### Personal software is a starting point, not a distribution ceiling
 

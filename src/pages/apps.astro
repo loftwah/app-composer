@@ -11,7 +11,7 @@ import { filmTitle, filmWidgetHref } from '../lib/studio-film-starter';
 import { ArrowRight, Search, SlidersHorizontal } from '@lucide/astro';
 
 const share = {
-  id: 'composer-share', name: 'App Composer Share', category: 'Creative',
+  id: 'composer-share', name: 'Composer Share', category: 'Creative',
   description: 'Find a poster, sketch or cover. Open the artwork, download it or share the credited original.',
   href: '/share',
 } as const;
@@ -25,7 +25,7 @@ const widgets = {
 // thumbnail and no device-support assessment. Scope stays to what the page does.
 const benchmarks = {
   id: 'benchmarks', name: 'Benchmarks Studio', category: 'Development',
-  description: 'Inspect test suites, recorded runs and compare results for models, App Composer and other applications.',
+  description: 'Inspect test suites, recorded runs and compare results for models, Composer and other applications.',
   href: '/benchmarks',
 } as const;
 const topNine = {
@@ -37,7 +37,7 @@ const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscove
   ...apps.filter(app => app.id !== 'media-studio' && app.id !== 'showcase'), widgets];
 const features = {
   'media-studio': { image: '/brand/campaign/media-studio-next-cut-20261128.png', title: 'Edit images, video and audio', label: 'Media Studio editing tools', href: 'https://media.loftwah.com/' },
-  'composer-share': { image: '/brand/campaign/share-find-artwork-20261128.png', title: 'Find artwork by project', label: 'App Composer Share', href: '/share' },
+  'composer-share': { image: '/brand/campaign/share-find-artwork-20261202.png', title: 'Find artwork by project', label: 'Composer Share', href: '/share' },
 };
 const actions: Record<string, string> = {
   paperwork: 'Open PDF editor', 'launch-kit': 'Make a profile card', ldraw: 'Open drawing board',
@@ -143,7 +143,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
     })}
   </div>
   <div id="app-empty" hidden><h2>No matching apps</h2><p>Try a different name or clear your filters.</p><button type="button" class="secondary" id="app-clear-filters">Clear filters</button></div>
-  <nav class="directory-footer" aria-label="Explore App Composer">
+  <nav class="directory-footer" aria-label="Explore Composer">
     <a href="/discover">Find tools by task</a><a href="/activity">App analytics</a><a href="/review">Review a Link Check report</a><a href="/catalogue">App contracts</a><a href="/init">Configure a composition</a>
   </nav>
 </Base>
