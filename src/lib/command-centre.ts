@@ -164,6 +164,7 @@ const cache = new Map<string, CachedRepository>();
 export function clearCommandCentreCache() {
   cache.clear();
   prioritySourceCache.clear();
+  priorityIssueCache.clear();
 }
 
 function headerNumber(headers: Headers, name: string): number | null {
@@ -316,16 +317,36 @@ function readToken(value: unknown): string | null {
   return token.length >= 8 && token.length <= 500 ? token : null;
 }
 
+function prioritySourceToken(runtime: Runtime) {
+  return readToken(runtime.GITHUB_TOKEN) ?? readToken(runtime.WOODHOUSE_GITHUB_TOKEN);
+}
+
+async function priorityRepositoryUnavailable(
+  fetcher: typeof fetch,
+  repository: string,
+  token: string | null,
+  rate: RateLimit,
+) {
+  // The existing credential may also see private repositories.
+  const metadata = parseGithub(githubRepository, await githubGet(fetcher, `/repos/${repository}`, token, rate));
+  if (!metadata.ok) return metadata.reason;
+  if (metadata.data.private !== false || metadata.data.archived || metadata.data.full_name.toLowerCase() !== repository)
+    return "GitHub no longer confirms this as a maintained public repository.";
+  return null;
+}
+
 const priorityIssueSchema = githubIssue.refine(
   (issue) => !issue.pull_request && (issue.state === "open" || issue.state === "closed"),
 );
 
-async function fetchComposerPriorityIssues(token: string | null) {
+async function fetchComposerPriorityIssues(fetcher: typeof fetch, token: string | null) {
   const repository = commandCentreRepositories[0].repository;
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const unavailable = await priorityRepositoryUnavailable(fetcher, repository, token, rate);
   const issues = await Promise.all(priorityCandidates.map(async ({ number }) => {
+    if (unavailable) return { number, state: "unknown" as const };
     const path = `/repos/${repository}/issues/${number}`;
-    const parsed = parseGithub(priorityIssueSchema, await githubGet(fetch, path, token, rate));
+    const parsed = parseGithub(priorityIssueSchema, await githubGet(fetcher, path, token, rate));
     if (!parsed.ok || parsed.data.number !== number)
       return { number, state: "unknown" as const };
     const issue = parsed.data;
@@ -347,14 +368,14 @@ type PriorityIssuesPromise = ReturnType<typeof fetchComposerPriorityIssues>;
 // One shared scope of public data. Concurrent owner and agent views share the
 // same pending/bounded read. Partial results retry sooner without a tight loop.
 const priorityIssueCache = new Map<boolean, { until: number; result: PriorityIssuesPromise }>();
-export function readComposerPriorityIssues(runtime: Runtime) {
-  const token = readToken(runtime.GITHUB_TOKEN);
+export function readComposerPriorityIssues(runtime: Runtime, fetcher = fetch) {
+  const token = prioritySourceToken(runtime);
   const hasToken = Boolean(token);
   const now = Date.now();
   const cached = priorityIssueCache.get(hasToken);
   if (cached && now < cached.until) return cached.result;
   const seconds = token ? commandCentreCacheSeconds : commandCentrePublicCacheSeconds;
-  const entry = { until: now + seconds * 1000, result: fetchComposerPriorityIssues(token) };
+  const entry = { until: now + seconds * 1000, result: fetchComposerPriorityIssues(fetcher, token) };
   priorityIssueCache.set(hasToken, entry);
   void entry.result.then(({ issues }) => {
     if (issues.every(({ state }) => state === "unknown"))
@@ -428,12 +449,8 @@ async function fetchPrioritySourcePage(
   const unavailable = (reason: string) => ({
     ...selection, fetchedAt, reason, issues: [], hasNext: false, etag: null,
   });
-  // A configured credential may see private repositories. Confirm that the
-  // selected source is still public and maintained before reading its issues.
-  const metadata = parseGithub(githubRepository, await githubGet(fetcher, `/repos/${repository}`, token, rate));
-  if (!metadata.ok) return unavailable(metadata.reason);
-  if (metadata.data.private !== false || metadata.data.archived || metadata.data.full_name.toLowerCase() !== repository)
-    return unavailable("GitHub no longer confirms this as a maintained public repository.");
+  const reason = await priorityRepositoryUnavailable(fetcher, repository, token, rate);
+  if (reason) return unavailable(reason);
   const params = new URLSearchParams({ state, page: String(page), per_page: "25", sort: "updated", direction: "desc" });
   const response = await githubGet(fetcher, `/repos/${repository}/issues?${params}`, token, rate, prior?.etag ?? undefined);
   if (response.ok && response.status === 304 && prior)
@@ -469,9 +486,7 @@ export async function readPortfolioPriorityPage(
   const project = commandCentreRepositories.find(({ repository }) => repository === selection.repository);
   if (!project || !Number.isInteger(selection.page) || selection.page < 1 || selection.page > prioritySourceMaxPage)
     throw new Error("Invalid priority source selection.");
-  // Reuse the existing portfolio GitHub connection when no dedicated reader
-  // is configured. The public repository check applies with either token.
-  const token = readToken(runtime.GITHUB_TOKEN) ?? readToken(runtime.WOODHOUSE_GITHUB_TOKEN);
+  const token = prioritySourceToken(runtime);
   const key = JSON.stringify([Boolean(token), selection.repository, selection.state, selection.page]);
   const cached = prioritySourceCache.get(key);
   const now = Date.now();

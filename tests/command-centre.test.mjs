@@ -20,6 +20,7 @@ import {
   commandCentreRepositories,
   manageCommandCentre,
   readCommandCentre,
+  readComposerPriorityIssues,
   readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
 import { parseIssueRelationships } from "../src/lib/command-centre-relationships.ts";
@@ -99,6 +100,39 @@ test("portfolio issue pages deduplicate, revalidate and drop a source that becom
   assert.equal(issueRequests, 2);
   assert.match(unavailable.reason, /no longer confirms/);
   assert.deepEqual(unavailable.issues, []);
+});
+
+test("ranked issues reuse the portfolio credential and stop when their source becomes private", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  let isPrivate = false;
+  let issueRequests = 0;
+  const read = async (path, options) => {
+    assert.equal(options.headers.Authorization, "Bearer fictional-read-token");
+    const { pathname } = new URL(path);
+    if (pathname === `/repos/${repository}`) {
+      return json({
+        full_name: repository, html_url: `https://github.com/${repository}`,
+        default_branch: "main", archived: false, private: isPrivate,
+        open_issues_count: 8,
+      });
+    }
+    issueRequests++;
+    const number = Number(pathname.split("/").at(-1));
+    return json({ ...issue(number), state: "open" });
+  };
+  const runtime = { WOODHOUSE_GITHUB_TOKEN: "fictional-read-token" };
+  const first = await readComposerPriorityIssues(runtime, read);
+  assert.ok(first.issues.length > 0);
+  assert.equal(issueRequests, first.issues.length);
+  assert.ok(first.issues.every(({ state, revision }) => state === "open" && revision.length === 64));
+
+  const original = Date.now();
+  t.mock.method(Date, "now", () => original + 56_000);
+  isPrivate = true;
+  const unavailable = await readComposerPriorityIssues(runtime, read);
+  assert.equal(issueRequests, first.issues.length);
+  assert.deepEqual(unavailable.issues, first.issues.map(({ number }) => ({ number, state: "unknown" })));
 });
 
 const headSha = (letter) => letter.repeat(40);
