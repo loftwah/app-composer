@@ -334,7 +334,12 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   const [threads, setThreads] = useState<FeedbackThread[]>([]);
   const [thread, setThread] = useState<FeedbackThread>();
   const [filter, setFilter] = useState<"all" | "incidents" | "review" | "research">("all");
-  const researchOnly = filter === "research";
+  const emptyMessage = {
+    all: "No feedback matches this view.",
+    incidents: "No open incidents match this view.",
+    review: "No threads need your review in this view.",
+    research: "No research findings match this view.",
+  }[filter];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -342,18 +347,16 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
     setThread(undefined);
     setThreads([]);
     const params = new URLSearchParams(selected ? { thread: selected } : { query: search });
-    if (!selected && researchOnly) params.set("kind", "research");
+    if (!selected && filter !== "all") params.set("kind", filter);
     void call<{ thread?: FeedbackThread; threads?: FeedbackThread[] }>(undefined, params, controller.signal)
       .then((result) => {
+        if (controller.signal.aborted) return;
         setStatus("");
         setThread(result.thread);
         setThreads(result.threads ?? []);
       }).catch((err: Error) => { if (!controller.signal.aborted) setStatus(err.message); });
     return () => controller.abort();
-  }, [selected, search, researchOnly]);
-
-  const visible = threads.filter((item) => filter === "all" || filter === "research" || (filter === "incidents"
-    ? item.context.incident && item.state === "open" : item.next === "owner"));
+  }, [selected, search, filter]);
 
   return <section id="owner-feedback" className="owner-feedback owner-feedback-inbox" aria-label="Owner feedback">
     <h2>Owner feedback</h2>
@@ -374,7 +377,10 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
       </label>
     </>}
     {status ? <p role="status">{status}</p> : thread ?
-      <ThreadDetail key={thread.id} initial={thread} /> : visible.length ?
-      <ThreadList threads={visible} /> : <p>{researchOnly ? "No research findings match this view." : "No feedback matches this view."}</p>}
+      <ThreadDetail key={thread.id} initial={thread} /> : threads.length ?
+      <>
+        <ThreadList threads={threads} />
+        {threads.length === 25 && <p>Showing the latest 25 matches. Use search to find an older thread.</p>}
+      </> : <p>{emptyMessage}</p>}
   </section>;
 }

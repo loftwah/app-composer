@@ -60,9 +60,11 @@ export async function readThread(
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
 
-export async function listThreads(db: D1Database, owner: string, key = "", query = "", view: "research" | "feedback" | "" = "") {
+export async function listThreads(db: D1Database, owner: string, key = "", query = "", view: "research" | "feedback" | "incidents" | "review" | "" = "") {
   // The first release-email flow stored the exact receipt as an annotation on /release.
   const legacyReceipt = key.startsWith("delivery:") ? deliveryFeedback(key.slice("delivery:".length))?.receipt : null;
+  // Match feedbackThread's state before the result limit. A reply clears a question;
+  // reviewing a delivered attempt needs an explicit state change.
   const { results } = await db.prepare(`SELECT first.thread_id AS id
     FROM composer_owner_feedback first
     WHERE first.owner_id=? AND first.revision=1
@@ -73,6 +75,28 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
       AND CASE ?
         WHEN 'research' THEN first.kind='research'
         WHEN 'feedback' THEN first.kind<>'research'
+        WHEN 'incidents' THEN json_extract(first.context, '$.incident')=1 AND (
+          SELECT incident.kind FROM composer_owner_feedback incident
+          WHERE incident.owner_id=first.owner_id AND incident.thread_id=first.thread_id
+            AND incident.revision>1 AND incident.kind IN ('satisfied','reopen')
+          ORDER BY incident.revision DESC LIMIT 1
+        ) IS NOT 'satisfied'
+        WHEN 'review' THEN (
+          SELECT CASE review.kind
+            WHEN 'attempt' THEN 1
+            WHEN 'agent-question' THEN NOT EXISTS (
+              SELECT 1 FROM composer_owner_feedback reply
+              WHERE reply.owner_id=review.owner_id AND reply.thread_id=review.thread_id
+                AND reply.revision>review.revision AND reply.kind='reply'
+            )
+            ELSE 0
+          END
+          FROM composer_owner_feedback review
+          WHERE review.owner_id=first.owner_id AND review.thread_id=first.thread_id
+            AND review.revision>1
+            AND review.kind IN ('attempt','agent-question','keep','return','partial','satisfied','reopen')
+          ORDER BY review.revision DESC LIMIT 1
+        )
         ELSE 1
       END
       AND (?='' OR instr(lower(first.context), lower(?)) > 0 OR EXISTS (

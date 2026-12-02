@@ -75,9 +75,41 @@ test("isolated incident retains partial acceptance, two attempts, closure and re
   const close = update("satisfied", 4, "Satisfied with this revision.");
   assert.equal((await save(close)).state, "closed");
   assert.equal((await save(close)).events.length, 5);
+  assert.deepEqual(await listThreads(db, "admin", "", "", "incidents"), []);
+  assert.deepEqual(await listThreads(db, "admin", "", "", "review"), []);
   const reopened = await save(update("reopen", 5, "The insert regressed."));
   assert.equal(reopened.next, "agent");
   assert.deepEqual(reopened.events.map(({ kind }) => kind), ["problem", "attempt", "partial", "attempt", "satisfied", "reopen"]);
+  assert.deepEqual((await listThreads(db, "admin", "", "", "incidents")).map(({ id }) => id), [first.id]);
+  assert.deepEqual(await listThreads(db, "admin", "", "", "review"), []);
+});
+
+test("Inbox views find an older actionable thread before limiting the results", async (t) => {
+  const { db, sql, input, save, update } = fixture(t);
+  const older = await save(input);
+  await save({ ...update("attempt", 1, "A delivery is ready to review."),
+    evidence: ["https://composer.loftwah.com/release"] });
+  await save(update("reply", 2, "I will review it later."));
+  sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE thread_id=?")
+    .run("2026-01-01T00:00:00.000Z", older.id);
+
+  for (let index = 0; index < 25; index++) {
+    await save({ ...input, requestId: crypto.randomUUID(), incident: false,
+      kind: "praise", note: `Ordinary feedback ${index}` });
+  }
+  await save(input, "another-owner");
+
+  const recent = await listThreads(db, "admin");
+  assert.equal(recent.length, 25);
+  assert.ok(recent.every(({ id }) => id !== older.id));
+  assert.deepEqual(await listThreads(db, "another-owner", "", "", "review"), []);
+  for (const view of ["incidents", "review"]) {
+    assert.deepEqual((await listThreads(db, "admin", "", "", view)).map(({ id }) => id), [older.id]);
+    const matching = await listThreads(db, "admin", "", "review it later", view);
+    assert.deepEqual(matching.map(({ id }) => id), [older.id]);
+    assert.equal(matching[0].awaiting, "attempt");
+    assert.deepEqual(await listThreads(db, "admin", "", "Ordinary feedback", view), []);
+  }
 });
 
 test("observer token is exact scope, time bounded, attributed, owner isolated and revocable", async (t) => {
@@ -122,9 +154,11 @@ test("a reply to an agent question returns work to the agent without implying de
     requestId: crypto.randomUUID(), kind: "agent-question", actor: "Review agent", actorId: "review",
     note: "Which ending should stay?" });
   assert.equal(asked.awaiting, "question");
+  assert.deepEqual((await listThreads(db, "admin", "", "", "review")).map(({ id }) => id), [first.id]);
   const replied = await save(update("reply", 2, "The original ending."));
   assert.equal(replied.next, "agent");
   assert.equal(replied.awaiting, null);
+  assert.deepEqual(await listThreads(db, "admin", "", "", "review"), []);
 });
 
 test("owner can record visible delivery evidence independently of satisfaction", async (t) => {

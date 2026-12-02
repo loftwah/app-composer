@@ -24,7 +24,7 @@ const readInput = z.strictObject({
   thread: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.enum(["research", "agent-outcomes"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
