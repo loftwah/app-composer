@@ -64,10 +64,13 @@ export const composerFocusDecisionUrl = `${adminDecisions}?id=${priorityDecision
 const commandCentrePath = "/_emdash/admin/plugins/composer-stacks/command-centre";
 export const composerProjectRepository = "loftwah/app-composer";
 
-export function commandCentreUrl(repository: string, view?: "understanding") {
-  const params = new URLSearchParams({ repo: repository });
-  if (view) params.set("view", view);
-  return `${commandCentrePath}?${params}`;
+export type CommandCentreView = "understanding" | "pulse" | "plan" | "delivery";
+
+export function commandCentreUrl(repository: string, view: CommandCentreView = "pulse") {
+  const params = new URLSearchParams();
+  if (repository) params.set("repo", repository);
+  if (view !== "pulse") params.set("view", view);
+  return params.size ? `${commandCentrePath}?${params}` : commandCentrePath;
 }
 export const composerPriorityDecision = {
   id: priorityDecisionId,

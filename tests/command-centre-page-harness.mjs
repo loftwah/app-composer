@@ -41,8 +41,8 @@ export async function loadCommandCentrePage(t) {
   return import(pathToFileURL(target).href);
 }
 
-export function renderBoard(board, report, initialView) {
+export function renderBoard(board, report, requestedView = "pulse") {
   return renderToStaticMarkup(
-    React.createElement(board, { report, initialView }),
+    React.createElement(board, { report, requestedView, onViewChange() {} }),
   );
 }
