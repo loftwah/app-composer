@@ -2,7 +2,8 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { env } from "cloudflare:workers";
 import { definePlugin, PluginRouteError } from "emdash";
 import { z } from "zod";
-import { readComposerPriorities, readPriorityStatus } from "../lib/composer-priorities.ts";
+import build from "../lib/build.json";
+import { readComposerPriorities, readPriorityStatus, type ComposerPriorities } from "../lib/composer-priorities.ts";
 import { prioritySourceMaxPage, prioritySourceRepositories, readPortfolioPriorityPage } from "../lib/command-centre.ts";
 import { prioritySourceQueryLimit } from "../lib/priority-source-query.ts";
 import {
@@ -45,6 +46,18 @@ function database(user?: { id: string; role: number }) {
   return { db, owner: user.id };
 }
 
+const servingBuild = {
+  revision: build.commit,
+  sourceCommittedAt: build.sourceCommittedAt,
+  sourceUrl: `https://github.com/loftwah/app-composer/commit/${build.commit}`,
+  identityUrl: "https://composer.loftwah.com/build.json",
+  evidenceUrl: "https://github.com/loftwah/app-composer/issues/11",
+};
+
+export type ComposerPrioritiesResponse = ComposerPriorities & {
+  servingBuild: typeof servingBuild;
+};
+
 const priorityRead = z.object({ summary: z.boolean().optional() }).strict();
 const sourcePageRead = z.object({
   repository: z.enum(prioritySourceRepositories),
@@ -69,9 +82,11 @@ export function createPlugin(options: { adminEntry: string }) {
         input: priorityRead,
         handler: async ({ input, user }) => {
           const { db, owner } = database(user);
-          return priorityRead.parse(input).summary
-            ? readPriorityStatus(db, owner)
-            : readComposerPriorities(db, owner, env as unknown as { GITHUB_TOKEN?: unknown });
+          if (priorityRead.parse(input).summary) return readPriorityStatus(db, owner);
+          return {
+            ...await readComposerPriorities(db, owner, env as unknown as { GITHUB_TOKEN?: unknown }),
+            servingBuild,
+          };
         },
       },
       "priority-source": {

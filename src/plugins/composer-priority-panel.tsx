@@ -2,10 +2,8 @@ import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
-import type {
-  ComposerPriorities,
-  ComposerPriorityStatus,
-} from "../lib/composer-priorities.ts";
+import type { ComposerPriorities, ComposerPriorityStatus } from "../lib/composer-priorities.ts";
+import type { ComposerPrioritiesResponse } from "./decisions.ts";
 
 import {
   commandCentreUrl,
@@ -226,7 +224,7 @@ export function ComposerPriorityPanel({
 }: {
   openDecision: () => void;
 }) {
-  const { data, error, retry } = useComposerPriorities<ComposerPriorities>(false);
+  const { data, error, retry } = useComposerPriorities<ComposerPrioritiesResponse>(false);
   const comparison = data?.evaluation.comparison;
   const reversedBaseline = comparison
     ? comparePriorityOrders(comparison.baseline, comparison.reorderedClef)
@@ -350,6 +348,14 @@ export function ComposerPriorityPanel({
               {data.mission}{" "}
               <a href={commandCentreUrl(composerProjectRepository, "understanding")}>Open the project understanding in Command centre</a>
             </p>
+            {data.servingBuild && (
+              <p className="priorities-meta">
+                This view was served by{" "}
+                <a href={data.servingBuild.sourceUrl}><code>{data.servingBuild.revision.slice(0, 12)}</code></a>.
+                {" "}<a href={data.servingBuild.identityUrl}>Compare with production</a>
+                {" · "}<a href={data.servingBuild.evidenceUrl}>Release receipts</a>
+              </p>
+            )}
             <details>
               <summary>
                 What have we learnt from the Bluesky film placement?

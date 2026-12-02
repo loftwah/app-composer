@@ -6,8 +6,21 @@ import test from "node:test";
 import assessment from "../src/data/decision-recommendations.json" with { type: "json" };
 import { saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
+const cloudflareFixture = "data:text/javascript,export const env={};";
+const fictionalBuild = { commit: "5".repeat(40), sourceCommittedAt: "2026-12-02T18:00:00Z" };
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "cloudflare:workers")
+      return { url: cloudflareFixture, shortCircuit: true };
+    if (specifier === "../lib/build.json" && context.parentURL?.endsWith("/src/plugins/decisions.ts")) {
+      const source = "export default " + JSON.stringify(fictionalBuild);
+      return { url: "data:text/javascript," + encodeURIComponent(source), shortCircuit: true };
+    }
+    if (specifier === "../lib/decision-research.ts")
+      return {
+        url: "data:text/javascript,export const askAboutArtwork=()=>{};export const decisionResearch=()=>{};",
+        shortCircuit: true,
+      };
     if (specifier === "./share-catalogue-asset.ts") {
       return {
         url: "data:text/javascript,export const publicShareArtwork=()=>({status:404});export const artworkRevision=()=>'';export const sha256Bytes=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex')",
@@ -37,6 +50,8 @@ const { decisionRecommendationLifetimeMs } =
 const { reviewDecision } = await import("../src/lib/decision-review.ts");
 const { readComposerPriorities, readPriorityStatus } = await import("../src/lib/composer-priorities.ts");
 const { priorityDecisionId, usePriorityRecommendation } = await import("../src/lib/composer-priority-decision.ts");
+const { createPlugin } = await import("../src/plugins/decisions.ts");
+const { env: fixtureEnv } = await import(cloudflareFixture);
 hooks.deregister();
 
 const owner = "fictional-owner";
@@ -418,4 +433,43 @@ test("superseded rubric keeps matching source evidence without steering the reco
       hook.deregister();
     }
   }
+});
+
+test("native and scoped priorities identify the exact build that served the owner snapshot", async (t) => {
+  const rows = [{
+    selected: '["issue-1596"]', note: "", revision: 3, saved_at: "2026-12-02T19:00:00Z",
+    media: "[]", image_revision: null, image_name: null, reaction: null,
+  }];
+  fixtureEnv.DB = {
+    prepare: (query) => ({
+      bind: (ownerId) => ({ all: async () => ({
+        results: query.includes("composer_decision_responses") && ownerId === owner ? rows : [],
+      }) }),
+    }),
+  };
+  t.after(() => { delete fixtureEnv.DB; });
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const plugin = createPlugin({ adminEntry: "fictional-admin" });
+  const route = plugin.routes.priorities;
+  const tool = plugin.mcp.tools.priorities;
+  assert.equal(tool.route, "priorities");
+  assert.equal(route.permission, "plugins:manage");
+  const user = { id: owner, role: 50 };
+  const native = await route.handler({ user, input: {} });
+  const scoped = await plugin.routes[tool.route].handler({ user, input: tool.input.parse({}) });
+  assert.equal(native.owner.revision, 3);
+  assert.equal(scoped.owner.directionRevision, 3);
+  assert.deepEqual(scoped.servingBuild, native.servingBuild);
+  assert.deepEqual(scoped.servingBuild, {
+    revision: fictionalBuild.commit,
+    sourceCommittedAt: fictionalBuild.sourceCommittedAt,
+    sourceUrl: "https://github.com/loftwah/app-composer/commit/" + fictionalBuild.commit,
+    identityUrl: "https://composer.loftwah.com/build.json",
+    evidenceUrl: "https://github.com/loftwah/app-composer/issues/11",
+  });
+  const summary = await route.handler({ user, input: tool.input.parse({ summary: true }) });
+  assert.equal(summary.revision, 3);
+  assert.equal(Object.hasOwn(summary, "servingBuild"), false);
+  await assert.rejects(route.handler({ user: { id: owner, role: 40 }, input: {} }), { code: "FORBIDDEN" });
+  assert.equal(tool.input.safeParse({ owner: "other-owner" }).success, false);
 });
