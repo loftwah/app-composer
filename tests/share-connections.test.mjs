@@ -92,7 +92,7 @@ function fakeBluesky(options = {}) {
             401,
           );
         return json({
-          did,
+          did: options.sessionDid ?? did,
           handle,
           accessJwt: "access-" + "a".repeat(40),
           refreshJwt: "refresh-" + "b".repeat(40),
@@ -302,6 +302,7 @@ test("invalid input is refused before any provider call", async () => {
       { action: "connect", handle, appPassword: "short" },
       { action: "connect", handle, appPassword, workspace: "extra" },
       { action: "connect", handle },
+      { action: "verify", appPassword },
     ];
     for (const value of rejected) {
       const result = await call(db, settings, value, "POST", { fetch });
@@ -340,6 +341,81 @@ test("the status read reports a stored connection without the password", async (
     assert.equal(JSON.stringify(status).includes(appPassword), false);
     assert.equal(bluesky.calls.length, 1);
     assert.doesNotMatch(bluesky.calls[0].url, /createSession/);
+  } finally {
+    db.cleanup();
+  }
+});
+
+test("explicit verification checks the saved credential against the public account", async () => {
+  const db = sqliteD1({ schema });
+  try {
+    await workspaceForUser(db, owner);
+    const settings = memorySettings({
+      SHARE_BLUESKY_HANDLE: handle,
+      [BLUESKY_APP_PASSWORD_SETTING]: appPassword,
+    });
+    const saved = [...settings.values];
+    for (const [options, expected] of [
+      [{}, "verified"],
+      [{ reject: true }, "credentials_rejected"],
+      [
+        { sessionDid: "did:plc:zyxwvutsrqponmlkjihgfedc" },
+        "credentials_rejected",
+      ],
+      [{ profileUnavailable: true }, "unavailable"],
+    ]) {
+      const bluesky = fakeBluesky(options);
+      const result = await call(db, settings, { action: "verify" }, "POST", {
+        fetch: bluesky.fetch,
+      });
+      assert.equal(result.ok, true);
+      assert.equal(result.publishing.state, expected);
+      assert.deepEqual([...settings.values], saved);
+      assert.doesNotMatch(
+        JSON.stringify(result),
+        /private provider detail|invalidpassword|access-|refresh-|abcd-efgh/i,
+      );
+      assert.match(bluesky.calls[0].url, /getProfile/);
+      assert.equal(bluesky.calls.length, options.profileUnavailable ? 1 : 2);
+      if (!options.profileUnavailable) {
+        assert.match(bluesky.calls[1].url, /createSession$/);
+        assert.deepEqual(bluesky.calls[1].body, {
+          identifier: handle,
+          password: appPassword,
+        });
+      }
+    }
+  } finally {
+    db.cleanup();
+  }
+});
+
+test("verification does not confirm a credential replaced in another window", async () => {
+  const db = sqliteD1({ schema });
+  try {
+    await workspaceForUser(db, owner);
+    const settings = memorySettings({
+      SHARE_BLUESKY_HANDLE: handle,
+      [BLUESKY_APP_PASSWORD_SETTING]: appPassword,
+    });
+    const bluesky = fakeBluesky();
+    const result = await call(db, settings, { action: "verify" }, "POST", {
+      async fetch(input, init) {
+        if (String(input).endsWith(".createSession")) {
+          const saved = await settings.getVersioned(
+            BLUESKY_APP_PASSWORD_SETTING,
+          );
+          await settings.compareAndSet(
+            BLUESKY_APP_PASSWORD_SETTING,
+            saved.revision,
+            "next-app-password",
+          );
+        }
+        return bluesky.fetch(input, init);
+      },
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.code, "CONFLICT");
   } finally {
     db.cleanup();
   }

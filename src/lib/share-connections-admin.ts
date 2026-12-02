@@ -2,9 +2,9 @@
 // The host authenticates the caller and checks the EmDash permission before
 // dispatch. This second boundary rechecks the owner administrator role, the
 // exact origin and the request marker, then the workspace capability. The page
-// is the only place the app password is entered; this module verifies it
-// against Bluesky once, stores it through the native encrypted plugin setting
-// and never returns, logs or re-renders it.
+// is the only place the app password is entered. This module verifies it
+// against Bluesky, stores it through the encrypted plugin setting and never
+// returns or logs it.
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import {
@@ -78,7 +78,7 @@ const fail = (code: string, message: string) => ({
   message,
 });
 
-// The read takes no fields; the write accepts exactly the two declared
+// The read takes no fields; the write accepts exactly the declared
 // commands. No workspace, account or environment selector widens authority.
 const readInput = z.object({}).strict();
 const command = z.discriminatedUnion("action", [
@@ -92,6 +92,7 @@ const command = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("disconnect") }).strict(),
+  z.object({ action: z.literal("verify") }).strict(),
 ]);
 
 function database(value: unknown): value is D1Database {
@@ -109,9 +110,7 @@ function pdsOrigin(runtime: ShareConnectionsRuntime): string | null {
   return normalizeBlueskyService(runtime.SHARE_BLUESKY_PDS) ?? null;
 }
 
-// The status ranks configuration, not authorisation. `connected` means the
-// public profile resolved and Bluesky accepted the app password at save time;
-// every post still needs its own exact approval.
+// The ordinary status reports the public profile and saved configuration.
 function publishingSummary(
   handle: string | null,
   passwordConfigured: boolean,
@@ -130,7 +129,7 @@ function publishingSummary(
     handle,
     note:
       state === "connected"
-        ? "The public profile resolved and Bluesky accepted this app password when it was saved. Composer still sends only an exact, current owner approval; a saved connection authorises no post."
+        ? "An app password is saved. Verify publishing credentials to check that Bluesky still accepts it."
         : state === "invalid_handle"
           ? "The saved public handle is not a valid Bluesky handle. Save a valid handle to replace it; publishing stays off."
           : state === "not_configured"
@@ -142,10 +141,14 @@ function publishingSummary(
 async function statusView(
   settings: PluginSettings,
   runtime: ShareConnectionsRuntime,
+  verify = false,
 ): Promise<ShareConnectionStatus> {
-  const handleSetting = await settings.getVersioned<unknown>(
-    BLUESKY_HANDLE_SETTING,
-  );
+  const readSettings = () =>
+    Promise.all([
+      settings.getVersioned<unknown>(BLUESKY_HANDLE_SETTING),
+      settings.getVersioned<unknown>(BLUESKY_APP_PASSWORD_SETTING),
+    ]);
+  const [handleSetting, passwordSetting] = await readSettings();
   const storedHandle =
     handleSetting && typeof handleSetting.value === "string"
       ? handleSetting.value.trim()
@@ -156,26 +159,78 @@ async function statusView(
     : handle
       ? "environment"
       : "none";
-  const passwordSetting = await settings.getVersioned<unknown>(
-    BLUESKY_APP_PASSWORD_SETTING,
-  );
   // Presence means the same value the send path would accept. A malformed
   // stored value is reported as not configured rather than as usable.
-  const passwordConfigured =
-    Boolean(passwordSetting) &&
-    normalizeBlueskyAppPassword(passwordSetting?.value) !== null;
+  const password = normalizeBlueskyAppPassword(passwordSetting?.value);
+  const passwordConfigured = password !== null;
   const identity = await resolveBlueskyIdentity(
     handle ?? (storedHandle || null),
     { fetch: runtime.fetch, now: requestDate(runtime) },
   );
+  let publishing = publishingSummary(handle, passwordConfigured, identity);
+  if (
+    verify &&
+    handle &&
+    password &&
+    identity.status === "resolved" &&
+    identity.did
+  ) {
+    publishing = await verifyPassword(handle, password, identity.did, runtime);
+    const [latestHandle, latestPassword] = await readSettings();
+    if (
+      latestHandle?.revision !== handleSetting?.revision ||
+      latestPassword?.revision !== passwordSetting?.revision
+    )
+      throw new StackError(
+        "CONFLICT",
+        "The connection changed during verification. Refresh status and try again.",
+      );
+  }
   return shareConnectionStatusSchema.parse({
     ok: true,
     handle,
     handleSource,
     passwordConfigured,
     identity,
-    publishing: publishingSummary(handle, passwordConfigured, identity),
+    publishing,
   });
+}
+
+async function verifyPassword(
+  handle: string,
+  password: string,
+  did: string,
+  runtime: ShareConnectionsRuntime,
+): Promise<ShareConnectionPublishing> {
+  const service = pdsOrigin(runtime);
+  const unavailable = {
+    state: "unavailable" as const,
+    handle,
+    note: "Bluesky could not verify the saved app password. Try again.",
+  };
+  if (!service) return unavailable;
+
+  const result = await createBlueskySession(
+    { identifier: handle, password },
+    { fetch: runtime.fetch, service, timeoutMs: runtime.blueskyTimeoutMs },
+  );
+  if (
+    result.ok &&
+    result.session.handle === handle &&
+    result.session.did === did
+  )
+    return {
+      state: "verified",
+      handle,
+      note: `Bluesky accepted the saved app password for @${handle}. Each post still needs your approval in Share calendar.`,
+    };
+  if (result.ok || result.needsAuth || result.code === "account_inactive")
+    return {
+      state: "credentials_rejected",
+      handle,
+      note: "Bluesky could not confirm the saved credentials for this account. Check the public handle and reconnect with a new app password.",
+    };
+  return unavailable;
 }
 
 // Fixed, safe codes and messages. A provider body, the entered credential and
@@ -384,10 +439,12 @@ export async function manageShareConnections(
     if (!parsed.success)
       return fail(
         "INVALID",
-        "Choose connect or disconnect and enter only the declared fields.",
+        "Choose a connection action and enter only the declared fields.",
       );
     const workspace = await resolveWorkspace(db, ctx.user, null);
     requireCapability(workspace.role, "save");
+    if (parsed.data.action === "verify")
+      return await statusView(settings, runtime, true);
     if (parsed.data.action === "disconnect")
       return await disconnect(settings, runtime);
     const handle = normalizeBlueskyHandle(parsed.data.handle);

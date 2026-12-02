@@ -103,10 +103,11 @@
   font-weight: 650;
   color: var(--shc-ink);
 }
-.shc-state-connected {
+.shc-state-verified {
   border-color: var(--shc-green);
   color: var(--shc-green);
 }
+.shc-state-credentials_rejected,
 .shc-state-invalid_handle,
 .shc-state-unavailable {
   border-color: var(--shc-danger);
@@ -134,6 +135,9 @@
 .shc-facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+.shc-facts + .shc-actions {
+  margin-top: 14px;
 }
 .shc-source {
   color: var(--shc-muted);

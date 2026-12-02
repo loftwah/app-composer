@@ -27,7 +27,9 @@ const MANUAL_DESTINATIONS = SHARE_CHANNELS.filter(
   .join(", ");
 
 const STATE_LABELS: Record<ShareConnectionState, string> = {
-  connected: "Connected",
+  connected: "Saved",
+  verified: "Verified with Bluesky",
+  credentials_rejected: "Reconnect required",
   not_configured: "Not configured",
   invalid_handle: "Invalid handle",
   unavailable: "Unavailable",
@@ -49,7 +51,7 @@ async function connectionsCall(
         handle: string;
         appPassword: string;
       }
-    | { action: "disconnect" },
+    | { action: "disconnect" | "verify" },
 ): Promise<ShareConnectionStatus> {
   const read = !command;
   const response = await apiFetch(
@@ -88,7 +90,7 @@ function ShareConnections({ search }: { search: string }) {
   const [status, setStatus] = useState<ShareConnectionStatus>();
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<
-    "" | "connect" | "disconnect" | "refresh"
+    "" | "connect" | "disconnect" | "refresh" | "verify"
   >("");
   const [handle, setHandle] = useState("");
   const [appPassword, setAppPassword] = useState("");
@@ -99,6 +101,7 @@ function ShareConnections({ search }: { search: string }) {
 
   async function load() {
     setError("");
+    setNotice("");
     setLoading(true);
     setPending("refresh");
     try {
@@ -159,7 +162,7 @@ function ShareConnections({ search }: { search: string }) {
       setStatus(next);
       setHandle(next.handle ?? wanted);
       setNotice(
-        `Connected @${next.handle ?? wanted}. Composer still requires an exact approval before any post.`,
+        `Bluesky accepted the new app password for @${next.handle ?? wanted}.`,
       );
     } catch (cause) {
       if (alive.current)
@@ -175,6 +178,35 @@ function ShareConnections({ search }: { search: string }) {
         setAppPassword("");
         setPending("");
       }
+    }
+  }
+
+  async function verify() {
+    if (busy || !status) return;
+    setPending("verify");
+    setError("");
+    setNotice("");
+    try {
+      const next = await connectionsCall({ action: "verify" });
+      if (alive.current) setStatus(next);
+    } catch (cause) {
+      if (!alive.current) return;
+      if (status.publishing.state === "verified")
+        setStatus({
+          ...status,
+          publishing: {
+            ...status.publishing,
+            state: "unavailable",
+            note: "The latest verification could not be completed.",
+          },
+        });
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The saved app password could not be verified. Try again.",
+      );
+    } finally {
+      if (alive.current) setPending("");
     }
   }
 
@@ -292,9 +324,26 @@ function ShareConnections({ search }: { search: string }) {
               </div>
               <div>
                 <dt>Publishing</dt>
-                <dd>{status.publishing.note}</dd>
+                <dd aria-live="polite">
+                  {pending === "verify"
+                    ? "Checking the saved app password with Bluesky…"
+                    : status.publishing.note}
+                </dd>
               </div>
             </dl>
+            {status.handle && status.passwordConfigured && (
+              <div className="shc-actions">
+                <button
+                  type="button"
+                  onClick={() => void verify()}
+                  disabled={busy}
+                >
+                  {pending === "verify"
+                    ? "Verifying…"
+                    : "Verify publishing credentials"}
+                </button>
+              </div>
+            )}
             {identity?.status === "resolved" && identity.handle && (
               <div className="shc-identity">
                 {identity.avatar ? (
