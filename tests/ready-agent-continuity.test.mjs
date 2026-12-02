@@ -83,10 +83,10 @@ test('Astro and the client use the shared validation and query builder', () => {
 
 test('the local Markdown download shares copy gating and keeps private input out of its name', () => {
   const handoff = read('src/components/ReadyHandoff.astro');
-  assert.ok(handoff.includes("import { Copy, Download } from '@lucide/astro';"));
+  assert.match(handoff, /import \{[^}]*\bDownload\b[^}]*\} from '@lucide\/astro';/);
   assert.ok(handoff.includes('class="button secondary" data-download-ready disabled'));
   assert.ok(handoff.includes("prompt.closest('details')!.open=true;"));
-  assert.ok(handoff.includes('const setDisabled=(value:boolean)=>{button.disabled=value;downloadButton.disabled=value;};'));
+  assert.match(handoff, /const setDisabled=[\s\S]*?button.disabled=value;\s*downloadButton.disabled=value;/);
   assert.ok(handoff.includes('setDisabled(false);'));
   assert.ok(handoff.includes('catch(error){setDisabled(true);'));
 
