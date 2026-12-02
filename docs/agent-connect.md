@@ -219,6 +219,10 @@ time. The private observations remain unknown. Add `--check-experiment` to
 verify the existing approved Bluesky receipt through the owner’s scoped
 Decisions MCP grant and the matching public AppView record.
 
+The [ten-hour delivery comparison](evaluations/clef-priority-outcomes-20261202.md)
+joins both saved Clef rankings and the GitHub baseline against public release
+receipts for the ranked issues.
+
 For the scoped check, provide the existing owner-issued
 `COMPOSER_DECISIONS_MCP_TOKEN` and an existing Cloudflare Access session in
 `COMPOSER_PRIORITY_ACCESS_SESSION`. A client with an already supported Access
