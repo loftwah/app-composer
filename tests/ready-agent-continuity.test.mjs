@@ -104,7 +104,7 @@ test('the local Markdown download shares copy gating and keeps private input out
   assert.ok(!/localStorage|sessionStorage|fetch\(/.test(download));
 });
 
-test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
+function readyHandoffFixture(shareText = () => {}) {
   const fixture = read('src/components/ReadyHandoff.astro').split('<script>')[1].split('</script>')[0];
   const script = ts.transpileModule(fixture.replace(/^import .*;$/gm, ''), {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
@@ -141,7 +141,8 @@ test('an incomplete first address gates setup but never prevents read-only recov
   runInNewContext(script, {
     ...handoffModule, setupPreferenceHandoff, assistanceHandoff,
     currentAssistance: () => ({ version: 1, level: 'easy' }),
-    navigator: { share() {}, clipboard: { writeText: async (value) => { copied = value; } } },
+    DOMException,
+    navigator: { share: shareText, clipboard: { writeText: async (value) => { copied = value; } } },
     document: {
       querySelector: (key) => ({
         '[data-setup-preferences]': form,
@@ -151,6 +152,11 @@ test('an incomplete first address gates setup but never prevents read-only recov
     },
     window: field(),
   });
+  return { address, picker, button, download, share, prompt, message, recheck, copied: () => copied };
+}
+
+test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
+  const { address, picker, button, download, share, prompt, recheck, copied } = readyHandoffFixture();
   for (const task of ['setup', 'resume', 'check', 'browser', 'setup']) {
     if (task === 'resume') {
       recheck.listeners.click({ button: 0, preventDefault() {} });
@@ -164,9 +170,9 @@ test('an incomplete first address gates setup but never prevents read-only recov
     assert.equal(share.disabled, task === 'setup', task);
     if (task === 'check' || task === 'resume') {
       await button.listeners.click();
-      assert.equal(copied, prompt.textContent);
-      assert.match(copied, /explicitly confirmed existing target/);
-      assert.doesNotMatch(copied, /partial-host|fictional pub roster/);
+      assert.equal(copied(), prompt.textContent);
+      assert.match(copied(), /explicitly confirmed existing target/);
+      assert.doesNotMatch(copied(), /partial-host|fictional pub roster/);
     }
   }
   address.value = 'hello.example.com';
@@ -176,11 +182,56 @@ test('an incomplete first address gates setup but never prevents read-only recov
   assert.match(prompt.textContent, /A fictional pub roster/);
 });
 
+test('the device share result sends the user back to their agent, with copy available', async () => {
+  let resolveShare;
+  const shares = [];
+  const { picker, button, download, share, prompt, message, copied } = readyHandoffFixture((data) => {
+    shares.push(Object.entries(data));
+    return new Promise((resolve) => { resolveShare = resolve; });
+  });
+  picker.value = 'check';
+  picker.listeners.change();
+  const pending = share.listeners.click();
+  await share.listeners.click();
+  assert.deepEqual(shares, [[['text', prompt.textContent]]]);
+  assert.equal(share.attributes.get('aria-disabled'), 'true');
+  assert.equal(button.disabled, false);
+  assert.equal(download.disabled, false);
+  resolveShare();
+  await pending;
+  assert.equal(message.textContent, 'Open your coding agent and check that the handoff is there.');
+  assert.equal(share.attributes.has('aria-disabled'), false);
+
+  const laterShare = share.listeners.click();
+  await button.listeners.click();
+  resolveShare();
+  await laterShare;
+  assert.equal(copied(), prompt.textContent);
+  assert.equal(message.dataset.state, 'copied');
+});
+
+test('an aborted device share leaves the draft ready to copy or download', async () => {
+  const { address, picker, button, download, share, prompt, message } = readyHandoffFixture(async () => {
+    throw new DOMException('Share was cancelled', 'AbortError');
+  });
+  address.value = 'hello.example.com';
+  picker.listeners.change();
+  const draft = prompt.textContent;
+  await share.listeners.click();
+  assert.equal(message.textContent, 'You can try sharing again, or copy or download the handoff.');
+  assert.equal(prompt.textContent, draft);
+  assert.equal(button.disabled, false);
+  assert.equal(download.disabled, false);
+});
+
 class EventTargetWithState {
   dataset = {};
   listeners = {};
+  attributes = new Map();
   constructor(props) { Object.assign(this, props); }
   addEventListener(type, listener) { this.listeners[type] = listener; }
+  setAttribute(name, value) { this.attributes.set(name, value); }
+  removeAttribute(name) { this.attributes.delete(name); }
   focus() {}
 }
 
