@@ -13,6 +13,13 @@ import {globalAppSettings as appSettings,selectedSources,appConfiguration} from 
 const form=document.querySelector<HTMLFormElement>('#init-form')!;
 const message=document.querySelector<HTMLElement>('#message')!;
 const handoffStatus=document.querySelector<HTMLElement>('#handoff-status')!;
+const prompt = document.querySelector<HTMLElement>('#prompt')!;
+const shareButton = document.querySelector<HTMLButtonElement>('#share-handoff')!;
+const copyButton = document.querySelector<HTMLButtonElement>('#copy')!;
+const downloadButton = document.querySelector<HTMLButtonElement>('#download')!;
+const exportButtons = [shareButton, copyButton, downloadButton];
+shareButton.hidden = typeof navigator.share !== 'function';
+copyButton.classList.toggle('secondary', !shareButton.hidden);
 const selectedAgent = handoffAgentFromParams(new URLSearchParams(location.search));
 function initAgentHandoff(spec: ReturnType<typeof read>) {
  return withHandoffAgent(assistedHandoff(spec, currentAssistance()), selectedAgent);
@@ -37,6 +44,14 @@ function updateDraftStatus(){draftStatus.textContent=savedDraftUnreadable?'Saved
 // The handoff changes with the draft and the assistance level, so its feedback
 // belongs beside the buttons that produce it and must not outlive that content.
 function clearHandoffStatus(){handoffStatus.textContent='';delete handoffStatus.dataset.state;}
+let exportAttempt = 0;
+function beginHandoff(text: string) {
+ clearHandoffStatus();
+ prompt.textContent = text;
+ const attemptId = ++exportAttempt;
+ const startedAt = revision;
+ return () => attemptId === exportAttempt && startedAt === revision && prompt.textContent === text;
+}
 function dismissImport(){pendingImport=null;importReview.hidden=true;}
 function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string) {
  pendingImport = candidate;
@@ -187,7 +202,7 @@ function show(save=false){
  } catch {
   referenceEvidence.update([]);
  }
- try{conditions();const s=read();renderBuildPlan(s);renderAppPreview(s);renderProjectDirection(s.projectDirection);validationMessage.textContent='';document.querySelector('#preview-caption')!.textContent='Layout preview · sample content';for(const id of ['copy','download'])(document.getElementById(id) as HTMLButtonElement).disabled=false;document.querySelector('#preview-title')!.textContent=s.config.title;document.querySelector('#preview-intro')!.textContent=s.config.intro;document.querySelector('#preview-apps')!.textContent=s.apps.map((id:string)=>id==='media-studio'?'Media Studio':appSettings[id]?.name??'Hello World reference').join(' + ');const preview=document.querySelector('#preview-settings')!;preview.replaceChildren();for(const id of s.apps.filter((id:string)=>Object.hasOwn(appSettings,id))){const c=appConfiguration(s,id),section=document.createElement('section'),heading=document.createElement('h3'),text=document.createElement('p'),appearance=document.createElement('p');heading.textContent=appSettings[id].name;text.textContent=c.title+(c.intro?' — '+c.intro:'');appearance.className='small';appearance.textContent=c.theme+' · '+c.layout+(s.appSettings[id]?' · separate settings':' · shared settings');section.append(heading,text,appearance);preview.append(section);}const deliveryNote=document.createElement('p');deliveryNote.className='small';deliveryNote.textContent='Delivery · '+(s.delivery.profile==='existing-runner'?'existing runner: '+(s.delivery.runner||'choose one'):'local checks, preview candidate, explicit release');preview.append(deliveryNote);const maintenanceNote=document.createElement('p');maintenanceNote.className='small';maintenanceNote.textContent=s.maintenance?'Maintenance · '+s.maintenance.task+' · '+s.maintenance.scope+' · revision '+s.maintenance.revision:'Maintenance · no task selected';preview.append(maintenanceNote);if(s.mediaStudio){const mediaNote=document.createElement('p');mediaNote.className='small';mediaNote.textContent='Media Studio · '+s.mediaStudio.imageModel+' still · '+s.mediaStudio.videoModel+' video · '+s.mediaStudio.audioModel+' sound · '+s.mediaStudio.aspect+' · '+s.mediaStudio.durationSeconds+'s clips · '+s.mediaStudio.audioSeconds+'s sound · fal-backed generation and provider renders need the studio’s own funded fal.ai key; compatible browsers can render saved storyboards on-device';preview.append(mediaNote);}document.querySelector('#spec')!.textContent=JSON.stringify(s,null,2);document.querySelector('#prompt')!.textContent=initAgentHandoff(s);if(save)saveDraft(s);updateDraftStatus();}catch(e){document.querySelector('#spec')!.textContent='Complete the current fields before exporting.';document.querySelector('#prompt')!.textContent='Complete the current fields before copying a handoff.';for(const id of ['copy','download'])(document.getElementById(id) as HTMLButtonElement).disabled=true;document.querySelector('#preview-caption')!.textContent='Preview paused · last valid draft';validationMessage.textContent=(e instanceof Error?e.message:String(e))+'. The last valid preview stays visible while you finish editing.';updateDraftStatus();}}
+ try{conditions();const s=read();renderBuildPlan(s);renderAppPreview(s);renderProjectDirection(s.projectDirection);validationMessage.textContent='';document.querySelector('#preview-caption')!.textContent='Layout preview · sample content';for(const button of exportButtons)button.disabled=false;document.querySelector('#preview-title')!.textContent=s.config.title;document.querySelector('#preview-intro')!.textContent=s.config.intro;document.querySelector('#preview-apps')!.textContent=s.apps.map((id:string)=>id==='media-studio'?'Media Studio':appSettings[id]?.name??'Hello World reference').join(' + ');const preview=document.querySelector('#preview-settings')!;preview.replaceChildren();for(const id of s.apps.filter((id:string)=>Object.hasOwn(appSettings,id))){const c=appConfiguration(s,id),section=document.createElement('section'),heading=document.createElement('h3'),text=document.createElement('p'),appearance=document.createElement('p');heading.textContent=appSettings[id].name;text.textContent=c.title+(c.intro?' — '+c.intro:'');appearance.className='small';appearance.textContent=c.theme+' · '+c.layout+(s.appSettings[id]?' · separate settings':' · shared settings');section.append(heading,text,appearance);preview.append(section);}const deliveryNote=document.createElement('p');deliveryNote.className='small';deliveryNote.textContent='Delivery · '+(s.delivery.profile==='existing-runner'?'existing runner: '+(s.delivery.runner||'choose one'):'local checks, preview candidate, explicit release');preview.append(deliveryNote);const maintenanceNote=document.createElement('p');maintenanceNote.className='small';maintenanceNote.textContent=s.maintenance?'Maintenance · '+s.maintenance.task+' · '+s.maintenance.scope+' · revision '+s.maintenance.revision:'Maintenance · no task selected';preview.append(maintenanceNote);if(s.mediaStudio){const mediaNote=document.createElement('p');mediaNote.className='small';mediaNote.textContent='Media Studio · '+s.mediaStudio.imageModel+' still · '+s.mediaStudio.videoModel+' video · '+s.mediaStudio.audioModel+' sound · '+s.mediaStudio.aspect+' · '+s.mediaStudio.durationSeconds+'s clips · '+s.mediaStudio.audioSeconds+'s sound · fal-backed generation and provider renders need the studio’s own funded fal.ai key; compatible browsers can render saved storyboards on-device';preview.append(mediaNote);}document.querySelector('#spec')!.textContent=JSON.stringify(s,null,2);document.querySelector('#prompt')!.textContent=initAgentHandoff(s);if(save)saveDraft(s);updateDraftStatus();}catch(e){document.querySelector('#spec')!.textContent='Complete the current fields before exporting.';document.querySelector('#prompt')!.textContent='Complete the current fields before copying a handoff.';for(const button of exportButtons)button.disabled=true;document.querySelector('#preview-caption')!.textContent='Preview paused · last valid draft';validationMessage.textContent=(e instanceof Error?e.message:String(e))+'. The last valid preview stays visible while you finish editing.';updateDraftStatus();}}
 
 function fill(input:unknown){const recovery=mediaStudioRecovery(input);const s=validateSpec(input);importedStudioSource=s.sources.find(source=>source.id==='media-studio');fillProjectDirection(s.projectDirection);displayedPreset=s.preset;const media=s.mediaStudio??defaultMediaStudio(s.config);for(const [name,v] of Object.entries({...s.config,preset:s.preset,deviceTarget:s.deviceTarget??'unknown',target:s.deployment.mode,hostname:s.deployment.hostname,deliveryProfile:s.delivery.profile,deliveryRunner:s.delivery.runner||'jenkins',maintenanceTask:s.maintenance?.task??'',maintenanceScope:s.maintenance?.scope??'assess',mediaProjectName:media.projectName,mediaFocus:media.focus,mediaImageModel:media.imageModel,mediaVideoModel:media.videoModel,mediaAudioModel:media.audioModel,mediaAudioSeconds:String(media.audioSeconds),mediaAspect:media.aspect,mediaDuration:String(media.durationSeconds)}))(form.elements.namedItem(name) as HTMLInputElement).value=String(v);document.querySelector('#card-rows')!.replaceChildren();s.cards.forEach((c:any)=>row(c.title,c.url));for(const id of Object.keys(appSettings)){const toggle=form.querySelector<HTMLInputElement>(`[data-separate-settings="${id}"]`)!;toggle.checked=Object.hasOwn(s.appSettings,id);delete toggle.dataset.initialised;const fields=form.querySelector<HTMLFieldSetElement>(`[data-app-fields="${id}"]`)!;for(const control of fields.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('[data-app-field]'))control.value=s.appSettings[id]?.[control.dataset.appField!]??s.config[control.dataset.appField as keyof typeof s.config]??'';if(toggle.checked)toggle.dataset.initialised='true';}decisions=s.decisions;const recoveryNode=document.querySelector<HTMLElement>('#media-recovery');if(recoveryNode){recoveryNode.hidden=!recovery;recoveryNode.textContent=recovery;}if(decisions.target==='existing-domain'&&s.deployment.mode==='preview')(form.elements.namedItem('target') as HTMLInputElement).value='existing-domain';show();}
 const recommendationRoot=document.querySelector<HTMLElement>('[data-init-recommendation]')!;
@@ -212,7 +227,12 @@ function applyStartingPoint(id:string){
  decisions=next.decisions;importedStudioSource=undefined;displayedPreset=next.preset;goal.value=next.preset;edited();show();previewRecommendation();message.textContent='Starting point changed. Your draft has not been saved or deployed.';
 }
 goal.disabled=false;goal.addEventListener('change',previewRecommendation);useGoal.addEventListener('click',()=>{try{applyStartingPoint(goal.value);}catch(e){report(e);}});
-window.addEventListener('composer:assistance-choice',()=>{try{document.querySelector('#prompt')!.textContent=initAgentHandoff(read());}catch{}clearHandoffStatus();previewRecommendation();});
+window.addEventListener('composer:assistance-choice',()=>{
+ exportAttempt++;
+ try { prompt.textContent = initAgentHandoff(read()); } catch {}
+ clearHandoffStatus();
+ previewRecommendation();
+});
 form.addEventListener('input',event=>{if((event.target as HTMLElement).id==='reference-report-json')return;edited();show();previewRecommendation();});form.addEventListener('change',event=>{if(event.target===importInput)return;edited();previewRecommendation();});
 try{const saved=localStorage.getItem(key);if(saved){savedDraftUnreadable=true;fill(JSON.parse(saved));savedSnapshot=snapshot();savedDraftUnreadable=false;}else{const choice=localStorage.getItem(setupPreferenceKey);if(choice){const preference=validateSetupPreferences(JSON.parse(choice));(form.elements.namedItem('target') as HTMLSelectElement).value=preference.destination;(form.elements.namedItem('hostname') as HTMLInputElement).value=preference.hostname;}}}catch(e){report(e);}
 window.addEventListener('pageshow',()=>{show();previewRecommendation();});
@@ -228,20 +248,42 @@ form.addEventListener('submit',e=>{e.preventDefault();show(true);});form.addEven
  if(!confirm('Discard the current and saved draft on this device?'))return;
  try{localStorage.removeItem(key);}catch{report(new Error('This browser could not remove the saved draft. Your current edits are preserved.'));return;}
  revision++;dismissImport();savedDraftUnreadable=false;form.reset();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
-});let copyAttempt=0;document.querySelector('#copy')!.addEventListener('click',async()=>{
+});
+copyButton.addEventListener('click', async () => {
  let text:string;try{text=initAgentHandoff(read());}catch(e){handoffStatus.dataset.state='manual';handoffStatus.textContent=(e instanceof Error?e.message:String(e))+' Nothing was copied.';return;}
- const prompt=document.querySelector<HTMLElement>('#prompt')!;
  // The visible handoff is the source of truth: what a person can select here is
  // exactly what this write puts on the clipboard. An edit or a newer copy while
  // the write is pending retires this result, so an old settlement cannot report
  // success for a handoff that is no longer shown.
- prompt.textContent=text;
- const attemptId=++copyAttempt,startedAt=revision,shown=prompt.textContent;
- const current=()=>attemptId===copyAttempt&&startedAt===revision&&prompt.textContent===shown;
+ const current = beginHandoff(text);
  try{await navigator.clipboard.writeText(text);if(!current())return;handoffStatus.dataset.state='copied';handoffStatus.textContent='Handoff copied. Paste it into your coding agent in the authorised project.';}
  catch{if(!current())return;prompt.closest('details')!.open=true;prompt.focus();const range=document.createRange();range.selectNodeContents(prompt);const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);handoffStatus.dataset.state='manual';handoffStatus.textContent='Clipboard access failed. The handoff is selected below; copy it using your browser.';}
 });
-document.querySelector('#download')!.addEventListener('click', () => {
+let sharing = false;
+shareButton.addEventListener('click', async () => {
+ if (shareButton.hidden || shareButton.disabled || sharing) return;
+ let text: string;
+ try { text = initAgentHandoff(read()); }
+ catch { handoffStatus.textContent = 'Complete the current fields before sharing.'; return; }
+ const current = beginHandoff(text);
+ const data = { text };
+ sharing = true;
+ shareButton.setAttribute('aria-disabled', 'true');
+ try {
+  if (navigator.canShare && !navigator.canShare(data)) throw new Error('Text sharing is unavailable');
+  await navigator.share(data);
+  if (current()) handoffStatus.textContent = 'Check your agent conversation for the full handoff.';
+ } catch (error) {
+  if (current()) handoffStatus.textContent = error instanceof DOMException && error.name === 'AbortError'
+   ? 'You can try sharing again, or copy the handoff.'
+   : 'This device couldn’t share the handoff. Copy it instead.';
+ } finally {
+  sharing = false;
+  shareButton.removeAttribute('aria-disabled');
+ }
+});
+downloadButton.addEventListener('click', () => {
+ exportAttempt++;
  clearHandoffStatus();
  try {
   const spec = read();
