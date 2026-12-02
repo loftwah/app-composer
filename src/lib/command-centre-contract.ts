@@ -46,6 +46,7 @@ export const commandCentrePlanLimit = 100;
 export const commandCentreMilestoneLimit = 50;
 export const commandCentreReleaseLimit = 10;
 export const commandCentreReleaseRecentLimit = 5;
+export const commandCentreComparisonCommitLimit = 5;
 export const commandCentreLabelLimit = 100;
 export const commandCentreBlockedLabelLimit = 4;
 // Pull-request detail is one bounded page. Review and check state costs three
@@ -445,6 +446,10 @@ const liveIdentitySection = z
       ahead: whole,
       behind: whole,
       paths: z.array(z.string().min(1).max(1024)).max(5),
+      commits: z.array(z.object({
+        sha,
+        subject: z.string().min(1).max(180),
+      }).strict()).max(commandCentreComparisonCommitLimit).optional(),
     }).strict().nullable().optional(),
     mergedPullRequest: z.object({
       number: z.number().int().positive().max(10_000_000),
@@ -771,6 +776,10 @@ export const githubCommitComparison = z.looseObject({
   behind_by: whole,
   base_commit: z.looseObject({ sha }),
   merge_base_commit: z.looseObject({ sha }),
+  commits: z.array(z.looseObject({
+    sha,
+    commit: z.looseObject({ message: z.string() }),
+  })).max(commandCentreComparisonCommitLimit).optional().catch(undefined),
   files: z.array(z.looseObject({ filename: z.string().min(1).max(1024) })).max(300).optional(),
 });
 
