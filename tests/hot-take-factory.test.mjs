@@ -7,7 +7,7 @@ import {
   hotTakeInvitePath, hotTakeLimit, hotTakePrintTitle, hotTakePrompt, hotTakePrompts, hotTakeStart,
 } from '../src/lib/hot-take-factory.ts';
 
-const read = (path) => readFileSync(new URL(`${../${path`, import.meta.url), 'utf8');
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 // #1074 Hot Take Factory: one complete, private-by-default workshop sheet.
 // Browser journeys exercise the rendered UI and decoded PNGs; these tests hold
@@ -23,10 +23,10 @@ test('the playable registry entry reuses the owned factory artwork', () => {
   assert.equal(experiencePath('hot-take-factory'), '/share/experiences/hot-take-factory');
   assert.equal(hotTakeBlankPath, experiencePath('hot-take-factory'));
   for (const path of [experienceArt('hot-take-factory'), experienceOg('hot-take-factory')]) {
-    assert.ok(existsSync(new URL(`${../public${path`, import.meta.url)), `${path exists`);
+    assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), `${path} exists`);
   }
   assert.equal(experienceOg('hot-take-factory'), experienceArt('hot-take-factory'));
-  assert.ok(existsSync(new URL(`${../public${experienceArt('hot-take-factory').replace('.jpg', '-480.webp')`, import.meta.url)));
+  assert.ok(existsSync(new URL(`../public${experienceArt('hot-take-factory').replace('.jpg', '-480.webp')}`, import.meta.url)));
 });
 
 test('ten concise original work orders open with the poster prompt', () => {
@@ -46,7 +46,7 @@ test('ten concise original work orders open with the poster prompt', () => {
   assert.deepEqual(hotTakeStart(), Array.from({ length: hotTakeCount }, () => ''));
   const source = read('src/lib/hot-take-factory.ts');
   for (const forbidden of ['localStorage', 'sessionStorage', 'fetch(', 'XMLHttpRequest', 'sendBeacon']) {
-    assert.equal(source.includes(forbidden), false, `the sheet never uses ${forbidden`);
+    assert.equal(source.includes(forbidden), false, `the sheet never uses ${forbidden}`);
   }
 });
 
@@ -63,7 +63,7 @@ test('challenge links carry only a canonical authored prompt', () => {
     ['?prompt=2&answer=stolen', 0], ['?answer=stolen&prompt=2', 0], ['?prompt=two', 0],
     ['?prompt=%32', 0], ['?prompt=2#result=private', 0],
   ]) {
-    assert.equal(hotTakeFromQuery(query), expected, `${query opens the safe prompt`);
+    assert.equal(hotTakeFromQuery(query), expected, `${query} opens the safe prompt`);
     assert.ok(expected >= 0 && expected < hotTakeCount);
   }
   for (const path of [hotTakeInvitePath(0), hotTakeInvitePath(4), hotTakeInvitePath(9)]) {
@@ -124,7 +124,7 @@ test('the controller keeps opinions in memory and only makes prompt challenges',
   const withoutRefresh = block.replace('const refresh = () => { if (ready) update(); };', '');
   assert.doesNotMatch(withoutRefresh, /^\s*update\(\)/m, 'no generic update runs before the controller returns');
   for (const forbidden of ['localStorage', 'sessionStorage', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'resultLink', 'draftKey']) {
-    assert.equal(block.includes(forbidden), false, `the controller never uses ${forbidden`);
+    assert.equal(block.includes(forbidden), false, `the controller never uses ${forbidden}`);
   }
 });
 
@@ -138,7 +138,7 @@ test('the stage starts disabled, preselects only the challenge prompt and offers
   assert.match(block, /data-ht-answer disabled/);
   assert.match(block, /maxlength=\{hotTakeLimit\}/);
   for (const action of ['prev', 'next', 'clear', 'reset', 'copy']) {
-    assert.match(block, new RegExp(`data-ht-${action disabled`));
+    assert.match(block, new RegExp(`data-ht-${action} disabled`));
   }
   assert.match(block, /Opinions stay in this tab/);
   assert.doesNotMatch(block, /localStorage|sessionStorage|result link/);
