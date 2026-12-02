@@ -138,19 +138,20 @@
     "region": "victoria",
     "location": "Victoria",
     "category": "funding",
-    "status": "open",
-    "summary": "A Victorian co-investment fund for early-stage technology companies, including eligible AI startups. Investors submit on behalf of founders.",
+    "status": "closed",
+    "summary": "A Victorian co-investment fund for early-stage technology companies, including eligible AI startups. Investors submit on behalf of founders when a round opens.",
     "eligibility": "Eligible woman-led Victorian startups with an independent qualifying investor and a current round.",
-    "terms": "AUD $50,000 to $300,000 in co-investment, with equity and grant components. The organiser accepts applications on a rolling basis. Its displayed committee date has passed.",
+    "terms": "AUD $50,000 to $300,000 in co-investment, with equity and grant components. Applications are currently closed. Innovation Victoria will post the 2027 investment committee dates on the programme page.",
     "source": "https://www.innovationvictoria.com/funding/the-alice-anderson-fund",
     "sourceMarkers": [
       "300,000",
-      "applications are accepted on a rolling basis"
+      "applications are currently closed",
+      "2027 IC dates"
     ],
     "action": "https://www.innovationvictoria.com/funding/the-alice-anderson-fund",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
+    "verifiedOn": "2026-12-02",
+    "updatedOn": "2026-12-02",
     "startsAt": null
   },
   {
