@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appointmentNote, choices, frequencies, scenarios } from "../src/lib/tinnitus-lab.mjs";
+import { appointmentHandoff, appointmentNote, choices, frequencies, scenarios } from "../src/lib/tinnitus-lab.mjs";
 
 test("every allowed choice produces a labelled fictional note and no guessed diagnosis", () => {
   for (const scenario of scenarios) {
@@ -54,4 +54,16 @@ test("silent hearing replay draws bounded example levels after fictional button 
   }
   assert.notDeepEqual(exampleTrials("left", 4000), exampleTrials("right", 4000));
   assert.deepEqual(exampleTrials("unspecified", 500), []);
+});
+
+test("a handoff never includes omitted observations or a question derived from a withheld priority", () => {
+  const scenario = scenarios[0];
+  assert.deepEqual(appointmentHandoff(scenario, new Set(["priority", "question"])), {
+    hasDetails: true,
+    text: "Tinnitus Lab · fictional example\n\nDaily-life priority: Sleep\nQuestion to discuss: What support is available if tinnitus is disrupting sleep?",
+  });
+  const questionOnly = appointmentHandoff(scenario, new Set(["question"]));
+  assert.match(questionOnly.text, /What would be helpful to cover in this appointment/);
+  assert.doesNotMatch(questionOnly.text, /sleep|ringing|bedtime/i);
+  assert.equal(appointmentHandoff({ character: "Skip" }, new Set(["character"])).hasDetails, false);
 });

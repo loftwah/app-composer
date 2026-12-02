@@ -1,5 +1,64 @@
 [
   {
+    "id": "tinnitus-lab-care-beyond-appointment",
+    "title": "Tinnitus Lab · Care beyond the appointment",
+    "project": "tinnitus-lab",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "App Composer",
+    "kind": "project artwork",
+    "alt": "Tinnitus Lab. Care beyond the appointment. Open notebook and orange pencil beside the title.",
+    "description": "Campaign artwork for an independent Australian hearing-care proposal and the working fictional Tinnitus Lab.",
+    "caption": "Tinnitus doesn’t follow appointment times. Why should support?",
+    "tags": [
+      "tinnitus-lab"
+    ],
+    "use": "social",
+    "stage": "case study",
+    "reviewedAt": "2026-12-02",
+    "projectUrl": "https://composer.loftwah.com/articles/tinnitus-lab",
+    "sourceUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-sources.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-og.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-thumb.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-og.jpg",
+      "label": "Link card · 1200 × 630",
+      "width": 1200,
+      "height": 630,
+      "sha256": "199b64a3e02b78b682a4be2743eff89701828fbefdb8eb71af41ca6bc7e181d0",
+      "version": "20261202-care"
+    },
+    "formats": [
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-square.jpg",
+        "label": "Square card",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-vertical.jpg",
+        "label": "Vertical card",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/presenter-thumbnail-20261202.jpg",
+        "label": "Presenter thumbnail",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/presenter-end-card-20261202.png",
+        "label": "Static end card",
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "kitUrl": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-share-kit.zip"
+  },
+  {
     "id": "tinnitus-lab-ai-roadmap",
     "title": "Tinnitus Lab · What could AI do between appointments?",
     "project": "tinnitus-lab",

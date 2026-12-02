@@ -1,0 +1,36 @@
+{
+  "project": "https://composer.loftwah.com/tinnitus-lab",
+  "article": "https://composer.loftwah.com/articles/tinnitus-lab",
+  "provenance": "Original App Composer composition. The thumbnail reuses the fictional ImageGen notebook scene from the published Tinnitus Lab roadmap. No avatar, identifiable person, patient record or partner logo appears.",
+  "render": ".artwork/tinnitus-lab/render-presenter-stills.mjs",
+  "sources": [
+    {
+      "path": "campaign/tinnitus-lab-20261201/appointment-notebook-20261201.webp",
+      "sha256": "bad9c9fae804bba00b670e8e70e09603014f8891c5ef2f54ecebcf54bd27e19f"
+    },
+    {
+      "path": "brand/composer-mark-reverse-20261022b.svg",
+      "sha256": "810338f4e60c2c9815c750befe4f5a815d63e896a562fef52145083401a31d10"
+    },
+    {
+      "path": "brand/space-latin-20261018.woff2",
+      "sha256": "61d00a1c57fcd7d4826c7a69cd85b61d15d133d5471d3c9c4731d70193d9f71f"
+    }
+  ],
+  "files": [
+    {
+      "name": "presenter-thumbnail-20261202.jpg",
+      "width": 1280,
+      "height": 720,
+      "alt": "Care beyond the appointment. Tinnitus Lab. Cream lettering on navy beside an open notebook with an orange pencil. App Composer. composer.loftwah.com.",
+      "sha256": "0d26bc8fc175426d04919c110b5a17512bcf7cc785780e389fd25ddd15f73908"
+    },
+    {
+      "name": "presenter-end-card-20261202.png",
+      "width": 1920,
+      "height": 1080,
+      "alt": "Tinnitus doesn't follow appointment times. Why should support? Visit composer.loftwah.com. App Composer.",
+      "sha256": "91c216a9b27059837d4e824a1a1f1cc5baf072ce30a820d719ee9b88c390547a"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 334" width="960" height="334" role="img" aria-labelledby="title desc">
+<title id="title">What earns the next stage</title><desc id="desc">Four release stages from public prototype to clinically validated rollout.</desc>
+<g font-family="system-ui,-apple-system,sans-serif">
+<rect x="0" y="0" width="960" height="334" rx="0" fill="#fbf3e4"/>
+<rect x="0" y="0" width="960" height="108" rx="0" fill="#19243a"/>
+<text x="44" y="67" fill="#fbf3e4" font-size="37" font-weight="650">What earns the next stage</text>
+<line x1="113" y1="174" x2="843" y2="174" stroke="#4c5e77" stroke-width="2"/>
+<circle cx="113" cy="174" r="10" fill="#19243a" stroke="#19243a" stroke-width="2"/>
+<text x="44" y="225" fill="#202e47" font-size="23" font-weight="650">Public prototype</text>
+<text x="44" y="262" fill="#202e47" font-size="22" font-weight="450">Synthetic cases</text>
+<text x="44" y="290" fill="#202e47" font-size="22" font-weight="450">&amp; baseline checks</text>
+<circle cx="342" cy="174" r="10" fill="#fbf3e4" stroke="#19243a" stroke-width="2"/>
+<text x="273" y="225" fill="#202e47" font-size="23" font-weight="650">Co-design</text>
+<text x="273" y="262" fill="#202e47" font-size="22" font-weight="450">Test with people</text>
+<text x="273" y="290" fill="#202e47" font-size="22" font-weight="450">&amp; care teams</text>
+<circle cx="571" cy="174" r="10" fill="#fbf3e4" stroke="#19243a" stroke-width="2"/>
+<text x="502" y="225" fill="#202e47" font-size="23" font-weight="650">Private pilot</text>
+<text x="502" y="262" fill="#202e47" font-size="22" font-weight="450">Approvals before</text>
+<text x="502" y="290" fill="#202e47" font-size="22" font-weight="450">real records</text>
+<circle cx="800" cy="174" r="10" fill="#fbf3e4" stroke="#19243a" stroke-width="2"/>
+<text x="731" y="225" fill="#202e47" font-size="23" font-weight="650">Clinical rollout</text>
+<text x="731" y="262" fill="#202e47" font-size="22" font-weight="450">Validate each</text>
+<text x="731" y="290" fill="#202e47" font-size="22" font-weight="450">regulated use</text></g>
+</svg>

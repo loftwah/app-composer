@@ -1,0 +1,102 @@
+{
+  "campaign": "Tinnitus Lab — care beyond the appointment",
+  "publicData": "Fictional examples and public research only.",
+  "credit": "App Composer",
+  "article": "https://composer.loftwah.com/articles/tinnitus-lab",
+  "notebookSource": "https://composer.loftwah.com/campaign/tinnitus-lab-20261201/ai-roadmap-sources-20261201.json",
+  "artworkSource": "https://github.com/loftwah/app-composer/blob/main/.artwork/tinnitus-lab/render-care-campaign.mjs",
+  "designStudies": "https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/clef-campaign-studies.json",
+  "presenterStills": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/presenter-static-assets-20261202.json",
+  "assets": [
+    {
+      "file": "care-og.jpg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-og.jpg",
+      "label": "Link card",
+      "width": 1200,
+      "height": 630,
+      "alt": "Tinnitus Lab. Care beyond the appointment. Open notebook and orange pencil beside the title.",
+      "sha256": "199b64a3e02b78b682a4be2743eff89701828fbefdb8eb71af41ca6bc7e181d0"
+    },
+    {
+      "file": "care-square.jpg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-square.jpg",
+      "label": "Square card",
+      "width": 1080,
+      "height": 1080,
+      "alt": "Care beyond the appointment. Tinnitus Lab campaign title above an open notebook.",
+      "sha256": "eeb29de18c0a21f9e54eaae659b1fdf9d68ce1a14bcd90f4205a5fc49d9a4f5e"
+    },
+    {
+      "file": "care-vertical.jpg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-vertical.jpg",
+      "label": "Vertical card",
+      "width": 1080,
+      "height": 1920,
+      "alt": "Care beyond the appointment. Tinnitus Lab title and an open notebook, with composer.loftwah.com below.",
+      "sha256": "7eb652c8f274edf785c84b75829567999fb3a12073ef6109d3f89e77a599df65"
+    },
+    {
+      "file": "care-thumb.webp",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/care-thumb.webp",
+      "label": "Gallery thumbnail",
+      "width": 480,
+      "height": 252,
+      "alt": "Tinnitus Lab. Care beyond the appointment. Open notebook and orange pencil.",
+      "sha256": "d6795437f1186e8474ca88664a1658d8154ad67b97e9696f05dfea97e3c0dca7"
+    },
+    {
+      "file": "journey.svg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/journey.svg",
+      "label": "Journey",
+      "width": 960,
+      "height": 423,
+      "alt": "Find an explanation, choose what matters, approve a note, and agree on a follow-up goal.",
+      "sha256": "d317b5a7e982c83c88d943a548f287669458610823bc118aa131563d54903dce"
+    },
+    {
+      "file": "evidence.svg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/evidence.svg",
+      "label": "Capability matrix",
+      "width": 960,
+      "height": 470,
+      "alt": "Five workflows with fictional public scope, a proposed AI role and separate clinical gates.",
+      "sha256": "012c3a3918885644680cd7b21ab8cdc1f43dd02b0246b04fedafa1ca20026ec9"
+    },
+    {
+      "file": "architecture.svg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/architecture.svg",
+      "label": "Architecture",
+      "width": 960,
+      "height": 486,
+      "alt": "Cloudflare-first, hybrid and approved clinical infrastructure, with public and clinical workflows shown separately.",
+      "sha256": "133b72edb16c7f95e7a23e3275e3672b498c4c5f9dbe7b5c3d049d1e60dc9004"
+    },
+    {
+      "file": "roadmap.svg",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/roadmap.svg",
+      "label": "Pilot roadmap",
+      "width": 960,
+      "height": 334,
+      "alt": "Four stages from public prototype and co-design to a private pilot and validated clinical rollout.",
+      "sha256": "6582ef21749dad3276f9803e85c631960028834abba2d73435042bc0262ac2c7"
+    },
+    {
+      "file": "handoff.webp",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/handoff.webp",
+      "label": "Actual fictional workbench",
+      "width": 1160,
+      "height": 762,
+      "alt": "The desktop selections and the clinician preview show an omitted sound description and an included sleep question.",
+      "sha256": "befafd053f720e3c0dd30dd7364b32000607df83f64a57a67a86b9efae88dd8e"
+    },
+    {
+      "file": "education-phone.webp",
+      "url": "https://composer.loftwah.com/campaign/tinnitus-lab-20261202/education-phone.webp",
+      "label": "Actual phone education preview",
+      "width": 700,
+      "height": 1394,
+      "alt": "Español is open under the fixed plain English and more detail options. The answer links to MedlinePlus.",
+      "sha256": "298704ddcdcb88bd5361ac6a1a5902b0b869d4f48e4d5bf77ba7abc13dcdce88"
+    }
+  ]
+}

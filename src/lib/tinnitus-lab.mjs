@@ -39,20 +39,59 @@ const questions = {
   "Sound comfort": scenarios[2].question,
 };
 
-/** @param {typeof defaultScenario} scenario @param {Partial<Record<keyof typeof choices, string>>} observations */
-export function appointmentNote(scenario, observations) {
-  const lines = /** @type {Array<keyof typeof choices>} */ (Object.keys(choices))
+/** @param {Partial<Record<keyof typeof choices, string>>} observations @param {Set<string>} [included] */
+function observationLines(observations, included) {
+  return /** @type {Array<keyof typeof choices>} */ (Object.keys(choices))
     .flatMap((key) => {
       const value = observations[key];
-      return value && value !== "Skip" && choices[key].includes(value) ? [`${labels[key]}: ${value}`] : [];
+      return (!included || included.has(key)) && value && value !== "Skip" && choices[key].includes(value)
+        ? [`${labels[key]}: ${value}`] : [];
     });
-  const priority = observations.priority ?? "";
-  const question = Object.hasOwn(questions, priority)
+}
+
+/** @param {typeof defaultScenario} scenario @param {Partial<Record<keyof typeof choices, string>>} observations */
+export function appointmentNote(scenario, observations) {
+  return ["Tinnitus Lab · fictional example", `Example: ${scenario.name}`, "", ...observationLines(observations),
+    "", `Question to discuss: ${appointmentQuestion(observations.priority)}`].join("\n");
+}
+
+/** @param {string} [priority] */
+function appointmentQuestion(priority = "") {
+  return Object.hasOwn(questions, priority)
     ? questions[/** @type {keyof typeof questions} */ (priority)]
     : "What would be helpful to cover in this appointment?";
-  return ["Tinnitus Lab · fictional example", `Example: ${scenario.name}`, "", ...lines,
-    "", `Question to discuss: ${question}`].join("\n");
 }
+
+/** @param {Partial<Record<keyof typeof choices, string>>} observations @param {Set<string>} included */
+export function appointmentHandoff(observations, included) {
+  const lines = observationLines(observations, included);
+  if (included.has("question")) {
+    const priority = included.has("priority") ? observations.priority : undefined;
+    lines.push(`Question to discuss: ${appointmentQuestion(priority)}`);
+  }
+  return {
+    hasDetails: lines.length > 0,
+    text: ["Tinnitus Lab · fictional example", "", ...lines].join("\n"),
+  };
+}
+
+export const education = [
+  {
+    id: "plain", lang: "en", label: "Plain English", title: "What is tinnitus?",
+    body: "Tinnitus is hearing a sound, like ringing or buzzing, when there’s no sound around you causing it. The sound can be different for different people. It can make it harder to sleep or concentrate.",
+    source: { label: "healthdirect · Tinnitus", url: "https://www.healthdirect.gov.au/symptoms/tinnitus" },
+  },
+  {
+    id: "detail", lang: "en", label: "More detail", title: "What does the hearing report tell me?",
+    body: "An audiogram records hearing thresholds at specific frequencies. Tinnitus can occur with or without measured hearing loss. Thresholds in the expected range do not establish the cause of tinnitus. A clinician interprets the report alongside the person’s experience and other findings.",
+    source: { label: "NIDCD · Tinnitus", url: "https://www.nidcd.nih.gov/health/tinnitus" },
+  },
+  {
+    id: "spanish", lang: "es", label: "Español", title: "¿Qué es el tinnitus?",
+    body: "El tinnitus es oír un sonido, como un pitido o un zumbido, sin que haya un sonido externo que lo produzca. Cada persona puede oír un sonido distinto. A algunas personas les cuesta dormir o concentrarse.",
+    source: { label: "MedlinePlus · Tinnitus", url: "https://medlineplus.gov/spanish/tinnitus.html" },
+  },
+];
 
 export const sources = {
   healthdirect: { title: "healthdirect · Tinnitus", url: "https://www.healthdirect.gov.au/symptoms/tinnitus" },
@@ -68,8 +107,8 @@ export const tinnitusLab = {
   id: "tinnitus-lab", title: "Tinnitus Lab", path: "/tinnitus-lab",
   url: "https://composer.loftwah.com/tinnitus-lab",
   issue: "https://github.com/loftwah/app-composer/issues/1526",
-  description: "Imagine better support between tinnitus appointments. See what AI could realistically do, what it would take, and try the silent appointment-note demo.",
+  description: "Tinnitus doesn’t follow appointment times. Why should support? Try the fictional workbench and explore a proposal for hearing care in Australia.",
   article: "/articles/tinnitus-lab",
-  cover: "/campaign/tinnitus-lab-20261201/ai-roadmap-og-20261201.jpg",
-  coverAlt: "Tinnitus Lab. What could AI do between appointments? Cream lettering on navy beside an open notebook and orange pencil in late-afternoon light. App Composer. composer.loftwah.com.",
+  cover: "/campaign/tinnitus-lab-20261202/care-og.jpg",
+  coverAlt: "Tinnitus Lab. Care beyond the appointment. An open notebook and orange pencil beside the campaign title.",
 };
