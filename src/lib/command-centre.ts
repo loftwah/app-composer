@@ -14,8 +14,8 @@
 // counts. Review and check state costs three reads per pull request, so it is
 // read for the two most recently updated pull requests only. An opt-in live
 // identity read hits the repository's own public build.json, which is not
-// GitHub and does not spend the GitHub quota. That is at most 17 requests, never
-// an unbounded query.
+// GitHub and does not spend the GitHub quota. For Composer only, one final page
+// looks for the exact pull request that introduced the live revision.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -33,6 +33,8 @@ import {
   githubCheckRunList,
   githubCombinedStatus,
   githubCommitList,
+  githubCommitPullLimit,
+  githubCommitPullList,
   githubIssue,
   githubIssueList,
   githubLabelList,
@@ -63,7 +65,7 @@ import {
   type GithubPull,
   type GithubRepository,
 } from "./command-centre-contract.ts";
-import { priorityCandidates } from "./composer-priority-decision.ts";
+import { composerProjectRepository, priorityCandidates } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 import { normalizePrioritySourceQuery } from "./priority-source-query.ts";
 
@@ -1114,12 +1116,33 @@ async function readRepository(
     commandCentreRepositories.find(
       (candidate) => candidate.repository === repository,
     ) ?? commandCentreRepositories[0];
-  const liveIdentity = await readLiveIdentity(
+  let liveIdentity = await readLiveIdentity(
     fetcher,
     entry,
     commit.state === "ok" ? (commit.latest?.sha ?? null) : null,
     now,
   );
+  if (liveIdentity.state === "ok" && metadata.ok && repository === composerProjectRepository) {
+    const revision = liveIdentity.revision;
+    const associated = await read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`);
+    const parsed = parseGithub(githubCommitPullList, associated);
+    const matches = parsed.ok ? parsed.data.filter((pull) =>
+      pull.state === "closed" &&
+      pull.merged_at !== null &&
+      pull.merge_commit_sha === revision &&
+      pull.base.ref === metadata.data.default_branch &&
+      pull.base.repo.full_name.toLowerCase() === repository,
+    ) : [];
+    const pull = matches.length === 1 ? matches[0] : undefined;
+    liveIdentity = {
+      ...liveIdentity,
+      mergedPullRequest: pull ? {
+        number: pull.number,
+        title: pull.title,
+        url: `https://github.com/${repository}/pull/${pull.number}`,
+      } : null,
+    };
+  }
   const projects = projectsAvailability(metadata.ok ? metadataResult : { ...metadata, status: null }, token);
 
   const closedPageComplete = closed.ok
