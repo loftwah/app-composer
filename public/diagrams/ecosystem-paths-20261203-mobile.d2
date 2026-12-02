@@ -1,0 +1,26 @@
+direction: down
+style.fill: "#17181b"
+grid-columns: 1
+grid-gap: 18
+*.style: { fill: "#17181b"; stroke: "#fc5b05"; font-color: "#f2f3f5"; font-size: 22; bold: true; border-radius: 8 }
+*.*.style: { fill: "#23252a"; stroke: "#fc5b05"; font-color: "#f2f3f5"; font-size: 19; bold: false; border-radius: 6 }
+
+app: App rehearsal {
+  direction: down
+  brief: Creator brief
+  source: Composer handoff\nAgent and repository
+  cloud: Cloudflare\nApp deployment
+  check: Verified HTTPS\nExact source
+  brief -> source -> cloud -> check
+  (* -> *)[*].style: { stroke: "#fc5b05"; stroke-width: 2 }
+}
+
+media: Retained original {
+  direction: down
+  image: Image brief
+  job: Oyster and Prints\nWorkers AI request
+  gallery: Prints gallery\nRetained original
+  check: Desktop export\nMatching SHA-256
+  image -> job -> gallery -> check
+  (* -> *)[*].style: { stroke: "#fc5b05"; stroke-width: 2 }
+}

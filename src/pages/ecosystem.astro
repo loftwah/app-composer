@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import JourneyDiagram from '../components/JourneyDiagram.astro';
 
 const scope = 'https://github.com/loftwah/app-composer/issues/997';
 const publicProof = 'https://prints.loftwah.com/make#proof';
@@ -61,11 +62,10 @@ const projects = [
 
     <section id="projects" aria-labelledby="tools-heading">
       <h2 id="tools-heading">The tools and where they fit</h2>
-      <ol class="workflow" role="list">
-        <li><strong>Describe the work.</strong> Give Composer or your agent a brief, approved inputs and a check you can repeat.</li>
-        <li><strong>Select a workspace.</strong> Connect only the Apps and tools available under your chosen Oyster installation or use your existing project environment.</li>
-        <li><strong>Make and keep the result.</strong> Ship code with its source or retain the media original, then verify the running result or the exported bytes.</li>
-      </ol>
+      <details class="ecosystem-map">
+        <summary>Trace the two working paths</summary>
+        <JourneyDiagram kind="ecosystem" />
+      </details>
       <dl class="tool-list">
         {projects.map(({ name, description, url, label, source, sourceLabel }) => (
           <div>
@@ -115,9 +115,8 @@ const projects = [
   .evidence-list article { border-block-start: 2px solid var(--color-accent); padding-block-start: 1rem; }
   .evidence-list h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
   .evidence-list p { margin: 0 0 .75rem; }
-  .workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
-  .workflow li { border-block-start: 1px solid var(--color-border); padding-block-start: .65rem; }
-  .workflow strong { display: block; margin-block-end: .3rem; }
+  .ecosystem-map { margin-block: 0 1.2rem; }
+  .ecosystem-map > summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 650; }
   .tool-list { margin: 0; border-block-start: 1px solid var(--color-border); }
   .tool-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1rem; border-block-end: 1px solid var(--color-border); padding-block: .9rem .3rem; }
   .tool-list dt { font-weight: 700; }
@@ -126,8 +125,7 @@ const projects = [
   .trial-list { max-width: 68ch; padding-inline-start: 1.5rem; }
   .trial-list li + li { margin-block-start: .85rem; }
   @media (max-width: 730px) {
-    .ecosystem-opening, .evidence-list, .workflow, .tool-list > div { grid-template-columns: minmax(0, 1fr); }
+    .ecosystem-opening, .evidence-list, .tool-list > div { grid-template-columns: minmax(0, 1fr); }
     .tool-list > div { gap: .35rem; }
-    .workflow { gap: .75rem; }
   }
 </style>
