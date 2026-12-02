@@ -215,7 +215,7 @@ async function githubGet(
   try {
     response = await fetcher(api + path, {
       headers,
-      redirect: "error",
+      redirect: "manual",
       signal:
         typeof AbortSignal.timeout === "function"
           ? AbortSignal.timeout(requestTimeoutMs)
