@@ -24,7 +24,7 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  <ol data-progress-checks class="progress-checks">{Object.values(progressChecks).map(check=><li><h3>{check.label}</h3><span class="small">Not checked here</span><p class="small">{check.help}</p></li>)}</ol>
  <div data-progress-operations hidden></div>
  <p data-progress-disclaimer hidden class="small">This is a dated agent report, not a live check. Recheck after changing your environment. This report grants no access or permission to build or deploy.</p>
- <a class="button ready-init-link" data-ready-init data-ready-agent-link href={'/init'+handoffQuery(undefined, selectedAgent)}>Explore app settings</a>
+ <a class="button ready-init-link" data-ready-init data-ready-agent-link data-ready-open-init href={'/init'+handoffQuery(undefined, selectedAgent)}><span><span data-ready-init-label>Explore app settings</span><span data-ready-init-tab hidden> (opens in a new tab)</span></span></a>
  <div class="actions" data-progress-actions hidden><a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}>Check again with your agent</a><button class="secondary" data-clear-progress type="button">Clear report</button></div>
 </section>
 <style>
