@@ -87,3 +87,23 @@ export function blueskyObservationSchedule(
     return { hours, dueAt, row, status };
   });
 }
+
+// Pending windows retain the same identity while collection or retry is in
+// flight. A terminal miss changes the evidence available to a ranking.
+const pendingObservationStatuses = new Set([
+  "Scheduled",
+  "Awaiting collection",
+  "Collecting",
+  "Retry scheduled",
+]);
+
+export function nextBlueskyObservationWindow(
+  windows: readonly { hours: number; status: string }[],
+): number | null {
+  return (
+    windows.find(
+      ({ hours, status }) =>
+        hours > 0 && pendingObservationStatuses.has(status),
+    )?.hours ?? null
+  );
+}

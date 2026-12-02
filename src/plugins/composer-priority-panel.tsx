@@ -300,9 +300,13 @@ export function ComposerPriorityPanel({
                 {date(data.evaluation.evaluatedAt)}
               </p>
               <p>
-                The two runs agreed on first place and shared{" "}
-                {data.evaluation.comparison.reorderedTop3Agreement} of their top
-                three. Owner ranking accuracy remains unmeasured.
+                The two runs{" "}
+                {data.evaluation.comparison.clef[0] ===
+                data.evaluation.comparison.reorderedClef[0]
+                  ? "agreed on first place"
+                  : "chose different first items"}{" "}
+                and shared {data.evaluation.comparison.reorderedTop3Agreement}{" "}
+                of their top three. Owner ranking accuracy remains unmeasured.
               </p>
               <a href="https://github.com/loftwah/app-composer/blob/main/src/data/composer-priority-evaluation.json">
                 Read the evaluation receipt
