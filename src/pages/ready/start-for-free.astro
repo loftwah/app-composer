@@ -7,14 +7,16 @@ import markdown from '../../editorial/ready/start-for-free.md?raw';
 
 const [title] = getHeadings();
 const selectedAgent = handoffAgentFromParams(Astro.url.searchParams);
+const referenceView = Astro.url.searchParams.get('view') === 'reference';
 ---
 
 <Base title={title.text} description="Pick a free starting point, use your own agent and publish a small app you own.">
   <article class="free-first">
     <header>
       <h1>{title.text}</h1>
+      {referenceView && <p>Switch back to your original Get Ready tab when you’re ready to send the handoff with your idea.</p>}
       <div class="free-first-actions">
-        <a class="button" href={readyTaskHref('setup', selectedAgent)}>Get the setup prompt</a>
+        {!referenceView && <a class="button" href={readyTaskHref('setup', selectedAgent)}>Get the setup prompt</a>}
         <button type="button" class="button secondary" data-copy-guide hidden><Copy size={18} aria-hidden="true" /> Copy Markdown</button>
         <a class="button secondary" href="/ready/start-for-free.md" download="start-for-free.md"><Download size={18} aria-hidden="true" /> Download Markdown</a>
       </div>
