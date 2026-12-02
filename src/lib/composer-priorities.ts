@@ -1,6 +1,8 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import comparison from "../data/composer-priority-evaluation.json";
 import issueTrial from "../../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
+import issueRepeat from "../../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
+import { comparePublicIssueRepeats } from "./composer-priority-agreement.mjs";
 import {
   blueskyObservationSchedule,
   blueskyObservationSchema,
@@ -37,6 +39,7 @@ import {
 
 const repository = "https://github.com/loftwah/app-composer";
 const experimentTitle = "Review the Bluesky film placement";
+const issueRepeatability = comparePublicIssueRepeats(issueTrial, issueRepeat);
 
 function readPriorityChoice(response: DecisionResponse | null) {
   const choice = response?.selected[0];
@@ -323,6 +326,11 @@ export async function readComposerPriorities(
         rubricMatches: issueTrial.rubricVersion === rubricVersion,
         ageStatus: priorityEvaluationAge(issueTrial.evaluatedAt, now),
         comparison: issueTrial.comparison,
+        repeatability: issueRepeatability && {
+          url: "https://composer.loftwah.com/benchmarks/clef-public-issues/repeatability.json",
+          evaluatedAt: issueRepeat.evaluatedAt,
+          ...issueRepeatability,
+        },
         sources: issueTrial.assessments.map(({ id, title, sourceUrl, sourceHash }) => {
           const live = github.issues.find(({ number }) => `issue-${number}` === id);
           return {

@@ -368,6 +368,8 @@ function PrioritySourceGaps({ candidates, gaps }: {
 function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["publicIssueTrial"] }) {
   const { reorderedPairwiseAgreement, reorderedTop3Agreement } = trial.comparison;
   const gaps = trial.sources.filter(({ state }) => state !== "matches");
+  const repeatability = trial.repeatability;
+  const repeatAcrossOrders = repeatability?.acrossOrders[1]?.pairwiseAgreement;
   return (
     <details>
       <summary>Clef trial on public issues</summary>
@@ -378,6 +380,15 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
         The two input orders agreed on {reorderedPairwiseAgreement.matched} of{" "}
         {reorderedPairwiseAgreement.compared} pairs and shared {reorderedTop3Agreement} of their top three.
       </p>
+      {repeatability && repeatAcrossOrders && (
+        <p>
+          The {date(repeatability.evaluatedAt)} repeat agreed with the original trial on{" "}
+          {repeatability.sameInput.map(({ pairwiseAgreement: { matched, compared } }) =>
+            `${matched} of ${compared}`).join(" and ")} pairs for the same input orders. The two input orders in the repeat agreed on{" "}
+          {repeatAcrossOrders.matched} of {repeatAcrossOrders.compared} pairs.{" "}
+          <a href={repeatability.url}>Read the repeatability report</a>
+        </p>
+      )}
       <p>{trial.sources.length - gaps.length} of {trial.sources.length} issue inputs were confirmed to match the trial.</p>
       {gaps.length > 0 && (
         <ul className="priorities-source-list">

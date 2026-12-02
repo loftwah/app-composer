@@ -5,7 +5,23 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import assessment from "../src/data/decision-recommendations.json" with { type: "json" };
 import publicIssueTrial from "../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
+import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
+import { comparePublicIssueRepeats } from "../src/lib/composer-priority-agreement.mjs";
 import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
+
+test("public issue repeatability requires the exact saved requests", () => {
+  const complete = comparePublicIssueRepeats(publicIssueTrial, publicIssueRepeat);
+  assert.deepEqual(complete.sameInput.map(({ pairwiseAgreement }) => pairwiseAgreement),
+    [{ matched: 27, compared: 28 }, { matched: 27, compared: 28 }]);
+  assert.deepEqual(complete.acrossOrders.map(({ pairwiseAgreement }) => pairwiseAgreement),
+    [{ matched: 21, compared: 28 }, { matched: 19, compared: 28 }]);
+  const changed = { ...publicIssueRepeat, runs: [{ ...publicIssueRepeat.runs[0], inputHash: "different" }, publicIssueRepeat.runs[1]] };
+  assert.equal(comparePublicIssueRepeats(publicIssueTrial, changed), null);
+  const missingRank = { ...publicIssueRepeat, runs: [
+    { ...publicIssueRepeat.runs[0], rank: publicIssueRepeat.runs[0].rank.slice(1) }, publicIssueRepeat.runs[1],
+  ] };
+  assert.equal(comparePublicIssueRepeats(publicIssueTrial, missingRank), null);
+});
 
 const cloudflareFixture = "data:text/javascript,export const env={};";
 const fictionalBuild = { commit: "5".repeat(40), sourceCommittedAt: "2026-12-02T18:00:00Z" };
@@ -700,6 +716,9 @@ test("scoped priorities opt in to public release evidence for both Understanding
   assert.equal(Object.hasOwn(plain, "projectEvidence"), false);
   assert.equal(plain.evaluation.publicIssueTrial.sources.length, 8);
   assert.equal(plain.evaluation.publicIssueTrial.comparison.reorderedPairwiseAgreement.matched, 21);
+  const repeatability = plain.evaluation.publicIssueTrial.repeatability;
+  assert.deepEqual(repeatability.sameInput.map(({ pairwiseAgreement }) => pairwiseAgreement.matched), [27, 27]);
+  assert.deepEqual(repeatability.acrossOrders.map(({ pairwiseAgreement }) => pairwiseAgreement.matched), [21, 19]);
   assert.deepEqual(builds, []);
   const input = tool.input.parse({ includeDelivery: true });
   const delivered = await route.handler({ user, input });
