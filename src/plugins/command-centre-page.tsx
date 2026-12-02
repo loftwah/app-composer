@@ -391,6 +391,10 @@ function DeployedChange({
   repository: string;
   identity: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>;
 }) {
+  const repoUrl = `https://github.com/${repository}`;
+  const branchRevision = identity.matchesDefaultBranch === false
+    ? identity.defaultBranchCommit
+    : null;
   return (
     <>
       {identity.mergedPullRequest && (
@@ -400,7 +404,13 @@ function DeployedChange({
         <p>GitHub did not confirm an exact merged pull request for this revision.</p>
       )}
       <div className="cc-work-links">
-        <a href={`https://github.com/${repository}/commit/${identity.revision}`}>View the deployed source</a>
+        <a href={`${repoUrl}/commit/${identity.revision}`}>View the deployed source</a>
+        {branchRevision && (
+          <>
+            <a href={`${repoUrl}/commit/${branchRevision}`}>View the default-branch source</a>
+            <a href={`${repoUrl}/compare/${identity.revision}..${branchRevision}`}>Compare deployed source with the default branch</a>
+          </>
+        )}
         {repository === composerProjectRepository && (
           <a href="https://github.com/loftwah/app-composer/issues/11">Read the release receipts</a>
         )}
