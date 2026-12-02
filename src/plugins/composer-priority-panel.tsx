@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
+import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type {
   ComposerPriorities,
   ComposerPriorityStatus,
@@ -10,7 +11,6 @@ import {
   composerProjectRepository,
 } from "../lib/composer-priority-decision";
 
-const endpoint = "/_emdash/api/plugins/composer-decisions/priorities";
 const sourceEndpoint = "/_emdash/api/plugins/composer-decisions/priority-source";
 const formatDate = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium",
@@ -20,73 +20,14 @@ const formatDate = new Intl.DateTimeFormat("en-AU", {
 const date = (value: string) =>
   `${formatDate.format(new Date(value))} Melbourne`;
 
-async function read<T>(summary: boolean, signal: AbortSignal) {
-  const response = await apiFetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ summary }),
-    cache: "no-store",
-    signal,
-  });
-  return parseApiResponse<T>(
-    response,
-    "Composer priorities could not be loaded.",
-  );
-}
-
-function usePriorities<T>(summary: boolean) {
-  const [data, setData] = useState<T>();
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const request = new AbortController();
-    void read<T>(summary, request.signal)
-      .then((result) => {
-        if (!request.signal.aborted) setData(result);
-      })
-      .catch((reason: unknown) => {
-        if (!request.signal.aborted)
-          setError(reason instanceof Error ? reason.message : "Try again.");
-      });
-    return () => request.abort();
-  }, [summary, attempt]);
-  return {
-    data,
-    error,
-    retry: () => {
-      setError("");
-      setAttempt((value) => value + 1);
-    },
-  };
-}
-
-function ownerStatus(owner: ComposerPriorityStatus) {
-  switch (owner.status) {
-    case "pinned":
-      return `Pinned by you: ${owner.title}`;
-    case "needs-evidence":
-      return "You requested further evidence.";
-    case "deferred":
-      return "You deferred the focus decision.";
-    case "delegated":
-      return "You delegated the focus decision.";
-    case "rejected":
-      return "Your feedback put the focus decision on hold.";
-    case "recommendation":
-      return owner.revision
-        ? "Your latest decision leaves the focus open to recommendations."
-        : "You have no pinned focus.";
-  }
-}
-
 export function InboxPriorityLink() {
-  const { data } = usePriorities<ComposerPriorityStatus>(true);
+  const { data } = useComposerPriorities<ComposerPriorityStatus>(true);
   if (!data) return null;
   return (
     <p>
       <a href={data.url}>Composer priorities</a>
       {" · "}
-      {ownerStatus(data)}
+      {ownerFocusStatus(data)}
     </p>
   );
 }
@@ -264,7 +205,7 @@ export function ComposerPriorityPanel({
 }: {
   openDecision: () => void;
 }) {
-  const { data, error, retry } = usePriorities<ComposerPriorities>(false);
+  const { data, error, retry } = useComposerPriorities<ComposerPriorities>(false);
   useEffect(() => {
     if (!data) return;
     const section = window.location.hash.slice(1);
@@ -308,7 +249,7 @@ export function ComposerPriorityPanel({
               <p>
                 {data.owner.status === "pinned"
                   ? "Your pinned focus"
-                  : ownerStatus(data.owner)}
+                  : ownerFocusStatus(data.owner)}
               </p>
               {data.next && <p>{data.next.outcome}</p>}
               {data.owner.status === "pinned" && !data.next && (

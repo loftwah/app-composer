@@ -1653,6 +1653,10 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.match(html, /href="\/_emdash\/admin\/plugins\/composer-stacks\/command-centre\?repo=loftwah%2Fcomposer-media-studio"/);
   assert.match(html, /<summary>Source details<\/summary>/);
   assert.match(renderBoard(board, report, "plan"), /repo=loftwah%2Fcomposer-media-studio&amp;view=plan/);
+  const understanding = renderBoard(board, report, "understanding");
+  assert.match(understanding, /Current focus decision/);
+  assert.match(understanding, /[?]id=composer-priority-focus">Open the focus decision/);
+  assert.doesNotMatch(understanding, /Review focus decision/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /v1\.2\.0/);
   assert.match(html, /aaaaaaaaaaaa/);

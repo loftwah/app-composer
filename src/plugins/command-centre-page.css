@@ -436,6 +436,7 @@
   overflow-wrap: anywhere;
 }
 .cc-table thead th {
+  overflow-wrap: normal;
   background: var(--cc-tint);
   color: var(--cc-muted);
   font-size: 0.72rem;
@@ -837,7 +838,7 @@
   cursor: pointer;
 }
 
-.cc-understanding-correction {
+.cc-focus-decision {
   padding: 0 0 10px;
   border-top: 1px solid var(--cc-rule);
 }
