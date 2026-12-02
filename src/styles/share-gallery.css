@@ -803,6 +803,16 @@ p.gallery-piece-section a {
   }
 }
 
+@media (max-width: 26rem) {
+  .gallery-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery-project {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (scripting: none) {
   .gallery-filter-menu[open] {
     grid-column: 1 / -1;
