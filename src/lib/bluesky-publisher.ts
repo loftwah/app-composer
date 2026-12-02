@@ -313,38 +313,40 @@ function providerErrorFrom(text: string): string | null {
 async function readBoundedText(
   response: Response,
   maxBytes: number,
+  signal: AbortSignal,
 ): Promise<string | null> {
   const declared = Number(response.headers.get("content-length") ?? "");
-  if (Number.isFinite(declared) && declared > maxBytes) return null;
-  const text = await response.text();
-  return text.length > maxBytes ? null : text;
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    void response.body?.cancel().catch(() => {});
+    return null;
+  }
+  const bytes = await readBoundedBytes(response, maxBytes, signal);
+  return bytes === null ? null : new TextDecoder().decode(bytes);
 }
 
-// Read an image body one chunk at a time and stop as soon as the byte limit is
-// reached. A content-length header is only a hint: a lying or missing header
-// must never make Composer buffer an unbounded body. The reader is cancelled
-// at the byte limit and on abort (the short timeout), so neither more bytes nor
-// more time is spent on a response that cannot be used.
+// Read one chunk at a time and cancel the reader if the body exceeds its
+// limit or the request aborts. Content-Length is only an early rejection hint.
 async function readBoundedBytes(
   response: Response,
   maxBytes: number,
   signal: AbortSignal,
 ): Promise<Uint8Array | null> {
   const reader = response.body?.getReader();
-  if (!reader) return null;
+  if (!reader) {
+    signal.throwIfAborted();
+    return new Uint8Array();
+  }
   const cancel = () => {
     void reader.cancel().catch(() => {});
   };
-  if (signal.aborted) {
-    cancel();
-    return null;
-  }
   signal.addEventListener("abort", cancel, { once: true });
   const chunks: Uint8Array[] = [];
   let total = 0;
   try {
+    signal.throwIfAborted();
     for (;;) {
       const { done, value } = await reader.read();
+      signal.throwIfAborted();
       if (done) break;
       if (!(value instanceof Uint8Array)) {
         cancel();
@@ -359,7 +361,7 @@ async function readBoundedBytes(
     }
   } catch {
     cancel();
-    throw new Error("The image body could not be read.");
+    throw new Error("The response body could not be read.");
   } finally {
     signal.removeEventListener("abort", cancel);
     try {
@@ -368,11 +370,6 @@ async function readBoundedBytes(
       /* The stream is already closed. */
     }
   }
-  if (signal.aborted) {
-    cancel();
-    throw new Error("timeout");
-  }
-  if (!total) return null;
   const bytes = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {
@@ -408,7 +405,11 @@ async function httpJson(
       }),
     ]);
     if (response.status >= 200 && response.status < 300) {
-      const text = await readBoundedText(response, BLUESKY_JSON_MAX_BYTES);
+      const text = await readBoundedText(
+        response,
+        BLUESKY_JSON_MAX_BYTES,
+        controller.signal,
+      );
       if (text === null)
         return {
           ok: false,
@@ -431,7 +432,11 @@ async function httpJson(
         };
       }
     }
-    const text = await readBoundedText(response, BLUESKY_ERROR_MAX_BYTES);
+    const text = await readBoundedText(
+      response,
+      BLUESKY_ERROR_MAX_BYTES,
+      controller.signal,
+    );
     return {
       ok: false,
       transport: false,
