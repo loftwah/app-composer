@@ -9,7 +9,8 @@ const agent = handoffAgentFromParams(Astro.url.searchParams);
   noindex
 >
   <div class="browser-practice">
-    <p><a href={readyTaskHref('browser', agent)}>Back to the browser check in Get Ready</a></p>
+    <p id="return-to-ready" class="note practice-return">Return to your original Get Ready tab and choose <strong>Set up my first app</strong> to continue with your idea.</p>
+    <p class="practice-navigation"><a href={readyTaskHref('browser', agent)}>Back to the browser check in Get Ready</a></p>
     <h1>Website inspection practice</h1>
     <p class="lede">Use this sample to check whether your agent can read a public page, use its controls and describe a screenshot.</p>
 
@@ -29,7 +30,7 @@ const agent = handoffAgentFromParams(Astro.url.searchParams);
       </div>
     </section>
     <noscript><p>JavaScript is required to open the sample and try its controls.</p></noscript>
-    <p><a class="button secondary" href={readyTaskHref('setup', agent)}>Continue to app setup</a></p>
+    <p class="practice-navigation"><a class="button secondary" href={readyTaskHref('setup', agent)}>Continue to app setup</a></p>
   </div>
 </Base>
 
@@ -75,6 +76,8 @@ if (context) {
 </script>
 
 <style>
+  .practice-return:not(:target), .practice-return:target ~ .practice-navigation { display: none; }
+  .practice-return { scroll-margin-top: 1rem; }
   .browser-practice {
     max-width: 42rem;
   }

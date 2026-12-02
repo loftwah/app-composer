@@ -122,6 +122,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
  const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
+ const hasIdea=()=>Boolean(conceptInput?.value.trim());
  // A copy or share result only describes the request it started from. revision moves
  // whenever the generated text changes and attempt names the latest action,
  // so an older settlement cannot speak for a different or newer request.
@@ -151,10 +152,16 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   const agentId=handoffAgent(agentSelector?.value);
   let text=withHandoffAgent(task.prompt,agentId),failure='';
   setDisabled(false);
-  help.textContent=task.help;
+  const practiceInNewTab=browserTask&&hasIdea();
+  help.textContent=practiceInNewTab
+   ? 'Open the practice page in a new tab. Return here and select Set up my first app to continue with your idea.'
+   : task.help;
   copyLabel.textContent=browserTask?'Copy browser check':'Copy agent handoff';
   browserCheckLink.hidden=!browserTask;
-  browserCheckAnchor.href=browserCheckHref(agentId);
+  browserCheckAnchor.href=browserCheckHref(agentId)+(practiceInNewTab?'#return-to-ready':'');
+  browserCheckAnchor.target=practiceInNewTab?'_blank':'_self';
+  browserCheckAnchor.rel=practiceInNewTab?'noopener':'';
+  browserCheckAnchor.textContent=practiceInNewTab?'Open the practice page in a new tab':'Open the practice page';
   if(browserTaskAnchor)browserTaskAnchor.href=readyTaskHref('browser',agentId);
   if(agentSelector) {
    for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-ready-agent-link]')){
@@ -233,6 +240,13 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(briefStatus) briefStatus.textContent='';
   update();
  };
+ browserTaskAnchor?.addEventListener('click',event=>{
+  if(!hasIdea()||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  selector.value='browser';
+  updateAfterIdeaChange();
+  selector.focus();
+ });
  selector.addEventListener('change',updateAfterIdeaChange);
  agentSelector?.addEventListener('change',update);
  conceptInput?.addEventListener('input',updateAfterIdeaChange);
