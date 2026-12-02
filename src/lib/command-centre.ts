@@ -1523,6 +1523,25 @@ export async function readCommandCentre(
   });
 }
 
+export function readProjectEvidence() {
+  return Promise.all(commandCentreRepositories
+    .filter(({ repository }) => projectUnderstandingAvailable(repository))
+    .map(async ({ repository, label }) => {
+      // This packet travels through an agent tool. All of its source reads
+      // must succeed with public access, including the live receipt and diff.
+      try {
+        const { repo, fetchedAt } = await readCommandCentre({ repository });
+        return { repository, label, fetchedAt, liveIdentity: repo.liveIdentity, receiptHistory: repo.receiptHistory ?? null };
+      } catch {
+        return {
+          repository, label, fetchedAt: null,
+          liveIdentity: unknown("The public project evidence could not be confirmed."),
+          receiptHistory: null,
+        };
+      }
+    }));
+}
+
 function reject(code: string, message: string, status: number): never {
   throw new PluginRouteError(code, message, status);
 }

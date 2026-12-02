@@ -190,6 +190,16 @@ Cloudflare Access is a separate authentication check.
 | `composer-decisions__feedback` | Search your private question responses and Share artwork reactions. Use `query`, `feedbackProject`, `category` and `page` to find the source material. |
 | `composer-decisions__add` | Add a private brief with distinct options, sources, a choice limit and recommendation evidence. Add `category`, `tags` and `followUpTo` when the brief responds to a previous question. Supply a client UUID in `requestId` and reuse it on retries. |
 
+On `composer-decisions__priorities`, pass `{ "includeDelivery": true }` to
+include `projectEvidence` with the full priorities. It contains the App Composer
+and Media Studio public build identities, exact merged changes and any linked
+release receipt from Project understanding. Each project record includes its
+read date. Composer includes its recent receipt sample. A receipt's stage and
+recorded scope indicate which check the evidence covers. Use
+`{ "summary": true, "includeDelivery": true }` for the saved focus and its
+related receipt instead. Both forms use the existing Decisions OAuth scope and
+administrator permission.
+
 The starter queue uses Clef-flash responses and keeps provider confidence separate
 from each option weight. The numbers are model judgements, with no audience
 measurement or owner approval. An added brief reports the submitter's stated
