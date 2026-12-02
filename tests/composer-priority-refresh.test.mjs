@@ -216,7 +216,7 @@ async function setup(
           ? { type: "score", score: 2 }
           : {
               type: "choice",
-              choice: "actionable",
+              choice: occurrence === 1 ? "actionable" : "preparation",
               confidence: 0.24,
             },
       ]),
@@ -273,6 +273,12 @@ test("two vetted response orders update the pinned JSON only after an exact evid
   assert.equal(receipt.assessments.length, 9);
   assert.equal(receipt.usage.inputTokens, 2468);
   assert.notEqual(receipt.runs[0].inputHash, receipt.runs[1].inputHash);
+  for (const run of receipt.runs) {
+    assert.deepEqual(run.assessments.map(({ id }) => id), run.rank);
+  }
+  assert.equal(receipt.runs[0].assessments[0].evidenceStatus, "actionable");
+  assert.equal(receipt.runs[1].assessments[0].evidenceStatus, "preparation");
+  assert.equal(receipt.assessments[0].evidenceStatus, "actionable");
   assert.equal(
     receipt.experiment.observationHash,
     digest([[24, observed, 91, 8, 4, 3]]),
