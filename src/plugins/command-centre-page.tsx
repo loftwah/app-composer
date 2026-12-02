@@ -384,6 +384,34 @@ function LiveIdentityStat({
   );
 }
 
+function BranchDifference({ difference }: {
+  difference: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>["branchDifference"];
+}) {
+  if (!difference) return <p className="cc-hint">GitHub could not confirm the commit counts for these revisions.</p>;
+  const { ahead, behind, paths } = difference;
+  const commits = (count: number) => `${count} ${count === 1 ? "commit" : "commits"}`;
+  return (
+    <>
+      <p className="cc-hint">
+        {ahead && behind
+          ? `${commits(ahead)} only on the default branch and ${commits(behind)} only in production.`
+          : ahead
+            ? `The default branch is ${commits(ahead)} ahead of production.`
+            : `Production is ${commits(behind)} ahead of the default branch.`}
+      </p>
+      {paths.length > 0 && (
+        <details className="cc-evidence-disclosure">
+          <summary>Changed paths in the GitHub comparison</summary>
+          <ul className="cc-understanding-questions">
+            {paths.map((path) => <li key={path}><code>{path}</code></li>)}
+          </ul>
+          {paths.length === 5 && <p className="cc-hint">Showing five changed paths. Open the comparison to see the full diff.</p>}
+        </details>
+      )}
+    </>
+  );
+}
+
 function DeployedChange({
   repository,
   identity,
@@ -404,6 +432,7 @@ function DeployedChange({
       {identity.mergedPullRequest === null && (
         <p>GitHub did not confirm an exact merged pull request for this revision.</p>
       )}
+      {branchRevision && <BranchDifference difference={identity.branchDifference} />}
       <div className="cc-work-links">
         <a href={`${repoUrl}/commit/${identity.revision}`}>View the deployed source</a>
         {branchRevision && (
@@ -1643,7 +1672,7 @@ function ProjectFocusDecision() {
 
 function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
   return (
-    <details className="cc-receipt-history">
+    <details className="cc-evidence-disclosure">
       <summary>Recent release receipts</summary>
       {history?.state === "ok" ? (
         <>

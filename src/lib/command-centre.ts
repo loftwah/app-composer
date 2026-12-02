@@ -18,6 +18,7 @@
 // one page for its exact merged pull request. A direct pull read can confirm a
 // fresh default-branch merge before associations appear. Composer also reads
 // one page from the live commit time and at most three reads for recent release receipts.
+// A differing live and default revision adds one comparison read.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -34,6 +35,7 @@ import {
   combineCheckState,
   githubCheckRunList,
   githubCombinedStatus,
+  githubCommitComparison,
   githubCommitList,
   githubCommitPull,
   githubCommitPullLimit,
@@ -798,6 +800,28 @@ async function readReceiptHistory(
   return { state: "ok", items };
 }
 
+async function readLiveBranchDifference(
+  read: (path: string) => Promise<GetResult>,
+  repository: string,
+  liveRevision: string,
+  defaultRevision: string,
+) {
+  const range = `${liveRevision}...${defaultRevision}`;
+  const parsed = parseGithub(githubCommitComparison, await read(`/compare/${range}?per_page=1`));
+  if (!parsed.ok || parsed.data.html_url !== `https://github.com/${repository}/compare/${range}` ||
+      parsed.data.base_commit.sha !== liveRevision) return null;
+  const {
+    status, ahead_by: ahead, behind_by: behind, merge_base_commit: mergeBase, files,
+  } = parsed.data;
+  if (status === "ahead" && ahead > 0 && behind === 0 && mergeBase.sha === liveRevision)
+    return { ahead, behind, paths: (files ?? []).slice(0, 5).map(({ filename }) => filename) };
+  if (status === "behind" && behind > 0 && ahead === 0 && mergeBase.sha === defaultRevision)
+    return { ahead, behind, paths: [] };
+  if (status === "diverged" && ahead > 0 && behind > 0 && mergeBase.sha !== liveRevision && mergeBase.sha !== defaultRevision)
+    return { ahead, behind, paths: [] };
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Projects V2 availability. GitHub exposes Projects V2 through GraphQL and a
 // project-scoped credential; there is no REST endpoint this view could read. The
@@ -1218,11 +1242,13 @@ async function readRepository(
   if (liveIdentity.state === "ok" && metadata.ok) {
     const revision = liveIdentity.revision;
     const since = liveIdentity.sourceCommittedAt;
-    const [associated, comments] = await Promise.all([
+    const defaultRevision = liveIdentity.matchesDefaultBranch === false ? liveIdentity.defaultBranchCommit : null;
+    const [associated, comments, branchDifference] = await Promise.all([
       read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
       repository === composerProjectRepository && since
         ? read(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
         : null,
+      defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
     ]);
     const parsed = parseGithub(githubCommitPullList, associated);
     const introducedRevision = (pull: z.infer<typeof githubCommitPull>) =>
@@ -1246,6 +1272,7 @@ async function readRepository(
     liveIdentity = {
       ...liveIdentity,
       receipt: receipt && { url: receipt.url, stage: receipt.stage },
+      branchDifference,
       mergedPullRequest: pull ? {
         number: pull.number,
         title: pull.title,
@@ -1295,6 +1322,7 @@ async function readRepository(
     release.state === "ok" &&
     releasesSection.state === "ok" &&
     liveIdentity.state !== "unknown" &&
+    (liveIdentity.state !== "ok" || liveIdentity.branchDifference !== null) &&
     commit.state === "ok" &&
     plan.state === "ok" &&
     history.state === "ok";

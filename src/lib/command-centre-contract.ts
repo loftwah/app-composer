@@ -440,6 +440,11 @@ const liveIdentitySection = z
     // confirmed. Null means the comparison itself is unknown.
     defaultBranchCommit: sha.nullable(),
     matchesDefaultBranch: z.boolean().nullable(),
+    branchDifference: z.object({
+      ahead: whole,
+      behind: whole,
+      paths: z.array(z.string().min(1).max(1024)).max(5),
+    }).strict().nullable().optional(),
     mergedPullRequest: z.object({
       number: z.number().int().positive().max(10_000_000),
       title: z.string().min(1).max(300),
@@ -757,6 +762,16 @@ export const githubCommitPull = z.looseObject({
   }),
 });
 export const githubCommitPullList = z.array(githubCommitPull).max(githubCommitPullLimit);
+
+export const githubCommitComparison = z.looseObject({
+  html_url: z.url().max(500),
+  status: z.enum(["ahead", "behind", "diverged"]),
+  ahead_by: whole,
+  behind_by: whole,
+  base_commit: z.looseObject({ sha }),
+  merge_base_commit: z.looseObject({ sha }),
+  files: z.array(z.looseObject({ filename: z.string().min(1).max(1024) })).max(300).optional(),
+});
 
 export const githubCommitList = z
   .array(
