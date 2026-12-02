@@ -1089,9 +1089,28 @@ test("a stale cache is refreshed instead of serving an old pull-request read", a
   assert.equal(refreshed.repo.pullRequests.value, 1);
 });
 
-test("project switching keeps each repository's own read and cache", async () => {
+test("project switching keeps each repository's own read and cache", async (t) => {
   clearCommandCentreCache();
-  const fixture = fixtureFetch(baseResponses());
+  const responses = baseResponses();
+  const metadata = responses[`/repos/${repository}`];
+  responses[`/repos/${repository}`] = async (url) => {
+    const result = await metadata().json();
+    const selected = url.pathname.slice("/repos/".length);
+    return json({ ...result, full_name: selected, html_url: `https://github.com/${selected}` });
+  };
+  const associationPath = `/repos/${repository}/commits/${headSha("a")}/pulls`;
+  const composerPull = (await responses[associationPath]().json())[0];
+  responses[associationPath] = (url) => {
+    if (!url.pathname.includes("/composer-media-studio/")) return json([composerPull]);
+    const studioPull = {
+      ...composerPull,
+      number: 728,
+      title: "Studio project consent",
+      base: { ref: "main", repo: { full_name: "loftwah/composer-media-studio" } },
+    };
+    return json([composerPull, studioPull]);
+  };
+  const fixture = fixtureFetch(responses);
   const composer = await readCommandCentre({
     repository: "loftwah/app-composer",
     now: checkedNow,
@@ -1108,6 +1127,11 @@ test("project switching keeps each repository's own read and cache", async () =>
   assert.equal(studio.selected, "loftwah/composer-media-studio");
   assert.equal(studio.repo.repository, "loftwah/composer-media-studio");
   assert.equal(studio.cached, false);
+  assert.equal(studio.repo.liveIdentity.mergedPullRequest?.number, 728);
+  const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
+  const studioDelivery = renderBoard(board, studio, "delivery");
+  assert.match(studioDelivery, /https:\/\/github\.com\/loftwah\/composer-media-studio\/pull\/728/);
+  assert.doesNotMatch(studioDelivery, /https:\/\/github\.com\/loftwah\/app-composer\/(?:pull\/1653|issues\/11)"/);
   assert.ok(
     fixture.calls.some((call) =>
       call.startsWith("/repos/loftwah/composer-media-studio/"),
