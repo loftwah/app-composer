@@ -5,15 +5,21 @@ import { categories, filterOpportunities, opportunityDate, opportunityFeedScope,
 const now = Date.now();
 const result = filterOpportunities(Astro.url.searchParams, now);
 const scope = opportunityFeedScope(Astro.url.searchParams);
-const feedHref = '/opportunities/feed.xml' + (scope.size ? `?${scope}` : '');
+const scopeQuery = scope.size ? `?${scope}` : '';
+const feedHref = '/opportunities/feed.xml' + scopeQuery;
+const dataHref = '/opportunities/data.json' + scopeQuery;
 ---
 <Base title="Australian AI opportunities" description="Find AI training, meetup dates, startup funding and procurement pathways in Melbourne, Victoria and across Australia.">
   <link slot="head" rel="alternate" type="application/rss+xml" title="Australian AI opportunities" href={feedHref} />
+  <link slot="head" rel="alternate" type="application/json" title="Australian AI opportunities data" href={dataHref} />
   <section class="opportunities" aria-labelledby="opportunities-title">
     <header>
       <h1 id="opportunities-title">Australian AI opportunities</h1>
       <p>Find small-business support, technical meetups, startup funding and routes to consulting work. Start near Sunbury or look across Australia.</p>
-      <a href={feedHref}>{scope.size ? 'RSS for selected region or type' : 'Subscribe by RSS'}</a>
+      <nav aria-label="Directory feeds">
+        <a href={feedHref}>{scope.size ? 'RSS for selected region or type' : 'Subscribe by RSS'}</a>
+        <a href={dataHref}>Get directory data (JSON)</a>
+      </nav>
     </header>
     <form method="get" action="/opportunities" aria-label="Filter opportunities">
       <label class="search">Search <input name="q" type="search" value={result.q} maxlength="120" placeholder="Try Sunbury, Cloudflare or meetups" /></label>

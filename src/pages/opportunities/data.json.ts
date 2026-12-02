@@ -1,0 +1,45 @@
+import type { APIRoute } from 'astro';
+import { filterOpportunities, opportunityPath, opportunityStatus, staleOpportunity } from '../../lib/opportunities';
+import { publicPageCanonical } from '../../lib/public-pages.mjs';
+
+function boundedNumber(value: string | null, fallback: number, maximum: number) {
+  return value && /^\d{1,6}$/.test(value) ? Math.min(Number(value), maximum) : fallback;
+}
+
+export const GET: APIRoute = ({ url }) => {
+  const now = Date.now();
+  const { matches } = filterOpportunities(url.searchParams, now);
+  const offset = boundedNumber(url.searchParams.get('offset'), 0, 100_000);
+  const limit = Math.max(1, boundedNumber(url.searchParams.get('limit'), 20, 50));
+  // Publish only the same editorial fields readers can find in the directory.
+  const items = matches.slice(offset, offset + limit).map(item => ({
+    id: item.id,
+    url: publicPageCanonical(opportunityPath(item.id)).href,
+    title: item.title,
+    organiser: item.organiser,
+    region: item.region,
+    location: item.location,
+    category: item.category,
+    status: opportunityStatus(item, now),
+    summary: item.summary,
+    eligibility: item.eligibility,
+    terms: item.terms,
+    source: item.source,
+    action: item.action,
+    startsAt: item.startsAt,
+    endsAt: item.endsAt,
+    closesAt: item.closesAt ?? null,
+    verifiedOn: item.verifiedOn,
+    updatedOn: item.updatedOn,
+    needsRecheck: staleOpportunity(item, now),
+  }));
+
+  return Response.json({
+    schema: 'composer.opportunities/1',
+    total: matches.length,
+    offset,
+    limit,
+    nextOffset: offset + limit < matches.length ? offset + limit : null,
+    items,
+  }, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+};
