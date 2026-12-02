@@ -246,7 +246,8 @@ test('owned deployment keeps the uploaded version private and fails when final H
     const recovered = await runReadinessSession(createReadinessSession(context(), rechecked), adapter({ https: releaseObservation }));
     assert.equal(recovered.state, 'verified');
     assert.equal(recovered.pendingRelease, undefined);
-    assert.equal(recovered.operation.evidence.version, uploadedRelease().version);
+    assert.equal(recovered.operation, undefined);
+    assert.equal(recovered.verifiedRelease.evidence.version, uploadedRelease().version);
     const other = createReadinessSession({ ...context(), worker: 'another-hello' }, result);
     assert.equal(other.pendingRelease, undefined);
     assert.equal(uploads, 1);
