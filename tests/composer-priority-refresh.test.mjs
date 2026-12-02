@@ -60,6 +60,8 @@ async function setup(
     drift = false,
     experimentDrift = false,
     mismatch = false,
+    missingTool = false,
+    missedWindows = false,
     refusal = 0,
     neurons = 40,
     closed = false,
@@ -91,6 +93,7 @@ async function setup(
     ? "a".repeat(64)
     : observationHash;
   old.evaluatedAt = clock();
+  old.experiment.upcomingWindowHours = 72;
   const original = JSON.stringify(old);
   await writeFile(path, original);
   if (drift) issues[0].body += " A changed premise.";
@@ -124,6 +127,12 @@ async function setup(
         return asRpc(id, { protocolVersion: "2025-11-25" });
       if (method === "notifications/initialized")
         return new Response(null, { status: 202 });
+      if (method === "tools/list")
+        return asRpc(id, {
+          tools: missingTool
+            ? []
+            : [{ name: "composer-decisions__priorities" }],
+        });
       assert.equal(params.name, "composer-decisions__priorities");
       return asRpc(id, {
         content: [
@@ -137,7 +146,13 @@ async function setup(
                 approvalRevision: old.experiment.approvalRevision,
                 url: old.experiment.sourceUrl,
                 publishedAt: clock(),
-                windows,
+                windows: missedWindows
+                  ? windows.map((row) =>
+                      row.observedAt
+                        ? row
+                        : { ...row, status: "Window missed" },
+                    )
+                  : windows,
                 calendarUrl: "fixture workspace link",
               },
             }),
@@ -232,9 +247,10 @@ test("an unchanged exact cohort skips Workers AI even when explicitly requested"
   const report = await refresh(["--run-free"], fixture);
   assert.equal(report.status, "unchanged");
   assert.equal(report.sources.at(-1).status, "unchanged");
-  assert.deepEqual(fixture.calls.slice(-4), [
+  assert.deepEqual(fixture.calls.slice(-5), [
     "initialize",
     "notifications/initialized",
+    "tools/list",
     "tools/call",
     "appview",
   ]);
@@ -306,4 +322,34 @@ test("a newer local receipt survives a concurrent update", async (t) => {
   );
   assert.equal(await readFile(fixture.path, "utf8"), newer);
   assert.deepEqual(await readdir(fixture.directory), ["receipt.json"]);
+});
+
+test("detects missing MCP consent and a missed observation with no new counters", async (t) => {
+  const missing = await setup(t, { missingTool: true });
+  const unavailable = await refresh(
+    ["--dry-run", "--check-experiment"],
+    missing,
+  );
+  assert.match(
+    unavailable.sources.at(-1).reason,
+    /did not advertise the Priorities tool/,
+  );
+  assert.ok(!missing.calls.includes("model"));
+
+  const missed = await setup(t, { missedWindows: true });
+  const drift = await refresh(["--dry-run", "--check-experiment"], missed);
+  assert.equal(drift.status, "refresh-available");
+  assert.equal(drift.sources.at(-1).status, "changed");
+  assert.ok(!missed.calls.includes("model"));
+});
+
+test("a concurrent replay cannot duplicate model calls in this checkout", async (t) => {
+  const fixture = await setup(t, { drift: true });
+  await writeFile(fixture.path + ".refresh-lock", "");
+  await assert.rejects(
+    refresh(["--run-free"], fixture),
+    /Another priority replay is running/,
+  );
+  assert.ok(!fixture.calls.includes("model"));
+  assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
 });

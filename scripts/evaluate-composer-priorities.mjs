@@ -8,6 +8,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { nextBlueskyObservationWindow } from "../src/lib/bluesky-observation-contract.ts";
 import { readJsonRpcReply } from "../src/lib/media-capability.mjs";
 import {
   contextLimit,
@@ -35,6 +36,7 @@ const maximumTwoRequestsNeurons = Math.ceil(
   (2 * contextLimit * neuronsPerMillion) / 1_000_000,
 );
 const protocolVersion = "2025-11-25";
+const mcpPriorityTool = "composer-decisions__priorities";
 const observationWindows = [0, 24, 72, 168];
 const emptyOptions = { describe: false, experiment: false, run: false };
 const help = `Composer priorities evaluation
@@ -250,16 +252,27 @@ async function readMcpExperiment(fetcher, env) {
     throw Error(
       `Composer MCP did not accept initialisation (HTTP ${notify.status}).`,
     );
+  const listed = readJsonRpcReply(
+    await boundedText(
+      await send({ id: 2, method: "tools/list", params: {} }),
+      label,
+    ),
+    2,
+  );
+  if (!listed?.tools?.some(({ name }) => name === mcpPriorityTool))
+    throw Error(
+      "Composer MCP did not advertise the Priorities tool. Review Decisions Agent access in EmDash Plugins.",
+    );
   const text = await boundedText(
     await send({
-      id: 2,
+      id: 3,
       method: "tools/call",
-      params: { name: "composer-decisions__priorities", arguments: {} },
+      params: { name: mcpPriorityTool, arguments: {} },
     }),
     label,
   );
   try {
-    const result = readJsonRpcReply(text, 2);
+    const result = readJsonRpcReply(text, 3);
     if (!result || result.isError) throw Error("Rejected");
     const content =
       result.structuredContent ??
@@ -338,9 +351,7 @@ async function readExperiment(fetcher, env, expected) {
       quotes,
     ]),
   );
-  const remaining = windows.find(
-    (row) => row.hours > 0 && row.status === "Scheduled",
-  );
+  const upcomingWindowHours = nextBlueskyObservationWindow(windows);
   return {
     id: experimentId,
     number: Number.MAX_SAFE_INTEGER,
@@ -352,6 +363,9 @@ async function readExperiment(fetcher, env, expected) {
         .map(({ hours }) => (hours === 0 ? "baseline" : hours))
         .join(", ") +
       ". " +
+      (upcomingWindowHours
+        ? "An observation window is still pending. "
+        : "No uncollected measurement window remains pending. ") +
       "The campaign had paper and developer draft alternatives. The available evidence does not establish attributable arrivals, listens, retained creator use, or a controlled comparison. " +
       "Review the available evidence and identify a measurable destination before judging further testing.",
     labels: [],
@@ -360,9 +374,9 @@ async function readExperiment(fetcher, env, expected) {
       : "final observation unavailable",
     sourceUrl: expected.sourceUrl,
     sourceUpdatedAt: post.indexedAt,
-    sourceHash: digest([expected.cid, observationHash]),
+    sourceHash: digest([expected.cid, observationHash, upcomingWindowHours]),
     observationHash,
-    upcomingWindowHours: remaining?.hours ?? null,
+    upcomingWindowHours,
     tier: Number.MAX_SAFE_INTEGER,
     limitation:
       "Counts measure reactions to one placement. Attributable arrivals, listens, returning creators and the comparative effect of alternatives remain unknown.",
@@ -491,36 +505,41 @@ async function evaluate(fetcher, env, candidates, clock) {
   return runs;
 }
 
-async function writeReceipt(path, original, receipt) {
+async function withReceiptLock(path, work) {
   const lockPath = path + ".refresh-lock";
   const lock = await open(lockPath, "wx").catch((error) => {
     if (error.code === "EEXIST")
       throw Error(
-        "Another priority replay is saving a receipt. The current file was preserved.",
+        "Another priority replay is running. The current file was preserved.",
       );
     throw error;
   });
   try {
-    if ((await readFile(path, "utf8")) !== original)
-      throw Error(
-        "The receipt changed while the replay was running. Preserved the newer file.",
-      );
-
-    const temporary = await mkdtemp(
-      join(dirname(path), ".composer-priorities-"),
-    );
-    try {
-      const stage = join(temporary, "receipt.json");
-      await writeFile(stage, JSON.stringify(receipt, null, 2) + "\n", {
-        flag: "wx",
-      });
-      await rename(stage, path);
-    } finally {
-      await rm(temporary, { recursive: true, force: true });
-    }
+    return await work();
   } finally {
     await lock.close();
     await rm(lockPath);
+  }
+}
+
+async function assertUnchangedReceipt(path, original) {
+  if ((await readFile(path, "utf8")) !== original)
+    throw Error(
+      "The receipt changed during the replay. Preserved the newer file.",
+    );
+}
+
+async function writeReceipt(path, original, receipt) {
+  await assertUnchangedReceipt(path, original);
+  const temporary = await mkdtemp(join(dirname(path), ".composer-priorities-"));
+  try {
+    const stage = join(temporary, "receipt.json");
+    await writeFile(stage, JSON.stringify(receipt, null, 2) + "\n", {
+      flag: "wx",
+    });
+    await rename(stage, path);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
   }
 }
 
@@ -566,7 +585,10 @@ export async function refresh(
       ? {
           id: experimentId,
           status:
-            experiment.observationHash === previous.experiment.observationHash
+            experiment.observationHash ===
+              previous.experiment.observationHash &&
+            experiment.upcomingWindowHours ===
+              previous.experiment.upcomingWindowHours
               ? "unchanged"
               : "changed",
           sourceRevision: experiment.sourceHash,
@@ -604,9 +626,13 @@ export async function refresh(
     );
 
   const candidates = [...issues.map(({ value }) => value), experiment];
-  const runs = await evaluate(fetcher, env, candidates, clock);
-  const receipt = makeReceipt(previous, candidates, experiment, runs, clock());
-  await writeReceipt(path, original, receipt);
+  const receipt = await withReceiptLock(path, async () => {
+    await assertUnchangedReceipt(path, original);
+    const runs = await evaluate(fetcher, env, candidates, clock);
+    const next = makeReceipt(previous, candidates, experiment, runs, clock());
+    await writeReceipt(path, original, next);
+    return next;
+  });
   return {
     ...summary,
     status: "refreshed",

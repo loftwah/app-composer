@@ -3,6 +3,7 @@ import comparison from "../data/composer-priority-evaluation.json";
 import {
   blueskyObservationSchedule,
   blueskyObservationSchema,
+  nextBlueskyObservationWindow,
   type BlueskyObservation,
 } from "./bluesky-observation-contract.ts";
 import { readComposerPriorityIssues } from "./command-centre.ts";
@@ -212,6 +213,9 @@ export async function readComposerPriorities(
     ));
   const sameExperiment =
     digest &&
+    experiment &&
+    nextBlueskyObservationWindow(experiment.windows) ===
+      comparison.experiment.upcomingWindowHours &&
     Array.from(new Uint8Array(digest), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("") === comparison.experiment.observationHash;

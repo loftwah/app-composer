@@ -175,6 +175,12 @@ client authentication active for the existing endpoint
 `https://composer.loftwah.com/_emdash/api/mcp`. A plugin token alone does not
 satisfy the Access policy. In EmDash Plugins, an administrator enables the
 `composer-decisions` MCP tools and reviews the listed permissions.
+EmDash checks consent against the current tool definitions. After a tool is
+added or its contract changes, validate `tools/list` with the scoped credential.
+If the switch shows enabled while those tools are absent, review the current
+definitions under **Plugins → composer-decisions → Agent access**. An owner
+can disable and re-enable Agent access to record consent for this version.
+Cloudflare Access is a separate authentication check.
 
 | Tool | Use |
 | --- | --- |
@@ -209,8 +215,8 @@ For the scoped check, provide the existing owner-issued
 `COMPOSER_PRIORITY_ACCESS_SESSION`. A client with an already supported Access
 service credential can use `COMPOSER_PRIORITY_ACCESS_CLIENT_ID` and
 `COMPOSER_PRIORITY_ACCESS_CLIENT_SECRET` instead. The server still verifies
-which identity the policy admits. Keep values in the existing credential store. The command reads the exact publication and uses the
-observations to calculate its revision hash. The model sees which windows
+which identity the policy admits. Keep values in the existing credential store.
+The command reads the exact publication and uses the observations to calculate its revision hash. The model sees which windows
 were collected. Counters, observation timestamps, workspace identifiers and
 owner responses stay out of inference input, terminal reports and the
 committed receipt.
