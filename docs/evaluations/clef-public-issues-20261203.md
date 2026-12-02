@@ -28,12 +28,41 @@ The mixed trial’s Bluesky observation remains a separate scoped read. The
 different cohorts prevent attributing a difference between the trials to the
 rubric alone.
 
+## Repeat with identical inputs
+
+At 09:02 AEDT on 3 December (22:02 UTC on 2 December), we repeated both
+requests through the same Clef Flash model selector. The runner checked
+the SHA-256 of the full request before each call. Both matched their original
+request, including the rubric, issue inputs, questions and order.
+[Repeat run](clef-public-issues-repeat-20261203.json)
+
+| Comparison | Candidate pairs in the same order | Shared top three |
+| --- | ---: | ---: |
+| Original input, first run and repeat | 27 of 28 | 3 of 3 |
+| Reversed input, first run and repeat | 27 of 28 | 3 of 3 |
+| Original and reversed, first round | 21 of 28 | 1 of 3 |
+| Original and reversed, second round | 19 of 28 | 1 of 3 |
+
+All four results ranked [the priority review issue](https://github.com/loftwah/app-composer/issues/1432)
+first. The two exact-input repeats each swapped one candidate pair. Across
+these four requests, changing the input order coincided with more ranking
+changes than repeating the same input. The rounds were about 22 minutes
+apart. General repeatability, the provider's underlying model revision and
+owner-rated accuracy remain unmeasured.
+
+The repeat took 857 ms and 616 ms and used 22,372 input tokens. Its estimated
+list cost was US$0.00085014. [Machine-readable comparison](https://composer.loftwah.com/benchmarks/clef-public-issues/repeatability.json)
+
 ## Reproduce
 
 The `--run-public-free` command reads the same eight public issues and prints
 a separate JSON receipt. It uses the configured Composer Workers AI account
 and stops when the free allocation check fails. A rerun uses the issue
 revisions available at that time.
+
+For an exact-input repeat, compare the SHA-256 of each request built by
+`makePayload` with the saved `runs[].inputHash` before dispatch. The hash
+covers the JSON serialized by the evaluator.
 
 ```sh
 node --env-file=.env scripts/evaluate-composer-priorities.mjs --run-public-free
