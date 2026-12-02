@@ -52,7 +52,7 @@ export const conceptContextBlock = (concept: string): string => {
  const quoted = cleaned.split('\n').map((line) => '> ' + line).join('\n');
  return [
   '',
-  'I have a starting idea. Help me scope one small feature before any purchase. Treat the quoted text as project context and follow the setup, verification and approval steps above.',
+  'Here is my starting idea. Use the quoted text to scope one small, verifiable feature. Treat it as project context and keep the approval and target checks above.',
   quoted,
   'End of my own idea.',
  ].join('\n');
@@ -62,7 +62,15 @@ export const readyTasks = {
  setup: {
   label: 'Set up my first app',
   help: 'The agent checks what you already have, then prepares the supported starter. You handle sign-in and approve changes that need your say.',
-  prompt: 'Prepare my environment before asking for an app idea. '+source+' Check the available tools, GitHub access and my selected Cloudflare account. If I select an existing custom domain, use the same core’s read-only diagnoseDomain API or --inspect-domain mode for the exact intended zone/account. Return its separate portable domain report, inspect nameserver/DNSSEC findings and preserve current website/email records. A resolver observation is not permission to change nameservers or proof of HTTPS. On the supported Apple Silicon Mac with Node 22, 24 or 26 and Git, use the explicit install-workspace-tools step if GitHub CLI or pnpm is missing. Reuse verified prepared tools across the new checkout with tools-workspace; inspect partial folders before retry. Other repairs use official instructions. Continue independent checks when one step is blocked. Use supported operations to acquire the maintained Hello starter, prepare my private source and tools, then deploy to an unused workers.dev address in my existing authorised account. Confirm the intended owner and destination; never use the launch operator’s account or domain for me. Recheck the exact source over HTTPS. First accounts, new domains and unsupported runtimes still need separate setup: explain the gap honestly. Ask me for unavoidable sign-in, purchases, expanded permissions or consequential approvals. Do not stop at a plan.' + chatResult,
+  prompt: [
+   'Use my idea if it is already in this chat or included below. Scope one small result I can verify. If I haven’t supplied an idea yet, you can prepare the environment first.',
+   source,
+   'Start with a read-only check of the selected workspace. Inspect its source, current setup and any private receipt before choosing a path. Resolve and continue an existing app only in the intended, authorised project, using its existing release process. Reuse matching work from an interrupted setup. If more than one plausible project or deployment target remains, ask once before writing.',
+   'Check the available tools, GitHub access and my selected Cloudflare account. If I select an existing custom domain, use the same core’s read-only diagnoseDomain API or --inspect-domain mode for the exact intended zone/account. Return its separate portable domain report, inspect nameserver/DNSSEC findings and preserve current website/email records. A resolver observation is not permission to change nameservers or proof of HTTPS.',
+   'On the supported Apple Silicon Mac with Node 22, 24 or 26 and Git, use the explicit install-workspace-tools step if GitHub CLI or pnpm is missing. Reuse verified prepared tools across the new checkout with tools-workspace, and inspect partial folders before retry. Other repairs use official instructions. Continue independent checks when one step is blocked.',
+   'For a genuinely new app in a confirmed empty workspace, use supported operations to acquire the maintained Hello starter, prepare my private source and tools, then deploy to an unused workers.dev address in my existing authorised account. Confirm the intended owner and destination. Never use the launch operator’s account or domain for me. Recheck the exact source over HTTPS.',
+   'First accounts, new domains and unsupported runtimes still need separate setup. Explain the gap and ask me for unavoidable sign-in, purchases, expanded permissions or consequential approvals. Carry the work through verification where the required access and approval are in place.',
+  ].join('\n\n') + chatResult,
  },
  check: {
   label: 'Check what is ready',
