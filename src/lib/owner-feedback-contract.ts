@@ -190,6 +190,14 @@ export type InboxReviewThread = {
   needsReview: number | null;
 };
 
+export type InboxProjectRequestChange = InboxReviewThread & {
+  change: "resolve-evidence" | "reopen-evidence";
+};
+export type InboxProjectRequestChanges = {
+  items: InboxProjectRequestChange[];
+  hasMore: boolean;
+};
+
 export type InboxReviewList = {
   items: InboxReviewThread[];
   hasMore: boolean;
@@ -201,7 +209,10 @@ export type InboxReviewThreads = {
   projectRequests?: InboxReviewList | null;
 };
 export type InboxReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
-export type InboxReviewSnapshot = InboxReviewThreads & { history: InboxReleaseHistory };
+export type InboxReviewSnapshot = InboxReviewThreads & {
+  history: InboxReleaseHistory;
+  projectRequestChanges?: InboxProjectRequestChanges;
+};
 export type InboxReviewRecord = {
   id: string;
   savedAt: string;
@@ -214,6 +225,7 @@ export type InboxReviewComparison = {
   previous: Pick<InboxReviewRecord, "id" | "savedAt">;
   threads: (InboxReviewThread & { previousRevision: number })[];
   threadsLimited: boolean;
+  projectRequestChanges: InboxProjectRequestChanges | null;
   receipts: {
     kind: "posted" | "verification-confirmed";
     receipt: Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
