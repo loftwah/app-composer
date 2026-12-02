@@ -1,0 +1,41 @@
+.composer-activity-journal {
+  --journal-rule: color-mix(in srgb, currentColor 18%, transparent);
+  min-width: 0;
+}
+.composer-activity-journal nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.composer-activity-journal nav a {
+  align-content: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.composer-activity-journal a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.composer-activity-journal a:hover {
+  text-decoration-thickness: 2px;
+}
+.composer-activity-journal ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.composer-activity-journal li {
+  padding-block: 12px;
+  border-top: 1px solid var(--journal-rule);
+  overflow-wrap: anywhere;
+}
+.composer-activity-journal li:last-child {
+  padding-bottom: 0;
+}
+.composer-activity-journal li p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+.composer-activity-journal time {
+  font-variant-numeric: tabular-nums;
+}

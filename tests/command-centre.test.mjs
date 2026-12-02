@@ -1600,7 +1600,13 @@ test("page registration uses the creator permission and the page map", () => {
     path: "/command-centre",
     label: "Command centre",
     icon: "chart",
+    group: "Projects",
   });
+  assert.deepEqual(definition.admin.widgets, [{
+    id: "activity-journal",
+    title: "Composer activity",
+    size: "full",
+  }]);
   const route = definition.routes.commandCentreRead;
   assert.deepEqual(route.methods, ["GET"]);
   assert.equal(route.permission, "content:read_drafts");
