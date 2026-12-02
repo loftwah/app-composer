@@ -516,8 +516,8 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
           On <time datetime={clefTrial.evaluatedAt}>{clefTrialDate.format(new Date(clefTrial.evaluatedAt))}</time>,
           Composer scored {count.format(clefTrial.assessments.length)} backlog and experiment candidates in two input orders.
           The {count.format(clefTrial.usage.requests)} requests used {count.format(clefTrial.usage.inputTokens)} input tokens
-          and {count.format(clefTrial.usage.outputTokens)} output tokens. The estimated cost is US${clefTrialEstimate}
-          before any allowance. The invoice amount is unknown.
+          and {count.format(clefTrial.usage.outputTokens)} output tokens.
+          Estimated cost before any allowance is US${clefTrialEstimate}. The invoice amount is unknown.
         </p>
         <p>
           The runs agreed on {clefOrderAgreement.matched} of {clefOrderAgreement.compared} candidate pairs
