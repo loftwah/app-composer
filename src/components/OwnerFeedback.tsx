@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
   agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, isAgentOutcomeKind, ownerActions,
-  type AgentOutcome, type FeedbackTarget, type FeedbackThread,
+  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReviewList,
 } from "../lib/owner-feedback-contract";
+import type { CommandCentreRepo } from "../lib/command-centre-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
 
@@ -331,6 +332,81 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   </>;
 }
 
+const inboxReviewDate = new Intl.DateTimeFormat("en-AU", {
+  dateStyle: "medium", timeZone: "Australia/Melbourne",
+});
+
+function WeeklyReviewThreads({ title, list, empty }: {
+  title: string;
+  list: InboxReviewList | null;
+  empty: string;
+}) {
+  return <>
+    <h3>{title}</h3>
+    {list === null ? <p role="status">These Inbox threads could not be read.</p> :
+      list.items.length ? <>
+        <ul className="owner-feedback-list">
+          {list.items.map((entry) => (
+            <li key={entry.id}>
+              <a href={feedbackInbox + "?feedback=" + entry.id}>{entry.title}</a>
+              <p>{entry.project} · {entry.needsReview ? "Needs your review" : "Agent to follow up"}</p>
+              <time dateTime={entry.updatedAt}>Updated {inboxReviewDate.format(new Date(entry.updatedAt))}</time>
+            </li>
+          ))}
+        </ul>
+        {list.hasMore && <p>Showing the latest 25. Search Inbox for older threads.</p>}
+      </> : <p>{empty}</p>}
+  </>;
+}
+
+function WeeklyReviewContent() {
+  type InboxLists = { review: InboxReviewList | null; incidents: InboxReviewList | null };
+  type ReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
+  const [lists, setLists] = useState<InboxLists>();
+  const [history, setHistory] = useState<ReleaseHistory | null>();
+  useEffect(() => {
+    const request = new AbortController();
+    void call<InboxLists>(undefined, new URLSearchParams({ kind: "weekly-threads" }), request.signal)
+      .then((value) => { if (!request.signal.aborted) setLists(value); })
+      .catch(() => { if (!request.signal.aborted) setLists({ review: null, incidents: null }); });
+    void call<{ history: ReleaseHistory }>(undefined, new URLSearchParams({ kind: "weekly-releases" }), request.signal)
+      .then((value) => { if (!request.signal.aborted) setHistory(value.history); })
+      .catch(() => { if (!request.signal.aborted) setHistory(null); });
+    return () => request.abort();
+  }, []);
+  return <div className="owner-weekly-review">
+    <p>Open work carries forward regardless of age.</p>
+    {lists ? <>
+      <WeeklyReviewThreads list={lists.review} title="Needs your review" empty="No threads are waiting for your review." />
+      <WeeklyReviewThreads list={lists.incidents} title="Incidents for the agent" empty="No incidents are waiting for an agent." />
+    </> : <p role="status">Reading Inbox…</p>}
+    <h3>Recent release receipts</h3>
+    {history === undefined ? <p role="status">Reading GitHub receipts…</p> :
+      !history || history.state === "unknown" ? <p role="status">Recent release receipts could not be checked.</p> :
+      <>
+        <p>Up to five receipts from the recent seven-day sample.</p>
+        {history.reason && <p role="status">{history.reason}</p>}
+        {history.items.length ? <ul className="owner-feedback-list">
+          {history.items.map((entry) => (
+            <li key={entry.revision}>
+              <a href={entry.url}>{entry.title}</a>
+              <p>{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+                {" · "}<time dateTime={entry.createdAt}>{inboxReviewDate.format(new Date(entry.createdAt))}</time></p>
+            </li>
+          ))}
+        </ul> : <p>No receipts were found in the available sample.</p>}
+      </>}
+  </div>;
+}
+
+function WeeklyReview() {
+  const [open, setOpen] = useState(false);
+  return <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Weekly review</summary>
+    {open && <WeeklyReviewContent />}
+  </details>;
+}
+
 export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -365,6 +441,7 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   return <section id="owner-feedback" className="owner-feedback owner-feedback-inbox" aria-label="Owner feedback">
     <h2>Owner feedback</h2>
     {selected ? <p><a href={feedbackInbox + "#owner-feedback"}>All owner feedback</a></p> : <>
+      <WeeklyReview />
       <ResearchFindingForm />
       <form className="owner-feedback-search" onSubmit={(event) => { event.preventDefault(); setSearch(query); }}>
         <label>Search feedback

@@ -171,3 +171,16 @@ export type FeedbackThread = {
   awaiting: "attempt" | "question" | null;
   events: FeedbackEvent[];
 };
+
+export type InboxReviewThread = {
+  id: string;
+  title: string;
+  project: string;
+  updatedAt: string;
+  needsReview: number | null;
+};
+
+export type InboxReviewList = {
+  items: InboxReviewThread[];
+  hasMore: boolean;
+};

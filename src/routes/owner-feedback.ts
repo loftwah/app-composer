@@ -7,6 +7,7 @@ import { deliveryFeedback } from "../../lib/delivery/owner-email.mjs";
 import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper-v1.json";
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
 import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
+import { readComposerReceiptHistory } from "../lib/command-centre.ts";
 import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
@@ -14,7 +15,7 @@ import {
   feedbackKey, feedbackMutation, feedbackTarget, researchDecisionLink, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
-import { FeedbackError, decisionAgentOutcomes, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
+import { FeedbackError, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
 export const prerender = false;
 
@@ -24,7 +25,7 @@ const readInput = z.strictObject({
   thread: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -91,6 +92,18 @@ const route: APIRoute = async ({ locals, request, url }) => {
         if (decision.type !== "decision" || thread || query)
           return json({ error: "Select a decision brief to read its agent outcomes." }, 400);
         return json({ outcomes: await decisionAgentOutcomes(db, owner.id, decision) });
+      }
+      if (kind === "weekly-threads" || kind === "weekly-releases") {
+        if (thread || target || query) return json({ error: "Open the weekly review without a thread or search filter." }, 400);
+        if (kind === "weekly-releases") return json({ history: await readComposerReceiptHistory() });
+        const [review, incidents] = await Promise.allSettled([
+          listInboxReview(db, owner.id, "review"),
+          listInboxReview(db, owner.id, "incident-follow-up"),
+        ]);
+        return json({
+          review: review.status === "fulfilled" ? review.value : null,
+          incidents: incidents.status === "fulfilled" ? incidents.value : null,
+        });
       }
       if (thread) {
         const item = await readThread(db, owner.id, thread);
