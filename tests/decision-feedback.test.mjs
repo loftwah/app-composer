@@ -410,9 +410,28 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
     const issue = issues.find(({ number }) => path === "/repos/" + repository + "/issues/" + number);
     return issue ? Response.json(issue) : new Response(null, { status: 404 });
   });
+  const observations = [0, 24].map((windowHours) => ({
+    workspaceId: "fictional-workspace",
+    itemId: "b8c45fdc-a880-47e7-9c34-23e2f42a2c98",
+    publishedAt: now,
+    approvalRevision: 1,
+    windowHours,
+    dueAt: now,
+    attemptedAt: now,
+    observedAt: now,
+    attempts: 1,
+    likes: 2,
+    replies: 0,
+    reposts: 0,
+    quotes: 0,
+    retryAt: null,
+    leaseUntil: null,
+    lastFailure: null,
+    failedAt: null,
+  }));
   const receipt = {
     evaluatedAt: now,
-    experiment: { observationHash: digest([]), upcomingWindowHours: 24 },
+    experiment: { observationHash: digest([0, 24].map((hours) => [hours, now, 2, 0, 0, 0])), upcomingWindowHours: 72 },
     assessments: [
       ...issues.map(({ number, title, state, labels }, index) => ({
         id: "issue-" + number, sourceHash: digest([title, "", state, labels]),
@@ -425,7 +444,7 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
   const db = {
     prepare: (query) => ({ bind: () => ({ all: async () => ({
       results: query.includes("creator_share_deliveries")
-        ? [{ publishedAt: now, windowHours: null }]
+        ? observations
         : focusHistory,
     }) }) }),
   };
@@ -461,6 +480,9 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
       assert.equal(snapshot.evaluation.rubricChanged, scenario === "older");
       assert.equal(snapshot.evaluation.ageStatus, "current");
       assert.ok(snapshot.candidates.every(({ assessmentSource }) => assessmentSource === "matches"));
+      assert.deepEqual(snapshot.experiment.assessmentEvidence, {
+        observationsChanged: false, windowChanged: false, savedWindowHours: 72, currentWindowHours: 72,
+      });
       assert.equal(snapshot.recommendationMethod, expected);
       assert.equal(snapshot.recommendationEvidence.clefEligibility, eligibility);
       assert.deepEqual(snapshot.recommendationEvidence.sourceGaps, []);
@@ -476,6 +498,15 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
       assert.equal(held.owner.status, "rejected");
       assert.equal(held.next, null);
       focusHistory = [];
+      if (scenario === "current") {
+        observations[1].likes = 3;
+        const changedCounts = await read();
+        assert.equal(changedCounts.candidates.at(-1).assessmentSource, "changed");
+        assert.deepEqual(changedCounts.experiment.assessmentEvidence, {
+          observationsChanged: true, windowChanged: false, savedWindowHours: 72, currentWindowHours: 72,
+        });
+        observations[1].likes = 2;
+      }
       if (scenario === "older" || scenario === "current") {
         issues[0].state = "closed";
         issues[1].title += " revised";

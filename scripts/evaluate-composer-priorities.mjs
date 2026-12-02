@@ -8,7 +8,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { nextBlueskyObservationWindow } from "../src/lib/bluesky-observation-contract.ts";
+import { blueskyObservationEvidence, compareBlueskyObservationEvidence } from "../src/lib/bluesky-observation-contract.ts";
 import { priorityEvaluationAge } from "../src/lib/composer-priority-rubric-version.mjs";
 import { comparePriorityOrders } from "../src/lib/composer-priority-agreement.mjs";
 import { readJsonRpcReply } from "../src/lib/media-capability.mjs";
@@ -359,17 +359,7 @@ async function readExperiment(fetcher, env, expected) {
 
   const publication = await readPublication(fetcher, expected);
 
-  const observationHash = digest(
-    collected.map(({ hours, observedAt, likes, replies, reposts, quotes }) => [
-      hours,
-      observedAt,
-      likes,
-      replies,
-      reposts,
-      quotes,
-    ]),
-  );
-  const upcomingWindowHours = nextBlueskyObservationWindow(windows);
+  const { observationHash, upcomingWindowHours } = await blueskyObservationEvidence(windows);
   return {
     id: experimentId,
     number: Number.MAX_SAFE_INTEGER,
@@ -619,18 +609,14 @@ export async function refresh(
         }
       : { id, status: "unavailable", reason: read.reason.message };
   });
+  const assessmentEvidence = experiment && compareBlueskyObservationEvidence(previous.experiment, experiment);
   sourceDrift.push(
     experiment
       ? {
           id: experimentId,
-          status:
-            experiment.observationHash ===
-              previous.experiment.observationHash &&
-            experiment.upcomingWindowHours ===
-              previous.experiment.upcomingWindowHours
-              ? "unchanged"
-              : "changed",
+          status: assessmentEvidence.observationsChanged || assessmentEvidence.windowChanged ? "changed" : "unchanged",
           sourceRevision: experiment.sourceHash,
+          assessmentEvidence,
         }
       : {
           id: experimentId,

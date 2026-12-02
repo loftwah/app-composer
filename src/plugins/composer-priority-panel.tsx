@@ -298,7 +298,7 @@ function PrioritySourceGaps({ candidates, gaps }: {
     unassessed: "No saved assessment",
   };
   const experimentLabels: Partial<typeof labels> = {
-    changed: "Observation evidence or timing changed",
+    changed: "See which observation inputs changed",
     unavailable: "Observation record unavailable",
   };
   return (
@@ -319,6 +319,10 @@ function PrioritySourceGaps({ candidates, gaps }: {
       </ul>
     </details>
   );
+}
+
+function observationWindow(hours: number | null) {
+  return hours === null ? "no pending window" : `the ${hours}-hour window`;
 }
 
 export function ComposerPriorityPanel({
@@ -491,6 +495,15 @@ export function ComposerPriorityPanel({
                     Published {date(data.experiment.publishedAt)} · Approval
                     revision {data.experiment.approvalRevision}
                   </p>
+                  {data.experiment.assessmentEvidence?.observationsChanged && (
+                    <p>The collected observations differ from those used in Clef’s saved ranking.</p>
+                  )}
+                  {data.experiment.assessmentEvidence?.windowChanged && (
+                    <p>
+                      The next follow-up changed from {observationWindow(data.experiment.assessmentEvidence.savedWindowHours)} in the saved ranking
+                      to {observationWindow(data.experiment.assessmentEvidence.currentWindowHours)} now.
+                    </p>
+                  )}
                   <ul>
                     {data.experiment.windows.map((window) => (
                       <li key={window.hours}>

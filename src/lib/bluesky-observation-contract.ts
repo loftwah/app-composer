@@ -107,3 +107,37 @@ export function nextBlueskyObservationWindow(
     )?.hours ?? null
   );
 }
+
+type ObservationEvidence = { observationHash: string; upcomingWindowHours: number | null };
+type ObservationEvidenceRow = { hours: number; status: string } &
+  Pick<BlueskyObservation, "observedAt" | "likes" | "replies" | "reposts" | "quotes">;
+
+export async function blueskyObservationEvidence(
+  windows: readonly ObservationEvidenceRow[],
+): Promise<ObservationEvidence> {
+  const ordered = [...windows].sort((a, b) => a.hours - b.hours);
+  const observations = ordered
+    .filter(({ observedAt }) => observedAt)
+    .map(({ hours, observedAt, likes, replies, reposts, quotes }) =>
+      [hours, observedAt, likes, replies, reposts, quotes],
+    );
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(observations)),
+  );
+  return {
+    observationHash: Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join(""),
+    upcomingWindowHours: nextBlueskyObservationWindow(ordered),
+  };
+}
+
+export function compareBlueskyObservationEvidence(saved: ObservationEvidence, current: ObservationEvidence) {
+  return {
+    observationsChanged: saved.observationHash !== current.observationHash,
+    windowChanged: saved.upcomingWindowHours !== current.upcomingWindowHours,
+    savedWindowHours: saved.upcomingWindowHours,
+    currentWindowHours: current.upcomingWindowHours,
+  };
+}
