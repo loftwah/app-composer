@@ -88,5 +88,15 @@
       "width": 279,
       "height": 1298
     }
+  },
+  "ecosystem": {
+    "desktop": {
+      "width": 1135,
+      "height": 425
+    },
+    "mobile": {
+      "width": 325,
+      "height": 1511
+    }
   }
 }
