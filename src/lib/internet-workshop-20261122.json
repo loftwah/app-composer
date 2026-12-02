@@ -1478,19 +1478,19 @@
     "reuse": "unconfirmed",
     "credit": "App Composer Internet Workshop · Original AI-generated artwork",
     "alt": "Industrial stamping machine prints a hot take about meetings and README files. App Composer Internet Workshop.",
-    "description": "Social prompt or concept. Industrial stamping machine prints a hot take about meetings and README files.",
-    "caption": "Some meetings should be README files. Which meeting would you replace with one clear decision and something you can run?",
+    "description": "Playable. Choose one of ten prompts, write a hot take and stamp a portrait or landscape card in the factory.",
+    "caption": "Some meetings should be README files. Choose a work order, write your hot take and stamp a card, or challenge a friend to answer the same prompt.",
     "tags": [
       "internet-workshop",
       "debate",
       "x",
-      "concept"
+      "playable"
     ],
     "use": "social",
     "stage": "share poster",
     "kind": "editorial composition",
     "reviewedAt": "2026-11-22",
-    "projectUrl": "https://composer.loftwah.com/",
+    "projectUrl": "https://composer.loftwah.com/share/experiences/hot-take-factory",
     "shareUrl": "https://composer.loftwah.com/share?tag=internet-workshop",
     "sourceUrl": "https://composer.loftwah.com/campaign/internet-workshop-20261122/provenance.json",
     "kitUrl": "https://composer.loftwah.com/campaign/internet-workshop-20261122/debate-post-kit.zip",
