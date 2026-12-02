@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import CloudflareOperatingDiagram from "../components/CloudflareOperatingDiagram.astro";
 import { ArrowRight, Database, Globe2 } from "@lucide/astro";
+import clefTrial from "../data/composer-priority-evaluation.json";
 
 const repository = "https://github.com/loftwah/app-composer";
 const evidence = `${repository}/blob/main/docs/evidence/cloudflare-review-20261112/README.md`;
@@ -22,6 +23,9 @@ const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" 
 const count = new Intl.NumberFormat("en-US");
 const inferenceEstimate = (input: number, output: number) =>
   inferenceWorkload.attempts * (inferenceWorkload.inputTokens * input + inferenceWorkload.outputTokens * output) / 1_000_000;
+const clefTrialDate = new Intl.DateTimeFormat("en-AU", { dateStyle: "long", timeZone: "UTC" });
+const clefTrialEstimate = clefTrial.usage.estimatedUsd.toFixed(5);
+const clefOrderAgreement = clefTrial.comparison.reorderedPairwiseAgreement;
 
 const accessDocs =
   "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/";
@@ -505,6 +509,27 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
       frontier workloads. Check the <a href={modelRetirements}>Cloudflare model retirement notice</a>
       before choosing an endpoint.
     </p>
+    <div class="cost-callout" id="clef-trial">
+      <div>
+        <h3>A measured Clef Flash trial</h3>
+        <p>
+          On <time datetime={clefTrial.evaluatedAt}>{clefTrialDate.format(new Date(clefTrial.evaluatedAt))}</time>,
+          Composer scored {count.format(clefTrial.assessments.length)} backlog and experiment candidates in two input orders.
+          The {count.format(clefTrial.usage.requests)} requests used {count.format(clefTrial.usage.inputTokens)} input tokens
+          and {count.format(clefTrial.usage.outputTokens)} output tokens. The estimated cost is US${clefTrialEstimate}
+          before any allowance. The invoice amount is unknown.
+        </p>
+        <p>
+          The runs agreed on {clefOrderAgreement.matched} of {clefOrderAgreement.compared} candidate pairs
+          and shared {clefTrial.comparison.reorderedTop3Agreement} of their top three. Owner-rated accuracy remains unmeasured.
+        </p>
+        <p class="small">
+          <a href={`${modelDocs}/clef-flash/`}>Read the Clef Flash model documentation</a>
+          {" · "}
+          <a href={`${repository}/blob/main/src/data/composer-priority-evaluation.json`}>Inspect the evaluation receipt</a>
+        </p>
+      </div>
+    </div>
     <div class="actions">
       <a class="button secondary" href="/media-studio#made">See Workers AI artwork in Studio</a>
       <a href="https://prints.loftwah.com/make#proof">Verify two published Workers AI images</a>
@@ -812,6 +837,9 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
   .cost-callout p {
     margin: 0;
     max-width: 74ch;
+  }
+  .cost-callout p + p {
+    margin-top: 0.75rem;
   }
   .platform-columns {
     display: grid;
