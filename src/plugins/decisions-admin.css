@@ -17,6 +17,10 @@
     sans-serif;
 }
 
+.portfolio-decisions[data-reviewing]:has(.decision-comparison) {
+  max-width: 68rem;
+}
+
 html[data-mode="dark"] .portfolio-decisions {
   --review-accent: #ff833e;
 }
@@ -52,8 +56,7 @@ html[data-mode="dark"] .portfolio-decisions {
 
 .decision-progress p,
 .decision-position,
-.decision-question-meta,
-.decision-note p {
+.decision-question-meta {
   margin: 0;
   color: var(--review-muted);
   font-size: 0.875rem;
@@ -80,17 +83,29 @@ html[data-mode="dark"] .portfolio-decisions {
   background: var(--review-fill);
 }
 
+.decision-review-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block: 0.55rem 0.9rem;
+}
+
+.decision-review-navigation button {
+  border-color: transparent;
+  padding-inline: 0.25rem;
+}
+
 .decision-position {
-  margin-block: 1.5rem 0.6rem;
   font-variant-numeric: tabular-nums;
 }
 
-.decision-question {
-  margin-top: 1rem;
+.decision-question-meta {
+  margin-block-end: 0.65rem;
 }
 
-.decision-position + .decision-question {
-  margin-top: 0;
+.decision-question {
+  margin-top: 0.45rem;
 }
 
 .decision-question-meta > span:first-child {
@@ -102,21 +117,34 @@ html[data-mode="dark"] .portfolio-decisions {
 .decision-index h2 {
   margin: 0.35rem 0 0.6rem;
   max-width: 28ch;
-  font-size: clamp(1.6rem, 3.8vw, 2.6rem);
+  font-size: 2rem;
   line-height: 1.12;
   letter-spacing: -0.035em;
   font-weight: 760;
   text-wrap: balance;
 }
 
-.decision-question h2:focus,
-.decision-index h2:focus {
-  outline: 0;
-}
-
 .decision-context {
   margin: 0 0 1.25rem;
   max-width: 67ch;
+}
+
+.decision-subject {
+  margin: 0 0 1.15rem;
+}
+
+.decision-subject img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(52vh, 28rem);
+  height: auto;
+  border-radius: 0.45rem;
+}
+
+.decision-subject figcaption {
+  margin-block-start: 0.35rem;
+  font-size: 0.875rem;
 }
 
 .decision-question fieldset {
@@ -179,6 +207,14 @@ html[data-mode="dark"] .portfolio-decisions {
 .decision-choice strong,
 .decision-choice small {
   display: block;
+}
+
+.decision-recommended {
+  display: inline-block;
+  margin-block-start: 0.15rem;
+  color: var(--review-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .decision-choice small {
@@ -260,10 +296,6 @@ html[data-mode="dark"] .portfolio-decisions {
   border-radius: 0.4rem;
 }
 
-.decision-choice-tools {
-  min-height: 0.55rem;
-}
-
 .decision-evidence {
   border-block: 1px solid var(--review-line);
   margin-block: 0.7rem 1.15rem;
@@ -309,6 +341,22 @@ html[data-mode="dark"] .portfolio-decisions {
   text-underline-offset: 0.16em;
 }
 
+.decision-disclosure {
+  border: 0;
+  margin-block: 0.35rem;
+  padding-block: 0.3rem;
+}
+
+.decision-disclosure > summary {
+  color: var(--review-muted);
+  min-height: 2rem;
+  align-content: center;
+}
+
+.decision-note {
+  margin-block-start: 0.85rem;
+}
+
 .decision-note label {
   display: block;
   margin-bottom: 0.3rem;
@@ -334,10 +382,6 @@ html[data-mode="dark"] .portfolio-decisions {
   padding: 0.6rem 0.7rem;
   resize: vertical;
   font: inherit;
-}
-
-.decision-note p {
-  margin-top: 0.25rem;
 }
 
 .decision-actions {
@@ -405,6 +449,12 @@ html[data-mode="dark"] .portfolio-decisions {
 
 .decision-index {
   margin-top: 1rem;
+}
+
+.decision-index a {
+  color: var(--review-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .decision-index h3 {
@@ -523,6 +573,11 @@ html[data-mode="dark"] .portfolio-decisions {
 }
 
 @media (max-width: 36rem) {
+  .decision-question h2,
+  .decision-index h2 {
+    font-size: 1.65rem;
+  }
+
   .decision-actions {
     gap: 0.45rem;
   }
@@ -536,12 +591,6 @@ html[data-mode="dark"] .portfolio-decisions {
     gap: 0.18rem;
     padding-block: 0.5rem;
   }
-}
-
-.decision-previous-responses {
-  margin: 0.75rem 0 0;
-  color: var(--review-muted);
-  font-size: 0.82rem;
 }
 
 .decision-research-nav,
@@ -725,42 +774,6 @@ html[data-mode="dark"] .portfolio-decisions {
 
 .decision-history > li {
   margin-block: 0.65rem;
-}
-
-.decision-suggestion {
-  margin-block: 0.7rem 1rem;
-  border: 1px solid var(--review-line);
-  border-radius: 0.6rem;
-  background: var(--review-panel);
-  padding: 0.85rem 1rem;
-}
-
-.decision-suggestion p {
-  margin-block: 0 0.45rem;
-}
-
-.decision-suggestion-title {
-  font-size: 1.03rem;
-  font-weight: 650;
-}
-
-.decision-suggestion-open,
-.decision-suggestion-date {
-  color: var(--review-muted);
-  font-size: 0.9rem;
-}
-
-.decision-suggestion-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 0.65rem;
-}
-
-.decision-recommendation-evidence summary {
-  cursor: pointer;
-  font-weight: 650;
-  font-size: 0.9rem;
 }
 
 .decision-intel-totals {

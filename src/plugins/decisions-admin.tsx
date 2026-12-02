@@ -4,6 +4,8 @@ import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   adminDecisions,
+  allDecisionChoices,
+  noDecisionChoice,
   decisionPreview,
   designCaptureUrl,
   decisionImageTypes,
@@ -228,9 +230,7 @@ function QuestionIndex({
                 <span>{entry.question}</span>
               </span>
               <small data-status={entry.status}>
-                {entry.priority
-                  ? `${entry.priority.score}/100`
-                  : readinessLabels[entry.readiness]}
+                {entry.category ?? readinessLabels[entry.readiness]}
               </small>
             </button>
           </li>
@@ -251,7 +251,7 @@ function QuestionIndex({
             className="decision-primary"
             onClick={() => onGo(next.id)}
           >
-            Start with the highest priority
+            Start answering
           </button>
         )}
       </div>
@@ -262,13 +262,13 @@ function QuestionIndex({
         </>
       ) : unassessed.length ? null : (
         <p>
-          No questions are ready for your decision. Agent work and saved
-          responses are below.
+          You’re caught up.{" "}
+          <a href={questionLocation("feedback")}>See your saved feedback</a>
         </p>
       )}
       {unassessed.length > 0 && (
         <>
-          <h3>New briefs</h3>
+          <h3>New questions</h3>
           {list(unassessed)}
         </>
       )}
@@ -392,6 +392,7 @@ function ReviewContext({
 function DecisionForm({
   detail,
   position,
+  total,
   previous,
   next,
   onSave,
@@ -401,6 +402,7 @@ function DecisionForm({
 }: {
   detail: DecisionDetail;
   position: number;
+  total: number;
   previous?: string;
   next?: string;
   onSave: (response: DecisionResponse, announce?: boolean) => void;
@@ -423,11 +425,19 @@ function DecisionForm({
   const [staleSuggestion, setStaleSuggestion] = useState("");
   const [conflict, setConflict] = useState<DecisionResponse>();
   const moving = useRef(false);
-  const choiceGroup = useRef<HTMLFieldSetElement>(null);
   const { maxSelections, options, recommendation, recommendationReview } =
     decision;
   const single = maxSelections === 1;
   const special = specialDecisionChoices(decision);
+  const isDirectChoice = (id: string) => id === allDecisionChoices || id === noDecisionChoice;
+  const visibleOptions: Array<Pick<Decision["options"][number], "id" | "title" | "pitch" | "preview">> = [
+    ...options,
+    ...special.filter((option) => isDirectChoice(option.id)).map((option) => ({
+      ...option,
+      pitch: "",
+    })),
+  ];
+  const otherOptions = special.filter((option) => !isDirectChoice(option.id));
   const mediaLinks = media.map((entry) => entry.trim()).filter(Boolean);
   const savedImage = image === undefined ? response?.image : null;
   const isDirty =
@@ -603,15 +613,30 @@ function DecisionForm({
     : isDirty && !empty
       ? next
         ? "Save & next"
-        : "Save & review"
+        : "Save & return"
       : next
         ? response
           ? "Next question"
           : "Skip for now"
-        : "Review questions";
+        : backLabel;
 
   return (
     <article className="decision-question">
+      <div className="decision-review-navigation">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => void move(backTo)}
+        >
+          {backLabel}
+        </button>
+        {position > 0 && (
+          <span className="decision-position">Question {position} of {total}</span>
+        )}
+      </div>
+      <h2 tabIndex={-1} data-decision-heading>
+        {decision.question}
+      </h2>
       <div className="decision-question-meta">
         <span>{decision.project}</span>
         {decision.category && <span>{decision.category}</span>}
@@ -622,87 +647,166 @@ function DecisionForm({
           </span>
         )}
       </div>
-      <h2 tabIndex={-1} data-decision-heading>
-        {decision.question}
-      </h2>
+      <p className="decision-context">{decision.context}</p>
       {decision.baseline && (
-        <>
-          <p className="decision-context">{decision.context}</p>
-          <DesignComparison key={detail.briefRevision} decision={decision} />
-        </>
+        <DesignComparison key={detail.briefRevision} decision={decision} />
       )}
-      <DecisionAgentOutcomes key={detail.briefRevision} id={decision.id} revision={detail.briefRevision} />
-      <OwnerFeedback
-        key={`${decision.id}:${detail.briefRevision}`}
-        target={{ type: "decision", id: decision.id, revision: detail.briefRevision }}
-        label="Give feedback on this question"
-      />
-      {(decision.id === "owner-feedback-next" || decision.id === "composer-feedback-entry") && (
-        <p>
-          Feedback is available at the artwork, film playhead, question and Composer page.
-          {" "}<a href="/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback">Open owner feedback in Inbox</a>.
-          {" "}Attempt delivered. Awaiting owner review.
-        </p>
+      {detail.artworkPreview && (
+        <figure className="decision-subject">
+          <img
+            src={detail.artworkPreview.thumbnailUrl}
+            alt={detail.artworkPreview.alt}
+          />
+          <figcaption>
+            <a href={detail.artworkPreview.url} target="_blank" rel="noreferrer">
+              Open full artwork
+            </a>
+          </figcaption>
+        </figure>
       )}
-      <ReviewContext
-        review={detail.review}
-        interpretation={detail.interpretation}
-      />
-      {recommendation && preferred && (
-        <section className="decision-suggestion" aria-label="Suggested answer">
-          <p className="decision-suggestion-title">
-            {recommendation.method === "clef"
-              ? "Clef suggests"
-              : "Suggested answer"}{" "}
-            · <strong>{preferred.title}</strong>
-          </p>
-          {preferred.pitch && <p>{preferred.pitch}</p>}
-          {recommendationReview && (
-            <p className="decision-suggestion-date">
-              Evidence reviewed{" "}
-              <time dateTime={recommendationReview.evaluatedAt}>
-                {new Date(recommendationReview.evaluatedAt).toLocaleDateString(
-                  "en-AU",
-                  { dateStyle: "medium" },
-                )}
-              </time>
-            </p>
-          )}
-          {staleSuggestion && <p role="alert">{staleSuggestion}</p>}
-          {recommendationReview?.token &&
-            !staleSuggestion &&
-            !response &&
-            !decision.archived &&
-            selected.length === 0 && (
-              <div className="decision-suggestion-actions">
-                <button
-                  type="button"
-                  className="decision-primary"
-                  disabled={pending}
-                  onClick={() => void move(null, preferred.id)}
-                >
-                  {pending
-                    ? "Saving…"
-                    : next
-                      ? "Use suggestion & next"
-                      : "Use suggestion"}
-                </button>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() =>
-                    choiceGroup.current?.querySelector("input")?.focus()
-                  }
-                >
-                  Choose my answer
-                </button>
-              </div>
+      {decision.subject && !detail.artworkPreview && (
+        <p className="decision-context">The original artwork preview is unavailable.</p>
+      )}
+      {detail.previousBrief && (
+        <details className="decision-evidence">
+          <summary>Feedback from the earlier question</summary>
+          <div className="decision-evidence-inner">
+            <a href={detail.previousBrief.url}>
+              {detail.previousBrief.question}
+            </a>
+            {detail.previousBrief.response ? (
+              <DecisionResponseContent
+                decision={detail.previousBrief.decision}
+                response={detail.previousBrief.response}
+              />
+            ) : (
+              <p>No feedback saved on the earlier question.</p>
             )}
+          </div>
+        </details>
+      )}
+      <form
+        onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+          event.preventDefault();
+          void move(null);
+        }}
+      >
+        <fieldset disabled={pending}>
+          <legend>
+            {single ? "Choose one" : `Choose up to ${maxSelections}`}
+          </legend>
+          <ol className="decision-options">
+            {visibleOptions.map((option) => {
+              const checked = selected.includes(option.id);
+              const recommended = option.id === preferred?.id;
+              const descriptionId = `${decision.id}-${option.id}-description`;
+              return (
+                <li
+                  key={option.id}
+                  className="decision-option"
+                  data-selected={checked || undefined}
+                >
+                  <label className="decision-choice">
+                    <input
+                      type={single ? "radio" : "checkbox"}
+                      name={single ? `option-${decision.id}` : undefined}
+                      checked={checked}
+                      disabled={
+                        !single &&
+                        !checked &&
+                        selected.length >= maxSelections &&
+                        !isDirectChoice(option.id) &&
+                        !special.some((choice) => selected.includes(choice.id))
+                      }
+                      aria-label={option.title}
+                      aria-describedby={recommended || option.pitch ? descriptionId : undefined}
+                      onChange={(event) =>
+                        setChoice(option.id, event.currentTarget.checked)
+                      }
+                    />
+                    <span>
+                      <strong>{option.title}</strong>
+                      {(recommended || option.pitch) && (
+                        <span id={descriptionId}>
+                          {recommended && <span className="decision-recommended">Recommended</span>}
+                          {option.pitch && <small>{option.pitch}</small>}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                  {option.preview && (
+                    <a
+                      className="decision-artwork"
+                      href={decisionPreview(option.preview)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${option.title} poster at full size`}
+                    >
+                      <img
+                        src={decisionPreview(option.preview)}
+                        alt={option.title}
+                        width="1200"
+                        height="630"
+                      />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {otherOptions.length > 0 && (
+            <details
+              className="decision-evidence decision-disclosure"
+              open={otherOptions.some((option) => response?.selected.includes(option.id))}
+            >
+              <summary>Other ways to answer</summary>
+              <div className="decision-special-choices">
+                {otherOptions.map((option) => (
+                  <label key={option.id} className="decision-choice">
+                    <input
+                      type={single ? "radio" : "checkbox"}
+                      name={single ? `option-${decision.id}` : undefined}
+                      checked={selected.includes(option.id)}
+                      onChange={(event) =>
+                        setChoice(option.id, event.currentTarget.checked)
+                      }
+                    />
+                    <span>{option.title}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+          )}
+          {(selected.length > 0 || isDirty) && (
+            <div className="decision-choice-tools">
+              {selected.length > 0 && (
+                <button type="button" onClick={() => setSelected([])}>
+                  Clear choices
+                </button>
+              )}
+              {isDirty && (
+                <button type="button" onClick={() => restore(response)}>
+                  Undo changes
+                </button>
+              )}
+            </div>
+          )}
           {recommendation && preferred && (
-            <details className="decision-recommendation-evidence">
-              <summary>Reasoning, trade-offs and sources</summary>
+            <details className="decision-evidence decision-disclosure">
+              <summary>Why this recommendation?</summary>
               <div className="decision-evidence-inner">
                 <p>{recommendation.basis}</p>
+                {recommendationReview && (
+                  <p>
+                    Evidence reviewed{" "}
+                    <time dateTime={recommendationReview.evaluatedAt}>
+                      {new Date(recommendationReview.evaluatedAt).toLocaleDateString(
+                        "en-AU",
+                        { dateStyle: "medium" },
+                      )}
+                    </time>
+                  </p>
+                )}
                 <p>
                   {percent.format(recommendation.confidence)} reported
                   confidence
@@ -748,175 +852,23 @@ function DecisionForm({
               </div>
             </details>
           )}
-        </section>
-      )}
-      {!recommendation && recommendationReview && (
-        <p className="decision-suggestion decision-suggestion-open">
-          {recommendationReview.status === "stale"
-            ? "The earlier recommendation needs a fresh check."
-            : recommendationReview.status === "owner-judgement"
-              ? "This one needs your judgement."
-              : "Clef found too little evidence to recommend an answer."}
-        </p>
-      )}
-      {!decision.baseline && <p className="decision-context">{decision.context}</p>}
-      {detail.previousBrief && (
-        <details className="decision-evidence">
-          <summary>Feedback from the earlier question</summary>
-          <div className="decision-evidence-inner">
-            <a href={detail.previousBrief.url}>
-              {detail.previousBrief.question}
-            </a>
-            {detail.previousBrief.response ? (
-              <DecisionResponseContent
-                decision={detail.previousBrief.decision}
-                response={detail.previousBrief.response}
-              />
-            ) : (
-              <p>No feedback saved on the earlier question.</p>
-            )}
-          </div>
-        </details>
-      )}
-      {detail.followUps.length > 0 && (
-        <ul className="decision-media-links" aria-label="Follow-up questions">
-          {detail.followUps.map((brief) => (
-            <li key={brief.id}>
-              <a href={brief.url}>Follow-up · {brief.question}</a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {decision.interview === "artwork" && (
-        <p className="decision-context">
-          <a href={decision.sources[0]?.url} target="_blank" rel="noreferrer">
-            Open the original artwork
-          </a>
-        </p>
-      )}
-      <form
-        onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
-          event.preventDefault();
-          void move(null);
-        }}
-      >
-        <fieldset disabled={pending} ref={choiceGroup}>
-          <legend>
-            {single ? "Choose one" : `Choose up to ${maxSelections}`}
-          </legend>
-          <ol className="decision-options">
-            {options.map((option) => {
-              const checked = selected.includes(option.id);
-              return (
-                <li
-                  key={option.id}
-                  className="decision-option"
-                  data-selected={checked || undefined}
-                >
-                  <label className="decision-choice">
-                    <input
-                      type={single ? "radio" : "checkbox"}
-                      name={single ? `option-${decision.id}` : undefined}
-                      checked={checked}
-                      disabled={
-                        !single &&
-                        !checked &&
-                        selected.length >= maxSelections &&
-                        !special.some((choice) => selected.includes(choice.id))
-                      }
-                      aria-label={option.title}
-                      onChange={(event) =>
-                        setChoice(option.id, event.currentTarget.checked)
-                      }
-                    />
-                    <span>
-                      <strong>{option.title}</strong>
-                      {option.pitch && <small>{option.pitch}</small>}
-                    </span>
-                  </label>
-                  {option.preview && (
-                    <a
-                      className="decision-artwork"
-                      href={decisionPreview(option.preview)}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Open ${option.title} poster at full size`}
-                    >
-                      <img
-                        src={decisionPreview(option.preview)}
-                        alt={option.title}
-                        width="1200"
-                        height="630"
-                      />
+          {!recommendation && decision.sources.length > 0 && (
+            <details className="decision-evidence">
+              <summary>Sources and examples</summary>
+              <ul className="decision-evidence-inner">
+                {decision.sources.map((source) => (
+                  <li key={source.url}>
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      {source.label}
                     </a>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          <div className="decision-special-choices">
-            {special.map((option) => (
-              <label key={option.id} className="decision-choice">
-                <input
-                  type={single ? "radio" : "checkbox"}
-                  name={single ? `option-${decision.id}` : undefined}
-                  checked={selected.includes(option.id)}
-                  onChange={(event) =>
-                    setChoice(option.id, event.currentTarget.checked)
-                  }
-                />
-                <span>{option.title}</span>
-              </label>
-            ))}
-          </div>
-          <div className="decision-choice-tools">
-            {selected.length > 0 && (
-              <button type="button" onClick={() => setSelected([])}>
-                Clear choices
-              </button>
-            )}
-            {isDirty && (
-              <button type="button" onClick={() => restore(response)}>
-                Undo changes
-              </button>
-            )}
-          </div>
-          {!recommendation &&
-            decision.interview !== "artwork" &&
-            decision.sources.length > 0 && (
-              <details className="decision-evidence">
-                <summary>Sources and examples</summary>
-                <ul className="decision-evidence-inner">
-                  {decision.sources.map((source) => (
-                    <li key={source.url}>
-                      <a href={source.url} target="_blank" rel="noreferrer">
-                        {source.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          <fieldset className="decision-reaction">
-            <legend>How was this question?</legend>
-            {Object.entries(decisionReactionLabels).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={reaction === value}
-                onClick={() =>
-                  setReaction(
-                    reaction === value ? null : (value as DecisionReaction),
-                  )
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </fieldset>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="decision-note">
             <label htmlFor="decision-note">
-              Thoughts or feelings <span>Optional</span>
+              Your note <span>Optional</span>
             </label>
             <textarea
               id="decision-note"
@@ -928,14 +880,10 @@ function DecisionForm({
                 setError("");
               }}
             />
-            <p>
-              You can leave feedback without picking an answer. It stays in your
-              private decision history.
-            </p>
           </div>
-          <details className="decision-evidence">
+          <details className="decision-evidence decision-disclosure">
             <summary>
-              Attach media
+              React or attach media
               {(savedImage || image || mediaLinks.length > 0) && (
                 <>
                   {" "}
@@ -945,6 +893,23 @@ function DecisionForm({
                 </>
               )}
             </summary>
+            <fieldset className="decision-reaction">
+              <legend>How was this question?</legend>
+              {Object.entries(decisionReactionLabels).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={reaction === value}
+                  onClick={() =>
+                    setReaction(
+                      reaction === value ? null : (value as DecisionReaction),
+                    )
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </fieldset>
             <div className="decision-attachments">
               <label htmlFor="decision-image">Image or screenshot</label>
               <input
@@ -1050,60 +1015,100 @@ function DecisionForm({
             {error}
           </p>
         )}
+        {staleSuggestion && (
+          <p className="decision-error" role="alert">{staleSuggestion}</p>
+        )}
         <div className="decision-actions">
-          <button
-            type="button"
-            disabled={!previous || pending}
-            onClick={() => previous && void move(previous)}
-          >
-            Back
-          </button>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => void move(backTo)}
-          >
-            {backLabel}
-          </button>
+          {previous && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => void move(previous)}
+            >
+              Previous question
+            </button>
+          )}
+          {recommendationReview?.token &&
+            preferred &&
+            !staleSuggestion &&
+            !response &&
+            !decision.archived &&
+            selected.length === 0 && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void move(null, preferred.id)}
+              >
+                {next ? "Use recommendation & next" : "Use recommendation"}
+              </button>
+            )}
           <button
             type="submit"
             className="decision-primary"
             disabled={pending}
-            aria-label={
-              position
-                ? `${primaryLabel} from question ${position}`
-                : primaryLabel
-            }
+            aria-label={position ? `${primaryLabel} from question ${position}` : primaryLabel}
           >
             {primaryLabel}
           </button>
         </div>
       </form>
-      {history.length > 0 && (
-        <details className="decision-evidence">
-          <summary>Earlier responses for this question</summary>
-          <ol className="decision-history">
-            {history.map((entry) => (
-              <li key={entry.revision}>
-                <time dateTime={entry.savedAt}>
-                  {new Date(entry.savedAt).toLocaleString("en-AU")}
-                </time>
-                <DecisionResponseContent decision={decision} response={entry} />
+      <details className="decision-evidence decision-disclosure">
+        <summary>Question history and follow-up</summary>
+        <DecisionAgentOutcomes
+          key={detail.briefRevision}
+          id={decision.id}
+          revision={detail.briefRevision}
+        />
+        <OwnerFeedback
+          key={`${decision.id}:${detail.briefRevision}`}
+          target={{ type: "decision", id: decision.id, revision: detail.briefRevision }}
+          label="Send feedback to Inbox"
+        />
+        {(decision.id === "owner-feedback-next" ||
+          decision.id === "composer-feedback-entry") && (
+          <a href="/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback">
+            Open owner feedback in Inbox
+          </a>
+        )}
+        <ReviewContext
+          review={detail.review}
+          interpretation={detail.interpretation}
+        />
+        {detail.followUps.length > 0 && (
+          <ul className="decision-media-links" aria-label="Follow-up questions">
+            {detail.followUps.map((brief) => (
+              <li key={brief.id}>
+                <a href={brief.url}>Follow-up · {brief.question}</a>
               </li>
             ))}
-          </ol>
-          {moreHistory && (
-            <button
-              type="button"
-              disabled={historyLoading}
-              onClick={() => void loadEarlier()}
-            >
-              {historyLoading ? "Loading…" : "Load earlier responses"}
-            </button>
-          )}
-          {historyError && <p role="alert">{historyError}</p>}
-        </details>
-      )}
+          </ul>
+        )}
+        {history.length > 0 && (
+          <details className="decision-evidence">
+            <summary>Earlier responses for this question</summary>
+            <ol className="decision-history">
+              {history.map((entry) => (
+                <li key={entry.revision}>
+                  <time dateTime={entry.savedAt}>
+                    {new Date(entry.savedAt).toLocaleString("en-AU")}
+                  </time>
+                  <DecisionResponseContent decision={decision} response={entry} />
+                </li>
+              ))}
+            </ol>
+            {moreHistory && (
+              <button
+                type="button"
+                disabled={historyLoading}
+                onClick={() => void loadEarlier()}
+              >
+                {historyLoading ? "Loading…" : "Load earlier responses"}
+              </button>
+            )}
+            {historyError && <p role="alert">{historyError}</p>}
+          </details>
+        )}
+      </details>
     </article>
   );
 }
@@ -1237,31 +1242,31 @@ function DecisionsPage() {
   const position = detail
     ? active.findIndex((entry) => entry.id === detail.decision.id)
     : -1;
-  const earlierResponses = decisions.filter(
-    (entry) => entry.archived && entry.status !== "open",
-  ).length;
+
+  const reviewing = Boolean(detail && !research && !adding);
 
   return (
     <section
       className="portfolio-decisions"
+      data-reviewing={reviewing || undefined}
       aria-labelledby="decisions-title"
       ref={content}
     >
       <header className="decision-progress">
         <div>
           <h1 id="decisions-title">Decisions</h1>
-          {!research && active.length > 0 && (
+          {!reviewing && !research && active.length > 0 && (
             <p>
               {completed} of {active.length} questions reviewed in this queue
             </p>
           )}
-          {!research && !adding && !loading && !loadError && (
+          {!reviewing && !research && !adding && !loading && !loadError && (
             <button type="button" onClick={() => go(authoring, false)}>
               New decision
             </button>
           )}
         </div>
-        {!research && active.length > 0 && (
+        {!reviewing && !research && active.length > 0 && (
           <progress
             aria-label="Questions reviewed"
             value={completed}
@@ -1269,54 +1274,56 @@ function DecisionsPage() {
           />
         )}
       </header>
-      <nav className="decision-research-nav" aria-label="Decision sections">
-        <button
-          type="button"
-          aria-current={!research && !interview ? "page" : undefined}
-          onClick={() => go(overview, false)}
-        >
-          Reviews
-        </button>
-        <button
-          type="button"
-          aria-current={
-            research === "projects" ||
-            Boolean(
-              interview && interview !== "artwork" && interview !== "policy",
-            )
-              ? "page"
-              : undefined
-          }
-          onClick={() => go("projects", false)}
-        >
-          Projects & preferences
-        </button>
-        <button
-          type="button"
-          aria-current={
-            research === "share" || interview === "artwork" ? "page" : undefined
-          }
-          onClick={() => go("share", false)}
-        >
-          Share index
-        </button>
-        <button
-          type="button"
-          aria-current={
-            research === "intel" || interview === "policy" ? "page" : undefined
-          }
-          onClick={() => go("intel", false)}
-        >
-          Intelligence
-        </button>
-        <button
-          type="button"
-          aria-current={research === "feedback" ? "page" : undefined}
-          onClick={() => go("feedback", false)}
-        >
-          Saved feedback
-        </button>
-      </nav>
+      {!reviewing && (
+        <nav className="decision-research-nav" aria-label="Decision sections">
+          <button
+            type="button"
+            aria-current={!research && !interview ? "page" : undefined}
+            onClick={() => go(overview, false)}
+          >
+            Reviews
+          </button>
+          <button
+            type="button"
+            aria-current={
+              research === "projects" ||
+              Boolean(
+                interview && interview !== "artwork" && interview !== "policy",
+              )
+                ? "page"
+                : undefined
+            }
+            onClick={() => go("projects", false)}
+          >
+            Projects & preferences
+          </button>
+          <button
+            type="button"
+            aria-current={
+              research === "share" || interview === "artwork" ? "page" : undefined
+            }
+            onClick={() => go("share", false)}
+          >
+            Share index
+          </button>
+          <button
+            type="button"
+            aria-current={
+              research === "intel" || interview === "policy" ? "page" : undefined
+            }
+            onClick={() => go("intel", false)}
+          >
+            Intelligence
+          </button>
+          <button
+            type="button"
+            aria-current={research === "feedback" ? "page" : undefined}
+            onClick={() => go("feedback", false)}
+          >
+            Saved feedback
+          </button>
+        </nav>
+      )}
       {research && (
         <DecisionResearch
           key={search}
@@ -1331,16 +1338,6 @@ function DecisionsPage() {
       <p className="decision-saved-status" role="status">
         {status}
       </p>
-      {!research &&
-        !interview &&
-        earlierResponses > 0 &&
-        requested !== overview && (
-          <p className="decision-previous-responses">
-            {earlierResponses} earlier{" "}
-            {earlierResponses === 1 ? "response" : "responses"} saved. Open the
-            question list to review them.
-          </p>
-        )}
       {!research && (
         <div aria-busy={loading}>
           {loading && <p role="status">Loading question…</p>}
@@ -1380,15 +1377,11 @@ function DecisionsPage() {
           )}
           {!loading && !loadError && !adding && detail && (
             <>
-              {position >= 0 && (
-                <p className="decision-position">
-                  Question {position + 1} of {active.length}
-                </p>
-              )}
               <DecisionForm
                 key={detail.decision.id}
                 detail={detail}
                 position={position + 1}
+                total={active.length}
                 previous={active[position - 1]?.id}
                 next={nextReview(decisions, detail.decision.id, queue, false)}
                 onAdvance={advance}
