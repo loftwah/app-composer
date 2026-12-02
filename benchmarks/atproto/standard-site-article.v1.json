@@ -1,0 +1,63 @@
+{
+  "schema": "composer.standard-site-article-fixture/1",
+  "status": "local-only-provisional",
+  "lexicons": {
+    "repository": "https://tangled.org/standard.site/lexicons",
+    "revision": "549453e37a4e15e8318f5b7655b230d0925b9e02",
+    "publication": {
+      "path": "src/lexicons/site.standard.publication.ts",
+      "sha256": "04cdafc0364585e9e4806e7ff5995da0203ffcc41c49ce8d2d29f6c468791238"
+    },
+    "document": {
+      "path": "src/lexicons/site.standard.document.ts",
+      "sha256": "9063288ff3ab94acf6f2246ac9eb557577d85e2dc1236bce65aadd3d9c6014fe"
+    }
+  },
+  "web": {
+    "composerCommit": "d62b5b6cb490950d83707cb89b4e020f122d68f4",
+    "observationDay": "2026-12-03 AEDT",
+    "canonical": "https://composer.loftwah.com/articles/workers-ai-to-original",
+    "title": "From Workers AI to a byte-for-byte original",
+    "description": "An App Composer illustration went through Cloudflare AI Gateway and Oyster. The Mac export and a later read returned the same JPEG.",
+    "publicationName": "Composer",
+    "publishedDate": "2026-11-26",
+    "articleIndex": "https://composer.loftwah.com/articles/",
+    "articleIndexLinksCanonical": true,
+    "articleFeedAdvertised": false,
+    "publicationVerificationHttpStatus": 404,
+    "documentVerificationLinkPresent": false,
+    "cover": {
+      "webUrl": "https://composer.loftwah.com/articles/workers-ai-original-20261126.jpg",
+      "alt": "An orange printing press produces a blue illustration and a narrow paper receipt.",
+      "mimeType": "image/jpeg",
+      "bytes": 249347,
+      "sha256": "9ab498f007513d8c103267098fa628f2164474418b66d2ae1d4d1d49a174af04"
+    }
+  },
+  "synthetic": {
+    "did": "did:web:standard-site-fixture.invalid",
+    "publicationAtUri": "at://did:web:standard-site-fixture.invalid/site.standard.publication/3jzfcijpj2z2a",
+    "documentAtUri": "at://did:web:standard-site-fixture.invalid/site.standard.document/3jzfcijpj2z2b",
+    "publishedAtPolicy": "utc-midnight-for-date-only-fixture"
+  },
+  "publication": {
+    "$type": "site.standard.publication",
+    "url": "https://composer.loftwah.com",
+    "name": "Composer"
+  },
+  "document": {
+    "$type": "site.standard.document",
+    "site": "at://did:web:standard-site-fixture.invalid/site.standard.publication/3jzfcijpj2z2a",
+    "path": "/articles/workers-ai-to-original",
+    "title": "From Workers AI to a byte-for-byte original",
+    "description": "An App Composer illustration went through Cloudflare AI Gateway and Oyster. The Mac export and a later read returned the same JPEG.",
+    "publishedAt": "2026-11-26T00:00:00.000Z"
+  },
+  "publicationRequirements": [
+    "Obtain explicit authority for the destination PDS, verified publisher DID and exact public records.",
+    "Confirm the publication timestamp policy and any contributor DID. The page supplies a date and publication name.",
+    "If authorised, resolve an uploaded cover to a real blob reference. The measured web JPEG is evidence only.",
+    "Serve both Standard.site verification links with the actual record AT URIs, then prove independent discovery and readback.",
+    "Exercise update, delete, republish, duplicate replay and partial failure with the authorised record lifecycle."
+  ]
+}
