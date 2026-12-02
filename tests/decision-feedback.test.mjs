@@ -4,7 +4,7 @@ import { registerHooks } from "node:module";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import assessment from "../src/data/decision-recommendations.json" with { type: "json" };
-import { saveDecision } from "../src/lib/portfolio-decision-contract.ts";
+import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 const cloudflareFixture = "data:text/javascript,export const env={};";
 const fictionalBuild = { commit: "5".repeat(40), sourceCommittedAt: "2026-12-02T18:00:00Z" };
@@ -43,7 +43,7 @@ const hooks = registerHooks({
     );
   },
 });
-const { getDecision, listDecisions, recordDecision } =
+const { decisionHistory, getDecision, listDecisions, recordDecision } =
   await import("../src/lib/portfolio-decisions.ts");
 const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
@@ -137,6 +137,26 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   assert.equal(held.candidate, null);
   assert.equal(held.revision, 16);
   assert.equal(held.directionRevision, 5);
+  const prior = await getDecision(db, owner, priorityDecisionId);
+  const cursors = [];
+  const saved = await findSavedDecisionResponse(prior, held.directionRevision, async (beforeRevision) => {
+    cursors.push(beforeRevision);
+    return (await decisionHistory(db, owner, priorityDecisionId, beforeRevision)).revisions;
+  });
+  assert.deepEqual(cursors, [6]);
+  assert.equal(saved.revision, 5);
+  assert.equal(saved.note, "I don't agree with this focus.");
+  assert.equal(await findSavedDecisionResponse(prior, 16, assert.fail), prior.response);
+  assert.equal(await findSavedDecisionResponse(prior, 999, assert.fail), null);
+  assert.equal(await findSavedDecisionResponse(prior, 5, async () => [{ ...saved, revision: 4 }]), null);
+  const other = await getDecision(db, "other-owner", priorityDecisionId);
+  assert.equal(await findSavedDecisionResponse(other, 5, assert.fail), null);
+  const link = new URL(decisionResponseUrl(priorityDecisionId, saved.revision), "https://composer.loftwah.com");
+  assert.equal(link.searchParams.get("id"), priorityDecisionId);
+  assert.equal(decisionResponseRevision(link.searchParams), 5);
+  for (const query of ["revision=1&revision=2", "revision=0", "revision=2.5", "revision=9007199254740991"]) {
+    assert.equal(decisionResponseRevision(new URLSearchParams(query)), null);
+  }
   assert.equal((await readPriorityStatus(db, "other-owner")).revision, 0);
   assert.equal((await readPriorityStatus(db, "other-owner")).status, "recommendation");
   await recordFocus(16, [usePriorityRecommendation], "");

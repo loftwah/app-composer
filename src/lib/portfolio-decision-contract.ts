@@ -11,6 +11,18 @@ const source = z
 
 export const adminDecisions =
   "/_emdash/admin/plugins/composer-decisions/review";
+export function decisionResponseUrl(id: string, revision: number) {
+  const query = new URLSearchParams({ id, revision: String(revision) });
+  return `${adminDecisions}?${query}`;
+}
+
+export function decisionResponseRevision(params: URLSearchParams) {
+  const values = params.getAll("revision");
+  if (values.length !== 1 || !/^[1-9]\d*$/.test(values[0])) return null;
+  const revision = Number(values[0]);
+  return Number.isSafeInteger(revision + 1) ? revision : null;
+}
+
 export const decisionPreview = (id: string) =>
   `/_emdash/api/decision-art/${id}`;
 export const designCaptureUrl = (digest: string) =>
@@ -328,6 +340,19 @@ export type DecisionSummary = Pick<
 export type LinkedDecision = Pick<Decision, "id" | "question"> & {
   url: string;
 };
+
+export async function findSavedDecisionResponse(
+  detail: Pick<DecisionDetail, "response" | "earlier" | "historyHasMore">,
+  revision: number,
+  readEarlier: (beforeRevision: number) => Promise<DecisionResponse[]>,
+): Promise<DecisionResponse | null> {
+  if (detail.response?.revision === revision) return detail.response;
+  const saved = detail.earlier.find((response) => response.revision === revision);
+  if (saved) return saved;
+  if (!detail.historyHasMore || revision >= (detail.response?.revision ?? 0)) return null;
+  const history = await readEarlier(revision + 1);
+  return history.find((response) => response.revision === revision) ?? null;
+}
 
 export type DecisionDetail = {
   decision: Decision;

@@ -21,8 +21,10 @@ import {
   composerFocusDecisionUrl,
   composerPrioritiesUrl,
   composerProjectRepository,
+  priorityDecisionId,
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
+import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import "./command-centre-page.css";
@@ -1607,8 +1609,9 @@ function ProjectFocusDecision() {
       {data?.savedAt && (
         <p className="cc-meta">
           Revision {data.revision} · <time dateTime={data.savedAt}>{stamp(data.savedAt)}</time>
-          {data.directionRevision !== null && data.directionRevision !== data.revision &&
-            ` · Focus set in revision ${data.directionRevision}`}
+          {data.directionRevision && data.directionRevision !== data.revision && (
+            <>{" · "}<a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Focus set in revision {data.directionRevision}</a></>
+          )}
         </p>
       )}
       <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>

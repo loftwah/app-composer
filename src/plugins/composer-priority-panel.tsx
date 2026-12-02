@@ -8,7 +8,9 @@ import type { ComposerPrioritiesResponse } from "./decisions.ts";
 import {
   commandCentreUrl,
   composerProjectRepository,
+  priorityDecisionId,
 } from "../lib/composer-priority-decision";
+import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import {
   normalizePrioritySourceQuery,
   prioritySourceQueryLimit,
@@ -314,9 +316,9 @@ export function ComposerPriorityPanel({
                 <p className="priorities-meta">
                   Decision revision {data.owner.revision} ·{" "}
                   {date(data.owner.savedAt)}
-                  {data.owner.directionRevision !== null &&
-                    data.owner.directionRevision !== data.owner.revision &&
-                    ` · Focus set in revision ${data.owner.directionRevision}`}
+                  {data.owner.directionRevision && data.owner.directionRevision !== data.owner.revision && (
+                    <>{" · "}<a href={decisionResponseUrl(priorityDecisionId, data.owner.directionRevision)}>Focus set in revision {data.owner.directionRevision}</a></>
+                  )}
                 </p>
               )}
             </div>
