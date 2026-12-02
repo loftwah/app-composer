@@ -21,6 +21,7 @@ import {
   manageCommandCentre,
   readCommandCentre,
   readComposerPriorityIssues,
+  readProjectEvidence,
   readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
 import { parseIssueRelationships } from "../src/lib/command-centre-relationships.ts";
@@ -1222,6 +1223,33 @@ test("project switching keeps each repository's own read and cache", async (t) =
   const missingStudioNote = await readCommandCentre({ repository: "loftwah/composer-media-studio", now: checkedNow, fetch: fixture.fetch });
   assert.equal(missingStudioNote.repo.liveIdentity.receipt, undefined);
   assert.match(renderBoard(board, missingStudioNote, "understanding"), /Read Studio’s MCP release notes/);
+});
+
+test("the agent evidence packet coalesces narrow public reads independently of the dashboard cache", async () => {
+  clearCommandCentreCache();
+  const responses = baseResponses();
+  const repositoryPath = `/repos/${repository}`;
+  const metadata = responses[repositoryPath];
+  responses[repositoryPath] = async (url) => {
+    const result = await metadata().json();
+    const selected = url.pathname.slice("/repos/".length);
+    return json({ ...result, full_name: selected, html_url: `https://github.com/${selected}` });
+  };
+  const fixture = fixtureFetch(responses);
+  const pending = readProjectEvidence(fixture.fetch);
+  assert.equal(readProjectEvidence(fixture.fetch), pending);
+  const records = await pending;
+  assert.deepEqual(records.map((entry) => entry.repository), [repository, "loftwah/composer-media-studio"]);
+  const reads = fixture.requests.filter(({ url }) => url.startsWith("https://api.github.com/"));
+  assert.ok(reads.length > 0 && reads.length <= 10);
+  assert.ok(reads.every(({ authorisation }) => authorisation === null));
+  assert.ok(reads.every(({ url }) => /^\/repos\/loftwah\/(app-composer|composer-media-studio)(\/commits(?:\/[a-f0-9]{40}\/pulls)?|\/issues\/11\/comments)?$/.test(new URL(url).pathname)));
+
+  await readCommandCentre({ repository, token: "fixture-dashboard-token", now: checkedNow, fetch: fixture.fetch });
+  const afterDashboard = fixture.calls.length;
+  assert.equal(await readProjectEvidence(fixture.fetch), records);
+  assert.equal(fixture.calls.length, afterDashboard);
+  clearCommandCentreCache();
 });
 
 test("a malformed pull-request payload keeps the count and refuses the detail", async () => {
