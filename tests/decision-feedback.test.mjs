@@ -138,6 +138,8 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   assert.equal(held.candidate, null);
   assert.equal(held.revision, 16);
   assert.equal(held.directionRevision, 5);
+  assert.equal(Object.hasOwn(held, "note"), false);
+  assert.equal(Object.hasOwn(held, "media"), false);
   const prior = await getDecision(db, owner, priorityDecisionId);
   const cursors = [];
   const saved = await findSavedDecisionResponse(prior, held.directionRevision, async (beforeRevision) => {
@@ -146,6 +148,7 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   });
   assert.deepEqual(cursors, [6]);
   assert.equal(saved.revision, 5);
+  assert.equal(held.directionSavedAt, saved.savedAt);
   assert.equal(saved.note, "I don't agree with this focus.");
   assert.equal(await findSavedDecisionResponse(prior, 16, assert.fail), prior.response);
   assert.equal(await findSavedDecisionResponse(prior, 999, assert.fail), null);
@@ -497,8 +500,13 @@ test("priority evidence explains shared first place, a blocked winner, disagreem
 });
 
 test("native and scoped priorities identify the exact build that served the owner snapshot", async (t) => {
+  const directionTime = "2026-12-02T19:00:00Z";
+  const contextTime = "2026-12-02T20:00:00Z";
   const rows = [{
-    selected: '["issue-1596"]', note: "", revision: 3, saved_at: "2026-12-02T19:00:00Z",
+    selected: '[]', note: "The screenshot is now available.", revision: 4, saved_at: contextTime,
+    media: "[]", image_revision: null, image_name: null, reaction: null,
+  }, {
+    selected: '["issue-1596"]', note: "", revision: 3, saved_at: directionTime,
     media: "[]", image_revision: null, image_name: null, reaction: null,
   }];
   fixtureEnv.DB = {
@@ -518,8 +526,11 @@ test("native and scoped priorities identify the exact build that served the owne
   const user = { id: owner, role: 50 };
   const native = await route.handler({ user, input: {} });
   const scoped = await plugin.routes[tool.route].handler({ user, input: tool.input.parse({}) });
-  assert.equal(native.owner.revision, 3);
+  assert.equal(native.owner.revision, 4);
+  assert.equal(native.owner.savedAt, contextTime);
   assert.equal(scoped.owner.directionRevision, 3);
+  assert.equal(scoped.owner.directionSavedAt, directionTime);
+  assert.equal(native.owner.directionSavedAt, directionTime);
   assert.deepEqual(scoped.servingBuild, native.servingBuild);
   assert.deepEqual(scoped.recommendationEvidence, native.recommendationEvidence);
   assert.deepEqual(scoped.servingBuild, {
@@ -530,7 +541,8 @@ test("native and scoped priorities identify the exact build that served the owne
     evidenceUrl: "https://github.com/loftwah/app-composer/issues/11",
   });
   const summary = await route.handler({ user, input: tool.input.parse({ summary: true }) });
-  assert.equal(summary.revision, 3);
+  assert.equal(summary.revision, 4);
+  assert.equal(summary.directionSavedAt, directionTime);
   assert.equal(Object.hasOwn(summary, "servingBuild"), false);
   await assert.rejects(route.handler({ user: { id: owner, role: 40 }, input: {} }), { code: "FORBIDDEN" });
   assert.equal(tool.input.safeParse({ owner: "other-owner" }).success, false);
