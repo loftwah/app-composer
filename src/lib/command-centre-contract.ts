@@ -420,7 +420,10 @@ const liveIdentitySection = z
     app: z.string().min(1).max(80).nullable(),
     builtAt: instant.nullable(),
     sourceCommittedAt: instant.optional(),
-    receiptUrl: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/).optional(),
+    receipt: z.object({
+      url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
+      stage: z.enum(["deployed", "verified"]),
+    }).strict().optional(),
     // The latest default-branch commit read for this repository, when it was
     // confirmed. Null means the comparison itself is unknown.
     defaultBranchCommit: sha.nullable(),
