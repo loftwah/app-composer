@@ -382,9 +382,11 @@ test("a GitHub rate limit preserves the owner priorities view with unknown sourc
   assert.ok(snapshot.candidates.every(({ assessmentSource }) => assessmentSource === "unavailable"));
   assert.equal(snapshot.owner.revision, 0);
   assert.equal(snapshot.next, null);
+  assert.equal(snapshot.recommendationEvidence.baseline, null);
+  assert.equal(snapshot.recommendationEvidence.sourceGaps.length, 9);
 });
 
-test("superseded rubric keeps matching source evidence without steering the recommendation", async (t) => {
+test("priority evidence explains shared first place, a blocked winner, disagreement and rubric drift", async (t) => {
   t.after(clearCommandCentreCache);
   const { digest, rubricVersion } = await import("../scripts/composer-priority-rubric.mjs");
   const { priorityCandidates } = await import("../src/lib/composer-priority-decision.ts");
@@ -424,8 +426,22 @@ test("superseded rubric keeps matching source evidence without steering the reco
         : focusHistory,
     }) }) }),
   };
-  for (const [version, expected] of [[rubricVersion, "clef"], ["previous-rubric", "baseline"]]) {
-    const fixture = encodeURIComponent("export default " + JSON.stringify({ ...receipt, rubricVersion: version }));
+  for (const [scenario, version, expected, eligibility] of [
+    ["current", rubricVersion, "clef", "eligible"],
+    ["disagree", rubricVersion, "baseline", "no-shared-first"],
+    ["blocked", rubricVersion, "baseline", "first-blocked"],
+    ["older", "previous-rubric", "baseline", "outside-policy"],
+  ]) {
+    clearCommandCentreCache();
+    issues[0].labels = scenario === "blocked" ? ["blocked"] : [];
+    const assessments = receipt.assessments.map((assessment, index) => ({
+      ...assessment,
+      ...(index === 0 ? {
+        sourceHash: digest([issues[0].title, "", issues[0].state, issues[0].labels]),
+      } : {}),
+      ...(scenario === "disagree" && index < 2 ? { reorderedClefRank: 2 - index } : {}),
+    }));
+    const fixture = encodeURIComponent("export default " + JSON.stringify({ ...receipt, assessments, rubricVersion: version }));
     const hook = registerHooks({
       resolve(specifier, context, next) {
         return specifier === "../data/composer-priority-evaluation.json"
@@ -434,17 +450,20 @@ test("superseded rubric keeps matching source evidence without steering the reco
       },
     });
     try {
-      const module = await import("../src/lib/composer-priorities.ts?rubric=" + version);
+      const module = await import("../src/lib/composer-priorities.ts?fixture=" + scenario);
       const read = () => module.readComposerPriorities(db, owner, { GITHUB_TOKEN: "fictional-test-token" });
       const snapshot = await read();
       assert.equal(snapshot.evaluation.rubricVersion, version);
       assert.equal(snapshot.evaluation.configuredRubricVersion, rubricVersion);
-      assert.equal(snapshot.evaluation.rubricChanged, expected === "baseline");
+      assert.equal(snapshot.evaluation.rubricChanged, scenario === "older");
       assert.equal(snapshot.evaluation.ageStatus, "current");
       assert.ok(snapshot.candidates.every(({ assessmentSource }) => assessmentSource === "matches"));
       assert.equal(snapshot.recommendationMethod, expected);
+      assert.equal(snapshot.recommendationEvidence.clefEligibility, eligibility);
+      assert.deepEqual(snapshot.recommendationEvidence.sourceGaps, []);
+      assert.deepEqual(snapshot.recommendationEvidence.baseline, { tier: 0, explicit: true, compared: scenario === "blocked" ? 7 : 8 });
       assert.equal(snapshot.next.id, receipt.assessments[expected === "clef" ? 0 : 1].id);
-      assert.ok(snapshot.candidates.every(({ current, assessment }) => assessment && current === (expected === "clef")));
+      assert.ok(snapshot.candidates.every(({ current, assessment }) => assessment && current === (scenario !== "older")));
       focusHistory = [
         { revision: 2, selected: "[]", note: "The source screenshot is available.", saved_at: now, media: "[]", reaction: null },
         { revision: 1, selected: "[]", note: "I don't agree with this focus.", saved_at: now, media: "[]", reaction: null },
@@ -454,14 +473,22 @@ test("superseded rubric keeps matching source evidence without steering the reco
       assert.equal(held.owner.status, "rejected");
       assert.equal(held.next, null);
       focusHistory = [];
-      if (version === "previous-rubric") {
+      if (scenario === "older" || scenario === "current") {
         issues[0].state = "closed";
         issues[1].title += " revised";
         clearCommandCentreCache();
         const drift = await read();
         assert.equal(drift.candidates.find(({ id }) => id === receipt.assessments[0].id).assessmentSource, "closed");
         assert.equal(drift.candidates.find(({ id }) => id === receipt.assessments[1].id).assessmentSource, "changed");
-        assert.ok(drift.candidates.every(({ current }) => !current));
+        assert.equal(drift.recommendationEvidence.clefEligibility, scenario === "older" ? "outside-policy" : "sources-unconfirmed");
+        assert.equal(drift.recommendationMethod, "baseline");
+        assert.deepEqual(drift.recommendationEvidence.sourceGaps, [
+          { id: receipt.assessments[0].id, state: "closed" },
+          { id: receipt.assessments[1].id, state: "changed" },
+        ]);
+        assert.deepEqual(drift.recommendationEvidence.baseline, { tier: 0, explicit: true, compared: 7 });
+        issues[0].state = "open";
+        issues[1].title = issues[1].title.replace(/ revised$/, "");
       }
     } finally {
       hook.deregister();
@@ -494,6 +521,7 @@ test("native and scoped priorities identify the exact build that served the owne
   assert.equal(native.owner.revision, 3);
   assert.equal(scoped.owner.directionRevision, 3);
   assert.deepEqual(scoped.servingBuild, native.servingBuild);
+  assert.deepEqual(scoped.recommendationEvidence, native.recommendationEvidence);
   assert.deepEqual(scoped.servingBuild, {
     revision: fictionalBuild.commit,
     sourceCommittedAt: fictionalBuild.sourceCommittedAt,
