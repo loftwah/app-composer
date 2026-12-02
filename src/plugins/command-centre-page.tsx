@@ -21,6 +21,7 @@ import {
   composerFocusDecisionUrl,
   composerPrioritiesUrl,
   composerProjectRepository,
+  priorityCandidates,
   priorityDecisionId,
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
@@ -1665,8 +1666,14 @@ const understandingHistory = [
   },
 ] as const;
 
-function ProjectFocusDecision() {
+function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
   const { data, error } = useComposerPriorities<ComposerPriorityStatus>(true);
+  const issue = data?.status === "pinned"
+    ? priorityCandidates.find(({ number }) => data.candidate === `issue-${number}`)
+    : undefined;
+  const receipt = issue && history?.state === "ok"
+    ? history.items.find(({ issues }) => issues.includes(issue.number))
+    : undefined;
   return (
     <div className="cc-focus-decision">
       <h4>Current focus decision</h4>
@@ -1683,6 +1690,18 @@ function ProjectFocusDecision() {
         <p className="cc-meta">
           <a href={decisionResponseUrl(priorityDecisionId, data.revision)}>Latest response, revision {data.revision}</a>
           {" · "}<time dateTime={data.savedAt}>{stamp(data.savedAt)}</time>
+        </p>
+      )}
+      {issue && (
+        <p className="cc-meta">
+          <a href={`https://github.com/${composerProjectRepository}/issues/${issue.number}`}>Open pinned issue #{issue.number}</a>
+        </p>
+      )}
+      {receipt && (
+        <p className="cc-meta">
+          The latest related receipt in this history is{" "}
+          <a href={receipt.url}>{receipt.title}</a>
+          {" · "}{receipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
         </p>
       )}
       <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
@@ -1741,7 +1760,7 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
         </>
       ) : <p>{live.reason}</p>}
 
-      <ProjectFocusDecision />
+      <ProjectFocusDecision history={repo.receiptHistory} />
 
       <RecentReleaseReceipts history={repo.receiptHistory} />
 
