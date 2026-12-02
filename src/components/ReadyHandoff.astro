@@ -1,6 +1,6 @@
 ---
 import { browserCheckHref, handoffAgentFromParams, withHandoffAgent, handoffAgents, readyTasks, conceptInputLimit } from '../lib/ready-handoff';
-import { Copy, Download } from '@lucide/astro';
+import { Copy, Download, Share2 } from '@lucide/astro';
 const { preferences=false, chooseAgent=preferences }=Astro.props;
 const selected=Astro.url.searchParams.get('task');
 const taskId=selected&&Object.hasOwn(readyTasks,selected)?selected as keyof typeof readyTasks:'setup';
@@ -26,11 +26,12 @@ const initialPrompt=withHandoffAgent(initial.prompt,selectedAgent);
   <label>Replace idea from a .txt or .md file
    <input data-ready-concept-file type="file" accept=".txt,.md,text/plain,text/markdown">
   </label>
-  <p class="small">Files are read on this device. Copy or download the handoff to include the idea.</p>
+  <p class="small">Files are read on this device. The idea is included in the handoff you prepare below.</p>
   <p data-ready-concept-file-status class="small" role="status" aria-live="polite"></p>
  </details>}
  <div class="ready-actions">
   <button class="button" data-copy-ready disabled><Copy size={18} aria-hidden="true"/><span data-ready-copy-label>{browserTask ? 'Copy browser check' : 'Copy agent handoff'}</span></button>
+  {preferences && <button class="button secondary" type="button" data-share-ready hidden disabled><Share2 size={18} aria-hidden="true"/><span>Share handoff</span></button>}
   <button class="button secondary" data-download-ready disabled><Download size={18} aria-hidden="true"/><span>Download handoff (.md)</span></button>
  </div>
  <p data-ready-message role="status" aria-live="polite" class="message"></p>
@@ -113,6 +114,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const briefStatus=container.querySelector<HTMLElement>('[data-ready-concept-file-status]');
  const button=container.querySelector<HTMLButtonElement>('[data-copy-ready]')!;
  const downloadButton=container.querySelector<HTMLButtonElement>('[data-download-ready]')!;
+ const shareButton=container.querySelector<HTMLButtonElement>('[data-share-ready]');
  const prompt=container.querySelector<HTMLElement>('[data-ready-prompt]')!;
  const message=container.querySelector<HTMLElement>('[data-ready-message]')!;
  const help=container.querySelector<HTMLElement>('[data-ready-help]')!;
@@ -120,14 +122,20 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
  const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
- // A clipboard result only describes the request it started from. revision moves
- // whenever the generated text changes and attempt names the latest copy action,
+ // A copy or share result only describes the request it started from. revision moves
+ // whenever the generated text changes and attempt names the latest action,
  // so an older settlement cannot speak for a different or newer request.
  let revision=0,attempt=0,importRevision=0,renderedText='',renderedTask='';
+ let sharing=false;
+ if(shareButton && typeof navigator.share==='function') shareButton.hidden=false;
  const briefImportByteLimit=conceptInputLimit * 4;
  const started=(attemptId:number,startedAt:number,task:string,text:string)=>attemptId===attempt&&startedAt===revision&&selector.value===task&&prompt.textContent===text;
- // Copy and download share the same validity gate, including an invalid setup address.
- const setDisabled=(value:boolean)=>{button.disabled=value;downloadButton.disabled=value;};
+ // All export actions use the same address validation and rendered handoff.
+ const setDisabled=(value:boolean)=>{
+  button.disabled=value;
+  downloadButton.disabled=value;
+  if(shareButton) shareButton.disabled=value||sharing;
+ };
  const revealHandoff=()=>{
   prompt.closest('details')!.open=true;
   prompt.focus();
@@ -246,6 +254,30 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    message.dataset.state='manual';
    message.textContent='Clipboard access failed. The handoff below is selected; use your keyboard shortcut or device copy menu.';
    revealHandoff();
+  }
+ });
+ shareButton?.addEventListener('click',async()=>{
+  update();if(shareButton.hidden||shareButton.disabled)return;
+  const attemptId=++attempt,startedAt=revision,task=selector.value,text=prompt.textContent??'';
+  const data={text};
+  sharing=true;
+  shareButton.disabled=true;
+  try{
+   if(navigator.canShare && !navigator.canShare(data)) throw new Error('Text sharing is unavailable');
+   // Invoke the native chooser directly from the click, without an intervening await.
+   await navigator.share(data);
+   if(!started(attemptId,startedAt,task,text))return;
+   message.dataset.state='shared';
+   message.textContent='Continue in the app you chose.';
+  }catch(error){
+   if(!started(attemptId,startedAt,task,text))return;
+   delete message.dataset.state;
+   message.textContent=error instanceof DOMException && error.name==='AbortError'
+    ? 'Sharing ended without a destination. You can copy or download the handoff.'
+    : 'This device couldn’t share the handoff. Copy or download it instead.';
+  }finally{
+   sharing=false;
+   shareButton.disabled=button.disabled;
   }
  });
  downloadButton.addEventListener('click',()=>{
