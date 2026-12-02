@@ -59,6 +59,16 @@ export const requestPriorityEvidence = "request-evidence";
 
 export const composerPrioritiesUrl = `${adminDecisions}?view=priorities`;
 export const priorityDecisionId = "composer-priority-focus";
+export const composerFocusDecisionUrl = `${adminDecisions}?id=${priorityDecisionId}`;
+
+const commandCentrePath = "/_emdash/admin/plugins/composer-stacks/command-centre";
+export const composerProjectRepository = "loftwah/app-composer";
+
+export function commandCentreUrl(repository: string, view?: "understanding") {
+  const params = new URLSearchParams({ repo: repository });
+  if (view) params.set("view", view);
+  return `${commandCentrePath}?${params}`;
+}
 export const composerPriorityDecision = {
   id: priorityDecisionId,
   project: "App Composer",

@@ -15,6 +15,7 @@ import {
   blueskyExperimentId,
   blueskyExperimentUrl,
   composerPriorityDecision,
+  composerFocusDecisionUrl,
   composerPrioritiesUrl,
   priorityCandidates,
   priorityDecisionId,
@@ -25,14 +26,12 @@ import { interpretDecision } from "./decision-review.ts";
 import { shareItemHref } from "./share-calendar.ts";
 import { decisionHistory } from "./portfolio-decisions.ts";
 import {
-  adminDecisions,
   type DecisionResponse,
 } from "./portfolio-decision-contract.ts";
 
 const repository = "https://github.com/loftwah/app-composer";
 const maximumEvaluationAge = 14 * 86_400_000;
 const experimentTitle = "Review the Bluesky film placement";
-const decisionUrl = `${adminDecisions}?id=${priorityDecisionId}`;
 
 export function readPriorityChoice(
   response: DecisionResponse | null,
@@ -88,7 +87,7 @@ export async function readPriorityStatus(db: D1Database, owner: string) {
       response,
       response?.selected[0] ?? previousChoice ?? undefined,
     ),
-    decisionUrl,
+    decisionUrl: composerFocusDecisionUrl,
     url: composerPrioritiesUrl,
   };
 }

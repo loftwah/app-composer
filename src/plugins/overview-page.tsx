@@ -25,7 +25,11 @@ import {
   type SourceId,
 } from "../lib/overview-attention";
 import { adminTime, utcTime } from "../lib/admin-time";
-import { composerPrioritiesUrl } from "../lib/composer-priority-decision";
+import {
+  commandCentreUrl,
+  composerPrioritiesUrl,
+  composerProjectRepository,
+} from "../lib/composer-priority-decision";
 import "./overview-page.css";
 
 const ENDPOINT = "/_emdash/api/plugins/composer-stacks/overviewRead";
@@ -213,7 +217,11 @@ export function Overview({ search }: { search: string }) {
             each one.
           </p>
           {snapshot?.workspace.role === "owner" && (
-            <p><a href={composerPrioritiesUrl}>App Composer priorities and project understanding</a></p>
+            <p>
+              <a href={commandCentreUrl(composerProjectRepository, "understanding")}>Command centre</a>
+              {" · "}
+              <a href={composerPrioritiesUrl}>Composer priorities</a>
+            </p>
           )}
         </div>
       </header>
