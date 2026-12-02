@@ -13,6 +13,8 @@ import {
   decisionMediaUrl,
   decisionPriorityFactors,
   decisionReactionLabels,
+  decisionResponseRevision,
+  findSavedDecisionResponse,
   maxDecisionImageBytes,
   specialDecisionChoices,
   type Decision,
@@ -1219,8 +1221,7 @@ function DecisionForm({
   );
 }
 
-function DecisionsPage() {
-  const search = useLocation({ select: (location) => location.searchStr });
+function DecisionsPage({ search }: { search: string }) {
   const params = new URLSearchParams(search);
   const view = params.get("view");
   const research = isResearchView(view) ? view : null;
@@ -1532,4 +1533,68 @@ function DecisionsPage() {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = { "/review": DecisionsPage };
+function SavedDecisionRevision({ id, revision }: { id: string; revision: number }) {
+  const [result, setResult] = useState<{ decision: Decision; response: DecisionResponse | null }>();
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      const detail = await call<DecisionDetail>("read", { id }, signal);
+      if (signal.aborted) return;
+      const response = await findSavedDecisionResponse(detail, revision, async (beforeRevision) => {
+        const history = await call<{ revisions: DecisionResponse[] }>("read", { id, beforeRevision }, signal);
+        return history.revisions;
+      });
+      if (!signal.aborted) setResult({ decision: detail.decision, response });
+    }
+    void load().catch((error) => {
+      if (!signal.aborted) setError(errorMessage(error));
+    });
+    return () => controller.abort();
+  }, [id, revision, attempt]);
+
+  return (
+    <section className="portfolio-decisions" aria-labelledby="saved-decision-heading">
+      <article className="decision-question">
+        <h1 id="saved-decision-heading">Saved response · revision {revision}</h1>
+        {error ? (
+          <div role="alert">
+            <p>{error}</p>
+            <button type="button" onClick={() => {
+              setError("");
+              setAttempt((value) => value + 1);
+            }}>Retry</button>
+          </div>
+        ) : !result ? (
+          <p role="status">Loading saved response…</p>
+        ) : (
+          <>
+            <h2>{result.decision.question}</h2>
+            {result.response ? (
+              <>
+                <p>Saved <time dateTime={result.response.savedAt}>{new Date(result.response.savedAt).toLocaleString("en-AU")}</time></p>
+                <DecisionResponseContent decision={result.decision} response={result.response} />
+              </>
+            ) : <p>This saved revision is unavailable.</p>}
+          </>
+        )}
+        <a href={questionLocation(id)}>Open the current question</a>
+      </article>
+    </section>
+  );
+}
+
+function DecisionReviewPage() {
+  const search = useLocation({ select: (location) => location.searchStr });
+  const params = new URLSearchParams(search);
+  const id = params.get("id");
+  const revision = decisionResponseRevision(params);
+  return id && revision !== null && !params.has("view")
+    ? <SavedDecisionRevision key={`${id}:${revision}`} id={id} revision={revision} />
+    : <DecisionsPage search={search} />;
+}
+
+export const pages: PluginAdminExports["pages"] = { "/review": DecisionReviewPage };
