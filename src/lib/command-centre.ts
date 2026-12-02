@@ -812,17 +812,20 @@ async function readReceiptHistory(
   const records = releaseReceipts(latest.data, receiptPageSize);
   if (records === null) return unknown("GitHub did not return a readable page of release comments.");
 
-  const seen = new Set<string>();
-  const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
-  const append = (page: NonNullable<ReturnType<typeof releaseReceipts>>) => {
-    for (const { revision, url, stage, issues, title, createdAt, verificationScope } of page) {
+  const newestItems = (rows: NonNullable<ReturnType<typeof releaseReceipts>>) => {
+    const seen = new Set<string>();
+    const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
+    // Page membership can shift between requests. The selected comment and its
+    // scope stay together and the latest validated ID for each revision wins.
+    for (const { revision, url, stage, issues, title, createdAt, verificationScope } of rows.toSorted((a, b) => b.id - a.id)) {
       if (!createdAt || seen.has(revision)) continue;
       seen.add(revision);
       items.push({ revision, url, stage, issues, title, createdAt, ...(verificationScope && { verificationScope }) });
       if (items.length === receiptHistoryLimit) break;
     }
+    return items;
   };
-  append(records);
+  const items = newestItems(records);
 
   if (last && last > 1 && /rel="next"/i.test(latest.link ?? "")) {
     return { state: "ok", items, reason: "The release comments changed during this read. Refresh for the newest receipts." };
@@ -832,7 +835,7 @@ async function readReceiptHistory(
     const earlier = previous.ok ? releaseReceipts(previous.data, receiptPageSize) : null;
     if (earlier === null)
       return { state: "ok", items, reason: "The preceding page could not be read. Showing receipts from the page available." };
-    append(earlier);
+    return { state: "ok", items: newestItems([...records, ...earlier]) };
   }
   return { state: "ok", items };
 }
