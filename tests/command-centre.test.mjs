@@ -60,6 +60,7 @@ test("portfolio issue pages deduplicate, revalidate and drop a source that becom
     const url = new URL(path);
     assert.equal(url.origin, "https://api.github.com");
     assert.equal(options.redirect, "manual");
+    assert.equal(options.headers.Authorization, "Bearer fictional-read-token");
     if (url.pathname === `/repos/${project}`) {
       return json({ full_name: project, html_url: `https://github.com/${project}`, default_branch: "main", archived: false, private: isPrivate, open_issues_count: 2 });
     }
@@ -77,7 +78,7 @@ test("portfolio issue pages deduplicate, revalidate and drop a source that becom
       headers: { etag: '"issues-v1"', link: linkHeader(3) },
     });
   };
-  const runtime = { GITHUB_TOKEN: "fictional-read-token" };
+  const runtime = { WOODHOUSE_GITHUB_TOKEN: "fictional-read-token" };
   const selection = { repository: project, state: "all", page: 2 };
   const first = await readPortfolioPriorityPage(runtime, selection, read);
   assert.equal(first.hasNext, true);
