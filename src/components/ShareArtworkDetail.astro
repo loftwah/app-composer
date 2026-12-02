@@ -8,7 +8,7 @@ import { currentShareURL } from '../../public/brand/page-share-url.mjs';
 import { composerPageTitle } from '../lib/site-share-artwork.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { artworkFiles, artworkRevision, SHARE_CATALOGUE_ORIGIN, type CatalogueArtwork } from '../lib/share-catalogue-asset.ts';
-import { artworkPostBrief, artworkPostText } from '../lib/share-artwork-post.ts';
+import { artworkBlueskyDraft, artworkPostBrief, artworkPostText } from '../lib/share-artwork-post.ts';
 import { socialReview } from '../lib/decision-intelligence.ts';
 import { artworkCategories, artworkLabel } from '../lib/share-gallery.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
@@ -34,6 +34,7 @@ const [assessment, likes] = await Promise.all([
   socialReview(artwork.assetId, revision, artwork.thumbnailUrl, artwork),
   person ? readArtworkLikes(person.id, db).catch(() => null) : null,
 ]);
+const blueskyDraft = artworkBlueskyDraft(artwork);
 const postText = artworkPostText(artwork, canonical);
 const files = artworkFiles(artwork);
 const primary = files[0].url;
@@ -117,6 +118,25 @@ const packageData = JSON.stringify({
     </div>
     <div class="gallery-image-status" role="status" data-gallery-image-status></div>
     {artwork.description && <p class="gallery-description">{artwork.description}</p>}
+    {artwork.projectUrl && artwork.sourceUrl && (
+      <div class="gallery-piece-actions">
+        <a class="button" href={shareCalendarHref}>
+          {signedIn ? 'Prepare in Share Calendar' : 'Prepare in Share Calendar (invited access)'}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+    )}
+    {blueskyDraft && (
+      <details class="gallery-piece-section">
+        <summary>Bluesky draft</summary>
+        <p>{blueskyDraft.count} of {blueskyDraft.limit} characters, including credit and link.</p>
+        <textarea data-gallery-bluesky-field aria-label="Bluesky draft text" rows="5" readonly>{blueskyDraft.text}</textarea>
+        <div class="gallery-piece-actions">
+          <button class="secondary" type="button" data-gallery-copy-bluesky hidden><Copy size={16} aria-hidden="true" /> Copy Bluesky draft</button>
+        </div>
+        <p role="status" data-gallery-bluesky-status></p>
+      </details>
+    )}
     <details class="gallery-piece-section">
       <summary>Why this ranks here</summary>
       {assessment ? (
@@ -133,7 +153,7 @@ const packageData = JSON.stringify({
       <a class="button secondary" href={path + '/palette'}>Pick colours</a>
       <button class="secondary" type="button" data-gallery-native={shareUrl} hidden><Share2 size={16} aria-hidden="true" /> Share link</button>
       <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
-      <button class="secondary" type="button" data-gallery-copy-post hidden><Copy size={16} aria-hidden="true" /> Copy post text</button>
+      <button class="secondary" type="button" data-gallery-copy-post hidden><Copy size={16} aria-hidden="true" /> Copy full post brief</button>
       <a class="button secondary" href={previewInspector.href} target="_blank" rel="noreferrer">
         Inspect link preview <ArrowUpRight size={15} aria-hidden="true" />
       </a>
@@ -173,9 +193,6 @@ const packageData = JSON.stringify({
         <a href={artwork.shareUrl}>Project share kit <ArrowUpRight size={14} /></a>
         {artwork.kitUrl && <a href={artwork.kitUrl}>Open social kit <ArrowUpRight size={14} /></a>}
         {artwork.sourceUrl && <a href={artwork.sourceUrl}>Source record <ArrowUpRight size={14} /></a>}
-        {artwork.projectUrl && artwork.sourceUrl && (
-          <a href={shareCalendarHref}>{signedIn ? 'Prepare in Share calendar' : 'Prepare in Share calendar (invited access)'} <ArrowUpRight size={14} aria-hidden="true" /></a>
-        )}
         <button class="secondary" type="button" data-gallery-copy-alt hidden><Copy size={16} aria-hidden="true" /> Copy image alt text</button>
         <a class="button secondary" href={postTextDownload} download={postTextFileName}><Download size={16} aria-hidden="true" /> Download post text (TXT)</a>
         <a class="button secondary" href={postBriefDownload} download={postBriefFileName}><Download size={16} aria-hidden="true" /> Download post brief (JSON)</a>

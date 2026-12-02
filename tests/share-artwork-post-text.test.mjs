@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { artworkPostText } from "../src/lib/share-artwork-post.ts";
+import { artworkBlueskyDraft, artworkPostText } from "../src/lib/share-artwork-post.ts";
 
 const artwork = {
   title: "One platform. Independent apps",
@@ -43,4 +43,17 @@ test("post text omits absent displayed fields and keeps the canonical", () => {
     text,
     [artwork.title, artwork.credit, canonical].join("\n\n"),
   );
+});
+
+test("the Bluesky draft uses the publishing formatter and keeps the full credit and link", () => {
+  const draft = artworkBlueskyDraft({ ...artwork, caption: "A short caption 🧑‍💻" });
+  assert.equal(draft.text, `A short caption 🧑‍💻\n\nArtwork by ${artwork.credit}\n${artwork.projectUrl}`);
+  assert.ok(draft.count < draft.text.length);
+  assert.equal(draft.limit, 300);
+});
+
+test("a public brief without provenance or within-limit copy has no Bluesky draft", () => {
+  assert.equal(artworkBlueskyDraft({ ...artwork, sourceUrl: null }), null);
+  assert.equal(artworkBlueskyDraft({ ...artwork, caption: "a".repeat(300) }), null);
+  assert.equal(artworkBlueskyDraft({ ...artwork, caption: " ", description: "" }), null);
 });
