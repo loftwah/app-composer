@@ -29,6 +29,11 @@ const initialPrompt=taskId==='research'?initial.prompt:withHandoffAgent(initial.
   <p class="small">Files are read on this device. The idea is included in the handoff you prepare below.</p>
   <p data-ready-concept-file-status class="small" role="status" aria-live="polite"></p>
  </details>}
+ {preferences && <div data-ready-revision hidden>
+  <label>Change to make
+   <textarea data-ready-revision-input rows="4" maxlength={conceptInputLimit} wrap="soft" placeholder="Leave blank if the change is already in your agent chat."></textarea>
+  </label>
+ </div>}
  <div class="ready-actions">
   <button class="button" data-copy-ready disabled><Copy size={18} aria-hidden="true"/><span data-ready-copy-label>{browserTask ? 'Copy browser check' : 'Copy agent handoff'}</span></button>
   <button class="button secondary" type="button" data-share-ready hidden disabled><Share2 size={18} aria-hidden="true"/><span>Share handoff</span></button>
@@ -53,7 +58,7 @@ const initialPrompt=taskId==='research'?initial.prompt:withHandoffAgent(initial.
     color: var(--color-foreground);
     font-weight: 600;
   }
-  details[data-ready-concept] {
+  :is(details[data-ready-concept], [data-ready-revision]) {
     margin: 14px 0 4px;
   }
   details[data-ready-concept] summary {
@@ -62,13 +67,13 @@ const initialPrompt=taskId==='research'?initial.prompt:withHandoffAgent(initial.
     align-content: center;
     font-weight: 600;
   }
-  details[data-ready-concept] label {
+  :is(details[data-ready-concept], [data-ready-revision]) label {
     display: grid;
     gap: 8px;
     margin-top: 6px;
     font-weight: 600;
   }
-  details[data-ready-concept] textarea {
+  :is(details[data-ready-concept], [data-ready-revision]) textarea {
     inline-size: 100%;
     max-inline-size: 100%;
     min-block-size: 96px;
@@ -86,7 +91,7 @@ const initialPrompt=taskId==='research'?initial.prompt:withHandoffAgent(initial.
     max-inline-size: 100%;
     font: inherit;
   }
-  details[data-ready-concept] textarea:focus-visible,
+  :is(details[data-ready-concept], [data-ready-revision]) textarea:focus-visible,
   details[data-ready-concept] input[type=file]:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -101,7 +106,7 @@ const initialPrompt=taskId==='research'?initial.prompt:withHandoffAgent(initial.
   }
 </style>
 <script>
-import {readyTasks,handoffAgent,handoffAgentParam,withHandoffAgent,conceptContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
+import {readyTasks,handoffAgent,handoffAgentParam,withHandoffAgent,conceptContextBlock,revisionContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
 import {setupPreferenceHandoff,assistanceHandoff} from '../../lib/get-ready/preferences.mjs';
 import {currentAssistance} from '../lib/assistance';
 import {readyReportEvent} from '../lib/ready-session';
@@ -111,6 +116,8 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const agentChoice=container.querySelector<HTMLElement>('[data-ready-agent-choice]');
  const conceptDetail=container.querySelector<HTMLDetailsElement>('[data-ready-concept]');
  const conceptInput=container.querySelector<HTMLTextAreaElement>('[data-ready-concept-input]');
+ const revisionField=container.querySelector<HTMLElement>('[data-ready-revision]');
+ const revisionInput=container.querySelector<HTMLTextAreaElement>('[data-ready-revision-input]');
  const conceptFile=container.querySelector<HTMLInputElement>('[data-ready-concept-file]');
  const briefStatus=container.querySelector<HTMLElement>('[data-ready-concept-file-status]');
  const button=container.querySelector<HTMLButtonElement>('[data-copy-ready]')!;
@@ -128,11 +135,11 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const researchTaskAnchor=agentStart?.querySelector<HTMLAnchorElement>('[data-ready-research-task-link]');
  const recheckTaskAnchor=conceptInput ? document.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]') : null;
  const setupGuides=conceptInput ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-setup-guide]') : [];
- const hasIdea=()=>Boolean(conceptInput?.value.trim());
+ const hasDraft=()=>Boolean(conceptInput?.value.trim()||revisionInput?.value.trim());
  const progressActions=document.querySelector<HTMLElement>('[data-progress-actions]');
  const initLinks=document.querySelectorAll<HTMLAnchorElement>('[data-ready-open-init]');
  const updateInitLinks=()=>{
-  const keepReadyTab=hasIdea()||Boolean(progressActions&&!progressActions.hidden);
+  const keepReadyTab=hasDraft()||Boolean(progressActions&&!progressActions.hidden);
   for(const link of initLinks){
    link.target=keepReadyTab?'_blank':'_self';
    link.rel=keepReadyTab?'noopener':'';
@@ -170,9 +177,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   const agentId=handoffAgent(agentSelector?.value);
   let text=researchTask?task.prompt:withHandoffAgent(task.prompt,agentId),failure='';
   setDisabled(false);
-  const practiceInNewTab=browserTask&&hasIdea();
+  const practiceInNewTab=browserTask&&hasDraft();
   help.textContent=practiceInNewTab
-   ? 'Open the practice page in a new tab. Return here and select Set up my first app to continue with your idea.'
+   ? 'Open the practice page in a new tab. Return here when you’re ready to continue your draft.'
    : task.help;
   copyLabel.textContent=browserTask?'Copy browser check':'Copy agent handoff';
   browserCheckLink.hidden=!browserTask;
@@ -192,7 +199,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    }
   }
   updateInitLinks();
-  const keepDraft=hasIdea();
+  const keepDraft=hasDraft();
   for(const guide of setupGuides) {
    const url=new URL(guide.href);
    // Let the native link open the guide. The draft stays in this tab.
@@ -205,6 +212,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   }
   if(agentChoice)agentChoice.hidden=researchTask;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
+  if(revisionField)revisionField.hidden=task!==readyTasks.revise;
   if(!browserTask&&!researchTask)text+=assistanceHandoff(currentAssistance());
   if(task===readyTasks.setup&&container.dataset.useSetupPreferences){
    const form=document.querySelector<HTMLFormElement>('[data-setup-preferences]');
@@ -216,6 +224,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    }
   }
   if(task===readyTasks.setup&&!failure)text+=conceptContextBlock(conceptInput?.value??'');
+  if(task===readyTasks.revise)text+=revisionContextBlock(revisionInput?.value??'');
   // Restored form state, help-level and pageshow events rerun this often. Only a
   // real change to the request retires the status that belongs to the old one.
   if(text!==renderedText||selector.value!==renderedTask){
@@ -284,7 +293,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   selector.focus();
  };
  browserTaskAnchor?.addEventListener('click',event=>{
-  if(hasIdea())openLocalTask(event,'browser');
+  if(hasDraft())openLocalTask(event,'browser');
  });
  phoneTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'check'));
  researchTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'research'));
@@ -294,6 +303,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  selector.addEventListener('change',updateAfterIdeaChange);
  agentSelector?.addEventListener('change',update);
  conceptInput?.addEventListener('input',updateAfterIdeaChange);
+ revisionInput?.addEventListener('input',update);
  // Native form restoration may finish after the module first executes.
  window.addEventListener('pageshow',update);
  window.addEventListener('composer:setup-choice',update);
