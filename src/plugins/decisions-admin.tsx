@@ -16,6 +16,7 @@ import {
   decisionResponseRevision,
   findSavedDecisionResponse,
   maxDecisionImageBytes,
+  readDecisions,
   specialDecisionChoices,
   type Decision,
   type DecisionReaction,
@@ -1597,7 +1598,7 @@ function DecisionReviewPage() {
   if (!params.has("revision")) return <DecisionsPage search={search} />;
 
   const ids = params.getAll("id");
-  const id = ids.length === 1 ? ids[0] : null;
+  const id = ids.length === 1 && readDecisions.safeParse({ id: ids[0] }).success ? ids[0] : null;
   const revision = params.has("view") ? null : decisionResponseRevision(params);
   return <SavedDecisionRevision key={`${id}:${revision}`} id={id} revision={revision} />;
 }
