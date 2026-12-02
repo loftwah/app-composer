@@ -4,6 +4,7 @@ import ReadyHandoff from '../components/ReadyHandoff.astro';
 import ReadyProgress from '../components/ReadyProgress.astro';
 import TutorialQuickStart from '../components/TutorialQuickStart.astro';
 import { firstAppQuickStart } from '../lib/tutorial-quick-start.mjs';
+import { handoffAgentFromParams, readyTaskHref } from '../lib/ready-handoff';
 import { ArrowRight, ArrowLeft, Check, BookOpen, Copy, ChevronDown } from '@lucide/astro';
 const lessons = [
  {id:'workspace', title:'Meet your agent', result:'A folder your agent can actually inspect'},
@@ -154,7 +155,7 @@ const questions = [
 
     {lesson.id==='own'&&<>
      <p>You should leave with an app you can find and a clear record of how it was released. Keep the source and configuration under your control. Ask the agent to leave recovery instructions that describe what has actually been tested.</p>
-     <h3>Before you finish</h3><ol><li>Find your GitHub repository and app address. Ask which account owns each and which permissions are needed for future updates.</li><li>Keep the downloaded brief, relevant source revision and release evidence with the project. Store credentials through the project’s documented secret handling.</li><li>Ask what would happen if a release fails, a permission is revoked or you need to restore data. Separate a tested recovery path from a proposed one.</li><li>Choose your next small change, or stop here with your working starter. You can return to any lesson later.</li></ol>
+     <h3>Before you finish</h3><ol><li>Find your GitHub repository and app address. Ask which account owns each and which permissions are needed for future updates.</li><li>Keep your brief, relevant source revision and release evidence with the project. Store credentials through the project’s documented secret handling.</li><li>Ask what would happen if a release fails, a permission is revoked or you need to restore data. Separate a tested recovery path from a proposed one.</li><li>For your next small change, continue in the same chat or <a href={readyTaskHref('revise', handoffAgentFromParams(Astro.url.searchParams))} target="_blank" rel="noopener">open the existing-app handoff</a>. Check the change at the same live address.</li></ol>
      <h3>Code history and data are different</h3><p>Returning to an earlier code version must preserve current customisations and privacy. It should not make hidden photos public again. Data backup and restoration need their own evidence. General customer-source updates, cleanup and complete recovery remain open work; ask for the supported path for your particular app.</p>
      <h3>Backups recover data. Redundancy addresses downtime.</h3>
      <p>A backup gives you an earlier recoverable copy after deletion or corruption. Redundancy supplies another working path through a particular failure. Replicas or a mirror can repeat a mistaken deletion, and two deployments sharing the same account, database or provider can fail together. Mini-apps do not automatically provide either protection.</p>

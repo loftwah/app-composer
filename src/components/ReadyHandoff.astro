@@ -203,7 +203,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(agentChoice)agentChoice.hidden=false;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
   if(!browserTask)text+=assistanceHandoff(currentAssistance());
-  if(!browserTask&&container.dataset.useSetupPreferences){
+  if(!browserTask&&task!==readyTasks.revise&&container.dataset.useSetupPreferences){
    const form=document.querySelector<HTMLFormElement>('[data-setup-preferences]');
    try{if(form)text+=setupPreferenceHandoff({version:1,destination:(form.elements.namedItem('destination') as RadioNodeList).value,hostname:(form.elements.namedItem('setup-hostname') as HTMLInputElement).value});}
    catch(error){
