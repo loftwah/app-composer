@@ -52,8 +52,8 @@ export function ownerFocusStatus(owner: ComposerPriorityStatus) {
     case "rejected":
       return "Your feedback put the focus decision on hold.";
     case "recommendation":
-      return owner.revision
-        ? "Your latest decision leaves the focus open to recommendations."
+      return owner.directionRevision
+        ? "Your focus decision leaves the focus open to recommendations."
         : "You have no pinned focus.";
   }
 }

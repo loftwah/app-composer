@@ -102,14 +102,32 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   await recordFocus(0, ["issue-1596"], "Prioritise source-linked understanding.");
   assert.equal((await readPriorityStatus(db, owner)).candidate, "issue-1596");
   await recordFocus(1, [], "Keep the same focus and verify the evidence.");
-  assert.equal((await readPriorityStatus(db, owner)).candidate, "issue-1596");
+  const pinned = await readPriorityStatus(db, owner);
+  assert.equal(pinned.candidate, "issue-1596");
+  assert.equal(pinned.revision, 2);
+  assert.equal(pinned.directionRevision, 1);
   await assert.rejects(recordFocus(1, ["issue-117"], ""), { code: "STALE_RESPONSE" });
   assert.equal((await readPriorityStatus(db, "other-owner")).revision, 0);
   await recordFocus(2, ["issue-1596"], "I don't agree with this focus.", undefined, "needs-work");
   assert.equal((await readPriorityStatus(db, owner)).status, "rejected");
   assert.equal((await readPriorityStatus(db, owner)).candidate, null);
-  await recordFocus(3, [usePriorityRecommendation], "");
-  assert.equal((await readPriorityStatus(db, owner)).status, "recommendation");
+  await recordFocus(3, ["issue-1596"], "");
+  await recordFocus(4, [], "I don't agree with this focus.");
+  assert.equal((await readPriorityStatus(db, owner)).status, "rejected");
+  for (let revision = 5; revision < 16; revision++) {
+    await recordFocus(revision, [], "The source screenshot is available.");
+  }
+  const held = await readPriorityStatus(db, owner);
+  assert.equal(held.status, "rejected");
+  assert.equal(held.candidate, null);
+  assert.equal(held.revision, 16);
+  assert.equal(held.directionRevision, 5);
+  assert.equal((await readPriorityStatus(db, "other-owner")).revision, 0);
+  assert.equal((await readPriorityStatus(db, "other-owner")).status, "recommendation");
+  await recordFocus(16, [usePriorityRecommendation], "");
+  const released = await readPriorityStatus(db, owner);
+  assert.equal(released.status, "recommendation");
+  assert.equal(released.directionRevision, 17);
 
   const read = (id, account = owner) => getDecision(db, account, id);
   const write = (input) =>
@@ -360,11 +378,12 @@ test("superseded rubric keeps matching source evidence without steering the reco
       { id: "experiment-bluesky-film", clefRank: 9, reorderedClefRank: 9 },
     ],
   };
+  let focusHistory = [];
   const db = {
     prepare: (query) => ({ bind: () => ({ all: async () => ({
       results: query.includes("creator_share_deliveries")
         ? [{ publishedAt: now, windowHours: null }]
-        : [],
+        : focusHistory,
     }) }) }),
   };
   for (const [version, expected] of [[rubricVersion, "clef"], ["previous-rubric", "baseline"]]) {
@@ -378,13 +397,23 @@ test("superseded rubric keeps matching source evidence without steering the reco
     });
     try {
       const module = await import("../src/lib/composer-priorities.ts?rubric=" + version);
-      const snapshot = await module.readComposerPriorities(db, owner, { GITHUB_TOKEN: "fictional-test-token" });
+      const read = () => module.readComposerPriorities(db, owner, { GITHUB_TOKEN: "fictional-test-token" });
+      const snapshot = await read();
       assert.equal(snapshot.evaluation.rubricVersion, version);
       assert.equal(snapshot.evaluation.configuredRubricVersion, rubricVersion);
       assert.equal(snapshot.evaluation.rubricChanged, expected === "baseline");
       assert.equal(snapshot.recommendationMethod, expected);
       assert.equal(snapshot.next.id, receipt.assessments[expected === "clef" ? 0 : 1].id);
       assert.ok(snapshot.candidates.every(({ current, assessment }) => assessment && current === (expected === "clef")));
+      focusHistory = [
+        { revision: 2, selected: "[]", note: "The source screenshot is available.", saved_at: now, media: "[]", reaction: null },
+        { revision: 1, selected: "[]", note: "I don't agree with this focus.", saved_at: now, media: "[]", reaction: null },
+      ];
+      const held = await read();
+      assert.equal(held.recommendationMethod, expected);
+      assert.equal(held.owner.status, "rejected");
+      assert.equal(held.next, null);
+      focusHistory = [];
     } finally {
       hook.deregister();
     }
