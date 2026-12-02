@@ -133,7 +133,11 @@ const schema = {
 
     <section id="proof" class="proof" aria-labelledby="proof-title">
       <h2 id="proof-title">Two prints that came back.</h2>
-      <p>These studies came from real Oyster MCP calls to Prints using Cloudflare Workers AI. Open a prompt, then check that the public WebP matches the file recorded in its receipt.</p>
+      <p>These studies came from real Oyster MCP calls to Prints using Cloudflare Workers AI. Check the public WebPs against their receipts, or open either print’s prompt and checksum.</p>
+      <div class="actions proof-actions">
+        <button class="secondary" type="button" data-verify-both-prints hidden>Check both published files</button>
+        <p class="file-proof-status" data-both-prints-status role="status"></p>
+      </div>
       <div class="generated-examples">
         {proof.images.map((entry, index) => (
           <figure data-published-print>
@@ -189,35 +193,79 @@ const schema = {
 </Base>
 
 <script>
-  for (const print of document.querySelectorAll<HTMLElement>('[data-published-print]')) {
+  type CheckResult = 'match' | 'mismatch' | 'unavailable';
+  const proofSection = document.querySelector('#proof');
+  const bothButton = proofSection?.querySelector<HTMLButtonElement>('[data-verify-both-prints]');
+  const bothStatus = proofSection?.querySelector('[data-both-prints-status]');
+  const supported = Boolean(globalThis.crypto?.subtle && globalThis.AbortSignal?.timeout);
+  const checks: { button: HTMLButtonElement; check: () => Promise<CheckResult> }[] = [];
+  let checkingBoth = false;
+
+  for (const print of proofSection?.querySelectorAll<HTMLElement>('[data-published-print]') ?? []) {
     const button = print.querySelector<HTMLButtonElement>('[data-verify-print]');
     const expected = print.querySelector('[data-expected-sha256]')?.textContent?.trim();
     const status = print.querySelector('[data-print-check-status]');
     const path = button?.dataset.printUrl;
-    if (!button || !expected || !status || !path || !crypto.subtle) continue;
+    if (!button || !expected || !status || !path || !supported) continue;
 
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      if (button.getAttribute('aria-disabled') === 'true') return;
+    let pending: Promise<CheckResult> | undefined;
+    const check = () => {
+      if (pending) return pending;
       button.setAttribute('aria-disabled', 'true');
       status.textContent = 'Checking the public WebP…';
+      pending = (async (): Promise<CheckResult> => {
+        try {
+          const response = await fetch(path, {
+            cache: 'no-cache',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (!response.ok) throw new Error(`File request returned ${response.status}`);
+          const bytes = await response.arrayBuffer();
+          const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+          const actual = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+          status.textContent = actual === expected
+            ? `Matches the published receipt · ${new Intl.NumberFormat().format(bytes.byteLength)} bytes checked.`
+            : 'The file does not match the published receipt.';
+          return actual === expected ? 'match' : 'mismatch';
+        } catch {
+          status.textContent = 'Couldn’t check the file. Try again.';
+          return 'unavailable';
+        }
+      })().finally(() => {
+        pending = undefined;
+        if (!checkingBoth) button.removeAttribute('aria-disabled');
+      });
+      return pending;
+    };
+    checks.push({ button, check });
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (checkingBoth || pending) return;
+      if (bothStatus) bothStatus.textContent = '';
+      void check();
+    });
+  }
+
+  if (bothButton && bothStatus && checks.length === 2) {
+    bothButton.hidden = false;
+    bothButton.addEventListener('click', async () => {
+      if (checkingBoth) return;
+      checkingBoth = true;
+      bothButton.setAttribute('aria-disabled', 'true');
+      bothStatus.textContent = 'Checking both published WebPs…';
       try {
-        const response = await fetch(path, {
-          cache: 'no-cache',
-          credentials: 'omit',
-          signal: AbortSignal.timeout(10_000),
-        });
-        if (!response.ok) throw new Error(`File request returned ${response.status}`);
-        const bytes = await response.arrayBuffer();
-        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-        const actual = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-        status.textContent = actual === expected
-          ? `Matches the published receipt · ${new Intl.NumberFormat().format(bytes.byteLength)} bytes checked.`
-          : 'The file does not match the published receipt.';
-      } catch {
-        status.textContent = 'Couldn’t check the file. Try again.';
+        const results = await Promise.all(checks.map(({ check }) => check()));
+        const matched = results.filter(result => result === 'match').length;
+        const mismatched = results.filter(result => result === 'mismatch').length;
+        const unavailable = results.length - matched - mismatched;
+        bothStatus.textContent = matched === 2
+          ? 'Both published WebPs match their receipts.'
+          : `${matched} matched, ${mismatched} differed, and ${unavailable} could not be checked.`;
       } finally {
-        button.removeAttribute('aria-disabled');
+        checkingBoth = false;
+        bothButton.removeAttribute('aria-disabled');
+        for (const { button } of checks) button.removeAttribute('aria-disabled');
       }
     });
   }
@@ -271,6 +319,7 @@ const schema = {
   .file-proof code { overflow-wrap: anywhere; }
   .file-proof button { min-height: 44px; }
   .file-proof-status { margin: 0; font-size: .85rem; }
+  .proof-actions .file-proof-status { margin: 0; }
   .trial { margin: 14px 0; }
   .trial-image { display: block; }
   .trial img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
