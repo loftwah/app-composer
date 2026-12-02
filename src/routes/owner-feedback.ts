@@ -98,7 +98,7 @@ const route: APIRoute = async ({ locals, request, url }) => {
         if (kind === "weekly-releases") return json({ history: await readComposerReceiptHistory() });
         const [review, incidents] = await Promise.allSettled([
           listInboxReview(db, owner.id, "review"),
-          listInboxReview(db, owner.id, "incidents"),
+          listInboxReview(db, owner.id, "incident-follow-up"),
         ]);
         return json({
           review: review.status === "fulfilled" ? review.value : null,

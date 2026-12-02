@@ -170,7 +170,7 @@ test("weekly Inbox review carries old open work, reports its cap and excludes ot
   sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE thread_id=?")
     .run("2026-11-01T00:00:00Z", first.id);
   const other = await save({ ...input, requestId: crypto.randomUUID() }, "other-owner");
-  for (let count = 0; count < 25; count++) {
+  for (let count = 0; count < 26; count++) {
     await save({ ...input, requestId: crypto.randomUUID() });
   }
   const review = await listInboxReview(db, "admin", "review");
@@ -179,10 +179,10 @@ test("weekly Inbox review carries old open work, reports its cap and excludes ot
   assert.equal(review.items[0].updatedAt, "2026-11-01T00:00:00Z");
   assert.equal(review.items[0].needsReview, 1);
   assert.equal(Object.hasOwn(review.items[0], "note"), false);
-  const incidents = await listInboxReview(db, "admin", "incidents");
+  const incidents = await listInboxReview(db, "admin", "incident-follow-up");
   assert.equal(incidents.items.length, 25);
   assert.equal(incidents.hasMore, true);
-  assert.ok(incidents.items.every(({ id }) => id !== other.id));
+  assert.ok(incidents.items.every(({ id }) => id !== other.id && id !== first.id));
   assert.equal((await readThread(db, "admin", first.id)).events.length, attempt.events.length);
 });
 

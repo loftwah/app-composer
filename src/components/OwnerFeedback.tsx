@@ -378,7 +378,7 @@ function WeeklyReviewContent() {
     <p>Open work carries forward regardless of age.</p>
     {lists ? <>
       <WeeklyReviewThreads list={lists.review} title="Needs your review" empty="No threads are waiting for your review." />
-      <WeeklyReviewThreads list={lists.incidents} title="Open incidents" empty="No incidents are open." />
+      <WeeklyReviewThreads list={lists.incidents} title="Incidents for the agent" empty="No incidents are waiting for an agent." />
     </> : <p role="status">Reading Inbox…</p>}
     <h3>Recent release receipts</h3>
     {history === undefined ? <p role="status">Reading GitHub receipts…</p> :

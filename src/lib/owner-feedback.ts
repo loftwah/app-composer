@@ -63,7 +63,7 @@ export async function readThread(
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
 
-type FeedbackView = "research" | "feedback" | "incidents" | "review" | "";
+type FeedbackView = "research" | "feedback" | "incidents" | "incident-follow-up" | "review" | "";
 const inboxThreadLimit = 25;
 
 // Match feedbackThread's state before the result limit. A reply clears a
@@ -84,6 +84,12 @@ const needsOwnerReview = `(
     AND review.kind IN ('attempt','agent-question','keep','return','partial','satisfied','reopen')
   ORDER BY review.revision DESC LIMIT 1
 )`;
+const openIncident = `json_extract(first.context, '$.incident')=1 AND (
+  SELECT incident.kind FROM composer_owner_feedback incident
+  WHERE incident.owner_id=first.owner_id AND incident.thread_id=first.thread_id
+    AND incident.revision>1 AND incident.kind IN ('satisfied','reopen')
+  ORDER BY incident.revision DESC LIMIT 1
+) IS NOT 'satisfied'`;
 
 async function findInboxRows(
   db: D1Database, owner: string, key: string, query: string, view: FeedbackView, limit: number,
@@ -105,12 +111,8 @@ async function findInboxRows(
       AND CASE ?
         WHEN 'research' THEN first.kind='research'
         WHEN 'feedback' THEN first.kind<>'research'
-        WHEN 'incidents' THEN json_extract(first.context, '$.incident')=1 AND (
-          SELECT incident.kind FROM composer_owner_feedback incident
-          WHERE incident.owner_id=first.owner_id AND incident.thread_id=first.thread_id
-            AND incident.revision>1 AND incident.kind IN ('satisfied','reopen')
-          ORDER BY incident.revision DESC LIMIT 1
-        ) IS NOT 'satisfied'
+        WHEN 'incidents' THEN ${openIncident}
+        WHEN 'incident-follow-up' THEN ${openIncident} AND NOT COALESCE(needsReview,0)
         WHEN 'review' THEN needsReview
         ELSE 1
       END
@@ -130,7 +132,7 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
   return threads.flatMap((thread) => thread ? [thread] : []);
 }
 
-export async function listInboxReview(db: D1Database, owner: string, view: "review" | "incidents"): Promise<InboxReviewList> {
+export async function listInboxReview(db: D1Database, owner: string, view: "review" | "incident-follow-up"): Promise<InboxReviewList> {
   const rows = await findInboxRows(db, owner, "", "", view, inboxThreadLimit + 1);
   return { items: rows.slice(0, inboxThreadLimit), hasMore: rows.length > inboxThreadLimit };
 }
