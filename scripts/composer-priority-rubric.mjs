@@ -289,41 +289,20 @@ export function verifyRecordedUsage({ runs, usage }) {
   return measured;
 }
 
-export function makeReceipt(previous, candidates, experiment, runs, date) {
+function evidenceForRuns(candidates, runs, baselineMethod) {
   const [original, reverse] = runs;
   const baseline = [...candidates]
     .sort((a, b) => a.tier - b.tier || a.number - b.number)
     .map(({ id }) => id);
-  const {
-    approvalRevision,
-    atUri,
-    cid,
-    decisionSourceUrl,
-    experimentSourceUrl,
-    sourceUrl,
-    title,
-    unknownOutcomes,
-  } = previous.experiment;
   return {
-    schema: previous.schema,
-    model,
-    rubricVersion,
-    evaluatedAt: date,
-    rubric: previous.rubric,
-    usage: {
-      ...summarizeUsage(runs),
-      freeDailyAllocationNeurons: 10_000,
-    },
+    usage: { ...summarizeUsage(runs), freeDailyAllocationNeurons: 10_000 },
     comparison: {
-      baselineMethod:
-        "Explicit open-issue priority prefix, then issue number ascending. Untiered work follows P1. The experiment follows the open issues.",
+      baselineMethod,
       baseline,
       clef: original.rank,
       reorderedClef: reverse.rank,
       ...rankingAgreement(baseline, original.rank, reverse.rank),
       ownerHeldOutCount: 0,
-      ownerJudgement: previous.comparison.ownerJudgement,
-      ownerJudgementSourceUrl: previous.comparison.ownerJudgementSourceUrl,
     },
     runs,
     assessments: original.assessments.map((assessment, index) => {
@@ -341,6 +320,51 @@ export function makeReceipt(previous, candidates, experiment, runs, date) {
         limitation,
       };
     }),
+  };
+}
+
+const issueBaseline = "Explicit open-issue priority prefix, then issue number ascending. Untiered work follows P1.";
+
+export function makePublicIssueReceipt(candidates, runs, date) {
+  return {
+    schema: "composer-public-clef-issue-trial-v1",
+    model,
+    rubricVersion,
+    evaluatedAt: date,
+    ...evidenceForRuns(candidates, runs, issueBaseline),
+    billedUsd: null,
+    ownerRatedAccuracy: null,
+    constraints: [
+      "Eight pinned public App Composer issues. The mixed cohort and scoped experiment have a separate receipt.",
+      "The two orders use the same rubric and public candidate fields. No owner-ranked holdout was run.",
+    ],
+  };
+}
+
+export function makeReceipt(previous, candidates, experiment, runs, date) {
+  const evidence = evidenceForRuns(candidates, runs, issueBaseline + " The experiment follows the open issues.");
+  const {
+    approvalRevision,
+    atUri,
+    cid,
+    decisionSourceUrl,
+    experimentSourceUrl,
+    sourceUrl,
+    title,
+    unknownOutcomes,
+  } = previous.experiment;
+  return {
+    schema: previous.schema,
+    model,
+    rubricVersion,
+    evaluatedAt: date,
+    rubric: previous.rubric,
+    ...evidence,
+    comparison: {
+      ...evidence.comparison,
+      ownerJudgement: previous.comparison.ownerJudgement,
+      ownerJudgementSourceUrl: previous.comparison.ownerJudgementSourceUrl,
+    },
     constraints: [
       "Eight open App Composer issues and one existing Bluesky experiment only.",
       "The model receives bounded public issue excerpts and experiment evidence availability. Private observation timestamps, counters, workspace IDs and owner responses stay in Composer.",

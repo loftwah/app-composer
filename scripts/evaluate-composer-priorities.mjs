@@ -18,6 +18,7 @@ import {
   experimentId,
   issueNumbers,
   makePayload,
+  makePublicIssueReceipt,
   makeReceipt,
   model,
   neuronsPerMillion,
@@ -50,6 +51,7 @@ const help = `Composer priorities evaluation
   pnpm priorities:refresh --dry-run --check-publication
   pnpm priorities:refresh --dry-run --check-experiment
   pnpm priorities:refresh --run-free
+  pnpm priorities:refresh --run-public-free
 
 --describe                        Print the evaluation boundaries without network or credentials.
 --verify-receipt                  Verify stored rankings, usage and timing offline.
@@ -58,6 +60,8 @@ const help = `Composer priorities evaluation
 --dry-run --check-experiment      Also check the exact existing Bluesky experiment via owner MCP.
 --run-free                        Refresh stale evidence with two bounded Clef-flash calls only
                                   after checking free entitlement. Replace the receipt atomically.
+--run-public-free                 Run two bounded Clef-flash calls on the eight public issues.
+                                  Print a separate receipt without opening scoped observations.
 
 Scoped experiment reads use COMPOSER_DECISIONS_MCP_TOKEN and an existing supported
 Cloudflare Access client credential. See docs/agent-connect.md for the setup.
@@ -79,6 +83,8 @@ function parseArgs(args) {
       return { ...emptyOptions, experiment: true };
     case "--run-free":
       return { ...emptyOptions, experiment: true, run: true };
+    case "--run-public-free":
+      return { ...emptyOptions, publicRun: true };
     default:
       throw Error("Unknown flags. Run pnpm priorities:refresh --describe.");
   }
@@ -564,6 +570,13 @@ export async function refresh(
 ) {
   const options = parseArgs(args);
   if (options.describe) return help;
+  if (options.publicRun) {
+    const issues = await Promise.all(issueNumbers.map(number => readIssue(fetcher, number)));
+    if (issues.some(issue => issue.state !== "open"))
+      throw Error("The fixed public cohort includes a closed issue. No inference ran.");
+    const runs = await withReceiptLock(path, () => evaluate(fetcher, env, issues, clock));
+    return makePublicIssueReceipt(issues, runs, clock());
+  }
   const original = await readFile(path, "utf8");
   const previous = JSON.parse(original);
   pinMatches(previous);
