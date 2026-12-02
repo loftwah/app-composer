@@ -1,6 +1,6 @@
 import {validateReadinessReport,inspectReadinessReport,progressChecks,progressOperationLabels,progressStep,progressHelp,progressWorkspace,type ReadinessReport} from '../../lib/get-ready/report.mjs';
 import {savedReportKey,savedReadyReport,announceReadyReport} from './ready-session';
-import {handoffAgent, handoffAgentFromParams, handoffAgentParam} from './ready-handoff';
+import {handoffAgent, handoffAgentFromParams, handoffAgentParam, readyTaskHref, readyTasks} from './ready-handoff';
 const container=document.querySelector<HTMLElement>('[data-ready-progress]')!;
 const fileInput=container.querySelector<HTMLInputElement>('[data-progress-file]')!;
 const paste=container.querySelector<HTMLDetailsElement>('[data-progress-paste]')!;
@@ -8,13 +8,17 @@ const pasted=paste.querySelector<HTMLTextAreaElement>('textarea')!;
 const maxReportBytes=16_384;
 const message=container.querySelector<HTMLElement>('[data-progress-message]')!;
 const remember=container.querySelector<HTMLInputElement>('[data-remember-progress]')!;
+const recheck=container.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]')!;
 let report:ReadinessReport|null=null,generation=0,timer:ReturnType<typeof setTimeout>|undefined;
 const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',agent:'Coding-agent session'};
 const node=(tag:string,text:string,className='')=>{const element=document.createElement(tag);element.textContent=text;element.className=className;return element;};
+function selectedAgent(){
+ const picker=document.querySelector<HTMLSelectElement>('[data-ready-agent]');
+ return picker?handoffAgent(picker.value):handoffAgentFromParams(new URL(location.href).searchParams);
+}
 function helpLink(step:Pick<ReadinessReport['checks'][number],'id'|'state'|'recovery'>,current=false){
  const help=progressHelp(step,current);if(!help)return null;
- const picker=document.querySelector<HTMLSelectElement>('[data-ready-agent]');
- const selected=picker?handoffAgent(picker.value):handoffAgentFromParams(new URL(location.href).searchParams);
+ const selected=selectedAgent();
  const target=new URL(help.href, location.origin);
  if(selected!=='any')target.searchParams.set(handoffAgentParam, selected);
  target.searchParams.set('view','report');
@@ -39,7 +43,11 @@ function refresh(){
  const workspace=container.querySelector<HTMLElement>('[data-progress-workspace]')!;workspace.hidden=!report;workspace.textContent=report?progressWorkspace(report):'';
  if(!report){container.querySelector('[data-ready-summary]')!.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';container.querySelector('[data-ready-init]')!.textContent='Explore app settings';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const {inspection}=inspectReadinessReport(report);
- const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>['human-authentication','human-permission'].includes(step.recovery??''));
+ const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>step.state!=='prepared'&&['human-authentication','human-permission'].includes(step.recovery??''));
+ const followup=human?.recovery==='human-authentication'?'resume':'check';
+ recheck.dataset.readyRecheckTask=followup;
+ recheck.href=readyTaskHref(followup,selectedAgent());
+ recheck.textContent=followup==='resume'?readyTasks.resume.label:'Check again with your agent';
  const stale=report.checks.some(check=>check.state==='verified'&&!inspection.capabilities[check.id]);
  container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':human?'Your action is needed':stale?'Recheck your environment':'Your agent has work to finish';
  container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':human?progressStep(human,false):stale?'The saved checks have expired or changed. Choose Check what is ready and let your agent return a fresh report.':'Give the report back to your agent so it can repair missing pieces and finish any pending setup. No extra sign-in is assumed.';
