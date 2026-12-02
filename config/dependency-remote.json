@@ -3,7 +3,7 @@
   "contract": 1,
   "mode": "remote",
   "reviewed": "2026-11-13",
-  "checkedAt": "2026-12-02T09:38:41.762Z",
+  "checkedAt": "2026-12-02T09:49:05.392Z",
   "registry": "https://registry.npmjs.org",
   "runtime": [
     {
@@ -22,7 +22,7 @@
       "remote": {
         "state": "available",
         "latest": "26.14.0",
-        "checkedAt": "2026-12-02T09:38:43.546Z",
+        "checkedAt": "2026-12-02T09:49:07.801Z",
         "security": false,
         "classification": "feature-opportunity",
         "reason": "The official target 26.14.0 is a newer minor; review it before changing the default."
@@ -43,7 +43,7 @@
       "remote": {
         "state": "available",
         "latest": "12.25.1",
-        "checkedAt": "2026-12-02T09:38:43.547Z",
+        "checkedAt": "2026-12-02T09:49:07.803Z",
         "classification": "unknown",
         "reason": "12.19.0 is behind the npm latest tag 12.25.1."
       }
@@ -53,37 +53,37 @@
     {
       "name": "@astrojs/cloudflare",
       "kind": "dependencies",
-      "declared": "14.4.7",
-      "locked": "14.4.7",
-      "current": "14.4.7",
+      "declared": "14.4.10",
+      "locked": "14.4.10",
+      "current": "14.4.10",
       "supported": "^14.4.7",
-      "reviewed": "14.4.7",
+      "reviewed": "14.4.10",
       "note": null,
       "status": "ok",
-      "latestTested": "14.4.7",
+      "latestTested": "14.4.10",
       "remote": {
         "state": "available",
         "latest": "14.4.10",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "compatible-patch",
-        "reason": "Registry latest 14.4.10 is a patch release inside the reviewed range ^14.4.7.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
     {
       "name": "@astrojs/react",
       "kind": "dependencies",
-      "declared": "7.1.8",
-      "locked": "7.1.8",
-      "current": "7.1.8",
+      "declared": "7.1.9",
+      "locked": "7.1.9",
+      "current": "7.1.9",
       "supported": "^7.1.8",
-      "reviewed": "7.1.8",
+      "reviewed": "7.1.9",
       "note": "Astro integration for React; must track the installed Astro major.",
       "status": "ok",
-      "latestTested": "7.1.8",
+      "latestTested": "7.1.9",
       "remote": {
         "state": "available",
         "latest": "7.1.9",
@@ -92,9 +92,9 @@
         "engines": {
           "node": ">=22.23.4"
         },
-        "classification": "compatible-patch",
-        "reason": "Registry latest 7.1.9 is a patch release inside the reviewed range ^7.1.8.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -124,23 +124,23 @@
     {
       "name": "@lucide/astro",
       "kind": "dependencies",
-      "declared": "1.72.0",
-      "locked": "1.72.0",
-      "current": "1.72.0",
+      "declared": "1.86.0",
+      "locked": "1.86.0",
+      "current": "1.86.0",
       "supported": "^1.72.0",
-      "reviewed": "1.72.0",
+      "reviewed": "1.86.0",
       "note": null,
       "status": "ok",
-      "latestTested": "1.72.0",
+      "latestTested": "1.86.0",
       "remote": {
         "state": "available",
         "latest": "1.86.0",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "feature-opportunity",
-        "reason": "Registry latest 1.86.0 adds a minor release inside the reviewed range ^1.72.0.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -197,14 +197,14 @@
     {
       "name": "astro",
       "kind": "dependencies",
-      "declared": "7.4.11",
-      "locked": "7.4.11",
-      "current": "7.4.11",
+      "declared": "7.4.14",
+      "locked": "7.4.14",
+      "current": "7.4.14",
       "supported": "^7.4.11",
-      "reviewed": "7.4.11",
+      "reviewed": "7.4.14",
       "note": "Astro 7.4 declares node >=22.23.4, which sets the runtime floor.",
       "status": "ok",
-      "latestTested": "7.4.11",
+      "latestTested": "7.4.14",
       "remote": {
         "state": "available",
         "latest": "7.4.14",
@@ -215,9 +215,9 @@
           "node": ">=22.23.4",
           "pnpm": ">=7.1.0"
         },
-        "classification": "compatible-patch",
-        "reason": "Registry latest 7.4.14 is a patch release inside the reviewed range ^7.4.11.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -249,23 +249,23 @@
     {
       "name": "jose",
       "kind": "dependencies",
-      "declared": "6.2.17",
-      "locked": "6.2.17",
-      "current": "6.2.17",
+      "declared": "6.2.19",
+      "locked": "6.2.19",
+      "current": "6.2.19",
       "supported": "^6.2.17",
-      "reviewed": "6.2.17",
+      "reviewed": "6.2.19",
       "note": null,
       "status": "ok",
-      "latestTested": "6.2.17",
+      "latestTested": "6.2.19",
       "remote": {
         "state": "available",
         "latest": "6.2.19",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "compatible-patch",
-        "reason": "Registry latest 6.2.19 is a patch release inside the reviewed range ^6.2.17.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -462,23 +462,23 @@
     {
       "name": "@types/react",
       "kind": "devDependencies",
-      "declared": "19.3.0",
-      "locked": "19.3.0",
-      "current": "19.3.0",
+      "declared": "19.3.3",
+      "locked": "19.3.3",
+      "current": "19.3.3",
       "supported": "^19.3.0",
-      "reviewed": "19.3.0",
+      "reviewed": "19.3.3",
       "note": null,
       "status": "ok",
-      "latestTested": "19.3.0",
+      "latestTested": "19.3.3",
       "remote": {
         "state": "available",
         "latest": "19.3.3",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "compatible-patch",
-        "reason": "Registry latest 19.3.3 is a patch release inside the reviewed range ^19.3.0.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -678,7 +678,7 @@
   "upstream": {
     "node": {
       "state": "available",
-      "checkedAt": "2026-12-02T09:38:43.546Z",
+      "checkedAt": "2026-12-02T09:49:07.801Z",
       "source": "https://nodejs.org/dist/index.json",
       "latest": {
         "version": "26.14.0",
@@ -715,7 +715,7 @@
     },
     "pnpm": {
       "state": "available",
-      "checkedAt": "2026-12-02T09:38:43.547Z",
+      "checkedAt": "2026-12-02T09:49:07.803Z",
       "latest": "12.25.1",
       "next": "12.26.0",
       "selected": "12.19.0",
@@ -732,9 +732,9 @@
     "unknown": 0,
     "unresolved": 0,
     "unobserved": 0,
-    "current": 16,
-    "compatiblePatch": 5,
-    "featureOpportunity": 4,
+    "current": 22,
+    "compatiblePatch": 0,
+    "featureOpportunity": 3,
     "breakingMajor": 1,
     "securityUrgent": 0,
     "unsupported": 0,
