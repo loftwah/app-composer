@@ -1,8 +1,7 @@
 // Shared contract for the owner Share connections page.
 // Pure data only: no database, network or credential code. The native page
 // validates exactly the status the owner route returns, and the route validates
-// the same states it reports. A connection state describes configuration; it is
-// never proof that a post was authorised or sent.
+// the same states it reports. A connection check does not authorise a post.
 import { z } from "zod";
 import {
   BLUESKY_HANDLE_MAX,
@@ -11,6 +10,8 @@ import {
 
 export const SHARE_CONNECTION_STATES = [
   "connected",
+  "verified",
+  "credentials_rejected",
   "not_configured",
   "invalid_handle",
   "unavailable",
