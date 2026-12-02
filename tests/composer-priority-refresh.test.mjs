@@ -254,6 +254,10 @@ test("ranking verification replays the historical comparisons without sources or
     reorderedPairwiseAgreement: { matched: 26, compared: 36 },
     reorderedTop3Agreement: 1,
   });
+  assert.deepEqual(report.reversedAgainstBaseline, {
+    pairwiseAgreement: { matched: 23, compared: 36 },
+    top3Agreement: 1,
+  });
 });
 
 test("refresh refuses invalid rubric versions or inconsistent rankings before calling a source", async (t) => {

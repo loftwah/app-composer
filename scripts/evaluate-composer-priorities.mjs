@@ -9,6 +9,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { nextBlueskyObservationWindow } from "../src/lib/bluesky-observation-contract.ts";
+import { comparePriorityOrders } from "../src/lib/composer-priority-agreement.mjs";
 import { readJsonRpcReply } from "../src/lib/media-capability.mjs";
 import {
   contextLimit,
@@ -572,6 +573,10 @@ export async function refresh(
       rubricVersion: previous.rubricVersion,
       candidates: previous.assessments.length,
       comparison,
+      reversedAgainstBaseline: comparePriorityOrders(
+        previous.comparison.baseline,
+        previous.comparison.reorderedClef,
+      ),
     };
   const tasks = issueNumbers.map((number) => readIssue(fetcher, number));
   const [issues, [experimentRead]] = await Promise.all([
