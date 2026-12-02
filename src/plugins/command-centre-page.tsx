@@ -23,9 +23,11 @@ import {
   composerIssueReviewUrl,
   composerPrioritiesUrl,
   composerProjectRepository,
+  mediaStudioProjectRepository,
   priorityCandidates,
   priorityDecisionId,
   priorityReceiptTiming,
+  projectUnderstandingAvailable,
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
@@ -430,7 +432,7 @@ function BranchDifference({ difference, repoUrl }: {
   );
 }
 
-function ReceiptIssues({ issues }: { issues: number[] }) {
+function ReceiptIssues({ issues, repository = composerProjectRepository }: { issues: number[]; repository?: string }) {
   if (!issues.length) return null;
   return (
     <p className="cc-meta">
@@ -438,7 +440,7 @@ function ReceiptIssues({ issues }: { issues: number[] }) {
       {issues.map((number, index) => (
         <span key={number}>
           {index > 0 && ", "}
-          <a href={`https://github.com/${composerProjectRepository}/issues/${number}`}>#{number}</a>
+          <a href={`https://github.com/${repository}/issues/${number}`}>#{number}</a>
         </span>
       ))}
     </p>
@@ -453,6 +455,7 @@ function DeployedChange({
   identity: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>;
 }) {
   const repoUrl = `https://github.com/${repository}`;
+  const releaseRecord = projectUnderstandingAvailable(repository) ? `${repoUrl}/issues/11` : null;
   const receipt = identity.receipt;
   const branchRevision = identity.matchesDefaultBranch === false
     ? identity.defaultBranchCommit
@@ -474,14 +477,14 @@ function DeployedChange({
             <a href={`${repoUrl}/compare/${identity.revision}..${branchRevision}`}>Compare deployed source with the default branch</a>
           </>
         )}
-        {repository === composerProjectRepository && (
-          <a href={receipt?.url ?? "https://github.com/loftwah/app-composer/issues/11"}>
-            {receipt ? "Read this release receipt" : "Read the release receipts"}
+        {releaseRecord && (
+          <a href={receipt?.url ?? releaseRecord}>
+            {receipt ? "Read this release receipt" : repository === mediaStudioProjectRepository ? "Read Studio’s MCP release notes" : "Read the release receipts"}
           </a>
         )}
       </div>
-      {receipt && <ReceiptIssues issues={receipt.issues} />}
-      {repository === composerProjectRepository && (
+      {receipt && <ReceiptIssues issues={receipt.issues} repository={repository} />}
+      {releaseRecord && (
         <p className="cc-hint">
           {receipt?.stage === "verified"
             ? receipt.verificationScope ?? "The receipt records a live behaviour check. Open it for the verification scope."
@@ -1758,30 +1761,12 @@ function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receip
   );
 }
 
-function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
-  const live = repo.liveIdentity;
+function ComposerUnderstandingNotes({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
   return (
-    <section className="cc-section cc-understanding" aria-labelledby="cc-understanding-title">
-      <h3 id="cc-understanding-title">Project understanding</h3>
-      <p>Composer helps people build and run the software they want with their own agents, creative tools and infrastructure. Useful work on Cloudflare Workers AI is the commercial priority.</p>
-      <a href="https://github.com/loftwah/app-composer/blob/main/PRODUCT.md#product-purpose">Read the product direction</a>
+    <>
+      <ProjectFocusDecision history={history} />
 
-      <h4>What is live</h4>
-      {live.state === "ok" ? (
-        <>
-          <p>
-            Production reports <a href={live.url}><code>{live.revision.slice(0, 12)}</code></a>.
-            {live.matchesDefaultBranch === true && " It matches the default branch."}
-            {live.matchesDefaultBranch === false && " The default branch is at a different revision."}
-            {live.matchesDefaultBranch === null && " The default branch could not be compared."}
-          </p>
-          <DeployedChange repository={repo.repository} identity={live} />
-        </>
-      ) : <p>{live.reason}</p>}
-
-      <ProjectFocusDecision history={repo.receiptHistory} />
-
-      <RecentReleaseReceipts history={repo.receiptHistory} />
+      <RecentReleaseReceipts history={history} />
 
       <h4>Selected earlier changes</h4>
       <ol className="cc-understanding-history">
@@ -1804,7 +1789,40 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
         <li><a href="https://github.com/loftwah/app-composer/issues/1562">Is the admin pleasant to use?</a> The owner’s usability incident remains open. The live issue review establishes that one task works.</li>
         <li><a href={`${composerPrioritiesUrl}#priorities-evidence`}>Did social discovery lead to sustained use?</a> The Bluesky film has a publication receipt and observation windows. Attributable arrivals, listens and returning creators are unknown.</li>
       </ul>
+    </>
+  );
+}
 
+function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
+  const live = repo.liveIdentity;
+  const studio = repo.repository === mediaStudioProjectRepository;
+  return (
+    <section className="cc-section cc-understanding" aria-labelledby="cc-understanding-title">
+      <h3 id="cc-understanding-title">Project understanding</h3>
+      {studio
+        ? <p>Media Studio helps creators organise source media, make images and films, and approve publication. Its media and project grants belong to the independent Studio.</p>
+        : <p>Composer helps people build and run the software they want with their own agents, creative tools and infrastructure. Useful work on Cloudflare Workers AI is the commercial priority.</p>}
+      <a href={`${repo.url}/blob/main/PRODUCT.md#product-purpose`}>Read the product direction</a>
+
+      <h4>What is live</h4>
+      {live.state === "ok" ? (
+        <>
+          <p>
+            Production reports <a href={live.url}><code>{live.revision.slice(0, 12)}</code></a>.
+            {live.matchesDefaultBranch === true && " It matches the default branch."}
+            {live.matchesDefaultBranch === false && " The default branch is at a different revision."}
+            {live.matchesDefaultBranch === null && " The default branch could not be compared."}
+          </p>
+          <DeployedChange repository={repo.repository} identity={live} />
+        </>
+      ) : <p>{live.reason}</p>}
+
+      {studio ? (
+        <div className="cc-work-links">
+          <a href="https://media.loftwah.com/">Open Media Studio</a>
+          <a href={`${repo.url}/issues/11`}>Review Studio’s MCP scope and acceptance</a>
+        </div>
+      ) : <ComposerUnderstandingNotes history={repo.receiptHistory} />}
     </section>
   );
 }
@@ -1819,7 +1837,7 @@ export function CommandCentreBoard({
   onViewChange: (next: CommandCentreView) => void;
 }) {
   const repo = report.repo;
-  const hasUnderstanding = repo.repository === composerProjectRepository;
+  const hasUnderstanding = projectUnderstandingAvailable(repo.repository);
   const view = !hasUnderstanding && requestedView === "understanding" ? "pulse" : requestedView;
   const views = hasUnderstanding ? projectViews : operationalViews;
   const selected = report.repositories.find(
@@ -1833,7 +1851,7 @@ export function CommandCentreBoard({
           {report.repositories.map((entry) => (
             <li key={entry.repository}>
               <a
-                href={commandCentreUrl(entry.repository, view === "understanding" && entry.repository !== composerProjectRepository ? "pulse" : view)}
+                href={commandCentreUrl(entry.repository, view === "understanding" && !projectUnderstandingAvailable(entry.repository) ? "pulse" : view)}
                 aria-current={
                   entry.repository === report.selected ? "page" : undefined
                 }
@@ -1867,7 +1885,7 @@ export function CommandCentreBoard({
 
       <nav className="cc-work-links" aria-label="Project work">
         <a href={`${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`}>Review project issues</a>
-        {hasUnderstanding && view !== "understanding" && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
+        {repo.repository === composerProjectRepository && view !== "understanding" && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
         <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
       </nav>
       <TabList view={view} onChange={onViewChange} views={views} />

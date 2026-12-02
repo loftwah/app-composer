@@ -73,7 +73,7 @@ import {
   type GithubPull,
   type GithubRepository,
 } from "./command-centre-contract.ts";
-import { composerProjectRepository, priorityCandidates } from "./composer-priority-decision.ts";
+import { composerProjectRepository, mediaStudioProjectRepository, priorityCandidates, projectUnderstandingAvailable } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
 import { normalizePrioritySourceQuery, prioritySourceIssueNumber } from "./priority-source-query.ts";
 
@@ -106,7 +106,7 @@ export const commandCentreRepositories = [
     },
   },
   {
-    repository: "loftwah/composer-media-studio",
+    repository: mediaStudioProjectRepository,
     label: "Composer Media Studio",
     live: {
       url: "https://media.loftwah.com/build.json",
@@ -738,6 +738,7 @@ const releaseComment = z.looseObject({
   minimized: z.null().optional(),
 });
 const composerReceiptIndex = `https://github.com/${composerProjectRepository}/issues/11`;
+const studioReceiptIndex = `https://github.com/${mediaStudioProjectRepository}/issues/11`;
 const verificationScopePrefix = "- Verification scope · ";
 
 function releaseReceipts(rows: unknown, limit: number) {
@@ -773,6 +774,22 @@ function releaseReceipts(rows: unknown, limit: number) {
       ...(scope?.success && { verificationScope: scope.data }),
     }];
   }).sort((a, b) => b.id - a.id);
+}
+
+function studioDeploymentReceipt(rows: unknown, revision: string, pull: number) {
+  if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return;
+  const exact = rows.flatMap((row) => {
+    const parsed = releaseComment.safeParse(row);
+    if (!parsed.success) return [];
+    const [heading, ...lines] = parsed.data.body.trim().split(/\r?\n/, 5);
+    if (!/^## [^\r\n]{1,120} · deployed$/.test(heading)) return [];
+    const declaration = lines.find((line) => line.trim());
+    const prefix = `[#${pull}](https://github.com/${mediaStudioProjectRepository}/pull/${pull}) is on main at \`${revision}\`. Worker `;
+    if (!declaration?.startsWith(prefix) || !/^`[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}` serves the \[exact live source\]\(https:\/\/media\.loftwah\.com\/healthz\)\./.test(declaration.slice(prefix.length))) return [];
+    return [parsed.data.id];
+  });
+  const newest = Math.max(...exact);
+  if (newest > 0) return { url: `${studioReceiptIndex}#issuecomment-${newest}`, stage: "deployed" as const, issues: [11] };
 }
 
 async function readReceiptHistory(
@@ -1303,11 +1320,11 @@ async function readRepository(
   );
   if (liveIdentity.state === "ok" && metadata.ok) {
     const revision = liveIdentity.revision;
-    const since = liveIdentity.sourceCommittedAt;
+    const since = liveIdentity.sourceCommittedAt ?? (repository === mediaStudioProjectRepository ? liveIdentity.builtAt : null);
     const defaultRevision = liveIdentity.matchesDefaultBranch === false ? liveIdentity.defaultBranchCommit : null;
     const [associated, comments, branchDifference] = await Promise.all([
       read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
-      repository === composerProjectRepository && since
+      projectUnderstandingAvailable(repository) && since
         ? readPublicReceipt(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
         : null,
       defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
@@ -1328,17 +1345,19 @@ async function readRepository(
       if (direct.ok && String(direct.data.number) === defaultPullHint && introducedRevision(direct.data))
         pull = direct.data;
     }
-    const receipt = comments?.ok
+    const receipt = repository === composerProjectRepository && comments?.ok
       ? releaseReceipts(comments.data, releaseCommentLimit)?.find((entry) => entry.revision === revision)
       : undefined;
     liveIdentity = {
       ...liveIdentity,
-      receipt: receipt && {
+      receipt: receipt ? {
         url: receipt.url,
         stage: receipt.stage,
         issues: receipt.issues,
         ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
-      },
+      } : repository === mediaStudioProjectRepository && comments?.ok && pull
+        ? studioDeploymentReceipt(comments.data, revision, pull.number)
+        : undefined,
       branchDifference,
       mergedPullRequest: pull ? {
         number: pull.number,

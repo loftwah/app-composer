@@ -412,8 +412,8 @@ export const composerReceiptScope = z.string().min(1).max(420).refine(
   (text) => text.trim() === text && !/[<>\p{Cc}\p{Cf}]/u.test(text),
 );
 
-const composerReceipt = z.object({
-  url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
+const releaseReceipt = z.object({
+  url: z.string().regex(/^https:\/\/github\.com\/loftwah\/(?:app-composer|composer-media-studio)\/issues\/11#issuecomment-[1-9]\d*$/),
   stage: z.enum(["deployed", "verified"]),
   issues: z.array(z.number().int().positive().max(10_000_000)).max(4),
   verificationScope: composerReceiptScope.optional(),
@@ -422,7 +422,8 @@ const composerReceipt = z.object({
 const composerReceiptHistory = z.object({
   state: z.literal("ok"),
   reason: z.string().min(1).max(500).optional(),
-  items: z.array(composerReceipt.extend({
+  items: z.array(releaseReceipt.extend({
+    url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
     revision: sha,
     title: z.string().min(1).max(160),
     createdAt: instant,
@@ -442,7 +443,7 @@ const liveIdentitySection = z
     app: z.string().min(1).max(80).nullable(),
     builtAt: instant.nullable(),
     sourceCommittedAt: instant.optional(),
-    receipt: composerReceipt.strict().optional(),
+    receipt: releaseReceipt.strict().optional(),
     // The latest default-branch commit read for this repository, when it was
     // confirmed. Null means the comparison itself is unknown.
     defaultBranchCommit: sha.nullable(),

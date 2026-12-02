@@ -81,6 +81,11 @@ export const composerFocusDecisionUrl = `${adminDecisions}?id=${priorityDecision
 
 const commandCentrePath = "/_emdash/admin/plugins/composer-stacks/command-centre";
 export const composerProjectRepository = "loftwah/app-composer";
+export const mediaStudioProjectRepository = "loftwah/composer-media-studio";
+
+export function projectUnderstandingAvailable(repository: string) {
+  return repository === composerProjectRepository || repository === mediaStudioProjectRepository;
+}
 
 export type CommandCentreView = "understanding" | "pulse" | "plan" | "delivery";
 

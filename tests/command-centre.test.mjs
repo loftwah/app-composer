@@ -1134,6 +1134,22 @@ test("project switching keeps each repository's own read and cache", async (t) =
     };
     return json([composerPull, studioPull]);
   };
+  const studioNoteUrl = "https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445";
+  const studioNote = {
+    id: 7343295445,
+    author_association: "OWNER",
+    body: `## Media Studio MCP project picker · deployed\n\n[#728](https://github.com/loftwah/composer-media-studio/pull/728) is on main at \`${headSha("a")}\`. Worker \`4d1cf0b3-f099-48e0-9fca-12b029d75c51\` serves the [exact live source](https://media.loftwah.com/healthz). The guarded release took 31.0s.`,
+  };
+  let includeExactStudioNote = true;
+  responses[`/repos/${repository}/issues/11/comments`] = (url, init) => {
+    if (!url.pathname.includes("/composer-media-studio/")) return json([]);
+    assert.equal(init.headers.Authorization, undefined);
+    assert.equal(url.searchParams.get("since"), "2026-11-16T01:30:00Z");
+    const wrongRevision = { ...studioNote, id: studioNote.id + 1, body: studioNote.body.replace(headSha("a"), headSha("b")) };
+    const wrongPull = { ...studioNote, id: studioNote.id + 2, body: studioNote.body.replaceAll("728", "702") };
+    const wrongAuthor = { ...studioNote, id: studioNote.id + 3, author_association: "MEMBER" };
+    return json([wrongRevision, wrongPull, wrongAuthor, ...(includeExactStudioNote ? [studioNote] : [])]);
+  };
   const fixture = fixtureFetch(responses);
   const composer = await readCommandCentre({
     repository: "loftwah/app-composer",
@@ -1145,6 +1161,7 @@ test("project switching keeps each repository's own read and cache", async (t) =
 
   const studio = await readCommandCentre({
     repository: "loftwah/composer-media-studio",
+    token: "fixture-studio-integration-token",
     now: checkedNow,
     fetch: fixture.fetch,
   });
@@ -1152,10 +1169,17 @@ test("project switching keeps each repository's own read and cache", async (t) =
   assert.equal(studio.repo.repository, "loftwah/composer-media-studio");
   assert.equal(studio.cached, false);
   assert.equal(studio.repo.liveIdentity.mergedPullRequest?.number, 728);
+  assert.deepEqual(studio.repo.liveIdentity.receipt, { url: studioNoteUrl, stage: "deployed", issues: [11] });
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const studioDelivery = renderBoard(board, studio, "delivery");
   assert.match(studioDelivery, /https:\/\/github\.com\/loftwah\/composer-media-studio\/pull\/728/);
   assert.doesNotMatch(studioDelivery, /https:\/\/github\.com\/loftwah\/app-composer\/(?:pull\/1653|issues\/11)"/);
+  const studioUnderstanding = renderBoard(board, studio, "understanding");
+  assert.match(studioUnderstanding, /Media Studio helps creators organise source media/);
+  assert.match(studioUnderstanding, /A live behaviour check is unconfirmed here/);
+  assert.ok(studioUnderstanding.includes(`href="${studioNoteUrl}"`));
+  assert.doesNotMatch(studioUnderstanding, /Current focus decision|Open the focus decision/);
+  assert.ok(renderBoard(board, composer, "understanding").includes("repo=loftwah%2Fcomposer-media-studio&amp;view=understanding"));
   assert.ok(
     fixture.calls.some((call) =>
       call.startsWith("/repos/loftwah/composer-media-studio/"),
@@ -1192,6 +1216,12 @@ test("project switching keeps each repository's own read and cache", async (t) =
     !fixture.requests.some((entry) => entry.url.includes("liferaft") && entry.url.endsWith("/build.json")),
     "no identity source is invented for a repository without one",
   );
+
+  clearCommandCentreCache();
+  includeExactStudioNote = false;
+  const missingStudioNote = await readCommandCentre({ repository: "loftwah/composer-media-studio", now: checkedNow, fetch: fixture.fetch });
+  assert.equal(missingStudioNote.repo.liveIdentity.receipt, undefined);
+  assert.match(renderBoard(board, missingStudioNote, "understanding"), /Read Studio’s MCP release notes/);
 });
 
 test("a malformed pull-request payload keeps the count and refuses the detail", async () => {
