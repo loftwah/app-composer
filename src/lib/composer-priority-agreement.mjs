@@ -37,3 +37,22 @@ export function comparePublicIssueRepeats(original, repeat) {
     acrossOrders: [original, repeat].map(({ runs }) => comparePriorityOrders(runs[0].rank, runs[1].rank)),
   };
 }
+
+
+/** Count explicit issue links in the receipts for a saved ranking's top three. */
+export function summarizePriorityReceiptCoverage(order, receipts) {
+  const topThree = order.slice(0, 3);
+  const issues = topThree.map((id) => Number(id.replace(/^issue-/, "")));
+  const count = (pool) => ({
+    issuesWithReceipt: issues.filter((issue) => pool.some((receipt) => receipt.issues.includes(issue))).length,
+    issuesWithVerifiedReceipt: issues.filter((issue) =>
+      pool.some((receipt) => receipt.stage === "verified" && receipt.issues.includes(issue))).length,
+    receiptRevisions: [...new Set(pool.filter((receipt) =>
+      receipt.issues.some((issue) => issues.includes(issue))).map(({ revision }) => revision))],
+  });
+  return {
+    topThree,
+    allReceipts: count(receipts),
+    excludingBenchmarkWork: count(receipts.filter(({ benchmarkWork }) => !benchmarkWork)),
+  };
+}
