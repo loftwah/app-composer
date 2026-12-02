@@ -57,3 +57,8 @@ export function siteShareImageType(pathname) {
   if (/\.webp$/i.test(pathname)) return 'image/webp';
   return 'image/jpeg';
 }
+
+export function composerPageTitle(title) {
+  const name = title.replace(/\bApp Composer\b/g, "Composer");
+  return /\bComposer\b/.test(name) ? name : `${name} · Composer`;
+}

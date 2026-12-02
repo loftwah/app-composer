@@ -13,7 +13,7 @@ import {noindexFor} from "../lib/indexing.mjs";
 import {publicPageCanonical, publicPagePaths} from "../lib/public-pages.mjs";
 import {spinBrandFiles, spinDiscovery, spinOrigin} from "../lib/spin-site.mjs";
 import {printsIcon} from "../lib/prints-site.mjs";
-import {siteShareArtwork, siteShareImageType} from "../lib/site-share-artwork.mjs";
+import {composerPageTitle, siteShareArtwork, siteShareImageType} from "../lib/site-share-artwork.mjs";
 interface Props {
   title: string;
   description: string;
@@ -63,9 +63,9 @@ const composerNavigation = [
 ];
 const printsPagePath = Astro.url.pathname.replace(/^\/prints-desktop(?=\/|$)/, "");
 const siteName = spinProduct ? spinDiscovery.name : printsProduct ? "Prints Desktop" : "Composer";
-const productTitle = spinProduct || printsProduct ? title : title.replace(/\bApp Composer\b/g, "Composer");
-const hasSiteName = spinProduct || printsProduct ? productTitle.includes(siteName) : /\bComposer\b/.test(productTitle);
-const pageTitle = hasSiteName ? productTitle : `${productTitle} · ${siteName}`;
+const pageTitle = spinProduct || printsProduct
+  ? (title.includes(siteName) ? title : `${title} · ${siteName}`)
+  : composerPageTitle(title);
 const canonical = Astro.props.canonical
   ? new URL(Astro.props.canonical)
   : publicPageCanonical(Astro.url.pathname);
