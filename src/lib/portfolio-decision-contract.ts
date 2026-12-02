@@ -331,6 +331,7 @@ export type LinkedDecision = Pick<Decision, "id" | "question"> & {
 
 export type DecisionDetail = {
   decision: Decision;
+  artworkPreview?: { thumbnailUrl: string; alt: string; url: string };
   briefRevision: string;
   review: DecisionReview;
   interpretation: DecisionInterpretation | null;

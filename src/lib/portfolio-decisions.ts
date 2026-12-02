@@ -246,15 +246,19 @@ export async function getDecision(
   const art = decision.subject?.thumbnailUrl
     ? await publicShareArtwork(decision.subject.assetId)
     : null;
-  const visual =
+  const currentArtwork =
     art?.status === 200 &&
     decision.subject?.thumbnailUrl === art.artwork.thumbnailUrl &&
     (await artworkRevision(art.artwork)) === decision.subject.revision
+      ? art.artwork
+      : null;
+  const visual =
+    currentArtwork && decision.subject
       ? await socialReview(
           decision.subject.assetId,
           decision.subject.revision,
-          art.artwork.thumbnailUrl,
-          art.artwork,
+          currentArtwork.thumbnailUrl,
+          currentArtwork,
         )
       : undefined;
   const [history, previous, linked] = await Promise.all([
@@ -293,6 +297,13 @@ export async function getDecision(
           context: `${decision.context} Clef’s thumbnail review suggests ${visual.placement.toLowerCase()}. ${visual.fix}.`,
         }
       : decision,
+    ...(currentArtwork && {
+      artworkPreview: {
+        thumbnailUrl: currentArtwork.thumbnailUrl,
+        alt: currentArtwork.alt,
+        url: currentArtwork.previewUrl,
+      },
+    }),
     briefRevision: revision,
     interpretation,
     review,
