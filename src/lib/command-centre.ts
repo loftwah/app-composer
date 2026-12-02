@@ -745,13 +745,18 @@ function releaseReceipts(rows: unknown, limit: number) {
     const [heading, ...lines] = body.trim().split(/\r?\n/, 10);
     const stage = heading.trimEnd().match(/^### (PRODUCTION_VERIFIED(?=$| · )|MERGED_TO_MAIN · deployed(?=$|, | · ))/)?.[1];
     if (!stage) return [];
-    const revision = lines.find((line) => line.trim())
-      ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\(https:\/\/github\.com\/loftwah\/app-composer\/commit\/([a-f0-9]{40})\)/)?.[1];
-    if (!revision) return [];
+    const declaration = lines.find((line) => line.trim());
+    const claim = declaration?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\(https:\/\/github\.com\/loftwah\/app-composer\/commit\/([a-f0-9]{40})\)/);
+    if (!claim || !declaration) return [];
+    const [, revision] = claim;
+    const references = declaration.slice(claim[0].length).replace(/`[^`]*`/g, "");
+    const issues = [...new Set(
+      Array.from(references.matchAll(/\[[^\]\r\n]{1,160}\]\(https:\/\/github\.com\/loftwah\/app-composer\/issues\/([1-9]\d{0,7})\)/g), (match) => Number(match[1])),
+    )].filter((number) => number !== 11 && number <= 10_000_000).slice(0, 4);
     const title = heading.split(" · ").slice(stage === "PRODUCTION_VERIFIED" ? 1 : 2).join(" · ").trim();
     const date = z.iso.datetime().safeParse(created_at);
     return [{
-      id, revision,
+      id, revision, issues,
       url: `${composerReceiptIndex}#issuecomment-${id}`,
       stage: stage === "PRODUCTION_VERIFIED" ? "verified" as const : "deployed" as const,
       title: title.slice(0, 160) || `Release ${revision.slice(0, 12)}`,
@@ -778,10 +783,10 @@ async function readReceiptHistory(
   const seen = new Set<string>();
   const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
   const append = (page: NonNullable<ReturnType<typeof releaseReceipts>>) => {
-    for (const { revision, url, stage, title, createdAt } of page) {
+    for (const { revision, url, stage, issues, title, createdAt } of page) {
       if (!createdAt || seen.has(revision)) continue;
       seen.add(revision);
-      items.push({ revision, url, stage, title, createdAt });
+      items.push({ revision, url, stage, issues, title, createdAt });
       if (items.length === receiptHistoryLimit) break;
     }
   };
@@ -1271,7 +1276,7 @@ async function readRepository(
       : undefined;
     liveIdentity = {
       ...liveIdentity,
-      receipt: receipt && { url: receipt.url, stage: receipt.stage },
+      receipt: receipt && { url: receipt.url, stage: receipt.stage, issues: receipt.issues },
       branchDifference,
       mergedPullRequest: pull ? {
         number: pull.number,
