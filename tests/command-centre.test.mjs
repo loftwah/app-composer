@@ -1319,16 +1319,40 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
   const report = await read();
   const link = `https://github.com/${repository}/issues/11#issuecomment-${receipt.id}`;
-  assert.equal(report.repo.liveIdentity.receiptUrl, link);
+  assert.deepEqual(report.repo.liveIdentity.receipt, { url: link, stage: "deployed" });
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
-  assert.ok(renderBoard(board, report, "understanding").includes(`href="${link}">Read this release receipt`));
+  for (const view of ["understanding", "delivery"]) {
+    const html = renderBoard(board, report, view);
+    assert.ok(html.includes(`href="${link}">Read this release receipt`));
+    assert.match(html, /The receipt records deployment\. A live behaviour check is unconfirmed here\./);
+  }
+
+  clearCommandCentreCache();
+  const verified = {
+    ...receipt,
+    id: 7353040900,
+    body: receipt.body.replace("MERGED_TO_MAIN · deployed, signed-in check open", "PRODUCTION_VERIFIED"),
+  };
+  responses[path] = () => json([verified, ...unrelated, receipt]);
+  const verifiedReport = await read();
+  const verifiedLink = `https://github.com/${repository}/issues/11#issuecomment-${verified.id}`;
+  assert.deepEqual(verifiedReport.repo.liveIdentity.receipt, { url: verifiedLink, stage: "verified" });
+  for (const view of ["understanding", "delivery"]) {
+    const html = renderBoard(board, verifiedReport, view);
+    assert.ok(html.includes(`href="${verifiedLink}">Read this release receipt`));
+    assert.match(html, /The receipt records a live behaviour check\. Open it for the verification scope\./);
+  }
 
   clearCommandCentreCache();
   responses[path] = () => json(unrelated);
   const partial = await read();
   assert.equal(partial.repo.liveIdentity.state, "ok");
-  assert.equal(partial.repo.liveIdentity.receiptUrl, undefined);
-  assert.match(renderBoard(board, partial, "understanding"), /Read the release receipts/);
+  assert.equal(partial.repo.liveIdentity.receipt, undefined);
+  for (const view of ["understanding", "delivery"]) {
+    const html = renderBoard(board, partial, view);
+    assert.match(html, /Read the release receipts/);
+    assert.match(html, /No release receipt for this exact revision was found in the available records\./);
+  }
 });
 
 test("a freshly merged live commit can be verified directly while its association is missing", async () => {

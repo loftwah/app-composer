@@ -392,6 +392,7 @@ function DeployedChange({
   identity: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>;
 }) {
   const repoUrl = `https://github.com/${repository}`;
+  const receipt = identity.receipt;
   const branchRevision = identity.matchesDefaultBranch === false
     ? identity.defaultBranchCommit
     : null;
@@ -412,11 +413,20 @@ function DeployedChange({
           </>
         )}
         {repository === composerProjectRepository && (
-          <a href={identity.receiptUrl ?? "https://github.com/loftwah/app-composer/issues/11"}>
-            {identity.receiptUrl ? "Read this release receipt" : "Read the release receipts"}
+          <a href={receipt?.url ?? "https://github.com/loftwah/app-composer/issues/11"}>
+            {receipt ? "Read this release receipt" : "Read the release receipts"}
           </a>
         )}
       </div>
+      {repository === composerProjectRepository && (
+        <p className="cc-hint">
+          {receipt?.stage === "verified"
+            ? "The receipt records a live behaviour check. Open it for the verification scope."
+            : receipt?.stage === "deployed"
+              ? "The receipt records deployment. A live behaviour check is unconfirmed here."
+              : "No release receipt for this exact revision was found in the available records."}
+        </p>
+      )}
     </>
   );
 }

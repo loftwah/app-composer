@@ -733,18 +733,21 @@ function composerReleaseReceipt(rows: unknown, revision: string) {
   if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return undefined;
   const base = `https://github.com/${composerProjectRepository}`;
   const exactCommit = `${base}/commit/${revision}`;
-  let receiptId = 0;
+  let receipt: { id: number; stage: "deployed" | "verified" } | undefined;
   for (const row of rows) {
     const parsed = releaseComment.safeParse(row);
     if (!parsed.success) continue;
     const { id, body } = parsed.data;
     const [heading, ...lines] = body.trimStart().split(/\r?\n/, 10);
-    if (!/^### (?:PRODUCTION_VERIFIED\b|MERGED_TO_MAIN · deployed\b)/.test(heading)) continue;
+    const stage = heading.match(/^### (PRODUCTION_VERIFIED|MERGED_TO_MAIN · deployed)\b/)?.[1];
+    if (!stage) continue;
     const claim = lines.find((line) => line.trim())
       ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\((https:\/\/github\.com\/loftwah\/app-composer\/commit\/[a-f0-9]{40})\)/)?.[1];
-    if (claim === exactCommit && id > receiptId) receiptId = id;
+    if (claim === exactCommit && (!receipt || id > receipt.id)) {
+      receipt = { id, stage: stage === "PRODUCTION_VERIFIED" ? "verified" : "deployed" };
+    }
   }
-  return receiptId ? `${base}/issues/11#issuecomment-${receiptId}` : undefined;
+  return receipt && { url: `${base}/issues/11#issuecomment-${receipt.id}`, stage: receipt.stage };
 }
 
 // ---------------------------------------------------------------------------
@@ -1187,7 +1190,7 @@ async function readRepository(
     }
     liveIdentity = {
       ...liveIdentity,
-      receiptUrl: comments?.ok ? composerReleaseReceipt(comments.data, revision) : undefined,
+      receipt: comments?.ok ? composerReleaseReceipt(comments.data, revision) : undefined,
       mergedPullRequest: pull ? {
         number: pull.number,
         title: pull.title,
