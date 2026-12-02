@@ -122,7 +122,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
  const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
- const setupGuide=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-setup-guide]');
+ const setupGuides=conceptInput ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-setup-guide]') : [];
  const hasIdea=()=>Boolean(conceptInput?.value.trim());
  // A copy or share result only describes the request it started from. revision moves
  // whenever the generated text changes and attempt names the latest action,
@@ -172,16 +172,16 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
     link.href=url.pathname+url.search+url.hash;
    }
   }
-  if(setupGuide) {
-   const keepDraft=hasIdea();
-   const url=new URL(setupGuide.href);
+  const keepDraft=hasIdea();
+  for(const guide of setupGuides) {
+   const url=new URL(guide.href);
    // Let the native link open the guide. The draft stays in this tab.
    if(keepDraft)url.searchParams.set('view','reference');
    else url.searchParams.delete('view');
-   setupGuide.href=url.pathname+url.search+url.hash;
-   setupGuide.target=keepDraft?'_blank':'_self';
-   setupGuide.rel=keepDraft?'noopener':'';
-   setupGuide.textContent=keepDraft?'Follow the step-by-step setup (opens in a new tab)':'Follow the step-by-step setup';
+   guide.href=url.pathname+url.search+url.hash;
+   guide.target=keepDraft?'_blank':'_self';
+   guide.rel=keepDraft?'noopener':'';
+   guide.querySelector<HTMLElement>('[data-ready-guide-tab]')!.hidden=!keepDraft;
   }
   if(agentChoice)agentChoice.hidden=false;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
