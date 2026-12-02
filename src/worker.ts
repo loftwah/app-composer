@@ -28,7 +28,7 @@ const mountedAppRoute=new RegExp(`^/(${composedApps.join('|')})(?:/|$)`);
 // The publisher event map is the one list of apps that may post counts.
 const usageRoute=new RegExp(`^/api/usage/(${Object.keys(events).join('|')})$`);
 export { PluginBridge };
-const guardedFetch:NonNullable<typeof handler.fetch>=async(request:Request,runtime:Runtime,context:ExecutionContext)=>{
+const guardedFetch=async(request:Request,runtime:Runtime,context:ExecutionContext):Promise<Response>=>{
  const spinRequest=spinDomainRequest(request);
  if(spinRequest instanceof Response)return spinRequest;
  if(spinRequest instanceof Request)return handler.fetch!(spinRequest as unknown as typeof request,runtime,context);

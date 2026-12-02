@@ -3,7 +3,7 @@
   "contract": 1,
   "mode": "remote",
   "reviewed": "2026-11-13",
-  "checkedAt": "2026-11-12T15:17:30.024Z",
+  "checkedAt": "2026-12-02T09:38:41.762Z",
   "registry": "https://registry.npmjs.org",
   "runtime": [
     {
@@ -21,11 +21,11 @@
       "status": "ok",
       "remote": {
         "state": "available",
-        "latest": "26.13.1",
-        "checkedAt": "2026-11-12T15:17:31.995Z",
-        "security": true,
-        "classification": "current",
-        "reason": null
+        "latest": "26.14.0",
+        "checkedAt": "2026-12-02T09:38:43.546Z",
+        "security": false,
+        "classification": "feature-opportunity",
+        "reason": "The official target 26.14.0 is a newer minor; review it before changing the default."
       }
     },
     {
@@ -42,10 +42,10 @@
       "status": "ok",
       "remote": {
         "state": "available",
-        "latest": "12.18.0",
-        "checkedAt": "2026-11-12T15:17:32.000Z",
-        "classification": "current",
-        "reason": "12.19.0 is newer than the npm latest tag 12.18.0; it is a published stable release, not a floating tag."
+        "latest": "12.25.1",
+        "checkedAt": "2026-12-02T09:38:43.547Z",
+        "classification": "unknown",
+        "reason": "12.19.0 is behind the npm latest tag 12.25.1."
       }
     }
   ],
@@ -63,13 +63,13 @@
       "latestTested": "14.4.7",
       "remote": {
         "state": "available",
-        "latest": "14.4.7",
+        "latest": "14.4.10",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "compatible-patch",
+        "reason": "Registry latest 14.4.10 is a patch release inside the reviewed range ^14.4.7.",
+        "latestQualified": true,
         "advisory": null
       }
     },
@@ -86,38 +86,38 @@
       "latestTested": "7.1.8",
       "remote": {
         "state": "available",
-        "latest": "7.1.8",
+        "latest": "7.1.9",
         "publishedAt": null,
         "deprecated": null,
         "engines": {
           "node": ">=22.23.4"
         },
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "compatible-patch",
+        "reason": "Registry latest 7.1.9 is a patch release inside the reviewed range ^7.1.8.",
+        "latestQualified": true,
         "advisory": null
       }
     },
     {
       "name": "@emdash-cms/cloudflare",
       "kind": "dependencies",
-      "declared": "1.4.0",
-      "locked": "1.4.0",
-      "current": "1.4.0",
-      "supported": "^1.4.0",
-      "reviewed": "1.4.0",
-      "note": "Versioned with EmDash; move both together.",
+      "declared": "1.7.0",
+      "locked": "1.7.0",
+      "current": "1.7.0",
+      "supported": "1.7.0",
+      "reviewed": "1.7.0",
+      "note": "The Cloudflare adapter declares an exact EmDash peer; move both together.",
       "status": "ok",
-      "latestTested": "1.4.0",
+      "latestTested": "1.7.0",
       "remote": {
         "state": "available",
-        "latest": "1.5.0",
+        "latest": "1.7.0",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "feature-opportunity",
-        "reason": "Registry latest 1.5.0 adds a minor release inside the reviewed range ^1.4.0.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -134,13 +134,13 @@
       "latestTested": "1.72.0",
       "remote": {
         "state": "available",
-        "latest": "1.72.0",
+        "latest": "1.86.0",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "feature-opportunity",
+        "reason": "Registry latest 1.86.0 adds a minor release inside the reviewed range ^1.72.0.",
+        "latestQualified": true,
         "advisory": null
       }
     },
@@ -207,7 +207,7 @@
       "latestTested": "7.4.11",
       "remote": {
         "state": "available",
-        "latest": "7.4.11",
+        "latest": "7.4.14",
         "publishedAt": null,
         "deprecated": null,
         "engines": {
@@ -215,34 +215,34 @@
           "node": ">=22.23.4",
           "pnpm": ">=7.1.0"
         },
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "compatible-patch",
+        "reason": "Registry latest 7.4.14 is a patch release inside the reviewed range ^7.4.11.",
+        "latestQualified": true,
         "advisory": null
       }
     },
     {
       "name": "emdash",
       "kind": "dependencies",
-      "declared": "1.4.0",
-      "locked": "1.4.0",
-      "current": "1.4.0",
-      "supported": "^1.4.0",
-      "reviewed": "1.4.0",
-      "note": "1.5.0 is published. The paired move needs native catalogue/admin, migration and rollback qualification before production; 1.4.0 remains qualified.",
+      "declared": "1.7.0",
+      "locked": "1.7.0",
+      "current": "1.7.0",
+      "supported": "1.7.0",
+      "reviewed": "1.7.0",
+      "note": "EmDash 1.7 adds editorial review tables and includes the 1.6 login-tracking migration. Capture a recovery point before the upgraded application opens the existing database.",
       "status": "ok",
-      "latestTested": "1.4.0",
+      "latestTested": "1.7.0",
       "remote": {
         "state": "available",
-        "latest": "1.5.0",
+        "latest": "1.7.0",
         "publishedAt": null,
         "deprecated": null,
         "engines": {
           "node": ">=22.16"
         },
-        "classification": "feature-opportunity",
-        "reason": "Registry latest 1.5.0 adds a minor release inside the reviewed range ^1.4.0.",
-        "latestQualified": true,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
         "advisory": null
       }
     },
@@ -259,13 +259,13 @@
       "latestTested": "6.2.17",
       "remote": {
         "state": "available",
-        "latest": "6.2.17",
+        "latest": "6.2.19",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "compatible-patch",
+        "reason": "Registry latest 6.2.19 is a patch release inside the reviewed range ^6.2.17.",
+        "latestQualified": true,
         "advisory": null
       }
     },
@@ -318,6 +318,29 @@
       }
     },
     {
+      "name": "three",
+      "kind": "dependencies",
+      "declared": "0.187.0",
+      "locked": "0.187.0",
+      "current": "0.187.0",
+      "supported": "0.187.0",
+      "reviewed": "0.187.0",
+      "note": "Homepage hero renderer pinned to the verified 0.187.0 release. Uses the mature WebGLRenderer; this is not a WebGPU support claim.",
+      "status": "ok",
+      "latestTested": "0.187.0",
+      "remote": {
+        "state": "available",
+        "latest": "0.187.0",
+        "publishedAt": null,
+        "deprecated": null,
+        "engines": null,
+        "classification": "current",
+        "reason": null,
+        "latestQualified": null,
+        "advisory": null
+      }
+    },
+    {
       "name": "@astrojs/check",
       "kind": "devDependencies",
       "declared": "0.9.12",
@@ -353,13 +376,13 @@
       "latestTested": "5.20261112.1",
       "remote": {
         "state": "available",
-        "latest": "5.20261112.1",
+        "latest": "5.20261201.1",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "feature-opportunity",
+        "reason": "Registry latest 5.20261201.1 adds a minor release inside the reviewed range ^5.20261112.1.",
+        "latestQualified": true,
         "advisory": null
       }
     },
@@ -449,13 +472,13 @@
       "latestTested": "19.3.0",
       "remote": {
         "state": "available",
-        "latest": "19.3.0",
+        "latest": "19.3.3",
         "publishedAt": null,
         "deprecated": null,
         "engines": null,
-        "classification": "current",
-        "reason": null,
-        "latestQualified": null,
+        "classification": "compatible-patch",
+        "reason": "Registry latest 19.3.3 is a patch release inside the reviewed range ^19.3.0.",
+        "latestQualified": true,
         "advisory": null
       }
     },
@@ -616,14 +639,14 @@
       "latestTested": "4.158.0",
       "remote": {
         "state": "available",
-        "latest": "4.161.0",
+        "latest": "4.170.0",
         "publishedAt": null,
         "deprecated": null,
         "engines": {
           "node": ">=22.12.0"
         },
         "classification": "feature-opportunity",
-        "reason": "Registry latest 4.161.0 adds a minor release inside the reviewed range ^4.158.0.",
+        "reason": "Registry latest 4.170.0 adds a minor release inside the reviewed range ^4.158.0.",
         "latestQualified": true,
         "advisory": null
       }
@@ -655,19 +678,19 @@
   "upstream": {
     "node": {
       "state": "available",
-      "checkedAt": "2026-11-12T15:17:31.995Z",
+      "checkedAt": "2026-12-02T09:38:43.546Z",
       "source": "https://nodejs.org/dist/index.json",
       "latest": {
-        "version": "26.13.1",
+        "version": "26.14.0",
         "lts": "Lithium",
-        "date": "2026-11-10",
-        "security": true
+        "date": "2026-11-30",
+        "security": false
       },
       "latestLts": {
-        "version": "26.13.1",
+        "version": "26.14.0",
         "lts": "Lithium",
-        "date": "2026-11-10",
-        "security": true
+        "date": "2026-11-30",
+        "security": false
       },
       "byMajor": {
         "22": {
@@ -677,26 +700,26 @@
           "security": true
         },
         "24": {
-          "version": "24.22.3",
+          "version": "24.23.0",
           "lts": "Krypton",
-          "date": "2026-11-10",
-          "security": true
+          "date": "2026-11-30",
+          "security": false
         },
         "26": {
-          "version": "26.13.1",
+          "version": "26.14.0",
           "lts": "Lithium",
-          "date": "2026-11-10",
-          "security": true
+          "date": "2026-11-30",
+          "security": false
         }
       }
     },
     "pnpm": {
       "state": "available",
-      "checkedAt": "2026-11-12T15:17:32.000Z",
-      "latest": "12.18.0",
-      "next": "12.20.0",
+      "checkedAt": "2026-12-02T09:38:43.547Z",
+      "latest": "12.25.1",
+      "next": "12.26.0",
       "selected": "12.19.0",
-      "relationship": "ahead-of-latest-tag"
+      "relationship": "behind-latest-tag"
     }
   },
   "advisoryLookup": {
@@ -704,13 +727,13 @@
     "reason": null
   },
   "summary": {
-    "ok": 27,
+    "ok": 28,
     "drift": 0,
     "unknown": 0,
     "unresolved": 0,
     "unobserved": 0,
-    "current": 20,
-    "compatiblePatch": 0,
+    "current": 16,
+    "compatiblePatch": 5,
     "featureOpportunity": 4,
     "breakingMajor": 1,
     "securityUrgent": 0,

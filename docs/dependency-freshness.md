@@ -25,7 +25,9 @@ Summary: 27 ok, 0 drift, 0 unknown, 0 unresolved
 ```
 
 The example shows the policy observed on 6 November 2026. Composer currently
-reviews `emdash` and `@emdash-cms/cloudflare` as the exact paired release `1.5.0`.
+reviews `emdash` and `@emdash-cms/cloudflare` as the exact paired release `1.7.0`. The upgrade adds login tracking and editorial
+review tables through EmDash’s core migrations. Capture a D1 recovery point
+before deploying the pair. [EmDash upgrade guide](https://docs.emdashcms.com/deployment/updating/)
 
 ## What it reads
 
