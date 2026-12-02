@@ -1,0 +1,98 @@
+---
+import Base from "../../layouts/Base.astro";
+import { education, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import "../../styles/tinnitus-lab.css";
+
+export const prerender = true;
+---
+<Base title="Rehearse an education review" description="Follow a fictional education review from draft and source checks to a local review record."
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <article class="tinnitus-lab lab-guide">
+    <header class="lab-guide-intro lab-wrap">
+      <a href="/tinnitus-lab/#workbench">← Tinnitus Lab workbench</a>
+      <h1>Review a resource before it goes out.</h1>
+      <p>Choose a sample explanation and work through the checks someone would make before using it with patients. This rehearsal uses example decisions and creates a local record.</p>
+    </header>
+    <section class="lab-wrap lab-guide-section" aria-label="Education review rehearsal">
+      <tinnitus-studio class="lab-studio">
+        <div>
+          <label for="studio-resource">Choose a sample resource</label>
+          <select id="studio-resource" data-resource>
+            {education.map((item) => <option value={item.id}>{item.label} · {item.title}</option>)}
+          </select>
+          {education.map((item) => (
+            <section data-preview={item.id} lang={item.lang} hidden={item.id !== "plain"}>
+              <h2>{item.title}</h2>
+              <p>{item.body}</p>
+              <dl>
+                <dt>Source</dt><dd><a href={item.source.url}>{item.source.label}</a></dd>
+                <dt>Example version</dt><dd>1 · {item.lang === "es" ? "Spanish" : "English"}</dd>
+                <dt>Intended use</dt><dd>{item.lang === "es" ? "Plain-language education sample" : "General education and appointment preparation"}</dd>
+              </dl>
+            </section>
+          ))}
+        </div>
+        <div data-review-panel hidden>
+          <h2>Rehearse the review</h2>
+          <fieldset>
+            <legend>Required checks for this example</legend>
+            <label><input type="checkbox" data-check value="source" /> <span>Source and version match the excerpt.</span></label>
+            <label><input type="checkbox" data-check value="purpose" /> <span>The wording fits the intended audience and purpose.</span></label>
+            <label data-translation hidden><input type="checkbox" data-check value="language" /> <span>A bilingual reviewer confirmed the meaning, including any guidance on seeking care.</span></label>
+          </fieldset>
+          <p role="status" data-status></p>
+          <button type="button" data-export disabled>Download the fictional review record</button>
+        </div>
+        <noscript><p>Enable JavaScript to rehearse the review and export its sample record.</p></noscript>
+      </tinnitus-studio>
+    </section>
+  </article>
+</Base>
+<script>
+  import { education } from "../../lib/tinnitus-lab.mjs";
+
+  class TinnitusStudio extends HTMLElement {
+    connectedCallback() {
+      const picker = this.querySelector<HTMLSelectElement>("[data-resource]");
+      const statuses = this.querySelector<HTMLElement>("[data-status]");
+      const exportButton = this.querySelector<HTMLButtonElement>("[data-export]");
+      const panel = this.querySelector<HTMLElement>("[data-review-panel]");
+      const translation = this.querySelector<HTMLElement>("[data-translation]");
+      const checks = [...this.querySelectorAll<HTMLInputElement>("[data-check]")];
+      if (!picker || !statuses || !exportButton || !panel || !translation) return;
+      const selected = () => education.find((item) => item.id === picker.value) ?? education[0];
+      const required = () => checks.filter((check) => check.value !== "language" || selected().lang === "es");
+      const update = () => {
+        const remaining = required().filter((check) => !check.checked).length;
+        exportButton.disabled = remaining > 0;
+        statuses.textContent = remaining ? `${remaining} of ${required().length} checks still open.` : "All example checks recorded. The resource stays in this demo.";
+      };
+      const switchResource = () => {
+        for (const section of this.querySelectorAll<HTMLElement>("[data-preview]")) section.hidden = section.dataset.preview !== selected().id;
+        translation.hidden = selected().lang !== "es";
+        for (const check of checks) {
+          check.checked = false;
+          check.disabled = check.value === "language" && translation.hidden;
+        }
+        update();
+      };
+      picker.onchange = switchResource;
+      for (const check of checks) check.onchange = update;
+      exportButton.onclick = () => {
+        if (required().some((check) => !check.checked)) return;
+        const item = selected();
+        const value = { example: true, resource: item.id, version: 1, language: item.lang, title: item.title, source: item.source.url,
+          simulatedChecks: required().map((check) => check.value) };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + "\n"], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "tinnitus-lab-fictional-education-review.json";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      panel.hidden = false;
+      switchResource();
+    }
+  }
+  customElements.define("tinnitus-studio", TinnitusStudio);
+</script>

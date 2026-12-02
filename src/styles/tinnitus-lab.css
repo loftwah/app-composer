@@ -341,3 +341,35 @@ tinnitus-workbench { display: block; }
 .lab-offline h2 { margin: 0; }
 .lab-offline p { max-width: 60ch; margin: .4rem 0; color: var(--lab-muted); }
 .lab-offline a { display: inline-flex; align-items: center; min-height: 44px; gap: .55rem; color: var(--lab-link); }
+
+.lab-rehearsal-button {
+  min-height: 44px;
+  margin-top: .55rem;
+  background: transparent;
+  border: 1px solid #627b9d;
+  color: #263f66;
+}
+.lab-rehearsal-button:not([hidden]) { display: inline-flex; align-items: center; gap: .4rem; }
+.lab-clinician, .lab-studio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem clamp(1.4rem, 4vw, 3.75rem);
+}
+.lab-clinician { padding: 1.3rem clamp(.85rem, 3vw, 2.25rem); margin-top: 1.4rem; border: 1px solid var(--lab-rule); background: var(--lab-sheet); }
+.lab-clinician h3, .lab-clinician h4, .lab-studio h2 { margin-block: 0 .65rem; }
+.lab-clinician pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; background: var(--lab-bg); color: var(--lab-ink); }
+.lab-clinician select, .lab-studio select { min-height: 44px; appearance: auto; background: var(--lab-bg); color: var(--lab-ink); border: 1px solid var(--lab-rule); padding-inline: .5rem; }
+.lab-clinician a { color: var(--lab-link); }
+.lab-clinician a svg { vertical-align: middle; }
+.lab-studio section { border-block-start: 1px solid var(--lab-rule); padding-top: .85rem; margin-top: 1rem; }
+.lab-studio dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; }
+.lab-studio dd { margin: 0; }
+.lab-studio fieldset { border: 0; border-block-start: 1px solid var(--lab-rule); padding-inline: 0; margin: 0; }
+.lab-studio legend { padding-inline-end: .5rem; font-weight: 650; }
+.lab-studio label:has(input):not([hidden]) { display: flex; align-items: center; gap: .65rem; min-height: 44px; }
+.lab-studio input { appearance: auto; width: 1.2rem; height: 1.2rem; margin: 0; flex: none; accent-color: var(--lab-link); }
+.lab-studio button { min-height: 44px; }
+@media (max-width: 760px) {
+  .lab-clinician, .lab-studio { grid-template-columns: minmax(0, 1fr); }
+}

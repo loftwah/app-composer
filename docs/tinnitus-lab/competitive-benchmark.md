@@ -21,6 +21,8 @@ Anonymous browser access, source-linked answers, a dim bedside route, exact synt
 
 At 390 × 844 CSS pixels the new entry put the bottom of all three starting targets within the first 642 pixels. The earlier signed-out capture put the night link below its editorial image. The four-width run at 320, 390, 768 and 1440 CSS pixels matched all 24 displayed threshold values and both CSV exports at every width. The no-report fixture, reapproval after edits, withheld-field handling, exact note match and keyboard activation of the Spanish explanation passed at every width. The CBT exercise ran end to end at phone and desktop widths. The downloaded worksheet exported and cleared a fictional note with the browser offline and made zero HTTP requests.
 
+The clinician rehearsal copies only the approved note. Editing the selection closes the view and clears the earlier approval. The education rehearsal tracks source, version and audience and adds a language check before the Spanish example can export a reviewed demonstration record. Changing the selected resource starts a fresh review. These are browser exercises with a fictional record and no clinical-system integration.
+
 For the phone entry, Clef selected the new page for finding the first task in both image orders (95.56% and 95.16% of the respective model distributions). The visual preference changed with image order. These are two model comparisons, not human observations. [Clef inputs and distributions](clef-start-here-20261202.json).
 
 ## Repeatable evaluation

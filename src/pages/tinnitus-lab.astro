@@ -95,9 +95,30 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
               <label><input type="checkbox" data-approve aria-describedby="tinnitus-preview-status" /> Approve this fictional note</label>
             </div>
             <button type="button" class="lab-primary" data-download hidden disabled>Download approved note <ArrowDownToLine size={17} aria-hidden="true" /></button>
+            <button type="button" class="lab-rehearsal-button" data-open-clinician aria-controls="clinician-rehearsal" aria-expanded="false" hidden disabled><span data-clinician-label>Open the audiologist rehearsal</span> <ArrowRight size={17} aria-hidden="true" /></button>
             <p class="lab-status" id="tinnitus-preview-status" role="status" data-status></p>
           </div>
         </div>
+
+        <section class="lab-clinician" id="clinician-rehearsal" data-clinician hidden aria-labelledby="clinician-rehearsal-title">
+          <div>
+            <h3 id="clinician-rehearsal-title" tabindex="-1">Start the appointment</h3>
+            <p>Read the fictional note exactly as the patient approved it. The patient’s unshared choices stay out of this view.</p>
+            <pre data-clinician-note></pre>
+          </div>
+          <div>
+            <h4>Prepare one opening question</h4>
+            <label for="clinician-next-question">What would you ask first?</label>
+            <select id="clinician-next-question" data-clinician-question>
+              <option value="">Choose a question</option>
+              <option value="goal">What would make this visit useful for you?</option>
+              <option value="detail">Can you tell me more about when this affects daily life?</option>
+              <option value="check">Is there anything you want to change or add in the note?</option>
+            </select>
+            <p data-clinician-feedback role="status"></p>
+            <p><a href="/tinnitus-lab/studio">Rehearse reviewing an education resource <ArrowRight size={16} aria-hidden="true" /></a></p>
+          </div>
+        </section>
 
         <div class="lab-inspect">
           <details open id="hearing-report">
@@ -319,6 +340,21 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
       const status = this.querySelector<HTMLElement>("[data-status]");
       const download = this.querySelector<HTMLButtonElement>("[data-download]");
       const approve = this.querySelector<HTMLInputElement>("[data-approve]");
+      const clinicianButton = this.querySelector<HTMLButtonElement>("[data-open-clinician]");
+      const clinician = this.querySelector<HTMLElement>("[data-clinician]");
+      const clinicianLabel = this.querySelector<HTMLElement>("[data-clinician-label]");
+      const clinicianNote = this.querySelector<HTMLElement>("[data-clinician-note]");
+      const clinicianQuestion = this.querySelector<HTMLSelectElement>("[data-clinician-question]");
+      const clinicianFeedback = this.querySelector<HTMLElement>("[data-clinician-feedback]");
+      const hideRehearsal = () => {
+        if (clinician) clinician.hidden = true;
+        if (clinicianButton) clinicianButton.setAttribute("aria-expanded", "false");
+        if (clinicianLabel) clinicianLabel.textContent = "Open the audiologist rehearsal";
+        if (clinicianNote) clinicianNote.textContent = "";
+        if (clinicianQuestion) clinicianQuestion.value = "";
+        if (clinicianFeedback) clinicianFeedback.textContent = "";
+      };
+
       const includes = [...this.querySelectorAll<HTMLInputElement>("[data-include]")];
       const inputs = [...this.querySelectorAll<HTMLSelectElement>("[data-choice]")];
       if (!picker || !note || !status || !download || !approve) return;
@@ -332,6 +368,8 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         approve.checked = false;
         approve.disabled = !handoff.hasDetails;
         download.disabled = true;
+        if (clinicianButton) clinicianButton.disabled = true;
+        hideRehearsal();
         status.textContent = handoff.hasDetails ? "Review and approve the current note to download it." : "The note has no details to approve.";
       };
       picker.value = defaultScenario.id;
@@ -357,6 +395,8 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
       for (const input of [...inputs, ...includes]) input.onchange = updateNote;
       approve.onchange = () => {
         download.disabled = !approve.checked;
+        if (clinicianButton) clinicianButton.disabled = !approve.checked;
+        if (!approve.checked) hideRehearsal();
         status.textContent = approve.checked ? "Approved and ready to download." : "Review and approve the current note to download it.";
       };
       download.onclick = () => {
@@ -369,8 +409,32 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         status.textContent = "Fictional note download started.";
       };
+      if (clinicianButton && clinician && clinicianNote) {
+        clinicianButton.onclick = () => {
+          if (!approve.checked || approve.disabled) return;
+          if (!clinician.hidden) {
+            hideRehearsal();
+            return;
+          }
+          clinicianNote.textContent = note.textContent;
+          clinician.hidden = false;
+          clinicianButton.setAttribute("aria-expanded", "true");
+          if (clinicianLabel) clinicianLabel.textContent = "Close the audiologist rehearsal";
+          clinician.querySelector<HTMLElement>("h3")?.focus();
+        };
+      }
+      if (clinicianQuestion && clinicianFeedback) {
+        const feedback = {
+          goal: "This lets the patient set a priority before you work through the report or history.",
+          detail: "This invites a concrete day-to-day example without making assumptions about what the patient withheld.",
+          check: "This gives the patient space to correct the note in their own words before you use it.",
+        };
+        clinicianQuestion.onchange = () => {
+          clinicianFeedback.textContent = feedback[clinicianQuestion.value as keyof typeof feedback] ?? "";
+        };
+      }
       updateNote();
-      for (const controls of this.querySelectorAll<HTMLElement>("[data-controls], [data-download]")) controls.hidden = false;
+      for (const controls of this.querySelectorAll<HTMLElement>("[data-controls], [data-download], [data-open-clinician]")) controls.hidden = false;
     }
   }
 
