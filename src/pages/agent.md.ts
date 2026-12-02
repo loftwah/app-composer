@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { agentSearchFrontmatter, publicAgentContentSignal } from '../lib/public-agent-search.mjs';
 import { renderPrompt } from '../lib/prompt-library.ts';
 
-export const agentRequestVersion = '2026-12-01';
+export const agentRequestVersion = '2026-12-02';
 
 function markdown() {
   const request = renderPrompt('assess').text;
@@ -39,6 +39,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to https://co
 - https://composer.loftwah.com/setup — one complete project setup guide
 - https://composer.loftwah.com/prompts — maintained jobs, prerequisites and copyable requests
 - https://composer.loftwah.com/capabilities — verified app operations as a machine-readable catalogue
+- https://composer.loftwah.com/opportunities/data.json — public Australian AI opportunities. Filter by region, category, q or show=all. Page with limit (up to 50) and nextOffset. Follow the organiser link to confirm current terms before applying.
 - https://composer.loftwah.com/widgets/recipes.json — public machine-readable index of widget recipes, starters and downloads
 - https://composer.loftwah.com/roles — six bounded agent role packs
 - https://composer.loftwah.com/agent#connect-agent — workspace owners can open the signed-in proposal-only connection screen
