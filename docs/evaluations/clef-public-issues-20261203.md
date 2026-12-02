@@ -32,7 +32,7 @@ rubric alone.
 
 At 09:02 AEDT on 3 December (22:02 UTC on 2 December), we repeated both
 requests through the same Clef Flash model selector. The runner checked
-the SHA-256 of the full request before each call. Both matched their original
+the SHA-256 of the request body before each call. Both matched their original
 request, including the rubric, issue inputs, questions and order.
 [Repeat run](clef-public-issues-repeat-20261203.json)
 
