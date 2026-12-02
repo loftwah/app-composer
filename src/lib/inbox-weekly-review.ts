@@ -23,19 +23,35 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
     .first<{ id: string; savedAt: string; snapshot: string }>();
   if (!previous) return null;
   const earlier: InboxReviewSnapshot = JSON.parse(previous.snapshot);
+  const from = Date.parse(previous.savedAt);
+  const to = Date.parse(review.savedAt);
+  const savedChanges = review.snapshot.projectRequestChanges;
+  const priorChanges = earlier.projectRequestChanges;
+  // The earlier review can finish reading GitHub after its Inbox was captured.
+  // Compare exact saved events so updates during that interval still surface.
+  const newChanges = savedChanges?.items.filter((event) => {
+    if (priorChanges) return !priorChanges.items.some((old) => old.id === event.id && old.revision === event.revision);
+    const occurred = Date.parse(event.updatedAt);
+    return occurred > from && occurred <= to;
+  });
+  const projectRequestChanges = savedChanges && newChanges ? {
+    items: newChanges,
+    hasMore: savedChanges.hasMore && (priorChanges
+      ? newChanges.length === savedChanges.items.length
+      : Date.parse(savedChanges.items.at(-1)?.updatedAt ?? "") > from),
+  } : null;
   const lists = (snapshot: InboxReviewSnapshot) => [snapshot.review, snapshot.incidents, snapshot.projectRequests];
   const before = lists(earlier);
   const after = lists(review.snapshot);
   const byId = new Map(before.flatMap((list) => list?.items ?? []).map((thread) => [thread.id, thread.revision]));
   const threads = after.flatMap((list) => list?.items ?? []).flatMap((thread) => {
     const previousRevision = byId.get(thread.id);
-    return previousRevision !== undefined && thread.revision > previousRevision
+    const described = projectRequestChanges?.items.some((event) => event.id === thread.id && event.revision === thread.revision);
+    return !described && previousRevision !== undefined && thread.revision > previousRevision
       ? [{ ...thread, previousRevision }] : [];
   });
   const history = review.snapshot.history;
   const priorReceipts = earlier.history.state === "ok" ? earlier.history.items : [];
-  const from = Date.parse(previous.savedAt);
-  const to = Date.parse(review.savedAt);
   const receipts = history.state !== "ok" ? null :
     history.items.flatMap<NonNullable<InboxReviewComparison["receipts"]>[number]>((receipt) => {
       const old = priorReceipts.find(({ revision }) => revision === receipt.revision);
@@ -48,6 +64,7 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
     previous: { id: previous.id, savedAt: previous.savedAt },
     threads,
     threadsLimited: [...before, ...after].some((list) => !list || list.hasMore),
+    projectRequestChanges,
     receipts,
     receiptReadIncomplete: earlier.history.state !== "ok" || Boolean(earlier.history.reason) ||
       (history.state === "ok" && Boolean(history.reason)),

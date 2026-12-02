@@ -447,7 +447,7 @@ function WeeklyReviewChanges({ id }: { id: string }) {
   if (error) return <p role="alert">{error}</p>;
   if (comparison === undefined) return <p role="status">Comparing saved reviews…</p>;
   if (!comparison) return <p>No earlier saved review is available.</p>;
-  const { previous, threads, threadsLimited, receipts, receiptReadIncomplete } = comparison;
+  const { previous, threads, threadsLimited, projectRequestChanges, receipts, receiptReadIncomplete } = comparison;
   return <>
     <p><a href={inboxReviewHref(previous.id)}>Previous review</a>{" · "}
       <time dateTime={previous.savedAt}>{inboxReviewTime.format(new Date(previous.savedAt))}</time></p>
@@ -457,8 +457,19 @@ function WeeklyReviewChanges({ id }: { id: string }) {
         <a href={feedbackInbox + "?feedback=" + thread.id}>{thread.title}</a>
         <p>{thread.project} · Revision {thread.previousRevision} to {thread.revision}</p>
       </li>)}
-    </ul> : <p>No revision changes were recorded for threads visible in both reviews.</p>}
+    </ul> : <p>No {projectRequestChanges?.items.length ? "other " : ""}revision changes were recorded for threads visible in both reviews.</p>}
     {threadsLimited && <p>The saved thread samples are incomplete.</p>}
+    {projectRequestChanges && (projectRequestChanges.items.length > 0 || projectRequestChanges.hasMore) && <>
+      <h4>Project evidence requests</h4>
+      <ul className="owner-feedback-list">
+        {projectRequestChanges.items.map((event) => <li key={event.id + ":" + event.revision}>
+          <a href={feedbackInbox + "?feedback=" + event.id}>{event.title}</a>
+          <p>{event.project} · {event.change === "resolve-evidence" ? "Resolved" : "Reopened"}
+            {" · "}<time dateTime={event.updatedAt}>{inboxReviewDate.format(new Date(event.updatedAt))}</time></p>
+        </li>)}
+      </ul>
+      {projectRequestChanges.hasMore && <p>More project evidence changes may fall within this period.</p>}
+    </>}
     <h4>Release evidence from the saved sample</h4>
     <p>Each review samples up to five receipts from a seven-day GitHub lookup.</p>
     {receipts === null ? <p>Release evidence was unavailable when this review was saved.</p> :

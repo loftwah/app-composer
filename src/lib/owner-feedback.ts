@@ -9,6 +9,7 @@ import {
   type AgentOutcome,
   type FeedbackTarget,
   type FeedbackThread,
+  type InboxProjectRequestChange,
   type InboxReviewList,
   type InboxReviewThread,
   type ResearchDecisionReference,
@@ -149,15 +150,36 @@ export async function listInboxReview(db: D1Database, owner: string, view: Inbox
 }
 
 export async function captureInboxReviewThreads(db: D1Database, owner: string) {
-  const [review, incidents, projectRequests] = await db.batch<InboxReviewThread>([
+  const [review, incidents, projectRequests, projectChanges] = await db.batch<
+    InboxReviewThread & { change?: InboxProjectRequestChange["change"] }
+  >([
     inboxRowsStatement(db, owner, "", "", "review", inboxThreadLimit + 1),
     inboxRowsStatement(db, owner, "", "", "incident-follow-up", inboxThreadLimit + 1),
     inboxRowsStatement(db, owner, "", "", "project-requests", inboxThreadLimit + 1),
+    db.prepare(`SELECT event.thread_id AS id, event.revision, event.kind AS change,
+      event.created_at AS updatedAt, NULL AS needsReview,
+      json_extract(first.context, '$.title') AS title, json_extract(first.context, '$.project') AS project
+      FROM composer_owner_feedback event
+      JOIN composer_owner_feedback first ON first.owner_id=event.owner_id
+        AND first.thread_id=event.thread_id AND first.revision=1
+      WHERE event.owner_id=? AND event.actor_id=event.owner_id
+        AND event.kind IN ('resolve-evidence','reopen-evidence')
+        AND json_extract(first.context, '$.target.type')='project'
+        AND json_extract(first.context, '$.incident')=0
+      ORDER BY event.created_at DESC, event.thread_id, event.revision DESC LIMIT ?`)
+      .bind(owner, inboxThreadLimit + 1),
   ]);
-  return { review: reviewList(review.results), incidents: reviewList(incidents.results), projectRequests: reviewList(projectRequests.results) };
+  return {
+    review: reviewList(review.results),
+    incidents: reviewList(incidents.results),
+    projectRequests: reviewList(projectRequests.results),
+    projectRequestChanges: reviewList(projectChanges.results.filter(
+      (event): event is InboxProjectRequestChange => event.change !== undefined,
+    )),
+  };
 }
 
-function reviewList(rows: InboxReviewThread[]): InboxReviewList {
+function reviewList<T extends InboxReviewThread>(rows: T[]) {
   return { items: rows.slice(0, inboxThreadLimit), hasMore: rows.length > inboxThreadLimit };
 }
 

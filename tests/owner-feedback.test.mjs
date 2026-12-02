@@ -82,7 +82,7 @@ test("exact source and owner text survive retries and a scoped, searchable read"
 });
 
 test("project evidence requests save the observed project and revision to the private Inbox", async (t) => {
-  const { db, input } = fixture(t);
+  const { db, sql, input } = fixture(t);
   const fixtureRuntime = "data:text/javascript,export const env={};";
   const hooks = registerHooks({
     resolve(specifier, context, next) {
@@ -171,10 +171,38 @@ test("project evidence requests save the observed project and revision to the pr
   assert.deepEqual((await weekly()).projectRequests.items, []);
   assert.equal((await (await post(resolve)).json()).thread.events.length, 3);
   assert.equal((await post({ ...resolve, requestId: crypto.randomUUID(), revision: 3 })).status, 409);
+  const datedReview = async (savedAt) => {
+    const review = await saveInboxReview(db, "admin", crypto.randomUUID(), "e".repeat(40));
+    sql.prepare("UPDATE composer_inbox_weekly_reviews SET saved_at=? WHERE id=?").run(savedAt, review.id);
+    return review.id;
+  };
+  // The first Inbox sample was saved after the resolution was recorded.
+  const earlierTime = "2026-10-02T13:00:00.000Z";
+  const resolvedAt = "2026-10-02T12:00:00.000Z";
+  const resolutionReviewTime = "2026-10-03T12:00:00.000Z";
+  sql.prepare("UPDATE composer_inbox_weekly_reviews SET saved_at=? WHERE id=?").run(earlierTime, savedReview.id);
+  sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE revision=3 AND thread_id=?").run(resolvedAt, thread.id);
+  const resolutionReview = await datedReview(resolutionReviewTime);
+  compareUrl.searchParams.set("review", resolutionReview);
+  const { comparison: resolution } = await (await changes("admin")).json();
+  assert.equal(resolution.previous.id, savedReview.id);
+  assert.deepEqual(resolution.projectRequestChanges.items.map(({ id, revision, change, updatedAt }) =>
+    ({ id, revision, change, updatedAt })), [{ id: thread.id, revision: 3, change: "resolve-evidence", updatedAt: resolvedAt }]);
+  assert.doesNotMatch(JSON.stringify(resolution), /The scope explains which checks remain open/);
+  assert.equal((await changes("other-admin")).status, 404);
   const reopen = { ...resolve, action: "reopen-evidence", requestId: crypto.randomUUID(), revision: 3 };
   assert.equal((await (await post(reopen)).json()).thread.state, "open");
   assert.equal((await weekly()).projectRequests.items[0].revision, 4);
   assert.equal((await readSavedInboxReview(db, "admin", savedReview.id)).snapshot.projectRequests.items[0].revision, 1);
+  const reopenedAt = "2026-10-04T12:00:00.000Z";
+  sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE revision=4 AND thread_id=?").run(reopenedAt, thread.id);
+  compareUrl.searchParams.set("review", await datedReview("2026-10-05T12:00:00.000Z"));
+  const { comparison: reopening } = await (await changes("admin")).json();
+  assert.equal(reopening.previous.id, resolutionReview);
+  assert.deepEqual(reopening.projectRequestChanges.items.map(({ id, revision, change, updatedAt }) =>
+    ({ id, revision, change, updatedAt })), [{ id: thread.id, revision: 4, change: "reopen-evidence", updatedAt: reopenedAt }]);
+  compareUrl.searchParams.set("review", resolutionReview);
+  assert.deepEqual((await (await changes("admin")).json()).comparison, resolution);
 });
 
 test("the weekly schedule keeps Sunday 7 pm Melbourne over both DST changes", () => {
@@ -465,6 +493,7 @@ test("saved review comparison uses earlier owner snapshots and names only eviden
   assert.deepEqual(compared.receipts.map(({ kind, receipt }) => [kind, receipt.revision]),
     [["posted", newest.revision], ["verification-confirmed", old.revision]]);
   assert.equal(compared.threadsLimited, false);
+  assert.equal(compared.projectRequestChanges, null);
   assert.equal(compared.receiptReadIncomplete, false);
   assert.deepEqual(await readSavedInboxReview(db, "admin", id), saved);
 
