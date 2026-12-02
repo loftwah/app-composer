@@ -664,6 +664,7 @@ p.gallery-piece-section a {
   margin: 0.4rem 0;
 }
 [data-gallery-post-field],
+[data-gallery-bluesky-field],
 [data-gallery-alt-field] {
   box-sizing: border-box;
   max-width: 100%;
@@ -680,6 +681,7 @@ p.gallery-piece-section a {
   padding: 0.35rem 0.6rem;
 }
 [data-gallery-copy-status]:empty,
+[data-gallery-bluesky-status]:empty,
 [data-gallery-package-status]:empty,
 [data-gallery-alt-status]:empty,
 [data-review-status]:empty {

@@ -1,3 +1,4 @@
+import { blueskyUsage, portfolioBlueskyText } from "./share-approval.ts";
 import type { CatalogueArtwork } from "./share-catalogue-asset.ts";
 
 export function artworkPostText(
@@ -13,6 +14,19 @@ export function artworkPostText(
   ]
     .filter((value): value is string => Boolean(value))
     .join("\n\n");
+}
+
+export function artworkBlueskyDraft(
+  artwork: Pick<CatalogueArtwork, "caption" | "description" | "credit" | "projectUrl" | "sourceUrl">,
+) {
+  const caption = artwork.caption || artwork.description;
+  if (!caption?.trim() || !artwork.projectUrl || !artwork.sourceUrl) return null;
+  const text = portfolioBlueskyText(caption, {
+    credit: artwork.credit,
+    projectUrl: artwork.projectUrl,
+  });
+  const usage = blueskyUsage(text);
+  return usage.withinLimit ? { text, count: usage.count, limit: usage.limit } : null;
 }
 
 export function artworkPostBrief(

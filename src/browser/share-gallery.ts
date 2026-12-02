@@ -23,6 +23,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     "[data-gallery-alt-field]",
   );
   const altStatus = piece.querySelector<HTMLElement>("[data-gallery-alt-status]");
+  const blueskyStatus = piece.querySelector<HTMLElement>("[data-gallery-bluesky-status]");
   let latestCopy = 0;
 
   async function copyText(
@@ -38,6 +39,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     if (altField) altField.hidden = true;
     if (copyStatus) copyStatus.textContent = "";
     if (altStatus) altStatus.textContent = "";
+    if (blueskyStatus) blueskyStatus.textContent = "";
     try {
       await navigator.clipboard.writeText(value);
       if (status && attempt === latestCopy) status.textContent = copiedMessage;
@@ -69,8 +71,22 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
       void copyText(
         postField.value,
         postField,
-        "Post text copied.",
-        "Copy the selected post text.",
+        "Post brief copied.",
+        "Copy the selected post brief.",
+      ));
+  }
+
+  const copyBluesky = piece.querySelector<HTMLButtonElement>("[data-gallery-copy-bluesky]");
+  const blueskyField = piece.querySelector<HTMLTextAreaElement>("[data-gallery-bluesky-field]");
+  if (copyBluesky && blueskyField) {
+    copyBluesky.hidden = false;
+    copyBluesky.addEventListener("click", () =>
+      void copyText(
+        blueskyField.value,
+        blueskyField,
+        "Bluesky draft copied.",
+        "Copy the selected Bluesky draft.",
+        blueskyStatus,
       ));
   }
 
