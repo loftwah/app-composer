@@ -1,6 +1,6 @@
 import {handoffAgentFromParams,withHandoffAgent} from './ready-handoff';
 import {contentPatternSummaries,contentPattern,contentPatternSample} from '../../lib/content-model/patterns.mjs';
-import {starterModel,maxModelBytes,fieldTypes,validateContentModel,visibleModelFields,validateModelValues,emdashSeed,contentModelHandoff,contentModelDownloadNames,contentProjectHandoff,type ContentModel,type ContentField,type FieldKind} from '../../lib/content-model/index.mjs';
+import {starterModel,maxModelBytes,maxLongTextLength,fieldTypes,validateContentModel,visibleModelFields,validateModelValues,emdashSeed,contentModelHandoff,contentModelDownloadNames,contentProjectHandoff,type ContentModel,type ContentField,type FieldKind} from '../../lib/content-model/index.mjs';
 const key='composer:content-model:v1';
 const selectedAgent = handoffAgentFromParams(new URLSearchParams(location.search));
 let projectHandoffRevision=0;
@@ -25,7 +25,7 @@ function limitsEditor(field:ContentField,opened?:boolean){
  details.append(tick('Set custom limits',enabled,value=>{if(value)field.validation=field.type==='integer'?{min:-1000000,max:1000000}:{maxLength:field.type==='text'?2000:240};else delete field.validation;renderEditor();}));
  if(enabled){
   const grid=node('div','','model-field-grid');
-  const number=(label:string,name:'min'|'max'|'maxLength',fallback:number)=>{const control=editControl(label,String(field.validation?.[name]??fallback),value=>{field.validation![name]=value===''?Number.NaN:Number(value);renderEditor();});const input=control.querySelector('input')!;input.type='number';input.step='1';input.min=name==='maxLength'?'1':'-1000000';input.max=name==='maxLength'?String(field.type==='text'?2000:240):'1000000';return control;};
+  const number=(label:string,name:'min'|'max'|'maxLength',fallback:number)=>{const control=editControl(label,String(field.validation?.[name]??fallback),value=>{field.validation![name]=value===''?Number.NaN:Number(value);renderEditor();});const input=control.querySelector('input')!;input.type='number';input.step='1';input.min=name==='maxLength'?'1':'-1000000';input.max=name==='maxLength'?String(field.type==='text'?maxLongTextLength:240):'1000000';return control;};
   if(field.type==='integer')grid.append(number('Smallest number','min',-1000000),number('Largest number','max',1000000));else grid.append(number('Maximum characters','maxLength',field.type==='text'?2000:240));
   details.append(grid,node('p',field.type==='integer'?'Starting values and new or edited entries must fit this range.':'Starting values and new or edited entries must fit this length.','small'));
  }
@@ -39,7 +39,7 @@ function defaultEditor(field:ContentField,opened?:boolean){
   const choices=field.type==='boolean'?['No','Yes']:field.type==='select'?field.choices:undefined;
   const control=editControl('Starting value',field.type==='boolean'?(field.defaultValue?'Yes':'No'):String(field.defaultValue??''),value=>{field.defaultValue=field.type==='boolean'?value==='Yes':field.type==='integer'&&value!==''?Number(value):value;},choices,field.type==='text');
   const input=control.querySelector('input,textarea') as HTMLInputElement|HTMLTextAreaElement|null;
-  if(input){const cap=field.type==='text'?2000:240,length=field.validation?.maxLength;input.maxLength=typeof length==='number'&&Number.isSafeInteger(length)&&length>=1&&length<=cap?length:cap;if(input instanceof HTMLInputElement){input.type=field.type==='integer'?'number':field.type==='url'?'url':field.type==='date'?'date':'text';if(field.type==='date'){input.min='0001-01-01';input.max='9999-12-31';}if(field.type==='integer'){input.min=String(field.validation?.min??-1000000);input.max=String(field.validation?.max??1000000);input.step='1';}}}
+  if(input){const ceiling=field.type==='text'?maxLongTextLength:240,length=field.validation?.maxLength;input.maxLength=typeof length==='number'&&Number.isSafeInteger(length)&&length>=1&&length<=ceiling?length:field.type==='text'?2000:240;if(input instanceof HTMLInputElement){input.type=field.type==='integer'?'number':field.type==='url'?'url':field.type==='date'?'date':'text';if(field.type==='date'){input.min='0001-01-01';input.max='9999-12-31';}if(field.type==='integer'){input.min=String(field.validation?.min??-1000000);input.max=String(field.validation?.max??1000000);input.step='1';}}}
   details.append(control);
  }
  return details;

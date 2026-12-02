@@ -33,6 +33,7 @@ export interface ContentModel {
 import { calendarDatePattern, isCalendarDate } from "./calendar-date.mjs";
 export const modelVersion = 1 as const;
 export const maxModelBytes = 65536;
+export const maxLongTextLength = 8192;
 export const fieldTypes = Object.freeze({
   string: "Short text",
   text: "Long text",
@@ -290,7 +291,7 @@ function fields(input: unknown, groups: string[], sub = false): ContentField[] {
           high =
             name === "maxLength"
               ? value.type === "text"
-                ? 2000
+                ? maxLongTextLength
                 : 240
               : 1000000;
         if (

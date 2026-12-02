@@ -87,3 +87,22 @@ test('malformed, widening, unsupported and repeating-row limits refuse before ou
  for(const index of [2,3,4]){const model=sample();model.fields[index].validation={maxLength:40};assert.throws(()=>validateContentModel(model));}const rows=sample();rows.fields[4].fields[0].validation={maxLength:40};assert.throws(()=>validateContentModel(rows),/top-level/);
  const old=sample();assert.deepEqual(validateContentModel(old),old);assert.deepEqual(emdashSeed(old).collections[0].fields[0].validation,{maxLength:240});for(const validation of [{min:0},{max:0},{min:-20,max:0}]){const model=sample();model.fields[0].type='integer';model.fields[0].validation=validation;assert.deepEqual(validateContentModel(model).fields[0].validation,validation);}
 });
+
+
+test('an explicit long-text limit carries a complete article into the native editor', () => {
+ const model = sample();
+ const body = readFileSync(new URL('../src/components/second-impression/thursday.md', import.meta.url), 'utf8');
+ const values = {title: 'The Thursday edit', description: body, format: 'In person'};
+ assert.ok(body.length > 2000);
+ assert.throws(() => validateModelValues(model, values), /at most 2000/);
+ model.fields[1].validation = {maxLength: 8192};
+ const clean = validateContentModel(model);
+ const field = emdashSeed(clean).collections[0].fields.find(({slug}) => slug === 'description');
+ assert.equal(validateModelValues(clean, values).description, body);
+ assert.equal(nativeFieldSchema(field).parse(body), body);
+ assert.ok(nativeFieldSchema(field).safeParse('x'.repeat(8192)).success);
+ assert.throws(() => validateModelValues(clean, {...values, description: 'x'.repeat(8193)}), /at most 8192/);
+ assert.equal(nativeFieldSchema(field).safeParse('x'.repeat(8193)).success, false);
+ model.fields[1].validation = {maxLength: 8193};
+ assert.throws(() => validateContentModel(model), /between 1 and 8192/);
+});
