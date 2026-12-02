@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/lib/owner-feedback-contract.ts";
 import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
+import { clearCommandCentreCache } from "../src/lib/command-centre.ts";
+import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../src/lib/inbox-weekly-review.ts";
 import { appendFeedback, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
   addObserverFinding, observerScope, postFeedbackFinding,
@@ -15,8 +17,9 @@ function fixture(t) {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   sql.exec(readFileSync(new URL("../migrations/0050_owner_feedback.sql", import.meta.url), "utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0052_inbox_weekly_reviews.sql", import.meta.url), "utf8"));
   sql.exec("CREATE TABLE _emdash_api_tokens (id TEXT, user_id TEXT, token_hash TEXT, name TEXT, scopes TEXT, expires_at TEXT)");
-  const db = { prepare(query) {
+  const db = { batch: (statements) => Promise.all(statements.map((statement) => statement.all())), prepare(query) {
     const statement = sql.prepare(query);
     return { bind(...values) {
       return {
@@ -185,6 +188,40 @@ test("weekly Inbox review carries old open work, reports its cap and excludes ot
   assert.equal(incidents.hasMore, true);
   assert.ok(incidents.items.every(({ id }) => id !== other.id && id !== first.id));
   assert.equal((await readThread(db, "admin", first.id)).events.length, attempt.events.length);
+});
+
+test("weekly review capture is immutable and acknowledged independently of its threads", async (t) => {
+  const { db, input, save, update } = fixture(t);
+  t.after(clearCommandCentreCache);
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const first = await save(input);
+  await save({ ...update("attempt", 1, "A draft is available."),
+    evidence: ["https://example.test/revision"] });
+  const id = crypto.randomUUID();
+  const build = "e".repeat(40);
+  const [snapshot, retry] = await Promise.all([
+    saveInboxReview(db, "admin", id, build),
+    saveInboxReview(db, "admin", id, build),
+  ]);
+  assert.deepEqual(snapshot, retry);
+  assert.equal(snapshot.build, build);
+  assert.equal(snapshot.acknowledgedAt, null);
+  assert.equal(snapshot.snapshot.history.state, "unknown");
+  assert.equal(snapshot.snapshot.review.items[0].revision, 2);
+  assert.equal(snapshot.snapshot.review.items[0].id, first.id);
+  assert.equal((await listSavedInboxReviews(db, "admin")).length, 1);
+  assert.deepEqual(await listSavedInboxReviews(db, "other-owner"), []);
+  assert.equal(await readSavedInboxReview(db, "other-owner", id), null);
+  await assert.rejects(acknowledgeInboxReview(db, "other-owner", id), { status: 404 });
+  await save(update("keep", 2, "Keep working on the draft."));
+  const acknowledged = await acknowledgeInboxReview(db, "admin", id);
+  assert.deepEqual(acknowledged.snapshot, snapshot.snapshot);
+  assert.ok(Date.parse(acknowledged.acknowledgedAt));
+  assert.equal((await acknowledgeInboxReview(db, "admin", id)).acknowledgedAt, acknowledged.acknowledgedAt);
+  const thread = await readThread(db, "admin", first.id);
+  assert.equal(thread.state, "open");
+  assert.equal(thread.next, "agent");
+  assert.equal(thread.events.length, 3);
 });
 
 test("owner can record visible delivery evidence independently of satisfaction", async (t) => {

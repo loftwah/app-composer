@@ -91,15 +91,17 @@ const openIncident = `json_extract(first.context, '$.incident')=1 AND (
   ORDER BY incident.revision DESC LIMIT 1
 ) IS NOT 'satisfied'`;
 
-async function findInboxRows(
+function inboxRowsStatement(
   db: D1Database, owner: string, key: string, query: string, view: FeedbackView, limit: number,
 ) {
   // The first release-email flow stored the exact receipt as an annotation on /release.
   const legacyReceipt = key.startsWith("delivery:") ? deliveryFeedback(key.slice("delivery:".length))?.receipt : null;
-  const { results } = await db.prepare(`SELECT first.thread_id AS id,
+  return db.prepare(`SELECT first.thread_id AS id,
     json_extract(first.context, '$.title') AS title,
     json_extract(first.context, '$.project') AS project,
     ${needsOwnerReview} AS needsReview,
+    (SELECT MAX(revision) FROM composer_owner_feedback latest
+      WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id) AS revision,
     (SELECT MAX(created_at) FROM composer_owner_feedback latest
       WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id) AS updatedAt
     FROM composer_owner_feedback first
@@ -122,18 +124,29 @@ async function findInboxRows(
           AND instr(lower(message.note), lower(?)) > 0
       ))
     ORDER BY updatedAt DESC, first.thread_id
-    LIMIT ?`).bind(owner, key, key, legacyReceipt ?? null, view, query, query, query, limit).all<InboxReviewThread>();
-  return results;
+    LIMIT ?`).bind(owner, key, key, legacyReceipt ?? null, view, query, query, query, limit);
 }
 
 export async function listThreads(db: D1Database, owner: string, key = "", query = "", view: FeedbackView = "") {
-  const rows = await findInboxRows(db, owner, key, query, view, inboxThreadLimit);
-  const threads = await Promise.all(rows.map(({ id }) => readThread(db, owner, id)));
+  const { results } = await inboxRowsStatement(db, owner, key, query, view, inboxThreadLimit).all<{ id: string }>();
+  const threads = await Promise.all(results.map(({ id }) => readThread(db, owner, id)));
   return threads.flatMap((thread) => thread ? [thread] : []);
 }
 
 export async function listInboxReview(db: D1Database, owner: string, view: "review" | "incident-follow-up"): Promise<InboxReviewList> {
-  const rows = await findInboxRows(db, owner, "", "", view, inboxThreadLimit + 1);
+  const { results } = await inboxRowsStatement(db, owner, "", "", view, inboxThreadLimit + 1).all<InboxReviewThread>();
+  return reviewList(results);
+}
+
+export async function captureInboxReviewThreads(db: D1Database, owner: string) {
+  const [review, incidents] = await db.batch<InboxReviewThread>([
+    inboxRowsStatement(db, owner, "", "", "review", inboxThreadLimit + 1),
+    inboxRowsStatement(db, owner, "", "", "incident-follow-up", inboxThreadLimit + 1),
+  ]);
+  return { review: reviewList(review.results), incidents: reviewList(incidents.results) };
+}
+
+function reviewList(rows: InboxReviewThread[]): InboxReviewList {
   return { items: rows.slice(0, inboxThreadLimit), hasMore: rows.length > inboxThreadLimit };
 }
 

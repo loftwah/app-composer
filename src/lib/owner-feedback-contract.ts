@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { adminDecisions, decisionResponseRevision, readDecisions } from "./portfolio-decision-contract.ts";
+import type { CommandCentreRepo } from "./command-centre-contract.ts";
 
 export const feedbackInbox = "/_emdash/admin/plugins/composer-stacks/enquiries";
 export const feedbackEndpoint = "/_emdash/api/owner-feedback";
@@ -177,6 +178,7 @@ export type InboxReviewThread = {
   title: string;
   project: string;
   updatedAt: string;
+  revision: number;
   needsReview: number | null;
 };
 
@@ -184,3 +186,23 @@ export type InboxReviewList = {
   items: InboxReviewThread[];
   hasMore: boolean;
 };
+
+export type InboxReviewThreads = { review: InboxReviewList | null; incidents: InboxReviewList | null };
+export type InboxReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
+export type InboxReviewSnapshot = InboxReviewThreads & { history: InboxReleaseHistory };
+export type InboxReviewRecord = {
+  id: string;
+  savedAt: string;
+  acknowledgedAt: string | null;
+  build: string;
+};
+export type SavedInboxReview = InboxReviewRecord & { snapshot: InboxReviewSnapshot };
+
+export const inboxReviewMutation = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("save-weekly-review"), requestId: z.uuid() }),
+  z.strictObject({ action: z.literal("acknowledge-weekly-review"), requestId: z.uuid(), review: z.uuid() }),
+]);
+
+export function inboxReviewHref(id: string) {
+  return feedbackInbox + "?weeklyReview=" + encodeURIComponent(id) + "#owner-feedback";
+}
