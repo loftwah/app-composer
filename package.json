@@ -47,6 +47,7 @@
     "studio:capabilities:check": "node scripts/studio-capabilities.mjs --check",
     "freshness:remote": "node scripts/freshness.mjs --remote --write config/dependency-remote.json",
     "intelligence:models": "node scripts/models-intelligence.mjs",
+    "priorities:refresh": "node scripts/evaluate-composer-priorities.mjs",
     "init:launch-kit": "node scripts/init-launch-kit.mjs",
     "init:site": "node scripts/init-site.mjs",
     "init:website": "node scripts/init-astro-website.mjs",

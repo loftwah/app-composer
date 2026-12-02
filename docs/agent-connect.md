@@ -195,6 +195,43 @@ and the approved Composer mark and type. The comp review does not replace the
 separate [portfolio design work](https://github.com/loftwah/app-composer/issues/1422).
 See [#1432](https://github.com/loftwah/app-composer/issues/1432) for delivery and verification.
 
+### Refresh Composer’s priority evaluation
+
+Run `pnpm priorities:refresh --describe` for the model and source boundaries.
+`pnpm priorities:refresh --dry-run` compares eight public GitHub issue
+revisions against the pinned evaluation. It can run without credentials and
+reports the scoped experiment as unknown. Add `--check-experiment` to verify
+the existing approved Bluesky receipt through the owner’s scoped Decisions MCP
+grant and the matching public AppView record.
+
+For the scoped check, provide the existing owner-issued
+`COMPOSER_DECISIONS_MCP_TOKEN` and an existing Cloudflare Access session in
+`COMPOSER_PRIORITY_ACCESS_SESSION`. A client with an already supported Access
+service credential can use `COMPOSER_PRIORITY_ACCESS_CLIENT_ID` and
+`COMPOSER_PRIORITY_ACCESS_CLIENT_SECRET` instead. The server still verifies
+which identity the policy admits. Keep values in the existing credential store. The command reads the exact publication and uses the
+observations to calculate its revision hash. The model sees which windows
+were collected. Counters, observation timestamps, workspace identifiers and
+owner responses stay out of inference input, terminal reports and the
+committed receipt.
+
+Use `pnpm priorities:refresh --run-free` to explicitly opt into a replay when
+the cohort changes or the existing evaluation is more than 14 days old. An
+unchanged current cohort skips both model calls. A missing, closed or
+unavailable cohort member preserves the previous receipt. The command uses the
+existing Composer Workers AI credential (`CLOUDFLARE_ACCOUNT_ID`,
+`CLOUDFLARE_API_EMAIL` and `CLOUDFLARE_API_KEY`). It checks the UTC-day
+allocation before each request and leaves 1,000 neurons of safety margin for
+shared usage. The provider reports usage asynchronously, so this check cannot
+reserve the shared allocation. Run when that headroom can be relied on.
+[Workers AI pricing and free allocation](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+
+Both input orders must complete with all 63 typed answers before the command
+atomically replaces the pinned JSON. The receipt records baseline agreement,
+order stability, latency and estimated list cost. A replay does not change
+the owner’s priority or publish a post. Review and integrate the new receipt
+through the ordinary Composer delivery path.
+
 ### Project interviews, Share index and saved feedback
 
 The [project directory](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?view=projects)

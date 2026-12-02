@@ -1,0 +1,309 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { refresh } from "../scripts/evaluate-composer-priorities.mjs";
+import { digest, issueNumbers } from "../scripts/composer-priority-rubric.mjs";
+
+const clock = () => "2026-12-02T09:00:00.000Z";
+const committed = new URL(
+  "../src/data/composer-priority-evaluation.json",
+  import.meta.url,
+);
+const wrangler = await readFile(
+  new URL("../wrangler.jsonc", import.meta.url),
+  "utf8",
+);
+const env = {
+  CLOUDFLARE_ACCOUNT_ID: wrangler.match(/"account_id":\s*"([0-9a-f]{32})"/)[1],
+  CLOUDFLARE_API_EMAIL: "not-an-owner@example.invalid",
+  CLOUDFLARE_API_KEY: "fake-workers-key",
+  COMPOSER_DECISIONS_MCP_TOKEN: "fake-scoped-owner-token",
+  COMPOSER_PRIORITY_ACCESS_SESSION: "synthetic.signed.form",
+};
+const observed = "2026-11-30T00:00:06.339Z";
+const windows = [
+  {
+    hours: 24,
+    observedAt: observed,
+    likes: 91,
+    replies: 8,
+    reposts: 4,
+    quotes: 3,
+    status: "Collected",
+  },
+  {
+    hours: 72,
+    observedAt: null,
+    likes: null,
+    replies: null,
+    reposts: null,
+    quotes: null,
+    status: "Scheduled",
+  },
+  {
+    hours: 168,
+    observedAt: null,
+    likes: null,
+    replies: null,
+    reposts: null,
+    quotes: null,
+    status: "Scheduled",
+  },
+];
+const asRpc = (id, result) => Response.json({ jsonrpc: "2.0", id, result });
+
+async function setup(
+  t,
+  {
+    drift = false,
+    experimentDrift = false,
+    mismatch = false,
+    refusal = 0,
+    neurons = 40,
+    closed = false,
+    duringRun,
+  } = {},
+) {
+  const directory = await mkdtemp(
+    join(tmpdir(), "composer-priority-refresh-test-"),
+  );
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, "receipt.json");
+  const old = JSON.parse(await readFile(committed, "utf8"));
+  const issues = issueNumbers.map((number) => {
+    const issue = {
+      number,
+      title: `[P1] Fixture ${number}`,
+      body: "Synthetic public issue description.",
+      state: "open",
+      labels: [],
+      html_url: `https://github.com/loftwah/app-composer/issues/${number}`,
+      updated_at: clock(),
+    };
+    old.assessments.find(({ id }) => id === `issue-${number}`).sourceHash =
+      digest([issue.title, issue.body, issue.state, []]);
+    return issue;
+  });
+  const observationHash = digest([[24, observed, 91, 8, 4, 3]]);
+  old.experiment.observationHash = experimentDrift
+    ? "a".repeat(64)
+    : observationHash;
+  old.evaluatedAt = clock();
+  const original = JSON.stringify(old);
+  await writeFile(path, original);
+  if (drift) issues[0].body += " A changed premise.";
+  if (closed) issues[0].state = "closed";
+
+  const calls = [];
+  const fetcher = async (input, options) => {
+    const url = new URL(input);
+    assert.equal(options.redirect, "manual");
+    if (url.host === "api.github.com") {
+      assert.ok(!options.headers.Authorization);
+      calls.push("github");
+      return Response.json(
+        issues.find(
+          ({ number }) => number === Number(url.pathname.split("/").at(-1)),
+        ),
+      );
+    }
+    if (url.host === "composer.loftwah.com") {
+      const { id, method, params } = JSON.parse(options.body);
+      assert.equal(
+        options.headers.Authorization,
+        "Bearer " + env.COMPOSER_DECISIONS_MCP_TOKEN,
+      );
+      assert.equal(
+        options.headers.Cookie,
+        "CF_Authorization=" + env.COMPOSER_PRIORITY_ACCESS_SESSION,
+      );
+      calls.push(method);
+      if (method === "initialize")
+        return asRpc(id, { protocolVersion: "2025-11-25" });
+      if (method === "notifications/initialized")
+        return new Response(null, { status: 202 });
+      assert.equal(params.name, "composer-decisions__priorities");
+      return asRpc(id, {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              project: "App Composer",
+              owner: { privateResponse: "fixture owner note" },
+              experiment: {
+                cid: mismatch ? "wrong-cid" : old.experiment.cid,
+                approvalRevision: old.experiment.approvalRevision,
+                url: old.experiment.sourceUrl,
+                publishedAt: clock(),
+                windows,
+                calendarUrl: "fixture workspace link",
+              },
+            }),
+          },
+        ],
+      });
+    }
+    if (url.host === "public.api.bsky.app") {
+      assert.equal(url.searchParams.get("uris"), old.experiment.atUri);
+      assert.ok(!options.headers);
+      calls.push("appview");
+      return Response.json({
+        posts: [
+          {
+            uri: old.experiment.atUri,
+            cid: old.experiment.cid,
+            indexedAt: clock(),
+          },
+        ],
+      });
+    }
+    assert.equal(url.host, "api.cloudflare.com");
+    assert.equal(options.headers["X-Auth-Key"], env.CLOUDFLARE_API_KEY);
+    const payload = JSON.parse(options.body);
+    if (url.pathname.endsWith("graphql")) {
+      calls.push("allocation");
+      return Response.json({
+        data: {
+          viewer: {
+            accounts: [
+              {
+                aiInferenceAdaptiveGroups: [
+                  { count: 1, sum: { totalNeurons: neurons } },
+                ],
+              },
+            ],
+          },
+        },
+      });
+    }
+    assert.ok(url.pathname.endsWith("/ai/run/@cf/cloudflare/clef-flash"));
+    calls.push("model");
+    const occurrence = calls.filter((call) => call === "model").length;
+    if (refusal === occurrence)
+      return new Response("synthetic refusal", { status: 503 });
+    await duringRun?.({ path, occurrence });
+    assert.equal(Object.keys(payload.questions).length, 63);
+    assert.ok(!payload.state.includes(observed));
+    assert.ok(!payload.state.includes("fixture owner note"));
+    assert.ok(!payload.state.includes("fixture workspace link"));
+    assert.ok(!payload.state.includes("91"));
+    const state = JSON.parse(payload.state);
+    assert.equal(
+      state.candidates[0].id,
+      occurrence === 1 ? `issue-${issueNumbers[0]}` : "experiment-bluesky-film",
+    );
+    const answers = Object.fromEntries(
+      Object.entries(payload.questions).map(([id, question]) => [
+        id,
+        question.type === "score"
+          ? { type: "score", score: 2 }
+          : {
+              type: "choice",
+              choice: "actionable",
+              confidence: 0.24,
+            },
+      ]),
+    );
+    return Response.json({
+      success: true,
+      result: { answers, usage: { input_tokens: 1234, output_tokens: 0 } },
+    });
+  };
+  return { path, directory, original, old, calls, fetcher, clock, env };
+}
+
+test("describe is offline and public dry-run reports exact issue drift without provider calls", async (t) => {
+  const fixture = await setup(t, { drift: true });
+  assert.match(
+    await refresh(["--describe"], { fetcher: assert.fail }),
+    /--run-free/,
+  );
+  const report = await refresh(["--dry-run"], { ...fixture, env: {} });
+  assert.equal(report.sources[0].status, "changed");
+  assert.equal(report.sources.at(-1).status, "unknown");
+  assert.deepEqual(fixture.calls, Array(8).fill("github"));
+  assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+});
+
+test("an unchanged exact cohort skips Workers AI even when explicitly requested", async (t) => {
+  const fixture = await setup(t);
+  const report = await refresh(["--run-free"], fixture);
+  assert.equal(report.status, "unchanged");
+  assert.equal(report.sources.at(-1).status, "unchanged");
+  assert.deepEqual(fixture.calls.slice(-4), [
+    "initialize",
+    "notifications/initialized",
+    "tools/call",
+    "appview",
+  ]);
+  assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+});
+
+test("two vetted response orders update the pinned JSON only after an exact evidence change", async (t) => {
+  const fixture = await setup(t, { experimentDrift: true });
+  const report = await refresh(["--run-free"], fixture);
+  assert.equal(report.status, "refreshed");
+  assert.deepEqual(fixture.calls.slice(-4), [
+    "allocation",
+    "model",
+    "allocation",
+    "model",
+  ]);
+  const text = await readFile(fixture.path, "utf8");
+  const receipt = JSON.parse(text);
+  assert.equal(receipt.schema, fixture.old.schema);
+  assert.equal(receipt.assessments.length, 9);
+  assert.equal(receipt.usage.inputTokens, 2468);
+  assert.notEqual(receipt.runs[0].inputHash, receipt.runs[1].inputHash);
+  assert.equal(
+    receipt.experiment.observationHash,
+    digest([[24, observed, 91, 8, 4, 3]]),
+  );
+  assert.equal(receipt.experiment.upcomingWindowHours, 72);
+  assert.ok(!text.includes(observed));
+  assert.ok(!text.includes("fixture workspace link"));
+  assert.deepEqual(await readdir(fixture.directory), ["receipt.json"]);
+});
+
+test("partial data, a closed issue, insufficient entitlement and a failed second batch preserve the receipt", async (t) => {
+  for (const scenario of [
+    {
+      options: { drift: true, mismatch: true },
+      error: /cohort is incomplete/,
+      modelCalls: 0,
+    },
+    { options: { closed: true }, error: /cohort is incomplete/, modelCalls: 0 },
+    {
+      options: { drift: true, neurons: 9050 },
+      error: /remaining free allocation/,
+      modelCalls: 0,
+    },
+    { options: { drift: true, refusal: 2 }, error: /HTTP 503/, modelCalls: 2 },
+  ]) {
+    const fixture = await setup(t, scenario.options);
+    await assert.rejects(refresh(["--run-free"], fixture), scenario.error);
+    assert.equal(
+      fixture.calls.filter((call) => call === "model").length,
+      scenario.modelCalls,
+    );
+    assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+    assert.deepEqual(await readdir(fixture.directory), ["receipt.json"]);
+  }
+});
+
+test("a newer local receipt survives a concurrent update", async (t) => {
+  const newer = "A synthetic concurrent write.";
+  const fixture = await setup(t, {
+    drift: true,
+    duringRun: ({ path, occurrence }) =>
+      occurrence === 2 ? writeFile(path, newer) : undefined,
+  });
+  await assert.rejects(
+    refresh(["--run-free"], fixture),
+    /Preserved the newer file/,
+  );
+  assert.equal(await readFile(fixture.path, "utf8"), newer);
+  assert.deepEqual(await readdir(fixture.directory), ["receipt.json"]);
+});
