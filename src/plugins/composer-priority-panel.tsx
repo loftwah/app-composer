@@ -361,13 +361,16 @@ export function ComposerPriorityPanel({
               {!data.recommendation && (
                 <p className="priorities-meta">No open, unblocked issue was confirmed in the shortlist.</p>
               )}
-              {data.owner.savedAt && (
+              {data.owner.directionRevision && data.owner.directionSavedAt && (
                 <p className="priorities-meta">
-                  Decision revision {data.owner.revision} ·{" "}
-                  {date(data.owner.savedAt)}
-                  {data.owner.directionRevision && data.owner.directionRevision !== data.owner.revision && (
-                    <>{" · "}<a href={decisionResponseUrl(priorityDecisionId, data.owner.directionRevision)}>Focus set in revision {data.owner.directionRevision}</a></>
-                  )}
+                  <a href={decisionResponseUrl(priorityDecisionId, data.owner.directionRevision)}>Direction recorded in revision {data.owner.directionRevision}</a>
+                  {" · "}<time dateTime={data.owner.directionSavedAt}>{date(data.owner.directionSavedAt)}</time>
+                </p>
+              )}
+              {data.owner.savedAt && data.owner.revision !== data.owner.directionRevision && (
+                <p className="priorities-meta">
+                  <a href={decisionResponseUrl(priorityDecisionId, data.owner.revision)}>Latest response, revision {data.owner.revision}</a>
+                  {" · "}<time dateTime={data.owner.savedAt}>{date(data.owner.savedAt)}</time>
                 </p>
               )}
             </div>

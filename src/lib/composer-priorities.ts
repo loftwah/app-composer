@@ -86,6 +86,7 @@ export async function readPriorityStatus(db: D1Database, owner: string) {
     revision: latest?.revision ?? 0,
     savedAt: latest?.savedAt ?? null,
     directionRevision: direction?.revision ?? null,
+    directionSavedAt: direction?.savedAt ?? null,
     decisionUrl: composerFocusDecisionUrl,
     url: composerPrioritiesUrl,
   };

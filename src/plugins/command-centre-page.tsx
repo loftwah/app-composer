@@ -1657,12 +1657,16 @@ function ProjectFocusDecision() {
       <p aria-live="polite">
         {data ? ownerFocusStatus(data) : error ? "Focus decision details are unavailable." : "Reading the focus decision…"}
       </p>
-      {data?.savedAt && (
+      {data?.directionRevision && data.directionSavedAt && (
         <p className="cc-meta">
-          Revision {data.revision} · <time dateTime={data.savedAt}>{stamp(data.savedAt)}</time>
-          {data.directionRevision && data.directionRevision !== data.revision && (
-            <>{" · "}<a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Focus set in revision {data.directionRevision}</a></>
-          )}
+          <a href={decisionResponseUrl(priorityDecisionId, data.directionRevision)}>Direction recorded in revision {data.directionRevision}</a>
+          {" · "}<time dateTime={data.directionSavedAt}>{stamp(data.directionSavedAt)}</time>
+        </p>
+      )}
+      {data?.savedAt && data.revision !== data.directionRevision && (
+        <p className="cc-meta">
+          <a href={decisionResponseUrl(priorityDecisionId, data.revision)}>Latest response, revision {data.revision}</a>
+          {" · "}<time dateTime={data.savedAt}>{stamp(data.savedAt)}</time>
         </p>
       )}
       <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
