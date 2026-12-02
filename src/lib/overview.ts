@@ -14,6 +14,7 @@ import {
 } from "./overview-contract.ts";
 import { APP_ID, ENVIRONMENT_ID, WORKSPACE_ID } from "./admin-scope.ts";
 import { readResourceInventory } from "./resource-inventory.ts";
+import { workspaceResourceFindings } from "./overview-attention.ts";
 import { orderAttentionHref, readOrderAttention } from "./order-attention.ts";
 import { readPluginTrustAttention } from "./plugin-trust-attention.ts";
 import {
@@ -52,6 +53,7 @@ interface Runtime {
 type Source = OverviewSnapshot["sources"][number];
 type SourceId = Source["id"];
 type Item = OverviewSnapshot["items"][number];
+type SourceResult = { source: Source; items: Item[] };
 interface BaseRow {
   id: string;
   created_at: string;
@@ -136,6 +138,7 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
     const input = select.parse(ctx.input),
       db = runtime.DB,
       user = ctx.user;
+    const administrator = user.role === 50;
     const workspace = await resolveWorkspace(db, user, input.workspace ?? null);
     requireCapability(workspace.role, "read");
     const target = z
@@ -225,13 +228,13 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
         "Private Inbox signals require current owner or editor access. Ask the workspace owner.",
         403,
       );
-    if (input.action === "recheck" && input.source === "plugin-trust" && user.role !== 50)
+    if (input.action === "recheck" && input.source === "plugin-trust" && !administrator)
       throw new StackError(
         "FORBIDDEN",
         "Plugin Trust review items require a signed-in administrator.",
         403,
       );
-    if (input.action === "recheck" && input.source === "orders" && user.role !== 50)
+    if (input.action === "recheck" && input.source === "orders" && !administrator)
       throw new StackError(
         "FORBIDDEN",
         "Saved order exceptions require a signed-in administrator.",
@@ -253,19 +256,26 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       }) +
       "#" +
       fragment;
-    const sources: Source[] = [],
-      items: Item[] = [];
+    function unchecked(
+      id: SourceId,
+      status: "restricted" | "unavailable",
+      note: string,
+    ): SourceResult {
+      return {
+        source: { id, label: LABELS[id], status, count: null, atLimit: false, note },
+        items: [],
+      };
+    }
     async function collect(
       id: SourceId,
       read: () => Promise<Item[]>,
-    ): Promise<void> {
-      const label = LABELS[id];
+    ): Promise<SourceResult> {
       try {
         const found = await read();
         const n = found.reduce((total, item) => total + item.count, 0);
-        sources.push({
+        const source: Source = {
           id,
-          label,
+          label: LABELS[id],
           status: "checked",
           count: n,
           atLimit: n >= (id === "notifications" ? 100 : id === "delivery" ? 20 : 50),
@@ -273,26 +283,23 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
             id === "notifications"
               ? "Only the latest 30 notification records shown per visitor book, up to 100 matching records in total. Older problems may remain. Provider health and the live application are not checked."
               : id === "resources"
-                ? "Composer's own stored resource records for this account, in every recorded environment. It counts the resources App resources shows as needing attention, unknown, stale or unbound. No Cloudflare read, tag change or billing check happens here."
+                ? "Saved resource findings for this account. Configuration history for archived stacks stays in App resources. This is a read of Composer records."
                 : id === "delivery"
                   ? "Only recorded production release receipts that failed or lack an independent live read, newest 20. Recording is evidence, not approval; no Worker version or live source is read here."
                   : id === "orders"
                     ? "Only saved orders in this workspace and environment with a failed, expired or cancelled payment, or a retained uncertain or failed step, newest 50. No provider is contacted and no payment state is inferred."
                     : "Only problems among the latest 50 records shown in the owning screen. Older retained problems may remain. Provider health and the live application are not checked.",
-        });
-        items.push(...found);
+        };
+        return { source, items: found };
       } catch {
-        sources.push({
+        return unchecked(
           id,
-          label,
-          status: "unavailable",
-          count: null,
-          atLimit: false,
-          note: "These records could not be checked. Open the owning screen or retry; unavailable is not zero.",
-        });
+          "unavailable",
+          "These records could not be checked. Open the owning screen or retry; unavailable is not zero.",
+        );
       }
     }
-    await collect("platform", async () => {
+    const readPlatform = () => collect("platform", async () => {
       const malformed = await db
         .prepare(
           "SELECT COUNT(*) AS n FROM creator_platform_requests WHERE workspace_id=? AND id IN (SELECT id FROM creator_platform_requests WHERE workspace_id=? ORDER BY created_at DESC,id LIMIT 50) AND status='needs-attention' AND (CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.account'),'missing') ELSE 'invalid' END != 'text' OR CASE WHEN json_valid(plan_json) THEN COALESCE(json_type(plan_json,'$.target.environment'),'missing') ELSE 'invalid' END != 'text')",
@@ -331,7 +338,7 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
         }),
       );
     });
-    await collect("workflows", async () => {
+    const readWorkflows = () => collect("workflows", async () => {
       const rows = await db
         .prepare(
           "SELECT id,recipe,source_id,created_at,updated_at FROM creator_workflow_runs WHERE workspace_id=? AND account_id=? AND environment=? AND synthetic=0 AND state='needs-attention' AND id IN (SELECT id FROM creator_workflow_runs WHERE workspace_id=? AND account_id=? AND environment=? ORDER BY created_at DESC,id DESC LIMIT 50) ORDER BY updated_at DESC,id LIMIT 50",
@@ -361,9 +368,9 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
         }),
       );
     });
-    await collect("resources", async () => {
-      // One shared read with the App resources screen, so the two surfaces
-      // cannot report different problem counts for this workspace.
+    const readResources = () => collect("resources", async () => {
+      // Use the same records as App resources, then select actionable work
+      // for Workspace home.
       const inventory = await readResourceInventory(db, {
         workspace,
         account: target.account,
@@ -377,46 +384,34 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
       });
       return inventory.resources
         .filter((resource) => resource.status !== "in-step")
-        .map((resource) => {
-          const attention = resource.findings.filter(
-            (finding) => finding.severity === "attention",
-          );
-          const unknown = resource.findings.filter(
-            (finding) => finding.severity === "unknown",
-          );
-          const lead = attention[0] ?? unknown[0] ?? resource.findings[0];
-          return {
+        .flatMap((resource) => {
+          const findings = workspaceResourceFindings(resource, inventory.bindingsAndOperationsComplete);
+          const lead = findings.find(({ severity }) => severity === "attention") ??
+            findings.find(({ severity }) => severity === "unknown") ?? findings[0];
+          if (!lead) return [];
+          return [{
             id: "resources:" + resource.id,
             source: "resources" as const,
             app: resource.app,
-            title:
-              lead?.title ??
-              (resource.status === "unbound"
-                ? "A recorded app resource is not used by a saved stack"
-                : "A recorded app resource needs a look"),
-            summary:
-              lead?.detail ??
-              "Open App resources to compare the recorded state with its saved stack.",
+            title: lead.title,
+            summary: lead.detail,
             action: "Open App resources",
             href: link("resources", "ri-resource-" + resource.id),
             count: 1,
             firstObserved: resource.recordedAt,
             lastObserved:
               resource.lastConfirmedOperation?.at ?? resource.recordedAt,
-          };
+          }];
         });
     });
-    if (user.role !== 50)
-      sources.push({
-        id: "orders",
-        label: LABELS.orders,
-        status: "restricted",
-        count: null,
-        atLimit: false,
-        note: "Saved order exceptions require a signed-in administrator. Restricted is not zero.",
-      });
-    else
-      await collect("orders", async () => {
+    async function readOrders(): Promise<SourceResult> {
+      if (!administrator)
+        return unchecked(
+          "orders",
+          "restricted",
+          "Saved order exceptions require a signed-in administrator. Restricted is not zero.",
+        );
+      return collect("orders", async () => {
         const found = await readOrderAttention(db, {
           workspace: workspace.id,
           account: target.account,
@@ -435,17 +430,15 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
           lastObserved: item.lastObserved,
         }));
       });
-    if (workspace.role === "viewer")
-      sources.push({
-        id: "notifications",
-        label: LABELS.notifications,
-        status: "restricted",
-        count: null,
-        atLimit: false,
-        note: "Private Inbox signals require current owner or editor access.",
-      });
-    else
-      await collect("notifications", async () => {
+    }
+    async function readNotifications(): Promise<SourceResult> {
+      if (workspace.role === "viewer")
+        return unchecked(
+          "notifications",
+          "restricted",
+          "Private Inbox signals require current owner or editor access.",
+        );
+      return collect("notifications", async () => {
         const rows = await db
           .prepare(
             "SELECT n.id,n.event_id,n.resource_id,r.app AS app,n.created_at,n.updated_at FROM creator_enquiry_notification_outbox n JOIN creator_app_resources r ON r.id=n.resource_id AND r.workspace_id=n.workspace_id WHERE n.workspace_id=? AND n.account_id=? AND n.environment=? AND n.state IN ('blocked','failed','uncertain','sending') AND r.app=? AND r.account_id=n.account_id AND r.environment=n.environment AND r.target=n.target AND r.state='ready' AND n.id IN (SELECT id FROM creator_enquiry_notification_outbox WHERE workspace_id=n.workspace_id AND resource_id=n.resource_id ORDER BY created_at DESC,id LIMIT 30) ORDER BY n.updated_at DESC,n.id LIMIT 100",
@@ -476,17 +469,15 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
           (row) => (row as BaseRow & { app: string }).app,
         );
       });
-    if (user.role !== 50)
-      sources.push({
-        id: "delivery",
-        label: LABELS.delivery,
-        status: "restricted",
-        count: null,
-        atLimit: false,
-        note: "Recorded release receipts require a signed-in administrator. Restricted is not zero.",
-      });
-    else
-      await collect("delivery", async () => {
+    }
+    async function readDelivery(): Promise<SourceResult> {
+      if (!administrator)
+        return unchecked(
+          "delivery",
+          "restricted",
+          "Recorded release receipts require a signed-in administrator. Restricted is not zero.",
+        );
+      return collect("delivery", async () => {
         const rows = await db
           .prepare(
             "SELECT id,commit_sha,environment,state,release_performed,verification_performed,generated_at AS created_at,recorded_at AS updated_at FROM composer_delivery_runs WHERE mode='release' AND (state='failed' OR (release_performed=1 AND verification_performed=0)) ORDER BY recorded_at DESC,id DESC LIMIT 20",
@@ -502,21 +493,22 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
           }),
         );
       });
-    try {
-      const attention = await readPluginTrustAttention(db, {
-        administrator: user.role === 50,
-      });
-      if (attention.status === "checked") {
-        sources.push({
-          id: "plugin-trust",
-          label: LABELS["plugin-trust"],
-          status: "checked",
-          count: attention.items.reduce((total, item) => total + item.count, 0),
-          atLimit: attention.atLimit,
-          note: attention.note,
-        });
-        items.push(
-          ...attention.items.map((item) => ({
+    }
+    async function readPluginTrust(): Promise<SourceResult> {
+      try {
+        const attention = await readPluginTrustAttention(db, { administrator });
+        if (attention.status !== "checked")
+          return unchecked("plugin-trust", attention.status, attention.note);
+        return {
+          source: {
+            id: "plugin-trust",
+            label: LABELS["plugin-trust"],
+            status: "checked",
+            count: attention.items.reduce((total, item) => total + item.count, 0),
+            atLimit: attention.atLimit,
+            note: attention.note,
+          },
+          items: attention.items.map((item) => ({
             id: item.id,
             source: "plugin-trust" as const,
             app: null,
@@ -528,26 +520,41 @@ export async function manageOverview(ctx: Context, runtime: Runtime) {
             firstObserved: item.firstObserved,
             lastObserved: item.lastObserved,
           })),
+        };
+      } catch {
+        return unchecked(
+          "plugin-trust",
+          "unavailable",
+          "Plugin Trust review items could not be read. Unavailable is not zero; open the Trust Centre or retry.",
         );
-      } else
-        sources.push({
-          id: "plugin-trust",
-          label: LABELS["plugin-trust"],
-          status: attention.status,
-          count: null,
-          atLimit: false,
-          note: attention.note,
-        });
-    } catch {
-      sources.push({
-        id: "plugin-trust",
-        label: LABELS["plugin-trust"],
-        status: "unavailable",
-        count: null,
-        atLimit: false,
-        note: "Plugin Trust review items could not be read. Unavailable is not zero; open the Trust Centre or retry.",
-      });
+      }
     }
+    // Resource inventory can open three connections and Plugin Trust two. Keep
+    // the second group within the six-connection budget even if an inventory
+    // read rejects while two other inventory reads are still pending.
+    const [platform, workflows, resources, delivery] = await Promise.all([
+      readPlatform(),
+      readWorkflows(),
+      readResources(),
+      readDelivery(),
+    ]);
+    const [orders, notifications, pluginTrust] = await Promise.all([
+      readOrders(),
+      readNotifications(),
+      readPluginTrust(),
+    ]);
+    // Source order also breaks ties in the stable timestamp sort below.
+    const collected = [
+      platform,
+      workflows,
+      resources,
+      orders,
+      notifications,
+      delivery,
+      pluginTrust,
+    ];
+    const sources = collected.map(({ source }) => source);
+    const items = collected.flatMap(({ items }) => items);
     const currentRole = await membership(db, workspace.id, user.id);
     requireCapability(currentRole, "read");
     if (currentRole === "viewer" && workspace.role !== "viewer")

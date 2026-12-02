@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { setTimeout } from "node:timers/promises";
+import { manageOverview } from "../src/lib/overview.ts";
+import { overviewSources } from "../src/lib/overview-contract.ts";
+
+const workspace = { id: "fixture-workspace", name: "Fixture workspace", role: "owner" };
+const target = { account: "fixture-account", environment: "production" };
+const user = { id: "fixture-user", role: 50 };
+const origin = "https://composer.loftwah.com";
+const timestamp = "2026-12-02T00:00:00.000Z";
+const dates = { created_at: timestamp, updated_at: timestamp };
+
+function fixture({ role = "owner", finalRole = role, notificationError = false, resourceError = false } = {}) {
+  const events = [];
+  let pending = 0;
+  let peak = 0;
+  const releaseInventoryReads = Promise.withResolvers();
+  const current = { ...workspace, role };
+  const queries = [
+    ["m.created_at,w.id LIMIT 1", "workspace", current, "first"],
+    ["JOIN creator_workspaces", "workspaces", [current]],
+    ["SELECT DISTINCT environment", "environments", []],
+    ["SELECT app, COUNT(*)", "apps", [{ app: "guestbook", resources: 1 }]],
+    ["SELECT COUNT(*) AS n FROM creator_platform_requests", "platform-check", { n: 0 }, "first"],
+    ["FROM creator_platform_requests", "platform", [{ id: "platform-fixture", plan_json: JSON.stringify({ target }), ...dates }]],
+    ["FROM creator_workflow_runs", "workflows", [{ id: "workflow-fixture", recipe: "check", source_id: "fixture", ...dates }]],
+    ["app='guestbook'", "resource-rows", []],
+    ["FROM creator_stack_resource_bindings", "resource-bindings", []],
+    ["FROM creator_resource_operations", "resource-operations", []],
+    ["FROM creator_orders", "orders", []],
+    ["FROM creator_enquiry_notification_outbox", "notifications", []],
+    ["FROM composer_delivery_runs", "delivery", [{ id: "delivery-fixture", commit_sha: "b".repeat(40), environment: "production", state: "failed", release_performed: 0, verification_performed: 0, ...dates }]],
+    ["FROM composer_plugin_trust_watch", "trust-watch", null, "first"],
+    ["FROM composer_plugin_trust_reviews", "trust-reviews", []],
+    ["SELECT role FROM creator_members", "membership", { role: finalRole }, "first"],
+  ];
+  const db = {
+    prepare(sql) {
+      const statement = {
+        bind: () => statement,
+        first: () => execute("first"),
+        all: async () => ({ success: true, results: await execute("all") }),
+      };
+      async function execute(method) {
+        const match = queries.find(([fragment, , , shape = "all"]) => sql.includes(fragment) && shape === method);
+        assert.ok(match, "Unexpected fixture read: " + sql);
+        const [, name, result] = match;
+        events.push("start " + name);
+        peak = Math.max(peak, ++pending);
+        try {
+          await setTimeout(10);
+          if (resourceError && ["resource-bindings", "resource-operations"].includes(name))
+            await releaseInventoryReads.promise;
+          if (resourceError && name === "trust-watch") releaseInventoryReads.resolve();
+          if (notificationError && name === "notifications") throw Error("Fixture read unavailable");
+          if (resourceError && name === "resource-rows") throw Error("Fixture inventory unavailable");
+          return result;
+        } finally {
+          pending--;
+          events.push("finish " + name);
+        }
+      }
+      return statement;
+    },
+  };
+  return {
+    async read({ action = "list", source, userRole = user.role } = {}) {
+      const started = performance.now();
+      const result = await manageOverview({
+        user: { ...user, role: userRole },
+        request: new Request(origin + "/overview"),
+        input: { action, ...(source ? { source } : {}) },
+      }, {
+        DB: db, PUBLIC_ORIGIN: origin,
+        RESOURCE_ACCOUNT_ID: target.account, RESOURCE_ENVIRONMENT: target.environment,
+      });
+      return { result, events, peak, elapsed: Math.round(performance.now() - started) };
+    },
+  };
+}
+
+test("Workspace home overlaps independent reads while preserving source order and timestamp ties", async (t) => {
+  const { result, events, peak, elapsed } = await fixture().read();
+  t.diagnostic(`Synthetic 10ms reads: ${elapsed}ms end to end, ${peak} peak concurrent reads`);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.sources.map(({ id }) => id), overviewSources);
+  assert.deepEqual(result.items.map(({ source }) => source), ["platform", "workflows", "delivery"]);
+  assert.equal(result.items.every(({ lastObserved }) => lastObserved === timestamp), true);
+  assert.deepEqual(events.slice(-2), ["start membership", "finish membership"]);
+  assert.equal(peak, 6);
+  assert.ok(events.indexOf("start delivery") < events.indexOf("finish platform-check"));
+});
+
+test("Workspace home keeps failures distinct from restricted and rechecks workspace access", async () => {
+  const { result } = await fixture({ notificationError: true }).read();
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.sources.map(({ id }) => id), overviewSources);
+  assert.equal(result.sources.find(({ id }) => id === "notifications").status, "unavailable");
+  assert.equal(result.sources.find(({ id }) => id === "orders").count, 0);
+
+  const { result: rechecked } = await fixture({ notificationError: true }).read({ action: "recheck", source: "notifications" });
+  assert.equal(rechecked.ok, false);
+  assert.equal(rechecked.code, "UNAVAILABLE");
+  const { result: viewer, events } = await fixture({ role: "viewer" }).read({ userRole: 20 });
+  assert.equal(viewer.ok, true);
+  const restricted = viewer.sources.filter(({ status }) => status === "restricted").map(({ id }) => id);
+  assert.deepEqual(restricted, ["orders", "notifications", "delivery", "plugin-trust"]);
+  for (const query of ["orders", "notifications", "delivery", "trust-watch", "trust-reviews"]) {
+    assert.ok(!events.includes("start " + query));
+  }
+  const { result: revoked } = await fixture({ finalRole: "viewer" }).read();
+  assert.equal(revoked.ok, false);
+  assert.equal(revoked.code, "FORBIDDEN");
+});
+
+test("a rejected inventory read leaves capacity for the remaining source group", async () => {
+  const { result, events, peak } = await fixture({ resourceError: true }).read();
+  assert.equal(result.ok, true);
+  assert.equal(result.sources.find(({ id }) => id === "resources").status, "unavailable");
+  assert.equal(result.sources.find(({ id }) => id === "plugin-trust").status, "checked");
+  assert.ok(events.indexOf("start trust-watch") < events.indexOf("finish resource-operations"));
+  assert.equal(peak, 6);
+});

@@ -273,13 +273,13 @@ export async function manageResourceInventory(ctx: Context, runtime: Runtime) {
 }
 
 /**
- * One bounded read of Composer's own resource records. The owner Overview and
- * the App resources screen both call this so their problem counts cannot
- * disagree for the same workspace.
+ * One bounded read of Composer's own resource records. Workspace home and
+ * App resources start from the same evidence.
  */
 export interface ResourceInventoryRead {
   resources: InventoryResource[];
   atLimit: boolean;
+  bindingsAndOperationsComplete: boolean;
 }
 export interface ResourceInventoryReadOptions {
   workspace: { id: string; name: string };
@@ -458,7 +458,12 @@ export async function readResourceInventory(
       findings,
     });
   }
-  return { resources, atLimit: rows.results.length >= RESOURCE_LIMIT };
+  return {
+    resources,
+    atLimit: rows.results.length >= RESOURCE_LIMIT,
+    bindingsAndOperationsComplete:
+      bindings.results.length < BINDING_LIMIT && operations.results.length < OPERATION_LIMIT,
+  };
 }
 function instanceLabel(binding: BindingRow) {
   const draft = parseDocument(binding.draft_json);
