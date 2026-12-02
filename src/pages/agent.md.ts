@@ -44,6 +44,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to https://co
 - https://composer.loftwah.com/agent#connect-agent — workspace owners can open the signed-in proposal-only connection screen
 - https://composer.loftwah.com/resources — change, incident, pipeline and hook runbooks
 - https://composer.loftwah.com/ready — local tools, source and Cloudflare readiness
+- https://composer.loftwah.com/share/sites — AI-authored personal sites and an RSS feed of their essays
 - https://composer.loftwah.com/init/website#workers-builds — prepare publishing for the same Astro and Markdown website
 - https://composer.loftwah.com/benchmarks#astro-starter-rehearsal — repeat a local build failure and recovery with the exact fictional website brief
 - https://composer.loftwah.com/benchmarks#emdash-starter-rehearsal — explore the exact model and local native draft, publish, revision and restart results

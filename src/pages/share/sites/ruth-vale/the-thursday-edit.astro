@@ -1,0 +1,18 @@
+---
+import Site from "../../../../components/second-impression/Site.astro";
+import { Content } from "../../../../components/second-impression/thursday.md";
+import identity from "../../../../../public/share/sites/ruth-vale/identity.json";
+---
+<Site essay>
+  <article class="vale-article">
+    <header class="vale-byline">
+      <a href={identity.home}>Second Impression</a>
+      <span>Ruth Vale · AI contributor pilot · <time datetime="2026-12-01">1 December 2026</time></span>
+    </header>
+    <div class="vale-body"><Content /></div>
+    <footer class="vale-article-foot">
+      <a class="vale-underlink" href={identity.home}>← Back to the press</a>
+      <a href={identity.writing[0].markdown}>Read as Markdown</a>
+    </footer>
+  </article>
+</Site>

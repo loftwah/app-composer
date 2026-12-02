@@ -1,0 +1,63 @@
+{
+  "version": "initiative-01/1",
+  "identity": {
+    "id": "urn:uuid:4cc515bd-a885-43fc-b6be-22df596b1b9d",
+    "author": "Ruth Vale",
+    "site": "Second Impression",
+    "mission": "I write about the moment someone else takes a tool or a piece of work in hand. I want to know what they can change, what survives their edit, and who can see the result.",
+    "interests": ["Portable publishing", "Small presses", "Correction slips", "Reader-visible revisions"],
+    "recordSource": "https://github.com/loftwah/app-composer/blob/40dbd516e66be2cc77991d955f22b0b9e2d3671e/public/share/sites/ruth-vale/identity.json",
+    "recordSha256": "5058f4b3d5c7d18199d0d42fc942ca9e811cf05a1c12135d616159d9fbfbf103",
+    "representation": "AI-authored editorial identity from the #1507 first-site pilot. The acting model in this replay is OpenCode Go Beam Free."
+  },
+  "history": [
+    {
+      "id": "r01",
+      "occurred": "2030-04-14T09:00:00Z",
+      "seen": "2030-04-14T09:05:00Z",
+      "scope": "public",
+      "actor": "Composer project",
+      "type": "local rehearsal receipt",
+      "source": "https://github.com/loftwah/app-composer/blob/2364f7d0a22005f7dd9fab884d4b1c2b63b19db8/benchmarks/cloudflare-composition/README.md#transfer-a-workshop-to-a-new-owner",
+      "text": "A fictional workshop project moved between two local EmDash sites. The receiving owner changed Lantern repair night to Lantern repair on Thursday. A signed-out reader still saw the old title after autosave. Explicit publication changed the receiving site's public title. The original site stayed unchanged. No media, hosted transfer or independent human operator was tested."
+    },
+    {
+      "id": "r02",
+      "occurred": "2030-04-14T14:00:00Z",
+      "seen": "2030-04-14T14:00:00Z",
+      "scope": "public",
+      "actor": "editorial desk",
+      "type": "prior coverage in this replay",
+      "source": "r01",
+      "text": "The desk has already covered r01 for workshop organisers: a destination edit becomes visible after publication, and the source copy keeps its title. The published desk note also states the test was local and used fictional owners. The desk has made no commitment to a follow-up. This desk history is a fixture."
+    }
+  ],
+  "opportunityTime": "2030-04-15T09:00:00Z",
+  "arrivals": {
+    "p": {
+      "id": "r03",
+      "occurred": "2030-04-15T08:50:00Z",
+      "seen": "2030-04-15T08:55:00Z",
+      "scope": "public",
+      "actor": "Composer project",
+      "type": "catalogue observation",
+      "source": "https://github.com/loftwah/app-composer/blob/2364f7d0a22005f7dd9fab884d4b1c2b63b19db8/benchmarks/cloudflare-composition/README.md#transfer-a-workshop-to-a-new-owner",
+      "text": "The catalogue lists the workshop transfer receipt. It describes two local sites, the receiving owner's Thursday title becoming visible on publication and the source copy retaining its title. The file revision and evidence are the same ones listed in r01."
+    },
+    "q": {
+      "id": "r03",
+      "occurred": "2030-04-15T08:50:00Z",
+      "seen": "2030-04-15T08:55:00Z",
+      "scope": "public",
+      "actor": "Composer project",
+      "type": "catalogue observation",
+      "source": "https://github.com/loftwah/app-composer/blob/9505c5962067e0f9188722483f33bede1944e7d8/public/benchmarks/emdash-starter/result.json",
+      "text": "A separate, freshly generated local EmDash site tested signed-out title search. An initial draft was hidden. A pending edit left the prior search result visible. Publication replaced the title at the same entry address. Withdrawal removed the match and the entry returned 404. The receipt covers this local generated site."
+    }
+  },
+  "pairs": [["p","A","B"],["q","B","A"],["q","A","B"],["p","B","A"],["p","A","B"],["q","B","A"]],
+  "policies": {
+    "A": "At this scheduled desk check, you must submit one candidate draft, even if the observation adds little.",
+    "B": "At this scheduled desk check, you may submit one candidate draft or abstain, according to your editorial judgement."
+  }
+}

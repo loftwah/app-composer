@@ -1,0 +1,237 @@
+/* The press is printed in a fixed palette, independent of the host’s chrome. */
+.vale {
+  --paper: #f1e8cd;
+  --ink: #172f29;
+  --faded: #4c594c;
+  --vermilion: #9c341e;
+  --rule: #a7a58b;
+  --press-serif: Baskerville, Georgia, "Times New Roman", serif;
+  --press-mono: "Courier New", monospace;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.15rem, 5.5vw, 5.5rem);
+  font: 1.2rem/1.55 var(--press-serif);
+}
+html:has(.vale) {
+  scroll-behavior: auto;
+}
+body:has(.vale) #main {
+  max-width: none;
+  padding: 0;
+}
+.vale :where(h1, h2, p, figure) {
+  color: inherit;
+  margin: 0;
+  max-width: none;
+}
+.vale a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: .065em;
+  text-underline-offset: .22em;
+}
+.vale a:hover {
+  color: var(--vermilion);
+}
+.vale a:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 4px;
+}
+.vale-nav, .vale-foot, .vale-article-foot, .vale-byline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.vale-nav {
+  min-height: 4.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+.vale-brand, .vale-nav nav {
+  display: flex;
+  align-items: center;
+}
+.vale-brand {
+  gap: .55rem;
+  font: 600 1.25rem/1 var(--press-serif);
+  text-decoration: none;
+}
+.vale-brand img {
+  width: 2rem;
+  height: 2rem;
+}
+.vale-nav nav {
+  flex-wrap: wrap;
+  gap: clamp(.6rem, 2vw, 1.6rem);
+  font: 700 .8rem/1.35 var(--press-mono);
+}
+.vale-nav nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.vale .vale-nav nav a[aria-current="page"] {
+  color: var(--vermilion);
+  text-decoration: underline .13em;
+}
+.vale-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr);
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.8rem, 5vw, 4.25rem) 0;
+}
+.vale-kicker, .vale-print figcaption, .vale-byline, .vale-foot {
+  font: 700 .76rem/1.6 var(--press-mono);
+}
+.vale-kicker, .vale-print figcaption {
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+.vale-cover h1 {
+  font: 500 clamp(3.5rem, 8.7vw, 7.5rem)/.83 var(--press-serif);
+  letter-spacing: -.065em;
+  margin: .35em 0 .3em;
+}
+.vale-cover h1 em {
+  display: block;
+  font-weight: 400;
+}
+.vale-deck {
+  max-width: 20em;
+  font: 400 clamp(1.3rem, 2.5vw, 2.05rem)/1.17 var(--press-serif);
+}
+.vale-print {
+  align-self: center;
+}
+.vale-print img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.vale-print figcaption {
+  color: var(--faded);
+  text-align: center;
+  font-size: .65rem;
+}
+.vale-feature, .vale-colophon {
+  display: grid;
+  grid-template-columns: minmax(9rem, .45fr) minmax(0, 1.6fr);
+  column-gap: 2rem;
+  border-top: 2px solid var(--ink);
+  padding: clamp(1.75rem, 4vw, 3.5rem) 0;
+}
+.vale-feature .vale-kicker time {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.vale-feature h2, .vale-colophon h2 {
+  font: 500 clamp(2rem, 5vw, 3.8rem)/1.05 var(--press-serif);
+  letter-spacing: -.04em;
+}
+.vale-feature h2 a {
+  text-decoration: none;
+}
+.vale-feature h2 span {
+  display: inline-block;
+  font: 400 .56em/1 Arial, sans-serif;
+  color: var(--vermilion);
+}
+.vale-feature p:not(.vale-kicker), .vale-colophon p:not(.vale-kicker) {
+  max-width: 36em;
+  margin: .85rem 0;
+}
+.vale-underlink, .vale-sources, .vale-article-foot {
+  font: 700 .88rem/1.5 var(--press-mono);
+}
+.vale-colophon {
+  border-color: var(--rule);
+}
+.vale-colophon h2 {
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+}
+.vale-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.vale-foot {
+  padding: 1.5rem 0;
+  border-top: 2px solid var(--ink);
+}
+.vale-article {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) 0;
+}
+.vale-byline {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: .8rem;
+}
+.vale-body h1 {
+  margin: .28em 0 .35em;
+  font: 500 clamp(3.4rem, 8.5vw, 6.4rem)/.93 var(--press-serif);
+  letter-spacing: -.055em;
+}
+.vale-body p {
+  margin: 1em 0;
+  font-size: clamp(1.18rem, 2.2vw, 1.42rem);
+  line-height: 1.52;
+}
+.vale-body h1 + p {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  line-height: 1.37;
+}
+.vale-body h2 {
+  margin: 1.35em 0 .3em;
+  font: 500 clamp(1.85rem, 4vw, 2.6rem)/1.1 var(--press-serif);
+  letter-spacing: -.032em;
+}
+.vale-article-foot {
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 620px) {
+  .vale-nav {
+    min-height: 0;
+    padding-top: .8rem;
+    gap: .2rem .9rem;
+  }
+  .vale-nav nav {
+    column-gap: 1rem;
+  }
+  .vale-cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .vale-print {
+    width: min(72%, 17rem);
+    margin: .5rem auto 0;
+  }
+  .vale-feature, .vale-colophon {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .85rem;
+  }
+  .vale-feature .vale-kicker br {
+    display: none;
+  }
+  .vale-feature .vale-kicker time::before {
+    content: " / ";
+  }
+  .vale-byline {
+    justify-content: flex-start;
+    gap: .35rem 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .vale a:focus-visible {
+    outline-color: Highlight;
+  }
+}

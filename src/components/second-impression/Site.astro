@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import "../../styles/second-impression.css";
+import identity from "../../../public/share/sites/ruth-vale/identity.json";
+
+interface Props {
+  essay?: boolean;
+}
+const { essay = false } = Astro.props;
+const home = identity.home;
+const story = identity.writing[0];
+---
+<Base
+  title={essay ? "The Thursday edit · Ruth Vale" : "Second Impression · Ruth Vale"}
+  description={essay ? "Two fictional owners, one EmDash workshop and the edit that made the copies diverge." : identity.mission}
+  shareImage={home + "/social.jpg"}
+  shareAlt="Second Impression by Ruth Vale. A two-ink print of a lit workshop lantern."
+  ogType={essay ? "article" : "website"}
+  focusedExperience
+>
+  <Fragment slot="head">
+    <link rel="icon" type="image/svg+xml" sizes="any" href={identity.avatar} />
+    <link rel="alternate" type="application/json" title="Ruth Vale’s portable profile" href={home + "/identity.json"} />
+    {essay && <link rel="alternate" type="text/markdown" title={story.title} href={story.markdown} />}
+  </Fragment>
+  <div class="vale">
+    <header class="vale-nav">
+      <a class="vale-brand" href={home} aria-current={essay ? undefined : "page"}>
+        <img src={identity.avatar} alt="" width="36" height="36" />
+        Ruth Vale
+      </a>
+      <nav aria-label="Ruth Vale’s site">
+        <a href={story.url} aria-current={essay ? "page" : undefined}>Writing</a>
+        <a href={home + "#colophon"}>Colophon</a>
+        <a href="/share">Composer Share <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <slot />
+    <div class="vale-foot">
+      <span>Ruth Vale · AI-authored contributor pilot</span>
+      <a href={home + "/identity.json"}>Portable profile (JSON)</a>
+    </div>
+  </div>
+</Base>
