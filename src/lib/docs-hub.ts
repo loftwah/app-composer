@@ -193,10 +193,10 @@ export const docsTaskPaths: readonly DocsTaskPath[] = [
     },
     next: { label: 'Improve or operate the published app', href: '#path-improve' },
     limit:
-      'Composer has no automatic social publishing. A share kit prepares assets you post yourself, and copying is never the same as publishing.',
+      'Workspace owners can schedule an approved Bluesky post in Share Calendar through the connected account. Launch Kit prepares files and captions for manual posts.',
     terms: [
       'publish', 'share', 'sharing', 'deploy', 'release', 'live', 'domain', 'https', 'launch',
-      'social', 'instagram', 'linkedin', 'twitter', 'card', 'seo', 'share kit', 'ship',
+      'social', 'instagram', 'linkedin', 'twitter', 'card', 'seo', 'share kit', 'ship', 'bluesky scheduling',
       'go live', 'production', 'host',
     ],
   },
@@ -304,11 +304,11 @@ export interface DocsUnavailable {
 export const docsUnavailable: readonly DocsUnavailable[] = [
   {
     id: 'instagram',
-    request: 'Connect Instagram or post to social accounts automatically',
+    request: 'Connect Instagram for publishing',
     explanation:
-      'Composer has no Instagram integration and no automatic social publishing. A share kit prepares images and copy that you post yourself.',
+      'Prepare the images and caption in Launch Kit, then publish the post from your Instagram account.',
     closest: { label: 'Publish and share', href: '#path-publish' },
-    terms: ['instagram', 'connect instagram', 'social', 'post', 'facebook', 'linkedin', 'twitter', 'x', 'tiktok', 'autopost', 'automation'],
+    terms: ['instagram', 'connect instagram', 'instagram scheduling', 'instagram autopost'],
   },
   {
     id: 'automatic-updates',
