@@ -196,7 +196,7 @@
 .trend-zero { fill: var(--color-muted); }
 .trend-gap { stroke: var(--color-muted); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .trend-hit { fill: transparent; cursor: pointer; }
-.trend-selection { fill: transparent; stroke: transparent; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; transition: fill 120ms ease, stroke 120ms ease; }
+.trend-selection { fill: transparent; stroke: transparent; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .trend-day.is-inspected .trend-selection { fill: var(--color-border); opacity: .3; stroke: var(--color-border); }
 .trend-partial { stroke: var(--color-foreground); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .6; pointer-events: none; }
 .trend-capped { fill: var(--color-muted); pointer-events: none; }
@@ -226,9 +226,6 @@
 .trend-legend .key-capped { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid var(--color-muted); }
 .trend details { margin-top: 14px; }
 .trend details summary { font-size: .88rem; }
-@media (prefers-reduced-motion: reduce) {
-  .trend-selection { transition: none; }
-}
 .analytics-method { border-top: 1px solid var(--color-border); padding-top: 30px; }
 .analytics-method h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
 .analytics-method p, .analytics-method li { font-size: .92rem; color: var(--color-muted); }
@@ -258,7 +255,8 @@
   .analytics-app { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .analytics-app-bar { grid-column: 2 / -1; }
   .analytics-app-count { grid-row: 1; grid-column: 3; }
-  .trend-readout { grid-template-columns: 1fr 1fr; }
+  .trend-readout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .trend-readout-date { min-block-size: 2lh; align-content: center; }
   .trend-readout-state { grid-column: 1 / -1; text-align: left; }
   .trend-range { flex-basis: 100%; }
 }
