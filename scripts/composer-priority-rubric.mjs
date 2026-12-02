@@ -263,12 +263,37 @@ export function verifyRankingReceipt({ assessments, comparison, runs }) {
   return agreement;
 }
 
+function summarizeUsage(runs) {
+  const inputTokens = runs.reduce((sum, run) => sum + run.inputTokens, 0);
+  return {
+    requests: runs.length,
+    inputTokens,
+    outputTokens: 0,
+    estimatedUsd: round((inputTokens * dollarsPerMillion) / 1_000_000, 8),
+    latencyMs: runs.reduce((sum, run) => sum + run.latencyMs, 0),
+  };
+}
+
+export function verifyRecordedUsage({ runs, usage }) {
+  if (runs.some((run) =>
+    !Number.isInteger(run.inputTokens) || run.inputTokens < 1 || run.inputTokens > contextLimit ||
+    run.outputTokens !== 0 ||
+    !Number.isSafeInteger(run.latencyMs) || run.latencyMs < 0 ||
+    typeof run.inputHash !== "string" || !/^[a-f0-9]{64}$/.test(run.inputHash)
+  ) || new Set(runs.map(({ inputHash }) => inputHash)).size !== runs.length) {
+    throw Error("Stored run measurements are invalid.");
+  }
+  const measured = summarizeUsage(runs);
+  if (Object.entries(measured).some(([name, expected]) => usage?.[name] !== expected))
+    throw Error("Stored usage does not match the two run measurements.");
+  return measured;
+}
+
 export function makeReceipt(previous, candidates, experiment, runs, date) {
   const [original, reverse] = runs;
   const baseline = [...candidates]
     .sort((a, b) => a.tier - b.tier || a.number - b.number)
     .map(({ id }) => id);
-  const inputTokens = runs.reduce((sum, run) => sum + run.inputTokens, 0);
   const {
     approvalRevision,
     atUri,
@@ -286,11 +311,7 @@ export function makeReceipt(previous, candidates, experiment, runs, date) {
     evaluatedAt: date,
     rubric: previous.rubric,
     usage: {
-      requests: runs.length,
-      inputTokens,
-      outputTokens: 0,
-      estimatedUsd: round((inputTokens * dollarsPerMillion) / 1_000_000, 8),
-      latencyMs: runs.reduce((sum, run) => sum + run.latencyMs, 0),
+      ...summarizeUsage(runs),
       freeDailyAllocationNeurons: 10_000,
     },
     comparison: {

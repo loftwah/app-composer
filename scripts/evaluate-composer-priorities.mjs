@@ -23,6 +23,7 @@ import {
   rubricVersion,
   scoreRun,
   verifyRankingReceipt,
+  verifyRecordedUsage,
 } from "./composer-priority-rubric.mjs";
 
 const receiptFile = fileURLToPath(
@@ -50,7 +51,7 @@ const help = `Composer priorities evaluation
   pnpm priorities:refresh --run-free
 
 --describe                        Print the evaluation boundaries without network or credentials.
---verify-receipt                  Verify stored candidate ranks and recompute agreement offline.
+--verify-receipt                  Verify stored rankings, usage and timing offline.
 --dry-run                         Read eight public GitHub issues and compare source and rubric versions.
 --dry-run --check-experiment      Also check the exact existing Bluesky experiment via owner MCP.
 --run-free                        Refresh stale evidence with two bounded Clef-flash calls only
@@ -566,6 +567,7 @@ export async function refresh(
   const previous = JSON.parse(original);
   pinMatches(previous);
   const comparison = verifyRankingReceipt(previous);
+  const usage = verifyRecordedUsage(previous);
   if (options.verifyReceipt)
     return {
       status: "verified",
@@ -573,6 +575,7 @@ export async function refresh(
       rubricVersion: previous.rubricVersion,
       candidates: previous.assessments.length,
       comparison,
+      usage,
       reversedAgainstBaseline: comparePriorityOrders(
         previous.comparison.baseline,
         previous.comparison.reorderedClef,

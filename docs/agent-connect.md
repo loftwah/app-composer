@@ -204,8 +204,9 @@ See [#1432](https://github.com/loftwah/app-composer/issues/1432) for delivery an
 ### Refresh Composer’s priority evaluation
 
 Run `pnpm priorities:refresh --describe` for the model and source boundaries.
-`pnpm priorities:refresh --verify-receipt` checks the saved candidate ranks and
-recomputes both agreement comparisons offline. Use the scoped checks below to
+`pnpm priorities:refresh --verify-receipt` checks the saved ranks and reconciles
+token counts, request timing, and the cost estimate against both recorded runs.
+It also recomputes the agreement comparisons offline. Use the scoped checks below to
 verify whether the sources have changed.
 `pnpm priorities:refresh --dry-run` compares eight public GitHub issue
 revisions against the pinned evaluation and shows the saved and configured
