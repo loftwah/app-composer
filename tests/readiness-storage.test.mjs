@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,symlinkSync,lstatSync,linkSync,existsSync,chmodSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';import {join} from 'node:path';
-import {runLocalReadiness,ReadinessFailure} from '../lib/get-ready/index.mjs';
+import {createReadinessSession,runLocalReadiness,ReadinessFailure} from '../lib/get-ready/index.mjs';
 const fixture=()=>{const root=mkdtempSync(join(tmpdir(),'composer-storage-')),workspace=join(root,'workspace'),storage=join(workspace,'.private');mkdirSync(workspace);mkdirSync(storage);return {root,workspace,storage};};
 
 test('a pre-existing predictable temporary link is untouched and cannot overwrite an owner file',async()=>{
@@ -55,4 +55,34 @@ test('the CLI names the interrupted workspace lock and preserves private progres
  assert.ok(!result.stderr.includes(workspace));
  assert.equal(readFileSync(lock,'utf8'),String(process.pid));
  assert.equal(readFileSync(receipt,'utf8'),'fictional private progress');
+});
+
+
+test('a check without target flags preserves a scoped release receipt and its pending upload',t=>{
+ const {root,workspace,storage}=fixture();
+ t.after(()=>rmSync(root,{recursive:true}));
+ const receipt=join(storage,'readiness.json');
+ const source='a'.repeat(40),account='b'.repeat(32),repo='fixture/hello',worker='fixture-hello';
+ const origin='https://fixture.example.test',version='78687861-1b3d-4274-a378-350b7501b8c6';
+ const selected={workspace,repo,source,account,worker,target:{origin,repo}};
+ const evidence={repository:repo,commit:source,account,worker,url:origin,version};
+ const launch=options=>spawnSync(process.execPath,[fileURLToPath(new URL('../lib/get-ready/cli.mjs',import.meta.url)),
+   '--workspace',workspace,...options],{encoding:'utf8',timeout:10000});
+ for (const [field,report] of [['pendingRelease',false],['verifiedRelease',true]]) {
+   const saved={...createReadinessSession(selected), [field]:{
+     id:'deploy-reference',state:'performed',evidence,
+     ...(report ? {} : {verificationRequired:true}),
+   }};
+   const bytes=JSON.stringify(saved);
+   writeFileSync(receipt,bytes);
+   const result=launch(report?['--report']:[]);
+   assert.equal(result.status,1,result.stderr);
+   assert.equal(result.stderr,'');
+   assert.doesNotMatch(result.stdout,/fixture\.example|fixture-hello|78687861/);
+   if(report) assert.equal(JSON.parse(result.stdout).checks.find(({id})=>id==='https').state,'action_required');
+   else assert.match(result.stdout,/kept the private release receipt for the other target/i);
+   assert.equal(readFileSync(receipt,'utf8'),bytes);
+   assert.equal(existsSync(join(storage,'readiness.lock')),false);
+   assert.deepEqual(createReadinessSession(selected,JSON.parse(readFileSync(receipt,'utf8')))[field],saved[field]);
+ }
 });
