@@ -215,6 +215,65 @@ function pairwise(a, b) {
 const topThree = (a, b) =>
   a.slice(0, 3).filter((id) => b.slice(0, 3).includes(id)).length;
 
+function rankingAgreement(baseline, clef, reorderedClef) {
+  return {
+    pairwiseAgreement: pairwise(baseline, clef),
+    top3Agreement: topThree(baseline, clef),
+    reorderedPairwiseAgreement: pairwise(clef, reorderedClef),
+    reorderedTop3Agreement: topThree(clef, reorderedClef),
+  };
+}
+
+export function verifyRankingReceipt({ assessments, comparison, runs }) {
+  const { baseline, clef, reorderedClef } = comparison ?? {};
+  const cohort = new Set(assessments.map(({ id }) => id));
+  const sameCohort = (order) =>
+    Array.isArray(order) &&
+    order.length === cohort.size &&
+    new Set(order).size === cohort.size &&
+    order.every((id) => cohort.has(id));
+  if (![baseline, clef, reorderedClef].every(sameCohort))
+    throw Error("Stored rankings do not each contain the complete cohort once.");
+
+  const sameOrder = (ids, expected) =>
+    Array.isArray(ids) &&
+    ids.length === expected.length &&
+    ids.every((id, index) => id === expected[index]);
+  if (!Array.isArray(runs) || runs.length !== 2)
+    throw Error("The receipt must retain the original and reverse runs.");
+  for (const [index, name, expected] of [
+    [0, "original", clef],
+    [1, "reverse", reorderedClef],
+  ]) {
+    const run = runs[index];
+    if (run?.order !== name || !sameOrder(run.rank, expected))
+      throw Error(`The stored ${name} run disagrees with its comparison ranking.`);
+    // The historical receipt retained run rankings without both sets of assessments.
+    if (
+      run.assessments !== undefined &&
+      (!Array.isArray(run.assessments) ||
+        !sameOrder(run.assessments.map((item) => item?.id), expected))
+    )
+      throw Error(`The stored ${name} run assessments disagree with its ranking.`);
+  }
+  if (assessments.some(({ id, baselineRank, clefRank, reorderedClefRank }) =>
+    baseline.indexOf(id) + 1 !== baselineRank ||
+    clef.indexOf(id) + 1 !== clefRank ||
+    reorderedClef.indexOf(id) + 1 !== reorderedClefRank))
+    throw Error("Stored candidate assessment ranks disagree with the comparisons.");
+
+  const agreement = rankingAgreement(baseline, clef, reorderedClef);
+  for (const [name, expected] of Object.entries(agreement)) {
+    const stored = comparison[name];
+    const matches = typeof expected === "number"
+      ? stored === expected
+      : stored?.matched === expected.matched && stored?.compared === expected.compared;
+    if (!matches)
+      throw Error(`Stored agreement does not match the ranked orders (${name}).`);
+  }
+  return agreement;
+}
+
 export function makeReceipt(previous, candidates, experiment, runs, date) {
   const [original, reverse] = runs;
   const baseline = [...candidates]
@@ -251,10 +310,7 @@ export function makeReceipt(previous, candidates, experiment, runs, date) {
       baseline,
       clef: original.rank,
       reorderedClef: reverse.rank,
-      pairwiseAgreement: pairwise(baseline, original.rank),
-      top3Agreement: topThree(baseline, original.rank),
-      reorderedPairwiseAgreement: pairwise(original.rank, reverse.rank),
-      reorderedTop3Agreement: topThree(original.rank, reverse.rank),
+      ...rankingAgreement(baseline, original.rank, reverse.rank),
       ownerHeldOutCount: 0,
       ownerJudgement: previous.comparison.ownerJudgement,
       ownerJudgementSourceUrl: previous.comparison.ownerJudgementSourceUrl,

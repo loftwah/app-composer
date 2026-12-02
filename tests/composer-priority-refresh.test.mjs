@@ -242,6 +242,40 @@ test("describe is offline and public dry-run reports exact issue drift without p
   assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
 });
 
+test("ranking verification replays the historical comparisons without sources or credentials", async () => {
+  const report = await refresh(["--verify-receipt"], { fetcher: assert.fail, env: {} });
+  assert.equal(report.status, "verified");
+  assert.equal(report.candidates, 9);
+  assert.deepEqual(report.comparison, {
+    pairwiseAgreement: { matched: 21, compared: 36 },
+    top3Agreement: 2,
+    reorderedPairwiseAgreement: { matched: 26, compared: 36 },
+    reorderedTop3Agreement: 1,
+  });
+});
+
+test("refresh refuses inconsistent stored rankings before calling a source", async (t) => {
+  const fixture = await setup(t);
+  const scenarios = [
+    ["cohort", (receipt) => { receipt.comparison.clef[1] = receipt.comparison.clef[0]; }],
+    ["original", (receipt) => {
+      [receipt.runs[0].rank[0], receipt.runs[0].rank[1]] = [receipt.runs[0].rank[1], receipt.runs[0].rank[0]];
+    }],
+    ["assessment ranks", (receipt) => { receipt.assessments[0].clefRank = 2; }],
+    ["assessment ranks", (receipt) => { receipt.assessments[0].clefRank = "1"; }],
+    ["agreement", (receipt) => { receipt.comparison.reorderedPairwiseAgreement.matched += 1; }],
+  ];
+  for (const [reason, corrupt] of scenarios) {
+    const receipt = structuredClone(fixture.old);
+    corrupt(receipt);
+    const text = JSON.stringify(receipt);
+    await writeFile(fixture.path, text);
+    await assert.rejects(refresh(["--dry-run"], fixture), new RegExp(reason));
+    assert.deepEqual(fixture.calls, []);
+    assert.equal(await readFile(fixture.path, "utf8"), text);
+  }
+});
+
 test("an unchanged exact cohort skips Workers AI even when explicitly requested", async (t) => {
   const fixture = await setup(t);
   const report = await refresh(["--run-free"], fixture);
@@ -279,6 +313,7 @@ test("two vetted response orders update the pinned JSON only after an exact evid
   assert.equal(receipt.runs[0].assessments[0].evidenceStatus, "actionable");
   assert.equal(receipt.runs[1].assessments[0].evidenceStatus, "preparation");
   assert.equal(receipt.assessments[0].evidenceStatus, "actionable");
+  assert.equal((await refresh(["--verify-receipt"], { ...fixture, fetcher: assert.fail })).status, "verified");
   assert.equal(
     receipt.experiment.observationHash,
     digest([[24, observed, 91, 8, 4, 3]]),
