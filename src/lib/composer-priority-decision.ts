@@ -51,6 +51,10 @@ export const priorityCandidates = [
   },
 ] as const;
 
+export function priorityIssueForChoice(choice: string | null | undefined) {
+  return priorityCandidates.find(({ number }) => choice === `issue-${number}`);
+}
+
 export const blueskyExperimentId = "experiment-bluesky-film";
 export const blueskyExperimentUrl =
   "https://bsky.app/profile/loftwah.com/post/2sk6zrigkmikq";
