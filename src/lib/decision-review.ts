@@ -1,3 +1,4 @@
+import { openingEvidenceFor } from "../data/decision-opening-evidence.ts";
 import {
   allDecisionChoices,
   decisionChoiceTitle,
@@ -284,6 +285,14 @@ export async function reviewDecision(
       nextActor: "agent",
       reason: answer.reason,
       source: answer.source,
+    };
+  if (priority?.briefKey === key && openingEvidenceFor(decision.id))
+    return {
+      readiness: "needs-evidence",
+      nextActor: "agent",
+      reason: "The captures show earlier openings. Prepare and compare a rendered candidate for each direction before asking for a choice.",
+      source: designProof,
+      priority: scorePriority(priority),
     };
   if (priority?.briefKey === key)
     return {

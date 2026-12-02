@@ -72,6 +72,10 @@ export function createPlugin(options: { adminEntry: string }) {
           return {
             ...detail,
             url: new URL(detail.url, request.url).href,
+            openingEvidence: detail.openingEvidence?.map((capture) => ({
+              ...capture,
+              url: new URL(designCaptureUrl(capture.digest), request.url).href,
+            })),
             artwork: detail.decision.options.flatMap((option) => {
               const path = option.capture
                 ? designCaptureUrl(option.capture.digest)

@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import { tinnitusLabDecisions } from "../data/tinnitus-lab-decisions.ts";
+import { openingEvidenceFor } from "../data/decision-opening-evidence.ts";
 import briefs from "../data/portfolio-decisions.json";
 import { shareDesignReview } from "../data/share-design-review.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
@@ -290,6 +291,7 @@ export async function getDecision(
     briefRevision(decision),
     reviewDecision(decision, interpretation),
   ]);
+  const openingEvidence = openingEvidenceFor(id);
   return {
     decision: visual
       ? {
@@ -302,6 +304,14 @@ export async function getDecision(
         thumbnailUrl: currentArtwork.thumbnailUrl,
         alt: currentArtwork.alt,
         url: currentArtwork.previewUrl,
+      },
+    }),
+    ...(openingEvidence && { openingEvidence }),
+    ...(id === "share-opening-design" && {
+      relatedWork: {
+        issue: "https://github.com/loftwah/app-composer/issues/477",
+        result: "/share",
+        title: "Open the artwork-first gallery",
       },
     }),
     briefRevision: revision,

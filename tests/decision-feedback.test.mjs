@@ -107,15 +107,23 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   const ready = (entries) =>
     entries.filter(({ readiness }) => readiness === "ready");
   const initial = await queue();
-  assert.deepEqual(
-    ready(initial).map(({ id }) => id),
-    [
-      "composer-opening-design",
-      "share-opening-design",
-      "studio-opening-design",
-    ],
-  );
-  assert.equal(ready(initial)[0].priority.score, 90);
+  assert.deepEqual(ready(initial), []);
+  for (const [id, score] of [
+    ["composer-opening-design", 90],
+    ["share-opening-design", 75],
+    ["studio-opening-design", 63.75],
+  ]) {
+    const entry = initial.find((item) => item.id === id);
+    assert.equal(entry.nextActor, "agent");
+    assert.equal(entry.readiness, "needs-evidence");
+    assert.equal(entry.priority.score, score);
+    const { openingEvidence } = await read(id);
+    assert.equal(openingEvidence.length, 2);
+    for (const { digest } of openingEvidence) {
+      const pixels = readFileSync(new URL(`../src/data/decision-art/capture/${digest}.webp`, import.meta.url));
+      assert.equal(Buffer.from(await crypto.subtle.digest("SHA-256", pixels)).toString("hex"), digest);
+    }
+  }
   assert.equal(
     initial.find(({ id }) => id === earlier).readiness,
     "superseded",
@@ -168,7 +176,7 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     (await read(target.decision.id, "other-owner")).interpretation,
     null,
   );
-  assert.equal(ready(await queue())[0].id, "share-opening-design");
+  assert.deepEqual(ready(await queue()), []);
   assert.equal(
     JSON.stringify(await queue()).includes("I like the colour"),
     false,
