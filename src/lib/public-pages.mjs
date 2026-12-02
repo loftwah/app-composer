@@ -6,7 +6,9 @@ export const publicPagePaths = Object.freeze([
   '/diagrams', '/discover', '/for/creator', '/for/small-business', '/for/developer', '/for/designer', '/for/wordpress', '/for/shopify', '/for/platform-team', '/for/media-producer', '/for/marketer', '/for/app-operator',
   '/jobs/profile', '/jobs/enquiries', '/jobs/first-app', '/jobs/branding', '/jobs/diagram', '/jobs/pdf', '/jobs/inspect', '/jobs/produce', '/jobs/publish', '/jobs/operate',
   '/explore', '/demo', '/demo/screening-room', '/demo/connected-apps', '/benchmarks', '/blueprints', '/projects', '/docs', '/docs/how-it-works', '/architecture', '/guide',
-  '/tinnitus-lab', '/tinnitus-lab/night', '/tinnitus-lab/hearing-replay', '/articles/tinnitus-lab', '/doom-edge', '/catalogue', '/apps', '/activity', '/review', '/privacy', '/release', '/capabilities',
+  '/tinnitus-lab/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
+  '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
+  '/doom-edge', '/catalogue', '/apps', '/activity', '/review', '/privacy', '/release', '/capabilities',
   '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/app-composer-tour', '/share/workflow-replay', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
   '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/demo/examples/creator-hub', '/manage', '/building', '/effect',
   '/creator-hub', '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
@@ -34,7 +36,10 @@ const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 function preferredPath(pathname) {
   const withoutSlash = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  return paths.has(withoutSlash) ? withoutSlash : pathname;
+  if (paths.has(withoutSlash)) return withoutSlash;
+  // Prerendered directory pages can opt into the URL served by the asset layer.
+  const withSlash = withoutSlash + '/';
+  return paths.has(withSlash) ? withSlash : pathname;
 }
 
 export function publicPageCanonical(pathname) {
