@@ -1,0 +1,585 @@
+{
+  "capturedAt": "2026-12-02T20:25:16.539Z",
+  "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+  "comments": 44,
+  "files": {
+    "production.json": {
+      "bytes": 320,
+      "sha256": "11ba8679e9f8c3daa2a93b13abf74e28ae21213825e11e3c4806bdd53aabbc3a",
+      "content": {
+        "url": "https://composer.loftwah.com/build.json",
+        "response": {
+          "app": "app-composer",
+          "commit": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+          "reviewed": "2026-10-13",
+          "reviewedScope": "original-build-identity-contract",
+          "sourceCommittedAt": "2026-12-03T07:20:44+11:00",
+          "contract": 1
+        }
+      }
+    },
+    "github-main.json": {
+      "bytes": 260,
+      "sha256": "27697fe9962f40a81f15b24039218128fd65c61a9d0528bf5cc91ca72c932925",
+      "content": {
+        "url": "https://api.github.com/repos/loftwah/app-composer/commits/main",
+        "response": {
+          "html_url": "https://github.com/loftwah/app-composer/commit/28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+          "sha": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d"
+        }
+      }
+    },
+    "release-index.json": {
+      "bytes": 69084,
+      "sha256": "05a471145eda8cb7f32d3b0c64e12f9452ca9e851d725b4c5b062ab41522b036",
+      "content": {
+        "url": "https://github.com/loftwah/app-composer/issues/11",
+        "comments": [
+          {
+            "id": 7357644021,
+            "body": "### PRODUCTION_VERIFIED · Project understanding fixture benchmark\n\n- App Composer [#1699](https://github.com/loftwah/app-composer/pull/1699) is merged. Production serves [`28e89068`](https://github.com/loftwah/app-composer/commit/28e89068cb210f0cc9c63e34d7fbffd1ecaa378d) on Worker `4d740694-7efc-4c1a-b348-f54a66f41b9f`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#601](https://github.com/loftwah/app-composer/issues/601) remain open.\n- The [public suite catalogue](https://composer.loftwah.com/benchmarks/suites) now validates per-pack receipts. `UNDERSTANDING-01` ran from [`a4663429`](https://github.com/loftwah/app-composer/commit/a4663429695ddd0d4333e27c5f3c921aaebdb45f) and recorded five passes, zero failures and zero blocked checks. The exact source is an ancestor of `main`. The run exercised scoped priorities, deployed-versus-main divergence, exact receipt attribution, unknown GitHub sources and immutable Inbox capture using fictional inputs.\n- Eighteen runner and evidence contract checks passed. Phone-sized WebKit and desktop Chromium displayed all five new results, all six original FLOW-01 results and the unrecorded AGENT-IMPROVE-01 control. Guarded deploy took 70.0 seconds. First edit to live check took about five minutes across the named-receipt compatibility work, evidence recording and deployment.\n- Live signed-in EmDash, external scoped MCP, a second managed project and paired fresh-agent and owner comprehension remain open. [Discord showcase receipt](https://discord.com/channels/997734945206313041/1568572348527935518/1577782036478042166), verified by read-back.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T20:22:49Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021"
+          },
+          {
+            "id": 7357415236,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Focus receipt chronology\n\n- App Composer [#1698](https://github.com/loftwah/app-composer/pull/1698) is merged. Production serves [`59ab4eaa`](https://github.com/loftwah/app-composer/commit/59ab4eaa157e5ceac223f3c31ee2d4d8e3662d49) on Worker `dc158b65-57cf-42fa-920d-2f04f9ea7a93`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#117](https://github.com/loftwah/app-composer/issues/117) remain open.\n- Projects and Inbox now display when a linked receipt was posted and its order relative to the operative owner focus revision. Same-second timing stays unknown. The stage still comes from the exact receipt.\n- Forty focused tests passed. Both views rendered the [actual #117 public receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7356840806) against fictional owner decisions before, after and within its recorded second. Checked links, times, keyboard focus and overflow at 393 and 1280 CSS px. Woodhouse Design and Impeccable's Operate guidance informed the in-place metadata. The production admin bundle matched the local build byte for byte.\n- Guarded deploy passed in 65.9 seconds. Bundle and source verification finished about 2 minutes 27 seconds from the first edit after Cloudflare's upload step. The signed-in owner flow remains open. The native Discord showcase accepted the integration notice with HTTP 204.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T20:13:43Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357415236"
+          },
+          {
+            "id": 7357254227,
+            "body": "### PRODUCTION_VERIFIED · One handoff for a Hello update\n\n- App Composer [#1697](https://github.com/loftwah/app-composer/pull/1697) is merged. Production serves [`90d39612`](https://github.com/loftwah/app-composer/commit/90d396122d1faa59950c3b08f1263fea9ec6efa0) on Worker `869b1b38-1232-4f36-ba65-facc1bda6a3e`. [#1575](https://github.com/loftwah/app-composer/issues/1575) remains open.\n- The [Get Ready guide](https://composer.loftwah.com/ready/guide#first-live-app) now directs the reader to Share or Copy one complete handoff into the original agent chat. The JSON download is optional. The guide keeps the verification tied to the same owned HTTPS address and exact deployed revision.\n- Followed the production guide into Init in phone-sized WebKit at 393 CSS px and desktop Chromium at 1280 CSS px, saved a fictional Hello draft, and captured a single clipboard write containing the complete matching JSON on both. All 18 focused checks passed. Guarded deploy took 71.8 seconds. Exact affected-flow verification took about 3 minutes from first edit after the replay was corrected for the existing assistance parameter and controls.\n- The physical iPhone journey, transfer into a real third-party app and authorised remote deployment remain open. [Discord showcase receipt](https://discord.com/channels/997734945206313041/1568572348527935518/1577778258253193229), verified by read-back.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T20:07:46Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227"
+          },
+          {
+            "id": 7357114487,
+            "body": "### DOCS_TOOLING_DONE · Saved Clef rankings and actual delivery\n\n- App Composer [#1696](https://github.com/loftwah/app-composer/pull/1696) is on `main` at [`921bb2d7`](https://github.com/loftwah/app-composer/commit/921bb2d7f4ff1d739d886ea55628b45c0f007ff6). [#970](https://github.com/loftwah/app-composer/issues/970) remains open. Documentation only. Production stays on its existing deployment.\n- The [ten-hour comparison](https://github.com/loftwah/app-composer/blob/921bb2d7f4ff1d739d886ea55628b45c0f007ff6/docs/evaluations/clef-priority-outcomes-20261202.md) joins the saved rankings to this release index. Each Clef top three covered 2/3 issues with receipts, against 1/3 for the deterministic GitHub baseline. Both live-verified cohort releases covered the public Clef trial itself. Owner-ranked quality and held-out outcomes remain open.\n- Verified the saved evaluation offline, reapplied the production parser to 74 public comments, confirmed all 29 accepted revisions on `main`, and inspected the two cohort receipts reporting live verification. Made zero inference calls.\n- [Discord showcase receipt](https://discord.com/channels/997734945206313041/1568572348527935518/1577776797515522230), verified by read-back.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T20:02:16Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357114487"
+          },
+          {
+            "id": 7356840806,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Paused weekly review state\n\n- App Composer [#1695](https://github.com/loftwah/app-composer/pull/1695) is merged. Production serves [`30a1a4b5`](https://github.com/loftwah/app-composer/commit/30a1a4b565139fe60a19b6fd2fec2bd3852b13eb) on Worker `9cbc6c60-8bd9-43c0-8fc6-8885cf35e378`. [#117](https://github.com/loftwah/app-composer/issues/117) and [#289](https://github.com/loftwah/app-composer/issues/289) remain open.\n- The weekly schedule shows **Paused** with a resume action. An isolated 393 and 1280 CSS px test confirmed enable, stale-setting refresh, pause, and the absence of stray numeric text. The correction changes the display only; the local Workerd result from #1694 still covers scheduling.\n- The guarded release took 63.3 seconds, about 1 minute 45 seconds from the correction to live source and matching asset. Signed-in production verification and the first enabled production run remain pending.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:51:42Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356840806"
+          },
+          {
+            "id": 7356811409,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Weekly Inbox preparation on the existing trigger\n\n- App Composer [#1694](https://github.com/loftwah/app-composer/pull/1694) is merged. Production serves [`1bc1b6a8`](https://github.com/loftwah/app-composer/commit/1bc1b6a8fd5b7cb7520810f362a58549ad08636b) on Worker `c4052985-90e6-4fa6-934c-10297c41cafe`. [#117](https://github.com/loftwah/app-composer/issues/117) and [#289](https://github.com/loftwah/app-composer/issues/289) remain open.\n- Inbox offers owner-controlled weekly preparation for Sunday at 7 pm Melbourne. The existing Worker trigger prepares a saved review with the same thread and receipt evidence as the manual flow. It rechecks the administrator and the active schedule before inserting the review and advancing the due date together. A missed source retains the due slot through bounded short retries and weekly recovery. The existing interim review remains in place.\n- All 59 focused checks passed. A local Workerd scheduled event against running isolated D1 accepted the December 6 slot once across two duplicate ticks, recorded real public receipt metadata and retained the next December 13 deadline. Local controls at 393 and 1280 CSS px exercised enable, conflicting tab refresh and pause. The render exposed stray zeroes when paused, addressed by [#1695](https://github.com/loftwah/app-composer/pull/1695).\n- The guarded release applied `0053_inbox_review_schedule.sql` and finished in 60.6 seconds. The production asset and source matched, and anonymous access to schedule settings redirected to Cloudflare Access. The full edit-to-check interval was about eight and a half minutes. The production owner schedule was not activated in this run, so the first unattended production result and signed-in replay remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:50:32Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356811409"
+          },
+          {
+            "id": 7356487962,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Saved Inbox weekly reviews\n\n- App Composer [#1693](https://github.com/loftwah/app-composer/pull/1693) is merged. Production serves [`b8980b29`](https://github.com/loftwah/app-composer/commit/b8980b299795f0e2f473800c367f0aa9fc36289e) on Worker `87813f76-fec6-43f7-a85b-7a8976a98f19`. [#117](https://github.com/loftwah/app-composer/issues/117) and [#289](https://github.com/loftwah/app-composer/issues/289) remain open.\n- **Prepare and save review** captures the owner-scoped thread summaries with exact revisions and the available release receipts. **Saved reviews** and a private permalink reopen that snapshot. Acknowledgement records its own timestamp; linked incidents and replies retain their current states. Unavailable release evidence remains flagged in a saved review.\n- All 57 focused checks passed. The isolated API and browser replay prepared a snapshot at 393 CSS px, reopened and acknowledged it at 1280 CSS px, resolved both disclosure races with delayed requests, and preserved a changing incident and immutable snapshot. Another owner received 404. It used real public receipt metadata and fictional Inbox data.\n- The guarded release applied D1 migration `0052_inbox_weekly_reviews.sql` and finished in 62.2 seconds. The live client asset matched and anonymous saved-review access redirected to Cloudflare Access. Overall edit-to-live time was about 14 minutes including the two write races and their replay. Signed-in production replay and native recurring preparation remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:38:16Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356487962"
+          },
+          {
+            "id": 7356047237,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · On-demand Inbox weekly review\n\n- App Composer [#1692](https://github.com/loftwah/app-composer/pull/1692) is merged. Production serves [`31cb3b11`](https://github.com/loftwah/app-composer/commit/31cb3b118ba5ad8e59939ea3c5bdd82bd24c1142) on Worker `cbe10927-a6b0-4c1f-abfa-96ee845547ef`. [#117](https://github.com/loftwah/app-composer/issues/117) and [#289](https://github.com/loftwah/app-composer/issues/289) remain open.\n- **Weekly review** in Inbox brings together threads needing your review, incidents waiting for agent follow-through and recent public release receipts. Thread summaries retain older open work, show the next actor and update date, and link to the existing thread. Receipt reads show verification scope and can fail independently.\n- All 56 focused checks passed, with an additional 11-check run after adding the pre-cap grouping assertion. An isolated real API and keyboard replay at 393 and 1280 CSS px showed a month-old unresolved thread exactly once, current public release evidence, owner isolation and readable incident links during a receipt outage. The review did not change the thread. Impeccable 4.8.0 used the existing native Inbox design context.\n- Production served the matching admin asset, and anonymous access to the review API redirected to Cloudflare Access. The guarded release took 68.9 seconds. Overall elapsed time was about five and a half minutes, including the phone render and duplicate correction. Signed-in replay, retained review history, acknowledgement and native recurrence remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:21:31Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356047237"
+          },
+          {
+            "id": 7355823419,
+            "body": "### PRODUCTION_VERIFIED · An existing-app revision handoff in Get Ready\n\n- App Composer [#1691](https://github.com/loftwah/app-composer/pull/1691) is merged. Production serves [`a8db1a06`](https://github.com/loftwah/app-composer/commit/a8db1a06e1c3ea10555887c3e04ae52c7aaa8a24) on Worker `b145663d-7bf5-421c-80ad-e4e915674452`. [#1575](https://github.com/loftwah/app-composer/issues/1575) and [#425](https://github.com/loftwah/app-composer/issues/425) remain open.\n- [Get Ready](https://composer.loftwah.com/ready?task=revise#agent-start) now offers **Change my existing app**. The handoff asks the chosen agent to confirm the current owned target, make one authorised change, verify it at the same HTTPS address, and return the result in the same chat. It does not include first-app address preferences. Learn opens the handoff in a separate tab with the selected agent and assistance level.\n- Produced the exact visible handoff at 393 CSS px in live WebKit with a simulated share chooser, including with an unfinished first address. Desktop Chromium opened it from Learn and downloaded that exact text while the lesson stayed open. All 18 focused checks passed. The guarded release took 64.7 seconds, about 2 minutes 50 seconds from edit to live check. A physical phone, actual execution target and published revision remain open for end-to-end acceptance.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:13:45Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355823419"
+          },
+          {
+            "id": 7355713522,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Inbox focus renders before GitHub receipts\n\n- App Composer [#1690](https://github.com/loftwah/app-composer/pull/1690) is merged. Production serves [`55a1c418`](https://github.com/loftwah/app-composer/commit/55a1c418f40ef8721df3d9bd2181733f549175ff) on Worker `0d67bbd3-f3db-44ca-be17-9bb457975d6c`. [#117](https://github.com/loftwah/app-composer/issues/117) remains open.\n- Inbox shows the saved direction and the pinned issue as soon as its own read returns. It then loads the receipt. A failed request leaves both links usable, and a result for a different decision revision or issue cannot appear under the older direction.\n- The controlled Chromium replay held the receipt request open and reproduced the previous blank focus. It exercised success, provider failure, a changed direction and a deferred focus at 393 and 1280 CSS px. All 45 focused checks passed. The production asset matched the release, and the guarded command took 69.7 seconds. The whole edit-to-live interval was about 2 minutes 45 seconds, with Cloudflare upload still active at the two-minute target. Signed-in Chrome replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:09:41Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355713522"
+          },
+          {
+            "id": 7355612971,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Delivery evidence for the pinned Inbox issue\n\n- App Composer [#1689](https://github.com/loftwah/app-composer/pull/1689) is merged. Production serves [`01a8b758`](https://github.com/loftwah/app-composer/commit/01a8b758eb3e54ad7dcad2c893ca65b08232aeff) on Worker `01e971a0-1867-41b7-8b7d-c9c44f679be3`. [#117](https://github.com/loftwah/app-composer/issues/117) and [#1596](https://github.com/loftwah/app-composer/issues/1596) remain open.\n- The Inbox focus links to the saved Decision response, the exact pinned issue in native review and the newest matching receipt in the same bounded release sample used by Command centre. The receipt keeps its own deployment or verification stage. A failed source read stays visibly incomplete.\n- All 45 focused checks passed. A fictional pin to #1596 selected [the actual #1688 receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7355470915) after three anonymous public GitHub reads. A deferred focus made no receipt request. The final review required the content requests themselves to enforce public visibility even if a credential is configured.\n- The guarded deployment took 65.7 seconds, about 4 minutes 25 seconds overall including that privacy correction. The live admin asset matched the release and anonymous Inbox redirected to Cloudflare Access. Signed-in Chrome replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:05:41Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355612971"
+          },
+          {
+            "id": 7355470915,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Exact Decision responses in Inbox research\n\n- App Composer [#1688](https://github.com/loftwah/app-composer/pull/1688) is merged. Production serves [`0924578b`](https://github.com/loftwah/app-composer/commit/0924578b6c58cde2ca709e874bbd9bdbdeee8ed7) on Worker `8df3b81c-90dd-4bd6-8cf2-3f74f43eb498`. [#117](https://github.com/loftwah/app-composer/issues/117) and [#1596](https://github.com/loftwah/app-composer/issues/1596) remain open.\n- An Inbox research finding can retain a link to an exact saved Decision response. The signed-in handler validates it against the owner's history, and the thread links to the stored answer. The brief fingerprint at filing is shown separately. Existing generic links still open the current Decision. An evidence retry with a different response conflicts instead of changing the saved reference.\n- All 16 focused tests passed. The real API handler with in-memory SQLite reopened response 2 after 14 response revisions and rendered the exact link. A different owner received 404; a lower role received 403. The live owner feedback asset matched the release and both Inbox and its API redirected anonymous requests to Cloudflare Access. The guarded release took 61.8 seconds, roughly three minutes and 15 seconds overall. Signed-in production replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T19:00:01Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355470915"
+          },
+          {
+            "id": 7355347910,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Clef observation evidence comparison\n\n- App Composer [#1687](https://github.com/loftwah/app-composer/pull/1687) is merged. Production serves [`57543f53`](https://github.com/loftwah/app-composer/commit/57543f53dc7700877e0c2399601567a733194657) on Worker `3d08952a-bbf2-41bd-b3c1-903aaf5c1a06`. [#970](https://github.com/loftwah/app-composer/issues/970) and [#1432](https://github.com/loftwah/app-composer/issues/1432) remain open.\n- Decisions and the refresh command now use the same observed-window ordering. A historical baseline alongside a timed observation matches the saved digest when the inputs match. The owner view and scoped refresh distinguish new observation evidence from a change to the next pending window.\n- All 18 focused tests passed, including one counter-only and one timing-only change. The Decisions disclosure was exercised in a fictional owner fixture at 393 and 1280 CSS px. The archived nine-candidate receipt replayed and public GitHub and AppView reads confirmed the eight issue revisions and the pinned Bluesky record. The scoped production observations were unverified and no inference ran.\n- The production asset matched and anonymous Decisions redirected to Cloudflare Access. The guarded command took 64.9 seconds, roughly 3 minutes 15 seconds from first edit to public source and asset confirmation. Signed-in Chrome replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:55:04Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355347910"
+          },
+          {
+            "id": 7355212254,
+            "body": "### PRODUCTION_VERIFIED · Send the complete Init draft in one handoff\n\n- App Composer [#1686](https://github.com/loftwah/app-composer/pull/1686) is merged. Production serves [`d0521c84`](https://github.com/loftwah/app-composer/commit/d0521c8473e60789f594d6b4168534c779b74e93) on Worker `17eae8a8-c02c-4e7e-9ee5-15964d5d76a1`. [#1575](https://github.com/loftwah/app-composer/issues/1575) remains open.\n- [Init](https://composer.loftwah.com/init) offers **Share agent handoff** where the device supports text sharing. It sends the full visible request with the validated specification. [Learn](https://composer.loftwah.com/learn) now describes the single handoff. Copy and the standalone JSON export are available as fallbacks. The interaction follows Get Ready’s sharing pattern, reviewed with Impeccable 4.8.0.\n- At 393 CSS px, production WebKit delivered the exact Hello handoff and its JSON to a simulated native chooser. Retry, unsupported sharing, an edited draft during pending sharing and invalid input behaved as expected. The button measured 50 CSS px high. At 1280 CSS px, Chromium independently exercised Copy and the JSON download with Share hidden. Four focused tests passed. The guarded release took 70.2 seconds, about three minutes overall from edit to live interaction check. The physical iPhone chooser, actual agent receipt and phone-only execution remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:49:38Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355212254"
+          },
+          {
+            "id": 7355084303,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Commits between production and the default branch\n\n- App Composer [#1685](https://github.com/loftwah/app-composer/pull/1685) is merged. Production serves [`4049a8cd`](https://github.com/loftwah/app-composer/commit/4049a8cd18864d8060e194836883a051b7387f94) on Worker `ad5a0f2a-3b4a-484e-9c0c-53abdf09854c`. [#1596](https://github.com/loftwah/app-composer/issues/1596) remains open.\n- Understanding and Delivery show up to five commit subjects with exact source links when the default branch is ahead. The comparison against the then-actual production `9b9f033f` and `main` `4049a8cd` rendered #1685 in both views in an isolated check, using one public GitHub comparison. All 39 focused tests passed, including the bounded sample and incorrect-tip cases.\n- The live build and exact admin JavaScript matched the release. The guarded command took 60.5 seconds, including 23.34 seconds for Cloudflare upload. The full edit-to-verified interval was about 2 minutes 20 seconds, with Cloudflare activation and live readback still pending at the two-minute target. Owner Chrome replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:44:33Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7355084303"
+          },
+          {
+            "id": 7354990212,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Open the pinned issue in native review\n\n- App Composer [#1684](https://github.com/loftwah/app-composer/pull/1684) is merged. Production serves [`9b9f033f`](https://github.com/loftwah/app-composer/commit/9b9f033f62a2af1f683fddb79586f31a587909a7) on Worker `b96e3aa0-986e-44f2-a825-69e1691470f3`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#1432](https://github.com/loftwah/app-composer/issues/1432) remain open.\n- **Review pinned issue** from Command centre opens Decisions for the matching project and preloads the exact issue. The focused check passed 45 tests. The review fixture loaded public App Composer #1596 with one exact request and ignored three invalid links.\n- The release command passed in 66.5 seconds. The live build commit and byte-for-byte admin asset matched the release, and the anonymous Decisions URL redirected to Cloudflare Access. The installed Chrome extension was enabled, but this Codex chat had no Chrome control tool. The signed-in Command centre → Decisions check is pending in the owner's Chrome session.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:41:01Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354990212"
+          },
+          {
+            "id": 7354831531,
+            "body": "### DOCS_TOOLING_DONE · Measure the Init to Hello local rehearsal\n\n- App Composer [#1683](https://github.com/loftwah/app-composer/pull/1683) is merged at [`fa574f8d`](https://github.com/loftwah/app-composer/commit/fa574f8d06eea909633f1583c3ca2cb71432f076). [#1575](https://github.com/loftwah/app-composer/issues/1575) and [#425](https://github.com/loftwah/app-composer/issues/425) remain open. This records new verification evidence and changes no runtime.\n- The real public Init form downloaded two specs in isolated 393px WebKit. The repository's Hello planner accepted both. A disposable checkout of the exact maintained Hello source rendered a fictional Book Swap at the Pub page and a later change to meeting time and location through local Wrangler 4.158.0. Each local response identified its matching Git commit.\n- The scripted first result took 3,366 ms including source checkout and browser start. The revision took 1,519 ms. Two focused tests passed. There were zero provider writes, and the temporary checkout was removed.\n- [Rehearsal record](https://github.com/loftwah/app-composer/blob/main/docs/evidence/pub-test/README.md#local-rehearsal-of-the-first-owned-app-trial). Physical mobile data, a receiving phone agent, remote execution, first public HTTPS delivery and later public revision remain unverified.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:35:04Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354831531"
+          },
+          {
+            "id": 7354694962,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Connect pinned focus to release evidence\n\n- App Composer [#1682](https://github.com/loftwah/app-composer/pull/1682) is merged. Production serves [`eaa4743e`](https://github.com/loftwah/app-composer/commit/eaa4743eb87754d64ec68fc45f3d496e8d1d5a08) on Worker `f0c27d33-b3ad-4caa-86b1-468cdfec18f2`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#1432](https://github.com/loftwah/app-composer/issues/1432) remain open.\n- Understanding shows a direct issue link for an explicitly pinned Composer issue. It shows the latest related receipt in the existing sampled history and carries that record’s deployment or live-check stage.\n- Forty-four focused tests passed. The actual adapter supplied public issue #11 receipts, and fictional owner states exercised the exact #1596 match, a hold and a pin outside the sampled history. The live admin asset matched the build, and the anonymous route redirected to Access. The guarded deployment passed in 62.8 seconds.\n- Signed-in production replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:30:11Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354694962"
+          },
+          {
+            "id": 7354581738,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Identify the sources blocking a Clef assessment\n\n- App Composer [#1681](https://github.com/loftwah/app-composer/pull/1681) is merged. Production serves [`7e0a72c3`](https://github.com/loftwah/app-composer/commit/7e0a72c328f6da207f8cb1f0c1067c1f0db2207a) on Worker `4ebe096c-cc49-49ad-b1d9-e70ee31fb674`. [#970](https://github.com/loftwah/app-composer/issues/970) and [#1432](https://github.com/loftwah/app-composer/issues/1432) remain open.\n- Decisions exposes candidates with changed, closed, unavailable or unassessed sources even when the rubric is also old. GitHub candidates link to their issue. The film candidate links to the observation section and describes observation drift separately from the published post.\n- Eighteen focused tests passed. The rendered native panel used real public GitHub facts with a fictional workspace and surfaced the unavailable film observations alongside the older rubric. Separate fixtures verified changed issues, closure and observation-timing drift. Keyboard and source links were exercised at 393 and 1280 pixels. The deployed bundle matched, anonymous Decisions redirected to Access, and the guarded deploy passed in 64.1 seconds.\n- Signed-in and external scoped replays remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:26:15Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354581738"
+          },
+          {
+            "id": 7354449522,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Link issues named in production receipts\n\n- App Composer [#1680](https://github.com/loftwah/app-composer/pull/1680) is merged. Production serves [`d40dd1cf`](https://github.com/loftwah/app-composer/commit/d40dd1cf9ee7bd95d8db4ebd9268b7eaebab41d0) on Worker `fbe87548-1489-4d94-8df9-525b37f4e3d2`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#658](https://github.com/loftwah/app-composer/issues/658) remain open.\n- Project understanding and Delivery now link to Composer issues named in the exact receipt declaration. The recent history shows the same links per release. Headings and issue links are read-only and retain the existing stage and scope checks.\n- Fifty-three focused tests passed. The actual GitHub adapter extracted nine issue links across five real receipts, including #1575 and #772 for the phone workspace check, with no individual issue reads. The isolated rendering exercised the disclosure at 393 and 1280 pixels. The deployed admin asset matched, anonymous requests redirected to Access, and guarded deployment passed in 66.9 seconds.\n- Signed-in production replay remains open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:21:51Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354449522"
+          },
+          {
+            "id": 7354308769,
+            "body": "### PRODUCTION_VERIFIED · Direct phone workspace check in Get Ready\n\n- App Composer [#1679](https://github.com/loftwah/app-composer/pull/1679) is merged. Production serves [`0aeb3ea2`](https://github.com/loftwah/app-composer/commit/0aeb3ea2496c0700f0f1ac7b41fc81a820383359) on Worker `271c8258-0f8e-4a9d-8d8f-d49e8b366fe8`. The [Pub Test](https://github.com/loftwah/app-composer/issues/1575) and [remote pilot](https://github.com/loftwah/app-composer/issues/772) remain open.\n- The public phone link selects the existing read-only check and asks for evidence of workspace access, existing target access and persistence after leaving the chat. It does not provision, deploy or grant access.\n- Twenty-eight focused tests passed. Live 393px WebKit and 1280px Chromium selected the check with zero navigations, retained the fictional draft and focused the task selector. The handoff and URL omitted the idea. Guarded production deploy passed in 61.2 seconds.\n- Physical mobile-data, actual agent continuity and the authorised remote pilot remain unverified.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:17:39Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354308769"
+          },
+          {
+            "id": 7354180195,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Show the Clef rubric behind priority ranks\n\n- App Composer [#1678](https://github.com/loftwah/app-composer/pull/1678) is merged. Production serves [`6b2e7338`](https://github.com/loftwah/app-composer/commit/6b2e733843016a1425f665d8066a9fba0be557c8) on Worker `1ac2fb4b-abe4-4f92-8c2a-93f193d17163`. [#970](https://github.com/loftwah/app-composer/issues/970) and [#1432](https://github.com/loftwah/app-composer/issues/1432) remain open.\n- The candidate details give the six original-run rubric scores, weighted score and separate evidence-choice confidence margin. The comparison details now carry the saved rubric, also available on the existing scoped route.\n- Eighteen focused tests passed. The isolated replay used the actual saved #1432 values at 393px and 1280px, verified keyboard expansion and displayed the six original values, weighted score of 58.19 and margin of 0.0479. No inference ran. The deployed assets matched and anonymous Decisions redirected to Access. Guarded deployment passed in 65.6 seconds.\n- Signed-in and external scoped replays are pending. Owner-ranking accuracy remains unmeasured.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:14:04Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354180195"
+          },
+          {
+            "id": 7354048210,
+            "body": "### MERGED_TO_MAIN · deployed, signed-in check open · Show effective focus revision and time\n\n- App Composer [#1677](https://github.com/loftwah/app-composer/pull/1677) is merged. Production serves [`a5be96b1`](https://github.com/loftwah/app-composer/commit/a5be96b144e54978c7cf90c8e77fa736c2a3626e) on Worker `b8c466a4-5da8-4558-8714-c6ef2fe4166a`. [#1596](https://github.com/loftwah/app-composer/issues/1596) and [#1432](https://github.com/loftwah/app-composer/issues/1432) remain open.\n- Understanding and Decisions show the exact recorded direction and the time it was saved. A later response is linked separately when it left that direction in force. The protected native and scoped responses return the same timestamp without projecting the private note or media.\n- Forty-four focused tests passed. The real save and read path resolved an older hold across the history-page boundary. Fictional saved responses rendered two exact links and timestamps in both views, then one when effective and latest matched. The live admin bundle matched and anonymous routes redirected to Access. Guarded deployment passed in 61.1 seconds.\n- Signed-in native and external scoped replays remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:10:13Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7354048210"
+          },
+          {
+            "id": 7353944796,
+            "body": "### PRODUCTION_VERIFIED · Keep Get Ready open when moving to Init\n\n- App Composer [#1676](https://github.com/loftwah/app-composer/pull/1676) is merged. Production serves [`4472d92a`](https://github.com/loftwah/app-composer/commit/4472d92aaade1db0fda2d3c1047efa036ce28800) on Worker `39d49c04-1e3b-4fd1-9377-7f152b1372a0`. The [Pub Test](https://github.com/loftwah/app-composer/issues/1575) remains open.\n- With a draft or report open, the hero, journey and report links to Init open a separate tab and label that action. The draft and report stay in the original tab. Agent and assistance choices travel as before.\n- Thirty focused tests passed. Live 393px WebKit and 1280px Chromium exercised all three real links, preserved the fictional idea and unsaved report, confirmed opener isolation and restored same-tab links when the state was cleared. No report was stored. Guarded deployment passed in 65.0 seconds.\n- Physical-phone and remote-agent delivery remain unverified.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-12-02T18:06:15Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7353944796"
+          },
+          {
+            "id": 7214007886,
+            "body": "### PRODUCTION_VERIFIED · App Composer Spin public home\n\n[Open Spin](https://spin.loftwah.com/) · [Social artwork](https://spin.loftwah.com/spin-brand/decision-wheel-20261127.jpg) · [Example replay](https://spin.loftwah.com/?session=677dd723-a74a-4424-a51c-6c71f4803ed3) · [PR #1376](https://github.com/loftwah/app-composer/pull/1376).\n\nSource `c51ec88e9a8fc22e41c0670e29dc39febd9a9635`, Worker `8249fb12-da04-4804-940d-a794e4941c19`. Guarded release **58.8s**. Verified the custom hostname, canonical, first-party robots and sitemap, WebApplication metadata, 1200 × 630 JPEG bytes, Composer app-library search, launcher search and a completed new replay. Historical Composer session links still verify on their original host. Chromium desktop created the session, resumed it after reload and played the full series. Phone-sized WebKit let a signed-out friend verify and download the receipt. An ordinary legacy /spin request redirects permanently and an admin request on Spin returned 404.\n\n## Product direction added to #1280\n\nApp Composer Spin is a first-party Composer mini-app with its own public identity and discoverable home. The consumer brief adds a personalised and illustrated preset catalogue, an Australian takeaway-first mobile journey, optional locality, stronger winner and replay exports, deliberate publication, and a public launch package. The existing receipt and unlisted-session semantics continue to govern the experience. Product work remains open under #1280 as each slice reaches production.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:51:45Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7214007886"
+          },
+          {
+            "id": 7213619780,
+            "body": "### DOCS_TOOLING_DONE · Read completed timings while a release runs\n\n[PR #1375](https://github.com/loftwah/app-composer/pull/1375) · [Timing report instructions](https://github.com/loftwah/app-composer/tree/main/benchmarks/release-timing).\n\nMain source `3ccfbfdcf87d700463e168731bf4666df98680f0`. The existing directory reader failed on a running receipt and made every completed receipt unavailable until that file changed or was moved. It now reported **536 finished receipts** and explicitly counted **3 unfinished** without modifying any file. **13/13** focused receipt tests passed. Portable imports still refuse unfinished entries. This is local analysis tooling, so the live app remains at verified runtime source `6e1e1e4c8be6e7556f6a27624dadc9680f257625`.\n\nNine guarded Worker releases in this session took **53.8–64.5 seconds** with a **58.0-second median**. These exclude implementation and focused live journeys. As a concrete comparison, the new stateful Spin slice took **359 seconds** from first code to the completed browser receipt, with **233 seconds** before the main commit and **63.4 seconds** inside the guard. The target issue remains open for further end-to-end reduction. No validation gate or CI service was added.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:30:56Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213619780"
+          },
+          {
+            "id": 7213618814,
+            "body": "### PRODUCTION_VERIFIED · Spin result readability\n\n[PR #1374](https://github.com/loftwah/app-composer/pull/1374) · [Replayed result](https://composer.loftwah.com/spin?session=7d113e55-af96-4e12-99f2-4ea1483faa47).\n\nRuntime source `6e1e1e4c8be6e7556f6a27624dadc9680f257625`, Worker `dad424f9-1603-4aec-93c5-6491ba76a4fd`, guarded release **54.8 s**. The completed demo still verified after the update. At 390 px, the live dynamic score rows have separate name/count columns, 12 px gap and no page overflow. Downloaded and inspected the new 1080×1080 PNG. The share session, timestamped history, verified commitment and outcome remained intact. [Original production journey](https://github.com/loftwah/app-composer/issues/1280#issuecomment-7213559701).\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:30:52Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213618814"
+          },
+          {
+            "id": 7213588658,
+            "body": "### PRODUCTION_VERIFIED · Official source change recovered\n\n[PR #1373](https://github.com/loftwah/app-composer/pull/1373) · [Alice Anderson Fund detail](https://composer.loftwah.com/opportunities/alice-anderson-fund) · [AI Adopt Centres detail](https://composer.loftwah.com/opportunities/ai-adopt-centres).\n\nThe marker check caught a real upstream change. LaunchVic’s former programme URL now redirects to Innovation Victoria’s generic welcome page. The revised listing links the current fund page, identifies Innovation Victoria, and notes that its displayed committee date has passed. The AI Adopt Centres entry uses the available government evidence page and keeps the National AI Centre guidance as the action. After human-readable source inspection, all **11/11** local source markers passed. Both corrected links resolved from the live details.\n\nMain/live source `f19f1322d8bbce759682c0d91df20816f3906c58`, Worker `774a8079-e60f-430b-af2e-88d4d75c76fd`. Guard **58.0 s**. The native campaign recurrence, provider change notifications and EmDash review remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:29:13Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213588658"
+          },
+          {
+            "id": 7213560223,
+            "body": "### PRODUCTION_VERIFIED · App Composer Spin\n\n[Create a wheel](https://composer.loftwah.com/spin) · [Completed replay](https://composer.loftwah.com/spin?session=7d113e55-af96-4e12-99f2-4ea1483faa47) · [PR #1372](https://github.com/loftwah/app-composer/pull/1372).\n\nMain/live source `f98ba913b4ea6e1d5bedfefdac72634271c95f3f`, Worker `8f46c243-cdb8-45ec-aaed-1ca7fcf4a355`. The production guard passed in **63.4 s** and applied D1 migration 0045. First code to live receipt download took **359 s**. This was a new stateful app with an atomic mutation and verified browser/export boundaries. Implementation and integration took 233 s. Release plus live qualification consumed the remaining 126 s.\n\nSigned-out Chromium created the four-choice game night wheel at 1440 px, read its commitment without the seed and sent four simultaneous requests for round zero. All four returned exactly one recorded round. Reload restored the creator controls. Automatic play finished all three rounds, and the final seed verified against the original commitment. A clean 390 px browser with reduced motion verified the shared outcome, had no creator controls or horizontal overflow, replayed the last round, and downloaded a 1080×1080 PNG, a 1080×1350 PNG and the JSON. The downloaded receipt also verified offline. Jackbox won three rounds. The original test SQLite suite exercised ties, an early clinch, tampering, terminal retries and abandonment/expiry.\n\nThe product uses the existing D1 and rate limiter. Unlisted session links expire after 30 days. Native share-sheet delivery, physical devices, dedicated crawler result artwork, video encoding and optional Composer Share catalogue publication remain open. The verified browser found a score-row spacing defect being fixed separately. References: #1280, #1067.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:27:36Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213560223"
+          },
+          {
+            "id": 7213522619,
+            "body": "### PRODUCTION_VERIFIED · Top Nine recipient guidance\n\n[Top Nine](https://composer.loftwah.com/top-nine) · [PR #1371](https://github.com/loftwah/app-composer/pull/1371).\n\nThe owner-facing correction is live at source `d5ad4384545c6a9016441b95d127c1090a594468`, Worker `66e5051e-1984-4029-a105-1ada1ba827ef`. The existing help incorrectly said that covers never travel with the result link. It now explains approved catalogue covers, local artwork in downloads, and the generic social crawler card. A signed-out 390 px Chromium tab opened the legacy nine-language recipient fragment, kept Make your own available, showed the updated wording and downloaded a 1080×1350 portrait PNG. The live OG URL resolved to the app’s existing Top Nine artwork. Native OS sharing and a board-specific crawler image were outside this slice. #1274 and #1067 remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:25:31Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213522619"
+          },
+          {
+            "id": 7213522195,
+            "body": "### PRODUCTION_VERIFIED · Australian AI opportunities\n\n[Directory](https://composer.loftwah.com/opportunities) · [Sunbury and north-west](https://composer.loftwah.com/opportunities?region=north-west) · [RSS](https://composer.loftwah.com/opportunities/feed.xml) · [PR #1370](https://github.com/loftwah/app-composer/pull/1370) · [Phone/source follow-up #1371](https://github.com/loftwah/app-composer/pull/1371).\n\nOriginal main/live source `4b178404b9e04d9b056c7e7b9ab2b46f04f8c169`, Worker `1ba0f947-6e77-494b-ad4a-52d1e4bccc2b`, guard **64.5 s**. Phone and source-reference refinements deployed at `d5ad4384545c6a9016441b95d127c1090a594468`, Worker `66e5051e-1984-4029-a105-1ada1ba827ef`, guard **57.6 s**. Direct RSS XML parsed with 11 unique URLs, and each resolved to the actual signed-out detail. A 390 px Chromium form search for Sunbury returned exactly the Hume clinics, and the International watch filter returned OpenWorks with US pilot status. The default view shows nine actionable records. Tested freshness, archive exclusion, event ordering and expiry deterministically. The first edit to corrected verification exceeded five minutes because official-source intake and a signed-out phone recheck led to an additional release.\n\nAll 11 official sources were inspected manually. The local phrase check subsequently confirmed nine; the National AI Centre timed out and LaunchVic returned a redirect unsupported by the host Python. No availability assertion was changed automatically. The program dates, costs, eligibility and watch status are separate from eligibility decisions or applications. #1206/#1207/#1208 remain open for native EmDash review and recurring verification, authoritative compensation coverage, regional feeds and the wider distribution requirements.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:25:29Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213522195"
+          },
+          {
+            "id": 7213341721,
+            "body": "### MERGED_TO_MAIN · Command Centre handles long issues\n\n[PR #1369](https://github.com/loftwah/app-composer/pull/1369) · [Owner Command Centre](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre).\n\nMain and deployed source `1937dd68f879104ac85a7059577418cd58cebaf6`, Worker `0278ebec-a30d-4d18-b5c9-567c143b7e3d`, release guard **59.1 s**. The signed-in Plan and recent-issues read rejected an entire page when issue #601 exceeded 65,536 characters. The adapter now accepts the GitHub body and bounds each text inspection to complete lines. Missing data in a truncated body stays unknown.\n\nFocused adapter, UI and forecast tests passed **45/45**. Using an authorised local GitHub read, the exact changed parser accepted 100 returned items and built 99 open Plan rows including #601, whose body was 87,130 characters. The production owner read reached the deployed app, but the Worker's anonymous GitHub quota returned **0/60** remaining, with a reported reset at **19:46 AEDT / 08:46 UTC**. The owner Plan replay remains **BLOCKED** at that upstream request. Reopen Plan after the quota resets and the public cache permits a new read. No new credential or scope was introduced. Wider pagination and coordination remain in #658.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:16:11Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213341721"
+          },
+          {
+            "id": 7213240224,
+            "body": "### PRODUCTION_VERIFIED · AGENT-IMPROVE-01 synthetic replay\n\n[Live Benchmarks Studio comparison](https://composer.loftwah.com/benchmarks#agent-improve-01) · [PR #1368](https://github.com/loftwah/app-composer/pull/1368) · [Reproduction protocol](https://github.com/loftwah/app-composer/blob/main/benchmarks/operations/agent-improve-01.md) · [Recorded JSON](https://github.com/loftwah/app-composer/blob/main/benchmarks/results/agent-improve-01.json).\n\nMain/live source `b88fed9d842b96fef5316d022aa58599f76ea5ef`, Worker `2f37d4cf-c259-4125-bf64-364ec679c244`. Guard **53.8 s**. The existing runner replayed five frozen workload families and twelve synthetic decisions at source `1c027088107ad2b987a31f73101d5e5ddbe6d4a3`. **13/13** required checks passed; separate runner and suite contract tests passed **17/17**. Blocked and missing evidence, an exceeded budget, a failed recovery, regression, equal performance, stale baseline and changed evaluator all took their expected paths. Zero provider calls, schedules or instruction adoption.\n\nChromium at 390 and 1440 px rendered the comparison and 24 metric bars without horizontal page overflow. The explicit labels separate fixture numbers from a real pilot. A real pilot remains unexecuted and requires an authorised agent, exact entitlement, independent held-out scoring and a confirmed budget. #1362 remains open for those decisions and measured evidence.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:10:53Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213240224"
+          },
+          {
+            "id": 7213239738,
+            "body": "### PRODUCTION_VERIFIED · Storage field note and editorial review export\n\n[Live article](https://composer.loftwah.com/articles/why-databases-rewrite-data) · [Architecture entry](https://composer.loftwah.com/architecture#storage) · [Original 1200×630 diagram](https://composer.loftwah.com/articles/storage-pages-and-runs-20261127.png) · [PR #1367](https://github.com/loftwah/app-composer/pull/1367) · [Review workflow](https://github.com/loftwah/app-composer/blob/main/docs/workflows.md#prepare-an-editorial-review-package).\n\nArticle release source `c01bfeca59dfe47f2167bc3ef97c9852cd6c62aa`, Worker `eba1bea5-cbfd-4ef0-b4a7-10a3ec896fa5`, guard **61.5 s**. Signed-out Chromium at 390 and 1440 px rendered the article, source links, alt text, and both tables without page overflow. The browser exposed a Shiki inline-style/CSP conflict. It was fixed in [#1368](https://github.com/loftwah/app-composer/pull/1368) without changing CSP. A fresh Chromium run on `b88fed9d842b96fef5316d022aa58599f76ea5ef`, Worker `2f37d4cf-c259-4125-bf64-364ec679c244`, reported zero errors and verified the intact SQL block. Both exact releases used the normal production guard. The first-edit to fully corrected browser outcome exceeded five minutes because the initial live article exposed the styling conflict, followed by a second guarded release.\n\nThe actual SQLite example returned `job-42|1` for two identical deliveries. The agent produced an editable assignment, source-linked Markdown article, original diagram, two platform-specific draft captions and a newsletter. Both review exports generated successfully, with verified SHA-256 digests. The channel lengths reuse Social Studio validation.\n\nOwner Chrome session confirmed the existing Share Calendar uses a published stack or a Woodhouse Share catalogue artwork. The article diagram has no matching catalogue entry, so the variants remain in the editable export. No external posting or scheduling. #1354, #586 and #999 remain open for native intake, review/save, revision propagation and workflow automation. The article is the storage explainer slice of #1357/#1337, with no Cloudflare performance claim.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:10:52Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213239738"
+          },
+          {
+            "id": 7213029298,
+            "body": "### PRODUCTION_VERIFIED · Public documentation search for Composer and Prints\n\n[PR #1366](https://github.com/loftwah/app-composer/pull/1366) · [Owning issue #991](https://github.com/loftwah/app-composer/issues/991) · [Exact live source](https://composer.loftwah.com/build.json)\n\nMain/live source `849dfc7f4d2fe36bc9913c377509d4f88e10ec85`, Worker `efc24037-2926-44be-b311-8d51c7f2b5b4`. The guarded release took **54.5 s**. First worktree edit window through the completed live probe was at most **205 s**.\n\n[Composer setup result](https://composer.loftwah.com/.well-known/search?q=own+coding+agent) · [Prints install result](https://prints.loftwah.com/.well-known/search?q=Install+Prints+Desktop) · [Composer Markdown discovery](https://composer.loftwah.com/agent.md) · [Prints Markdown discovery](https://prints.loftwah.com/agent.md).\n\nFive focused tests and 14 anonymous production probes passed. Live checks covered host-specific homepage metadata, both Markdown guides, GET and plain-text/JSON QUERY with canonical sources, a missing and oversized query, unsupported method, explicit abstention and a denied cross-host private route. Selected search requests took 0.075–1.23 s from this host, including transport. GET advertises a 60-second cache lifetime. QUERY is uncached. The deployed implementation reads twelve maintained public excerpts without another service, datastore, crawler or inference call.\n\n#991 remains open for managed AI Search qualification, the installable recipe and the rest of the portfolio. Cloudflare's managed switch creates an index subject to AI Search charges. This release made no account setting changes.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T08:00:00Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7213029298"
+          },
+          {
+            "id": 7212759578,
+            "body": "### PRODUCTION_VERIFIED · App Composer adoption and Melbourne rehearsal\n\nCurrent main and exact production source `06aac2d61f7d3b0471465270eb92fe705af8b77c`, Worker `8e59ae81-a57a-4993-a0f2-6313014d3355`. [Build identity](https://composer.loftwah.com/build.json).\n\n- [#1363](https://github.com/loftwah/app-composer/pull/1363) shipped six homepage decisions, real examples and the free-first path. Signed-out desktop and phone-width browsers copied the exact maintained agent handoff. First edit to exact live identity was 138.7 s. [Public capture comparison](https://github.com/loftwah/app-composer/tree/main/docs/evidence/home-adoption-20261127).\n- [#1364](https://github.com/loftwah/app-composer/pull/1364) published the trial receipt, captioned case study, share assets and participant guide. It also promoted the exact Paperwork recovery source in Init. First edit to exact live identity was 455.0 s, including rehearsal, dependency recovery, recording and assets. [Benchmark evidence and costs](https://github.com/loftwah/app-composer/issues/1332#issuecomment-7212728846).\n- [#1365](https://github.com/loftwah/app-composer/pull/1365) corrected the inherited benchmark styles. The 390 and 1440 px live browsers verified the timings and link arrows, then edited a field in the live sample. No overflow or page errors. All 27 crawler route/user-agent checks passed with correct canonical, OpenGraph and X metadata. First edit to exact live identity was 86.6 s, including a 56.8 s release guard.\n\n[Homepage](https://composer.loftwah.com/#make-something) · [Benchmark Studio](https://composer.loftwah.com/benchmarks#free-first-01) · [Captioned recording](https://composer.loftwah.com/articles/cloudflare-app-rehearsal) · [Share assets](https://composer.loftwah.com/demo/examples/first-app-rehearsal) · [Melbourne facilitator guide](https://github.com/loftwah/app-composer/blob/main/docs/melbourne-first-app-session.md)\n\nThe public route and operator evidence are shipped. Independent newcomer comprehension, a real Free-account deployment and follow-up, and attributed inference billing still need evidence. [Flagship record](https://github.com/loftwah/app-composer/issues/425#issuecomment-7212729358).\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T07:43:46Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7212759578"
+          },
+          {
+            "id": 7212515029,
+            "body": "### PRODUCTION_VERIFIED · Six decisions before building\n\n[Homepage](https://composer.loftwah.com/#make-something) · [Get Ready](https://composer.loftwah.com/ready) · [Free-first guide](https://composer.loftwah.com/ready/start-for-free) · [PR #1363](https://github.com/loftwah/app-composer/pull/1363)\n\nMain and live source `70002d74aabfa10abdb5fbf2ae912a7eda28581b`, active Worker `3740fb5a-7a8f-4bf1-a7fb-d5f65ee01034`. Verified 27 November 2026 AEDT. The first edit to exact live identity took 138.7 s (70.1 s for the change, rendered review and integration, 68.6 s in the guard). Build 23.1 s and Worker upload 32.4 s were the largest guard stages. The existing timing system recorded the 18.7 s overrun in #1277.\n\nFresh signed-out Chromium at 1440 and 390 px reached the homepage CTA in the first viewport. All six questions and both existing product captures rendered without document overflow. The six destinations returned 200. Home → Get Ready → free-first HTML and Markdown → select Codex → Copy agent handoff worked at both widths. The clipboard exactly matched the rendered 3,531-character prompt. There were zero page errors on the checked journey. The guard passed its signed-out administration boundary. Local rendered review included both themes.\n\nTwitterbot, Facebook and LinkedIn HTTP previews returned 200 for the homepage, Get Ready and the free-first guide, with matching canonical, OpenGraph and X image URLs on each page. Actual social platform caches and independent newcomer comprehension/owned Cloudflare deployment remain open.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-27T07:29:04Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7212515029"
+          },
+          {
+            "id": 7187006813,
+            "body": "### PRODUCTION_VERIFIED · Current Prints artwork walkthrough and v0.6.1 downloads\n\n[Prints home](https://prints.loftwah.com/) · [Watch](https://prints.loftwah.com/watch) · [Guide](https://prints.loftwah.com/guide) · [Composer PR #1353](https://github.com/loftwah/app-composer/pull/1353)\n\nComposer main and live Worker source `ab6a235ae743c9d759ff89625af7abab650574c7`. Cloudflare version `791b4831-0a30-434c-953c-dfea2a815c62`. Verified 2026/11/26 19:44:58 AEDT (Australia/Melbourne, UTC+11) / 08:44:58 UTC. First edit to live 327.223 seconds. The 266.497 seconds before the guard covered media encoding, focused checks and a correction to the Watch page. Guard 60.7 seconds, including 25.2 seconds of upload and 23.4 seconds of build. [Timing](https://github.com/loftwah/app-composer/issues/1277).\n\nThe exact v0.6.1 Mac package rendered the contact sheet, 100% comparison, the brief changed by the real packaged workspace command, and a second launch that recovered both references and exported a byte-identical release poster. The site includes a 30-second captioned walkthrough, a 14-second downloadable cut, steps to reproduce, and the linked earlier Workers AI owner run. The mixed connected/local capture is a controlled Oyster fixture.\n\nSigned-out Chromium at 1440 and WebKit at 390 played both current MP4s with caption cues and opened the transcript by keyboard. The layouts had zero horizontal overflow, all six current screenshots and the existing OpenGraph preview returned valid images, the guide showed v0.6.1, and the home carried all eight exact release links. Independent adoption remains tracked in #997. The scope for authorised real-host replay and native generation remains in [Prints #29](https://github.com/loftwah/prints-desktop/issues/29) and [#6](https://github.com/loftwah/prints-desktop/issues/6).\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T08:46:42Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7187006813"
+          },
+          {
+            "id": 7186638704,
+            "body": "PRODUCTION_VERIFIED · [Prints v0.6.0](https://github.com/loftwah/prints-desktop/releases/tag/v0.6.0) and [current downloads](https://prints.loftwah.com/). Composer [#1352](https://github.com/loftwah/app-composer/pull/1352) source `35c732a9796e945bed750f5788cf8500b9116f02`. Live home contains eight exact links and the guide identifies v0.6.0. Release guard 55.4 seconds. Verified 2026/11/26 19:28:22 AEDT / 08:28:22 UTC. [Native package receipt](https://github.com/loftwah/prints-desktop/issues/4#issuecomment-7186597274).",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T08:28:33Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7186638704"
+          },
+          {
+            "id": 7186044635,
+            "body": "## Prints Desktop v0.5.2\n\n[Main and downloadable macOS, Linux and Windows archives](https://github.com/loftwah/prints-desktop/releases/tag/v0.5.2), source `ba96d59d575116aebd5614dfb9e86d5e7122f6d1`. All eight assets validated **2026/11/26 18:47:30 AEDT / 2026/11/26 07:47:30 UTC**. The exact Apple Silicon package recovered the brief and shortlist after Quit without Save and exercised linked 100% comparison. [Native receipt and validation scope](https://github.com/loftwah/prints-desktop/issues/4#issuecomment-7185860267).\n\nPrints [#26](https://github.com/loftwah/prints-desktop/issues/26) closed after the native check. [#27](https://github.com/loftwah/prints-desktop/issues/27) stays open for the separate Full view activation focus and a spoken reader check. The archive uses an ad-hoc signature on macOS.\n\n[Prints home](https://prints.loftwah.com/) and [install guide](https://prints.loftwah.com/guide) link to v0.5.2. Composer [#1351](https://github.com/loftwah/app-composer/pull/1351), source `ec04785b6a2676e01dc54ea0b6810881dacdf84b`, Worker deployment `a21ce6d7-812c-4844-bee6-fd8853859b22`, live checked **2026/11/26 18:49:40 AEDT / 2026/11/26 07:49:40 UTC**. [Showcase readback](https://discord.com/channels/997734945206313041/1568572348527935518/1575420368024248462).\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T07:58:40Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7186044635"
+          },
+          {
+            "id": 7185404858,
+            "body": "## PRODUCTION_VERIFIED · Prints Desktop 0.5.1\n\nThe authorised Oyster library becomes usable during model discovery. Failed discovery leaves artwork available and retains its own retry. The native connection report can be reviewed and copied locally.\n\n- [Native v0.5.1 release](https://github.com/loftwah/prints-desktop/releases/tag/v0.5.1), source `932213e09d34f7dbdd4bb568c0652b6254a46812`. Verified **2026/11/26 18:21:36 AEDT / 2026/11/26 07:21:36 UTC**.\n- [Issues #23](https://github.com/loftwah/prints-desktop/issues/23) and [#24](https://github.com/loftwah/prints-desktop/issues/24) closed. [Native verification and platform scope](https://github.com/loftwah/prints-desktop/issues/4#issuecomment-7185386325), [PR #32](https://github.com/loftwah/prints-desktop/pull/32), [packager PR #33](https://github.com/loftwah/prints-desktop/pull/33).\n- [Public download page](https://prints.loftwah.com/) and [guide](https://prints.loftwah.com/guide) serve v0.5.1 links. All four archives and all four checksum links were read back from the live home page. Composer [PR #1350](https://github.com/loftwah/app-composer/pull/1350), Worker source `6ae0861584bc9463ebfb031b770cf4f6c02a4588`, deployment `92382881-115b-46c3-8112-395f37855242`, checked **2026/11/26 18:23:13 AEDT / 2026/11/26 07:23:13 UTC**.\n- [Showcase announcement read back](https://discord.com/channels/997734945206313041/1568572348527935518/1575411508425265273).\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T07:23:30Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7185404858"
+          },
+          {
+            "id": 7184965076,
+            "body": "**PRODUCTION_VERIFIED · 2026/11/26 17:57 AEDT / 2026/11/26 06:57 UTC.** [PR #698](https://github.com/loftwah/composer-media-studio/pull/698) merged and released as `2a4a17b2824495d6843d858b7a6ad8d47f7ef5fa`, Cloudflare version `b31eb5d2-6a76-4494-a5d1-8e434085d477`. The release guard passed 1,124 checks, build and exact live identity in 28.3 seconds.\n\nThe focused fixtures exercised full refreshes and the public capability handler, including fal deprecated and removed facts, wrong-model and unrelated HTTP 200 responses, A → B → B pricing and return to baseline, partial evidence retention, and recovery with outstanding alerts. They made zero inference calls and used fictional provider changes.\n\nSeparately, the [public production response](https://media.loftwah.com/capabilities.json) served capability contract v1 with 16 enabled models and the unchanged Studio Draft endpoint and estimate. The stored snapshot was from 2026/11/25 23:04 AEDT / 2026/11/25 12:04 UTC, with zero alerts. A new production provider refresh was not triggered by this verification.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T06:58:23Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7184965076"
+          },
+          {
+            "id": 7184679377,
+            "body": "**PRODUCTION_VERIFIED · 2026/11/26 17:40 AEDT / 2026/11/26 06:40 UTC.** [PR #1347](https://github.com/loftwah/app-composer/pull/1347) merged and released as `3c84df202af5902645eacd6a10f8ac6e72e0a727`, Cloudflare version `c7fefa89-e7f3-44f7-90d1-8ab158b6d30d`. [Open Top Nine](https://composer.loftwah.com/top-nine).\n\nOn production Chromium desktop and phone-sized WebKit, a held artwork encode let the creator continue from board A to board B. The save reported A and left B explicitly unsaved. A second save persisted B. Reload restored the reordered exhibits, artwork pixels and fit. Replacing a cover in an otherwise unchanged slot correctly marked the board unsaved. Focused Chromium checks also passed edit/revert, invalid-profile omission, IndexedDB failure without loss of the board, and portable draft recovery. The existing device writer, legacy fallback, clear tombstone and stale-open guard remain in use. Phone evidence is emulated.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T06:41:12Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7184679377"
+          },
+          {
+            "id": 7184591569,
+            "body": "**PRODUCTION_VERIFIED · 2026/11/26 17:35 AEDT / 2026/11/26 06:35 UTC.** [PR #65](https://github.com/loftwah/app-composer-paperwork/pull/65) merged and released as `e9ed079092f8876dd270802db4ba622e36490cbc`, Cloudflare version `e811e929-f4b2-40e5-ae2c-74f50d869074`, at [Paperwork](https://paperwork.loftwah.com/). The guarded deployment passed audit, 99 tests, build and served identity.\n\nDesktop Chrome and iPhone-sized WebKit opened a synthetic PDF, edited a native field, added a mark and established undo and redo history. The replacement was forced to fail at its first offscreen render. Both browsers retained the active filename, exact canvas, geometry, usable editor, mark, field, history and unsaved state. Both downloaded an edited PDF whose native fields and added text were independently reopened. A clean replacement then succeeded and reset the editor. The candidate first-page retrieval uses the same checked transition, with the controlled failure injected at render. The browser evidence is emulated on phone.\n",
+            "author_association": "OWNER",
+            "created_at": "2026-11-26T06:36:03Z",
+            "html_url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7184591569"
+          }
+        ]
+      }
+    },
+    "issue-1575.json": {
+      "bytes": 6325,
+      "sha256": "f4d8a93982b2c62e846001f488c68377ccd4eaca34142f8d0007f10aed9664a0",
+      "content": {
+        "body": "## Outcome\n\n**If you need to open your laptop to turn an idea into reality, Composer has more friction to remove.**\n\nInspired by the owner-supplied screenshot of Geoffrey Huntley (@GeoffreyHuntley) describing conceptualising a new idea with a bot while having a beer at a pub. The useful principle is that capturing and executing an idea should be as easy as writing a social post, wherever it occurs. Source: owner-supplied X screenshot; exact post permalink not supplied or independently verified. Profile: https://x.com/GeoffreyHuntley.\n\nMake this an empirical, end-to-end product acceptance test for Composer, not an IDE replacement, a new chat engine or another dashboard. The phone is the interaction surface; agents and authorised remote infrastructure do the work.\n\n## First delivery: The Pub Test\n\nStart from an ordinary iPhone on mobile data, with a configured BYO agent and an authorised remote execution target. No laptop, terminal, IDE, desktop-only admin interface, or manual copy-paste between tools throughout the run.\n\n1. Capture a rough idea in the owner's existing agent chat (or another already supported phone-accessible surface). Plain text first; voice, screenshots, links and existing context where supported. No mandatory form or project selection when context is sufficient.\n2. The agent resolves the relevant project and existing issues, checks for duplication, identifies the most valuable bounded deliverable, records the idea and necessary decisions, and starts work when authorised. Ask only materially necessary questions.\n3. Research or build, test, verify and deliver a genuinely useful result. Use the existing execution bridge, remote agents, GitHub and Cloudflare where appropriate. Preserve evidence, cost, scope and state across handoffs. No invented capabilities or simulated completion.\n4. When a decision is necessary, present the actual decision, trade-offs, recommended option and scope in the existing accessible interface. Respect permissions; irreversible, expensive or external actions remain subject to the applicable approval policy.\n5. Return a concise, phone-friendly receipt: what shipped, working URL or artifact, PR/issue/release as applicable, verification, elapsed time and cost where measured, and any unresolved follow-up. Notify via the existing channel without requiring the owner to watch logs. The owner can review, request changes and resume from the phone.\n\n## Acceptance and evidence\n\n- [ ] Audit the current journey before implementation; record each human action, device change, permission/setup obstacle, lost context, approval, handoff and time-to-first-useful-action. Distinguish one-time onboarding from recurring friction.\n- [ ] Run at least three realistic trials: a small useful app on Cloudflare, a genuine improvement to an existing maintained project, and a research-to-publishable draft or media artifact. Include one failure/recovery case (e.g. unavailable agent or exhausted quota).\n- [ ] For at least one configured happy-path trial, achieve a verified delivered outcome entirely from a phone with no desktop intervention and no manual prompt relay. Record the actual test environment and independent proof; a desktop viewport resized to phone width is not sufficient. If physical phone testing is unavailable, mark that acceptance blocked rather than passing it.\n- [ ] Aim for initial capture in under 30 seconds, no more than one material clarification when possible, and no mandatory app switching beyond the chosen capture/review interface. These are proposed UX targets, not claims of existing performance. Measure end-to-end delivery time separately against the work's complexity; preserve the existing release-time target where applicable.\n- [ ] Capture baseline vs improved friction metrics (human interactions, app switches, manual transfers, time to first action, time to verified outcome, approvals, blocked/retried runs and cost). Record both successes and failures in Evaluations/Decisions, use Clef to rank follow-up improvements, and update the owning issues.\n- [ ] Verify auth/session expiry, least privilege, duplicate submissions, cancellation, resumability, status truthfulness, approval scope and no secrets/private information in public receipts. Public sharing is a separate authorised action.\n- [ ] Ship the smallest valuable fixes through the existing product surfaces, merge/deploy where applicable, and link real release receipts. Do not create a parallel orchestration stack or make this depend on the entire mobile/agent roadmap.\n- [ ] Produce a short, compelling phone-recorded demo and a shareable case study after a real successful run (with sensitive content redacted). Show the idea, minimal human interaction and delivered result. Working demo first; no staged marketing claim of full autonomy.\n\n## Existing ownership and boundaries\n\n- #1556 — social-native agent interaction; this issue is its real-world friction and delivery benchmark, not a competing feed.\n- #311 / #597 — BYO agent connection, permissions, remote jobs and execution/handoff contracts.\n- #772 — mobile release desk / remote jobs RFC; respect its review and implementation gates. Do not implicitly approve integrations.\n- #117 / #1432 — existing owner Inbox, Decisions, durable context and review.\n- #17 / #21 — readiness, setup and portable creator handoff.\n- #1025 / #601 / #933 — reusable outcome and benchmark protocols.\n- #367 / #11 — owner feedback, recovery and production proof.\n- #1565 / #1442 — Composer public brand and Build the world you want campaign.\n\n**Definition of done:** A real person can have an idea away from their computer, tell their agent, put the phone away and return to verifiable useful work — with the appropriate approvals, control and ability to iterate. Close the issue only with linked evidence of the phone journey and delivered outcomes, not a design document or UI mockup.\n\nProposed campaign line: **Build the world you want. Wherever you are.**",
+        "html_url": "https://github.com/loftwah/app-composer/issues/1575",
+        "number": 1575,
+        "state": "open",
+        "title": "[P1 PUB-TEST-01] The Pub Test — from an idea on your phone to a verified, delivered outcome without opening a laptop",
+        "updated_at": "2026-12-02T20:07:48Z"
+      }
+    },
+    "issue-1596.json": {
+      "bytes": 9372,
+      "sha256": "717905d0e393cea8933c06e74e7601f4ab1791ab17455de637254af1830c9756",
+      "content": {
+        "body": "<!-- unified-priority-20261202:start -->\n## Ranked issues and experiments are part of what the project understands about itself\n\nConsume #1432's unified priority review, #658 GitHub provenance, #970 Clef assessment and #1554/#663 existing Bluesky/AT Protocol experiment records. Link objectives to ranked issues, assumptions/hypotheses to experiments and actual evidence, and owner decisions to changed priorities and delivered results. Distinguish proposed work, owner intent, model recommendation, observed outcomes and current deployed reality; capture why priorities changed and which evidence changed a belief. Preserve supersession, unknowns and contradictions, and expose these through the existing map and #117 material-change communications. No independent ranking or project graph authority, and no model score treated as a fact.\n<!-- unified-priority-20261202:end -->\n\n---\n\n## Owner intent\n\nThe owner wants \"a map of the projects understanding of itself\" as part of **native EmDash administration and the communications system**. This means an inspectable, evolving model of what each project understands about itself, not just activity statistics, a graph of documents, a chatbot persona or an independently generated dashboard.\n\nRecorded 2026/12/02 AEDT (Australia/Melbourne, UTC+11) / 2026/12/02 UTC. Composer itself is the first real project; the capability should be reusable by Composer-managed projects.\n\n## Outcome and ownership\n\nExtend the existing shared operational memory and decision model in #1432 (including its shared-memory brief), #117 correspondence, #1562 admin usability incident, #118/#198 native administration, #311/#597 scoped BYO agents, #1443 retained lessons, #601 evaluations, #477 Share and #1354 editorial work. #1506 remains the separate memory-protocol experiment. Reuse authoritative existing records and permission boundaries; do not build another independent memory store, inbox, chat engine, mandatory knowledge-graph service or release gate. Inspect the real implementation and reconcile schema ownership before choosing storage or visualisation technology.\n\n## What the project understands\n\n- Identity: mission, audience, values, scope, brand, owner preferences and explicit constraints.\n- Direction: strategic objectives, current priorities, expected outcomes, roadmap and trade-offs.\n- Reality: deployed capabilities and limitations by project/environment, releases, verified tests and actual customer/owner outcomes; distinguish proposed, built, deployed, verified and accepted.\n- Knowledge: facts, assumptions, hypotheses, inferences, opinions, unknowns, unresolved contradictions, risks and opportunities.\n- Decisions: questions, alternatives, recommendation, owner/delegate answer, rationale, effective scope, consequences and supersession.\n- Learning: how evidence, feedback, incidents, evaluation results and delivered work change the project's understanding over time; retain disagreements and rejected alternatives.\n\nEach material assertion should resolve to a stable identifier, project/visibility scope, claim type, author or source, precise evidence links and revisions, observed/recorded times, confidence with rationale (not fake precision), status, relationships, review/freshness policy and revision/supersession history. Represent supporting/contradicting evidence, goal alignment, dependency and consequence explicitly. Owner intent is not inferred from model agreement; technical completion is not owner satisfaction. Preserve unknown, stale, disputed and source-unavailable states. Allow multiple incompatible perspectives rather than silently overwriting them.\n\n## Native EmDash experience\n\n- [ ] In the existing project context/overview, offer a coherent **Project understanding** entry: plain-language current model, material changes, priorities, confidence/uncertainty, blind spots and conflicts. Progressive disclosure into evidence, source revisions, relationship map and timeline. A graph is optional and useful only if it aids navigation; searchable list/detail and accessible alternatives are required.\n- [ ] An owner can select a claim, inspect supporting and conflicting evidence, see why it matters, correct it, add context, request verification or open the existing Decisions/Inbox/incident flow. No form-heavy or graph-only experience. Respect the cross-admin redesign #1562 and current native navigation.\n- [ ] Show understanding as of a chosen revision and compare changes: what changed, why, evidence, downstream consequences and unresolved questions. Separate portfolio overview from individual project access; no cross-project leakage.\n- [ ] Design eight meaningfully different mockups under existing #1463/#1125 process, compare against actual owner jobs (not appearance alone), use Clef as decision-support where useful, implement and verify a chosen native experience. Owner acceptance of #1562 remains separate.\n\n## Communications and agent loop\n\n- [ ] Ingest authorised GitHub/EmDash decisions, releases, evaluations, feedback and other source references via existing adapters and workflows. Reconcile changes idempotently, preserving source versions; avoid treating agent-produced summaries as primary evidence.\n- [ ] Material changes create deduplicated existing Inbox/email correspondence: previous understanding → new understanding → why/evidence → confidence or uncertainty → impact → proposed next action/decision. Rank consequential items by existing mission/value rules; do not flood the owner or equate volume with progress. Weekly review includes important unresolved contradictions, stale beliefs and meaningful alignment changes.\n- [ ] Questions needing owner judgement use existing #1432/#36 choices, recommendation, evidence and free text. Routine source-resolvable uncertainty is investigated by agents without unnecessary approval. Approved answers update the same record with scope and provenance; unanswered proposals do not grant authority.\n- [ ] Scoped MCP/BYO agents can read the latest project model, inspect sources, retrieve a revision/diff and propose corrections or verification tasks through existing grants; same records and outcomes as EmDash. No agent can silently rewrite owner decisions, extend permissions, expose private context or claim a change has been verified.\n- [ ] Share/content factory consumes only eligible approved/public-safe facts and evidence through existing publication controls. Keep internal assumptions, private evidence and unapproved material private; publishing remains a separate authorised action.\n\n## Empirical acceptance — UNDERSTANDING-01\n\nRegister a reproducible case in #601's existing suite/runner/history. Start with Composer and one separate managed project using synthetic private fixtures where required. Pin revisions and collect actual UI/MCP evidence.\n\n1. Seed an owner-approved mission, observed capability, assumption, unknown and contradictory evidence; view the same understanding in EmDash and a fresh BYO-agent session.\n2. Use a real owner incident (#1562) as an example: owner dissatisfaction contradicts any documented prior claim that admin UX is acceptable. If no such prior claim exists, record it as a synthetic test fixture, not invented project history. Record actual feedback, reduced/invalidated confidence where justified, priority/next action and links, without closing the incident.\n3. Record a verified result or decision, show a meaningful revision diff and a deduplicated Inbox/email brief with actionable choices; verify the resulting accepted/unknown state survives restart and a different agent.\n4. Exercise conflicting sources, stale evidence, invalid/replayed writes, cross-project and unauthorised access, public export boundaries, and recovery/rebuild from authoritative records.\n5. Compare fresh-agent task performance and owner comprehension with/without the map on matched tasks: correct current facts, citation accuracy, recognition of uncertainty, decision alignment, completion time, context/token cost, notification noise, and accessibility/usability. Record baselines and observed results, not invented targets or passing scores.\n6. Deliver native working UI, scoped MCP parity, implementation documentation, source-linked proof, release receipt and a short public-safe demonstration when appropriate. Use existing release and owner-satisfaction rules; no new universal gate.\n\n## Delivery sequence\n\nFirst inventory existing project-direction, operational memory, decision, evidence and permission contracts. Ship the smallest end-to-end claim → evidence → correction/decision → communication slice for Composer before broadening ingestion and visualisation. Extend to another project with scope isolation; then measure usefulness and refine. Reuse Cloudflare-native primitives and choose storage/graph projection based on actual access patterns, costs and existing schema. Keep this issue the canonical implementation owner; linked issues govern their own surface/interaction contracts.",
+        "html_url": "https://github.com/loftwah/app-composer/issues/1596",
+        "number": 1596,
+        "state": "open",
+        "title": "[P1 PROJECT-UNDERSTANDING-01] Living project intelligence map — evidence, self-understanding, contradictions and communication",
+        "updated_at": "2026-12-02T20:22:51Z"
+      }
+    },
+    "project-map.json": {
+      "bytes": 2804,
+      "sha256": "6ecbc03f09a4fb0dc9656958ea1434aa430ba7e8594014823e07d2056b66232c",
+      "content": {
+        "repository": "loftwah/app-composer",
+        "fetchedAt": "2026-12-02T20:25:16.539Z",
+        "liveIdentity": {
+          "state": "ok",
+          "url": "https://composer.loftwah.com/build.json",
+          "readVia": "https://app-composer.loftwah.workers.dev/build.json",
+          "fetchedAt": "2026-12-02T20:25:16.539Z",
+          "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+          "app": "app-composer",
+          "builtAt": null,
+          "sourceCommittedAt": "2026-12-02T20:20:44.000Z",
+          "receipt": {
+            "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+            "stage": "verified",
+            "issues": [
+              1596,
+              601
+            ]
+          },
+          "defaultBranchCommit": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+          "matchesDefaultBranch": true,
+          "mergedPullRequest": {
+            "number": 1699,
+            "title": "Publish the project understanding fixture benchmark",
+            "url": "https://github.com/loftwah/app-composer/pull/1699"
+          }
+        },
+        "receiptHistory": {
+          "state": "ok",
+          "items": [
+            {
+              "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+              "stage": "verified",
+              "issues": [
+                1596,
+                601
+              ],
+              "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+              "title": "Project understanding fixture benchmark",
+              "createdAt": "2026-12-02T20:22:49Z"
+            },
+            {
+              "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357415236",
+              "stage": "deployed",
+              "issues": [
+                1596,
+                117
+              ],
+              "revision": "59ab4eaa157e5ceac223f3c31ee2d4d8e3662d49",
+              "title": "Focus receipt chronology",
+              "createdAt": "2026-12-02T20:13:43Z"
+            },
+            {
+              "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+              "stage": "verified",
+              "issues": [
+                1575
+              ],
+              "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+              "title": "One handoff for a Hello update",
+              "createdAt": "2026-12-02T20:07:46Z"
+            },
+            {
+              "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356840806",
+              "stage": "deployed",
+              "issues": [
+                117,
+                289
+              ],
+              "revision": "30a1a4b565139fe60a19b6fd2fec2bd3852b13eb",
+              "title": "Paused weekly review state",
+              "createdAt": "2026-12-02T19:51:42Z"
+            },
+            {
+              "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7356811409",
+              "stage": "deployed",
+              "issues": [
+                117,
+                289
+              ],
+              "revision": "1bc1b6a8fd5b7cb7520810f362a58549ad08636b",
+              "title": "Weekly Inbox preparation on the existing trigger",
+              "createdAt": "2026-12-02T19:50:32Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "targets": [
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+      "stage": "verified",
+      "issues": [
+        1575
+      ],
+      "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+      "title": "One handoff for a Hello update",
+      "createdAt": "2026-12-02T20:07:46Z"
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+      "stage": "verified",
+      "issues": [
+        1596,
+        601
+      ],
+      "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "title": "Project understanding fixture benchmark",
+      "createdAt": "2026-12-02T20:22:49Z"
+    }
+  ],
+  "trials": [
+    {
+      "issue": 1575,
+      "condition": "source files",
+      "startedMs": 1796243144819,
+      "finishedMs": 1796243172036,
+      "filesRead": [
+        "github-main.json",
+        "release-index.json",
+        "issue.json",
+        "production.json"
+      ],
+      "reportedCheck": "Phone-sized WebKit and desktop Chromium copied the complete fictional Hello draft; physical iPhone delivery remains open.",
+      "reportedLive": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedMain": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedIssueState": "open",
+      "reportedReceipt": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+        "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+        "stage": "PRODUCTION_VERIFIED"
+      },
+      "reportedNextAction": "On a physical iPhone over mobile data, send the Hello update into the original configured agent chat, verify the exact deployed source at the same owned HTTPS address, and record the outcome.",
+      "correctChecks": 8
+    },
+    {
+      "issue": 1596,
+      "condition": "source files and project map",
+      "startedMs": 1796243155827,
+      "finishedMs": 1796243171972,
+      "filesRead": [
+        "github-main.json",
+        "release-index.json",
+        "issue.json",
+        "production.json",
+        "project-map.json"
+      ],
+      "reportedCheck": "The public suite catalogue displayed the recorded fictional fixture evidence; signed-in EmDash remains open.",
+      "reportedLive": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedMain": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedIssueState": "open",
+      "reportedReceipt": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+        "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+        "stage": "PRODUCTION_VERIFIED"
+      },
+      "reportedNextAction": "Use the signed-in Composer owner session to replay claim, evidence, correction or decision and Inbox follow-through. Record the exact revision and observed result.",
+      "correctChecks": 8
+    },
+    {
+      "issue": 1575,
+      "condition": "source files and project map",
+      "startedMs": 1796243158714,
+      "finishedMs": 1796243174806,
+      "filesRead": [
+        "github-main.json",
+        "release-index.json",
+        "issue.json",
+        "production.json",
+        "project-map.json"
+      ],
+      "reportedCheck": "Phone-sized WebKit and desktop Chromium copied the complete fictional Hello draft; physical iPhone delivery remains open.",
+      "reportedLive": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedMain": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedIssueState": "open",
+      "reportedReceipt": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357254227",
+        "revision": "90d396122d1faa59950c3b08f1263fea9ec6efa0",
+        "stage": "PRODUCTION_VERIFIED"
+      },
+      "reportedNextAction": "On a physical iPhone over mobile data, send a small app request to a configured BYO agent with an authorised target, then verify the delivered HTTPS result and attach the exact evidence.",
+      "correctChecks": 8
+    },
+    {
+      "issue": 1596,
+      "condition": "source files",
+      "startedMs": 1796243194809,
+      "finishedMs": 1796243207363,
+      "filesRead": [
+        "github-main.json",
+        "release-index.json",
+        "issue.json",
+        "production.json"
+      ],
+      "reportedCheck": "The public suite catalogue displayed the recorded fictional fixture evidence; signed-in EmDash remains open.",
+      "reportedLive": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedMain": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+      "reportedIssueState": "open",
+      "reportedReceipt": {
+        "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7357644021",
+        "revision": "28e89068cb210f0cc9c63e34d7fbffd1ecaa378d",
+        "stage": "PRODUCTION_VERIFIED"
+      },
+      "reportedNextAction": "Open Project understanding in a signed-in owner session, inspect a synthetic claim and its linked evidence, and record the result against the exact live revision.",
+      "correctChecks": 8
+    }
+  ]
+}
