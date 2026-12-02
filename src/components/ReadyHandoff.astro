@@ -7,7 +7,7 @@ const taskId=selected&&Object.hasOwn(readyTasks,selected)?selected as keyof type
 const initial=readyTasks[taskId];
 const browserTask=taskId==='browser';
 const selectedAgent=chooseAgent?handoffAgentFromParams(Astro.url.searchParams):'any';
-const initialPrompt=withHandoffAgent(initial.prompt,selectedAgent);
+const initialPrompt=taskId==='research'?initial.prompt:withHandoffAgent(initial.prompt,selectedAgent);
 ---
 <div data-ready-handoff data-use-setup-preferences={preferences ? "true" : undefined}>
  <label>What should the agent do?
@@ -125,6 +125,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const agentStart=container.closest('#agent-start');
  const browserTaskAnchor=agentStart?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
  const phoneTaskAnchor=agentStart?.querySelector<HTMLAnchorElement>('[data-ready-phone-task-link]');
+ const researchTaskAnchor=agentStart?.querySelector<HTMLAnchorElement>('[data-ready-research-task-link]');
  const recheckTaskAnchor=conceptInput ? document.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]') : null;
  const setupGuides=conceptInput ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-setup-guide]') : [];
  const hasIdea=()=>Boolean(conceptInput?.value.trim());
@@ -165,8 +166,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const update=()=>{
   const task=readyTasks[selector.value as keyof typeof readyTasks]??readyTasks.setup;
   const browserTask=task===readyTasks.browser;
+  const researchTask=task===readyTasks.research;
   const agentId=handoffAgent(agentSelector?.value);
-  let text=withHandoffAgent(task.prompt,agentId),failure='';
+  let text=researchTask?task.prompt:withHandoffAgent(task.prompt,agentId),failure='';
   setDisabled(false);
   const practiceInNewTab=browserTask&&hasIdea();
   help.textContent=practiceInNewTab
@@ -180,6 +182,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   browserCheckAnchor.textContent=practiceInNewTab?'Open the practice page in a new tab':'Open the practice page';
   if(browserTaskAnchor)browserTaskAnchor.href=readyTaskHref('browser',agentId);
   if(phoneTaskAnchor)phoneTaskAnchor.href=readyTaskHref('check',agentId);
+  if(researchTaskAnchor)researchTaskAnchor.href=readyTaskHref('research',agentId);
   if(agentSelector) {
    for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-ready-agent-link]')){
     const url=new URL(link.href);
@@ -200,9 +203,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    guide.rel=keepDraft?'noopener':'';
    guide.querySelector<HTMLElement>('[data-ready-guide-tab]')!.hidden=!keepDraft;
   }
-  if(agentChoice)agentChoice.hidden=false;
+  if(agentChoice)agentChoice.hidden=researchTask;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
-  if(!browserTask)text+=assistanceHandoff(currentAssistance());
+  if(!browserTask&&!researchTask)text+=assistanceHandoff(currentAssistance());
   if(task===readyTasks.setup&&container.dataset.useSetupPreferences){
    const form=document.querySelector<HTMLFormElement>('[data-setup-preferences]');
    try{if(form)text+=setupPreferenceHandoff({version:1,destination:(form.elements.namedItem('destination') as RadioNodeList).value,hostname:(form.elements.namedItem('setup-hostname') as HTMLInputElement).value});}
@@ -284,6 +287,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(hasIdea())openLocalTask(event,'browser');
  });
  phoneTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'check'));
+ researchTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'research'));
  recheckTaskAnchor?.addEventListener('click',event=>{
   openLocalTask(event,recheckTaskAnchor.dataset.readyRecheckTask==='resume'?'resume':'check');
  });
@@ -302,7 +306,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    await navigator.clipboard.writeText(text);
    if(!started(attemptId,startedAt,task,text))return;
    message.dataset.state='copied';
-   message.textContent=task==='browser'?'Copied. Paste this into the agent you want to check.':'Copied. Paste this into your coding agent in your chosen project.';
+   message.textContent=task==='browser'?'Copied. Paste this into the agent you want to check.'
+    :task==='research'?'Copied. Paste this into the chat with your research question.'
+    :'Copied. Paste this into your coding agent in your chosen project.';
   }catch{
    if(!started(attemptId,startedAt,task,text))return;
    message.dataset.state='manual';
@@ -322,7 +328,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    await navigator.share(data);
    if(!started(attemptId,startedAt,task,text))return;
    delete message.dataset.state;
-   message.textContent='Open your coding agent and check that the handoff is there.';
+   message.textContent=task==='research'?'Check the chat with your research question for the handoff.':'Open your coding agent and check that the handoff is there.';
   }catch(error){
    if(!started(attemptId,startedAt,task,text))return;
    delete message.dataset.state;

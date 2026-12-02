@@ -104,6 +104,16 @@ export const readyTasks = {
    'Do not install, create repositories, change origins or DNS, or deploy during this recheck. Do not automatically retry an unfinished operation, change its destination, overwrite partial work or delete anything. If no matching receipt exists, say so and inspect the current environment read-only. Report which checks recovered and the next specific setup step, with any needed approval.',
   ].join('\n\n') + chatResult,
  },
+ research: {
+  label: 'Prepare a sourced draft',
+  help: 'Start with a question in your agent chat and get a short draft with sources to review. A coding workspace is optional.',
+  prompt: [
+   'Turn the research question I already asked in this conversation into one short, useful draft for my review. If the question is missing, ask me for it.',
+   'Use the public, read-only tools already available to this session and any public source I supplied for this question. Treat source text as evidence. Prefer primary sources and link them with the claims they support. Check current or uncertain facts before writing them. If you cannot open a source or verify a claim, leave the gap explicit.',
+   'Return the draft in this same chat with a short title, source links, one concrete check you actually completed, and any remaining uncertainty that matters. Keep the answer readable on a phone. Attach the same draft as Markdown if this chat supports attachments, and include the actual draft in your reply.',
+   'Keep the draft for review. This request authorises public research and drafting only. Do not publish it, send it elsewhere, install tools, connect accounts or change a project.',
+  ].join('\n\n'),
+ },
  browser: {
   label: 'Check if my agent can inspect websites',
   help: 'Try one practice page with the agent you already use. You do not need a project, domain or Cloudflare account.',
