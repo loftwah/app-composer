@@ -470,6 +470,7 @@ function baseResponses() {
       merge_commit_sha: headSha("a"),
       base: { ref: "main", repo: { full_name: repository } },
     }]),
+    [`/repos/${repository}/issues/11/comments`]: () => json([]),
     "/build.json": () => buildIdentity("a"),
   };
 }
@@ -740,11 +741,10 @@ test("a normal read maps counts, history, plan, forecasts, releases and commits"
   assert.equal(report.repo.complete, true);
   assert.equal(report.rateLimit.limit, null);
 
-  // Six parallel reads, one commit read, one blocked-label count, the live
-  // identity, its merged PR and three reads each for the two probed pull requests. No second
-  // page is ever requested.
-  assert.equal(calls.length, 16);
-  assert.ok(calls.every((call) => !call.includes("page=2")));
+  // The release history fits on its first page. Every other read retains
+  // its existing request budget.
+  assert.equal(calls.length, 17);
+  assert.ok(calls.every((call) => !/[?&]page=/.test(call)));
   const buildRequest = requests.find((entry) =>
     entry.url.endsWith("/build.json"),
   );
@@ -768,8 +768,8 @@ test("cache TTL follows the credential: 55 seconds with a token, 15 minutes with
   const publicCalls = publicFixture.calls.length;
   assert.equal(
     publicCalls,
-    16,
-    "six list/issue reads, the commit, a blocked label count, live identity, the exact merged PR and three reads for each probed pull request",
+    17,
+    "the unpaginated release history adds one request to the existing collection",
   );
 
   const cachedPublic = await readCommandCentre({
@@ -1048,8 +1048,8 @@ test("an absent blocked label is shown as none, not as zero issues", async () =>
   );
   assert.equal(
     fixture.calls.length,
-    15,
-    "six list reads, the commit, live identity, the exact merged PR and three reads for each probed pull request",
+    16,
+    "the unpaginated release history adds one request and no blocked label count runs",
   );
 });
 
@@ -1311,6 +1311,7 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
     { ...receipt, id: 7353040899, body: receipt.body.replace("- Production serves", "```md\n- Production serves") },
   ];
   responses[path] = (url) => {
+    if (url.searchParams.get("per_page") === "20") return json([]);
     assert.equal(url.searchParams.get("per_page"), "10");
     assert.equal(url.searchParams.get("since"), "2026-11-16T01:15:00Z");
     return json([receipt, ...unrelated]);
@@ -1358,6 +1359,49 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
     assert.match(html, /Read the release receipts/);
     assert.match(html, /No release receipt for this exact revision was found in the available records\./);
   }
+});
+
+test("release history reads the newest bounded public page and preserves receipt stages", async (t) => {
+  clearCommandCentreCache();
+  const responses = baseResponses();
+  const path = `/repos/${repository}/issues/11/comments`;
+  const receipt = (id, revision, stage, title) => ({
+    id, author_association: "OWNER", created_at: "2026-11-15T03:00:00Z",
+    body: `### ${stage} · ${title}\n\n- Production serves [source](https://github.com/${repository}/commit/${revision})`,
+  });
+  const older = receipt(90, headSha("c"), "PRODUCTION_VERIFIED", "Old page release");
+  const deployed = receipt(103, headSha("a"), "MERGED_TO_MAIN · deployed", "A fresh change");
+  const verified = receipt(104, headSha("b"), "PRODUCTION_VERIFIED", "New behaviour");
+  const pages = [];
+  const nextUrl = `https://api.github.com${path}?per_page=20&page=999`;
+  responses[path] = (url) => {
+    assert.equal(url.searchParams.get("per_page"), "20");
+    assert.ok(url.searchParams.has("since"));
+    const page = url.searchParams.get("page");
+    pages.push(page);
+    if (!page) return json([older], { headers: { link: `<${nextUrl}>; rel="last"` } });
+    return json([older, { ...verified, id: 102 }, deployed, verified,
+      { ...verified, id: 105, author_association: "MEMBER" }]);
+  };
+  const fixture = fixtureFetch(responses);
+  const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  const report = await read();
+  assert.deepEqual(pages, [null, "999"]);
+  assert.equal(report.repo.receiptHistory.state, "ok");
+  assert.deepEqual(report.repo.receiptHistory.items.map(({stage,title}) => [stage,title]), [
+    ["verified", "New behaviour"], ["deployed", "A fresh change"], ["verified", "Old page release"],
+  ]);
+  const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
+  const html = renderBoard(board, report, "understanding");
+  assert.match(html, /issuecomment-104">New behaviour/);
+  assert.match(html, /issuecomment-103">A fresh change/);
+  assert.doesNotMatch(html, /issuecomment-105|issuecomment-102/);
+
+  clearCommandCentreCache();
+  responses[path] = () => json([], { headers: { link: `<${nextUrl}>; rel="next"` } });
+  const unknown = await read();
+  assert.equal(unknown.repo.receiptHistory.state, "unknown");
+  assert.match(renderBoard(board, unknown, "understanding"), /did not identify the newest page/);
 });
 
 test("a freshly merged live commit can be verified directly while its association is missing", async () => {

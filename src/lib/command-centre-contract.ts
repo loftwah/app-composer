@@ -407,6 +407,20 @@ export type CommandCentrePullRequestSection = z.infer<
 // evidence, never an inference from a closed issue or a merged pull request.
 // ---------------------------------------------------------------------------
 
+const composerReceipt = z.object({
+  url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
+  stage: z.enum(["deployed", "verified"]),
+});
+
+const composerReceiptHistory = z.object({
+  state: z.literal("ok"),
+  items: z.array(composerReceipt.extend({
+    revision: sha,
+    title: z.string().min(1).max(160),
+    createdAt: instant,
+  }).strict()).max(5),
+}).strict();
+
 const liveIdentitySection = z
   .object({
     state: z.literal("ok"),
@@ -420,10 +434,7 @@ const liveIdentitySection = z
     app: z.string().min(1).max(80).nullable(),
     builtAt: instant.nullable(),
     sourceCommittedAt: instant.optional(),
-    receipt: z.object({
-      url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
-      stage: z.enum(["deployed", "verified"]),
-    }).strict().optional(),
+    receipt: composerReceipt.strict().optional(),
     // The latest default-branch commit read for this repository, when it was
     // confirmed. Null means the comparison itself is unknown.
     defaultBranchCommit: sha.nullable(),
@@ -498,6 +509,7 @@ export const commandCentreRepo = z
     blocked: z.union([blockedSection, commandCentreUnknownSection]),
     release: z.union([releaseSection, commandCentreUnknownSection]),
     releases: z.union([releasesSection, commandCentreUnknownSection]),
+    receiptHistory: z.union([composerReceiptHistory, commandCentreUnknownSection]).optional(),
     liveIdentity: z.union([
       liveIdentitySection,
       liveIdentityUnconfigured,

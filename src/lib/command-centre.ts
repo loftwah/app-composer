@@ -17,7 +17,7 @@
 // GitHub and does not spend the GitHub quota. A confirmed live identity adds
 // one page for its exact merged pull request. A direct pull read can confirm a
 // fresh default-branch merge before associations appear. Composer also reads
-// one page of comments on its release evidence issue, from the live commit time.
+// one page from the live commit time and at most two pages for recent release receipts.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -46,6 +46,7 @@ import {
   githubReleaseList,
   githubRepository,
   githubReviewList,
+  lastPageFromLink,
   liveIdentityPayload,
   mapCommit,
   mapForecastIssue,
@@ -722,32 +723,63 @@ function readLiveIdentity(
 }
 
 const releaseCommentLimit = 10;
+const receiptPageSize = 20;
+const releaseHistoryMs = 7 * 24 * 60 * 60 * 1000;
 const releaseComment = z.looseObject({
   id: z.number().int().positive(),
   author_association: z.literal("OWNER"),
   body: z.string().max(16_000),
   minimized: z.null().optional(),
 });
+const composerReceiptIndex = `https://github.com/${composerProjectRepository}/issues/11`;
 
-function composerReleaseReceipt(rows: unknown, revision: string) {
-  if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return undefined;
-  const base = `https://github.com/${composerProjectRepository}`;
-  const exactCommit = `${base}/commit/${revision}`;
-  let receipt: { id: number; stage: "deployed" | "verified" } | undefined;
-  for (const row of rows) {
+function releaseReceipts(rows: unknown, limit: number) {
+  if (!Array.isArray(rows) || rows.length > limit) return null;
+  return rows.flatMap((row) => {
     const parsed = releaseComment.safeParse(row);
-    if (!parsed.success) continue;
-    const { id, body } = parsed.data;
+    if (!parsed.success) return [];
+    const { id, body, created_at } = parsed.data;
     const [heading, ...lines] = body.trim().split(/\r?\n/, 10);
     const stage = heading.trimEnd().match(/^### (PRODUCTION_VERIFIED(?=$| · )|MERGED_TO_MAIN · deployed(?=$|, | · ))/)?.[1];
-    if (!stage) continue;
-    const claim = lines.find((line) => line.trim())
-      ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\((https:\/\/github\.com\/loftwah\/app-composer\/commit\/[a-f0-9]{40})\)/)?.[1];
-    if (claim === exactCommit && (!receipt || id > receipt.id)) {
-      receipt = { id, stage: stage === "PRODUCTION_VERIFIED" ? "verified" : "deployed" };
-    }
+    if (!stage) return [];
+    const revision = lines.find((line) => line.trim())
+      ?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\(https:\/\/github\.com\/loftwah\/app-composer\/commit\/([a-f0-9]{40})\)/)?.[1];
+    if (!revision) return [];
+    const title = heading.split(" · ").slice(stage === "PRODUCTION_VERIFIED" ? 1 : 2).join(" · ").trim();
+    const date = z.iso.datetime().safeParse(created_at);
+    return [{
+      id, revision,
+      url: `${composerReceiptIndex}#issuecomment-${id}`,
+      stage: stage === "PRODUCTION_VERIFIED" ? "verified" as const : "deployed" as const,
+      title: title.slice(0, 160) || `Release ${revision.slice(0, 12)}`,
+      createdAt: date.success ? date.data : null,
+    }];
+  }).sort((a, b) => b.id - a.id);
+}
+
+async function readReceiptHistory(
+  read: (path: string) => Promise<GetResult>,
+  now: number,
+): Promise<NonNullable<CommandCentreRepo["receiptHistory"]>> {
+  const since = new Date(now - releaseHistoryMs).toISOString().slice(0, 19) + "Z";
+  const path = `/issues/11/comments?per_page=${receiptPageSize}&since=${encodeURIComponent(since)}`;
+  const first = await read(path);
+  if (!first.ok) return unknown(first.reason);
+  const last = lastPageFromLink(first.link);
+  if (first.link && last === null) return unknown("GitHub did not identify the newest page of release comments.");
+  const latest = last && last > 1 ? await read(`${path}&page=${last}`) : first;
+  if (!latest.ok) return unknown(latest.reason);
+  const records = releaseReceipts(latest.data, receiptPageSize);
+  if (records === null) return unknown("GitHub did not return a readable page of release comments.");
+  const seen = new Set<string>();
+  const items = [];
+  for (const { revision, url, stage, title, createdAt } of records) {
+    if (!createdAt || seen.has(revision)) continue;
+    seen.add(revision);
+    items.push({ revision, url, stage, title, createdAt });
+    if (items.length === 5) break;
   }
-  return receipt && { url: `${base}/issues/11#issuecomment-${receipt.id}`, stage: receipt.stage };
+  return { state: "ok", items };
 }
 
 // ---------------------------------------------------------------------------
@@ -975,6 +1007,10 @@ async function readRepository(
     return githubGet(fetcher, `${base}${path}`, token, rate);
   };
 
+  const receiptHistoryRead = repository === composerProjectRepository
+    ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(read, now) : unknown(metadata.reason))
+    : undefined;
+
   const [
     metadataResult,
     metadata,
@@ -1188,9 +1224,12 @@ async function readRepository(
       if (direct.ok && String(direct.data.number) === defaultPullHint && introducedRevision(direct.data))
         pull = direct.data;
     }
+    const receipt = comments?.ok
+      ? releaseReceipts(comments.data, releaseCommentLimit)?.find((entry) => entry.revision === revision)
+      : undefined;
     liveIdentity = {
       ...liveIdentity,
-      receipt: comments?.ok ? composerReleaseReceipt(comments.data, revision) : undefined,
+      receipt: receipt && { url: receipt.url, stage: receipt.stage },
       mergedPullRequest: pull ? {
         number: pull.number,
         title: pull.title,
@@ -1228,8 +1267,10 @@ async function readRepository(
         : null,
   });
 
+  const receiptHistory = await receiptHistoryRead;
   const complete =
     metadata.ok &&
+    receiptHistory?.state !== "unknown" &&
     issueCount.state === "ok" &&
     recentIssues.state === "ok" &&
     pullRequests.state === "ok" &&
@@ -1255,6 +1296,7 @@ async function readRepository(
     blocked,
     release,
     releases: releasesSection,
+    receiptHistory,
     liveIdentity,
     projects,
     commit,
