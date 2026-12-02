@@ -165,7 +165,7 @@ type GetResult =
       // response. Fine-grained tokens do not, which is itself a readable state.
       scopes: string | null;
     }
-  | { ok: false; status: number | null; reason: string };
+  | { ok: false; status: number | null; reason: string; temporary?: true };
 
 type Parsed<T> = { ok: true; data: T } | { ok: false; reason: string };
 
@@ -244,6 +244,7 @@ async function githubGet(
     return {
       ok: false,
       status: null,
+      temporary: true,
       reason: timedOut
         ? `GitHub did not answer within ${requestTimeoutMs / 1000} seconds.`
         : "The request to GitHub failed before a response arrived.",
@@ -265,11 +266,12 @@ async function githubGet(
       response.status === 429 ||
       (response.status === 403 && rate.remaining === 0)
     )
-      return { ok: false, status: response.status, reason: rateReason(rate) };
+      return { ok: false, status: response.status, reason: rateReason(rate), temporary: true };
     if (response.status === 403 && response.headers.has("retry-after"))
       return {
         ok: false,
         status: response.status,
+        temporary: true,
         reason:
           "GitHub asked this view to slow down; the retry wait has not elapsed.",
       };
@@ -289,6 +291,7 @@ async function githubGet(
       ok: false,
       status: response.status,
       reason: `GitHub answered HTTP ${response.status}.`,
+      ...(response.status >= 500 && { temporary: true as const }),
     };
   }
   let data: unknown;
@@ -1556,7 +1559,16 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
   const read = (path: string) => githubGet(fetcher, `/repos/${repository}${path}`, null, rate);
   const unavailable = (reason: string) => ({ repository, label, fetchedAt, liveIdentity: unknown(reason), receiptHistory: null });
   try {
-    const metadata = parseGithub(githubRepository, await read(""));
+    const metadataRead = await read("");
+    if (!metadataRead.ok && metadataRead.temporary) {
+      // The registered public deployment is independent of GitHub's current
+      // availability. Keep its observed identity without opening repo reads.
+      const liveIdentity = await readLiveIdentity(fetcher, entry, null, now);
+      const githubUnavailableReason = metadataRead.reason;
+      const receiptHistory = repository === composerProjectRepository ? unknown(githubUnavailableReason) : null;
+      return { repository, label, fetchedAt, liveIdentity, receiptHistory, githubUnavailableReason };
+    }
+    const metadata = parseGithub(githubRepository, metadataRead);
     if (!metadata.ok) return unavailable(metadata.reason);
     if (metadata.data.private !== false || metadata.data.full_name.toLowerCase() !== repository)
       return unavailable("GitHub no longer confirms this as the selected public repository.");

@@ -1258,6 +1258,54 @@ test("the agent evidence packet coalesces narrow public reads independently of t
   clearCommandCentreCache();
 });
 
+test("scoped project evidence keeps the registered live source during a temporary GitHub failure", async () => {
+  const base = baseResponses();
+  const revision = headSha("a");
+  for (const failure of [
+    () => json(null, { status: 429 }),
+    () => json(null, { status: 503 }),
+    () => json(null, { status: 403, headers: { "Retry-After": "60" } }),
+    () => { throw new TypeError("connection interrupted"); },
+  ]) {
+    clearCommandCentreCache();
+    const entered = [];
+    const fetcher = async (input, init) => {
+      const url = new URL(input);
+      entered.push(url);
+      assert.equal(new Headers(init?.headers).get("authorization"), null);
+      if (url.pathname === `/repos/${repository}`) return failure();
+      if (url.origin === "https://app-composer.loftwah.workers.dev" && url.pathname === "/build.json")
+        return json({ commit: revision });
+      return json(null, { status: 404 });
+    };
+    const [project] = await readProjectEvidence(fetcher);
+    assert.equal(project.repository, repository);
+    assert.equal(project.liveIdentity.state, "ok");
+    assert.equal(project.liveIdentity.revision, revision);
+    assert.equal(project.liveIdentity.matchesDefaultBranch, null);
+    assert.equal(project.liveIdentity.receipt, undefined);
+    assert.equal(project.receiptHistory.state, "unknown");
+    assert.equal(project.githubUnavailableReason, project.receiptHistory.reason);
+    assert.equal(entered.filter(url => url.hostname === "api.github.com" &&
+      url.pathname.startsWith(`/repos/${repository}`)).length, 1);
+  }
+
+  clearCommandCentreCache();
+  const metadata = await base[`/repos/${repository}`]().json();
+  for (const response of [json({ ...metadata, private: true }), json(null, { status: 404 })]) {
+    clearCommandCentreCache();
+    let composerHostReads = 0;
+    const [project] = await readProjectEvidence(async input => {
+      const url = new URL(input);
+      if (url.hostname === "app-composer.loftwah.workers.dev") composerHostReads++;
+      return url.pathname === `/repos/${repository}` ? response : json(null, { status: 404 });
+    });
+    assert.equal(project.liveIdentity.state, "unknown");
+    assert.equal(composerHostReads, 0);
+  }
+  clearCommandCentreCache();
+});
+
 test("a malformed pull-request payload keeps the count and refuses the detail", async () => {
   clearCommandCentreCache();
   const responses = baseResponses();
