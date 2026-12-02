@@ -104,7 +104,7 @@ test('the no-JavaScript page keeps every former section reachable', () => {
   const blocks = [...hub.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map(match => match[1]);
   const fallback = blocks.find(block => block.includes('docsReferenceSections.map'));
   assert.ok(fallback, 'a no-JavaScript fallback lists the former anchors');
-  assert.match(fallback, /How App Composer works/);
+  assert.match(fallback, /<a href="\/docs\/how-it-works">How Composer works<\/a>/);
   assert.match(fallback, /\/docs\/how-it-works#\$\{section\.id\}/, 'the fallback is generated from the maintained index');
 });
 
@@ -141,6 +141,7 @@ test('plain and technical searches return maintained results', () => {
     ['healthz', 'sections', 'page-performance'],
     ['database', 'tasks', 'improve-operate'],
     ['stripe', 'guides', 'commerce'],
+    ['Fungi Oyster', 'guides', 'ecosystem'],
     ['connect instagram', 'unavailable', 'instagram'],
     ['customer login', 'unavailable', 'customer-login'],
     ['one click wordpress import', 'unavailable', 'wordpress-import'],

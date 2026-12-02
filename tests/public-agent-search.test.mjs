@@ -15,6 +15,8 @@ test('product questions return canonical Markdown sources for the requested host
     [composer, 'private GitHub repository Worker branch preview', '/init/website#workers-builds'],
     [composer, 'verify hosted Astro website commit build.json', '/init/website#workers-builds'],
     [composer, 'verify a generated JPEG checksum', '/articles/workers-ai-to-original'],
+    [composer, 'fungi ecosystem', '/ecosystem'],
+    [composer, 'Shed Shiitake Computer', '/ecosystem'],
     [composer, 'rehearse a failed website build', '/benchmarks#astro-starter-rehearsal'],
     [composer, 'emdash native editing draft revision', '/benchmarks#emdash-starter-rehearsal'],
     [composer, 'browser local PDF forms', '/paperwork'],
@@ -22,6 +24,7 @@ test('product questions return canonical Markdown sources for the requested host
     [prints, 'How do I install Prints Desktop on an Apple Silicon Mac?', '/guide#install'],
     [prints, 'How can I export an original offline?', '/guide#offline'],
     [prints, 'How do I connect Oyster and generate in web Prints?', '/guide#connect'],
+    [prints, 'verify both published files', '/make#proof'],
   ]) {
     const response = await publicAgentSearch(route(origin, query));
     assert.equal(response.status, 200, query);
