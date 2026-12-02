@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { feedbackMutation, researchDecisionLink, researchFinding } from "../src/lib/owner-feedback-contract.ts";
 import { adminDecisions, decisionResponseUrl } from "../src/lib/portfolio-decision-contract.ts";
 import { clearCommandCentreCache } from "../src/lib/command-centre.ts";
-import { acknowledgeInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../src/lib/inbox-weekly-review.ts";
+import { acknowledgeInboxReview, compareSavedInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../src/lib/inbox-weekly-review.ts";
 import { nextWeeklyInboxReview, readInboxReviewSchedule, runScheduledInboxReviews, updateInboxReviewSchedule } from "../src/lib/inbox-review-schedule.ts";
 import { appendFeedback, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../src/lib/owner-feedback.ts";
 import {
@@ -153,6 +153,12 @@ test("project evidence requests save the observed project and revision to the pr
   assert.deepEqual((await weekly("other-admin")).projectRequests.items, []);
   const savedReview = await saveInboxReview(db, "admin", crypto.randomUUID(), "e".repeat(40));
   assert.equal(savedReview.snapshot.projectRequests.items[0].revision, 1);
+  const compareUrl = new URL(endpoint);
+  compareUrl.searchParams.set("kind", "weekly-comparison");
+  compareUrl.searchParams.set("review", savedReview.id);
+  const changes = id => GET({ request: new Request(compareUrl), url: compareUrl, locals: { user: { id, role: 50 } } });
+  assert.deepEqual(await (await changes("admin")).json(), { comparison: null });
+  assert.equal((await changes("other-admin")).status, 404);
   const attempt = { action: "attempt", requestId: crypto.randomUUID(), threadId: thread.id, revision: 1,
     note: "The scope is recorded.", evidence: ["https://example.test/studio-scope"] };
   assert.equal((await post(attempt)).status, 200);
@@ -421,6 +427,53 @@ test("weekly review capture is immutable and acknowledged independently of its t
   assert.equal(thread.state, "open");
   assert.equal(thread.next, "agent");
   assert.equal(thread.events.length, 3);
+});
+
+test("saved review comparison uses earlier owner snapshots and names only evidenced changes", async (t) => {
+  const { db, sql } = fixture(t);
+  const previousAt = "2026-12-02T07:00:00.000Z";
+  const currentAt = "2026-12-02T08:00:00.000Z";
+  const list = (...items) => ({ items, hasMore: false });
+  const thread = { id: crypto.randomUUID(), revision: 1, title: "Check Studio scope",
+    project: "Composer Media Studio", updatedAt: previousAt, needsReview: null };
+  const receipt = (sha, createdAt, stage) => ({
+    revision: sha.repeat(40), url: "https://github.com/loftwah/app-composer/issues/11#issuecomment-" + sha.charCodeAt(0),
+    title: "Release " + sha, createdAt, stage, issues: [],
+  });
+  const old = receipt("a", "2026-12-02T06:30:00Z", "deployed");
+  const newest = receipt("b", "2026-12-02T08:00:00Z", "verified");
+  const boundary = receipt("c", "2026-12-02T07:00:00Z", "deployed");
+  const earlier = { review: list(), incidents: list(), projectRequests: list(thread), history: { state: "ok", items: [old] } };
+  const current = { review: list({ ...thread, revision: 3, updatedAt: currentAt, needsReview: 1 }),
+    incidents: list(), projectRequests: list({ ...thread, id: crypto.randomUUID() }),
+    history: { state: "ok", items: [newest, { ...old, stage: "verified" }, boundary] } };
+  const store = (owner, time, snapshot) => {
+    const id = crypto.randomUUID();
+    sql.prepare("INSERT INTO composer_inbox_weekly_reviews (owner_id,id,build,saved_at,snapshot) VALUES (?,?,?,?,?)")
+      .run(owner, id, "e".repeat(40), time, JSON.stringify(snapshot));
+    return id;
+  };
+  const previousId = store("admin", previousAt, earlier);
+  store("other-owner", "2026-12-02T07:59:59.000Z", current);
+  store("admin", currentAt, earlier);
+  const id = store("admin", currentAt, current);
+  const saved = await readSavedInboxReview(db, "admin", id);
+  const compared = await compareSavedInboxReview(db, "admin", saved);
+  assert.equal(compared.previous.id, previousId);
+  assert.deepEqual(compared.threads.map(({ id, previousRevision, revision }) => ({ id, previousRevision, revision })),
+    [{ id: thread.id, previousRevision: 1, revision: 3 }]);
+  assert.deepEqual(compared.receipts.map(({ kind, receipt }) => [kind, receipt.revision]),
+    [["posted", newest.revision], ["verification-confirmed", old.revision]]);
+  assert.equal(compared.threadsLimited, false);
+  assert.equal(compared.receiptsLimited, false);
+  assert.deepEqual(await readSavedInboxReview(db, "admin", id), saved);
+
+  const incomplete = { ...saved, snapshot: { ...current, projectRequests: undefined,
+    history: { state: "unknown", reason: "GitHub unavailable." } } };
+  const partial = await compareSavedInboxReview(db, "admin", incomplete);
+  assert.equal(partial.threadsLimited, true);
+  assert.equal(partial.receipts, null);
+  assert.equal(partial.threads[0].previousRevision, 1);
 });
 
 test("owner can record visible delivery evidence independently of satisfaction", async (t) => {

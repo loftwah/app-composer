@@ -210,6 +210,16 @@ export type InboxReviewRecord = {
   scheduledFor: string | null;
 };
 export type SavedInboxReview = InboxReviewRecord & { snapshot: InboxReviewSnapshot };
+export type InboxReviewComparison = {
+  previous: Pick<InboxReviewRecord, "id" | "savedAt">;
+  threads: (InboxReviewThread & { previousRevision: number })[];
+  threadsLimited: boolean;
+  receipts: {
+    kind: "posted" | "verification-confirmed";
+    receipt: Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
+  }[] | null;
+  receiptsLimited: boolean;
+};
 
 export type InboxReviewSchedule = {
   revision: number;
