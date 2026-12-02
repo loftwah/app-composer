@@ -213,8 +213,11 @@ revisions against the pinned evaluation and shows its age and rubric status.
 The native and MCP priorities response also gives the source relationship for
 each saved assessment through `assessmentSource`. The public dry run works
 without credentials and reports the scoped experiment as unknown. Add
-`--check-experiment` to verify the existing approved Bluesky receipt through the
-owner’s scoped Decisions MCP grant and the matching public AppView record.
+`--check-publication` to verify that Bluesky AppView still returns the pinned
+public post revision. Its `publication` result covers the post and its index
+time. The private observations remain unknown. Add `--check-experiment` to
+verify the existing approved Bluesky receipt through the owner’s scoped
+Decisions MCP grant and the matching public AppView record.
 
 For the scoped check, provide the existing owner-issued
 `COMPOSER_DECISIONS_MCP_TOKEN` and an existing Cloudflare Access session in

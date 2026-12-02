@@ -41,18 +41,20 @@ const maximumTwoRequestsNeurons = Math.ceil(
 const protocolVersion = "2025-11-25";
 const mcpPriorityTool = "composer-decisions__priorities";
 const observationWindows = [0, 24, 72, 168];
-const emptyOptions = { describe: false, verifyReceipt: false, experiment: false, run: false };
+const emptyOptions = { describe: false, verifyReceipt: false, publication: false, experiment: false, run: false };
 const help = `Composer priorities evaluation
 
   pnpm priorities:refresh --describe
   pnpm priorities:refresh --verify-receipt
   pnpm priorities:refresh --dry-run
+  pnpm priorities:refresh --dry-run --check-publication
   pnpm priorities:refresh --dry-run --check-experiment
   pnpm priorities:refresh --run-free
 
 --describe                        Print the evaluation boundaries without network or credentials.
 --verify-receipt                  Verify stored rankings, usage and timing offline.
 --dry-run                         Read eight public GitHub issues and compare source and rubric versions.
+--dry-run --check-publication     Check the pinned public Bluesky post without owner credentials.
 --dry-run --check-experiment      Also check the exact existing Bluesky experiment via owner MCP.
 --run-free                        Refresh stale evidence with two bounded Clef-flash calls only
                                   after checking free entitlement. Replace the receipt atomically.
@@ -71,6 +73,8 @@ function parseArgs(args) {
       return { ...emptyOptions, describe: true };
     case "--verify-receipt":
       return { ...emptyOptions, verifyReceipt: true };
+    case "--dry-run --check-publication":
+      return { ...emptyOptions, publication: true };
     case "--dry-run --check-experiment":
       return { ...emptyOptions, experiment: true };
     case "--run-free":
@@ -296,6 +300,25 @@ async function readMcpExperiment(fetcher, env) {
   }
 }
 
+async function readPublication(fetcher, expected) {
+  const publicPostUrl = new URL(
+    "https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts",
+  );
+  publicPostUrl.searchParams.set("uris", expected.atUri);
+  const label = "Public Bluesky record";
+  const payload = await json(
+    await request(fetcher, publicPostUrl, label),
+    label,
+  );
+  const posts = Array.isArray(payload?.posts) ? payload.posts : [];
+  const matches = posts.filter((post) => post?.uri === expected.atUri);
+  const [post] = matches;
+  if (matches.length !== 1 || post.cid !== expected.cid || !isInstant(post.indexedAt))
+    throw Error("Bluesky did not confirm the saved publication revision.");
+
+  return { sourceUrl: expected.sourceUrl, cid: post.cid, indexedAt: post.indexedAt };
+}
+
 async function readExperiment(fetcher, env, expected) {
   const experiment = await readMcpExperiment(fetcher, env);
   if (
@@ -334,19 +357,7 @@ async function readExperiment(fetcher, env, expected) {
       "Composer MCP did not provide a complete set of observation windows.",
     );
 
-  const publicPostUrl = new URL(
-    "https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts",
-  );
-  publicPostUrl.searchParams.set("uris", expected.atUri);
-  const label = "Public Bluesky record";
-  const { posts } = await json(
-    await request(fetcher, publicPostUrl, label),
-    label,
-  );
-  const post =
-    Array.isArray(posts) && posts.find(({ uri }) => uri === expected.atUri);
-  if (!post || post.cid !== expected.cid || !isInstant(post.indexedAt))
-    throw Error("Bluesky did not confirm the saved publication revision.");
+  const publication = await readPublication(fetcher, expected);
 
   const observationHash = digest(
     collected.map(({ hours, observedAt, likes, replies, reposts, quotes }) => [
@@ -380,7 +391,7 @@ async function readExperiment(fetcher, env, expected) {
       ? "available for evidence review"
       : "final observation unavailable",
     sourceUrl: expected.sourceUrl,
-    sourceUpdatedAt: post.indexedAt,
+    sourceUpdatedAt: publication.indexedAt,
     sourceHash: digest([expected.cid, observationHash, upcomingWindowHours]),
     observationHash,
     upcomingWindowHours,
@@ -585,12 +596,13 @@ export async function refresh(
   if (options.run && ageStatus === "invalid-date")
     throw Error("The evaluation date cannot be reconciled with the current clock. The receipt was preserved.");
   const tasks = issueNumbers.map((number) => readIssue(fetcher, number));
-  const [issues, [experimentRead]] = await Promise.all([
+  const [issues, [experimentRead, publicationRead]] = await Promise.all([
     Promise.allSettled(tasks),
     Promise.allSettled([
       options.experiment
         ? readExperiment(fetcher, env, previous.experiment)
         : null,
+      options.publication ? readPublication(fetcher, previous.experiment) : null,
     ]),
   ]);
   const experiment = experimentRead.value;
@@ -642,6 +654,11 @@ export async function refresh(
     model,
     rubricVersion,
   };
+  const publication = options.publication
+    ? publicationRead.status === "fulfilled"
+      ? { status: "confirmed", ...publicationRead.value }
+      : { status: "unconfirmed", reason: publicationRead.reason.message }
+    : undefined;
   const summary = {
     status: complete && ageStatus !== "invalid-date"
       ? changed || expired || rubricChanged
@@ -649,6 +666,7 @@ export async function refresh(
         : "unchanged"
       : "incomplete",
     sources: sourceDrift,
+    ...(publication && { publication }),
     expired,
     rubricChanged,
     evaluation,

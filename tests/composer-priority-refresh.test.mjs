@@ -60,6 +60,7 @@ async function setup(
     drift = false,
     experimentDrift = false,
     mismatch = false,
+    publicMismatch = false,
     missingTool = false,
     missedWindows = false,
     refusal = 0,
@@ -170,8 +171,10 @@ async function setup(
         posts: [
           {
             uri: old.experiment.atUri,
-            cid: old.experiment.cid,
+            cid: publicMismatch ? "another-revision" : old.experiment.cid,
             indexedAt: clock(),
+            likeCount: 999,
+            record: { text: "public fixture body" },
           },
         ],
       });
@@ -242,6 +245,29 @@ test("describe is offline and public dry-run reports exact issue drift without p
   assert.equal(report.sources.at(-1).status, "unknown");
   assert.deepEqual(fixture.calls, Array(8).fill("github"));
   assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+});
+
+test("public publication check verifies the pinned post without reading owner observations", async (t) => {
+  const fixture = await setup(t);
+  const options = ["--dry-run", "--check-publication"];
+  const report = await refresh(options, { ...fixture, env: {} });
+  assert.deepEqual(report.publication, {
+    status: "confirmed",
+    sourceUrl: fixture.old.experiment.sourceUrl,
+    cid: fixture.old.experiment.cid,
+    indexedAt: clock(),
+  });
+  assert.equal(report.status, "incomplete");
+  assert.equal(report.sources.at(-1).status, "unknown");
+  assert.deepEqual(fixture.calls.sort(), ["appview", ...Array(8).fill("github")]);
+  assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+
+  const mismatch = await setup(t, { publicMismatch: true });
+  const rejected = await refresh(options, { ...mismatch, env: {} });
+  assert.equal(rejected.publication.status, "unconfirmed");
+  assert.match(rejected.publication.reason, /did not confirm the saved publication revision/);
+  assert.equal(rejected.sources.at(-1).status, "unknown");
+  assert.equal(await readFile(mismatch.path, "utf8"), mismatch.original);
 });
 
 test("a future-dated assessment cannot spend a repeat request", async (t) => {
