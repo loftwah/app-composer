@@ -19,6 +19,7 @@ import {
 import {
   commandCentreUrl,
   composerFocusDecisionUrl,
+  composerIssueReviewUrl,
   composerPrioritiesUrl,
   composerProjectRepository,
   priorityCandidates,
@@ -1694,7 +1695,7 @@ function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receipt
       )}
       {issue && (
         <p className="cc-meta">
-          <a href={`https://github.com/${composerProjectRepository}/issues/${issue.number}`}>Open pinned issue #{issue.number}</a>
+          <a href={composerIssueReviewUrl(composerProjectRepository, issue.number)}>Review pinned issue #{issue.number}</a>
         </p>
       )}
       {receipt && (

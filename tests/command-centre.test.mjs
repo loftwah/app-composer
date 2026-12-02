@@ -24,6 +24,8 @@ import {
   readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
 import { parseIssueRelationships } from "../src/lib/command-centre-relationships.ts";
+import { composerIssueReviewUrl } from "../src/lib/composer-priority-decision.ts";
+import { linkedPrioritySourceQuery } from "../src/lib/priority-source-query.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import {
   loadCommandCentrePage,
@@ -136,6 +138,20 @@ test("portfolio text search is literal, repository scoped and cached separately 
   assert.equal(mismatch.issues.length, 0);
   assert.match(mismatch.reason, /in this public repository/);
   await assert.rejects(readPortfolioPriorityPage({}, { ...base, query, page: 41 }, read), /Invalid/);
+});
+
+test("native issue links start an exact search only in the selected public project", () => {
+  const link = new URL(composerIssueReviewUrl(repository, 1596), origin);
+  assert.equal(link.pathname, "/_emdash/admin/plugins/composer-decisions/review");
+  assert.equal(link.hash, "#priorities-project-issues");
+  assert.equal(linkedPrioritySourceQuery(link.searchParams, repository), "#1596");
+  assert.equal(linkedPrioritySourceQuery(link.searchParams, "loftwah/other"), "");
+  const params = (input) => new URLSearchParams(input);
+  for (const query of ["issue=0", "issue=01596", "issue=1596&issue=1432", "issue=1596%20repo%3Aelsewhere", "issue=999999999"]) {
+    assert.equal(linkedPrioritySourceQuery(params(`repo=${repository}&${query}`), repository), "");
+  }
+  assert.equal(linkedPrioritySourceQuery(params("issue=1596"), repository), "");
+  assert.equal(linkedPrioritySourceQuery(params(`repo=${repository}&repo=${repository}&issue=1596`), repository), "");
 });
 
 test("portfolio exact lookup is public and distinguishes wrong state, absence and unknown", async (t) => {
