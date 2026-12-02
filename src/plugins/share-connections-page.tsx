@@ -99,6 +99,16 @@ function ShareConnections({ search }: { search: string }) {
   const alive = useRef(true);
   const busy = pending !== "";
 
+  function markVerificationUnavailable(note: string) {
+    setStatus((current) => {
+      if (current?.publishing.state !== "verified") return current;
+      return {
+        ...current,
+        publishing: { ...current.publishing, state: "unavailable", note },
+      };
+    });
+  }
+
   async function load() {
     setError("");
     setNotice("");
@@ -110,12 +120,13 @@ function ShareConnections({ search }: { search: string }) {
       setStatus(next);
       setHandle((current) => current || next.handle || "");
     } catch (cause) {
-      if (alive.current)
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "The Bluesky connection could not be checked. Refresh before retrying.",
-        );
+      if (!alive.current) return;
+      markVerificationUnavailable("The latest status check could not be completed.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The Bluesky connection could not be checked. Refresh before retrying.",
+      );
     } finally {
       if (alive.current) {
         setLoading(false);
@@ -191,15 +202,7 @@ function ShareConnections({ search }: { search: string }) {
       if (alive.current) setStatus(next);
     } catch (cause) {
       if (!alive.current) return;
-      if (status.publishing.state === "verified")
-        setStatus({
-          ...status,
-          publishing: {
-            ...status.publishing,
-            state: "unavailable",
-            note: "The latest verification could not be completed.",
-          },
-        });
+      markVerificationUnavailable("The latest verification could not be completed.");
       setError(
         cause instanceof Error
           ? cause.message
