@@ -14,7 +14,7 @@ const example = !sessionLink && candidate && Object.hasOwn(spinExamples, candida
 const replay = Boolean(sessionLink || example);
 const defaultWheel = spinPresetById[spinDefaultPreset];
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
-const title = replay ? 'Shared spin · Spin by App Composer' : 'Decision Wheel & Random Picker · Spin by App Composer';
+const title = `${replay ? 'Shared spin' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
 const description = replay
   ? 'See where the wheel landed.'
   : 'Free, ad-free decision wheel. Add your own choices, spin once or play best-of rounds, then copy the result as an image.';
@@ -231,7 +231,7 @@ const application = JSON.stringify({
       <nav aria-label="Spin examples and help">
         {Object.entries(spinExamples).map(([key, label]) => <a href={spinOrigin + '/?example=' + key}>{label}</a>)}
         <a href="https://composer.loftwah.com/articles/why-we-built-spin">How Spin checks a result</a>
-        <a href="https://composer.loftwah.com/share/spin">Spin in App Composer Share</a>
+        <a href="https://composer.loftwah.com/share/spin">Spin in Composer Share</a>
       </nav>
     </details>}
   </section>
