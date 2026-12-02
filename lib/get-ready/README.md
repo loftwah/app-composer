@@ -45,6 +45,8 @@ Local edits or commits in the same workspace/repository/account/target do not co
 
 After an explicit reference deployment, the CLI prints the app URL, exact source, Worker version reported by the upload, and the final HTTPS check. Use those lines in the originating chat. The final check must match the deployment's selected repository, route, account, Worker and source. If it does not, the command exits unsuccessfully. Get Ready keeps the completed upload in the private receipt through read-only rechecks of the same target. The JSON `--report` mode keeps its redacted shape.
 
+The last verified release stays in the private workspace receipt through later checks and local commits for the same repository, account, Worker and origin. The CLI labels its source and Worker version as recorded values. The next owned update still requires explicit previous source and version and checks the live target against both before uploading.
+
 ## Source and licence
 
 `SOURCE.json` identifies the repository revision and SHA-256 of each packaged input. Local uncommitted builds are labelled as development snapshots. The production deployment guard publishes clean pushed main. The archive includes only the reviewed core allowlist, this README, package metadata, MIT licence and source record; no environment files, receipts, customer data or credentials. MIT notices must be preserved. These are release provenance records, not a vendor endorsement or security certification.

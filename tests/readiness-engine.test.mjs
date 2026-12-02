@@ -4,7 +4,7 @@ import {mkdtempSync,writeFileSync,readFileSync,rmSync,mkdirSync,existsSync} from
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createReadinessSession,runReadinessSession,inspectReadiness,recipe,ReadinessFailure,runLocalReadiness,createLocalAdapter,discoverWorkspace} from '../lib/get-ready/index.mjs';
+import {createReadinessSession,runReadinessSession,inspectReadiness,recipe,ReadinessFailure,runLocalReadiness,createLocalAdapter,discoverWorkspace,readinessReport} from '../lib/get-ready/index.mjs';
 import {installedWrangler,localChecks,runWorkspaceWrangler} from '../lib/get-ready/local-checks.mjs';
 import {referenceInstallArgs,referenceInstallEnvironment,referenceReleaseEnvironment,verifyReferenceConfig} from '../lib/get-ready/local.mjs';
 
@@ -259,6 +259,47 @@ test('owned deployment keeps the uploaded version private and fails when final H
   });
   assert.equal(result.state, 'verified');
   assert.equal(result.checks.https.evidence.commit, result.operation.evidence.commit);
+});
+
+test('later checks retain the last verified release for the same app without reusing it as a current check', async () => {
+  const original = context();
+  const selected = {
+    ...adapter({ https: releaseObservation }),
+    deployOwnedReference: async () => uploadedRelease(),
+  };
+  const initial = await runReadinessSession(createReadinessSession(original), selected, () => {},
+    { operation: 'deploy-owned-reference' });
+  assert.equal(initial.releaseVerifiedThisRun, true);
+  const recorded = initial.verifiedRelease;
+  assert.equal(recorded.evidence.version, uploadedRelease().version);
+
+  const nextSource = 'c'.repeat(40);
+  const edited = { ...original, source: nextSource, dirty: true };
+  const checked = await runReadinessSession(createReadinessSession(edited, initial), selected);
+  assert.equal(checked.operation, undefined);
+  assert.equal(checked.releaseVerifiedThisRun, undefined);
+  assert.deepEqual(checked.verifiedRelease, recorded);
+  assert.ok(!JSON.stringify(readinessReport(checked)).includes(recorded.evidence.version));
+  assert.equal(createReadinessSession({ ...edited, account: 'd'.repeat(32) }, checked).verifiedRelease, undefined);
+  assert.equal(createReadinessSession({ ...edited, workspace: '/fictional/another' }, checked).verifiedRelease, undefined);
+
+  const cancelled = await runReadinessSession(createReadinessSession(edited, checked), selected, () => {}, { cancel: true });
+  assert.deepEqual(createReadinessSession(edited, cancelled).verifiedRelease, recorded);
+  const legacy = { ...initial };
+  delete legacy.verifiedRelease;
+  assert.deepEqual(createReadinessSession(edited, legacy).verifiedRelease, recorded);
+
+  const nextVersion = '00da331d-eadb-4c07-96ac-d0e6dfa3f311';
+  const newLive = { ...releaseObservation(), commit: nextSource };
+  const updated = await runReadinessSession(createReadinessSession(edited, checked), {
+    ...adapter({ https: () => newLive }),
+    updateOwnedReference: async () => ({ ...uploadedRelease(), commit: nextSource, version: nextVersion }),
+  }, () => {}, { operation: 'update-owned-reference',
+    previousDeployment: { source: recorded.evidence.commit, version: recorded.evidence.version },
+  });
+  assert.equal(updated.state, 'verified');
+  assert.equal(updated.releaseVerifiedThisRun, true);
+  assert.equal(updated.verifiedRelease.evidence.version, nextVersion);
 });
 
 test('cancellation, unknown context secrets, duplicate check adapters and arbitrary operations fail closed',async()=>{
