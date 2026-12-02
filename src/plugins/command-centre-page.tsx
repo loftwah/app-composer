@@ -1708,8 +1708,8 @@ function CommandCentre({ search }: { search: string }) {
           or turns a closure into a live claim. Issue state, pull-request state
           and live release identity are three different facts and stay separate.
         </p>
-        {report?.repo.repository === "loftwah/app-composer" && (
-          <p><a href={composerPrioritiesUrl}>Review Composer priorities</a></p>
+        {report && (
+          <p><a href={`${composerPrioritiesUrl}&repo=${encodeURIComponent(report.repo.repository)}`}>Review project issues in Decisions</a></p>
         )}
       </header>
 

@@ -20,6 +20,7 @@ import {
   commandCentreRepositories,
   manageCommandCentre,
   readCommandCentre,
+  readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
 import { parseIssueRelationships } from "../src/lib/command-centre-relationships.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
@@ -45,6 +46,58 @@ function json(data, { status = 200, headers = {} } = {}) {
 function linkHeader(last) {
   return `<https://api.github.com/repositories/1/pulls?state=open&per_page=1&page=2>; rel="next", <https://api.github.com/repositories/1/pulls?state=open&per_page=1&page=${last}>; rel="last"`;
 }
+
+test("portfolio issue pages deduplicate, revalidate and drop a source that becomes private", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  const original = Date.now();
+  let elapsed = 0;
+  t.mock.method(Date, "now", () => original + elapsed);
+  let isPrivate = false;
+  let issueRequests = 0;
+  const project = "loftwah/composer-media-studio";
+  const read = (path, options) => {
+    const url = new URL(path);
+    assert.equal(url.origin, "https://api.github.com");
+    if (url.pathname === `/repos/${project}`) {
+      return json({ full_name: project, html_url: `https://github.com/${project}`, default_branch: "main", archived: false, private: isPrivate, open_issues_count: 2 });
+    }
+    assert.equal(url.pathname, `/repos/${project}/issues`);
+    assert.equal(url.searchParams.get("state"), "all");
+    assert.equal(url.searchParams.get("page"), "2");
+    issueRequests++;
+    if (options.headers["If-None-Match"] === '"issues-v1"') return new Response(null, { status: 304 });
+    return json([
+      { ...issue(7, { labels: ["status: blocked"] }), state: "open" },
+      { ...issue(7), state: "open" },
+      { ...issue(8, { pull: true }), state: "open" },
+      { ...issue(9, { closedAgo: 1, reason: "completed" }), state: "closed" },
+    ], {
+      headers: { etag: '"issues-v1"', link: linkHeader(3) },
+    });
+  };
+  const runtime = { GITHUB_TOKEN: "fictional-read-token" };
+  const selection = { repository: project, state: "all", page: 2 };
+  const first = await readPortfolioPriorityPage(runtime, selection, read);
+  assert.equal(first.hasNext, true);
+  assert.deepEqual(first.issues.map(({ id, url, state, blocked }) => [id, url, state, blocked]), [
+    [`${project}#7`, `https://github.com/${project}/issues/7`, "open", true],
+    [`${project}#9`, `https://github.com/${project}/issues/9`, "closed", false],
+  ]);
+  assert.equal("etag" in first, false);
+  await readPortfolioPriorityPage(runtime, selection, read);
+  assert.equal(issueRequests, 1);
+  elapsed += 56_000;
+  const rechecked = await readPortfolioPriorityPage(runtime, selection, read);
+  assert.equal(issueRequests, 2);
+  assert.deepEqual(rechecked.issues, first.issues);
+  elapsed += 56_000;
+  isPrivate = true;
+  const unavailable = await readPortfolioPriorityPage(runtime, selection, read);
+  assert.equal(issueRequests, 2);
+  assert.match(unavailable.reason, /no longer confirms/);
+  assert.deepEqual(unavailable.issues, []);
+});
 
 const headSha = (letter) => letter.repeat(40);
 

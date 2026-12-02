@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { definePlugin, PluginRouteError } from "emdash";
 import { z } from "zod";
 import { readComposerPriorities, readPriorityStatus } from "../lib/composer-priorities.ts";
+import { prioritySourceMaxPage, prioritySourceRepositories, readPortfolioPriorityPage } from "../lib/command-centre.ts";
 import {
   artworkBriefInput,
   feedbackInput,
@@ -44,6 +45,11 @@ function database(user?: { id: string; role: number }) {
 }
 
 const priorityRead = z.object({ summary: z.boolean().optional() }).strict();
+const sourcePageRead = z.object({
+  repository: z.enum(prioritySourceRepositories),
+  state: z.enum(["all", "open", "closed"]),
+  page: z.number().int().min(1).max(prioritySourceMaxPage),
+}).strict();
 
 export function createPlugin(options: { adminEntry: string }) {
   return definePlugin({
@@ -64,6 +70,16 @@ export function createPlugin(options: { adminEntry: string }) {
           return priorityRead.parse(input).summary
             ? readPriorityStatus(db, owner)
             : readComposerPriorities(db, owner, env as unknown as { GITHUB_TOKEN?: unknown });
+        },
+      },
+      "priority-source": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: 256 },
+        input: sourcePageRead,
+        handler: async ({ input, user }) => {
+          database(user);
+          return readPortfolioPriorityPage(env as unknown as { GITHUB_TOKEN?: unknown }, sourcePageRead.parse(input));
         },
       },
       read: {

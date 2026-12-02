@@ -6,6 +6,7 @@ import type {
 } from "../lib/composer-priorities.ts";
 
 const endpoint = "/_emdash/api/plugins/composer-decisions/priorities";
+const sourceEndpoint = "/_emdash/api/plugins/composer-decisions/priority-source";
 const formatDate = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -86,6 +87,111 @@ export function InboxPriorityLink() {
 }
 
 type Candidate = ComposerPriorities["candidates"][number];
+type SourcePage = ComposerPriorities["portfolio"][number];
+type SourceState = SourcePage["state"];
+
+function ProjectIssues({ sources }: { sources: SourcePage[] }) {
+  const [repository, setRepository] = useState(() => {
+    const linked = new URLSearchParams(window.location.search).get("repo");
+    return (sources.find((source) => source.repository === linked) ?? sources[0]).repository;
+  });
+  const [state, setState] = useState<SourceState>("all");
+  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState<{ key: string; data?: SourcePage; error?: string }>();
+  const initial = state === "all" && page === 1 && attempt === 0
+    ? sources.find((source) => source.repository === repository)
+    : undefined;
+  const requestKey = JSON.stringify([repository, state, page, attempt]);
+
+  useEffect(() => {
+    if (initial) return;
+    const request = new AbortController();
+    void apiFetch(sourceEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repository, state, page }),
+      cache: "no-store",
+      signal: request.signal,
+    }).then((response) => parseApiResponse<SourcePage>(response, "GitHub issues could not be loaded."))
+      .then((data) => {
+        if (!request.signal.aborted) setLoaded({ key: requestKey, data });
+      }).catch(() => {
+        if (!request.signal.aborted) setLoaded({ key: requestKey, error: "GitHub issues could not be loaded." });
+      });
+    return () => request.abort();
+  }, [initial, repository, state, page, requestKey]);
+
+  const result = loaded?.key === requestKey ? loaded : undefined;
+  const current = initial ?? result?.data;
+  const reason = current?.reason ?? result?.error;
+  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  const issues = current?.issues.filter((issue) => {
+    const text = [`#${issue.number}`, issue.title, issue.milestone ?? "", ...issue.labels].join(" ").toLocaleLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+
+  return (
+    <section aria-labelledby="priorities-project-issues">
+      <h3 id="priorities-project-issues">GitHub issues across projects</h3>
+      <div className="priorities-filters">
+        <label>Project
+          <select value={repository} onChange={(event) => {
+            const selected = sources.find((source) => source.repository === event.currentTarget.value);
+            if (selected) setRepository(selected.repository);
+            setPage(1);
+            setAttempt(0);
+          }}>
+            {sources.map((source) => <option key={source.repository} value={source.repository}>{source.label}</option>)}
+          </select>
+        </label>
+        <label>Status
+          <select value={state} onChange={(event) => {
+            const value = event.currentTarget.value;
+            if (value === "all" || value === "open" || value === "closed") setState(value);
+            setPage(1);
+            setAttempt(0);
+          }}>
+            <option value="all">Open and closed</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <label>Search this page
+          <input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Title, number or label" />
+        </label>
+      </div>
+      {!current && !reason && <p role="status">Reading GitHub…</p>}
+      {reason && (
+        <p role="alert">{reason}{" "}<button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>
+      )}
+      {current && !reason && (
+        <>
+          <p className="priorities-meta" role="status">
+            {issues?.length ?? 0} of {current.issues.length} issues on page {page} · Checked {date(current.fetchedAt)}
+          </p>
+          {issues?.length ? (
+            <ul className="priorities-source-list">
+              {issues.map((issue) => (
+                <li key={issue.id}>
+                  <a href={issue.url}>{issue.title}</a>
+                  <small>#{issue.number} · {issue.state === "open" ? (issue.blocked ? "Blocked" : "Open") : issue.reason === "not_planned" ? "Closed · Not planned" : "Closed"}</small>
+                  {issue.labels.length > 0 && <small>{issue.labels.join(" · ")}</small>}
+                </li>
+              ))}
+            </ul>
+          ) : <p>{terms.length ? "No issues match this page’s search." : "No GitHub issues on this page."}</p>}
+        </>
+      )}
+      <nav className="priorities-pagination" aria-label="GitHub issue pages">
+        <button type="button" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous page</button>
+        <button type="button" disabled={!current?.hasNext} onClick={() => setPage((value) => value + 1)}>Next page</button>
+        <a href={`https://github.com/${repository}/issues`}>Search all on GitHub</a>
+      </nav>
+    </section>
+  );
+}
 
 function CandidateDetail({ item }: { item: Candidate }) {
   const { assessment } = item;
@@ -238,6 +344,7 @@ export function ComposerPriorityPanel({
               ))}
             </ul>
           </section>
+          <ProjectIssues sources={data.portfolio} />
           <section aria-labelledby="priorities-evidence">
             <h3 id="priorities-evidence">Project understanding</h3>
             <p>

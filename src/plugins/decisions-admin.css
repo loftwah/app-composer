@@ -954,6 +954,60 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
   border-top: 1px solid var(--review-line);
 }
 
+.priorities-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0.8rem;
+}
+
+.priorities-filters label {
+  flex: 1 1 10rem;
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.priorities-filters :is(input, select) {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--review-line);
+  border-radius: 0.35rem;
+  background: var(--review-hover);
+  color: inherit;
+  font: inherit;
+}
+
+.priorities-source-list {
+  list-style: none;
+  margin: 0.65rem 0;
+  padding: 0;
+  border-top: 1px solid var(--review-line);
+}
+
+.priorities-source-list li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--review-line);
+  overflow-wrap: anywhere;
+}
+
+.priorities-source-list small {
+  color: var(--review-muted);
+}
+
+.priorities-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
 .composer-priorities details {
   border-bottom: 1px solid var(--review-line);
 }
@@ -984,7 +1038,8 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
 }
 
 .composer-priorities a:focus-visible,
-.composer-priorities summary:focus-visible {
+.composer-priorities summary:focus-visible,
+.priorities-filters :is(input, select):focus-visible {
   outline: 2px solid var(--review-accent);
   outline-offset: 3px;
 }
