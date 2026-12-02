@@ -89,14 +89,20 @@ export const readyTasks = {
    'Check my environment without changing it.',
    source,
    'If I’m using a phone, tell me where the work would run. Use the tools already available to verify whether this session can read the selected workspace and whether it has a connection to an explicitly confirmed existing deployment target. Report separately whether work can continue after I leave the chat or switch away. Use observed evidence or say that persistence is unknown. If this session is chat-only, name the missing capability and ask me to select an existing authorised workspace.',
-   'Run the read-only doctor against this actual workspace when reachable, using only my explicitly selected account and existing deployment target if available. Do not install tools, create repositories, change origins or DNS, or deploy. Do not select another person’s account or domain.',
+   'Run the read-only doctor against this actual workspace when reachable, using only my selected account and the explicitly confirmed existing target. If no target is confirmed, continue independent checks and report what remains unknown. Do not install tools, create repositories, change origins or DNS, or deploy.',
    'Separate missing tools, human sign-in, denied access, provider interruptions and unsupported cases. Continue independent checks and report their actual results. Saving the private receipt is allowed. Explain the next safe step without executing it.',
   ].join('\n\n') + chatResult,
  },
  resume: {
   label: 'Recheck saved progress',
   help: 'Use this after signing in or when setup stopped. Your agent checks the same workspace before another attempt.',
-  prompt: 'Recheck my saved Get Ready progress after an interruption. '+source+' Find the private receipt in this actual workspace and verify that its account, repository and target still match my intended environment. Run fresh read-only checks; a saved green receipt grants no permission. Do not install, create repositories, change origins or DNS, or deploy during this recheck. Do not automatically retry an unfinished operation, change its destination, overwrite partial work or delete anything. If no matching receipt exists, say so and inspect the current environment read-only. Report which checks recovered and the next specific setup step, with any needed approval.' + chatResult,
+  prompt: [
+   'Recheck my saved Get Ready progress after an interruption.',
+   source,
+   'If this conversation cannot read the already confirmed workspace, ask me to reopen that workspace in my coding agent. Leave the task pending if I cannot reconnect.',
+   'Find the private receipt in this actual workspace and verify that its account, repository and explicitly confirmed existing target still match my intended environment. Run fresh read-only checks. A saved green receipt grants no permission.',
+   'Do not install, create repositories, change origins or DNS, or deploy during this recheck. Do not automatically retry an unfinished operation, change its destination, overwrite partial work or delete anything. If no matching receipt exists, say so and inspect the current environment read-only. Report which checks recovered and the next specific setup step, with any needed approval.',
+  ].join('\n\n') + chatResult,
  },
  browser: {
   label: 'Check if my agent can inspect websites',

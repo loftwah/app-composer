@@ -1,4 +1,4 @@
-import {validateReadinessReport,inspectReadinessReport,progressChecks,progressOperationLabels,progressStep,progressHelp,progressWorkspace,type ReadinessReport} from '../../lib/get-ready/report.mjs';
+import {agentWorkspaceInactive,validateReadinessReport,inspectReadinessReport,progressChecks,progressOperationLabels,progressStep,progressHelp,progressWorkspace,type ReadinessReport} from '../../lib/get-ready/report.mjs';
 import {savedReportKey,savedReadyReport,announceReadyReport} from './ready-session';
 import {handoffAgent, handoffAgentFromParams, handoffAgentParam, readyTaskHref, readyTasks} from './ready-handoff';
 const container=document.querySelector<HTMLElement>('[data-ready-progress]')!;
@@ -43,16 +43,18 @@ function refresh(){
  const workspace=container.querySelector<HTMLElement>('[data-progress-workspace]')!;workspace.hidden=!report;workspace.textContent=report?progressWorkspace(report):'';
  if(!report){container.querySelector('[data-ready-summary]')!.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';container.querySelector('[data-ready-init-label]')!.textContent='Explore app settings';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const {inspection}=inspectReadinessReport(report);
+ const inactiveAgent=report.checks.find(agentWorkspaceInactive);
  const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>step.state!=='prepared'&&['human-authentication','human-permission'].includes(step.recovery??''));
  const followup=inspection.ready?'check':'resume';
  recheck.dataset.readyRecheckTask=followup;
  recheck.href=readyTaskHref(followup,selectedAgent());
  recheck.textContent=inspection.ready?'Check again with your agent'
-  :human?.recovery==='human-authentication'?'Continue after sign-in'
+  :!inactiveAgent&&human?.recovery==='human-authentication'?'Continue after sign-in'
   :readyTasks.resume.label;
  const stale=report.checks.some(check=>check.state==='verified'&&!inspection.capabilities[check.id]);
- container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':human?'Your action is needed':stale?'Recheck your environment':'Your agent has work to finish';
- container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':human?progressStep(human,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying. You can also use the recheck below.';
+ const immediateAction=inactiveAgent??human;
+ container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':inactiveAgent?'Reconnect your coding agent':human?'Your action is needed':stale?'Recheck your environment':'Your agent has work to finish';
+ container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':immediateAction?progressStep(immediateAction,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying. You can also use the recheck below.';
  container.querySelector('[data-ready-init-label]')!.textContent=inspection.ready?'Continue to Init':'Explore app settings';
  announceReadyReport(report);
  const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(report.exportedAt));
@@ -60,7 +62,7 @@ function refresh(){
  overview.textContent=`Report from ${date}. ${count} of 4 checks are current in this report.${report.operations.length?' Setup still needs review.':''}`;
  list.replaceChildren(...report.checks.map(check=>{
   const current=inspection.capabilities[check.id];
-  const label=current?'Verified in report':check.state==='verified'?'Check again':check.recovery==='human-authentication'?'Sign-in needed':check.recovery==='human-permission'?'Permission needs review':check.recovery==='agent-retry'?'Agent retry needed':check.state==='not_started'?'Not checked':'Agent action needed';
+  const label=current?'Verified in report':check.state==='verified'?'Check again':agentWorkspaceInactive(check)?'Workspace connection needed':check.recovery==='human-authentication'?'Sign-in needed':check.recovery==='human-permission'?'Permission needs review':check.recovery==='agent-retry'?'Agent retry needed':check.state==='not_started'?'Not checked':'Agent action needed';
   const row=document.createElement('li');row.append(node('h3',progressChecks[check.id].label),node('strong',label,current?'pass':'needs-attention'),node('p',progressStep(check,current),'small'));
   const help=helpLink(check,current);if(help)row.append(help);
   if(check.tools.length)row.append(node('p',check.tools.map(tool=>`${toolNames[tool.tool]}: ${tool.state==='inactive'?'no active session':tool.state==='missing'?'missing':'needs repair'}`).join(' · '),'small'));

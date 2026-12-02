@@ -203,18 +203,13 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(agentChoice)agentChoice.hidden=false;
   if(conceptDetail)conceptDetail.hidden=task!==readyTasks.setup;
   if(!browserTask)text+=assistanceHandoff(currentAssistance());
-  if(!browserTask&&task!==readyTasks.revise&&container.dataset.useSetupPreferences){
+  if(task===readyTasks.setup&&container.dataset.useSetupPreferences){
    const form=document.querySelector<HTMLFormElement>('[data-setup-preferences]');
    try{if(form)text+=setupPreferenceHandoff({version:1,destination:(form.elements.namedItem('destination') as RadioNodeList).value,hostname:(form.elements.namedItem('setup-hostname') as HTMLInputElement).value});}
    catch(error){
-    if(task===readyTasks.setup){
-     setDisabled(true);
-     failure=error instanceof Error?error.message:'Choose a supported address.';
-     text='Complete your address choice to use the setup request.';
-    }else{
-     help.textContent+=' You can run this read-only check before completing the setup address.';
-     text+='\n\nMy first-address choice is incomplete. Use only my selected workspace and an explicitly confirmed existing target. If I have not confirmed one, leave target-specific checks unresolved and continue independent checks. Report what still needs confirmation.';
-    }
+    setDisabled(true);
+    failure=error instanceof Error?error.message:'Choose a supported address.';
+    text='Complete your address choice to use the setup request.';
    }
   }
   if(task===readyTasks.setup&&!failure)text+=conceptContextBlock(conceptInput?.value??'');
