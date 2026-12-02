@@ -108,7 +108,7 @@ function composition(target, wheel, session, qr, style, frame, mark) {
   const wordmarkX = x + (mark ? 55 : 0);
   line(target, 'Spin.', wordmarkX, top, 152, 51, 750, palette.ink);
   const attributionX = wordmarkX + target.measureText('Spin.').width + 13;
-  line(target, 'by App Composer', attributionX, top - 3, 215, 22, 600, palette.ink);
+  line(target, 'by Composer', attributionX, top - 3, 215, 22, 600, palette.ink);
 
   const questionTop = top + (wide ? 36 : 30);
   const headlineTop = questionTop + (wide ? 87 : 61);

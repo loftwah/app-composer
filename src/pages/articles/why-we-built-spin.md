@@ -1,10 +1,10 @@
 ---
 layout: "../../layouts/Article.astro"
-title: "Why we built App Composer Spin"
+title: "Why we built Spin"
 description: "Put your choices on a wheel, spin, and send the result to your friends."
-cover: "/campaign/spin/let-it-spin-wide-20261128.jpg"
-coverAlt: "What’s for dinner? Let the wheel pick. Three cutout takeaway meals orbit on lilac. Spin by App Composer."
-coverCaption: "Original AI-generated campaign artwork for App Composer Spin."
+cover: "/campaign/spin/let-it-spin-wide-20261202.jpg"
+coverAlt: "What’s for dinner? Let the wheel pick. Three cutout takeaway meals orbit on lilac. Spin by Composer."
+coverCaption: "Original AI-generated campaign artwork for Spin."
 published: "2026-11-27"
 ---
 
@@ -36,8 +36,8 @@ These examples stay available after the original links expire. [Get the Spin art
 
 Add a suburb or postcode such as Sunbury VIC 3429. Spin keeps it on your device. When a takeaway choice wins, Nearby opens a Maps search. Check the shop’s hours and menu there.
 
-[Make a wheel](https://spin.loftwah.com/) · [Browse App Composer apps](/apps)
+[Make a wheel](https://spin.loftwah.com/) · [Browse Composer apps](/apps)
 
 ## Spin brand assets
 
-[Logo for dark backgrounds](/spin-brand/live/lockup-dark.png) · [Logo for light backgrounds](/spin-brand/live/lockup-light.png) · [App icon](/spin-brand/live/spin-512.png) · [Social preview](/campaign/spin/let-it-spin-wide-20261128.jpg) · [Launch kit and QR](/share/spin#social-kit)
+[Logo for dark backgrounds](/spin-brand/live/lockup-dark-20261202.png) · [Logo for light backgrounds](/spin-brand/live/lockup-light-20261202.png) · [App icon](/spin-brand/live/spin-512.png) · [Social preview](/campaign/spin/let-it-spin-wide-20261202.jpg) · [Launch kit and QR](/share/spin#social-kit)

@@ -219,7 +219,7 @@ ${link}`;
   get('copy-caption').addEventListener('click', () => void copy(caption.value, 'Caption copied.', caption));
   get('copy-alt').addEventListener('click', () => void copy(alt, 'Image alt text copied.'));
   get('native-share').addEventListener('click', () => void nativeShare(
-    { title: 'Spin by App Composer', url: url.value }, feedback, 'Sharing didn’t open. Use Copy link.',
+    { title: 'Spin by Composer', url: url.value }, feedback, 'Sharing didn’t open. Use Copy link.',
   ));
   nativeImage.addEventListener('click', () => {
     if (active?.file) void nativeShare(

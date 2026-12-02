@@ -13,7 +13,7 @@ const formats = [
 const demo = spinOrigin + '/?example=any-choice-demo';
 ---
 
-<Base title="Spin by App Composer" description="Play Spin or download the artwork to share it."
+<Base title={spinDiscovery.name} description="Play Spin or download the artwork to share it."
   shareImage={spinArtwork} shareAlt={spinArtworkAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630}>
   <article class="spin-feature">
     <a class="back" href="/share"><ArrowLeft size={16} aria-hidden="true" /> Share</a>
@@ -35,13 +35,13 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           <h2 id="spin-social-heading">Share Spin</h2>
           <p>Pick a format, grab the caption and post it wherever you like.</p>
         </div>
-        <a class="button secondary" href={campaign + 'spin-let-it-spin-kit-20261128.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
+        <a class="button secondary" href={campaign + 'spin-let-it-spin-kit-20261202.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
       </div>
       <div class="social-formats">
         {formats.map(({file, label, width, height}) => (
-          <a class="social-format" href={campaign + `${file}-20261128.jpg`} download>
+          <a class="social-format" href={campaign + `${file}-20261202.jpg`} download>
             <div class="format-image">
-              <img src={campaign + `${file}-thumb-20261128.webp`} width={width} height={height}
+              <img src={campaign + `${file}-thumb-20261202.webp`} width={width} height={height}
                 alt={spinArtworkAlt} loading="lazy" decoding="async" />
             </div>
             <span class="format-caption"><span>{label}<small>{width} × {height}</small></span><ArrowDownToLine size={18} aria-hidden="true" /></span>

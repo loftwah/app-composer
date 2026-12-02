@@ -26,7 +26,7 @@ export const ALL: APIRoute = async ({ request, url }) => {
       return session ? Response.json({ session }, { headers }) : fail(404, 'This session is unavailable or has expired.');
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
-    if (request.headers.get('Origin') !== url.origin) return fail(403, 'Use the controls on App Composer Spin.');
+    if (request.headers.get('Origin') !== url.origin) return fail(403, 'Use the controls on Spin.');
     const body = await readBoundedJsonBody(request, 12_288, messages);
     if (!body.ok) return fail(body.status, body.error);
     if (!id) {
