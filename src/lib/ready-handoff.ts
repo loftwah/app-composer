@@ -80,6 +80,7 @@ export const readyTasks = {
    'Make one requested change to the existing app from this chat. Use my request and the current project context. If I have not described a change yet, ask what should be different.',
    source,
    'Before editing, confirm the same repository, account, deployment target and current live source from the selected workspace and any private release receipt. If the target cannot be confirmed, keep the check read-only and say what is missing. Treat first-app address preferences as unrelated to this update. Do not create a project, switch accounts or provision a replacement.',
+   'For an owned Hello app, use the recorded source and Worker version from the last verified release in the private workspace receipt. Recheck the actual current deployment before using either value for an update.',
    'Preserve the current configuration, contributions and customisations outside this change. For an owned Hello starter, use Composer’s documented init:hello and update-owned-reference path for supported title, introduction or theme changes. Otherwise use this project’s existing checks and release process. Continue through the authorised release and verify the changed behaviour at the same HTTPS address, including the exact deployed revision.',
   ].join('\n\n') + chatResult,
  },
