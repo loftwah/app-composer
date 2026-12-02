@@ -202,10 +202,23 @@ const meaningLabels = {
   delegated: "Owner delegated the question",
 };
 
+type QuestionFilters = { query: string; project: string; category: string };
+const emptyQuestionFilters: QuestionFilters = { query: "", project: "", category: "" };
+
+function matchesQuestion(entry: DecisionSummary, filters: QuestionFilters) {
+  if (filters.project && entry.project !== filters.project) return false;
+  if (filters.category && entry.category !== filters.category) return false;
+  const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const text = [entry.question, entry.project, entry.category, ...(entry.tags ?? [])]
+    .join(" ").toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
 // Eligibility comes from the latest index. The session order is for progress
 // and revisiting answers, and can still contain answered or deferred questions.
 type ReviewQueue = {
   interview?: string;
+  filters?: QuestionFilters;
   readiness: "ready" | "unassessed";
 };
 
@@ -217,12 +230,11 @@ function nextReview(entries: DecisionSummary[], current: string, queue: ReviewQu
   return order.find(entry => {
     if (entry.id === current || entry.archived || entry.status !== "open") return false;
     if (queue.interview) return entry.interview === queue.interview;
-    return !entry.interview && entry.nextActor === "owner" && entry.readiness === queue.readiness;
+    return !entry.interview && entry.nextActor === "owner" &&
+      entry.readiness === queue.readiness &&
+      (!queue.filters || matchesQuestion(entry, queue.filters));
   })?.id;
 }
-
-type QuestionFilters = { query: string; project: string; category: string };
-const emptyQuestionFilters: QuestionFilters = { query: "", project: "", category: "" };
 
 function QuestionIndex({
   decisions,
@@ -235,17 +247,10 @@ function QuestionIndex({
   setFilters: (filters: QuestionFilters) => void;
   onGo: (id: string) => void;
 }) {
-  const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const filtering = Boolean(words.length || filters.project || filters.category);
+  const filtering = Boolean(filters.query.trim() || filters.project || filters.category);
   const projects = [...new Set(decisions.map(({ project }) => project))].sort();
   const categories = [...new Set(decisions.flatMap(({ category }) => category ?? []))].sort();
-  const matches = decisions.filter((entry) => {
-    if (filters.project && entry.project !== filters.project) return false;
-    if (filters.category && entry.category !== filters.category) return false;
-    const text = [entry.question, entry.project, entry.category, ...(entry.tags ?? [])]
-      .join(" ").toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  const matches = decisions.filter((entry) => matchesQuestion(entry, filters));
   const ready = matches.filter((entry) => entry.readiness === "ready");
   const unassessed = matches.filter((entry) => entry.readiness === "unassessed");
   const agent = matches.filter((entry) => entry.nextActor === "agent");
@@ -1309,8 +1314,10 @@ function DecisionsPage() {
 
   const interview = detail?.decision.interview;
   const primaryQuestions = decisions.filter((entry) => !entry.interview);
+  const current = primaryQuestions.find((entry) => entry.id === detail?.decision.id);
   const queue: ReviewQueue = {
     interview,
+    filters: current && matchesQuestion(current, questionFilters) ? questionFilters : undefined,
     readiness: detail && sessionOrder.unassessed.includes(detail.decision.id) ? "unassessed" : "ready",
   };
   const active = interview
@@ -1318,7 +1325,9 @@ function DecisionsPage() {
         (entry) => !entry.archived && entry.interview === interview,
       )
     : sessionOrder[queue.readiness].flatMap(
-        (id) => primaryQuestions.find((entry) => entry.id === id) ?? [],
+        (id) => primaryQuestions.find(
+          (entry) => entry.id === id && (!queue.filters || matchesQuestion(entry, queue.filters)),
+        ) ?? [],
       );
   const backTo =
     interview === "policy"
