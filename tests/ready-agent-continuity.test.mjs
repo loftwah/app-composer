@@ -121,6 +121,7 @@ function readyHandoffFixture(shareText = () => {}) {
   const recheck = field({ dataset: { readyRecheckTask: 'resume' } });
   const concept = field({ value: 'A fictional pub roster' });
   const phoneCheck = field();
+  const research = field();
   const progressActions = field({ hidden: true });
   const initTab = field({ hidden: true });
   const initLink = field({ querySelector: () => initTab });
@@ -142,7 +143,10 @@ function readyHandoffFixture(shareText = () => {}) {
   const container = {
     dataset: { useSetupPreferences: 'true' },
     querySelector: (key) => selector[key] ?? null,
-    closest: () => ({ querySelector: (key) => key === '[data-ready-phone-task-link]' ? phoneCheck : null }),
+    closest: () => ({ querySelector: (key) => ({
+      '[data-ready-phone-task-link]': phoneCheck,
+      '[data-ready-research-task-link]': research,
+    })[key] ?? null }),
   };
   let copied;
   runInNewContext(script, {
@@ -163,8 +167,28 @@ function readyHandoffFixture(shareText = () => {}) {
     },
     window,
   });
-  return { address, picker, button, download, share, prompt, message, recheck, concept, phoneCheck, progressActions, initTab, initLink, window, copied: () => copied };
+  return { address, picker, button, download, share, prompt, message, recheck, concept, phoneCheck, research, progressActions, initTab, initLink, window, copied: () => copied };
 }
+
+test('the research shortcut carries only a read-only draft request and leaves the setup draft in place', async () => {
+  const shared = [];
+  const { address, picker, button, share, prompt, research, copied } = readyHandoffFixture((data) => shared.push(data.text));
+  address.value = 'setup.example.com';
+  await picker.listeners.change();
+  assert.equal(research.href, '/ready?task=research&agent=codex#agent-start');
+  research.listeners.click({ button: 0, preventDefault() {} });
+  assert.equal(picker.value, 'research');
+  await button.listeners.click();
+  await share.listeners.click();
+  assert.equal(shared[0], copied());
+  assert.match(copied(), /research question I already asked/);
+  assert.match(copied(), /one concrete check you actually completed/);
+  assert.match(copied(), /Do not publish it/);
+  assert.doesNotMatch(copied(), /setup\.example\.com|fictional pub roster|my chosen project/);
+  picker.value = 'setup';
+  await picker.listeners.change();
+  assert.match(prompt.textContent, /setup\.example\.com[\s\S]*fictional pub roster/);
+});
 
 test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
   const { address, picker, button, download, share, prompt, recheck, copied } = readyHandoffFixture();
