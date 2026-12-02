@@ -1,0 +1,59 @@
+---
+import Base from "../../layouts/Base.astro";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
+import { tinnitusLab, tinnitusLabMedia } from "../../lib/tinnitus-lab.mjs";
+
+export const prerender = true;
+const title = "Tinnitus Lab film — Care beyond the appointment";
+const { description, film, poster, captions, transcript, path } = tinnitusLabMedia;
+const canonical = publicPageCanonical(path);
+const videoMetadata = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: tinnitusLabMedia.title,
+  description,
+  thumbnailUrl: new URL(poster, canonical).href,
+  contentUrl: new URL(film, canonical).href,
+  url: canonical.href,
+  uploadDate: "2026-12-02",
+  duration: "PT2M36S",
+  inLanguage: "en-AU",
+};
+---
+<Base title={title} description={description} canonical={canonical.href}
+  shareImage={poster} shareAlt="Dean Lofts on camera beside the Tinnitus Lab film title."
+  shareWidth={1280} shareHeight={720} ownerFeedback={false}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(videoMetadata)} />
+  <article class="film-page">
+    <h1 id="film-title">Care beyond the appointment</h1>
+    <p class="film-credit">Dean Lofts · Tinnitus Lab · 2 min 36 sec</p>
+    <figure>
+      <video controls playsinline preload="none" poster={poster} width="1920" height="1080" aria-labelledby="film-title">
+        <source src={film} type="video/mp4" />
+        <track kind="captions" src={captions} srclang="en-AU" label="English (Australia)" />
+        <a href={film} download>Download the film</a>
+      </video>
+      <figcaption>
+        <a href={transcript}>Read the transcript</a>
+        <a href={captions} download>Download captions</a>
+        <a href={film} download>Download the film</a>
+      </figcaption>
+    </figure>
+    <p>{description} Tinnitus Lab is an independent App Composer research project.</p>
+    <nav aria-label="Explore Tinnitus Lab">
+      <a href={`${tinnitusLab.path}/#start`}>Start here in Tinnitus Lab</a>
+      <a href={tinnitusLab.article}>Read the case study</a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .film-page { width: min(100%, 65rem); margin-inline: auto; }
+  h1 { max-width: none; margin: 0; font-size: clamp(2rem, 5vw, 4.2rem); text-wrap: balance; }
+  .film-credit { color: var(--color-muted); margin: .55rem 0 .95rem; }
+  figure { margin: 0; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .5rem; background: #161f32; }
+  figcaption { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-block: .3rem 1rem; }
+  nav { gap: 0 1.25rem; }
+  figcaption a, nav a { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; min-height: 44px; }
+</style>

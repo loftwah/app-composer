@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { appComposerTour } from "./app-composer-tour.mjs";
 import { doomEdge } from "./doom-edge.mjs";
+import { tinnitusLabMedia } from "./tinnitus-lab.mjs";
 import { readBoundedJson } from "./share-catalogue-asset.ts";
 
 export const studioFilmPath = "/media-studio/watch/studio-social-kit";
@@ -21,6 +22,14 @@ export const doomEdgeFilm = {
   revision: "d5c40b45d16e93ec3ad05c30e9bb63ace634aaf92638d3acca7ba8c7e1d0eaf2",
 } as const;
 
+export const tinnitusLabFilm = {
+  id: "tinnitus-lab",
+  title: tinnitusLabMedia.title,
+  href: tinnitusLabMedia.path,
+  detail: "2 min 36 sec · Dean Lofts presents a research demo for the hours between hearing appointments.",
+  revision: tinnitusLabMedia.revision,
+} as const;
+
 export const shareFilms = [
   { id: "studio-social-kit", title: "One image. Four social sizes.", href: `${studioFilmPath}.mp4`, revision: "f7f72173c14167a47f86e83b3078eff5ebeef8e6e4248734edec1c5a3f1f3c2a" },
   { id: "studio-teaser", title: "Media Studio in 30 seconds", href: "/media-studio/films#studio-teaser", detail: "30 seconds · Vertical teaser", revision: "6726f9dfe1c6e9ef1724700dd8c7c701cdaffcc973e673c17cbb9b68fdee25a0" },
@@ -33,6 +42,7 @@ export const shareFilms = [
   { id: "creator-hub", title: "Turn a live example into your own draft", href: "/demo/examples/creator-hub#walkthrough-film", detail: "22 seconds · Creator Hub", revision: "5346a34ad08abf9ed74999ede97f62f0d290782ba1e585dc67b8bb62ecc0a00d" },
   appComposerTourFilm,
   doomEdgeFilm,
+  tinnitusLabFilm,
   { id: "tool-call-race", title: "Tool Call Race", href: "/articles/one-call-many-reads#watch", detail: "95 seconds · Replay four real OpenCode runs and find out why the fastest answer failed.", revision: "f7be261310ed5ef71eb18f9cbf4f4fb9851c997db618c54f3b23f01c984ad9d1" },
 ] as const;
 

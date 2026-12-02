@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Article.astro
 title: "Tinnitus Lab — care beyond the appointment"
-description: "Tinnitus doesn’t follow appointment times. Why should support? An independent proposal for extending the reach of hearing care in Australia."
+description: "Can digital tools extend tinnitus support between hearing appointments? Watch the film and explore App Composer’s independent Australian research demo."
 cover: "/campaign/tinnitus-lab-20261202/care-og.jpg"
 coverAlt: "Tinnitus Lab: Care beyond the appointment. An open notebook and orange pencil beside the campaign title."
 coverCaption: "Tinnitus Lab, an independent App Composer case study. Notebook artwork originally generated with ImageGen."
@@ -29,7 +29,7 @@ An independent App Composer research project about what people could do between 
     <track kind="captions" srclang="en-AU" label="English (Australia)" src="/campaign/tinnitus-lab-20261202/care-film.en-AU.vtt">
     <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4">Download the film</a>
   </video>
-  <figcaption>Dean Lofts · 2 min 36 sec. <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" download>Download the film</a>.</figcaption>
+  <figcaption>Dean Lofts · 2 min 36 sec. <a href="/tinnitus-lab/watch/">Open the film page</a> · <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" download>Download the film</a>.</figcaption>
 </figure>
 
 [Start here in Tinnitus Lab](/tinnitus-lab/#start) · [Try the CBT walkthrough](/tinnitus-lab/practice) · [Visit App Composer](/).

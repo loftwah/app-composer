@@ -6,7 +6,8 @@ import ShareFilmFeedback from './ShareFilmFeedback.astro';
 import { appComposerTourMedia } from '../lib/app-composer-tour.mjs';
 import { doomEdge } from "../lib/doom-edge.mjs";
 import doomEdgeShare from "../lib/doom-edge-share.json";
-import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath } from '../lib/share-films.ts';
+import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
+import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath, tinnitusLabFilm } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
 const [socialKit, studioTeaser, workshop] = shareFilms;
@@ -39,6 +40,21 @@ const films = [
     transcript: doomEdge.transcript,
     caseStudy: doomEdge.path,
     caseStudyLabel: 'Read the article and run the lab',
+    width: 1920,
+    height: 1080,
+    portrait: false,
+  },
+  {
+    feedback: tinnitusLabFilm,
+    id: tinnitusLabFilm.id,
+    title: tinnitusLabFilm.title,
+    detail: tinnitusLabFilm.detail,
+    src: tinnitusLabMedia.film,
+    poster: tinnitusLabMedia.poster,
+    captions: tinnitusLabMedia.captions,
+    transcript: tinnitusLabMedia.transcript,
+    caseStudy: tinnitusLabFilm.href,
+    caseStudyLabel: 'Open the film page',
     width: 1920,
     height: 1080,
     portrait: false,
