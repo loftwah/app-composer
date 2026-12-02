@@ -199,8 +199,17 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
   );
 }
 
+const evidenceLabels: Record<string, string> = {
+  unknown: "insufficient evidence",
+  preparation: "supports preparation",
+  actionable: "supports reversible work",
+  waiting: "waiting on a dependency",
+  incident: "incident evidence",
+};
+
 function CandidateDetail({ item }: { item: Candidate }) {
   const { assessment } = item;
+  const evidenceLabel = assessment && evidenceLabels[assessment.evidenceStatus];
   return (
     <details>
       <summary>
@@ -220,6 +229,7 @@ function CandidateDetail({ item }: { item: Candidate }) {
         {assessment && (
           <>
             <p>{assessment.rationale}</p>
+            {evidenceLabel && <p>Clef’s evidence label was “{evidenceLabel}”.</p>}
             <p>{assessment.limitation}</p>
             <p className="priorities-meta">
               Clef #{assessment.clefRank} · Baseline #{assessment.baselineRank}
@@ -427,7 +437,10 @@ export function ComposerPriorityPanel({
                   ? "agreed on first place"
                   : "chose different first items"}{" "}
                 and shared {data.evaluation.comparison.reorderedTop3Agreement}{" "}
-                of their top three. Owner ranking accuracy remains unmeasured.
+                of their top three. They ordered{" "}
+                {data.evaluation.comparison.reorderedPairwiseAgreement.matched}{" of "}
+                {data.evaluation.comparison.reorderedPairwiseAgreement.compared}{" "}
+                candidate pairs the same way. Owner ranking accuracy remains unmeasured.
               </p>
               <a href="https://github.com/loftwah/app-composer/blob/main/src/data/composer-priority-evaluation.json">
                 Read the evaluation receipt

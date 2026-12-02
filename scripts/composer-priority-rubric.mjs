@@ -180,11 +180,9 @@ export function scoreRun(
           Object.entries(scores).map(([key, value]) => [key, round(value, 4)]),
         ),
         rationale:
-          "Clef’s largest weighted contribution was " +
+          "The largest contribution to the Clef-based score came from " +
           factorNames[largest] +
-          ". Its evidence classification was “" +
-          evidenceClasses[evidence.choice] +
-          "”.",
+          ".",
       };
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
@@ -261,7 +259,7 @@ export function makeReceipt(previous, candidates, experiment, runs, date) {
       ownerJudgement: previous.comparison.ownerJudgement,
       ownerJudgementSourceUrl: previous.comparison.ownerJudgementSourceUrl,
     },
-    runs: runs.map(({ assessments: _assessments, ...run }) => run),
+    runs,
     assessments: original.assessments.map((assessment, index) => {
       const { title, sourceUpdatedAt, sourceUrl, sourceHash, limitation } =
         candidates.find(({ id }) => id === assessment.id);
