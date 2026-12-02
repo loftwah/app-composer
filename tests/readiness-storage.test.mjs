@@ -84,5 +84,10 @@ test('a check without target flags preserves a scoped release receipt and its pe
    assert.equal(readFileSync(receipt,'utf8'),bytes);
    assert.equal(existsSync(join(storage,'readiness.lock')),false);
    assert.deepEqual(createReadinessSession(selected,JSON.parse(readFileSync(receipt,'utf8')))[field],saved[field]);
+   const cancelled=launch(['--cancel']);
+   assert.equal(cancelled.status,1);
+   assert.match(cancelled.stderr,/select the original target before cancelling/i);
+   assert.doesNotMatch(cancelled.stderr,/fixture\.example|fixture-hello|78687861/);
+   assert.equal(readFileSync(receipt,'utf8'),bytes);
  }
 });

@@ -243,7 +243,10 @@ test('owned deployment keeps the uploaded version private and fails when final H
     assert.equal(rechecked.state, 'failed');
     assert.equal(rechecked.pendingRelease.evidence.version, uploadedRelease().version);
     assert.equal(rechecked.operation, undefined);
-    const recovered = await runReadinessSession(createReadinessSession(context(), rechecked), adapter({ https: releaseObservation }));
+    const recovered = await runReadinessSession(createReadinessSession(context(), rechecked), {
+      ...adapter({ https: releaseObservation }),
+      confirmReportedReference: async receipt => assert.equal(receipt.evidence.version, uploadedRelease().version),
+    });
     assert.equal(recovered.state, 'verified');
     assert.equal(recovered.pendingRelease, undefined);
     assert.equal(recovered.operation, undefined);
@@ -259,6 +262,49 @@ test('owned deployment keeps the uploaded version private and fails when final H
   });
   assert.equal(result.state, 'verified');
   assert.equal(result.checks.https.evidence.commit, result.operation.evidence.commit);
+});
+
+test('a legacy pending upload blocks another update until a read-only check resolves it',async()=>{
+  const original=context(), next={...original,source:'c'.repeat(40)};
+  const older=uploadedRelease(), upload={...older,commit:next.source,version:'00da331d-eadb-4c07-96ac-d0e6dfa3f311'};
+  const initial=await runReadinessSession(createReadinessSession(original),{
+    ...adapter({https:releaseObservation}),deployOwnedReference:async()=>older,
+  },()=>{},{operation:'deploy-owned-reference'});
+  let uploads=0;
+  let observed=releaseObservation();
+  let activeVersion=older.version;
+  const selected={
+    ...adapter({https:()=>observed}),
+    updateOwnedReference:async()=>{uploads++;return upload;},
+    confirmReportedReference:async receipt=>{
+      if(receipt.evidence.version!==activeVersion)throw new ReadinessFailure('source');
+    },
+  };
+  const update={operation:'update-owned-reference',previousDeployment:{source:older.commit,version:older.version}};
+  const attempt=previous=>runReadinessSession(createReadinessSession(next,previous),selected,()=>{},update);
+  const interrupted=await attempt(initial);
+  assert.equal(interrupted.pendingRelease.verificationRequired,undefined);
+  assert.equal(interrupted.verifiedRelease.evidence.version,older.version);
+  const repeated=await attempt(interrupted);
+  assert.equal(repeated.operation.state,'blocked');
+  assert.equal(uploads,1);
+  assert.equal(repeated.pendingRelease.evidence.version,upload.version);
+  assert.ok(inspectReadiness(repeated).next.every(step=>step.operation!=='update-owned-reference'));
+  observed={...observed,commit:next.source};
+  const wrong=await runReadinessSession(createReadinessSession(next,repeated),selected);
+  assert.equal(wrong.state,'failed');
+  assert.equal(wrong.pendingRelease.evidence.version,upload.version);
+  assert.equal(wrong.verifiedRelease.evidence.version,older.version);
+  activeVersion=upload.version;
+  const resolved=await runReadinessSession(createReadinessSession(next,wrong),selected);
+  assert.equal(resolved.state,'verified');
+  assert.equal(resolved.pendingOperations,undefined);
+  assert.equal(resolved.verifiedRelease.evidence.version,upload.version);
+  const later=await runReadinessSession(createReadinessSession({...next,source:'e'.repeat(40)},wrong),selected);
+  assert.equal(later.pendingRelease,undefined);
+  assert.equal(later.verifiedRelease.evidence.commit,next.source);
+  assert.equal(later.releaseVerifiedThisRun,undefined);
+  assert.equal(uploads,1);
 });
 
 test('an acknowledged upload survives interrupted provider verification and is never repeated during recovery', async () => {
