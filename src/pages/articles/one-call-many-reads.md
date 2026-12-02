@@ -73,7 +73,7 @@ For this catalogue task, I’d keep direct tools as the default. Across two runs
 
 For the rematch we kept the model, tool and catalogue. This time we asked for the first and last Output fields in **every** role pack, sorted by ID. The twelve correct labels and the stopping rules were written down before the first run. Each agent had seven reads, enough for the manifest and all six documents. [Replay the six-document race](/benchmarks/tool-call-race/six-packs).
 
-One agent wrote `text.slice(Math.max(0, idx-100), idx+500)` around the word “Output”. Its five outer tool results totalled **8,884 bytes**. But the excerpts ended before the architect’s final label, **Reviewers**, and the programmer’s final label, **Reviewer**. By the time it tried to check again, it had used all seven reads. Its final JSON parsed cleanly with two wrong answers.
+One agent wrote `text.slice(Math.max(0, idx-100), idx+500)` around the word “Output”. Its five outer tool results totalled **8,884 bytes**. But the excerpts ended before the architect’s final label, **Reviewers**, and the programmer’s final label, **Reviewer**. By the time it tried to check again, it had used all seven reads. Its final JSON parsed cleanly with two wrong answers. [Open the exact result beside a verified direct run](/benchmarks/tool-call-race/six-packs?direct=role-packs-4-direct&native=role-packs-2-native&at=80861#race-title).
 
 The other Code Mode run returned document text. Its two tool results totalled **55,229 bytes** and it found every label. Both direct runs also found every label. All four read the same **58,388 bytes** over HTTP. The tools reported different amounts of text back to the agent. We could measure both sides on this workload.
 

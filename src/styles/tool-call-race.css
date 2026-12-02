@@ -266,7 +266,7 @@
   color: var(--race-white);
   border: 1px solid #738086;
   border-radius: 6px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.4rem 0.8rem;
 }
 .race-controls button[data-play] {
@@ -288,6 +288,14 @@
   gap: 0.4rem;
   margin-left: auto;
   font-size: 0.8rem;
+}
+.race-share-url {
+  width: 100%;
+  margin-block-start: 0.6rem;
+}
+.race-console .race-share-status:not(:empty) {
+  margin-block-start: 0.55rem;
+  font-size: 0.85rem;
 }
 .race-console :focus-visible {
   outline: 3px solid #ffb877;
