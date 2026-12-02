@@ -309,13 +309,13 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    // Invoke the native chooser directly from the click, without an intervening await.
    await navigator.share(data);
    if(!started(attemptId,startedAt,task,text))return;
-   message.dataset.state='shared';
-   message.textContent='Use the device share menu to send the handoff.';
+   delete message.dataset.state;
+   message.textContent='Open your coding agent and check that the handoff is there.';
   }catch(error){
    if(!started(attemptId,startedAt,task,text))return;
    delete message.dataset.state;
    message.textContent=error instanceof DOMException && error.name==='AbortError'
-    ? 'Sharing ended without a destination. You can copy or download the handoff.'
+    ? 'You can try sharing again, or copy or download the handoff.'
     : 'This device couldn’t share the handoff. Copy or download it instead.';
   }finally{
    sharing=false;
