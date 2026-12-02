@@ -16,6 +16,14 @@ const destinations = [
   ["Media", "/_emdash/admin/media"],
 ] as const;
 
+export function WorkspaceShortcuts() {
+  return (
+    <nav className="composer-workspace-links" aria-label="Composer workspace">
+      {destinations.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
+    </nav>
+  );
+}
+
 export function ActivityJournal() {
   const { data: focus } = useComposerPriorities<ComposerPriorityStatus>(true);
   const activity = [
@@ -36,9 +44,7 @@ export function ActivityJournal() {
 
   return (
     <div className="composer-activity-journal">
-      <nav aria-label="Composer workspace">
-        {destinations.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-      </nav>
+      <WorkspaceShortcuts />
       <ul role="list" aria-label="Current workspace activity">
         {activity.map((item) => (
           <li key={item.href}>

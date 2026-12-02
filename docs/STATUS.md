@@ -2,6 +2,12 @@
 
 Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://github.com/loftwah/app-composer/issues/11) records exact release receipts and later changes. [Historical observations](history/status-through-20261018.md) retain the earlier record.
 
+## Native administration and Get Ready · 3 December 2026 AEDT
+
+Composer Dashboard links to Projects, Inbox, Decisions and Media and shows the same served build and saved focus revision as their source records. Workspace home puts those links ahead of the existing attention view. The native sidebar groups plugin pages into Review, Projects, Workspace and Publishing. Command centre keeps the selected view while switching projects. Decisions loads live ranked GitHub issues and attributes Clef judgments. Inbox filters apply before the result limit. [Dashboard release evidence](https://github.com/loftwah/app-composer/issues/11#issuecomment-7347634274) · [Eight native admin directions and Clef comparison](design-evidence/native-admin-directions-20261203/README.md)
+
+Get Ready retains an idea in the original tab while the guide is open. The guide puts the browser practice action on the first phone screen. At 393 × 659 CSS px the action moved from y=960 to y=260, and emulated iPhone WebKit and real desktop Chromium reached the practice result. Physical mobile-data, remote-agent delivery and whole-admin acceptance remain open. [Pub Test evidence](https://github.com/loftwah/app-composer/issues/1575#issuecomment-7347097420)
+
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026 AEDT
 
 [Start here](https://composer.loftwah.com/tinnitus-lab/#start) leads to a dim night
