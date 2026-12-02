@@ -177,6 +177,10 @@ export async function readComposerPriorities(
       sourceUpdatedAt: live?.updatedAt ?? null,
       sourceRevision: live?.revision ?? null,
       labels: live?.labels ?? [],
+      blocked:
+        live?.labels.some((label) =>
+          /^(?:status:\s*)?blocked$/i.test(label.trim()),
+        ) ?? false,
       assessment: assessment ?? null,
       current:
         recent &&
@@ -225,6 +229,7 @@ export async function readComposerPriorities(
       sourceUpdatedAt: experiment?.publishedAt ?? null,
       sourceRevision: experiment?.cid ?? null,
       labels: [],
+      blocked: false,
       assessment: assessment ?? null,
       current: recent && Boolean(sameExperiment && assessment),
     },
@@ -234,18 +239,22 @@ export async function readComposerPriorities(
       (b.assessment?.clefRank ?? Infinity),
   );
 
-  const evaluatedFirst = candidates.find(
-    ({ current, assessment }) =>
-      current &&
-      assessment?.clefRank === 1 &&
-      assessment.reorderedClefRank === 1,
-  );
+  // A rank compares the whole cohort. A changed competitor invalidates the
+  // relative recommendation even if the original winner itself is unchanged.
+  const evaluatedFirst = candidates.every(({ current }) => current)
+    ? candidates.find(
+        ({ blocked, assessment }) =>
+          !blocked &&
+          assessment?.clefRank === 1 &&
+          assessment.reorderedClefRank === 1,
+      )
+    : undefined;
   const urgency = (candidate: (typeof candidates)[number]) => {
     const tier = candidate.sourceTitle?.match(/^\[P([0-9])\b/i);
     return tier ? Number(tier[1]) : 2;
   };
   const baselineFirst = candidates
-    .filter(({ state }) => state === "open")
+    .filter(({ state, blocked }) => state === "open" && !blocked)
     .sort(
       (a, b) =>
         urgency(a) - urgency(b) ||

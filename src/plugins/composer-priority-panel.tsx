@@ -95,7 +95,11 @@ function CandidateDetail({ item }: { item: Candidate }) {
         <span>{item.title}</span>
         <small>
           {item.type} ·{" "}
-          {item.state === "unknown" ? "Source unavailable" : item.state}
+          {item.state === "unknown"
+            ? "Source unavailable"
+            : item.blocked
+              ? "Blocked"
+              : item.state}
           {assessment && !item.current ? " · Earlier assessment" : ""}
         </small>
       </summary>
@@ -179,8 +183,8 @@ export function ComposerPriorityPanel({
               {data.next && <p>{data.next.outcome}</p>}
               {data.owner.status === "pinned" && !data.next && (
                 <p>
-                  The pinned source is closed or could not be confirmed. Review
-                  your choice.
+                  The pinned work is blocked, closed or could not be confirmed.
+                  Review your choice.
                 </p>
               )}
               {data.recommendation && (
@@ -190,6 +194,11 @@ export function ComposerPriorityPanel({
                     : "The baseline suggests"}{" "}
                   {data.recommendation.title}.{" "}
                   <a href={data.recommendation.sourceUrl}>View source</a>
+                </p>
+              )}
+              {data.recommendationMethod === "baseline" && (
+                <p className="priorities-meta">
+                  Clef’s cohort needs a fresh assessment.
                 </p>
               )}
               {data.recommendationMethod === "clef" &&
