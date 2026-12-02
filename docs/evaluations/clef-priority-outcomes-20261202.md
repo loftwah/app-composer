@@ -35,9 +35,10 @@ The fixed window contained 74 comments on the [release index][release-index].
 Composer’s [receipt parser][parser] accepted 29 distinct release commits, all
 confirmed as ancestors of `origin/main`. The first declaration in 22 receipts
 linked to at least one of the eight ranked GitHub issues. Two of those receipts
-declared `PRODUCTION_VERIFIED`. The other 20 declared `MERGED_TO_MAIN · deployed`,
-with 19 signed-in checks and one scoped MCP replay still open. Each ranking counts a release commit
-once across its top three. The candidate table counts the same commit once per
+declared `PRODUCTION_VERIFIED`. The other 20 declared `MERGED_TO_MAIN · deployed`.
+Nineteen were labelled `signed-in check open`. The remaining receipt records
+both the signed-in Decisions and scoped MCP replays as open. Each ranking counts
+a release commit once across its top three. The candidate table counts it once per
 explicit issue link. The Bluesky experiment has a post reference and falls
 outside the issue-link join. Its scoped observations remain unknown here.
 
