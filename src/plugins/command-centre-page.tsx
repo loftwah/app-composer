@@ -1643,11 +1643,12 @@ function ProjectFocusDecision() {
 
 function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
   return (
-    <details>
+    <details className="cc-receipt-history">
       <summary>Recent release receipts</summary>
       {history?.state === "ok" ? (
         <>
-          <p className="cc-meta">Up to five revisions from the newest page of receipts updated in the past seven days.</p>
+          <p className="cc-meta">Up to five revisions from the newest pages of receipts updated in the past seven days.</p>
+          {history.reason && <p className="cc-hint">{history.reason}</p>}
           {history.items.length ? (
             <ol className="cc-understanding-history">
               {history.items.map((entry) => (
@@ -1661,7 +1662,7 @@ function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receip
                 </li>
               ))}
             </ol>
-          ) : <p>No release receipts were found in this page.</p>}
+          ) : <p>No release receipts were found in the pages read.</p>}
         </>
       ) : <p>{history?.reason ?? "Recent release receipts are unavailable."}</p>}
       <a href="https://github.com/loftwah/app-composer/issues/11">Open the full release record</a>

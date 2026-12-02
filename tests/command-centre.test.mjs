@@ -1361,7 +1361,7 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   }
 });
 
-test("release history reads the newest bounded public page and preserves receipt stages", async (t) => {
+test("release history fills a short newest page from one preceding page", async (t) => {
   clearCommandCentreCache();
   const responses = baseResponses();
   const path = `/repos/${repository}/issues/11/comments`;
@@ -1369,33 +1369,63 @@ test("release history reads the newest bounded public page and preserves receipt
     id, author_association: "OWNER", created_at: "2026-11-15T03:00:00Z",
     body: `### ${stage} · ${title}\n\n- Production serves [source](https://github.com/${repository}/commit/${revision})`,
   });
-  const older = receipt(90, headSha("c"), "PRODUCTION_VERIFIED", "Old page release");
+  const older = receipt(90, headSha("c"), "PRODUCTION_VERIFIED", "Prior page release");
   const deployed = receipt(103, headSha("a"), "MERGED_TO_MAIN · deployed", "A fresh change");
   const verified = receipt(104, headSha("b"), "PRODUCTION_VERIFIED", "New behaviour");
   const pages = [];
-  const nextUrl = `https://api.github.com${path}?per_page=20&page=999`;
+  const nextUrl = `https://api.github.com${path}?per_page=20&page=3`;
+  let earlierStatus = 200;
   responses[path] = (url) => {
     assert.equal(url.searchParams.get("per_page"), "20");
     assert.ok(url.searchParams.has("since"));
     const page = url.searchParams.get("page");
     pages.push(page);
-    if (!page) return json([older], { headers: { link: `<${nextUrl}>; rel="last"` } });
-    return json([older, { ...verified, id: 102 }, deployed, verified,
-      { ...verified, id: 105, author_association: "MEMBER" }]);
+    if (!page) return json([], { headers: { link: `<${nextUrl}>; rel="last"` } });
+    if (page === "2") return json([older, { ...verified, id: 102 }, deployed], { status: earlierStatus });
+    return json([verified, { ...verified, id: 105, author_association: "MEMBER" }]);
   };
   const fixture = fixtureFetch(responses);
   const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
   const report = await read();
-  assert.deepEqual(pages, [null, "999"]);
+  assert.deepEqual(pages, [null, "3", "2"]);
   assert.equal(report.repo.receiptHistory.state, "ok");
   assert.deepEqual(report.repo.receiptHistory.items.map(({stage,title}) => [stage,title]), [
-    ["verified", "New behaviour"], ["deployed", "A fresh change"], ["verified", "Old page release"],
+    ["verified", "New behaviour"], ["deployed", "A fresh change"], ["verified", "Prior page release"],
   ]);
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const html = renderBoard(board, report, "understanding");
   assert.match(html, /issuecomment-104">New behaviour/);
   assert.match(html, /issuecomment-103">A fresh change/);
   assert.doesNotMatch(html, /issuecomment-105|issuecomment-102/);
+
+  clearCommandCentreCache();
+  earlierStatus = 503;
+  const partial = await read();
+  assert.equal(partial.repo.receiptHistory.state, "ok");
+  assert.deepEqual(partial.repo.receiptHistory.items.map(({ title }) => title), ["New behaviour"]);
+  assert.equal(partial.repo.complete, false);
+  assert.match(renderBoard(board, partial, "understanding"), /The preceding page could not be read/);
+
+  clearCommandCentreCache();
+  pages.length = 0;
+  responses[path] = (url) => {
+    const page = url.searchParams.get("page");
+    pages.push(page);
+    return page
+      ? json([verified])
+      : json([older, deployed], { headers: { link: `<${nextUrl.replace("page=3", "page=2")}>; rel="last"` } });
+  };
+  const reused = await read();
+  assert.deepEqual(pages, [null, "2"]);
+  assert.equal(reused.repo.receiptHistory.items.length, 3);
+
+  clearCommandCentreCache();
+  responses[path] = (url) => url.searchParams.has("page")
+    ? json([verified], { headers: { link: `<${nextUrl.replace("page=3", "page=4")}>; rel="next"` } })
+    : json([], { headers: { link: `<${nextUrl}>; rel="last"` } });
+  const changed = await read();
+  assert.deepEqual(changed.repo.receiptHistory.items.map(({ title }) => title), ["New behaviour"]);
+  assert.match(changed.repo.receiptHistory.reason, /changed during this read/);
 
   clearCommandCentreCache();
   responses[path] = () => json([], { headers: { link: `<${nextUrl}>; rel="next"` } });
