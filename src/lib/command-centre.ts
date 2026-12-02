@@ -17,7 +17,7 @@
 // GitHub and does not spend the GitHub quota. A confirmed live identity adds
 // one page for its exact merged pull request. A direct pull read can confirm a
 // fresh default-branch merge before associations appear. Composer also reads
-// one page from the live commit time and at most two pages for recent release receipts.
+// one page from the live commit time and at most three reads for recent release receipts.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -724,6 +724,7 @@ function readLiveIdentity(
 
 const releaseCommentLimit = 10;
 const receiptPageSize = 20;
+const receiptHistoryLimit = 5;
 const releaseHistoryMs = 7 * 24 * 60 * 60 * 1000;
 const releaseComment = z.looseObject({
   id: z.number().int().positive(),
@@ -771,13 +772,28 @@ async function readReceiptHistory(
   if (!latest.ok) return unknown(latest.reason);
   const records = releaseReceipts(latest.data, receiptPageSize);
   if (records === null) return unknown("GitHub did not return a readable page of release comments.");
+
   const seen = new Set<string>();
-  const items = [];
-  for (const { revision, url, stage, title, createdAt } of records) {
-    if (!createdAt || seen.has(revision)) continue;
-    seen.add(revision);
-    items.push({ revision, url, stage, title, createdAt });
-    if (items.length === 5) break;
+  const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
+  const append = (page: NonNullable<ReturnType<typeof releaseReceipts>>) => {
+    for (const { revision, url, stage, title, createdAt } of page) {
+      if (!createdAt || seen.has(revision)) continue;
+      seen.add(revision);
+      items.push({ revision, url, stage, title, createdAt });
+      if (items.length === receiptHistoryLimit) break;
+    }
+  };
+  append(records);
+
+  if (last && last > 1 && /rel="next"/i.test(latest.link ?? "")) {
+    return { state: "ok", items, reason: "The release comments changed during this read. Refresh for the newest receipts." };
+  }
+  if (last && last > 1 && items.length < receiptHistoryLimit) {
+    const previous = last === 2 ? first : await read(`${path}&page=${last - 1}`);
+    const earlier = previous.ok ? releaseReceipts(previous.data, receiptPageSize) : null;
+    if (earlier === null)
+      return { state: "ok", items, reason: "The preceding page could not be read. Showing receipts from the page available." };
+    append(earlier);
   }
   return { state: "ok", items };
 }
@@ -1270,7 +1286,7 @@ async function readRepository(
   const receiptHistory = await receiptHistoryRead;
   const complete =
     metadata.ok &&
-    receiptHistory?.state !== "unknown" &&
+    !receiptHistory?.reason &&
     issueCount.state === "ok" &&
     recentIssues.state === "ok" &&
     pullRequests.state === "ok" &&

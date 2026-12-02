@@ -831,7 +831,8 @@
   padding-block: 10px;
 }
 
-.cc-understanding-history summary {
+.cc-understanding-history summary,
+.cc-receipt-history > summary {
   align-content: center;
   min-height: 44px;
   font-weight: 600;

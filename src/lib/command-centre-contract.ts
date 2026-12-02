@@ -414,6 +414,7 @@ const composerReceipt = z.object({
 
 const composerReceiptHistory = z.object({
   state: z.literal("ok"),
+  reason: z.string().min(1).max(500).optional(),
   items: z.array(composerReceipt.extend({
     revision: sha,
     title: z.string().min(1).max(160),
