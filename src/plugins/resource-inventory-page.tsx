@@ -18,6 +18,7 @@ import {
 } from "../lib/launcher-recents.ts";
 import { workspaceSelection, confirmWorkspace } from "./stacks/workspace-scope";
 import { ProviderCheckPanel } from "./provider-check-panel";
+import { focusStoredRecord } from "./record-anchor";
 import "./resource-inventory-page.css";
 
 const STATUS: Record<InventoryResource["status"], string> = {
@@ -51,11 +52,11 @@ const utc = (value: string) =>
   }) + " UTC";
 
 export function ResourceInventoryPage() {
-  const search = useLocation({ select: (location) => location.searchStr });
-  return <ResourceInventory key={search} search={search} />;
+  const { searchStr, hash } = useLocation();
+  return <ResourceInventory key={searchStr} search={searchStr} hash={hash} />;
 }
 
-export function ResourceInventory({ search }: { search: string }) {
+export function ResourceInventory({ search, hash }: { search: string; hash: string }) {
   const [snapshot, setSnapshot] = useState<ResourceInventorySnapshot>();
   const [example, setExample] = useState<ResourceInventorySnapshot>();
   const [busy, setBusy] = useState(false);
@@ -70,6 +71,13 @@ export function ResourceInventory({ search }: { search: string }) {
   const selection = useRef<string | undefined>(undefined);
   const generation = useRef(0);
   const invalid = useRef(false);
+  const focusedAnchor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (snapshot && focusedAnchor.current !== hash && focusStoredRecord("ri-resource-")) {
+      focusedAnchor.current = hash;
+    }
+  }, [snapshot, hash]);
 
   const load = useCallback(async () => {
     if (pending.current || invalid.current) return;
