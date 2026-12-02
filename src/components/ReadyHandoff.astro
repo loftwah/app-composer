@@ -134,7 +134,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const setDisabled=(value:boolean)=>{
   button.disabled=value;
   downloadButton.disabled=value;
-  if(shareButton) shareButton.disabled=value||sharing;
+  if(shareButton) shareButton.disabled=value;
  };
  const revealHandoff=()=>{
   prompt.closest('details')!.open=true;
@@ -257,18 +257,18 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   }
  });
  shareButton?.addEventListener('click',async()=>{
-  update();if(shareButton.hidden||shareButton.disabled)return;
+  update();if(shareButton.hidden||shareButton.disabled||sharing)return;
   const attemptId=++attempt,startedAt=revision,task=selector.value,text=prompt.textContent??'';
   const data={text};
   sharing=true;
-  shareButton.disabled=true;
+  shareButton.setAttribute('aria-disabled','true');
   try{
    if(navigator.canShare && !navigator.canShare(data)) throw new Error('Text sharing is unavailable');
    // Invoke the native chooser directly from the click, without an intervening await.
    await navigator.share(data);
    if(!started(attemptId,startedAt,task,text))return;
    message.dataset.state='shared';
-   message.textContent='Continue in the app you chose.';
+   message.textContent='Use the device share menu to send the handoff.';
   }catch(error){
    if(!started(attemptId,startedAt,task,text))return;
    delete message.dataset.state;
@@ -277,7 +277,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
     : 'This device couldn’t share the handoff. Copy or download it instead.';
   }finally{
    sharing=false;
-   shareButton.disabled=button.disabled;
+   shareButton.removeAttribute('aria-disabled');
   }
  });
  downloadButton.addEventListener('click',()=>{
