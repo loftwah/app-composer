@@ -423,6 +423,11 @@ const liveIdentitySection = z
     // confirmed. Null means the comparison itself is unknown.
     defaultBranchCommit: sha.nullable(),
     matchesDefaultBranch: z.boolean().nullable(),
+    mergedPullRequest: z.object({
+      number: z.number().int().positive().max(10_000_000),
+      title: z.string().min(1).max(300),
+      url: z.url().max(500),
+    }).strict().nullable().optional(),
   })
   .strict();
 export type CommandCentreLiveIdentitySection = z.infer<
@@ -719,6 +724,19 @@ export type GithubRelease = z.infer<typeof githubRelease>;
 export const githubReleaseList = z
   .array(githubRelease)
   .max(commandCentreReleaseLimit);
+
+export const githubCommitPullLimit = 10;
+export const githubCommitPullList = z.array(z.looseObject({
+  number: z.number().int().positive().max(10_000_000),
+  title: z.string().trim().min(1).max(300),
+  state: z.enum(["open", "closed"]),
+  merged_at: instant.nullable(),
+  merge_commit_sha: sha.nullable(),
+  base: z.looseObject({
+    ref: z.string().min(1).max(200),
+    repo: z.looseObject({ full_name: z.string().min(3).max(140) }),
+  }),
+})).max(githubCommitPullLimit);
 
 export const githubCommitList = z
   .array(

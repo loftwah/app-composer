@@ -1601,17 +1601,28 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
 
       <h4>What is live</h4>
       {live.state === "ok" ? (
-        <p>
-          Production reports <a href={live.url}><code>{live.revision.slice(0, 12)}</code></a>.
-          {live.matchesDefaultBranch === true && " It matches the default branch."}
-          {live.matchesDefaultBranch === false && " The default branch is at a different revision."}
-          {live.matchesDefaultBranch === null && " The default branch could not be compared."}
-        </p>
+        <>
+          <p>
+            Production reports <a href={live.url}><code>{live.revision.slice(0, 12)}</code></a>.
+            {live.matchesDefaultBranch === true && " It matches the default branch."}
+            {live.matchesDefaultBranch === false && " The default branch is at a different revision."}
+            {live.matchesDefaultBranch === null && " The default branch could not be compared."}
+          </p>
+          {live.mergedPullRequest ? (
+            <p>Released change <a href={live.mergedPullRequest.url}>{live.mergedPullRequest.title}</a>.</p>
+          ) : (
+            <p>GitHub did not confirm an exact merged pull request for this revision.</p>
+          )}
+          <div className="cc-work-links">
+            <a href={`https://github.com/${repo.repository}/commit/${live.revision}`}>View the deployed source</a>
+            <a href="https://github.com/loftwah/app-composer/issues/11">Read the release receipts</a>
+          </div>
+        </>
       ) : <p>{live.reason}</p>}
 
       <ProjectFocusDecision />
 
-      <h4>What changed</h4>
+      <h4>Earlier changes</h4>
       <ol className="cc-understanding-history">
         {understandingHistory.map((entry) => (
           <li key={entry.id}>

@@ -462,6 +462,14 @@ function baseResponses() {
       if (url.searchParams.get("state") === "closed") return json(closedItems());
       return json(openItems());
     },
+    [`/repos/${repository}/commits/${headSha("a")}/pulls`]: () => json([{
+      number: 1653,
+      title: "Keep the saved project focus on hold",
+      state: "closed",
+      merged_at: "2026-11-16T01:15:00Z",
+      merge_commit_sha: headSha("a"),
+      base: { ref: "main", repo: { full_name: repository } },
+    }]),
     "/build.json": () => buildIdentity("a"),
   };
 }
@@ -619,6 +627,11 @@ test("a normal read maps counts, history, plan, forecasts, releases and commits"
   );
   assert.equal(report.repo.liveIdentity.revision, headSha("a"));
   assert.equal(report.repo.liveIdentity.matchesDefaultBranch, true);
+  assert.deepEqual(report.repo.liveIdentity.mergedPullRequest, {
+    number: 1653,
+    title: "Keep the saved project focus on hold",
+    url: `https://github.com/${repository}/pull/1653`,
+  });
   assert.equal(report.repo.liveIdentity.defaultBranchCommit, headSha("a"));
   assert.equal(report.repo.liveIdentity.app, "app-composer");
   assert.equal(report.repo.liveIdentity.builtAt, "2026-11-16T01:30:00.000Z");
@@ -728,9 +741,9 @@ test("a normal read maps counts, history, plan, forecasts, releases and commits"
   assert.equal(report.rateLimit.limit, null);
 
   // Six parallel reads, one commit read, one blocked-label count, the live
-  // identity and three reads each for the two probed pull requests. No second
+  // identity, its merged PR and three reads each for the two probed pull requests. No second
   // page is ever requested.
-  assert.equal(calls.length, 15);
+  assert.equal(calls.length, 16);
   assert.ok(calls.every((call) => !call.includes("page=2")));
   const buildRequest = requests.find((entry) =>
     entry.url.endsWith("/build.json"),
@@ -755,8 +768,8 @@ test("cache TTL follows the credential: 55 seconds with a token, 15 minutes with
   const publicCalls = publicFixture.calls.length;
   assert.equal(
     publicCalls,
-    15,
-    "six list/issue reads, the commit, a blocked label count, the live identity and three reads for each probed pull request",
+    16,
+    "six list/issue reads, the commit, a blocked label count, live identity, the exact merged PR and three reads for each probed pull request",
   );
 
   const cachedPublic = await readCommandCentre({
@@ -859,6 +872,14 @@ test("a rate-limited read is unknown in every section and never zero", async () 
     [`/repos/${repository}/labels`]: limited,
     [`/repos/${repository}/releases`]: limited,
     [`/repos/${repository}/issues`]: limited,
+    [`/repos/${repository}/commits/${headSha("a")}/pulls`]: () => json([{
+      number: 1653,
+      title: "Keep the saved project focus on hold",
+      state: "closed",
+      merged_at: "2026-11-16T01:15:00Z",
+      merge_commit_sha: headSha("a"),
+      base: { ref: "main", repo: { full_name: repository } },
+    }]),
     "/build.json": () => buildIdentity("a"),
   });
   const report = await readCommandCentre({
@@ -1027,8 +1048,8 @@ test("an absent blocked label is shown as none, not as zero issues", async () =>
   );
   assert.equal(
     fixture.calls.length,
-    14,
-    "six list reads, the commit, the live identity and three reads for each probed pull request",
+    15,
+    "six list reads, the commit, live identity, the exact merged PR and three reads for each probed pull request",
   );
 });
 
@@ -1201,20 +1222,41 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   clearCommandCentreCache();
   const responses = baseResponses();
   responses["/build.json"] = () => buildIdentity("d");
-  const report = await readCommandCentre({
-    repository,
-    now: checkedNow,
-    fetch: fixtureFetch(responses).fetch,
-  });
+  const livePullsPath = `/repos/${repository}/commits/${headSha("d")}/pulls`;
+  const mainPull = (await responses[`/repos/${repository}/commits/${headSha("a")}/pulls`]().json())[0];
+  const livePull = { ...mainPull, number: 1620, merge_commit_sha: headSha("d") };
+  const unrelated = [
+    mainPull,
+    { ...livePull, number: 1621, merged_at: null, state: "open" },
+    { ...livePull, number: 1622, base: { ...livePull.base, ref: "preview" } },
+    { ...livePull, number: 1623, base: { ...livePull.base, repo: { full_name: "other-owner/other-project" } } },
+  ];
+  responses[livePullsPath] = () => json([...unrelated, livePull]);
+  const fixture = fixtureFetch(responses);
+  const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  const report = await read();
   commandCentreReport.parse(report);
   assert.equal(report.repo.liveIdentity.state, "ok");
   assert.equal(report.repo.liveIdentity.revision, headSha("d"));
   assert.equal(report.repo.liveIdentity.defaultBranchCommit, headSha("a"));
   assert.equal(report.repo.liveIdentity.matchesDefaultBranch, false);
+  assert.equal(report.repo.liveIdentity.mergedPullRequest.number, 1620);
+  assert.ok(fixture.calls.includes(livePullsPath + "?per_page=10"));
+  assert.ok(!fixture.calls.some((path) => path.includes(headSha("a") + "/pulls")));
   // The mismatch does not change issue, pull-request or release state.
   assert.equal(report.repo.issues.count.value, 6);
   assert.equal(report.repo.pullRequests.value, 2);
   assert.equal(report.repo.release.latest.tag, "v1.2.0");
+
+  clearCommandCentreCache();
+  responses[livePullsPath] = () => json(unrelated);
+  assert.equal((await read()).repo.liveIdentity.mergedPullRequest, null);
+
+  clearCommandCentreCache();
+  responses[livePullsPath] = () => json({}, { status: 503 });
+  const partial = await read();
+  assert.equal(partial.repo.liveIdentity.state, "ok");
+  assert.equal(partial.repo.liveIdentity.mergedPullRequest, null);
 });
 
 test("the Projects V2 probe names unavailable states and infers no board", async () => {
@@ -1734,6 +1776,7 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.match(renderBoard(board, report, "plan"), /repo=loftwah%2Fcomposer-media-studio&amp;view=plan/);
   const understanding = renderBoard(board, report, "understanding");
   assert.match(understanding, /Current focus decision/);
+  assert.match(understanding, /href="https:\/\/github\.com\/loftwah\/app-composer\/pull\/1653">Keep the saved project focus on hold/);
   assert.match(understanding, /[?]id=composer-priority-focus">Open the focus decision/);
   assert.doesNotMatch(understanding, /Review focus decision/);
   assert.match(html, /aria-current="page"/);
