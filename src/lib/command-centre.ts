@@ -1106,8 +1106,11 @@ async function readRepository(
     return githubGet(fetcher, `${base}${path}`, token, rate);
   };
 
+  // GitHub must enforce public visibility on the comment request itself.
+  const publicReceiptRate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const readPublicReceipt = (path: string) => githubGet(fetcher, `${base}${path}`, null, publicReceiptRate);
   const receiptHistoryRead = repository === composerProjectRepository
-    ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(read, now) : unknown(metadata.reason))
+    ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(readPublicReceipt, now) : unknown(metadata.reason))
     : undefined;
 
   const [
@@ -1305,7 +1308,7 @@ async function readRepository(
     const [associated, comments, branchDifference] = await Promise.all([
       read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
       repository === composerProjectRepository && since
-        ? read(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
+        ? readPublicReceipt(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
         : null,
       defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
     ]);

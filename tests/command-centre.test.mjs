@@ -827,7 +827,7 @@ test("cache TTL follows the credential: 55 seconds with a token, 15 minutes with
   assert.equal(credentialed.cacheSeconds, 55);
   assert.ok(
     tokenFixture.requests
-      .filter((entry) => entry.url.startsWith("https://api.github.com/"))
+      .filter((entry) => entry.url.startsWith("https://api.github.com/") && !entry.url.includes("/issues/11/comments?"))
       .every((entry) => entry.authorisation === `Bearer ${token}`),
     "the token is sent only to the source adapter",
   );
@@ -1417,7 +1417,7 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
     return json([receipt, ...unrelated]);
   };
   const fixture = fixtureFetch(responses);
-  const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  const read = () => readCommandCentre({ repository, token: "fixture-project-token", now: checkedNow, fetch: fixture.fetch });
   const report = await read();
   const link = `https://github.com/${repository}/issues/11#issuecomment-${receipt.id}`;
   assert.deepEqual(report.repo.liveIdentity.receipt, { url: link, stage: "deployed", issues: [1575, 772] });
@@ -1467,6 +1467,18 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
     assert.equal(report.repo.liveIdentity.receipt.verificationScope, undefined);
   }
 
+  // If the repository turns private after metadata was read, the same comment
+  // request must still be public. An integration credential could read it.
+  clearCommandCentreCache();
+  responses[path] = (_url, init) => init.headers.Authorization ? json([verified]) : json(null, { status: 404 });
+  const privateComments = await read();
+  assert.equal(privateComments.repo.liveIdentity.receipt, undefined);
+  assert.equal(privateComments.repo.receiptHistory.state, "unknown");
+  const receiptRequests = fixture.requests.filter(({ url }) => new URL(url).pathname === path);
+  assert.ok(receiptRequests.some(({ url }) => new URL(url).searchParams.get("per_page") === "10"));
+  assert.ok(receiptRequests.some(({ url }) => new URL(url).searchParams.get("per_page") === "20"));
+  assert.ok(receiptRequests.every(({ authorisation }) => authorisation === null));
+
   clearCommandCentreCache();
   responses[path] = () => json(unrelated);
   const partial = await read();
@@ -1505,9 +1517,12 @@ test("release history fills a short newest page from one preceding page", async 
     return json([verified, { ...verified, id: 105, author_association: "MEMBER" }]);
   };
   const fixture = fixtureFetch(responses);
-  const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  const read = () => readCommandCentre({ repository, token: "fixture-project-token", now: checkedNow, fetch: fixture.fetch });
   const report = await read();
   assert.deepEqual(pages, [null, "3", "2"]);
+  const receiptRequests = fixture.requests.filter(({ url }) => new URL(url).pathname === path);
+  assert.equal(receiptRequests.length, 3);
+  assert.ok(receiptRequests.every(({ authorisation }) => authorisation === null));
   assert.equal(report.repo.receiptHistory.state, "ok");
   assert.equal(report.repo.receiptHistory.items[0].verificationScope, "The public sample ran in desktop Chromium.");
   assert.deepEqual(report.repo.receiptHistory.items.map(({stage,title}) => [stage,title]), [
