@@ -182,3 +182,14 @@ class EventTargetWithState {
   addEventListener(type, listener) { this.listeners[type] = listener; }
   focus() {}
 }
+
+test('the free-first sheet preserves the ready draft through the shared reference-tab route', () => {
+  const link = read('src/pages/ready.astro').split('\n').find((line) => line.includes('Read the free-first cheat sheet'));
+  assert.match(link, /<a href=\{'\/ready\/start-for-free' \+ guideQuery\} data-ready-agent-link data-ready-setup-guide>Read the free-first cheat sheet<span data-ready-guide-tab hidden>/);
+
+  const sheet = read('src/pages/ready/start-for-free.astro');
+  assert.match(sheet, /searchParams\.get\('view'\) === 'reference'/);
+  assert.match(sheet, /referenceView && <p>[^<]*original Get Ready tab[^<]*<\/p>/);
+  assert.match(sheet, /!referenceView && <a class="button" href=\{readyTaskHref\('setup', selectedAgent\)\}>Get the setup prompt<\/a>/);
+  assert.match(sheet, /href="\/ready\/start-for-free\.md" download="start-for-free\.md"/);
+});

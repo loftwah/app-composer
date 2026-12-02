@@ -46,7 +46,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
     <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ArrowRight size={18} aria-hidden="true"/></a>
     <a href="#agent-start">{browserTask ? 'I have an agent. Show the browser check' : 'I already have an agent'}</a>
     <a href={initHref} data-ready-agent-link>Configure an app</a>
-    <a href={'/ready/start-for-free' + guideQuery} data-ready-agent-link>Read the free-first cheat sheet</a>
+    <a href={'/ready/start-for-free' + guideQuery} data-ready-agent-link data-ready-setup-guide>Read the free-first cheat sheet<span data-ready-guide-tab hidden> (opens in a new tab)</span></a>
    </div>
   )}
  </div>
