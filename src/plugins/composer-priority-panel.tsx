@@ -257,6 +257,8 @@ export function ComposerPriorityPanel({
 }) {
   const { data, error, retry } = useComposerPriorities<ComposerPrioritiesResponse>(false);
   const comparison = data?.evaluation.comparison;
+  const evidence = data?.recommendationEvidence;
+  const baseline = evidence?.baseline;
   const reversedBaseline = comparison
     ? comparePriorityOrders(comparison.baseline, comparison.reorderedClef)
     : null;
@@ -333,20 +335,31 @@ export function ComposerPriorityPanel({
               {data.evaluation.ageStatus === "invalid-date" && (
                 <p className="priorities-meta">The evaluation date cannot be confirmed against the current time.</p>
               )}
-              {!data.evaluation.rubricChanged && data.evaluation.ageStatus === "current" &&
-                data.recommendationMethod === "baseline" && (
+              {evidence?.clefEligibility === "sources-unconfirmed" && (
                 <p className="priorities-meta">
-                  Clef’s cohort needs a fresh assessment.
+                  Clef needs matching source evidence for {evidence.sourceGaps.length} of {data.candidates.length} candidates.
+                  {" "}<a href="#priorities-queue">Review the affected candidates</a>
                 </p>
+              )}
+              {evidence?.clefEligibility === "no-shared-first" && (
+                <p className="priorities-meta">Clef’s two runs have no shared first choice.</p>
+              )}
+              {evidence?.clefEligibility === "first-blocked" && (
+                <p className="priorities-meta">Clef’s shared first choice is blocked on GitHub.</p>
               )}
               {data.recommendationMethod === "clef" &&
                 data.recommendation?.assessment && (
                   <p>{data.recommendation.assessment.rationale}</p>
                 )}
-              {!data.evaluation.rubricChanged && data.evaluation.ageStatus === "current" && !data.recommendation && (
+              {data.recommendationMethod === "baseline" && baseline && (
                 <p className="priorities-meta">
-                  Clef’s evaluated sources need a fresh reading or assessment.
+                  {baseline.explicit ? `GitHub title priority P${baseline.tier}` : `No title priority. The baseline uses P${baseline.tier}`}
+                  {" · "}{baseline.compared} open, unblocked {baseline.compared === 1 ? "issue" : "issues"} compared in the shortlist.
+                  {" "}Issue number breaks ties.
                 </p>
+              )}
+              {!data.recommendation && (
+                <p className="priorities-meta">No open, unblocked issue was confirmed in the shortlist.</p>
               )}
               {data.owner.savedAt && (
                 <p className="priorities-meta">

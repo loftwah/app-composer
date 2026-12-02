@@ -260,27 +260,29 @@ export async function readComposerPriorities(
       (b.assessment?.clefRank ?? Infinity),
   );
 
-  // A rank compares the whole cohort. A changed competitor invalidates the
-  // relative recommendation even if the original winner itself is unchanged.
-  const evaluatedFirst = candidates.every(({ current }) => current)
-    ? candidates.find(
-        ({ blocked, assessment }) =>
-          !blocked &&
-          assessment?.clefRank === 1 &&
-          assessment.reorderedClefRank === 1,
-      )
-    : undefined;
-  const urgency = (candidate: (typeof candidates)[number]) => {
-    const tier = candidate.sourceTitle?.match(/^\[P([0-9])\b/i);
-    return tier ? Number(tier[1]) : 2;
-  };
-  const baselineFirst = candidates
+  // Relative ranks rely on the full evaluated cohort, even when the
+  // original first candidate itself has not changed.
+  const sourceGaps = candidates
+    .filter(({ assessmentSource }) => assessmentSource !== "matches")
+    .map(({ id, assessmentSource }) => ({ id, state: assessmentSource }));
+  const sharedFirst = candidates.find(({ assessment }) =>
+    assessment?.clefRank === 1 && assessment.reorderedClefRank === 1,
+  );
+  const clefEligibility = !evaluationCurrent ? "outside-policy"
+    : sourceGaps.length ? "sources-unconfirmed"
+    : !sharedFirst ? "no-shared-first"
+    : sharedFirst.blocked ? "first-blocked"
+    : "eligible";
+  const evaluatedFirst = clefEligibility === "eligible" ? sharedFirst : undefined;
+  const baselineIssues = candidates
     .filter(({ state, blocked }) => state === "open" && !blocked)
-    .sort(
-      (a, b) =>
-        urgency(a) - urgency(b) ||
-        a.id.localeCompare(b.id, "en", { numeric: true }),
-    )[0];
+    .map((candidate) => {
+      const prefix = candidate.sourceTitle?.match(/^\[P([0-9])\b/i)?.[1];
+      return { candidate, tier: prefix === undefined ? 2 : Number(prefix), explicit: prefix !== undefined };
+    })
+    .sort((a, b) => a.tier - b.tier || a.candidate.id.localeCompare(b.candidate.id, "en", { numeric: true }));
+  const baseline = baselineIssues[0];
+  const baselineFirst = baseline?.candidate;
   const recommendation = evaluatedFirst ?? baselineFirst ?? null;
   const recommendationMethod = evaluatedFirst
     ? "clef"
@@ -317,6 +319,11 @@ export async function readComposerPriorities(
     candidates,
     recommendation,
     recommendationMethod,
+    recommendationEvidence: {
+      clefEligibility,
+      sourceGaps,
+      baseline: baseline ? { tier: baseline.tier, explicit: baseline.explicit, compared: baselineIssues.length } : null,
+    },
     owner: status,
     next,
     experiment,
