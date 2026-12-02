@@ -65,6 +65,7 @@ and for the same source and timestamp. If they disagree, the pack is not run.
 | Pack | What it checks | Evidence |
 | --- | --- | --- |
 | `FLOW-01` | Public sandbox save/reopen, tamper refusal, moderation after restore and blueprint export | `benchmarks/results/latest.json` (recorded 15 November 2026) |
+| `UNDERSTANDING-01` | Scoped project direction, exact release evidence, unknown sources and immutable Inbox reviews | `benchmarks/results/understanding-01.json` |
 
 ## RUN ONE
 
@@ -76,6 +77,18 @@ The runner loads the JSON spec, resolves the named modules, runs only the named
 checks and prints the same result shape as a normal run. The existing `.mjs`
 suite discovery is unchanged: `node benchmarks/runner.mjs` still runs every
 suite.
+
+To record a single pack, run from a clean committed source and use
+`--write --out benchmarks/results/<pack>.json`. The receipt records which
+module ran each check. Set `evidence.file` to that result, `evidence.source` to
+its exact `source`, and `evidence.recordedAt` to its `generatedAt`. Check all
+named results for `pass` before recording evidence. A blocked run can exit zero.
+
+`UNDERSTANDING-01` runs fictional cases through the working code with no
+network or provider access. The matched comparison in
+[#1596](https://github.com/loftwah/app-composer/issues/1596) still needs fresh
+agents, the same fixed comprehension tasks with and without the map, an actual
+scoped session and independent owner review.
 
 ## Cloudflare creation campaign
 

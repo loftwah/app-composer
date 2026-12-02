@@ -1,15 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BenchmarksNav from '../../components/BenchmarksNav.astro';
-import latest from '../../../benchmarks/results/latest.json';
 import { benchmarkSuiteCatalogue } from '../../lib/benchmark-suite-catalogue';
+import { findBenchmarkCheck } from '../../lib/benchmark-suite.mjs';
 import selfRebuildProfiles from '../../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
 import build from '../../lib/build.json';
 
 const selfRebuild = selfRebuildProfiles.profiles.find((profile) => profile.id === 'CF-R08');
 if (!selfRebuild) throw new Error('Missing CF-R08 self-rebuild profile');
 
-const packs = benchmarkSuiteCatalogue(latest);
+const packs = benchmarkSuiteCatalogue();
 const knownChecks = packs.flatMap(({ summary }) =>
   summary.checks.map(({ module, id }: { module: string; id: string }) => [module, id]),
 );
@@ -29,17 +29,10 @@ const suiteCommand = (pack: (typeof packs)[number]) => {
   const id = pack.summary.id;
   return `node benchmarks/runner.mjs${suites} --suite ${id} > ${id.toLowerCase()}-result.json`;
 };
-const latestSource = typeof latest.source === 'string' ? latest.source : 'unknown';
-const sourceShort = latestSource === 'unknown' ? 'unknown' : latestSource.slice(0, 7);
 const instant = (value: unknown) => {
   if (typeof value !== 'string' || !value) return 'unknown';
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'unknown';
-};
-const evidenceFor = (check: any) => {
-  const suite = (latest.suites ?? []).find((entry: any) => entry.id === check.module);
-  const found = (suite?.checks ?? []).find((entry: any) => entry.id === check.id);
-  return found ?? null;
 };
 const groupByModule = (summary: any) => {
   const groups = new Map<string, any[]>();
@@ -95,11 +88,10 @@ const stateClass = (state: string) =>
   <section class="packs-section" aria-labelledby="packs-title">
     <h2 id="packs-title">The committed packs</h2>
     <p class="small">
-      Evidence is read from <code>benchmarks/results/latest.json</code>, generated {instant(latest.generatedAt)} from source
-      <code>{sourceShort}</code>. A recorded pack is a dated observation, not a live claim about this exact checkout.
+      Each recorded result names its committed evidence file, source revision and time of the run.
     </p>
     <div class="packs-grid">
-      {packs.map(({ file, summary }) => (
+      {packs.map(({ file, summary, results }) => (
         <article class={`pack ${stateClass(summary.evidenceState)}`} data-pack={summary.id} data-state={summary.evidenceState}>
           <header>
             <div>
@@ -123,7 +115,7 @@ const stateClass = (state: string) =>
                 <h4><code>{module}</code></h4>
                 <ul>
                   {checks.map((check) => {
-                    const evidence = evidenceFor(check);
+                    const evidence = findBenchmarkCheck(results, check, summary.id);
                     return (
                       <li>
                         <span class={evidence?.status === 'pass' ? 'is-pass' : 'is-missing'} aria-hidden="true">
@@ -140,11 +132,10 @@ const stateClass = (state: string) =>
               </section>
             ))}
           </div>
-          {summary.evidenceState === 'not-run'
+          {summary.evidenceState === 'not-run' || summary.evidenceState === 'unverified'
             ? (
               <p class="pack-note">
-                <strong>Not run.</strong> This pack has no passing evidence in the committed file, so it is not shown as a
-                result. {summary.evidenceNote ?? (typeof summary.evidence?.note === 'string' ? summary.evidence.note : '')}
+                <strong>{stateLabel(summary.evidenceState)}.</strong> {summary.evidenceNote ?? (typeof summary.evidence?.note === 'string' ? summary.evidence.note : '')}
               </p>
             )
             : summary.evidenceState === 'stale'

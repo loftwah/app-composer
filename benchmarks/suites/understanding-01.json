@@ -1,0 +1,21 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "UNDERSTANDING-01",
+  "name": "Project understanding fixture replay",
+  "description": "Replay the App Composer project map against conflicting revisions and missing sources. Check that the owner's operative direction, exact receipt and saved Inbox review survive the correct boundaries.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "understanding-01", "id": "owner-direction-and-scope" },
+    { "module": "understanding-01", "id": "branch-and-deployment-diverge" },
+    { "module": "understanding-01", "id": "exact-receipt-and-stage" },
+    { "module": "understanding-01", "id": "unknown-source-preserved" },
+    { "module": "understanding-01", "id": "inbox-review-preserves-history" }
+  ],
+  "evidence": { "status": "not-run", "note": "Record an exact run of this fixture pack before publishing an outcome." },
+  "limits": [
+    "Fictional fixtures exercise the production read, route and persistence code with controlled sources.",
+    "Live signed-in EmDash and external MCP, a second managed project, and matched fresh-agent and owner comprehension comparisons remain open."
+  ]
+}

@@ -75,6 +75,17 @@ function instant(value) {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
+/** @param {any} results @param {BenchmarkSuiteCheck} check @param {string} packId */
+export function findBenchmarkCheck(results, check, packId) {
+  if (!Array.isArray(results?.suites)) return null;
+  const pack = results.pack;
+  if (pack && (pack.id !== packId || pack.schema !== BENCHMARK_SUITE_SCHEMA || pack.providerFree !== true)) return null;
+  const suite = results.suites.find((entry) => entry?.id === (pack ? packId : check.module));
+  return Array.isArray(suite?.checks)
+    ? suite.checks.find((entry) => entry?.id === check.id && (!pack || entry.module === check.module)) ?? null
+    : null;
+}
+
 /**
  * @param {any} spec
  * @param {{results?: any, now?: number}} [options]
@@ -168,12 +179,8 @@ export function validateBenchmarkSuite(spec, options = {}) {
   let evidenceNote = null;
   const results = options.results;
   if (status === "recorded" && results) {
-    const suites = Array.isArray(results.suites) ? results.suites : [];
     for (const check of checks) {
-      const suite = suites.find((entry) => entry?.id === check?.module);
-      const found = Array.isArray(suite?.checks)
-        ? suite.checks.find((entry) => entry?.id === check?.id)
-        : null;
+      const found = check && findBenchmarkCheck(results, check, spec.id);
       if (!found) {
         evidenceState = "not-run";
         evidenceNote = `${check?.module}::${check?.id} is not in the committed results file, so this pack is not run.`;
