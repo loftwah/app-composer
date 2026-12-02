@@ -43,7 +43,7 @@ Readiness exports now use report version 2, including only a bounded `workingTre
 
 Local edits or commits in the same workspace/repository/account/target do not complete failed setup. Read-only checks preserve that unfinished intent for inspection without retrying it. Selecting another account/repository/target remains a separate scope; the earlier project-skill review keeps its existing preservation rule. No files are committed, stashed, reset or removed by this observation.
 
-After an explicit reference deployment, the CLI prints the app URL, exact source, Worker version reported by the upload, and the final HTTPS check. Use those lines in the originating chat. The final check must match the deployment's selected repository, route, account, Worker and source. If it does not, the command exits unsuccessfully and keeps the completed upload in the private receipt so the agent can recheck the same target before retrying. The JSON `--report` mode keeps its redacted shape.
+After an explicit reference deployment, the CLI prints the app URL, exact source, Worker version reported by the upload, and the final HTTPS check. Use those lines in the originating chat. The final check must match the deployment's selected repository, route, account, Worker and source. If it does not, the command exits unsuccessfully. Get Ready keeps the completed upload in the private receipt through read-only rechecks of the same target. The JSON `--report` mode keeps its redacted shape.
 
 ## Source and licence
 

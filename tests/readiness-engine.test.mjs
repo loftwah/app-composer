@@ -234,6 +234,22 @@ test('owned deployment keeps the uploaded version private and fails when final H
     assert.equal(result.checks.https.issue.code, 'source');
     assert.equal(result.checks.https.evidence, undefined);
     assert.equal(snapshots.at(-1).operation.evidence.version, uploadedRelease().version);
+    assert.equal(
+      snapshots.find(({ operation }) => operation?.state === 'performed').pendingRelease.evidence.version,
+      uploadedRelease().version,
+      'the first persisted upload also saves the unresolved final verification',
+    );
+    const rechecked = await runReadinessSession(createReadinessSession(context(), result), selected);
+    assert.equal(rechecked.state, 'failed');
+    assert.equal(rechecked.pendingRelease.evidence.version, uploadedRelease().version);
+    assert.equal(rechecked.operation, undefined);
+    const recovered = await runReadinessSession(createReadinessSession(context(), rechecked), adapter({ https: releaseObservation }));
+    assert.equal(recovered.state, 'verified');
+    assert.equal(recovered.pendingRelease, undefined);
+    assert.equal(recovered.operation.evidence.version, uploadedRelease().version);
+    const other = createReadinessSession({ ...context(), worker: 'another-hello' }, result);
+    assert.equal(other.pendingRelease, undefined);
+    assert.equal(uploads, 1);
   }
   const result = await runReadinessSession(createReadinessSession(context()), {
     ...adapter({ https: releaseObservation }), updateOwnedReference: async () => uploadedRelease(),
