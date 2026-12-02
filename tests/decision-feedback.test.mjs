@@ -49,6 +49,7 @@ const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
 const { reviewDecision } = await import("../src/lib/decision-review.ts");
 const { readComposerPriorities, readPriorityStatus } = await import("../src/lib/composer-priorities.ts");
+const { clearCommandCentreCache } = await import("../src/lib/command-centre.ts");
 const { priorityDecisionId, usePriorityRecommendation } = await import("../src/lib/composer-priority-decision.ts");
 const { createPlugin } = await import("../src/plugins/decisions.ts");
 const { env: fixtureEnv } = await import(cloudflareFixture);
@@ -378,11 +379,13 @@ test("a GitHub rate limit preserves the owner priorities view with unknown sourc
   assert.equal(snapshot.candidates.length, 9);
   assert.ok(snapshot.candidates.every(({ state, labels, blocked }) =>
     state === "unknown" && labels.length === 0 && !blocked));
+  assert.ok(snapshot.candidates.every(({ assessmentSource }) => assessmentSource === "unavailable"));
   assert.equal(snapshot.owner.revision, 0);
   assert.equal(snapshot.next, null);
 });
 
 test("superseded rubric keeps matching source evidence without steering the recommendation", async (t) => {
+  t.after(clearCommandCentreCache);
   const { digest, rubricVersion } = await import("../scripts/composer-priority-rubric.mjs");
   const { priorityCandidates } = await import("../src/lib/composer-priority-decision.ts");
   const now = new Date().toISOString();
@@ -437,6 +440,8 @@ test("superseded rubric keeps matching source evidence without steering the reco
       assert.equal(snapshot.evaluation.rubricVersion, version);
       assert.equal(snapshot.evaluation.configuredRubricVersion, rubricVersion);
       assert.equal(snapshot.evaluation.rubricChanged, expected === "baseline");
+      assert.equal(snapshot.evaluation.ageStatus, "current");
+      assert.ok(snapshot.candidates.every(({ assessmentSource }) => assessmentSource === "matches"));
       assert.equal(snapshot.recommendationMethod, expected);
       assert.equal(snapshot.next.id, receipt.assessments[expected === "clef" ? 0 : 1].id);
       assert.ok(snapshot.candidates.every(({ current, assessment }) => assessment && current === (expected === "clef")));
@@ -449,6 +454,15 @@ test("superseded rubric keeps matching source evidence without steering the reco
       assert.equal(held.owner.status, "rejected");
       assert.equal(held.next, null);
       focusHistory = [];
+      if (version === "previous-rubric") {
+        issues[0].state = "closed";
+        issues[1].title += " revised";
+        clearCommandCentreCache();
+        const drift = await read();
+        assert.equal(drift.candidates.find(({ id }) => id === receipt.assessments[0].id).assessmentSource, "closed");
+        assert.equal(drift.candidates.find(({ id }) => id === receipt.assessments[1].id).assessmentSource, "changed");
+        assert.ok(drift.candidates.every(({ current }) => !current));
+      }
     } finally {
       hook.deregister();
     }

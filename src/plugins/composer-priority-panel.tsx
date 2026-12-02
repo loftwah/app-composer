@@ -204,8 +204,11 @@ function CandidateDetail({ item }: { item: Candidate }) {
             Source updated {date(item.sourceUpdatedAt)}
           </p>
         )}
-        {item.state === "open" && item.assessment && !item.current && (
-          <p>This assessment needs another review before use.</p>
+        {assessment && item.assessmentSource === "changed" && (
+          <p>The current source evidence differs from the saved assessment.</p>
+        )}
+        {assessment && item.assessmentSource === "closed" && (
+          <p>The source issue has closed since this assessment.</p>
         )}
         {item.labels.length > 0 && (
           <p className="priorities-meta">{item.labels.join(" · ")}</p>
@@ -298,7 +301,14 @@ export function ComposerPriorityPanel({
                   needed before its ranking can guide focus.
                 </p>
               )}
-              {!data.evaluation.rubricChanged && data.recommendationMethod === "baseline" && (
+              {data.evaluation.ageStatus === "expired" && (
+                <p className="priorities-meta">The Clef evaluation has expired.</p>
+              )}
+              {data.evaluation.ageStatus === "invalid-date" && (
+                <p className="priorities-meta">The evaluation date cannot be confirmed against the current time.</p>
+              )}
+              {!data.evaluation.rubricChanged && data.evaluation.ageStatus === "current" &&
+                data.recommendationMethod === "baseline" && (
                 <p className="priorities-meta">
                   Clef’s cohort needs a fresh assessment.
                 </p>
@@ -307,7 +317,7 @@ export function ComposerPriorityPanel({
                 data.recommendation?.assessment && (
                   <p>{data.recommendation.assessment.rationale}</p>
                 )}
-              {!data.evaluation.rubricChanged && !data.recommendation && (
+              {!data.evaluation.rubricChanged && data.evaluation.ageStatus === "current" && !data.recommendation && (
                 <p className="priorities-meta">
                   Clef’s evaluated sources need a fresh reading or assessment.
                 </p>
