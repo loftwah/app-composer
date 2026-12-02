@@ -49,7 +49,7 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
     threads,
     threadsLimited: [...before, ...after].some((list) => !list || list.hasMore),
     receipts,
-    receiptsLimited: earlier.history.state !== "ok" || Boolean(earlier.history.reason) ||
+    receiptReadIncomplete: earlier.history.state !== "ok" || Boolean(earlier.history.reason) ||
       (history.state === "ok" && Boolean(history.reason)),
   };
 }

@@ -218,7 +218,7 @@ export type InboxReviewComparison = {
     kind: "posted" | "verification-confirmed";
     receipt: Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
   }[] | null;
-  receiptsLimited: boolean;
+  receiptReadIncomplete: boolean;
 };
 
 export type InboxReviewSchedule = {

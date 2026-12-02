@@ -465,7 +465,7 @@ test("saved review comparison uses earlier owner snapshots and names only eviden
   assert.deepEqual(compared.receipts.map(({ kind, receipt }) => [kind, receipt.revision]),
     [["posted", newest.revision], ["verification-confirmed", old.revision]]);
   assert.equal(compared.threadsLimited, false);
-  assert.equal(compared.receiptsLimited, false);
+  assert.equal(compared.receiptReadIncomplete, false);
   assert.deepEqual(await readSavedInboxReview(db, "admin", id), saved);
 
   const incomplete = { ...saved, snapshot: { ...current, projectRequests: undefined,

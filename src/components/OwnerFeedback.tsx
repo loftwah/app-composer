@@ -447,7 +447,7 @@ function WeeklyReviewChanges({ id }: { id: string }) {
   if (error) return <p role="alert">{error}</p>;
   if (comparison === undefined) return <p role="status">Comparing saved reviews…</p>;
   if (!comparison) return <p>No earlier saved review is available.</p>;
-  const { previous, threads, threadsLimited, receipts, receiptsLimited } = comparison;
+  const { previous, threads, threadsLimited, receipts, receiptReadIncomplete } = comparison;
   return <>
     <p><a href={inboxReviewHref(previous.id)}>Previous review</a>{" · "}
       <time dateTime={previous.savedAt}>{inboxReviewTime.format(new Date(previous.savedAt))}</time></p>
@@ -460,6 +460,7 @@ function WeeklyReviewChanges({ id }: { id: string }) {
     </ul> : <p>No revision changes were recorded for threads visible in both reviews.</p>}
     {threadsLimited && <p>The saved thread samples are incomplete.</p>}
     <h4>Release evidence from the saved sample</h4>
+    <p>Each review samples up to five receipts from a seven-day GitHub lookup.</p>
     {receipts === null ? <p>Release evidence was unavailable when this review was saved.</p> :
       receipts.length > 0 ? <ul className="owner-feedback-list">
         {receipts.map(({ receipt, kind }) => <li key={receipt.revision}>
@@ -469,7 +470,7 @@ function WeeklyReviewChanges({ id }: { id: string }) {
           {receipt.verificationScope && <p>{receipt.verificationScope}</p>}
         </li>)}
       </ul> : <p>No release changes could be confirmed in the saved sample.</p>}
-    {receiptsLimited && <p>The saved release sample is incomplete.</p>}
+    {receiptReadIncomplete && <p>A saved GitHub read was incomplete or unavailable.</p>}
   </>;
 }
 
