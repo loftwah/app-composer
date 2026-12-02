@@ -316,3 +316,14 @@ test('Init stays in a separate tab while an idea or report is open', () => {
   assert.equal(initLink.rel, '');
   assert.equal(initTab.hidden, true);
 });
+
+test('all Get Ready links to Init share the state-preserving behavior', () => {
+  const ready = read('src/pages/ready.astro');
+  const links = ready.match(/<a href=\{initHref\}[^>]*>.*?<\/a>/g);
+  assert.equal(links.length, 2);
+  const reportLink = read('src/components/ReadyProgress.astro').match(/<a [^>]*data-ready-init\s[^>]*>.*?<\/a>/)[0];
+  for (const link of [...links, reportLink]) {
+    assert.match(link, /data-ready-open-init(?:\s|>)/);
+    assert.match(link, /data-ready-init-tab hidden/);
+  }
+});
