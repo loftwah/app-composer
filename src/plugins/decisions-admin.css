@@ -1036,6 +1036,29 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
   font-weight: 500;
 }
 
+.composer-priorities .priorities-score-detail {
+  margin-block: 0.6rem;
+  padding-inline-start: 0.25rem;
+  border-block: 1px solid var(--review-line);
+}
+
+.priorities-score-list {
+  max-width: 24rem;
+  margin-block: 0.4rem 0.65rem;
+}
+
+.priorities-score-list > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  padding-block: 0.2rem;
+}
+
+.priorities-score-list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .priorities-rank-table {
   width: 100%;
   max-width: 52rem;

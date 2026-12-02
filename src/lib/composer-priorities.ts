@@ -310,6 +310,7 @@ export async function readComposerPriorities(
     evaluation: {
       model: comparison.model,
       rubricVersion: comparison.rubricVersion,
+      rubric: comparison.rubric,
       configuredRubricVersion: rubricVersion,
       rubricChanged,
       ageStatus,
