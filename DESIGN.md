@@ -16,6 +16,19 @@ rounded: {native-field: "6px", native-button: "8px"}
 # Design
 Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
+## Tinnitus Lab · Care beyond the appointment · 2 December 2026
+
+Keep the notebook, navy ink, warm paper and blue appointment sheet from
+the first lab. The opening campaign line brings the working fictional
+example forward. On desktop the patient selections sit beside the
+clinician preview. On narrow screens the preview follows its source.
+The figures use the same palette and distinguish real screenshots from
+proposed flows. The Share link card uses a straight split between the
+message and image. Eight studies included image-first, paper and
+full-bleed directions. Clef changed preference with presentation order.
+The split preserves title and image legibility at small sizes.
+[Artwork, source and review](docs/tinnitus-lab/README.md).
+
 ## Tinnitus Lab · 1 December 2026
 
 A first-party public research surface in the Composer shell. Navy ink and

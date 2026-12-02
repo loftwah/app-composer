@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 486" width="960" height="486" role="img" aria-labelledby="title desc">
+<title id="title">Where the service could run</title><desc id="desc">Three options and the boundary for clinical workloads.</desc>
+<g font-family="system-ui,-apple-system,sans-serif">
+<rect x="0" y="0" width="960" height="486" rx="0" fill="#fbf3e4"/>
+<rect x="0" y="0" width="960" height="108" rx="0" fill="#19243a"/>
+<text x="44" y="67" fill="#fbf3e4" font-size="37" font-weight="650">Where the service could run</text>
+<text x="350" y="147" fill="#4c5e77" font-size="23" font-weight="650">Public education</text>
+<text x="656" y="147" fill="#4c5e77" font-size="23" font-weight="650">Clinical workflow</text>
+<line x1="632" y1="160" x2="632" y2="421" stroke="#4c5e77" stroke-width="2" stroke-dasharray="7 6"/>
+<line x1="42" y1="166" x2="918" y2="166" stroke="#aebdd1" stroke-width="2"/>
+<text x="44" y="212" fill="#202e47" font-size="23" font-weight="650">A  Cloudflare-first</text>
+<rect x="342" y="184" width="274" height="45" rx="5" fill="#dee7f6"/>
+<text x="352" y="213" fill="#202e47" font-size="19" font-weight="450">Workers and public fixtures</text>
+<rect x="648" y="184" width="270" height="45" rx="5" fill="#f4cfb7"/>
+<text x="659" y="213" fill="#202e47" font-size="19" font-weight="450">Approved workloads only</text>
+<line x1="42" y1="250" x2="918" y2="250" stroke="#aebdd1" stroke-width="2"/>
+<text x="44" y="296" fill="#202e47" font-size="23" font-weight="650">B  Hybrid</text>
+<rect x="342" y="268" width="274" height="45" rx="5" fill="#dee7f6"/>
+<text x="352" y="297" fill="#202e47" font-size="19" font-weight="450">Cloudflare public origin</text>
+<rect x="648" y="268" width="270" height="45" rx="5" fill="#f4cfb7"/>
+<text x="659" y="297" fill="#202e47" font-size="19" font-weight="450">Separate Australian origin</text>
+<line x1="42" y1="334" x2="918" y2="334" stroke="#aebdd1" stroke-width="2"/>
+<text x="44" y="380" fill="#202e47" font-size="23" font-weight="650">C  Clinical infrastructure</text>
+<rect x="342" y="352" width="274" height="45" rx="5" fill="#dee7f6"/>
+<text x="352" y="381" fill="#202e47" font-size="19" font-weight="450">Buyer-approved environment</text>
+<rect x="648" y="352" width="270" height="45" rx="5" fill="#f4cfb7"/>
+<text x="659" y="381" fill="#202e47" font-size="19" font-weight="450">Buyer-approved environment</text>
+<rect x="0" y="435" width="960" height="51" rx="0" fill="#19243a"/>
+<text x="44" y="468" fill="#fbf3e4" font-size="21" font-weight="650">Composer contributes source, fixtures, tests and release evidence to each option.</text></g>
+</svg>

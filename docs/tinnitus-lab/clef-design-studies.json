@@ -1,0 +1,240 @@
+{
+  "model": "@cf/cloudflare/clef-flash",
+  "evaluated": "2026-12-02T05:04:52.673Z",
+  "results": [
+    {
+      "state": {
+        "task": "Editorial layout comparison. Each image is a different view with eight named low-fidelity wireframes. Compare the visual hierarchy and placement of the visible content. Select the exact printed concept name via its option ID. Avoid inferring user outcomes, medical safety, readability on physical devices, or owner preference.",
+        "imagesInOrder": [
+          "landing",
+          "intake",
+          "education"
+        ]
+      },
+      "questions": {
+        "landing": {
+          "type": "choice",
+          "instructions": "Which layout gives a first-time visitor the best chance to spot the fictional task and its next action while understanding the subject?",
+          "criteria": {
+            "comparison_desk": "Comparison desk",
+            "editorial_lead": "Editorial lead",
+            "one_action": "One action",
+            "persistent_context": "Persistent context",
+            "side_by_side_note": "Side-by-side note",
+            "single_reading_column": "Single reading column",
+            "three_stage_journey": "Three-stage journey",
+            "visual_evidence_lead": "Visual evidence lead"
+          }
+        },
+        "intake": {
+          "type": "choice",
+          "instructions": "Which layout best keeps a fictional note preview, changing inputs and the next action in view, with a plausible linear mobile order?",
+          "criteria": {
+            "comparison_desk": "Comparison desk",
+            "editorial_lead": "Editorial lead",
+            "one_action": "One action",
+            "persistent_context": "Persistent context",
+            "side_by_side_note": "Side-by-side note",
+            "single_reading_column": "Single reading column",
+            "three_stage_journey": "Three-stage journey",
+            "visual_evidence_lead": "Visual evidence lead"
+          }
+        },
+        "education": {
+          "type": "choice",
+          "instructions": "Which layout best puts a plain-language question and a source beside the answer in a plausible linear phone reading order?",
+          "criteria": {
+            "comparison_desk": "Comparison desk",
+            "editorial_lead": "Editorial lead",
+            "one_action": "One action",
+            "persistent_context": "Persistent context",
+            "side_by_side_note": "Side-by-side note",
+            "single_reading_column": "Single reading column",
+            "three_stage_journey": "Three-stage journey",
+            "visual_evidence_lead": "Visual evidence lead"
+          }
+        }
+      },
+      "imageHashes": [
+        "b58300d85f5c98be7f7dfc3ee7f47745c69758d44718e7651b2f341300222885",
+        "73274f8a61c58900469a5b0914d01a4d3806e18225347165d2452b6bf9b75d82",
+        "2ceaec5eea252cb3389ff485ebacdcfd5f78663d7beb35a9d7f37015c5144f66"
+      ],
+      "answers": {
+        "landing": {
+          "type": "choice",
+          "choice": "editorial_lead",
+          "probabilities": {
+            "comparison_desk": 0.0517,
+            "editorial_lead": 0.2749,
+            "one_action": 0.1557,
+            "persistent_context": 0.0517,
+            "side_by_side_note": 0.0616,
+            "single_reading_column": 0.2098,
+            "three_stage_journey": 0.1114,
+            "visual_evidence_lead": 0.0832
+          },
+          "confidence": 0.054
+        },
+        "intake": {
+          "type": "choice",
+          "choice": "persistent_context",
+          "probabilities": {
+            "comparison_desk": 0.0263,
+            "editorial_lead": 0.0647,
+            "one_action": 0.0401,
+            "persistent_context": 0.3035,
+            "side_by_side_note": 0.2862,
+            "single_reading_column": 0.1602,
+            "three_stage_journey": 0.1021,
+            "visual_evidence_lead": 0.0169
+          },
+          "confidence": 0.105
+        },
+        "education": {
+          "type": "choice",
+          "choice": "side_by_side_note",
+          "probabilities": {
+            "comparison_desk": 0.0374,
+            "editorial_lead": 0.1047,
+            "one_action": 0.0149,
+            "persistent_context": 0.061,
+            "side_by_side_note": 0.4068,
+            "single_reading_column": 0.2914,
+            "three_stage_journey": 0.0494,
+            "visual_evidence_lead": 0.0344
+          },
+          "confidence": 0.1661
+        }
+      }
+    },
+    {
+      "state": {
+        "task": "Editorial layout comparison. Each image is a different view with eight named low-fidelity wireframes. Compare the visual hierarchy and placement of the visible content. Select the exact printed concept name via its option ID. Avoid inferring user outcomes, medical safety, readability on physical devices, or owner preference.",
+        "imagesInOrder": [
+          "education",
+          "intake",
+          "landing"
+        ]
+      },
+      "questions": {
+        "landing": {
+          "type": "choice",
+          "instructions": "Which layout gives a first-time visitor the best chance to spot the fictional task and its next action while understanding the subject?",
+          "criteria": {
+            "comparison_desk": "Comparison desk",
+            "editorial_lead": "Editorial lead",
+            "one_action": "One action",
+            "persistent_context": "Persistent context",
+            "side_by_side_note": "Side-by-side note",
+            "single_reading_column": "Single reading column",
+            "three_stage_journey": "Three-stage journey",
+            "visual_evidence_lead": "Visual evidence lead"
+          }
+        },
+        "intake": {
+          "type": "choice",
+          "instructions": "Which layout best keeps a fictional note preview, changing inputs and the next action in view, with a plausible linear mobile order?",
+          "criteria": {
+            "comparison_desk": "Comparison desk",
+            "editorial_lead": "Editorial lead",
+            "one_action": "One action",
+            "persistent_context": "Persistent context",
+            "side_by_side_note": "Side-by-side note",
+            "single_reading_column": "Single reading column",
+            "three_stage_journey": "Three-stage journey",
+            "visual_evidence_lead": "Visual evidence lead"
+          }
+        },
+        "education": {
+          "type": "choice",
+          "instructions": "Which layout best puts a plain-language question and a source beside the answer in a plausible linear phone reading order?",
+          "criteria": {
+            "comparison_desk": "Comparison desk",
+            "editorial_lead": "Editorial lead",
+            "one_action": "One action",
+            "persistent_context": "Persistent context",
+            "side_by_side_note": "Side-by-side note",
+            "single_reading_column": "Single reading column",
+            "three_stage_journey": "Three-stage journey",
+            "visual_evidence_lead": "Visual evidence lead"
+          }
+        }
+      },
+      "imageHashes": [
+        "33830263b4ee45d09649b6558f8c6d4790eb7732e44d47141ca333560acb6aa5",
+        "b2bc598a5475972719095925803c30a2ac18edd5e7c9104756029f15976708b1",
+        "60fe0781ff2c0a745e931bdefbef348758036e67c8b775028266e1ffb1a7b3b7"
+      ],
+      "answers": {
+        "landing": {
+          "type": "choice",
+          "choice": "one_action",
+          "probabilities": {
+            "comparison_desk": 0.0539,
+            "editorial_lead": 0.2306,
+            "one_action": 0.2745,
+            "persistent_context": 0.0429,
+            "side_by_side_note": 0.0317,
+            "single_reading_column": 0.1165,
+            "three_stage_journey": 0.1564,
+            "visual_evidence_lead": 0.0935
+          },
+          "confidence": 0.0641
+        },
+        "intake": {
+          "type": "choice",
+          "choice": "persistent_context",
+          "probabilities": {
+            "comparison_desk": 0.0252,
+            "editorial_lead": 0.0696,
+            "one_action": 0.0768,
+            "persistent_context": 0.505,
+            "side_by_side_note": 0.0635,
+            "single_reading_column": 0.1637,
+            "three_stage_journey": 0.0681,
+            "visual_evidence_lead": 0.0281
+          },
+          "confidence": 0.2031
+        },
+        "education": {
+          "type": "choice",
+          "choice": "single_reading_column",
+          "probabilities": {
+            "comparison_desk": 0.0087,
+            "editorial_lead": 0.0188,
+            "one_action": 0.0145,
+            "persistent_context": 0.0221,
+            "side_by_side_note": 0.1354,
+            "single_reading_column": 0.7526,
+            "three_stage_journey": 0.0345,
+            "visual_evidence_lead": 0.0134
+          },
+          "confidence": 0.5282
+        }
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "inputHash": "be5054597a9dfd69ea138cbb7d4b0dd81113201bb9d9d9513adaf683af083121",
+      "questions": 3,
+      "usage": {
+        "input_tokens": 3051,
+        "output_tokens": 0
+      }
+    },
+    {
+      "inputHash": "619ffc57b7f711c765226386b3f3c4a1834da95b7b91d249f0e6645c2860556d",
+      "questions": 3,
+      "usage": {
+        "input_tokens": 3051,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 6102,
+    "requests": 2
+  }
+}

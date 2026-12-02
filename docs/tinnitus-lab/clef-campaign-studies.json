@@ -1,0 +1,228 @@
+{
+  "model": "@cf/cloudflare/clef-flash",
+  "evaluated": "2026-12-02T05:07:47.627Z",
+  "results": [
+    {
+      "state": {
+        "task": "Compare eight editorial still concepts for Tinnitus Lab, an independent hypothetical App Composer case study. Each image is a grid of four concepts. A–H labels above each concept distinguish the options and are not part of the artworks. Refer to the visible content and choose exactly one named option per question. Do not infer an endorsement or any clinical result."
+      },
+      "questions": {
+        "cover": {
+          "type": "choice",
+          "instructions": "Which art will make the strongest editorial cover for the case study? Prefer an immediate distinction between the headline and supporting text, a strong visual idea linked to the everyday patient journey, and honest restrained tone.",
+          "criteria": {
+            "a": "A: caption-band",
+            "b": "B: contact-sheet",
+            "c": "C: deep-blue",
+            "d": "D: full-bleed",
+            "e": "E: image-lead",
+            "f": "F: paper",
+            "g": "G: quiet-crop",
+            "h": "H: split"
+          }
+        },
+        "sharing": {
+          "type": "choice",
+          "instructions": "Which art would be most effective as a small social or Open Graph preview? Prefer clear subject, readable headline and meaningful visual at small sizes.",
+          "criteria": {
+            "a": "A: caption-band",
+            "b": "B: contact-sheet",
+            "c": "C: deep-blue",
+            "d": "D: full-bleed",
+            "e": "E: image-lead",
+            "f": "F: paper",
+            "g": "G: quiet-crop",
+            "h": "H: split"
+          }
+        },
+        "clarity": {
+          "type": "choice",
+          "instructions": "Which art best reads as an independent App Composer exploration while keeping the care-between-appointments message apparent?",
+          "criteria": {
+            "a": "A: caption-band",
+            "b": "B: contact-sheet",
+            "c": "C: deep-blue",
+            "d": "D: full-bleed",
+            "e": "E: image-lead",
+            "f": "F: paper",
+            "g": "G: quiet-crop",
+            "h": "H: split"
+          }
+        }
+      },
+      "imageHashes": [
+        "4f86e384e3ecfb120300049949a20729f41e594e19471f5a7afd9377cacaea75",
+        "801d053ee9fde68ad69a0a46d47066e738b366edc9282c0cd75224a476133544"
+      ],
+      "answers": {
+        "cover": {
+          "type": "choice",
+          "choice": "e",
+          "probabilities": {
+            "a": 0.1158,
+            "b": 0.1558,
+            "c": 0.0724,
+            "d": 0.1223,
+            "e": 0.284,
+            "f": 0.0636,
+            "g": 0.0683,
+            "h": 0.1178
+          },
+          "confidence": 0.0413
+        },
+        "sharing": {
+          "type": "choice",
+          "choice": "e",
+          "probabilities": {
+            "a": 0.2272,
+            "b": 0.113,
+            "c": 0.0818,
+            "d": 0.0947,
+            "e": 0.2605,
+            "f": 0.0426,
+            "g": 0.0747,
+            "h": 0.1055
+          },
+          "confidence": 0.0474
+        },
+        "clarity": {
+          "type": "choice",
+          "choice": "e",
+          "probabilities": {
+            "a": 0.1156,
+            "b": 0.1437,
+            "c": 0.1006,
+            "d": 0.1186,
+            "e": 0.1952,
+            "f": 0.0581,
+            "g": 0.1056,
+            "h": 0.1626
+          },
+          "confidence": 0.014
+        }
+      }
+    },
+    {
+      "state": {
+        "task": "Compare eight editorial still concepts for Tinnitus Lab, an independent hypothetical App Composer case study. Each image is a grid of four concepts. A–H labels above each concept distinguish the options and are not part of the artworks. Refer to the visible content and choose exactly one named option per question. Do not infer an endorsement or any clinical result."
+      },
+      "questions": {
+        "cover": {
+          "type": "choice",
+          "instructions": "Which art will make the strongest editorial cover for the case study? Prefer an immediate distinction between the headline and supporting text, a strong visual idea linked to the everyday patient journey, and honest restrained tone.",
+          "criteria": {
+            "a": "A: caption-band",
+            "b": "B: contact-sheet",
+            "c": "C: deep-blue",
+            "d": "D: full-bleed",
+            "e": "E: image-lead",
+            "f": "F: paper",
+            "g": "G: quiet-crop",
+            "h": "H: split"
+          }
+        },
+        "sharing": {
+          "type": "choice",
+          "instructions": "Which art would be most effective as a small social or Open Graph preview? Prefer clear subject, readable headline and meaningful visual at small sizes.",
+          "criteria": {
+            "a": "A: caption-band",
+            "b": "B: contact-sheet",
+            "c": "C: deep-blue",
+            "d": "D: full-bleed",
+            "e": "E: image-lead",
+            "f": "F: paper",
+            "g": "G: quiet-crop",
+            "h": "H: split"
+          }
+        },
+        "clarity": {
+          "type": "choice",
+          "instructions": "Which art best reads as an independent App Composer exploration while keeping the care-between-appointments message apparent?",
+          "criteria": {
+            "a": "A: caption-band",
+            "b": "B: contact-sheet",
+            "c": "C: deep-blue",
+            "d": "D: full-bleed",
+            "e": "E: image-lead",
+            "f": "F: paper",
+            "g": "G: quiet-crop",
+            "h": "H: split"
+          }
+        }
+      },
+      "imageHashes": [
+        "bd9cc3e5b8cf40a2dac8d2a404ebc42fdd01593bc06bf61b231c9108384d324a",
+        "a0b53c56198e8cff2da217a19b0b19509dc75b476ef7f022b92c422830841296"
+      ],
+      "answers": {
+        "cover": {
+          "type": "choice",
+          "choice": "h",
+          "probabilities": {
+            "a": 0.0361,
+            "b": 0.0525,
+            "c": 0.0859,
+            "d": 0.1081,
+            "e": 0.1673,
+            "f": 0.0675,
+            "g": 0.0565,
+            "h": 0.4261
+          },
+          "confidence": 0.1319
+        },
+        "sharing": {
+          "type": "choice",
+          "choice": "h",
+          "probabilities": {
+            "a": 0.0439,
+            "b": 0.0855,
+            "c": 0.1088,
+            "d": 0.0985,
+            "e": 0.117,
+            "f": 0.0751,
+            "g": 0.0936,
+            "h": 0.3776
+          },
+          "confidence": 0.0874
+        },
+        "clarity": {
+          "type": "choice",
+          "choice": "h",
+          "probabilities": {
+            "a": 0.0368,
+            "b": 0.0556,
+            "c": 0.0814,
+            "d": 0.0838,
+            "e": 0.1822,
+            "f": 0.0877,
+            "g": 0.0551,
+            "h": 0.4174
+          },
+          "confidence": 0.1271
+        }
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "inputHash": "fbad13847264280f299e7e60987d2e13af661e004f90e3d22835148afed4725c",
+      "questions": 3,
+      "usage": {
+        "input_tokens": 2785,
+        "output_tokens": 0
+      }
+    },
+    {
+      "inputHash": "d255f7b7242544b57dd2fde9d4d39a269bf92648ffc49e39e29f63564ac6b4de",
+      "questions": 3,
+      "usage": {
+        "input_tokens": 2785,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 5570,
+    "requests": 2
+  }
+}
