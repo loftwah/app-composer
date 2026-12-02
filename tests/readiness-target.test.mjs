@@ -59,11 +59,14 @@ test('an acknowledged upload must match the committed build and fully active sco
   writeFileSync(join(f.workspace,'config.json'),JSON.stringify(hello));
   f.git(['add','config.json']);
   f.git(['-c','user.name=Fictional fixture','-c','user.email=fixture@example.test','commit','-m','Reviewed Hello config']);
-  const context={...f.context,source:f.git(['rev-parse','HEAD'])};
+  const uploadedSource=f.git(['rev-parse','HEAD']);
   writeFileSync(join(f.workspace,'config.json'),JSON.stringify({...hello,title:'Local edit'}));
+  f.git(['add','config.json']);
+  f.git(['-c','user.name=Fictional fixture','-c','user.email=fixture@example.test','commit','-m','Change the local Hello title']);
+  const context={...f.context,source:f.git(['rev-parse','HEAD'])};
   const version='78687861-1b3d-4274-a378-350b7501b8c6';
   const reported={id:'deploy-owned-reference',state:'performed',evidence:{
-    repository:context.repo,commit:context.source,account:context.account,
+    repository:context.repo,commit:uploadedSource,account:context.account,
     worker:context.worker,url:context.target.origin,version,
   }};
   const provider='https://api.cloudflare.com/client/v4/accounts/'+context.account+'/workers/';
@@ -77,7 +80,7 @@ test('an acknowledged upload must match the committed build and fully active sco
     assert.equal(options.method??'GET','GET');
     if(url===provider+'subdomain')return response({subdomain:'fixture'});
     if(url===provider+'scripts/'+context.worker+'/subdomain')return response({enabled:true});
-    if(url===build)return Response.json({app:'hello',commit:context.source,title:liveTitle,contract:1,dataVersion:1});
+    if(url===build)return Response.json({app:'hello',commit:uploadedSource,title:liveTitle,contract:1,dataVersion:1});
     if(url===deployments)return response({deployments:[{versions:[{version_id:version,percentage:activePercentage}]}]});
     assert.fail('Unexpected recovery request');
   });

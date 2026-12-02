@@ -334,6 +334,45 @@ test('the upload remains protected if the final HTTPS check fails after the adap
   assert.equal(missingConfirmation.verifiedRelease, undefined);
 });
 
+test('a new local commit can recover an older active upload without claiming the new commit is deployed', async () => {
+  let activeVersion=uploadedRelease().version;
+  let uploads=0;
+  const selected={
+    ...adapter({https:releaseObservation}),
+    deployOwnedReference:async (_input,{recordUpload})=>{
+      uploads++;
+      await recordUpload(uploadedRelease());
+      throw new ReadinessFailure('unavailable');
+    },
+    confirmReportedReference:async upload=>{
+      if(upload.evidence.version!==activeVersion)throw new ReadinessFailure('source');
+    },
+  };
+  const original=await runReadinessSession(createReadinessSession(context()),selected,()=>{},
+    {operation:'deploy-owned-reference'});
+  const changed={...context(),source:'c'.repeat(40)};
+  const check=async (https,previous=original)=>runReadinessSession(createReadinessSession(changed,previous),
+    {...selected,checks:adapter({https}).checks});
+  const recovered=await check(releaseObservation);
+  assert.equal(recovered.state,'verified');
+  assert.equal(recovered.pendingRelease,undefined);
+  assert.equal(recovered.verifiedRelease.evidence.commit,context().source);
+  assert.equal(recovered.releaseVerifiedThisRun,undefined);
+
+  const githubMoved=await check(()=>{throw new ReadinessFailure('source');});
+  assert.equal(githubMoved.state,'failed');
+  assert.equal(githubMoved.pendingRelease,undefined);
+  assert.equal(githubMoved.verifiedRelease.evidence.commit,context().source);
+  assert.equal(githubMoved.releaseVerifiedThisRun,undefined);
+
+  activeVersion='00da331d-eadb-4c07-96ac-d0e6dfa3f311';
+  const wrong=await check(releaseObservation);
+  assert.equal(wrong.state,'failed');
+  assert.equal(wrong.verifiedRelease,undefined);
+  assert.equal(wrong.pendingRelease.evidence.commit,context().source);
+  assert.equal(uploads,1);
+});
+
 test('later checks retain the last verified release for the same app without reusing it as a current check', async () => {
   const original = context();
   const selected = {
