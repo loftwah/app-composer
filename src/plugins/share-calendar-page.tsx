@@ -1117,6 +1117,7 @@ function BlueskyPanel({
   identity,
   handle,
   connection,
+  connectionsHref,
   delivery,
   onHandleChange,
   onCheck,
@@ -1139,6 +1140,7 @@ function BlueskyPanel({
   identity: BlueskyIdentityResult | null;
   handle: string;
   connection: BlueskyPublishingConnection;
+  connectionsHref?: string;
   delivery: BlueskyDeliveryRecord | null;
   onHandleChange: (value: string) => void;
   onCheck: () => void;
@@ -1326,11 +1328,18 @@ function BlueskyPanel({
             {connection.state === "configured"
               ? `Configured${
                   connection.handle ? ` for @${connection.handle}` : ""
-                }. The app password is stored encrypted by Composer and its validity is checked only when you send.`
+                }. Composer stores the app password encrypted and checks it when you send.`
               : connection.state === "revoked"
                 ? "This connection was revoked. Copy the approval package and post it yourself."
-                : `${BLUESKY_SEND_UNAVAILABLE_STATEMENT} Configure an encrypted app password in Composer plugin settings to enable sending.`}
+                : BLUESKY_SEND_UNAVAILABLE_STATEMENT}
           </p>
+          {connectionsHref && (
+            <p className="sc-hint">
+              <a className="sc-text-link" href={connectionsHref}>
+                Open Share connections
+              </a>
+            </p>
+          )}
           {connection.state !== "configured" && (
             <button type="button" onClick={onCopyPackage} disabled={busy}>
               Copy approval package
@@ -1579,9 +1588,16 @@ function BlueskyPanel({
                         {delivery.errorMessage}
                       </p>
                       <p className="sc-hint">
-                        Update the encrypted app password in Composer plugin
-                        settings. The deterministic record key prevents a
-                        duplicate, so this exact approval can be retried.
+                        {connectionsHref ? (
+                          <>
+                            <a className="sc-text-link" href={connectionsHref}>
+                              Reconnect Bluesky in Share connections
+                            </a>{" "}
+                            and return to this item to review the approved post.
+                          </>
+                        ) : (
+                          "Ask the workspace owner to reconnect the bound Bluesky account."
+                        )}
                       </p>
                       <label className="sc-bluesky-confirm">
                         <input
@@ -4115,17 +4131,6 @@ function ShareCalendar({ search }: { search: string }) {
                           Open private item link
                         </a>
                       )}
-                      {isOwner && item.channel === "bluesky" && (
-                        <a
-                          className="sc-text-link"
-                          href={shareConnectionsItemHref(
-                            snapshot.workspace.id,
-                            item.id,
-                          )}
-                        >
-                          View connection settings
-                        </a>
-                      )}
                       {exportEvent && (
                         <button type="button" onClick={() => downloadCalendar(exportEvent)}>
                           Download this event (.ics)
@@ -4313,6 +4318,14 @@ function ShareCalendar({ search }: { search: string }) {
                         identity={blueskyIdentity}
                         handle={blueskyHandle}
                         connection={connectionFor(approval)}
+                        connectionsHref={
+                          isOwner
+                            ? shareConnectionsItemHref(
+                                snapshot.workspace.id,
+                                item.id,
+                              )
+                            : undefined
+                        }
                         delivery={delivery}
                         onHandleChange={(value) => {
                           setBlueskyHandle(value);
