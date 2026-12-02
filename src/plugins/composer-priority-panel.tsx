@@ -169,6 +169,36 @@ const evidenceLabels: Record<string, string> = {
   incident: "incident evidence",
 };
 
+const criteria = [
+  ["mission", "Mission fit"],
+  ["value", "Owner and customer value"],
+  ["urgency", "Urgency"],
+  ["dependencies", "Dependency impact"],
+  ["evidence", "Evidence quality"],
+  ["feasibility", "Feasibility"],
+] as const;
+
+function SavedClefScores({ assessment }: { assessment: NonNullable<Candidate["assessment"]> }) {
+  return (
+    <details className="priorities-score-detail">
+      <summary>Clef scores from the original run</summary>
+      <p className="priorities-meta">Criteria use a 0–4 scale.</p>
+      <dl className="priorities-score-list">
+        {criteria.map(([key, label]) => (
+          <div key={key}>
+            <dt>{label}</dt>
+            <dd>{assessment.factors[key]}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>Weighted score {assessment.score} out of 100.</p>
+      <p className="priorities-meta">
+        Evidence-choice confidence margin {assessment.confidence} on a 0–1 scale.
+      </p>
+    </details>
+  );
+}
+
 function CandidateDetail({ item }: { item: Candidate }) {
   const { assessment } = item;
   const evidenceLabel = assessment && evidenceLabels[assessment.evidenceStatus];
@@ -197,6 +227,7 @@ function CandidateDetail({ item }: { item: Candidate }) {
               Clef #{assessment.clefRank} · Baseline #{assessment.baselineRank}
               {" · "}Reordered run #{assessment.reorderedClefRank}
             </p>
+            <SavedClefScores assessment={assessment} />
           </>
         )}
         {item.sourceUpdatedAt && (
@@ -468,6 +499,7 @@ export function ComposerPriorityPanel({
               {data.evaluation.rubricChanged && (
                 <p>Current rubric {data.evaluation.configuredRubricVersion}</p>
               )}
+              <p>{data.evaluation.rubric}</p>
               <p>
                 The two runs{" "}
                 {data.evaluation.comparison.clef[0] ===

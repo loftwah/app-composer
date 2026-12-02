@@ -533,6 +533,8 @@ test("native and scoped priorities identify the exact build that served the owne
   assert.equal(native.owner.directionSavedAt, directionTime);
   assert.deepEqual(scoped.servingBuild, native.servingBuild);
   assert.deepEqual(scoped.recommendationEvidence, native.recommendationEvidence);
+  assert.equal(scoped.evaluation.rubric, native.evaluation.rubric);
+  assert.match(native.evaluation.rubric, /0–4 scale/);
   assert.deepEqual(scoped.servingBuild, {
     revision: fictionalBuild.commit,
     sourceCommittedAt: fictionalBuild.sourceCommittedAt,
