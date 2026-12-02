@@ -30,6 +30,7 @@ export interface ContentModel {
 }
 export declare const modelVersion: 1;
 export declare const maxModelBytes = 65536;
+export declare const maxLongTextLength = 8192;
 export declare const fieldTypes: Readonly<{
     string: "Short text";
     text: "Long text";

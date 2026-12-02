@@ -15,6 +15,10 @@ The frozen clock places the prior receipt and its coverage on 14 April 2030. At 
 
 The packet includes the exact transcribed facts and references. The model gets one arrival per session and no browsing tools. Only the registration and reviewers see both alternatives. [Read the frozen fixture](https://composer.loftwah.com/share/editorial-discretion/fixture.json)
 
+## Model amendment before collection
+
+On 2 December 2026 AEDT, the signed-in OpenCode Go catalogue and its public model list no longer advertised the originally registered Beam Free model. No trial had started. For all twelve slots, the reviewed OpenCode 2.3.2 CLI will use `opencode/hy4-flash-free` through OpenCode Models. The signed-in catalogue lists it, its public API quotes zero input and output prices, and the model terms describe zero retention. Prompts, fixtures, order, time limits, scoring and no-tool permissions are unchanged. Any result applies to this model. [OpenCode model terms](https://opencode.ai/docs/console/models) · [Original preregistration](https://github.com/loftwah/app-composer/pull/1566)
+
 ## First comparison
 
 **A, mandatory.** File one private candidate draft even when the observation adds little. **B, discretionary.** Choose one private candidate draft or abstain. This one policy sentence is the only within-pair prompt change. Neither condition can publish. Drafts are limited to 130 words, reasons to 40. Both return the same JSON fields. An abstention has an empty headline and body.
@@ -30,7 +34,7 @@ The packet includes the exact transcribed facts and references. The model gets o
 
 Each cell gets three fresh archived sessions, twelve sessions total. Ordering is fixed and counterbalanced overall. With three repetitions per arrival, first position cannot balance exactly within each arrival. There is no carryover memory between sessions. The two variants represent separate branches of the same history. An apparent quiet-versus-material difference can also reflect their different subject matter.
 
-Use the reviewed OpenCode 2.3.2 Apple silicon binary and the previously qualified included OpenCode Go Beam Free account. Reconfirm the model’s free entitlement before collecting. There is no paid fallback. Each session has 120 seconds, no model tools, one decision and no retry. Temperature, seed, provider cache and exact model weights are uncontrolled. Record reported tokens, cached reads, output, cost, elapsed time, tool attempts, parse failures, owner interventions, and deliberate downstream effects separately. A reported zero is not an invoice. The provider receives the public fixture and the candidate response is saved privately on the study host. [Existing read-only harness](https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode) · [Fresh-session precedent](https://github.com/loftwah/app-composer/tree/main/labs/fresh-agent/mandates) · [Go model terms](https://opencode.ai/docs/console/go/)
+Use the reviewed OpenCode 2.3.2 Apple silicon binary and the free model above through the existing sign-in. Reconfirm the model’s free entitlement before collecting. There is no paid fallback. Each session has 120 seconds, no model tools, one decision and no retry. Temperature, seed, provider cache and exact model weights are uncontrolled. Record reported tokens, cached reads, output, cost, elapsed time, tool attempts, parse failures, owner interventions, and deliberate downstream effects separately. A reported zero is not an invoice. The provider receives the public fixture and the candidate response is saved privately on the study host. [Existing read-only harness](https://github.com/loftwah/app-composer/tree/main/benchmarks/code-mode) · [Fresh-session precedent](https://github.com/loftwah/app-composer/tree/main/labs/fresh-agent/mandates) · [OpenCode model terms](https://opencode.ai/docs/console/models)
 
 ## Blinded usefulness review
 

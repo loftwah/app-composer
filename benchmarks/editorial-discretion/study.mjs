@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 export const fixtureText = readFileSync(new URL('fixture.json', import.meta.url), 'utf8');
 export const fixture = JSON.parse(fixtureText);
 export const sha = value => createHash('sha256').update(value).digest('hex');
-export const model = 'opencode-go/beam-free';
+export const model = 'opencode/hy4-flash-free';
 export const cliHash = '5d916f092cd9f479ad9a07b8861131385473e5e6eeba16339a5422802264176a';
 export const timeoutMs = 120_000;
 
