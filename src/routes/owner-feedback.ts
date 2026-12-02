@@ -6,12 +6,12 @@ import build from "../lib/build.json";
 import { deliveryFeedback } from "../../lib/delivery/owner-email.mjs";
 import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper-v1.json";
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
-import { adminDecisions } from "../lib/portfolio-decision-contract.ts";
-import { getDecision } from "../lib/portfolio-decisions.ts";
+import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
+import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
-  feedbackKey, feedbackMutation, feedbackTarget, researchFinding,
+  feedbackKey, feedbackMutation, feedbackTarget, researchDecisionLink, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
 import { FeedbackError, decisionAgentOutcomes, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
@@ -124,17 +124,22 @@ const route: APIRoute = async ({ locals, request, url }) => {
       const thread = await saveResearchFinding(db, owner.id, value, {
         build: build.commit, environment: runtime.RESOURCE_ENVIRONMENT ?? "local",
       }, async (link) => {
-        const destination = URL.parse(link, url.origin);
-        const id = destination?.searchParams.get("id");
-        if (destination?.origin !== url.origin || destination.pathname !== adminDecisions ||
-          destination.username || destination.password || !id || !/^[a-z][a-z0-9-]{1,63}$/.test(id))
+        const target = researchDecisionLink(link, url.origin);
+        if (!target)
           throw new FeedbackError("Use a link to a Decision in this Composer workspace.", 400);
+        const { id, responseRevision } = target;
         const detail = await getDecision(db, owner.id, id).catch((error: unknown) => {
           if (error instanceof Error && "code" in error && error.code === "NOT_FOUND")
             throw new FeedbackError("That Decision is unavailable in this workspace.", 404);
           throw error;
         });
-        return { id, revision: detail.briefRevision };
+        if (responseRevision === null) return { id, revision: detail.briefRevision };
+        const response = await findSavedDecisionResponse(detail, responseRevision, async (before) =>
+          (await decisionHistory(db, owner.id, id, before)).revisions,
+        );
+        if (!response)
+          throw new FeedbackError("That saved response is unavailable in this Composer workspace.", 404);
+        return { id, revision: detail.briefRevision, responseRevision };
       });
       return json({ thread });
     }

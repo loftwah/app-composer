@@ -3,7 +3,7 @@ import {
   agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, isAgentOutcomeKind, ownerActions,
   type AgentOutcome, type FeedbackTarget, type FeedbackThread,
 } from "../lib/owner-feedback-contract";
-import { adminDecisions } from "../lib/portfolio-decision-contract";
+import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
 
 async function call<T>(payload?: object, query = new URLSearchParams(), signal?: AbortSignal) {
@@ -240,7 +240,7 @@ function ResearchFindingForm() {
       <label>Title <input name="title" required maxLength={160} /></label>
       <label>GitHub issue link <input name="issue" type="url" required maxLength={300} /></label>
       <label>Report or evaluation link <input name="report" type="url" required maxLength={2048} /></label>
-      <label>Decision link (optional) <input name="decision" type="url" maxLength={2048} /></label>
+      <label>Decision or saved response link (optional) <input name="decision" type="url" maxLength={2048} /></label>
       <label>Finding and next step <textarea name="note" rows={3} required maxLength={4000} /></label>
       <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save finding"}</button>
       {error && <p role="alert">{error}</p>}
@@ -284,8 +284,12 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
     {target.type === "research" ? <ul className="owner-research-links">
       <li><a href={context.url}>Owning GitHub issue</a></li>
       <li><a href={target.report}>Research evidence</a></li>
-      {target.decision && <li><a href={adminDecisions + "?id=" + target.decision.id}>Open Decision</a>
-        {" · "}<code>{target.decision.revision.slice(0, 12)}</code></li>}
+      {target.decision && <li>
+        {target.decision.responseRevision === undefined
+          ? <a href={adminDecisions + "?id=" + target.decision.id}>Open current Decision</a>
+          : <a href={decisionResponseUrl(target.decision.id, target.decision.responseRevision)}>Open saved response {target.decision.responseRevision}</a>}
+        {" · "}Brief at filing <code>{target.decision.revision.slice(0, 12)}</code>
+      </li>}
     </ul> : <>
       <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? "Satisfied" :
         next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") : "Agent to follow up"}</strong></p>
