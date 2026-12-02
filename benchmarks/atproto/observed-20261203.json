@@ -1,0 +1,36 @@
+{
+  "startedAt": "2026-12-02T15:06:47.242Z",
+  "node": "v26.14.0",
+  "post": {
+    "handle": "loftwah.com",
+    "did": "did:plc:axc7n2yjep6ggdz7fuztluc4",
+    "pds": "https://ganoderma.us-west.host.bsky.network",
+    "uri": "at://did:plc:axc7n2yjep6ggdz7fuztluc4/app.bsky.feed.post/2sk6zrigkmikq",
+    "cid": "bafyreig4ynul44zklgklw7rgxkag7dhpspob7223ubeaxmqh7ef2hnno3y",
+    "elapsedMs": 1913
+  },
+  "stream": {
+    "endpoint": "wss://jetstream.us-west.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents",
+    "collection": "site.standard.document",
+    "initial": {
+      "opened": true,
+      "frames": 3,
+      "payloadBytes": 17672,
+      "firstSequence": 28917331077,
+      "lastSequence": 28917334387,
+      "resumedAt": null,
+      "reason": "frame_count_limit",
+      "elapsedMs": 8990
+    },
+    "reconnect": {
+      "opened": true,
+      "frames": 3,
+      "payloadBytes": 5070,
+      "firstSequence": 28917334387,
+      "lastSequence": 28917334540,
+      "resumedAt": 28917334387,
+      "reason": "frame_count_limit",
+      "elapsedMs": 1269
+    }
+  }
+}

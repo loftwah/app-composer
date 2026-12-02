@@ -17,6 +17,7 @@ test('product questions return canonical Markdown sources for the requested host
     [composer, 'verify a generated JPEG checksum', '/articles/workers-ai-to-original'],
     [composer, 'fungi ecosystem', '/ecosystem'],
     [composer, 'Shed Shiitake Computer', '/ecosystem'],
+    [composer, 'Jetstream cursor reconnect', '/benchmarks#atproto-public-read'],
     [composer, 'rehearse a failed website build', '/benchmarks#astro-starter-rehearsal'],
     [composer, 'emdash native editing draft revision', '/benchmarks#emdash-starter-rehearsal'],
     [composer, 'browser local PDF forms', '/paperwork'],

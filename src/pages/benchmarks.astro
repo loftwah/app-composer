@@ -9,6 +9,7 @@ import cloudflareCampaign from '../../benchmarks/cloudflare-composition/cases/sc
 import cloudflareProfiles from '../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
 import starterRehearsal from '../../public/benchmarks/astro-starter/result.json';
 import emdashRehearsal from '../../public/benchmarks/emdash-starter/result.json';
+import publicAtRead from '../../benchmarks/atproto/observed-20261203.json';
 import { ArrowRight, CheckCircle2, CircleSlash, XCircle } from '@lucide/astro';
 const seconds = (ms: number) => (ms / 1000).toFixed(1) + ' s';
 const source = typeof results.source === 'string' ? results.source : 'unknown';
@@ -17,6 +18,8 @@ const totals = results.totals ?? {pass: 0, fail: 0, blocked: 0};
 const suites = results.suites ?? [];
 const checks = suites.flatMap(suite => suite.checks ?? []);
 const icon: Record<string, typeof CheckCircle2> = {pass: CheckCircle2, fail: XCircle, blocked: CircleSlash};
+const jetstream = publicAtRead.stream;
+const atEvidence = 'https://github.com/loftwah/app-composer/tree/main/benchmarks/atproto';
 ---
 <Base title="Benchmarks Studio" description="The reproducible checks behind the App Composer sandbox: what passed, what failed, and what was blocked on the machine that ran them.">
  <div class="bench-heading">
@@ -160,6 +163,24 @@ const icon: Record<string, typeof CheckCircle2> = {pass: CheckCircle2, fail: XCi
   <p>They cover the first-time creator, phone-only agent releases, parallel Artifacts/Git workspaces, an original music video, real gameplay and listening, multi-tenant IAM and costs, full-app recovery, independent Composer self-rebuild, and public-safe portfolio proof. Each profile has a positive control, designed failures, measurable outcomes and specified source evidence.</p>
   <pre>node benchmarks/runner.mjs --suites benchmarks/cloudflare-composition --suite CF-COMPOSE-01</pre>
   <p class="small">This command runs only the provider-free local foundation. Complete journey and profile runs require separately authorised browser/provider/human evidence and are not made green by a CLI exit. <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/cloudflare-composition/README.md">Read the full protocol and test scenarios</a> · <a href="https://github.com/loftwah/app-composer/issues/601">Evaluation owner #601</a>.</p>
+ </section>
+
+ <section class="bench-section" id="atproto-public-read" aria-labelledby="atproto-public-title">
+  <h2 id="atproto-public-title">Read and reconnect on AT Protocol</h2>
+  <p>In the 3 December 2026 public run, the handle and DID agreed. The announced personal data server returned the same AT URI and CID as the saved Bluesky experiment receipt. The complete record check took <strong>{seconds(publicAtRead.post.elapsedMs)}</strong>.</p>
+  <ul class="bench-cf-grid" aria-label="Observed Jetstream connections">
+   <li><h3>First live connection</h3><p>{jetstream.initial.frames} <code>{jetstream.collection}</code> commits in {seconds(jetstream.initial.elapsedMs)}. The client stopped at its three-frame limit.</p></li>
+   <li><h3>Cursor reconnect</h3><p>{jetstream.reconnect.frames} commits in {seconds(jetstream.reconnect.elapsedMs)}. The first frame repeated the requested sequence <code>{jetstream.reconnect.resumedAt}</code>.</p></li>
+  </ul>
+  <p>A consumer needs to deduplicate that boundary when it resumes. The public probe retained counts and sequence numbers. Signed repository verification, long-running Worker behavior and publishing remain separate tests.</p>
+  <pre>node benchmarks/atproto/public-read.mjs</pre>
+  <p class="small"><a href={atEvidence}>Read the exact run and source</a> · <a href="https://bsky.network/docs/jetstream/#resuming-where-you-left-off">Read the Jetstream cursor contract</a></p>
+  <details>
+   <summary>Validate the local Standard.site article mapping</summary>
+   <p>The offline fixture maps the published Workers AI article to a Standard.site publication and document. It checks the canonical URL, title, date and cover bytes. The publisher and record addresses are synthetic. Live publication and independent discovery remain open.</p>
+   <pre>node benchmarks/atproto/validate-standard-site-article.mjs</pre>
+   <p class="small"><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/atproto/standard-site-article.md">Read the fixture and publication requirements</a></p>
+  </details>
  </section>
 
  <section class="bench-section" aria-labelledby="limits-title">
