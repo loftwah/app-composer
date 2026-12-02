@@ -51,7 +51,7 @@ Someone with sudden hearing loss should go to their local emergency department. 
 
 ## What the audiologist gets
 
-The patient sees exactly what goes into the handoff. An audiologist could begin with the question, review the patient’s wording and consult the original clinical report in the clinical system. Reception could use a separately authorised appointment preference, such as a request for an interpreter, without seeing the whole note. A psychologist or counsellor would own any structured psychological programme and its follow-up. The workbench sends nothing to a clinic.
+The patient sees exactly what goes into the handoff. An audiologist could begin with the question, review the patient’s wording and consult the original clinical report in the clinical system. Reception could use a separately authorised appointment preference, such as a request for an interpreter, without seeing the whole note. A psychologist or counsellor would own any structured psychological programme and its follow-up. The workbench sends nothing to a clinic. After approving the example, open the audiologist rehearsal to see the same note and test a first question. The [education review rehearsal](/tinnitus-lab/studio) explores how a care team could check a resource, its intended audience and the source together.
 
 <figure class="article-example">
   <figcaption>From a fictional appointment note</figcaption>
