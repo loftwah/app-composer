@@ -468,7 +468,7 @@ function WeeklyReviewChanges({ id }: { id: string }) {
             {" · "}<time dateTime={event.updatedAt}>{inboxReviewDate.format(new Date(event.updatedAt))}</time></p>
         </li>)}
       </ul>
-      {projectRequestChanges.hasMore && <p>More project evidence changes may fall within this period.</p>}
+      {projectRequestChanges.hasMore && <p>This review sampled the 25 most recent project evidence actions.</p>}
     </>}
     <h4>Release evidence from the saved sample</h4>
     <p>Each review samples up to five receipts from a seven-day GitHub lookup.</p>

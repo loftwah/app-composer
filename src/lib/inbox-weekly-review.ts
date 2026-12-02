@@ -36,9 +36,7 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
   });
   const projectRequestChanges = savedChanges && newChanges ? {
     items: newChanges,
-    hasMore: savedChanges.hasMore && (priorChanges
-      ? newChanges.length === savedChanges.items.length
-      : Date.parse(savedChanges.items.at(-1)?.updatedAt ?? "") > from),
+    hasMore: savedChanges.hasMore,
   } : null;
   const lists = (snapshot: InboxReviewSnapshot) => [snapshot.review, snapshot.incidents, snapshot.projectRequests];
   const before = lists(earlier);
