@@ -504,7 +504,8 @@ function WeeklyReviewSchedule() {
     <button type="button" onClick={refresh}>Reload schedule</button></p>;
   if (schedule === undefined) return <p role="status">Reading the weekly schedule…</p>;
   if (!schedule) return <p>Weekly preparation is available in production.</p>;
-  const { enabled, revision, dueAt, retryAt, lastState, lastAttemptAt, lastReviewId, lastPreparedAt, attempts } = schedule;
+  const { revision, dueAt, retryAt, lastState, lastAttemptAt, lastReviewId, lastPreparedAt, attempts } = schedule;
+  const enabled = schedule.enabled === 1;
   const overdue = dueAt && Date.parse(dueAt) <= Date.now();
   async function change(retry = false) {
     const value = await write(retry
