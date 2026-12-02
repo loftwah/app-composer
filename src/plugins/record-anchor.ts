@@ -5,6 +5,7 @@ export function focusStoredRecord(
     | "platform-request-"
     | "workflow-run-"
     | "notification-"
+    | "ri-resource-"
     | "delivery-run-",
 ): boolean {
   let id: string;

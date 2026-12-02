@@ -73,9 +73,12 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.composer-resources :is(button, a, summary, table):focus-visible {
+.composer-resources :is(button, a, summary, table, h2[id^="ri-resource-"]):focus-visible {
   outline: 2px solid var(--ri-accent);
   outline-offset: 3px;
+}
+.composer-resources h2[id^="ri-resource-"] {
+  scroll-margin-block-start: 5rem;
 }
 .composer-resources a {
   color: inherit;
