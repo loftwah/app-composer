@@ -167,6 +167,7 @@ export async function readComposerPriorities(
     const id = `issue-${number}`;
     const live = github.issues.find((issue) => issue.number === number);
     const assessment = comparison.assessments.find((entry) => entry.id === id);
+    const labels = live?.labels ?? [];
     return {
       id,
       title,
@@ -177,11 +178,10 @@ export async function readComposerPriorities(
       sourceUrl: `${repository}/issues/${number}`,
       sourceUpdatedAt: live?.updatedAt ?? null,
       sourceRevision: live?.revision ?? null,
-      labels: live?.labels ?? [],
-      blocked:
-        live?.labels.some((label) =>
-          /^(?:status:\s*)?blocked$/i.test(label.trim()),
-        ) ?? false,
+      labels,
+      blocked: labels.some((label) =>
+        /^(?:status:\s*)?blocked$/i.test(label.trim()),
+      ),
       assessment: assessment ?? null,
       current:
         recent &&
