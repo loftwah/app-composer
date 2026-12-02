@@ -3,49 +3,51 @@
   "contract": 1,
   "mode": "remote",
   "reviewed": "2026-11-13",
-  "checkedAt": "2026-12-02T09:49:05.392Z",
+  "checkedAt": "2026-12-02T09:50:29.260Z",
   "registry": "https://registry.npmjs.org",
   "runtime": [
     {
       "name": "node",
       "declared": ">=22.23.5 <23 || >=24.22.3 <25 || >=26.13.1 <27",
-      "default": "26.13.1",
-      "installed": "26.13.1",
+      "default": "26.14.0",
+      "installed": "26.14.0",
       "observed": true,
       "supported": ">=22.23.5 <23 || >=24.22.3 <25 || >=26.13.1 <27",
       "tested": [
         "22.23.5",
         "24.22.3",
-        "26.13.1"
+        "26.13.1",
+        "26.14.0"
       ],
       "status": "ok",
       "remote": {
         "state": "available",
         "latest": "26.14.0",
-        "checkedAt": "2026-12-02T09:49:07.801Z",
+        "checkedAt": "2026-12-02T09:50:30.621Z",
         "security": false,
-        "classification": "feature-opportunity",
-        "reason": "The official target 26.14.0 is a newer minor; review it before changing the default."
+        "classification": "current",
+        "reason": null
       }
     },
     {
       "name": "pnpm",
-      "declared": "12.19.0",
-      "default": "12.19.0",
-      "installed": "12.19.0",
+      "declared": "12.25.1",
+      "default": "12.25.1",
+      "installed": "12.25.1",
       "observed": true,
       "locked": null,
-      "supported": "12.19.0",
+      "supported": "12.25.1",
       "tested": [
-        "12.19.0"
+        "12.19.0",
+        "12.25.1"
       ],
       "status": "ok",
       "remote": {
         "state": "available",
         "latest": "12.25.1",
-        "checkedAt": "2026-12-02T09:49:07.803Z",
-        "classification": "unknown",
-        "reason": "12.19.0 is behind the npm latest tag 12.25.1."
+        "checkedAt": "2026-12-02T09:50:30.622Z",
+        "classification": "current",
+        "reason": null
       }
     }
   ],
@@ -678,7 +680,7 @@
   "upstream": {
     "node": {
       "state": "available",
-      "checkedAt": "2026-12-02T09:49:07.801Z",
+      "checkedAt": "2026-12-02T09:50:30.621Z",
       "source": "https://nodejs.org/dist/index.json",
       "latest": {
         "version": "26.14.0",
@@ -715,11 +717,11 @@
     },
     "pnpm": {
       "state": "available",
-      "checkedAt": "2026-12-02T09:49:07.803Z",
+      "checkedAt": "2026-12-02T09:50:30.622Z",
       "latest": "12.25.1",
       "next": "12.26.0",
-      "selected": "12.19.0",
-      "relationship": "behind-latest-tag"
+      "selected": "12.25.1",
+      "relationship": "latest-tag"
     }
   },
   "advisoryLookup": {
