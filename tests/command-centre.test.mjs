@@ -1473,7 +1473,7 @@ test("the live receipt finds a newer verification on a later comment page in bot
     const page = url.searchParams.get("page");
     if (page === "8") return json([verified]);
     if (page === "9") return json([receipt(622, "PRODUCTION_VERIFIED", headSha("b")),
-      { ...verified, id: 623, author_association: "CONTRIBUTOR" }]);
+      { ...verified, id: 623, author_association: "CONTRIBUTOR" }, receipt(610, "MERGED_TO_MAIN · deployed")]);
     assert.equal(page, null);
     return json([first], { headers: { link: `<https://api.github.com${path}?per_page=10&page=9>; rel="last"` } });
   };

@@ -782,7 +782,7 @@ function releaseReceipts(rows: unknown, limit: number) {
   }).sort((a, b) => b.id - a.id);
 }
 
-function studioDeploymentReceipt(rows: unknown, revision: string, pull: number) {
+function studioDeploymentReceiptId(rows: unknown, revision: string, pull: number) {
   if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return;
   const exact = rows.flatMap((row) => {
     const parsed = releaseComment.safeParse(row);
@@ -794,8 +794,7 @@ function studioDeploymentReceipt(rows: unknown, revision: string, pull: number) 
     if (!declaration?.startsWith(prefix) || !/^`[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}` serves the \[exact live source\]\(https:\/\/media\.loftwah\.com\/healthz\)\./.test(declaration.slice(prefix.length))) return [];
     return [parsed.data.id];
   });
-  const newest = Math.max(...exact);
-  if (newest > 0) return { url: `${studioReceiptIndex}#issuecomment-${newest}`, stage: "deployed" as const, issues: [11] };
+  return Math.max(0, ...exact);
 }
 
 async function readReceiptHistory(
@@ -1167,8 +1166,14 @@ async function readProjectLiveEvidence(
       pull = direct.data;
   }
   const receipt = repository === composerProjectRepository
-    ? comments.flatMap((page) => releaseReceipts(page, releaseCommentLimit) ?? []).find((entry) => entry.revision === revision)
+    ? comments.flatMap((page) => releaseReceipts(page, releaseCommentLimit) ?? [])
+      .filter((entry) => entry.revision === revision).sort((a, b) => b.id - a.id)[0]
     : undefined;
+  // GitHub can move rows between pages during the read. Compare validated
+  // comment IDs across responses instead of treating page number as recency.
+  const studioReceiptId = repository === mediaStudioProjectRepository && pull
+    ? Math.max(0, ...comments.map((page) => studioDeploymentReceiptId(page, revision, pull.number) ?? 0))
+    : 0;
   return {
     ...liveIdentity,
     receipt: receipt ? {
@@ -1176,9 +1181,9 @@ async function readProjectLiveEvidence(
       stage: receipt.stage,
       issues: receipt.issues,
       ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
-    } : repository === mediaStudioProjectRepository && pull
-      ? comments.flatMap((page) => studioDeploymentReceipt(page, revision, pull.number) ?? [])[0]
-      : undefined,
+    } : studioReceiptId ? {
+      url: `${studioReceiptIndex}#issuecomment-${studioReceiptId}`, stage: "deployed", issues: [11],
+    } : undefined,
     branchDifference,
     mergedPullRequest: pull ? {
       number: pull.number,
