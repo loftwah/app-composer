@@ -362,10 +362,13 @@ function WeeklyReviewThreads({ title, list, empty }: {
   </>;
 }
 
-function CurrentWeeklyReview() {
+function CurrentWeeklyReview({ onSave, busy, error }: {
+  onSave: () => void;
+  busy: boolean;
+  error: string;
+}) {
   const [lists, setLists] = useState<InboxReviewThreads>();
   const [history, setHistory] = useState<InboxReleaseHistory | null>();
-  const { write, busy, error } = useFeedbackWrite<SavedInboxReview>("review");
   useEffect(() => {
     const request = new AbortController();
     void call<InboxReviewThreads>(undefined, new URLSearchParams({ kind: "weekly-threads" }), request.signal)
@@ -376,13 +379,9 @@ function CurrentWeeklyReview() {
       .catch(() => { if (!request.signal.aborted) setHistory(null); });
     return () => request.abort();
   }, []);
-  async function save() {
-    const review = await write({ action: "save-weekly-review" });
-    if (review) window.location.assign(inboxReviewHref(review.id));
-  }
   return <>
     <div className="owner-weekly-actions">
-      <button type="button" onClick={() => void save()} disabled={busy}>{busy ? "Preparing review…" : "Prepare and save review"}</button>
+      <button type="button" onClick={onSave} disabled={busy}>{busy ? "Preparing review…" : "Prepare and save review"}</button>
       {error && <p role="alert">{error}</p>}
     </div>
     <WeeklyReviewSources lists={lists} history={history} />
@@ -418,17 +417,22 @@ function WeeklyReviewSources({ lists, history }: {
   </div>;
 }
 
-function SavedWeeklyReview({ id, onAcknowledged }: { id: string; onAcknowledged: () => void }) {
-  const [saved, setSaved] = useState<SavedInboxReview>();
+function SavedWeeklyReview({ id, initial, onAcknowledged }: {
+  id: string;
+  initial?: SavedInboxReview;
+  onAcknowledged: () => void;
+}) {
+  const [saved, setSaved] = useState(initial);
   const [readError, setReadError] = useState("");
   const { write, busy, error } = useFeedbackWrite<SavedInboxReview>("review");
   useEffect(() => {
+    if (initial) return;
     const request = new AbortController();
     void call<{ review: SavedInboxReview }>(undefined, new URLSearchParams({ kind: "weekly-saved", review: id }), request.signal)
       .then(({ review }) => { if (!request.signal.aborted) setSaved(review); })
       .catch((failure: Error) => { if (!request.signal.aborted) setReadError(failure.message); });
     return () => request.abort();
-  }, [id]);
+  }, [id, initial]);
   async function acknowledge() {
     const review = await write({ action: "acknowledge-weekly-review", review: id });
     if (review) {
@@ -441,6 +445,7 @@ function SavedWeeklyReview({ id, onAcknowledged }: { id: string; onAcknowledged:
     {readError ? <p role="alert">{readError}</p> : saved ? <>
       <p>Saved <time dateTime={saved.savedAt}>{inboxReviewTime.format(new Date(saved.savedAt))}</time>
         {" · "}Composer build <code>{saved.build.slice(0, 12)}</code></p>
+      <p><a href={inboxReviewHref(saved.id)}>Permalink to saved review</a></p>
       <div className="owner-weekly-actions">
         {saved.acknowledgedAt
           ? <p role="status">Acknowledged <time dateTime={saved.acknowledgedAt}>{inboxReviewTime.format(new Date(saved.acknowledgedAt))}</time></p>
@@ -485,13 +490,24 @@ function SavedWeeklyReviews({ revision }: { revision: number }) {
 function WeeklyReview({ selection }: { selection: string | null }) {
   const [open, setOpen] = useState(Boolean(selection));
   const [archiveRevision, setArchiveRevision] = useState(0);
+  const [prepared, setPrepared] = useState<SavedInboxReview>();
+  const { write, busy, error } = useFeedbackWrite<SavedInboxReview>("review");
+  const refreshArchive = () => setArchiveRevision((revision) => revision + 1);
+  const reviewId = prepared?.id ?? (selection === "current" ? null : selection);
+  async function prepare() {
+    const review = await write({ action: "save-weekly-review" });
+    if (review) {
+      setPrepared(review);
+      refreshArchive();
+    }
+  }
   return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>Weekly review</summary>
     {open && <>
       <SavedWeeklyReviews revision={archiveRevision} />
-      {selection && selection !== "current"
-        ? <SavedWeeklyReview key={selection} id={selection} onAcknowledged={() => setArchiveRevision((revision) => revision + 1)} />
-        : <CurrentWeeklyReview />}
+      {reviewId
+        ? <SavedWeeklyReview key={reviewId} id={reviewId} initial={prepared} onAcknowledged={refreshArchive} />
+        : <CurrentWeeklyReview onSave={() => void prepare()} busy={busy} error={error} />}
     </>}
   </details>;
 }
