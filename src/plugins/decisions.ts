@@ -4,7 +4,7 @@ import { definePlugin, PluginRouteError } from "emdash";
 import { z } from "zod";
 import build from "../lib/build.json";
 import { readComposerPriorities, readInboxPriority, readPriorityStatus, type ComposerPriorities } from "../lib/composer-priorities.ts";
-import { prioritySourceMaxPage, prioritySourceRepositories, readPortfolioPriorityPage } from "../lib/command-centre.ts";
+import { prioritySourceMaxPage, prioritySourceRepositories, readPortfolioPriorityPage, readProjectEvidence } from "../lib/command-centre.ts";
 import { prioritySourceQueryLimit } from "../lib/priority-source-query.ts";
 import {
   artworkBriefInput,
@@ -56,6 +56,7 @@ const servingBuild = {
 
 export type ComposerPrioritiesResponse = ComposerPriorities & {
   servingBuild: typeof servingBuild;
+  projectEvidence?: Awaited<ReturnType<typeof readProjectEvidence>>;
 };
 
 const priorityRead = z.object({
@@ -89,10 +90,11 @@ export function createPlugin(options: { adminEntry: string }) {
           if (summary) return includeDelivery
             ? readInboxPriority(db, owner)
             : readPriorityStatus(db, owner);
-          return {
-            ...await readComposerPriorities(db, owner, env as unknown as { GITHUB_TOKEN?: unknown }),
-            servingBuild,
-          };
+          const [priorities, projectEvidence] = await Promise.all([
+            readComposerPriorities(db, owner, env as unknown as { GITHUB_TOKEN?: unknown }),
+            includeDelivery ? readProjectEvidence() : undefined,
+          ]);
+          return { ...priorities, servingBuild, ...(projectEvidence && { projectEvidence }) };
         },
       },
       "priority-source": {

@@ -65,7 +65,6 @@ import {
   pullRequestCountFromList,
   utcClock,
   type CommandCentreBlockedSection,
-  type CommandCentreCommitSection,
   type CommandCentrePullRequestItem,
   type CommandCentreRepo,
   type CommandCentreReport,
@@ -179,6 +178,7 @@ export function clearCommandCentreCache() {
   prioritySourceCache.clear();
   priorityIssueCache.clear();
   composerReceiptHistoryCache = undefined;
+  projectEvidenceCache = undefined;
 }
 
 function headerNumber(headers: Headers, name: string): number | null {
@@ -1096,6 +1096,80 @@ async function readOpenPullRequests(input: {
   };
 }
 
+async function readDefaultCommit(
+  read: (path: string) => Promise<GetResult>,
+  branch: string,
+): Promise<{ commit: CommandCentreRepo["commit"]; pullHint?: string }> {
+  const result = await read(`/commits?sha=${encodeURIComponent(branch)}&per_page=1`);
+  const parsed = parseGithub(githubCommitList, result);
+  if (!parsed.ok) return { commit: unknown(parsed.reason) };
+  const [latest] = parsed.data;
+  const message = latest?.commit.message;
+  const pullHint = typeof message === "string"
+    ? message.split("\n", 1)[0]?.match(/ \(#([1-9]\d{0,6})\)\s*$/)?.[1]
+    : undefined;
+  return { commit: { state: "ok", latest: latest ? mapCommit(latest) : null }, pullHint };
+}
+
+async function readProjectLiveEvidence(
+  fetcher: typeof fetch,
+  entry: RepositoryEntry,
+  branch: { name: string; revision: string | null; pullHint?: string } | null,
+  read: (path: string) => Promise<GetResult>,
+  readPublicReceipt: (path: string) => Promise<GetResult>,
+  now: number,
+): Promise<CommandCentreRepo["liveIdentity"]> {
+  const liveIdentity = await readLiveIdentity(fetcher, entry, branch?.revision ?? null, now);
+  if (liveIdentity.state !== "ok" || !branch) return liveIdentity;
+  const repository = entry.repository;
+  const revision = liveIdentity.revision;
+  const since = liveIdentity.sourceCommittedAt ?? (repository === mediaStudioProjectRepository ? liveIdentity.builtAt : null);
+  const defaultRevision = liveIdentity.matchesDefaultBranch === false ? liveIdentity.defaultBranchCommit : null;
+  const [associated, comments, branchDifference] = await Promise.all([
+    read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
+    projectUnderstandingAvailable(repository) && since
+      ? readPublicReceipt(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
+      : null,
+    defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
+  ]);
+  const parsed = parseGithub(githubCommitPullList, associated);
+  const introducedRevision = (pull: z.infer<typeof githubCommitPull>) =>
+    pull.state === "closed" &&
+    pull.merged_at !== null &&
+    pull.merge_commit_sha === revision &&
+    pull.base.ref === branch.name &&
+    pull.base.repo.full_name.toLowerCase() === repository;
+  const matches = parsed.ok ? parsed.data.filter(introducedRevision) : [];
+  let pull = matches.length === 1 ? matches[0] : undefined;
+  // A squash commit's subject can point to the direct PR record while GitHub's
+  // association is empty. The subject is a hint, so repeat every exact check.
+  if (parsed.ok && parsed.data.length === 0 && liveIdentity.matchesDefaultBranch && branch.pullHint) {
+    const direct = parseGithub(githubCommitPull, await read(`/pulls/${branch.pullHint}`));
+    if (direct.ok && String(direct.data.number) === branch.pullHint && introducedRevision(direct.data))
+      pull = direct.data;
+  }
+  const receipt = repository === composerProjectRepository && comments?.ok
+    ? releaseReceipts(comments.data, releaseCommentLimit)?.find((entry) => entry.revision === revision)
+    : undefined;
+  return {
+    ...liveIdentity,
+    receipt: receipt ? {
+      url: receipt.url,
+      stage: receipt.stage,
+      issues: receipt.issues,
+      ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
+    } : repository === mediaStudioProjectRepository && comments?.ok && pull
+      ? studioDeploymentReceipt(comments.data, revision, pull.number)
+      : undefined,
+    branchDifference,
+    mergedPullRequest: pull ? {
+      number: pull.number,
+      title: pull.title,
+      url: `https://github.com/${repository}/pull/${pull.number}`,
+    } : null,
+  };
+}
+
 async function readRepository(
   fetcher: typeof fetch,
   repository: string,
@@ -1281,91 +1355,17 @@ async function readRepository(
     }
   }
 
-  let commit: CommandCentreRepo["commit"];
-  let defaultPullHint: string | undefined;
-  if (!metadata.ok) commit = unknown(metadata.reason);
-  else {
-    const result = await githubGet(
-      fetcher,
-      `/repos/${repository}/commits?sha=${encodeURIComponent(
-        metadata.data.default_branch,
-      )}&per_page=1`,
-      token,
-      rate,
-    );
-    const parsed = parseGithub(githubCommitList, result);
-    const message = parsed.ok ? parsed.data[0]?.commit.message : null;
-    if (typeof message === "string")
-      defaultPullHint = message.split("\n", 1)[0]?.match(/ \(#([1-9]\d{0,6})\)\s*$/)?.[1];
-    commit = parsed.ok
-      ? ({
-          state: "ok",
-          latest: parsed.data[0] ? mapCommit(parsed.data[0]) : null,
-        } satisfies CommandCentreCommitSection)
-      : unknown(parsed.reason);
-  }
-
-  // The live identity read compares the published build against the confirmed
-  // default-branch commit. It is a separate fact from issue and pull-request
-  // state, and it is skipped entirely when the commit is unknown.
-  const entry =
-    commandCentreRepositories.find(
-      (candidate) => candidate.repository === repository,
-    ) ?? commandCentreRepositories[0];
-  let liveIdentity = await readLiveIdentity(
-    fetcher,
-    entry,
-    commit.state === "ok" ? (commit.latest?.sha ?? null) : null,
-    now,
-  );
-  if (liveIdentity.state === "ok" && metadata.ok) {
-    const revision = liveIdentity.revision;
-    const since = liveIdentity.sourceCommittedAt ?? (repository === mediaStudioProjectRepository ? liveIdentity.builtAt : null);
-    const defaultRevision = liveIdentity.matchesDefaultBranch === false ? liveIdentity.defaultBranchCommit : null;
-    const [associated, comments, branchDifference] = await Promise.all([
-      read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
-      projectUnderstandingAvailable(repository) && since
-        ? readPublicReceipt(`/issues/11/comments?per_page=${releaseCommentLimit}&since=${encodeURIComponent(since.slice(0, 19) + "Z")}`)
-        : null,
-      defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
-    ]);
-    const parsed = parseGithub(githubCommitPullList, associated);
-    const introducedRevision = (pull: z.infer<typeof githubCommitPull>) =>
-      pull.state === "closed" &&
-      pull.merged_at !== null &&
-      pull.merge_commit_sha === revision &&
-      pull.base.ref === metadata.data.default_branch &&
-      pull.base.repo.full_name.toLowerCase() === repository;
-    const matches = parsed.ok ? parsed.data.filter(introducedRevision) : [];
-    let pull = matches.length === 1 ? matches[0] : undefined;
-    // A squash commit's subject can point to the direct PR record while GitHub's
-    // association is empty. The subject is a hint, so repeat every exact check.
-    if (parsed.ok && parsed.data.length === 0 && liveIdentity.matchesDefaultBranch && defaultPullHint) {
-      const direct = parseGithub(githubCommitPull, await read(`/pulls/${defaultPullHint}`));
-      if (direct.ok && String(direct.data.number) === defaultPullHint && introducedRevision(direct.data))
-        pull = direct.data;
-    }
-    const receipt = repository === composerProjectRepository && comments?.ok
-      ? releaseReceipts(comments.data, releaseCommentLimit)?.find((entry) => entry.revision === revision)
-      : undefined;
-    liveIdentity = {
-      ...liveIdentity,
-      receipt: receipt ? {
-        url: receipt.url,
-        stage: receipt.stage,
-        issues: receipt.issues,
-        ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
-      } : repository === mediaStudioProjectRepository && comments?.ok && pull
-        ? studioDeploymentReceipt(comments.data, revision, pull.number)
-        : undefined,
-      branchDifference,
-      mergedPullRequest: pull ? {
-        number: pull.number,
-        title: pull.title,
-        url: `https://github.com/${repository}/pull/${pull.number}`,
-      } : null,
-    };
-  }
+  const { commit, pullHint } = metadata.ok
+    ? await readDefaultCommit(read, metadata.data.default_branch)
+    : { commit: unknown(metadata.reason), pullHint: undefined };
+  const entry = commandCentreRepositories.find((candidate) => candidate.repository === repository)
+    ?? commandCentreRepositories[0];
+  const branch = metadata.ok ? {
+    name: metadata.data.default_branch,
+    revision: commit.state === "ok" ? commit.latest?.sha ?? null : null,
+    pullHint,
+  } : null;
+  const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, readPublicReceipt, now);
   const projects = projectsAvailability(metadata.ok ? metadataResult : { ...metadata, status: null }, token);
 
   const closedPageComplete = closed.ok
@@ -1521,6 +1521,55 @@ export async function readCommandCentre(
     rateLimit,
     repo,
   });
+}
+
+async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof fetch, now: number) {
+  const { repository, label } = entry;
+  const fetchedAt = new Date(now).toISOString();
+  const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const read = (path: string) => githubGet(fetcher, `/repos/${repository}${path}`, null, rate);
+  const unavailable = (reason: string) => ({ repository, label, fetchedAt, liveIdentity: unknown(reason), receiptHistory: null });
+  try {
+    const metadata = parseGithub(githubRepository, await read(""));
+    if (!metadata.ok) return unavailable(metadata.reason);
+    if (metadata.data.private !== false || metadata.data.full_name.toLowerCase() !== repository)
+      return unavailable("GitHub no longer confirms this as the selected public repository.");
+    const name = metadata.data.default_branch;
+    const [{ commit, pullHint }, receiptHistory] = await Promise.all([
+      readDefaultCommit(read, name),
+      repository === composerProjectRepository ? readReceiptHistory(read, now) : null,
+    ]);
+    const branch = { name, revision: commit.state === "ok" ? commit.latest?.sha ?? null : null, pullHint };
+    const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, read, now);
+    return { repository, label, fetchedAt, liveIdentity, receiptHistory };
+  } catch {
+    return unavailable("The public project evidence could not be confirmed.");
+  }
+}
+
+let projectEvidenceCache: {
+  until: number;
+  result: Promise<Awaited<ReturnType<typeof readPublicProjectEvidence>>[]>;
+} | undefined;
+
+export function readProjectEvidence(fetcher: typeof fetch = fetch) {
+  const now = Date.now();
+  if (projectEvidenceCache && now < projectEvidenceCache.until) return projectEvidenceCache.result;
+  // Cache the public packet and coalesce cold reads separately from native
+  // dashboard requests, which can use a credential and much shorter TTL.
+  const result = Promise.all(commandCentreRepositories
+    .filter(({ repository }) => projectUnderstandingAvailable(repository))
+    .map((entry) => readPublicProjectEvidence(entry, fetcher, now)));
+  const entry = { until: now + commandCentrePublicCacheSeconds * 1000, result };
+  projectEvidenceCache = entry;
+  void result.then((projects) => {
+    if (projects.some(({ liveIdentity, receiptHistory }) =>
+      liveIdentity.state !== "ok" || liveIdentity.matchesDefaultBranch === null ||
+      receiptHistory?.state === "unknown" || Boolean(receiptHistory?.reason))) {
+      entry.until = Math.min(entry.until, Date.now() + 60_000);
+    }
+  });
+  return result;
 }
 
 function reject(code: string, message: string, status: number): never {

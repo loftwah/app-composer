@@ -622,3 +622,77 @@ test("native and scoped priorities return the exact serving build and recent pin
   await assert.rejects(route.handler({ user: { id: owner, role: 40 }, input: {} }), { code: "FORBIDDEN" });
   assert.equal(tool.input.safeParse({ owner: "other-owner" }).success, false);
 });
+
+test("scoped priorities opt in to public release evidence for both Understanding projects", async (t) => {
+  clearCommandCentreCache();
+  fixtureEnv.DB = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }) }) }) };
+  fixtureEnv.GITHUB_TOKEN = "fictional-test-token";
+  t.after(() => {
+    delete fixtureEnv.DB;
+    delete fixtureEnv.GITHUB_TOKEN;
+    clearCommandCentreCache();
+  });
+  const studio = "loftwah/composer-media-studio";
+  const composer = "loftwah/app-composer";
+  const served = { [composer]: "a".repeat(40), [studio]: "b".repeat(40) };
+  const builtAt = "2026-12-02T19:00:00Z";
+  const builds = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const target = new URL(url);
+    const auth = new Headers(options?.headers).get("Authorization");
+    if (target.pathname === "/build.json") {
+      assert.equal(auth, null);
+      const repo = target.hostname.startsWith("composer-media-studio.") ? studio : composer;
+      builds.push(repo);
+      return Response.json({ revision: served[repo], builtAt, ...(repo === composer && { sourceCommittedAt: builtAt }) });
+    }
+    const [, , org, name, ...segments] = target.pathname.split("/");
+    const repo = `${org}/${name}`;
+    const git = `https://github.com/${repo}`;
+    const revision = served[repo];
+    const path = segments.join("/");
+    if (!path) return Response.json({ full_name: repo, html_url: git, default_branch: "main", private: false, archived: false, open_issues_count: 0 });
+    if (path === "commits") {
+      assert.equal(auth, null);
+      return Response.json([{ sha: revision, html_url: `${git}/commit/${revision}`, commit: { committer: { date: builtAt } } }]);
+    }
+    if (path === `commits/${revision}/pulls`) {
+      assert.equal(auth, null);
+      return Response.json([{
+        number: repo === studio ? 728 : 1703, title: "Exact source", state: "closed", merged_at: builtAt,
+        merge_commit_sha: revision, base: { ref: "main", repo: { full_name: repo } },
+      }]);
+    }
+    if (path === "issues/11/comments") {
+      assert.equal(auth, null);
+      const body = repo === studio
+        ? `## Studio picker · deployed\n\n[#728](${git}/pull/728) is on main at \`${revision}\`. Worker \`4d1cf0b3-f099-48e0-9fca-12b029d75c51\` serves the [exact live source](https://media.loftwah.com/healthz).`
+        : `### PRODUCTION_VERIFIED · Public evidence\n\n- Production serves [source](${git}/commit/${revision}). [#1596](${git}/issues/1596) remains open.\n- Verification scope · The public guide rendered in desktop Chromium.`;
+      return Response.json([{ id: repo === studio ? 7343295445 : 7357644021, author_association: "OWNER", created_at: builtAt, body }]);
+    }
+    return Response.json([]);
+  });
+  const plugin = createPlugin({ adminEntry: "fictional-admin" });
+  const tool = plugin.mcp.tools.priorities;
+  const route = plugin.routes[tool.route];
+  const user = { id: owner, role: 50 };
+  const plain = await route.handler({ user, input: tool.input.parse({}) });
+  assert.equal(Object.hasOwn(plain, "projectEvidence"), false);
+  assert.deepEqual(builds, []);
+  const input = tool.input.parse({ includeDelivery: true });
+  const delivered = await route.handler({ user, input });
+  assert.deepEqual(builds.toSorted(), [composer, studio]);
+  assert.deepEqual(delivered.owner, plain.owner);
+  assert.deepEqual(delivered.servingBuild, plain.servingBuild);
+  assert.deepEqual(delivered.projectEvidence.map((entry) => entry.repository), [composer, studio]);
+  const [composerEvidence, studioEvidence] = delivered.projectEvidence;
+  assert.equal(composerEvidence.liveIdentity.receipt.verificationScope, "The public guide rendered in desktop Chromium.");
+  assert.equal(composerEvidence.receiptHistory.items[0].stage, "verified");
+  assert.equal(studioEvidence.liveIdentity.defaultBranchCommit, served[studio]);
+  assert.equal(studioEvidence.liveIdentity.receipt.stage, "deployed");
+  assert.equal(studioEvidence.liveIdentity.receipt.url, `https://github.com/${studio}/issues/11#issuecomment-7343295445`);
+  assert.equal(studioEvidence.receiptHistory, null);
+  assert.equal(JSON.stringify(delivered.projectEvidence).includes("fictional-test-token"), false);
+  await assert.rejects(route.handler({ user: { id: owner, role: 40 }, input }), { code: "FORBIDDEN" });
+  assert.deepEqual(builds.toSorted(), [composer, studio]);
+});
