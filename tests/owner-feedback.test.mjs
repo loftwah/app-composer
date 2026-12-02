@@ -170,6 +170,7 @@ test("weekly Inbox review carries old open work, reports its cap and excludes ot
   sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE thread_id=?")
     .run("2026-11-01T00:00:00Z", first.id);
   const other = await save({ ...input, requestId: crypto.randomUUID() }, "other-owner");
+  assert.deepEqual(await listInboxReview(db, "admin", "incident-follow-up"), { items: [], hasMore: false });
   for (let count = 0; count < 26; count++) {
     await save({ ...input, requestId: crypto.randomUUID() });
   }
