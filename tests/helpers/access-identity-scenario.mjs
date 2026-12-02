@@ -41,6 +41,11 @@ const hooks = registerHooks({
         url: "data:text/javascript,export const defineMiddleware = x => x",
         shortCircuit: true,
       };
+    if (specifier === "virtual:emdash/build")
+      return {
+        url: "data:text/javascript,export const devServer = false",
+        shortCircuit: true,
+      };
     if (specifier === "virtual:emdash/config")
       return { url: virtualConfig, shortCircuit: true };
     if (specifier === "virtual:emdash/auth")
@@ -66,7 +71,7 @@ sqlite.exec(`PRAGMA foreign_keys=ON;
   CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT,
     avatar_url TEXT, role INTEGER NOT NULL, email_verified INTEGER DEFAULT 1,
     disabled INTEGER DEFAULT 0, data TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP, last_login_at TEXT);
   INSERT INTO users (id,email,name,role) VALUES ('fictional-owner','owner@fictional.invalid','Owner',50);
 `);
 for (const file of [
@@ -172,6 +177,7 @@ const nextUser = async (token, guarded = false, path) => {
     ? new Request(new URL(path, originalRequest.url), originalRequest)
     : originalRequest;
   const sessionValues = new Map([["owner-customisation", "retained"]]);
+  let sessionRegenerated = false;
   if (guarded) {
     const rejection = await protectAdministration(req, runtime);
     if (rejection) return { response: rejection, sessionValues };
@@ -190,6 +196,10 @@ const nextUser = async (token, guarded = false, path) => {
       delete(key) {
         sessionValues.delete(key);
       },
+      // Astro rotates the session identifier while preserving session data.
+      async regenerate() {
+        sessionRegenerated = true;
+      },
     },
   };
   const response = await onRequest(context, async () => {
@@ -204,12 +214,16 @@ const nextUser = async (token, guarded = false, path) => {
     }
     return Response.json({ user: context.locals.user });
   });
-  return { response, user: context.locals.user, sessionValues };
+  return { response, user: context.locals.user, sessionValues, sessionRegenerated };
 };
 const rows = (table) =>
   sqlite.prepare("SELECT * FROM " + table + " ORDER BY 1").all();
+// The login timestamp is recorded on sign-in. Compare the durable account
+// properties separately from that expected write.
+const accountRows = () =>
+  rows("users").map(({ last_login_at: _lastLoginAt, ...account }) => account);
 const preservedBefore = {
-  users: rows("users"),
+  users: accountRows(),
   memberships: rows("creator_members"),
   grants: rows("creator_app_grants"),
 };
@@ -222,9 +236,12 @@ try {
     await signed({ subject: "access-user-b", upstreamSubject: "principal-b" }),
   );
   assert.equal(original.response.status, 200);
+  assert.equal(original.sessionRegenerated, true);
+  assert.equal(original.sessionValues.get("owner-customisation"), "retained");
   assert.equal(recycled.response.status, 200);
   assert.equal(recycled.user.id, "fictional-owner");
   assert.equal(recycled.user.role, 50);
+  assert.ok(Number.isFinite(Date.parse(rows("users")[0].last_login_at)));
   assert.equal(
     rows("creator_members").filter((row) => row.user_id === recycled.user.id)
       .length,
@@ -237,7 +254,7 @@ try {
   );
   assert.deepEqual(
     {
-      users: rows("users"),
+      users: accountRows(),
       memberships: rows("creator_members"),
       grants: rows("creator_app_grants"),
     },
@@ -503,7 +520,7 @@ try {
   );
   assert.deepEqual(
     {
-      users: rows("users"),
+      users: accountRows(),
       memberships: rows("creator_members"),
       grants: rows("creator_app_grants"),
     },

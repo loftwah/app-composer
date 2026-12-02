@@ -1,13 +1,12 @@
 # Engineering baseline
 
-Reviewed 13 November 2026 for #175, #316 and #321. The supported local Node
+Updated 2 December 2026 for #175, #316 and #321. The supported local Node
 lines are 22.23.5+ (22.x), 24.22.3+ (24.x) and 26.13.1+ (26.x), with pinned
-pnpm 12.19.0. `.node-version` selects Node 26.13.1 by default. These floors are
+pnpm 12.25.1. `.node-version` selects Node 26.14.0 by default. These floors are
 the 10–11 November 2026 security patches, not merely the previous compatibility
 minimum.
 Cloudflare workerd runs deployed Workers; changing local Node does not change
-Workers compatibility dates or bindings. Composer and the plain Worker
-references select pnpm 12.19.0. The independent content-site recipe retains its
+Workers compatibility dates or bindings. The plain Worker references continue to use their own pinned pnpm. The independent content-site recipe retains its
 own Astro 7.3.5, EmDash 1.2.0 and separately exercised pnpm 12.9.1 lockfile.
 
 Node 24 support now includes the actual reviewed GitHub CLI/pnpm archive

@@ -1,11 +1,11 @@
 # Node runtime decision
 
-## Current default — 13 November 2026
+## Current default — 2 December 2026
 
 Updated for [#321](https://github.com/loftwah/app-composer/issues/321) / #175.
-The default `.node-version` is **Node 26.13.1** (Active LTS, 10 November 2026
-security release). The supported floor is now the security-patched patch on
-each retained LTS line:
+The default `.node-version` is **Node 26.14.0**, the current Lithium LTS
+release. The supported floors remain the security-patched versions on each
+retained LTS line. [Node.js 26.14.0 release](https://nodejs.org/en/blog/release/v26.14.0)
 
 ```
 >=22.23.5 <23 || >=24.22.3 <25 || >=26.13.1 <27
@@ -18,13 +18,11 @@ runtime predicate, root/core/MCP manifests, dependency policy, fixtures,
 launch documentation and Jenkins fixture move together. Node 27 is still a
 prerelease alpha and is not a default.
 
-pnpm is **12.19.0** at the root. It is the newest stable release with the
-offline-install credential-redaction fix, published 10 November 2026. The npm
-`latest` dist-tag still reads 12.18.0 and `next-12` reads 12.20.0, so the exact
-version is pinned rather than floated. The separately downloaded workspace tool
+Composer pins **pnpm 12.25.1** at the root. The separately downloaded workspace tool
 pair in Get Ready remains pnpm 12.9.1 with GitHub CLI 2.98.0: it is a bounded,
 hash-verified archive whose replacement needs its own qualification. The
 generated content-site recipe keeps its independent lockfile and declaration.
+[pnpm 12.25.1 release](https://github.com/pnpm/pnpm/releases/tag/v12.25.1)
 
 Cloudflare workerd runs the deployed Worker; this local toolchain change does
 not alter compatibility dates, bindings or cloud topology.
@@ -140,8 +138,8 @@ pnpm check
 pnpm build
 mise exec node@24.22.3 -- pnpm check
 mise exec node@24.22.3 -- pnpm build
-mise exec node@26.13.1 -- pnpm check
-mise exec node@26.13.1 -- pnpm build
+mise exec node@26.14.0 -- pnpm check
+mise exec node@26.14.0 -- pnpm build
 ```
 
 `mise` is optional: selecting the same installed Node executable in PATH is

@@ -42,13 +42,13 @@ test("the reviewed EmDash pair is supported only at the exact 1.7.0 pair", () =>
 test("a declared pnpm pin is never reported as the installed executable", () => {
   const unobserved = inspectFreshness({ root, nodeVersion: "26.13.1", pnpmVersion: null });
   const pnpm = unobserved.runtime.find((row) => row.name === "pnpm");
-  assert.equal(pnpm.default, "12.19.0");
+  assert.equal(pnpm.default, "12.25.1");
   assert.equal(pnpm.installed, null);
   assert.equal(pnpm.observed, false);
   assert.equal(pnpm.status, "unobserved");
   assert.equal(unobserved.summary.unobserved, 1);
   assert.equal(exitCodeFor(unobserved), 0);
-  assert.match(formatReport(unobserved), /pnpm +12\.19\.0 +12\.19\.0 +unobserved/);
+  assert.match(formatReport(unobserved), /pnpm +12\.25\.1 +12\.25\.1 +unobserved/);
 
   const falseGreen = inspectFreshness({ root, nodeVersion: "26.13.1", pnpmVersion: "12.8.1" });
   assert.equal(falseGreen.runtime.find((row) => row.name === "pnpm").status, "drift");
@@ -57,12 +57,12 @@ test("a declared pnpm pin is never reported as the installed executable", () => 
 });
 
 test("the selected Node default and the observed process stay distinct", () => {
-  const report = inspectFreshness({ root, nodeVersion: "22.23.4", pnpmVersion: "12.19.0" });
+  const report = inspectFreshness({ root, nodeVersion: "22.23.4", pnpmVersion: "12.25.1" });
   const node = report.runtime.find((row) => row.name === "node");
-  assert.equal(node.default, "26.13.1");
+  assert.equal(node.default, "26.14.0");
   assert.equal(node.installed, "22.23.4");
   assert.equal(node.status, "drift");
-  assert.deepEqual(node.tested, ["22.23.5", "24.22.3", "26.13.1"]);
+  assert.deepEqual(node.tested, ["22.23.5", "24.22.3", "26.13.1", "26.14.0"]);
   assert.equal(exitCodeFor(report), 1);
 });
 

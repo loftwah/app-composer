@@ -26,7 +26,7 @@ Actual production capture, 13 November 2026, source `ca1604d8ed9340370ee45087619
 
 ## Run locally
 
-Use Node 26.13.1 with pnpm 12.19.0. The security-patched compatibility floors are Node 22.23.5+, 24.22.3+ or 26.13.1+ on their respective LTS lines; `.node-version` selects 26.13.1 by default. Install the pinned dependencies, then start the local site:
+Use Node 26.14.0 with pnpm 12.25.1. The security-patched compatibility floors are Node 22.23.5+, 24.22.3+ or 26.13.1+ on their respective LTS lines; `.node-version` selects 26.14.0 by default. Install the pinned dependencies, then start the local site:
 
 ```sh
 pnpm install --frozen-lockfile

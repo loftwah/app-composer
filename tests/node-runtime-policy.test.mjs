@@ -6,6 +6,7 @@ test("runtime policy admits the declared Node lines only", () => {
   assert.equal(isSupportedNode("22.23.5"), true);
   assert.equal(isSupportedNode("24.22.3"), true);
   assert.equal(isSupportedNode("26.13.1"), true);
+  assert.equal(isSupportedNode("26.14.0"), true);
   assert.equal(isSupportedNode("22.23.4"), false);
   assert.equal(isSupportedNode("24.22.2"), false);
   assert.equal(isSupportedNode("26.13.0"), false);
