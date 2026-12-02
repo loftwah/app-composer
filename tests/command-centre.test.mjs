@@ -1242,7 +1242,7 @@ test("a missing, unreachable or malformed build.json is unknown with the reason"
   );
 });
 
-test("a live revision that differs from the default branch is a mismatch, not a pass", async () => {
+test("a live revision that differs from the default branch is a mismatch, not a pass", async (t) => {
   clearCommandCentreCache();
   const responses = baseResponses();
   responses["/build.json"] = () => buildIdentity("d");
@@ -1265,6 +1265,13 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   assert.equal(report.repo.liveIdentity.defaultBranchCommit, headSha("a"));
   assert.equal(report.repo.liveIdentity.matchesDefaultBranch, false);
   assert.equal(report.repo.liveIdentity.mergedPullRequest.number, 1620);
+  const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
+  const comparison = `https://github.com/${repository}/compare/${headSha("d")}..${headSha("a")}`;
+  for (const view of ["understanding", "delivery"]) {
+    const html = renderBoard(board, report, view);
+    assert.ok(html.includes(`href="${comparison}"`), view);
+    assert.ok(html.includes(`href="https://github.com/${repository}/commit/${headSha("a")}"`), view);
+  }
   assert.ok(fixture.calls.includes(livePullsPath + "?per_page=10"));
   assert.ok(!fixture.calls.some((path) => path.includes(headSha("a") + "/pulls")));
   // The mismatch does not change issue, pull-request or release state.
@@ -1823,6 +1830,7 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.match(renderBoard(board, report, "plan"), /repo=loftwah%2Fcomposer-media-studio&amp;view=plan/);
   const understanding = renderBoard(board, report, "understanding");
   assert.match(understanding, /Current focus decision/);
+  assert.doesNotMatch(understanding, /Compare deployed source with the default branch/);
   assert.match(understanding, /href="https:\/\/github\.com\/loftwah\/app-composer\/pull\/1653">Keep the saved project focus on hold/);
   assert.match(understanding, /[?]id=composer-priority-focus">Open the focus decision/);
   assert.doesNotMatch(understanding, /Review focus decision/);
