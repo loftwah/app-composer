@@ -93,9 +93,9 @@ test('a byline appears only when the chosen export prints one', () => {
 test('the export panel reuses one disabled copy control and one selectable fallback', () => {
   const astro = read('src/components/share-experiences/ShareExperience.astro');
   assert.match(astro, /data-copy-alt disabled aria-describedby=\{isNine \? "nine-alt-note" : isThis \? "tot-alt-note" : "local-alt-note"\}/);
-  assert.match(astro, /\(isNine \|\| isThis \|\| isTier \|\| isMustGo \|\| isWrong \|\| isCourt \|\| isTournament \|\| isCurse\) && <button[^>]*data-copy-alt disabled/);
-  assert.match(astro, /\(isNine \|\| isThis \|\| isTier \|\| isMustGo \|\| isWrong \|\| isCourt \|\| isTournament \|\| isCurse\) && <textarea hidden readonly rows="4" aria-label="Image description text" data-manual-alt><\/textarea>/);
-  assert.match(astro, /\(isTier \|\| isMustGo \|\| isWrong \|\| isCourt \|\| isTournament \|\| isCurse\) && <p class="experience-note" id="local-alt-note">/);
+  assert.match(astro, /\(isNine \|\| isThis \|\| isTier \|\| isMustGo \|\| isWrong \|\| isHotTake \|\| isCourt \|\| isTournament \|\| isCurse\) && <button[^>]*data-copy-alt disabled/);
+  assert.match(astro, /\(isNine \|\| isThis \|\| isTier \|\| isMustGo \|\| isWrong \|\| isHotTake \|\| isCourt \|\| isTournament \|\| isCurse\) && <textarea hidden readonly rows="4" aria-label="Image description text" data-manual-alt><\/textarea>/);
+  assert.match(astro, /\(isTier \|\| isMustGo \|\| isWrong \|\| isHotTake \|\| isCourt \|\| isTournament \|\| isCurse\) && <p class="experience-note" id="local-alt-note">/);
   assert.match(astro, /four named rows in order/);
   assert.match(astro, /the choice crossed out and the three that stay in stage order/);
   assert.match(astro, /the selected question, your answer and any byline/);

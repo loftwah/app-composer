@@ -33,6 +33,9 @@ import {
   wrongAnswerCount, wrongAnswerDraftFileName, wrongAnswerLimit, wrongAnswerPrompts,
 } from "../../lib/wrong-answers.ts";
 import {
+  hotTakeCount, hotTakeLimit, hotTakePrompt, hotTakePrompts,
+} from "../../lib/hot-take-factory.ts";
+import {
   redFlagCourtCases, redFlagCourtCount, redFlagCourtSubtitle,
 } from "../../lib/red-flag-court.ts";
 import {
@@ -51,8 +54,10 @@ interface Props {
   curseIndex?: number;
   /** Validated built-in round from an answer-free One Must Go link. */
   mustGoRound?: OneMustGoRound;
+  /** Validated 0-based prompt from an answer-free Hot Take Factory challenge. */
+  hotTakeIndex?: number;
 }
-const { game, experience, art, curseIndex = 0, mustGoRound = oneMustGoStarter } = Astro.props;
+const { game, experience, art, curseIndex = 0, mustGoRound = oneMustGoStarter, hotTakeIndex = 0 } = Astro.props;
 const isDoor = game === "pick-a-door";
 const isNine = game === "top-nine";
 const isBingo = game === "tech-bingo";
@@ -67,6 +72,9 @@ const mustGoActiveId = mustGoRound.source === "builtin"
   ? mustGoRound.id
   : mustGoRound.source === "starter" ? "poster" : "";
 const isWrong = game === "wrong-answers";
+const isHotTake = game === "hot-take-factory";
+const activeHotTake = hotTakePrompt(hotTakeIndex) ?? hotTakePrompts[0];
+const activeHotTakeIndex = hotTakePrompt(hotTakeIndex) ? hotTakeIndex : 0;
 const isCourt = game === "red-flag-court";
 const isTournament = game === "tech-tournament";
 const isCurse = game === "cursed-choices";
@@ -259,6 +267,39 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
       <p class="experience-note" role="status" data-wa-draft-file-status></p>
     </div>
     <p class="experience-note wa-status" role="status" aria-live="polite" data-wa-status></p>
+  </section>}
+
+  {isHotTake && <section data-play-panel class="ht-stage" aria-label="Make a hot take">
+    <div class="ht-index" role="group" aria-label="Choose a work order">
+      {hotTakePrompts.map((entry, index) => <button type="button" data-ht-prompt={index}
+        aria-label={`Work order ${index + 1}: ${entry.prompt}`} aria-controls="ht-prompt"
+        aria-pressed={index === activeHotTakeIndex ? "true" : "false"} disabled>
+        <span class="ht-index-number">{String(index + 1).padStart(2, "0")}</span>
+        <span class="ht-index-name">{entry.tab}</span>
+        <span class="ht-index-mark" data-ht-index-mark={index} hidden>Stamped</span>
+      </button>)}
+    </div>
+    <div class="ht-sheet">
+      <p class="ht-folio" data-ht-folio>Work order {String(activeHotTakeIndex + 1).padStart(2, "0")} of {hotTakeCount} · 0 stamped</p>
+      <h2 id="ht-prompt" class="ht-prompt" tabindex="-1" data-ht-heading>{activeHotTake.prompt}</h2>
+      <label class="ht-answer-label" for="ht-answer">Your hot take</label>
+      <textarea id="ht-answer" rows="4" maxlength={hotTakeLimit} autocomplete="off" spellcheck="true"
+        aria-describedby="ht-local ht-count" data-ht-answer disabled></textarea>
+      <div class="ht-meta">
+        <p class="ht-local" id="ht-local">Opinions stay in this tab. Download a portrait or landscape PNG to keep the selected one.</p>
+        <p class="ht-count" id="ht-count" data-ht-count>0 / {hotTakeLimit}</p>
+      </div>
+      <div class="ht-controls">
+        <button type="button" class="secondary" data-ht-prev disabled>Previous work order</button>
+        <button type="button" class="secondary" data-ht-next disabled>Next work order</button>
+        <button type="button" class="secondary" data-ht-clear disabled>Clear this take</button>
+        <button type="button" class="secondary" data-ht-reset disabled>Reset the sheet</button>
+        <button type="button" class="secondary" data-ht-copy disabled>Copy challenge link</button>
+      </div>
+      <input hidden readonly aria-label="Challenge link to copy" data-ht-copy-manual />
+      <p class="experience-note" role="status" aria-live="polite" data-ht-copy-status></p>
+    </div>
+    <p class="experience-note ht-status" role="status" aria-live="polite" data-ht-status></p>
   </section>}
 
   {isCourt && <section data-play-panel class="rfc-stage" aria-label="Red Flag Court docket">
@@ -895,7 +936,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
   </section>}
 
   <section class:list={["experience-export", { "nine-export": isNine }]} data-export-panel aria-label={isNine ? "Image and sharing options" : "Personalise and share"}>
-    {!isNine && <h2>{persona ? "Your result card" : isTwentyOne ? "Your share cards" : isCourt ? "Your verdict card" : isTournament ? "Your winner card" : isCurse ? "Your curse card" : "Your share image"}</h2>}
+    {!isNine && <h2>{persona ? "Your result card" : isTwentyOne ? "Your share cards" : isHotTake ? "Your hot take card" : isCourt ? "Your verdict card" : isTournament ? "Your winner card" : isCurse ? "Your curse card" : "Your share image"}</h2>}
     {isNine && <h3 id="nine-image-options" class="nine-image-options" tabindex="-1">Image and sharing options</h3>}
     <div class="experience-fields">
       <label>Optional byline<input maxlength="48" data-byline placeholder="Your name or handle" /></label>
@@ -917,6 +958,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
           : isTier ? ["Wine press", "Marble and cobalt", "Cobalt night"]
           : isMustGo ? ["Noir orange", "Stamp orange", "Paper and ink"]
           : isWrong ? ["Saffron page", "Faded copy", "Night school"]
+          : isHotTake ? ["Night shift", "Paper ticket", "Blue print"]
           : isCourt ? ["Court paper", "Late edition", "Newsprint"]
           : isTournament ? ["Fanzine orange", "Newsprint", "Floodlight"]
           : isCurse ? ["Game show gold", "Library green", "Modem magenta"]
@@ -924,7 +966,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
             <option value={index}>{label}</option>
           )}
       </select></label>
-      {isCourt || isTournament || isCurse ? <label>Format<select data-format>
+      {isHotTake || isCourt || isTournament || isCurse ? <label>Format<select data-format>
         <option value="portrait">Portrait · 1080 × 1350</option>
         <option value="wide">Landscape · 1200 × 630</option>
       </select></label> : (isTwentyOne || isCloudflare || isLanguage) ? <label>Format<select data-format>
@@ -965,13 +1007,13 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
       <p class="experience-note" role="status" data-persona-avatar-status></p>
     </div>}
     <div class="experience-actions">
-      {!isNine && <button type="button" data-download disabled={isDoor || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isCourt || isTournament || isCurse}>
-        {isCloudflare ? "Prepare card" : isLanguage ? "Prepare card" : isTwentyOne ? "Prepare cards" : isCourt ? "Download verdict card" : isTournament ? "Download winner card" : isCurse ? "Download curse card" : "Download result"}
+      {!isNine && <button type="button" data-download disabled={isDoor || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse}>
+        {isCloudflare ? "Prepare card" : isLanguage ? "Prepare card" : isTwentyOne ? "Prepare cards" : isHotTake ? "Download hot take" : isCourt ? "Download verdict card" : isTournament ? "Download winner card" : isCurse ? "Download curse card" : "Download result"}
       </button>}
       {isThis && <button type="button" class="secondary" data-copy-png disabled>Copy PNG</button>}
-      {(isNine || isThis || isTier || isMustGo || isWrong || isCourt || isTournament || isCurse) && <button type="button" class="secondary" data-copy-alt disabled aria-describedby={isNine ? "nine-alt-note" : isThis ? "tot-alt-note" : "local-alt-note"}>Copy image description</button>}
-      {!isNine && <button type="button" class="secondary" data-copy hidden={isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isCourt || isTournament || isCurse} disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isCourt || isTournament || isCurse}>Copy result link</button>}
-      {!isNine && <button type="button" class="secondary" data-share hidden disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isCourt || isTournament}>Share result</button>}
+      {(isNine || isThis || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse) && <button type="button" class="secondary" data-copy-alt disabled aria-describedby={isNine ? "nine-alt-note" : isThis ? "tot-alt-note" : "local-alt-note"}>Copy image description</button>}
+      {!isNine && <button type="button" class="secondary" data-copy hidden={isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse} disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse}>Copy result link</button>}
+      {!isNine && <button type="button" class="secondary" data-share hidden disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament}>Share result</button>}
     </div>
     {isNine && <div class="persona-caption" data-nine-caption>
       <button type="button" class="secondary" data-nine-caption-copy disabled aria-describedby="nine-caption-note">Copy caption</button>
@@ -984,10 +1026,12 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
     {persona && <div class="experience-actions" data-persona-preview hidden></div>}
     {isNine && <p class="experience-note" id="nine-alt-note">A plain-text image description made from your title, optional subtitle, byline and optional date, and your nine exhibit titles in top, middle and bottom rows. A ranked board announces each exhibit with its #1 to #9 position.</p>}
     {isThis && <p class="experience-note" id="tot-alt-note">A plain-text image description made from your title, optional byline and your chosen options, in question order.</p>}
-    {(isTier || isMustGo || isWrong || isCourt || isTournament || isCurse) && <p class="experience-note" id="local-alt-note">{isTier
+    {(isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse) && <p class="experience-note" id="local-alt-note">{isTier
       ? "A plain-text image description made from your list title, optional byline and the four named rows in order, with their entries."
       : isMustGo
       ? "A plain-text image description made from the title, the choice crossed out and the three that stay in stage order, plus any byline."
+      : isHotTake
+      ? "A plain-text image description made from the selected work order, your hot take and any byline."
       : isCourt
       ? "A plain-text image description made from the current case number, its exact wording, your verdict and any byline."
       : isTournament
@@ -1001,6 +1045,8 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
       ? "Download the PNG to keep this elimination. There is no result link, public vote or percentage, and a private round never travels in a URL."
       : isWrong
       ? "The PNG includes the selected question, your answer and any byline."
+      : isHotTake
+      ? "The PNG includes the selected work order, your hot take and any byline. The challenge link carries only the authored prompt, never your words."
       : isCourt
       ? "The card prints the current case, its exact wording, your red or green flag and any byline. There is no result link, public verdict or stored docket."
       : isTournament
@@ -1018,7 +1064,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
       : "A result link includes the result and any byline you enter. Downloads stay on your device."}</p>
     {!isNine && <p class="experience-note" role="status" data-status></p>}
     {!isNine && <input hidden readonly aria-label="Result link" data-manual-copy />}
-    {(isNine || isThis || isTier || isMustGo || isWrong || isCourt || isTournament || isCurse) && <textarea hidden readonly rows="4" aria-label="Image description text" data-manual-alt></textarea>}
+    {(isNine || isThis || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse) && <textarea hidden readonly rows="4" aria-label="Image description text" data-manual-alt></textarea>}
   </section>
 
   {isNine && <section class="nine-options" aria-label="More Top Nine options">
@@ -1096,7 +1142,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
     <p><a href="/share?tag=internet-workshop">Explore the Internet Workshop</a></p>
   </section>}
 
-  {!isNine && !isThis && !isTwentyOne && !isTier && !isMustGo && !isWrong && !isCourt && !isTournament && !isCurse && !persona && <details class="experience-custom">
+  {!isNine && !isThis && !isTwentyOne && !isTier && !isMustGo && !isWrong && !isHotTake && !isCourt && !isTournament && !isCurse && !persona && <details class="experience-custom">
     <summary>{isDoor ? "Write your own endings" : "Write your own bingo squares"}</summary>
     <form data-custom-form>
       <label for="experience-custom">

@@ -84,6 +84,10 @@ import {
   writeWrongAnswerDraftFile, type WrongAnswerDraftFileRead,
 } from "../lib/wrong-answers.ts";
 import {
+  hotTakeCard, hotTakeCount, hotTakeFromQuery, hotTakeInvitePath, hotTakeLimit,
+  hotTakePrintTitle, hotTakePrompt, hotTakeStart,
+} from "../lib/hot-take-factory.ts";
+import {
   readRedFlagVerdict, redFlagCourtAltText, redFlagCourtCalled, redFlagCourtCase,
   redFlagCourtCases, redFlagCourtCount, redFlagCourtPrintTitle,
   type RedFlagVerdict,
@@ -101,6 +105,7 @@ import {
 import {
   oneMustGoAltText, techTournamentAltText, thisOrThatAltText, tierListAltText, wrongAnswersAltText,
 } from "../lib/experience-alt-text.ts";
+import { hotTakeAltText } from "../lib/hot-take-factory.ts";
 import {
   techTournamentComplete, techTournamentCurrent, techTournamentMatchLabel,
   techTournamentMatches, techTournamentOutcome, techTournamentParticipants,
@@ -153,6 +158,9 @@ interface ResultSnapshot {
    * file preserves all ten raw answers only when the maker downloads it. */
   prompt?: string;
   answer?: string;
+  /** Hot Take Factory: authored 0-based prompt and the private opinion. The
+   * separate challenge URL carries only the prompt, never this answer. */
+  hotTakePrompt?: number;
   /** Red Flag Court: the current docket position and the participant's call.
    * Held only in memory and never serialised into a result link. */
   courtCase?: number;
@@ -5140,6 +5148,147 @@ function mountWrongAnswers(root: HTMLElement, update: () => void): Controller {
   };
 }
 
+/** Ten authored work orders and one bounded opinion at a time. Every opinion
+ * stays in memory; the only URL made here selects an authored prompt and never
+ * carries the participant's words. */
+function mountHotTakeFactory(root: HTMLElement, update: () => void, requested: number): Controller {
+  const promptButtons = elements<HTMLButtonElement>(root, "[data-ht-prompt]");
+  const marks = elements<HTMLElement>(root, "[data-ht-index-mark]");
+  const heading = root.querySelector<HTMLElement>("[data-ht-heading]")!;
+  const answer = root.querySelector<HTMLTextAreaElement>("[data-ht-answer]")!;
+  const count = root.querySelector<HTMLElement>("[data-ht-count]")!;
+  const folio = root.querySelector<HTMLElement>("[data-ht-folio]")!;
+  const status = root.querySelector<HTMLElement>("[data-ht-status]")!;
+  const prev = root.querySelector<HTMLButtonElement>("[data-ht-prev]")!;
+  const next = root.querySelector<HTMLButtonElement>("[data-ht-next]")!;
+  const clear = root.querySelector<HTMLButtonElement>("[data-ht-clear]")!;
+  const reset = root.querySelector<HTMLButtonElement>("[data-ht-reset]")!;
+  const copy = root.querySelector<HTMLButtonElement>("[data-ht-copy]")!;
+  const copyManual = root.querySelector<HTMLInputElement>("[data-ht-copy-manual]")!;
+  const copyStatus = root.querySelector<HTMLElement>("[data-ht-copy-status]")!;
+  const answers = hotTakeStart();
+  let current = hotTakePrompt(requested) ? requested : 0;
+  let ready = false;
+  const clipboard = currentClipboard();
+  const refresh = () => { if (ready) update(); };
+  const clearCopyOffer = () => {
+    clipboard.invalidate();
+    copyStatus.textContent = "";
+    copyManual.hidden = true;
+    copyManual.value = "";
+  };
+
+  function sync() {
+    const entry = hotTakePrompt(current)!;
+    heading.textContent = entry.prompt;
+    const stamped = answers.filter((text) => text.trim() !== "").length;
+    folio.textContent = `Work order ${String(current + 1).padStart(2, "0")} of ${hotTakeCount} · ${stamped} stamped`;
+    count.textContent = `${answer.value.length} / ${hotTakeLimit}`;
+    promptButtons.forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(index === current));
+      marks[index].hidden = answers[index].trim() === "";
+    });
+    prev.disabled = current === 0;
+    next.disabled = current === hotTakeCount - 1;
+    clear.disabled = answer.value.trim() === "";
+    reset.disabled = stamped === 0;
+  }
+
+  function show(index: number, focus = true) {
+    if (!hotTakePrompt(index)) return;
+    answers[current] = answer.value.slice(0, hotTakeLimit);
+    clearCopyOffer();
+    current = index;
+    answer.value = answers[current];
+    sync();
+    if (focus) heading.focus();
+    refresh();
+  }
+
+  root.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement;
+    const promptButton = target.closest<HTMLButtonElement>("[data-ht-prompt]");
+    if (promptButton) {
+      const index = Number(promptButton.dataset.htPrompt);
+      if (index === current) heading.focus();
+      else {
+        show(index);
+        status.textContent = `Work order ${current + 1}. Your other takes are kept in this tab.`;
+      }
+      return;
+    }
+    if (target.closest("[data-ht-prev]")) {
+      if (current > 0) show(current - 1);
+      return;
+    }
+    if (target.closest("[data-ht-next]")) {
+      if (current < hotTakeCount - 1) show(current + 1);
+      return;
+    }
+    if (target.closest("[data-ht-clear]")) {
+      answers[current] = "";
+      answer.value = "";
+      sync();
+      refresh();
+      answer.focus();
+      status.textContent = `Take cleared for work order ${current + 1}. Your other takes are unchanged.`;
+      return;
+    }
+    if (target.closest("[data-ht-reset]")) {
+      if (answers.some((text) => text.trim() !== "") && !window.confirm(
+        "Clear every take on this sheet? This cannot be undone.",
+      )) return;
+      answers.splice(0, answers.length, ...hotTakeStart());
+      clearCopyOffer();
+      current = 0;
+      answer.value = "";
+      sync();
+      refresh();
+      heading.focus();
+      status.textContent = "Sheet reset. All ten work orders are blank.";
+    }
+  });
+
+  answer.addEventListener("input", () => {
+    answers[current] = answer.value.slice(0, hotTakeLimit);
+    sync();
+    refresh();
+  });
+
+  copy.addEventListener("click", async () => {
+    const href = new URL(hotTakeInvitePath(current), location.origin).href;
+    clearCopyOffer();
+    await clipboard.write(href, {
+      copied() {
+        copyStatus.textContent = `Challenge link copied. It opens work order ${current + 1} with no opinion.`;
+      },
+      denied() {
+        copyStatus.textContent = "Clipboard access was denied. Copy the challenge link from this field.";
+        copyManual.value = href;
+        copyManual.hidden = false;
+        copyManual.focus();
+        copyManual.select();
+      },
+    });
+  });
+
+  sync();
+  for (const control of [...promptButtons, answer, copy]) control.disabled = false;
+  ready = true;
+
+  return {
+    result() {
+      const card = hotTakeCard(current, answer.value);
+      return card ? { title: hotTakePrintTitle, hotTakePrompt: current, answer: card.answer } : null;
+    },
+    linksAllowed: () => false,
+    restore() {
+      // A challenge selects a prompt only. A forged result fragment can never
+      // restore or replace an opinion in this tab.
+    },
+  };
+}
+
 /** The ten-curse docket. Each prompt keeps its own side for this tab only, and
  * choosing the other side changes it. The only link this stage makes is an
  * answer-free invite to the requested curse; there is no score, comparison,
@@ -5993,6 +6142,8 @@ export function mountShareExperience(root: HTMLElement) {
       status.textContent = "Eliminate one choice to download your result.";
     } else if (!canShare && game === "wrong-answers") {
       status.textContent = "Write a wrong answer to download your plate.";
+    } else if (!canShare && game === "hot-take-factory") {
+      status.textContent = "Write a hot take to download your card.";
     } else if (!canShare && game === "red-flag-court") {
       status.textContent = "Call the current case red or green to download your verdict card.";
     } else if (!canShare && game === "tech-tournament") {
@@ -6025,6 +6176,7 @@ export function mountShareExperience(root: HTMLElement) {
     : game === "tier-list" ? mountTierList(root, update)
     : game === "one-must-go" ? mountOneMustGo(root, update, oneMustGoRoundFromQuery(location.search))
     : game === "wrong-answers" ? mountWrongAnswers(root, update)
+    : game === "hot-take-factory" ? mountHotTakeFactory(root, update, hotTakeFromQuery(location.search))
     : game === "red-flag-court" ? mountRedFlagCourt(root, update)
     : game === "tech-tournament" ? mountTechTournament(root, update)
     : game === "cursed-choices" ? mountCursedChoices(root, update, cursedChoiceFromQuery(location.search))
@@ -6060,7 +6212,7 @@ export function mountShareExperience(root: HTMLElement) {
   // docket never produce result links, and a persona result link is the
   // answer-free `#result=<id>` fragment the quiz reads itself: none is the
   // generic JSON snapshot, so a crafted hash restores nothing.
-  const shared = game === "red-flag-court" || game === "twenty-one-questions" || game === "developer-type" || game === "language-type" || game === "tier-list" || game === "one-must-go" || game === "wrong-answers" || game === "tech-tournament" || game === "cursed-choices"
+  const shared = game === "red-flag-court" || game === "twenty-one-questions" || game === "developer-type" || game === "language-type" || game === "tier-list" || game === "one-must-go" || game === "wrong-answers" || game === "hot-take-factory" || game === "tech-tournament" || game === "cursed-choices"
     ? { snapshot: null as Record<string, unknown> | null, invalid: false }
     : sharedResult(game);
   if (shared.snapshot) {
@@ -6690,6 +6842,7 @@ export function mountShareExperience(root: HTMLElement) {
       : game === "tier-list" ? tierListAltText(snapshot)
         : game === "one-must-go" ? oneMustGoAltText(snapshot)
           : game === "wrong-answers" ? wrongAnswersAltText(snapshot)
+            : game === "hot-take-factory" ? hotTakeAltText(snapshot)
             : game === "red-flag-court" ? redFlagCourtAltText(snapshot)
               : game === "tech-tournament" ? techTournamentAltText(snapshot)
                 : game === "cursed-choices" ? cursedChoicesAltText(snapshot)
@@ -6734,7 +6887,7 @@ export function mountShareExperience(root: HTMLElement) {
   // docket, the Internet World Cup bracket and Cursed Choices have no result
   // link to hand over, and a persona result hands its answer-free link over in
   // the result panel instead. The native share sheet stays off for all of them.
-  if (typeof navigator.share === "function" && game !== "twenty-one-questions" && game !== "tier-list" && game !== "one-must-go" && game !== "wrong-answers" && game !== "red-flag-court" && game !== "cursed-choices" && game !== "tech-tournament" && !persona) {
+  if (typeof navigator.share === "function" && game !== "twenty-one-questions" && game !== "tier-list" && game !== "one-must-go" && game !== "wrong-answers" && game !== "hot-take-factory" && game !== "red-flag-court" && game !== "cursed-choices" && game !== "tech-tournament" && !persona) {
     nativeShare.hidden = false;
     nativeShare.addEventListener("click", async () => {
       if (sharing) return;

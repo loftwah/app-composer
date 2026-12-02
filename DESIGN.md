@@ -260,6 +260,14 @@ Init now opens on the task: the goal chooser moved from 784px (1440) and 1,316px
 
 Local verification only: `pnpm check`, `pnpm build`, and a Playwright pass over 390/768/1440 in both themes, 200% root text, keyboard order and reduced motion. Captures and the exact before/after measurements are in `docs/evidence/homepage-20261024/`. Live production, physical devices, screen readers and native EmDash administration (closed locally without trusted Access) remain separate gates.
 
+## Hot Take Factory — 25 November 2026
+
+The #1074 Hot Take Factory extends the Internet Workshop without introducing a new identity. Its ruled work-order index and factory work ticket reuse Space typography, square controls and the owned industrial poster. Night shift, Paper ticket and Blue print provide three export palettes. The existing `hot-takes-v1.jpg` artwork and its credit remain documented in `public/campaign/internet-workshop-20261122/provenance.json`; no new artwork was commissioned.
+
+Ten authored prompts hold independent opinions in memory only. The prompt is always above the opinion field, and the PNG uses that same pair. A challenge link carries only the authored ordinal; recipients start blank and forged result fragments restore nothing. Portrait 1080 × 1350 and landscape 1200 × 630 exports were decoded and inspected with the exact prompt, opinion and optional byline.
+
+The finish review initially returned **fix** for light-host label inheritance, selected-number contrast and an overlong phone index. The corrected component keeps unselected labels on the factory stage ink, inherits the selected number from the button’s high-contrast foreground, and uses two compact five-column rows on phones. Computed selected-number ratios are 16.21:1, 14.09:1 and 14.15:1 across the three styles. At 390 × 844 the textarea starts at 744px, leaving its first 100px visible in the initial viewport; controls remain at least 54px high and there is no horizontal overflow. Dark and light desktop/phone states were recaptured with reduced motion. The export palettes were left unchanged.
+
 ## Reusing an interaction — 14 November 2026
 
 The Apps launcher is the first documented interaction recipe. Its presentation

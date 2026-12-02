@@ -123,7 +123,7 @@ test('the browser docket keeps verdicts in memory and never builds a link', () =
   assert.match(controller, /game === "red-flag-court" \? mountRedFlagCourt/);
   assert.match(controller, /const shared = game === "red-flag-court" \|\| game === "twenty-one-questions"/);
   assert.match(controller, /status\.textContent = "Call the current case red or green to download your verdict card\."/);
-  assert.match(controller, /game !== "wrong-answers" && game !== "red-flag-court"/);
+  assert.match(controller, /game !== "wrong-answers" && game !== "hot-take-factory" && game !== "red-flag-court"/);
   assert.match(controller, /game === "red-flag-court" \? redFlagCourtAltText\(snapshot\)/);
 
   const start = controller.indexOf('function mountRedFlagCourt');
