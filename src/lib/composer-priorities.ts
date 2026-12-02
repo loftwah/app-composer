@@ -96,14 +96,14 @@ export async function readPriorityStatus(db: D1Database, owner: string) {
 }
 
 export async function readInboxPriority(
-  db: D1Database, owner: string, runtime: Parameters<typeof readComposerReceiptHistory>[0],
+  db: D1Database, owner: string,
 ): Promise<InboxPriority> {
   const status = await readPriorityStatus(db, owner);
   const issue = status.status === "pinned"
     ? priorityCandidates.find(({ number }) => `issue-${number}` === status.candidate)
     : undefined;
   if (!issue) return status;
-  const history = await readComposerReceiptHistory(runtime);
+  const history = await readComposerReceiptHistory();
   return {
     ...status,
     issueNumber: issue.number,

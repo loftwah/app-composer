@@ -177,7 +177,7 @@ export function clearCommandCentreCache() {
   cache.clear();
   prioritySourceCache.clear();
   priorityIssueCache.clear();
-  composerReceiptHistoryCache.clear();
+  composerReceiptHistoryCache = undefined;
 }
 
 function headerNumber(headers: Headers, name: string): number | null {
@@ -807,32 +807,30 @@ async function readReceiptHistory(
   return { state: "ok", items };
 }
 
-const composerReceiptHistoryCache = new Map<boolean, {
+let composerReceiptHistoryCache: {
   until: number;
   result: ReturnType<typeof readReceiptHistory>;
-}>();
+} | undefined;
 
-export function readComposerReceiptHistory(runtime: Runtime, fetcher = fetch) {
-  const token = prioritySourceToken(runtime);
-  const credentialed = Boolean(token);
+export function readComposerReceiptHistory(fetcher = fetch) {
   const now = Date.now();
-  const cached = composerReceiptHistoryCache.get(credentialed);
+  const cached = composerReceiptHistoryCache;
   if (cached && now < cached.until) return cached.result;
   const repository = composerProjectRepository;
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
-  const result = priorityRepositoryUnavailable(fetcher, repository, token, rate)
+  // The content request itself must enforce public visibility if it changes after metadata.
+  const result = priorityRepositoryUnavailable(fetcher, repository, null, rate)
     .then((reason) => reason ? unknown(reason) : readReceiptHistory(
-      (path) => githubGet(fetcher, `/repos/${repository}${path}`, token, rate),
+      (path) => githubGet(fetcher, `/repos/${repository}${path}`, null, rate),
       now,
     ));
-  const seconds = token ? commandCentreCacheSeconds : commandCentrePublicCacheSeconds;
-  const entry = { until: now + seconds * 1000, result };
-  composerReceiptHistoryCache.set(credentialed, entry);
+  const entry = { until: now + commandCentrePublicCacheSeconds * 1000, result };
+  composerReceiptHistoryCache = entry;
   void result.then((history) => {
     if (history.state === "unknown" || history.reason)
       entry.until = Math.min(entry.until, Date.now() + 60_000);
   }, () => {
-    if (composerReceiptHistoryCache.get(credentialed) === entry) composerReceiptHistoryCache.delete(credentialed);
+    if (composerReceiptHistoryCache === entry) composerReceiptHistoryCache = undefined;
   });
   return result;
 }

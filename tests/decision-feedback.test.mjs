@@ -582,12 +582,15 @@ test("native and scoped priorities return the exact serving build and recent pin
   const github = "https://github.com/" + repository;
   const receiptsPath = `/repos/${repository}/issues/11/comments`;
   const reads = [];
+  fixtureEnv.GITHUB_TOKEN = "fictional-test-token";
+  t.after(() => { delete fixtureEnv.GITHUB_TOKEN; });
   let publicRepository = true;
   const release = (id, issue, digest) => ({
     id, author_association: "OWNER", created_at: contextTime,
     body: `### MERGED_TO_MAIN · deployed, signed-in check open · Release ${id}\n\n- Production serves [source](${github}/commit/${digest.repeat(40)}). [#${issue}](${github}/issues/${issue}) remains open.`,
   });
-  t.mock.method(globalThis, "fetch", async (url) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(new Headers(options.headers).has("Authorization"), false);
     const path = new URL(url).pathname;
     reads.push(path);
     if (path === `/repos/${repository}`) return Response.json({

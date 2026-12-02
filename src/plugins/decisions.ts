@@ -87,7 +87,7 @@ export function createPlugin(options: { adminEntry: string }) {
           const { db, owner } = database(user);
           const { summary, includeDelivery } = priorityRead.parse(input);
           if (summary) return includeDelivery
-            ? readInboxPriority(db, owner, env as Parameters<typeof readInboxPriority>[2])
+            ? readInboxPriority(db, owner)
             : readPriorityStatus(db, owner);
           return {
             ...await readComposerPriorities(db, owner, env as unknown as { GITHUB_TOKEN?: unknown }),
