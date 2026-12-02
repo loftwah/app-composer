@@ -51,3 +51,47 @@ test('actual local preparation changes only owned deployment data and preserves 
   }finally{globalThis.fetch=priorFetch;f.cleanup();}
  }
 });
+
+test('an acknowledged upload must match the committed build and fully active scoped Worker', async t => {
+  const f=fixture();
+  t.after(f.cleanup);
+  const hello={title:'Fictional Hello',intro:'Fixture only',theme:'midnight'};
+  writeFileSync(join(f.workspace,'config.json'),JSON.stringify(hello));
+  f.git(['add','config.json']);
+  f.git(['-c','user.name=Fictional fixture','-c','user.email=fixture@example.test','commit','-m','Reviewed Hello config']);
+  const context={...f.context,source:f.git(['rev-parse','HEAD'])};
+  writeFileSync(join(f.workspace,'config.json'),JSON.stringify({...hello,title:'Local edit'}));
+  const version='78687861-1b3d-4274-a378-350b7501b8c6';
+  const reported={id:'deploy-owned-reference',state:'performed',evidence:{
+    repository:context.repo,commit:context.source,account:context.account,
+    worker:context.worker,url:context.target.origin,version,
+  }};
+  const provider='https://api.cloudflare.com/client/v4/accounts/'+context.account+'/workers/';
+  const build=context.target.origin+'/build.json';
+  const deployments=provider+'scripts/'+context.worker+'/deployments?page=1&per_page=1';
+  const requests=[];
+  let liveTitle=hello.title;
+  let activePercentage=100;
+  t.mock.method(globalThis,'fetch',async (url, options) => {
+    requests.push(url);
+    assert.equal(options.method??'GET','GET');
+    if(url===provider+'subdomain')return response({subdomain:'fixture'});
+    if(url===provider+'scripts/'+context.worker+'/subdomain')return response({enabled:true});
+    if(url===build)return Response.json({app:'hello',commit:context.source,title:liveTitle,contract:1,dataVersion:1});
+    if(url===deployments)return response({deployments:[{versions:[{version_id:version,percentage:activePercentage}]}]});
+    assert.fail('Unexpected recovery request');
+  });
+  const selected=createLocalAdapter(context,f.env);
+  await selected.confirmReportedReference(reported);
+  assert.deepEqual(requests.slice(-2),[build,deployments]);
+  liveTitle='Wrong build';
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  assert.equal(requests.at(-1),build);
+  liveTitle=hello.title;
+  activePercentage=50;
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  assert.equal(requests.at(-1),deployments);
+  const count=requests.length;
+  await assert.rejects(selected.confirmReportedReference({...reported,evidence:{...reported.evidence,worker:'another-app'}}),{code:'source'});
+  assert.equal(requests.length,count);
+});

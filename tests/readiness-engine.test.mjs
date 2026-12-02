@@ -261,6 +261,79 @@ test('owned deployment keeps the uploaded version private and fails when final H
   assert.equal(result.checks.https.evidence.commit, result.operation.evidence.commit);
 });
 
+test('an acknowledged upload survives interrupted provider verification and is never repeated during recovery', async () => {
+  const snapshots = [];
+  let uploads = 0;
+  let confirmations = 0;
+  let activeVersion = '00da331d-eadb-4c07-96ac-d0e6dfa3f311';
+  const selected = {
+    ...adapter({ https: releaseObservation }),
+    deployOwnedReference: async (_input, { recordUpload }) => {
+      uploads++;
+      await recordUpload(uploadedRelease());
+      assert.equal(snapshots.at(-1).pendingRelease.evidence.version, uploadedRelease().version);
+      throw new ReadinessFailure('unavailable');
+    },
+    confirmReportedReference: async receipt => {
+      confirmations++;
+      if (receipt.evidence.version !== activeVersion) throw new ReadinessFailure('source');
+    },
+  };
+  const run = (previous, operation) => runReadinessSession(createReadinessSession(context(), previous), selected,
+    state => snapshots.push(structuredClone(state)), { operation });
+
+  const interrupted = await run(null, 'deploy-owned-reference');
+  assert.equal(interrupted.state, 'failed');
+  assert.equal(interrupted.pendingRelease.verificationRequired, true);
+  assert.equal(interrupted.verifiedRelease, undefined);
+  assert.doesNotMatch(JSON.stringify(readinessReport(interrupted)), /78687861|fixture\.test/);
+  const duplicate = await run(interrupted, 'deploy-owned-reference');
+  assert.equal(duplicate.operation.state, 'blocked');
+  assert.equal(uploads, 1);
+  assert.equal(confirmations, 0);
+  const wrongVersion = await run(duplicate, null);
+  assert.equal(wrongVersion.state, 'failed');
+  assert.equal(wrongVersion.checks.https.issue.code, 'source');
+  assert.deepEqual(wrongVersion.pendingRelease, interrupted.pendingRelease);
+  activeVersion = uploadedRelease().version;
+  const recovered = await run(wrongVersion, null);
+  assert.equal(recovered.state, 'verified');
+  assert.equal(recovered.pendingRelease, undefined);
+  assert.equal(recovered.pendingOperations, undefined);
+  assert.equal(recovered.operation, undefined);
+  assert.equal(recovered.verifiedRelease.evidence.version, activeVersion);
+  assert.equal(recovered.releaseVerifiedThisRun, true);
+  assert.equal(uploads, 1);
+  assert.equal(confirmations, 2);
+});
+
+test('the upload remains protected if the final HTTPS check fails after the adapter finishes', async () => {
+  let uploads = 0;
+  let observed = { ...releaseObservation(), commit: 'c'.repeat(40) };
+  const selected = {
+    ...adapter({ https: () => observed }),
+    deployOwnedReference: async (_input, { recordUpload }) => {
+      uploads++;
+      const evidence = uploadedRelease();
+      await recordUpload(evidence);
+      return evidence;
+    },
+  };
+  const run = (previous, operation) => runReadinessSession(createReadinessSession(context(), previous), selected,
+    () => {}, { operation });
+  const initial = await run(null, 'deploy-owned-reference');
+  assert.equal(initial.operation.state, 'performed');
+  assert.equal(initial.state, 'failed');
+  assert.equal(initial.pendingRelease.verificationRequired, true);
+  observed = releaseObservation();
+  const duplicate = await run(initial, 'deploy-owned-reference');
+  assert.equal(duplicate.operation.state, 'blocked');
+  assert.equal(uploads, 1);
+  const missingConfirmation = await run(duplicate, null);
+  assert.equal(missingConfirmation.state, 'failed');
+  assert.equal(missingConfirmation.verifiedRelease, undefined);
+});
+
 test('later checks retain the last verified release for the same app without reusing it as a current check', async () => {
   const original = context();
   const selected = {
