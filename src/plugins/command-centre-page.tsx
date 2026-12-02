@@ -23,6 +23,8 @@ import {
   composerProjectRepository,
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
+import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
+import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";
@@ -1569,6 +1571,22 @@ const understandingHistory = [
   },
 ] as const;
 
+function ProjectFocusDecision() {
+  const { data, error } = useComposerPriorities<ComposerPriorityStatus>(true);
+  return (
+    <div className="cc-focus-decision">
+      <h4>Current focus decision</h4>
+      <p aria-live="polite">
+        {data ? ownerFocusStatus(data) : error ? "Focus decision details are unavailable." : "Reading the focus decision…"}
+      </p>
+      {data?.savedAt && (
+        <p className="cc-meta">Revision {data.revision} · <time dateTime={data.savedAt}>{stamp(data.savedAt)}</time></p>
+      )}
+      <p><a href={data?.decisionUrl ?? composerFocusDecisionUrl}>Open the focus decision</a> to record a correction or request evidence.</p>
+    </div>
+  );
+}
+
 function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
   const live = repo.liveIdentity;
   return (
@@ -1586,6 +1604,8 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
           {live.matchesDefaultBranch === null && " The default branch could not be compared."}
         </p>
       ) : <p>{live.reason}</p>}
+
+      <ProjectFocusDecision />
 
       <h4>What changed</h4>
       <ol className="cc-understanding-history">
@@ -1609,11 +1629,6 @@ function ProjectUnderstanding({ repo }: { repo: CommandCentreRepo }) {
         <li><a href={`${composerPrioritiesUrl}#priorities-evidence`}>Did social discovery lead to sustained use?</a> The Bluesky film has a publication receipt and observation windows. Attributable arrivals, listens and returning creators are unknown.</li>
       </ul>
 
-      <div className="cc-understanding-correction">
-        <h4>Correct the understanding</h4>
-        <p>Use the note on the existing focus decision to explain what changed, link the source or ask for further evidence.</p>
-        <a href={composerFocusDecisionUrl}>Open the focus decision</a>
-      </div>
     </section>
   );
 }
@@ -1676,7 +1691,7 @@ export function CommandCentreBoard({
 
       <nav className="cc-work-links" aria-label="Project work">
         <a href={`${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`}>Review project issues</a>
-        {hasUnderstanding && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
+        {hasUnderstanding && view !== "understanding" && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
         <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
       </nav>
       <TabList view={view} onChange={onViewChange} views={views} />
