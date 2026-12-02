@@ -56,3 +56,18 @@ The paper texture and image carry the project’s existing editorial identity. T
 Publish on the existing [case-study URL](https://composer.loftwah.com/articles/tinnitus-lab). Apply the approved article opening from the private revision and insert the captioned film immediately after the two short summaries. Use the existing [article video pattern](../../src/pages/articles/depot-agent-feedback-loop.md), with visible controls, no autoplay, the static poster and the English WebVTT track. Add a duration, a transcript link and a download link in the visible figure caption. Retain the existing clinical sources and fictional lab links.
 
 Use the existing media-publication path to obtain a production MP4 with byte-range playback. Update the existing Share collection with the approved film, title, alt text, source, rights and article link. In signed-out desktop and phone sessions, verify playback, caption toggling, transcript access, poster crops, media links, and the article’s canonical and sharing metadata. Record source and Worker identity, observed runtime and publication approval in [#1532](https://github.com/loftwah/app-composer/issues/1532).
+
+## Release recut · 2 December 2026 AEDT
+
+Dean’s supplied camera take and continuous narration lead the new 2:35.8 film.
+The recut replaces the earlier staged cutaways with recordings of the fictional
+CBT choice, report values, source-linked language switch, selective note
+approval and silent hearing replay. The opening title and end card use the
+Composer type and mark. The poster is a frame from the recut. The addresses on
+screen are the public lab and Composer home.
+
+The 1920 × 1080, 25 fps H.264 master is registered through the app's range-capable
+media route with SHA-256
+`f18e5dae37d750933c091b6ee123931745e3e04b8962e74ba4012b72554b5292`.
+The captions and transcript are served with the
+[existing case study](https://composer.loftwah.com/articles/tinnitus-lab#film).

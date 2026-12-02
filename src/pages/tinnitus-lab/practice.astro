@@ -1,0 +1,119 @@
+---
+import Base from "../../layouts/Base.astro";
+import { sources, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import "../../styles/tinnitus-lab.css";
+
+export const prerender = true;
+const steps = [
+  {
+    title: "Separate what happened from what Sam predicts",
+    context: "Sam wakes up, notices the ringing and thinks, “Tomorrow’s ruined.”",
+    choices: [
+      ["“I’m awake and I can hear the ringing.”", "That describes what is happening now."],
+      ["“I’ll be awake the rest of the night.”", "That predicts what will happen. The example makes a distinction between the prediction and what Sam can observe now."],
+    ],
+  },
+  {
+    title: "Find another way to put it",
+    context: "Sam wants a thought that makes room for both the frustration and the uncertainty.",
+    choices: [
+      ["“I’m awake now. I don’t know how the rest of the night will go.”", "That makes room for uncertainty without promising how Sam’s night will go."],
+      ["“I have to make the ringing go away before I can settle.”", "That sets a condition Sam may not be able to control. The first example offers a way to describe the moment without that condition."],
+    ],
+  },
+  {
+    title: "Consider a next step",
+    context: "Sam can choose one small action and bring the experience to a later conversation.",
+    choices: [
+      ["Notice how the pillow feels for a moment.", "Sam could pay attention to something gentle without testing or changing the sound."],
+      ["Bring one question about sleep to the next appointment.", "Sam can focus on what daily life is like and ask a clinician about suitable support."],
+    ],
+  },
+];
+---
+<Base title="Walk through a fictional CBT example" description="Try a fictional, three-step example of separating an observation from a prediction, reframing it and choosing a next step."
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <article class="tinnitus-lab lab-guide lab-bedside">
+    <header class="lab-guide-intro lab-wrap">
+      <a href="/tinnitus-lab/night">← Night guide</a>
+      <h1>Try a CBT example.</h1>
+      <p>Follow Sam, a fictional person who wakes and notices tinnitus. The choices explore Sam’s thoughts and next steps. Use this educational example to see how a conversation could work with a professional.</p>
+      <div class="lab-urgent-note"><strong>Sudden hearing loss?</strong> <a href="https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss">Go to your nearest emergency department</a>.</div>
+    </header>
+    <section class="lab-wrap lab-guide-section lab-practice">
+      <tinnitus-practice>
+        {steps.map((step, index) => (
+          <section data-step={index}>
+            <p class="lab-practice-progress">Step {index + 1} of {steps.length}</p>
+            <h2 tabindex="-1">{step.title}</h2>
+            <p>{step.context}</p>
+            <fieldset>
+              <legend>Choose one of Sam’s options</legend>
+              {step.choices.map(([choice, reply]) => (
+                <label><input type="radio" name={`step-${index}`} data-choice data-reply={reply} /> <span>{choice}</span></label>
+              ))}
+            </fieldset>
+            <p class="lab-practice-response" role="status"></p>
+            <button type="button" data-next disabled hidden>{index === steps.length - 1 ? "See what Sam tried" : "Continue"}</button>
+          </section>
+        ))}
+        <section data-finish hidden>
+          <h2 tabindex="-1">What Sam tried</h2>
+          <ol data-review></ol>
+          <p>In a real programme, a qualified professional can help you test strategies, adjust them and review what changes in everyday life.</p>
+          <nav class="lab-bedside-links" aria-label="After the exercise">
+            <a href="/tinnitus-lab/#workbench">Try Sam’s fictional appointment note</a>
+            <button type="button" data-restart>Start again</button>
+          </nav>
+        </section>
+        <noscript><p>Enable JavaScript for step-by-step feedback, or <a href="/tinnitus-lab/night">read the annotated night-waking example</a>.</p></noscript>
+      </tinnitus-practice>
+      <p><a href={sources.nice.url}>NICE tinnitus guidance</a> · <a href="https://www.healthdirect.gov.au/treatments-and-self-care/cognitive-behaviour-therapy-cbt">healthdirect on CBT</a></p>
+    </section>
+  </article>
+</Base>
+<script>
+  class TinnitusPractice extends HTMLElement {
+    connectedCallback() {
+      const steps = [...this.querySelectorAll<HTMLElement>("[data-step]")];
+      const finish = this.querySelector<HTMLElement>("[data-finish]");
+      const review = this.querySelector<HTMLOListElement>("[data-review]");
+      const restart = this.querySelector<HTMLButtonElement>("[data-restart]");
+      if (!finish || !review || !restart) return;
+      const show = (index: number, focus = true) => {
+        steps.forEach((step, i) => { step.hidden = i !== index; });
+        finish.hidden = index !== steps.length;
+        if (focus) (steps[index] ?? finish).querySelector<HTMLElement>("h2")?.focus();
+      };
+      steps.forEach((step, index) => {
+        const next = step.querySelector<HTMLButtonElement>("[data-next]");
+        const response = step.querySelector<HTMLElement>("[role=status]");
+        if (!next || !response) return;
+        next.hidden = false;
+        const picked = () => step.querySelector<HTMLInputElement>("[data-choice]:checked");
+        step.addEventListener("change", () => {
+          const choice = picked();
+          response.textContent = choice?.dataset.reply ?? "";
+          next.disabled = !choice;
+        });
+        next.addEventListener("click", () => {
+          const choice = picked();
+          if (!choice) return;
+          const item = document.createElement("li");
+          item.textContent = choice.labels?.[0]?.textContent?.trim() ?? "";
+          review.append(item);
+          show(index + 1);
+        });
+      });
+      restart.addEventListener("click", () => {
+        for (const choice of this.querySelectorAll<HTMLInputElement>("[data-choice]")) choice.checked = false;
+        for (const next of this.querySelectorAll<HTMLButtonElement>("[data-next]")) next.disabled = true;
+        for (const response of this.querySelectorAll<HTMLElement>("[role=status]")) response.textContent = "";
+        review.replaceChildren();
+        show(0);
+      });
+      show(0, false);
+    }
+  }
+  customElements.define("tinnitus-practice", TinnitusPractice);
+</script>

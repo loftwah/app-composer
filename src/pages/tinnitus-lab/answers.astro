@@ -1,0 +1,45 @@
+---
+import Base from "../../layouts/Base.astro";
+import { education, sources, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import "../../styles/tinnitus-lab.css";
+
+export const prerender = true;
+const hearingLoss = "https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss";
+---
+<Base title="Tinnitus questions and sources" description="Open a common tinnitus question and read the source with the answer."
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <article class="tinnitus-lab lab-guide">
+    <header class="lab-guide-intro lab-wrap">
+      <a href="/tinnitus-lab/#start">← Tinnitus Lab</a>
+      <h1>Find one clear answer.</h1>
+      <p>Choose a question or compare the English and Spanish introductions. Every answer includes a source you can open.</p>
+      <div class="lab-urgent-note"><strong>Sudden hearing loss?</strong> <a href={hearingLoss}>Go to your nearest emergency department</a>.</div>
+    </header>
+    <section class="lab-wrap lab-guide-section lab-answer-layout" aria-label="Tinnitus explanations">
+      <div>
+        <h2>How would you like to read?</h2>
+        {education.map((item) => (
+          <details lang={item.lang} open={item.id === "plain"}>
+            <summary>{item.label}</summary>
+            <div><h3>{item.title}</h3><p>{item.body}</p><p><a href={item.source.url}>{item.source.label}</a></p></div>
+          </details>
+        ))}
+      </div>
+      <div>
+        <h2>Choose a question</h2>
+        <details>
+          <summary>Can I have tinnitus even if a hearing chart looks fine?</summary>
+          <div><p>A hearing chart records responses to specific sounds under test conditions. A clinician considers the chart alongside what you notice and how it affects everyday life.</p><p><a href={sources.nice.url}>NICE tinnitus assessment</a> · <a href="/tinnitus-lab/#hearing-report">Explore a fictional hearing report</a></p></div>
+        </details>
+        <details>
+          <summary>What could I take to an appointment?</summary>
+          <div><p>Think of one situation where tinnitus gets in the way and one question you would like to leave with an answer to. For example, “What support is available if tinnitus is disrupting sleep?”</p><p><a href={sources.nice.url}>NICE tinnitus support</a> · <a href="/tinnitus-lab/#workbench">Try an appointment note with fictional data</a></p></div>
+        </details>
+        <details>
+          <summary>What can I revisit if I wake up at night?</summary>
+          <div><p>The night guide walks through a fictional example of waking and noticing the sound, with links to the approaches it illustrates. A care professional can help you decide what fits your situation.</p><p><a href="/tinnitus-lab/night">Open the quiet night guide</a> · <a href={sources.healthdirect.url}>healthdirect tinnitus</a></p></div>
+        </details>
+      </div>
+    </section>
+  </article>
+</Base>

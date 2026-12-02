@@ -1,0 +1,56 @@
+Tinnitus Lab — Care beyond the appointment
+
+Presented by Dean Lofts. An independent App Composer research project.
+
+I live with tinnitus.
+
+During my time in the Royal Australian Navy, I was once caught outside on HMAS Anzac when the ship’s gun fired, without hearing protection.
+
+I also spent hours working in communications centres, ashore and at sea, around equipment with loud, high-pitched alarms.
+
+Today, I experience a persistent, high-pitched ringing.
+
+My everyday hearing seems fine, but when I wake up in the middle of the night, that ringing can make getting back to sleep difficult.
+
+As a software engineer, that got me thinking.
+
+Hearing Australia already provides tinnitus counselling and remote hearing care. It’s also working with the Department of Veterans’ Affairs to improve access to treatment for eligible veterans.
+
+What could technology contribute between those appointments?
+
+Imagine waking up at night and having somewhere to revisit information and coping strategies recommended by your healthcare team.
+
+A digital companion could explain professionally reviewed resources in plain language, help you understand your hearing reports, record questions for your next appointment, and make information accessible in your preferred language.
+
+It could also provide clear guidance on seeking professional help. Sudden hearing loss, for example, requires urgent medical attention.
+
+Now imagine being the audiologist.
+
+With the patient’s permission, you could receive a summary they’ve reviewed themselves, explaining how tinnitus affects their sleep, daily life and wellbeing.
+
+Rather than replacing clinical judgement, the technology could help make appointments more productive and personal.
+
+That’s what we’re exploring with Tinnitus Lab, an independent Composer research project.
+
+We’ve built an experimental workbench using fictional patient information to explore what this experience could look like.
+
+Using Composer and Cloudflare, we can prototype ideas, test accessibility, evaluate AI responses and explore different deployment architectures.
+
+But healthcare demands more than working software.
+
+Real patient information requires appropriate privacy, security and clinical governance. Any clinical capabilities would need proper validation and applicable Australian regulatory approvals.
+
+We’d want to work alongside audiologists and people living with tinnitus to establish whether these tools genuinely improve access, understanding and the experience of receiving care.
+
+Not just whether the technology works, but whether it helps.
+
+Tinnitus doesn’t follow appointment times.
+
+Why should support?
+
+Build the world you want, with Composer.
+
+The film shows real interactions with the independent public Tinnitus Lab, using fictional examples. The examples show a night-waking CBT walkthrough, exact fictional hearing report values, a source-linked Spanish explanation, patient review of a note and a silent hearing replay.
+
+Tinnitus Lab: https://composer.loftwah.com/tinnitus-lab/
+App Composer: https://composer.loftwah.com/

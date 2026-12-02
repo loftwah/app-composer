@@ -5,6 +5,7 @@
 ## Care beyond the appointment
 
 - [Australian deployment and clinical release gates](australian-deployment.md) covers the public and private architecture alternatives, regulation, privacy and funding.
+- [Competitive benchmark](competitive-benchmark.md) records primary-source capability evidence, browser task checks and outstanding comparisons.
 - [Synthetic evaluation](evaluation.md) compares the static checklist and deterministic handoff, records Clef's design comparisons and identifies the next tests.
 - [Presenter production handoff](presenter-handoff.md) contains the public-safe storyboard, shot list, stills and integration instructions. The identifiable script and article revision are held separately for approval.
 - [Share collection](https://composer.loftwah.com/share?tag=tinnitus-lab) contains the campaign artwork and downloadable public press kit.

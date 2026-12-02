@@ -4,15 +4,15 @@ Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://
 
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026 AEDT
 
-The [fictional workbench](https://composer.loftwah.com/tinnitus-lab#workbench)
-now previews the selected fields a clinician would see and requires fresh
-approval before a local download. The English and Spanish education preview
-uses fixed source-linked copy. The [public case study](https://composer.loftwah.com/articles/tinnitus-lab)
-explains three deployment options and links the [public Share kit](https://composer.loftwah.com/share?tag=tinnitus-lab).
-[Research, evaluations and presenter handoff](tinnitus-lab/README.md) distinguish
-working features from proposed clinical capabilities. The identifiable
-article revision and final presenter film are pending owner publication
-approval in [#1532](https://github.com/loftwah/app-composer/issues/1532).
+[Start here](https://composer.loftwah.com/tinnitus-lab/#start) leads to a dim night
+guide, an interactive fictional CBT example, exact fictional hearing values and a
+patient-approved appointment note. The standalone worksheet works in a saved
+file without sending observations. The [case study and film](https://composer.loftwah.com/articles/tinnitus-lab#film)
+carry audience summaries, captions, a transcript and links to the working tools.
+The [competitive benchmark](tinnitus-lab/competitive-benchmark.md) records
+provider features, browser results and the open human and clinical comparisons.
+Publication and verification are tracked in [#1532](https://github.com/loftwah/app-composer/issues/1532).
+Private clinical hosting, real records and treatment are separate paths under #1526.
 
 ## Tinnitus Lab public milestone · 1 December 2026 AEDT
 
