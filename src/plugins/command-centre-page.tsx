@@ -412,6 +412,21 @@ function BranchDifference({ difference }: {
   );
 }
 
+function ReceiptIssues({ issues }: { issues: number[] }) {
+  if (!issues.length) return null;
+  return (
+    <p className="cc-meta">
+      Related {issues.length === 1 ? "issue" : "issues"}{" "}
+      {issues.map((number, index) => (
+        <span key={number}>
+          {index > 0 && ", "}
+          <a href={`https://github.com/${composerProjectRepository}/issues/${number}`}>#{number}</a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
 function DeployedChange({
   repository,
   identity,
@@ -447,6 +462,7 @@ function DeployedChange({
           </a>
         )}
       </div>
+      {receipt && <ReceiptIssues issues={receipt.issues} />}
       {repository === composerProjectRepository && (
         <p className="cc-hint">
           {receipt?.stage === "verified"
@@ -1692,6 +1708,7 @@ function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receip
                     {" · "}{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
                     {" · "}<a href={`https://github.com/${composerProjectRepository}/commit/${entry.revision}`}><code>{entry.revision.slice(0, 12)}</code></a>
                   </p>
+                  <ReceiptIssues issues={entry.issues} />
                 </li>
               ))}
             </ol>

@@ -410,6 +410,7 @@ export type CommandCentrePullRequestSection = z.infer<
 const composerReceipt = z.object({
   url: z.string().regex(/^https:\/\/github\.com\/loftwah\/app-composer\/issues\/11#issuecomment-[1-9]\d*$/),
   stage: z.enum(["deployed", "verified"]),
+  issues: z.array(z.number().int().positive().max(10_000_000)).max(4),
 });
 
 const composerReceiptHistory = z.object({

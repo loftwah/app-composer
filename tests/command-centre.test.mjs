@@ -1341,7 +1341,12 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   const receipt = {
     id: 7353040893,
     author_association: "OWNER",
-    body: `### MERGED_TO_MAIN · deployed, signed-in check open · Recorded change\n\n- Production serves [source](https://github.com/${repository}/commit/${headSha("a")}) on Worker fixture.`,
+    body: [
+      "### MERGED_TO_MAIN · deployed, signed-in check open · Recorded change",
+      "",
+      `- Production serves [source](https://github.com/${repository}/commit/${headSha("a")}) on Worker fixture. [Pub Test](https://github.com/${repository}/issues/1575), [tracking](https://github.com/${repository}/issues/772) and [duplicate](https://github.com/${repository}/issues/1575). [index](https://github.com/${repository}/issues/11). [other project](https://github.com/another/project/issues/856). [comment](https://github.com/${repository}/issues/662#issuecomment-44).`,
+      `- Historic notes name [a different issue](https://github.com/${repository}/issues/661).`,
+    ].join("\n"),
   };
   const path = `/repos/${repository}/issues/11/comments`;
   const unrelated = [
@@ -1362,12 +1367,15 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
   const report = await read();
   const link = `https://github.com/${repository}/issues/11#issuecomment-${receipt.id}`;
-  assert.deepEqual(report.repo.liveIdentity.receipt, { url: link, stage: "deployed" });
+  assert.deepEqual(report.repo.liveIdentity.receipt, { url: link, stage: "deployed", issues: [1575, 772] });
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   for (const view of ["understanding", "delivery"]) {
     const html = renderBoard(board, report, view);
     assert.ok(html.includes(`href="${link}">Read this release receipt`));
     assert.match(html, /The receipt records deployment\. A live behaviour check is unconfirmed here\./);
+    assert.ok(html.includes(`href="https://github.com/${repository}/issues/1575">#1575`));
+    assert.ok(html.includes(`href="https://github.com/${repository}/issues/772">#772`));
+    assert.doesNotMatch(html, /another\/project\/issues\/856|issues\/66[12]/);
   }
 
   clearCommandCentreCache();
@@ -1384,7 +1392,7 @@ test("the exact live release receipt excludes unrelated and untrusted issue comm
   responses[path] = () => json([verified, ...unrelated, misleadingHeading, receipt]);
   const verifiedReport = await read();
   const verifiedLink = `https://github.com/${repository}/issues/11#issuecomment-${verified.id}`;
-  assert.deepEqual(verifiedReport.repo.liveIdentity.receipt, { url: verifiedLink, stage: "verified" });
+  assert.deepEqual(verifiedReport.repo.liveIdentity.receipt, { url: verifiedLink, stage: "verified", issues: [1575, 772] });
   for (const view of ["understanding", "delivery"]) {
     const html = renderBoard(board, verifiedReport, view);
     assert.ok(html.includes(`href="${verifiedLink}">Read this release receipt`));
@@ -1413,6 +1421,7 @@ test("release history fills a short newest page from one preceding page", async 
   });
   const older = receipt(90, headSha("c"), "PRODUCTION_VERIFIED", "Prior page release");
   const deployed = receipt(103, headSha("a"), "MERGED_TO_MAIN · deployed", "A fresh change");
+  deployed.body += ` [Related item](https://github.com/${repository}/issues/1432).`;
   const verified = receipt(104, headSha("b"), "PRODUCTION_VERIFIED", "New behaviour");
   const pages = [];
   const nextUrl = `https://api.github.com${path}?per_page=20&page=3`;
@@ -1438,6 +1447,8 @@ test("release history fills a short newest page from one preceding page", async 
   const html = renderBoard(board, report, "understanding");
   assert.match(html, /issuecomment-104">New behaviour/);
   assert.match(html, /issuecomment-103">A fresh change/);
+  assert.deepEqual(report.repo.receiptHistory.items.find((entry) => entry.revision === headSha("a")).issues, [1432]);
+  assert.match(html, /issues\/1432">#1432/);
   assert.doesNotMatch(html, /issuecomment-105|issuecomment-102/);
 
   clearCommandCentreCache();
