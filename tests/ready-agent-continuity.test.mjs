@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import * as handoffModule from '../src/lib/ready-handoff.ts';
+import { readyReportEvent } from '../src/lib/ready-session.ts';
 import { assistanceHandoff, setupPreferenceHandoff } from '../lib/get-ready/preferences.mjs';
 import {
   agentContextLine,
@@ -118,10 +119,15 @@ function readyHandoffFixture(shareText = () => {}) {
   const prompt = field();
   const message = field();
   const recheck = field({ dataset: { readyRecheckTask: 'resume' } });
+  const concept = field({ value: 'A fictional pub roster' });
+  const progressActions = field({ hidden: true });
+  const initTab = field({ hidden: true });
+  const initLink = field({ querySelector: () => initTab });
+  const window = field();
   const selector = {
     '[data-ready-task]': picker,
     '[data-ready-agent]': field({ value: 'codex' }),
-    '[data-ready-concept-input]': field({ value: 'A fictional pub roster' }),
+    '[data-ready-concept-input]': concept,
     '[data-copy-ready]': button,
     '[data-download-ready]': download,
     '[data-share-ready]': share,
@@ -141,18 +147,22 @@ function readyHandoffFixture(shareText = () => {}) {
   runInNewContext(script, {
     ...handoffModule, setupPreferenceHandoff, assistanceHandoff,
     currentAssistance: () => ({ version: 1, level: 'easy' }),
-    DOMException,
+    DOMException, readyReportEvent,
     navigator: { share: shareText, clipboard: { writeText: async (value) => { copied = value; } } },
     document: {
       querySelector: (key) => ({
         '[data-setup-preferences]': form,
         '[data-ready-recheck-task]': recheck,
+        '[data-progress-actions]': progressActions,
       })[key] ?? null,
-      querySelectorAll: (key) => key === '[data-ready-handoff]' ? [container] : [],
+      querySelectorAll: (key) => ({
+        '[data-ready-handoff]': [container],
+        '[data-ready-open-init]': [initLink],
+      })[key] ?? [],
     },
-    window: field(),
+    window,
   });
-  return { address, picker, button, download, share, prompt, message, recheck, copied: () => copied };
+  return { address, picker, button, download, share, prompt, message, recheck, concept, progressActions, initTab, initLink, window, copied: () => copied };
 }
 
 test('an incomplete first address gates setup but never prevents read-only recovery', async () => {
@@ -282,4 +292,27 @@ test('setup uses the existing idea and verifies the target before starter creati
   assert.match(copied(), /ask once before writing/);
   assert.match(copied(), /> A fictional pub roster/);
   assert.doesNotMatch(copied(), /Prepare my environment before asking for an app idea/);
+});
+
+test('Init stays in a separate tab while an idea or report is open', () => {
+  const { concept, progressActions, initTab, initLink, window } = readyHandoffFixture();
+  assert.equal(initLink.target, '_blank');
+  assert.equal(initLink.rel, 'noopener');
+  assert.equal(initTab.hidden, false);
+
+  concept.value = '';
+  concept.listeners.input();
+  assert.equal(initLink.target, '_self');
+  assert.equal(initTab.hidden, true);
+
+  progressActions.hidden = false;
+  window.listeners[readyReportEvent]();
+  assert.equal(initLink.target, '_blank');
+  assert.equal(initTab.hidden, false);
+
+  progressActions.hidden = true;
+  window.listeners[readyReportEvent]();
+  assert.equal(initLink.target, '_self');
+  assert.equal(initLink.rel, '');
+  assert.equal(initTab.hidden, true);
 });

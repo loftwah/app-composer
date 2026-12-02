@@ -104,6 +104,7 @@ const initialPrompt=withHandoffAgent(initial.prompt,selectedAgent);
 import {readyTasks,handoffAgent,handoffAgentParam,withHandoffAgent,conceptContextBlock,browserCheckHref,readyTaskHref,conceptInputLimit} from '../lib/ready-handoff';
 import {setupPreferenceHandoff,assistanceHandoff} from '../../lib/get-ready/preferences.mjs';
 import {currentAssistance} from '../lib/assistance';
+import {readyReportEvent} from '../lib/ready-session';
 for(const container of document.querySelectorAll<HTMLElement>('[data-ready-handoff]')){
  const selector=container.querySelector<HTMLSelectElement>('[data-ready-task]')!;
  const agentSelector=container.querySelector<HTMLSelectElement>('[data-ready-agent]');
@@ -125,6 +126,17 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const recheckTaskAnchor=conceptInput ? document.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]') : null;
  const setupGuides=conceptInput ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-setup-guide]') : [];
  const hasIdea=()=>Boolean(conceptInput?.value.trim());
+ const progressActions=document.querySelector<HTMLElement>('[data-progress-actions]');
+ const initLinks=document.querySelectorAll<HTMLAnchorElement>('[data-ready-open-init]');
+ const updateInitLinks=()=>{
+  const keepReadyTab=hasIdea()||Boolean(progressActions&&!progressActions.hidden);
+  for(const link of initLinks){
+   link.target=keepReadyTab?'_blank':'_self';
+   link.rel=keepReadyTab?'noopener':'';
+   link.querySelector<HTMLElement>('[data-ready-init-tab]')!.hidden=!keepReadyTab;
+  }
+ };
+ if(initLinks.length) window.addEventListener(readyReportEvent,updateInitLinks);
  // A copy or share result only describes the request it started from. revision moves
  // whenever the generated text changes and attempt names the latest action,
  // so an older settlement cannot speak for a different or newer request.
@@ -173,6 +185,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
     link.href=url.pathname+url.search+url.hash;
    }
   }
+  updateInitLinks();
   const keepDraft=hasIdea();
   for(const guide of setupGuides) {
    const url=new URL(guide.href);
