@@ -726,7 +726,7 @@ export const githubReleaseList = z
   .max(commandCentreReleaseLimit);
 
 export const githubCommitPullLimit = 10;
-export const githubCommitPullList = z.array(z.looseObject({
+export const githubCommitPull = z.looseObject({
   number: z.number().int().positive().max(10_000_000),
   title: z.string().trim().min(1).max(300),
   state: z.enum(["open", "closed"]),
@@ -736,7 +736,8 @@ export const githubCommitPullList = z.array(z.looseObject({
     ref: z.string().min(1).max(200),
     repo: z.looseObject({ full_name: z.string().min(3).max(140) }),
   }),
-})).max(githubCommitPullLimit);
+});
+export const githubCommitPullList = z.array(githubCommitPull).max(githubCommitPullLimit);
 
 export const githubCommitList = z
   .array(
@@ -745,6 +746,7 @@ export const githubCommitList = z
       html_url: z.url().max(500),
       commit: z.looseObject({
         committer: z.looseObject({ date: instant }),
+        message: z.unknown().optional(),
       }),
       author: z
         .looseObject({ login: z.string().max(100) })

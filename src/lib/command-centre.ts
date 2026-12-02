@@ -15,7 +15,8 @@
 // read for the two most recently updated pull requests only. An opt-in live
 // identity read hits the repository's own public build.json, which is not
 // GitHub and does not spend the GitHub quota. For Composer only, one final page
-// looks for the exact pull request that introduced the live revision.
+// looks for the exact pull request that introduced the live revision. A direct
+// pull read can confirm a fresh default-branch merge before associations appear.
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
@@ -33,6 +34,7 @@ import {
   githubCheckRunList,
   githubCombinedStatus,
   githubCommitList,
+  githubCommitPull,
   githubCommitPullLimit,
   githubCommitPullList,
   githubIssue,
@@ -1090,6 +1092,7 @@ async function readRepository(
   }
 
   let commit: CommandCentreRepo["commit"];
+  let defaultPullHint: string | undefined;
   if (!metadata.ok) commit = unknown(metadata.reason);
   else {
     const result = await githubGet(
@@ -1101,6 +1104,9 @@ async function readRepository(
       rate,
     );
     const parsed = parseGithub(githubCommitList, result);
+    const message = parsed.ok ? parsed.data[0]?.commit.message : null;
+    if (typeof message === "string")
+      defaultPullHint = message.split("\n", 1)[0]?.match(/ \(#([1-9]\d{0,6})\)\s*$/)?.[1];
     commit = parsed.ok
       ? ({
           state: "ok",
@@ -1126,14 +1132,21 @@ async function readRepository(
     const revision = liveIdentity.revision;
     const associated = await read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`);
     const parsed = parseGithub(githubCommitPullList, associated);
-    const matches = parsed.ok ? parsed.data.filter((pull) =>
+    const introducedRevision = (pull: z.infer<typeof githubCommitPull>) =>
       pull.state === "closed" &&
       pull.merged_at !== null &&
       pull.merge_commit_sha === revision &&
       pull.base.ref === metadata.data.default_branch &&
-      pull.base.repo.full_name.toLowerCase() === repository,
-    ) : [];
-    const pull = matches.length === 1 ? matches[0] : undefined;
+      pull.base.repo.full_name.toLowerCase() === repository;
+    const matches = parsed.ok ? parsed.data.filter(introducedRevision) : [];
+    let pull = matches.length === 1 ? matches[0] : undefined;
+    // A squash commit's subject can point to the direct PR record while GitHub's
+    // association is empty. The subject is a hint, so repeat every exact check.
+    if (parsed.ok && parsed.data.length === 0 && liveIdentity.matchesDefaultBranch && defaultPullHint) {
+      const direct = parseGithub(githubCommitPull, await read(`/pulls/${defaultPullHint}`));
+      if (direct.ok && String(direct.data.number) === defaultPullHint && introducedRevision(direct.data))
+        pull = direct.data;
+    }
     liveIdentity = {
       ...liveIdentity,
       mergedPullRequest: pull ? {

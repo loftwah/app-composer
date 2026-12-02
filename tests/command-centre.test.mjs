@@ -1259,6 +1259,29 @@ test("a live revision that differs from the default branch is a mismatch, not a 
   assert.equal(partial.repo.liveIdentity.mergedPullRequest, null);
 });
 
+test("a freshly merged live commit can be verified directly while its association is missing", async () => {
+  clearCommandCentreCache();
+  const responses = baseResponses();
+  const association = `/repos/${repository}/commits/${headSha("a")}/pulls`;
+  const pull = (await responses[association]().json())[0];
+  responses[association] = () => json([]);
+  const commits = responses[`/repos/${repository}/commits`];
+  responses[`/repos/${repository}/commits`] = async () => {
+    const [commit] = await commits().json();
+    return json([{ ...commit, commit: { ...commit.commit, message: "Exact source change (#1653)\n\nThis was merged." } }]);
+  };
+  const pullPath = `/repos/${repository}/pulls/1653`;
+  responses[pullPath] = () => json(pull);
+  const fixture = fixtureFetch(responses);
+  const read = () => readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
+  assert.equal((await read()).repo.liveIdentity.mergedPullRequest?.number, 1653);
+  assert.ok(fixture.calls.includes(pullPath));
+
+  clearCommandCentreCache();
+  responses[pullPath] = () => json({ ...pull, merge_commit_sha: headSha("f") });
+  assert.equal((await read()).repo.liveIdentity.mergedPullRequest, null);
+});
+
 test("the Projects V2 probe names unavailable states and infers no board", async () => {
   clearCommandCentreCache();
   const token = "fixture-token-1234";
