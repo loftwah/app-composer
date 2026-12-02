@@ -1,19 +1,20 @@
 ---
+import ShareCollectionLinks from "./ShareCollectionLinks.astro";
+
 interface Props {
   current: 'artwork' | 'films' | 'liked' | 'sites';
   showLiked?: boolean;
+  showCollections?: boolean;
 }
-const { current, showLiked } = Astro.props;
+const { current, showLiked, showCollections = true } = Astro.props;
 ---
 
 <nav class="share-sections" aria-label="Explore Share">
   <a href="/share" aria-current={current === 'artwork' ? 'page' : undefined}>Artwork</a>
   <a href="/share?view=films" aria-current={current === 'films' ? 'page' : undefined}>Films</a>
   <a href="/share/sites" aria-current={current === 'sites' ? 'page' : undefined}>Personal sites</a>
-  {showLiked && <a href="/share?view=liked" aria-current={current === 'liked' ? 'page' : undefined}>Liked artwork</a>}
-  <a href="/share/who-keeps-the-map">Who Keeps the Map?</a>
-  <a href="/share?tag=internet-workshop">Internet Workshop</a>
-  <a href="/share/editorial-discretion">Editorial discretion study</a>
+  {showLiked && <a href="/share?view=liked" aria-current={current === 'liked' ? 'page' : undefined} aria-label="Liked artwork">{showCollections ? "Liked artwork" : "Liked"}</a>}
+  {showCollections && <ShareCollectionLinks />}
 </nav>
 
 <style>
@@ -23,7 +24,7 @@ const { current, showLiked } = Astro.props;
     align-items: center;
     gap: 0 clamp(.75rem, 3vw, 1.75rem);
   }
-  .share-sections a {
+  .share-sections :global(a) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -33,7 +34,7 @@ const { current, showLiked } = Astro.props;
     font-size: .9rem;
     font-weight: 650;
   }
-  .share-sections :is(a:hover, a[aria-current]) {
+  .share-sections :global(a:is(:hover, [aria-current])) {
     border-block-end-color: var(--color-brand);
     color: var(--color-foreground);
   }
