@@ -51,7 +51,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   )}
  </div>
  <nav class="build-paths" aria-label="Choose your application path">
-  <a href="/ready#agent-start" aria-current={!platformSelected ? 'page' : undefined}><strong>My app</strong><span>Prepare your environment and start building.</span></a>
+  <a href={platformSelected ? '/ready#agent-start' : '#agent-start'} aria-current={!platformSelected ? 'page' : undefined}><strong>My app</strong><span>Prepare your environment and start building.</span></a>
   <a href="/me"><strong>My profile &amp; apps</strong><span>Invitation-only: your profile, workspace and shared app tools.</span></a>
   <a href={platformSelf} aria-current={platformSelected ? 'page' : undefined}><strong>Internal platform</strong><span>Give teams approved ways to build, release and run.</span></a>
   <a href="/docs/how-it-works#run-your-own-composer"><strong>Run my own Composer</strong><span>See what a separate installation involves.</span></a>
@@ -81,7 +81,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
  ) : (<>
  <AssistanceControl/>
  <p class="small"><a href="#progress-heading">Already have an agent report? Open or resume it here.</a></p>
- <nav class="journey-nav" aria-label="Your application journey"><a href="/ready" aria-current="step"><span>1</span>Get Ready</a><a href={initHref} data-ready-agent-link><span>2</span>Configure</a><a href="/demo"><span>3</span>See composition</a><a href="/docs/how-it-works#updates-and-rollback"><span>4</span>Own & update</a></nav>
+ <nav class="journey-nav" aria-label="Your application journey"><a href="#agent-start" aria-current="step"><span>1</span>Get Ready</a><a href={initHref} data-ready-agent-link><span>2</span>Configure</a><a href="/demo"><span>3</span>See composition</a><a href="/docs/how-it-works#updates-and-rollback"><span>4</span>Own & update</a></nav>
  <div class="ready-workspace">
   <div class="ready-main"><ReadyPreferences/>
    <section id="agent-start" class="agent-request"><h2>Choose a task for your agent</h2><p>Choose a task below. For app setup, paste the request into your coding agent in your chosen folder and bring back its progress report. You can also <a href={readyTaskHref('browser', handoffAgentFromParams(Astro.url.searchParams))} data-ready-browser-task-link>check whether your agent can inspect websites</a>.</p><p><a href={`/ready/guide${guideQuery}`} data-ready-agent-link data-ready-setup-guide>Follow the step-by-step setup<span data-ready-guide-tab hidden> (opens in a new tab)</span></a> · <a href="/setup">Set up a new or existing project with one portable guide</a> · <a href="/resources">Get the operating kit</a></p><ReadyHandoff preferences/>
