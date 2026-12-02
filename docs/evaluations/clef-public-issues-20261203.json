@@ -1,0 +1,535 @@
+{
+  "schema": "composer-public-clef-issue-trial-v1",
+  "model": "@cf/cloudflare/clef-flash",
+  "rubricVersion": "mission-2026-11-28.1-priorities-2026-12-02.2",
+  "evaluatedAt": "2026-12-02T21:40:37.058Z",
+  "usage": {
+    "requests": 2,
+    "inputTokens": 22372,
+    "outputTokens": 0,
+    "estimatedUsd": 0.00085014,
+    "latencyMs": 1245,
+    "freeDailyAllocationNeurons": 10000
+  },
+  "comparison": {
+    "baselineMethod": "Explicit open-issue priority prefix, then issue number ascending. Untiered work follows P1.",
+    "baseline": [
+      "issue-1562",
+      "issue-117",
+      "issue-658",
+      "issue-663",
+      "issue-970",
+      "issue-1554",
+      "issue-1596",
+      "issue-1432"
+    ],
+    "clef": [
+      "issue-1432",
+      "issue-117",
+      "issue-970",
+      "issue-658",
+      "issue-1596",
+      "issue-1562",
+      "issue-1554",
+      "issue-663"
+    ],
+    "reorderedClef": [
+      "issue-1432",
+      "issue-1562",
+      "issue-1596",
+      "issue-117",
+      "issue-970",
+      "issue-658",
+      "issue-1554",
+      "issue-663"
+    ],
+    "pairwiseAgreement": {
+      "matched": 12,
+      "compared": 28
+    },
+    "top3Agreement": 1,
+    "reorderedPairwiseAgreement": {
+      "matched": 21,
+      "compared": 28
+    },
+    "reorderedTop3Agreement": 1,
+    "ownerHeldOutCount": 0
+  },
+  "runs": [
+    {
+      "order": "original",
+      "startedAt": "2026-12-02T21:40:34.904Z",
+      "latencyMs": 626,
+      "inputHash": "6b6d00e9233ca6871fdb904ca7e1973a1b665df30726143220cc89b0fe4ca3c7",
+      "inputTokens": 11186,
+      "outputTokens": 0,
+      "questions": 56,
+      "rank": [
+        "issue-1432",
+        "issue-117",
+        "issue-970",
+        "issue-658",
+        "issue-1596",
+        "issue-1562",
+        "issue-1554",
+        "issue-663"
+      ],
+      "assessments": [
+        {
+          "id": "issue-1432",
+          "score": 58.58,
+          "confidence": 0.0155,
+          "evidenceStatus": "incident",
+          "factors": {
+            "mission": 2.7581,
+            "value": 3.1112,
+            "urgency": 2.2846,
+            "dependencies": 2.2774,
+            "evidence": 2.07,
+            "feasibility": 2.0258
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-117",
+          "score": 56.22,
+          "confidence": 0.0048,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.4833,
+            "value": 2.9255,
+            "urgency": 1.6129,
+            "dependencies": 2.2731,
+            "evidence": 2.3118,
+            "feasibility": 2.4403
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-970",
+          "score": 56.06,
+          "confidence": 0.027,
+          "evidenceStatus": "actionable",
+          "factors": {
+            "mission": 2.7253,
+            "value": 2.8189,
+            "urgency": 1.8567,
+            "dependencies": 2.2069,
+            "evidence": 2.1624,
+            "feasibility": 2.1287
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-658",
+          "score": 55.44,
+          "confidence": 0.0278,
+          "evidenceStatus": "actionable",
+          "factors": {
+            "mission": 2.4648,
+            "value": 2.8922,
+            "urgency": 1.8475,
+            "dependencies": 2.2296,
+            "evidence": 2.1678,
+            "feasibility": 2.3404
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-1596",
+          "score": 53.38,
+          "confidence": 0.0288,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.6127,
+            "value": 2.8778,
+            "urgency": 2.0484,
+            "dependencies": 2.0395,
+            "evidence": 2.0915,
+            "feasibility": 1.5767
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-1562",
+          "score": 52.1,
+          "confidence": 0.3884,
+          "evidenceStatus": "incident",
+          "factors": {
+            "mission": 2.3551,
+            "value": 3.047,
+            "urgency": 2.1754,
+            "dependencies": 2.1104,
+            "evidence": 1.9231,
+            "feasibility": 1.3933
+          },
+          "rationale": "The largest contribution to the Clef-based score came from owner and customer value."
+        },
+        {
+          "id": "issue-1554",
+          "score": 51.94,
+          "confidence": 0.0184,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.3312,
+            "value": 2.5039,
+            "urgency": 1.9453,
+            "dependencies": 2.1939,
+            "evidence": 2.2604,
+            "feasibility": 2.085
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-663",
+          "score": 50.57,
+          "confidence": 0.0273,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.251,
+            "value": 2.5757,
+            "urgency": 1.3739,
+            "dependencies": 2.0971,
+            "evidence": 2.2338,
+            "feasibility": 2.2961
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        }
+      ]
+    },
+    {
+      "order": "reverse",
+      "startedAt": "2026-12-02T21:40:36.116Z",
+      "latencyMs": 619,
+      "inputHash": "3fed3d8bb43b8874ab13171164169611226856125f995cd9c79c36665e9bd9b7",
+      "inputTokens": 11186,
+      "outputTokens": 0,
+      "questions": 56,
+      "rank": [
+        "issue-1432",
+        "issue-1562",
+        "issue-1596",
+        "issue-117",
+        "issue-970",
+        "issue-658",
+        "issue-1554",
+        "issue-663"
+      ],
+      "assessments": [
+        {
+          "id": "issue-1432",
+          "score": 61.98,
+          "confidence": 0.0198,
+          "evidenceStatus": "actionable",
+          "factors": {
+            "mission": 2.8676,
+            "value": 3.1482,
+            "urgency": 2.3296,
+            "dependencies": 2.7091,
+            "evidence": 2.2828,
+            "feasibility": 1.9365
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-1562",
+          "score": 59.58,
+          "confidence": 0.6196,
+          "evidenceStatus": "incident",
+          "factors": {
+            "mission": 2.7991,
+            "value": 3.1738,
+            "urgency": 3.0301,
+            "dependencies": 2.0631,
+            "evidence": 2.5779,
+            "feasibility": 1.4229
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-1596",
+          "score": 59.12,
+          "confidence": 0.0082,
+          "evidenceStatus": "incident",
+          "factors": {
+            "mission": 3.0131,
+            "value": 3.0002,
+            "urgency": 2.5171,
+            "dependencies": 2.2437,
+            "evidence": 2.1418,
+            "feasibility": 1.6754
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-117",
+          "score": 57.09,
+          "confidence": 0.0183,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.5413,
+            "value": 2.9782,
+            "urgency": 1.6876,
+            "dependencies": 2.2633,
+            "evidence": 2.2599,
+            "feasibility": 2.5095
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-970",
+          "score": 51.88,
+          "confidence": 0.0641,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.6296,
+            "value": 2.4173,
+            "urgency": 1.4889,
+            "dependencies": 2.0489,
+            "evidence": 2.1475,
+            "feasibility": 2.2505
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-658",
+          "score": 50.46,
+          "confidence": 0.0385,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.2204,
+            "value": 2.5438,
+            "urgency": 1.5608,
+            "dependencies": 2.145,
+            "evidence": 2.1819,
+            "feasibility": 2.229
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-1554",
+          "score": 49.85,
+          "confidence": 0.1584,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.33,
+            "value": 2.5659,
+            "urgency": 1.7718,
+            "dependencies": 1.884,
+            "evidence": 2.1119,
+            "feasibility": 2.035
+          },
+          "rationale": "The largest contribution to the Clef-based score came from mission contribution."
+        },
+        {
+          "id": "issue-663",
+          "score": 45.18,
+          "confidence": 0.1656,
+          "evidenceStatus": "preparation",
+          "factors": {
+            "mission": 2.0031,
+            "value": 2.4849,
+            "urgency": 1.2453,
+            "dependencies": 1.6722,
+            "evidence": 1.8829,
+            "feasibility": 2.4059
+          },
+          "rationale": "The largest contribution to the Clef-based score came from owner and customer value."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "issue-1432",
+      "score": 58.58,
+      "confidence": 0.0155,
+      "evidenceStatus": "incident",
+      "factors": {
+        "mission": 2.7581,
+        "value": 3.1112,
+        "urgency": 2.2846,
+        "dependencies": 2.2774,
+        "evidence": 2.07,
+        "feasibility": 2.0258
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "Let the owner review project and artwork decisions in EmDash and MCP",
+      "sourceUpdatedAt": "2026-12-02T17:46:01Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1432",
+      "sourceHash": "193bdfff5f062dc6b8184887f4fa5f5fc7e396c5071e3fa2c3f74daf5b7101fb",
+      "baselineRank": 8,
+      "clefRank": 1,
+      "reorderedClefRank": 1,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-117",
+      "score": 56.22,
+      "confidence": 0.0048,
+      "evidenceStatus": "preparation",
+      "factors": {
+        "mission": 2.4833,
+        "value": 2.9255,
+        "urgency": 1.6129,
+        "dependencies": 2.2731,
+        "evidence": 2.3118,
+        "feasibility": 2.4403
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "[P1 INBOX] Owner work inbox: questions, updates, decisions, weekly review and reliable notifications",
+      "sourceUpdatedAt": "2026-12-02T21:37:53Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/117",
+      "sourceHash": "a5ad25a79f775f829b8966912f015a16b33c4dd894443c08ccbf3175779061a3",
+      "baselineRank": 2,
+      "clefRank": 2,
+      "reorderedClefRank": 4,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-970",
+      "score": 56.06,
+      "confidence": 0.027,
+      "evidenceStatus": "actionable",
+      "factors": {
+        "mission": 2.7253,
+        "value": 2.8189,
+        "urgency": 1.8567,
+        "dependencies": 2.2069,
+        "evidence": 2.1624,
+        "feasibility": 2.1287
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "[P1 CLEF DECISION PILOT] Build, benchmark and showcase batched decision classifiers as reusable Composer blocks",
+      "sourceUpdatedAt": "2026-12-02T21:17:45Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/970",
+      "sourceHash": "cdc2c456e1c014a44d6ae4b2d31a52e9fd705d3863b881ec01a6918abb291f15",
+      "baselineRank": 5,
+      "clefRank": 3,
+      "reorderedClefRank": 5,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-658",
+      "score": 55.44,
+      "confidence": 0.0278,
+      "evidenceStatus": "actionable",
+      "factors": {
+        "mission": 2.4648,
+        "value": 2.8922,
+        "urgency": 1.8475,
+        "dependencies": 2.2296,
+        "evidence": 2.1678,
+        "feasibility": 2.3404
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "[P1 PROJECT COMMAND CENTRE] GitHub-native visual project map, agent progress and evidence-backed forecasts inside EmDash",
+      "sourceUpdatedAt": "2026-12-02T10:25:20Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/658",
+      "sourceHash": "7cf05896f865df6666815b3fb1417d018359b2fe475961932d052c94acbbb3a6",
+      "baselineRank": 3,
+      "clefRank": 4,
+      "reorderedClefRank": 6,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-1596",
+      "score": 53.38,
+      "confidence": 0.0288,
+      "evidenceStatus": "preparation",
+      "factors": {
+        "mission": 2.6127,
+        "value": 2.8778,
+        "urgency": 2.0484,
+        "dependencies": 2.0395,
+        "evidence": 2.0915,
+        "feasibility": 1.5767
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "[P1 PROJECT-UNDERSTANDING-01] Living project intelligence map — evidence, self-understanding, contradictions and communication",
+      "sourceUpdatedAt": "2026-12-02T21:24:14Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1596",
+      "sourceHash": "a5804b520d6ffd1588059987e6811807504818f1a9480b11127fae2aeb866d22",
+      "baselineRank": 7,
+      "clefRank": 5,
+      "reorderedClefRank": 3,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-1562",
+      "score": 52.1,
+      "confidence": 0.3884,
+      "evidenceStatus": "incident",
+      "factors": {
+        "mission": 2.3551,
+        "value": 3.047,
+        "urgency": 2.1754,
+        "dependencies": 2.1104,
+        "evidence": 1.9231,
+        "feasibility": 1.3933
+      },
+      "rationale": "The largest contribution to the Clef-based score came from owner and customer value.",
+      "title": "[P0 OWNER INCIDENT] Rebuild the entire EmDash admin experience — coherent, intuitive, genuinely pleasant to use",
+      "sourceUpdatedAt": "2026-12-02T10:25:40Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1562",
+      "sourceHash": "0768164c5d6eea6f95b705aca3d6cfeefb90addb8463e2899b38d740f220a2bf",
+      "baselineRank": 1,
+      "clefRank": 6,
+      "reorderedClefRank": 2,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-1554",
+      "score": 51.94,
+      "confidence": 0.0184,
+      "evidenceStatus": "preparation",
+      "factors": {
+        "mission": 2.3312,
+        "value": 2.5039,
+        "urgency": 1.9453,
+        "dependencies": 2.1939,
+        "evidence": 2.2604,
+        "feasibility": 2.085
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "[P1 ATPROTO-01] AT Protocol as shared infrastructure — qualify portable publishing, identity, network events and portfolio apps",
+      "sourceUpdatedAt": "2026-12-02T15:17:27Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/1554",
+      "sourceHash": "15e1239aec872bbe366ccaa318d240661262e09f1a945a49177cd48c9c1125f3",
+      "baselineRank": 6,
+      "clefRank": 7,
+      "reorderedClefRank": 7,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    },
+    {
+      "id": "issue-663",
+      "score": 50.57,
+      "confidence": 0.0273,
+      "evidenceStatus": "preparation",
+      "factors": {
+        "mission": 2.251,
+        "value": 2.5757,
+        "urgency": 1.3739,
+        "dependencies": 2.0971,
+        "evidence": 2.2338,
+        "feasibility": 2.2961
+      },
+      "rationale": "The largest contribution to the Clef-based score came from mission contribution.",
+      "title": "[P1 SOCIAL OPERATIONS] Run a calendar, queue, approvals and delivery history from one workspace",
+      "sourceUpdatedAt": "2026-12-02T09:11:34Z",
+      "sourceUrl": "https://github.com/loftwah/app-composer/issues/663",
+      "sourceHash": "b113e770808ff6873e5d4123838f9834e306ac90f7b4aad7aa3bf8c45e05125c",
+      "baselineRank": 4,
+      "clefRank": 8,
+      "reorderedClefRank": 8,
+      "limitation": "GitHub describes the reported work and its status. Check the linked evidence before acting on the model assessment."
+    }
+  ],
+  "confidenceMeaning": "Clef's reported confidence for its evidence-status choice. Calibration and owner-rated ranking accuracy are unmeasured.",
+  "billedUsd": null,
+  "ownerRatedAccuracy": null,
+  "constraints": [
+    "Eight pinned public App Composer issues. The mixed cohort and scoped experiment have a separate receipt.",
+    "The two orders use the same rubric and public candidate fields. No owner-ranked holdout was run."
+  ]
+}

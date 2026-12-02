@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import CloudflareOperatingDiagram from "../components/CloudflareOperatingDiagram.astro";
 import { ArrowRight, Database, Globe2 } from "@lucide/astro";
 import clefTrial from "../data/composer-priority-evaluation.json";
+import publicIssueTrial from "../../docs/evaluations/clef-public-issues-20261203.json";
 import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 
 const repository = "https://github.com/loftwah/app-composer";
@@ -549,7 +550,14 @@ const evidenceComparison = `${repository}/blob/main/docs/evidence/cloudflare-com
         <p class="small">
           <a href={`${modelDocs}/clef-flash/`}>Read the Clef Flash model documentation</a>
           {" · "}
-          <a href="/benchmarks/clef-priorities.json">Inspect the evaluation receipt (JSON)</a>
+          <a href="/benchmarks/clef-priorities.json">Inspect the mixed trial (JSON)</a>
+        </p>
+        <p class="small">
+          A separate run on {publicIssueTrial.assessments.length} public issues used the revised rubric.
+          Its two input orders agreed on {publicIssueTrial.comparison.reorderedPairwiseAgreement.matched} of
+          {" "}{publicIssueTrial.comparison.reorderedPairwiseAgreement.compared} pairs and shared
+          {" "}{publicIssueTrial.comparison.reorderedTop3Agreement} of their top three.
+          {" "}<a href="/benchmarks/clef-public-issues.json">Inspect the public-issue trial (JSON)</a>
         </p>
       </div>
     </div>

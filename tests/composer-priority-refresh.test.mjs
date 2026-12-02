@@ -61,6 +61,7 @@ async function setup(
     experimentDrift = false,
     mismatch = false,
     publicMismatch = false,
+    publicOnly = false,
     missingTool = false,
     missedWindows = false,
     refusal = 0,
@@ -204,7 +205,7 @@ async function setup(
     if (refusal === occurrence)
       return new Response("synthetic refusal", { status: 503 });
     await duringRun?.({ path, occurrence });
-    assert.equal(Object.keys(payload.questions).length, 63);
+    assert.equal(Object.keys(payload.questions).length, publicOnly ? 56 : 63);
     assert.ok(!payload.state.includes(observed));
     assert.ok(!payload.state.includes("fixture owner note"));
     assert.ok(!payload.state.includes("fixture workspace link"));
@@ -212,7 +213,8 @@ async function setup(
     const state = JSON.parse(payload.state);
     assert.equal(
       state.candidates[0].id,
-      occurrence === 1 ? `issue-${issueNumbers[0]}` : "experiment-bluesky-film",
+      occurrence === 1 ? `issue-${issueNumbers[0]}` :
+        publicOnly ? `issue-${issueNumbers.at(-1)}` : "experiment-bluesky-film",
     );
     const answers = Object.fromEntries(
       Object.entries(payload.questions).map(([id, question]) => [
@@ -233,6 +235,28 @@ async function setup(
   };
   return { path, directory, original, old, calls, fetcher, clock, env };
 }
+
+test("the current-rubric public cohort produces a separate receipt without opening the private experiment", async (t) => {
+  const fixture = await setup(t, { publicOnly: true });
+  const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_EMAIL, CLOUDFLARE_API_KEY } = env;
+  const publicEnv = { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_EMAIL, CLOUDFLARE_API_KEY };
+  const receipt = await refresh(["--run-public-free"], { ...fixture, env: publicEnv });
+  assert.equal(receipt.schema, "composer-public-clef-issue-trial-v1");
+  assert.equal(receipt.rubricVersion, rubricVersion);
+  assert.equal(receipt.assessments.length, 8);
+  assert.equal(receipt.comparison.pairwiseAgreement.compared, 28);
+  assert.equal(receipt.comparison.ownerHeldOutCount, 0);
+  assert.ok(!Object.hasOwn(receipt, "experiment"));
+  assert.equal(receipt.billedUsd, null);
+  assert.deepEqual(fixture.calls.filter(call => ["allocation", "model"].includes(call)),
+    ["allocation", "model", "allocation", "model"]);
+  assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
+  assert.deepEqual(await readdir(fixture.directory), ["receipt.json"]);
+
+  const blocked = await setup(t, { publicOnly: true, neurons: 9_100 });
+  await assert.rejects(refresh(["--run-public-free"], { ...blocked, env: publicEnv }), /free allocation/);
+  assert.ok(!blocked.calls.includes("model"));
+});
 
 test("describe is offline and public dry-run reports exact issue drift without provider calls", async (t) => {
   const fixture = await setup(t, { drift: true });
