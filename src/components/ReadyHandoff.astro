@@ -122,6 +122,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const browserCheckLink=container.querySelector<HTMLElement>('[data-browser-check-link]')!;
  const browserCheckAnchor=browserCheckLink.querySelector<HTMLAnchorElement>('a')!;
  const browserTaskAnchor=container.closest('#agent-start')?.querySelector<HTMLAnchorElement>('[data-ready-browser-task-link]');
+ const recheckTaskAnchor=conceptInput ? document.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]') : null;
  const setupGuides=conceptInput ? document.querySelectorAll<HTMLAnchorElement>('[data-ready-setup-guide]') : [];
  const hasIdea=()=>Boolean(conceptInput?.value.trim());
  // A copy or share result only describes the request it started from. revision moves
@@ -252,13 +253,17 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(briefStatus) briefStatus.textContent='';
   update();
  };
- browserTaskAnchor?.addEventListener('click',event=>{
-  if(!hasIdea()||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ const openLocalTask=(event:MouseEvent,task:keyof typeof readyTasks)=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
-  selector.value='browser';
+  selector.value=task;
   updateAfterIdeaChange();
   selector.focus();
+ };
+ browserTaskAnchor?.addEventListener('click',event=>{
+  if(hasIdea())openLocalTask(event,'browser');
  });
+ recheckTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'check'));
  selector.addEventListener('change',updateAfterIdeaChange);
  agentSelector?.addEventListener('change',update);
  conceptInput?.addEventListener('input',updateAfterIdeaChange);
