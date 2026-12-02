@@ -24,12 +24,17 @@ async function call<T>(payload?: object, query = new URLSearchParams(), signal?:
 const formatTime = (ms: number) =>
   `${Math.floor(ms / 60000)}:${(ms % 60000 / 1000).toFixed(3).padStart(6, "0")}`;
 
+function isProjectRequest(thread: FeedbackThread) {
+  return thread.context.target.type === "project" && !thread.context.incident;
+}
+
 function ThreadList({ threads }: { threads: FeedbackThread[] }) {
   return <ul className="owner-feedback-list">{threads.map((thread) => (
     <li key={thread.id}>
       <a href={feedbackInbox + "?feedback=" + thread.id}>{thread.context.title}</a>
       <span>{thread.context.target.type === "research" ? "Research finding" :
-        thread.state === "closed" ? "Satisfied" : thread.next === "owner" ? "Ready for your review" : "Open"}</span>
+        thread.state === "closed" ? (isProjectRequest(thread) ? "Resolved" : "Satisfied") :
+          thread.next === "owner" ? "Ready for your review" : "Open"}</span>
       {thread.context.target.type === "project" && <span><code>{thread.context.target.revision.slice(0, 12)}</code></span>}
       <p>{thread.events[0].note}</p>
     </li>
@@ -262,6 +267,8 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   const target = context.target;
   const actions: (keyof typeof ownerActions)[] = ["reply"];
   if (state === "open" && target.type !== "research") actions.push("attempt");
+  const projectRequest = isProjectRequest(thread);
+  if (projectRequest) actions.push(state === "closed" ? "reopen-evidence" : "resolve-evidence");
   if (context.incident) {
     if (state === "closed") actions.push("reopen");
     else {
@@ -294,7 +301,7 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
         {" · "}Brief at filing <code>{target.decision.revision.slice(0, 12)}</code>
       </li>}
     </ul> : <>
-      <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? "Satisfied" :
+      <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? (projectRequest ? "Evidence request resolved" : "Satisfied") :
         next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") :
           target.type === "project" ? "Evidence request open" : "Agent to follow up"}</strong></p>
       <p><a href={context.url}>{target.type === "project" ? "Open the source revision" : "Open original target"}</a> · <code>{target.revision.slice(0, 12)}</code>
@@ -342,10 +349,11 @@ const inboxReviewTime = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne",
 });
 
-function WeeklyReviewThreads({ title, list, empty }: {
+function WeeklyReviewThreads({ title, list, empty, followUp = "Agent to follow up" }: {
   title: string;
   list: InboxReviewList | null;
   empty: string;
+  followUp?: string;
 }) {
   return <>
     <h3>{title}</h3>
@@ -355,7 +363,7 @@ function WeeklyReviewThreads({ title, list, empty }: {
           {list.items.map((entry) => (
             <li key={entry.id}>
               <a href={feedbackInbox + "?feedback=" + entry.id}>{entry.title}</a>
-              <p>{entry.project} · {entry.needsReview ? "Needs your review" : "Agent to follow up"}</p>
+              <p>{entry.project} · {entry.needsReview ? "Needs your review" : followUp}</p>
               <time dateTime={entry.updatedAt}>Updated {inboxReviewDate.format(new Date(entry.updatedAt))}</time>
             </li>
           ))}
@@ -376,7 +384,7 @@ function CurrentWeeklyReview({ onSave, busy, error }: {
     const request = new AbortController();
     void call<InboxReviewThreads>(undefined, new URLSearchParams({ kind: "weekly-threads" }), request.signal)
       .then((value) => { if (!request.signal.aborted) setLists(value); })
-      .catch(() => { if (!request.signal.aborted) setLists({ review: null, incidents: null }); });
+      .catch(() => { if (!request.signal.aborted) setLists({ review: null, incidents: null, projectRequests: null }); });
     void call<{ history: InboxReleaseHistory }>(undefined, new URLSearchParams({ kind: "weekly-releases" }), request.signal)
       .then((value) => { if (!request.signal.aborted) setHistory(value.history); })
       .catch(() => { if (!request.signal.aborted) setHistory(null); });
@@ -400,6 +408,10 @@ function WeeklyReviewSources({ lists, history }: {
     {lists ? <>
       <WeeklyReviewThreads list={lists.review} title="Needs your review" empty="No threads are waiting for your review." />
       <WeeklyReviewThreads list={lists.incidents} title="Incidents for the agent" empty="No incidents are waiting for an agent." />
+      {lists.projectRequests !== undefined && (
+        <WeeklyReviewThreads list={lists.projectRequests} title="Project evidence requests"
+          empty="No project evidence requests are open for follow-up." followUp="Evidence request open" />
+      )}
     </> : <p role="status">Reading Inbox…</p>}
     <h3>Recent release receipts</h3>
     {history === undefined ? <p role="status">Reading GitHub receipts…</p> :

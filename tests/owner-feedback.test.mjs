@@ -101,10 +101,11 @@ test("project evidence requests save the observed project and revision to the pr
   });
   const { env } = await import(fixtureRuntime);
   env.DB = db;
-  const { POST } = await import("../src/routes/owner-feedback.ts").finally(() => hooks.deregister());
+  const { GET, POST } = await import("../src/routes/owner-feedback.ts").finally(() => hooks.deregister());
   const source = "a".repeat(40);
   let live = source;
   const fetcher = t.mock.method(globalThis, "fetch", async (url, { redirect }) => {
+    if (new URL(url).hostname === "api.github.com") return new Response(null, { status: 503 });
     assert.equal(url, "https://composer-media-studio.loftwah.workers.dev/build.json");
     assert.equal(redirect, "manual");
     return Response.json({ commit: live });
@@ -139,6 +140,35 @@ test("project evidence requests save the observed project and revision to the pr
   assert.equal((await (await post(payload)).json()).thread.events.length, 1);
   assert.equal((await post({ ...payload, requestId: crypto.randomUUID() })).status, 409);
   assert.equal(fetcher.mock.callCount(), 2);
+
+  const weeklyUrl = new URL(endpoint);
+  weeklyUrl.searchParams.set("kind", "weekly-threads");
+  const weekly = async (id = "admin") => {
+    const response = await GET({ request: new Request(weeklyUrl), url: weeklyUrl, locals: { user: { id, role: 50 } } });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  assert.deepEqual((await weekly()).projectRequests.items.map(({ id, revision }) => ({ id, revision })),
+    [{ id: thread.id, revision: 1 }]);
+  assert.deepEqual((await weekly("other-admin")).projectRequests.items, []);
+  const savedReview = await saveInboxReview(db, "admin", crypto.randomUUID(), "e".repeat(40));
+  assert.equal(savedReview.snapshot.projectRequests.items[0].revision, 1);
+  const attempt = { action: "attempt", requestId: crypto.randomUUID(), threadId: thread.id, revision: 1,
+    note: "The scope is recorded.", evidence: ["https://example.test/studio-scope"] };
+  assert.equal((await post(attempt)).status, 200);
+  assert.deepEqual((await weekly()).projectRequests.items, []);
+  assert.equal((await weekly()).review.items[0].id, thread.id);
+  const resolve = { action: "resolve-evidence", requestId: crypto.randomUUID(), threadId: thread.id,
+    revision: 2, note: "The scope explains which checks remain open." };
+  assert.equal((await (await post(resolve)).json()).thread.state, "closed");
+  assert.deepEqual((await weekly()).review.items, []);
+  assert.deepEqual((await weekly()).projectRequests.items, []);
+  assert.equal((await (await post(resolve)).json()).thread.events.length, 3);
+  assert.equal((await post({ ...resolve, requestId: crypto.randomUUID(), revision: 3 })).status, 409);
+  const reopen = { ...resolve, action: "reopen-evidence", requestId: crypto.randomUUID(), revision: 3 };
+  assert.equal((await (await post(reopen)).json()).thread.state, "open");
+  assert.equal((await weekly()).projectRequests.items[0].revision, 4);
+  assert.equal((await readSavedInboxReview(db, "admin", savedReview.id)).snapshot.projectRequests.items[0].revision, 1);
 });
 
 test("the weekly schedule keeps Sunday 7 pm Melbourne over both DST changes", () => {
@@ -377,6 +407,7 @@ test("weekly review capture is immutable and acknowledged independently of its t
   assert.equal(snapshot.snapshot.history.state, "unknown");
   assert.equal(snapshot.snapshot.review.items[0].revision, 2);
   assert.equal(snapshot.snapshot.review.items[0].id, first.id);
+  assert.deepEqual(snapshot.snapshot.projectRequests, { items: [], hasMore: false });
   assert.equal((await listSavedInboxReviews(db, "admin")).length, 1);
   assert.deepEqual(await listSavedInboxReviews(db, "other-owner"), []);
   assert.equal(await readSavedInboxReview(db, "other-owner", id), null);
@@ -395,6 +426,7 @@ test("weekly review capture is immutable and acknowledged independently of its t
 test("owner can record visible delivery evidence independently of satisfaction", async (t) => {
   const { input, save, update } = fixture(t);
   await save(input);
+  await assert.rejects(save(update("resolve-evidence", 1, "Unrelated request.")), { status: 409 });
   await assert.rejects(save(update("reply", 3, "Future revision")), { status: 409 });
   const delivered = await save({ ...update("attempt", 1, "A published revision is ready"),
     evidence: ["https://composer.loftwah.com/release"] });

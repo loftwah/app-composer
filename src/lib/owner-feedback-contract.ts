@@ -89,6 +89,8 @@ export const ownerActions = {
   partial: "Accept parts",
   satisfied: "Satisfied — close incident",
   reopen: "Reopen incident",
+  "resolve-evidence": "Resolve evidence request",
+  "reopen-evidence": "Reopen evidence request",
   attempt: "Record a delivered attempt",
 } as const;
 
@@ -111,7 +113,7 @@ export const feedbackMutation = z.discriminatedUnion("action", [
     evidence: z.array(feedbackEvidenceUrl).min(1).max(6),
   }),
   z.strictObject({
-    action: z.enum(["reply", "keep", "return", "partial", "satisfied", "reopen"]),
+    action: z.enum(["reply", "keep", "return", "partial", "satisfied", "reopen", "resolve-evidence", "reopen-evidence"]),
     requestId: z.uuid(),
     threadId: z.uuid(),
     revision: z.number().int().positive(),
@@ -193,7 +195,11 @@ export type InboxReviewList = {
   hasMore: boolean;
 };
 
-export type InboxReviewThreads = { review: InboxReviewList | null; incidents: InboxReviewList | null };
+export type InboxReviewThreads = {
+  review: InboxReviewList | null;
+  incidents: InboxReviewList | null;
+  projectRequests?: InboxReviewList | null;
+};
 export type InboxReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
 export type InboxReviewSnapshot = InboxReviewThreads & { history: InboxReleaseHistory };
 export type InboxReviewRecord = {

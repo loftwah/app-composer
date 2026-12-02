@@ -30,11 +30,11 @@ export function feedbackThread(events: FeedbackEvent[]): FeedbackThread {
   let next: FeedbackThread["next"] = first.kind === "research" ? null : "agent";
   let awaiting: FeedbackThread["awaiting"] = null;
   for (const { kind } of events.slice(1)) {
-    if (kind === "satisfied") {
+    if (kind === "satisfied" || kind === "resolve-evidence") {
       state = "closed";
       next = null;
       awaiting = null;
-    } else if (kind === "reopen") {
+    } else if (kind === "reopen" || kind === "reopen-evidence") {
       state = "open";
       next = "agent";
       awaiting = null;
@@ -64,7 +64,8 @@ export async function readThread(
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
 
-type FeedbackView = "research" | "feedback" | "incidents" | "incident-follow-up" | "review" | "";
+type InboxReviewView = "review" | "incident-follow-up" | "project-requests";
+type FeedbackView = InboxReviewView | "research" | "feedback" | "incidents" | "";
 const inboxThreadLimit = 25;
 
 // Match feedbackThread's state before the result limit. A reply clears a
@@ -82,7 +83,7 @@ const needsOwnerReview = `(
   FROM composer_owner_feedback review
   WHERE review.owner_id=first.owner_id AND review.thread_id=first.thread_id
     AND review.revision>1
-    AND review.kind IN ('attempt','agent-question','keep','return','partial','satisfied','reopen')
+    AND review.kind IN ('attempt','agent-question','keep','return','partial','satisfied','reopen','resolve-evidence','reopen-evidence')
   ORDER BY review.revision DESC LIMIT 1
 )`;
 const openIncident = `json_extract(first.context, '$.incident')=1 AND (
@@ -91,6 +92,13 @@ const openIncident = `json_extract(first.context, '$.incident')=1 AND (
     AND incident.revision>1 AND incident.kind IN ('satisfied','reopen')
   ORDER BY incident.revision DESC LIMIT 1
 ) IS NOT 'satisfied'`;
+const openProjectRequest = `json_extract(first.context, '$.target.type')='project'
+  AND json_extract(first.context, '$.incident')=0 AND (
+    SELECT request.kind FROM composer_owner_feedback request
+    WHERE request.owner_id=first.owner_id AND request.thread_id=first.thread_id
+      AND request.revision>1 AND request.kind IN ('resolve-evidence','reopen-evidence')
+    ORDER BY request.revision DESC LIMIT 1
+  ) IS NOT 'resolve-evidence'`;
 
 function inboxRowsStatement(
   db: D1Database, owner: string, key: string, query: string, view: FeedbackView, limit: number,
@@ -116,6 +124,7 @@ function inboxRowsStatement(
         WHEN 'feedback' THEN first.kind<>'research' AND COALESCE(json_extract(first.context,'$.target.type'),'')<>'project'
         WHEN 'incidents' THEN ${openIncident}
         WHEN 'incident-follow-up' THEN ${openIncident} AND NOT COALESCE(needsReview,0)
+        WHEN 'project-requests' THEN ${openProjectRequest} AND NOT COALESCE(needsReview,0)
         WHEN 'review' THEN needsReview
         ELSE 1
       END
@@ -134,17 +143,18 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
   return threads.flatMap((thread) => thread ? [thread] : []);
 }
 
-export async function listInboxReview(db: D1Database, owner: string, view: "review" | "incident-follow-up"): Promise<InboxReviewList> {
+export async function listInboxReview(db: D1Database, owner: string, view: InboxReviewView): Promise<InboxReviewList> {
   const { results } = await inboxRowsStatement(db, owner, "", "", view, inboxThreadLimit + 1).all<InboxReviewThread>();
   return reviewList(results);
 }
 
 export async function captureInboxReviewThreads(db: D1Database, owner: string) {
-  const [review, incidents] = await db.batch<InboxReviewThread>([
+  const [review, incidents, projectRequests] = await db.batch<InboxReviewThread>([
     inboxRowsStatement(db, owner, "", "", "review", inboxThreadLimit + 1),
     inboxRowsStatement(db, owner, "", "", "incident-follow-up", inboxThreadLimit + 1),
+    inboxRowsStatement(db, owner, "", "", "project-requests", inboxThreadLimit + 1),
   ]);
-  return { review: reviewList(review.results), incidents: reviewList(incidents.results) };
+  return { review: reviewList(review.results), incidents: reviewList(incidents.results), projectRequests: reviewList(projectRequests.results) };
 }
 
 function reviewList(rows: InboxReviewThread[]): InboxReviewList {
@@ -287,7 +297,10 @@ export async function saveOwnerFeedback(
   if (!retry) {
     if (thread.events.at(-1)?.revision !== input.revision)
       throw new FeedbackError("The thread changed. Reload it before adding your update.", 409);
-    const allowed = input.action === "reply" ||
+    const projectRequest = thread.context.target.type === "project" && !thread.context.incident;
+    const allowed = input.action === "resolve-evidence" ? projectRequest && thread.state === "open" :
+      input.action === "reopen-evidence" ? projectRequest && thread.state === "closed" :
+      input.action === "reply" ||
       (input.action === "attempt" && thread.state === "open" && thread.context.target.type !== "research") ||
       (thread.context.incident && (thread.state === "closed" ? input.action === "reopen" :
         input.action !== "reopen" &&
