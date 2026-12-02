@@ -15,6 +15,7 @@ import {
   handoffAgentFromParams,
   handoffQuery,
   readyTaskHref,
+  readyTasks,
 } from '../src/lib/ready-handoff.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -192,4 +193,17 @@ test('the free-first sheet preserves the ready draft through the shared referenc
   assert.match(sheet, /referenceView && <p>[^<]*original Get Ready tab[^<]*<\/p>/);
   assert.match(sheet, /!referenceView && <a class="button" href=\{readyTaskHref\('setup', selectedAgent\)\}>Get the setup prompt<\/a>/);
   assert.match(sheet, /href="\/ready\/start-for-free\.md" download="start-for-free\.md"/);
+});
+
+test('Get Ready asks for a brief same-chat result before any optional report', () => {
+  for (const task of ['setup', 'check', 'resume']) {
+    const { prompt } = readyTasks[task];
+    assert.match(prompt, /Reply in this same chat first/);
+    assert.match(prompt, /measured elapsed time and cost/);
+    assert.match(prompt, /which check proved it/);
+    assert.match(prompt, /reply here when it’s complete/);
+    assert.match(prompt, /For optional detail, offer the redacted progress report/);
+    assert.doesNotMatch(prompt, /give me the redacted JSON so I can paste/i);
+  }
+  assert.doesNotMatch(readyTasks.browser.prompt, /For optional detail, offer the redacted progress report/);
 });
