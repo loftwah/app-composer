@@ -68,7 +68,7 @@ revisions. Provide a focused preview when an unresolved creative choice
 benefits from one. Once the owner asks for delivery, carry the accepted
 work through the final cut and the authorised publication.
 
-The Maestro Pangram release exposed five repeatable failures:
+The Maestro Pangram release exposed these repeatable failures:
 
 | What went wrong | How to catch it before delivery |
 | --- | --- |
@@ -78,6 +78,8 @@ The Maestro Pangram release exposed five repeatable failures:
 | The rendered film and article were still on disk when the handoff implied that people could find them on the site. The older public research page had no player, Share still listed the film as upcoming, and the owning issues lacked a release receipt. | Keep a file preview labelled local. When publishing is authorised, put the player and downloads on the same public article, link that page from the existing audience entry points, and open the live URL signed out. Start playback, seek to a late section, and exercise the MP4 and share-pack downloads before posting a completion receipt. |
 | We finished the cut while a decision-relevant follow-up was still sitting in the research plan. Viewers could not tell where the tested evidence ended. | Before paid rendering, map each result in the script to a completed receipt. Decide which unanswered questions affect the story. Run those tests first, or record their status and cut any unsupported line. Keep the approved master and date subsequent findings on the same article. |
 | The handoff sent viewers to different URLs for the film, audit and writing benchmark. | Pick one public URL in the brief. Put the player, both summaries, evidence, tools and downloads there. Give technical sections direct anchors, and preserve existing bookmarks with redirects when consolidating. Test those links signed out on desktop and phone. |
+| The article gave readers the detector findings and left the practical editing workflow in the research pack. | Before the final script and companion article, check the current brief and each new research drop against the cut and page. Record where each reader-facing promise is answered and which claims are still open. In this case the article needed the tested rewrite methods, the actual before-and-after, the reusable editing brief and the distinction between a detector verdict and reader preference. |
+| The original narration had the more convincing timing, even though the newer take sounded cleaner. A line around “we set the test questions and kept the results” also needed a repair. The final shared cut still felt slightly robotic to the owner. | Compare a short render of the opening and one spoken transition at the intended delivery speed before generating the whole film. Listen for where one thought ends, the next starts and which words carry the point. Pick the take that sounds like the presenter. Check repaired joins by ear in the rendered cut. Use the older approved take as a reference when it helps. |
 
 Check the first seconds for a clear spoken hook and an intentional frame.
 Prepare a separate platform thumbnail with its own readable crop. Use the
@@ -88,3 +90,24 @@ accompany the film with the sources, results and limitations, a plain-language
 and a technical summary, the transcript, the thumbnail and usable downloads.
 Close the delivered work in its existing issue and identify unfinished research
 or formats there. [Maestro film and article](https://composer.loftwah.com/share/authorship-research)
+
+
+## What worked on the Pangram film
+
+The owner preferred the timing and delivery of the original voice take. The
+accepted 5:30 landscape cut used that voice at 1.20× with no background music.
+The film opened on the public disagreement, showed what changed the maker’s
+mind and let viewers inspect the underlying evidence. The original post
+screenshots earned their place with spoken context and clean crops. The
+in-player poster showed the presenter, and separate artwork served the social
+preview. [Film release receipt](https://github.com/loftwah/app-composer/pull/1803)
+
+One public URL worked as the share destination once it held the film, both
+summaries, the practical guide, the benchmark and the current downloads.
+The owner shared the film and said the delivery still felt slightly robotic.
+For the next film, carry the voice comparison into the first review. Keep
+any applicable AI disclosure brief and place it where viewers need it. In this
+film, disclosure was part of the story about authorship.
+[Public report](https://composer.loftwah.com/share/authorship-research) ·
+[One-page release](https://github.com/loftwah/app-composer/pull/1811) ·
+[Practical guide and research coverage](https://github.com/loftwah/app-composer/pull/1812)
