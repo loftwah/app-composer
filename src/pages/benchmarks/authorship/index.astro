@@ -50,8 +50,9 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
       <div class="opening-grid">
         <div>
           <h1>{title}</h1>
-          <p>Compare Pangram 4.1 and two local detectors on the same twelve passages with known origins. Then change the assumptions and see what a flag would mean at institutional scale.</p>
+          <p>Follow our independent study from a twelve-passage pilot to a fresh audit of historical writing, AI drafts, rewrites and text with mixed origins. Then model the consequences of acting on a flag.</p>
           <nav aria-label="Study sections" class="actions">
+            <a href="/benchmarks/authorship/audit">Open the new authorship audit</a>
             <a href="#results">Inspect the pilot</a>
             <a href="/benchmarks/authorship/rewrites">Compare stronger rewrites</a>
             <a href="#scale">Try the prevalence model</a>
@@ -177,18 +178,21 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
 
     <section id="scale" aria-labelledby="scale-title">
       <h2 id="scale-title">When does a flag help?</h2>
-      <p>Suppose an institution screens 100,000 submissions. Enter a prevalence and two rates for the same flagging rule. The figures are a hypothetical scenario and are independent of the pilot.</p>
+      <p>Estimate the review queue for an institution. Enter two performance rates for the same flagging rule and the expected prevalence. These are hypothetical inputs. A flag counts as a referral for review.</p>
       <div class="scenario">
         <form id="authorship-scenario">
+          <label>Submissions screened <input name="total" type="number" min="1" max="10000000" step="1" value="100000" required /></label>
           <label>AI-authored submissions (%) <input name="prevalence" type="number" min="0" max="100" step="any" value="1" required /></label>
           <label>Human text wrongly flagged (%) <input name="falsePositive" type="number" min="0" max="100" step="any" value="1" required /></label>
           <label>AI text correctly flagged (%) <input name="sensitivity" type="number" min="0" max="100" step="any" value="90" required /></label>
+          <label>Review minutes per flag <input name="minutes" type="number" min="0" max="1440" step="any" value="10" required /></label>
         </form>
         <div class="scenario-outputs" aria-live="polite" aria-atomic="true">
           <dl>
             <div><dt>Human submissions flagged</dt><dd id="wrongly-flagged">990</dd></div>
             <div><dt>AI submissions flagged</dt><dd id="correctly-flagged">900</dd></div>
             <div><dt>AI submissions missed</dt><dd id="missed-ai">100</dd></div>
+            <div><dt>Hours to review all flags</dt><dd id="review-hours">315</dd></div>
           </dl>
           <p id="scenario-reading">47.62% of flags would identify an AI-authored submission.</p>
         </div>
@@ -215,7 +219,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
   const form = document.querySelector<HTMLFormElement>("#authorship-scenario");
   const format = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
   const inputs = form?.querySelectorAll("input");
-  const outputs = ["wrongly-flagged", "correctly-flagged", "missed-ai"].map((id) => document.getElementById(id));
+  const outputs = ["wrongly-flagged", "correctly-flagged", "missed-ai", "review-hours"].map((id) => document.getElementById(id));
   const explanation = document.getElementById("scenario-reading");
 
   form?.addEventListener("submit", (event) => event.preventDefault());
@@ -223,16 +227,16 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
     if (!inputs || !explanation) return;
     if (Array.from(inputs).some((input) => !input.validity.valid)) {
       for (const output of outputs) if (output) output.textContent = "—";
-      explanation.textContent = "Enter three percentages from 0 to 100.";
+      explanation.textContent = "Check the submission count, percentages and review time.";
       return;
     }
-    const [prevalence, falsePositive, sensitivity] = Array.from(inputs, (input) => input.valueAsNumber / 100);
-    const ai = 100_000 * prevalence;
-    const wrong = (100_000 - ai) * falsePositive;
-    const correct = ai * sensitivity;
-    const values = [wrong, correct, ai - correct];
-    outputs.forEach((output, at) => { if (output) output.textContent = format.format(values[at]); });
+    const [total, prevalence, falsePositive, sensitivity, minutes] = Array.from(inputs, (input) => input.valueAsNumber);
+    const ai = total * prevalence / 100;
+    const wrong = (total - ai) * falsePositive / 100;
+    const correct = ai * sensitivity / 100;
     const flags = wrong + correct;
+    const values = [wrong, correct, ai - correct, flags * minutes / 60];
+    outputs.forEach((output, at) => { if (output) output.textContent = format.format(values[at]); });
     explanation.textContent = flags > 0
       ? `${format.format(100 * correct / flags)}% of flags would identify an AI-authored submission.`
       : "The entered rates imply zero flags.";

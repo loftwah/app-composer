@@ -19,6 +19,10 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def journal_time(value):
+    return datetime.fromisoformat(value.removesuffix("Z") + "+00:00") if value.endswith("Z") else datetime.fromisoformat(value)
+
+
 def binomial_tail(n, k, probability):
     return sum(math.comb(n, j) * probability**j * (1 - probability)**(n - j)
                for j in range(k, n + 1))
@@ -65,11 +69,11 @@ def observation_from_journal(corpus, pin, journal):
         if kind == "submitting":
             if row_id in submitted or rows[row_id]["sha256"] != event["sha256"]:
                 raise ValueError(f"Repeated or mismatched submission: {row_id}")
-            submitted[row_id] = datetime.fromisoformat(event["at"])
+            submitted[row_id] = journal_time(event["at"])
         if kind in ("terminal", "invalid-terminal"):
             if row_id in observations or row_id not in submitted:
                 raise ValueError(f"Repeated or unplanned result: {row_id}")
-            elapsed = round((datetime.fromisoformat(event["at"]) - submitted[row_id]).total_seconds() * 1000)
+            elapsed = round((journal_time(event["at"]) - submitted[row_id]).total_seconds() * 1000)
             if kind == "invalid-terminal" or event["stage"] != "STAGE_SUCCESS":
                 observations[row_id] = {"status": "failed", "elapsedMs": elapsed}
                 continue
@@ -263,11 +267,14 @@ def main():
         if row["status"] == "failed":
             row.pop("detail", None)
     pangram = json.loads(args.pangram.read_text()) if args.redacted else observation_from_journal(corpus, pin, args.pangram)
+    editorial = json.loads((ROOT / "audit-1-editorial-review.json").read_text())
+    if editorial["corpusSha256"] != pin:
+        raise ValueError("Editorial review corpus changed")
     publication = {
         "schema": "composer/authorship-audit-evidence/1", "edition": corpus["edition"],
         "registeredSource": args.registration, "corpusSha256": pin, "protocolSha256": corpus["protocolSha256"],
         "corpus": {"total": len(corpus["records"]), "collection": corpus["collection"]},
-        "pangram": pangram, "local": local, "analysis": summarise(corpus, pangram, local),
+        "pangram": pangram, "local": local, "editorialReview": editorial, "analysis": summarise(corpus, pangram, local),
     }
     with args.output.open("x") as handle:
         json.dump(publication, handle, ensure_ascii=False, indent=2, allow_nan=False)

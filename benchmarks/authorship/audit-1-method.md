@@ -33,3 +33,24 @@ The local collector stopped when one model exhausted both generation attempts be
 Pangram documents character-weighted document fractions for Pangram 4 and unchanged document outputs in 4.1. Alongside the preregistered word comparison, compare the combined estimated AI fraction with inserted AI Unicode code points divided by both spans' code points. Exclude the two inserted separator newlines from source shares. In both comparisons, exclude a fraction result when the component fractions sum to a value more than 0.005 from one. Keep its native label and name the omitted row separately. [Pangram 4 document-level outputs](https://www.pangram.com/research/model-card/pangram-4) · [Pangram 4.1 document-level outputs](https://www.pangram.com/research/model-card/pangram-4-1)
 
 The independent open detector is Tamarillo's pinned English ModernBERT ONNX checkpoint. Take the model's binary logit argmax without re-fitting a threshold. It does not have a Mixed class. Compare direct label agreement on the pure historical, draft and rewrite inputs supported by both tools. The label-agreement denominator includes related revisions, so it is descriptive. Mixed and repeated scans remain available in the raw local comparison receipt. [Tamarillo checkpoint and training disclosures](https://huggingface.co/Tamarillo/ai-text-forensics-guard-tiny-en/tree/8d8113c4f95f37bc90dbfffab564bba2fc1ed5d4)
+
+## Reproduce this edition
+
+The [PLOS source recipe](audit-1-plos.md) describes the official JATS records, extraction windows and attribution. The [Gutenberg extractor](audit-1-gutenberg.mjs) records whole-sentence source offsets and compares both text and metadata bytes. The scored corpus includes source metadata, exact model digests, prompts, generated-text hashes and splice lineage. Two local AI reviewers received a separate blinded A/B packet after corpus freeze. They did not see detector outcomes or model identity. Human editorial assessment remains open.
+
+```sh
+node benchmarks/authorship/pangram.mjs --cohort audit-1 --cap-cents 1100
+python -B benchmarks/authorship/audit-local.py benchmarks/authorship/audit-1-corpus.json WEIGHTS NEW_LOCAL.json --corpus-sha256 "$(cat benchmarks/authorship/audit-1.sha256)"
+```
+
+For offline scoring use Python 3.12, ONNX Runtime 1.23.2, Tokenizers 0.22.1 and NumPy 2.5.5. Fetch the checkpoint's three [pinned ONNX files](https://huggingface.co/Tamarillo/ai-text-forensics-guard-tiny-en/tree/8d8113c4f95f37bc90dbfffab564bba2fc1ed5d4/onnx) into `WEIGHTS/tamarillo`. Use `model.onnx` rather than `model_fp16.onnx`. The scorer verifies their SHA-256 values and does no network I/O. It preserves unsupported inputs without truncation. The Pangram plan prints cost and input hashes without a credential or API call.
+
+To reproduce the published analysis without sending new text or spending credit, extract the two redacted receipts from the evidence file into new working paths. Then call the same analysis programme against the frozen corpus.
+
+```sh
+jq '.pangram' benchmarks/authorship/audit-1-evidence.json > PANGRAM_REDACTED.json
+jq '.local' benchmarks/authorship/audit-1-evidence.json > LOCAL_REDACTED.json
+python -B benchmarks/authorship/audit-1-analyse.py benchmarks/authorship/audit-1-corpus.json PANGRAM_REDACTED.json LOCAL_REDACTED.json NEW_REPORT.json --redacted --registration d2f304502da108512385ab8f648f5f6a7a4a8a4a
+```
+
+Re-running API inference is separate from replay. Use the official API, suitable permission for the licensed inputs, a stable prepaid balance and the frozen cohort. Keep one original receipt and reconcile unknown outcomes through the account before any later submissions. The public evidence omits API task IDs and unfiltered responses.
