@@ -36,6 +36,7 @@ import {
   commandCentreUnderstandingReport,
   composerReceiptScope,
   combineCheckState,
+  compareReleaseToProduction,
   githubCheckRunList,
   githubCombinedStatus,
   githubCommitComparison,
@@ -1617,10 +1618,13 @@ async function refreshNewComposerReceipt(
 
 type EvidenceRead<T> = { until: number; result: Promise<T> };
 type ProjectEvidenceRead = EvidenceRead<ProjectEvidence> & { receiptRetryUntil: number };
+type ScopedProjectEvidence = ProjectEvidence & {
+  releaseComparisons?: { revision: string; production: ReturnType<typeof compareReleaseToProduction> }[];
+};
 type ProjectEvidenceCache = {
   projects: Map<string, ProjectEvidenceRead>;
   recentBuilds: Map<string, EvidenceRead<ProjectEvidence> & { base: ProjectEvidenceRead }>;
-  portfolio?: EvidenceRead<ProjectEvidence[]>;
+  portfolio?: EvidenceRead<ScopedProjectEvidence[]>;
 };
 let projectEvidenceCaches = new WeakMap<typeof fetch, ProjectEvidenceCache>();
 
@@ -1705,7 +1709,16 @@ export function readProjectEvidence(fetcher: typeof fetch = fetch) {
   const projects = commandCentreRepositories
     .filter(({ repository }) => projectUnderstandingAvailable(repository))
     .map((entry) => readCurrentProject(entry, fetcher, now));
-  const result = Promise.all(projects.map(({ result }) => result));
+  const result = Promise.all(projects.map(({ result }) => result)).then((evidence) => evidence.map((project) => {
+    const { repository, liveIdentity, receiptHistory } = project;
+    if (receiptHistory?.state !== "ok") return project;
+    return {
+      ...project,
+      releaseComparisons: receiptHistory.items.map(({ revision }) => ({
+        revision, production: compareReleaseToProduction(repository, revision, liveIdentity),
+      })),
+    };
+  }));
   const reading = { until: Math.min(...projects.map(({ until }) => until)), result };
   cache.portfolio = reading;
   void result.then(() => { reading.until = Math.min(...projects.map(({ until }) => until)); });

@@ -545,6 +545,18 @@ export const commandCentreRepo = z
   .strict();
 export type CommandCentreRepo = z.infer<typeof commandCentreRepo>;
 
+export function compareReleaseToProduction(
+  repository: string, revision: string, live: CommandCentreRepo["liveIdentity"],
+) {
+  if (live.state !== "ok") return { state: "unknown" } as const;
+  if (live.revision === revision) return { state: "serving" } as const;
+  return {
+    state: "different",
+    liveRevision: live.revision,
+    url: `https://github.com/${repository}/compare/${revision}..${live.revision}`,
+  } as const;
+}
+
 export function findIssueReleaseReceipt(history: CommandCentreRepo["receiptHistory"], issue: number) {
   if (history?.state === "ok") return history.items.find(({ issues }) => issues.includes(issue));
 }

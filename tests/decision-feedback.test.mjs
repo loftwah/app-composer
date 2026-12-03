@@ -737,7 +737,11 @@ test("scoped priorities opt in to public release evidence for both Understanding
       const body = repo === studio
         ? `## Studio picker · deployed\n\n[#728](${git}/pull/728) is on main at \`${revision}\`. Worker \`4d1cf0b3-f099-48e0-9fca-12b029d75c51\` serves the [exact live source](https://media.loftwah.com/healthz).`
         : `### PRODUCTION_VERIFIED · Public evidence\n\n- Production serves [source](${git}/commit/${revision}). [#1596](${git}/issues/1596) remains open.\n- Verification scope · The public guide rendered in desktop Chromium.`;
-      return Response.json([{ id: repo === studio ? 7343295445 : 7357644021, author_association: "OWNER", created_at: builtAt, body }]);
+      const current = { id: repo === studio ? 7343295445 : 7357644021, author_association: "OWNER", created_at: builtAt, body };
+      if (repo === studio) return Response.json([current]);
+      return Response.json([current, {
+        ...current, id: current.id - 1, body: body.replace(revision, "e".repeat(40)),
+      }]);
     }
     return Response.json([]);
   });
@@ -767,6 +771,14 @@ test("scoped priorities opt in to public release evidence for both Understanding
   const [composerEvidence, studioEvidence] = delivered.projectEvidence;
   assert.equal(composerEvidence.liveIdentity.receipt.verificationScope, "The public guide rendered in desktop Chromium.");
   assert.equal(composerEvidence.receiptHistory.items[0].stage, "verified");
+  assert.deepEqual(composerEvidence.releaseComparisons, [
+    { revision: served[composer], production: { state: "serving" } },
+    { revision: "e".repeat(40), production: {
+      state: "different", liveRevision: served[composer],
+      url: `https://github.com/${composer}/compare/${"e".repeat(40)}..${served[composer]}`,
+    } },
+  ]);
+  assert.equal(studioEvidence.releaseComparisons, undefined);
   assert.equal(studioEvidence.liveIdentity.defaultBranchCommit, served[studio]);
   assert.equal(studioEvidence.liveIdentity.receipt.stage, "deployed");
   assert.equal(studioEvidence.liveIdentity.receipt.url, `https://github.com/${studio}/issues/11#issuecomment-7343295445`);
