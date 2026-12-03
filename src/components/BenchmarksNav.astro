@@ -1,14 +1,13 @@
 ---
 interface Props {
-  current: 'recorded' | 'suites' | 'compare' | 'authorship' | 'editorial';
+  current: 'recorded' | 'suites' | 'compare' | 'authorship';
 }
 const { current } = Astro.props;
 const sections = [
   { key: 'recorded', label: 'Recorded checks', href: '/benchmarks' },
   { key: 'suites', label: 'Test suites', href: '/benchmarks/suites' },
   { key: 'compare', label: 'Compare runs', href: '/benchmarks/compare' },
-  { key: 'authorship', label: 'Authorship research', href: '/benchmarks/authorship' },
-  { key: 'editorial', label: 'Editorial quality', href: '/benchmarks/authorship/editorial' },
+  { key: 'authorship', label: 'Authorship research', href: '/share/authorship-research' },
 ] as const;
 ---
 

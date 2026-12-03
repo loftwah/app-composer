@@ -1,0 +1,68 @@
+---
+import evidence from "../../benchmarks/authorship/position-context-evidence.json";
+
+const { families, historical, position, scans, balanceDeltaCents, source } = evidence;
+const primary = position[0];
+const cost = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(balanceDeltaCents / 100);
+const quarter = position.filter(({ share }) => share === 25);
+const quarterMixed = quarter.reduce((sum, row) => sum + row.first.Mixed + row.second.Mixed, 0);
+const protocol = `https://github.com/loftwah/app-composer/blob/${source}/benchmarks/authorship`;
+---
+
+<section id="position-context" class="follow-up" aria-labelledby="position-context-title">
+  <header>
+    <p class="meta">3 December 2026 · Pangram {evidence.version}</p>
+    <h2 id="position-context-title">Does moving the same AI text change the verdict?</h2>
+  </header>
+  <p>We kept both blocks of text fixed and swapped their order. In the primary comparison, fourteen of 140 words came from an AI draft. Pangram returned Human for <strong>{primary.first.Human}/{families}</strong> with the AI block first and <strong>{primary.second.Human}/{families}</strong> with it last.</p>
+
+  <p>The lead flipped at 180 words. At 25% AI, Pangram called <strong>{quarterMixed}/{quarter.length * families * 2}</strong> passages Mixed across both lengths and orders. In these examples, how much AI text we added mattered more consistently than where we put it.</p>
+
+  <table>
+    <caption>Passages labelled Human, out of {families} per column</caption>
+    <thead>
+      <tr><th scope="col">Passage</th><th scope="col">AI first</th><th scope="col">AI last</th></tr>
+    </thead>
+    <tbody>
+      {position.map(({ words, share, first, second }) => (
+        <tr><th scope="row">{words} words · {share}% AI</th><td>{first.Human}/{families}</td><td>{second.Human}/{families}</td></tr>
+      ))}
+    </tbody>
+  </table>
+
+  <details>
+    <summary>Paired counts and repeatability</summary>
+    <p>In the primary comparison, {primary.both} families returned Human in both orders, {primary.firstOnly} with AI first only and {primary.secondOnly} with AI last only. The remaining {primary.neither} returned Mixed in both orders. The descriptive exact paired test gives <em>p</em> = {primary.exactTwoSidedP}.</p>
+    <p>All {historical.repeated} exact replays returned the same label and reported fractions as in the earlier run. Both runs reported Pangram {evidence.version}. The corpus consists of passages assembled from English research prose and local model drafts.</p>
+  </details>
+  <p class="meta">{scans} scans across {families} source families, including {historical.repeated} exact replays. The account balance fell by US{cost}. Pangram contributed follow-up research credits.</p>
+  <p class="links">
+    <a href={`${protocol}/position-context-protocol.md`}>Preregistered method</a>
+    <a href={`${protocol}/position-context-corpus.json`}>Frozen inputs and attribution</a>
+    <a href="/benchmarks/authorship/position-context-evidence.json" download>Results JSON</a>
+  </p>
+</section>
+
+<style>
+  .follow-up {
+    max-width: 49rem;
+    margin: clamp(3rem, 7vw, 5.5rem) auto;
+    border-block: 1px solid var(--color-border);
+    padding-block: 1.5rem;
+    scroll-margin-top: 5rem;
+  }
+  header .meta { margin-block: 0 .45rem; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.8rem); line-height: 1.12; margin-block: 0 1rem; text-wrap: balance; }
+  p { max-width: 66ch; }
+  .meta { color: var(--color-muted); font-size: .9rem; }
+  table { width: 100%; margin-block: 1.4rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: start; color: var(--color-muted); font-size: .93rem; margin-bottom: .4rem; }
+  th, td { padding: .6rem .4rem; border-bottom: 1px solid var(--color-border); }
+  th:first-child { padding-inline-start: 0; text-align: start; }
+  td, thead th:not(:first-child) { text-align: end; }
+  tbody tr:first-child { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  details { margin-top: 1.2rem; }
+  summary { cursor: pointer; font-weight: 650; padding-block: .65rem; }
+  .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.2rem; margin: 0; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); }
+</style>
