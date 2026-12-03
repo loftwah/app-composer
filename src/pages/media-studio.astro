@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
 import { mediaStudioShareArtwork } from '../lib/site-share-artwork.mjs';
 import TutorialQuickStart from '../components/TutorialQuickStart.astro';
 import { afterHoursTrimExample, mediaStudioQuickStart, pippaClipExample } from '../lib/tutorial-quick-start.mjs';
@@ -115,6 +116,7 @@ const costs = [
       <figcaption class="hero-art-note"><a href="#made">How we made the Studio launch artwork →</a></figcaption>
     </figure>
   </header>
+  <MaestroReviewPrompt question="positioning" seeStudies />
 
   <section id="watch" class="showcase" aria-labelledby="showcase-heading">
     <h2 id="showcase-heading">Build an owned Media Studio</h2>

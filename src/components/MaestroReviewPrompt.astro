@@ -1,0 +1,51 @@
+---
+import { adminDecisions } from "../lib/portfolio-decision-contract";
+import { maestroBrandCollection, maestroBrandDecisions, type MaestroBrandQuestion } from "../data/maestro-brand-decisions";
+
+interface Props {
+  question: MaestroBrandQuestion;
+  seeStudies?: boolean;
+}
+
+const { question, seeStudies } = Astro.props;
+const decision = maestroBrandDecisions[question];
+---
+
+{Astro.locals.user?.role === 50 && (
+  <aside class="maestro-review-prompt" aria-label="Private Maestro design question">
+    <p><strong>{decision.question}</strong> A quick pick or a few words helps shape the next round.</p>
+    <nav aria-label="Maestro design review">
+      <a href={`${adminDecisions}?id=${decision.id}`}>Answer privately <span aria-hidden="true">↗</span></a>
+      {seeStudies && <a href={maestroBrandCollection}>See the studies <span aria-hidden="true">→</span></a>}
+    </nav>
+  </aside>
+)}
+
+<style>
+  .maestro-review-prompt {
+    margin-block: 1.25rem;
+    padding-block: .8rem;
+    border-block: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem 1.5rem;
+  }
+  .maestro-review-prompt p {
+    margin: 0;
+    flex: 1 1 25rem;
+  }
+  .maestro-review-prompt nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem 1.25rem;
+  }
+  .maestro-review-prompt a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 44px;
+    font-weight: 650;
+  }
+</style>

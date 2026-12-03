@@ -1,6 +1,8 @@
 ---
 import OwnerFeedback from '../../../components/OwnerFeedback.tsx';
 import Base from '../../../layouts/Base.astro';
+import MaestroReviewPrompt from '../../../components/MaestroReviewPrompt.astro';
+import type { MaestroBrandQuestion } from '../../../data/maestro-brand-decisions.ts';
 import { ArrowLeft } from '@lucide/astro';
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
@@ -26,6 +28,15 @@ for (const key of ['view', 'art', 'project', 'category', 'orientation', 'tag', '
 }
 const browseHref = '/share' + (filters.size ? `?${filters}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
 const feedbackRevision = artwork && Astro.locals.user?.role === 50 ? await artworkRevision(artwork) : null;
+const questionsByTag: Record<string, MaestroBrandQuestion> = {
+  avatars: 'avatar',
+  'logo concepts': 'logo',
+  wordmarks: 'wordmark',
+  'social covers': 'banner',
+};
+const brandQuestion = artwork?.tags.includes('maestro-brand')
+  ? artwork.tags.map(tag => questionsByTag[tag]).find(Boolean)
+  : undefined;
 const format = artwork?.previewUrl.split('.').pop()?.toLowerCase();
 const shareType = format === 'png' || format === 'webp' ? `image/${format}` : 'image/jpeg';
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
@@ -51,6 +62,7 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
       <p>{result.status === 404 ? 'This piece is no longer in the public catalogue or the link is incomplete.' : 'The catalogue did not respond. Reload this page to try again.'}</p>
     </section>
   )}
+  {brandQuestion && <MaestroReviewPrompt question={brandQuestion} seeStudies />}
   <Fragment slot="page-share" />
 </Base>
 
