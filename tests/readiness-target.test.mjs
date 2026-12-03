@@ -55,7 +55,7 @@ test('actual local preparation changes only owned deployment data and preserves 
 test('an acknowledged upload must match the committed build and fully active scoped Worker', async t => {
   const f=fixture();
   t.after(f.cleanup);
-  const hello={title:'Fictional Hello',intro:'Fixture only',theme:'midnight'};
+  const hello={title:'Fictional Hello',intro:'Fixture & friends',theme:'midnight'};
   writeFileSync(join(f.workspace,'config.json'),JSON.stringify(hello));
   f.git(['add','config.json']);
   f.git(['-c','user.name=Fictional fixture','-c','user.email=fixture@example.test','commit','-m','Reviewed Hello config']);
@@ -71,6 +71,7 @@ test('an acknowledged upload must match the committed build and fully active sco
   }};
   const provider='https://api.cloudflare.com/client/v4/accounts/'+context.account+'/workers/';
   const build=context.target.origin+'/build.json';
+  const page=context.target.origin+'/';
   const deployments=provider+'scripts/'+context.worker+'/deployments?page=1&per_page=1';
   const requests=[];
   let liveTitle=hello.title;
@@ -78,6 +79,9 @@ test('an acknowledged upload must match the committed build and fully active sco
   let activeVersion=version;
   let versionAfterHttps=null;
   let activePercentage=100;
+  let responsePage;
+  const pageResponse=content=>new Response('<html><head></head><body>'+content+'</body></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
+  const homepage=(title, main='<main id="main">')=>`${main}<section class="hello"><div><h1>${title}</h1><p class="lede">Fixture &amp; friends</p></div></section></main>`;
   t.mock.method(globalThis,'fetch',async (url, options) => {
     requests.push(url);
     assert.equal(options.method??'GET','GET');
@@ -87,12 +91,35 @@ test('an acknowledged upload must match the committed build and fully active sco
       if(versionAfterHttps)activeVersion=versionAfterHttps;
       return Response.json({app:'hello',commit:liveSource,title:liveTitle,contract:1,dataVersion:1});
     }
+    if(url===page){
+      assert.equal(options.redirect,'manual');
+      assert.equal(new Headers(options.headers).has('authorization'),false);
+      return responsePage?.() ?? pageResponse(homepage(liveTitle));
+    }
     if(url===deployments)return response({deployments:[{versions:[{version_id:activeVersion,percentage:activePercentage}]}]});
     assert.fail('Unexpected recovery request');
   });
   const selected=createLocalAdapter(context,f.env);
   await selected.confirmReportedReference(reported);
-  assert.deepEqual(requests,[deployments,provider+'subdomain',provider+'scripts/'+context.worker+'/subdomain',build,deployments]);
+  assert.deepEqual(requests,[deployments,provider+'subdomain',provider+'scripts/'+context.worker+'/subdomain',build,page,deployments]);
+  responsePage=()=>new Response('Private provider error',{status:503});
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'unavailable'});
+  responsePage=()=>new Response('<main><h1>Wrong heading</h1></main>',{headers:{'Content-Type':'text/html'}});
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  const decoy=homepage('Fictional Hello');
+  for(const content of [
+    `<template>${decoy}</template>`, `<script>${decoy}</script>`,
+    `<template><template></template>${decoy}</template>`, `<textarea>${decoy}</textarea>`,
+    homepage('Fictional Hello','<main id="main" hidden>'), `<div hidden>${decoy}</div>`,
+  ]){
+    responsePage=()=>pageResponse(content+homepage('Sign in'));
+    await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  }
+  responsePage=()=>new Response('<main>'+('x'.repeat(128*1024))+'</main>',{headers:{'Content-Type':'text/html'}});
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'response'});
+  responsePage=()=>new Response(null,{status:302,headers:{Location:'https://fixture.example.test/login'}});
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'response'});
+  responsePage=undefined;
   liveTitle='Wrong build';
   await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
   assert.equal(requests.at(-1),build);
@@ -114,7 +141,7 @@ test('an acknowledged upload must match the committed build and fully active sco
   const attempt={id:'update-owned-reference',evidence:{...knownScope,commit:context.source}};
   const before=requests.length;
   assert.deepEqual(await selected.observeUnacknowledgedReference(attempt,reported),{source:uploadedSource,version});
-  assert.deepEqual(requests.slice(before),[deployments,provider+'subdomain',provider+'scripts/'+context.worker+'/subdomain',build,deployments]);
+  assert.deepEqual(requests.slice(before),[deployments,provider+'subdomain',provider+'scripts/'+context.worker+'/subdomain',build,page,deployments]);
 
   const newerVersion='00da331d-eadb-4c07-96ac-d0e6dfa3f311';
   liveSource=context.source;
