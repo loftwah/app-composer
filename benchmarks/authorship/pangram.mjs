@@ -8,6 +8,9 @@ import { parseArgs, parseEnv } from 'node:util';
 
 const CORPUS_PATH = 'benchmarks/authorship/corpus.json';
 const CORPUS_HASH = '727ce8d30cf83a9423f6a4d2914efb11d4147b56b4792dce7442d2a1793ecad7';
+const COUNTERMEASURE_PATH = 'benchmarks/authorship/countermeasure-1-corpus.json';
+const COUNTERMEASURE_PIN = 'benchmarks/authorship/countermeasure-1.sha256';
+const MAX_COUNTERMEASURE_CENTS = 400;
 const MODEL = 'pangram-4';
 const VERSION = '4.1';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -23,7 +26,11 @@ function sha256(text) {
 }
 
 export function preparePangramPilot(bytes, capCents) {
-  if (sha256(bytes) !== CORPUS_HASH) throw new Stop('Corpus differs from the reviewed feasibility pilot');
+  return prepareCorpus(bytes, CORPUS_HASH, capCents);
+}
+
+function prepareCorpus(bytes, reviewedHash, capCents) {
+  if (sha256(bytes) !== reviewedHash) throw new Stop('Corpus differs from the reviewed feasibility pilot');
   const corpus = JSON.parse(bytes);
   const records = corpus.records.map(({ id, sha256: hash, text, words }) => {
     // Pangram bills by started 100-word block. Use the largest of the pilot,
@@ -36,7 +43,7 @@ export function preparePangramPilot(bytes, capCents) {
     throw new Stop('The stated cap is below the planned cost or is not a whole number of cents');
   }
   const plan = {
-    corpusSha256: CORPUS_HASH,
+    corpusSha256: reviewedHash,
     model: MODEL,
     expectedVersion: VERSION,
     estimatedCents,
@@ -166,15 +173,15 @@ export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRe
   return { completed };
 }
 
-async function privateJournal(root) {
+async function privateJournal(root, corpusSha256) {
   const directory = join(root, 'output', 'authorship-pangram');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const info = await lstat(directory);
   if (!info.isDirectory() || (info.mode & 0o077) !== 0 || await realpath(directory) !== directory) {
     throw new Stop('Use a private, real output/authorship-pangram directory (mode 0700)');
   }
-  const file = join(directory, `${CORPUS_HASH}.jsonl`);
-  const rawFile = join(directory, `${CORPUS_HASH}.raw.jsonl`);
+  const file = join(directory, `${corpusSha256}.jsonl`);
+  const rawFile = join(directory, `${corpusSha256}.raw.jsonl`);
   const lockPath = `${file}.lock`;
   const lock = await open(lockPath, 'wx', 0o600).catch(() => {
     throw new Stop('A private receipt lock already exists or could not be created');
@@ -198,7 +205,7 @@ async function privateJournal(root) {
   return {
     async begin(event) {
       await write(file, 'wx', event);
-      await write(rawFile, 'wx', { event: 'plan', corpusSha256: CORPUS_HASH });
+      await write(rawFile, 'wx', { event: 'plan', corpusSha256 });
     },
     async append({ raw, ...event }) {
       if (raw !== undefined) await write(rawFile, 'a', { event: event.event, id: event.id, taskId: event.taskId, raw });
@@ -233,9 +240,10 @@ async function main() {
   const { values } = parseArgs({ options: {
     preflight: { type: 'boolean' }, apply: { type: 'boolean' }, resume: { type: 'boolean' }, help: { type: 'boolean' },
     'cap-cents': { type: 'string' }, 'auto-refill-off': { type: 'boolean' }, 'key-file': { type: 'string' },
+    cohort: { type: 'string' },
   } });
   if (values.help) {
-    console.log('Usage: node benchmarks/authorship/pangram.mjs [--cap-cents CENTS]');
+    console.log('Usage: node benchmarks/authorship/pangram.mjs [--cap-cents CENTS] [--cohort pilot|countermeasures]');
     console.log('Read-only entitlement and credit check: --preflight [--cap-cents CENTS]');
     console.log('Apply once: --apply --cap-cents CENTS --auto-refill-off');
     console.log('Poll a known existing task: --resume');
@@ -252,8 +260,15 @@ async function main() {
   const capCents = values['cap-cents'] === undefined ? undefined : Number(values['cap-cents']);
   const root = await realpath(ROOT);
   const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  const bytes = execFileSync('git', ['show', `${source}:${CORPUS_PATH}`], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
-  const pilot = preparePangramPilot(bytes, capCents);
+  const cohort = values.cohort ?? 'pilot';
+  if (!['pilot', 'countermeasures'].includes(cohort)) throw new Stop('Unknown registered cohort');
+  if (cohort === 'countermeasures' && capCents > MAX_COUNTERMEASURE_CENTS) {
+    throw new Stop('The registered countermeasure cap is US$4.00');
+  }
+  const readCommitted = (path) => execFileSync('git', ['show', `${source}:${path}`], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
+  const bytes = readCommitted(cohort === 'pilot' ? CORPUS_PATH : COUNTERMEASURE_PATH);
+  const reviewedHash = cohort === 'pilot' ? CORPUS_HASH : readCommitted(COUNTERMEASURE_PIN).toString().trim();
+  const pilot = prepareCorpus(bytes, reviewedHash, capCents);
   if (mode === 'plan') {
     console.log(JSON.stringify({ mode: 'plan', source, ...pilot.plan }, null, 2));
     return;
@@ -271,7 +286,7 @@ async function main() {
     return;
   }
 
-  const journal = await privateJournal(root);
+  const journal = await privateJournal(root, pilot.plan.corpusSha256);
   try {
     pilot.plan.source = source;
     const result = await runPangramPilot(pilot, {
