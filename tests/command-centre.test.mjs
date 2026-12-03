@@ -2469,6 +2469,80 @@ test("public build freshness is independent of cached GitHub evidence", async (t
   assert.deepEqual(fixture.calls.slice(before),["/build.json",`/repos/${repository}`]);
 });
 
+test("a fresh public build picks up its release receipt after deployment", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  let now = checkedNow;
+  t.mock.method(Date, "now", () => now);
+  const responses = baseResponses();
+  const revision = headSha("a");
+  const publishedAt = new Date(now - 30_000).toISOString();
+  let filed = false;
+  responses["/build.json"] = () => json({ commit: revision, sourceCommittedAt: publishedAt });
+  const commentsPath = `/repos/${repository}/issues/11/comments`;
+  responses[commentsPath] = () => json(filed ? [{
+    id: 7353040893, author_association: "OWNER", created_at: new Date(now).toISOString(),
+    body: `### PRODUCTION_VERIFIED · Current change\n\n- Production serves [source](https://github.com/${repository}/commit/${revision}). [Project Understanding](https://github.com/${repository}/issues/1596) remains open.\n- Verification scope · Checked the affected behaviour.`,
+  }] : []);
+  const fixture = fixtureFetch(responses);
+  const url = origin + "/_emdash/api/plugins/composer-stacks/commandCentreRead";
+  const read = () => manageCommandCentre({
+    request: new Request(url), user: { id: "fixture-owner", role: 50 },
+    input: { repo: repository, view: "understanding" },
+  }, {}, fixture.fetch);
+
+  const first = await read();
+  assert.equal(first.repo.liveIdentity.receipt, undefined);
+  const before = fixture.calls.length;
+  filed = true;
+  now += 55_000;
+  const [updated, duplicate] = await Promise.all([read(), read()]);
+  assert.deepEqual(updated, duplicate);
+  assert.equal(updated.fetchedAt, first.fetchedAt);
+  assert.deepEqual(updated.repo.liveIdentity.receipt, {
+    url: `https://github.com/${repository}/issues/11#issuecomment-7353040893`,
+    stage: "verified", issues: [1596], verificationScope: "Checked the affected behaviour.",
+  });
+  assert.equal(updated.repo.receiptHistory.items[0].revision, revision);
+  assert.deepEqual(fixture.calls.slice(before).map((path) => path.split("?")[0]),
+    ["/build.json", `/repos/${repository}`, commentsPath]);
+
+  const [scoped] = await readProjectEvidence(fixture.fetch);
+  assert.deepEqual(scoped.liveIdentity.receipt, updated.repo.liveIdentity.receipt);
+  const after = fixture.calls.length;
+  now += 55_000;
+  assert.deepEqual((await read()).repo.liveIdentity.receipt, updated.repo.liveIdentity.receipt);
+  assert.deepEqual(fixture.calls.slice(after), ["/build.json"]);
+
+  const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
+  assert.match(renderBoard(board, updated, "understanding"), /7353040893">Read this release receipt/);
+  assert.match(renderBoard(board, updated, "understanding"), /Checked the affected behaviour/);
+
+  clearCommandCentreCache();
+  const metadata = responses[`/repos/${repository}`];
+  filed = false;
+  assert.equal((await read()).repo.liveIdentity.receipt, undefined);
+  responses[`/repos/${repository}`] = async () => json({ ...await metadata().json(), private: true });
+  const beforePrivate = fixture.calls.length;
+  now += 55_000;
+  const hidden = await read();
+  assert.equal(hidden.repo.liveIdentity.state, "unknown");
+  assert.deepEqual(fixture.calls.slice(beforePrivate), ["/build.json", `/repos/${repository}`]);
+
+  clearCommandCentreCache();
+  responses[`/repos/${repository}`] = metadata;
+  responses["/build.json"] = () => json({ commit: headSha("b"), sourceCommittedAt: ago(1) });
+  responses[`/repos/${repository}/commits/${headSha("b")}/pulls`] = () => json([]);
+  await read();
+  responses["/build.json"] = () => json({ commit: revision, sourceCommittedAt: ago(1) });
+  now += 55_000;
+  assert.equal((await read()).repo.liveIdentity.receipt, undefined);
+  filed = true;
+  now += 55_000;
+  const restored = await read();
+  assert.equal(restored.repo.liveIdentity.receipt.url, updated.repo.liveIdentity.receipt.url);
+});
+
 test("page registration uses the creator permission and the page map", () => {
   const definition = creatorPlugin("fictional-admin-entry", {});
   const page = definition.admin.pages.find(

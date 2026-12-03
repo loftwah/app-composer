@@ -743,6 +743,7 @@ const releaseCommentLimit = 10;
 const receiptPageSize = 20;
 const receiptHistoryLimit = 5;
 const releaseHistoryMs = 7 * 24 * 60 * 60 * 1000;
+const newReleaseReceiptWindowMs = 5 * 60_000;
 const releaseComment = z.looseObject({
   id: z.number().int().positive(),
   author_association: z.literal("OWNER"),
@@ -1587,10 +1588,38 @@ async function readPublicProjectEvidence(
 }
 
 type ProjectEvidence = Awaited<ReturnType<typeof readPublicProjectEvidence>>;
+
+async function refreshNewComposerReceipt(
+  fetcher: typeof fetch,
+  project: ProjectEvidence,
+  live: Extract<CommandCentreRepo["liveIdentity"], { state: "ok" }>,
+  now: number,
+): Promise<ProjectEvidence> {
+  const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
+  const read = (path: string) => githubGet(fetcher, `/repos/${composerProjectRepository}${path}`, null, rate);
+  const response = await read("");
+  if (!response.ok && response.temporary) return project;
+  const metadata = parseGithub(githubRepository, response);
+  if (!metadata.ok || metadata.data.private !== false || metadata.data.full_name.toLowerCase() !== composerProjectRepository) {
+    const reason = metadata.ok ? "GitHub no longer confirms this as the selected public repository." : metadata.reason;
+    return { ...project, liveIdentity: unknown(reason), receiptHistory: null };
+  }
+  const history = await readReceiptHistory(read, now);
+  if (history.state !== "ok") return project;
+  const match = history.items.find(({ revision }) => revision === live.revision);
+  if (!match) return project;
+  const { url, stage, issues, verificationScope } = match;
+  return {
+    ...project, receiptHistory: history,
+    liveIdentity: { ...live, receipt: { url, stage, issues, ...(verificationScope && { verificationScope }) } },
+  };
+}
+
 type EvidenceRead<T> = { until: number; result: Promise<T> };
+type ProjectEvidenceRead = EvidenceRead<ProjectEvidence> & { receiptRetryUntil: number };
 type ProjectEvidenceCache = {
-  projects: Map<string, EvidenceRead<ProjectEvidence>>;
-  recentBuilds: Map<string, EvidenceRead<ProjectEvidence> & { base: EvidenceRead<ProjectEvidence> }>;
+  projects: Map<string, ProjectEvidenceRead>;
+  recentBuilds: Map<string, EvidenceRead<ProjectEvidence> & { base: ProjectEvidenceRead }>;
   portfolio?: EvidenceRead<ProjectEvidence[]>;
 };
 let projectEvidenceCaches = new WeakMap<typeof fetch, ProjectEvidenceCache>();
@@ -1611,7 +1640,11 @@ function readSelectedProject(
   const cached = cache.projects.get(entry.repository);
   if (!observed && cached && now < cached.until) return cached;
   const result = readPublicProjectEvidence(entry, fetcher, now, observed);
-  const reading = { until: now + commandCentrePublicCacheSeconds * 1000, result };
+  const reading = {
+    until: now + commandCentrePublicCacheSeconds * 1000,
+    receiptRetryUntil: observed ? now + newReleaseReceiptWindowMs : 0,
+    result,
+  };
   cache.projects.set(entry.repository, reading);
   if (observed) cache.portfolio = undefined;
   void result.then(({ liveIdentity, receiptHistory }) => {
@@ -1642,7 +1675,22 @@ function readCurrentProject(entry: RepositoryEntry, fetcher: typeof fetch, now: 
       return readSelectedProject(entry, fetcher, now, current).result;
     }
     const { fetchedAt, builtAt } = current;
-    return { ...project, liveIdentity: { ...prior, fetchedAt, builtAt } };
+    const live = { ...prior, fetchedAt, builtAt };
+    const observed = { ...project, liveIdentity: live };
+    const sourceAge = now - Date.parse(current.sourceCommittedAt ?? "");
+    const recentSource = sourceAge >= 0 && sourceAge < newReleaseReceiptWindowMs;
+    if (entry.repository !== composerProjectRepository || live.receipt ||
+        (!recentSource && now >= base.receiptRetryUntil)) return observed;
+
+    // The receipt is filed after deployment; poll only recent builds missing one.
+    const refreshed = await refreshNewComposerReceipt(fetcher, observed, live, now);
+    if (cache.projects.get(entry.repository) !== base) return readSelectedProject(entry, fetcher, now).result;
+    if (refreshed !== observed) {
+      base.result = Promise.resolve(refreshed);
+      if (refreshed.liveIdentity.state === "unknown")
+        base.until = Math.min(base.until, now + commandCentreCacheSeconds * 1000);
+    }
+    return refreshed;
   });
   const reading = { base, until, result };
   cache.recentBuilds.set(entry.repository, reading);
