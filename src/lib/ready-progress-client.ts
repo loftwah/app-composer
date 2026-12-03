@@ -10,6 +10,10 @@ const message=container.querySelector<HTMLElement>('[data-progress-message]')!;
 const remember=container.querySelector<HTMLInputElement>('[data-remember-progress]')!;
 const summary=container.querySelector<HTMLElement>('[data-ready-summary]')!;
 const recheck=container.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]')!;
+const actions=container.querySelector<HTMLElement>('[data-progress-actions]')!;
+const footer=container.querySelector<HTMLElement>('[data-progress-footer]')!;
+const initLink=footer.querySelector<HTMLAnchorElement>('[data-ready-init]')!;
+const initLabel=initLink.querySelector('[data-ready-init-label]')!;
 let report:ReadinessReport|null=null,generation=0,timer:ReturnType<typeof setTimeout>|undefined;
 const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',agent:'Coding-agent session'};
 const node=(tag:string,text:string,className='')=>{const element=document.createElement(tag);element.textContent=text;element.className=className;return element;};
@@ -37,14 +41,16 @@ function refresh(){
  clearTimeout(timer);
  const list=container.querySelector('[data-progress-checks]')!;
  const operations=container.querySelector<HTMLElement>('[data-progress-operations]')!;
- const actions=container.querySelector<HTMLElement>('[data-progress-actions]')!;
  const clear=container.querySelector<HTMLElement>('[data-progress-clear]')!;
  const disclaimer=container.querySelector<HTMLElement>('[data-progress-disclaimer]')!;
  operations.replaceChildren();operations.hidden=true;actions.hidden=!report;clear.hidden=!report;disclaimer.hidden=!report;
  const overview=container.querySelector('[data-progress-overview]')!;
  const workspace=container.querySelector<HTMLElement>('[data-progress-workspace]')!;workspace.hidden=!report;workspace.textContent=report?progressWorkspace(report):'';
- if(!report){summary.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';container.querySelector('[data-ready-init-label]')!.textContent='Explore app settings';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
- const {inspection}=inspectReadinessReport(report);
+ const inspection=report ? inspectReadinessReport(report).inspection : null;
+ const initDestination=inspection?.ready?actions:footer;
+ if(initLink.parentElement!==initDestination)initDestination.prepend(initLink);
+ initLabel.textContent=inspection?.ready?'Continue to Init':'Explore app settings';
+ if(!report||!inspection){summary.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const inactiveAgent=report.checks.find(agentWorkspaceInactive);
  const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>step.state!=='prepared'&&['human-authentication','human-permission'].includes(step.recovery??''));
  const release=report.operations.find(releaseNeedsRecheck);
@@ -61,7 +67,6 @@ function refresh(){
  const immediateAction=inactiveAgent??human??release;
  summary.textContent=inspection.ready?'Ready in this report':inactiveAgent?'Reconnect your coding agent':human?'Your action is needed':release?'Recheck the Hello release':stale?'Recheck your environment':'Your agent has work to finish';
  container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':immediateAction?progressStep(immediateAction,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying.';
- container.querySelector('[data-ready-init-label]')!.textContent=inspection.ready?'Continue to Init':'Explore app settings';
  announceReadyReport(report);
  const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(report.exportedAt));
  const count=Object.values(inspection.capabilities).filter(Boolean).length;
