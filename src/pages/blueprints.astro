@@ -15,14 +15,14 @@ const entries = blueprints.map(entry => {
 type Source = {id: string; name: string; repository: string; commit: string; short: string; url: string};
 const labels: Record<string, string> = {reference: 'Reference', ready: 'Ready to build', 'evidence-pending': 'Evidence pending'};
 ---
-<Base title="Blueprints" description="Versioned, portable starting points taken from real App Composer projects, with their locked apps, prerequisites and evidence.">
+<Base title="Blueprints" description="Versioned, portable starting points taken from real Maestro projects, with their locked apps, prerequisites and evidence.">
  <div class="bp-heading">
   <p class="eyebrow">Blueprint catalogue · v{blueprintsVersion}</p>
   <h1>Starting points you can hand to an agent.</h1>
   <p class="lede">Each blueprint names the apps it needs, the source revision each one is locked to, what it assumes about your environment, and the evidence behind it. Open one in Init to shape the settings, or download the specification and give it to your agent.</p>
  </div>
 
- <p class="bp-note">A blueprint is a brief, not a build. "Ready to build" is a catalogue claim about pinned apps and evidence links; it is not proof that your own build will work, and it never deploys anything. To see how each real project relates to Composer today, read the <a href="/projects">Composer project family</a>.</p>
+ <p class="bp-note">A blueprint is a brief, not a build. "Ready to build" is a catalogue claim about pinned apps and evidence links; it is not proof that your own build will work, and it never deploys anything. To see how each real project relates to Maestro today, read the <a href="/projects">Maestro project family</a>.</p>
 
  {entries.map(({entry, readiness, spec}) => (
   <article class="bp-card" id={entry.id} aria-labelledby={`bp-${entry.id}`}>

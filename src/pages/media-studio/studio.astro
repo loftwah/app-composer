@@ -99,7 +99,7 @@ if (user && runtime.DB) {
         aud: "media-studio",
         iss: "https://composer.loftwah.com",
         sub: user.id,
-        actorName: user.name ?? user.email ?? "Composer member",
+        actorName: user.name ?? user.email ?? "Maestro member",
         workspace: workspace.id,
         workspaceName: workspace.name,
         project,
@@ -131,7 +131,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
 
 <Base
   title="Open your Media Studio"
-  description="Open the Media Studio installation attached to your Composer workspace, or read how it was built."
+  description="Open the Media Studio installation attached to your Maestro workspace, or read how it was built."
   noindex={true}
   canonical="https://composer.loftwah.com/media-studio/studio"
 >
@@ -142,9 +142,9 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     {state === "signed-out" && (
       <section class="entry-card" aria-labelledby="entry-signed-out">
         <h2 id="entry-signed-out">Open your studio</h2>
-        <p>Sign in with Composer to open your projects and saved takes.</p>
+        <p>Sign in with Maestro to open your projects and saved takes.</p>
         <div class="entry-actions">
-          <a class="button" href={signInHref}>Sign in with Composer</a>
+          <a class="button" href={signInHref}>Sign in with Maestro</a>
         </div>
       </section>
     )}
@@ -153,7 +153,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
       <section class="entry-card" aria-labelledby="entry-no-workspace">
         <h2 id="entry-no-workspace">No workspace yet</h2>
         <p>
-          You are signed in, but this account is not in a Composer workspace. Join or create one
+          You are signed in, but this account is not in a Maestro workspace. Join or create one
           first; a workspace owner can then grant Media Studio access.
         </p>
         <a class="button secondary" href="/me">Open My apps</a>

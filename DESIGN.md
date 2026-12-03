@@ -1,5 +1,5 @@
 ---
-name: App Composer
+name: Maestro
 description: Approved orange-and-white identity, editorial campaign and native administration extension
 colors:
   brand-orange: "#fc5b05"

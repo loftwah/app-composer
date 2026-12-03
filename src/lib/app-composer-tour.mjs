@@ -37,9 +37,9 @@ export const appComposerTourHistoricalMedia = [
 ];
 
 export const appComposerTour = {
-  path: "/share/app-composer-tour",
-  title: "App Composer platform tour",
-  description: "Tour App Composer, the apps, games and creative work we use, and how people can build and run their own projects with agents.",
+  path: "/share/maestro-tour",
+  title: "Maestro platform tour",
+  description: "Tour Maestro, the apps, games and creative work we use, and how people can build and run their own projects with agents.",
   artworkAlt: "App Composer platform tour. Build the world you want.",
   durationSeconds: 137,
   revision: "5a161c6ca7cc7785116f1f39be850b9464c0faefea6f9bde00c843ae7929f3c2",
@@ -51,9 +51,9 @@ export const appComposerTourDownloads = {
 };
 
 export const appComposerTourArticle = {
-  path: "/articles/app-composer-tour",
+  path: "/articles/maestro-tour",
   title: "Build the world you want",
-  description: "A tour of App Composer, with a working sandbox you can try, projects you can explore and a public record of how the pieces came together.",
+  description: "A tour of Maestro, with a working sandbox you can try, projects you can explore and a public record of how the pieces came together.",
   cover: appComposerTourMedia.artwork.url,
   coverAlt: "App Composer tour artwork reading Build the world you want, with stills from the projects in the film.",
   coverCaption: "Official tour artwork featuring projects from the film.",

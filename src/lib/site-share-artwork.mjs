@@ -6,15 +6,15 @@ const campaignCard = (name, alt, revision = "20261117") => ({
 });
 
 export const composerShareArtwork = {
-  path: '/brand/campaign/composer-make-an-app-20261202.png',
-  alt: 'Composer. Make an app you own. Large black type on signature orange.',
+  path: '/brand/campaign/maestro-make-an-app-20261203.png',
+  alt: 'Maestro. Make an app you own. Large black type on signature orange.',
 };
-const ready = campaignCard('ready', 'Even your grandma should be able to get started. An older woman wearing orange glasses works at her laptop.', '20261202');
-const init = campaignCard('init', 'Describe your app in plain English. An orange sketch on a laptop turns into a simple list.', '20261202');
-const firstApp = campaignCard('first-app', 'What would make your Saturday easier? A smartphone shows a warmly lit market stall.', '20261202');
+const ready = campaignCard('ready', 'Even your grandma should be able to get started. An older woman wearing orange glasses works at her laptop.', '20261203');
+const init = campaignCard('init', 'Describe your app in plain English. An orange sketch on a laptop turns into a simple list.', '20261203');
+const firstApp = campaignCard('first-app', 'What would make your Saturday easier? A smartphone shows a warmly lit market stall.', '20261203');
 export const shareGalleryArtwork = {
-  path: '/brand/campaign/share-find-artwork-20261202.png',
-  alt: 'Composer Share. Find artwork you can use. Search, open the source and download.',
+  path: '/brand/campaign/share-find-artwork-20261203.png',
+  alt: 'Maestro Share. Find artwork you can use. Search, open the source and download.',
 };
 const diagrams = campaignCard('diagrams', 'LDraw. Draw the plan. Keep it editable. A brass pen traces an Excalidraw-style diagram on a dark drawing board.', '20261117-v2');
 
@@ -59,6 +59,6 @@ export function siteShareImageType(pathname) {
 }
 
 export function composerPageTitle(title) {
-  const name = title.replace(/\bApp Composer\b/g, "Composer");
-  return /\bComposer\b/.test(name) ? name : `${name} · Composer`;
+  const name = title.replace(/\b(?:App )?Composer\b/g, "Maestro");
+  return /\bMaestro\b/.test(name) ? name : `${name} · Maestro`;
 }

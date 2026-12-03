@@ -99,7 +99,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
 <article class:list={["share-experience", `experience-${experience.theme}`, { "nine-workspace": isNine }]} data-experience={game}
   data-background={art} data-skin="0">
   {!isNine && <nav class="experience-crumb" aria-label="Internet Workshop">
-    <a href="/share?tag=internet-workshop">← App Composer Share</a>
+    <a href="/share?tag=internet-workshop">← Maestro Share</a>
   </nav>}
   {isNine ? <header class="nine-identity">
     <h1>Your Top Nine</h1>
@@ -993,7 +993,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
     {isNine && <p class="experience-note" role="status" data-nine-date-status></p>}
     {isNine && <label class="exhibition-ranked">
       <input type="checkbox" data-nine-credit checked />
-      Show App Composer credit on the PNG
+      Show Maestro credit on the PNG
     </label>}
     {isNine && <p class="experience-note" id="nine-profile-note">A full HTTPS profile link appears beside your preview and travels only in your result link and saved draft — never in the image or its description.</p>}
     {isNine && <p class="experience-note" role="status" data-profile-status></p>}
@@ -1155,7 +1155,7 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
   </details>}
 
   <footer class="experience-footer">
-    <a href="/"><img src="/brand/composer-icon-20261022b-48.png" alt="" width="26" height="26" /> Made with App Composer</a>
+    <a href="/"><img src="/brand/composer-icon-20261022b-48.png" alt="" width="26" height="26" /> Made with Maestro</a>
     <nav aria-label="More experiences">
       {Object.entries(experiences).filter(([id]) => id !== game).map(([id, item]) =>
         <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>

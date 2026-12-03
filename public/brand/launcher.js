@@ -48,13 +48,13 @@
         const brand = document.createElement("a");
         brand.className = "launcher-brand";
         brand.href = composerHome.href;
-        brand.setAttribute("aria-label", "Composer home");
+        brand.setAttribute("aria-label", "Maestro home");
         const image = document.createElement("img");
         image.src = new URL("composer-icon-20261022b-96.png", assetBase).href;
         image.alt = "";
         image.width = image.height = 40;
         const wordmark = document.createElement("span");
-        wordmark.textContent = "Composer";
+        wordmark.textContent = "Maestro";
         brand.append(image, wordmark);
         const identity = document.createElement("div");
         identity.className = "launcher-identity";

@@ -16,7 +16,7 @@ Creators, developers and teams who want to make and run something they own. Begi
 App Composer was born from [Woodhouse](https://github.com/loftwah/woodhouse-new) and has succeeded it as the active product and engineering operations platform. Woodhouse's factory, portfolio and agent-delivery work remains an important reference and public record, but new shared capabilities and necessary migrations belong in App Composer or their independently owned project. Carry forward the smallest useful, tested contracts instead of copying whole systems, maintaining dual authority or requiring Woodhouse for runtime, CI/CD or project management. Woodhouse can remain online without continuing as the coordinating platform.
 
 ## Product Purpose
-Composer is an open-source, AI-native creation and operations platform. Its purpose is to let people express an outcome and shape it to their taste while agents coordinate the tools and work needed to bring it to life. The person directs the outcome, approves consequential actions and retains control of their work, source, data and accounts.
+Maestro is an open-source, AI-native creation and operations platform. Its purpose is to let people express an outcome and shape it to their taste while agents coordinate the tools and work needed to bring it to life. The person directs the outcome, approves consequential actions and retains control of their work, source, data and accounts.
 
 ### Personal software is a starting point, not a distribution ceiling
 
@@ -96,7 +96,7 @@ Owner product mental model: one-click open-source installers made existing softw
 First pair: moderated Photo Guestbook and Linkarooie. Source independence, current visibility, configuration preservation, exact versions and safe code rollback are requirements. Public browsing requires no account. Public visitors have no deployment authority. No GitHub Actions, new paid commitment or real sensitive assistant data. Carry / forward uses fictional fixtures until its security gate is demonstrated. Optional extension is third-party, never represented as a Cloudflare feature.
 
 ## Brand Commitments
-Public discovery leads with the App Composer brand, the working apps and Media Studio. Linkarooie opens the published profile and Share opens the artwork collection. Fictional exercises belong in Demos. Other portfolio projects belong in the project directory and in credited examples. App Composer is the product name; Loftwah attribution is secondary. Original graphics and distinct mini-app identities. Agent chooses routine design decisions under MP's explicit delegation.
+Public discovery leads with the Maestro brand, the working apps and Media Studio. Linkarooie opens the published profile and Share opens the artwork collection. Fictional exercises belong in Demos. Other portfolio projects belong in the project directory and in credited examples. Maestro is the public product name. The platform began as App Composer, then used Composer. Loftwah attribution is secondary. Original graphics and distinct mini-app identities. Agent chooses routine design decisions under MP's explicit delegation.
 
 ## Evidence on Hand
 Initial repository contained README and MIT licence only. GitHub issues 1–36 are implementation requirements, not evidence of shipped features. Live proof must record source and Worker identity. Review dates accompany claims.

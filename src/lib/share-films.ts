@@ -10,7 +10,7 @@ export const appComposerTourFilm = {
   id: "app-composer-tour",
   title: appComposerTour.title,
   href: appComposerTour.path,
-  detail: "App Composer, the ecosystem and what we’re building next.",
+  detail: "2:17 · Dean Lofts introduces the platform, the apps and what we’re building next.",
   revision: appComposerTour.revision,
 } as const;
 

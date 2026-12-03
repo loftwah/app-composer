@@ -42,7 +42,7 @@ const settings: Record<string, Omit<PortfolioProject, "id" | "name" | "site" | "
 
 const known = inventory.projects.map((project): PortfolioProject => ({
   id: project.id,
-  name: project.id === "app-composer" ? "Composer" : project.name,
+  name: project.id === "app-composer" ? "Maestro" : project.name,
   site: project.live?.url ?? undefined,
   lifecycle: project.lifecycle,
   ...settings[project.id] ?? { category: "Archive", measures: [], tone: "blue" },

@@ -26,7 +26,7 @@ const capture = (id: typeof apps[number]['id']) => {
 
 export const discoveryRoles: DiscoveryRole[] = [
   {
-    id: 'creator', label: 'Creator', title: 'Composer for creators',
+    id: 'creator', label: 'Creator', title: 'Maestro for creators',
     headline: 'Give your work a place to live.',
     description: 'Bring your music, projects and useful links together. Invite a contribution, review it and choose what your audience sees.',
     app: 'showcase',
@@ -42,7 +42,7 @@ export const discoveryRoles: DiscoveryRole[] = [
     share: '/discovery/creator-20261024.png',
   },
   {
-    id: 'small-business', label: 'Small business', title: 'Composer for small business owners',
+    id: 'small-business', label: 'Small business', title: 'Maestro for small business owners',
     headline: 'Publish a page and manage enquiries.',
     description: 'Start with a useful public page and decide which enquiries belong in your private owner workspace. Keep the content and the follow-up together.',
     app: 'guestbook',
@@ -58,7 +58,7 @@ export const discoveryRoles: DiscoveryRole[] = [
     share: '/discovery/small-business-20261024.png',
   },
   {
-    id: 'developer', label: 'Developer / AI builder', title: 'Composer for developers and AI builders',
+    id: 'developer', label: 'Developer / AI builder', title: 'Maestro for developers and AI builders',
     headline: 'Take your idea to a working app.',
     description: 'Inspect the project, give your agent a complete brief and verify the result. Keep the source, your existing stack and the route back into the work.',
     app: 'hello',
@@ -74,7 +74,7 @@ export const discoveryRoles: DiscoveryRole[] = [
     share: '/discovery/developer-20261024.png',
   },
   {
-    id: 'designer', label: 'Designer / agency', title: 'Composer for designers and agencies',
+    id: 'designer', label: 'Designer / agency', title: 'Maestro for designers and agencies',
     headline: 'Make the identity work in the finished product.',
     description: 'Compose branded assets, inspect the actual files and hand over a configurable project. Keep the artwork and client choices editable.',
     app: 'launch-kit',
@@ -91,7 +91,7 @@ export const discoveryRoles: DiscoveryRole[] = [
   },
 
   {
-    id: 'wordpress', label: 'WordPress / agency', title: 'Composer for WordPress and agency work',
+    id: 'wordpress', label: 'WordPress / agency', title: 'Maestro for WordPress and agency work',
     headline: 'Prove one content move before a rebuild.',
     description: 'Try a portable content model and an owner-editable page. Check the content, media and ordinary editing your client actually needs before choosing a destination.',
     app: 'guestbook',
@@ -108,7 +108,7 @@ export const discoveryRoles: DiscoveryRole[] = [
     share: composerShareArtwork.path,
   },
   {
-    id: 'shopify', label: 'Shopify developer', title: 'Composer beside a Shopify store',
+    id: 'shopify', label: 'Shopify developer', title: 'Maestro beside a Shopify store',
     headline: 'Build the work beside your store.',
     description: 'Give operators a small content, community or review application with its own source and admin. Keep commerce on the store’s established path.',
     app: 'showcase',
@@ -120,16 +120,16 @@ export const discoveryRoles: DiscoveryRole[] = [
       { title: 'Keep one checkout owner', description: 'Decide which platform owns checkout, payment and order state before proposing a connection.', href: '/guide#commerce' },
       { title: 'Try a source-owned content model', description: 'Prove the independent application with fictional data before requesting any commerce account or scope.', href: '/init/content' },
     ],
-    support: 'Composer has no Shopify adapter, OAuth grant, webhook integration or verified store lifecycle. Native Shopify tooling remains the path for themes, checkout and embedded extensions; the fictional Orders view is not a merchant integration.',
-    fit: { keep: 'Keep Shopify’s checkout, storefront tooling and merchant workflows. Composer is a possible companion for a separate job.', next: 'Ask the agent whether the proposed companion remains useful without a store connection.', evidence: { label: 'Read the dated fit assessment', href: 'https://github.com/loftwah/app-composer/blob/main/docs/research/2026-10-25/357-shopify-fit.md' } },
+    support: 'Maestro has no Shopify adapter, OAuth grant, webhook integration or verified store lifecycle. Native Shopify tooling remains the path for themes, checkout and embedded extensions; the fictional Orders view is not a merchant integration.',
+    fit: { keep: 'Keep Shopify’s checkout, storefront tooling and merchant workflows. Maestro is a possible companion for a separate job.', next: 'Ask the agent whether the proposed companion remains useful without a store connection.', evidence: { label: 'Read the dated fit assessment', href: 'https://github.com/loftwah/app-composer/blob/main/docs/research/2026-10-25/357-shopify-fit.md' } },
     share: composerShareArtwork.path,
   },
   {
-    id: 'platform-team', label: 'Cloudflare team', title: 'Composer for small Cloudflare teams',
+    id: 'platform-team', label: 'Cloudflare team', title: 'Maestro for small Cloudflare teams',
     headline: 'Take one internal request through review.',
     description: 'Make a bounded app request, review the proposed change and keep the source and release evidence with the work. Start with one team and one useful application.',
     app: 'hello',
-    example: { title: 'A recorded two-team journey', description: 'Fictional teams request an application, review a contribution and update it in the working platform walkthrough.', href: '/platform/demo', image: '/demos/platform-native-25dc7589-b3cd5894/overview-poster.jpg', alt: 'Recorded fictional team request in the App Composer internal platform walkthrough.', captured: '2026-10-23', origin: 'https://composer.loftwah.com/platform/demo' },
+    example: { title: 'A recorded two-team journey', description: 'Fictional teams request an application, review a contribution and update it in the working platform walkthrough.', href: '/platform/demo', image: '/demos/platform-native-25dc7589-b3cd5894/overview-poster.jpg', alt: 'Recorded fictional team request in the Maestro internal platform walkthrough.', captured: '2026-10-23', origin: 'https://composer.loftwah.com/platform/demo' },
     primary: { label: 'Watch the team journey', href: '/platform/demo' },
     start: { label: 'Define the request', href: '/setup?mode=existing' },
     steps: [
@@ -137,12 +137,12 @@ export const discoveryRoles: DiscoveryRole[] = [
       { title: 'Keep environment boundaries visible', description: 'Review Production and Preview isolation and the exact current release path.', href: '/architecture#dashboard' },
       { title: 'Give the agent a bounded role', description: 'Choose the service-owner or DevOps pack for the actual work, with current evidence and explicit stop conditions.', href: '/roles' },
     ],
-    support: 'Composer demonstrates a small Cloudflare studio. Enterprise identity lifecycle, real mandatory-MFA enforcement, customer recovery and data-residency requirements need their own acceptance. It is not a replacement for an established enterprise platform.',
+    support: 'Maestro demonstrates a small Cloudflare studio. Enterprise identity lifecycle, real mandatory-MFA enforcement, customer recovery and data-residency requirements need their own acceptance. It is not a replacement for an established enterprise platform.',
     fit: { keep: 'Keep existing deployment tools, identity controls and operational ownership that already work.', next: 'Choose one reversible internal application change and write its expected result and recovery check.', evidence: { label: 'Read the dated team-fit assessment', href: 'https://github.com/loftwah/app-composer/blob/main/docs/research/2026-10-25/359-platform-buyers.md' } },
     share: composerShareArtwork.path,
   },
   {
-    id: 'media-producer', label: 'Media producer', title: 'Composer for media producers',
+    id: 'media-producer', label: 'Media producer', title: 'Maestro for media producers',
     headline: 'Make the cut, then keep the source.',
     description: 'Start from an owned song or saved footage, direct one scene at a time, review the cut and choose what to publish. Free local editing stays separate from paid provider work.',
     app: 'media-studio',
@@ -158,11 +158,11 @@ export const discoveryRoles: DiscoveryRole[] = [
     share: '/media-studio/share-kit/media-studio-og-1200x630.jpg',
   },
   {
-    id: 'marketer', label: 'Marketer', title: 'Composer for marketers',
+    id: 'marketer', label: 'Marketer', title: 'Maestro for marketers',
     headline: 'Turn an approved asset into a shareable draft.',
     description: 'Start from a real published creative asset, prepare the right image sizes and inspect the destination before a manual handoff. No social account is connected otherwise.',
     app: 'showcase',
-    example: { title: 'Media Studio share kit', description: 'A real 1200×630 social card prepared from the Studio identity, with the published work it points to.', href: '/share', image: '/media-studio/share-kit/media-studio-og-1200x630-20261114.png', alt: 'Actual Media Studio social share card with the studio artwork, title and App Composer identity.', captured: '2026-11-14', origin: 'https://media.loftwah.com/portfolio' },
+    example: { title: 'Media Studio share kit', description: 'A real 1200×630 social card prepared from the Studio identity, with the published work it points to.', href: '/share', image: '/media-studio/share-kit/media-studio-og-1200x630-20261114.png', alt: 'Actual Media Studio social share card with the studio artwork, title and Maestro identity.', captured: '2026-11-14', origin: 'https://media.loftwah.com/portfolio' },
     primary: { label: 'Browse Share artwork', href: '/share' },
     start: { label: 'Prepare a share image', href: '/launch-kit' },
     steps: [
@@ -170,11 +170,11 @@ export const discoveryRoles: DiscoveryRole[] = [
       { title: 'Inspect before sharing', description: 'Check metadata, headings and the social image on the destination.', href: 'https://share.loftwah.com' },
       { title: 'Use the existing Share record', description: 'See how an approved creative asset becomes a shareable, attributable page.', href: '/creator-hub' },
     ],
-    support: 'Composer does not connect a social account, schedule posts or report reach. Preparation and inspection are real; publishing to a social platform remains a manual owner step. The portfolio and share examples are public.',
+    support: 'Maestro does not connect a social account, schedule posts or report reach. Preparation and inspection are real; publishing to a social platform remains a manual owner step. The portfolio and share examples are public.',
     share: '/media-studio/share-kit/media-studio-og-1200x630-20261114.png',
   },
   {
-    id: 'app-operator', label: 'App operator', title: 'Composer for app operators',
+    id: 'app-operator', label: 'App operator', title: 'Maestro for app operators',
     headline: 'Run the app after launch.',
     description: 'Check public activity, review owner-only work and keep the release evidence with the app. Start from an existing invitation and the current owner workspace.',
     app: 'guestbook',
