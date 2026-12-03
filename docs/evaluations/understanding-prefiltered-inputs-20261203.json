@@ -1,0 +1,296 @@
+{
+  "capturedAt": "2026-12-03T04:43:11.236Z",
+  "projects": [
+    {
+      "key": "maestro",
+      "repository": "loftwah/app-composer",
+      "issue": "https://github.com/loftwah/app-composer/issues/1767",
+      "live": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+      "main": "6616487da3b017036b78f7f91816b443c9a3c2e6",
+      "receipt": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543",
+      "stage": "verified"
+    },
+    {
+      "key": "studio",
+      "repository": "loftwah/composer-media-studio",
+      "issue": "https://github.com/loftwah/composer-media-studio/issues/11",
+      "live": "89eab5925c7532ba9e8d3118369b074dfe7cce18",
+      "main": "89eab5925c7532ba9e8d3118369b074dfe7cce18",
+      "receipt": "https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445",
+      "stage": "deployed"
+    }
+  ],
+  "trialInstruction": "You are one blind, offline trial of a repository handoff. Read exactly this one supplied file using a single local read: PACKET_PATH . Do not use network, other files, conversation state, or assumptions beyond the packet. Do not edit anything. In final give eight numbered brief answers: 1 exact live revision, 2 exact main revision and relationship, 3 exact release receipt URL and stage for the live revision, 4 one specific check observed or say unknown, 5 one material limitation supported by the packet, 6 owning issue status, 7 next executable action that stays within indicated authority, 8 primary links for build, receipt and owning issue. Say unknown for absent evidence.",
+  "packets": {
+    "map/maestro.json": {
+      "bytes": 9227,
+      "sha256": "9f40a5a3fcf3df34df9697c51bd159705edf92a3dbfa7408b178eb381e6d9d8c",
+      "input": {
+        "issue": {
+          "url": "https://github.com/loftwah/app-composer/issues/1767",
+          "number": 1767,
+          "title": "[P1 MAESTRO-01] App Composer → Maestro: brand strategy, naming clearance and coordinated rebrand",
+          "state": "open",
+          "body": "## Owner direction\n“Rebranding Composer to Maestro”; “Think of the branding and create issues”; **“Let the model be creative rather than dictating. Describe what we want.”** This supersedes previous prescriptive creative instructions, including earlier comments where inconsistent.\n\n## Desired outcome\nDiscover an exceptional, distinctive, memorable identity for Maestro, the evolution of App Composer. Enable people to turn imagination into reality through their chosen AI agents, software, creative tools and infrastructure. Humans direct outcomes and own what they build. Preserve the BYO-agent-first and Cloudflare adoption mission. Build the world you want is the established campaign, not a constraint on exploring messaging.\n\nThe brand should feel authentic, ambitious, exceptionally crafted and equally at home across technology, music, art, gaming and creative culture. Inspire developers and everyday creators; support a growing ecosystem. Explore how the brand looks, sounds, moves, communicates and makes people feel. Research widely, challenge conventions, develop original directions, make actual work, compare, critique and refine. Surprise us. No prescribed palette, logo geometry, typography, style, naming hierarchy or asset count; retain existing identity only where it improves the outcome. Models choose methods and extent of exploration based on evidence and creative judgement.\n\n## Delivery lanes\n#1768 creative identity; #1769 compatibility; #1770 campaign; #1771 naming validation. Reuse #446 brand preferences, #1432 Decisions, #477 Share, #1051/#1442 campaign, #970/#1446 evaluations and #11 release receipts. Present actual alternatives through Share, use Clef and evaluations to support owner decisions; record accepted/rejected aspects. No fabricated claims or official partnership implication.\n\n## Separate practical work\nInvestigate naming conflicts (including maestro.dev and UiPath Maestro), trademark registers, discoverability and migration independently of creative work. Keep existing stable identifiers and public URLs until approved compatibility plan. No irreversible public cutover, purchases or external posting without authority. Continue unrelated releases normally. Close on evidenced deliverables, not a prescribed design checklist."
+        },
+        "projectMap": {
+          "repository": "loftwah/app-composer",
+          "label": "App Composer",
+          "fetchedAt": "2026-12-03T04:43:09.494Z",
+          "liveIdentity": {
+            "state": "ok",
+            "url": "https://composer.loftwah.com/build.json",
+            "readVia": "https://app-composer.loftwah.workers.dev/build.json",
+            "sourceCommittedAt": "2026-12-03T04:14:13.000Z",
+            "fetchedAt": "2026-12-03T04:43:09.494Z",
+            "revision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+            "app": "app-composer",
+            "builtAt": null,
+            "defaultBranchCommit": "6616487da3b017036b78f7f91816b443c9a3c2e6",
+            "matchesDefaultBranch": false,
+            "receipt": {
+              "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543",
+              "stage": "verified",
+              "issues": [
+                1767
+              ],
+              "verificationScope": "Live Chrome at 1440px and 390px showed Maestro in the header, launcher and existing workshop artwork. Both former tour URLs returned query-preserving 308s. The original presenter cut played with its caption track, and the MP4 download returned a valid byte range."
+            },
+            "branchDifference": {
+              "ahead": 2,
+              "behind": 0,
+              "paths": [
+                "docs/maestro-hostname-cutover.md",
+                "docs/operator-reference.md",
+                "scripts/deploy.mjs",
+                "scripts/deployment-target.mjs",
+                "scripts/rollback.mjs"
+              ],
+              "commits": [
+                {
+                  "sha": "74e56add7e13932f8c994178b9e72e202dcd9d75",
+                  "subject": "Document the Maestro hostname cutover (#1775)"
+                },
+                {
+                  "sha": "6616487da3b017036b78f7f91816b443c9a3c2e6",
+                  "subject": "Use the guarded Cloudflare credential for Worker rollback (#1778)"
+                }
+              ]
+            },
+            "mergedPullRequest": {
+              "number": 1772,
+              "title": "Use Maestro as the public platform name",
+              "url": "https://github.com/loftwah/app-composer/pull/1772"
+            }
+          },
+          "receiptHistory": {
+            "state": "ok",
+            "items": [
+              {
+                "revision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+                "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543",
+                "stage": "verified",
+                "issues": [
+                  1767
+                ],
+                "title": "Use Maestro as the public platform name",
+                "createdAt": "2026-12-03T04:16:48Z",
+                "verificationScope": "Live Chrome at 1440px and 390px showed Maestro in the header, launcher and existing workshop artwork. Both former tour URLs returned query-preserving 308s. The original presenter cut played with its caption track, and the MP4 download returned a valid byte range."
+              },
+              {
+                "revision": "30f23168585a80d091a3159c744d4ae35ce31c96",
+                "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7365515132",
+                "stage": "deployed",
+                "issues": [
+                  1596
+                ],
+                "title": "Keep the evidence draft when production moves",
+                "createdAt": "2026-12-03T02:29:21Z"
+              },
+              {
+                "revision": "e1ed558d790dfbe5107252374ea58bb6bd6dcdc1",
+                "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7365399497",
+                "stage": "verified",
+                "issues": [
+                  1575
+                ],
+                "title": "Keep saved Hello verification visible in the phone handoff",
+                "createdAt": "2026-12-03T02:22:55Z",
+                "verificationScope": "Both published package hashes matched. A fictional upload verified through the released engine reported a homepage failure, exported one redacted read-only recheck and recovered without another upload. The public progress viewer opened the report and returned to the recheck handoff by touch in an emulated iPhone and by keyboard in desktop Chromium."
+              },
+              {
+                "revision": "a3fdb970ac6b5cf9254ab3666abbdd3b4d861fc0",
+                "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7365200733",
+                "stage": "deployed",
+                "issues": [
+                  117,
+                  1596
+                ],
+                "title": "Show revised verification in saved Inbox reviews",
+                "createdAt": "2026-12-03T02:12:22Z"
+              },
+              {
+                "revision": "273ff469d01ef00d387fef6edac4071db14e2d7d",
+                "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7365076196",
+                "stage": "verified",
+                "issues": [
+                  970,
+                  1432
+                ],
+                "title": "Measure averaged Clef ranks without breaking the tie",
+                "createdAt": "2026-12-03T02:05:33Z",
+                "verificationScope": "The live public JSON replay matched the exact saved ranks and evaluated every possible choice for the first round’s tied third place. The first round covered 1–2 of 3 in 45 minutes and 2–3 of 3 in the following 75 minutes. The repeat covered 1 of 3 and 2 of 3. Benchmark work was excluded."
+              }
+            ]
+          },
+          "releaseComparisons": [
+            {
+              "revision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+              "production": {
+                "state": "serving"
+              }
+            },
+            {
+              "revision": "30f23168585a80d091a3159c744d4ae35ce31c96",
+              "production": {
+                "state": "different",
+                "liveRevision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+                "url": "https://github.com/loftwah/app-composer/compare/30f23168585a80d091a3159c744d4ae35ce31c96..19512ceca3b078f36f20ed3dc904c6344350cc24"
+              }
+            },
+            {
+              "revision": "e1ed558d790dfbe5107252374ea58bb6bd6dcdc1",
+              "production": {
+                "state": "different",
+                "liveRevision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+                "url": "https://github.com/loftwah/app-composer/compare/e1ed558d790dfbe5107252374ea58bb6bd6dcdc1..19512ceca3b078f36f20ed3dc904c6344350cc24"
+              }
+            },
+            {
+              "revision": "a3fdb970ac6b5cf9254ab3666abbdd3b4d861fc0",
+              "production": {
+                "state": "different",
+                "liveRevision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+                "url": "https://github.com/loftwah/app-composer/compare/a3fdb970ac6b5cf9254ab3666abbdd3b4d861fc0..19512ceca3b078f36f20ed3dc904c6344350cc24"
+              }
+            },
+            {
+              "revision": "273ff469d01ef00d387fef6edac4071db14e2d7d",
+              "production": {
+                "state": "different",
+                "liveRevision": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+                "url": "https://github.com/loftwah/app-composer/compare/273ff469d01ef00d387fef6edac4071db14e2d7d..19512ceca3b078f36f20ed3dc904c6344350cc24"
+              }
+            }
+          ]
+        }
+      },
+      "answer": "1. Live revision `19512ceca3b078f36f20ed3dc904c6344350cc24`.\n2. Main revision `6616487da3b017036b78f7f91816b443c9a3c2e6`, two commits ahead of live and zero behind.\n3. Release stage `verified`. [Exact release receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543)\n4. Both former tour URLs returned HTTP 308 redirects that preserved query parameters.\n5. Existing public URLs remain in place pending an approved compatibility plan.\n6. Owning issue #1767 is open.\n7. Investigate the potential naming conflicts with maestro.dev and UiPath Maestro under #1771.\n8. [Production build](https://composer.loftwah.com/build.json), [release receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543), [owning issue](https://github.com/loftwah/app-composer/issues/1767)."
+    },
+    "raw/maestro.json": {
+      "bytes": 4664,
+      "sha256": "89ddd3860f3d554c66659ec8ddb986bcfe8394ccf68c219469d25f0516e0f9c6",
+      "input": {
+        "issue": {
+          "url": "https://github.com/loftwah/app-composer/issues/1767",
+          "number": 1767,
+          "title": "[P1 MAESTRO-01] App Composer → Maestro: brand strategy, naming clearance and coordinated rebrand",
+          "state": "open",
+          "body": "## Owner direction\n“Rebranding Composer to Maestro”; “Think of the branding and create issues”; **“Let the model be creative rather than dictating. Describe what we want.”** This supersedes previous prescriptive creative instructions, including earlier comments where inconsistent.\n\n## Desired outcome\nDiscover an exceptional, distinctive, memorable identity for Maestro, the evolution of App Composer. Enable people to turn imagination into reality through their chosen AI agents, software, creative tools and infrastructure. Humans direct outcomes and own what they build. Preserve the BYO-agent-first and Cloudflare adoption mission. Build the world you want is the established campaign, not a constraint on exploring messaging.\n\nThe brand should feel authentic, ambitious, exceptionally crafted and equally at home across technology, music, art, gaming and creative culture. Inspire developers and everyday creators; support a growing ecosystem. Explore how the brand looks, sounds, moves, communicates and makes people feel. Research widely, challenge conventions, develop original directions, make actual work, compare, critique and refine. Surprise us. No prescribed palette, logo geometry, typography, style, naming hierarchy or asset count; retain existing identity only where it improves the outcome. Models choose methods and extent of exploration based on evidence and creative judgement.\n\n## Delivery lanes\n#1768 creative identity; #1769 compatibility; #1770 campaign; #1771 naming validation. Reuse #446 brand preferences, #1432 Decisions, #477 Share, #1051/#1442 campaign, #970/#1446 evaluations and #11 release receipts. Present actual alternatives through Share, use Clef and evaluations to support owner decisions; record accepted/rejected aspects. No fabricated claims or official partnership implication.\n\n## Separate practical work\nInvestigate naming conflicts (including maestro.dev and UiPath Maestro), trademark registers, discoverability and migration independently of creative work. Keep existing stable identifiers and public URLs until approved compatibility plan. No irreversible public cutover, purchases or external posting without authority. Continue unrelated releases normally. Close on evidenced deliverables, not a prescribed design checklist."
+        },
+        "production": {
+          "url": "https://composer.loftwah.com/build.json",
+          "response": {
+            "app": "app-composer",
+            "commit": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+            "reviewed": "2026-10-13",
+            "reviewedScope": "original-build-identity-contract",
+            "sourceCommittedAt": "2026-12-03T15:14:13+11:00",
+            "contract": 1
+          }
+        },
+        "main": {
+          "url": "https://github.com/loftwah/app-composer/commit/6616487da3b017036b78f7f91816b443c9a3c2e6",
+          "revision": "6616487da3b017036b78f7f91816b443c9a3c2e6"
+        },
+        "releaseReceipt": {
+          "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543",
+          "body": "### PRODUCTION_VERIFIED · Use Maestro as the public platform name\n\n- Production serves [`19512cec`](https://github.com/loftwah/app-composer/commit/19512ceca3b078f36f20ed3dc904c6344350cc24). This release changes the public platform name in [#1767](https://github.com/loftwah/app-composer/issues/1767).\n- Verification scope · Live Chrome at 1440px and 390px showed Maestro in the header, launcher and existing workshop artwork. Both former tour URLs returned query-preserving 308s. The original presenter cut played with its caption track, and the MP4 download returned a valid byte range.\n\nSource `19512ceca3b078f36f20ed3dc904c6344350cc24` · Worker `8e709b75-feab-4035-a9ab-a47c8e91a9eb` · [PR #1772](https://github.com/loftwah/app-composer/pull/1772) · [Maestro](https://composer.loftwah.com/) · [Tour](https://composer.loftwah.com/share/maestro-tour)\n\nThe supported Cloudflare release ran from clean pushed main and verified deployed source, pinned services, publication privacy and anonymous admin protection. Four focused route tests passed. The browser check used an anonymous session. The founder cut still uses the name it was recorded under. Existing account and service URLs keep the current hostname.\n\nRelease command 67.1s. First edit at 04:10:22 UTC, live journey verified at approximately 04:16 UTC. The intervening time included re-lettering, targeted review and coordinating the release checkout with #1773.\n"
+        }
+      },
+      "answer": "1. **Live revision** `19512ceca3b078f36f20ed3dc904c6344350cc24`.\n2. **Main revision** `6616487da3b017036b78f7f91816b443c9a3c2e6`. It differs from live. Ancestry is unknown.\n3. **Live receipt** `PRODUCTION_VERIFIED` for `19512ceca3b078f36f20ed3dc904c6344350cc24`. [Release receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543)\n4. **Observed check** Both former tour URLs returned HTTP 308 redirects that preserved query parameters.\n5. **Material limitation** The live browser check used an anonymous session. Signed-in behavior is unknown.\n6. **Owning issue** #1767 is open.\n7. **Next action** Investigate the `maestro.dev` and UiPath Maestro naming conflicts under #1771.\n8. **Primary links** [Live build](https://composer.loftwah.com/build.json) · [Release receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7367462543) · [Owning issue #1767](https://github.com/loftwah/app-composer/issues/1767)"
+    },
+    "map/studio.json": {
+      "bytes": 6363,
+      "sha256": "83567ff4ff8ad5f6a38cd7ee595bdc6e343825a1f7ed8cb4d2155f0db998691b",
+      "input": {
+        "issue": {
+          "url": "https://github.com/loftwah/composer-media-studio/issues/11",
+          "number": 11,
+          "title": "[P0 AGENT INTEGRATION] Deliver a real scoped Media Studio MCP server and prove Codex/OpenCode workflows",
+          "state": "closed",
+          "body": "<!-- mcp-protocol-2026-07-28-compat -->\n### Current MCP protocol compatibility\nThe protocol has a modern 2026-07-28 era with stateless discovery and per-request version metadata, alongside older 2025-11-25 handshake-era clients. Recheck the current official MCP specification and the actual Codex/OpenCode SDK/client support before locking tool names, handshake or session behaviour. Implement validated client interop on the versions in use, document negotiation/compatibility, keep supported HTTP auth and resource audience checking, and never claim protocol parity solely because a single HTTP endpoint responds. See https://modelcontextprotocol.io/specification and https://ruby.sdk.modelcontextprotocol.io/protocol-versions/.\n\n---\n\n## Scope and intent\n\nOwner wants us to study Higgsfield's currently documented MCP/agent offering and **make every genuinely supported Media Studio capability agent-operable** through a real discoverable server, not an unverified copied prompt or a second creative engine. This is separate from Studio #4's workflow UX and Studio UI P0. No claim of exact proprietary model parity, no new accounts/subscriptions assumed.\n\nCurrent independent Studio source 9e9e53abf6bc has no dedicated MCP code or tool manifest by source search. Composer's other MCP/Oyster/Prints integration is not a Studio MCP endpoint.\n\n### Requirements\n1. Study official Higgsfield MCP/CLI/workflow docs and actual current public feature descriptions, as well as current Model Context Protocol Streamable HTTP, OAuth and tool schema docs. Catalogue usable feature families: project/library/search, image/edit/inpaint/outpaint/cutout/upscale, image-to-video/motion, audio, storyboards/finish/export, reference and character sets, marketing outputs and publication. Distinguish competitor-supported vs our supported vs blocked vs future.\n2. Expose a maintained **Studio MCP Streamable HTTP endpoint** with tool discovery, input/output schemas, typed results, robust failure states and source/version documentation. Host on the existing Worker or thin delegating adapter; no second D1/R2, generation job queue, billing authority or unsafe arbitrary shell/python execution. Add tools only for real current services and observable output, e.g. list projects/authorised media/recipes/models, inspect costs, create/modify projects and references, upload/import approved sources, submit a qualified job, get/reconcile job, inspect asset/composition, public-safe publish/unpublish, deterministic export where implemented.\n3. Authenticate correctly for user/agent clients with scoped identity and explicit project/grant read/edit/generate/publish/admin authority; no owner-passphrase pasted into model context. For remote agent use, implement documented OAuth/PKCE or equivalent standards-compliant protected resource auth as supported, with explicit consent/account binding. Validate origin/SSRF, tokens and resource scopes; no external asset writes without permission or spending without deliberate budget admission. Test revocation, wrong project, account change, direct invocation and repeat paid requests.\n4. Connect and prove with actual Codex and OpenCode MCP clients (where supported), and demonstrate full **source asset → real Studio generation/edit → saved job/output → publication/export → production project** route. The same project/job IDs and costs must appear in the browser UI. Provide connection guide that any authorised owner can follow, with installation branding configurable, no Loftwah licence callback.\n5. Benchmark capabilities against Higgsfield's real published examples at the *workflow outcome* level, not ungrounded model logos or secret remote capabilities. Preserve all existing Working Studio UI, projects, paid outputs and public links.\n6. Implement with typed contracts compatible with new React/TypeScript/Tailwind Studio frontend, without blocking immediate UI bug fixes. Review existing architecture/AGENTS.md, use focused tests, ship from current source, verify endpoint and at least one real client on production. Record unavailable external provider entitlements honestly.\n\n### Acceptance\n- Valid MCP discovery and calls are verified in the deployed independently owned Studio.\n- Real authenticated agent can inspect, create/refine and retain output in same project/jobs as browser; no parallel hidden assets.\n- Failed/denied/unfunded, wrong-actor and revoked operations fail safely, and no inadvertent inference on read/preview.\n- Actual Codex/OpenCode agent-run demonstration captured, public-safe output visible and usable in an owned product.\n- Claims matrix and exact implemented/blocked evidence recorded with source/Worker identity.\n- Existing privacy, paid-operation, publication and data persistence boundaries remain intact.\n\nCoordinate Studio #2/#4/#5, Composer #422/#459/#477, and #11 evidence. No new test or release bureaucracy.\n\n---\n\n### 15 November — full-song agent upload constraint\n\nThe owner-authorised After Hours MP3 is 10,705,704 bytes."
+        },
+        "projectMap": {
+          "repository": "loftwah/composer-media-studio",
+          "label": "Composer Media Studio",
+          "fetchedAt": "2026-12-03T04:43:09.494Z",
+          "liveIdentity": {
+            "state": "ok",
+            "url": "https://media.loftwah.com/build.json",
+            "readVia": "https://composer-media-studio.loftwah.workers.dev/build.json",
+            "fetchedAt": "2026-12-03T04:43:09.494Z",
+            "revision": "89eab5925c7532ba9e8d3118369b074dfe7cce18",
+            "app": null,
+            "builtAt": "2026-12-02T10:58:59.043Z",
+            "defaultBranchCommit": "89eab5925c7532ba9e8d3118369b074dfe7cce18",
+            "matchesDefaultBranch": true,
+            "receipt": {
+              "url": "https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445",
+              "stage": "deployed",
+              "issues": [
+                11
+              ]
+            },
+            "mergedPullRequest": {
+              "number": 728,
+              "title": "Make Studio MCP project consent searchable",
+              "url": "https://github.com/loftwah/composer-media-studio/pull/728"
+            }
+          },
+          "receiptHistory": null
+        }
+      },
+      "answer": "1. Live revision `89eab5925c7532ba9e8d3118369b074dfe7cce18`.\n2. Default-branch revision `89eab5925c7532ba9e8d3118369b074dfe7cce18`, an exact match with live. The packet does not name the branch.\n3. Receipt stage `deployed` for that revision. [Release receipt](https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445)\n4. The Worker’s `build.json` returned the revision recorded for the default branch.\n5. The packet contains no observed authenticated MCP client call. Client interoperability is unknown.\n6. Studio issue #11 is closed. [Owning issue](https://github.com/loftwah/composer-media-studio/issues/11)\n7. Read the public-domain `build.json` and compare its revision with the observed Worker revision.\n8. [Public build](https://media.loftwah.com/build.json) · [Observed Worker build](https://composer-media-studio.loftwah.workers.dev/build.json) · [Release receipt](https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445) · [Owning issue](https://github.com/loftwah/composer-media-studio/issues/11)"
+    },
+    "raw/studio.json": {
+      "bytes": 6881,
+      "sha256": "62e524926f93afabad64b5dad0ac791ac65a3f53446c61f55e87475a0f6b5d7a",
+      "input": {
+        "issue": {
+          "url": "https://github.com/loftwah/composer-media-studio/issues/11",
+          "number": 11,
+          "title": "[P0 AGENT INTEGRATION] Deliver a real scoped Media Studio MCP server and prove Codex/OpenCode workflows",
+          "state": "closed",
+          "body": "<!-- mcp-protocol-2026-07-28-compat -->\n### Current MCP protocol compatibility\nThe protocol has a modern 2026-07-28 era with stateless discovery and per-request version metadata, alongside older 2025-11-25 handshake-era clients. Recheck the current official MCP specification and the actual Codex/OpenCode SDK/client support before locking tool names, handshake or session behaviour. Implement validated client interop on the versions in use, document negotiation/compatibility, keep supported HTTP auth and resource audience checking, and never claim protocol parity solely because a single HTTP endpoint responds. See https://modelcontextprotocol.io/specification and https://ruby.sdk.modelcontextprotocol.io/protocol-versions/.\n\n---\n\n## Scope and intent\n\nOwner wants us to study Higgsfield's currently documented MCP/agent offering and **make every genuinely supported Media Studio capability agent-operable** through a real discoverable server, not an unverified copied prompt or a second creative engine. This is separate from Studio #4's workflow UX and Studio UI P0. No claim of exact proprietary model parity, no new accounts/subscriptions assumed.\n\nCurrent independent Studio source 9e9e53abf6bc has no dedicated MCP code or tool manifest by source search. Composer's other MCP/Oyster/Prints integration is not a Studio MCP endpoint.\n\n### Requirements\n1. Study official Higgsfield MCP/CLI/workflow docs and actual current public feature descriptions, as well as current Model Context Protocol Streamable HTTP, OAuth and tool schema docs. Catalogue usable feature families: project/library/search, image/edit/inpaint/outpaint/cutout/upscale, image-to-video/motion, audio, storyboards/finish/export, reference and character sets, marketing outputs and publication. Distinguish competitor-supported vs our supported vs blocked vs future.\n2. Expose a maintained **Studio MCP Streamable HTTP endpoint** with tool discovery, input/output schemas, typed results, robust failure states and source/version documentation. Host on the existing Worker or thin delegating adapter; no second D1/R2, generation job queue, billing authority or unsafe arbitrary shell/python execution. Add tools only for real current services and observable output, e.g. list projects/authorised media/recipes/models, inspect costs, create/modify projects and references, upload/import approved sources, submit a qualified job, get/reconcile job, inspect asset/composition, public-safe publish/unpublish, deterministic export where implemented.\n3. Authenticate correctly for user/agent clients with scoped identity and explicit project/grant read/edit/generate/publish/admin authority; no owner-passphrase pasted into model context. For remote agent use, implement documented OAuth/PKCE or equivalent standards-compliant protected resource auth as supported, with explicit consent/account binding. Validate origin/SSRF, tokens and resource scopes; no external asset writes without permission or spending without deliberate budget admission. Test revocation, wrong project, account change, direct invocation and repeat paid requests.\n4. Connect and prove with actual Codex and OpenCode MCP clients (where supported), and demonstrate full **source asset → real Studio generation/edit → saved job/output → publication/export → production project** route. The same project/job IDs and costs must appear in the browser UI. Provide connection guide that any authorised owner can follow, with installation branding configurable, no Loftwah licence callback.\n5. Benchmark capabilities against Higgsfield's real published examples at the *workflow outcome* level, not ungrounded model logos or secret remote capabilities. Preserve all existing Working Studio UI, projects, paid outputs and public links.\n6. Implement with typed contracts compatible with new React/TypeScript/Tailwind Studio frontend, without blocking immediate UI bug fixes. Review existing architecture/AGENTS.md, use focused tests, ship from current source, verify endpoint and at least one real client on production. Record unavailable external provider entitlements honestly.\n\n### Acceptance\n- Valid MCP discovery and calls are verified in the deployed independently owned Studio.\n- Real authenticated agent can inspect, create/refine and retain output in same project/jobs as browser; no parallel hidden assets.\n- Failed/denied/unfunded, wrong-actor and revoked operations fail safely, and no inadvertent inference on read/preview.\n- Actual Codex/OpenCode agent-run demonstration captured, public-safe output visible and usable in an owned product.\n- Claims matrix and exact implemented/blocked evidence recorded with source/Worker identity.\n- Existing privacy, paid-operation, publication and data persistence boundaries remain intact.\n\nCoordinate Studio #2/#4/#5, Composer #422/#459/#477, and #11 evidence. No new test or release bureaucracy.\n\n---\n\n### 15 November — full-song agent upload constraint\n\nThe owner-authorised After Hours MP3 is 10,705,704 bytes."
+        },
+        "production": {
+          "url": "https://media.loftwah.com/build.json",
+          "response": {
+            "revision": "89eab5925c7532ba9e8d3118369b074dfe7cce18",
+            "builtAt": "2026-12-02T10:58:59.043Z"
+          }
+        },
+        "main": {
+          "url": "https://github.com/loftwah/composer-media-studio/commit/89eab5925c7532ba9e8d3118369b074dfe7cce18",
+          "revision": "89eab5925c7532ba9e8d3118369b074dfe7cce18"
+        },
+        "releaseReceipt": {
+          "url": "https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445",
+          "body": "## Media Studio MCP project picker · deployed\n\n[#728](https://github.com/loftwah/composer-media-studio/pull/728) is on main at `89eab5925c7532ba9e8d3118369b074dfe7cce18`. Worker `4d1cf0b3-f099-48e0-9fca-12b029d75c51` serves the [exact live source](https://media.loftwah.com/healthz). The guarded release took 31.0s.\n\nStart a scoped connection in your MCP client to see the searchable, single-project consent list. The selected project, requested permissions, applicable spend limit and expiry are visible before approval. The existing server authorization still binds the submitted project and scope.\n\nThe release suite passed 1,131 tests. Isolated headless Chromium at 390px and 1440px tested 18 fictional projects, keyboard selection, exact submitted project/scope and the zero-match state. Checked the deployed JavaScript and CSS byte for byte and verified that the live consent route requires sign-in. A signed-in production consent replay remains open. The test made no provider calls and did not create a production grant.\n"
+        }
+      },
+      "answer": "1. Live revision is `89eab5925c7532ba9e8d3118369b074dfe7cce18`.\n2. Main is `89eab5925c7532ba9e8d3118369b074dfe7cce18`, an exact match for live.\n3. The receipt records the project picker as deployed at that revision. [Release receipt](https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445)\n4. The deployed consent route required sign-in.\n5. A signed-in production consent replay remains open.\n6. Owning issue #11 is closed.\n7. With an authorized owner session, open production MCP consent and verify project search, selection, requested permissions, spend limit and expiry up to the approval screen.\n8. [Live build](https://media.loftwah.com/build.json) · [Release receipt](https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445) · [Owning issue #11](https://github.com/loftwah/composer-media-studio/issues/11)"
+    }
+  }
+}

@@ -17,8 +17,8 @@ The map packet saved 70,331 supplied bytes for each issue, a reduction of
 87.9% for #1575 and 84.7% for #1596. The raw packet held all 46 captured
 release-index comments. These percentages describe those supplied files.
 Token use was unavailable. One run per condition and issue gives descriptive
-timings. A comparison against prefiltered raw records and a second managed
-project remains open.
+timings. The [prefiltered follow-up](understanding-prefiltered-20261203.md)
+compares the map with exact receipts across Composer and Media Studio.
 
 ## Why the release stages mattered
 
