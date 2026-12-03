@@ -1,0 +1,117 @@
+{
+  "schema": "maestro.editorial.paired-drift.v1",
+  "sourceGroups": {
+    "AI": {
+      "registered": 8,
+      "pairedEligible": 4,
+      "pairedParentIds": [
+        "plos-0031204-draft",
+        "plos-0033301-draft",
+        "plos-0134508-draft",
+        "plos-0038073-draft"
+      ],
+      "onlyOrdinary": 0,
+      "onlyPreserve": 1,
+      "neitherEligible": 3,
+      "documentsWithMarkerChanges": {
+        "numericTokens": {
+          "ordinary": {
+            "missing": 0,
+            "added": 0
+          },
+          "preserve": {
+            "missing": 0,
+            "added": 0
+          }
+        },
+        "hedgeTokens": {
+          "ordinary": {
+            "missing": 2,
+            "added": 1
+          },
+          "preserve": {
+            "missing": 2,
+            "added": 1
+          }
+        },
+        "citationTokens": {
+          "ordinary": {
+            "missing": 0,
+            "added": 0
+          },
+          "preserve": {
+            "missing": 0,
+            "added": 0
+          }
+        }
+      },
+      "meanContentTypeOverlap": {
+        "forwardSourceRetained": {
+          "ordinary": 0.8438,
+          "preserve": 0.9057
+        },
+        "backwardOutputGrounded": {
+          "ordinary": 0.858,
+          "preserve": 0.9072
+        }
+      }
+    },
+    "Human": {
+      "registered": 8,
+      "pairedEligible": 5,
+      "pairedParentIds": [
+        "plos-0033301",
+        "plos-0038073",
+        "plos-0048905",
+        "plos-0151544",
+        "plos-0037326"
+      ],
+      "onlyOrdinary": 0,
+      "onlyPreserve": 2,
+      "neitherEligible": 1,
+      "documentsWithMarkerChanges": {
+        "numericTokens": {
+          "ordinary": {
+            "missing": 0,
+            "added": 1
+          },
+          "preserve": {
+            "missing": 0,
+            "added": 0
+          }
+        },
+        "hedgeTokens": {
+          "ordinary": {
+            "missing": 4,
+            "added": 3
+          },
+          "preserve": {
+            "missing": 5,
+            "added": 5
+          }
+        },
+        "citationTokens": {
+          "ordinary": {
+            "missing": 0,
+            "added": 0
+          },
+          "preserve": {
+            "missing": 0,
+            "added": 0
+          }
+        }
+      },
+      "meanContentTypeOverlap": {
+        "forwardSourceRetained": {
+          "ordinary": 0.6695,
+          "preserve": 0.714
+        },
+        "backwardOutputGrounded": {
+          "ordinary": 0.6663,
+          "preserve": 0.7064
+        }
+      }
+    }
+  },
+  "interpretation": "The denominator is parents with both eligible outputs. Surface comparisons are descriptive. Numeric markers can include citations, genuine semantic changes can preserve all tokens, and a missing hedge token can have a valid paraphrase."
+}

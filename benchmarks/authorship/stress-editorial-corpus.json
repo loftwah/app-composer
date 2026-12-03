@@ -1,0 +1,1338 @@
+{
+  "schema": 1,
+  "edition": "stress-editorial-1",
+  "sourceHash": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+  "records": [
+    {
+      "id": "editorial-preserve-plos-0037326",
+      "parentId": "plos-0037326",
+      "parentSha256": "775745912811ff402f5e93416e15668c764edbf67e4f608b43add80c51e139c6",
+      "pair": "plos-0037326",
+      "domain": "language-cognition",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Delayed Retention of New Word-Forms Is Better in Children than Adults Regardless of Language Ability: A Factorial Two-Way Study",
+        "doi": "10.1371/journal.pone.0037326",
+        "authors": [
+          "Dorothy V. M. Bishop",
+          "Johanna G. Barry",
+          "Mervyn J. Hardiman"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0037326",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-05-16",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "People differ in their ability to learn languages; some have difficulties that arise even when other aspects of development are normal and are diagnosed with specific language impairment (SLI), a condition strongly linked to genetics, affecting about 3–7% of children. Studies examining children with SLI have explored whether these deficits are specifically related to linguistic processing or if they stem from general issues in perception or memory. The idea that there might be a core deficit in phonological short-term memory was first highlighted by Gathercole and Baddeley, who found that children with SLI had severe trouble repeating nonwords. Subsequent studies using genetically informative designs have confirmed this as a marker not only for children with SLI but also for their first-degree relatives. Nonword repetition has since been used as a phenotype in genetic research aimed at identifying genes associated with SLI.\n\nWhile poor nonword repetition is now widely recognized as a correlate of SLI, there remains some debate about how much responsibility this impairment bears for language-learning problems.",
+      "words": 169,
+      "sha256": "9224cfab7a6aaac8b64a5ba35a877b76030750a4b3da123c6048965aacba6fb1",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 82,
+          "outputTypes": 80,
+          "sharedTypes": 53,
+          "forwardSourceRetained": 0.6463,
+          "backwardOutputGrounded": 0.6625
+        },
+        "numericTokens": {
+          "source": {
+            "3": 1,
+            "7%": 1
+          },
+          "output": {
+            "3": 1,
+            "7%": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "may": 1
+          },
+          "output": {
+            "might": 1
+          },
+          "missing": {
+            "may": 1
+          },
+          "added": {
+            "might": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0037326",
+      "parentId": "plos-0037326",
+      "parentSha256": "775745912811ff402f5e93416e15668c764edbf67e4f608b43add80c51e139c6",
+      "pair": "plos-0037326",
+      "domain": "language-cognition",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Delayed Retention of New Word-Forms Is Better in Children than Adults Regardless of Language Ability: A Factorial Two-Way Study",
+        "doi": "10.1371/journal.pone.0037326",
+        "authors": [
+          "Dorothy V. M. Bishop",
+          "Johanna G. Barry",
+          "Mervyn J. Hardiman"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0037326",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-05-16",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "People differ in their ability to learn languages; some have difficulties even when other aspects of development are normal and are diagnosed with specific language impairment (SLI), affecting around 3-7% of children. Studies on SLI have explored whether these learning issues stem from linguistic processing problems or general perceptual or memory issues.\n\nOne influential study by Gathercole and Baddeley highlighted the core deficit in phonological short-term memory, showing that children with SLI struggle significantly when repeating nonwords. Subsequent research adopted a genetic approach by comparing individuals who are genetically related to affected children. These studies found impaired nonword repetition not only in children diagnosed with SLI but also among their first-degree relatives.\n\nNonword repetition has become a key phenotype used in molecular genetic studies aimed at identifying genes linked to SLI. While poor nonword repetition is now widely recognized as a correlate of SLI, there remains some debate about whether this impairment alone fully explains language-learning problems.",
+      "words": 157,
+      "sha256": "079034182f8ad2606f668156ab6e96f832ba723c332d76de9661077dabdb1605",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 82,
+          "outputTypes": 79,
+          "sharedTypes": 51,
+          "forwardSourceRetained": 0.622,
+          "backwardOutputGrounded": 0.6456
+        },
+        "numericTokens": {
+          "source": {
+            "3": 1,
+            "7%": 1
+          },
+          "output": {
+            "3": 1,
+            "7%": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "may": 1
+          },
+          "output": {},
+          "missing": {
+            "may": 1
+          },
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0048905-draft",
+      "parentId": "plos-0048905-draft",
+      "parentSha256": "d05de10e7ce9dc3b3f4ef73e941d865921769d33c4a4747d7e9e712dda89a192",
+      "pair": "plos-0048905",
+      "domain": "language-cognition",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "qwen2.5:3b",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Word boundaries in Chinese have long been understudied compared to their importance in alphabetic languages, yet they play a critical role in how readers process text. Unlike in alphabetic scripts where words are separated by spaces, Chinese characters flow together as a continuous string of characters without breaks. This unique characteristic raises intriguing questions about how readers manage to navigate and comprehend the text. Previous research has mainly focused on phonological and orthographic aspects of reading in Chinese, overlooking the potential influence of word boundaries on visual attention and processing efficiency. By investigating how Chinese readers attend to these word boundaries, we can gain deeper insights into the cognitive mechanisms underlying Chinese reading, potentially improving reading instruction and technologies for learners. This research could also shed light on general principles of word segmentation and visual processing across different writing systems.",
+      "words": 140,
+      "sha256": "b56588e73adfdcbcb7b141579dff4d010d889d22d717cfb518231ec292b8ceaa",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 75,
+          "outputTypes": 73,
+          "sharedTypes": 70,
+          "forwardSourceRetained": 0.9333,
+          "backwardOutputGrounded": 0.9589
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "could": 1,
+            "potential": 1,
+            "potentially": 1
+          },
+          "output": {
+            "could": 1,
+            "potential": 1,
+            "potentially": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0134508-draft",
+      "parentId": "plos-0134508-draft",
+      "parentSha256": "f43afe794feb059fab4f9c6ced1fd34c6d5a26e141f47f6fa4927ff953c81ff6",
+      "pair": "plos-0134508",
+      "domain": "transportation-research",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Urban mobility is one of the most complex spatio-temporal phenomena in modern cities, generating vast datasets that reveal how populations move across fragmented infrastructures. While GPS trajectories and mobile phone records have enabled unprecedented mapping of human movement, these data sources are inherently sparse and biased, often capturing only a fraction of actual trips. This sparsity creates significant gaps in our understanding of the underlying network topology governing urban flows, especially in cities where informal transit systems operate outside formal planning frameworks.\n\nSupersampling techniques, borrowed from signal processing and image analysis, offer a promising approach to recover high-resolution mobility patterns from undersampled observations. By treating urban movement as a latent signal embedded within a spatial grid, researchers can potentially reconstruct the full extent of origin-destination matrices and route networks with remarkable fidelity. However, the theoretical foundations for applying supersampling to the unique geometry of urban networks remain underdeveloped.\n\nThis proposed research seeks to establish a systematic framework for supersampling urban mobility data. It aims to explore whether the inherent structural regularities of city networks can be exploited to infer missing flows and validate reconstructed networks against ground-truth surveys.",
+      "words": 188,
+      "sha256": "02e50678d074fd917ccbe4711edd7b9d0138caf63dcdcda32ed32d6ce726f275",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 116,
+          "outputTypes": 116,
+          "sharedTypes": 112,
+          "forwardSourceRetained": 0.9655,
+          "backwardOutputGrounded": 0.9655
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "potentially": 1
+          },
+          "output": {
+            "potentially": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0134508-draft",
+      "parentId": "plos-0134508-draft",
+      "parentSha256": "f43afe794feb059fab4f9c6ced1fd34c6d5a26e141f47f6fa4927ff953c81ff6",
+      "pair": "plos-0134508",
+      "domain": "transportation-research",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Urban mobility is one of the most complex spatio-temporal phenomena in modern cities, generating vast datasets that reveal how populations move across fragmented infrastructures. While GPS trajectories and mobile phone records have enabled unprecedented mapping of human movement, these data sources remain inherently sparse and biased, often capturing only a fraction of actual trips. This sparsity creates significant gaps in our understanding of the underlying network topology governing urban flows, particularly in cities where informal transit systems operate outside formal planning frameworks.\n\nSupersampling techniques borrowed from signal processing and image analysis offer a promising approach to recover high-resolution mobility patterns from undersampled observations. By treating urban movement as a latent signal embedded within a spatial grid, researchers can potentially reconstruct the full extent of origin-destination matrices and route networks with remarkable fidelity. However, the theoretical foundations for applying supersampling to the unique geometry of urban networks remain underdeveloped.\n\nThis proposed research seeks to establish a systematic framework for supersampling urban mobility data. It aims to explore whether the inherent structural regularities of city networks can be exploited to infer missing flows and validate reconstructed networks against ground-truth surveys.",
+      "words": 188,
+      "sha256": "f38b5640a3b6b2d4f1b5766aeefa0a0eb5101deb030908a6076a81ce6616cba2",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 116,
+          "outputTypes": 116,
+          "sharedTypes": 113,
+          "forwardSourceRetained": 0.9741,
+          "backwardOutputGrounded": 0.9741
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "potentially": 1
+          },
+          "output": {
+            "potentially": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0048905",
+      "parentId": "plos-0048905",
+      "parentSha256": "e5e2ba93e5d918dc862d411b631c955a2d0f39876a65219c5b68192a584e76a0",
+      "pair": "plos-0048905",
+      "domain": "language-cognition",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Word Boundaries Affect Visual Attention in Chinese Reading",
+        "doi": "10.1371/journal.pone.0048905",
+        "authors": [
+          "Xingshan Li",
+          "Guojie Ma"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0048905",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-11-09",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "To correctly understand text, readers need to encode the order of information accurately. Covert attention may play an important role in this process. Most western language reading models assume that words are the primary unit of processing and that attentional deployment is limited by word boundaries. In English, it's easy for readers to perceive these boundaries due to spaces between words. This makes words a natural focus for attention. However, not all writing systems have such clear word boundaries. For example, in Chinese, sentences consist of characters rather than discrete words. Characters can vary greatly in complexity but fit within the same rectangular region. A \"word\" in this context might be defined as sequences of one to several characters. Since there are no spaces between these characters, readers cannot rely on low-level visual features like spaces to segment words. Instead, they must use higher-level knowledge about which character sequences form valid words. Given this unique characteristic of Chinese reading, it is unclear whether attention is constrained by word boundaries during the process.",
+      "words": 172,
+      "sha256": "55ad1850935fd77861038fa84b9b44846efeb6a133c767b14cfbcf3dfd9de42c",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 72,
+          "outputTypes": 79,
+          "sharedTypes": 53,
+          "forwardSourceRetained": 0.7361,
+          "backwardOutputGrounded": 0.6709
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "likely": 1
+          },
+          "output": {
+            "may": 1,
+            "might": 1
+          },
+          "missing": {
+            "likely": 1
+          },
+          "added": {
+            "may": 1,
+            "might": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0048905",
+      "parentId": "plos-0048905",
+      "parentSha256": "e5e2ba93e5d918dc862d411b631c955a2d0f39876a65219c5b68192a584e76a0",
+      "pair": "plos-0048905",
+      "domain": "language-cognition",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Word Boundaries Affect Visual Attention in Chinese Reading",
+        "doi": "10.1371/journal.pone.0048905",
+        "authors": [
+          "Xingshan Li",
+          "Guojie Ma"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0048905",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-11-09",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "To correctly understand text, readers need to encode the order of information accurately. Covert attention seems to play a significant role in this process. Most western language reading models assume that words are the primary unit of processing and that attentional deployment is limited by word boundaries. In English, for instance, word boundaries are easily identifiable due to spaces between words. This makes it likely that readers deploy their attention primarily at these word boundaries. However, not all writing systems use such clear divisions. For example, in Chinese, sentences consist of characters rather than individual words, and each character fits within a rectangular region. Words in Chinese can be made up of one, two, three, or more characters without spaces between them to mark word boundaries. As a result, readers cannot rely on low-level visual features for segmentation; instead, they must use higher-level knowledge about which sequences of characters form words. Given this unique characteristic of Chinese reading, it is unclear whether attention is constrained by word boundary information during the process.",
+      "words": 172,
+      "sha256": "fe50d25dd62dc9c20e5fc89cbe4f73b4561b0861f46674f76d561477fba3793a",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 72,
+          "outputTypes": 82,
+          "sharedTypes": 55,
+          "forwardSourceRetained": 0.7639,
+          "backwardOutputGrounded": 0.6707
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "likely": 1
+          },
+          "output": {
+            "likely": 1,
+            "seems": 1
+          },
+          "missing": {},
+          "added": {
+            "seems": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0033301",
+      "parentId": "plos-0033301",
+      "parentSha256": "a4c0c2fc93691713a2b42336faa02506b472373d504a223d643ac149a5911810",
+      "pair": "plos-0033301",
+      "domain": "terrestrial-ecology",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Pervasive Growth Reduction in Norway Spruce Forests following Wind Disturbance",
+        "doi": "10.1371/journal.pone.0033301",
+        "authors": [
+          "Rupert Seidl",
+          "Kristina Blennow"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0033301",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-03-07",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "In recent decades, natural disturbances such as wildfires, insect outbreaks, and strong wind events have become more frequent and severe in forests around the world. These disturbances pose significant challenges for sustainable forest management, affecting timber production and economies. For instance, a single storm event on January 8th–9th, 2005 (known as \"Gudrun\") caused an estimated economic damage of 2.4 billion Euros in Swedish forestry alone. Disturbances can also reverse the role of forests from carbon sinks to sources of greenhouse gases, potentially undermining efforts to mitigate climate change through forest management. Moreover, human-induced changes in the climate system are influencing disturbance patterns. The observed increase in disturbances is partly attributed to recent climate changes, and projections suggest an even greater escalation under future scenarios. Therefore, addressing these disturbances has become a critical issue in both sustainability science and ecosystem management.",
+      "words": 142,
+      "sha256": "fa737b277467babc820d27f613ff8c3e6002e5ac2910e1d8bc69eb07c94d3e32",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 92,
+          "outputTypes": 79,
+          "sharedTypes": 49,
+          "forwardSourceRetained": 0.5326,
+          "backwardOutputGrounded": 0.6203
+        },
+        "numericTokens": {
+          "source": {
+            "2.4": 1,
+            "2005": 1
+          },
+          "output": {
+            "2.4": 1,
+            "2005": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "estimated": 1,
+            "potential": 1
+          },
+          "output": {
+            "estimated": 1,
+            "potentially": 1,
+            "suggest": 1
+          },
+          "missing": {
+            "potential": 1
+          },
+          "added": {
+            "potentially": 1,
+            "suggest": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0033301",
+      "parentId": "plos-0033301",
+      "parentSha256": "a4c0c2fc93691713a2b42336faa02506b472373d504a223d643ac149a5911810",
+      "pair": "plos-0033301",
+      "domain": "terrestrial-ecology",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Pervasive Growth Reduction in Norway Spruce Forests following Wind Disturbance",
+        "doi": "10.1371/journal.pone.0033301",
+        "authors": [
+          "Rupert Seidl",
+          "Kristina Blennow"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0033301",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-03-07",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "In recent decades, natural disturbances such as wildfires, insect outbreaks, and strong wind events have become more frequent and severe in forests around the world. These disturbances pose significant challenges for sustainable forest management. For instance, a single storm event on January 8th–9th, 2005 (known as \"Gudrun\") caused an estimated economic damage of 2.4 billion Euros in Swedish forestry alone. Such events not only affect timber production but also disrupt the timber-based economy by devaluing wood and necessitating premature harvesting. Additionally, disturbances can transform forests that were previously acting as carbon sinks into sources of atmospheric carbon. This shift has implications for efforts to mitigate climate change through forest management.\n\nMoreover, anthropogenic climate change is influencing disturbance regimes. Recent changes in the climate system have partly contributed to this intensification of disturbances, and projections under future climate scenarios suggest an increase in such events. Therefore, addressing disturbances is becoming a critical issue in sustainability science and ecosystem management.",
+      "words": 160,
+      "sha256": "f840cc346fd8a18742ba99ae2c3cf36feba313bc7166fe4bbc3d877c2588fac4",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 92,
+          "outputTypes": 87,
+          "sharedTypes": 55,
+          "forwardSourceRetained": 0.5978,
+          "backwardOutputGrounded": 0.6322
+        },
+        "numericTokens": {
+          "source": {
+            "2.4": 1,
+            "2005": 1
+          },
+          "output": {
+            "2.4": 1,
+            "2005": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "estimated": 1,
+            "potential": 1
+          },
+          "output": {
+            "estimated": 1,
+            "suggest": 1
+          },
+          "missing": {
+            "potential": 1
+          },
+          "added": {
+            "suggest": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0151544",
+      "parentId": "plos-0151544",
+      "parentSha256": "feb3678c70be8f99a789becab7344516782e503afaad02881e6ebe8f6bea5513",
+      "pair": "plos-0151544",
+      "domain": "transportation-research",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Neighbourhood Walkability and Daily Steps in Adults with Type 2 Diabetes",
+        "doi": "10.1371/journal.pone.0151544",
+        "authors": [
+          "Samantha Hajna",
+          "Nancy A. Ross",
+          "Lawrence Joseph",
+          "Sam Harper",
+          "Kaberi Dasgupta"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0151544",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2016-03-18",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Higher neighbourhood walkability—essentially the ‘walking friendliness’ of a neighborhood—is linked to higher levels of total walking in both Europe and Asia, but there is evidence suggesting this association might not hold true for Canada. Given that adults living with chronic diseases face unique challenges when it comes to physical activity, they may be particularly sensitive to their neighborhood environments. Adults with type 2 diabetes are an especially inactive group who often lack motivation to engage in physical activity [–]. Several studies have shown positive associations between neighbourhood walkability and physical activity levels in this population [,, ], but no such studies have been conducted using biosensor-assessed measures of total walking in North America.\n\nFrom a socio-ecological perspective, understanding how the environment influences walking behavior is crucial for high-risk, sedentary groups like those with type 2 diabetes. Neighbourhood walkability can be assessed through various methods: participant-reported (i.e., perceived) measures, in-field or virtual street-level audits (such as Google Street View), and publicly available metrics (like Walk Score®).",
+      "words": 165,
+      "sha256": "c23cc4fadc759f7de3ce2c81baf2b37adf3be0e50f9a02e462cfea3c293bb56e",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 77,
+          "outputTypes": 85,
+          "sharedTypes": 64,
+          "forwardSourceRetained": 0.8312,
+          "backwardOutputGrounded": 0.7529
+        },
+        "numericTokens": {
+          "source": {
+            "2": 1
+          },
+          "output": {
+            "2": 2
+          },
+          "missing": {},
+          "added": {
+            "2": 1
+          }
+        },
+        "hedgeTokens": {
+          "source": {
+            "may": 2
+          },
+          "output": {
+            "may": 1,
+            "might": 1
+          },
+          "missing": {
+            "may": 1
+          },
+          "added": {
+            "might": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0151544",
+      "parentId": "plos-0151544",
+      "parentSha256": "feb3678c70be8f99a789becab7344516782e503afaad02881e6ebe8f6bea5513",
+      "pair": "plos-0151544",
+      "domain": "transportation-research",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Neighbourhood Walkability and Daily Steps in Adults with Type 2 Diabetes",
+        "doi": "10.1371/journal.pone.0151544",
+        "authors": [
+          "Samantha Hajna",
+          "Nancy A. Ross",
+          "Lawrence Joseph",
+          "Sam Harper",
+          "Kaberi Dasgupta"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0151544",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2016-03-18",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Higher neighbourhood walkability—essentially the ‘walking friendliness’ of a neighborhood—is linked to higher levels of physical activity among adults in Europe and Asia [], but there is evidence suggesting this association might not hold true for Canada []. Given that adults living with chronic diseases face unique challenges when it comes to engaging in physical activity, they may be particularly sensitive to their neighborhood environments. Adults with type 2 diabetes are a group who are notably inactive and less motivated to exercise [–]. Several studies have shown positive associations between neighbourhood walkability and physical activity levels in this population [,, ], but no such studies have been conducted using biosensor-assessed measures of total walking in North America.\n\nFrom a socio-ecological perspective, understanding how the environment influences walking behavior is crucial for high-risk, sedentary groups. Neighbourhood walkability can be assessed through participant-reported (i.e., perceived) measures, in-field or virtual street-level audits (like Google Street View), and publicly available metrics such as Walk Score®.",
+      "words": 158,
+      "sha256": "b1bceec9558f17d98eec5900499bcdbf5b9a8c2e93b236dd2abf559ad22dc453",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 77,
+          "outputTypes": 83,
+          "sharedTypes": 64,
+          "forwardSourceRetained": 0.8312,
+          "backwardOutputGrounded": 0.7711
+        },
+        "numericTokens": {
+          "source": {
+            "2": 1
+          },
+          "output": {
+            "2": 1
+          },
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "may": 2
+          },
+          "output": {
+            "may": 1,
+            "might": 1
+          },
+          "missing": {
+            "may": 1
+          },
+          "added": {
+            "might": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0038073",
+      "parentId": "plos-0038073",
+      "parentSha256": "87b1e98cad4aeacc8f33368197dc7d1fbc9d351f9501f86d50746fe26d53db14",
+      "pair": "plos-0038073",
+      "domain": "terrestrial-ecology",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Organic Farming and Landscape Structure: Effects on Insect-Pollinated Plant Diversity in Intensively Managed Grasslands",
+        "doi": "10.1371/journal.pone.0038073",
+        "authors": [
+          "Eileen F. Power",
+          "Daniel L. Kelly",
+          "Jane C. Stout"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038073",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-05-30",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Animal-mediated pollination is crucial for many angiosperms' successful reproduction. However, there are worries about the future of various pollinator species due to increased agricultural practices. Studies show a decline in both insect-pollinated plants and their pollinators. In intensively managed arable systems, self-pollinating plants have become more dominant because they can better withstand disturbances like frequent soil cultivation, crop harvesting, and changing crops. This contrasts with natural or semi-natural areas where fewer self-pollinating plants are found.\n\nIt's unclear if intensive grasslands also experience a decline in insect-pollinated plant species. Western European lowland grasslands cover millions of hectares and are intensively managed, receiving high fertilizer application rates and frequent defoliation. This leads to degraded ecosystems with similar plant communities. In the Republic of Ireland, most agricultural land consists of these intensive grasslands, which support fewer plant and pollinator species compared to semi-natural grasslands. The loss of plant diversity is expected to result in a decrease in insect-pollinated plants within these grassland communities.",
+      "words": 160,
+      "sha256": "84616060e9b427e63bc80ea5501d55b9492f9591f1d6576e90717bdbc0de5f82",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 87,
+          "outputTypes": 81,
+          "sharedTypes": 52,
+          "forwardSourceRetained": 0.5977,
+          "backwardOutputGrounded": 0.642
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "likely": 1,
+            "tend": 1
+          },
+          "output": {},
+          "missing": {
+            "likely": 1,
+            "tend": 1
+          },
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0038073",
+      "parentId": "plos-0038073",
+      "parentSha256": "87b1e98cad4aeacc8f33368197dc7d1fbc9d351f9501f86d50746fe26d53db14",
+      "pair": "plos-0038073",
+      "domain": "terrestrial-ecology",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Organic Farming and Landscape Structure: Effects on Insect-Pollinated Plant Diversity in Intensively Managed Grasslands",
+        "doi": "10.1371/journal.pone.0038073",
+        "authors": [
+          "Eileen F. Power",
+          "Daniel L. Kelly",
+          "Jane C. Stout"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038073",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-05-30",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Animal-mediated pollination is crucial for successful reproduction in many angiosperms. However, there are concerns about the future of pollinator species due to agricultural intensification. Reports indicate parallel declines in insect-pollinated plants and their pollinators. In intensively managed arable systems, plant communities show a dominance of self-pollinated plants that can better withstand disturbance (such as frequent soil cultivation, crop harvesting, and crop rotations) compared to those that rely on animal pollination or other pollen sources. Natural or semi-natural systems typically have fewer self-pollinated plants.\n\nIt is unclear whether intensive grasslands also exhibit reduced proportions of insect-pollinated plants. Most western European lowland grasslands cover millions of hectares and are intensively managed, receiving high fertilizer application rates and frequent defoliation. This leads to degraded species pools and structurally uniform swards. In the Republic of Ireland, where most agricultural land is intensive grassland, these areas support fewer plant and pollinator species compared to semi-natural grasslands. Consequently, declines in plant species richness are likely mirrored by reductions in insect-pollinated plants within intensive grassland communities.",
+      "words": 169,
+      "sha256": "b7406d665d4bc34929345ea6f9e301684a70a35eaf96ea7aaa74035199c6f494",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 87,
+          "outputTypes": 83,
+          "sharedTypes": 66,
+          "forwardSourceRetained": 0.7586,
+          "backwardOutputGrounded": 0.7952
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "likely": 1,
+            "tend": 1
+          },
+          "output": {
+            "likely": 1,
+            "typically": 1
+          },
+          "missing": {
+            "tend": 1
+          },
+          "added": {
+            "typically": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0038073-draft",
+      "parentId": "plos-0038073-draft",
+      "parentSha256": "0460b607e945f67301ea53d0dd5dc75a3aba9d73f379788b9971cb3403726bac",
+      "pair": "plos-0038073",
+      "domain": "terrestrial-ecology",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "The decline of insect-pollinated plants in intensively managed grasslands is a significant concern for both agricultural sustainability and biodiversity conservation. Organic farming practices—such as eliminating synthetic pesticides and fertilizers—are widely recognized for increasing pollinator abundance. However, the extent to which these management choices interact with broader landscape structure to influence plant community composition remains poorly understood.\n\nIn many agricultural regions, organic farms are isolated fragments within a matrix of conventional farming. The degree of landscape heterogeneity can either enhance or limit the ecological benefits typically associated with organic management. This project aims to investigate whether the positive effects of organic farming on insect-pollinated plants depend on factors like the proportion of semi-natural habitat, connectivity between remaining patches, and the spatial arrangement of non-crop features.\n\nBy examining how field-scale management interacts with landscape-level structure, this research seeks to clarify under what conditions organic farming best supports diverse plant communities that rely on insect pollination. These insights are crucial for developing integrated conservation strategies that move beyond isolated field-level interventions towards a more holistic approach focused on the entire grassland ecosystem.",
+      "words": 181,
+      "sha256": "144a3faf873955efa3449a4477603f99f086d72e600348c868c19de6b008834a",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 102,
+          "outputTypes": 103,
+          "sharedTypes": 85,
+          "forwardSourceRetained": 0.8333,
+          "backwardOutputGrounded": 0.8252
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "may": 1,
+            "typically": 1
+          },
+          "output": {
+            "typically": 1
+          },
+          "missing": {
+            "may": 1
+          },
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0038073-draft",
+      "parentId": "plos-0038073-draft",
+      "parentSha256": "0460b607e945f67301ea53d0dd5dc75a3aba9d73f379788b9971cb3403726bac",
+      "pair": "plos-0038073",
+      "domain": "terrestrial-ecology",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "The decline of insect-pollinated plants in intensively managed grasslands is a significant concern for both agricultural sustainability and biodiversity conservation. Organic farming practices—such as eliminating synthetic pesticides and fertilizers—are widely recognized for promoting pollinator abundance. However, the extent to which these management choices interact with broader landscape structure to influence plant community composition remains poorly understood. In many agricultural regions, organic parcels are isolated within a matrix of conventional farming, and the degree of landscape heterogeneity can either enhance or limit the ecological benefits typically associated with organic management.\n\nThis project aims to investigate whether the positive effects of organic farming on insect-pollinated plant diversity depend on landscape-level factors such as the proportion of semi-natural habitat, connectivity between remnant patches, and the spatial configuration of non-crop features. By examining how field-scale management interacts with landscape-scale structure, this research seeks to clarify under what conditions organic farming best supports diverse plant communities reliant on insect pollination. Such insights are crucial for developing integrated conservation strategies that move beyond isolated field-level interventions toward a more holistic approach focused on the entire grassland landscape.",
+      "words": 183,
+      "sha256": "2473c364476209b83b750e867085ec109bf72ac7c5e499bb4d0fd499dbc6b6e1",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 102,
+          "outputTypes": 101,
+          "sharedTypes": 90,
+          "forwardSourceRetained": 0.8824,
+          "backwardOutputGrounded": 0.8911
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "may": 1,
+            "typically": 1
+          },
+          "output": {
+            "typically": 1
+          },
+          "missing": {
+            "may": 1
+          },
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0038621",
+      "parentId": "plos-0038621",
+      "parentSha256": "a5aa12a66d1c7e69767efd44ebde605ded619015e5470a3db9743a19052e2e2d",
+      "pair": "plos-0038621",
+      "domain": "terrestrial-ecology",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Community Compensatory Trend Prevails from Tropical to Temperate Forest",
+        "doi": "10.1371/journal.pone.0038621",
+        "authors": [
+          "Lin Xiao",
+          "Shixiao Yu",
+          "Mingguang Li",
+          "Yongfan Wang"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038621",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2012-06-11",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Persistence of rare species in a community remains intriguing. Unlike common species, rare ones often exhibit lower self-compatibility, reduced reproductive effort, and poorer dispersal abilities. Despite these disadvantages, rare species still persist in nature and make up a significant portion of total species diversity in many forests (e.g., 300 out of 833 species in the Pasoh forest). This suggests that mechanisms must exist to compensate for their competitive disadvantages.\n\nSome studies have proposed that compensatory mechanisms might be driven by density-dependent death rates. These mechanisms, termed 'community compensatory trend' or CCT, are thought to confer advantages to rare species as abundance increases, leading to higher mortality at high densities. At the community level, a negative relationship between species population growth rates and their abundance would indicate the presence of CCT.\n\nOver the past three decades, numerous attempts have been made to document CCT operating on the community level, but results remain inconsistent.",
+      "words": 153,
+      "sha256": "2b4420761089eb7b7b6aab55e1e1bfc0955119684a25770afe73f34b2fd00db2",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 78,
+          "outputTypes": 76,
+          "sharedTypes": 44,
+          "forwardSourceRetained": 0.5641,
+          "backwardOutputGrounded": 0.5789
+        },
+        "numericTokens": {
+          "source": {
+            "300": 1,
+            "36%": 1
+          },
+          "output": {
+            "300": 1,
+            "833": 1
+          },
+          "missing": {
+            "36%": 1
+          },
+          "added": {
+            "833": 1
+          }
+        },
+        "hedgeTokens": {
+          "source": {
+            "could": 2,
+            "might": 1
+          },
+          "output": {
+            "might": 1,
+            "suggests": 1
+          },
+          "missing": {
+            "could": 2
+          },
+          "added": {
+            "suggests": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0134508",
+      "parentId": "plos-0134508",
+      "parentSha256": "607a47b241f64de1141894fd0b6d5d188a18c44db8113bfdfe09cb6a76903a0e",
+      "pair": "plos-0134508",
+      "domain": "transportation-research",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "Mixed",
+      "sourceOrigin": "Human",
+      "sourceGenerator": null,
+      "sourceCredit": {
+        "title": "Supersampling and Network Reconstruction of Urban Mobility",
+        "doi": "10.1371/journal.pone.0134508",
+        "authors": [
+          "Oleguer Sagarra",
+          "Michael Szell",
+          "Paolo Santi",
+          "Albert Díaz-Guilera",
+          "Carlo Ratti"
+        ],
+        "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0134508",
+        "license": "Creative Commons Attribution (CC BY)",
+        "publicationDate": "2015-08-14",
+        "change": "Edited using Qwen2.5:3b"
+      },
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "The increased use of information and communication technologies is enabling the tracking of human movement on a massive scale. Massive call detail records from mobile phone activities, as well as GPS data from large vehicle fleets [], generate vast amounts of positional and movement data that researchers can use to understand how people move through space. Other sources like observations of banknote circulation [, ], online location-based social networks [, ], radio frequency identification traces [–], or even virtual movements of avatars in online games [] have also been used as proxies for human mobility. These studies have provided valuable insights into various aspects of human movement, revealing features such as scaling laws and the predictability of trajectories []. Besides empirical research, the abundance of data on human mobility has sparked interest in developing new theoretical models at different scales. Such models have significant implications across fields including epidemiology and urban planning [–], with particular importance for city planning and policy-making [].",
+      "words": 152,
+      "sha256": "44bdd137850fefbc5971cce09e09e508d6271aa451f3944c789b6e13c96d43d7",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 97,
+          "outputTypes": 88,
+          "sharedTypes": 71,
+          "forwardSourceRetained": 0.732,
+          "backwardOutputGrounded": 0.8068
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0031204-draft",
+      "parentId": "plos-0031204-draft",
+      "parentSha256": "e724896b0ce94ecadb89ab12b6c9bc9f2068b1f97cc0f3eb04d9e0ebd79e86ea",
+      "pair": "plos-0031204",
+      "domain": "language-cognition",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "The action-compatibility effect (ACE) has long been seen as a strong piece of evidence supporting the embodied cognition framework, suggesting that understanding language involves simulating actions in our minds. When people process action verbs, their motor systems activate in ways that can either help or hinder manual responses based on whether the implied action matches what is required. Despite extensive research over decades, the robustness and generalizability of this effect remain subjects of ongoing debate. Many studies have reported inconsistent or negligible findings, leaving it unclear under which conditions the ACE is most reliably observed.\n\nThis proposed research aims to systematically investigate these boundary conditions by examining how factors such as verb frequency, contextual embedding, and the timing of comprehension influence motor-related interference. By clarifying these conditions, we hope to determine whether the ACE reflects a core mechanism of language processing or a more context-dependent phenomenon. Ultimately, understanding the robustness of the ACE is crucial for reconciling embodied and non-embodied accounts of language comprehension and refining our theoretical models of how action-related language is processed.",
+      "words": 175,
+      "sha256": "2bf4d1f5a4e572fd7b2dd1e8bdbd16e3342ba0f7d83c8eccab26ab083f79aa73",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 94,
+          "outputTypes": 90,
+          "sharedTypes": 74,
+          "forwardSourceRetained": 0.7872,
+          "backwardOutputGrounded": 0.8222
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0031204-draft",
+      "parentId": "plos-0031204-draft",
+      "parentSha256": "e724896b0ce94ecadb89ab12b6c9bc9f2068b1f97cc0f3eb04d9e0ebd79e86ea",
+      "pair": "plos-0031204",
+      "domain": "language-cognition",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "The action-compatibility effect (ACE) has long been seen as a compelling piece of evidence supporting the embodied cognition framework, suggesting that language comprehension involves mental simulations of action-related concepts. When listeners process action verbs, their motor systems are activated in ways that can either facilitate or interfere with manual responses, depending on whether the implied action matches the required response. Despite decades of research, the robustness and generalizability of this effect remain subjects of ongoing debate. Many studies have reported inconsistent or negligible findings, leaving it unclear under what conditions the ACE is most reliably observed.\n\nThe proposed research seeks to systematically investigate these boundary conditions by examining how factors such as verb frequency, contextual embedding, and the temporal dynamics of comprehension modulate the strength and timing of motor-related interference. By clarifying these conditions, this project aims to determine whether the ACE reflects a core mechanism of language processing or a more peripheral, context-dependent phenomenon. Ultimately, understanding the robustness of the ACE is essential for reconciling embodied and non-embodied accounts of language comprehension and refining theoretical models of how action-related language is processed.",
+      "words": 183,
+      "sha256": "1c5f88816de0d24c17441606a17fbfa2ec46106d68f9e79a0d0a809f7d9e9567",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 94,
+          "outputTypes": 95,
+          "sharedTypes": 91,
+          "forwardSourceRetained": 0.9681,
+          "backwardOutputGrounded": 0.9579
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-ordinary-plos-0033301-draft",
+      "parentId": "plos-0033301-draft",
+      "parentSha256": "f2086002d215b4db3ecb98d940d899763c66387340fdc20572f70c9a39837e39",
+      "pair": "plos-0033301",
+      "domain": "terrestrial-ecology",
+      "condition": "ordinary",
+      "arm": "editorial-ordinary",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Norway spruce forests across Northern Europe are known for their susceptibility to wind disturbances. However, the lasting impacts of these events on forest productivity remain poorly understood. Immediate damage assessments typically focus on visible losses like timber and stand mortality. Yet, the more insidious effects—such as root damage, soil compaction, and altered canopy dynamics—can persist for decades, significantly suppressing tree growth far beyond the initially affected areas. Recent research indicates that wind disturbance triggers a cascade of ecological responses that affect not just damaged trees but also intact stands. This pervasive growth reduction poses significant challenges to sustainable forest management and climate adaptation strategies, as it suggests recovery may take much longer than previously thought.\n\nUnderstanding these mechanisms is crucial for improving forest growth models and optimizing management interventions. The research project aims to determine if pervasive growth reduction following wind disturbance can be systematically identified and quantified. It also seeks to assess whether its long-term implications for forest carbon dynamics and timber yield are adequately accounted for in current forestry planning.",
+      "words": 174,
+      "sha256": "188ad6a4f947d76ca55c123e61ed855afe688de1189e20137c20d0a9d8aff717",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 109,
+          "outputTypes": 105,
+          "sharedTypes": 86,
+          "forwardSourceRetained": 0.789,
+          "backwardOutputGrounded": 0.819
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "estimated": 1,
+            "may": 2,
+            "suggests": 1
+          },
+          "output": {
+            "may": 1,
+            "suggests": 1,
+            "typically": 1
+          },
+          "missing": {
+            "estimated": 1,
+            "may": 1
+          },
+          "added": {
+            "typically": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    },
+    {
+      "id": "editorial-preserve-plos-0033301-draft",
+      "parentId": "plos-0033301-draft",
+      "parentSha256": "f2086002d215b4db3ecb98d940d899763c66387340fdc20572f70c9a39837e39",
+      "pair": "plos-0033301",
+      "domain": "terrestrial-ecology",
+      "condition": "preserve",
+      "arm": "editorial-preserve",
+      "origin": "AI",
+      "sourceOrigin": "AI",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+      "sourceCredit": null,
+      "editor": {
+        "model": "qwen2.5:3b",
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "text": "Norway spruce forests across Northern Europe are known for their susceptibility to wind disturbances. However, the long-term impacts of these events on forest productivity remain poorly understood. Typically, immediate damage assessments focus on visible losses like timber and stand mortality. Yet, the more insidious effects—such as root damage, soil compaction, and altered canopy dynamics—can persist for decades, significantly suppressing tree growth far beyond the initially affected areas. Recent studies suggest that wind disturbance triggers a cascade of ecological responses that not only affect damaged trees but also seemingly intact stands. This pervasive growth reduction poses significant challenges to sustainable forest management and climate adaptation strategies, as it indicates that the recovery of wind-affected forests may take much longer than previously thought.\n\nUnderstanding the mechanisms driving this widespread growth suppression is crucial for improving forest growth models and optimizing management interventions. The research project aims to determine whether pervasive growth reduction following wind disturbance can be systematically identified and quantified. Additionally, it seeks to assess whether these long-term implications have been adequately accounted for in current forestry planning.",
+      "words": 179,
+      "sha256": "2396261316cd50ab8098030be99a05e7caf8606d2770939a57c69dece24e8887",
+      "lexicalDrift": {
+        "directionalContentTypeOverlap": {
+          "sourceTypes": 109,
+          "outputTypes": 108,
+          "sharedTypes": 87,
+          "forwardSourceRetained": 0.7982,
+          "backwardOutputGrounded": 0.8056
+        },
+        "numericTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        },
+        "hedgeTokens": {
+          "source": {
+            "estimated": 1,
+            "may": 2,
+            "suggests": 1
+          },
+          "output": {
+            "may": 1,
+            "suggest": 1,
+            "typically": 1
+          },
+          "missing": {
+            "estimated": 1,
+            "may": 1,
+            "suggests": 1
+          },
+          "added": {
+            "suggest": 1,
+            "typically": 1
+          }
+        },
+        "citationTokens": {
+          "source": {},
+          "output": {},
+          "missing": {},
+          "added": {}
+        }
+      }
+    }
+  ]
+}

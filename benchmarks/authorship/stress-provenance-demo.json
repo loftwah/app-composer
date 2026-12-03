@@ -1,0 +1,38 @@
+{
+  "schema": "maestro.critique-only-provenance.v1",
+  "demoLabel": "AI consulted. No edits applied.",
+  "scope": "Separate demonstration. Passage authoring was unchanged; AI critique was generated and declined.",
+  "source": {
+    "id": "plos-0038621",
+    "title": "Community Compensatory Trend Prevails from Tropical to Temperate Forest",
+    "authors": [
+      "Lin Xiao",
+      "Shixiao Yu",
+      "Mingguang Li",
+      "Yongfan Wang"
+    ],
+    "doi": "10.1371/journal.pone.0038621",
+    "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038621",
+    "publicationDate": "2012-06-11",
+    "license": "Creative Commons Attribution (CC BY)"
+  },
+  "sourceCorpusSha256": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+  "beforeSha256": "a5aa12a66d1c7e69767efd44ebde605ded619015e5470a3db9743a19052e2e2d",
+  "afterSha256": "a5aa12a66d1c7e69767efd44ebde605ded619015e5470a3db9743a19052e2e2d",
+  "byteCount": 1287,
+  "independentCheck": {
+    "shasum": "SHA-256 verified",
+    "cmp": "byte-identical"
+  },
+  "editorialDecision": {
+    "reviewedByAI": true,
+    "suggestionsAccepted": 0,
+    "policy": "decline-all",
+    "actor": "Scripted demonstration"
+  },
+  "localModel": {
+    "name": "qwen2.5:3b",
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  },
+  "detectorCalled": false
+}
