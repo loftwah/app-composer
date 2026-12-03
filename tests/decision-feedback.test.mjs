@@ -16,12 +16,25 @@ test("public issue repeatability requires the exact saved requests", () => {
     [{ matched: 27, compared: 28 }, { matched: 27, compared: 28 }]);
   assert.deepEqual(complete.acrossOrders.map(({ pairwiseAgreement }) => pairwiseAgreement),
     [{ matched: 21, compared: 28 }, { matched: 19, compared: 28 }]);
+  assert.equal(complete.candidateRanks.length, 8);
+  assert.deepEqual(complete.candidateRanks.find(({ id }) => id === "issue-1562"), {
+    id: "issue-1562", baselineRank: 1,
+    clef: [
+      { order: "original", firstRank: 6, repeatRank: 6 },
+      { order: "reverse", firstRank: 2, repeatRank: 2 },
+    ],
+  });
+  assert.deepEqual(complete.candidateRanks.find(({ id }) => id === "issue-117").clef[0],
+    { order: "original", firstRank: 2, repeatRank: 3 });
   const changed = { ...publicIssueRepeat, runs: [{ ...publicIssueRepeat.runs[0], inputHash: "different" }, publicIssueRepeat.runs[1]] };
   assert.equal(comparePublicIssueRepeats(publicIssueTrial, changed), null);
   const missingRank = { ...publicIssueRepeat, runs: [
     { ...publicIssueRepeat.runs[0], rank: publicIssueRepeat.runs[0].rank.slice(1) }, publicIssueRepeat.runs[1],
   ] };
   assert.equal(comparePublicIssueRepeats(publicIssueTrial, missingRank), null);
+  const malformedBaseline = { ...publicIssueTrial,
+    comparison: { ...publicIssueTrial.comparison, baseline: publicIssueTrial.comparison.baseline.slice(1) } };
+  assert.equal(comparePublicIssueRepeats(malformedBaseline, publicIssueRepeat), null);
 });
 
 test("public ranking receipt coverage separates the benchmark's releases from other work", () => {

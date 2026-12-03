@@ -389,6 +389,32 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
           <a href={repeatability.url}>Read the repeatability report</a>
         </p>
       )}
+      {repeatability?.candidateRanks?.length ? (
+        <details>
+          <summary>Compare rankings by issue</summary>
+          <p>Where a rank changed on repeat, both positions are shown.</p>
+          <ul className="priorities-source-list">
+            {repeatability.candidateRanks.map(({ id, baselineRank, clef }) => {
+              const source = trial.sources.find((issue) => issue.id === id);
+              if (!source) return null;
+              return (
+                <li key={id}>
+                  <a href={source.url}>{source.title}</a>
+                  <small>
+                    Baseline {baselineRank}
+                    {clef.map(({ order, firstRank, repeatRank }) => (
+                      <span key={order}>
+                        {" · "}{order === "original" ? "Original input" : "Reversed input"} {firstRank}
+                        {repeatRank !== firstRank && <> then {repeatRank}</>}
+                      </span>
+                    ))}
+                  </small>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ) : null}
       {trial.receiptWindows && repeatability && (
         <>
           <p>Release receipts for each ranking’s top three, excluding benchmark work.</p>
