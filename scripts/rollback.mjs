@@ -1,5 +1,6 @@
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { runWorkspaceWrangler } from "../lib/get-ready/local-checks.mjs";
 import { validateComposition } from "./contracts.mjs";
 import {
@@ -31,8 +32,11 @@ const releaseRows = await releaseQuery(
 const recorded = releaseRows[0]?.results ?? [];
 const active = recorded.filter((release) => release.state === "active");
 if (active.length !== 1) throw new Error("A single actual active release is required");
-if (!recorded.some((release) => release.id === previous.id))
+const priorRelease = recorded.find((release) => release.id === previous.id);
+if (!priorRelease)
   throw new Error("The reviewed previous composition has no release record. No Worker rollback was started.");
+if (!isDeepStrictEqual(JSON.parse(priorRelease.manifest_json).apps, previous.apps))
+  throw new Error("The previous lock does not match its D1 release record. No Worker rollback was started.");
 
 const current = JSON.parse(active[0].manifest_json);
 const origin = config.vars.PUBLIC_ORIGIN;
@@ -70,13 +74,16 @@ try {
   }
   await verifyLive(source, previous, origin);
   const activated = await releaseQuery(`WITH eligible AS MATERIALIZED (
-    SELECT id FROM composer_releases WHERE id=?
+    SELECT id FROM composer_releases WHERE id=? AND manifest_json=?
       AND (SELECT count(*) FROM composer_releases WHERE state='active')=1
-      AND EXISTS (SELECT 1 FROM composer_releases WHERE id=? AND state='active')
+      AND EXISTS (SELECT 1 FROM composer_releases WHERE id=? AND state='active' AND manifest_json=?)
   )
   UPDATE composer_releases SET state=CASE WHEN id=? THEN 'active' ELSE 'superseded' END
     WHERE id IN (?,?) AND EXISTS (SELECT 1 FROM eligible)
-    RETURNING id,state`, [previous.id, active[0].id, previous.id, previous.id, active[0].id]);
+    RETURNING id,state`, [
+    previous.id, priorRelease.manifest_json, active[0].id, active[0].manifest_json,
+    previous.id, previous.id, active[0].id,
+  ]);
   if (!activated[0]?.results?.some((release) => release.id === previous.id && release.state === "active"))
     throw new Error("The Worker rollback was verified, but the release record changed. Reconcile the active record before any retry.");
   const stagedReceipt = resolve(staging, "rollback.json");

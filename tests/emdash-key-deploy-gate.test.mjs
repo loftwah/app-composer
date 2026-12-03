@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { compositionServices } from "../scripts/deployment-target.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const synthetic = "emdash_enc_v1_" + Buffer.alloc(32, 13).toString("base64url");
-function fixture(t, nonempty = false, credential = "token", rollback = false, missingPrevious = false) {
+function fixture(t, nonempty = false, credential = "token", rollback = false, previous = "matching") {
   const root = mkdtempSync(join(tmpdir(), "composer-key-deploy-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
@@ -130,7 +130,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, mi
  const database=new DatabaseSync(':memory:');
  database.exec('CREATE TABLE composer_releases (id TEXT PRIMARY KEY,state TEXT NOT NULL,manifest_json TEXT NOT NULL)');
  database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,JSON.stringify(lock));
- if(!${missingPrevious})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(lock));
+ if(${previous !== "missing"})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(${previous === "mismatch"} ? {apps:[]} : lock));
  let verified=false;
  globalThis.fetch=async(url,init)=>{
  if(${rollback}&&new URL(url).origin==='https://composer.loftwah.com'){
@@ -280,9 +280,18 @@ test("rollback reuses either deployment credential for D1 and the exact pinned W
 });
 
 test("a missing previous release record refuses rollback before contacting the Worker", (t) => {
-  const f = fixture(t, false, "oauth", true, true);
+  const f = fixture(t, false, "oauth", true, "missing");
   assert.throws(() => f.executeRollback(), (error) => {
     assert.match(String(error.stderr), /reviewed previous composition has no release record/);
+    return true;
+  });
+  assert.equal(existsSync(join(f.root, ".private")), false);
+});
+
+test("a previous lock that differs from its D1 record refuses rollback before contacting the Worker", (t) => {
+  const f = fixture(t, false, "oauth", true, "mismatch");
+  assert.throws(() => f.executeRollback(), (error) => {
+    assert.match(String(error.stderr), /previous lock does not match its D1 release record/);
     return true;
   });
   assert.equal(existsSync(join(f.root, ".private")), false);
