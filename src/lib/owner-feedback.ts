@@ -349,6 +349,7 @@ export async function saveOwnerFeedback(
     const allowed = input.action === "resolve-evidence" ? projectRequest && thread.state === "open" :
       input.action === "reopen-evidence" ? projectRequest && thread.state === "closed" :
       input.action === "reply" ||
+      (input.action === "return" && projectRequest && thread.state === "open" && thread.awaiting === "attempt") ||
       (input.action === "attempt" && thread.state === "open" && thread.context.target.type !== "research") ||
       (thread.context.incident && (thread.state === "closed" ? input.action === "reopen" :
         input.action !== "reopen" &&
