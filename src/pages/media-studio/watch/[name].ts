@@ -15,6 +15,14 @@ const files: Record<string, { type: string; key: string }> = {
   )),
   "tool-call-race-feature-f7be2613.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/feature-f7be2613.mp4" },
   "tool-call-race-portrait-874c588d.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/portrait-874c588d.mp4" },
+  "maestro-authorship-f7a513bd.mp4": {
+    type: "video/mp4",
+    key: "articles/maestro-authorship/20261203/film-f7a513bd.mp4",
+  },
+  "maestro-authorship-share-pack-20261203-v2.zip": {
+    type: "application/zip",
+    key: "articles/maestro-authorship/20261203/share-pack-20261203-v2.zip",
+  },
   "tinnitus-lab-care-beyond-the-appointment-20261202.mp4": {
     type: "video/mp4",
     key: "articles/tinnitus-lab/20261202/care-beyond-the-appointment-1080p25-v2.mp4",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { appComposerTour } from "./app-composer-tour.mjs";
 import { doomEdge } from "./doom-edge.mjs";
+import { maestroAuthorship } from "./maestro-authorship.mjs";
 import { tinnitusLabMedia } from "./tinnitus-lab.mjs";
 import { readBoundedJson } from "./share-catalogue-asset.ts";
 
@@ -43,6 +44,7 @@ export const shareFilms = [
   appComposerTourFilm,
   doomEdgeFilm,
   tinnitusLabFilm,
+  { id: maestroAuthorship.id, title: maestroAuthorship.title, href: maestroAuthorship.path + "#watch", detail: "5:30 · Dean Lofts tests Pangram and shares how AI helped make the film.", revision: maestroAuthorship.revision },
   { id: "tool-call-race", title: "Tool Call Race", href: "/articles/one-call-many-reads#watch", detail: "95 seconds · Replay four real OpenCode runs and find out why the fastest answer failed.", revision: "f7be261310ed5ef71eb18f9cbf4f4fb9851c997db618c54f3b23f01c984ad9d1" },
 ] as const;
 

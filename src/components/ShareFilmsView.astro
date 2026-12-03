@@ -7,6 +7,7 @@ import { appComposerTourMedia } from '../lib/app-composer-tour.mjs';
 import { doomEdge } from "../lib/doom-edge.mjs";
 import doomEdgeShare from "../lib/doom-edge-share.json";
 import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
+import { maestroAuthorship } from '../lib/maestro-authorship.mjs';
 import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath, tinnitusLabFilm } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
@@ -139,6 +140,14 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
       </article>
 
       <ul class="film-index-releases" role="list">
+        <li>
+          <a href={maestroAuthorship.path + "#watch"}>
+            <img src={maestroAuthorship.poster} alt="" width="160" height="90" decoding="async" />
+            <span>{maestroAuthorship.title}</span>
+            <span class="film-index-time">5:30</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </li>
         {selectedFilms.map((film) => (
           <li>
             <a href={'#' + film.id}>
@@ -156,7 +165,6 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
       <h2>Coming up</h2>
       <ul role="list">
         <li>New Maestro video</li>
-        <li>Pangram video <a href="/share/authorship-research">Read the research <ArrowUpRight size={14} aria-hidden="true" /></a></li>
       </ul>
     </div>
   </section>

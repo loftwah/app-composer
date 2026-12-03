@@ -56,3 +56,33 @@ Check the affected live page and media when publishing, then record the
 result and any limits in the existing issue or PR. Use focused checks and
 the project's existing permissions and release process.
 [App Composer agent instructions](../AGENTS.md)
+
+## Before the first render and the public handoff
+
+Start from the current brief, related issues and the last accepted cut. Write
+down the destination URL, intended formats, approved presenter and voice,
+whether music is wanted, and what the audience should be able to do after
+watching. Use the latest owner correction when it changes an earlier choice.
+For an existing project, retain the accepted take and compare exact export
+revisions. Provide a focused preview when an unresolved creative choice
+benefits from one. Once the owner asks for delivery, carry the accepted
+work through the final cut and the authorised publication.
+
+The Maestro Pangram film exposed three repeatable failures:
+
+| What went wrong | How to catch it before delivery |
+| --- | --- |
+| The outgoing presenter ended before the incoming graphic at 0:48.708. Three frames of a previous dark card appeared, followed by a blank light frame. The same timing error occurred at four more cuts. | Give presenter exits and incoming cards a shared boundary. List the actual visible shots from the edit timeline and flag unplanned runs shorter than half a second. Use source handles at the handoff, and inspect the exported frames on both sides of every flagged cut. Begin transitions on a fully composed graphic. |
+| Screenshots appeared without enough setup, and emphasis boxes covered parts of the public posts. | Introduce the question before the cutaway. Give each shot one job and hold it long enough to read. For posts, preserve the supplied wording, author and source URL. Place captions and annotations outside the image. Check the final crop at normal speed and on a phone. |
+| The companion read like an internal report, and the watch page buried the reason to press play. | Start the article with the disagreement and the result that changed the maker’s mind. Keep the film in the first screen on desktop and in the first scroll on a phone. Give every evidence image a clear reason to be there. Keep technical detail available without making readers work through it before they meet the story. |
+| The rendered film and article were still on disk when the handoff implied that people could find them on the site. The older public research page had no player, Share still listed the film as upcoming, and the owning issues lacked a release receipt. | Keep a file preview labelled local. When publishing is authorised, put the player and downloads on the same public article, link that page from the existing audience entry points, and open the live URL signed out. Start playback, seek to a late section, and exercise the MP4 and share-pack downloads before posting a completion receipt. |
+
+Check the first seconds for a clear spoken hook and an intentional frame.
+Prepare a separate platform thumbnail with its own readable crop. Use the
+same approved voice and music decision across export variants unless the
+owner changes it. Confirm the outcome with the actual rendered picture and
+audio, including language around section changes. For public evidence films,
+accompany the film with the sources, results and limitations, a plain-language
+and a technical summary, the transcript, the thumbnail and usable downloads.
+Close the delivered work in its existing issue and identify unfinished research
+or formats there. [Maestro film and article](https://composer.loftwah.com/share/authorship-research)

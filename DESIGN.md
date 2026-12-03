@@ -16,6 +16,16 @@ rounded: {native-field: "6px", native-button: "8px"}
 # Design
 Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
+## Maestro authorship film · 3 December 2026
+
+Lead the article and watch page with Dean’s change of mind and a real frame
+from the approved presenter cut. Keep the orange tweet composition for the
+social preview. The desktop split pairs the headline with the player. Phone
+readers get the same sequence in one column. A single download row is followed
+by summaries for general and technical readers, then a narrower field report.
+Give both original posts room to read and link to the source. The quantitative
+comparison and methods stay alongside the result they explain.
+
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026
 
 Keep the notebook, navy ink, warm paper and blue appointment sheet from

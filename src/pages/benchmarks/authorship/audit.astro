@@ -1,5 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import { maestroAuthorship } from "../../../lib/maestro-authorship.mjs";
 import evidence from "../../../../benchmarks/authorship/audit-1-evidence.json";
 import corpus from "../../../../benchmarks/authorship/audit-1-corpus.json";
 import editorial from "../../../../benchmarks/authorship/audit-1-editorial-review.json";
@@ -53,6 +54,7 @@ const modelNames = ["Artemis 31B", "Qwen2.5 3B"];
         <a class="primary" href="#classifications">Compare detector labels</a>
         <a href="#mixed">Inspect mixed-origin text</a>
         <a href="#archive">Download the evidence</a>
+        <a href={maestroAuthorship.path + "#watch"}>Watch the film (5:30)</a>
       </nav>
       <aside class="finding">
         <p><strong>{report.labelAgreement.disagreements.length} disagreements</strong> across {report.labelAgreement.comparedPureRows} comparable Human or AI passages</p>
