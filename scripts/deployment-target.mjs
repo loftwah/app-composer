@@ -16,6 +16,7 @@ import {
   summarisePluginSecretInventory,
 } from "./plugin-secret-inventory.mjs";
 import { join } from "node:path";
+import { cloudflareToken } from "../lib/get-ready/local-checks.mjs";
 export function assertFreshPushedMain(sha, remoteRef) {
   if (
     !/^[a-f0-9]{40}$/.test(sha) ||
@@ -31,6 +32,17 @@ export function assertProductionEnvironment(environment) {
     throw Error(
       "Production deployment refuses a selected Cloudflare environment.",
     );
+}
+export function productionCredential(config, workspace, environment) {
+  if (environment.CLOUDFLARE_ACCOUNT_ID && environment.CLOUDFLARE_ACCOUNT_ID !== config.account_id)
+    throw new Error("The selected Cloudflare account differs from the reviewed Composer deployment account.");
+  try {
+    return cloudflareToken({ workspace, account: config.account_id }, environment);
+  } catch {
+    throw new Error(
+      "Wrangler cannot authenticate to the Composer Cloudflare account. Restore the existing Wrangler sign-in or use the authorised deployment token.",
+    );
+  }
 }
 export function compositionServices(lock) {
   const services = lock.apps.map((app) => ({
