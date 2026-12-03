@@ -1,4 +1,4 @@
-import {agentWorkspaceInactive,validateReadinessReport,inspectReadinessReport,progressChecks,progressOperationLabels,progressStep,progressHelp,progressWorkspace,type ReadinessReport} from '../../lib/get-ready/report.mjs';
+import {agentWorkspaceInactive,releaseNeedsRecheck,validateReadinessReport,inspectReadinessReport,progressChecks,progressOperationLabels,progressStep,progressHelp,progressWorkspace,type ReadinessReport} from '../../lib/get-ready/report.mjs';
 import {savedReportKey,savedReadyReport,announceReadyReport} from './ready-session';
 import {handoffAgent, handoffAgentFromParams, handoffAgentParam, readyTaskHref, readyTasks} from './ready-handoff';
 const container=document.querySelector<HTMLElement>('[data-ready-progress]')!;
@@ -52,8 +52,9 @@ function refresh(){
   :!inactiveAgent&&human?.recovery==='human-authentication'?'Continue after sign-in'
   :readyTasks.resume.label;
  const stale=report.checks.some(check=>check.state==='verified'&&!inspection.capabilities[check.id]);
- const immediateAction=inactiveAgent??human;
- container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':inactiveAgent?'Reconnect your coding agent':human?'Your action is needed':stale?'Recheck your environment':'Your agent has work to finish';
+ const release=report.operations.find(releaseNeedsRecheck);
+ const immediateAction=inactiveAgent??human??release;
+ container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':inactiveAgent?'Reconnect your coding agent':human?'Your action is needed':release?'Recheck the Hello release':stale?'Recheck your environment':'Your agent has work to finish';
  container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':immediateAction?progressStep(immediateAction,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying. You can also use the recheck below.';
  container.querySelector('[data-ready-init-label]')!.textContent=inspection.ready?'Continue to Init':'Explore app settings';
  announceReadyReport(report);
@@ -71,6 +72,11 @@ function refresh(){
  if(report.operations.length){
   operations.hidden=false;operations.append(node('h3','Unfinished setup'));
   for(const operation of report.operations){
+   if(releaseNeedsRecheck(operation)){
+    operations.append(node('p','Verify the selected Hello release.','small'));
+    operations.append(node('p',progressStep(operation,false),'small'));
+    continue;
+   }
    const status=operation.state==='prepared'?'prepared for review':operation.recovery==='human-authentication'?'sign-in needed':operation.recovery==='human-permission'?'permission needs review':'needs agent inspection';
    operations.append(node('p',`${progressOperationLabels[operation.id]}: ${status}. This operation will not retry automatically.`,'small'));
    if(operation.state!=='prepared'){operations.append(node('p',progressStep(operation,false),'small'));const help=helpLink(operation);if(help)operations.append(help);}
