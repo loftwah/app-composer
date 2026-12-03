@@ -14,28 +14,32 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
         return res.json();
       };
 
-      // Issue every cache-busted identity read for this attempt together: the
-      // root source plus each pinned service. Wait for all of them to settle
-      // before comparing, so no request from this attempt stays in flight into
-      // the next retry and no comparison runs against a partial result.
-      const checks = [
-        {path: '/build.json'},
-        ...lock.apps.map((a) => ({path: '/' + a.id + '/build.json', app: a})),
-        ...(publicAlias ? [{path: '/build.json', host: publicAlias}] : []),
-      ];
-      const results = await Promise.allSettled(checks.map((c) => identity(c.path, c.host)));
+      const checkSource = async (host) => {
+        const root = await identity('/build.json', host);
+        if (root.commit !== source) throw Error('Source at ' + host + ' is still ' + root.commit);
+      };
+      const checkApp = async (app) => {
+        const mounted = await identity('/' + app.id + '/build.json');
+        if (mounted.app !== app.id || mounted.revision !== app.commit || mounted.dataVersion !== app.manifest.dataVersion)
+          throw Error('Mounted pin differs: ' + app.id);
+      };
+      const checkAliasDenial = async (path) => {
+        const response = await fetch(publicAlias + path, {
+          redirect: 'manual',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10000),
+        });
+        if (response.status !== 404) throw Error('Public alias did not deny ' + path);
+      };
+      // Pages can propagate independently, even after build.json has updated.
+      // Settle each batch before retrying so requests do not overlap attempts.
+      const results = await Promise.allSettled([
+        checkSource(origin),
+        ...lock.apps.map(checkApp),
+        ...(publicAlias ? [checkSource(publicAlias), checkAliasDenial('/_emdash/admin'), checkAliasDenial('/.env')] : []),
+      ]);
       const failed = results.find((r) => r.status === 'rejected');
       if (failed) throw failed.reason;
-
-      const root = results[0].value;
-      if (root.commit !== source) throw Error('Root source is still ' + root.commit);
-      for (const [i, a] of lock.apps.entries()) {
-        const mounted = results[i + 1].value;
-        if (mounted.app !== a.id || mounted.revision !== a.commit || mounted.dataVersion !== a.manifest.dataVersion)
-          throw Error('Mounted pin differs: ' + a.id);
-      }
-      if (publicAlias && results.at(-1).value.commit !== source)
-        throw Error('Public alias source differs at ' + publicAlias);
       return;
     } catch (error) {
       reason = error.message;

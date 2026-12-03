@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {verifyLive} from '../scripts/verify-live.mjs';
 
-test('verification reads root and pins in parallel and waits for each to propagate independently', async () => {
+test('verification waits for independently propagating identities and alias refusals', async () => {
   const original = globalThis.fetch;
   const source = 'new-root';
   const alias = 'https://maestro.example.test';
@@ -34,8 +34,12 @@ test('verification reads root and pins in parallel and waits for each to propaga
 
     const {origin, pathname: path} = new URL(url);
     if (origin === alias) {
+      assert.equal(options.redirect, 'manual', 'a redirect cannot prove identity or denial');
+      if (path === '/_emdash/admin') return new Response(null, {status: 404});
+      if (path === '/.env') return attempt < 4
+        ? Response.redirect('https://example.test/.env', 302)
+        : new Response(null, {status: 404});
       assert.equal(path, '/build.json');
-      assert.equal(options.redirect, 'manual', 'a redirect cannot prove alias identity');
       return attempt === 1
         ? Response.redirect('https://example.test/build.json', 302)
         : Response.json({commit: source});
@@ -50,8 +54,8 @@ test('verification reads root and pins in parallel and waits for each to propaga
 
   try {
     await verifyLive(source, {apps}, 'https://example.test', alias);
-    assert.equal(batch, 3, 'waits for the slowest independently propagating pin');
-    assert.equal(peakInFlight, 4, 'root, both pins and the alias are read in parallel each attempt');
+    assert.equal(batch, 4, 'waits for direct alias denial after all identities are current');
+    assert.equal(peakInFlight, 6, 'every identity and refusal is checked in parallel');
   } finally {
     globalThis.fetch = original;
   }

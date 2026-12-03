@@ -240,13 +240,6 @@ console.log(JSON.stringify(publication));
 if (!publication.ok)
   throw Error("Live publication privacy verification failed.");
 await stage("anonymous administration boundary", async () => {
-  for (const path of ["/_emdash/admin", "/.env"]) {
-    const response = await fetch(maestroPublicOrigin + path, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(10000),
-    });
-    if (response.status !== 404) throw Error("Public alias did not deny " + path);
-  }
   for (const path of [
     "/_emdash/admin/setup",
     "/_emdash/api/users",
