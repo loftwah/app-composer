@@ -1,0 +1,240 @@
+{
+  "schema": "composer/authorship-countermeasure-results/1",
+  "split": "development",
+  "selector": "pangram-4",
+  "version": "4.1",
+  "source": "fcaca7c7c7a18650d40438f06e9f4d4b317435f5",
+  "corpusSha256": "30086145286c741af1766a5f1cc3598c1be59248bc182d88170d8a99ddbb26ca",
+  "startedAt": "2026-12-03T03:54:17.483Z",
+  "completedAt": "2026-12-03T03:55:13.036Z",
+  "eligible": 16,
+  "scored": 16,
+  "publicDashboardLinks": false,
+  "billing": {
+    "currency": "USD",
+    "balanceDeltaCents": 280,
+    "beforeAt": "2026-12-03T03:54:15.988Z",
+    "afterAt": "2026-12-03T03:55:58.109Z",
+    "estimatedCents": 285
+  },
+  "labels": {
+    "voice": {
+      "AI": 4,
+      "Human": 0,
+      "Mixed": 0,
+      "Unscored": 0
+    },
+    "reconstruct": {
+      "AI": 4,
+      "Human": 0,
+      "Mixed": 0,
+      "Unscored": 0
+    },
+    "reflow": {
+      "AI": 4,
+      "Human": 0,
+      "Mixed": 0,
+      "Unscored": 0
+    },
+    "long": {
+      "AI": 0,
+      "Human": 4,
+      "Mixed": 0,
+      "Unscored": 0
+    }
+  },
+  "observations": [
+    {
+      "id": "manners-voice",
+      "pair": "manners",
+      "arm": "voice",
+      "sha256": "098898fc7f7474b72595e11e8c803f63245947b79b841ba31807ff0219356b5d",
+      "words": 164,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 9.630465735026235e-40,
+      "fractionHuman": 9.68688552491449e-25,
+      "elapsedMs": 12126
+    },
+    {
+      "id": "manners-reconstruct",
+      "pair": "manners",
+      "arm": "reconstruct",
+      "sha256": "c5b66c4292e52927e1c7db8cc3c67fdb85b4b27ccc979eeec8ec39bcd71a1fda",
+      "words": 201,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 6.978466352337589e-43,
+      "fractionHuman": 4.3138575105123217e-26,
+      "elapsedMs": 4428
+    },
+    {
+      "id": "invention-voice",
+      "pair": "invention",
+      "arm": "voice",
+      "sha256": "511868b4f72ec703eabc06e51071260c51af1f530516813e4671af1798141c12",
+      "words": 168,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 7.059324418200374e-27,
+      "fractionHuman": 3.39213679074803e-18,
+      "elapsedMs": 3151
+    },
+    {
+      "id": "invention-reconstruct",
+      "pair": "invention",
+      "arm": "reconstruct",
+      "sha256": "8607f0255d0579392cfc3477b376a293144ca8ee8d956c1ef4c0a289dc66c78b",
+      "words": 171,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 1.762309740237404e-24,
+      "fractionHuman": 2.3743491564395613e-17,
+      "elapsedMs": 1880
+    },
+    {
+      "id": "solitude-voice",
+      "pair": "solitude",
+      "arm": "voice",
+      "sha256": "49b3049c16cdc9e3b4813d47fedea80162109f45db9d9e3fc05b3df0d817f35b",
+      "words": 182,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 0,
+      "elapsedMs": 3135
+    },
+    {
+      "id": "solitude-reconstruct",
+      "pair": "solitude",
+      "arm": "reconstruct",
+      "sha256": "a7e7f52f542e556e30df4e4c21fc7ebaebc528366c147501ba057f8532f21de8",
+      "words": 182,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 1.9573142969078626e-28,
+      "elapsedMs": 3135
+    },
+    {
+      "id": "journey-voice",
+      "pair": "journey",
+      "arm": "voice",
+      "sha256": "c2ef7f5428e9dfd860efad4a768bd5e06e01b036e4b69a5766734fdb53cddf35",
+      "words": 174,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 1.2696753247387117e-26,
+      "elapsedMs": 3118
+    },
+    {
+      "id": "journey-reconstruct",
+      "pair": "journey",
+      "arm": "reconstruct",
+      "sha256": "4c5d4586a5942fc8bccd72d5f6a73a1835a73de97b6031ff234b0fb48434cc67",
+      "words": 170,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 6.133909379169671e-26,
+      "elapsedMs": 3144
+    },
+    {
+      "id": "manners-reflow",
+      "pair": "manners",
+      "arm": "reflow",
+      "sha256": "1c00ad663bac1d8503389406392f64d9b8edb1ba05cd39affbbae5a484b58080",
+      "words": 178,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 8.170831215631576e-41,
+      "fractionHuman": 1.4669568646638098e-25,
+      "elapsedMs": 1876
+    },
+    {
+      "id": "manners-long",
+      "pair": "manners",
+      "arm": "long",
+      "sha256": "325bdb09840d1cdbf330b5d155ddc725e70d07804361384e8b862c494f042466",
+      "words": 755,
+      "prediction": "Human",
+      "fractionAi": 1.4555799496665673e-26,
+      "fractionAiAssisted": 1.3261047887291474e-40,
+      "fractionHuman": 1,
+      "elapsedMs": 3131
+    },
+    {
+      "id": "invention-reflow",
+      "pair": "invention",
+      "arm": "reflow",
+      "sha256": "5825ca738ef66aff7285f61c4e1aa2cdae78457beda0c13193af85981b0c5b2c",
+      "words": 187,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 8.604173878572613e-28,
+      "elapsedMs": 1854
+    },
+    {
+      "id": "invention-long",
+      "pair": "invention",
+      "arm": "long",
+      "sha256": "4067269bb8037804339197044b34dd6066ef000aa46c477f904532eee4b37ac6",
+      "words": 752,
+      "prediction": "Human",
+      "fractionAi": 1.0422778532446792e-14,
+      "fractionAiAssisted": 2.9445154882495027e-17,
+      "fractionHuman": 1,
+      "elapsedMs": 1889
+    },
+    {
+      "id": "solitude-reflow",
+      "pair": "solitude",
+      "arm": "reflow",
+      "sha256": "1ec9857ff09212457f70b306620204404c017ec7e02508b21fb39245a8cfa317",
+      "words": 185,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 0,
+      "elapsedMs": 3135
+    },
+    {
+      "id": "solitude-long",
+      "pair": "solitude",
+      "arm": "long",
+      "sha256": "ec2df2b9c9a6969ed38f0519ad548eee462d2898edf630cb027a94ee68c0c556",
+      "words": 756,
+      "prediction": "Human",
+      "fractionAi": 2.2992954192122033e-34,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 1,
+      "elapsedMs": 3157
+    },
+    {
+      "id": "journey-reflow",
+      "pair": "journey",
+      "arm": "reflow",
+      "sha256": "e755777b712af5e625e899d45a50c5696ab6e1e028fe2f0a0586af4cf2077fb8",
+      "words": 178,
+      "prediction": "AI",
+      "fractionAi": 1,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 1.3705159381060585e-26,
+      "elapsedMs": 3126
+    },
+    {
+      "id": "journey-long",
+      "pair": "journey",
+      "arm": "long",
+      "sha256": "d74594818e3d694977dacca2aa633aaba13c1fd04655e140c0afb543f32aeffd",
+      "words": 750,
+      "prediction": "Human",
+      "fractionAi": 1.9486523971254245e-32,
+      "fractionAiAssisted": 0,
+      "fractionHuman": 1,
+      "elapsedMs": 3154
+    }
+  ]
+}
