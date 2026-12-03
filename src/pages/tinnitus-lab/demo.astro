@@ -56,7 +56,7 @@ const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six week
             {steps.map((step, index) => <li data-index={index} aria-current={index === 0 ? "step" : undefined}>{step}</li>)}
           </ol>
           <div class="t-demo-actions">
-            <button class="t-demo-back" type="button" data-back disabled><ArrowLeft size={18} aria-hidden="true" /> Back</button>
+            <button class="t-demo-back" type="button" data-back disabled hidden><ArrowLeft size={18} aria-hidden="true" /> Back</button>
             <button class="t-demo-next" type="button" data-next><span>{start.action}</span><ArrowRight size={19} aria-hidden="true" /></button>
           </div>
         </nav>
@@ -128,6 +128,7 @@ const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six week
         label.textContent = frame.action;
         next.replaceChildren(label, copyIcon(last ? "reset" : "next"));
         back.disabled = current === 0;
+        back.hidden = back.disabled;
         for (const [index, step] of steps.entries()) {
           if (index === current) step.setAttribute("aria-current", "step");
           else step.removeAttribute("aria-current");
@@ -139,7 +140,7 @@ const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six week
           const actor = document.createElement("strong");
           const blocked = event.result === "denied";
           actor.textContent = blocked ? `${event.role} · Blocked` : event.role;
-          line.append(actor, ` · ${event.reason ?? event.summary}`);
+          line.append(actor, ` · ${(event.reason ?? event.summary).replace(/^Rejected\. /, "")}`);
           row.append(copyIcon(blocked ? "ban" : "check"), line);
           row.classList.toggle("is-blocked", blocked);
           return row;
@@ -147,9 +148,10 @@ const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six week
       };
 
       const move = (offset: number) => {
+        const hadBackFocus = document.activeElement === back;
         current = Math.max(0, Math.min(frames.length - 1, current + offset));
         render();
-        if (back.disabled && document.activeElement === back) next.focus();
+        if (back.disabled && hadBackFocus) next.focus();
       };
       next.addEventListener("click", () => move(current === frames.length - 1 ? -current : 1), { signal });
       back.addEventListener("click", () => move(-1), { signal });
