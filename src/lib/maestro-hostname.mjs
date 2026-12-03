@@ -5,8 +5,7 @@ const maestroHostname = new URL(maestroPublicOrigin).hostname;
 const operationalPath = /^\/(?:_emdash[^/]*|api|cdn-cgi|mcp[^/]*|auth|oauth|id_rsa|service-account\.json)(?:\/|$)/i;
 const unsafeEncoding = /%|\\|\/\//;
 
-// During the cutover this hostname accepts public reads only. Return a clean
-// request for the two public Astro routes served directly on the new origin.
+// The Maestro hostname delivers public pages without using Composer sessions.
 export async function maestroHostnameRequest(request, productionOrigin) {
   const url = new URL(request.url);
   if (url.hostname !== maestroHostname) return null;
@@ -16,7 +15,7 @@ export async function maestroHostnameRequest(request, productionOrigin) {
     return publicAgentSearch(request);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return closed(405);
-  if (url.pathname === '/agent.md' || url.pathname === '/build.json' || url.pathname === publicAgentSearchPath) {
+  if (['/agent.md', '/build.json', '/robots.txt', '/sitemap.xml', publicAgentSearchPath].includes(url.pathname)) {
     if (url.origin === maestroPublicOrigin) return new Request(url, { method: request.method });
     const target = new URL(maestroPublicOrigin);
     target.pathname = url.pathname;
@@ -35,6 +34,7 @@ export async function maestroHostnameRequest(request, productionOrigin) {
   }
   const target = publicPageCanonical(url.pathname);
   target.search = url.search;
+  if (target.href === url.href) return new Request(url, { method: request.method });
   return redirect(target);
 }
 

@@ -4,6 +4,7 @@ import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
 import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
+import { publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
 import "../styles/product-home.css";
 
@@ -50,7 +51,7 @@ const siteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Maestro",
-  url: "https://composer.loftwah.com/",
+  url: publicPageCanonical("/").href,
 };
 ---
 

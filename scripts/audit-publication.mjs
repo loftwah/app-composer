@@ -25,6 +25,7 @@ export async function auditPublication(
     fetcher = fetch,
     values = publicationPrivateValues(),
     downloads = [],
+    shellPath = "/",
     downloadRetryDelays = [2000, 5000, 10000],
   } = {},
 ) {
@@ -78,16 +79,18 @@ export async function auditPublication(
     if (outcome === "unexpected response")
       findings.push({ path, label: outcome });
   }
-  const shell = await get("/");
+  const shellUrl = new URL(shellPath, base);
+  if (shellUrl.origin !== base.origin) throw Error("Select a shell on the audited origin");
+  const shell = await get(shellPath);
   const assets = new Set(downloads);
   if (shell) {
-    inspect("/", shell.bytes);
+    inspect(shellPath, shell.bytes);
     if (!shell.response.ok)
-      findings.push({ path: "/", label: "public shell unavailable" });
+      findings.push({ path: shellPath, label: "public shell unavailable" });
     for (const match of shell.bytes
       .toString("utf8")
       .matchAll(/(?:src|href)=["']([^"']+\.(?:m?js|css)(?:\?[^"']*)?)["']/g)) {
-      const url = new URL(match[1], base);
+      const url = new URL(match[1], shellUrl);
       if (url.origin === base.origin && !url.pathname.startsWith("/cdn-cgi/"))
         assets.add(url.pathname + url.search);
       else if (url.origin === base.origin)

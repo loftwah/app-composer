@@ -35,7 +35,8 @@ test('product questions return canonical Markdown sources for the requested host
     assert.equal(response.headers.get('cache-control'), 'public, max-age=60');
     assert.equal(response.headers.get('content-signal'), 'search=yes, ai-input=yes, ai-train=no');
     const body = await response.text();
-    assert.ok(body.includes('Source: ' + origin + source), query);
+    const canonicalOrigin = source === '/docs/how-it-works' ? 'https://maestro.loftwah.com' : origin;
+    assert.ok(body.includes('Source: ' + canonicalOrigin + source), query);
     assert.ok(!body.includes(origin === prints ? composer : prints), query);
   }
 });

@@ -228,16 +228,20 @@ await stage("live source and pinned services", () =>
   verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
 );
 const publication = await stage("live publication privacy", () =>
-  auditPublication("https://composer.loftwah.com", {
-    downloads: [
-      "/downloads/get-ready-core.tgz",
-      "/downloads/get-ready-mcp.tgz",
-      "/downloads/cloudflare-extension.zip",
-    ],
-  }),
+  Promise.all([
+    auditPublication(maestroPublicOrigin),
+    auditPublication(cfg.vars.PUBLIC_ORIGIN, {
+      shellPath: "/ready",
+      downloads: [
+        "/downloads/get-ready-core.tgz",
+        "/downloads/get-ready-mcp.tgz",
+        "/downloads/cloudflare-extension.zip",
+      ],
+    }),
+  ]),
 );
 console.log(JSON.stringify(publication));
-if (!publication.ok)
+if (publication.some((site) => !site.ok))
   throw Error("Live publication privacy verification failed.");
 await stage("anonymous administration boundary", async () => {
   for (const path of [

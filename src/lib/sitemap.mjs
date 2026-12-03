@@ -2,7 +2,7 @@
 // public-page list cannot know about entries the owner publishes later, so the
 // sitemap merges them from EmDash. Incomplete catalogue reads fail the request
 // instead of silently presenting a partial sitemap as complete.
-import {publicPagePaths, publicPageCanonical} from './public-pages.mjs';
+import {composerOrigin, publicPagePaths, publicPageCanonical} from './public-pages.mjs';
 
 const SAFE_SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -33,9 +33,11 @@ export function sitemapPaths(entries) {
   return paths;
 }
 
-export function sitemapXml(entries) {
+export function sitemapXml(entries, origin = composerOrigin) {
   const urls = sitemapPaths(entries)
-    .map(path => '<url><loc>' + publicPageCanonical(path).href + '</loc></url>')
+    .map(publicPageCanonical)
+    .filter(page => page.origin === origin)
+    .map(page => '<url><loc>' + page.href + '</loc></url>')
     .join('');
   return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>';
 }
