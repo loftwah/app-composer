@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createReadinessSession,inspectReadiness,recipe} from '../lib/get-ready/index.mjs';
 import {agentWorkspaceInactive,readinessReport,validateReadinessReport,inspectReadinessReport,progressStep,progressHelp,progressWorkspace} from '../lib/get-ready/report.mjs';
+import {ReadinessHomepageFailure,runReadinessCheck} from '../lib/get-ready/check.mjs';
 const now=Date.parse('2026-10-14T00:00:00.000Z');
 function fixture(){return {version:2,recipe:recipe.id,state:'verified',expiresAt:new Date(now+3600000).toISOString(),context:{account:'fictional-secret-account',workspace:'/fictional/private-path',repo:'private-owner/private-repo'},checks:Object.fromEntries(recipe.checks.map(id=>[id,{state:'verified',verifiedAt:new Date(now).toISOString(),evidence:{secret:'fictional-secret'}}]))};}
 
@@ -29,6 +30,37 @@ test('progress import rejects private receipts, secret fields, duplicate checks,
  for(const mutate of [r=>r.context={token:'secret'},r=>r.version=3,r=>r.recipe='arbitrary-recipe',r=>r.checks[1]=r.checks[0],r=>r.checks[0].verifiedAt=new Date(now+1).toISOString(),r=>r.exportedAt=new Date(now+300001).toISOString(),r=>r.checks[0].action='untrusted instructions',r=>r.operations=[{id:'arbitrary-shell',state:'failed',recovery:'agent-repair'}]]){
   const report=readinessReport(fixture(),now);mutate(report);assert.throws(()=>validateReadinessReport(report,now));
  }
+});
+
+test('an acknowledged upload stays visible as a private read-only recheck in the portable report',()=>{
+ const session=fixture(), version='11111111-2222-4333-8444-555555555555';
+ session.state='failed';session.expiresAt=null;
+ session.context.account='a'.repeat(32);
+ session.context.worker='fictional-worker';
+ session.context.target={repo:session.context.repo,origin:'https://fixture.example.test'};
+ session.checks.https={state:'failed',issue:{recovery:'agent-retry'}};
+ session.pendingRelease={id:'deploy-owned-reference',state:'performed',evidence:{
+  account:session.context.account,worker:session.context.worker,repository:session.context.repo,commit:'b'.repeat(40),
+  url:session.context.target.origin,version,
+ }};
+ session.pendingOperations=[{id:'deploy-owned-reference',state:'failed',recovery:'agent-retry'}];
+ assert.match(inspectReadiness(session,now).next.find(step=>step.operation).action,/reported a Worker version.*read-only/);
+ const report=readinessReport(session,now);
+ assert.deepEqual(report.operations,[{id:'deploy-owned-reference',state:'action_required',recovery:'agent-recheck'}]);
+ assert.match(progressStep(report.operations[0],false),/read-only check of the same deployment target/);
+ assert.match(inspectReadinessReport(report,now).inspection.next.find(step=>step.operation).action,/read-only/);
+ assert.doesNotMatch(JSON.stringify(report),/fixture\.example|private-owner|fictional-worker|11111111|bbb{20}/);
+});
+
+test('CLI action describes a homepage failure without retaining provider text',async()=>{
+ const session=fixture();
+ session.state='failed';session.expiresAt=null;
+ await runReadinessCheck(session,{id:'https',label:'HTTPS',verify:()=>{
+  const error=new ReadinessHomepageFailure('unavailable');error.message='private provider body';throw error;
+ }},()=>{});
+ assert.match(session.checks.https.action,/Hello homepage was unavailable.*read-only/);
+ assert.doesNotMatch(JSON.stringify(session.checks.https),/private provider body/);
+ assert.doesNotMatch(JSON.stringify(readinessReport(session,Date.now())),/homepage|private provider body/);
 });
 
 test('cancelled and incomplete sessions produce explicit reports with no fabricated verification',()=>{

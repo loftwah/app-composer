@@ -289,7 +289,10 @@ test('a legacy pending upload blocks another update until a read-only check reso
   assert.equal(repeated.operation.state,'blocked');
   assert.equal(uploads,1);
   assert.equal(repeated.pendingRelease.evidence.version,upload.version);
-  assert.ok(inspectReadiness(repeated).next.every(step=>step.operation!=='update-owned-reference'));
+  const pending=inspectReadiness(repeated).next.filter(step=>step.operation==='update-owned-reference');
+  assert.equal(pending.length,1);
+  assert.equal(pending[0].recovery,'agent-recheck');
+  assert.match(pending[0].action,/same saved target through a read-only check/);
   observed={...observed,commit:next.source};
   const wrong=await runReadinessSession(createReadinessSession(next,repeated),selected);
   assert.equal(wrong.state,'failed');
