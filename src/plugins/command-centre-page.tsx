@@ -497,7 +497,9 @@ function DeployedChange({
           {receipt?.stage === "verified"
             ? receipt.verificationScope ?? "The receipt records a live behaviour check. Open it for the verification scope."
             : receipt?.stage === "deployed"
-              ? "The receipt records deployment. A live behaviour check is unconfirmed here."
+              ? receipt.verificationScope
+                ? `Deployment recorded. ${receipt.verificationScope}`
+                : "The receipt records deployment. A live behaviour check is unconfirmed here."
               : "No release receipt for this exact revision was found in the available records."}
         </p>
       )}

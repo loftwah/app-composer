@@ -1226,12 +1226,14 @@ test("project switching keeps each repository's own read and cache", async (t) =
     return json([composerPull, studioPull]);
   };
   const studioNoteUrl = "https://github.com/loftwah/composer-media-studio/issues/11#issuecomment-7343295445";
+  const verificationScope = "The deployed consent route required sign-in. A signed-in production consent replay remains open.";
   const studioNote = {
     id: 7343295445,
     author_association: "OWNER",
     body: `## Media Studio MCP project picker · deployed\n\n[#728](https://github.com/loftwah/composer-media-studio/pull/728) is on main at \`${headSha("a")}\`. Worker \`4d1cf0b3-f099-48e0-9fca-12b029d75c51\` serves the [exact live source](https://media.loftwah.com/healthz). The guarded release took 31.0s.`,
   };
   let includeExactStudioNote = true;
+  let studioScope = verificationScope;
   responses[`/repos/${repository}/issues/11/comments`] = (url, init) => {
     if (!url.pathname.includes("/composer-media-studio/")) return json([]);
     assert.equal(init.headers.Authorization, undefined);
@@ -1239,7 +1241,9 @@ test("project switching keeps each repository's own read and cache", async (t) =
     const wrongRevision = { ...studioNote, id: studioNote.id + 1, body: studioNote.body.replace(headSha("a"), headSha("b")) };
     const wrongPull = { ...studioNote, id: studioNote.id + 2, body: studioNote.body.replaceAll("728", "702") };
     const wrongAuthor = { ...studioNote, id: studioNote.id + 3, author_association: "MEMBER" };
-    if (url.searchParams.get("page") === "2") return json(includeExactStudioNote ? [studioNote] : []);
+    if (url.searchParams.get("page") === "2") return json(includeExactStudioNote ? [
+      { ...studioNote, body: `${studioNote.body}\n- Verification scope · ${studioScope}` },
+    ] : []);
     const last = `https://api.github.com${url.pathname}?per_page=10&page=2`;
     return json([wrongRevision, wrongPull, wrongAuthor], { headers: { link: `<${last}>; rel="last"` } });
   };
@@ -1262,14 +1266,14 @@ test("project switching keeps each repository's own read and cache", async (t) =
   assert.equal(studio.repo.repository, "loftwah/composer-media-studio");
   assert.equal(studio.cached, false);
   assert.equal(studio.repo.liveIdentity.mergedPullRequest?.number, 728);
-  assert.deepEqual(studio.repo.liveIdentity.receipt, { url: studioNoteUrl, stage: "deployed", issues: [11] });
+  assert.deepEqual(studio.repo.liveIdentity.receipt, { url: studioNoteUrl, stage: "deployed", issues: [11], verificationScope });
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const studioDelivery = renderBoard(board, studio, "delivery");
   assert.match(studioDelivery, /https:\/\/github\.com\/loftwah\/composer-media-studio\/pull\/728/);
   assert.doesNotMatch(studioDelivery, /https:\/\/github\.com\/loftwah\/app-composer\/(?:pull\/1653|issues\/11)"/);
   const studioUnderstanding = renderBoard(board, studio, "understanding");
   assert.match(studioUnderstanding, /Media Studio helps creators organise source media/);
-  assert.match(studioUnderstanding, /A live behaviour check is unconfirmed here/);
+  assert.ok(studioUnderstanding.includes(`Deployment recorded. ${verificationScope}`));
   assert.ok(studioUnderstanding.includes(`href="${studioNoteUrl}"`));
   assert.doesNotMatch(studioUnderstanding, /Current focus decision|Open the focus decision/);
   assert.doesNotMatch(studioUnderstanding, /Correct or request evidence/);
@@ -1314,6 +1318,12 @@ test("project switching keeps each repository's own read and cache", async (t) =
     !fixture.requests.some((entry) => entry.url.includes("liferaft") && entry.url.endsWith("/build.json")),
     "no identity source is invented for a repository without one",
   );
+
+  clearCommandCentreCache();
+  studioScope = "<markup>";
+  const invalidScope = await readCommandCentre({ repository: "loftwah/composer-media-studio", now: checkedNow, fetch: fixture.fetch });
+  assert.deepEqual(invalidScope.repo.liveIdentity.receipt, { url: studioNoteUrl, stage: "deployed", issues: [11] });
+  assert.match(renderBoard(board, invalidScope, "understanding"), /A live behaviour check is unconfirmed here/);
 
   clearCommandCentreCache();
   includeExactStudioNote = false;
