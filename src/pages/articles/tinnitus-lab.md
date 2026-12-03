@@ -15,7 +15,7 @@ An independent App Composer research project about what people could do between 
   <h2 id="reader-summary">In brief</h2>
   <dl>
     <div><dt>People living with tinnitus and their families</dt><dd>Open a dim night guide, work through a fictional CBT example, or see what you might want to ask at an appointment. <a href="/tinnitus-lab/#start">Start here in Tinnitus Lab</a>.</dd></div>
-    <div><dt>Audiologists and care teams</dt><dd>See which observations a fictional patient withholds, what appears in the clinician preview and how the approved note downloads. <a href="/tinnitus-lab/#workbench">Try the patient handoff</a>.</dd></div>
+    <div><dt>Audiologists and care teams</dt><dd>See which observations a fictional patient withholds, what appears in the clinician preview and how the approved note downloads. <a href="/tinnitus-lab/care/">Run a six-week care rehearsal</a>.</dd></div>
     <div><dt>Hearing Australia and other care providers</dt><dd>Explore a way to extend existing phone, video and in-person services with accessible education and a patient-reviewed handoff. The project is independent of Hearing Australia. <a href="#a-pilot-worth-running">See the proposed pilot</a>.</dd></div>
     <div><dt>Technical, privacy and governance teams</dt><dd>The Astro and Cloudflare prototype uses authored content, fixed fixtures and browser-local export. Review the evidence that would be required before processing clinical information. <a href="#where-the-service-could-run">Read the deployment and governance options</a>.</dd></div>
   </dl>

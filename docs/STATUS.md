@@ -30,6 +30,10 @@ Composer Dashboard links to Projects, Inbox, Decisions and Media and shows the s
 
 Get Ready retains an idea in the original tab while the guide is open. The guide puts the browser practice action on the first phone screen. At 393 × 659 CSS px the action moved from y=960 to y=260, and emulated iPhone WebKit and real desktop Chromium reached the practice result. Physical mobile-data, remote-agent delivery and whole-admin acceptance remain open. [Pub Test baseline and acceptance](evidence/pub-test/README.md)
 
+## Tinnitus Lab · Six-week care rehearsal · 4 December 2026 AEDT
+
+The [care rehearsal](https://composer.loftwah.com/tinnitus-lab/care/) follows one fictional musician through six weeks. Run the patient, clinic and reviewer workflow, challenge it with a cancellation, an unreadable report, a permission withdrawal or a missing follow-up, and export the action replay. The [agent contract](../labs/tinnitus-care/README.md) runs the same actions with role-specific views. The [clinic and evaluation protocol](tinnitus-lab/care-pilot.md) defines the manual baseline and the controls a prospective pilot would have to exercise.
+
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026 AEDT
 
 [Start here](https://composer.loftwah.com/tinnitus-lab/#start) leads to a dim night
