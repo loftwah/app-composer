@@ -1,0 +1,16 @@
+{
+  "schema": "tinnitus-care-rehearsal/1",
+  "fictional": true,
+  "scenario": "withdrawn",
+  "actions": [
+    "request",
+    "book",
+    "withdraw",
+    "forward",
+    "proceed",
+    "agree",
+    "check",
+    "revise",
+    "review"
+  ]
+}

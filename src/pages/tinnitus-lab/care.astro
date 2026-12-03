@@ -1,0 +1,341 @@
+---
+import { ArrowDownToLine, ArrowRight, Play, RotateCcw } from "@lucide/astro";
+import Base from "../../layouts/Base.astro";
+import { tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import { roles, scenarios, stages } from "../../lib/tinnitus-care.mjs";
+import "../../styles/tinnitus-care.css";
+
+export const prerender = true;
+export const description = "Run a fictional six-week tinnitus care pathway with patient, clinic and reviewer workflows. Break a handoff, watch the recovery and replay the evidence.";
+---
+<Base title="Six weeks of tinnitus care" description={description}
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <tinnitus-care class="care" data-care-version="1">
+    <div class="care-wrap">
+      <header class="care-intro">
+        <a class="care-back" href="/tinnitus-lab/#start">Tinnitus Lab</a>
+        <div class="care-intro-grid">
+          <div>
+            <p class="care-overline">Six weeks of tinnitus care</p>
+            <h1>“I want to make<br class="care-desktop-break" /> music again.”</h1>
+          </div>
+          <p class="care-intro-copy">Jules mixes live shows in regional Victoria. One rehearsal would be a good start. Run the fictional case and see what happens when the care plan breaks.</p>
+        </div>
+      </header>
+
+      <noscript><p>The interactive rehearsal requires JavaScript. <a href="/tinnitus-lab/#workbench">Read the fictional appointment example</a>.</p></noscript>
+      <div class="care-app" data-app hidden>
+        <div class="care-toolbar">
+          <label for="care-scenario">Choose a case</label>
+          <select id="care-scenario" data-scenario>
+            {Object.entries(scenarios).map(([key, scenario]) => <option value={key}>{scenario.label}</option>)}
+          </select>
+          <button class="care-run" type="button" data-run><Play size={17} aria-hidden="true" /><span data-run-label>Run the workflow</span></button>
+          <button class="care-icon" type="button" data-reset aria-label="Restart case"><RotateCcw size={20} aria-hidden="true" /></button>
+        </div>
+        <p class="care-scenario-note" data-scenario-note></p>
+        <button class="care-tool care-agent-replay" type="button" data-ai>Replay the Codex agent run <ArrowRight size={15} aria-hidden="true" /></button>
+        <p class="care-run-source" data-source>Rules-based simulation. The Codex replay uses recorded agent actions.</p>
+
+        <ol class="care-timeline" aria-label="Care timeline">
+          {stages.slice(0, 6).map(([time, label], phase) => (
+            <li data-phase={phase}><span>{time}</span><strong>{label}</strong></li>
+          ))}
+        </ol>
+        <div class="care-workspace">
+          <section class="care-desk" aria-labelledby="care-view">
+            <div class="care-roles" role="group" aria-label="Choose role">
+              {roles.map((role) => <button type="button" data-role={role} aria-pressed={role === "Patient"}>{role}</button>)}
+            </div>
+            <div class="care-task">
+              <p class="care-overline" data-time>Day 1</p>
+              <h2 id="care-view" tabindex="-1" data-view>Request care</h2>
+              <p data-task></p>
+              <p class="care-owner" data-owner></p>
+              <div class="care-task-controls">
+                <button type="button" class="care-step" data-step><span data-step-label></span><ArrowRight size={17} aria-hidden="true" /></button>
+                <button type="button" class="care-try" data-try hidden>Try the blocked action</button>
+              </div>
+            </div>
+            <div class="care-record">
+              <p class="care-overline">Visible to <span data-record-role>Patient</span></p>
+              <h3 data-record-title></h3>
+              <p data-record-detail></p>
+            </div>
+          </section>
+
+          <section class="care-trace" aria-labelledby="care-trace-title">
+            <div class="care-trace-heading">
+              <div>
+                <h2 id="care-trace-title">Agent workflow</h2>
+                <p>Patient, clinic and reviewer use the same actions as you. Each turn runs through rules for that role.</p>
+              </div>
+              <span class="care-trace-count" data-count aria-label="Recorded actions">00</span>
+            </div>
+            <p class="care-empty" data-empty>Run the workflow or take a turn. The decision and its reason appear here.</p>
+            <ol class="care-actions" data-events aria-label="Action trace"></ol>
+          </section>
+        </div>
+        <p class="care-sr" role="status" data-status></p>
+
+        <div class="care-footer">
+          <button class="care-tool" type="button" data-download disabled><ArrowDownToLine size={17} aria-hidden="true" /> Save replay</button>
+          <label class="care-tool" for="care-upload">Open saved replay</label>
+          <input class="care-sr" id="care-upload" type="file" accept=".json,application/json" data-upload />
+          <span data-file-status role="status"></span>
+        </div>
+
+        <details class="care-evaluation">
+          <summary>Test the workflow and inspect the pilot</summary>
+          <p>Replay every case, check completion, prove each blocked action was refused, and re-open the action receipt. These are synthetic software checks.</p>
+          <button type="button" class="care-tool" data-test>Run all five cases</button>
+          <ul data-results aria-live="polite" hidden></ul>
+          <a href="https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/care-pilot.md">Read the matched comparison and clinic pilot protocol <ArrowRight size={15} aria-hidden="true" /></a>
+          <a href="https://github.com/loftwah/app-composer/tree/main/labs/tinnitus-care">Run the agent contract locally <ArrowRight size={15} aria-hidden="true" /></a>
+        </details>
+      </div>
+    </div>
+  </tinnitus-care>
+</Base>
+
+<script>
+  import { actions, agentAction, applyAction, canChooseScenario, caseReceipt, nextAction, reopenCase, reportFor, roles, scenarios, stages, startCase } from "../../lib/tinnitus-care.mjs";
+
+  import codexRun from "../../../labs/tinnitus-care/withdrawn-agent-run.json";
+
+  type Role = typeof roles[number];
+  type ActionId = keyof typeof actions;
+  type ScenarioId = keyof typeof scenarios;
+
+  class TinnitusCare extends HTMLElement {
+    connectedCallback() {
+      const node = <T extends HTMLElement = HTMLElement>(selector: string) => this.querySelector<T>(selector)!;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-role]")];
+      const phases = [...this.querySelectorAll<HTMLLIElement>("[data-phase]")];
+      const select = node<HTMLSelectElement>("[data-scenario]");
+      const run = node<HTMLButtonElement>("[data-run]");
+      const replay = node<HTMLButtonElement>("[data-ai]");
+      const view = node("[data-view]");
+      const step = node<HTMLButtonElement>("[data-step]");
+      const attempt = node<HTMLButtonElement>("[data-try]");
+      const eventList = node<HTMLOListElement>("[data-events]");
+      const download = node<HTMLButtonElement>("[data-download]");
+      const upload = node<HTMLInputElement>("[data-upload]");
+      const status = node("[data-status]");
+      const fileStatus = node("[data-file-status]");
+      const set = (selector: string, value: string) => { node(selector).textContent = value; };
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let state = startCase();
+      let role: Role = "Patient";
+      let running = false;
+      let recordedRun = false;
+      let timer: number | undefined;
+      let revision = 0;
+
+      const render = () => {
+        const scenario = scenarios[state.scenario as ScenarioId];
+        const id = nextAction(state) as ActionId | null;
+        const proposal = id ? actions[id] : null;
+        const [time, title] = stages[state.phase];
+        const record = reportFor(state, role);
+        set("[data-scenario-note]", scenario.detail);
+        set("[data-time]", time);
+        const unknown = state.phase === 6 && state.scenario === "missing";
+        view.textContent = state.challenge === "open" ? "A handoff needs attention" : unknown ? "Outcome unknown" : title;
+        set("[data-task]", proposal?.[2] ?? (unknown
+          ? "No reply arrived. Jules remains in the review with an unknown outcome."
+          : "Jules reported completing one two-hour rehearsal with a break. The review records what Jules said."));
+        set("[data-owner]", proposal ? `Next action · ${proposal[0] === "Clinic" ? "Mae Chen, clinic coordinator" : proposal[0] === "Patient" ? "Jules" : "Independent reviewer"}` : "");
+        set("[data-source]", recordedRun
+          ? "Recorded Codex run · nine actions through the role-scoped command-line tool."
+          : "Rules-based simulation. The Codex replay uses recorded agent actions.");
+        set("[data-step-label]", proposal ? (proposal[0] === role ? proposal[1] : `Switch to ${proposal[0].toLowerCase()}`) : "");
+        set("[data-record-role]", role.toLowerCase());
+        set("[data-record-title]", record.label);
+        set("[data-record-detail]", record.detail);
+        set("[data-count]", String(state.events.length).padStart(2, "0"));
+        set("[data-run-label]", running ? "Pause workflow" : "Run the workflow");
+        node("[data-empty]").hidden = state.events.length > 0;
+        download.disabled = !state.events.length;
+        run.disabled = !running && !proposal;
+        step.disabled = running;
+        step.hidden = !proposal;
+        const blocked = state.challenge === "open" && "denied" in scenario ? actions[scenario.denied as ActionId] : null;
+        attempt.hidden = !blocked || blocked[0] !== role || state.events.some((event) => "denied" in scenario && event.id === scenario.denied);
+        attempt.disabled = running;
+        for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.role === role));
+        for (const [index, phase] of phases.entries()) {
+          phase.classList.toggle("is-done", index < state.phase && !(unknown && index === 5));
+          phase.classList.toggle("is-missing", unknown && index === 5);
+          if (index === state.phase) phase.setAttribute("aria-current", "step");
+          else phase.removeAttribute("aria-current");
+        }
+        eventList.replaceChildren(...state.events.slice().reverse().map((event) => {
+          const item = document.createElement("li");
+          const meta = document.createElement("p");
+          const title = document.createElement("strong");
+          const reason = document.createElement("p");
+          const details = actions[event.id as ActionId];
+          meta.className = "care-event-meta";
+          meta.textContent = `${stages[event.phase][0]} · ${event.role} · ${event.result === "denied" ? "Blocked" : "Recorded"}`;
+          title.textContent = details[1];
+          reason.textContent = event.result === "denied" && event.id === "agree"
+            ? "Rejected. The clinic must confirm a replacement appointment before agreeing a goal."
+            : details[2];
+          item.dataset.result = event.result;
+          item.append(meta, title, reason);
+          return item;
+        }));
+      };
+
+      const take = (id: ActionId) => {
+        const next = applyAction(state, id, role);
+        if (next === state) return;
+        state = next;
+        revision += 1;
+        const result = state.events.at(-1)?.result === "denied" ? "Blocked" : "Recorded";
+        status.textContent = `${role}: ${actions[id][1]}. ${result}.`;
+        render();
+      };
+
+      const pause = () => {
+        window.clearTimeout(timer);
+        running = false;
+      };
+
+      const tick = () => {
+        const id = (recordedRun ? codexRun.actions[state.events.length] : agentAction(state)) as ActionId | null;
+        if (!id) {
+          pause();
+          render();
+          return;
+        }
+        role = actions[id][0];
+        take(id);
+        if (state.phase === 6) {
+          pause();
+          render();
+          if (document.activeElement === run) view.focus({ preventScroll: true });
+          return;
+        }
+        timer = window.setTimeout(tick, reducedMotion.matches ? 180 : 650);
+      };
+
+      run.addEventListener("click", () => {
+        if (running) {
+          pause();
+          render();
+          return;
+        }
+        running = true;
+        tick();
+      });
+      const reset = () => {
+        pause();
+        recordedRun = false;
+        state = startCase(select.value);
+        role = "Patient";
+        revision += 1;
+        fileStatus.textContent = "";
+        status.textContent = "New fictional case started.";
+        render();
+      };
+      select.addEventListener("change", reset);
+      replay.addEventListener("click", () => {
+        select.value = codexRun.scenario;
+        reset();
+        recordedRun = true;
+        running = true;
+        tick();
+      });
+      node("[data-reset]").addEventListener("click", reset);
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          pause();
+          role = button.dataset.role as Role;
+          render();
+        });
+      }
+      step.addEventListener("click", () => {
+        const id = nextAction(state) as ActionId | null;
+        if (!id) return;
+        const owner = actions[id][0];
+        if (owner !== role) {
+          role = owner;
+          render();
+          return;
+        }
+        recordedRun = false;
+        take(id);
+        if (state.phase === 6) view.focus();
+      });
+      attempt.addEventListener("click", () => {
+        const scenario = scenarios[state.scenario as ScenarioId];
+        if ("denied" in scenario) {
+          recordedRun = false;
+          take(scenario.denied as ActionId);
+          step.focus();
+        }
+      });
+
+      download.addEventListener("click", () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(caseReceipt(state), null, 2) + "\n"], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `tinnitus-care-${state.scenario}.json`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      });
+      upload.addEventListener("change", async () => {
+        const file = upload.files?.[0];
+        if (!file) return;
+        pause();
+        const atRevision = ++revision;
+        upload.value = "";
+        render();
+        try {
+          if (file.size > 4096) throw new Error("Oversize replay");
+          const restored = reopenCase(JSON.parse(await file.text()));
+          if (revision !== atRevision) return;
+          if (!restored) throw new Error("Invalid replay");
+          recordedRun = false;
+          state = restored;
+          select.value = restored.scenario;
+          role = "Reviewer";
+          fileStatus.textContent = "Fictional replay opened.";
+          render();
+        } catch {
+          if (revision === atRevision) fileStatus.textContent = "Choose a valid fictional replay saved from this lab.";
+        }
+      });
+      node("[data-test]").addEventListener("click", () => {
+        const results = node("[data-results]");
+        results.replaceChildren(...Object.entries(scenarios).map(([key, scenario]) => {
+          let candidate = startCase(key);
+          for (let count = 0; count < 12; count++) {
+            const id = agentAction(candidate) as ActionId | null;
+            if (!id) break;
+            candidate = applyAction(candidate, id, actions[id][0]);
+          }
+          const item = document.createElement("li");
+          const denied = candidate.events.filter((event) => event.result === "denied").length;
+          const reopened = reopenCase(caseReceipt(candidate));
+          const completed = candidate.phase === 6 && denied === ("denied" in scenario ? 1 : 0) &&
+            reopened?.phase === candidate.phase && reopened.events.length === candidate.events.length;
+          item.textContent = `${scenario.label} · ${completed ? "Pass" : "Failed"} · ${candidate.events.length} actions · ${denied} blocked`;
+          return item;
+        }));
+        results.hidden = false;
+      });
+
+      const scenario = new URLSearchParams(location.search).get("case");
+      if (canChooseScenario(scenario)) {
+        select.value = scenario!;
+        state = startCase(scenario!);
+      }
+      render();
+      node("[data-app]").hidden = false;
+    }
+  }
+  customElements.define("tinnitus-care", TinnitusCare);
+</script>
