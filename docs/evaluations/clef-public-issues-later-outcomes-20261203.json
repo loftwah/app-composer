@@ -1,0 +1,96 @@
+{
+  "after": "2026-12-02T22:47:27.203Z",
+  "through": "2026-12-03T00:02:27.203Z",
+  "releaseIndex": "https://github.com/loftwah/app-composer/issues/11",
+  "sourceCommentCount": 8,
+  "omitted": [
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7361169445",
+      "stage": "docs-tooling"
+    }
+  ],
+  "receipts": [
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7361289875",
+      "revision": "4779688b85cccfacd28954f374526c8fb6d6c60a",
+      "createdAt": "2026-12-02T22:53:20Z",
+      "issues": [
+        1575
+      ],
+      "stage": "verified",
+      "title": "Carry an existing-app change in Get Ready",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7361419849",
+      "revision": "47c19f6a1ac94d664b9f24afed854368bbd72fc7",
+      "createdAt": "2026-12-02T22:59:23Z",
+      "issues": [
+        970,
+        601
+      ],
+      "stage": "verified",
+      "title": "Link saved Clef rankings to the public release receipts",
+      "benchmarkWork": true
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7361565360",
+      "revision": "0b949badd63f523645cd2ba3486cc6681b597c59",
+      "createdAt": "2026-12-02T23:06:08Z",
+      "issues": [
+        1596,
+        1432
+      ],
+      "stage": "deployed",
+      "title": "Find exact verification receipts across GitHub comment pages",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7361923467",
+      "revision": "484b2275d9afd2f38598a38f12ef83da52ff6f8a",
+      "createdAt": "2026-12-02T23:22:59Z",
+      "issues": [
+        1575
+      ],
+      "stage": "verified",
+      "title": "Keep release receipts during checks for another target",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7362166829",
+      "revision": "6cb25066349f59681c8a9766febf3663f7bdc122",
+      "createdAt": "2026-12-02T23:34:20Z",
+      "issues": [
+        1596,
+        117,
+        1432
+      ],
+      "stage": "deployed",
+      "title": "Keep the newest receipt in shared release history",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7362494480",
+      "revision": "61a245dd5a791b4190193779228d5fc50feb5adc",
+      "createdAt": "2026-12-02T23:50:45Z",
+      "issues": [
+        1575
+      ],
+      "stage": "verified",
+      "title": "Guard recovery across receipt versions and target scope",
+      "benchmarkWork": false
+    },
+    {
+      "url": "https://github.com/loftwah/app-composer/issues/11#issuecomment-7362704761",
+      "revision": "79fa7209e2b6be984b0832aa6cbbca22c9e2741a",
+      "createdAt": "2026-12-03T00:01:25Z",
+      "issues": [
+        1596,
+        1432
+      ],
+      "stage": "deployed",
+      "title": "Keep observed project builds during GitHub outages",
+      "benchmarkWork": false
+    }
+  ]
+}

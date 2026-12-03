@@ -389,6 +389,18 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
           <a href={repeatability.url}>Read the repeatability report</a>
         </p>
       )}
+      {trial.receiptWindows && repeatability && (
+        <>
+          <p>Release receipts for each ranking’s top three, excluding benchmark work.</p>
+          <ul className="priorities-source-list">
+            {trial.receiptWindows.map(({ minutes, baseline, clef }, index) => (
+              <li key={minutes}>{index === 0 ? "First" : "Next"} {minutes} minutes · Baseline {baseline}/3 · Clef {clef.join("–")}/3</li>
+            ))}
+          </ul>
+          <p>These are recorded deployments. Owner-rated accuracy and the effect of the rankings remain unknown.{" "}
+            <a href={repeatability.url}>Read the linked release evidence</a></p>
+        </>
+      )}
       <p>{trial.sources.length - gaps.length} of {trial.sources.length} issue inputs were confirmed to match the trial.</p>
       {gaps.length > 0 && (
         <ul className="priorities-source-list">
