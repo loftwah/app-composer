@@ -557,6 +557,8 @@ function WeeklyReviewChanges({ id }: { id: string }) {
         {receipts.map((change) => {
           const { receipt, kind } = change;
           const stage = receipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded";
+          const scope = receipt.verificationScope ??
+            (kind === "verification-revised" && receipt.stage === "verified" ? "Verification scope unavailable in this saved receipt." : undefined);
           return <li key={receipt.revision}>
             <a href={receipt.url}>{receipt.title}</a>
             {kind === "verification-revised" ? <>
@@ -565,10 +567,12 @@ function WeeklyReviewChanges({ id }: { id: string }) {
                 Earlier saved evidence · {change.previousReceipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
                 {change.previousReceipt.url !== receipt.url && <> · <a href={change.previousReceipt.url}>Open earlier receipt</a></>}
               </p>
-              {change.previousReceipt.verificationScope && <p>{change.previousReceipt.verificationScope}</p>}
+              {change.previousReceipt.verificationScope
+                ? <p>{change.previousReceipt.verificationScope}</p>
+                : change.previousReceipt.stage === "verified" && <p>Verification scope unavailable in this saved receipt.</p>}
               <p>Later saved evidence · {stage}</p>
             </> : <p>{kind === "verification-confirmed" ? "Live behaviour check newly recorded" : stage}</p>}
-            {receipt.verificationScope && <p>{receipt.verificationScope}</p>}
+            {scope && <p>{scope}</p>}
           </li>;
         })}
       </ul> : <p>No release changes could be confirmed in the saved sample.</p>}

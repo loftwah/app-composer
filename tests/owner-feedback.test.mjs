@@ -546,6 +546,13 @@ test("saved review comparison uses earlier owner snapshots and names only eviden
   assert.deepEqual(correctedStage.previousReceipt, { url: corrected.url, stage: "verified", verificationScope: corrected.verificationScope });
   assert.equal(correctedStage.receipt.stage, "deployed");
   assert.equal(correctedStage.receipt.verificationScope, undefined);
+  const omitted = { ...saved, snapshot: { ...current, history: {
+    state: "ok", items: [{ ...expanded, verificationScope: undefined }],
+  } } };
+  const omittedComparison = await compareSavedInboxReview(db, "admin", omitted);
+  assert.equal(omittedComparison.receipts[0].kind, "verification-revised");
+  assert.equal(omittedComparison.receipts[0].receipt.stage, "verified");
+  assert.equal(omittedComparison.receipts[0].receipt.verificationScope, undefined);
   assert.equal(compared.threadsLimited, false);
   assert.equal(compared.projectRequestChanges, null);
   assert.equal(compared.receiptReadIncomplete, false);
