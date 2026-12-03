@@ -81,10 +81,31 @@ export function publicIssueReceiptRankings(original, repeat, receipts) {
 
 export function nonBenchmarkReceiptWindow(original, repeat, sample) {
   const [baseline, ...clef] = publicIssueReceiptRankings(original, repeat, sample.receipts);
+  const shortlist = new Set([baseline, ...clef].flatMap(({ topThree }) => topThree));
+  const receipts = sample.receipts.filter(({ benchmarkWork }) => !benchmarkWork);
+  const matchingIssues = [...shortlist].flatMap((id) => {
+    const number = Number(id.replace(/^issue-/, ""));
+    const linked = receipts.filter(({ issues }) => issues.includes(number));
+    if (!linked.length) return [];
+    return [{
+      id,
+      inBaseline: baseline.topThree.includes(id),
+      clefRuns: clef.filter(({ topThree }) => topThree.includes(id)).length,
+      receipts: linked.map(({ title, url, revision, stage }) => ({ title, url, revision, stage })),
+    }];
+  });
+  const clefCounts = (field) => [...new Set(clef.map(({ excludingBenchmarkWork }) =>
+    excludingBenchmarkWork[field],
+  ))].sort((a, b) => a - b);
   return {
     minutes: (Date.parse(sample.through) - Date.parse(sample.after)) / 60_000,
     baseline: baseline.excludingBenchmarkWork.issuesWithReceipt,
-    clef: [...new Set(clef.map((ranking) => ranking.excludingBenchmarkWork.issuesWithReceipt))].sort((a, b) => a - b),
+    clef: clefCounts("issuesWithReceipt"),
+    verified: {
+      baseline: baseline.excludingBenchmarkWork.issuesWithVerifiedReceipt,
+      clef: clefCounts("issuesWithVerifiedReceipt"),
+    },
+    matchingIssues,
   };
 }
 

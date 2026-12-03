@@ -448,8 +448,35 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
         <>
           <p>Release receipts for each ranking’s top three, excluding benchmark work.</p>
           <ul className="priorities-source-list">
-            {trial.receiptWindows.map(({ minutes, baseline, clef }, index) => (
-              <li key={minutes}>{index === 0 ? "First" : "Next"} {minutes} minutes · Baseline {baseline}/3 · Clef {clef.join("–")}/3</li>
+            {trial.receiptWindows.map(({ minutes, baseline, clef, verified, matchingIssues }, index) => (
+              <li key={minutes}>
+                <strong>{index === 0 ? "First" : "Next"} {minutes} minutes</strong>
+                <span>Deployments · Baseline {baseline}/3 · Clef {clef.join("–")}/3</span>
+                <small>Live verification · Baseline {verified.baseline}/3 · Clef {verified.clef.join("–")}/3</small>
+                {matchingIssues.length > 0 && (
+                  <details>
+                    <summary>{index === 0 ? "First" : "Second"} window receipts</summary>
+                    <ul className="priorities-source-list">
+                      {matchingIssues.map(({ id, inBaseline, clefRuns, receipts }) => {
+                        const source = trial.sources.find((issue) => issue.id === id);
+                        if (!source) return null;
+                        return (
+                          <li key={id}>
+                            <a href={source.url}>{id.replace("issue-", "#")} {source.title}</a>
+                            <small>{inBaseline ? "In the baseline top three" : "Outside the baseline top three"} · In {clefRuns} of 4 Clef shortlists</small>
+                            {receipts.map(({ title, url, stage }) => (
+                              <span key={url}>
+                                <a href={url}>{title}</a>{" · "}
+                                <small>{stage === "verified" ? "Live verification recorded" : "Deployed · live verification open"}</small>
+                              </span>
+                            ))}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                )}
+              </li>
             ))}
           </ul>
           <p>These are recorded deployments. Owner-rated accuracy and the effect of the rankings remain unknown.{" "}
