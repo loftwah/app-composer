@@ -36,7 +36,7 @@ export function preparePangramPilot(bytes, capCents) {
   return prepareCorpus(bytes, COHORTS.get('pilot').pin, capCents);
 }
 
-function prepareCorpus(bytes, reviewedHash, capCents, reserveCents) {
+export function prepareCorpus(bytes, reviewedHash, capCents, reserveCents) {
   if (sha256(bytes) !== reviewedHash) throw new Stop('Corpus differs from the reviewed cohort');
   const corpus = JSON.parse(bytes);
   const records = corpus.records.map(({ id, sha256: hash, text, words }) => {
@@ -131,7 +131,7 @@ async function poll(request, record, taskId, append, pause) {
   throw new Stop('Polling stopped at its attempt limit');
 }
 
-export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRefillOff, request, journal, pause = wait }) {
+export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRefillOff, prepaidOnly, request, journal, pause = wait }) {
   if (mode === 'plan') return plan;
   if (mode === 'resume') {
     const events = await journal.read();
@@ -147,7 +147,8 @@ export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRe
     }
     return { completed: Number(await poll(request, record, submitted.taskId, journal.append, pause)) };
   }
-  if (mode !== 'preflight' && (mode !== 'apply' || !autoRefillOff || plan.capCents === null)) {
+  const fundedMode = autoRefillOff || (prepaidOnly && plan.reserveCents > 0);
+  if (mode !== 'preflight' && (mode !== 'apply' || !fundedMode || plan.capCents === null)) {
     throw new Stop('Apply requires --cap-cents and --auto-refill-off');
   }
 
@@ -158,18 +159,18 @@ export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRe
     throw new Stop('Available Pangram credits do not cover the stated cap and reserve');
   }
   const catalog = await query(request, '/models');
-  if (!Array.isArray(catalog?.models) || !catalog.models.includes(MODEL)) {
+  if (!Array.isArray(catalog?.models) || !catalog.models.includes(plan.model)) {
     throw new Stop('The Pangram account does not list the required series');
   }
   if (mode === 'preflight') {
-    return { mode, sufficientCredits: true, modelSeriesAvailable: MODEL, requiredCents, submissions: 0 };
+    return { mode, sufficientCredits: true, modelSeriesAvailable: plan.model, requiredCents, submissions: 0 };
   }
-  await journal.begin({ event: 'plan', plan, autoRefillOff: true });
+  await journal.begin({ event: 'plan', plan, ...(autoRefillOff ? { autoRefillOff: true } : { prepaidOnly: true }) });
   let completed = 0;
   for (const record of records) {
     await journal.append({ event: 'submitting', id: record.id, sha256: record.hash });
     try {
-      const submitted = await query(request, '/task', { text: record.text, model: MODEL, public_dashboard_link: false });
+      const submitted = await query(request, '/task', { text: record.text, model: plan.model, public_dashboard_link: false });
       const taskId = submitted?.task_id;
       if (typeof taskId !== 'string' || !TASK_ID.test(taskId)) throw new Stop('Submission outcome unknown: missing or invalid task ID');
       await journal.append({ event: 'submitted', id: record.id, taskId });
@@ -191,7 +192,7 @@ export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRe
   return { completed };
 }
 
-async function privateJournal(root, corpusSha256) {
+export async function privateJournal(root, corpusSha256) {
   const directory = join(root, 'output', 'authorship-pangram');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const info = await lstat(directory);
@@ -240,7 +241,7 @@ async function privateJournal(root, corpusSha256) {
   };
 }
 
-function createRequester(key) {
+export function createRequester(key) {
   return async (endpoint, body) => {
     const headers = { 'x-api-key': key };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
