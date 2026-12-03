@@ -1,5 +1,5 @@
 ---
-import { ArrowDownToLine, ArrowRight } from '@lucide/astro';
+import { ArrowDownToLine, ArrowUpRight } from '@lucide/astro';
 import { boardDownload, boardExamples, boardMarkup, boardThemes } from '../lib/noticeboard.mjs';
 import boardStyles from '../styles/noticeboard-app.css?raw';
 import '../styles/noticeboard-app.css';
@@ -9,7 +9,7 @@ const draft = boardExamples.market;
 <section class="noticeboard-starter" aria-labelledby="noticeboard-title" id="try">
   <div class="starter-intro">
     <h2 id="noticeboard-title">Make a noticeboard.</h2>
-    <p>Edit a title, write a list, then download the whole thing as a page you can open offline.</p>
+    <p>Make a list for an event or a release. Send it as a link, or take the whole page with you.</p>
   </div>
   <div class="starter-workbench" data-board-starter>
     <form class="starter-controls" hidden>
@@ -40,20 +40,23 @@ const draft = boardExamples.market;
         </a>
         <button class="starter-reopen button secondary" type="button" data-board-reopen hidden>Reopen HTML</button>
         <input type="file" accept=".html,.htm,text/html" data-board-file hidden />
-        <a class="starter-next" href="/init/website#workers-builds">Cloudflare publishing guide <ArrowRight size={17} aria-hidden="true" /></a>
+        <a class="button secondary" data-board-view href="/noticeboard" hidden>Open share view <ArrowUpRight size={17} aria-hidden="true" /></a>
       </div>
       <p class="starter-status" data-board-status role="status">Open the downloaded file in your browser. Its checkboxes work offline.</p>
       <details class="starter-handoff">
-        <summary>Continue with your agent</summary>
-        <p>Put <code>noticeboard.html</code> in the project folder your agent can access. Ask it to preview that file, make your next change and keep the offline checkboxes working. If you want a public URL, choose your Cloudflare account and review the target before publishing.</p>
+        <summary>Publish on your own Cloudflare account</summary>
+        <p>Give this bundle to your agent. It contains the current HTML, a Workers Static Assets config and steps for publishing and updating the same address.</p>
+        <button class="button secondary" type="button" data-board-deployment hidden>Download deployment kit <ArrowDownToLine size={17} aria-hidden="true" /></button>
+        <noscript><p>Enable JavaScript to download the deployment kit.</p></noscript>
       </details>
     </div>
   </div>
 </section>
 
 <script>
-  import { boardDownload, boardExamples, boardMarkup, maxBoardFileBytes, readBoardFile } from '../lib/noticeboard.mjs';
+  import { boardDownload, boardExamples, boardFragment, boardMarkup, maxBoardFileBytes, readBoardFile, readBoardFragment } from '../lib/noticeboard.mjs';
   import boardStyles from '../styles/noticeboard-app.css?raw';
+  import { noticeboardDeployment } from '../lib/noticeboard-deployment.mjs';
 
   const root = document.querySelector<HTMLElement>('[data-board-starter]');
   const form = root?.querySelector<HTMLFormElement>('form');
@@ -62,23 +65,36 @@ const draft = boardExamples.market;
   const status = root?.querySelector<HTMLElement>('[data-board-status]');
   const reopen = root?.querySelector<HTMLButtonElement>('[data-board-reopen]');
   const picker = root?.querySelector<HTMLInputElement>('[data-board-file]');
+  const viewer = root?.querySelector<HTMLAnchorElement>('[data-board-view]');
+  const deployment = root?.querySelector<HTMLButtonElement>('[data-board-deployment]');
   const storageKey = 'maestro.noticeboard.v1';
   type BuiltinExample = keyof typeof boardExamples;
-  type Example = BuiltinExample | 'opened';
+  type SharedSlot = `shared-${number}`;
+  type Example = BuiltinExample | SharedSlot | 'opened' | 'unsaved';
+  const sharedSlots: SharedSlot[] = Array.from({ length: 8 }, (_, index) => `shared-${index}`);
   type Draft = (typeof boardExamples)[BuiltinExample];
   type Drafts = Partial<Record<Example, Draft>>;
   const draftFields = ['title', 'note', 'items', 'theme'] as const;
 
-  if (form && preview && download && status && reopen && picker) {
+  if (form && preview && download && status && reopen && picker && viewer && deployment) {
     const editor = form;
     const canvas = preview;
     const file = download;
     const message = status;
     const input = picker;
+    const shareLink = viewer;
     const example = editor.querySelector<HTMLSelectElement>('select[name="example"]')!;
     const openedOption = example.querySelector<HTMLOptionElement>('option[value="opened"]')!;
-    const ids = [...Object.keys(boardExamples), 'opened'] as Example[];
-    let drafts: Drafts = {};
+    const ids = [...Object.keys(boardExamples), 'opened', ...sharedSlots] as Example[];
+    const drafts: Drafts = {};
+    const sharedSources: Partial<Record<SharedSlot, string>> = {};
+
+    function addSharedOption(id: SharedSlot | 'unsaved', draft: Draft) {
+      const option = new Option(draft.title || 'Untitled noticeboard', id);
+      const group = example.querySelector('optgroup') ?? example.appendChild(document.createElement('optgroup'));
+      group.label = 'Shared copies';
+      group.append(option);
+    }
 
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
@@ -88,7 +104,15 @@ const draft = boardExamples.market;
           if (draft && draftFields.every((key) => typeof draft[key] === 'string')) drafts[id] = draft;
         }
         openedOption.hidden = !drafts.opened;
-        if (Object.hasOwn(boardExamples, saved.example) || (saved.example === 'opened' && drafts.opened)) {
+        for (const id of sharedSlots) {
+          const draft = drafts[id];
+          const source = saved.sharedSources?.[id];
+          if (draft && typeof source === 'string' && readBoardFragment(source)) {
+            sharedSources[id] = source;
+            addSharedOption(id, draft);
+          }
+        }
+        if (ids.includes(saved.example) && (Object.hasOwn(boardExamples, saved.example) || drafts[saved.example as Example])) {
           example.value = saved.example;
         }
       }
@@ -99,6 +123,7 @@ const draft = boardExamples.market;
     function paint(draft: Draft) {
       canvas.innerHTML = boardMarkup(draft);
       file.href = boardDownload(draft, boardStyles);
+      shareLink.href = '/noticeboard' + boardFragment(draft);
     }
 
     function tell(text: string) {
@@ -107,16 +132,24 @@ const draft = boardExamples.market;
 
     function save(success = 'Edits saved in this browser. Download a file to keep a copy.') {
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ example: example.value, drafts }));
-        tell(success);
+        const { unsaved, ...savedDrafts } = drafts;
+        const selected = example.value === 'unsaved' ? 'market' : example.value;
+        localStorage.setItem(storageKey, JSON.stringify({ example: selected, drafts: savedDrafts, sharedSources }));
+        tell(unsaved && selected !== example.value ? 'This copy stays open here. Download HTML to keep your edits.' : success);
+        return true;
       } catch {
         tell('This browser couldn’t save your edits. Download HTML to keep them.');
+        return false;
       }
     }
 
-    function loadExample() {
+    function activeDraft() {
       const id = example.value as Example;
-      const draft = drafts[id] ?? (id === 'opened' ? boardExamples.market : boardExamples[id]);
+      return drafts[id] ?? (Object.hasOwn(boardExamples, id) ? boardExamples[id as BuiltinExample] : boardExamples.market);
+    }
+
+    function loadExample() {
+      const draft = activeDraft();
       for (const field of draftFields) {
         const control = editor.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
         control.value = draft[field];
@@ -144,7 +177,20 @@ const draft = boardExamples.market;
         tell('The file couldn’t be read. Your current draft is still open.');
       }
     });
+    deployment.addEventListener('click', () => {
+      const bytes = noticeboardDeployment(activeDraft(), boardStyles);
+      const href = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/zip' }));
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = 'noticeboard-deployment.zip';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1_000);
+    });
     reopen.hidden = false;
+    shareLink.hidden = false;
+    deployment.hidden = false;
     editor.addEventListener('submit', (event) => event.preventDefault());
     editor.addEventListener('input', (event) => {
       if (event.target === example) {
@@ -162,8 +208,24 @@ const draft = boardExamples.market;
       }
       save();
     });
+    const shared = readBoardFragment(location.hash);
+    if (shared) {
+      const existing = sharedSlots.find((id) => sharedSources[id] === location.hash);
+      const available = sharedSlots.find((id) => !sharedSources[id]);
+      const id = existing ?? available ?? 'unsaved';
+      if (!existing) {
+        drafts[id] = shared;
+        if (id !== 'unsaved') sharedSources[id] = location.hash;
+        addSharedOption(id, shared);
+      }
+      example.value = id;
+      if (save('Shared copy opened. Edit it to make it yours.') && id !== 'unsaved') {
+        history.replaceState(history.state, '', location.pathname + location.search + '#try');
+      }
+    }
     loadExample();
     editor.hidden = false;
+    if (shared) root?.closest('section')?.scrollIntoView();
   }
 </script>
 
@@ -184,11 +246,11 @@ const draft = boardExamples.market;
   }
   .starter-controls textarea { resize: vertical; }
   .starter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 15px; }
-  .starter-actions :is(a, button:not([hidden])) { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; }
-  .starter-reopen[hidden] { display: none; }
+  .starter-actions :is(a, button):not([hidden]) { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; }
+  .starter-actions [hidden], .starter-handoff [hidden] { display: none; }
   .starter-handoff { margin-top: 8px; font-size: .88rem; }
   .starter-handoff summary { width: fit-content; min-height: 44px; cursor: pointer; padding-block: 10px; }
-  .starter-handoff p { margin: 0; color: var(--color-muted); }
+  .starter-handoff p { max-width: 58ch; margin: 0 0 9px; color: var(--color-muted); }
   .starter-status { color: var(--color-muted); font-size: .86rem; margin: 8px 0 0; }
   @media (max-width: 720px) {
     .starter-workbench { grid-template-columns: minmax(0, 1fr); gap: 20px; }

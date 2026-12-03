@@ -1,0 +1,98 @@
+---
+import { ArrowDownToLine, ArrowUpRight } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { boardDownload, boardExamples, boardMarkup } from '../lib/noticeboard.mjs';
+import boardStyles from '../styles/noticeboard-app.css?raw';
+import '../styles/noticeboard-app.css';
+
+const example = boardExamples.release;
+---
+<Base title="Open a shared noticeboard" description="Use the noticeboard someone sent you, save it offline or make an editable copy." noindex={true}>
+  <section class="board-reader" data-board-reader>
+    <div class="reader-sheet" data-board-sheet set:html={boardMarkup(example, true)}></div>
+    <aside class="reader-actions" aria-label="Take this noticeboard with you">
+      <h2>Make it yours</h2>
+      <p>Change the title, list or colour in your own copy.</p>
+      <a class="button" data-board-remix href="/jobs/first-app#try">Edit a copy <ArrowUpRight size={18} aria-hidden="true" /></a>
+      <a class="reader-save" data-board-save href={boardDownload(example, boardStyles)} download="noticeboard.html">
+        <ArrowDownToLine size={17} aria-hidden="true" /> Save HTML for offline use
+      </a>
+      <div class="reader-copy" data-board-copy hidden>
+        <button class="button secondary" type="button">Copy link</button>
+        <p>Anyone with the link can read this board.</p>
+        <input aria-label="Noticeboard share link" readonly hidden />
+        <p role="status" data-board-copy-status></p>
+      </div>
+      <p data-board-warning hidden role="status">This link couldn’t be opened. You can try the example here.</p>
+      <noscript><p>Enable JavaScript to open the shared board. The example still works.</p></noscript>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  import { boardDownload, boardExamples, boardMarkup, boardFragment, readBoardFragment } from '../lib/noticeboard.mjs';
+  import boardStyles from '../styles/noticeboard-app.css?raw';
+
+  const sheet = document.querySelector<HTMLElement>('[data-board-sheet]')!;
+  const remix = document.querySelector<HTMLAnchorElement>('[data-board-remix]')!;
+  const download = document.querySelector<HTMLAnchorElement>('[data-board-save]')!;
+  const warning = document.querySelector<HTMLElement>('[data-board-warning]')!;
+  const copy = document.querySelector<HTMLElement>('[data-board-copy]')!;
+  const copyField = copy.querySelector<HTMLInputElement>('input')!;
+  const copyStatus = copy.querySelector<HTMLElement>('[data-board-copy-status]')!;
+
+  function openBoard() {
+    const shared = readBoardFragment(location.hash);
+    const draft = shared ?? boardExamples.release;
+    sheet.innerHTML = boardMarkup(draft, true);
+    remix.href = '/jobs/first-app' + boardFragment(draft);
+    download.href = boardDownload(draft, boardStyles);
+    copyField.value = new URL('/noticeboard' + boardFragment(draft), location.origin).href;
+    copyField.hidden = true;
+    copyStatus.textContent = '';
+    warning.hidden = !location.hash || Boolean(shared);
+  }
+
+  copy.querySelector('button')!.addEventListener('click', async () => {
+    const url = copyField.value;
+    try {
+      await navigator.clipboard.writeText(url);
+      copyStatus.textContent = 'Link copied.';
+    } catch {
+      copyField.hidden = false;
+      copyField.select();
+      copyField.focus();
+      copyStatus.textContent = 'Select and copy this link.';
+    }
+  });
+  copy.hidden = false;
+  openBoard();
+  window.addEventListener('hashchange', openBoard);
+</script>
+
+<style>
+  .board-reader {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr);
+    align-items: start;
+    gap: clamp(22px, 5vw, 78px);
+    margin: clamp(18px, 5vw, 74px) auto;
+    max-width: 66rem;
+  }
+  .reader-sheet { min-width: 0; }
+  .reader-sheet :global(.noticeboard-app) { padding: clamp(23px, 5vw, 60px); }
+  .reader-actions { border-top: 1px solid var(--color-border); padding-top: 19px; }
+  .reader-actions h2 { margin: 0 0 8px; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.025em; }
+  .reader-actions p { max-width: 30ch; margin: 0 0 16px; color: var(--color-muted); }
+  .reader-actions :is(.button, .reader-save) { min-height: 44px; display: inline-flex; align-items: center; gap: 9px; }
+  .reader-save { width: fit-content; margin-top: 8px; font-size: .92rem; }
+  .reader-actions .button { display: flex; width: fit-content; }
+  .reader-actions [data-board-warning]:not([hidden]) { margin-top: 12px; }
+  .reader-copy { margin-top: 18px; }
+  .reader-copy p { margin-top: 8px; font-size: .86rem; }
+  .reader-copy p:empty { display: none; }
+  .reader-copy input { width: 100%; min-width: 0; }
+  @media (max-width: 680px) {
+    .board-reader { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
