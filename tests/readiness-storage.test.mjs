@@ -124,3 +124,34 @@ test('the CLI requires full target scope and keeps another target’s private re
   assert.equal(existsSync(join(storage,'readiness.lock')),false);
  }
 });
+
+
+test('an unacknowledged upload survives checks and refused operations for another target',t=>{
+ const {root,workspace,storage}=fixture();
+ t.after(()=>rmSync(root,{recursive:true}));
+ const receipt=join(storage,'readiness.json');
+ const selected={workspace,repo:'fixture/hello',source:'a'.repeat(40),account:'b'.repeat(32),
+   worker:'fixture-hello',target:{origin:'https://fixture.example.test',repo:'fixture/hello'}};
+ const bytes=JSON.stringify({...createReadinessSession(selected),unacknowledgedUpload:{
+   id:'deploy-owned-reference',evidence:{repository:selected.repo,commit:selected.source,
+     account:selected.account,worker:selected.worker,url:selected.target.origin},
+ }});
+ writeFileSync(receipt,bytes);
+ const launch=(args)=>spawnSync(process.execPath,[fileURLToPath(new URL('../lib/get-ready/cli.mjs',import.meta.url)),
+   '--workspace',workspace,...args],{encoding:'utf8',timeout:10000});
+ const scope=['--account','c'.repeat(32),'--reference-worker','another-hello',
+   '--reference-url','https://other.example.test','--reference-repo','fixture/other'];
+ const check=launch(['--report']);
+ assert.equal(check.status,1);
+ assert.doesNotMatch(check.stdout,/fixture-hello|fixture\.example|fixture\/hello/);
+ assert.equal(JSON.parse(check.stdout).checks.find(({id})=>id==='https').state,'action_required');
+ const cancelled=launch(['--cancel']);
+ assert.equal(cancelled.status,1);
+ assert.match(cancelled.stderr,/Select the original target before cancelling/);
+ const blocked=launch([...scope,'--deploy-owned-reference']);
+ assert.equal(blocked.status,1);
+ assert.match(blocked.stderr,/upload without a saved Worker version for another target/);
+ assert.doesNotMatch(blocked.stderr,/fixture-hello|fixture\.example|fixture\/hello/);
+ assert.equal(readFileSync(receipt,'utf8'),bytes);
+ assert.equal(existsSync(join(storage,'readiness.lock')),false);
+});
