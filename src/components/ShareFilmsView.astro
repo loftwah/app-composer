@@ -55,7 +55,7 @@ const films = [
     captions: tinnitusLabMedia.captions,
     transcript: tinnitusLabMedia.transcript,
     caseStudy: tinnitusLabFilm.href,
-    caseStudyLabel: 'Open the film page',
+    caseStudyLabel: 'Watch on Tinnitus Lab',
     width: 1920,
     height: 1080,
     portrait: false,
@@ -111,30 +111,24 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
 
 <section class="share-films" aria-labelledby="films-heading">
   <header class="films-heading">
-    <h1 id="films-heading">Films<span aria-hidden="true">.</span></h1>
-    <div class="films-intro">
-      <p>Watch short films from our projects.</p>
-      <ShareSections current="films" showLiked={signedIn} />
-    </div>
-  </header>
-
-  <section class="film-index" aria-labelledby="film-index-heading">
-    <div class="film-index-heading">
-      <h2 id="film-index-heading">Film index</h2>
+    <div class="films-title">
+      <h1 id="films-heading">Videos</h1>
       <div class="film-index-share">
         <button class="button secondary" type="button" data-copy-film-index={indexUrl} hidden>
           <Link2 size={16} aria-hidden="true" />
-          Copy index link
+          Copy link
         </button>
         <span role="status" data-film-index-status></span>
       </div>
     </div>
-
+    <ShareSections current="films" showLiked={signedIn} />
+  </header>
+  <section class="film-index" aria-label="Video index">
     <div class="film-index-programme">
       <article class="film-index-depot">
         <img src={depotArticle + '/cover-20261129.jpg'} alt="" width="1200" height="630" decoding="async" />
         <div class="film-index-depot-copy">
-          <h3>Depot</h3>
+          <h2>Depot</h2>
           <ol role="list">
             <li><a href={depotArticle + '#part-one'}><span><small>Part 1</small>Built for the Way We Build Now</span><span class="film-index-time">3:35</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
             <li><a href={depotArticle + '#part-two'}><span><small>Part 2</small>From Customer Behaviour to Deployed Code</span><span class="film-index-time">4:09</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
@@ -157,10 +151,10 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
     </div>
 
     <div class="film-index-next">
-      <h3>Coming up</h3>
+      <h2>Coming up</h2>
       <ul role="list">
-        <li>New Maestro founder film</li>
-        <li>Pangram film <a href="/share/authorship-research">Read the research <ArrowUpRight size={14} aria-hidden="true" /></a></li>
+        <li>New Maestro video</li>
+        <li>Pangram video <a href="/share/authorship-research">Read the research <ArrowUpRight size={14} aria-hidden="true" /></a></li>
       </ul>
     </div>
   </section>
@@ -179,7 +173,7 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
           <p>{film.detail}</p>
           {film.credit && <p class="film-credit">{film.credit}</p>}
           <nav class="film-actions" aria-label={`${film.title} files`}>
-            <a href={film.src} download>Download film</a>
+            <a href={film.src} download>Download video</a>
             {film.transcript && <a href={film.transcript}>Transcript</a>}
             {film.caseStudy && <a href={film.caseStudy}>{film.caseStudyLabel}</a>}
             {film.id === doomEdgeFilm.id && <a href={'/share/artwork/' + doomEdgeShare[0].id}>Share artwork</a>}
@@ -192,7 +186,7 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
 
   <ShareFilmFeedback />
 
-  <nav class="films-detail" aria-label="More about the films">
+  <nav class="films-detail" aria-label="More to watch">
     <a href="/share?tag=operation-world-domination">Operation World Domination <ArrowUpRight size={14} aria-hidden="true" /></a>
     <a href="/media-studio#watch">Watch the full Studio build <ArrowUpRight size={14} aria-hidden="true" /></a>
     {!signedIn && <a href="/_emdash/admin/login?redirect=/share%3Fview%3Dfilms">Sign in to give feedback <ArrowUpRight size={14} aria-hidden="true" /></a>}
@@ -207,7 +201,7 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
     copyIndex.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(copyIndex.dataset.copyFilmIndex ?? location.href);
-        indexStatus.textContent = 'Index link copied.';
+        indexStatus.textContent = 'Link copied.';
       } catch {
         indexStatus.textContent = 'Copy the link from your address bar.';
       }
@@ -219,11 +213,8 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
   .share-films { max-width: 104rem; margin-inline: auto; }
   .films-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; margin-block-end: clamp(1.2rem, 2.8vw, 2.75rem); }
   .films-heading h1 { margin: 0; font-size: clamp(3rem, 6vw, 5rem); line-height: .94; letter-spacing: -.04em; }
-  .films-heading h1 span { color: var(--color-accent); }
-  .films-intro p { margin: 0; max-width: 62ch; color: var(--color-muted); font-size: clamp(.875rem, 1.4vw, 1.1rem); line-height: 1.4; }
+  .films-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
   .film-index { margin-block-end: clamp(2rem, 5vw, 4.5rem); }
-  .film-index-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block-end: .75rem; }
-  .film-index-heading h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -.025em; }
   .film-index-share { position: relative; }
   .film-index-share button:not([hidden]) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
   .film-index-share [role='status']:not(:empty) { position: absolute; z-index: 1; inset-block-start: calc(100% + .2rem); inset-inline-end: 0; width: max-content; max-width: 15rem; padding: .35rem .65rem; border: 1px solid var(--color-border); background: var(--color-surface); font-size: .8rem; }
@@ -231,18 +222,18 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
   .film-index-depot { overflow: hidden; border-radius: .75rem; background: var(--color-surface); }
   .film-index-depot > img { display: block; width: 100%; height: auto; }
   .film-index-depot-copy { padding: .75rem 1rem .35rem; }
-  .film-index-depot h3 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  .film-index-depot h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
   .film-index-depot small { display: block; color: var(--color-muted); font-size: .78rem; font-weight: 500; }
   .film-index :is(ol, ul) { list-style: none; padding: 0; margin: 0; }
   .film-index-programme li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .65rem; min-height: 44px; padding-block: .45rem; border-top: 1px solid var(--color-border); color: inherit; font-weight: 650; text-decoration: none; }
-  .film-index-programme li a:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .film-index-programme li a:hover { color: var(--color-accent); }
   .film-index-programme li a svg { color: var(--color-accent); }
   .film-index-time { color: var(--color-muted); font-size: .82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
   .film-index-releases li a { grid-template-columns: clamp(3.75rem, 8vw, 7.5rem) minmax(0, 1fr) auto auto; padding-block: .75rem; }
   .film-index-releases li:last-child { border-bottom: 1px solid var(--color-border); }
   .film-index-releases img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .35rem; }
   .film-index-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem; margin-block-start: 1.15rem; padding-block: .35rem; border-bottom: 1px solid var(--color-border); font-size: .9rem; }
-  .film-index-next h3 { margin: 0; font-size: inherit; }
+  .film-index-next h2 { margin: 0; font-size: inherit; }
   .film-index-next ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.5rem; color: var(--color-muted); }
   .film-index-next a { display: inline-flex; align-items: center; gap: .2rem; min-height: 44px; margin-inline-start: .25rem; }
   .film-list {
@@ -293,7 +284,6 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
     .film-feature h2 { max-width: none; }
   }
   @media (max-width: 420px) {
-    .film-index-heading { align-items: start; flex-direction: column; }
-    .film-index-share [role='status'] { inset-inline: 0 auto; }
+    .film-index-share [role='status'] { max-width: min(15rem, calc(100vw - 2rem)); }
   }
 </style>

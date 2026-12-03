@@ -1,14 +1,14 @@
 ---
 layout: "../../layouts/Article.astro"
 title: "Depot and the feedback loop for coding agents"
-description: "Two films and a practical guide to using Depot CI before a pull request, then taking a change from customer evidence to a measured rollout."
+description: "Two videos and a guide to running Depot CI before a pull request and using customer feedback to guide a rollout."
 cover: "/articles/depot-agent-feedback-loop/cover-20261129.jpg"
 coverAlt: "Depot wordmark on purple artwork reading AI writes fast. Can CI keep up?"
-coverCaption: "Cover artwork from the accompanying film."
+coverCaption: "Cover artwork for the Depot videos."
 published: "2026-11-29"
 readerStart:
   overview:
-    summary: "The sooner a project checks a change, the sooner someone can fix it. The first film follows that loop from the developer’s desk."
+    summary: "The sooner a project checks a change, the sooner someone can fix it. The first video follows that loop from the developer’s desk."
     label: "Watch Part One"
     href: "#part-one"
   developer:
@@ -25,16 +25,16 @@ readerStart:
 
 *By Dean Lofts*
 
-[Part one · Run CI before the commit](#part-one) · [Part two · From customer behaviour to deployed code](#part-two) · [Films and downloads](#series-resources)
+[Part one · Run CI before the commit](#part-one) · [Part two · From customer behaviour to deployed code](#part-two) · [Videos and downloads](#series-resources)
 
 <h2 id="part-one">Part one · Built for the way we build now</h2>
 
 An agent finishes a patch while the previous change is still waiting for CI. Another one fixes a bug. A third is reviewing code. You now have three changes in flight, and the answer you need is a fairly ordinary one. **Which of them actually works?**
 
-In the film I use 30 seconds to write a feature and 20 minutes to check it as an illustration. The useful question is what happens when producing a candidate change gets cheaper than evaluating it. Depot started by making container builds faster. Its most interesting move since then is giving the person or agent holding a working tree direct access to the next useful test result.
+In Part 1, I use 30 seconds to write a feature and 20 minutes to check it as an illustration. The useful question is what happens when producing a candidate change gets cheaper than evaluating it. Depot started by making container builds faster. Its most interesting move since then is giving the person or agent holding a working tree direct access to the next useful test result.
 
 <figure>
-  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/articles/depot-agent-feedback-loop/film-poster-20261129.jpg" aria-label="Depot, built for the way we build now. A 3-minute 35-second captioned film by Dean Lofts.">
+  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/articles/depot-agent-feedback-loop/film-poster-20261129.jpg" aria-label="Depot, built for the way we build now. A 3-minute 35-second captioned video by Dean Lofts.">
     <source src="/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4" type="video/mp4">
   </video>
   <figcaption>Depot — Built for the way we build now. 3 min 35 sec. <a href="/articles/depot-agent-feedback-loop/depot-transcript.txt">Read the transcript</a> · <a href="/articles/depot-agent-feedback-loop/depot-english.vtt">English captions (VTT)</a> · <a href="/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4" download>Download the video</a>.</figcaption>
@@ -85,7 +85,7 @@ Depot’s PostHog case study reports a Docker build falling from **193 minutes t
 
 <figure>
   <img src="/articles/depot-agent-feedback-loop/posthog-build-comparison.jpg" width="1200" height="675" alt="Depot’s reported PostHog Docker build result went from 193 minutes to 3 minutes and 26 seconds, labelled 55 times faster." loading="lazy" decoding="async">
-  <figcaption>A comparison from the film, using the figures Depot pairs with 55× in the case study’s results section.</figcaption>
+  <figcaption>A comparison from Part 1, using the figures Depot pairs with 55× in the case study’s results section.</figcaption>
 </figure>
 
 I’d measure time until the first useful result for one representative workflow. Record queue time, image or dependency setup, and execution time for the same commit and hardware class. Keep cold and warm results separate, then track review time, deployment failures and rework after the change. A quicker check matters when it helps people decide earlier with the same confidence. [Depot observability docs](https://depot.dev/docs/observability) · [DORA’s delivery metrics](https://dora.dev/guides/dora-metrics/)
@@ -104,13 +104,13 @@ Start with one repo and one check people already wait for. See how quickly someo
 
 <h2 id="part-two">Part two · From customer behaviour to deployed code</h2>
 
-In the second film I follow a change from a customer’s first tap to a measured rollout. Imagine someone opens [App Composer Share](/share) on a phone, taps something they want to try, gets asked to sign in, and never gets back to it. That’s the scenario for the film. The Share footage is real. The drop-off and proposed fix are illustrative.
+In Part 2, I follow a change from a customer’s first tap to a measured rollout. Imagine someone opens [App Composer Share](/share) on a phone, taps something they want to try, gets asked to sign in, and never gets back to it. That’s the scenario for the film. The Share footage is real. The drop-off and proposed fix are illustrative.
 
 <figure>
-  <video controls playsinline preload="none" width="1920" height="1080" poster="/articles/depot-agent-feedback-loop/part-two/thumbnail-primary.jpg" aria-label="Depot Part Two. From customer behaviour to deployed code. A 4-minute 9-second film by Dean Lofts.">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/articles/depot-agent-feedback-loop/part-two/thumbnail-primary.jpg" aria-label="Depot Part Two. From customer behaviour to deployed code. A 4-minute 9-second video by Dean Lofts.">
     <source src="/media-studio/watch/depot-part-two-20261129.mp4" type="video/mp4">
     <track kind="captions" src="/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.vtt" srclang="en" label="English" default>
-    <a href="/media-studio/watch/depot-part-two-20261129.mp4">Open the film</a>
+    <a href="/media-studio/watch/depot-part-two-20261129.mp4">Watch the video</a>
   </video>
   <figcaption>Depot Part Two · 4 min 9 sec. <a href="/articles/depot-agent-feedback-loop/part-two/transcript.txt">Read the transcript</a> · <a href="/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.vtt" download>Download English captions</a>.</figcaption>
 </figure>
@@ -128,7 +128,7 @@ In [T3 Code](https://github.com/pingdotgg/t3code), I’d give one agent the repr
 
 <figure>
   <a href="/articles/depot-agent-feedback-loop/part-two/t3-code.webp"><img src="/articles/depot-agent-feedback-loop/part-two/t3-code.webp" width="1200" height="820" loading="lazy" decoding="async" alt="T3 Code’s official desktop application beside its companion phone interface."></a>
-  <figcaption>T3 Code’s official product image. The three work assignments in the film illustrate how I would use the tool. <a href="https://github.com/pingdotgg/t3code">T3 Code source and product reference</a>.</figcaption>
+  <figcaption>T3 Code’s official product image. The three work assignments in the video illustrate how I would use the tool. <a href="https://github.com/pingdotgg/t3code">T3 Code source and product reference</a>.</figcaption>
 </figure>
 
 ### Run the same job on the change in front of you
@@ -141,14 +141,14 @@ Depot sends the patch to Depot Cache and applies it after checkout in the select
 
 <figure>
   <a href="/articles/depot-agent-feedback-loop/part-two/depot-working-tree.webp"><img src="/articles/depot-agent-feedback-loop/part-two/depot-working-tree.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Working-tree changes become a patch in Depot Cache. The selected remote CI job checks out the repository and then applies the patch."></a>
-  <figcaption>The working-tree path from the second film. A pre-push result informs the review. The final merge still follows the repository’s normal required checks.</figcaption>
+  <figcaption>The working-tree path from Part 2. A pre-push result informs the review. The final merge still follows the repository’s normal required checks.</figcaption>
 </figure>
 
 The same pattern works when the agent is remote. [Managed Agents](https://depot.dev/docs/managed-agents/overview) connects supported providers to Depot Sandboxes. The [Sandbox SDK](https://depot.dev/docs/api/sandbox-sdk-reference) provides a route for custom clients. Give each agent an isolated workspace and explicit repository and tool access. Keep the release credential with the release process.
 
 ### Review, deploy and measure the same customer journey
 
-For an approved App Composer change, I’d keep three pieces of evidence together: the reviewed revision, the Cloudflare deployment identity, and the result of a signed-out check on the live URL. The film shows [published Cloudflare rehearsal notes](/articles/cloudflare-app-rehearsal) and [App Composer release evidence](/release) as examples of how to record it. [Cloudflare’s Wrangler deployment commands](https://developers.cloudflare.com/workers/wrangler/commands/workers/#deployments)
+For an approved App Composer change, I’d keep three pieces of evidence together: the reviewed revision, the Cloudflare deployment identity, and the result of a signed-out check on the live URL. The video shows [published Cloudflare rehearsal notes](/articles/cloudflare-app-rehearsal) and [App Composer release evidence](/release) as examples of how to record it. [Cloudflare’s Wrangler deployment commands](https://developers.cloudflare.com/workers/wrangler/commands/workers/#deployments)
 
 Put the revised behaviour behind a [PostHog feature flag](https://posthog.com/docs/feature-flags/creating-feature-flags) and start with a limited cohort. Compare completion and error rates for the same signed-out mobile journey. Keep a baseline, track which sessions saw the flag, and decide in advance when to widen exposure or switch it off. A flag only controls code that evaluates it. Where the old behaviour remains available, turning the flag off gives the team a way to return to it between deploys.
 
@@ -166,9 +166,9 @@ This is where App Composer could help. I’d want a project to show that handoff
 
 Depot reports **55× faster Docker builds** for PostHog. Part Two’s narration follows the timing example in the case study’s introduction. The results section gives a different pair, **193 minutes and 3 minutes 26 seconds**, which Part One’s graphic uses. The Part Two graphic shows the reported 55× figure alone. The case study measures PostHog’s Docker builds, a different question from how quickly an agent can validate a particular change. [Depot’s published case study](https://depot.dev/customers/posthog)
 
-<h2 id="series-resources">Films and downloads</h2>
+<h2 id="series-resources">Videos and downloads</h2>
 
-- **Part one** · [Captioned film](/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4) · [Transcript](/articles/depot-agent-feedback-loop/depot-transcript.txt) · [Hello Depot fixture](/articles/depot-agent-feedback-loop/hello-depot.zip)
+- **Part one** · [Video with captions](/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4) · [Transcript](/articles/depot-agent-feedback-loop/depot-transcript.txt) · [Hello Depot fixture](/articles/depot-agent-feedback-loop/hello-depot.zip)
 - **Part two** · [Clean master](/media-studio/watch/depot-part-two-20261129.mp4) · [Burned-in captions](/media-studio/watch/depot-part-two-captioned-20261129.mp4) · [45-second vertical cut](/media-studio/watch/depot-part-two-vertical-20261129.mp4) · [SRT](/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.srt) · [VTT](/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.vtt)
 - **Thumbnail set** · [Primary](/articles/depot-agent-feedback-loop/part-two/thumbnail-primary.jpg) · [Before the commit](/articles/depot-agent-feedback-loop/part-two/thumbnail-alt-ci.jpg) · [Can your agent prove it works?](/articles/depot-agent-feedback-loop/part-two/thumbnail-alt-agents.jpg) · [Close the loop](/articles/depot-agent-feedback-loop/part-two/thumbnail-alt-loop.jpg)
 
