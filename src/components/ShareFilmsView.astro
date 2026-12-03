@@ -107,18 +107,20 @@ const selectedFilms = [
   { id: doomEdgeFilm.id, title: doomEdgeFilm.title, poster: doomEdge.cover, time: '0:59' },
 ];
 const depotArticle = '/articles/depot-agent-feedback-loop';
+const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
 ---
 
 <section class="share-films" aria-labelledby="films-heading">
   <header class="films-heading">
     <div class="films-title">
       <h1 id="films-heading">Videos</h1>
-      <div class="film-index-share">
-        <button class="button secondary" type="button" data-copy-film-index={indexUrl} hidden>
+      <div class="film-index-share" data-film-share>
+        <button class="button secondary" type="button" data-copy-film-link={indexUrl} hidden>
           <Link2 size={16} aria-hidden="true" />
           Copy link
         </button>
-        <span role="status" data-film-index-status></span>
+        <span role="status" data-film-link-status></span>
+        <input aria-label="Video library link" data-film-link-fallback readonly hidden />
       </div>
     </div>
     <ShareSections current="films" showLiked={signedIn} />
@@ -174,6 +176,13 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
           {film.credit && <p class="film-credit">{film.credit}</p>}
           <nav class="film-actions" aria-label={`${film.title} files`}>
             <a href={film.src} download>Download video</a>
+            <div class="film-index-share" data-film-share>
+              <button class="button secondary" type="button" data-copy-film-link={videoUrl(film.id)} hidden>
+                <Link2 size={15} aria-hidden="true" /> Copy video link
+              </button>
+              <span role="status" data-film-link-status></span>
+              <input aria-label={`${film.title} link`} data-film-link-fallback readonly hidden />
+            </div>
             {film.transcript && <a href={film.transcript}>Transcript</a>}
             {film.caseStudy && <a href={film.caseStudy}>{film.caseStudyLabel}</a>}
             {film.id === doomEdgeFilm.id && <a href={'/share/artwork/' + doomEdgeShare[0].id}>Share artwork</a>}
@@ -194,16 +203,24 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
 </section>
 
 <script>
-  const copyIndex = document.querySelector<HTMLButtonElement>('[data-copy-film-index]');
-  const indexStatus = document.querySelector('[data-film-index-status]');
-  if (copyIndex && indexStatus && navigator.clipboard) {
-    copyIndex.hidden = false;
-    copyIndex.addEventListener('click', async () => {
+  for (const group of document.querySelectorAll('[data-film-share]')) {
+    const copy = group.querySelector<HTMLButtonElement>('[data-copy-film-link]');
+    const status = group.querySelector('[data-film-link-status]');
+    const fallback = group.querySelector<HTMLInputElement>('[data-film-link-fallback]');
+    if (!copy || !status || !fallback) continue;
+    const url = copy.dataset.copyFilmLink!;
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(copyIndex.dataset.copyFilmIndex ?? location.href);
-        indexStatus.textContent = 'Link copied.';
+        await navigator.clipboard.writeText(url);
+        fallback.hidden = true;
+        status.textContent = 'Link copied.';
       } catch {
-        indexStatus.textContent = 'Copy the link from your address bar.';
+        fallback.value = url;
+        fallback.hidden = false;
+        fallback.focus();
+        fallback.select();
+        status.textContent = 'Copy the selected link.';
       }
     });
   }
@@ -216,6 +233,7 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
   .films-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
   .film-index { margin-block-end: clamp(2rem, 5vw, 4.5rem); }
   .film-index-share { position: relative; }
+  .film-index-share input:not([hidden]) { display: block; width: min(100%, 18rem); }
   .film-index-share button:not([hidden]) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
   .film-index-share [role='status']:not(:empty) { position: absolute; z-index: 1; inset-block-start: calc(100% + .2rem); inset-inline-end: 0; width: max-content; max-width: 15rem; padding: .35rem .65rem; border: 1px solid var(--color-border); background: var(--color-surface); font-size: .8rem; }
   .film-index-programme { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.75rem); }

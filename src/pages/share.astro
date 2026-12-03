@@ -41,7 +41,7 @@ if (!filmsView) {
 }
 const canBrowse = !filters.liked || Boolean(user);
 const shareData = filmsView || !canBrowse ? null : await Promise.all([
-  composerShareCollection(filters.tag) ?? listShareArtwork(),
+  (filters.related ? null : composerShareCollection(filters.tag)) ?? listShareArtwork(),
   readArtworkCuration(db).catch(() => []),
   user ? readArtworkLikes(user.id, db).catch(() => null) : undefined,
 ]);

@@ -12,6 +12,10 @@ type PackageData = Omit<ArtworkPackageInput, "bytes"> & { download: string };
 export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
   mountArtworkImageActions(piece, signal);
   mountShareQuickLike(piece, signal);
+  if (location.hash === "#artwork-feedback") {
+    const feedback = piece.querySelector<HTMLDetailsElement>("details[data-artwork-review]");
+    if (feedback) feedback.open = true;
+  }
   const copyStatus = piece.querySelector<HTMLElement>("[data-gallery-copy-status]");
   const linkFallback = piece.querySelector<HTMLInputElement>(
     "[data-gallery-copy-fallback]",
@@ -19,6 +23,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
   const postField = piece.querySelector<HTMLTextAreaElement>(
     "[data-gallery-post-field]",
   );
+  const postStatus = piece.querySelector<HTMLElement>("[data-gallery-post-status]");
   const altField = piece.querySelector<HTMLInputElement>(
     "[data-gallery-alt-field]",
   );
@@ -38,6 +43,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     if (postField) postField.hidden = true;
     if (altField) altField.hidden = true;
     if (copyStatus) copyStatus.textContent = "";
+    if (postStatus) postStatus.textContent = "";
     if (altStatus) altStatus.textContent = "";
     if (blueskyStatus) blueskyStatus.textContent = "";
     try {
@@ -73,6 +79,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
         postField,
         "Post brief copied.",
         "Copy the selected post brief.",
+        postStatus,
       ));
   }
 

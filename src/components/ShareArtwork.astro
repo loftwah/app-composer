@@ -19,12 +19,13 @@ const revisions = signedIn && catalogue ? new Map(await Promise.all(catalogue.it
   [item.assetId, await artworkRevision(item)] as const,
 ))) : new Map<string, string>();
 const shareCalendarHref = shareCalendarEntry(signedIn);
-const { query, project, sort, category, orientation, tag, after, legacy, liked } = filters;
+const { query, project, sort, category, orientation, tag, after, legacy, liked, related } = filters;
 const href = (updates: Partial<ArtworkFilters> = {}) => galleryHref(filters, { after: '', ...updates });
 const browse = new URL(href({ after }), 'https://composer.loftwah.com').search;
 const signIn = '/_emdash/admin/login?' + new URLSearchParams({ redirect: href({ after }) });
 const shuffle = href({ sort: 'random', seed: crypto.randomUUID().slice(0, 8) });
 const facets = [
+  { key: 'related', label: related && (catalogue?.relatedTitle ? `Similar to ${catalogue.relatedTitle}` : 'Similar artwork') },
   { key: 'query', label: query },
   { key: 'project', label: project && artworkLabel(project) },
   { key: 'category', label: artworkCategories[category] },
@@ -74,7 +75,7 @@ const options = {
         <div>
           <label for="gallery-sort">Sort</label>
           <select id="gallery-sort" name="sort">
-            {Object.entries(artworkSorts).map(([value, label]) => <option value={value} selected={value === sort}>{label}</option>)}
+            {Object.entries(artworkSorts).filter(([value]) => related || value !== 'similar').map(([value, label]) => <option value={value} selected={value === sort}>{label}</option>)}
           </select>
         </div>
         <div>
@@ -102,6 +103,7 @@ const options = {
     </details>
     <button class="secondary gallery-apply" type="submit">Apply <span class="gallery-visually-hidden">search, project and sort</span></button>
     {liked && <input type="hidden" name="view" value="liked" />}
+    {related && <input type="hidden" name="related" value={related} />}
     {filters.seed && <input type="hidden" name="seed" value={filters.seed} />}
   </form>}
 
@@ -114,13 +116,13 @@ const options = {
   )}
   <div class="gallery-readout">
     <div class="gallery-results">
-      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === defaultArtworkSort && ' · Latest first'}</p>}
+      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === 'similar' && ' · Most similar'}{sort === defaultArtworkSort && ' · Latest first'}</p>}
       {facets.map(({ key, label }) => (
         <a class="gallery-active-filter" href={href({ [key]: '' })} aria-label={`Remove filter: ${label}`}>
           {label} <X size={13} aria-hidden="true" />
         </a>
       ))}
-      {facets.length > 1 && <a href={href({ query: '', project: '', category: '', orientation: 'any', tag: '' })}>Clear filters</a>}
+      {facets.length > 1 && <a href={href({ related: '', query: '', project: '', category: '', orientation: 'any', tag: '' })}>Clear filters</a>}
     </div>
     <details class="gallery-more">
       <summary>More from Share</summary>
@@ -174,7 +176,7 @@ const options = {
     </div>
   ) : (
     <div class="gallery-empty">
-      <h2>{facets.length ? 'No artwork matches these filters' : liked ? 'No liked artwork yet' : 'No artwork available'}</h2>
+      <h2>{related && !catalogue.relatedTitle ? 'This artwork is unavailable' : facets.length ? 'No artwork matches these filters' : liked ? 'No liked artwork yet' : 'No artwork available'}</h2>
       {liked && !facets.length && <p>Give a piece a thumbs-up using Feedback, then find it here.</p>}
       <a href={liked && facets.length ? "/share?view=liked" : "/share"}>{liked && facets.length ? 'Clear filters' : 'Browse all artwork'}</a>
     </div>
