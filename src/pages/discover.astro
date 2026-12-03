@@ -25,7 +25,7 @@ import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/r
       <a class="discovery-return" href={spinDiscovery.href}>Make a decision with Spin <ArrowRight size={17} aria-hidden="true" /></a>
     </section>
     <section id="roles" class="discovery-group" aria-labelledby="roles-heading">
-      <div class="group-heading"><h2 id="roles-heading">Guides by role</h2></div>
+      <div class="group-heading"><h2 id="roles-heading">Guides by role</h2><p>Explore paths for {discoveryRoles.length} roles.</p></div>
       <nav class="choice-list" aria-label="Choose a role">
         {discoveryRoles.map((role) => <a href={'/for/' + role.id}><span class="choice-copy"><strong>{role.label}</strong><small>{role.headline}</small></span><ArrowRight size={17} aria-hidden="true" /></a>)}
       </nav>

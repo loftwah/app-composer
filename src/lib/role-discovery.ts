@@ -384,7 +384,7 @@ export const discoveryJobs: DiscoveryJob[] = [
   },
 ];
 
-export const discoveryHubDescription = 'Find a Maestro guide for your job. Try an existing guestbook, edit a PDF in your browser or publish a small app with your agent.';
+export const discoveryHubDescription = `Choose by role (${discoveryRoles.map((role) => role.label).join(', ')}) or by job (${discoveryJobs.map((job) => job.label).join(', ')}). Open a working example, then start with the existing tool.`;
 
 export function discoveryRole(id: unknown): DiscoveryRole | undefined {
   return typeof id === 'string' ? discoveryRoles.find((role) => role.id === id) : undefined;
