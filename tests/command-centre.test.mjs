@@ -1547,6 +1547,26 @@ test("the live receipt finds a newer verification on a later comment page in bot
   const limited = await readCommandCentre({ repository, now: checkedNow, fetch: fixture.fetch });
   assert.equal(limited.repo.liveIdentity.receipt.stage, "deployed");
   assert.match(limited.repo.liveIdentity.receipt.url, /issuecomment-435$/);
+
+  // Both views already have matching public evidence from release history.
+  for (const [exactResult, commentId] of [
+    [json(null, { status: 503 }), 617],
+    [json([first]), 617],
+    [json([receipt(700, "PRODUCTION_VERIFIED")]), 700],
+  ]) {
+    clearCommandCentreCache();
+    responses[path] = (url, init) => {
+      assert.equal(init.headers.Authorization, undefined);
+      return url.searchParams.get("per_page") === "20"
+        ? json([verified, receipt(800, "PRODUCTION_VERIFIED", headSha("b"))])
+        : exactResult.clone();
+    };
+    const expected = { ...known, url: `https://github.com/${repository}/issues/11#issuecomment-${commentId}` };
+    const report = await readCommandCentre({ repository, token: "fixture-dashboard-token", now: checkedNow, fetch: fixture.fetch });
+    assert.deepEqual(report.repo.liveIdentity.receipt, expected);
+    const [scopedFallback] = await readProjectEvidence(fixture.fetch);
+    assert.deepEqual(scopedFallback.liveIdentity.receipt, expected);
+  }
   clearCommandCentreCache();
 });
 
