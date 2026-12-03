@@ -392,6 +392,23 @@ Both Cloudflare Access and EmDash must accept the external client. Use a
 supported client credential for the MCP route and retain administrator browser
 credentials in their existing sign-in path.
 
+## Return project evidence to Inbox
+
+An administrator can enable Agent access for `composer-project-evidence`
+in EmDash and issue a named, expiring API token scoped only to
+`mcp:tools:composer-project-evidence`. Use an expiry within 30 days and the
+existing Cloudflare Access connection. The grant covers the issuing
+administrator’s requests for App Composer and Composer Media Studio. Select
+one registered project for each call. Existing feedback observer grants have
+their original access.
+
+Use the plugin’s `read` tool with `project` to list recent requests. Pass
+`threadId` to read the request and its exact source. To return a result,
+call `propose` with the project, thread, pinned `source`, latest thread
+`revision`, a `requestId` UUID, the result in `note` and one or more HTTPS
+`evidence` links. Reuse the request UUID on retry. The named agent’s result
+appears in Inbox for owner review. The owner can resolve or reopen the request.
+
 ## Research findings in the owner Inbox
 
 Keep the full evidence and follow-up in the owning GitHub issue and its
