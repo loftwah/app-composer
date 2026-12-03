@@ -1167,8 +1167,9 @@ async function readProjectLiveEvidence(
   readPublicReceipt: (path: string) => Promise<GetResult>,
   now: number,
   receiptHistoryRead?: ReturnType<typeof readReceiptHistory>,
+  readObserved = readLiveIdentity(fetcher, entry, now),
 ): Promise<CommandCentreRepo["liveIdentity"]> {
-  const [observed, branch] = await Promise.all([readLiveIdentity(fetcher, entry, now), readBranch]);
+  const [observed, branch] = await Promise.all([readObserved, readBranch]);
   if (observed.state !== "ok" || !branch) return observed;
   const liveIdentity = {
     ...observed,
@@ -1548,7 +1549,9 @@ export async function readCommandCentre(
   });
 }
 
-async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof fetch, now: number) {
+async function readPublicProjectEvidence(
+  entry: RepositoryEntry, fetcher: typeof fetch, now: number, observed?: CommandCentreRepo["liveIdentity"],
+) {
   const { repository, label } = entry;
   const fetchedAt = new Date(now).toISOString();
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
@@ -1559,7 +1562,7 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
     if (!metadataRead.ok && metadataRead.temporary) {
       // The registered public deployment is independent of GitHub's current
       // availability. Keep its observed identity without opening repo reads.
-      const liveIdentity = await readLiveIdentity(fetcher, entry, now);
+      const liveIdentity = observed ?? await readLiveIdentity(fetcher, entry, now);
       const githubUnavailableReason = metadataRead.reason;
       const receiptHistory = repository === composerProjectRepository ? unknown(githubUnavailableReason) : null;
       return { repository, label, fetchedAt, liveIdentity, receiptHistory, githubUnavailableReason };
@@ -1573,7 +1576,10 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
     const readBranch = readDefaultCommit(read, name).then(({ commit, pullHint }) => ({
       name, revision: commit.state === "ok" ? commit.latest?.sha ?? null : null, pullHint,
     }));
-    const liveIdentity = await readProjectLiveEvidence(fetcher, entry, readBranch, read, read, now, receiptHistoryRead);
+    const liveIdentity = await readProjectLiveEvidence(
+      fetcher, entry, readBranch, read, read, now, receiptHistoryRead,
+      observed ? Promise.resolve(observed) : undefined,
+    );
     return { repository, label, fetchedAt, liveIdentity, receiptHistory: (await receiptHistoryRead) ?? null };
   } catch {
     return unavailable("The public project evidence could not be confirmed.");
@@ -1584,6 +1590,7 @@ type ProjectEvidence = Awaited<ReturnType<typeof readPublicProjectEvidence>>;
 type EvidenceRead<T> = { until: number; result: Promise<T> };
 type ProjectEvidenceCache = {
   projects: Map<string, EvidenceRead<ProjectEvidence>>;
+  recentBuilds: Map<string, EvidenceRead<ProjectEvidence> & { base: EvidenceRead<ProjectEvidence> }>;
   portfolio?: EvidenceRead<ProjectEvidence[]>;
 };
 let projectEvidenceCaches = new WeakMap<typeof fetch, ProjectEvidenceCache>();
@@ -1591,19 +1598,22 @@ let projectEvidenceCaches = new WeakMap<typeof fetch, ProjectEvidenceCache>();
 function getProjectEvidenceCache(fetcher: typeof fetch) {
   let cache = projectEvidenceCaches.get(fetcher);
   if (!cache) {
-    cache = { projects: new Map() };
+    cache = { projects: new Map(), recentBuilds: new Map() };
     projectEvidenceCaches.set(fetcher, cache);
   }
   return cache;
 }
 
-function readSelectedProject(entry: RepositoryEntry, fetcher: typeof fetch, now: number) {
-  const { projects } = getProjectEvidenceCache(fetcher);
-  const cached = projects.get(entry.repository);
-  if (cached && now < cached.until) return cached;
-  const result = readPublicProjectEvidence(entry, fetcher, now);
+function readSelectedProject(
+  entry: RepositoryEntry, fetcher: typeof fetch, now: number, observed?: CommandCentreRepo["liveIdentity"],
+) {
+  const cache = getProjectEvidenceCache(fetcher);
+  const cached = cache.projects.get(entry.repository);
+  if (!observed && cached && now < cached.until) return cached;
+  const result = readPublicProjectEvidence(entry, fetcher, now, observed);
   const reading = { until: now + commandCentrePublicCacheSeconds * 1000, result };
-  projects.set(entry.repository, reading);
+  cache.projects.set(entry.repository, reading);
+  if (observed) cache.portfolio = undefined;
   void result.then(({ liveIdentity, receiptHistory }) => {
     if (liveIdentity.state !== "ok" || liveIdentity.matchesDefaultBranch === null ||
         receiptHistory?.state === "unknown" || receiptHistory?.reason) {
@@ -1613,13 +1623,40 @@ function readSelectedProject(entry: RepositoryEntry, fetcher: typeof fetch, now:
   return reading;
 }
 
+function readCurrentProject(entry: RepositoryEntry, fetcher: typeof fetch, now: number) {
+  const cache = getProjectEvidenceCache(fetcher);
+  const base = readSelectedProject(entry, fetcher, now);
+  const recent = cache.recentBuilds.get(entry.repository);
+  if (recent?.base === base && now < recent.until) return recent;
+
+  const until = Math.min(base.until, now + commandCentreCacheSeconds * 1000);
+  const result = base.result.then(async (project) => {
+    const prior = project.liveIdentity;
+    if (prior.state !== "ok" || now - Date.parse(prior.fetchedAt) < commandCentreCacheSeconds * 1000) return project;
+    const current = await readLiveIdentity(fetcher, entry, now);
+    if (current.state !== "ok") return { ...project, liveIdentity: current };
+    if (current.revision !== prior.revision || current.app !== prior.app) {
+      // The provider route is public, but refreshed repository evidence still
+      // passes GitHub's public visibility check before any follow-up request.
+      if (cache.projects.get(entry.repository) !== base) return readSelectedProject(entry, fetcher, now).result;
+      return readSelectedProject(entry, fetcher, now, current).result;
+    }
+    const { fetchedAt, builtAt } = current;
+    return { ...project, liveIdentity: { ...prior, fetchedAt, builtAt } };
+  });
+  const reading = { base, until, result };
+  cache.recentBuilds.set(entry.repository, reading);
+  void result.then(() => { reading.until = Math.min(reading.until, base.until); });
+  return reading;
+}
+
 export function readProjectEvidence(fetcher: typeof fetch = fetch) {
   const now = Date.now();
   const cache = getProjectEvidenceCache(fetcher);
   if (cache.portfolio && now < cache.portfolio.until) return cache.portfolio.result;
   const projects = commandCentreRepositories
     .filter(({ repository }) => projectUnderstandingAvailable(repository))
-    .map((entry) => readSelectedProject(entry, fetcher, now));
+    .map((entry) => readCurrentProject(entry, fetcher, now));
   const result = Promise.all(projects.map(({ result }) => result));
   const reading = { until: Math.min(...projects.map(({ until }) => until)), result };
   cache.portfolio = reading;
@@ -1685,7 +1722,7 @@ export async function manageCommandCentre(
   const canFileProjectFeedback = ctx.user.role === 50 && !ctx.request.headers.has("Authorization");
   try {
     if (input.view === "understanding") {
-      const { repository, fetchedAt, liveIdentity, receiptHistory } = await readSelectedProject(entry, fetcher, Date.now()).result;
+      const { repository, fetchedAt, liveIdentity, receiptHistory } = await readCurrentProject(entry, fetcher, Date.now()).result;
       return commandCentreUnderstandingReport.parse({
         ok: true, schema: commandCentreSchema, mode: "understanding", source,
         selected: repository, fetchedAt, canFileProjectFeedback,

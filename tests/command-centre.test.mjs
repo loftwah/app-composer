@@ -582,8 +582,8 @@ test("concurrent cold loads share one GitHub read without sharing credentials", 
   }
   const reports = await pending;
   assert.deepEqual(starts.toSorted(), ["Bearer fictional-new-token", "Bearer fictional-old-token", null].toSorted());
-  assert.equal(reports.every((report) => report.repo.complete && !report.cached), true);
-  assert.deepEqual(reports[0], reports[2]);
+  assert.equal(reports.every((report) => report.repo.complete), true);
+  assert.deepEqual(reports[0].repo, reports[2].repo);
   assert.equal(fixture.calls.length, 51, "one 17-request read for each of the three scopes");
 
   const after = await read("fictional-old-token", { now: checkedNow + 5000 });
@@ -2399,6 +2399,74 @@ test("direct Project Understanding reads only the selected public project and ke
   const portfolio = await readProjectEvidence(fixture.fetch);
   assert.equal(portfolio[0].liveIdentity.revision,narrow.repo.liveIdentity.revision);
   assert.ok(!fixture.calls.slice(narrowCalls + 18).some(path=>path.startsWith("/repos/"+repository)));
+});
+
+test("public build freshness is independent of cached GitHub evidence", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  let now = checkedNow;
+  t.mock.method(Date,"now",()=>now);
+  const responses = baseResponses();
+  let version = "a";
+  let offline = false;
+  let privateRepo = false;
+  const metadata = responses[`/repos/${repository}`];
+  responses[`/repos/${repository}`] = async () =>
+    json({ ...await metadata().json(), private:privateRepo });
+  responses["/build.json"] = () => offline
+    ? json(null,{status:503})
+    : json({ app:"app-composer", commit:headSha(version), sourceCommittedAt:"2026-11-16T01:15:00Z" });
+  responses[`/repos/${repository}/commits`] = () => json([{
+    sha:headSha(version),html_url:`https://github.com/${repository}/commit/${headSha(version)}`,
+    commit:{committer:{date:"2026-11-16T01:15:00Z"}},
+  }]);
+  responses[`/repos/${repository}/commits/${headSha("b")}/pulls`] = () => json([]);
+  const fixture=fixtureFetch(responses);
+  const url=origin+"/_emdash/api/plugins/composer-stacks/commandCentreRead";
+  const read=()=>manageCommandCentre({
+    request:new Request(url),user:{id:"fixture-owner",role:50},input:{repo:repository,view:"understanding"},
+  },{},fixture.fetch);
+  const first=await read();
+  const firstCount=fixture.calls.length;
+  assert.equal(firstCount,6);
+  now+=54_000;
+  assert.deepEqual(await read(),first);
+  assert.equal(fixture.calls.length,firstCount);
+
+  now+=1_000;
+  const [same,alsoSame]=await Promise.all([read(),read()]);
+  assert.deepEqual(same,alsoSame);
+  assert.deepEqual(fixture.calls.slice(firstCount),["/build.json"]);
+  assert.equal(same.fetchedAt,first.fetchedAt);
+  assert.equal(same.repo.liveIdentity.fetchedAt,new Date(now).toISOString());
+  assert.equal(same.repo.liveIdentity.mergedPullRequest.number,1653);
+
+  version="b";
+  now+=55_000;
+  const limit=fixture.calls.length;
+  const changed=await read();
+  assert.equal(changed.repo.liveIdentity.revision,headSha("b"));
+  assert.equal(changed.repo.liveIdentity.matchesDefaultBranch,true);
+  assert.equal(changed.repo.liveIdentity.mergedPullRequest,null);
+  assert.equal(changed.fetchedAt,new Date(now).toISOString());
+  assert.equal(fixture.calls.slice(limit).filter(path=>path==="/build.json").length,1);
+  const [scoped]=await readProjectEvidence(fixture.fetch);
+  assert.equal(scoped.liveIdentity.revision,headSha("b"));
+
+  now+=55_000;
+  offline=true;
+  const unavailable=await read();
+  assert.equal(unavailable.repo.liveIdentity.state,"unknown");
+  assert.match(unavailable.repo.liveIdentity.reason,/HTTP 503/);
+  now+=55_000;
+  offline=false;
+  privateRepo=true;
+  version="c";
+  const before=fixture.calls.length;
+  const hidden=await read();
+  assert.equal(hidden.repo.liveIdentity.state,"unknown");
+  assert.match(hidden.repo.liveIdentity.reason,/no longer confirms/);
+  assert.deepEqual(fixture.calls.slice(before),["/build.json",`/repos/${repository}`]);
 });
 
 test("page registration uses the creator permission and the page map", () => {

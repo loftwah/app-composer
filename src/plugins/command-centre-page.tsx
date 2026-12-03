@@ -1966,8 +1966,10 @@ export function CommandCentreBoard({
       </details> : (
         <details className="cc-limits">
           <summary>Source details</summary>
-          <p className="cc-meta">Fetched {stamp(report.fetchedAt)}</p>
-          <p>This view reads public project and production evidence.</p>
+          <p className="cc-meta">GitHub evidence read {stamp(report.fetchedAt)}.</p>
+          {repo.liveIdentity.state === "ok" && (
+            <p className="cc-meta">Public build checked {stamp(repo.liveIdentity.fetchedAt)}.</p>
+          )}
         </details>
       )}
     </>
