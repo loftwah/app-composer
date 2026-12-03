@@ -36,7 +36,7 @@ The independent open detector is Tamarillo's pinned English ModernBERT ONNX chec
 
 ## Reproduce this edition
 
-The [PLOS source recipe](audit-1-plos.md) describes the official JATS records, extraction windows and attribution. The [Gutenberg extractor](audit-1-gutenberg.mjs) records whole-sentence source offsets and compares both text and metadata bytes. The scored corpus includes source metadata, exact model digests, prompts, generated-text hashes and splice lineage. Two local AI reviewers received a separate blinded A/B packet after corpus freeze. They did not see detector outcomes or model identity. Human editorial assessment remains open.
+The [PLOS source recipe](audit-1-plos.md) describes the official JATS records, extraction windows and attribution. Research excerpts are contiguous in the normalised JATS prose, where bibliography cross-reference text is removed and surrounding punctuation can remain. The [Gutenberg extractor](audit-1-gutenberg.mjs) records whole-sentence source offsets and compares both text and metadata bytes. The scored corpus includes source metadata, exact model digests, prompts, generated-text hashes and splice lineage. Two local AI reviewers received a separate blinded A/B packet after corpus freeze. They did not see detector outcomes or model identity. Human editorial assessment remains open.
 
 ```sh
 node benchmarks/authorship/pangram.mjs --cohort audit-1 --cap-cents 1100
