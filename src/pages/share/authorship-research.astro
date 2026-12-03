@@ -1,0 +1,33 @@
+---
+import Base from "../../layouts/Base.astro";
+import receipt from "../../../benchmarks/authorship/results.json";
+
+const legacy = receipt.results.find(({ detector }) => detector === "gpt2")!;
+const fakespot = receipt.results.find(({ detector }) => detector === "fakespot")!;
+const title = "Are AI Detectors and Humanisers Unethical?";
+---
+
+<Base title={title} description="App Composer’s first field report from its independent AI authorship study.">
+  <article class="dispatch">
+    <nav aria-label="Research navigation"><a href="/share">Share</a><a href="/benchmarks/authorship">Open the study</a></nav>
+    <h1>{title}</h1>
+    <p>Dean Lofts challenged a detector company about the cost of false alarms. Pangram co-founder Max Spero asked whether the same objection would rule out other tests that sometimes get things wrong. Dean said his experience might be out of date and welcomed being proved wrong. <a href="https://x.com/loftwah/status/2128311205542654108">Read Dean’s follow-up</a>.</p>
+
+    <h2>What happened in the first test</h2>
+    <p>We collected four published historical extracts, asked a local model to draft four new pieces from related briefs, and had it copyedit each new piece once. Then we passed every text to two local classifiers. App Composer used AI to make the drafts, edits and research software.</p>
+    <p>On these four historical texts, the Fakespot checkpoint gave {fakespot.counts.human.ai} an AI label and the historical GPT-2 detector gave {legacy.counts.human.ai} an AI label. Fakespot flagged {fakespot.counts.draft.ai} of the four new AI drafts. The GPT-2 detector flagged {legacy.counts.draft.ai}. Copyediting left every assigned label unchanged across both checkpoints.</p>
+    <p>Pangram did not take part in this run. The corpus is small and potentially familiar to the detectors. A contemporary, independent holdout is needed to estimate error rates, test fairness and compare commercial products.</p>
+
+    <h2>What would change our minds</h2>
+    <p>A detector could help a reviewer decide where to look if its referrals improve decisions and people can challenge mistakes. Before using one for grades, contracts or moderation, we want to know who gets flagged, what corroborating evidence is available and how often review catches errors. We also want to test whether disclosed AI editing improves readability while preserving the writer’s meaning, and what changes when disclosure is expected but withheld.</p>
+    <p><a href="/benchmarks/authorship#replay">See the sources, revisions and labels</a> · <a href="/benchmarks/authorship#scale">Try the screening scenario</a> · <a href="/benchmarks/authorship/evidence-1.json">Get the complete evidence</a></p>
+  </article>
+</Base>
+
+<style>
+  .dispatch { max-width: 71ch; margin: 1rem auto 4rem; }
+  .dispatch h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.65rem); line-height: 1.02; }
+  .dispatch h2 { font-size: clamp(1.6rem, 3.8vw, 2.4rem); margin-block: 2.45rem .7rem; max-width: none; }
+  .dispatch nav { margin-bottom: 1.15rem; }
+  .dispatch a { text-decoration: underline; text-underline-offset: .16em; }
+</style>
