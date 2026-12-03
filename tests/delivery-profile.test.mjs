@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateSpec,handoff,explorerSpec,deliveryProfiles,deliveryRunners,deliveryCommands,independentDeliveryCommands} from '../src/lib/spec.mjs';
+import {validateSpec,handoff,explorerSpec,deliveryProfiles,deliveryRunners,deliveryWorkflow,deliveryCommands,independentDeliveryCommands} from '../src/lib/spec.mjs';
 import {selectedSources} from '../src/lib/app-settings.mjs';
 import {buildRecipe,humanOnlyActions} from '../src/lib/build-recipe.mjs';
 
@@ -20,7 +20,7 @@ test('delivery defaults to the local profile and older specifications still vali
  const legacy=validateSpec(base());
  assert.deepEqual(validateSpec(JSON.parse(JSON.stringify(legacy))),legacy);
  assert.deepEqual(explorerSpec({goal:'composition',target:'preview',appearance:'daylight'}).delivery,{profile:'local',runner:''});
- assert.equal(deliveryProfiles.join(','),'local,existing-runner');
+ assert.equal(deliveryProfiles.join(','),'local,github-actions,depot,off,existing-runner');
  assert.doesNotThrow(()=>validateSpec({...base(),delivery:{profile:'local'}}));
  assert.throws(()=>validateSpec({...base(),delivery:{profile:'existing-runner'}}),/existing runner/);
  for(const runner of deliveryRunners)assert.deepEqual(validateSpec({...base(),delivery:{profile:'existing-runner',runner}}).delivery,{profile:'existing-runner',runner});
@@ -28,7 +28,9 @@ test('delivery defaults to the local profile and older specifications still vali
 
 test('unsupported delivery profiles, runners and fields are rejected',()=>{
  for(const delivery of [
-  {profile:'github-actions'},
+  {profile:'depot',runner:'jenkins'},
+  {profile:'off',runner:'other'},
+  {profile:'unknown-host'},
   {profile:''},
   {profile:'local',runner:'jenkins'},
   {profile:'existing-runner',runner:'github-actions'},
@@ -39,6 +41,29 @@ test('unsupported delivery profiles, runners and fields are rejected',()=>{
  ]){
   assert.throws(()=>validateSpec({...base(),delivery}),/delivery|runner|profile/i,JSON.stringify(delivery));
  }
+});
+
+test('hosted checks are selectable, portable and separate from the release',()=>{
+ for(const [profile,path,runner] of [
+  ['github-actions','.github/workflows/maestro-checks.yml','ubuntu-24.04'],
+  ['depot','.depot/workflows/maestro-checks.yml','depot-ubuntu-24.04'],
+ ]){
+  const spec=validateSpec({...base(),delivery:{profile}});
+  assert.deepEqual(validateSpec(JSON.parse(JSON.stringify(spec))).delivery,{profile,runner:''});
+  const workflow=deliveryWorkflow(profile);
+  assert.equal(workflow.path,path);
+  assert.match(workflow.yaml,new RegExp('runs-on: '+runner));
+  assert.match(workflow.yaml,/^  workflow_dispatch:$/m);
+  assert.match(workflow.yaml,/contents: read/);
+  assert.match(workflow.yaml,/pnpm check/);
+  assert.doesNotMatch(workflow.yaml,/push:|pull_request:|pnpm deploy|secrets\./);
+  assert.ok(handoff(spec).includes(path));
+ }
+ const off=validateSpec({...base(),delivery:{profile:'off'}});
+ assert.equal(deliveryWorkflow('off'),undefined);
+ assert.equal(deliveryWorkflow('local'),undefined);
+ assert.match(handoff(off),/record them as skipped/);
+ assert.match(handoff(off),/guarded release still runs its required checks/);
 });
 
 test('the agent handoff carries the runnable commands, the runner choice and the preview caveat',()=>{
