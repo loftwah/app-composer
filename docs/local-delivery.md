@@ -6,36 +6,37 @@ This page describes the local-first release path for App Composer. It is one exe
 focused checks → optional preview candidate and review → authorised release → independently verified result
 ```
 
-Composer does not use GitHub Actions. A human operator or a local agent can run the same commands. A team may call the outer shell example from its existing runner, but Composer does not install, configure or require one.
+Maestro’s production release uses the guarded repository command. You can run
+optional project checks separately on the machine or hosted provider you choose.
 
 ## Prerequisites
 
-- Node 22 and the declared pnpm version.
-- Pinned dependencies: `pnpm install --frozen-lockfile`.
-- Git with `origin` configured. Candidate and release steps require the exact commit to be present at `origin/<branch>`; release requires clean pushed `main`.
-- An authorised Cloudflare session only when the release step actually runs. Local checks and candidate builds do not upload anything.
+- Use the repository’s pinned Node and pnpm versions and install
+  dependencies with `pnpm install --frozen-lockfile`.
+- Git has the intended `origin`. Candidate and release require the exact commit
+  on the remote branch. Release requires clean, pushed `main`.
+- Use an authorised Cloudflare session for the release. Checks and candidate
+  builds do not deploy.
 
-## Choosing a delivery profile in Init
+## Choose where checks run
 
-Init carries one user-facing delivery choice with the rest of the portable
-specification:
+Init saves the choice with your app specification and carries it into the
+handoff. The saved choice grants no access and starts no job.
 
-- **On this machine or with my agent (default).** The owner or their agent runs
-  the local commands below. No hosted CI, no GitHub Actions, no account.
-- **My existing CI runner.** The same repository commands are invoked from an
-  existing Jenkins, GitLab CI, Buildkite or other agent through
-  `examples/local-delivery-runner.sh`. The selection records intent and the
-  prompt names the runner; it does not prove that a runner is configured,
-  reachable or successful. One real recorded run is still required.
+| Mode | What it does |
+| --- | --- |
+| Local (default) | You or your agent run the project’s checks in its checkout. Older specifications with no choice still use Local. |
+| GitHub Actions | Download the manual workflow to `.github/workflows/maestro-checks.yml` in your project. GitHub schedules it. Use an authorised repository with Actions enabled. |
+| Depot CI | Download the manual workflow to `.depot/workflows/maestro-checks.yml` in your project. Use the connected Depot organisation for the repository. The [Depot field guide](https://github.com/loftwah/depot-educator-lab/pull/45) covers setup and trial evidence. |
+| Off | Skip optional iteration checks. Report them as skipped. The guarded release retains its mandatory checks. |
+| Existing runner | Call your own repository check from the configured host. Existing profiles such as Jenkins keep their saved runner. |
 
-Both profiles export the same five runnable commands, and the copy-to-agent
-handoff repeats them with the preview caveats: a Version URL is not a sandbox, a
-deployed preview needs its own preview D1/R2/KV bindings, production service
-bindings, routes and cron triggers must be absent, and Queue producers/consumers
-and Workflows are refused because their preview behaviour is not qualified.
-
-The profile is configuration data. It grants no credential, starts no job and
-does not change which commands the release guard actually runs.
+The hosted examples run `pnpm check` with read-only source permissions. They
+require `.node-version`, a pinned pnpm version in `package.json`, a lockfile
+and a repository-owned `check` script. Each has only a manual trigger and no
+production credentials. Install only the file you intend to run. Existing
+branch protection and provider permissions still apply. Compare runs on the
+same source and keep the real provider result before calling a check passed.
 
 ## Commands
 

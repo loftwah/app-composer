@@ -28,7 +28,7 @@ export interface Spec {
   privacy: string;
   cards: { title: string; url: string }[];
   deployment: { mode: string; hostname: string; approval: string };
-  delivery: { profile: "local" | "existing-runner"; runner: string };
+  delivery: { profile: DeliveryProfile; runner: string };
   updates: string;
   decisions: Record<string, string>;
 }
@@ -80,7 +80,10 @@ export const maintenanceScopes: ("assess" | "prepare")[];
 export function validateMaintenance(
   value: unknown,
 ): Spec["maintenance"];
-export const deliveryProfiles: ("local" | "existing-runner")[];
+export type DeliveryProfile = "local" | "github-actions" | "depot" | "off" | "existing-runner";
+export const deliveryModes: Record<DeliveryProfile, { label: string; help: string }>;
+export const deliveryProfiles: DeliveryProfile[];
+export function deliveryWorkflow(profile: string): { path: string; yaml: string } | undefined;
 export const deliveryRunners: ("jenkins" | "gitlab" | "buildkite" | "other")[];
 export const deliveryCommands: string[];
 export function validateDelivery(value: unknown): Spec["delivery"];
