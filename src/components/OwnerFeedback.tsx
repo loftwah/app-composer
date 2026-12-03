@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
   agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, inboxReviewHref, isAgentOutcomeKind, ownerActions,
-  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory,
+  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory, type ProjectEvidenceRequest,
   type InboxReviewComparison, type InboxReviewList, type InboxReviewRecord, type InboxReviewSchedule, type InboxReviewThreads, type SavedInboxReview,
 } from "../lib/owner-feedback-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
@@ -79,6 +79,44 @@ export function DecisionAgentOutcomes({ id, revision }: { id: string; revision: 
   </section>;
 }
 
+const requestState = { open: "Open", review: "Ready for your review", resolved: "Resolved" } as const;
+
+export function ProjectEvidenceRequests({ project, refresh }: {
+  project: Extract<FeedbackTarget, { type: "project" }>["id"];
+  refresh: number;
+}) {
+  const [result, setResult] = useState<{ items: ProjectEvidenceRequest[]; hasMore: boolean }>();
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(false);
+    void call<{ items: ProjectEvidenceRequest[]; hasMore: boolean }>(
+      undefined, new URLSearchParams({ kind: "project-requests", project }), controller.signal,
+    ).then((next) => {
+      if (!controller.signal.aborted) setResult(next);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError(true);
+    });
+    return () => controller.abort();
+  }, [project, refresh]);
+
+  return <div>
+    <h4>Recent evidence requests</h4>
+    {error ? <p role="status">Requests could not be loaded. <a href={feedbackInbox + "#owner-feedback"}>Open Inbox</a></p>
+      : !result ? <p role="status">Loading evidence requests…</p>
+      : !result.items.length ? <p>No evidence requests for this project.</p>
+      : <>
+        <ul className="owner-feedback-list owner-feedback-project-requests">
+          {result.items.map(({ id, summary, source, state, updatedAt }) => <li key={id}>
+            <a href={feedbackInbox + "?feedback=" + encodeURIComponent(id)}>{summary.trim() || "Open evidence request"}</a>
+            <small>{requestState[state]} · <code>{source.slice(0, 12)}</code> · <time dateTime={updatedAt}>{updatedAt.slice(0, 10)}</time></small>
+          </li>)}
+        </ul>
+        {result.hasMore && <a href={feedbackInbox + "#owner-feedback"}>More requests in Inbox</a>}
+      </>}
+  </div>;
+}
+
 function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" | "schedule" = "thread") {
   const retry = useRef<{ signature: string; id: string }>(null);
   const working = useRef(false);
@@ -106,12 +144,13 @@ function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" | "sche
   return { write, busy, error };
 }
 
-export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false }: {
+export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false, onSaved }: {
   target: FeedbackTarget;
   label: string;
   player?: string;
   openAt?: string;
   autoOpen?: boolean;
+  onSaved?: () => void;
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -172,6 +211,7 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
     setIncident(false);
     setAnnotation("");
     setSaved(thread.id);
+    onSaved?.();
     setThreads((previous) => [thread, ...previous.filter(({ id }) => id !== thread.id)]);
   }
 

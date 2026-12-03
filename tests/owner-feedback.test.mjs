@@ -141,6 +141,23 @@ test("project evidence requests save the observed project and revision to the pr
   assert.equal((await post({ ...payload, requestId: crypto.randomUUID() })).status, 409);
   assert.equal(fetcher.mock.callCount(), 2);
 
+  const projectUrl = new URL(endpoint);
+  projectUrl.search = new URLSearchParams({ kind: "project-requests", project: project.id }).toString();
+  const projectList = (url = projectUrl, id = "admin", role = 50, headers = {}) =>
+    GET({ request: new Request(url, { headers }), url, locals: { user: { id, role } } });
+  const selected = (await (await projectList()).json()).items;
+  assert.deepEqual(selected.map(({ id, source: savedSource, summary, state }) => ({ id, savedSource, summary, state })),
+    [{ id: thread.id, savedSource: source, summary: payload.note, state: "open" }]);
+  assert.equal((await projectList()).headers.get("Cache-Control"), "private, no-store");
+  assert.deepEqual((await (await projectList(projectUrl, "other-admin")).json()).items, []);
+  assert.equal((await projectList(projectUrl, "admin", 40)).status, 403);
+  assert.equal((await projectList(projectUrl, "admin", 50, { Authorization: "Bearer fixture-token" })).status, 403);
+  assert.equal((await projectList(new URL(projectUrl + "&project=loftwah%2Fapp-composer"))).status, 400);
+  const composerUrl = new URL(projectUrl);
+  composerUrl.searchParams.set("project", "loftwah/app-composer");
+  assert.deepEqual((await (await projectList(composerUrl)).json()).items, []);
+  assert.equal(fetcher.mock.callCount(), 2, "history is independent of live provider reads");
+
   const weeklyUrl = new URL(endpoint);
   weeklyUrl.searchParams.set("kind", "weekly-threads");
   const weekly = async (id = "admin") => {
@@ -164,12 +181,15 @@ test("project evidence requests save the observed project and revision to the pr
   assert.equal((await post(attempt)).status, 200);
   assert.deepEqual((await weekly()).projectRequests.items, []);
   assert.equal((await weekly()).review.items[0].id, thread.id);
+  assert.equal((await (await projectList()).json()).items[0].state, "review");
   const resolve = { action: "resolve-evidence", requestId: crypto.randomUUID(), threadId: thread.id,
     revision: 2, note: "The scope explains which checks remain open." };
   assert.equal((await (await post(resolve)).json()).thread.state, "closed");
   assert.deepEqual((await weekly()).review.items, []);
   assert.deepEqual((await weekly()).projectRequests.items, []);
   assert.equal((await (await post(resolve)).json()).thread.events.length, 3);
+  assert.equal((await (await projectList()).json()).items[0].state, "resolved");
+  assert.doesNotMatch(JSON.stringify(await (await projectList()).json()), /The scope explains which checks remain open/);
   assert.equal((await post({ ...resolve, requestId: crypto.randomUUID(), revision: 3 })).status, 409);
   const datedReview = async (savedAt) => {
     const review = await saveInboxReview(db, "admin", crypto.randomUUID(), "e".repeat(40));
@@ -193,6 +213,7 @@ test("project evidence requests save the observed project and revision to the pr
   const reopen = { ...resolve, action: "reopen-evidence", requestId: crypto.randomUUID(), revision: 3 };
   assert.equal((await (await post(reopen)).json()).thread.state, "open");
   assert.equal((await weekly()).projectRequests.items[0].revision, 4);
+  assert.equal((await (await projectList()).json()).items[0].state, "open");
   assert.equal((await readSavedInboxReview(db, "admin", savedReview.id)).snapshot.projectRequests.items[0].revision, 1);
   const reopenedAt = "2026-10-04T12:00:00.000Z";
   sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE revision=4 AND thread_id=?").run(reopenedAt, thread.id);
