@@ -1,3 +1,4 @@
+import { creatorHubEventSpec, eventHubStart } from './creator-hub-event.mjs';
 import { INIT_DRAFT_KEY as key } from './init-resume.mjs';
 import { HANDOFF_KEY } from './workbench';
 import {renderAppPreview} from './app-preview';
@@ -55,12 +56,13 @@ function beginHandoff(text: string) {
  return () => attemptId === exportAttempt && startedAt === revision && prompt.textContent === text;
 }
 function dismissImport(){pendingImport=null;importReview.hidden=true;}
-function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string) {
+function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string, loadLabel = 'Replace current draft') {
  pendingImport = candidate;
  const names = candidate.apps.map((id: string) => id === 'media-studio' ? 'Media Studio' : appSettings[id]?.name ?? 'Hello World reference');
  const count = candidate.cards.length;
  document.querySelector('#import-summary')!.textContent =
   `${candidate.config.title} · ${names.join(' + ')} · ${count} curated ${count === 1 ? 'link' : 'links'}${candidate.projectDirection ? ' · includes creative direction' : ''}${candidate.projectDirection?.evidence ? ' · includes a reference report' : ''}${candidate.maintenance ? ` · maintenance: ${candidate.maintenance.task}` : ''}`;
+ document.querySelector('#replace-import')!.textContent = loadLabel;
  importReview.hidden = false;
  message.textContent = status;
  importReview.focus();
@@ -377,6 +379,8 @@ if (start === 'creator-hub') {
   deployment: {mode: 'preview'},
  });
  reviewCandidate(candidate, 'Creator Hub sample ready to review.');
+} else if (start === eventHubStart) {
+ reviewCandidate(creatorHubEventSpec(), 'Load the event setup and add your own event details and links.', 'Load event setup');
 } else if (start === 'workbench') {
  try{
   const raw=sessionStorage.getItem(HANDOFF_KEY);
