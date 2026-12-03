@@ -64,7 +64,7 @@ export function WorkspaceAutomation() {
   const latest = snapshot?.runs.find((run) => !run.synthetic);
   return (
     <div className="project-map-automation">
-      <p>These rules act on events in your default workspace. Choose Workflows to switch workspaces, recover missed events, or inspect run history.</p>
+      <p>These rules act on events in your default workspace. Open Workflows to recover missed events or see the run history.</p>
       {snapshot && (
         <>
           <p><strong>{snapshot.workspace.name}</strong> · {snapshot.target.environment} · {snapshot.workspace.role}</p>
@@ -98,6 +98,7 @@ export function WorkspaceAutomation() {
       <div className="project-map-actions">
         {error && <button type="button" onClick={() => { setError(""); setRefresh((current) => current + 1); }}>Refresh saved state</button>}
         <a href={href}>Open Workflows</a>
+        <a href="/_emdash/admin/plugins/composer-stacks/workspaces">Choose a workspace</a>
       </div>
     </div>
   );

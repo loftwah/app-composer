@@ -27,6 +27,6 @@ Native workflow calls use the signed-in Composer admin origin and `X-EmDash-Requ
 }
 ```
 
-A stale revision requires reading saved state again. Use the resulting snapshot to confirm the new revision and state. The Map's automation controls explicitly target your default workspace. Use Workflows to select another workspace, scan missed events, or open the full run history.
+A stale revision requires reading saved state again. Use the resulting snapshot to confirm the new revision and state. The Map's automation controls explicitly target your default workspace. Select another workspace from Workspace access. Use Workflows to scan missed events or inspect the full run history.
 
 These rules prepare private drafts or attention items after supported native events. They stop capturing new events when paused. The recipe's scope, event conditions and recovery are described in [Native workflows](workflows.md). The public replay only reads published evidence. The agent handoff is a brief for an existing agent. It has no hosted agent run or stop control.
