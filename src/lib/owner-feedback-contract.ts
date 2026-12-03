@@ -51,6 +51,7 @@ export const feedbackTarget = z.discriminatedUnion("type", [
   }),
 ]);
 export type FeedbackTarget = z.infer<typeof feedbackTarget>;
+export type ProjectFeedbackTarget = Extract<FeedbackTarget, { type: "project" }>;
 
 export function feedbackKey(target: FeedbackTarget) {
   return target.type + ":" + (target.type === "page" ? target.path : target.id);

@@ -1,11 +1,19 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
-  agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, inboxReviewHref, isAgentOutcomeKind, ownerActions,
-  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory, type ProjectEvidenceRequest, type ProjectProductionComparison,
+  agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, feedbackTarget, inboxReviewHref, isAgentOutcomeKind, ownerActions,
+  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory, type ProjectEvidenceRequest, type ProjectFeedbackTarget, type ProjectProductionComparison,
   type InboxReviewComparison, type InboxReviewList, type InboxReviewRecord, type InboxReviewSchedule, type InboxReviewThreads, type SavedInboxReview,
 } from "../lib/owner-feedback-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import "./owner-feedback.css";
+
+class ProjectFeedbackConflict extends Error {
+  readonly currentTarget: ProjectFeedbackTarget;
+  constructor(message: string, currentTarget: ProjectFeedbackTarget) {
+    super(message);
+    this.currentTarget = currentTarget;
+  }
+}
 
 async function call<T>(payload?: object, query = new URLSearchParams(), signal?: AbortSignal) {
   const result = await fetch(feedbackEndpoint + (query.size ? "?" + query : ""), {
@@ -15,7 +23,12 @@ async function call<T>(payload?: object, query = new URLSearchParams(), signal?:
     cache: "no-store",
     signal,
   });
-  const data = await result.json().catch(() => ({})) as T & { error?: string };
+  const data = await result.json().catch(() => ({})) as T & { error?: string; currentProjectTarget?: unknown };
+  if (result.status === 409) {
+    const current = feedbackTarget.safeParse(data.currentProjectTarget);
+    if (current.success && current.data.type === "project")
+      throw new ProjectFeedbackConflict(data.error ?? "Production moved to another revision.", current.data);
+  }
   if (!result.ok || data.error)
     throw new Error(data.error ?? "Sign in to Composer and try again.");
   return data;
@@ -121,7 +134,7 @@ function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" | "sche
   const retry = useRef<{ signature: string; id: string }>(null);
   const working = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<Error>();
   async function write(payload: object) {
     if (working.current) return;
     const signature = JSON.stringify(payload);
@@ -129,19 +142,23 @@ function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" | "sche
       retry.current = { signature, id: crypto.randomUUID() };
     working.current = true;
     setBusy(true);
-    setError("");
+    setFailure(undefined);
     try {
       const result = await call<Record<typeof field, T>>({ ...payload, requestId: retry.current.id });
       retry.current = null;
       return result[field];
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Please try again.");
+      setFailure(err instanceof Error ? err : new Error("Please try again."));
     } finally {
       working.current = false;
       setBusy(false);
     }
   }
-  return { write, busy, error };
+  return {
+    write, busy, error: failure?.message ?? "",
+    conflict: failure instanceof ProjectFeedbackConflict ? failure.currentTarget : undefined,
+    clearError: () => setFailure(undefined),
+  };
 }
 
 export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false, onSaved }: {
@@ -154,6 +171,7 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
+  const noteInput = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(autoOpen);
   const [note, setNote] = useState("");
   const [kind, setKind] = useState<keyof typeof feedbackKinds>(target.type === "project" ? "question" : "improvement");
@@ -165,7 +183,11 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
   const [saved, setSaved] = useState("");
   const [readError, setReadError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { write, busy, error } = useFeedbackWrite();
+  const { write, busy, error, conflict, clearError } = useFeedbackWrite();
+  const [reviewedTarget, setReviewedTarget] = useState<ProjectFeedbackTarget>();
+  const requestTarget = target.type === "project" && reviewedTarget?.id === target.id ? reviewedTarget : target;
+  const currentProject = requestTarget.type === "project" && conflict?.id === requestTarget.id &&
+    conflict.revision !== requestTarget.revision ? conflict : undefined;
   const targetJson = JSON.stringify(target);
 
   useEffect(() => {
@@ -199,9 +221,10 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const exactTarget = target.type === "film" ? {
-      ...target, startMs, ...(end ? { endMs: Math.round(Number(end) * 1000) } : {}),
-    } : target;
+    if (currentProject) return;
+    const exactTarget = requestTarget.type === "film" ? {
+      ...requestTarget, startMs, ...(end ? { endMs: Math.round(Number(end) * 1000) } : {}),
+    } : requestTarget;
     const thread = await write({ action: "open", target: exactTarget, note, kind, incident,
       ...(annotation.trim() ? { annotation: annotation.trim() } : {}),
     });
@@ -230,10 +253,10 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
         <strong>Private owner feedback</strong>
         <button type="button" onClick={close}>Close</button>
       </div>
-      <p className="owner-feedback-context">{target.type === "page" ? target.path : target.id} · <code>{target.revision.slice(0, 12)}</code></p>
+      <p className="owner-feedback-context" aria-live="polite">{requestTarget.type === "page" ? requestTarget.path : requestTarget.id} · <code>{requestTarget.revision.slice(0, 12)}</code></p>
       <form onSubmit={(event) => void submit(event)}>
         <label>{target.type === "project" ? "What should we correct or verify?" : "What would you like to keep or change?"}
-          <textarea rows={3} name="note" required maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} />
+          <textarea ref={noteInput} rows={3} name="note" required maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} />
         </label>
         {target.type === "film" && <fieldset>
           <legend>Film position</legend>
@@ -259,9 +282,18 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
         <label className="owner-feedback-check">
           <input type="checkbox" checked={incident} onChange={(event) => setIncident(event.target.checked)} /> Raise an incident
         </label>
-        <button type="submit" disabled={busy || !note.trim()}>{busy ? "Saving…" :
-          target.type === "project" ? "Save to Inbox" : "Save feedback"}</button>
         {error && <p role="alert">{error}</p>}
+        {currentProject && <div>
+          <p><a href={`https://github.com/${currentProject.id}/commit/${currentProject.revision}`}
+            target="_blank" rel="noopener">Review revision {currentProject.revision.slice(0, 12)} (opens in a new tab)</a></p>
+          <button type="button" onClick={() => {
+            setReviewedTarget(currentProject);
+            clearError();
+            noteInput.current?.focus();
+          }}>Use this revision for the draft</button>
+        </div>}
+        <button type="submit" disabled={busy || !!currentProject || !note.trim()}>{busy ? "Saving…" :
+          target.type === "project" ? "Save to Inbox" : "Save feedback"}</button>
         {saved && <p role="status">Saved. <a href={feedbackInbox + "?feedback=" + saved}>Open your thread</a></p>}
       </form>
       <details>

@@ -16,7 +16,7 @@ import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
   feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, inboxScheduleMutation, projectFeedbackId, researchDecisionLink, researchFinding,
-  type FeedbackTarget, type ProjectProductionComparison,
+  type FeedbackTarget, type ProjectFeedbackTarget, type ProjectProductionComparison,
 } from "../lib/owner-feedback-contract.ts";
 import { FeedbackError, decisionAgentOutcomes, listInboxReview, listProjectEvidenceRequests, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
@@ -32,6 +32,14 @@ const readInput = z.strictObject({
   project: projectFeedbackId.optional(),
   kind: z.enum(["research", "incidents", "review", "agent-outcomes", "project-requests", "project-production", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
 });
+
+class ProjectRevisionChanged extends FeedbackError {
+  readonly currentProjectTarget: ProjectFeedbackTarget;
+  constructor(currentProjectTarget: ProjectFeedbackTarget) {
+    super("Production moved to another revision. Review the new source before filing your draft.", 409);
+    this.currentProjectTarget = currentProjectTarget;
+  }
+}
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
   const context = {
@@ -81,7 +89,7 @@ async function contextFor(target: FeedbackTarget, db: D1Database, owner: string,
       if (evidence?.live.state !== "ok")
         throw new FeedbackError("The project's production revision could not be confirmed. Try again.", 503);
       if (evidence.live.revision !== target.revision)
-        throw new FeedbackError("Production moved to a different revision. Keep your note and reopen Project understanding to review the new evidence.", 409);
+        throw new ProjectRevisionChanged({ ...target, revision: evidence.live.revision });
       return {
         ...context,
         project: evidence.label,
@@ -229,6 +237,8 @@ const route: APIRoute = async ({ locals, request, url }) => {
     return json({ thread: await saveOwnerFeedback(db, owner.id, value,
       (target) => contextFor(target, db, owner.id, url.origin)) });
   } catch (error) {
+    if (error instanceof ProjectRevisionChanged)
+      return json({ error: error.message, currentProjectTarget: error.currentProjectTarget }, error.status);
     if (error instanceof FeedbackError) return json({ error: error.message }, error.status);
     if (error instanceof SyntaxError || error instanceof z.ZodError)
       return json({ error: "Check the target and note, then try again." }, 400);

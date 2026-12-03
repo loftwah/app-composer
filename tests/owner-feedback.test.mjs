@@ -138,7 +138,11 @@ test("project evidence requests save the observed project and revision to the pr
   assert.equal((await listThreads(db, "admin", "project:" + project.id)).length, 1);
   live = "b".repeat(40);
   assert.equal((await (await post(payload)).json()).thread.events.length, 1);
-  assert.equal((await post({ ...payload, requestId: crypto.randomUUID() })).status, 409);
+  const stale = await post({ ...payload, requestId: crypto.randomUUID() });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.headers.get("Cache-Control"), "private, no-store");
+  assert.deepEqual((await stale.json()).currentProjectTarget, { ...project, revision: live });
+  assert.equal((await listThreads(db, "admin", "project:" + project.id)).length, 1);
   assert.equal(fetcher.mock.callCount(), 2);
 
   const projectUrl = new URL(endpoint);
