@@ -467,7 +467,7 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
                             {receipts.map(({ title, url, stage }) => (
                               <span key={url}>
                                 <a href={url}>{title}</a>{" · "}
-                                <small>{stage === "verified" ? "Live verification recorded" : "Deployed · live verification open"}</small>
+                                <small>{stage === "verified" ? "Live verification recorded" : "Deployment recorded"}</small>
                               </span>
                             ))}
                           </li>
