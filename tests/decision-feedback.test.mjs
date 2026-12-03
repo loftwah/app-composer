@@ -7,7 +7,8 @@ import assessment from "../src/data/decision-recommendations.json" with { type: 
 import publicIssueTrial from "../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
 import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
 import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
-import { comparePublicIssueRepeats, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
+import laterPublicIssueOutcomes from "../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
+import { averageRankOutcomeComparison, comparePublicIssueRepeats, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
 import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
@@ -54,6 +55,25 @@ test("public ranking receipt coverage separates the benchmark's releases from ot
     issuesWithVerifiedReceipt: 0,
     receiptRevisions: ["5f5e8adab755d71dc1af52d7861dbde2fa082238"],
   });
+});
+
+test("averaging input orders preserves the tie and measures all possible receipt coverage", () => {
+  const { candidateRanks } = comparePublicIssueRepeats(publicIssueTrial, publicIssueRepeat);
+  const samples = [publicIssueOutcomes, laterPublicIssueOutcomes];
+  const [first, repeat] = averageRankOutcomeComparison(candidateRanks, samples);
+  assert.deepEqual(first.included, ["issue-1432", "issue-117"]);
+  assert.deepEqual(first.tieAtCut, { slots: 1, candidates: ["issue-1562", "issue-1596", "issue-970"] });
+  assert.deepEqual(repeat.included, ["issue-1432", "issue-117", "issue-970"]);
+  assert.equal(repeat.tieAtCut, null);
+  assert.deepEqual(first.windows, [
+    { minutes: 45, minimum: 1, maximum: 2 }, { minutes: 75, minimum: 2, maximum: 3 },
+  ]);
+  assert.deepEqual(repeat.windows, [
+    { minutes: 45, minimum: 1, maximum: 1 }, { minutes: 75, minimum: 2, maximum: 2 },
+  ]);
+  assert.deepEqual(averageRankOutcomeComparison(candidateRanks.map(({ clef, ...candidate }) => ({
+    ...candidate, clef: clef.toReversed(),
+  })), samples), [first, repeat]);
 });
 
 const cloudflareFixture = "data:text/javascript,export const env={};";

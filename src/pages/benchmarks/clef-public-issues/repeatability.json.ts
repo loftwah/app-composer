@@ -3,7 +3,7 @@ import repeat from "../../../../docs/evaluations/clef-public-issues-repeat-20261
 import outcomes from "../../../../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterOutcomes from "../../../../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import build from "../../../lib/build.json" with { type: "json" };
-import { comparePublicIssueRepeats, publicIssueReceiptRankings } from "../../../lib/composer-priority-agreement.mjs";
+import { averageRankOutcomeComparison, comparePublicIssueRepeats, publicIssueReceiptRankings } from "../../../lib/composer-priority-agreement.mjs";
 
 const sourceRoot = `https://github.com/loftwah/app-composer/blob/${build.commit}/docs/evaluations/`;
 
@@ -22,6 +22,7 @@ export const GET = () => {
     candidates: original.assessments.length,
     sameInput: comparison.sameInput,
     candidateRanks: comparison.candidateRanks,
+    averageRankComparison: averageRankOutcomeComparison(comparison.candidateRanks, [outcomes, laterOutcomes]),
     trials: trials.map(({ trial, source }, index) => ({
       source,
       evaluatedAt: trial.evaluatedAt,

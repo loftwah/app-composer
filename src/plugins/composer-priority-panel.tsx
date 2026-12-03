@@ -415,6 +415,35 @@ function PublicIssueTrial({ trial }: { trial: ComposerPriorities["evaluation"]["
           </ul>
         </details>
       ) : null}
+      {trial.averageRankComparison && (
+        <details>
+          <summary>Average ranks across both input orders</summary>
+          <p>Each input order gets equal weight. Receipt coverage excludes benchmark work.</p>
+          <ul className="priorities-source-list">
+            {trial.averageRankComparison.map(({ trial: round, included, tieAtCut, windows }) => (
+              <li key={round}>
+                <strong>{round === "first" ? "First trial" : "Repeat"}</strong>
+                <span>
+                  {tieAtCut
+                    ? <>{included.length} issues inside the top three. {tieAtCut.candidates.length} candidates tied for {tieAtCut.slots} remaining {tieAtCut.slots === 1 ? "place" : "places"}.</>
+                    : "Three issues made the shortlist."}
+                </span>
+                {tieAtCut && <small>
+                  {tieAtCut.candidates.map((id, index) => {
+                    const source = trial.sources.find((issue) => issue.id === id);
+                    return source && <span key={id}>
+                      {index > 0 && ", "}<a href={source.url}>{id.replace("issue-", "#")}</a>
+                    </span>;
+                  })}
+                </small>}
+                {windows.map(({ minutes, minimum, maximum }) => (
+                  <small key={minutes}>{minutes} minutes · {minimum === maximum ? minimum : `${minimum}–${maximum}`} of 3 with receipts</small>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {trial.receiptWindows && repeatability && (
         <>
           <p>Release receipts for each ranking’s top three, excluding benchmark work.</p>
