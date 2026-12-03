@@ -514,10 +514,14 @@ test("saved review comparison uses earlier owner snapshots and names only eviden
   const old = receipt("a", "2026-12-02T06:30:00Z", "deployed");
   const newest = receipt("b", "2026-12-02T08:00:00Z", "verified");
   const boundary = receipt("c", "2026-12-02T07:00:00Z", "deployed");
-  const earlier = { review: list(), incidents: list(), projectRequests: list(thread), history: { state: "ok", items: [old] } };
+  const expanded = { ...receipt("d", "2026-12-02T06:00:00Z", "verified"), verificationScope: "Public render was checked." };
+  const laterScope = { ...expanded, verificationScope: "Public render and keyboard use were checked." };
+  const corrected = { ...receipt("e", "2026-12-02T06:00:00Z", "verified"), verificationScope: "Signed-in check was recorded." };
+  const replaced = { ...corrected, stage: "deployed", url: corrected.url.replace(/\d+$/, "123"), verificationScope: undefined };
+  const earlier = { review: list(), incidents: list(), projectRequests: list(thread), history: { state: "ok", items: [old, expanded, corrected] } };
   const current = { review: list({ ...thread, revision: 3, updatedAt: currentAt, needsReview: 1 }),
     incidents: list(), projectRequests: list({ ...thread, id: crypto.randomUUID() }),
-    history: { state: "ok", items: [newest, { ...old, stage: "verified" }, boundary] } };
+    history: { state: "ok", items: [newest, { ...old, stage: "verified" }, boundary, laterScope, replaced] } };
   const store = (owner, time, snapshot) => {
     const id = crypto.randomUUID();
     sql.prepare("INSERT INTO composer_inbox_weekly_reviews (owner_id,id,build,saved_at,snapshot) VALUES (?,?,?,?,?)")
@@ -534,7 +538,21 @@ test("saved review comparison uses earlier owner snapshots and names only eviden
   assert.deepEqual(compared.threads.map(({ id, previousRevision, revision }) => ({ id, previousRevision, revision })),
     [{ id: thread.id, previousRevision: 1, revision: 3 }]);
   assert.deepEqual(compared.receipts.map(({ kind, receipt }) => [kind, receipt.revision]),
-    [["posted", newest.revision], ["verification-confirmed", old.revision]]);
+    [["posted", newest.revision], ["verification-confirmed", old.revision],
+      ["verification-revised", expanded.revision], ["verification-revised", corrected.revision]]);
+  const [scopeChange, correctedStage] = compared.receipts.slice(2);
+  assert.deepEqual(scopeChange.previousReceipt, { url: expanded.url, stage: "verified", verificationScope: expanded.verificationScope });
+  assert.equal(scopeChange.receipt.verificationScope, laterScope.verificationScope);
+  assert.deepEqual(correctedStage.previousReceipt, { url: corrected.url, stage: "verified", verificationScope: corrected.verificationScope });
+  assert.equal(correctedStage.receipt.stage, "deployed");
+  assert.equal(correctedStage.receipt.verificationScope, undefined);
+  const omitted = { ...saved, snapshot: { ...current, history: {
+    state: "ok", items: [{ ...expanded, verificationScope: undefined }],
+  } } };
+  const omittedComparison = await compareSavedInboxReview(db, "admin", omitted);
+  assert.equal(omittedComparison.receipts[0].kind, "verification-revised");
+  assert.equal(omittedComparison.receipts[0].receipt.stage, "verified");
+  assert.equal(omittedComparison.receipts[0].receipt.verificationScope, undefined);
   assert.equal(compared.threadsLimited, false);
   assert.equal(compared.projectRequestChanges, null);
   assert.equal(compared.receiptReadIncomplete, false);
