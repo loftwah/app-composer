@@ -136,7 +136,8 @@
 }
 .signal-console .signal-day {
   min-width: 0;
-  min-height: 184px;
+  height: 184px;
+  min-height: 0;
   padding: 5px 3px 0;
   border: 0;
   background: transparent;
@@ -152,19 +153,11 @@
   width: min(58%, 44px);
   height: 100%;
   margin-inline: auto;
-  display: grid;
-  align-items: end;
+  display: block;
 }
-.signal-bar {
-  height: var(--height);
-  background: repeating-linear-gradient(to top, var(--signal-muted) 0 5px, transparent 5px 7px);
-  opacity: .72;
-}
-.signal-day[aria-pressed="true"] .signal-bar {
-  opacity: 1;
-  background: repeating-linear-gradient(to top, var(--signal-amber) 0 5px, transparent 5px 7px);
-}
-.signal-gap { color: var(--signal-muted); padding-block-end: 3px; }
+.signal-bar { fill: var(--signal-muted); opacity: .72; }
+.signal-day[aria-pressed="true"] .signal-bar { fill: var(--signal-amber); opacity: 1; }
+.signal-gap { align-self: end; color: var(--signal-muted); padding-block-end: 3px; }
 .signal-day-label {
   color: var(--signal-muted);
   background: var(--signal-plot);
@@ -222,7 +215,7 @@
   .signal-instrument { padding: 15px 10px; }
   .signal-evidence { padding-inline: 10px; }
   .signal-day-label span { display: none; }
-  .signal-console .signal-day { min-height: 142px; padding-inline: 1px; }
+  .signal-console .signal-day { height: 142px; padding-inline: 1px; }
   .signal-plot { padding-inline: 5px; gap: 4px; }
 }
 @media (max-width: 380px) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Period } from "../lib/portfolio-report";
 import type { SignalSnapshot } from "../lib/signal-room";
 import "./signal-room.css";
@@ -207,15 +207,19 @@ export function SignalRoom({ initial, channels, windows, api }: {
                 {points.map(({ date, value, capped, partial }, index) => {
                   const calendar = new Date(date);
                   const valueLabel = value === null ? "Unavailable" : `${format(value, metric?.unit)}${capped ? " capped" : partial ? " partial" : ""}`;
+                  const height = value === null ? 0 : (value / ceiling) * 100;
                   return (
                     <button type="button" key={date} className="signal-day" aria-pressed={index === dayIndex}
                       aria-label={`${weekday.format(calendar)} ${dateLabel.format(calendar)}: ${valueLabel}`}
                       data-missing={value === null}
                       onClick={() => { setPlaying(false); setDayIndex(index); setCopied(""); }}>
-                      <span className="signal-band">
-                        {value !== null && <span className="signal-bar" style={{ "--height": (value / ceiling) * 100 + "%" } as CSSProperties} />}
-                        {value === null && <span className="signal-gap" aria-hidden="true">—</span>}
-                      </span>
+                      {value === null ? (
+                        <span className="signal-gap" aria-hidden="true">—</span>
+                      ) : (
+                        <svg className="signal-band" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
+                          <rect className="signal-bar" x="0" y={100 - height} width="20" height={height} />
+                        </svg>
+                      )}
                       <span className="signal-day-label" aria-hidden="true">{weekday.format(calendar)} <span>{calendar.getUTCDate()}</span></span>
                     </button>
                   );
