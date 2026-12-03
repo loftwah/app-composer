@@ -88,7 +88,7 @@ test('the Maestro hostname serves public discovery and preserves links to the ca
   assert.equal(redirect.headers.get('Location'), composer + '/articles/maestro-tour?utm_source=chatgpt.com');
   assert.equal(redirect.headers.get('Cache-Control'), 'no-store');
 
-  for (const path of ['/_emdash/admin', '/%5femdash/api', '/api/studio/access', '/.well-known/oauth-authorization-server', '/mcp', '/oauth/callback', '//outside.example', '/%252fapi', '/ready%2fguide']) {
+  for (const path of ['/_emdash/admin', '/%5femdash/api', '/api/studio/access', '/.well-known/oauth-authorization-server', '/mcp', '/oauth/callback', '//outside.example', '/%252fapi', '/ready%2fguide', '/.env', '/%2egit/config', '/id_rsa', '/service-account.json']) {
     const response = await request(path);
     assert.equal(response.status, 404, path);
     assert.equal(response.headers.get('Location'), null, path);
