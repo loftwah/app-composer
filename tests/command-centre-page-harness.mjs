@@ -25,6 +25,8 @@ export async function loadCommandCentrePage(t) {
     const source = readFileSync(join(root, sourcePath), "utf8")
       .replace(/^import "\.\/[^"]+\.css";$/gm, "")
       .replace('from "../components/OwnerFeedback"', 'from "./feedback.mjs"')
+      .replace(/^import \{ mapStations, type MapStation \} from "[^"]+";$/m, 'const mapStations = ["work", "review", "live", "handoff"];')
+      .replace(/^import \{ ProjectMapPanel \} from "[^"]+";$/m, "const ProjectMapPanel = () => null;")
       .replace(/from "\.\.\/lib\/([a-z-]+)(?:\.ts)?"/g, (_, module) =>
         `from ${JSON.stringify(pathToFileURL(join(root, `src/lib/${module}.ts`)).href)}`,
       );
