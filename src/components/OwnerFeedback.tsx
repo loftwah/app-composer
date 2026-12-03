@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import {
   agentOutcomeLabels, feedbackEndpoint, feedbackInbox, feedbackKinds, inboxReviewHref, isAgentOutcomeKind, ownerActions,
-  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory, type ProjectEvidenceRequest,
+  type AgentOutcome, type FeedbackTarget, type FeedbackThread, type InboxReleaseHistory, type ProjectEvidenceRequest, type ProjectProductionComparison,
   type InboxReviewComparison, type InboxReviewList, type InboxReviewRecord, type InboxReviewSchedule, type InboxReviewThreads, type SavedInboxReview,
 } from "../lib/owner-feedback-contract";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
@@ -296,6 +296,45 @@ function ResearchFindingForm() {
   </details>;
 }
 
+function ProjectProductionCheck({ threadId }: { threadId: string }) {
+  const request = useRef<AbortController>(null);
+  const [result, setResult] = useState<ProjectProductionComparison>();
+  const [checking, setChecking] = useState(false);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function check() {
+    const controller = new AbortController();
+    request.current = controller;
+    setChecking(true);
+    setResult(undefined);
+    try {
+      const { production } = await call<{ production: ProjectProductionComparison }>(
+        undefined, new URLSearchParams({ kind: "project-production", thread: threadId }), controller.signal,
+      );
+      if (!controller.signal.aborted) setResult(production);
+    } catch {
+      if (!controller.signal.aborted) setResult({ state: "unknown" });
+    } finally {
+      if (!controller.signal.aborted) setChecking(false);
+    }
+  }
+
+  return <div>
+    <button type="button" disabled={checking} onClick={() => void check()}>
+      {checking ? "Checking production…" : "Check current production"}
+    </button>
+    <p role="status">
+      {result && <>
+        {result.state === "unknown" ? "The current production revision could not be confirmed."
+          : result.state === "serving" ? "The revision in this request is still serving."
+          : <>Production serves <code>{result.liveRevision.slice(0, 12)}</code>.{" "}
+            <a href={result.url}>Compare with the requested revision</a>.</>}
+        {result.checkedAt && <> Checked <time dateTime={result.checkedAt}>{inboxReviewTime.format(new Date(result.checkedAt))}</time> Melbourne time.</>}
+      </>}
+    </p>
+  </div>;
+}
+
 function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   const [thread, setThread] = useState(initial);
   const [note, setNote] = useState("");
@@ -351,6 +390,7 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
         </>}
       </p>
     </>}
+    {target.type === "project" && <ProjectProductionCheck threadId={thread.id} />}
     {context.annotation && <p>Annotation · {context.annotation}</p>}
     <ol className="owner-feedback-history" aria-label="Feedback history">{events.map((entry) => (
       <li key={entry.id}>

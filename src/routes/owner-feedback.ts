@@ -8,6 +8,7 @@ import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper
 import campaign from "../../public/campaign/who-keeps-the-map/production-notes.json";
 import { adminDecisions, findSavedDecisionResponse } from "../lib/portfolio-decision-contract.ts";
 import { readComposerReceiptHistory, readProjectFeedbackIdentity } from "../lib/command-centre.ts";
+import { compareReleaseToProduction } from "../lib/command-centre-contract.ts";
 import { acknowledgeInboxReview, compareSavedInboxReview, listSavedInboxReviews, readSavedInboxReview, saveInboxReview } from "../lib/inbox-weekly-review.ts";
 import { readInboxReviewSchedule, updateInboxReviewSchedule } from "../lib/inbox-review-schedule.ts";
 import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
@@ -15,7 +16,7 @@ import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
   feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, inboxScheduleMutation, projectFeedbackId, researchDecisionLink, researchFinding,
-  type FeedbackTarget,
+  type FeedbackTarget, type ProjectProductionComparison,
 } from "../lib/owner-feedback-contract.ts";
 import { FeedbackError, decisionAgentOutcomes, listInboxReview, listProjectEvidenceRequests, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
@@ -29,7 +30,7 @@ const readInput = z.strictObject({
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
   project: projectFeedbackId.optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "project-requests", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "project-requests", "project-production", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -113,6 +114,20 @@ const route: APIRoute = async ({ locals, request, url }) => {
       if (project) return json({ error: "Open project evidence requests to use that project filter." }, 400);
       if (reviewId && kind !== "weekly-saved" && kind !== "weekly-comparison")
         return json({ error: "Open that record in the saved weekly reviews." }, 400);
+      if (kind === "project-production") {
+        if (!thread || target || query || url.searchParams.getAll("thread").length !== 1)
+          return json({ error: "Open one Inbox project request to check production." }, 400);
+        const item = await readThread(db, owner.id, thread);
+        const saved = feedbackTarget.safeParse(item?.context.target);
+        if (!saved.success || saved.data.type !== "project")
+          return json({ error: "Project evidence request unavailable." }, 404);
+        const { id, revision } = saved.data;
+        const evidence = await readProjectFeedbackIdentity(id);
+        const production: ProjectProductionComparison = evidence?.live.state === "ok"
+          ? { ...compareReleaseToProduction(id, revision, evidence.live), checkedAt: evidence.live.fetchedAt }
+          : { state: "unknown" };
+        return json({ production });
+      }
       if (kind === "weekly-schedule") {
         if (thread || target || query) return json({ error: "Open the weekly schedule without a thread or search filter." }, 400);
         return json({ available: schedulesAvailable, schedule: schedulesAvailable ? await readInboxReviewSchedule(db, owner.id) : null });

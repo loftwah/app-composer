@@ -158,6 +158,28 @@ test("project evidence requests save the observed project and revision to the pr
   assert.deepEqual((await (await projectList(composerUrl)).json()).items, []);
   assert.equal(fetcher.mock.callCount(), 2, "history is independent of live provider reads");
 
+  const productionUrl = new URL(endpoint);
+  productionUrl.search = new URLSearchParams({ kind: "project-production", thread: thread.id }).toString();
+  assert.equal((await projectList(productionUrl, "other-admin")).status, 404);
+  assert.equal((await projectList(productionUrl, "admin", 40)).status, 403);
+  assert.equal((await projectList(productionUrl, "admin", 50, { Authorization: "Bearer fixture-token" })).status, 403);
+  assert.equal((await projectList(new URL(productionUrl + "&thread=" + thread.id))).status, 400);
+  assert.equal(fetcher.mock.callCount(), 2, "unauthorised or ambiguous requests make no provider read");
+  const comparisonResponse = await projectList(productionUrl);
+  assert.equal(comparisonResponse.headers.get("Cache-Control"), "private, no-store");
+  const { production: compared } = await comparisonResponse.json();
+  assert.deepEqual(compared, {
+    state: "different", liveRevision: live, checkedAt: compared.checkedAt,
+    url: `https://github.com/${project.id}/compare/${source}..${live}`,
+  });
+  assert.ok(Number.isFinite(Date.parse(compared.checkedAt)));
+  live = source;
+  assert.equal((await (await projectList(productionUrl)).json()).production.state, "serving");
+  live = null;
+  assert.deepEqual(await (await projectList(productionUrl)).json(), { production: { state: "unknown" } });
+  assert.equal(fetcher.mock.callCount(), 5, "each explicit check reads only the saved project's build");
+  assert.equal((await readThread(db, "admin", thread.id)).events.length, 1);
+
   const weeklyUrl = new URL(endpoint);
   weeklyUrl.searchParams.set("kind", "weekly-threads");
   const weekly = async (id = "admin") => {
