@@ -6,6 +6,10 @@ AUTHORSHIP-01 and AUTHORSHIP-ROBUSTNESS-01 are one App Composer study. The evide
 
 The registered audit expands the four-family pilot to 42 historical works, 17 eligible drafts from two local checkpoints, 16 edits, 17 constructed mixtures with exact span provenance, and eight exact repeat scans. Pangram 4.1 and the pinned open Tamarillo checkpoint both scored all 100 submissions. The native labels disagreed on 22 of 75 comparable passages of pure origin. See the complete cohorts, missing-generation ledger, intervals, blinded AI editorial assessment and replay commands. [Public audit](https://composer.loftwah.com/benchmarks/authorship/audit) · [Registered method](audit-1-method.md) · [Decision policy](ethics-and-decision-policy.md)
 
+## Fixed-length and editorial stress tests
+
+A follow-up scored 119 controlled mixtures and 21 source-matched editorial outputs on Pangram 4.1. It includes a separate byte-identical demonstration of AI critique with no accepted edits. [Report, methods and evidence](stress-test-2.md)
+
 ## First local pilot
 
 The plan uses four historical public-domain openings, four independent prompts loosely matched to their topic and genre, and one ordinary AI copyedit of each generated draft. The edited passages remain AI-authored. This is a development sample. Date and style differ between classes, the four classics may appear in detector training data and one local writing model supplied all eight AI texts. One original and its revision share one parent. The pilot checks the evidence workflow and can reveal specific failures. A rare false-positive rate, present-day market ranking, fairness claim or ethical verdict would require different evidence.

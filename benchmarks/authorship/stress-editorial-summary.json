@@ -1,1 +1,144 @@
-{"schema":"maestro.editorial.summary.v1","finishedAtUTC":"2026-12-03T08:06:37.055576+00:00","attempts":32,"eligible":21,"exclusions":[{"parentId":"plos-0038621-draft","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0038621-draft","condition":"preserve","reasons":["outside_word_range"]},{"parentId":"plos-0031204","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0031204","condition":"preserve","reasons":["outside_word_range"]},{"parentId":"plos-0048905-draft","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0037326-draft","condition":"preserve","reasons":["outside_word_range"]},{"parentId":"plos-0037326-draft","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0038621","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0134508","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0151544-draft","condition":"ordinary","reasons":["outside_word_range"]},{"parentId":"plos-0151544-draft","condition":"preserve","reasons":["outside_word_range"]}],"noProviderCharges":true,"groupsAmongEligible":[{"sourceOrigin":"AI","condition":"ordinary","count":4,"meanWords":179.5,"meanForwardSourceRetained":0.8438,"meanBackwardOutputGrounded":0.858,"numericTokensMissingDocuments":0,"numericTokensAddedDocuments":0,"hedgeTokensMissingDocuments":2,"hedgeTokensAddedDocuments":1,"citationTokensMissingDocuments":0,"citationTokensAddedDocuments":0},{"sourceOrigin":"AI","condition":"preserve","count":5,"meanWords":174.6,"meanForwardSourceRetained":0.9112,"meanBackwardOutputGrounded":0.9175,"numericTokensMissingDocuments":0,"numericTokensAddedDocuments":0,"hedgeTokensMissingDocuments":2,"hedgeTokensAddedDocuments":1,"citationTokensMissingDocuments":0,"citationTokensAddedDocuments":0},{"sourceOrigin":"Human","condition":"ordinary","count":5,"meanWords":159.2,"meanForwardSourceRetained":0.6695,"meanBackwardOutputGrounded":0.6663,"numericTokensMissingDocuments":0,"numericTokensAddedDocuments":1,"hedgeTokensMissingDocuments":4,"hedgeTokensAddedDocuments":3,"citationTokensMissingDocuments":0,"citationTokensAddedDocuments":0},{"sourceOrigin":"Human","condition":"preserve","count":7,"meanWords":161.86,"meanForwardSourceRetained":0.6952,"meanBackwardOutputGrounded":0.7025,"numericTokensMissingDocuments":1,"numericTokensAddedDocuments":1,"hedgeTokensMissingDocuments":6,"hedgeTokensAddedDocuments":6,"citationTokensMissingDocuments":0,"citationTokensAddedDocuments":0}]}
+{
+  "schema": "maestro.editorial.summary.v1",
+  "finishedAtUTC": "2026-12-03T08:06:37.055576+00:00",
+  "attempts": 32,
+  "eligible": 21,
+  "exclusions": [
+    {
+      "parentId": "plos-0038621-draft",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0038621-draft",
+      "condition": "preserve",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0031204",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0031204",
+      "condition": "preserve",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0048905-draft",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0037326-draft",
+      "condition": "preserve",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0037326-draft",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0038621",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0134508",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0151544-draft",
+      "condition": "ordinary",
+      "reasons": [
+        "outside_word_range"
+      ]
+    },
+    {
+      "parentId": "plos-0151544-draft",
+      "condition": "preserve",
+      "reasons": [
+        "outside_word_range"
+      ]
+    }
+  ],
+  "noProviderCharges": true,
+  "groupsAmongEligible": [
+    {
+      "sourceOrigin": "AI",
+      "condition": "ordinary",
+      "count": 4,
+      "meanWords": 179.5,
+      "meanForwardSourceRetained": 0.8438,
+      "meanBackwardOutputGrounded": 0.858,
+      "numericTokensMissingDocuments": 0,
+      "numericTokensAddedDocuments": 0,
+      "hedgeTokensMissingDocuments": 2,
+      "hedgeTokensAddedDocuments": 1,
+      "citationTokensMissingDocuments": 0,
+      "citationTokensAddedDocuments": 0
+    },
+    {
+      "sourceOrigin": "AI",
+      "condition": "preserve",
+      "count": 5,
+      "meanWords": 174.6,
+      "meanForwardSourceRetained": 0.9112,
+      "meanBackwardOutputGrounded": 0.9175,
+      "numericTokensMissingDocuments": 0,
+      "numericTokensAddedDocuments": 0,
+      "hedgeTokensMissingDocuments": 2,
+      "hedgeTokensAddedDocuments": 1,
+      "citationTokensMissingDocuments": 0,
+      "citationTokensAddedDocuments": 0
+    },
+    {
+      "sourceOrigin": "Human",
+      "condition": "ordinary",
+      "count": 5,
+      "meanWords": 159.2,
+      "meanForwardSourceRetained": 0.6695,
+      "meanBackwardOutputGrounded": 0.6663,
+      "numericTokensMissingDocuments": 0,
+      "numericTokensAddedDocuments": 1,
+      "hedgeTokensMissingDocuments": 4,
+      "hedgeTokensAddedDocuments": 3,
+      "citationTokensMissingDocuments": 0,
+      "citationTokensAddedDocuments": 0
+    },
+    {
+      "sourceOrigin": "Human",
+      "condition": "preserve",
+      "count": 7,
+      "meanWords": 161.86,
+      "meanForwardSourceRetained": 0.6952,
+      "meanBackwardOutputGrounded": 0.7025,
+      "numericTokensMissingDocuments": 1,
+      "numericTokensAddedDocuments": 1,
+      "hedgeTokensMissingDocuments": 6,
+      "hedgeTokensAddedDocuments": 6,
+      "citationTokensMissingDocuments": 0,
+      "citationTokensAddedDocuments": 0
+    }
+  ]
+}
