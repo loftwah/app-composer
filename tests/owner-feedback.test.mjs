@@ -430,6 +430,72 @@ test("observer token is exact scope, time bounded, attributed, owner isolated an
   await assert.rejects(addObserverFinding(db, "admin", credential, data), { status: 409 });
 });
 
+test("a project grant returns a sourced result for owner review without reaching other correspondence", async (t) => {
+  const { db, sql, input, save } = fixture(t);
+  const fixtureRuntime = "data:text/javascript,export const env={}; // project evidence";
+  const hooks = registerHooks({ resolve(specifier, context, next) {
+    if (specifier === "cloudflare:workers") return { url: fixtureRuntime, shortCircuit: true };
+    return next(specifier, context);
+  } });
+  const { env } = await import(fixtureRuntime);
+  env.DB = db;
+  const { createPlugin } = await import("../src/plugins/project-evidence.ts").finally(() => hooks.deregister());
+  const plugin = createPlugin();
+  const project = "loftwah/app-composer";
+  const source = "c".repeat(40);
+  const createRequest = (id, owner = "admin") => saveOwnerFeedback(db, owner, feedbackMutation.parse({
+    ...input, target: { type: "project", id, revision: source },
+    requestId: crypto.randomUUID(), incident: false, note: "Check the public build identity.",
+  }), async () => ({ build: source, environment: "production", project: id, title: "Project evidence",
+    url: "https://github.com/" + id + "/commit/" + source }));
+  const thread = await createRequest(project);
+  const studio = await createRequest("loftwah/composer-media-studio");
+  const otherOwner = await createRequest(project, "other-owner");
+  const unrelated = await save(input);
+  const store = (id, token, scope) => sql.prepare("INSERT INTO _emdash_api_tokens VALUES (?, ?, ?, ?, ?, ?)")
+    .run(id, "admin", createHash("sha256").update(token).digest("base64url"),
+      "Named evidence agent", JSON.stringify([scope]), new Date(Date.now() + 3600000).toISOString());
+  const token = "ec_pat_" + "P".repeat(43);
+  const observerToken = "ec_pat_" + "R".repeat(43);
+  store("project-grant", token, "mcp:tools:composer-project-evidence");
+  store("feedback-grant", observerToken, observerScope);
+  const invoke = (route, input, bearer = token, user = { id: "admin", role: 50 }) =>
+    plugin.routes[route].handler({ input, user, request: new Request("https://composer.loftwah.com/_emdash/api/mcp", {
+      headers: bearer ? { Authorization: "Bearer " + bearer } : {},
+    }) });
+  await assert.rejects(invoke("read", { project }, observerToken), { status: 403 });
+  await assert.rejects(invoke("read", { project }, null), { status: 403 });
+  await assert.rejects(invoke("read", { project }, token, { id: "admin", role: 40 }), { status: 403 });
+  await assert.rejects(resolveFeedbackObserver(db, "admin", "Bearer " + token), { status: 403 });
+  assert.deepEqual((await invoke("read", { project })).items.map(({ id }) => id), [thread.id]);
+  for (const wrong of [studio, otherOwner, unrelated])
+    await assert.rejects(invoke("read", { project, threadId: wrong.id }), { status: 404 });
+  const selected = await invoke("read", { project, threadId: thread.id });
+  assert.equal(selected.thread.context.target.revision, source);
+  const result = {
+    project, threadId: thread.id, source, revision: 1, requestId: crypto.randomUUID(),
+    note: "The build response matched the recorded source.", evidence: ["https://example.test/build.json"],
+  };
+  await assert.rejects(invoke("propose", { ...result, source: "d".repeat(40) }), { status: 409 });
+  await assert.rejects(invoke("propose", { ...result, revision: 2 }), { status: 409 });
+  const accepted = await invoke("propose", result);
+  assert.equal(accepted.thread.events.at(-1).actor, "Named evidence agent");
+  assert.equal(accepted.thread.events.at(-1).isOwner, false);
+  assert.equal(accepted.thread.awaiting, "attempt");
+  assert.equal(accepted.thread.state, "open");
+  assert.equal((await invoke("propose", result)).thread.events.length, 2);
+  await assert.rejects(invoke("propose", { ...result, requestId: crypto.randomUUID(), revision: 2 }), { status: 409 });
+  const pending = await listInboxReview(db, "admin", "review");
+  assert.deepEqual(pending.items.map(({ id, revision }) => [id, revision]), [[thread.id, 2]]);
+  const resolved = await save({
+    action: "resolve-evidence", threadId: thread.id, revision: 2, requestId: crypto.randomUUID(), note: "Confirmed.",
+  });
+  assert.equal(resolved.state, "closed");
+  assert.equal((await invoke("propose", result)).thread.events.length, 3);
+  sql.prepare("DELETE FROM _emdash_api_tokens WHERE id=?").run("project-grant");
+  await assert.rejects(invoke("read", { project }), { status: 403 });
+});
+
 test("a reply to an agent question returns work to the agent without implying delivery", async (t) => {
   const { db, input, save, update } = fixture(t);
   const first = await save(input);

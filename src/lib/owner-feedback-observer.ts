@@ -34,7 +34,13 @@ export const postFeedbackFinding = z.strictObject({
 });
 const maxGrantLifetime = 30 * 24 * 60 * 60 * 1000;
 
-export async function resolveFeedbackObserver(db: D1Database, owner: string, authorization: string | null, now = Date.now()) {
+export function resolveFeedbackObserver(db: D1Database, owner: string, authorization: string | null, now = Date.now()) {
+  return resolveFeedbackGrant(db, owner, authorization, observerScope, now);
+}
+
+export async function resolveFeedbackGrant(
+  db: D1Database, owner: string, authorization: string | null, scope: string, now = Date.now(),
+) {
   const match = authorization?.match(/^Bearer (ec_pat_[A-Za-z0-9_-]{20,100})$/);
   if (!match) throw new FeedbackError("A named feedback observer token is required.", 403);
   const hashBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(match[1])));
@@ -45,8 +51,8 @@ export async function resolveFeedbackObserver(db: D1Database, owner: string, aut
     .first<{ id: string; name: string; scopes: string; expiresAt: string | null }>();
   const expiry = Date.parse(grant?.expiresAt ?? "");
   if (!grant || !Number.isFinite(expiry) || expiry <= now || expiry > now + maxGrantLifetime ||
-    grant.name.trim().length < 1 || JSON.stringify(JSON.parse(grant.scopes)) !== JSON.stringify([observerScope]))
-    throw new FeedbackError("Use an expiring token scoped only to Composer feedback review.", 403);
+    grant.name.trim().length < 1 || JSON.stringify(JSON.parse(grant.scopes)) !== JSON.stringify([scope]))
+    throw new FeedbackError("Use an expiring token with only the scope required by this tool.", 403);
   return grant;
 }
 

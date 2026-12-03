@@ -249,12 +249,16 @@ export async function appendFeedback(
     context?: FeedbackEvent["context"];
   },
   grantId?: string,
+  grantScope?: string,
 ) {
   const { requestId, threadId, revision, kind, actor, note } = input;
   const actorId = input.actorId ?? owner;
+  const scopeGuard = grantScope
+    ? "AND json_array_length(scopes)=1 AND json_extract(scopes, '$[0]')=?"
+    : "";
   const guard = grantId ? `AND EXISTS (SELECT 1 FROM _emdash_api_tokens
-      WHERE user_id=? AND id=? AND julianday(expires_at)>julianday(?))` : "";
-  const bindings = grantId ? [owner, grantId, new Date().toISOString()] : [];
+      WHERE user_id=? AND id=? AND julianday(expires_at)>julianday(?) ${scopeGuard})` : "";
+  const bindings = grantId ? [owner, grantId, new Date().toISOString(), ...(grantScope ? [grantScope] : [])] : [];
   const context = JSON.stringify(input.context ?? {});
   await db.prepare(`INSERT INTO composer_owner_feedback
       (owner_id,event_id,thread_id,revision,kind,actor,actor_id,note,context,created_at)
