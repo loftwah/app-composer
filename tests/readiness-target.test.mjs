@@ -5,6 +5,7 @@ import {writeFileSync,readFileSync,existsSync,linkSync} from 'node:fs';
 import {join} from 'node:path';
 const scope={workspace:'/fictional/hello',repo:'fixture/hello',source:'a'.repeat(40),dirty:false,account:'b'.repeat(32),worker:'my-first-app',target:{origin:'https://my-first-app.fixture.workers.dev',repo:'fixture/hello'}};
 import {fixture} from './fixtures/readiness-target.mjs';
+import {ownedFixture} from './fixtures/owned-reference.mjs';
 const response=body=>Response.json({success:true,result:body});
 
 test('target profile binds workers.dev to the selected account namespace and has no launch routes, data/services or previews',()=>{
@@ -156,4 +157,55 @@ test('an acknowledged upload must match the committed build and fully active sco
   activePercentage=50;
   await assert.rejects(selected.observeUnacknowledgedReference(attempt,reported),{code:'source'});
   assert.equal(requests.at(-1),deployments);
+});
+
+test('the first owned release retains its receipt if the uploaded version stops serving during verification', async t => {
+ const f=ownedFixture();
+ t.after(f.cleanup);
+ const {context,env}=f;
+ const version='11111111-2222-4333-8444-555555555555';
+ const competingVersion='78687861-1b3d-4274-a378-350b7501b8c6';
+ const provider='https://api.cloudflare.com/client/v4/accounts/'+context.account+'/workers/';
+ const deployments=provider+'scripts/'+context.worker+'/deployments?page=1&per_page=1';
+ const requests=[];
+ let serving=version;
+ let switchAfterPage=true;
+ const timer=globalThis.setTimeout;
+ t.mock.method(globalThis,'setTimeout',(callback,delay,...args)=>timer(callback,delay===1500?0:delay,...args));
+ t.mock.method(globalThis,'fetch',async (url, options)=>{
+  requests.push(url);
+  assert.equal(options?.method??'GET','GET');
+  if(url===provider+'subdomain')return response({subdomain:'fixture'});
+  if(url===provider+'scripts')return response([]);
+  if(url===provider+'scripts/'+context.worker+'/subdomain')return response({enabled:true});
+  if(url===deployments)return response({deployments:[{versions:[{version_id:serving,percentage:100}]}]});
+  if(url===context.target.origin+'/build.json')return Response.json({
+   app:'hello',title:'Fictional welcome',commit:context.source,contract:1,dataVersion:1,
+  });
+  if(url===context.target.origin+'/'){
+   if(switchAfterPage)serving=competingVersion;
+   return new Response('<html><head></head><body><main id="main"><section class="hello"><div><h1>Fictional welcome</h1><p class="lede">Fictional starter</p></div></section></main></body></html>',
+    {headers:{'Content-Type':'text/html'}});
+  }
+  assert.fail('Unexpected fixture URL: '+url);
+ });
+ const adapter=createLocalAdapter(context,env);
+ adapter.checks=recipe.checks.map(id=>({ id,label:id,verify:async()=>id==='https'?{
+  commit:context.source,url:context.target.origin,repository:context.repo,account:context.account,domain:{worker:context.worker},
+ }:{checked:true} }));
+ const attempted=await runReadinessSession(createReadinessSession(context),adapter,()=>{},{operation:'deploy-owned-reference'});
+ assert.equal(attempted.state,'failed');
+ assert.equal(attempted.pendingRelease.evidence.version,version);
+ assert.equal(attempted.verifiedRelease,undefined);
+ const pageIndex=requests.indexOf(context.target.origin+'/');
+ assert.ok(requests.indexOf(deployments)<pageIndex);
+ assert.equal(requests[pageIndex+1],deployments);
+ assert.deepEqual(f.events().map(({dryRun})=>dryRun),[true,false]);
+ switchAfterPage=false;
+ serving=version;
+ const recovered=await runReadinessSession(createReadinessSession(context,attempted),adapter);
+ assert.equal(recovered.releaseRecoveredThisRun,true);
+ assert.equal(recovered.verifiedRelease.evidence.version,version);
+ assert.equal(recovered.pendingRelease,undefined);
+ assert.deepEqual(f.events().map(({dryRun})=>dryRun),[true,false]);
 });
