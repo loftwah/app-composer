@@ -5,6 +5,7 @@ import {verifyLive} from '../scripts/verify-live.mjs';
 test('verification reads root and pins in parallel and waits for each to propagate independently', async () => {
   const original = globalThis.fetch;
   const source = 'new-root';
+  const alias = 'https://maestro.example.test';
   const apps = [
     {id: 'guestbook', commit: 'gb-new', manifest: {dataVersion: 2}},
     {id: 'showcase', commit: 'sh-new', manifest: {dataVersion: 4}},
@@ -23,7 +24,7 @@ test('verification reads root and pins in parallel and waits for each to propaga
   let inFlight = 0;
   let peakInFlight = 0;
 
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, options) => {
     if (inFlight === 0) batch++; // first read of a new attempt
     const attempt = batch;
     inFlight++;
@@ -31,7 +32,14 @@ test('verification reads root and pins in parallel and waits for each to propaga
     await new Promise((resolve) => setTimeout(resolve, 5)); // overlap window
     inFlight--;
 
-    const path = new URL(url).pathname; // strips the ?verification= cache buster
+    const {origin, pathname: path} = new URL(url);
+    if (origin === alias) {
+      assert.equal(path, '/build.json');
+      assert.equal(options.redirect, 'manual', 'a redirect cannot prove alias identity');
+      return attempt === 1
+        ? Response.redirect('https://example.test/build.json', 302)
+        : Response.json({commit: source});
+    }
     const state = readyOn.get(path);
     assert.ok(state, 'unexpected identity path: ' + path);
     const stale = path === '/build.json'
@@ -41,9 +49,9 @@ test('verification reads root and pins in parallel and waits for each to propaga
   };
 
   try {
-    await verifyLive(source, {apps}, 'https://example.test');
+    await verifyLive(source, {apps}, 'https://example.test', alias);
     assert.equal(batch, 3, 'waits for the slowest independently propagating pin');
-    assert.equal(peakInFlight, 3, 'root and both pins are read in parallel each attempt');
+    assert.equal(peakInFlight, 4, 'root, both pins and the alias are read in parallel each attempt');
   } finally {
     globalThis.fetch = original;
   }

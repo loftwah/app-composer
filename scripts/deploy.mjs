@@ -6,6 +6,7 @@ import {
   COMPOSER_LIMIT_MS,
 } from "../lib/delivery/release-timing.mjs";
 import { verifyLive } from "./verify-live.mjs";
+import { maestroPublicOrigin } from "../src/lib/public-pages.mjs";
 import { auditPublication } from "./audit-publication.mjs";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -223,7 +224,9 @@ await stage("Worker upload", () => {
     snapshot?.remove();
   }
 });
-await stage("live source and pinned services", () => verifyLive(sha, lock));
+await stage("live source and pinned services", () =>
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
+);
 const publication = await stage("live publication privacy", () =>
   auditPublication("https://composer.loftwah.com", {
     downloads: [
@@ -237,6 +240,13 @@ console.log(JSON.stringify(publication));
 if (!publication.ok)
   throw Error("Live publication privacy verification failed.");
 await stage("anonymous administration boundary", async () => {
+  for (const path of ["/_emdash/admin", "/.env"]) {
+    const response = await fetch(maestroPublicOrigin + path, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (response.status !== 404) throw Error("Public alias did not deny " + path);
+  }
   for (const path of [
     "/_emdash/admin/setup",
     "/_emdash/api/users",

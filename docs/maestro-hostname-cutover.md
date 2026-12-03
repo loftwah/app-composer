@@ -4,7 +4,7 @@ The intended public address is `https://maestro.loftwah.com`. On 3 December 2026
 
 The Worker compatibility route serves `/build.json`, `/agent.md` and `/.well-known/search` directly on HTTPS. Search returns canonical sources and supports GET and HTTP QUERY. Public browser links use temporary redirects to the canonical site. Cloudflare can serve already-published static assets directly. Sign-in, grants, private endpoints and callbacks use their existing Composer addresses. The alias has no production resources of its own.
 
-The Cloudflare rule **Maestro public links to Composer during cutover** can restore public link redirects if needed. Verify the Worker has the dedicated domain and that HTTP QUERY reaches the intended source before disabling the rule. Then check HTTP and HTTPS home, Get Ready with a query, the old tour, Share, build identity and anonymous refusal of protected routes. For a rollback to a Worker version predating this alias, enable the Cloudflare rule and remove the dedicated domain binding before rolling back the Worker.
+The disabled Cloudflare rule **Maestro public links to Composer during cutover** can restore public link redirects if needed. The production release checks direct build identity on both hosts and checks that the alias denies anonymous admin and credential paths. After a routing change, also check HTTP and HTTPS home, Get Ready with a query, the old tour, Share and the search endpoint. For a rollback to a Worker version predating this alias, enable the Cloudflare rule and remove the dedicated domain binding before rolling back the Worker. Once the alias is ready again, disable the fallback so it cannot mask direct build identity.
 
 ## What the hostname affects
 
