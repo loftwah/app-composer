@@ -12,7 +12,7 @@ import { resolve, dirname } from "node:path";
 import { query } from "./records.mjs";
 import { assertReceiptCounterSchema } from "../lib/usage/schema.mjs";
 import { execFileSync } from "node:child_process";
-import { cloudflareToken, isSupportedNode, wranglerEnvironment } from "../lib/get-ready/local-checks.mjs";
+import { isSupportedNode, wranglerEnvironment } from "../lib/get-ready/local-checks.mjs";
 import {
   assertProductionEnvironment,
   assertProductionTarget,
@@ -22,6 +22,7 @@ import {
   readEmdashEncryptionSecrets,
   combineDeploymentSecrets,
   assertEmptyPluginStoresForFreshKey,
+  productionCredential,
 } from "./deployment-target.mjs";
 assertProductionEnvironment(process.env);
 const extra = process.argv.slice(2);
@@ -133,16 +134,7 @@ const stage = async (name, work) => {
 };
 try {
 const credential = await stage("production D1 access", async () => {
-  if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_ACCOUNT_ID !== cfg.account_id)
-    throw new Error("The selected Cloudflare account differs from the reviewed Composer deployment account.");
-  let token;
-  try {
-    token = cloudflareToken({ workspace: process.cwd(), account: cfg.account_id }, process.env);
-  } catch {
-    throw new Error(
-      "Wrangler cannot authenticate to the Composer Cloudflare account. Restore the existing Wrangler sign-in or use the authorised deployment token.",
-    );
-  }
+  const token = productionCredential(cfg, process.cwd(), process.env);
   try {
     const result = await query("SELECT 1 AS accessible", [], token);
     if (result[0]?.results?.[0]?.accessible !== 1) throw new Error("Unexpected database response");

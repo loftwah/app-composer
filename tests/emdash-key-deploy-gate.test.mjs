@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { compositionServices } from "../scripts/deployment-target.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const synthetic = "emdash_enc_v1_" + Buffer.alloc(32, 13).toString("base64url");
-function fixture(t, nonempty = false, credential = "token") {
+function fixture(t, nonempty = false, credential = "token", rollback = false) {
   const root = mkdtempSync(join(tmpdir(), "composer-key-deploy-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
@@ -87,30 +87,57 @@ function fixture(t, nonempty = false, credential = "token") {
     JSON.stringify({ EMDASH_ENCRYPTION_KEY: synthetic }),
     { mode: 0o600 },
   );
-  if (credential !== "token") {
+  const expectedToken = credential === "oauth" ? "fictional-wrangler-oauth" : "fictional-provider-token";
+  {
     const packageRoot = join(root, "node_modules/wrangler");
     mkdirSync(join(packageRoot, "bin"), { recursive: true });
     writeFileSync(join(packageRoot, "package.json"), JSON.stringify({
       name: "wrangler", version: "4.158.0", bin: { wrangler: "./bin/wrangler.js" },
     }));
     writeFileSync(join(packageRoot, "bin/wrangler.js"), `
+      const { realpathSync, writeFileSync } = require('node:fs');
       const ready = ${credential === "oauth"};
       if (process.argv.includes("whoami")) {
         console.log(JSON.stringify({ loggedIn: ready, accounts: ready ? [{ id: ${JSON.stringify(config.account_id)} }] : [] }));
       } else if (ready && process.argv.includes("token")) {
         console.log(JSON.stringify({ type: "oauth", token: "fictional-wrangler-oauth" }));
+      } else if (process.argv[2] === 'rollback' && ${rollback}) {
+        const args = process.argv.slice(2);
+        if (process.env.CLOUDFLARE_API_TOKEN !== ${JSON.stringify(expectedToken)} ||
+            process.env.CLOUDFLARE_ACCOUNT_ID !== ${JSON.stringify(config.account_id)} ||
+            process.env.CLOUDFLARE_API_KEY || process.env.CLOUDFLARE_EMAIL ||
+            process.env.CLOUDFLARE_API_BASE_URL || !args.includes('--env-file=/dev/null') ||
+            realpathSync(args[args.indexOf('--config') + 1]) !== realpathSync('wrangler.jsonc') ||
+            args[args.indexOf('--name') + 1] !== 'app-composer') process.exit(3);
+        writeFileSync('.private/rollback-upload', args[1]);
       } else process.exit(1);
     `);
   }
-  const expectedToken = credential === "oauth" ? "fictional-wrangler-oauth" : "fictional-provider-token";
   const preloader = `import{registerHooks}from'node:module';
+ import{existsSync}from'node:fs';
  registerHooks({resolve(specifier,context,next){
   if(specifier==='./package-get-ready.mjs')return{url:'data:text/javascript,export const assertReleasePackage=()=>{}',shortCircuit:true};
   if(specifier==='./package-get-ready-mcp.mjs')return{url:'data:text/javascript,export const assertMcpReleasePackage=()=>{}',shortCircuit:true};
   if(specifier==='../lib/usage/schema.mjs')return{url:'data:text/javascript,export const assertReceiptCounterSchema=()=>{}',shortCircuit:true};
   return next(specifier,context);
  }});
- globalThis.fetch=async(url,init)=>{if(!String(url).startsWith('https://api.cloudflare.com/client/v4/accounts/'))throw Error('Unexpected provider');if(new Headers(init.headers).get('Authorization')!=='Bearer '+${JSON.stringify(expectedToken)})throw Error('The D1 call did not receive the selected credential');const sql=JSON.parse(init.body).sql;if(!sql.startsWith('SELECT'))throw Error('No mutation allowed');
+ const lock=${JSON.stringify(lock)};
+ let verified=false;
+ globalThis.fetch=async(url,init)=>{
+ if(${rollback}&&new URL(url).origin==='https://composer.loftwah.com'){
+  const path=new URL(url).pathname;
+  if(path==='/build.json'){
+   if(!existsSync('.private/rollback-upload'))throw Error('Verified before upload');
+   verified=true;
+   return Response.json({commit:'a'.repeat(40)});
+  }
+  const app=lock.apps.find(app=>path==='/'+app.id+'/build.json');
+  if(app)return Response.json({app:app.id,revision:app.commit,dataVersion:app.manifest.dataVersion});
+ }
+ if(String(url)!==${JSON.stringify(`https://api.cloudflare.com/client/v4/accounts/${config.account_id}/d1/database/${config.d1_databases[0].database_id}/query`)})throw Error('Unexpected provider');if(new Headers(init.headers).get('Authorization')!=='Bearer '+${JSON.stringify(expectedToken)})throw Error('The D1 call did not receive the selected credential');const sql=JSON.parse(init.body).sql;
+ if(${rollback}&&sql.startsWith('SELECT id,manifest_json'))return Response.json({success:true,result:[{results:[{id:lock.id,manifest_json:JSON.stringify(lock)}]}]});
+ if(${rollback}&&sql.startsWith('UPDATE composer_releases')&&verified)return Response.json({success:true,result:[]});
+ if(!sql.startsWith('SELECT'))throw Error('No mutation allowed');
  let row=sql==='SELECT 1 AS accessible'?{accessible:1}:sql.includes('FROM options')?{plugin_option_rows:${nonempty ? 1 : 0},plugin_settings_rows:${nonempty ? 1 : 0},encrypted_envelopes:0}:sql.includes('FROM _plugin_storage')?{plugin_storage_rows:0}:sql.includes('FROM _plugin_state')?{plugin_state_rows:4,nonempty_state_rows:0}:{sql:'fixture'};
  return new Response(JSON.stringify({success:true,result:[{success:true,results:[row]}]}),{headers:{'Content-Type':'application/json'}});};`;
   writeFileSync(join(bin, "preload.mjs"), preloader);
@@ -136,7 +163,11 @@ function fixture(t, nonempty = false, credential = "token") {
       ["--import", join(bin, "preload.mjs"), "scripts/deploy.mjs", ...args],
       { cwd: root, env, encoding: "utf8", stdio: "pipe", timeout: 15000 },
     );
-  return { root, deploy };
+  const executeRollback = () => execFileSync(process.execPath, [
+    "--import", join(bin, "preload.mjs"), "scripts/rollback.mjs",
+    "00000000-0000-0000-0000-000000000000", "composition.lock.json", "a".repeat(40),
+  ], { cwd: root, env, encoding: "utf8", stdio: "pipe", timeout: 15000 });
+  return { root, deploy, executeRollback };
 }
 test("a store populated during local checks refuses the actual key-bearing upload", (t) => {
   const f = fixture(t, true);
@@ -220,4 +251,25 @@ test("the existing Wrangler OAuth credential is reused for D1 and the guarded up
     return true;
   });
   assert.deepEqual(JSON.parse(readFileSync(join(f.root, "upload-keys.json"), "utf8")), ["EMDASH_ENCRYPTION_KEY"]);
+});
+
+test("rollback reuses either deployment credential for D1 and the exact pinned Wrangler Worker", (t) => {
+  for (const credential of ["oauth", "token"]) {
+    const f = fixture(t, false, credential, true);
+    const output = f.executeRollback();
+    assert.match(output, /Verified compatible executable rollback/);
+    assert.doesNotMatch(output, /fictional-(?:wrangler-oauth|provider-token)/);
+    const receipt = JSON.parse(readFileSync(join(f.root, ".private/rollback.json"), "utf8"));
+    assert.equal(receipt.verified, true);
+    assert.equal(receipt.dataRolledBack, false);
+  }
+});
+
+test("a signed-out rollback fails before a Wrangler write", (t) => {
+  const f = fixture(t, false, "signed-out", true);
+  assert.throws(() => f.executeRollback(), (error) => {
+    assert.match(String(error.stderr), /Restore the existing Wrangler sign-in/);
+    return true;
+  });
+  assert.deepEqual(readdirSync(join(f.root, ".private")), ["emdash-encryption-secrets.json"]);
 });
