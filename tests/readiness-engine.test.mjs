@@ -528,3 +528,39 @@ test('local edits and commits preserve unfinished intent in the same target scop
  const other=createReadinessSession({...original,workspace:'/fictional/different-project'},failed);assert.equal(other.pendingOperations,undefined);
  const cancelled=await runReadinessSession(createReadinessSession({...original,dirty:true},failed),a,()=>{},{cancel:true});assert.equal(cancelled.state,'cancelled');assert.equal(inspectReadiness(cancelled).ready,false);assert.equal(installs,1);
 });
+
+
+test('selecting a deployment target retains relevant local preparation without retrying',async()=>{
+ const selected=context();
+ const before={...selected,target:null,account:null,worker:null};
+ const saved=createReadinessSession(before);
+ const workspaceOps=['install-workspace-tools','prepare-site-skills','clone-reference'];
+ const repositoryOps=['install-reference-tools','own-reference'];
+ const cloneDestination='/fictional/first-hello-checkout';
+ const ownedRepo='fixture/owned-hello';
+ saved.pendingOperations=[
+   {id:workspaceOps[0],state:'failed'},
+   {id:workspaceOps[1],state:'prepared'},
+   {id:workspaceOps[2],state:'failed',destination:cloneDestination},
+   {id:repositoryOps[0],state:'failed'},
+   {id:repositoryOps[1],state:'failed',repository:ownedRepo},
+   {id:'deploy-reference',state:'failed'},
+ ];
+ const resumed=createReadinessSession(selected,saved);
+ assert.deepEqual(resumed.pendingOperations.map(({id})=>id),[...workspaceOps,...repositoryOps]);
+ const checked=await runReadinessSession(resumed,adapter());
+ assert.equal(checked.state,'failed');
+ assert.equal(checked.operation,undefined);
+ assert.ok(Object.values(inspectReadiness(checked).capabilities).every(Boolean));
+ const portable=readinessReport(checked);
+ assert.deepEqual(portable.operations.map(({id})=>id),[...workspaceOps,...repositoryOps]);
+ assert.doesNotMatch(JSON.stringify(portable),/first-hello-checkout|owned-hello/);
+ await assert.rejects(runReadinessSession(createReadinessSession(selected,checked),adapter(),()=>{},
+   {operation:'clone-reference',destination:'/fictional/other-checkout'}),/another destination/);
+ await assert.rejects(runReadinessSession(createReadinessSession(selected,checked),adapter(),()=>{},
+   {operation:'own-reference',repository:'fixture/different-owner-repo'}),/another repository/);
+ const changedRepo=createReadinessSession({...selected,repo:'fixture/another-project'},saved);
+ assert.deepEqual(changedRepo.pendingOperations.map(({id})=>id),workspaceOps);
+ const changedWorkspace=createReadinessSession({...selected,workspace:'/fictional/other-project'},saved);
+ assert.equal(changedWorkspace.pendingOperations,undefined);
+});
