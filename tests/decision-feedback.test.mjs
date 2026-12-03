@@ -739,6 +739,10 @@ test("scoped priorities opt in to public release evidence for both Understanding
   const repeatability = plain.evaluation.publicIssueTrial.repeatability;
   assert.deepEqual(repeatability.sameInput.map(({ pairwiseAgreement }) => pairwiseAgreement.matched), [27, 27]);
   assert.deepEqual(repeatability.acrossOrders.map(({ pairwiseAgreement }) => pairwiseAgreement.matched), [21, 19]);
+  assert.deepEqual(plain.evaluation.publicIssueTrial.receiptWindows, [
+    { minutes: 45, baseline: 1, clef: [1] },
+    { minutes: 75, baseline: 1, clef: [2] },
+  ]);
   assert.deepEqual(builds, []);
   const input = tool.input.parse({ includeDelivery: true });
   const delivered = await route.handler({ user, input });

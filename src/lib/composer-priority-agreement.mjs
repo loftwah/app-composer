@@ -56,3 +56,23 @@ export function summarizePriorityReceiptCoverage(order, receipts) {
     excludingBenchmarkWork: count(receipts.filter(({ benchmarkWork }) => !benchmarkWork)),
   };
 }
+
+
+/** Apply the same coverage calculation to the baseline and both saved trial rounds. */
+export function publicIssueReceiptRankings(original, repeat, receipts) {
+  return [
+    { trial: "baseline", order: null, ...summarizePriorityReceiptCoverage(original.comparison.baseline, receipts) },
+    ...[original, repeat].flatMap(({ runs }, index) => runs.map(({ order, rank }) => ({
+      trial: index === 0 ? "first" : "repeat", order, ...summarizePriorityReceiptCoverage(rank, receipts),
+    }))),
+  ];
+}
+
+export function nonBenchmarkReceiptWindow(original, repeat, sample) {
+  const [baseline, ...clef] = publicIssueReceiptRankings(original, repeat, sample.receipts);
+  return {
+    minutes: (Date.parse(sample.through) - Date.parse(sample.after)) / 60_000,
+    baseline: baseline.excludingBenchmarkWork.issuesWithReceipt,
+    clef: [...new Set(clef.map((ranking) => ranking.excludingBenchmarkWork.issuesWithReceipt))].sort((a, b) => a - b),
+  };
+}

@@ -1,8 +1,9 @@
 import original from "../../../../docs/evaluations/clef-public-issues-20261203.json" with { type: "json" };
 import repeat from "../../../../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
 import outcomes from "../../../../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
+import laterOutcomes from "../../../../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import build from "../../../lib/build.json" with { type: "json" };
-import { comparePublicIssueRepeats, summarizePriorityReceiptCoverage } from "../../../lib/composer-priority-agreement.mjs";
+import { comparePublicIssueRepeats, publicIssueReceiptRankings } from "../../../lib/composer-priority-agreement.mjs";
 
 const sourceRoot = `https://github.com/loftwah/app-composer/blob/${build.commit}/docs/evaluations/`;
 
@@ -33,12 +34,13 @@ export const GET = () => {
       source: sourceRoot + "clef-public-issues-outcomes-20261203.json",
       methodology: sourceRoot + "clef-public-issues-20261203.md#release-receipts-after-the-repeat",
       ...outcomes,
-      rankings: [
-        { trial: "baseline", order: null, ...summarizePriorityReceiptCoverage(original.comparison.baseline, outcomes.receipts) },
-        ...trials.flatMap(({ trial }, index) => trial.runs.map(({ order, rank }) => ({
-          trial: index === 0 ? "first" : "repeat", order, ...summarizePriorityReceiptCoverage(rank, outcomes.receipts),
-        }))),
-      ],
+      rankings: publicIssueReceiptRankings(original, repeat, outcomes.receipts),
+    },
+    laterDeliveryOutcomeSample: {
+      source: sourceRoot + "clef-public-issues-later-outcomes-20261203.json",
+      methodology: sourceRoot + "clef-public-issues-20261203.md#following-75-minutes",
+      ...laterOutcomes,
+      rankings: publicIssueReceiptRankings(original, repeat, laterOutcomes.receipts),
     },
     ownerRatedAccuracy: null,
     billedUsd: null,

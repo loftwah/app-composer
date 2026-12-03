@@ -80,6 +80,30 @@ The sample measures documented delivery from an active session. It leaves
 causal impact, owner acceptance and independently judged ranking accuracy
 unknown. No new inference was run for this comparison.
 
+## Following 75 minutes
+
+A second, retrospective window completes the first two hours after the
+repeat. It starts just after `2026-12-02T22:47:27.203Z` and ends at
+`2026-12-03T00:02:27.203Z`. Eight release-index comments fell in the
+window. Seven were deployment receipts whose sources were ancestors of
+`main`. One concerned release tooling and made no deployment claim.
+[Captured follow-up receipts](clef-public-issues-later-outcomes-20261203.json)
+
+| Saved ranking | Top three with a receipt | Top three with a live-verification receipt | Top three with a receipt after excluding benchmark work |
+| --- | ---: | ---: | ---: |
+| GitHub baseline | 1 of 3 | 0 of 3 | 1 of 3 |
+| Clef original order, both rounds | 3 of 3 | 1 of 3 | 2 of 3 |
+| Clef reversed order, both rounds | 2 of 3 | 0 of 3 | 2 of 3 |
+
+[Publishing the first coverage sample](https://github.com/loftwah/app-composer/issues/11#issuecomment-7361419849)
+is benchmark work. After excluding it, three receipts about Project
+Understanding support the later-window match. All three report a deployment
+with the signed-in check open. The other three deployment receipts concern
+the Pub Test outside the cohort. Clef's higher coverage in the later window
+and the tie in the earlier window describe one active delivery session.
+Independent judgement, owner acceptance and causal effect remain unknown.
+[Compare both samples](https://composer.loftwah.com/benchmarks/clef-public-issues/repeatability.json)
+
 ## Reproduce
 
 The `--run-public-free` command reads the same eight public issues and prints
