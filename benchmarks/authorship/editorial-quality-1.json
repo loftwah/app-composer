@@ -12,7 +12,7 @@
       "label": "Maestro’s Pangram field report",
       "path": "/share/authorship-research",
       "baseline": "Pangram caught every AI draft and rewrite in our first audit. Then it called ten passages Human even though we’d put AI-written words in each one.",
-      "revision": "Fourteen words came from an AI draft. I could point to each one. Pangram called the passage Human. Earlier, it had caught all 33 AI drafts and rewrites we tested. I wanted to know what those two results could tell me.",
+      "revision": "Fourteen words came from an AI draft. I could point to each one. Pangram called the passage Human. Earlier, it had caught all 33 AI drafts and rewrites in our first audit. I wanted to know what those two results could tell me.",
       "notes": "Open on one passage whose origin you can check. Put the result of the larger audit next to it. The revision turns the summary into the question that mattered to the reader.",
       "baselineSource": "https://github.com/loftwah/app-composer/blob/dfb9bb0a8b3d1bc019f270db4926632570624de7/src/pages/share/authorship-research.astro"
     },

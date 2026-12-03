@@ -16,17 +16,15 @@ const repo = "https://github.com/loftwah/app-composer/blob/main/benchmarks";
 <Base title="Editorial quality benchmark" description="Compare two Maestro edits, check what the sources support and use the same reader rubric on your own writing.">
   <article class="editorial">
     <header>
+      <a class="back" href="/benchmarks">← Benchmarks Studio</a>
       <h1>Which version would you publish?</h1>
       <p class="lede">We rewrote two passages from Maestro. Read both and pick the one you’d keep. Then look at the edit and check where its claims came from.</p>
       <nav class="jump" aria-label="Editorial benchmark sections">
-        <a href="#maestro-edits">Compare our writing</a><a href="#your-writing">Review your own</a><a href="#evidence">See the evidence</a>
+        <a href="#your-writing">Review your own writing</a><a href="#evidence">See what we measured</a>
       </nav>
     </header>
-    <BenchmarksNav current="editorial" />
-
     <section id="maestro-edits" aria-labelledby="edits-title">
       <h2 id="edits-title">Two edits from Maestro</h2>
-      <p>Pick the version you would publish and notice the line that decided it. Open the notes when you’ve made up your mind.</p>
       {pairs.map(({ id, example, first, second, revised }) => (
         <section class="sample" aria-labelledby={id}>
           <h3 id={id}>{example.label}</h3>
@@ -48,9 +46,9 @@ const repo = "https://github.com/loftwah/app-composer/blob/main/benchmarks";
       <dl class="records">
         <div><dt>Source checks</dt><dd>{factsVerified} of {checks.suites[0].checks.length} passed. The suite checks what these two revisions say about the recorded audit and sandbox runs.</dd></div>
         <div><dt>Reader preference</dt><dd>Human ballots are pending. The rubric below separates a reader’s choice from factual fidelity.</dd></div>
-        <div><dt>Pangram</dt><dd>Both paragraphs were edited with AI assistance and are below Pangram’s 50-word minimum. The source checks use saved, in-scope passages from the earlier study.</dd></div>
+        <div><dt>Pangram</dt><dd>All four versions are under Pangram’s 50-word minimum. We used AI to help with the revisions. The source checks use saved, in-scope passages from the earlier study.</dd></div>
       </dl>
-      <p><a href={repo + "/authorship/editorial-follow-up.md"}>Study protocol and endpoint replay</a> · <a href={repo + "/results/editorial-01.json"}>Download the recorded source checks</a> · <a href="/benchmarks/suites">Find EDITORIAL-01 in Test suites</a></p>
+      <p><a href={repo + "/authorship/editorial-follow-up.md"}>Study protocol and endpoint replay</a> · <a href={repo + "/results/editorial-01.json"}>Read the recorded source checks</a> · <a href="/benchmarks/suites">Find EDITORIAL-01 in Test suites</a></p>
     </section>
 
     <section id="your-writing" aria-labelledby="review-title">
@@ -88,6 +86,8 @@ const repo = "https://github.com/loftwah/app-composer/blob/main/benchmarks";
           <select id="editorial-voice"><option value="">Unrecorded</option><option>A</option><option>B</option><option>Tie</option><option>Neither</option></select>
         </div>
       </div>
+      <label for="editorial-guess">Which would you guess had AI help?</label>
+      <select id="editorial-guess"><option value="">Unrecorded</option><option>A</option><option>B</option><option>Both</option><option>Neither</option><option>Can’t tell</option></select>
       <label for="editorial-reason">What made you decide?</label><textarea id="editorial-reason" rows="2"></textarea>
       <label for="editorial-facts">Fact-check notes and time spent</label><textarea id="editorial-facts" rows="2" aria-describedby="editorial-facts-help"></textarea>
       <p class="small" id="editorial-facts-help">Record changed numbers, facts, quotes and uncertainty, and how long the edit took. A material factual error needs a correction before publication.</p>
@@ -95,6 +95,7 @@ const repo = "https://github.com/loftwah/app-composer/blob/main/benchmarks";
       <div class="export"><button disabled id="editorial-export" type="button">Download review JSON</button><span id="editorial-status" role="status"></span></div>
       <noscript><p>Enable JavaScript to export the worksheet. The comparison and rubric above can also be read and used on paper.</p></noscript>
     </section>
+    <BenchmarksNav current="editorial" />
   </article>
 </Base>
 
@@ -119,6 +120,7 @@ const repo = "https://github.com/loftwah/app-composer/blob/main/benchmarks";
         ratings,
         preference: text("choice") || null,
         voice: text("voice") || null,
+        readerGuess: text("guess") || null,
         reason: text("reason"),
         factCheck: text("facts"),
         detector: text("detector") || null,
@@ -136,7 +138,8 @@ const repo = "https://github.com/loftwah/app-composer/blob/main/benchmarks";
 
 <style>
   .editorial { max-width: 68rem; margin-inline: auto; }
-  .editorial h1 { max-width: 18ch; text-wrap: balance; margin-top: 0; }
+  .editorial h1 { font-size: clamp(2.3rem, 5vw, 4.5rem); max-width: 20ch; text-wrap: balance; margin: .38em 0 .5em; }
+  .back { display: inline-flex; min-height: 44px; align-items: center; }
   .editorial h2 { max-width: none; }
   .editorial header { margin-bottom: 1.5rem; }
   .editorial section[id] { scroll-margin-top: 5rem; margin-block: 2.3rem 3.75rem; }
