@@ -11,7 +11,9 @@ Approved App Composer identity, 22 October 2026: use MP's orange-and-white mergi
 
 Dark mode is the default. Light mode is a saved reader choice. Theme affects presentation only, never credentials or deployment authority. Inspect both at phone and desktop widths before publishing a visual change. Preserve reduced-motion preferences.
 
-AI assistance is part of the product, not a fact to conceal. Quality comes from specific writing, useful interaction and verified software; no detector score proves authorship or quality.
+Credit AI assistance where it helped. Before publishing, read the page as the person arriving from its link. Can they tell what to do? Can they check the example? Remove the second explanation when the first one already does the job. For a personal piece, use the writer’s own words and reporting, check the names and numbers, and ask the writer about any experience or opinion the draft assigns to them.
+
+If you run a detector, freeze the edits first. Compare matching prose with the same model version and keep the whole result. Judge the writing by what readers can understand and use.
 
 Minimum release standard applies to every project under the Woodhouse banner, as directed by MP on 13 October 2026. Existing owning issues retain gaps until addressed; partial implementation does not imply portfolio-wide compliance. Build keyboard paths and visible focus, mobile layouts and both themes, useful metadata and icons, original generated raster artwork when illustrations are needed, and repository contribution/security/accessibility guidance. Ctrl/Cmd+K opens a searchable app/task launcher; ordinary links and native controls remain usable without it. Public source includes a licence, approachable setup and focused test commands. Keep short development checks optional and targeted; production checks remain mandatory. Do not use a detector score as evidence of quality or authorship.
 

@@ -6,7 +6,6 @@ import AuthorshipEditorial from "../../components/AuthorshipEditorial.astro";
 import AuthorshipPosition from "../../components/AuthorshipPosition.astro";
 import AuthorshipPilot from "../../components/AuthorshipPilot.astro";
 import AuthorshipRewrites from "../../components/AuthorshipRewrites.astro";
-import editorial from "../../../benchmarks/authorship/editorial-quality-1.json";
 import { Content as FieldReport } from "../../../benchmarks/authorship/film-article.md";
 import { maestroAuthorship as release } from "../../lib/maestro-authorship.mjs";
 import { publicPageCanonical } from "../../lib/public-pages.mjs";
@@ -62,12 +61,13 @@ const structuredData = {
     <div class="screening">
       <header>
         <h1>I was wrong about <span>AI detectors.</span></h1>
-        <p class="deck">{editorial.examples.film.revision}</p>
+        <p class="deck">We put fourteen AI-written words in a 140-word passage. Pangram called ten of the seventeen mixtures Human. It had just caught every AI draft in our separate audit.</p>
         <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
         <nav class="contents" aria-label="On this page">
           <a href="#watch">Watch</a>
           <a href="#findings">Findings</a>
           <a href="#how-id-humanize-my-own-writing">How to humanize</a>
+          <a href="#public-copy-check">Pangram checked this page</a>
           <a href="#downloads">Downloads</a>
         </nav>
       </header>
@@ -92,11 +92,11 @@ const structuredData = {
 
     <section class="summaries" id="findings" aria-label="Results at a glance">
       <div>
-        <h2>TL;DR for everyone</h2>
-        <p>Pangram earned my respect. The AI drafts, short excerpts and rewrites we tried still got caught. A small AI-written block sometimes went through inside mostly human writing. Moving the same block sometimes changed the verdict. To establish who did the work, check the drafts, sources and editing history.</p>
+        <h2>What Pangram caught</h2>
+        <p>Pangram caught the AI drafts and the short clips we gave it. Adding a few AI sentences to a human passage gave a different result. In the follow-up, sometimes moving those same words was enough to change the label.</p>
       </div>
       <div>
-        <h2>Technical TL;DR</h2>
+        <h2>Sample sizes and results</h2>
         <p><strong>42/42</strong> archival controls were Human and <strong>33/33</strong> AI-origin passages were AI. At 10% inserted AI words, <strong>10/17</strong> mixtures were Human. All nine eligible score-blind AI rewrites stayed AI. The 64 short-excerpt submissions reused eight source pairs. <a href="#position-context">The paired follow-up</a> used 17 source families and 136 scans.</p>
       </div>
     </section>
@@ -108,6 +108,13 @@ const structuredData = {
     <div class="story">
       <FieldReport />
     </div>
+
+    <section class="story" id="public-copy-check" aria-labelledby="public-copy-check-title">
+      <h2 id="public-copy-check-title">Pangram checked this page, too</h2>
+      <p>When Dean shared this page on X, Pangram’s reply showed 80% AI detected. The reply said it had shortened the scan to 2,500 words. The preview begins with “Skip to content” and “Open the film”. We ran our own scan on the article body, with the research examples and menus left out. Pangram 4.1 labelled both original extracts AI.</p>
+      <p>That gave us a good place to reread the copy. We shortened the audit explanation, dropped the repeated questions that introduced each experiment, and kept the figures and sources with the paragraphs that use them. AI assisted with this edit too.</p>
+      <p><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/authorship/public-copy-review-20261204.md">Read the public copy audit and the before-and-after results</a>.</p>
+    </section>
 
     <div class="research">
       <details id="writing">

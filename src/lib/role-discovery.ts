@@ -247,9 +247,9 @@ export const discoveryJobs: DiscoveryJob[] = [
   {
     id: 'first-app', label: 'Build or change an app',
     title: 'Build or change an app with an agent',
-    headline: 'Take an idea to a working app.',
-    outcome: 'Describe the app, give your agent a complete brief and check the result at a real HTTPS address. Keep the source and the route back into the work.',
-    description: 'Turn an idea into a working app: choose the project, export a complete brief and verify the deployed result, with the Hello World reference.',
+    headline: 'Put a Hello page online and change the greeting.',
+    outcome: 'Get a Hello page running on your Cloudflare account. Give your agent a new greeting and open your site to see it live. Keep the GitHub repository so you can make the next change.',
+    description: 'Use the Hello World starter to publish a page with your coding agent, change its greeting and check your live URL.',
     app: 'hello',
     example: roleFor('developer').example,
     action: roleFor('developer').start,
@@ -384,7 +384,7 @@ export const discoveryJobs: DiscoveryJob[] = [
   },
 ];
 
-export const discoveryHubDescription = `Choose by role (${discoveryRoles.map((role) => role.label).join(', ')}) or by job (${discoveryJobs.map((job) => job.label).join(', ')}). Open a working example, then start with the existing tool.`;
+export const discoveryHubDescription = 'Find a Maestro guide for your job. Try an existing guestbook, edit a PDF in your browser or publish a small app with your agent.';
 
 export function discoveryRole(id: unknown): DiscoveryRole | undefined {
   return typeof id === 'string' ? discoveryRoles.find((role) => role.id === id) : undefined;
