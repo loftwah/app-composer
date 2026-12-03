@@ -16,6 +16,13 @@ rounded: {native-field: "6px", native-button: "8px"}
 # Design
 Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
+## Public creative · 4 December 2026
+
+Use the [cartoon direction](docs/visual-direction.md#cartoon-direction-for-public-creative)
+as the starting point for most Share artwork, campaigns and social graphics.
+Lead with each project's own palette, original characters and an action that
+helps people understand the piece at a glance.
+
 ## Maestro authorship film · 3 December 2026
 
 Lead the article and watch page with Dean’s change of mind and a real frame

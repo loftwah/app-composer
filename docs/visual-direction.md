@@ -16,6 +16,30 @@ Verify rendered pixels at the real display size, including the phone and feed cr
 
 Use the [28 November review](design-evidence/20261128/README.md) before returning to this campaign. It records the supplied examples, the rejected drafts, the two major revisions and the actual Clef questions and results. Judge creative ambition and task clarity separately. Give the most expressive direction a real rendered example, preserve imagery that earns its place, and keep weak or inconclusive judgments visible. A usable release records an implementation. Keep the creative outcome open until there is evidence for the requested bar.
 
+## Cartoon direction for public creative
+
+Owner direction, 4 December 2026 AEDT. Start most Share artwork, campaigns,
+promotional explainers and social graphics with the energy of the supplied
+*Teen Titans Go!* reference. Carry it into trailers, illustrated onboarding
+and game promotions where it helps the audience understand or remember the work.
+Use heavy ink contours, flat saturated colour, punchy lettering, exaggerated
+poses and a visible action or reaction. Frame one strong moment around the
+subject. Use original characters, props, lettering and staging.
+
+Lead with each project's own colours and marks. For Maestro, start with
+signature orange `#FC5B05`, dark ink and white. Add a strong accent where it
+helps the action read. Keep the product's name, title and destination legible
+at feed size. A strong title, sharply drawn silhouette and well-placed burst
+can carry a card without a character.
+
+The first passes to apply this direction cover Share conversation starters,
+Build the World You Want, Top Nine, Prints Desktop and LoftwahFM. Keep the
+working product visible when a piece makes a claim about it. Give research,
+dense controls and consequential actions the hierarchy their readers need.
+Use the existing Share and Decisions review paths to select individual
+assets for publication. Track further trials in
+[#1745](https://github.com/loftwah/app-composer/issues/1745).
+
 ## What the work needs to express
 
 Useful software with an authored world around it: inventive machinery, strange inhabitants, music and game culture, character and humour. Things have a job. A joke can come from what a character does, what a machine gets wrong, or a small consequence in the scene. Smiling at the viewer with an arbitrary prop does not establish a character.
@@ -34,7 +58,7 @@ Use exact signature colours for brand elements and the actual solid colour for f
 
 Artwork should work across posts and pages. Print `maestro.loftwah.com` on new Maestro artwork when it needs an address. Put page paths in clickable links, captions or metadata. Verify the current destination before changing site links and read the exported image before publishing it.
 
-Maestro, 3 December 2026: carry the musical meaning through the marks, typography, covers and layout studies. Aim for the precision and restraint of a private record press. Start with signature orange `#FC5B05`, ink and warm ivory. Use the existing mark as a baseline in Share and Decisions while the owner compares new candidates.
+The 3 December private record press studies give individual releases an editorial option when the material calls for restraint. Use the new cartoon direction as the starting point for most new Share and campaign artwork. Use the existing mark as the baseline in Share and Decisions while the owner compares identity candidates.
 
 Composer uses a shared campaign card by default and chooses a specific card where it helps a reader recognise the destination. Actual product captures, the approved PHP2Shell artwork and published user or project artwork have their own purpose and retain their own cards. Keep the vector merging-block identity for favicons, install, launcher and header. Treat tiny optical icons as a separate design job from social photography.
 
