@@ -11,10 +11,13 @@ import { artworkSocialReview } from '../lib/decision-intelligence.ts';
 import { readArtworkLikes } from '../lib/share-feedback.ts';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { noindexFor } from '../lib/indexing.mjs';
+import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { hasShareWallFilters, shareWallQuery } from '../lib/share-wall.ts';
 
 const params = Astro.url.searchParams;
 const filmsView = params.get('view') === 'films';
+const filmsCanonical = publicPageCanonical('/share');
+filmsCanonical.searchParams.set('view', 'films');
 if (!filmsView && (params.get('view') === 'stacks' || hasShareWallFilters(shareWallQuery(params)))) {
   const filters = new URLSearchParams();
   for (const name of ['q', 'app', 'theme']) {
@@ -53,9 +56,10 @@ if (!filmsView && canBrowse && !catalogue) Astro.response.status = 503;
 if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 ---
 
-<Base title={filmsView ? "Share films" : dominationFilm ? "Operation World Domination" : internetWorkshop ? "Internet Workshop" : "Share artwork"} description={filmsView ? "Watch short films from our projects, with captions and credit intact." : "Browse public artwork from our projects and share a piece with its credit intact."}
+<Base title={filmsView ? "Share films" : dominationFilm ? "Operation World Domination" : internetWorkshop ? "Internet Workshop" : "Share artwork"} description={filmsView ? "Watch the Depot films, the App Composer tour, Tinnitus Lab and DOOM on Cloudflare." : "Browse public artwork from our projects and share a piece with its credit intact."}
+  canonical={filmsView ? filmsCanonical.href : undefined}
   noindex={noindexFor(Astro.url.hostname, (filmsView && params.size === 1) || (Boolean(catalogue) && params.size === 0))}>
-  {filmsView ? <ShareFilmsView /> : (
+  {filmsView ? <ShareFilmsView indexUrl={filmsCanonical.href} /> : (
     <div class="share-artwork-library">
       {dominationFilm && (
         <nav class="workshop-play" aria-label="Operation World Domination film and release materials">

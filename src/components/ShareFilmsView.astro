@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Link2 } from '@lucide/astro';
 import ShareSections from './ShareSections.astro';
 import ShareFilmVotes from './ShareFilmVotes.astro';
 import ShareFilmFeedback from './ShareFilmFeedback.astro';
@@ -10,6 +10,7 @@ import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
 import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath, tinnitusLabFilm } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
+const { indexUrl } = Astro.props as { indexUrl: string };
 const [socialKit, studioTeaser, workshop] = shareFilms;
 const workshopWatch = '/brand/campaign/take-it-with-you-20261118';
 const teaserWatch = '/media-studio/watch/media-studio-teaser-recut';
@@ -100,6 +101,12 @@ const films = [
     portrait: true,
   },
 ];
+const selectedFilms = [
+  { id: appComposerTourFilm.id, title: 'App Composer platform tour', poster: appComposerTourMedia.poster.url, time: '2:17' },
+  { id: tinnitusLabFilm.id, title: tinnitusLabFilm.title, poster: tinnitusLabMedia.poster, time: '2:36' },
+  { id: doomEdgeFilm.id, title: doomEdgeFilm.title, poster: doomEdge.cover, time: '0:59' },
+];
+const depotArticle = '/articles/depot-agent-feedback-loop';
 ---
 
 <section class="share-films" aria-labelledby="films-heading">
@@ -110,6 +117,53 @@ const films = [
       <ShareSections current="films" showLiked={signedIn} />
     </div>
   </header>
+
+  <section class="film-index" aria-labelledby="film-index-heading">
+    <div class="film-index-heading">
+      <h2 id="film-index-heading">Film index</h2>
+      <div class="film-index-share">
+        <button class="button secondary" type="button" data-copy-film-index={indexUrl} hidden>
+          <Link2 size={16} aria-hidden="true" />
+          Copy index link
+        </button>
+        <span role="status" data-film-index-status></span>
+      </div>
+    </div>
+
+    <div class="film-index-programme">
+      <article class="film-index-depot">
+        <img src={depotArticle + '/cover-20261129.jpg'} alt="" width="1200" height="630" decoding="async" />
+        <div class="film-index-depot-copy">
+          <h3>Depot</h3>
+          <ol role="list">
+            <li><a href={depotArticle + '#part-one'}><span><small>Part 1</small>Built for the Way We Build Now</span><span class="film-index-time">3:35</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
+            <li><a href={depotArticle + '#part-two'}><span><small>Part 2</small>From Customer Behaviour to Deployed Code</span><span class="film-index-time">4:09</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
+          </ol>
+        </div>
+      </article>
+
+      <ul class="film-index-releases" role="list">
+        {selectedFilms.map((film) => (
+          <li>
+            <a href={'#' + film.id}>
+              <img src={film.poster} alt="" width="160" height="90" decoding="async" />
+              <span>{film.title}</span>
+              <span class="film-index-time">{film.time}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="film-index-next">
+      <h3>Coming up</h3>
+      <ul role="list">
+        <li>New Maestro founder film</li>
+        <li>Pangram film <a href="/share/authorship-research">Read the research <ArrowUpRight size={14} aria-hidden="true" /></a></li>
+      </ul>
+    </div>
+  </section>
 
   <ul class="film-list" role="list">
     {films.map((film) => (
@@ -145,12 +199,52 @@ const films = [
   </nav>
 </section>
 
+<script>
+  const copyIndex = document.querySelector<HTMLButtonElement>('[data-copy-film-index]');
+  const indexStatus = document.querySelector('[data-film-index-status]');
+  if (copyIndex && indexStatus && navigator.clipboard) {
+    copyIndex.hidden = false;
+    copyIndex.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyIndex.dataset.copyFilmIndex ?? location.href);
+        indexStatus.textContent = 'Index link copied.';
+      } catch {
+        indexStatus.textContent = 'Copy the link from your address bar.';
+      }
+    });
+  }
+</script>
+
 <style>
   .share-films { max-width: 104rem; margin-inline: auto; }
   .films-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; margin-block-end: clamp(1.2rem, 2.8vw, 2.75rem); }
   .films-heading h1 { margin: 0; font-size: clamp(3rem, 6vw, 5rem); line-height: .94; letter-spacing: -.04em; }
   .films-heading h1 span { color: var(--color-accent); }
   .films-intro p { margin: 0; max-width: 62ch; color: var(--color-muted); font-size: clamp(.875rem, 1.4vw, 1.1rem); line-height: 1.4; }
+  .film-index { margin-block-end: clamp(2rem, 5vw, 4.5rem); }
+  .film-index-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block-end: .75rem; }
+  .film-index-heading h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -.025em; }
+  .film-index-share { position: relative; }
+  .film-index-share button:not([hidden]) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
+  .film-index-share [role='status']:not(:empty) { position: absolute; z-index: 1; inset-block-start: calc(100% + .2rem); inset-inline-end: 0; width: max-content; max-width: 15rem; padding: .35rem .65rem; border: 1px solid var(--color-border); background: var(--color-surface); font-size: .8rem; }
+  .film-index-programme { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.75rem); }
+  .film-index-depot { overflow: hidden; border-radius: .75rem; background: var(--color-surface); }
+  .film-index-depot > img { display: block; width: 100%; height: auto; }
+  .film-index-depot-copy { padding: .75rem 1rem .35rem; }
+  .film-index-depot h3 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  .film-index-depot small { display: block; color: var(--color-muted); font-size: .78rem; font-weight: 500; }
+  .film-index :is(ol, ul) { list-style: none; padding: 0; margin: 0; }
+  .film-index-programme li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .65rem; min-height: 44px; padding-block: .45rem; border-top: 1px solid var(--color-border); color: inherit; font-weight: 650; text-decoration: none; }
+  .film-index-programme li a:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .film-index-programme li a svg { color: var(--color-accent); }
+  .film-index-time { color: var(--color-muted); font-size: .82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .film-index-releases li a { grid-template-columns: clamp(3.75rem, 8vw, 7.5rem) minmax(0, 1fr) auto auto; padding-block: .75rem; }
+  .film-index-releases li:last-child { border-bottom: 1px solid var(--color-border); }
+  .film-index-releases img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .35rem; }
+  .film-index-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem; margin-block-start: 1.15rem; padding-block: .35rem; border-bottom: 1px solid var(--color-border); font-size: .9rem; }
+  .film-index-next h3 { margin: 0; font-size: inherit; }
+  .film-index-next ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.5rem; color: var(--color-muted); }
+  .film-index-next a { display: inline-flex; align-items: center; gap: .2rem; min-height: 44px; margin-inline-start: .25rem; }
   .film-list {
     list-style: none;
     display: grid;
@@ -168,6 +262,7 @@ const films = [
     min-width: 0;
     border-top: 1px solid var(--color-border);
     padding-block-start: 1rem;
+    scroll-margin-block-start: 6rem;
   }
   .film-feature {
     grid-column: 1 / -1;
@@ -190,9 +285,15 @@ const films = [
   .films-detail a { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; color: var(--color-muted); }
   .film-actions a:hover, .films-detail a:hover { color: var(--color-accent); }
   @media (max-width: 700px) {
+    .film-index-programme { grid-template-columns: 1fr; }
+    .film-index-releases li a { grid-template-columns: 4rem minmax(0, 1fr) auto auto; }
     .film-list { grid-template-columns: 1fr; }
     .film { grid-template-columns: 1fr; }
     .film-player-portrait { width: min(100%, 13rem); }
     .film-feature h2 { max-width: none; }
+  }
+  @media (max-width: 420px) {
+    .film-index-heading { align-items: start; flex-direction: column; }
+    .film-index-share [role='status'] { inset-inline: 0 auto; }
   }
 </style>
