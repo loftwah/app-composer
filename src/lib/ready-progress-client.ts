@@ -48,7 +48,11 @@ function refresh(){
  const workspace=container.querySelector<HTMLElement>('[data-progress-workspace]')!;workspace.hidden=!report;workspace.textContent=report?progressWorkspace(report):'';
  const inspection=report ? inspectReadinessReport(report).inspection : null;
  const initDestination=inspection?.ready?actions:footer;
- if(initLink.parentElement!==initDestination)initDestination.prepend(initLink);
+ if(initLink.parentElement!==initDestination){
+  const restoreFocus=document.activeElement===initLink;
+  initDestination.prepend(initLink);
+  if(restoreFocus)initLink.focus();
+ }
  initLabel.textContent=inspection?.ready?'Continue to Init':'Explore app settings';
  if(!report||!inspection){summary.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const inactiveAgent=report.checks.find(agentWorkspaceInactive);
