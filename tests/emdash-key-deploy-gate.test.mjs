@@ -9,6 +9,7 @@ import {
   writeFileSync,
   readFileSync,
   cpSync,
+  existsSync,
   rmSync,
   readdirSync,
 } from "node:fs";
@@ -81,12 +82,14 @@ function fixture(t, nonempty = false, credential = "token", rollback = false) {
     join(root, ".git/info/exclude"),
     "bin/\n.private/\n.release/\npublic/\n.wrangler/\ndist/\nnode_modules/\nupload-keys.json\n",
   );
-  mkdirSync(join(root, ".private"), { mode: 0o700 });
-  writeFileSync(
-    join(root, ".private/emdash-encryption-secrets.json"),
-    JSON.stringify({ EMDASH_ENCRYPTION_KEY: synthetic }),
-    { mode: 0o600 },
-  );
+  if (!rollback) {
+    mkdirSync(join(root, ".private"), { mode: 0o700 });
+    writeFileSync(
+      join(root, ".private/emdash-encryption-secrets.json"),
+      JSON.stringify({ EMDASH_ENCRYPTION_KEY: synthetic }),
+      { mode: 0o600 },
+    );
+  }
   const expectedToken = credential === "oauth" ? "fictional-wrangler-oauth" : "fictional-provider-token";
   {
     const packageRoot = join(root, "node_modules/wrangler");
@@ -262,6 +265,7 @@ test("rollback reuses either deployment credential for D1 and the exact pinned W
     const receipt = JSON.parse(readFileSync(join(f.root, ".private/rollback.json"), "utf8"));
     assert.equal(receipt.verified, true);
     assert.equal(receipt.dataRolledBack, false);
+    assert.deepEqual(readdirSync(join(f.root, ".private")).sort(), ["rollback-upload", "rollback.json"]);
   }
 });
 
@@ -271,5 +275,5 @@ test("a signed-out rollback fails before a Wrangler write", (t) => {
     assert.match(String(error.stderr), /Restore the existing Wrangler sign-in/);
     return true;
   });
-  assert.deepEqual(readdirSync(join(f.root, ".private")), ["emdash-encryption-secrets.json"]);
+  assert.equal(existsSync(join(f.root, ".private")), false);
 });

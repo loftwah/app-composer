@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runWorkspaceWrangler } from "../lib/get-ready/local-checks.mjs";
 import { validateComposition } from "./contracts.mjs";
@@ -43,20 +43,39 @@ for (const app of previous.apps) {
     app.manifest.capabilities.some((capability) => !activeApp.manifest.capabilities.includes(capability)))
     throw new Error("Unsafe rollback data/permission boundary");
 }
+const privateRoot = resolve(workspace, ".private");
+const receiptPath = resolve(privateRoot, "rollback.json");
+mkdirSync(privateRoot, { recursive: true, mode: 0o700 });
+if (!lstatSync(privateRoot).isDirectory())
+  throw new Error("The private rollback receipt directory is unavailable.");
+const existingReceipt = lstatSync(receiptPath, { throwIfNoEntry: false });
+if (existingReceipt && !existingReceipt.isFile())
+  throw new Error("The private rollback receipt destination is unavailable.");
+const staging = mkdtempSync(resolve(privateRoot, "rollback-"));
 try {
-  runWorkspaceWrangler(workspace, [
-    "rollback", version, "--config", configPath, "--name", config.name, "--yes",
-    "--message", "Restore reviewed compatible code only; keep current app data",
-  ], {
-    ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: config.account_id,
-  }, { timeout: 180000 });
-} catch {
-  throw new Error("Wrangler did not confirm the rollback. Check the active Worker version before retrying.");
+  try {
+    runWorkspaceWrangler(workspace, [
+      "rollback", version, "--config", configPath, "--name", config.name, "--yes",
+      "--message", "Restore reviewed compatible code only; keep current app data",
+    ], {
+      ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: config.account_id,
+    }, { timeout: 180000 });
+  } catch {
+    throw new Error("Wrangler did not confirm the rollback. Check the active Worker version before retrying.");
+  }
+  await verifyLive(source, previous, origin);
+  await releaseQuery("UPDATE composer_releases SET state='superseded' WHERE state='active' AND id!=?", [previous.id]);
+  await releaseQuery("UPDATE composer_releases SET state='active' WHERE id=?", [previous.id]);
+  const stagedReceipt = resolve(staging, "rollback.json");
+  try {
+    writeFileSync(stagedReceipt, JSON.stringify({
+      version, source, composition: previous.id, verified: true, dataRolledBack: false, reviewed: "2026-10-13",
+    }, null, 2), { flag: "wx", mode: 0o600 });
+    renameSync(stagedReceipt, receiptPath);
+  } catch {
+    throw new Error("Rollback was verified and recorded in D1, but the private local receipt could not be saved. Do not retry the Worker rollback.");
+  }
+} finally {
+  rmSync(staging, { recursive: true, force: true });
 }
-await verifyLive(source, previous, origin);
-await releaseQuery("UPDATE composer_releases SET state='superseded' WHERE state='active' AND id!=?", [previous.id]);
-await releaseQuery("UPDATE composer_releases SET state='active' WHERE id=?", [previous.id]);
-writeFileSync(".private/rollback.json", JSON.stringify({
-  version, source, composition: previous.id, verified: true, dataRolledBack: false, reviewed: "2026-10-13",
-}, null, 2));
 console.log("Verified compatible executable rollback. No database or media restore was run.");
