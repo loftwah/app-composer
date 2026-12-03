@@ -5,6 +5,7 @@ import { creatorHubQuickStart } from '../lib/tutorial-quick-start.mjs';
 import { ArrowRight } from '@lucide/astro';
 import reference from '../../config/creator-hub-reference.json';
 import { readCreatorHubRelease } from '../lib/creator-hub-release';
+import { eventHubStartHref } from '../lib/creator-hub-event.mjs';
 
 const apps = [
   {
@@ -43,7 +44,7 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
   <p class="lede">Mara Quinn asked for a place for her ceramics, somewhere people could leave a note, and a way to decide what appears. Her agent built it from an App Composer specification. Both apps are live, and each keeps its own source, database and release.</p>
   <div class="actions">
    <a class="button" href={reference.apps.showcase.origin}>Open the Creator Hub <ArrowRight size={18} aria-hidden="true"/></a>
-   <a class="button secondary" href={startingPoint}>Try this setup</a>
+   <a class="button secondary" href={eventHubStartHref}>Make one for my event</a>
    <a class="button secondary" href="/demo/examples/creator-hub">Open the working example</a>
   </div>
   <p class="small">Mara Quinn is fictional. The apps run in the operator’s Cloudflare account on the operator’s domain; this is a reference build, not a customer deployment.</p>
@@ -170,11 +171,12 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  </section>
 
  <section class="hub-section" id="next">
-  <h2>Try the same starting point.</h2>
-  <p>Try a sample draft with both apps selected. Replace the sample title and introduction with your own, add your links, then copy the build plan to your agent. Composer asks before replacing anything you have open and saves only when you choose Save draft.</p>
+  <h2>Use this setup for your next event</h2>
+  <p>Start with a links page and an empty guestbook. Add your lineup, bookings and venue links. Review guest posts before they appear. When the draft is ready, export the build plan for your agent.</p>
   <div class="actions">
-   <a class="button" href={startingPoint}>Try this setup</a>
-   <a class="button secondary" href="/ready">Get Ready first</a>
+   <a class="button" href={eventHubStartHref}>Make one for my event</a>
+   <a class="button secondary" href={startingPoint}>Try this setup</a>
+   <a href="/ready">Get Ready first</a>
   </div>
  </section>
 </Base>

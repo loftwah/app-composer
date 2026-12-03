@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handoff, validateSpec } from "../src/lib/spec.mjs";
 import { recommendationSpec } from "../src/lib/init-recommendations.mjs";
+import { creatorHubEventSpec, eventHubStart, eventHubStartHref } from "../src/lib/creator-hub-event.mjs";
 
 const older = {
   version: 1,
@@ -71,4 +72,25 @@ test("unsupported, incomplete and credential-bearing references are rejected", (
   ]) {
     assert.throws(() => validateSpec({ ...older, projectDirection: invalid }));
   }
+});
+
+test("the event hub reuses source pins and keeps all published reference content out of the draft", () => {
+  const spec = creatorHubEventSpec();
+  assert.deepEqual(spec.apps, ["guestbook", "showcase"]);
+  assert.deepEqual(spec.sources, validateSpec(older).sources);
+  assert.equal(spec.config.title, "My event");
+  assert.equal(spec.privacy, "review-first");
+  assert.deepEqual(spec.deployment, {
+    mode: "preview",
+    hostname: "",
+    approval: "verification-required",
+  });
+  assert.deepEqual(spec.cards, []);
+  assert.deepEqual(spec.appSettings, {});
+  assert.deepEqual(spec.projectDirection.references.map(({ source }) => source), [
+    "https://creator-hub.loftwah.com/",
+  ]);
+  assert.doesNotMatch(JSON.stringify(spec), /Mara Quinn|Jules|creator-hub-guestbook|guestCode|accountId/i);
+  assert.equal(new URL(eventHubStartHref, "https://example.org").searchParams.get("start"), eventHubStart);
+  assert.deepEqual(validateSpec(JSON.parse(JSON.stringify(spec))), spec);
 });
