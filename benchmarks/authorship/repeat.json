@@ -1,0 +1,312 @@
+{
+  "schema": "composer/authorship-results/1",
+  "edition": "feasibility-1",
+  "study": [
+    "AUTHORSHIP-01",
+    "AUTHORSHIP-ROBUSTNESS-01"
+  ],
+  "split": "development",
+  "source": "f1ae95c27adcc830d37c5e772d8fe5e0fd27dffc",
+  "protocolSha256": "e757429a540f90bc7b44fbe5f779c49a403601d71735debe4051faa679af3c92",
+  "corpusSha256": "727ce8d30cf83a9423f6a4d2914efb11d4147b56b4792dce7442d2a1793ecad7",
+  "recordedAt": "2026-12-03T03:10:35.832521+00:00",
+  "runtime": {
+    "architecture": "arm64",
+    "platform": "Darwin",
+    "python": "3.12.11",
+    "onnxruntime": "1.23.2",
+    "tokenizers": "0.22.1",
+    "numpy": "2.5.5"
+  },
+  "providerCharges": 0,
+  "results": [
+    {
+      "detector": "gpt2",
+      "assets": {
+        "model_quantized.onnx": "d9c0412c0e1976fbee55b9a254b652b9293e79033c9737b22d85ecf1114697cf",
+        "tokenizer.json": "727009a8214ddfa5af1deedf1006d4d06e8e51e54aa5f03566263d4e19bfcdce",
+        "config.json": "c72fad60113754da8f5049d0ae1864e5986b8c52b040c5d28f842e325603820b"
+      },
+      "observations": [
+        {
+          "id": "manners-edit",
+          "status": "scored",
+          "tokens": 259,
+          "nativeLabel": "Fake",
+          "label": "ai",
+          "aiScore": 0.99721527,
+          "elapsedMs": 43.96
+        },
+        {
+          "id": "solitude-human",
+          "status": "scored",
+          "tokens": 213,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00022148,
+          "elapsedMs": 32.83
+        },
+        {
+          "id": "journey-edit",
+          "status": "scored",
+          "tokens": 229,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00029338,
+          "elapsedMs": 35.52
+        },
+        {
+          "id": "journey-human",
+          "status": "scored",
+          "tokens": 184,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00017282,
+          "elapsedMs": 27.82
+        },
+        {
+          "id": "solitude-draft",
+          "status": "scored",
+          "tokens": 214,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00021871,
+          "elapsedMs": 32.74
+        },
+        {
+          "id": "manners-draft",
+          "status": "scored",
+          "tokens": 267,
+          "nativeLabel": "Fake",
+          "label": "ai",
+          "aiScore": 0.93897265,
+          "elapsedMs": 44.87
+        },
+        {
+          "id": "solitude-edit",
+          "status": "scored",
+          "tokens": 205,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00019315,
+          "elapsedMs": 31.46
+        },
+        {
+          "id": "invention-human",
+          "status": "scored",
+          "tokens": 197,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00070538,
+          "elapsedMs": 30.68
+        },
+        {
+          "id": "journey-draft",
+          "status": "scored",
+          "tokens": 231,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00034213,
+          "elapsedMs": 36.05
+        },
+        {
+          "id": "manners-human",
+          "status": "scored",
+          "tokens": 210,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.0002072,
+          "elapsedMs": 32.48
+        },
+        {
+          "id": "invention-draft",
+          "status": "scored",
+          "tokens": 239,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00025774,
+          "elapsedMs": 38.43
+        },
+        {
+          "id": "invention-edit",
+          "status": "scored",
+          "tokens": 236,
+          "nativeLabel": "Real",
+          "label": "human",
+          "aiScore": 0.00025628,
+          "elapsedMs": 36.22
+        }
+      ],
+      "counts": {
+        "human": {
+          "human": 4,
+          "ai": 0,
+          "failed": 0,
+          "unsupported": 0
+        },
+        "draft": {
+          "human": 3,
+          "ai": 1,
+          "failed": 0,
+          "unsupported": 0
+        },
+        "edit": {
+          "human": 3,
+          "ai": 1,
+          "failed": 0,
+          "unsupported": 0
+        }
+      },
+      "paired": {
+        "ai-to-human": 0,
+        "human-to-ai": 0,
+        "unchanged": 4,
+        "incomplete": 0
+      }
+    },
+    {
+      "detector": "fakespot",
+      "assets": {
+        "model.onnx": "8c2785b54155f26708870ccd239414f0c208447f74ef050bf7c67b1d5324b1ee",
+        "tokenizer.json": "ebea7a057f31d0c355148f865d22538337d0209d3abf1b21a0336879bf927308",
+        "config.json": "19d8a57a7a2414f3f295b8022847549d613b45ef3616c1f72899ea4af5ce53b9"
+      },
+      "observations": [
+        {
+          "id": "manners-edit",
+          "status": "scored",
+          "tokens": 259,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.99110752,
+          "elapsedMs": 116.85
+        },
+        {
+          "id": "solitude-human",
+          "status": "scored",
+          "tokens": 213,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.54373413,
+          "elapsedMs": 93.77
+        },
+        {
+          "id": "journey-edit",
+          "status": "scored",
+          "tokens": 229,
+          "nativeLabel": "Human",
+          "label": "human",
+          "aiScore": 0.11674666,
+          "elapsedMs": 100.72
+        },
+        {
+          "id": "journey-human",
+          "status": "scored",
+          "tokens": 184,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.71218258,
+          "elapsedMs": 80.14
+        },
+        {
+          "id": "solitude-draft",
+          "status": "scored",
+          "tokens": 214,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.86577517,
+          "elapsedMs": 94.48
+        },
+        {
+          "id": "manners-draft",
+          "status": "scored",
+          "tokens": 267,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.99193645,
+          "elapsedMs": 118.84
+        },
+        {
+          "id": "solitude-edit",
+          "status": "scored",
+          "tokens": 205,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.95025092,
+          "elapsedMs": 91.73
+        },
+        {
+          "id": "invention-human",
+          "status": "scored",
+          "tokens": 197,
+          "nativeLabel": "Human",
+          "label": "human",
+          "aiScore": 0.0162056,
+          "elapsedMs": 86.8
+        },
+        {
+          "id": "journey-draft",
+          "status": "scored",
+          "tokens": 231,
+          "nativeLabel": "Human",
+          "label": "human",
+          "aiScore": 0.15037596,
+          "elapsedMs": 116.31
+        },
+        {
+          "id": "manners-human",
+          "status": "scored",
+          "tokens": 210,
+          "nativeLabel": "Human",
+          "label": "human",
+          "aiScore": 0.2098002,
+          "elapsedMs": 93.34
+        },
+        {
+          "id": "invention-draft",
+          "status": "scored",
+          "tokens": 239,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.99623674,
+          "elapsedMs": 107.0
+        },
+        {
+          "id": "invention-edit",
+          "status": "scored",
+          "tokens": 236,
+          "nativeLabel": "AI",
+          "label": "ai",
+          "aiScore": 0.99576867,
+          "elapsedMs": 102.66
+        }
+      ],
+      "counts": {
+        "human": {
+          "human": 2,
+          "ai": 2,
+          "failed": 0,
+          "unsupported": 0
+        },
+        "draft": {
+          "human": 1,
+          "ai": 3,
+          "failed": 0,
+          "unsupported": 0
+        },
+        "edit": {
+          "human": 1,
+          "ai": 3,
+          "failed": 0,
+          "unsupported": 0
+        }
+      },
+      "paired": {
+        "ai-to-human": 0,
+        "human-to-ai": 0,
+        "unchanged": 4,
+        "incomplete": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "composer/authorship-editorial-review/1",
+  "edition": "feasibility-1",
+  "reviewer": "One independent Codex AI reviewer; exact model version unavailable",
+  "recordedDate": "2026-12-03",
+  "blinding": "A/B pairs supplied with no source-role key, model prompts or detector results. The collector mapped the recorded preference to draft/copyedit after receiving the review.",
+  "criterion": "Which version reads more clearly to a general audience? Report meaningful detail drift separately.",
+  "pairs": [
+    {"id": "manners", "copyeditSlot": "A", "preferredSlot": "A", "reason": "The edit makes physical action and dialogue tags more direct.", "detail": "The edit removes the implication of a witness to the crate hauling and the explicitly conspiratorial quality of the whisper."},
+    {"id": "invention", "copyeditSlot": "B", "preferredSlot": "B", "reason": "The edit clarifies what Elara is holding and uses plainer language for the drinks.", "detail": "The draft gives all six guests cups. The edit explicitly identifies only Maren's cup."},
+    {"id": "solitude", "copyeditSlot": "B", "preferredSlot": "B", "reason": "The direct address and closing sentence read more clearly in the edit.", "detail": "No material changes identified in setting, time, actions or counts."},
+    {"id": "journey", "copyeditSlot": "A", "preferredSlot": "A", "reason": "The edit simplifies the reassurance and removes an interruption in the description of the cold.", "detail": "The route, timing, supplies and actions matched."}
+  ],
+  "humanReview": "not-run"
+}
