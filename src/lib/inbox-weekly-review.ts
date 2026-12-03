@@ -55,6 +55,10 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
       const old = priorReceipts.find(({ revision }) => revision === receipt.revision);
       if (old?.stage === "deployed" && receipt.stage === "verified")
         return [{ kind: "verification-confirmed", receipt }];
+      if (old && (old.stage !== receipt.stage || old.verificationScope !== receipt.verificationScope)) {
+        const { url, stage, verificationScope } = old;
+        return [{ kind: "verification-revised", receipt, previousReceipt: { url, stage, verificationScope } }];
+      }
       const posted = Date.parse(receipt.createdAt);
       return !old && posted > from && posted <= to ? [{ kind: "posted", receipt }] : [];
     });

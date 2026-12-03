@@ -219,6 +219,7 @@ export type InboxReviewThreads = {
   projectRequests?: InboxReviewList | null;
 };
 export type InboxReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
+type InboxReleaseReceipt = Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
 export type InboxReviewSnapshot = InboxReviewThreads & {
   history: InboxReleaseHistory;
   projectRequestChanges?: InboxProjectRequestChanges;
@@ -236,10 +237,14 @@ export type InboxReviewComparison = {
   threads: (InboxReviewThread & { previousRevision: number })[];
   threadsLimited: boolean;
   projectRequestChanges: InboxProjectRequestChanges | null;
-  receipts: {
+  receipts: ({
     kind: "posted" | "verification-confirmed";
-    receipt: Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
-  }[] | null;
+    receipt: InboxReleaseReceipt;
+  } | {
+    kind: "verification-revised";
+    receipt: InboxReleaseReceipt;
+    previousReceipt: Pick<InboxReleaseReceipt, "url" | "stage" | "verificationScope">;
+  })[] | null;
   receiptReadIncomplete: boolean;
 };
 

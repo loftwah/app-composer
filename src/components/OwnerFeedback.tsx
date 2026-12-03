@@ -554,12 +554,23 @@ function WeeklyReviewChanges({ id }: { id: string }) {
     <p>Each review samples up to five receipts from a seven-day GitHub lookup.</p>
     {receipts === null ? <p>Release evidence was unavailable when this review was saved.</p> :
       receipts.length > 0 ? <ul className="owner-feedback-list">
-        {receipts.map(({ receipt, kind }) => <li key={receipt.revision}>
-          <a href={receipt.url}>{receipt.title}</a>
-          <p>{kind === "verification-confirmed" ? "Live behaviour check newly recorded" :
-            receipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}</p>
-          {receipt.verificationScope && <p>{receipt.verificationScope}</p>}
-        </li>)}
+        {receipts.map((change) => {
+          const { receipt, kind } = change;
+          const stage = receipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded";
+          return <li key={receipt.revision}>
+            <a href={receipt.url}>{receipt.title}</a>
+            {kind === "verification-revised" ? <>
+              <p><strong>Verification details changed</strong></p>
+              <p>
+                Earlier saved evidence · {change.previousReceipt.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+                {change.previousReceipt.url !== receipt.url && <> · <a href={change.previousReceipt.url}>Open earlier receipt</a></>}
+              </p>
+              {change.previousReceipt.verificationScope && <p>{change.previousReceipt.verificationScope}</p>}
+              <p>Later saved evidence · {stage}</p>
+            </> : <p>{kind === "verification-confirmed" ? "Live behaviour check newly recorded" : stage}</p>}
+            {receipt.verificationScope && <p>{receipt.verificationScope}</p>}
+          </li>;
+        })}
       </ul> : <p>No release changes could be confirmed in the saved sample.</p>}
     {receiptReadIncomplete && <p>A saved GitHub read was incomplete or unavailable.</p>}
   </>;
