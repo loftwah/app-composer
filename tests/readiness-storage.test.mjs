@@ -151,6 +151,16 @@ test('an unacknowledged upload survives checks and refused operations for anothe
  const blocked=launch([...scope,'--deploy-owned-reference']);
  assert.equal(blocked.status,1);
  assert.match(blocked.stderr,/upload without a saved Worker version for another target/);
+ const resolveWrong=launch([...scope,'--resolve-interrupted-upload']);
+ assert.equal(resolveWrong.status,1);
+ assert.match(resolveWrong.stderr,/No unacknowledged upload matches/);
+ assert.doesNotMatch(resolveWrong.stderr,/fixture-hello|fixture\.example|fixture\/hello/);
+ const resolveIncomplete=launch(['--resolve-interrupted-upload']);
+ assert.equal(resolveIncomplete.status,1);
+ assert.match(resolveIncomplete.stderr,/requires explicit workspace\/account\/Worker\/origin\/repository/);
+ const resolveAndUpload=launch([...scope,'--resolve-interrupted-upload','--deploy-owned-reference']);
+ assert.equal(resolveAndUpload.status,1);
+ assert.match(resolveAndUpload.stderr,/must run separately from other operations/);
  assert.doesNotMatch(blocked.stderr,/fixture-hello|fixture\.example|fixture\/hello/);
  assert.equal(readFileSync(receipt,'utf8'),bytes);
  assert.equal(existsSync(join(storage,'readiness.lock')),false);

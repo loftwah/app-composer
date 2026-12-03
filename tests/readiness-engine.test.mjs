@@ -357,6 +357,86 @@ test('an upload that loses its response remains unresolved after a matching read
   assert.equal(uploads, 1);
 });
 
+test('explicit resolution saves only a currently active attempted release as the private baseline', async () => {
+  const previous = { id: 'deploy-owned-reference', state: 'performed', evidence: uploadedRelease() };
+  const current = { ...context(), source: 'c'.repeat(40) };
+  const attempt = { id: 'update-owned-reference', previousVersion: previous.evidence.version,
+    evidence: { ...releaseObservation(), commit: current.source, worker: current.worker } };
+  const original = { ...createReadinessSession(current), verifiedRelease: previous, unacknowledgedUpload: attempt };
+  const newVersion = '00da331d-eadb-4c07-96ac-d0e6dfa3f311';
+  const resolve = { resolveInterruptedUpload: true };
+  const read = (source, version) => ({
+    ...adapter(), observeUnacknowledgedReference: async () => ({ source, version }),
+    updateOwnedReference: async () => assert.fail('Resolution is read only.'),
+  });
+  const unresolved = await runReadinessSession(createReadinessSession(current, original),
+    read(previous.evidence.commit, previous.evidence.version), () => {}, resolve);
+  assert.equal(unresolved.state, 'action_required');
+  assert.deepEqual(unresolved.unacknowledgedUpload, attempt);
+  assert.deepEqual(unresolved.verifiedRelease, previous);
+  const legacy = { ...attempt };
+  delete legacy.previousVersion;
+  await assert.rejects(runReadinessSession(createReadinessSession(current, { ...original, unacknowledgedUpload:legacy }),
+    read(current.source, newVersion), () => {}, resolve), /no scoped pre-upload version/);
+
+  const sameSourceAttempt = { ...attempt, evidence: { ...attempt.evidence, commit:previous.evidence.commit } };
+  const unchanged = await runReadinessSession(createReadinessSession(current, { ...original, unacknowledgedUpload:sameSourceAttempt }),
+    read(previous.evidence.commit, previous.evidence.version), () => {}, resolve);
+  assert.deepEqual(unchanged.unacknowledgedUpload, sameSourceAttempt);
+  assert.equal(unchanged.releaseObservedThisRun, undefined);
+
+  const manual = await runReadinessSession(createReadinessSession(context()), {
+    ...adapter({ https: releaseObservation }),
+    updateOwnedReference:async (_baseline,{recordUploadStart})=>{
+      await recordUploadStart();
+      throw new ReadinessFailure('unavailable');
+    },
+  }, () => {}, { operation:'update-owned-reference',
+    previousDeployment:{source:previous.evidence.commit,version:previous.evidence.version} });
+  assert.equal(manual.verifiedRelease, undefined);
+  assert.equal(manual.unacknowledgedUpload.previousVersion, previous.evidence.version);
+  const stillOld = await runReadinessSession(createReadinessSession(context(),manual),
+    read(previous.evidence.commit, previous.evidence.version), () => {}, resolve);
+  assert.deepEqual(stillOld.unacknowledgedUpload, manual.unacknowledgedUpload);
+  assert.equal(stillOld.releaseObservedThisRun, undefined);
+  const history = [];
+  const observed = await runReadinessSession(createReadinessSession(current, unresolved),
+    read(current.source, newVersion), state => history.push(structuredClone(state)));
+  assert.deepEqual(observed.unacknowledgedUpload, attempt);
+  assert.deepEqual(observed.verifiedRelease, previous);
+  const settled = await runReadinessSession(createReadinessSession(current, observed),
+    read(current.source, newVersion), state => history.push(structuredClone(state)), resolve);
+  assert.equal(settled.state, 'verified');
+  assert.equal(settled.releaseObservedThisRun, true);
+  assert.equal(settled.releaseVerifiedThisRun, undefined);
+  assert.equal(settled.unacknowledgedUpload, undefined);
+  assert.equal(settled.pendingOperations, undefined);
+  assert.equal(settled.verifiedRelease.state, 'observed');
+  assert.equal(settled.verifiedRelease.evidence.version, newVersion);
+  assert.ok(history.slice(0, -1).every(state => state.unacknowledgedUpload?.id === attempt.id));
+  assert.doesNotMatch(JSON.stringify(readinessReport(settled)), /00da331d|fixture\/hello/);
+
+  const nextContext = { ...current, source: 'd'.repeat(40) };
+  const next = createReadinessSession(nextContext, settled);
+  assert.deepEqual(next.verifiedRelease, settled.verifiedRelease);
+  await assert.rejects(runReadinessSession(createReadinessSession({ ...current, worker: 'another-hello' }, original),
+    read(current.source, newVersion), () => {}, resolve), /No unacknowledged upload matches/);
+  await assert.rejects(runReadinessSession(createReadinessSession(current, original),
+    read(current.source, newVersion), () => {}, { ...resolve, operation: 'deploy-owned-reference' }), /separate read-only check/);
+
+  let usedBaseline;
+  const updated = await runReadinessSession(next, {
+    ...adapter({ https: () => ({ ...releaseObservation(), commit: nextContext.source }) }),
+    updateOwnedReference: async (baseline) => {
+      usedBaseline = baseline;
+      return { ...uploadedRelease(), commit: nextContext.source, version: '11111111-2222-4333-8444-555555555555' };
+    },
+  }, () => {}, { operation:'update-owned-reference', useSavedRelease:true });
+  assert.deepEqual(usedBaseline, { source:current.source, version:newVersion });
+  assert.equal(updated.state,'verified');
+  assert.equal(updated.releaseVerifiedThisRun,true);
+});
+
 test('an acknowledged upload survives interrupted provider verification and is never repeated during recovery', async () => {
   const snapshots = [];
   let uploads = 0;
