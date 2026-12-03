@@ -1,0 +1,155 @@
+---
+import { ArrowDownToLine, ArrowRight } from '@lucide/astro';
+import { boardDownload, boardExamples, boardMarkup, boardThemes } from '../lib/noticeboard.mjs';
+import boardStyles from '../styles/noticeboard-app.css?raw';
+import '../styles/noticeboard-app.css';
+
+const draft = boardExamples.market;
+---
+<section class="noticeboard-starter" aria-labelledby="noticeboard-title" id="try">
+  <div class="starter-intro">
+    <h2 id="noticeboard-title">Make a noticeboard.</h2>
+    <p>Edit a title, write a list, then download the whole thing as a page you can open offline.</p>
+  </div>
+  <div class="starter-workbench" data-board-starter>
+    <form class="starter-controls" hidden>
+      <label>Example
+        <select name="example">
+          <option value="market">Night market</option>
+          <option value="games">Games night</option>
+          <option value="release">Music release</option>
+        </select>
+      </label>
+      <label>Title <input name="title" maxlength="60" value={draft.title} /></label>
+      <label>Note <input name="note" maxlength="140" value={draft.note} /></label>
+      <label>List items <span class="starter-hint">One per line, up to five.</span>
+        <textarea name="items" rows="4" maxlength="480">{draft.items}</textarea>
+      </label>
+      <label class="starter-theme">Paper
+        <select name="theme">
+          {Object.entries(boardThemes).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </label>
+    </form>
+    <div class="starter-result">
+      <div data-board-preview set:html={boardMarkup(draft)}></div>
+      <div class="starter-actions">
+        <a class="button" data-board-download href={boardDownload(draft, boardStyles)} download="noticeboard.html">
+          Download HTML <ArrowDownToLine size={17} aria-hidden="true" />
+        </a>
+        <a class="starter-next" href="/init/website#workers-builds">Cloudflare publishing guide <ArrowRight size={17} aria-hidden="true" /></a>
+      </div>
+      <p class="starter-status" data-board-status>Open the downloaded file in your browser. Its checkboxes work offline.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { boardDownload, boardExamples, boardMarkup } from '../lib/noticeboard.mjs';
+  import boardStyles from '../styles/noticeboard-app.css?raw';
+
+  const root = document.querySelector<HTMLElement>('[data-board-starter]');
+  const form = root?.querySelector<HTMLFormElement>('form');
+  const preview = root?.querySelector<HTMLElement>('[data-board-preview]');
+  const download = root?.querySelector<HTMLAnchorElement>('[data-board-download]');
+  const status = root?.querySelector<HTMLElement>('[data-board-status]');
+  const storageKey = 'maestro.noticeboard.v1';
+  type Example = keyof typeof boardExamples;
+  type Draft = (typeof boardExamples)[Example];
+  type Drafts = Partial<Record<Example, Draft>>;
+  const draftFields = ['title', 'note', 'items', 'theme'] as const;
+
+  if (form && preview && download && status) {
+    const editor = form;
+    const canvas = preview;
+    const file = download;
+    const message = status;
+    const example = editor.querySelector<HTMLSelectElement>('select[name="example"]')!;
+    let drafts: Drafts = {};
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+      if (saved && Object.hasOwn(boardExamples, saved.example)) {
+        example.value = saved.example;
+        for (const id of Object.keys(boardExamples) as Example[]) {
+          const draft = saved.drafts?.[id];
+          if (draft && draftFields.every((key) => typeof draft[key] === 'string')) drafts[id] = draft;
+        }
+      }
+    } catch {
+      // The editor and downloads also work with browser storage disabled.
+    }
+
+    function paint(draft: Draft) {
+      canvas.innerHTML = boardMarkup(draft);
+      file.href = boardDownload(draft, boardStyles);
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ example: example.value, drafts }));
+        message.textContent = 'Edits saved in this browser. Download a file to keep a copy.';
+      } catch {
+        message.textContent = 'This browser couldn’t save your edits. Download HTML to keep them.';
+      }
+    }
+
+    function loadExample() {
+      const id = example.value as Example;
+      const draft = drafts[id] ?? boardExamples[id];
+      for (const field of draftFields) {
+        const control = editor.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+        control.value = draft[field];
+      }
+      paint(draft);
+    }
+
+    editor.addEventListener('submit', (event) => event.preventDefault());
+    editor.addEventListener('input', (event) => {
+      if (event.target === example) {
+        loadExample();
+      } else {
+        const fields = new FormData(editor);
+        const draft = {
+          title: String(fields.get('title')),
+          note: String(fields.get('note')),
+          items: String(fields.get('items')),
+          theme: String(fields.get('theme')),
+        };
+        drafts[example.value as Example] = draft;
+        paint(draft);
+      }
+      save();
+    });
+    loadExample();
+    editor.hidden = false;
+  }
+</script>
+
+<style>
+  .noticeboard-starter { margin: 28px 0 42px; padding-bottom: 32px; border-bottom: 1px solid var(--color-border); scroll-margin-top: 6rem; }
+  .starter-intro h2 { font-size: clamp(1.85rem, 3vw, 2.8rem); letter-spacing: -.035em; margin: 0 0 8px; line-height: 1.08; }
+  .starter-intro p { color: var(--color-muted); margin: 0 0 25px; max-width: 62ch; }
+  .starter-workbench { display: grid; grid-template-columns: minmax(230px, .78fr) minmax(0, 1.22fr); gap: clamp(20px, 4vw, 54px); }
+  .starter-controls, .starter-result { min-width: 0; margin: 0; }
+  .starter-controls:not([hidden]) { display: grid; align-content: start; gap: 12px; }
+  .starter-controls label { display: grid; gap: 4px; color: var(--color-foreground); font-size: .88rem; font-weight: 600; margin: 0; }
+  .starter-controls label .starter-hint { display: block; color: var(--color-muted); font-weight: 400; }
+  .starter-controls :is(input, select, textarea) {
+    box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 11px; margin: 0;
+    font: inherit; font-size: 1rem; font-weight: 400; line-height: 1.35;
+    color: var(--color-foreground); background: var(--color-field);
+    border: 1px solid var(--color-border); border-radius: 6px;
+  }
+  .starter-controls textarea { resize: vertical; }
+  .starter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 15px; }
+  .starter-actions a { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; }
+  .starter-status { color: var(--color-muted); font-size: .86rem; margin: 8px 0 0; }
+  @media (max-width: 720px) {
+    .starter-workbench { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .starter-controls:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .starter-controls label { grid-column: 1 / -1; }
+    .starter-controls label:first-child, .starter-controls .starter-theme { grid-column: auto; grid-row: 1; }
+  }
+  .starter-controls[hidden] + .starter-result { grid-column: 1 / -1; max-width: 38rem; }
+</style>

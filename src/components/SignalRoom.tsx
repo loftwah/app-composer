@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Period } from "../lib/portfolio-report";
 import type { SignalSnapshot } from "../lib/signal-room";
+import { signalReadingPath } from "../lib/signal-reading.mjs";
 import "./signal-room.css";
 
 type Channel = { id: string; name: string };
@@ -42,15 +43,20 @@ function axisTop(value: number) {
   return ([1, 2, 2.5, 5, 10].find((scale) => scale * power >= value) ?? 10) * power;
 }
 
-export function SignalRoom({ initial, channels, windows, api }: {
+export function SignalRoom({ initial, channels, windows, api, initialMetric, initialDate }: {
   initial: SignalSnapshot;
   channels: readonly Channel[];
   windows: readonly Period[];
   api: string;
+  initialMetric?: string;
+  initialDate?: string;
 }) {
   const [snapshot, setSnapshot] = useState(initial);
-  const [metricKey, setMetricKey] = useState(initial.metrics[0]?.key ?? "");
-  const [dayIndex, setDayIndex] = useState(peakIndex(initial));
+  const [metricKey, setMetricKey] = useState(initialMetric ?? initial.metrics[0]?.key ?? "");
+  const [dayIndex, setDayIndex] = useState(() => initialDate
+    ? Math.max(0, initial.metrics.find(({ key }) => key === initialMetric)?.days.findIndex(({ date }) => date === initialDate) ?? 0)
+    : peakIndex(initial));
+  const [requestedDate, setRequestedDate] = useState(initialDate);
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
   const [soundMessage, setSoundMessage] = useState("");
@@ -60,12 +66,15 @@ export function SignalRoom({ initial, channels, windows, api }: {
   const request = useRef<AbortController>(null);
   const soundEngine = useRef<AudioContext>(null);
 
-  const metric = snapshot.metrics.find(({ key }) => key === metricKey) ?? snapshot.metrics[0];
+  const metric = snapshot.metrics.find(({ key }) => key === metricKey);
   const points = metric?.days ?? [];
   const point = points[dayIndex];
   const hasValues = points.some(({ value }) => value !== null);
   const ceiling = axisTop(Math.max(0, ...points.map(({ value }) => value ?? 0)));
-  const release = snapshot.deliveryNotes.find(({ date }) => date === point?.date);
+  const selectedDate = point?.date ?? requestedDate;
+  const measureName = metric?.label ?? (metricKey.replaceAll("_", " ") || "Usage");
+  const dayHref = selectedDate && metricKey ? signalReadingPath(snapshot.project, snapshot.period, metricKey, selectedDate) : null;
+  const release = snapshot.deliveryNotes.find(({ date }) => date === selectedDate);
   const activeProject = pending?.project ?? snapshot.project;
   const activePeriod = pending?.period ?? snapshot.period;
   const periods = windows.some(({ from }) => from === activePeriod.from) ? windows : [...windows, activePeriod];
@@ -143,7 +152,8 @@ export function SignalRoom({ initial, channels, windows, api }: {
       setSnapshot(next);
       setMetricKey(next.metrics[0]?.key ?? "");
       setDayIndex(peakIndex(next));
-      history.replaceState(history.state, "", location.pathname + "?" + query + location.hash);
+      setRequestedDate(undefined);
+      history.replaceState(history.state, "", signalReadingPath(project, period));
     } catch {
       if (!controller.signal.aborted) setError("Couldn’t load that selection. The last confirmed week is still shown.");
     } finally {
@@ -151,13 +161,24 @@ export function SignalRoom({ initial, channels, windows, api }: {
     }
   }
 
+  function selectReading(key: string | undefined, index: number) {
+    setPlaying(false);
+    setCopied("");
+    if (key) setMetricKey(key);
+    setDayIndex(index);
+    const date = snapshot.metrics.find((entry) => entry.key === key)?.days[index]?.date;
+    setRequestedDate(date);
+    history.replaceState(history.state, "", signalReadingPath(snapshot.project, snapshot.period, key, date));
+  }
+
   async function copyReading() {
     const value = point?.value == null ? "Unavailable" : format(point.value, metric?.unit);
     const text = [
-      `${snapshot.name} · ${metric?.label ?? "Usage"} · ${point?.date ?? weekLabel(snapshot.period)} UTC`,
+      `${snapshot.name} · ${measureName} · ${selectedDate ?? weekLabel(snapshot.period)} UTC`,
       `${value}. ${metric ? qualityLabel[metric.quality] : "Source unavailable"}.`,
       metric?.definition,
       snapshot.source.url,
+      dayHref && new URL(dayHref, location.origin).href,
     ].filter(Boolean).join("\n");
     try {
       await navigator.clipboard.writeText(text);
@@ -189,7 +210,7 @@ export function SignalRoom({ initial, channels, windows, api }: {
             <div className="signal-main-value">
               <h2>{snapshot.name}</h2>
               <output className="signal-value" aria-live="off" aria-label="Selected day value">{format(point?.value, metric?.unit)}</output>
-              <p>{metric?.label ?? "Usage"} <span>· {point ? dateLabel.format(new Date(point.date)) + " UTC" : "Source unavailable"}</span></p>
+              <p>{measureName} <span>· {selectedDate ? dateLabel.format(new Date(selectedDate)) + " UTC" : "Source unavailable"}</span></p>
             </div>
             <div className="signal-total">
               <span>{weekLabel(snapshot.period)} · UTC</span>
@@ -212,7 +233,7 @@ export function SignalRoom({ initial, channels, windows, api }: {
                     <button type="button" key={date} className="signal-day" aria-pressed={index === dayIndex}
                       aria-label={`${weekday.format(calendar)} ${dateLabel.format(calendar)}: ${valueLabel}`}
                       data-missing={value === null}
-                      onClick={() => { setPlaying(false); setDayIndex(index); setCopied(""); }}>
+                      onClick={() => selectReading(metric?.key, index)}>
                       {value === null ? (
                         <span className="signal-gap" aria-hidden="true">—</span>
                       ) : (
@@ -242,10 +263,11 @@ export function SignalRoom({ initial, channels, windows, api }: {
                 {periods.map((period) => <option key={period.from} value={period.from}>{weekLabel(period)}</option>)}
               </select>
             </label>
-            {snapshot.metrics.length > 1 && (
+            {(snapshot.metrics.length > 1 || (!metric && snapshot.metrics.length > 0)) && (
               <label className="signal-control">
                 <span>Measure</span>
-                <select value={metric?.key} onChange={(event) => { setPlaying(false); setCopied(""); setMetricKey(event.target.value); }}>
+                <select value={metric?.key ?? ""} onChange={(event) => selectReading(event.target.value, dayIndex)}>
+                  {!metric && <option value="" disabled>Measure unavailable</option>}
                   {snapshot.metrics.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </label>
@@ -267,7 +289,10 @@ export function SignalRoom({ initial, channels, windows, api }: {
               {point?.capped && " · Daily cap reached"}
               {point?.partial && " · Partial coverage"}
             </p>
-            <button type="button" onClick={() => void copyReading()}>Copy reading</button>
+            <div className="signal-reading-actions">
+              {dayHref && <a href={dayHref}>Open day link</a>}
+              <button type="button" onClick={() => void copyReading()}>Copy reading</button>
+            </div>
           </div>
           <span className="signal-copy-message" role="status">{copied}</span>
           {release && <p className="signal-release"><a href={release.url}>{release.label}</a><span> · Same UTC day</span></p>}
