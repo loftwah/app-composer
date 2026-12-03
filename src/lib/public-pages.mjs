@@ -6,7 +6,7 @@ export const publicPagePaths = Object.freeze([
   '/diagrams', '/discover', '/ecosystem', '/for/creator', '/for/small-business', '/for/developer', '/for/designer', '/for/wordpress', '/for/shopify', '/for/platform-team', '/for/media-producer', '/for/marketer', '/for/app-operator',
   '/jobs/profile', '/jobs/enquiries', '/jobs/first-app', '/jobs/branding', '/jobs/diagram', '/jobs/pdf', '/jobs/inspect', '/jobs/produce', '/jobs/publish', '/jobs/operate',
   '/explore', '/demo', '/demo/screening-room', '/demo/connected-apps', '/benchmarks', '/blueprints', '/projects', '/docs', '/docs/how-it-works', '/architecture', '/guide',
-  '/tinnitus-lab/', '/tinnitus-lab/care/', '/tinnitus-lab/clinic/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
+  '/tinnitus-lab/', '/tinnitus-lab/care/', '/tinnitus-lab/demo/', '/tinnitus-lab/clinic/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
   '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
   '/doom-edge', '/catalogue', '/apps', '/activity', '/activity/portfolio/room', '/review', '/privacy', '/release', '/capabilities',
   '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',

@@ -36,6 +36,8 @@ The [care rehearsal](https://composer.loftwah.com/tinnitus-lab/care/) follows on
 
 The [guided walkthrough](https://composer.loftwah.com/tinnitus-lab/care/) shows each decision in plain language. The [hearing care team guide](https://composer.loftwah.com/tinnitus-lab/clinic/) links to case exercises, Australian provider routes and a matched practice rehearsal.
 
+The [live demonstration](https://composer.loftwah.com/tinnitus-lab/demo/) shows what changes in the patient and clinic views when the patient takes back report access. It uses the same care state and shows the refused forwarding action in the reviewer’s history. Presenter notes are built into the page.
+
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026 AEDT
 
 [Start here](https://composer.loftwah.com/tinnitus-lab/#start) leads to a dim night
