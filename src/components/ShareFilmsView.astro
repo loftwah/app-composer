@@ -284,6 +284,6 @@ const depotArticle = '/articles/depot-agent-feedback-loop';
     .film-feature h2 { max-width: none; }
   }
   @media (max-width: 420px) {
-    .film-index-share [role='status'] { max-width: min(15rem, calc(100vw - 2rem)); }
+    .film-index-share [role='status']:not(:empty) { position: static; display: block; }
   }
 </style>
