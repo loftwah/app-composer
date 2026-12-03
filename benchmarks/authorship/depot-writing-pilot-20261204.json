@@ -1,0 +1,262 @@
+{
+  "model": "pangram-4.1",
+  "version": "4.1",
+  "targetCombinedPercent": 20,
+  "composerSource": "58bae2f8b56159459fe9623e610e2a27b672dbc3",
+  "labSource": "4033a1c1c3b595f727537823fee9315dcf7b5a3d",
+  "debitCents": 325,
+  "runs": {
+    "baseline": {
+      "revision": "depot-public-baselines-20261204",
+      "balanceDeltaCents": 200,
+      "results": [
+        {
+          "id": "article-one",
+          "sha256": "7e7579149c906e398fef558c2dc1749939232fc846de0fa46f6b825d0e2bd099",
+          "budgetWords": 1186,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 9.618967435943839e-26,
+          "human": 1.1543580998583155e-15,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "article-two",
+          "sha256": "c962e2af3b727e1ddb1027ac18dc5979f83192a0cbcf3d43e7a34fb4442acfef",
+          "budgetWords": 700,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 4.3559819822941064e-29,
+          "human": 3.531012017065488e-13,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "script-one",
+          "sha256": "8d0745a2f0f9c290ba6baa1c53529642085dfd4b3a799e57afbaf4cc56131548",
+          "budgetWords": 572,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 6.634743346086228e-14,
+          "human": 1.6701448002365282e-09,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "script-two",
+          "sha256": "841454e04d1867021e1002f8337c3b30d3cc60d99bd279e8944c76486c97c99d",
+          "budgetWords": 691,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 7.999771330124191e-15,
+          "human": 2.6508992778673246e-09,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "lab-readme",
+          "sha256": "269204798490f2024bed56c1fd934a8eca047c28e5569597b1b7c7829ddf457c",
+          "budgetWords": 395,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 9.42966899005757e-20,
+          "human": 1.0442627394312981e-13,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "lab-start",
+          "sha256": "fbd5501c8fe1b5849f641ae1dd7a48fc826ce7f50359e3188b61fcee2d9b4d64",
+          "budgetWords": 340,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 0,
+          "human": 1.025607700387833e-36,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        }
+      ]
+    },
+    "variant": {
+      "revision": "depot-matched-abc-20261204",
+      "balanceDeltaCents": 65,
+      "results": [
+        {
+          "id": "article-a",
+          "sha256": "5ffdee4d4c617611ae077e0cec2385b5a9b1bc039422d8fd9b9f53b2515811df",
+          "budgetWords": 210,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 0,
+          "human": 3.18484605279826e-34,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "article-b",
+          "sha256": "d1c3e90e69a60c3e94dc3860119928dd6d59b58e415c1a782eb5489469b145f0",
+          "budgetWords": 199,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 0,
+          "human": 4.184641624791696e-29,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "article-c",
+          "sha256": "85ea54090b226db95e34266b60a69490be551aaffcbb803a47069d5a6f8587bf",
+          "budgetWords": 202,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 0,
+          "human": 2.3136429074261146e-26,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "script-a",
+          "sha256": "474d7e3c231f35c5feb248d311470a9addc81968051d1dc03892fb96ff1d726b",
+          "budgetWords": 206,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 0,
+          "human": 6.686518906601606e-31,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "script-b",
+          "sha256": "f592d6b610b30397bf2b619c227316fd7f87de5f1aecab8956f1b6fe7cd4cfe0",
+          "budgetWords": 201,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 0,
+          "human": 9.636499099190398e-27,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "script-c",
+          "sha256": "91c6d714e9bbf00ac1969bfc0c5719ca0467b26a08dc79aa34a3f2cccc9b081c",
+          "budgetWords": 208,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 5.4621911813075205e-34,
+          "human": 1.9952076139534308e-17,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        }
+      ]
+    },
+    "voice": {
+      "revision": "depot-email-patterns-20261204",
+      "balanceDeltaCents": 20,
+      "results": [
+        {
+          "id": "depot-article-voice",
+          "sha256": "74e4252c5d2becbadfe140fe4f84f0ae14e696e6f713b7ebbcaba980862f8357",
+          "budgetWords": 208,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 1.9311273544612845e-24,
+          "human": 1.2012214946843601e-16,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "depot-script-voice",
+          "sha256": "a97abc5081b73bec52e0f4c4d45a5709601367a06c8f4061cbc7f7d9fb6d0819",
+          "budgetWords": 196,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 2.634134576088988e-36,
+          "human": 1.6141408602903715e-20,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        }
+      ]
+    },
+    "demo": {
+      "revision": "depot-proof-and-public-controls-20261204",
+      "balanceDeltaCents": 40,
+      "results": [
+        {
+          "id": "depot-script-demo",
+          "sha256": "2492036a256b58bc4e7cc8f7a85c61b9da10d37ba4946a684b90665c64283a25",
+          "budgetWords": 212,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 1.3948871486604004e-25,
+          "human": 6.517691947808451e-16,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "depot-article-demo",
+          "sha256": "43ee214ea54ab8b7a9a1f2de5988966d01a2ac1677006289bd2d3f8dc112771b",
+          "budgetWords": 223,
+          "label": "AI",
+          "ai": 1,
+          "assisted": 2.135043806630156e-31,
+          "human": 1.1625668080263348e-19,
+          "combinedPercent": 100,
+          "withinTarget": false,
+          "nativeHuman": false
+        },
+        {
+          "id": "control-authelia",
+          "sha256": "ca4af633f03d255061d1704864acb683107d1c251111164051f6c5efe233876d",
+          "budgetWords": 103,
+          "label": "Human",
+          "ai": 0,
+          "assisted": 0,
+          "human": 1,
+          "combinedPercent": 0,
+          "withinTarget": true,
+          "nativeHuman": true
+        },
+        {
+          "id": "control-nocodb",
+          "sha256": "756c2b251dee4a7d04e2e9779063bdabddb1fde9bd6fa8a820f0de17989de0bc",
+          "budgetWords": 100,
+          "label": "Human",
+          "ai": 0,
+          "assisted": 0,
+          "human": 1,
+          "combinedPercent": 0,
+          "withinTarget": true,
+          "nativeHuman": true
+        },
+        {
+          "id": "control-vscode",
+          "sha256": "4ad926a94273af425e915fb86fc015503c3e120c5c7498d8069bb3c4466b754d",
+          "budgetWords": 67,
+          "label": "Human",
+          "ai": 0,
+          "assisted": 0,
+          "human": 1,
+          "combinedPercent": 0,
+          "withinTarget": true,
+          "nativeHuman": true
+        }
+      ]
+    }
+  }
+}
