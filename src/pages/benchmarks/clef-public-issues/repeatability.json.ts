@@ -3,7 +3,7 @@ import repeat from "../../../../docs/evaluations/clef-public-issues-repeat-20261
 import outcomes from "../../../../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterOutcomes from "../../../../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import build from "../../../lib/build.json" with { type: "json" };
-import { averageRankOutcomeComparison, comparePublicIssueRepeats, publicIssueReceiptRankings } from "../../../lib/composer-priority-agreement.mjs";
+import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow, publicIssueReceiptRankings } from "../../../lib/composer-priority-agreement.mjs";
 
 const sourceRoot = `https://github.com/loftwah/app-composer/blob/${build.commit}/docs/evaluations/`;
 
@@ -37,12 +37,14 @@ export const GET = () => {
       methodology: sourceRoot + "clef-public-issues-20261203.md#release-receipts-after-the-repeat",
       ...outcomes,
       rankings: publicIssueReceiptRankings(original, repeat, outcomes.receipts),
+      excludingBenchmarkWork: nonBenchmarkReceiptWindow(original, repeat, outcomes),
     },
     laterDeliveryOutcomeSample: {
       source: sourceRoot + "clef-public-issues-later-outcomes-20261203.json",
       methodology: sourceRoot + "clef-public-issues-20261203.md#following-75-minutes",
       ...laterOutcomes,
       rankings: publicIssueReceiptRankings(original, repeat, laterOutcomes.receipts),
+      excludingBenchmarkWork: nonBenchmarkReceiptWindow(original, repeat, laterOutcomes),
     },
     ownerRatedAccuracy: null,
     billedUsd: null,

@@ -8,7 +8,7 @@ import publicIssueTrial from "../docs/evaluations/clef-public-issues-20261203.js
 import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
 import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterPublicIssueOutcomes from "../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
-import { averageRankOutcomeComparison, comparePublicIssueRepeats, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
+import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
 import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
@@ -55,6 +55,25 @@ test("public ranking receipt coverage separates the benchmark's releases from ot
     issuesWithVerifiedReceipt: 0,
     receiptRevisions: ["5f5e8adab755d71dc1af52d7861dbde2fa082238"],
   });
+});
+
+test("the outcomes comparison links each counted issue and keeps live verification separate", () => {
+  const early = nonBenchmarkReceiptWindow(publicIssueTrial, publicIssueRepeat, publicIssueOutcomes);
+  const later = nonBenchmarkReceiptWindow(publicIssueTrial, publicIssueRepeat, laterPublicIssueOutcomes);
+  assert.deepEqual(early.verified, { baseline: 0, clef: [0] });
+  assert.deepEqual(later.verified, { baseline: 0, clef: [0] });
+  assert.deepEqual(later.matchingIssues.map(({ id, inBaseline, clefRuns }) =>
+    [id, inBaseline, clefRuns],
+  ), [["issue-117", true, 2], ["issue-1432", false, 4], ["issue-1596", false, 2]]);
+  const fixture = { ...publicIssueOutcomes, receipts: publicIssueOutcomes.receipts.map((receipt) =>
+    receipt.issues.includes(117) && !receipt.benchmarkWork ? { ...receipt, issues: [117], stage: "verified" } : receipt,
+  ) };
+  assert.deepEqual(nonBenchmarkReceiptWindow(publicIssueTrial, publicIssueRepeat, fixture).verified,
+    { baseline: 1, clef: [0, 1] });
+  assert.equal(later.matchingIssues.find(({ id }) => id === "issue-1432").receipts.length, 3);
+  assert.ok([...early.matchingIssues, ...later.matchingIssues].every(({ receipts }) =>
+    receipts.every(({ stage, url }) => stage === "deployed" && url.includes("issuecomment-")),
+  ));
 });
 
 test("averaging input orders preserves the tie and measures all possible receipt coverage", () => {
@@ -776,9 +795,9 @@ test("scoped priorities opt in to public release evidence for both Understanding
   const repeatability = plain.evaluation.publicIssueTrial.repeatability;
   assert.deepEqual(repeatability.sameInput.map(({ pairwiseAgreement }) => pairwiseAgreement.matched), [27, 27]);
   assert.deepEqual(repeatability.acrossOrders.map(({ pairwiseAgreement }) => pairwiseAgreement.matched), [21, 19]);
-  assert.deepEqual(plain.evaluation.publicIssueTrial.receiptWindows, [
-    { minutes: 45, baseline: 1, clef: [1] },
-    { minutes: 75, baseline: 1, clef: [2] },
+  assert.deepEqual(plain.evaluation.publicIssueTrial.receiptWindows.map(({ minutes, baseline, clef, verified }) => ({ minutes, baseline, clef, verified })), [
+    { minutes: 45, baseline: 1, clef: [1], verified: { baseline: 0, clef: [0] } },
+    { minutes: 75, baseline: 1, clef: [2], verified: { baseline: 0, clef: [0] } },
   ]);
   assert.deepEqual(builds, []);
   const input = tool.input.parse({ includeDelivery: true });
