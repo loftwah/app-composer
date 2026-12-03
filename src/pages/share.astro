@@ -2,8 +2,6 @@
 import Base from '../layouts/Base.astro';
 import ShareArtwork from '../components/ShareArtwork.astro';
 import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
-import { adminDecisions } from '../lib/portfolio-decision-contract';
-import { maestroBrandCollection, maestroBrandDecisions } from '../data/maestro-brand-decisions';
 import ShareFilmsView from '../components/ShareFilmsView.astro';
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
@@ -60,30 +58,11 @@ if (!filmsView && canBrowse && !catalogue) Astro.response.status = 503;
 if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 ---
 
-<Base title={filmsView ? "Videos" : dominationFilm ? "Operation World Domination" : internetWorkshop ? "Internet Workshop" : brandStudies ? "Maestro identity studies" : "Share artwork"} description={filmsView ? "Watch both Depot videos, the App Composer tour, Tinnitus Lab and DOOM on Cloudflare." : "Browse public artwork from our projects and share a piece with its credit intact."}
+<Base title={filmsView ? "Videos" : dominationFilm ? "Operation World Domination" : internetWorkshop ? "Internet Workshop" : "Share artwork"} description={filmsView ? "Watch both Depot videos, the App Composer tour, Tinnitus Lab and DOOM on Cloudflare." : "Browse public artwork from our projects and share a piece with its credit intact."}
   canonical={filmsView ? filmsCanonical.href : undefined}
   noindex={noindexFor(Astro.url.hostname, (filmsView && params.size === 1) || (Boolean(catalogue) && params.size === 0))}>
   {filmsView ? <ShareFilmsView indexUrl={filmsCanonical.href} /> : (
     <div class="share-artwork-library">
-      {brandStudies ? (
-        <div class="maestro-brand-studies">
-          <a href="/share/artwork/maestro-brand-banner-private-press?tag=maestro-brand">
-            <img src="/campaign/maestro-brand-20261203/banner-private-press.webp" alt="Private Press. Maestro by Loftwah beside a conductor’s baton in warm stage light." width="2172" height="724" fetchpriority="high" />
-          </a>
-          {user?.role === 50 && (
-            <nav class="workshop-play" aria-label="Private brand comparisons">
-              <a href={`${adminDecisions}?id=${maestroBrandDecisions.logo.id}`}>Compare logos</a>
-              <a href={`${adminDecisions}?id=${maestroBrandDecisions.avatar.id}`}>Compare avatars</a>
-              <a href={`${adminDecisions}?id=${maestroBrandDecisions.wordmark.id}`}>Compare wordmarks</a>
-              <a href={`${adminDecisions}?id=${maestroBrandDecisions.banner.id}`}>Compare covers</a>
-            </nav>
-          )}
-        </div>
-      ) : !params.size && (
-        <nav class="workshop-play" aria-label="Maestro identity studies">
-          <a href={maestroBrandCollection}>Browse the Maestro identity studies <span aria-hidden="true">→</span></a>
-        </nav>
-      )}
       {dominationFilm && (
         <nav class="workshop-play" aria-label="Operation World Domination film and release materials">
           <strong>Operation World Domination</strong>
@@ -107,10 +86,9 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>
       )}
-      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} likes={likes ?? undefined}
-        heading={brandStudies ? "Maestro identity studies" : undefined}>
+      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} likes={likes ?? undefined}>
         <Fragment slot="intro">
-          {brandStudies && <p>Compare new marks, avatars and social covers. <a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the social pack.</a></p>}
+          {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}
         </Fragment>
       </ShareArtwork>
       {brandStudies && <MaestroReviewPrompt question="share" />}
@@ -131,9 +109,6 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
 </script>
 
 <style>
-  .maestro-brand-studies { margin-block-end: 1.5rem; }
-  .maestro-brand-studies img { display: block; width: 100%; height: auto; }
-  .maestro-brand-studies .workshop-play { margin-block: .6rem 0; }
   .workshop-play { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; border-bottom: 1px solid var(--border, #77757b); margin-bottom: 1.4rem; }
   .workshop-play a { display: flex; align-items: center; min-height: 44px; }
   :global(main:has(> :is(.share-artwork-library, .share-films))) {

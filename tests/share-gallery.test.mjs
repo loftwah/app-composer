@@ -29,7 +29,7 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
   const curation = [{ assetId: "asset-52", featured: true, tags: ["key art"] }];
   const forURL = (value) =>
     artworkFilters(new URL(value, "https://composer.test").searchParams);
-  const featured = galleryPage(entries, curation, forURL("/share"));
+  const featured = galleryPage(entries, curation, forURL("/share?sort=featured"));
   assert.equal(featured.items[0].assetId, "asset-52");
   assert.deepEqual(
     galleryPage(
@@ -45,7 +45,7 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
   const composer = { ...entries[0], project: "app-composer", assetId: "composer-study" };
   const studio = { ...entries[0], project: "composer-media-studio", assetId: "studio-study" };
   const mixed = [...entries, studio, composer];
-  const first = galleryPage(mixed, curation, forURL("/share")).items.slice(0, 4);
+  const first = galleryPage(mixed, curation, forURL("/share?sort=featured")).items.slice(0, 4);
   assert.equal(first[0].assetId, "asset-52");
   assert.equal(new Set(first.map(item => item.project)).size, 4);
   const liked = forURL("/share?view=liked");
@@ -70,6 +70,37 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
   };
   assert.deepEqual(walk("1234abcd"), walk("1234abcd"));
   assert.notDeepEqual(walk("1234abcd"), walk("4321abcd"));
+});
+
+test("Share opens on the newest work in the same catalogue and keeps Latest when paging", () => {
+  const recent = composerShareCollection("maestro-brand");
+  const older = Array.from({ length: 12 }, (_, index) => ({
+    ...recent[0],
+    assetId: `older-${index}`,
+    project: "app-composer",
+    reviewedAt: "2026-11-01",
+    tags: [],
+  }));
+  const artwork = [...older, ...recent];
+  const curation = [{ assetId: "older-0", featured: true, tags: [] }];
+  const filters = artworkFilters(new URLSearchParams());
+  const first = galleryPage(artwork, curation, filters);
+  assert.equal(filters.sort, "newest");
+  assert.equal(galleryHref(filters), "/share");
+  assert.equal(first.items.length, 24);
+  assert.deepEqual(new Set(first.items.slice(0, 16).map(item => item.assetId)),
+    new Set(recent.map(item => item.assetId)));
+
+  const next = new URL(galleryHref(filters, { after: first.nextAfter }), "https://composer.test");
+  assert.equal(next.searchParams.get("sort"), "newest");
+  const second = galleryPage(artwork, curation, artworkFilters(next.searchParams));
+  assert.equal(new Set([...first.items, ...second.items].map(item => item.assetId)).size, artwork.length);
+
+  const featured = artworkFilters(new URLSearchParams("sort=featured"));
+  assert.equal(galleryHref(featured), "/share?sort=featured");
+  assert.equal(galleryPage(artwork, curation, featured).items[0].assetId, "older-0");
+  const tagged = artworkFilters(new URLSearchParams("tag=maestro-brand"));
+  assert.equal(galleryPage(artwork, curation, tagged).total, recent.length);
 });
 
 test("Clef scores order the entire filtered cohort and leave unknowns browseable", () => {

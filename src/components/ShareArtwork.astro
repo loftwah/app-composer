@@ -1,7 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, SlidersHorizontal, X } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
-import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, galleryHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
+import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import ShareSections from './ShareSections.astro';
 import ShareCollectionLinks from './ShareCollectionLinks.astro';
@@ -13,9 +13,8 @@ interface Props {
   filters: ArtworkFilters;
   signedIn: boolean;
   likes?: Map<string, string>;
-  heading?: string;
 }
-const { catalogue, filters, signedIn, likes, heading } = Astro.props;
+const { catalogue, filters, signedIn, likes } = Astro.props;
 const revisions = signedIn && catalogue ? new Map(await Promise.all(catalogue.items.map(async (item) =>
   [item.assetId, await artworkRevision(item)] as const,
 ))) : new Map<string, string>();
@@ -34,7 +33,7 @@ const facets = [
 ].filter(facet => facet.label);
 const ranked = sort === 'clef' || sort === 'clef-variety';
 const facetCount = [category, orientation !== 'any', tag].filter(Boolean).length;
-const artworkFirst = !liked && !legacy && !facets.length && (sort === 'featured' || sort === 'random');
+const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'featured' || sort === 'random');
 const starts = [
   { title: 'Make a poster', href: '/prints-desktop/make#brief' },
   { title: 'Build a palette', href: '/share/artwork/atlas-04-composer-family/palette' },
@@ -48,7 +47,7 @@ const options = {
 
 <section class:list={["share-gallery", { "gallery-artwork-first": artworkFirst }]} aria-labelledby="artwork-heading" data-share-artwork>
   <header class="gallery-heading">
-    <h1 id="artwork-heading">{heading ?? (liked ? 'Liked artwork' : <>Share<span>.</span></>)}</h1>
+    <h1 id="artwork-heading">{liked ? 'Liked artwork' : <>Share<span>.</span></>}</h1>
     <div class="gallery-intro">
       <slot name="intro" />
       {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
@@ -115,7 +114,7 @@ const options = {
   )}
   <div class="gallery-readout">
     <div class="gallery-results">
-      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}</p>}
+      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === defaultArtworkSort && ' · Latest first'}</p>}
       {facets.map(({ key, label }) => (
         <a class="gallery-active-filter" href={href({ [key]: '' })} aria-label={`Remove filter: ${label}`}>
           {label} <X size={13} aria-hidden="true" />
