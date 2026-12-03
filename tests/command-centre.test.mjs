@@ -550,6 +550,53 @@ async function readNormal() {
   return { report, ...fixture };
 }
 
+test("concurrent cold loads share one GitHub read without sharing credentials", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  const fixture = fixtureFetch(baseResponses());
+  const release = Promise.withResolvers();
+  const expected = new Set(["Bearer fictional-old-token", "Bearer fictional-new-token", null]);
+  const requested = Promise.withResolvers();
+  const starts = [];
+  const fetch = async (input, init) => {
+    if (new URL(input).pathname === `/repos/${repository}`) {
+      const scope = init.headers.Authorization ?? null;
+      starts.push(scope);
+      expected.delete(scope);
+      if (!expected.size) requested.resolve();
+      await release.promise;
+    }
+    return fixture.fetch(input, init);
+  };
+  const read = (token, options = {}) => readCommandCentre({ repository, token, now: checkedNow, fetch, ...options });
+  const same = Array.from({ length: 3 }, () => read("fictional-old-token"));
+  const pending = Promise.all([...same, read(null), read("fictional-new-token")]);
+  let timer;
+  try {
+    await Promise.race([requested.promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("All credential-specific reads should start.")), 750);
+    })]);
+  } finally {
+    clearTimeout(timer);
+    release.resolve();
+  }
+  const reports = await pending;
+  assert.deepEqual(starts.toSorted(), ["Bearer fictional-new-token", "Bearer fictional-old-token", null].toSorted());
+  assert.equal(reports.every((report) => report.repo.complete && !report.cached), true);
+  assert.deepEqual(reports[0], reports[2]);
+  assert.equal(fixture.calls.length, 51, "one 17-request read for each of the three scopes");
+
+  const after = await read("fictional-old-token", { now: checkedNow + 5000 });
+  assert.equal(after.cached, true);
+  assert.equal(after.cacheAgeSeconds, 5);
+  assert.equal((await read(null)).cached, true);
+  assert.equal((await read("fictional-new-token")).cached, true);
+  assert.equal(fixture.calls.length, 51);
+  const independent = fixtureFetch(baseResponses());
+  await read("fictional-old-token", { fetch: independent.fetch });
+  assert.equal(independent.calls.length, 17);
+});
+
 test("cold project reads confirm release evidence while unrelated GitHub requests are pending", async (t) => {
   clearCommandCentreCache();
   t.after(clearCommandCentreCache);

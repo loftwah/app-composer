@@ -146,11 +146,15 @@ interface RateLimit {
   resetAt: string | null;
 }
 
-interface CachedRepository {
-  storedAt: number;
-  ttlSeconds: number;
+interface RepositoryReading {
   repo: CommandCentreRepo;
   rateLimit: RateLimit;
+}
+
+interface CachedRepository {
+  startedAt: number;
+  pending: Promise<RepositoryReading>;
+  result?: RepositoryReading;
 }
 
 type GetResult =
@@ -168,12 +172,12 @@ type GetResult =
 
 type Parsed<T> = { ok: true; data: T } | { ok: false; reason: string };
 
-// The in-memory cache is keyed by repository only. It holds at most ten entries
-// (the same bound as the allowlist) and contains public data, never a token.
-const cache = new Map<string, CachedRepository>();
+// Each source adapter has a bounded repository/credential cache. Keys use a
+// credential fingerprint so a removed or rotated token cannot reuse the old read.
+let repositoryCache = new WeakMap<typeof fetch, Map<string, CachedRepository>>();
 
 export function clearCommandCentreCache() {
-  cache.clear();
+  repositoryCache = new WeakMap();
   prioritySourceCache.clear();
   priorityIssueCache.clear();
   composerReceiptHistoryCache = undefined;
@@ -426,12 +430,13 @@ function priorityIssueLabels(issue: GithubIssue) {
   return issue.labels.map((label) => typeof label === "string" ? label : label.name).sort();
 }
 
-async function priorityIssueRevision(issue: GithubIssue, labels: string[]) {
-  const revision = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(JSON.stringify([issue.title, issue.body ?? "", issue.state, labels])),
-  );
-  return Array.from(new Uint8Array(revision), (byte) => byte.toString(16).padStart(2, "0")).join("");
+async function sourceDigest(value: string) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function priorityIssueRevision(issue: GithubIssue, labels: string[]) {
+  return sourceDigest(JSON.stringify([issue.title, issue.body ?? "", issue.state, labels]));
 }
 
 export function isBlockedPriorityIssue(labels: string[]) {
@@ -1237,7 +1242,7 @@ async function readRepository(
   repository: string,
   token: string | null,
   now: number,
-): Promise<{ repo: CommandCentreRepo; rateLimit: RateLimit }> {
+): Promise<RepositoryReading> {
   const checkedAt = new Date(now).toISOString();
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
   const base = `/repos/${repository}`;
@@ -1491,45 +1496,46 @@ export async function readCommandCentre(
     limits,
   };
 
-  const cached = cache.get(repository);
-  // Do not serve a long public-window result after a credential appears, or a
-  // short credentialed result after it is removed. The TTL mode must match.
-  if (
-    cached &&
-    cached.ttlSeconds === cacheSeconds &&
-    now - cached.storedAt <= cacheSeconds * 1000
-  ) {
+  const key = repository + ":" + (token ? await sourceDigest(token) : "public");
+  let cache = repositoryCache.get(fetcher);
+  if (!cache) {
+    cache = new Map();
+    repositoryCache.set(fetcher, cache);
+  }
+  const cached = cache.get(key);
+  if (cached?.result && now - cached.startedAt <= cacheSeconds * 1000) {
     return commandCentreReport.parse({
       ...base,
-      fetchedAt: cached.repo.checkedAt,
+      fetchedAt: cached.result.repo.checkedAt,
       cached: true,
       cacheSeconds,
       cacheAgeSeconds: Math.max(
         0,
-        Math.min(cacheSeconds, Math.floor((now - cached.storedAt) / 1000)),
+        Math.min(cacheSeconds, Math.floor((now - cached.startedAt) / 1000)),
       ),
-      rateLimit: cached.rateLimit,
-      repo: cached.repo,
+      ...cached.result,
     });
   }
 
-  const { repo, rateLimit } = await readRepository(
-    fetcher,
-    repository,
-    token,
-    now,
-  );
-  cache.set(repository, {
-    storedAt: now,
-    ttlSeconds: cacheSeconds,
-    repo,
-    rateLimit,
-  });
-  while (cache.size > maximumRepositories) {
-    const oldest = cache.keys().next().value;
-    if (oldest === undefined) break;
-    cache.delete(oldest);
+  let entry = cached;
+  if (!entry || entry.result) {
+    entry = { startedAt: now, pending: Promise.resolve().then(() => readRepository(fetcher, repository, token, now)) };
+    cache.delete(key);
+    cache.set(key, entry);
+    while (cache.size > maximumRepositories) {
+      const oldest = cache.keys().next().value;
+      if (oldest === undefined) break;
+      cache.delete(oldest);
+    }
   }
+  let reading;
+  try {
+    reading = entry.result = await entry.pending;
+  } catch (error) {
+    if (cache.get(key) === entry) cache.delete(key);
+    throw error;
+  }
+  const { repo, rateLimit } = reading;
   return commandCentreReport.parse({
     ...base,
     fetchedAt: repo.checkedAt,
