@@ -1,0 +1,22 @@
+{
+  "schema": "composer/authorship-pilot/1",
+  "study": ["AUTHORSHIP-01", "AUTHORSHIP-ROBUSTNESS-01"],
+  "edition": "feasibility-1",
+  "generator": {
+    "model": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+    "digest": "c1c8effbedd49d38cc385ff97384066f641baa38e6cfca72de530044af20f738",
+    "options": {"seed": 1749, "temperature": 0, "num_predict": 416, "num_ctx": 2048},
+    "draftInstruction": "Write 150 to 185 words of original English prose from the brief. Return the prose only. Use an invented setting and characters. Do not quote or imitate a named writer.",
+    "editInstruction": "Copyedit this passage for a general reader. Use plain, precise sentences and preserve the point of view, concrete details, actions, stated numbers, and ending. Return only the revised passage."
+  },
+  "pairs": [
+    {"id": "manners", "title": "Pride and Prejudice", "author": "Jane Austen", "year": 1813, "ebook": 1342, "anchor": "It is a truth universally acknowledged", "brief": "A conversation in a household about an interesting new person moving into the area. Show how the two speakers want different things from the conversation."},
+    {"id": "invention", "title": "The Time Machine", "author": "H. G. Wells", "year": 1895, "ebook": 35, "anchor": "The Time Traveller (for so it will be convenient to speak of him)", "brief": "At a small gathering, an inventor asks listeners to reconsider a physical idea they take for granted. Describe their reaction and keep the invention fictional."},
+    {"id": "solitude", "title": "Walden", "author": "Henry David Thoreau", "year": 1854, "ebook": 205, "anchor": "When I wrote the following pages", "brief": "A first-person reflective essay opening about living alone near water and why the narrator would tell a neighbour about it. Give three concrete details of the stay."},
+    {"id": "journey", "title": "Frankenstein", "author": "Mary Wollstonecraft Shelley", "year": 1818, "ebook": 84, "anchor": "You will rejoice to hear", "brief": "A letter to a sibling about beginning an expedition in a cold region. Include practical details and let the writer's confidence show through."}
+  ],
+  "detectors": [
+    {"id": "gpt2", "name": "OpenAI GPT-2 detector", "repository": "onnx-community/roberta-base-openai-detector-ONNX", "revision": "54895bd11f34b47a01369d25b2255224717409b8", "weights": "onnx/model_quantized.onnx", "directory": "legacy", "human": "Real", "ai": "Fake", "upstream": "https://github.com/openai/gpt-2-output-dataset"},
+    {"id": "fakespot", "name": "Fakespot RoBERTa", "repository": "Lynote/fakespot-ai-roberta-base-ai-text-detection-v1-browser", "revision": "75d794c69eecf566e98aa7717327aed159f21f21", "weights": "onnx/model.onnx", "directory": "fakespot", "human": "Human", "ai": "AI", "upstream": "https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1"}
+  ]
+}
