@@ -8,7 +8,7 @@ The registered audit expands the four-family pilot to 42 historical works, 17 el
 
 ## Fixed-length and editorial stress tests
 
-A follow-up scored 119 controlled mixtures and 21 source-matched editorial outputs on Pangram 4.1. It includes a separate byte-identical demonstration of AI critique with no accepted edits. [Report, methods and evidence](stress-test-2.md)
+A follow-up scored 119 controlled mixtures and 21 source-matched editorial outputs on Pangram 4.1. It includes a separate byte-identical demonstration of AI critique with no accepted edits. [Report, methods and evidence](stress-test-2.md) The paired short-context check scored 64 exact excerpts and rejoined passages. [Short-excerpt results](short-bursts.md)
 
 ## First local pilot
 
