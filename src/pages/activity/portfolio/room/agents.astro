@@ -1,0 +1,22 @@
+---
+import Base from "../../../../layouts/Base.astro";
+
+const mcp = "https://composer.loftwah.com/api/signal-room/mcp";
+const example = "/api/signal-room?project=loftwahfm&from=2026-11-26&to=2026-12-02";
+---
+
+<Base title="Connect an agent to Signal Room" description="Read public project usage from an MCP client or the JSON API.">
+  <article>
+    <p><a href="/activity/portfolio/room">← Signal Room</a></p>
+    <h1>Connect an agent</h1>
+    <p>Signal Room exposes public aggregate counts and source links. You can read the same week in the browser, through the API or from an MCP client.</p>
+    <h2>MCP</h2>
+    <p>Add the URL below as a Streamable HTTP MCP server in your client. It needs no account or token.</p>
+    <pre><code>{mcp}</code></pre>
+    <p>Call <code>read_signal_room</code>. Try asking “Compare the recorded listening starts from 26 November through 2 December UTC for LoftwahFM. Show me the busiest day and the source.”</p>
+    <h2>JSON API</h2>
+    <p><a href={example}>Read that LoftwahFM week</a>. Pass <code>project</code> and a pair of <code>from</code> and <code>to</code> dates spanning seven closed UTC days. Omit both dates to use the latest complete week.</p>
+    <p>Counts are recorded events. A zero is a reported zero. A null value means the producer could not report that measure.</p>
+    <p>For authorised project proposals and workspace operations, see the <a href="https://github.com/loftwah/app-composer/blob/main/docs/agent-connect.md">Maestro agent guide</a>.</p>
+  </article>
+</Base>

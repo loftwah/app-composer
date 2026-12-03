@@ -1,0 +1,288 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Period } from "../lib/portfolio-report";
+import type { SignalSnapshot } from "../lib/signal-room";
+import "./signal-room.css";
+
+type Channel = { id: string; name: string };
+const number = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
+const dateLabel = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+const weekday = new Intl.DateTimeFormat("en-AU", { weekday: "short", timeZone: "UTC" });
+const stamp = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne" });
+const qualityLabel = {
+  exact: "Accepted collector records",
+  bounded: "Bounded count",
+  sampled: "Sampled count",
+  partial: "Partial data",
+  unavailable: "Unavailable",
+};
+const audioInterval = 760;
+
+function format(value: number | null | undefined, unit = "count") {
+  if (value == null) return "—";
+  if (unit === "seconds") {
+    if (value >= 3600) return `${number.format(value / 3600)} h`;
+    if (value >= 60) return `${number.format(value / 60)} min`;
+    return `${number.format(value)} s`;
+  }
+  return number.format(value);
+}
+
+function weekLabel(period: Period) {
+  return `${dateLabel.format(new Date(period.from))} – ${dateLabel.format(new Date(period.to))}`;
+}
+
+function peakIndex(snapshot: SignalSnapshot) {
+  const points = snapshot.metrics[0]?.days ?? [];
+  return points.reduce((best, point, index) => (point.value ?? -1) > (points[best]?.value ?? -1) ? index : best, 0);
+}
+
+function axisTop(value: number) {
+  if (value <= 1) return 1;
+  const power = 10 ** Math.floor(Math.log10(value));
+  return ([1, 2, 2.5, 5, 10].find((scale) => scale * power >= value) ?? 10) * power;
+}
+
+export function SignalRoom({ initial, channels, windows, api }: {
+  initial: SignalSnapshot;
+  channels: readonly Channel[];
+  windows: readonly Period[];
+  api: string;
+}) {
+  const [snapshot, setSnapshot] = useState(initial);
+  const [metricKey, setMetricKey] = useState(initial.metrics[0]?.key ?? "");
+  const [dayIndex, setDayIndex] = useState(peakIndex(initial));
+  const [playing, setPlaying] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [soundMessage, setSoundMessage] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState<{ project: string; period: Period }>();
+  const [copied, setCopied] = useState("");
+  const request = useRef<AbortController>(null);
+  const soundEngine = useRef<AudioContext>(null);
+
+  const metric = snapshot.metrics.find(({ key }) => key === metricKey) ?? snapshot.metrics[0];
+  const points = metric?.days ?? [];
+  const point = points[dayIndex];
+  const hasValues = points.some(({ value }) => value !== null);
+  const ceiling = axisTop(Math.max(0, ...points.map(({ value }) => value ?? 0)));
+  const release = snapshot.deliveryNotes.find(({ date }) => date === point?.date);
+  const activeProject = pending?.project ?? snapshot.project;
+  const activePeriod = pending?.period ?? snapshot.period;
+  const periods = windows.some(({ from }) => from === activePeriod.from) ? windows : [...windows, activePeriod];
+
+  useEffect(() => () => {
+    request.current?.abort();
+    void soundEngine.current?.close().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    function pauseWhenHidden() {
+      if (document.hidden) setPlaying(false);
+    }
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (dayIndex >= points.length - 1) setPlaying(false);
+      else setDayIndex(dayIndex + 1);
+    }, audioInterval);
+    return () => window.clearTimeout(timer);
+  }, [playing, dayIndex, points.length]);
+
+  useEffect(() => {
+    const context = soundEngine.current;
+    if (!playing || !sound || !context || context.state !== "running" || !point?.value) return;
+    const tone = context.createOscillator();
+    const gain = context.createGain();
+    const t = context.currentTime;
+    tone.type = "sine";
+    tone.frequency.value = 180 * 2 ** (1.8 * Math.sqrt(point.value / ceiling));
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.035, t + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    tone.connect(gain).connect(context.destination);
+    tone.start(t);
+    tone.stop(t + 0.23);
+  }, [playing, sound, point?.date, point?.value, ceiling]);
+
+  async function toggleSound() {
+    if (sound) {
+      setSound(false);
+      return;
+    }
+    try {
+      const context = soundEngine.current ?? new AudioContext();
+      soundEngine.current = context;
+      await context.resume();
+      setSound(true);
+      setSoundMessage("");
+    } catch {
+      setSoundMessage("This browser could not start audio. The visual replay is still available.");
+    }
+  }
+
+  async function load(project: string, period: Period) {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setPending({ project, period });
+    setPlaying(false);
+    setError("");
+    setCopied("");
+    try {
+      const query = new URLSearchParams({ project, from: period.from, to: period.to });
+      const response = await fetch(api + "?" + query, { signal: controller.signal });
+      const next = (await response.json()) as SignalSnapshot;
+      if ((!response.ok && response.status !== 503) || next.version !== "maestro.signal-room/1" ||
+          next.project !== project || next.period.from !== period.from || next.period.to !== period.to)
+        throw new Error("Unexpected source response");
+      if (controller.signal.aborted) return;
+      setSnapshot(next);
+      setMetricKey(next.metrics[0]?.key ?? "");
+      setDayIndex(peakIndex(next));
+      history.replaceState(history.state, "", location.pathname + "?" + query + location.hash);
+    } catch {
+      if (!controller.signal.aborted) setError("Couldn’t load that selection. The last confirmed week is still shown.");
+    } finally {
+      if (!controller.signal.aborted) setPending(undefined);
+    }
+  }
+
+  async function copyReading() {
+    const value = point?.value == null ? "Unavailable" : format(point.value, metric?.unit);
+    const text = [
+      `${snapshot.name} · ${metric?.label ?? "Usage"} · ${point?.date ?? weekLabel(snapshot.period)} UTC`,
+      `${value}. ${metric ? qualityLabel[metric.quality] : "Source unavailable"}.`,
+      metric?.definition,
+      snapshot.source.url,
+    ].filter(Boolean).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("Reading copied.");
+    } catch {
+      setCopied("Clipboard unavailable. Open the source to copy the figures.");
+    }
+  }
+
+  return (
+    <section className="signal-room" aria-labelledby="signal-room-title">
+      <header className="signal-room-heading">
+        <h1 id="signal-room-title">Signal Room<span>.</span></h1>
+        <p>Play a recorded week of project activity.</p>
+      </header>
+
+      <div className="signal-console" aria-busy={!!pending}>
+        <nav className="signal-channels" aria-label="Projects">
+          {channels.map((channel) => (
+            <button type="button" key={channel.id} aria-pressed={activeProject === channel.id}
+              onClick={() => { if (activeProject !== channel.id) void load(channel.id, activePeriod); }}>
+              <span className="signal-channel-dot" aria-hidden="true" />{channel.name}
+            </button>
+          ))}
+        </nav>
+
+        <div className="signal-instrument">
+          <div className="signal-readout">
+            <div className="signal-main-value">
+              <h2>{snapshot.name}</h2>
+              <output className="signal-value" aria-live="off" aria-label="Selected day value">{format(point?.value, metric?.unit)}</output>
+              <p>{metric?.label ?? "Usage"} <span>· {point ? dateLabel.format(new Date(point.date)) + " UTC" : "Source unavailable"}</span></p>
+            </div>
+            <div className="signal-total">
+              <span>{weekLabel(snapshot.period)} · UTC</span>
+              <strong>{format(metric?.value, metric?.unit)}</strong>
+              <span>{metric?.quality === "unavailable" || !metric ? "Week unavailable" : "Recorded this week"}</span>
+            </div>
+          </div>
+
+          <div className="signal-plot" aria-label={metric ? `${metric.label} by day` : "Usage unavailable"}>
+            <div className="signal-ticks" aria-hidden="true">
+              {[1, 0.5, 0].map((fraction) => <span key={fraction}>{hasValues ? format(ceiling * fraction, metric?.unit) : "—"}</span>)}
+            </div>
+            {points.length > 0 ? (
+              <div className="signal-bars">
+                {points.map(({ date, value, capped, partial }, index) => {
+                  const calendar = new Date(date);
+                  const valueLabel = value === null ? "Unavailable" : `${format(value, metric?.unit)}${capped ? " capped" : partial ? " partial" : ""}`;
+                  return (
+                    <button type="button" key={date} className="signal-day" aria-pressed={index === dayIndex}
+                      aria-label={`${weekday.format(calendar)} ${dateLabel.format(calendar)}: ${valueLabel}`}
+                      data-missing={value === null}
+                      onClick={() => { setPlaying(false); setDayIndex(index); setCopied(""); }}>
+                      <span className="signal-band">
+                        {value !== null && <span className="signal-bar" style={{ "--height": (value / ceiling) * 100 + "%" } as CSSProperties} />}
+                        {value === null && <span className="signal-gap" aria-hidden="true">—</span>}
+                      </span>
+                      <span className="signal-day-label" aria-hidden="true">{weekday.format(calendar)} <span>{calendar.getUTCDate()}</span></span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : <p className="signal-empty">The producer did not return this week. Choose another project or open the source.</p>}
+          </div>
+
+          <div className="signal-transport">
+            <button className="signal-play" type="button" disabled={!hasValues || !!pending}
+              onClick={() => { if (!playing) setDayIndex(0); setPlaying(!playing); }}>
+              <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>{playing ? "Pause" : "Play week"}
+            </button>
+            <label className="signal-control">
+              <span>Week</span>
+              <select value={activePeriod.from} onChange={(event) => {
+                const period = periods.find(({ from }) => from === event.target.value);
+                if (period) void load(activeProject, period);
+              }}>
+                {periods.map((period) => <option key={period.from} value={period.from}>{weekLabel(period)}</option>)}
+              </select>
+            </label>
+            {snapshot.metrics.length > 1 && (
+              <label className="signal-control">
+                <span>Measure</span>
+                <select value={metric?.key} onChange={(event) => { setPlaying(false); setCopied(""); setMetricKey(event.target.value); }}>
+                  {snapshot.metrics.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
+            )}
+            <button type="button" className="signal-sound" aria-pressed={sound} onClick={() => void toggleSound()}>
+              Sound {sound ? "on" : "off"}
+            </button>
+          </div>
+          {pending && <p className="signal-status" role="status">Reading {channels.find(({ id }) => id === activeProject)?.name}…</p>}
+          {error && <p className="signal-status" role="alert">{error}</p>}
+          {soundMessage && <p className="signal-status" role="status">{soundMessage}</p>}
+        </div>
+
+        <footer className="signal-evidence">
+          <div className="signal-evidence-line">
+            <p>
+              {metric ? qualityLabel[metric.quality] : "Source unavailable"}
+              {point?.value === null && point && <> · No value for {dateLabel.format(new Date(point.date))}</>}
+              {point?.capped && " · Daily cap reached"}
+              {point?.partial && " · Partial coverage"}
+            </p>
+            <button type="button" onClick={() => void copyReading()}>Copy reading</button>
+          </div>
+          <span className="signal-copy-message" role="status">{copied}</span>
+          {release && <p className="signal-release"><a href={release.url}>{release.label}</a><span> · Same UTC day</span></p>}
+          <details>
+            <summary>Source &amp; coverage</summary>
+            {metric && <p>{metric.definition}</p>}
+            {snapshot.limitations[0] && <p>{snapshot.limitations[0]}</p>}
+            <p>Read {stamp.format(new Date(snapshot.observedAt))} Melbourne time.
+              {snapshot.source.revision && <> Producer revision <code>{snapshot.source.revision.slice(0, 12)}</code>.</>}
+            </p>
+            <div className="signal-source-links">
+              {snapshot.source.url && <a href={snapshot.source.url}>Producer data</a>}
+              <a href={snapshot.source.report}>Portfolio report</a>
+              <a href="/activity/portfolio/room/agents">API &amp; MCP</a>
+              <a href={api + "?" + new URLSearchParams({ project: snapshot.project, from: snapshot.period.from, to: snapshot.period.to })}>JSON for this week</a>
+            </div>
+          </details>
+        </footer>
+      </div>
+    </section>
+  );
+}

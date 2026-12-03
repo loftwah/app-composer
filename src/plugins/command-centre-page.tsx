@@ -2012,6 +2012,7 @@ export function CommandCentreBoard({
           : `${repo.url}/issues`}>Review project issues</a>
         {repo.repository === composerProjectRepository && view !== "understanding" && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
         <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
+        <a href="/ecosystem#projects">Connections and ownership</a>
       </nav>
       <TabList view={view} onChange={onViewChange} views={views} />
       <div

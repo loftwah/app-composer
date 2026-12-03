@@ -1,0 +1,33 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../../layouts/Base.astro";
+import build from "../../../lib/build.json";
+import { SignalRoom } from "../../../components/SignalRoom";
+import { readSignalRoom, signalProjects, signalRoomApi, signalRoomOptions, signalQuery } from "../../../lib/signal-room";
+
+const selection = signalQuery(Astro.url.searchParams);
+const windows = signalRoomOptions();
+if (!selection) Astro.response.status = 400;
+const initial = selection ? await readSignalRoom(selection, env, build.commit) : undefined;
+---
+
+<Base title="Signal Room" description="Play through seven days of recorded project activity and inspect the evidence behind each reading." noindex={Astro.url.searchParams.size > 0 ? true : undefined}>
+  <article class="signal-page">
+    <a class="signal-back" href="/activity/portfolio">← Portfolio analytics</a>
+    {initial ? (
+      <SignalRoom client:load initial={initial} channels={signalProjects} windows={windows} api={signalRoomApi} />
+    ) : (
+      <section>
+        <h1>Signal Room</h1>
+        <p>Choose a supported project and seven closed UTC days.</p>
+        <a class="button" href="/activity/portfolio/room">Open the latest week</a>
+      </section>
+    )}
+    <noscript><p>Open the <a href={initial?.source.report ?? "/activity/portfolio"}>portfolio report</a> to read the same daily figures.</p></noscript>
+  </article>
+</Base>
+
+<style>
+  .signal-page { max-width: 66rem; margin-inline: auto; }
+  .signal-back { display: inline-flex; align-items: center; min-height: 44px; margin-block-end: 9px; }
+</style>
