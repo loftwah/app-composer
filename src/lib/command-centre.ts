@@ -755,6 +755,12 @@ const composerReceiptIndex = `https://github.com/${composerProjectRepository}/is
 const studioReceiptIndex = `https://github.com/${mediaStudioProjectRepository}/issues/11`;
 const verificationScopePrefix = "- Verification scope · ";
 
+function receiptVerificationScope(line: string | undefined) {
+  if (!line?.startsWith(verificationScopePrefix)) return;
+  const scope = composerReceiptScope.safeParse(line.slice(verificationScopePrefix.length));
+  return scope.success ? scope.data : undefined;
+}
+
 function releaseReceipts(rows: unknown, limit: number) {
   if (!Array.isArray(rows) || rows.length > limit) return null;
   return rows.flatMap((row) => {
@@ -770,9 +776,7 @@ function releaseReceipts(rows: unknown, limit: number) {
     if (!claim || !declaration) return [];
     const [, revision] = claim;
     const scopeLine = lines.slice(declarationIndex + 1).find((line) => line.trim());
-    const scope = stage === "PRODUCTION_VERIFIED" && scopeLine?.startsWith(verificationScopePrefix)
-      ? composerReceiptScope.safeParse(scopeLine.slice(verificationScopePrefix.length))
-      : null;
+    const verificationScope = stage === "PRODUCTION_VERIFIED" ? receiptVerificationScope(scopeLine) : undefined;
     const references = declaration.slice(claim[0].length).replace(/`[^`]*`/g, "");
     const issues = [...new Set(
       Array.from(references.matchAll(/\[[^\]\r\n]{1,160}\]\(https:\/\/github\.com\/loftwah\/app-composer\/issues\/([1-9]\d{0,7})\)/g), (match) => Number(match[1])),
@@ -785,24 +789,25 @@ function releaseReceipts(rows: unknown, limit: number) {
       stage: stage === "PRODUCTION_VERIFIED" ? "verified" as const : "deployed" as const,
       title: title.slice(0, 160) || `Release ${revision.slice(0, 12)}`,
       createdAt: date.success ? date.data : null,
-      ...(scope?.success && { verificationScope: scope.data }),
+      ...(verificationScope && { verificationScope }),
     }];
   }).sort((a, b) => b.id - a.id);
 }
 
-function studioDeploymentReceiptId(rows: unknown, revision: string, pull: number) {
-  if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return;
-  const exact = rows.flatMap((row) => {
+function readStudioDeploymentReceipts(rows: unknown, revision: string, pull: number) {
+  if (!Array.isArray(rows) || rows.length > releaseCommentLimit) return [];
+  return rows.flatMap((row) => {
     const parsed = releaseComment.safeParse(row);
     if (!parsed.success) return [];
     const [heading, ...lines] = parsed.data.body.trim().split(/\r?\n/, 5);
     if (!/^## [^\r\n]{1,120} · deployed$/.test(heading)) return [];
-    const declaration = lines.find((line) => line.trim());
+    const declarationIndex = lines.findIndex((line) => line.trim());
+    const declaration = lines[declarationIndex];
     const prefix = `[#${pull}](https://github.com/${mediaStudioProjectRepository}/pull/${pull}) is on main at \`${revision}\`. Worker `;
     if (!declaration?.startsWith(prefix) || !/^`[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}` serves the \[exact live source\]\(https:\/\/media\.loftwah\.com\/healthz\)\./.test(declaration.slice(prefix.length))) return [];
-    return [parsed.data.id];
+    const scope = lines.slice(declarationIndex + 1).find((line) => line.trim());
+    return [{ id: parsed.data.id, verificationScope: receiptVerificationScope(scope) }];
   });
-  return Math.max(0, ...exact);
 }
 
 async function readReceiptHistory(
@@ -1219,9 +1224,10 @@ async function readProjectLiveEvidence(
     : exactReceipt;
   // GitHub can move rows between pages during the read. Compare validated
   // comment IDs across responses instead of treating page number as recency.
-  const studioReceiptId = repository === mediaStudioProjectRepository && pull
-    ? Math.max(0, ...comments.map((page) => studioDeploymentReceiptId(page, revision, pull.number) ?? 0))
-    : 0;
+  const studioReceipt = repository === mediaStudioProjectRepository && pull
+    ? comments.flatMap((page) => readStudioDeploymentReceipts(page, revision, pull.number))
+      .sort((a, b) => b.id - a.id)[0]
+    : undefined;
   return {
     ...liveIdentity,
     receipt: receipt ? {
@@ -1229,8 +1235,9 @@ async function readProjectLiveEvidence(
       stage: receipt.stage,
       issues: receipt.issues,
       ...(receipt.verificationScope && { verificationScope: receipt.verificationScope }),
-    } : studioReceiptId ? {
-      url: `${studioReceiptIndex}#issuecomment-${studioReceiptId}`, stage: "deployed", issues: [11],
+    } : studioReceipt ? {
+      url: `${studioReceiptIndex}#issuecomment-${studioReceipt.id}`, stage: "deployed", issues: [11],
+      ...(studioReceipt.verificationScope && { verificationScope: studioReceipt.verificationScope }),
     } : undefined,
     branchDifference,
     mergedPullRequest: pull ? {
