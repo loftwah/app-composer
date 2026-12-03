@@ -46,7 +46,7 @@ async function local(path, body) {
   return response.json();
 }
 
-async function generate(researchPath, output) {
+async function generate(researchPath, output, resume) {
   const { records } = await historical(researchPath, 'research', protocol.human.plosPerDiscipline * protocol.human.plosDisciplines);
   const domains = [...new Set(records.map(({ domain }) => domain))].sort();
   if (domains.length !== protocol.human.plosDisciplines) throw Error('Unexpected number of PLOS disciplines');
@@ -67,15 +67,35 @@ async function generate(researchPath, output) {
     return [name, model.digest];
   }));
   const journal = `${output}.attempts.jsonl`;
-  await writeFile(journal, '', { flag: 'wx', mode: 0o600 });
+  const previous = resume ? (await readFile(journal, 'utf8')).trim().split('\n').map(JSON.parse) : [];
+  if (!resume) await writeFile(journal, '', { flag: 'wx', mode: 0o600 });
   const append = (event) => appendFile(journal, JSON.stringify({ at: new Date().toISOString(), ...event }) + '\n');
-  const requests = { total: 0, rejected: 0 };
+  const requests = { total: previous.filter((item) => item.event === 'started').length,
+    rejected: previous.filter((item) => item.event === 'ineligible' || item.event === 'failed').length };
+  const unavailable = [];
 
   async function passage({ parent, model, prompt, seed, arm }) {
     const id = `${parent.pair}-${arm}`;
-    for (let attempt = 0; attempt < protocol.generation.attempts; attempt += 1) {
+    function accepted(entry) {
+      return {
+        id, pair: parent.pair, domain: parent.domain, arm, origin: 'AI', words: entry.size, text: entry.text, sha256: sha(entry.text),
+        rights: generatedRights, parent: parent.id, parentSha256: parent.sha256,
+        model, digest: models[model], options: entry.options, prompt, promptSha256: sha(prompt),
+        elapsedMs: entry.elapsedMs, attempt: entry.attempt, recordedAt: entry.recordedAt ?? entry.at,
+        outputTokens: entry.outputTokens ?? null,
+      };
+    }
+    const past = previous.filter((entry) => entry.id === id);
+    if (past.some((entry) => entry.promptSha256 !== sha(prompt) || entry.model !== model
+      || entry.options.seed !== seed + entry.attempt - 1 || (entry.digest && entry.digest !== models[model]))) {
+      throw Error(`Resume changed generation identity for ${id}`);
+    }
+    const prior = past.find((entry) => entry.event === 'accepted');
+    if (prior) return accepted(prior);
+    const consumed = Math.max(0, ...past.filter(({ event }) => event === 'started').map(({ attempt }) => attempt));
+    for (let attempt = consumed; attempt < protocol.generation.attempts; attempt += 1) {
       const options = { ...protocol.options, seed: seed + attempt };
-      const request = { id, model, arm, attempt: attempt + 1, options, prompt, promptSha256: sha(prompt) };
+      const request = { id, model, digest: models[model], arm, attempt: attempt + 1, options, prompt, promptSha256: sha(prompt) };
       requests.total += 1;
       await append({ event: 'started', ...request });
       const start = performance.now();
@@ -88,22 +108,23 @@ async function generate(researchPath, output) {
         const elapsedMs = Math.round(performance.now() - start);
         const eligible = result.done && result.done_reason === 'stop'
           && size >= protocol.generation.words[0] && size <= protocol.generation.words[1];
-        await append({ event: eligible ? 'accepted' : 'ineligible', ...request, text, size, elapsedMs, reason: result.done_reason });
+        const entry = {
+          ...request, text, size, elapsedMs, reason: result.done_reason,
+          recordedAt: result.created_at, outputTokens: result.eval_count,
+        };
+        await append({ event: eligible ? 'accepted' : 'ineligible', ...entry });
         if (eligible) {
           process.stderr.write(`${arm} ${id} · ${size} words · ${elapsedMs}ms\n`);
-          return {
-            id, pair: parent.pair, domain: parent.domain, arm, origin: 'AI', words: size, text, sha256: sha(text),
-            rights: generatedRights, parent: parent.id, parentSha256: parent.sha256,
-            model, digest: models[model], options, prompt, promptSha256: sha(prompt),
-            elapsedMs, attempt: attempt + 1, recordedAt: result.created_at, outputTokens: result.eval_count,
-          };
+          return accepted(entry);
         }
       } catch (error) {
         await append({ event: 'failed', ...request, message: String(error) });
       }
       requests.rejected += 1;
     }
-    throw Error(`No eligible generation for ${id}; retained attempts in the local journal`);
+    unavailable.push({ id, arm, pair: parent.pair, model, reason: 'No eligible result in two registered attempts' });
+    process.stderr.write(`Retained failed collection for ${id}\n`);
+    return null;
   }
 
   const drafts = [];
@@ -113,7 +134,10 @@ async function generate(researchPath, output) {
       const draft = await passage({
         ...job, seed, arm: 'draft', prompt: `${protocol.draft}\n\nTopic cue: ${job.parent.source.title}`,
       });
-      drafts.push({ draft, seed, index: job.index });
+      if (draft) drafts.push({ draft, seed, index: job.index });
+      else for (const arm of ['rewrite', 'mixed']) {
+        unavailable.push({ id: `${job.parent.pair}-${arm}`, arm, pair: job.parent.pair, reason: 'Upstream draft unavailable' });
+      }
     }
   }
   const families = [];
@@ -123,7 +147,7 @@ async function generate(researchPath, output) {
     });
     families.push({ draft, rewrite, index });
   }
-  await writeFile(output, JSON.stringify({ version, models, families, requests }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  await writeFile(output, JSON.stringify({ version, models, families, requests, unavailable }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
 }
 
 function prefix(text) {
@@ -153,20 +177,26 @@ function mix(human, draft, index) {
     id: `${human.id}-mixed`, pair: human.id, arm: 'mixed', origin: 'Mixed', domain: human.domain,
     text, words: words(text), sha256: sha(text), spans, rights: human.rights + ' and generated CC0 prose',
     insertedAiFraction: spans.find((span) => span.origin === 'AI').words / words(text),
+    insertedAiCharacterFraction: [...parts.find((part) => part.parent.origin === 'AI').text].length
+      / parts.reduce((length, part) => length + [...part.text].length, 0),
   };
 }
 
 async function assemble(researchPath, booksPath, generatedPath, output) {
   const research = await historical(researchPath, 'research', protocol.human.plosPerDiscipline * protocol.human.plosDisciplines);
   const books = await historical(booksPath, 'books', protocol.human.gutenberg);
-  const { version, models, families, requests } = JSON.parse(await readFile(generatedPath));
-  if (families.length !== protocol.familiesPerDiscipline * protocol.human.plosDisciplines) throw Error('Missing generated families');
+  const { version, models, families, requests, unavailable } = JSON.parse(await readFile(generatedPath));
+  if (families.length + unavailable.filter((item) => item.arm === 'draft').length
+    !== protocol.familiesPerDiscipline * protocol.human.plosDisciplines) throw Error('Generation family accounting differs from registration');
   const unique = [...research.records, ...books.records];
   for (const { draft, rewrite, index } of families) {
     const parent = research.records.find((row) => row.id === draft.parent);
-    if (!parent || parent.sha256 !== draft.parentSha256 || rewrite.parentSha256 !== draft.sha256
-      || sha(draft.text) !== draft.sha256 || sha(rewrite.text) !== rewrite.sha256) throw Error(`Broken lineage: ${draft.id}`);
-    unique.push(draft, rewrite, mix(parent, draft, index));
+    if (!parent || parent.sha256 !== draft.parentSha256 || sha(draft.text) !== draft.sha256
+      || (rewrite && (rewrite.parentSha256 !== draft.sha256 || sha(rewrite.text) !== rewrite.sha256))) {
+      throw Error(`Broken lineage: ${draft.id}`);
+    }
+    unique.push(draft, mix(parent, draft, index));
+    if (rewrite) unique.push(rewrite);
   }
   if (new Set(unique.map((row) => row.id)).size !== unique.length
     || new Set(unique.map((row) => sha(canonical(row.text)))).size !== unique.length
@@ -188,13 +218,13 @@ async function assemble(researchPath, booksPath, generatedPath, output) {
     schema: 'composer/authorship-audit-corpus/1', edition: protocol.edition, split: protocol.split,
     protocolSha256: sha(protocolBytes),
     sourceManifests: { research: research.sourceManifestSha256, books: books.sourceManifestSha256 },
-    collection: { ollamaVersion: version, models, requests },
+    collection: { ollamaVersion: version, models, requests, unavailable },
     records: [...ordered, ...repeats],
   };
   await writeFile(output, JSON.stringify(release, null, 2) + '\n', { flag: 'wx' });
 }
 
 const [mode, ...inputs] = process.argv.slice(2);
-if (mode === 'generate' && inputs.length === 2) await generate(...inputs);
+if (['generate', 'resume-generation'].includes(mode) && inputs.length === 2) await generate(...inputs, mode === 'resume-generation');
 else if (mode === 'assemble' && inputs.length === 4) await assemble(...inputs);
 else throw Error('Use generate PLOS.json NEW_DRAFTS.json or assemble PLOS.json GUTENBERG.json DRAFTS.json NEW_CORPUS.json');

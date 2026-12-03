@@ -101,7 +101,7 @@ def observation_from_journal(corpus, pin, journal):
     }
 
 
-def matched_transitions(rows, observations, row_arm):
+def matched_transitions(rows, observations, row_arm, unavailable):
     matrix = {label: dict.fromkeys(LABELS, 0) for label in LABELS}
     comparison = [{"id": row["id"], "before": observations.get(row["parent"], {}).get("label"),
                    "after": observations.get(row["id"], {}).get("label")}
@@ -116,7 +116,7 @@ def matched_transitions(rows, observations, row_arm):
     return {
         "matrix": matrix,
         "comparison": comparison,
-        "incomplete": len(comparison) - completed,
+        "incomplete": len(comparison) - completed + unavailable,
         "fixedAiLabel": {"lost": lost, "gained": gained,
                          "mcnemarPExact": min(1, 2 * binomial_tail(lost + gained, max(lost, gained), 0.5))},
         "changed": rate(completed, changes),
@@ -191,8 +191,10 @@ def summarise(corpus, pangram, local):
             else:
                 estimate = sum(current[field] for field in RATES[1:])
                 mixed.append({"id": row["id"], "label": current["label"],
-                              "inserted": row["insertedAiFraction"], "estimated": estimate,
-                              "error": estimate - row["insertedAiFraction"]})
+                              "insertedWordShare": row["insertedAiFraction"],
+                              "insertedCharacterShare": row["insertedAiCharacterFraction"], "estimated": estimate,
+                              "wordError": estimate - row["insertedAiFraction"],
+                              "characterError": estimate - row["insertedAiCharacterFraction"]})
         if row["arm"] == "repeat":
             previous = observations.get(row["repeatOf"])
             if current and "label" in current and previous and "label" in previous:
@@ -211,10 +213,17 @@ def summarise(corpus, pangram, local):
             "comparedPureRows": len(comparisons),
             "disagreements": [row for row in comparisons if row["pangram"] != row["local"]],
         },
-        "paired": matched_transitions(rows, observations, "rewrite"),
-        "mixed": {"scored": len(mixed), "items": mixed, "inconsistentFractionIds": inconsistent_fractions,
-                  "mae": sum(abs(row["error"]) for row in mixed) / len(mixed) if mixed else None,
-                  "bias": sum(row["error"] for row in mixed) / len(mixed) if mixed else None},
+        "paired": matched_transitions(
+            rows, observations, "rewrite",
+            sum(item["arm"] == "rewrite" for item in corpus["collection"]["unavailable"]),
+        ),
+        "mixed": {
+            "scored": len(mixed), "items": mixed, "inconsistentFractionIds": inconsistent_fractions,
+            "wordMae": sum(abs(row["wordError"]) for row in mixed) / len(mixed) if mixed else None,
+            "wordBias": sum(row["wordError"] for row in mixed) / len(mixed) if mixed else None,
+            "characterMae": sum(abs(row["characterError"]) for row in mixed) / len(mixed) if mixed else None,
+            "characterBias": sum(row["characterError"] for row in mixed) / len(mixed) if mixed else None,
+        },
         "repeat": {"planned": sum(row["arm"] == "repeat" for row in rows), "completed": len(repeats),
                    "changedLabels": sum(row["before"] != row["after"] for row in repeats),
                    "largestFractionDelta": max((row["maxFractionDelta"] for row in repeats), default=None),
