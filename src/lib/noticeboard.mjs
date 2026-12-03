@@ -30,12 +30,18 @@ const escaped = (value) => value.replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
 
+function boardFields(draft) {
+  return {
+    theme: Object.hasOwn(boardThemes, draft.theme) ? draft.theme : "market",
+    title: text(draft.title, 60) || "Untitled noticeboard",
+    note: text(draft.note, 140),
+    items: text(draft.items, 480).split(/\r?\n/).map((item) => text(item, 80)).filter(Boolean).slice(0, 5),
+  };
+}
+
 export function boardMarkup(draft, standalone = false) {
   const heading = standalone ? "h1" : "h3";
-  const theme = Object.hasOwn(boardThemes, draft.theme) ? draft.theme : "market";
-  const title = text(draft.title, 60) || "Untitled noticeboard";
-  const note = text(draft.note, 140);
-  const items = text(draft.items, 480).split(/\r?\n/).map((item) => text(item, 80)).filter(Boolean).slice(0, 5);
+  const { theme, title, note, items } = boardFields(draft);
   return `<article class="noticeboard-app" data-board-theme="${theme}">
     <${heading}>${escaped(title)}</${heading}>
     ${note ? `<p>${escaped(note)}</p>` : ""}
@@ -43,15 +49,15 @@ export function boardMarkup(draft, standalone = false) {
   </article>`;
 }
 
-export function boardDownload(draft, css) {
+export function boardHtml(draft, css) {
   const title = escaped(text(draft.title, 60) || "Untitled noticeboard");
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <style>
-body { margin: 0; padding: clamp(12px, 6vw, 64px); background: #f4f1eb; font-family: system-ui, sans-serif; }
+body { margin: 0; padding: clamp(12px, 6vw, 64px); background: #fff; font-family: system-ui, sans-serif; }
 main { max-width: 38rem; margin: 0 auto; }
 ${css}
 </style>
@@ -60,7 +66,38 @@ ${boardMarkup(draft, true)}
 </main>
 </html>
 `;
-  return "data:text/html;charset=utf-8," + encodeURIComponent(html);
+}
+
+export function boardDownload(draft, css) {
+  return "data:text/html;charset=utf-8," + encodeURIComponent(boardHtml(draft, css));
+}
+
+const sharePrefix = "#board-v1=";
+const maxShareLength = 8192;
+
+export function boardFragment(draft) {
+  const { title, note, items, theme } = boardFields(draft);
+  const json = JSON.stringify([title, note, items.join("\n"), theme]);
+  const bytes = new TextEncoder().encode(json);
+  return sharePrefix + btoa(String.fromCharCode(...bytes)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+export function readBoardFragment(hash) {
+  if (hash.length > maxShareLength || !hash.startsWith(sharePrefix)) return null;
+  const value = hash.slice(sharePrefix.length);
+  if (!/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  try {
+    const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const fields = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!Array.isArray(fields) || fields.length !== 4 || fields.some((field) => typeof field !== "string")) return null;
+    const [title, note, items, theme] = fields;
+    const draft = { title, note, items, theme };
+    // Only links produced by this version enter the editor. The fields remain plain text.
+    return boardFragment(draft) === hash ? draft : null;
+  } catch {
+    return null;
+  }
 }
 
 export const maxBoardFileBytes = 32_768;

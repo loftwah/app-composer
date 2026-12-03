@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { boardDownload, boardExamples, boardMarkup, readBoardFile } from "../src/lib/noticeboard.mjs";
+import { boardDownload, boardExamples, boardFragment, boardHtml, boardMarkup, readBoardFile, readBoardFragment } from "../src/lib/noticeboard.mjs";
+
+import { unzip } from "../lib/launch-kit/archive.mjs";
+import { noticeboardDeployment } from "../src/lib/noticeboard-deployment.mjs";
 
 test("the noticeboard export carries the same editable text, checkboxes and palette without dependencies", () => {
   const draft = {
@@ -35,4 +38,27 @@ test("an exported board can reopen with escaped text intact", () => {
   assert.equal(readBoardFile(html.replace("Tea &amp; toast", '<img src="https://example.invalid/pixel">')), null);
   assert.equal(readBoardFile(html.replace('data-board-theme="field"', 'data-board-theme="other"')), null);
   assert.equal(readBoardFile("anything else"), null);
+});
+
+test("a share fragment preserves the visible board and rejects noncanonical input", () => {
+  const draft = { title: 'The <Moon> & "Co."', note: "Doors at six 🎈", items: "1\n2\n3\n4\n5\n6", theme: "field" };
+  const hash = boardFragment(draft);
+  assert.match(hash, /^#board-v1=[\w-]+$/);
+  assert.deepEqual(readBoardFragment(hash), { ...draft, items: "1\n2\n3\n4\n5" });
+  assert.equal(readBoardFragment(hash + "="), null);
+  assert.equal(readBoardFragment("#board-v1=" + "a".repeat(8192)), null);
+  assert.equal(readBoardFragment("#board-v1=" + btoa('["a","b","c","invented"]')), null);
+  assert.equal(readBoardFragment("#board-v1=_w"), null);
+});
+
+test("the deployment archive serves the exact offline file and excludes the kit instructions", () => {
+  const draft = { ...boardExamples.release, title: "A second release", items: "Check sound\nOpen the room" };
+  const files = unzip(noticeboardDeployment(draft, ""));
+  const decoder = new TextDecoder();
+  assert.equal(decoder.decode(files.get("index.html")), boardHtml(draft, ""));
+  assert.deepEqual(readBoardFile(decoder.decode(files.get("index.html"))), draft);
+  const config = JSON.parse(decoder.decode(files.get("wrangler.jsonc")));
+  assert.deepEqual(config.assets, { directory: "./site" });
+  assert.equal(config.name, "<your-worker-name>");
+  assert.match(decoder.decode(files.get("prepare.mjs")), /readdirSync\(site/);
 });
