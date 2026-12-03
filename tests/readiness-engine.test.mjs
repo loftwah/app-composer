@@ -482,6 +482,7 @@ test('an acknowledged upload survives interrupted provider verification and is n
   assert.equal(recovered.operation, undefined);
   assert.equal(recovered.verifiedRelease.evidence.version, activeVersion);
   assert.equal(recovered.releaseVerifiedThisRun, true);
+  assert.equal(recovered.releaseRecoveredThisRun, true);
   assert.equal(uploads, 1);
   assert.equal(confirmations, 2);
 });
@@ -533,21 +534,26 @@ test('a new local commit can recover an older active upload without claiming the
   const check=async (https,previous=original)=>runReadinessSession(createReadinessSession(changed,previous),
     {...selected,checks:adapter({https}).checks});
   const recovered=await check(releaseObservation);
-  assert.equal(recovered.state,'verified');
+  assert.equal(recovered.state,'failed');
+  assert.equal(recovered.checks.https.issue.code,'source');
   assert.equal(recovered.pendingRelease,undefined);
   assert.equal(recovered.verifiedRelease.evidence.commit,context().source);
   assert.equal(recovered.releaseVerifiedThisRun,undefined);
+  assert.equal(recovered.releaseRecoveredThisRun,true);
 
   const githubMoved=await check(()=>{throw new ReadinessFailure('source');});
   assert.equal(githubMoved.state,'failed');
   assert.equal(githubMoved.pendingRelease,undefined);
   assert.equal(githubMoved.verifiedRelease.evidence.commit,context().source);
   assert.equal(githubMoved.releaseVerifiedThisRun,undefined);
+  assert.equal(githubMoved.releaseRecoveredThisRun,true);
+  assert.doesNotMatch(JSON.stringify(readinessReport(githubMoved)), /fixture\.test|78687861/);
 
   activeVersion='00da331d-eadb-4c07-96ac-d0e6dfa3f311';
   const wrong=await check(releaseObservation);
   assert.equal(wrong.state,'failed');
   assert.equal(wrong.verifiedRelease,undefined);
+  assert.equal(wrong.releaseRecoveredThisRun,undefined);
   assert.equal(wrong.pendingRelease.evidence.commit,context().source);
   assert.equal(uploads,1);
 });

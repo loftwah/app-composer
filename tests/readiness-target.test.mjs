@@ -92,7 +92,7 @@ test('an acknowledged upload must match the committed build and fully active sco
   });
   const selected=createLocalAdapter(context,f.env);
   await selected.confirmReportedReference(reported);
-  assert.deepEqual(requests.slice(-2),[build,deployments]);
+  assert.deepEqual(requests,[deployments,provider+'subdomain',provider+'scripts/'+context.worker+'/subdomain',build,deployments]);
   liveTitle='Wrong build';
   await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
   assert.equal(requests.at(-1),build);
@@ -105,6 +105,11 @@ test('an acknowledged upload must match the committed build and fully active sco
   assert.equal(requests.length,count);
 
   activePercentage=100;
+  versionAfterHttps='00da331d-eadb-4c07-96ac-d0e6dfa3f311';
+  await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  assert.equal(requests.at(-1),deployments);
+  activeVersion=version;
+  versionAfterHttps=null;
   const {version: _, ...knownScope}=reported.evidence;
   const attempt={id:'update-owned-reference',evidence:{...knownScope,commit:context.source}};
   const before=requests.length;
