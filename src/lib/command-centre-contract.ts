@@ -582,6 +582,14 @@ export const commandCentreReport = z
   .strict();
 export type CommandCentreReport = z.infer<typeof commandCentreReport>;
 
+export const commandCentreUnderstandingReport = commandCentreReport.pick({
+  ok: true, schema: true, source: true, selected: true, fetchedAt: true, repositories: true, canFileProjectFeedback: true,
+}).extend({
+  mode: z.literal("understanding"),
+  repo: commandCentreRepo.pick({ repository: true, url: true, liveIdentity: true, receiptHistory: true }),
+}).strict();
+export type CommandCentreUnderstandingReport = z.infer<typeof commandCentreUnderstandingReport>;
+
 // ---------------------------------------------------------------------------
 // GitHub REST payload validation. These are deliberately loose objects: GitHub
 // adds fields over time, but each field this view relies on must be present.

@@ -33,6 +33,7 @@ import {
   commandCentreReleaseLimit,
   commandCentreReport,
   commandCentreSchema,
+  commandCentreUnderstandingReport,
   composerReceiptScope,
   combineCheckState,
   githubCheckRunList,
@@ -181,7 +182,7 @@ export function clearCommandCentreCache() {
   prioritySourceCache.clear();
   priorityIssueCache.clear();
   composerReceiptHistoryCache = undefined;
-  projectEvidenceCache = undefined;
+  projectEvidenceCaches = new WeakMap();
 }
 
 function headerNumber(headers: Headers, name: string): number | null {
@@ -1579,28 +1580,50 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
   }
 }
 
-let projectEvidenceCache: {
-  until: number;
-  result: Promise<Awaited<ReturnType<typeof readPublicProjectEvidence>>[]>;
-} | undefined;
+type ProjectEvidence = Awaited<ReturnType<typeof readPublicProjectEvidence>>;
+type EvidenceRead<T> = { until: number; result: Promise<T> };
+type ProjectEvidenceCache = {
+  projects: Map<string, EvidenceRead<ProjectEvidence>>;
+  portfolio?: EvidenceRead<ProjectEvidence[]>;
+};
+let projectEvidenceCaches = new WeakMap<typeof fetch, ProjectEvidenceCache>();
+
+function getProjectEvidenceCache(fetcher: typeof fetch) {
+  let cache = projectEvidenceCaches.get(fetcher);
+  if (!cache) {
+    cache = { projects: new Map() };
+    projectEvidenceCaches.set(fetcher, cache);
+  }
+  return cache;
+}
+
+function readSelectedProject(entry: RepositoryEntry, fetcher: typeof fetch, now: number) {
+  const { projects } = getProjectEvidenceCache(fetcher);
+  const cached = projects.get(entry.repository);
+  if (cached && now < cached.until) return cached;
+  const result = readPublicProjectEvidence(entry, fetcher, now);
+  const reading = { until: now + commandCentrePublicCacheSeconds * 1000, result };
+  projects.set(entry.repository, reading);
+  void result.then(({ liveIdentity, receiptHistory }) => {
+    if (liveIdentity.state !== "ok" || liveIdentity.matchesDefaultBranch === null ||
+        receiptHistory?.state === "unknown" || receiptHistory?.reason) {
+      reading.until = Math.min(reading.until, Date.now() + 60_000);
+    }
+  });
+  return reading;
+}
 
 export function readProjectEvidence(fetcher: typeof fetch = fetch) {
   const now = Date.now();
-  if (projectEvidenceCache && now < projectEvidenceCache.until) return projectEvidenceCache.result;
-  // Cache the public packet and coalesce cold reads separately from native
-  // dashboard requests, which can use a credential and much shorter TTL.
-  const result = Promise.all(commandCentreRepositories
+  const cache = getProjectEvidenceCache(fetcher);
+  if (cache.portfolio && now < cache.portfolio.until) return cache.portfolio.result;
+  const projects = commandCentreRepositories
     .filter(({ repository }) => projectUnderstandingAvailable(repository))
-    .map((entry) => readPublicProjectEvidence(entry, fetcher, now)));
-  const entry = { until: now + commandCentrePublicCacheSeconds * 1000, result };
-  projectEvidenceCache = entry;
-  void result.then((projects) => {
-    if (projects.some(({ liveIdentity, receiptHistory }) =>
-      liveIdentity.state !== "ok" || liveIdentity.matchesDefaultBranch === null ||
-      receiptHistory?.state === "unknown" || Boolean(receiptHistory?.reason))) {
-      entry.until = Math.min(entry.until, Date.now() + 60_000);
-    }
-  });
+    .map((entry) => readSelectedProject(entry, fetcher, now));
+  const result = Promise.all(projects.map(({ result }) => result));
+  const reading = { until: Math.min(...projects.map(({ until }) => until)), result };
+  cache.portfolio = reading;
+  void result.then(() => { reading.until = Math.min(...projects.map(({ until }) => until)); });
   return result;
 }
 
@@ -1634,11 +1657,11 @@ export async function manageCommandCentre(
     ctx.input && typeof ctx.input === "object" && !Array.isArray(ctx.input)
       ? (ctx.input as Record<string, unknown>)
       : {};
-  const extra = Object.keys(input).filter((key) => key !== "repo");
+  const extra = Object.keys(input).filter((key) => key !== "repo" && key !== "view");
   if (extra.length)
     return reject(
       "INVALID",
-      "This view accepts only a repository selection.",
+      "Choose a repository and an optional supported view.",
       400,
     );
   const requested =
@@ -1655,7 +1678,21 @@ export async function manageCommandCentre(
       400,
     );
 
+  const entry = commandCentreRepositories.find(({ repository }) => repository === requested)!;
+  if (input.view !== undefined && (input.view !== "understanding" || !projectUnderstandingAvailable(entry.repository)))
+    return reject("INVALID", "Choose a project that supports Project Understanding.", 400);
+
+  const canFileProjectFeedback = ctx.user.role === 50 && !ctx.request.headers.has("Authorization");
   try {
+    if (input.view === "understanding") {
+      const { repository, fetchedAt, liveIdentity, receiptHistory } = await readSelectedProject(entry, fetcher, Date.now()).result;
+      return commandCentreUnderstandingReport.parse({
+        ok: true, schema: commandCentreSchema, mode: "understanding", source,
+        selected: repository, fetchedAt, canFileProjectFeedback,
+        repositories: commandCentreRepositories.map(({ repository, label }) => ({ repository, label })),
+        repo: { repository, url: `https://github.com/${repository}`, liveIdentity, receiptHistory: receiptHistory ?? undefined },
+      });
+    }
     // Return the plain report object, not a raw Response. EmDash wraps plain
     // plugin route results as `{ success: true, data: report }`; returning a
     // Response would serialize it as an empty `data: {}` for the admin page.
@@ -1664,10 +1701,7 @@ export async function manageCommandCentre(
       token: prioritySourceToken(runtime),
       fetch: fetcher,
     });
-    return {
-      ...report,
-      canFileProjectFeedback: ctx.user.role === 50 && !ctx.request.headers.has("Authorization"),
-    };
+    return { ...report, canFileProjectFeedback };
   } catch {
     return reject(
       "UNAVAILABLE",
