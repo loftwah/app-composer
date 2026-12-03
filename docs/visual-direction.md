@@ -46,6 +46,15 @@ Use the existing Share and Decisions review paths to select individual
 assets for publication. Track further trials in
 [#1745](https://github.com/loftwah/app-composer/issues/1745).
 
+## Complete artwork from the start
+
+Owner direction, 4 December 2026 AEDT. Create each artwork as a finished
+composition with the illustration, exact lettering and brand designed
+together. Never use a textless artwork plate as the source for a later
+lettering or framing pass. Make a finished composition for each distinct
+aspect ratio. Related export sizes can resize or trim the finished master
+after checking that the full message and focal action survive.
+
 ## What the work needs to express
 
 Useful software with an authored world around it: inventive machinery, strange inhabitants, music and game culture, character and humour. Things have a job. A joke can come from what a character does, what a machine gets wrong, or a small consequence in the scene. Smiling at the viewer with an arbitrary prop does not establish a character.
@@ -60,7 +69,7 @@ Reviewed 28 November 2026 AEDT using the owner's Cloudflare examples. Give every
 
 Decide what deserves the lead before designing the card or page around it. Write down who it serves, what they can do next and what the chosen piece proves or makes them want to explore. Compare genuinely different leads, including a product result, a type-led layout or removing the image. Availability, recency and matching the brand palette are insufficient reasons to feature work. For Share, consider work the visitor can open, trace to its source and use. For Media Studio, consider a finished result alongside the edit or source that makes the result credible. Escalate to a second creative judgement when those options are hard to distinguish, and revisit the premise if the candidate is weak at its actual placement.
 
-Use exact signature colours for brand elements and the actual solid colour for flat subjects. Use the [portfolio rule for clean white](#portfolio-design-bar) when prompting, rendering and reviewing Share artwork. Use crisp type and separation for the hierarchy. An authored graphic with real assets and type is appropriate when it gives better control than generating the lettering and picture together. Inspect actual pixels, crop and title at 1200×630 and around 300px wide.
+Use exact signature colours for brand elements and the actual solid colour for flat subjects. Use the [portfolio rule for clean white](#portfolio-design-bar) when prompting, rendering and reviewing Share artwork. Use crisp type and separation for the hierarchy. Follow the [complete artwork direction](#complete-artwork-from-the-start) for Share assets and their format variants. Inspect actual pixels, crop and title at 1200×630 and around 300px wide.
 
 Artwork should work across posts and pages. Print `maestro.loftwah.com` on new Maestro artwork when it needs an address. Put page paths in clickable links, captions or metadata. Verify the current destination before changing site links and read the exported image before publishing it.
 
@@ -108,8 +117,8 @@ MP explicitly reaffirmed the current Bubbles card on 18 October: learn how it wa
 1. Lock an existing recognisable identity. Bubbles used its shipped Bubblecap character, with explicit anatomy invariants; it did not invent a new mascot for the card.
 2. Stage one meaningful moment. A blue shot makes a match; the character reacts. The scene communicates the game's appeal without pretending to be a screenshot.
 3. Direct camera, focal point, motion and negative space for the specific format. A wide social card and a tiny icon need different compositions.
-4. Generate illustration without lettering. Compose the real product wordmark, existing copy and actual font in a reproducible renderer after the art exists.
-5. Compare editorial treatments at full size, 600px and 300px. Use the same master to distinguish composition/copy choices from an entirely different art concept.
+4. The October Bubbles card was finished with the real product wordmark and copy. For new artwork, make the lettering part of the [original finished composition](#complete-artwork-from-the-start).
+5. Inspect each finished candidate at full size, 600px and 300px. When comparing copy or composition, keep the creative premise consistent.
 6. Inspect and state crop limits. The Bubbles work explicitly exposed square-crop clipping rather than calling one wide image a universal icon.
 7. Select through visual judgement, then complete provenance, cache/version changes, all consumers and live pixel verification.
 
