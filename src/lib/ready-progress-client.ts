@@ -8,6 +8,7 @@ const pasted=paste.querySelector<HTMLTextAreaElement>('textarea')!;
 const maxReportBytes=16_384;
 const message=container.querySelector<HTMLElement>('[data-progress-message]')!;
 const remember=container.querySelector<HTMLInputElement>('[data-remember-progress]')!;
+const summary=container.querySelector<HTMLElement>('[data-ready-summary]')!;
 const recheck=container.querySelector<HTMLAnchorElement>('[data-ready-recheck-task]')!;
 let report:ReadinessReport|null=null,generation=0,timer:ReturnType<typeof setTimeout>|undefined;
 const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',agent:'Coding-agent session'};
@@ -37,25 +38,29 @@ function refresh(){
  const list=container.querySelector('[data-progress-checks]')!;
  const operations=container.querySelector<HTMLElement>('[data-progress-operations]')!;
  const actions=container.querySelector<HTMLElement>('[data-progress-actions]')!;
+ const clear=container.querySelector<HTMLElement>('[data-progress-clear]')!;
  const disclaimer=container.querySelector<HTMLElement>('[data-progress-disclaimer]')!;
- operations.replaceChildren();operations.hidden=true;actions.hidden=!report;disclaimer.hidden=!report;
+ operations.replaceChildren();operations.hidden=true;actions.hidden=!report;clear.hidden=!report;disclaimer.hidden=!report;
  const overview=container.querySelector('[data-progress-overview]')!;
  const workspace=container.querySelector<HTMLElement>('[data-progress-workspace]')!;workspace.hidden=!report;workspace.textContent=report?progressWorkspace(report):'';
- if(!report){container.querySelector('[data-ready-summary]')!.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';container.querySelector('[data-ready-init-label]')!.textContent='Explore app settings';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
+ if(!report){summary.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';container.querySelector('[data-ready-init-label]')!.textContent='Explore app settings';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const {inspection}=inspectReadinessReport(report);
  const inactiveAgent=report.checks.find(agentWorkspaceInactive);
  const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>step.state!=='prepared'&&['human-authentication','human-permission'].includes(step.recovery??''));
+ const release=report.operations.find(releaseNeedsRecheck);
+ const recoverRelease=release&&!inactiveAgent&&!human;
  const followup=inspection.ready?'check':'resume';
  recheck.dataset.readyRecheckTask=followup;
  recheck.href=readyTaskHref(followup,selectedAgent());
+ recheck.classList.toggle('secondary',inspection.ready);
  recheck.textContent=inspection.ready?'Check again with your agent'
   :!inactiveAgent&&human?.recovery==='human-authentication'?'Continue after sign-in'
+  :recoverRelease?'Get the read-only recheck'
   :readyTasks.resume.label;
  const stale=report.checks.some(check=>check.state==='verified'&&!inspection.capabilities[check.id]);
- const release=report.operations.find(releaseNeedsRecheck);
  const immediateAction=inactiveAgent??human??release;
- container.querySelector('[data-ready-summary]')!.textContent=inspection.ready?'Ready in this report':inactiveAgent?'Reconnect your coding agent':human?'Your action is needed':release?'Recheck the Hello release':stale?'Recheck your environment':'Your agent has work to finish';
- container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':immediateAction?progressStep(immediateAction,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying. You can also use the recheck below.';
+ summary.textContent=inspection.ready?'Ready in this report':inactiveAgent?'Reconnect your coding agent':human?'Your action is needed':release?'Recheck the Hello release':stale?'Recheck your environment':'Your agent has work to finish';
+ container.querySelector('[data-ready-next]')!.textContent=inspection.ready?'Your report has four current checks and no unfinished setup. Continue to Init to configure an app; your agent will verify the environment again before deployment.':immediateAction?progressStep(immediateAction,false):stale?'The saved checks have expired or changed. Choose Recheck saved progress for a fresh result.':'Return to the same agent chat and ask it to inspect the saved workspace before retrying.';
  container.querySelector('[data-ready-init-label]')!.textContent=inspection.ready?'Continue to Init':'Explore app settings';
  announceReadyReport(report);
  const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(report.exportedAt));
@@ -119,7 +124,10 @@ fileInput.addEventListener('change', async () => {
  try {
   if (file.size > maxReportBytes) throw Error('Use a Get Ready progress report under 16 KB.');
   const text = await file.text();
-  if (attempt === generation) openReport(text);
+  if (attempt === generation) {
+   openReport(text);
+   summary.focus();
+  }
  } catch (error) {
   if (attempt === generation) showOpenError(error);
  }
@@ -134,12 +142,12 @@ paste.querySelector('[data-open-progress-paste]')!.addEventListener('click', () 
   openReport(fenced?.[1] ?? text);
   pasted.value = '';
   paste.open = false;
-  paste.querySelector('summary')?.focus();
+  summary.focus();
  } catch (error) {
   showOpenError(error);
  }
 });
-container.querySelector('[data-clear-progress]')!.addEventListener('click',()=>{generation++;report=null;remember.checked=false;fileInput.value='';pasted.value='';refresh();announceReadyReport(null);try{localStorage.removeItem(savedReportKey);message.textContent='Report cleared from this page and device.';}catch{message.textContent='Report cleared from this page. Browser storage could not be changed; an older saved report may return on another visit. Check this browser’s storage settings.';}});
+container.querySelector('[data-clear-progress]')!.addEventListener('click',()=>{generation++;report=null;remember.checked=false;fileInput.value='';pasted.value='';refresh();announceReadyReport(null);fileInput.focus();try{localStorage.removeItem(savedReportKey);message.textContent='Report cleared from this page and device.';}catch{message.textContent='Report cleared from this page. Browser storage could not be changed; an older saved report may return on another visit. Check this browser’s storage settings.';}});
 remember.addEventListener('change',()=>{try{if(remember.checked&&report){localStorage.setItem(savedReportKey,JSON.stringify(report));message.textContent='Redacted report saved on this device. It still expires and grants no permissions.';}else{localStorage.removeItem(savedReportKey);message.textContent=remember.checked?'Your next report will be remembered on this device.':'Saved report removed; the open report stays on this page.';}}catch{remember.checked=false;message.textContent='The browser could not change its saved report. Check storage permissions; this page still works without remembering it.';}});
 try{const saved=savedReadyReport();if(saved){report=saved;remember.checked=true;refresh();message.textContent='Redacted report restored from this device. Its freshness is rechecked.';}}catch{message.textContent='The saved report could not be read and has not been changed. Open a current redacted export to replace it.';}
 remember.disabled=false;

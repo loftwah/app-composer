@@ -5,8 +5,11 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
 ---
 <section class="ink ready-progress" data-ready-progress aria-labelledby="progress-heading">
  <h2 id="progress-heading">Your environment.</h2>
- <p data-ready-summary class="ready-summary">Waiting for your agent’s report</p>
+ <p data-ready-summary class="ready-summary" tabindex="-1">Waiting for your agent’s report</p>
  <p data-ready-next class="small">Let your agent check the environment. Its report will identify the next action and who needs to take it.</p>
+ <div class="actions progress-recheck" data-progress-actions hidden>
+  <a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}>Check again with your agent</a>
+ </div>
  <p class="small">Open the report your agent gives you. Each result comes from the same checks used to prepare and deploy the app.</p>
  <label>Open your agent’s report<input data-progress-file type="file" disabled accept="application/json,.json" aria-describedby="progress-privacy"/></label>
  <details class="progress-paste" data-progress-paste hidden>
@@ -25,9 +28,11 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  <div data-progress-operations hidden></div>
  <p data-progress-disclaimer hidden class="small">This is a dated agent report, not a live check. Recheck after changing your environment. This report grants no access or permission to build or deploy.</p>
  <a class="button ready-init-link" data-ready-init data-ready-agent-link data-ready-open-init href={'/init'+handoffQuery(undefined, selectedAgent)}><span><span data-ready-init-label>Explore app settings</span><span data-ready-init-tab hidden> (opens in a new tab)</span></span></a>
- <div class="actions" data-progress-actions hidden><a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}>Check again with your agent</a><button class="secondary" data-clear-progress type="button">Clear report</button></div>
+ <div class="actions" data-progress-clear hidden><button class="secondary" data-clear-progress type="button">Clear report</button></div>
 </section>
 <style>
+ .ready-progress .progress-recheck:not([hidden]) { margin:12px 0 16px; }
+ .progress-recheck .button { min-height:44px; }
  .progress-paste { margin-top:12px; }
  .progress-paste summary { cursor:pointer; min-height:44px; padding-block:10px; }
  .progress-paste label { display:block; margin:0 0 6px; }
