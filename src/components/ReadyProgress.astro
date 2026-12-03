@@ -5,8 +5,11 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
 ---
 <section class="ink ready-progress" data-ready-progress aria-labelledby="progress-heading">
  <h2 id="progress-heading">Your environment.</h2>
- <p data-ready-summary class="ready-summary">Waiting for your agent’s report</p>
+ <p data-ready-summary class="ready-summary" tabindex="-1">Waiting for your agent’s report</p>
  <p data-ready-next class="small">Let your agent check the environment. Its report will identify the next action and who needs to take it.</p>
+ <div class="actions progress-recheck" data-progress-actions hidden>
+  <a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}>Check again with your agent</a>
+ </div>
  <p class="small">Open the report your agent gives you. Each result comes from the same checks used to prepare and deploy the app.</p>
  <label>Open your agent’s report<input data-progress-file type="file" disabled accept="application/json,.json" aria-describedby="progress-privacy"/></label>
  <details class="progress-paste" data-progress-paste hidden>
@@ -24,16 +27,20 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  <ol data-progress-checks class="progress-checks">{Object.values(progressChecks).map(check=><li><h3>{check.label}</h3><span class="small">Not checked here</span><p class="small">{check.help}</p></li>)}</ol>
  <div data-progress-operations hidden></div>
  <p data-progress-disclaimer hidden class="small">This is a dated agent report, not a live check. Recheck after changing your environment. This report grants no access or permission to build or deploy.</p>
- <a class="button ready-init-link" data-ready-init data-ready-agent-link data-ready-open-init href={'/init'+handoffQuery(undefined, selectedAgent)}><span><span data-ready-init-label>Explore app settings</span><span data-ready-init-tab hidden> (opens in a new tab)</span></span></a>
- <div class="actions" data-progress-actions hidden><a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}>Check again with your agent</a><button class="secondary" data-clear-progress type="button">Clear report</button></div>
+ <div data-progress-footer>
+  <a class="button ready-init-link" data-ready-init data-ready-agent-link data-ready-open-init href={'/init'+handoffQuery(undefined, selectedAgent)}><span><span data-ready-init-label>Explore app settings</span><span data-ready-init-tab hidden> (opens in a new tab)</span></span></a>
+  <div class="actions" data-progress-clear hidden><button class="secondary" data-clear-progress type="button">Clear report</button></div>
+ </div>
 </section>
 <style>
+ .ready-progress .progress-recheck:not([hidden]) { gap:8px; margin:12px 0 16px; }
+ .progress-recheck .button { min-height:44px; }
  .progress-paste { margin-top:12px; }
  .progress-paste summary { cursor:pointer; min-height:44px; padding-block:10px; }
  .progress-paste label { display:block; margin:0 0 6px; }
  .progress-paste textarea { display:block; width:100%; resize:vertical; margin-bottom:10px; padding:10px; background:var(--color-background); color:var(--color-foreground); border:1px solid var(--color-control-border); border-radius:6px; }
  .progress-paste button { min-height:44px; }
  .ready-progress :global(.ready-report-help) { display:inline-flex; align-items:center; min-height:44px; }
- .ready-summary{font-weight:600;margin:14px 0 6px}.remember-report{display:flex;gap:10px;align-items:flex-start;font-size:13px}.remember-report input{flex-shrink:0;width:18px;height:18px;margin:2px 0}.ready-init-link{width:100%;margin-top:16px}.ready-progress .actions{font-size:14px}.ready-progress .actions button,.ready-progress .actions .button{font-size:14px;padding-inline:14px}.ready-progress h2{max-width:20ch}.progress-checks{padding-left:24px;margin:24px 0}.progress-checks :global(li){padding:16px 0;border-top:1px solid var(--color-border);margin:0}.progress-checks :global(h3){font-size:1.15rem;letter-spacing:-.02em;margin:0 0 6px}.progress-checks :global(p){margin:8px 0}.ready-progress .actions{gap:12px;margin-bottom:0}.ready-progress input{max-width:100%}.ready-progress :global(.pass){color:var(--color-success)}.ready-progress :global(.needs-attention){color:var(--color-accent)}
+ .ready-summary{font-weight:600;margin:14px 0 6px}.remember-report{display:flex;gap:10px;align-items:flex-start;font-size:13px}.remember-report input{flex-shrink:0;width:18px;height:18px;margin:2px 0}.ready-init-link{width:100%;margin-top:16px}.ready-progress .progress-recheck .ready-init-link{margin-top:0;width:auto}.ready-progress .actions{font-size:14px}.ready-progress .actions button,.ready-progress .actions .button{font-size:14px;padding-inline:14px}.ready-progress h2{max-width:20ch}.progress-checks{padding-left:24px;margin:24px 0}.progress-checks :global(li){padding:16px 0;border-top:1px solid var(--color-border);margin:0}.progress-checks :global(h3){font-size:1.15rem;letter-spacing:-.02em;margin:0 0 6px}.progress-checks :global(p){margin:8px 0}.ready-progress .actions{gap:12px;margin-bottom:0}.ready-progress input{max-width:100%}.ready-progress :global(.pass){color:var(--color-success)}.ready-progress :global(.needs-attention){color:var(--color-accent)}
 </style>
 <script src="../lib/ready-progress-client.ts"></script>
