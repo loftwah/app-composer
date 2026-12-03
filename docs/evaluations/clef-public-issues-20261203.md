@@ -104,6 +104,23 @@ and the tie in the earlier window describe one active delivery session.
 Independent judgement, owner acceptance and causal effect remain unknown.
 [Compare both samples](https://composer.loftwah.com/benchmarks/clef-public-issues/repeatability.json)
 
+## Average both input orders
+
+We gave the original and reversed input orders equal weight within each round.
+The first round placed #1432 and #117 inside the shortlist, then tied #970,
+#1562 and #1596 for the last place. The repeat's three issues were #1432, #117
+and #970. #1432 came first in both rounds.
+
+| Averaged ranking | First 45-minute window | Following 75-minute window |
+| --- | ---: | ---: |
+| First round, keeping the tie | 1–2 of 3 | 2–3 of 3 |
+| Repeat | 1 of 3 | 2 of 3 |
+
+The ranges include every possible choice for the tied place. They count
+recorded release receipts and exclude benchmark work. The calculation is
+retrospective and used no new inference. Owner-rated accuracy and any effect
+of choosing this ranking remain unknown.
+
 ## Reproduce
 
 The `--run-public-free` command reads the same eight public issues and prints

@@ -4,7 +4,7 @@ import issueTrial from "../../docs/evaluations/clef-public-issues-20261203.json"
 import issueRepeat from "../../docs/evaluations/clef-public-issues-repeat-20261203.json" with { type: "json" };
 import issueOutcomes from "../../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterIssueOutcomes from "../../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
-import { comparePublicIssueRepeats, nonBenchmarkReceiptWindow } from "./composer-priority-agreement.mjs";
+import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow } from "./composer-priority-agreement.mjs";
 import {
   blueskyObservationSchedule,
   blueskyObservationSchema,
@@ -44,6 +44,9 @@ const experimentTitle = "Review the Bluesky film placement";
 const issueRepeatability = comparePublicIssueRepeats(issueTrial, issueRepeat);
 const issueReceiptWindows = issueRepeatability && [issueOutcomes, laterIssueOutcomes]
   .map((sample) => nonBenchmarkReceiptWindow(issueTrial, issueRepeat, sample));
+const averageRankComparison = issueRepeatability && averageRankOutcomeComparison(
+  issueRepeatability.candidateRanks, [issueOutcomes, laterIssueOutcomes],
+);
 
 function readPriorityChoice(response: DecisionResponse | null) {
   const choice = response?.selected[0];
@@ -331,6 +334,7 @@ export async function readComposerPriorities(
         ageStatus: priorityEvaluationAge(issueTrial.evaluatedAt, now),
         comparison: issueTrial.comparison,
         receiptWindows: issueReceiptWindows,
+        averageRankComparison,
         repeatability: issueRepeatability && {
           url: "https://composer.loftwah.com/benchmarks/clef-public-issues/repeatability.json",
           evaluatedAt: issueRepeat.evaluatedAt,

@@ -87,3 +87,33 @@ export function nonBenchmarkReceiptWindow(original, repeat, sample) {
     clef: [...new Set(clef.map((ranking) => ranking.excludingBenchmarkWork.issuesWithReceipt))].sort((a, b) => a - b),
   };
 }
+
+/** Measure an equal-weight blend without inventing a winner at the shortlist boundary. */
+export function averageRankOutcomeComparison(candidateRanks, samples) {
+  return ["firstRank", "repeatRank"].map((field, index) => {
+    const ranks = candidateRanks.map(({ id, clef }) => ({
+      id, averageRank: (clef[0][field] + clef[1][field]) / 2,
+    })).sort((a, b) => a.averageRank - b.averageRank || a.id.localeCompare(b.id, "en"));
+    const slots = Math.min(ranks.length, 3);
+    const cut = ranks[slots - 1].averageRank;
+    const above = ranks.filter(({ averageRank }) => averageRank < cut);
+    const tied = ranks.filter(({ averageRank }) => averageRank === cut);
+    const remaining = slots - above.length;
+    const tieAtCut = tied.length > remaining
+      ? { slots: remaining, candidates: tied.map(({ id }) => id) }
+      : null;
+    const included = (tieAtCut ? above : [...above, ...tied]).map(({ id }) => id);
+    const windows = samples.map(({ after, through, receipts }) => {
+      const linked = new Set(receipts.filter(({ benchmarkWork }) => !benchmarkWork)
+        .flatMap(({ issues }) => issues.map((number) => `issue-${number}`)));
+      const counted = included.filter((id) => linked.has(id)).length;
+      const possible = tieAtCut?.candidates.filter((id) => linked.has(id)).length ?? 0;
+      return {
+        minutes: (Date.parse(through) - Date.parse(after)) / 60_000,
+        minimum: counted + (tieAtCut ? Math.max(0, remaining - (tied.length - possible)) : 0),
+        maximum: counted + Math.min(remaining, possible),
+      };
+    });
+    return { trial: index === 0 ? "first" : "repeat", ranks, included, tieAtCut, windows };
+  });
+}
