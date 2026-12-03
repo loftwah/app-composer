@@ -118,7 +118,7 @@ MP explicitly reaffirmed the current Bubbles card on 18 October: learn how it wa
 2. Stage one meaningful moment. A blue shot makes a match; the character reacts. The scene communicates the game's appeal without pretending to be a screenshot.
 3. Direct camera, focal point, motion and negative space for the specific format. A wide social card and a tiny icon need different compositions.
 4. The October Bubbles card was finished with the real product wordmark and copy. For new artwork, make the lettering part of the [original finished composition](#complete-artwork-from-the-start).
-5. Compare editorial treatments at full size, 600px and 300px. Use the same master to distinguish composition/copy choices from an entirely different art concept.
+5. Inspect each finished candidate at full size, 600px and 300px. When comparing copy or composition, keep the creative premise consistent.
 6. Inspect and state crop limits. The Bubbles work explicitly exposed square-crop clipping rather than calling one wide image a universal icon.
 7. Select through visual judgement, then complete provenance, cache/version changes, all consumers and live pixel verification.
 
