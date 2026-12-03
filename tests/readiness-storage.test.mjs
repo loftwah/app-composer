@@ -84,6 +84,23 @@ test('a check without target flags preserves a scoped release receipt and its pe
    assert.equal(readFileSync(receipt,'utf8'),bytes);
    assert.equal(existsSync(join(storage,'readiness.lock')),false);
    assert.deepEqual(createReadinessSession(selected,JSON.parse(readFileSync(receipt,'utf8')))[field],saved[field]);
+   if (field === 'pendingRelease') {
+     const scope = ['--account','c'.repeat(32),'--reference-worker','another-hello',
+       '--reference-url','https://other.example.test','--reference-repo','fixture/other'];
+     for (const flags of [
+       [...scope, '--prepare-reference-target'],
+       [...scope, '--deploy-owned-reference'],
+       ['--install-reference-tools'],
+     ]) {
+       const blocked=launch(flags);
+       assert.equal(blocked.status,1,blocked.stderr);
+       assert.equal(blocked.stdout,'');
+       assert.match(blocked.stderr,/another target has an upload awaiting verification/i);
+       assert.doesNotMatch(blocked.stderr,/fixture\.example|fixture-hello|78687861/);
+       assert.equal(readFileSync(receipt,'utf8'),bytes);
+       assert.equal(existsSync(join(storage,'readiness.lock')),false);
+     }
+   }
    const cancelled=launch(['--cancel']);
    assert.equal(cancelled.status,1);
    assert.match(cancelled.stderr,/select the original target before cancelling/i);
