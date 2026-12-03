@@ -4,6 +4,7 @@ import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   commandCentreReport,
   commandCentreUnderstandingReport,
+  compareReleaseToProduction,
   findIssueReleaseReceipt,
   utcClock,
   type CommandCentreChecksSection,
@@ -1737,7 +1738,10 @@ function ProjectFocusDecision({ history }: { history: CommandCentreRepo["receipt
   );
 }
 
-function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
+function RecentReleaseReceipts({ history, live }: {
+  history: CommandCentreRepo["receiptHistory"];
+  live: CommandCentreRepo["liveIdentity"];
+}) {
   return (
     <details className="cc-evidence-disclosure">
       <summary>Recent release receipts</summary>
@@ -1747,18 +1751,27 @@ function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receip
           {history.reason && <p className="cc-hint">{history.reason}</p>}
           {history.items.length ? (
             <ol className="cc-understanding-history">
-              {history.items.map((entry) => (
-                <li key={entry.revision}>
-                  <a href={entry.url}>{entry.title}</a>
-                  <p className="cc-meta">
-                    <time dateTime={entry.createdAt}>{stamp(entry.createdAt)}</time>
-                    {" · "}{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
-                    {" · "}<a href={`https://github.com/${composerProjectRepository}/commit/${entry.revision}`}><code>{entry.revision.slice(0, 12)}</code></a>
-                  </p>
-                  {entry.verificationScope && <p className="cc-meta">{entry.verificationScope}</p>}
-                  <ReceiptIssues issues={entry.issues} />
-                </li>
-              ))}
+              {history.items.map((entry) => {
+                const comparison = compareReleaseToProduction(composerProjectRepository, entry.revision, live);
+                return (
+                  <li key={entry.revision}>
+                    <a href={entry.url}>{entry.title}</a>
+                    <p className="cc-meta">
+                      <time dateTime={entry.createdAt}>{stamp(entry.createdAt)}</time>
+                      {" · "}{entry.stage === "verified" ? "Live behaviour checked" : "Deployment recorded"}
+                      {" · "}<a href={`https://github.com/${composerProjectRepository}/commit/${entry.revision}`}><code>{entry.revision.slice(0, 12)}</code></a>
+                      {comparison.state === "serving" && " · Currently serving"}
+                    </p>
+                    {entry.verificationScope && <p className="cc-meta">{entry.verificationScope}</p>}
+                    <ReceiptIssues issues={entry.issues} />
+                    {comparison.state === "different" && (
+                      <div className="cc-work-links">
+                        <a href={comparison.url} aria-label={`Compare ${entry.title} with production`}>Compare with production</a>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           ) : <p>No release receipts were found in the pages read.</p>}
         </>
@@ -1768,12 +1781,15 @@ function RecentReleaseReceipts({ history }: { history: CommandCentreRepo["receip
   );
 }
 
-function ComposerUnderstandingNotes({ history }: { history: CommandCentreRepo["receiptHistory"] }) {
+function ComposerUnderstandingNotes({ history, live }: {
+  history: CommandCentreRepo["receiptHistory"];
+  live: CommandCentreRepo["liveIdentity"];
+}) {
   return (
     <>
       <ProjectFocusDecision history={history} />
 
-      <RecentReleaseReceipts history={history} />
+      <RecentReleaseReceipts history={history} live={live} />
 
       <h4>Selected earlier changes</h4>
       <ol className="cc-understanding-history">
@@ -1843,7 +1859,7 @@ function ProjectUnderstanding({ repo, canFileFeedback }: {
           <a href="https://media.loftwah.com/">Open Media Studio</a>
           <a href={`${repo.url}/issues/11`}>Review Studio’s MCP scope and acceptance</a>
         </div>
-      ) : <ComposerUnderstandingNotes history={repo.receiptHistory} />}
+      ) : <ComposerUnderstandingNotes history={repo.receiptHistory} live={live} />}
     </section>
   );
 }

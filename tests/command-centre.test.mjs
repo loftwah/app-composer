@@ -1808,6 +1808,14 @@ test("release history fills a short newest page from one preceding page", async 
   const html = renderBoard(board, report, "understanding");
   assert.match(html, /issuecomment-104">New behaviour/);
   assert.match(html, /issuecomment-103">A fresh change/);
+  assert.match(html, /Currently serving/);
+  assert.ok(html.includes(`https://github.com/${repository}/compare/${headSha("b")}..${headSha("a")}`));
+  assert.doesNotMatch(html, /Compare A fresh change with production/);
+  const unknownLive = renderBoard(board, { ...report, repo: {
+    ...report.repo, liveIdentity: { state: "unknown", reason: "Fixture outage." },
+  } }, "understanding");
+  assert.match(unknownLive, /issuecomment-104">New behaviour/);
+  assert.doesNotMatch(unknownLive, /Compare with production|Currently serving/);
   assert.deepEqual(report.repo.receiptHistory.items.find((entry) => entry.revision === headSha("a")).issues, [1432]);
   assert.match(html, /issues\/1432">#1432/);
   assert.doesNotMatch(html, /issuecomment-105|issuecomment-102/);
