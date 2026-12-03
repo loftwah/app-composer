@@ -1,0 +1,86 @@
+---
+import corpus from "../../benchmarks/authorship/stress-dose-corpus.json";
+import evidence from "../../benchmarks/authorship/stress-evidence.json";
+
+const pair = "plos-0148419";
+const counts = [0, 14, 70, 140];
+const variants = counts.map((count) => {
+  const row = corpus.records.find(({ pair: id, aiWords }) => id === pair && aiWords === count);
+  const score = evidence.dose.rows.find(({ id }) => id === row?.id);
+  if (!row || !score || score.submittedSha256 !== row.sha256 || row.words !== 140) {
+    throw new Error("Published authorship passage could not be matched to its recorded verdict.");
+  }
+  const [start, end] = row.aiSpanUtf16 ?? [0, 0];
+  return {
+    count,
+    percent: 100 * row.knownAiWordFraction,
+    label: score.label,
+    attribution: row.attribution,
+    prefix: row.text.slice(0, start),
+    generated: row.text.slice(start, end),
+    suffix: row.text.slice(end),
+  };
+});
+const attribution = variants[0].attribution;
+if (!attribution) throw new Error("Published authorship passage is missing its original credit.");
+---
+
+<section class="passage" id="fourteen-words" aria-labelledby="passage-title">
+  <div class="passage-intro">
+    <h2 id="passage-title">Find the 14 AI-written words.</h2>
+    <p>Pangram called this passage Human. The highlighted words came from a local model. Choose a percentage to read what we submitted and see Pangram’s verdict.</p>
+  </div>
+  <fieldset class="sample">
+    <legend>Share of words from the AI draft</legend>
+    <div class="options">
+      {variants.map(({ count, percent, label }) => (
+        <div class="option">
+          <input id={`authorship-${count}`} name="authorship-ai-word-count" type="radio" value={count} checked={count === 14} />
+          <label for={`authorship-${count}`}>{percent}% <span class="sr-only">· Pangram verdict {label}</span></label>
+        </div>
+      ))}
+    </div>
+    {variants.map(({ count, label, attribution: credit, prefix, generated, suffix }) => (
+      <div class="sample-reading" data-words={count}>
+        <div class="verdict">
+          <span><strong>{count} / 140</strong> AI-written words</span>
+          <span>Pangram {evidence.dose.version} <strong>{label}</strong></span>
+        </div>
+        <blockquote class="sample-text">{prefix}{generated && <mark>{generated}</mark>}{suffix}</blockquote>
+        {credit && <p class="credit">Human source · {credit.authors.join(", ")}. <a href={credit.sourceUrl}>{credit.title}</a>. CC BY.</p>}
+      </div>
+    ))}
+  </fieldset>
+  <p class="sample-note">One of 17 source pairs. At 10% AI-written words, 10 passages were labelled Human and 7 were labelled Mixed. <a href="/benchmarks/authorship/audit#mixed">Open the main audit</a> · <a href="https://github.com/loftwah/app-composer/blob/5f3c549890b26f79e6de1c9e08193f92329cb3c0/benchmarks/authorship/stress-test-2.md">Read the fixed-length results</a></p>
+</section>
+
+<style>
+  .passage { max-width: 66rem; margin: 2.5rem auto 4rem; scroll-margin-block-start: 5rem; }
+  .passage-intro { margin-bottom: 1.3rem; }
+  .passage-intro h2 { font-size: clamp(2rem, 4vw, 3.3rem); text-wrap: balance; max-width: none; margin: 0 0 .4rem; }
+  .passage-intro p { margin: 0; }
+  .sample { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .sample legend { font-size: .91rem; font-weight: 650; padding: 0; margin-bottom: .55rem; }
+  .options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; max-width: 27rem; margin-bottom: .8rem; }
+  .option { position: relative; }
+  .option label { display: grid; place-content: center; margin: 0; min-height: 44px; border: 1px solid var(--color-control-border); font-variant-numeric: tabular-nums; font-weight: 650; cursor: pointer; }
+  .option input, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .option input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 2px; position: relative; z-index: 1; }
+  .option label:hover { background: var(--color-surface); }
+  .option input:checked + label { color: var(--color-on-action); background: var(--color-action); border-color: var(--color-action); }
+  .sample-reading { display: none; padding: clamp(1rem, 3vw, 2.25rem); border: 1px solid var(--color-border); background: var(--color-surface); }
+  .sample:has(#authorship-0:checked) [data-words="0"],
+  .sample:has(#authorship-14:checked) [data-words="14"],
+  .sample:has(#authorship-70:checked) [data-words="70"],
+  .sample:has(#authorship-140:checked) [data-words="140"] { display: block; }
+  .verdict { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem 1.2rem; padding-bottom: .7rem; border-bottom: 1px solid var(--color-border); font-size: .92rem; }
+  .verdict span:last-child strong { margin-left: .2rem; }
+  .sample-text { margin: 1.1rem 0 .8rem; max-width: 71ch; font: 1.08rem/1.65 Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sample-text mark { background: var(--color-action); color: var(--color-on-action); font-weight: 650; text-decoration: underline; text-underline-offset: .16em; }
+  .sample-note, .credit { font-size: .85rem; margin: .7rem 0 0; max-width: 85ch; color: var(--color-muted); }
+  .sample-note a, .credit a { color: var(--color-accent); }
+  @media(max-width: 540px) {
+    .passage { margin-bottom: 3rem; }
+    .verdict { justify-content: start; }
+  }
+</style>

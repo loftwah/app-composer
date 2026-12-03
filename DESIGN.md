@@ -24,7 +24,10 @@ social preview. The desktop split pairs the headline with the player. Phone
 readers get the same sequence in one column. A single download row is followed
 by summaries for general and technical readers, then a narrower field report.
 Give both original posts room to read and link to the source. The quantitative
-comparison and methods stay alongside the result they explain.
+comparison and methods stay alongside the result they explain. The film chapter
+links open the relevant moments. The passage reader uses the exact four
+submitted texts and highlights the recorded AI spans independently of the
+detector verdict.
 
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026
 
