@@ -94,13 +94,15 @@ export function agentAction(state) {
   return nextAction(state);
 }
 
+const originalReportPoint = { ear: "Left", frequency: "4 kHz", reading: "35 dB HL" };
+
 export function reportFor(state, role) {
   if (role === "Reviewer") return { label: "Report access withheld", detail: "The review contains event outcomes and no report values." };
   if (role === "Clinic" && state.report !== "shared" && state.report !== "unverified") {
     return { label: "No report access", detail: state.report === "withdrawn" ? "Jules withdrew access. Continue with the approved goal." : "The patient has not shared the report." };
   }
   if (state.report === "unverified" || (state.scenario === "ambiguous" && state.report === "private")) return { label: "Source needs a check", detail: "Left ear at 4 kHz is unreadable. The cell is blank." };
-  return { label: "Fictional hearing report", detail: "Original audiogram, left ear at 4 kHz: 35 dB HL." };
+  return { label: "Fictional hearing report", detail: "The original report is available for this view.", point: originalReportPoint };
 }
 
 export function caseReceipt(state) {

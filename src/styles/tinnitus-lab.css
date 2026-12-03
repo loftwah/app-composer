@@ -373,3 +373,7 @@ tinnitus-workbench { display: block; }
 @media (max-width: 760px) {
   .lab-clinician, .lab-studio { grid-template-columns: minmax(0, 1fr); }
 }
+
+.lab-bedside-first { margin-block: .9rem .45rem; }
+.lab-bedside-first h2 { font-size: clamp(1.35rem, 3vw, 2rem); margin: 0 0 .35rem; }
+.lab-bedside-first p { margin: 0; max-width: 55ch; }

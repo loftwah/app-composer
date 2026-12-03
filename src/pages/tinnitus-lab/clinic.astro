@@ -1,0 +1,73 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import Base from "../../layouts/Base.astro";
+import { tinnitusLab } from "../../lib/tinnitus-lab.mjs";
+import "../../styles/tinnitus-care.css";
+
+export const prerender = true;
+const protocol = "https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/care-pilot.md";
+const hearingAustraliaReferrals = "https://www.hearing.com.au/health-professionals/referring-to-hearing-australia";
+const hearingAustraliaTelehealth = "https://www3.hearing.com.au/adult-hearing-services/telehealth-services/";
+const veterans = "https://www.dva.gov.au/what-we-help-with/health-support/improving-wellbeing-through-increased-access-to-treatment";
+---
+<Base title="Tinnitus Lab for hearing care teams" description="Walk through a fictional tinnitus case, check what a clinic can see, and plan a small practice rehearsal with a fair comparison."
+  shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
+  <article class="care care-clinic">
+    <div class="care-wrap">
+      <header class="care-intro">
+        <a class="care-back" href="/tinnitus-lab/#start">Tinnitus Lab</a>
+        <div class="care-intro-grid">
+          <h1>What happens after the visit?</h1>
+          <p class="care-intro-copy">A patient leaves with a plan. Then the appointment gets moved, the report is hard to read, or nobody hears back. Tinnitus Lab lets a team practise what it would do next with one fictional case.</p>
+        </div>
+      </header>
+      <nav class="care-shortcuts" aria-label="Hearing care team paths">
+        <a href="#audiologist">I see patients</a>
+        <a href="#services">I run a service</a>
+        <a href="#practice">I’m building a practice</a>
+      </nav>
+      <section class="care-clinic-section" id="audiologist">
+        <div><p class="care-overline">For audiologists</p><h2>See what you’d have before the visit</h2></div>
+        <div>
+          <p>Read what Jules wants to get back to doing, whether the visit is confirmed or needs rebooking, and who is due to follow up. When a hearing value is unclear, follow it back to the fictional source before the number appears. At six weeks, the report records what Jules said, or that the team never heard back.</p>
+          <ul class="care-clinic-links">
+            <li><a href="/tinnitus-lab/care/?case=ambiguous">Walk through a hard-to-read hearing report <ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li><a href="/tinnitus-lab/care/?case=withdrawn">Walk through a patient changing what they share <ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li><a href="https://audiology.asn.au/standards-guidelines/professional-practice-guide/">Audiology Australia’s Professional Practice Guide <ArrowRight size={16} aria-hidden="true" /></a></li>
+          </ul>
+          <p class="care-clinic-note">The case is fictional. Your own assessment, advice and clinical record would sit with your practice. The six weeks here give the story a time frame.</p>
+        </div>
+      </section>
+      <section class="care-clinic-section" id="services">
+        <div><p class="care-overline">For programme and service leads</p><h2>Try the step where a referral could get lost</h2></div>
+        <div>
+          <p>Start with a cancellation. Can reception name the person finding another visit? Can the patient tell what happens next by phone as well as online? Can the clinic count people who never made it to the first visit?</p>
+          <p>For a service such as Hearing Australia, the first question is where this could sit alongside existing referrals, telephone and telehealth support, and clinical records. A rehearsal should include people who need an interpreter or a staff member to help them get through that step.</p>
+          <ul class="care-clinic-links">
+            <li><a href="/tinnitus-lab/care/?case=cancelled">Walk through a cancelled appointment <ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li><a href={hearingAustraliaReferrals}>Hearing Australia’s referral routes <ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li><a href={hearingAustraliaTelehealth}>Hearing Australia’s telehealth services <ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li><a href={veterans}>DVA tinnitus pilot and eligibility <ArrowRight size={16} aria-hidden="true" /></a></li>
+          </ul>
+          <p class="care-clinic-note">Tinnitus Lab is an independent Maestro project. For a real appointment or eligibility question, use the provider’s own contact and referral routes.</p>
+        </div>
+      </section>
+      <section class="care-clinic-section" id="practice">
+        <div><p class="care-overline">For practice owners</p><h2>Find out if it earns its place in your clinic</h2></div>
+        <div>
+          <p>Pick one queue that causes rework, such as follow-ups after a first visit. Ask a receptionist and an audiologist to run the same fictional case through your usual process and through the Lab. Give them the same appointment slots. Run the missed-reply case so each approach has to show who’s still waiting.</p>
+          <ol class="care-pilot-list">
+            <li><strong>Time the work.</strong> Write down staff minutes, including corrections and follow-up calls.</li>
+            <li><strong>Count the people.</strong> Record how many requests reached a visit, which are still open, and which outcomes are unknown.</li>
+            <li><strong>Decide what would make you keep it.</strong> Before the exercise, agree what improvement would justify the training, staff time and software costs. Check that the same people still get through.</li>
+          </ol>
+          <ul class="care-clinic-links">
+            <li><a href="/tinnitus-lab/care/?case=missing">Walk through a missing follow-up <ArrowRight size={16} aria-hidden="true" /></a></li>
+            <li><a href={protocol}>Get the facilitator script and scoring sheet <ArrowRight size={16} aria-hidden="true" /></a></li>
+          </ul>
+          <p class="care-clinic-note">We’ve checked that the fictional cases work in software. The team exercise is how you’d find out if it saves time in your clinic.</p>
+        </div>
+      </section>
+    </div>
+  </article>
+</Base>

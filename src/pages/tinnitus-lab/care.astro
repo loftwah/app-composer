@@ -19,23 +19,39 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
             <p class="care-overline">Six weeks of tinnitus care</p>
             <h1>“I want to make<br class="care-desktop-break" /> music again.”</h1>
           </div>
-          <p class="care-intro-copy">Jules mixes live shows in regional Victoria. One rehearsal would be a good start. Run the fictional case and see what happens when the care plan breaks.</p>
+          <p class="care-intro-copy">Jules has cut back on live sound work because of tinnitus. Follow six weeks of a fictional case to see who picks up the phone, what the clinic gets to see, and whether Jules gets back to rehearsal.</p>
         </div>
       </header>
 
-      <noscript><p>The interactive rehearsal requires JavaScript. <a href="/tinnitus-lab/#workbench">Read the fictional appointment example</a>.</p></noscript>
+      <nav class="care-shortcuts" aria-label="Find what you need">
+        <a href="/tinnitus-lab/night/">I need help tonight <ArrowRight size={15} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/#offline-worksheet">I’m getting ready for an appointment <ArrowRight size={15} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/clinic/">I work in hearing care <ArrowRight size={15} aria-hidden="true" /></a>
+      </nav>
+      <noscript><p>To play the case, enable JavaScript. You can still <a href="/tinnitus-lab/#workbench">read the sample appointment note</a>.</p></noscript>
       <div class="care-app" data-app hidden>
+        <section class="care-story" aria-labelledby="care-story-title">
+          <div class="care-story-copy" aria-live="polite" aria-atomic="true">
+            <p class="care-overline" data-story-time>Before the first visit</p>
+            <h2 id="care-story-title" data-story-title>Meet Jules</h2>
+            <p data-story-text>Jules wants to make it through one two-hour rehearsal. We’ll start by asking a clinic for an appointment.</p>
+          </div>
+          <div class="care-story-controls">
+            <button class="care-run" type="button" data-run><Play size={17} aria-hidden="true" /><span data-run-label>Watch Jules’s story</span></button>
+            <button class="care-tool" type="button" data-next>Next step</button>
+          </div>
+          <p class="care-story-end" data-story-end hidden><a href="/tinnitus-lab/#offline-worksheet">See what you could take to your own appointment <ArrowRight size={15} aria-hidden="true" /></a></p>
+        </section>
         <div class="care-toolbar">
-          <label for="care-scenario">Choose a case</label>
+          <label for="care-scenario">Try a different version</label>
           <select id="care-scenario" data-scenario>
             {Object.entries(scenarios).map(([key, scenario]) => <option value={key}>{scenario.label}</option>)}
           </select>
-          <button class="care-run" type="button" data-run><Play size={17} aria-hidden="true" /><span data-run-label>Run the workflow</span></button>
           <button class="care-icon" type="button" data-reset aria-label="Restart case"><RotateCcw size={20} aria-hidden="true" /></button>
         </div>
         <p class="care-scenario-note" data-scenario-note></p>
         <button class="care-tool care-agent-replay" type="button" data-ai>Replay the Codex agent run <ArrowRight size={15} aria-hidden="true" /></button>
-        <p class="care-run-source" data-source>Rules-based simulation. The Codex replay uses recorded agent actions.</p>
+        <p class="care-run-source" data-source>This case stays in your browser. No appointments or messages are sent.</p>
 
         <ol class="care-timeline" aria-label="Care timeline">
           {stages.slice(0, 6).map(([time, label], phase) => (
@@ -61,18 +77,32 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
               <p class="care-overline">Visible to <span data-record-role>Patient</span></p>
               <h3 data-record-title></h3>
               <p data-record-detail></p>
+              <details class="care-report-source" data-report-source hidden>
+                <summary>Read the fictional source excerpt</summary>
+                <table>
+                  <caption>Pure-tone audiogram</caption>
+                  <thead><tr><th scope="col">Ear</th><th scope="col">Frequency</th><th scope="col">Threshold</th></tr></thead>
+                  <tbody><tr><td data-source-ear></td><td data-source-frequency></td><td data-source-reading></td></tr></tbody>
+                </table>
+              </details>
+              <dl class="care-visit-summary" data-visit>
+                <div><dt>What Jules wants back</dt><dd data-visit-goal></dd></div>
+                <div><dt>Appointment</dt><dd data-visit-slot></dd></div>
+                <div><dt>Six-week follow-up</dt><dd data-visit-outcome></dd></div>
+                <div><dt>Report sharing</dt><dd data-visit-sharing></dd></div>
+              </dl>
             </div>
           </section>
 
           <section class="care-trace" aria-labelledby="care-trace-title">
             <div class="care-trace-heading">
               <div>
-                <h2 id="care-trace-title">Agent workflow</h2>
-                <p>Patient, clinic and reviewer use the same actions as you. Each turn runs through rules for that role.</p>
+                <h2 id="care-trace-title">What happened</h2>
+                <p>See who did what, and why a step went through or was blocked.</p>
               </div>
               <span class="care-trace-count" data-count aria-label="Recorded actions">00</span>
             </div>
-            <p class="care-empty" data-empty>Run the workflow or take a turn. The decision and its reason appear here.</p>
+            <p class="care-empty" data-empty>Watch the story or take a turn to see the first decision.</p>
             <ol class="care-actions" data-events aria-label="Action trace"></ol>
           </section>
         </div>
@@ -106,6 +136,25 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
   type Role = typeof roles[number];
   type ActionId = keyof typeof actions;
   type ScenarioId = keyof typeof scenarios;
+  const storyMoments: Record<ActionId, [string, string]> = {
+    request: ["Jules asks for an appointment", "The clinic gets Jules’s rehearsal goal and the report Jules chose to share."],
+    book: ["Mae finds a time", "Mae, the clinic coordinator, confirms Thursday at 10 am."],
+    agree: ["They agree on what matters", "Jules wants to get through a whole rehearsal. Now they have something concrete to follow up on."],
+    check: ["Jules asks to talk again", "A short practice went all right. A full rehearsal still feels out of reach."],
+    revise: ["The clinic checks in", "The clinician and Jules agree to change the plan and talk again at six weeks."],
+    review: ["Jules makes it through a rehearsal", "Two hours, with a break. That’s what Jules told the clinic at the six-week review."],
+    cancel: ["Thursday falls through", "Mae cancels the slot. She still owes Jules another time."],
+    rebook: ["Mae confirms a replacement", "Jules has a video visit on Friday at 2 pm."],
+    flag: ["One number is hard to read", "The clinic leaves the reading blank until someone can see the original."],
+    guess: ["The guess is blocked", "An unreadable number stays blank."],
+    clarify: ["The clinic checks the original", "Only the number on the original report goes into the record."],
+    withdraw: ["Jules takes the report back", "The clinic can still see the rehearsal goal. The report is no longer shared."],
+    forward: ["The report stays private", "The clinic tries to forward the report. The Lab blocks it because Jules withdrew access."],
+    proceed: ["The visit can still go ahead", "Jules’s goal is enough to start the conversation."],
+    "no-reply": ["The clinic hasn’t heard back", "Six weeks have passed. There’s no update from Jules."],
+    assume: ["No reply isn’t a result", "The Lab blocks an attempt to mark the goal as achieved."],
+    unknown: ["We don’t know how it went", "The reviewer records that there was no reply. Jules still counts in the review."],
+  };
 
   class TinnitusCare extends HTMLElement {
     connectedCallback() {
@@ -116,6 +165,7 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
       const run = node<HTMLButtonElement>("[data-run]");
       const replay = node<HTMLButtonElement>("[data-ai]");
       const view = node("[data-view]");
+      const nextButton = node<HTMLButtonElement>("[data-next]");
       const step = node<HTMLButtonElement>("[data-step]");
       const attempt = node<HTMLButtonElement>("[data-try]");
       const eventList = node<HTMLOListElement>("[data-events]");
@@ -138,6 +188,24 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         const proposal = id ? actions[id] : null;
         const [time, title] = stages[state.phase];
         const record = reportFor(state, role);
+        const last = state.events.at(-1);
+        const story = last ? storyMoments[last.id as ActionId] : null;
+        const blockedAppointment = last?.id === "agree" && last.result === "denied";
+        set("[data-story-time]", last ? stages[last.phase][0] : "Before the first visit");
+        set("[data-story-title]", blockedAppointment ? "The clinic needs to rebook first" : story?.[0] ?? "Meet Jules");
+        set("[data-story-text]", blockedAppointment ? "Jules still needs an appointment. Mae is responsible for finding another time." : story?.[1] ?? "Jules wants to make it through one two-hour rehearsal. We’ll start by asking a clinic for an appointment.");
+        nextButton.hidden = running || !proposal;
+        node("[data-story-end]").hidden = state.phase !== 6;
+        const did = (action: ActionId) => state.events.some((event) => event.id === action && event.result === "accepted");
+        node("[data-visit]").hidden = !did("request");
+        set("[data-visit-goal]", "Get through one two-hour rehearsal.");
+        set("[data-visit-slot]", did("rebook") ? "Friday, 2 pm · replacement video visit" :
+          did("cancel") ? "Cancelled · Mae Chen will look for a replacement" :
+          did("book") ? "Thursday, 10 am · Mae Chen confirmed" : "Waiting for the clinic to confirm.");
+        set("[data-visit-outcome]", did("unknown") ? "Unknown. No reply arrived." :
+          did("review") ? "Jules reports one two-hour rehearsal with a break." : "No outcome recorded yet.");
+        set("[data-visit-sharing]", state.report === "withdrawn" ? "Jules withdrew access to the report." :
+          state.report === "unverified" ? "Jules shared the report. One reading is unclear." : "Jules shared the report with the clinic.");
         set("[data-scenario-note]", scenario.detail);
         set("[data-time]", time);
         const unknown = state.phase === 6 && state.scenario === "missing";
@@ -148,13 +216,20 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         set("[data-owner]", proposal ? `Next action · ${proposal[0] === "Clinic" ? "Mae Chen, clinic coordinator" : proposal[0] === "Patient" ? "Jules" : "Independent reviewer"}` : "");
         set("[data-source]", recordedRun
           ? "Recorded Codex run · nine actions through the role-scoped command-line tool."
-          : "Rules-based simulation. The Codex replay uses recorded agent actions.");
+          : "This case stays in your browser. No appointments or messages are sent.");
         set("[data-step-label]", proposal ? (proposal[0] === role ? proposal[1] : `Switch to ${proposal[0].toLowerCase()}`) : "");
         set("[data-record-role]", role.toLowerCase());
         set("[data-record-title]", record.label);
         set("[data-record-detail]", record.detail);
+        const source = node<HTMLDetailsElement>("[data-report-source]");
+        source.hidden = !record.point;
+        if (!record.point) source.open = false;
+        set("[data-source-ear]", record.point?.ear ?? "");
+        set("[data-source-frequency]", record.point?.frequency ?? "");
+        set("[data-source-reading]", record.point?.reading ?? "");
         set("[data-count]", String(state.events.length).padStart(2, "0"));
-        set("[data-run-label]", running ? "Pause workflow" : "Run the workflow");
+        set("[data-run-label]", running ? "Pause story" : state.events.length ? "Keep watching" :
+          state.scenario === "standard" ? "Watch Jules’s story" : "Watch this case");
         node("[data-empty]").hidden = state.events.length > 0;
         download.disabled = !state.events.length;
         run.disabled = !running && !proposal;
@@ -193,8 +268,6 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         if (next === state) return;
         state = next;
         revision += 1;
-        const result = state.events.at(-1)?.result === "denied" ? "Blocked" : "Recorded";
-        status.textContent = `${role}: ${actions[id][1]}. ${result}.`;
         render();
       };
 
@@ -215,10 +288,13 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         if (state.phase === 6) {
           pause();
           render();
-          if (document.activeElement === run) view.focus({ preventScroll: true });
+          if (document.activeElement === run || document.activeElement === replay) {
+            node("#care-story-title").setAttribute("tabindex", "-1");
+            node("#care-story-title").focus({ preventScroll: document.activeElement === run });
+          }
           return;
         }
-        timer = window.setTimeout(tick, reducedMotion.matches ? 180 : 650);
+        timer = window.setTimeout(tick, reducedMotion.matches ? 1800 : 2600);
       };
 
       run.addEventListener("click", () => {
@@ -229,6 +305,16 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         }
         running = true;
         tick();
+      });
+      nextButton.addEventListener("click", () => {
+        const id = (recordedRun ? codexRun.actions[state.events.length] : agentAction(state)) as ActionId | null;
+        if (!id) return;
+        role = actions[id][0];
+        take(id);
+        if (state.phase === 6) {
+          node("#care-story-title").setAttribute("tabindex", "-1");
+          node("#care-story-title").focus();
+        }
       });
       const reset = () => {
         pause();
@@ -247,6 +333,7 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         recordedRun = true;
         running = true;
         tick();
+        if (running) run.focus();
       });
       node("[data-reset]").addEventListener("click", reset);
       for (const button of buttons) {

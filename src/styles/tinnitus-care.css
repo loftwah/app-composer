@@ -88,3 +88,34 @@ body:has(.care) > #main { max-width: none; padding: 0; }
   .care-desktop-break { display: none; }
   .care-timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .6rem; }
 }
+.care-shortcuts { padding: .25rem 0 1.1rem; gap: .25rem 1.8rem; }
+.care-shortcuts a, .care-story-end a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--care-accent); font-weight: 680; }
+.care-story { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .9rem 1.8rem; padding: clamp(1rem, 3vw, 1.7rem); margin: 0 0 1rem; border: 1px solid var(--care-rule); border-radius: .8rem; background: var(--care-mark); }
+.care-story h2 { max-width: none; }
+.care-story-copy p:last-child, .care-story-end { margin: 0; }
+.care-story-copy p:last-child { color: var(--care-muted); }
+.care-story-controls { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; }
+.care-intro { padding-bottom: clamp(1.05rem, 2.4vw, 1.8rem); }
+.care-visit-summary { display: grid; gap: .65rem 1.1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--care-rule); margin: .85rem 0 0; padding: .85rem 0 0; }
+.care-visit-summary dt { font-weight: 680; font-size: .92rem; }
+.care-visit-summary dd { margin: 0; color: var(--care-muted); font-size: .9rem; }
+.care-clinic .care-intro-grid h1 { max-width: 15ch; }
+.care-clinic-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 1rem 3.5rem; padding: clamp(1.3rem, 3vw, 2.4rem) 0; border-top: 1px solid var(--care-rule); scroll-margin-top: 1.4rem; }
+.care-clinic-section p { margin: 0 0 .72rem; }
+.care-clinic-links { padding: 0; margin: .4rem 0 .9rem; list-style: none; }
+.care-clinic-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--care-accent); }
+.care-clinic-links svg { flex: none; }
+.care-clinic-section .care-clinic-note { color: var(--care-muted); }
+.care-pilot-list { padding-inline-start: 1.3rem; margin: .8rem 0; }
+.care-pilot-list li + li { margin-top: .5rem; }
+@media (max-width: 720px) {
+  .care-story, .care-clinic-section { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .care-shortcuts { display: block; }
+  .care-shortcuts a { display: flex; min-height: 44px; }
+  .care-intro-grid { margin-top: 1rem; }
+  .care-intro-copy { line-height: 1.4; }
+}
+
+.care-report-source summary { cursor: pointer; min-height: 44px; padding-block: .5rem; font-weight: 670; }
+.care-report-source table { margin-block: 0 .5rem; font-size: .9rem; }
+.care-report-source caption { text-align: left; color: var(--care-muted); }
