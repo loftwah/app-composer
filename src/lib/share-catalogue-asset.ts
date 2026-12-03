@@ -24,6 +24,8 @@ import {
   type BlueskyFetchOptions,
 } from "./bluesky-publisher.ts";
 
+import maestroBrand from "./maestro-brand-share.json" with { type: "json" };
+
 const composerOrigin = "https://composer.loftwah.com";
 interface ComposerShareRecord {
   id: string;
@@ -35,6 +37,7 @@ interface ComposerShareRecord {
 }
 
 const nativeCollections = new Map<string, readonly ComposerShareRecord[]>([
+  ["maestro-brand", maestroBrand],
   ["tinnitus-lab", tinnitusLabShare],
   ["workshop-series", workshopShare],
   ["internet-workshop", internetWorkshop],

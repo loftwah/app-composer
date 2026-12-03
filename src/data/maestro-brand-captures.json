@@ -1,0 +1,50 @@
+{
+  "current-mark": {
+    "digest": "c2f252bd9c8589a931328f0999f76185f33d054b5513ca1c38288e709de33b6b",
+    "alt": "The current white merging-block symbol on bright orange. A reference point for the new marks."
+  },
+  "logo-downbeat": {
+    "digest": "38a387d959d4d96eac90d63d721837d4329b54384c224d63156d63f711a98ca4",
+    "alt": "An ivory calligraphic M with an orange stroke on ink black."
+  },
+  "logo-accent": {
+    "digest": "dd3ac526c0faa02b09654de7dd68a7b629c394f743bb330535017552597ebdd0",
+    "alt": "Three black strokes resolve into one sharp cue on bright orange."
+  },
+  "logo-baton": {
+    "digest": "dc7395399cf3ca6e6b3a6e953717bf23e2281b7461bd3574199d6c351fb3cc39",
+    "alt": "An orange folded M ends in a pointed gesture on ivory."
+  },
+  "logo-letterpress": {
+    "digest": "8d5a84762296c1e6b1793f432b61f6563adf927da73b00e1814f5d6b8fc9eec9",
+    "alt": "A heavy lowercase monogram in dark ink on flame orange."
+  },
+  "avatar-enamel": {
+    "digest": "ed8a819305eb1700c9e4dc9c79b6f0250696c9f34b3e22f200aae4e0add4e04d",
+    "alt": "The merging-block mark finished as white enamel on an orange instrument panel."
+  },
+  "avatar-ember": {
+    "digest": "e62658cc6becfd98dd7720ef7b2266a5d966a59aab471c1cde85fadc88df0306",
+    "alt": "A white instrument badge with an orange edge against graphite."
+  },
+  "avatar-print": {
+    "digest": "aabc8171c1450033ca8fb44919da7bb8a4e3bcda98a330337a6aa92931b5fe72",
+    "alt": "The merging-block mark printed in orange on clean paper."
+  },
+  "banner-private-press": {
+    "digest": "af85b81ba0750599928615deed5ad837f3fac56d1464d06e6b785d785a44d322",
+    "alt": "A conductor’s baton in warm stage light with the Maestro by Loftwah wordmark on black."
+  },
+  "banner-workbench": {
+    "digest": "e7fb4cd6cea1299fd079e7d711550acc05c04d299cd9547bef6d6a63d87bd903",
+    "alt": "Maestro by Loftwah beside an illuminated app-building machine in a dark workshop."
+  },
+  "banner-paper-studio": {
+    "digest": "09b801c4c4d26403112f0bc5fdb8c3f456b04e6933c93ade0d867052530f3ac3",
+    "alt": "Maestro by Loftwah beside a paper model assembled from cream and orange blocks."
+  },
+  "card-wordmark": {
+    "digest": "3fdc0e9b495184fbbf4eeaacfe9b98a032af54f10560d9585aee8febb287fa6b",
+    "alt": "Maestro by Loftwah in an ivory serif with an orange conductor’s sweep on ink black."
+  }
+}

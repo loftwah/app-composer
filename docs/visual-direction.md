@@ -32,7 +32,9 @@ Decide what deserves the lead before designing the card or page around it. Write
 
 Use exact signature colours for brand elements and the actual solid colour for flat subjects. White paper, gloves or backgrounds should read as white. A deliberate neutral tint can serve the lighting or context. A brand-coloured cast across unrelated objects and artwork obscures the subject. Use crisp type and separation for the hierarchy. An authored graphic with real assets and type is appropriate when it gives better control than generating the lettering and picture together. Inspect actual pixels, crop and title at 1200×630 and around 300px wide.
 
-Artwork should work across posts and pages. If an App Composer image contains an address, print only `composer.loftwah.com`. Leave any page path, query string, fragment or separate app domain in the clickable post link, caption or page metadata. A Share post can link directly to `https://composer.loftwah.com/share` while the card carries the main domain. Read the actual pixels in the exported image before publishing it.
+Artwork should work across posts and pages. Print `maestro.loftwah.com` on new Maestro artwork when it needs an address. Put page paths in clickable links, captions or metadata. Verify the current destination before changing site links and read the exported image before publishing it.
+
+Maestro, 3 December 2026: carry the musical meaning through the marks, typography, covers and layout studies. Aim for the precision and restraint of a private record press. Start with signature orange `#FC5B05`, ink and warm ivory. Use the existing mark as a baseline in Share and Decisions while the owner compares new candidates.
 
 Composer uses a shared campaign card by default and chooses a specific card where it helps a reader recognise the destination. Actual product captures, the approved PHP2Shell artwork and published user or project artwork have their own purpose and retain their own cards. Keep the vector merging-block identity for favicons, install, launcher and header. Treat tiny optical icons as a separate design job from social photography.
 

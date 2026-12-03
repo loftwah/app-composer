@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
 import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
@@ -72,12 +73,13 @@ const siteSchema = {
           </nav>
         </div>
         <figure class="campaign-print">
-          <img src="/brand/campaign/build-it-keep-it-running-864-20261203.webp"
-            srcset="/brand/campaign/build-it-keep-it-running-864-20261203.webp 864w, /brand/campaign/build-it-keep-it-running-1728-20261203.webp 1728w"
+          <img src="/brand/campaign/build-it-keep-it-running-864-maestro.webp"
+            srcset="/brand/campaign/build-it-keep-it-running-864-maestro.webp 864w, /campaign/maestro-brand-20261203/card-campaign-corrected.webp 1728w"
             sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
-            fetchpriority="high" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch." />
+            fetchpriority="high" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch. maestro.loftwah.com." />
         </figure>
       </div>
+      {Astro.locals.user?.role === 50 && <div class="home-container"><MaestroReviewPrompt question="layout" seeStudies /></div>}
       <nav class="campaign-destinations home-container" aria-label="Open Maestro tools">
         <a href="/media-studio/studio">Media Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
         <a href="/apps">App library <ArrowRight size={16} aria-hidden="true" /></a>

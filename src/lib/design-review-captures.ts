@@ -2,8 +2,11 @@ import { openingDecisionEvidence } from "../data/decision-opening-evidence.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
 import { shareDesignReview } from "../data/share-design-review.ts";
 
+import { maestroBrandCaptureDigests } from "../data/maestro-brand-decisions.ts";
+
 const inlineCaptures = new Set(
   [
+    ...maestroBrandCaptureDigests,
     ...shareDesignReview.options.map((option) => option.capture.digest),
     ...Object.values(openingDecisionEvidence).flatMap((evidence) =>
       evidence.map(({ digest }) => digest),

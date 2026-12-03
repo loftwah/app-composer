@@ -1,0 +1,103 @@
+{
+  "collection": "Maestro by Loftwah identity studies",
+  "method": "Built-in ImageGen. Each generated master is one composition. The current mark is the project-owned baseline.",
+  "reference": "The existing merging-block icon and Maestro workshop campaign, App Composer source 0b89a8f59d95319f76689cde3757c8f035324636.",
+  "assets": [
+    {
+      "id": "current-mark",
+      "title": "Merging Blocks",
+      "kind": "icon",
+      "prompt": null
+    },
+    {
+      "id": "logo-downbeat",
+      "title": "Downbeat",
+      "kind": "icon",
+      "prompt": "Use case: logo-brand. One original luxury Maestro app icon and social avatar, 1:1 full bleed. ONLY three flat brand colors: safety orange #FC5B05, near-black ink #17181B and warm ivory #F8F3E9. Solid ink background. One unusually memorable solid ivory M, formed like a precise movement of a conductor: broad calligraphic downbeat on the left flowing into a scholastic, energetic cut at right. One small but substantial orange stroke enters at the lower left like an upbeat and makes sense as part of the glyph. Two shapes maximum. No circle, badge, label, sheen, gradient, outline, music note or framing. Central inner 62% of canvas for social circle cropping, designed to hold at 32px. Tactile elegance of a private record label with the rigor of a modern tool company."
+    },
+    {
+      "id": "logo-accent",
+      "title": "Accent",
+      "kind": "icon",
+      "prompt": "Use case: logo-brand. One design candidate for a premium musical-first Maestro avatar and app icon, a modernist short arrangement mark. Full-bleed square, pure orange #FC5B05 background, deep ink #17181B symbol, no other colors. Invent an unforgettable singular black glyph inspired by three orchestral cues converging at the downbeat, sharp black segments with an asymmetric emphasis like a printed accent, recognizable in silhouette. Clean crisp simple edges, meaningful negative space, hip, confident, slightly unexpected. Nods to playing and assembling, stays clear of standard notes, skip arrows, boilerplate waveform icons and existing apps. Main symbol fits central 63%. No full text or decoration."
+    },
+    {
+      "id": "logo-baton",
+      "title": "Baton",
+      "kind": "icon",
+      "prompt": "Use case: logo-brand. Present one new independent logo concept for Maestro by Loftwah, the platform that helps creators make and run software. This is an original candidate for owner comparison. 1:1 full-bleed canvas, a single large flat symbol optically centered in the inner 63%, no lettering, no type mockup, no grid, no footer, no extra marks. Render like a clean professional vector poster in two deliberately chosen high contrast colors, with crisp smooth boundaries. It must read clearly at 32px and in a round profile crop. Avoid gradients, AI starburst motifs, swoosh, generic command symbols, stock music note, obvious lookalikes of major apps, shading, and texture. Design language: an expressive custom angular M made from one continuous folded baton-like stroke, with one end interrupted by a clean forward motion cue arising out of the M itself. Safety orange mark on warm white. Invent a strong silhouette appropriate for design software and creative game tools."
+    },
+    {
+      "id": "logo-letterpress",
+      "title": "Letterpress",
+      "kind": "icon",
+      "prompt": "Use case: logo-brand. Present one new independent logo concept for Maestro by Loftwah, the platform that helps creators make and run software. This is an original candidate for owner comparison. 1:1 full-bleed canvas, a single large flat symbol optically centered in the inner 63%, no lettering, no type mockup, no grid, no footer, no extra marks. Render like a clean professional vector poster in two deliberately chosen high contrast colors, with crisp smooth boundaries. It must read clearly at 32px and in a round profile crop. Avoid gradients, AI starburst motifs, swoosh, generic command symbols, stock music note, obvious lookalikes of major apps, shading, and texture. Design language: a charismatic lo-fi single-letter M drawn like one stout angular lowercase m in a bespoke game-studio stencil, with one rounded counter and one square counter. Bright flame-orange canvas, deepest aubergine ink. No ornaments. Balance personality and exact construction."
+    },
+    {
+      "id": "avatar-enamel",
+      "title": "Enamel",
+      "kind": "avatar",
+      "prompt": "Use case: logo-brand. Create ONE finished 1:1 Maestro by Loftwah profile avatar, full-bleed square, no typography. The image reference is the production Maestro icon. Preserve its topology and frontal proportions exactly: two separate equal rounded squares stacked at left, one wider white body at right with the central right-pointing orange arrow carved inward from its left edge, matched negative space. No alternate logo. Make the silhouette coherent at 32px. Precisely center the icon, framed inside the inner 66% of the square, outer corners are expendable for circular crop. No border around the square or secondary motifs competing with the brand. A real enamel instrument badge. Porcelain-white hard enamel pieces with very subtle chrome edge set into bright saturated safety-orange textured powder coat, a restrained directional flash and the finish of a professional synth or camera. Simple, bright, graphic."
+    },
+    {
+      "id": "avatar-ember",
+      "title": "Ember",
+      "kind": "avatar",
+      "prompt": "Use case: logo-brand. Create ONE finished 1:1 Maestro by Loftwah profile avatar, full-bleed square, no typography. The image reference is the production Maestro icon. Preserve its topology and frontal proportions exactly: two separate equal rounded squares stacked at left, one wider white body at right with the central right-pointing orange arrow carved inward from its left edge, matched negative space. No alternate logo. Make the silhouette coherent at 32px. Precisely center the icon, framed inside the inner 66% of the square, outer corners are expendable for circular crop. No border around the square or secondary motifs competing with the brand. Black near-matte machined graphite base. Each white silhouette part is a ceramic light diffuser with hard, bright orange edge lighting, against charcoal, like a real piece of rack equipment. Subtle texture and a little shadow, crisp strong white/orange separation without bloom or extra holes."
+    },
+    {
+      "id": "avatar-print",
+      "title": "Light Print",
+      "kind": "avatar",
+      "prompt": "Use case: logo-brand. Create ONE finished 1:1 Maestro by Loftwah profile avatar, full-bleed square, no typography. The image reference is the production Maestro icon. Preserve its topology and frontal proportions exactly: two separate equal rounded squares stacked at left, one wider white body at right with the central right-pointing orange arrow carved inward from its left edge, matched negative space. No alternate logo. Make the silhouette coherent at 32px. Precisely center the icon, framed inside the inner 66% of the square, outer corners are expendable for circular crop. No border around the square or secondary motifs competing with the brand. White archival paper and a densely inked, flat, safety-orange reverse of the exact reference geometry. Graphic stamp printed with very subtle speckling well within the fills, minimal boutique record label profile look, spacious white background. Keep the arrow cut area white. Strong orange contrast."
+    },
+    {
+      "id": "banner-private-press",
+      "title": "Private Press",
+      "kind": "banner",
+      "prompt": "Use case: ads-marketing. One premium ultra-wide social profile cover for Maestro by Loftwah, creator software and a name with musical roots. Make it feel like a private-press record sleeve for an acclaimed composer. Strong color field of ink black, with strip of soft amber stage light revealing only a slender ebony and brass conductor's baton laying diagonally over off-white unmarked score paper and subtle cloth sleeve at far right. Tactile, sparse, gorgeous film grain, high-end European editorial photography, luxury through composition and restraint. Set EXACT cream lettering “Maestro” and on the next line “by Loftwah”. High-contrast bespoke old-style serif with distinctive M, optically kerned byline, no other lettering anywhere. Letters entirely within center band of 30% vertical height and between 26% and 58% frame width; keep the leftmost 23% quietly dark for a profile avatar overlay. Art and lettering generated together. Cinematic sideways wide format with the compelling elements all within the central 50% vertically so a 3:1 crop keeps the type and scene. No extra ornaments."
+    },
+    {
+      "id": "banner-workbench",
+      "title": "Workbench",
+      "kind": "banner",
+      "prompt": "Use case: ads-marketing. Compose ONE finished, ultra-wide social profile cover for Maestro by Loftwah, a platform for making and running software on creators' own accounts. Render artwork and lettering together in one polished composition. Set the exact words “Maestro” on line one and “by Loftwah” on line two. Preserve case and spelling, with no other text. Heavy, precise contemporary type, small byline still legible. Put both lines together between 25% and 58% of canvas width, inside the central 30% of image height, with ample uninterrupted contrast. Leave the leftmost 22% quiet enough for a profile/avatar overlay. The product icon reference establishes the orange/white identity; any prominent icon must reproduce its geometry accurately or be omitted entirely. Compose to survive a centered 3:1 crop even if final canvas is less wide; all essential subjects in the middle 46% of image height. Direction: cinematic midnight workbench. At right, one especially memorable tangible machine moves a torn hand-drawn app plan on a paper strip into a neat stack of lit modular blocks. Amber filament and orange glow, tactile dark steel and a soft real desk light. Natural deep dark negative space under white lettering. Reference two is the campaign mood and material language only; use original framing and do not reuse its copy."
+    },
+    {
+      "id": "banner-paper-studio",
+      "title": "Paper Studio",
+      "kind": "banner",
+      "prompt": "Use case: ads-marketing. Compose ONE finished, ultra-wide social profile cover for Maestro by Loftwah, a platform for making and running software on creators' own accounts. Render artwork and lettering together in one polished composition. Set the exact words “Maestro” on line one and “by Loftwah” on line two. Preserve case and spelling, with no other text. Heavy, precise contemporary type, small byline still legible. Put both lines together between 25% and 58% of canvas width, inside the central 30% of image height, with ample uninterrupted contrast. Leave the leftmost 22% quiet enough for a profile/avatar overlay. The product icon reference establishes the orange/white identity; any prominent icon must reproduce its geometry accurately or be omitted entirely. Compose to survive a centered 3:1 crop even if final canvas is less wide; all essential subjects in the middle 46% of image height. Direction: warm-white print catalog with a playful architectural model in bright orange and cream. On the far right, one beautiful finely cut paper object turns a flat sheet with a simple window-rectangle sketch into interlocking rectangular white and orange blocks. Long sculptural shadows, a few small pencil registration lines, quiet warm-white left half, heavyweight almost-black type. High-end design book, optimistic and spare. No visible graph of generic node networks."
+    },
+    {
+      "id": "card-wordmark",
+      "title": "Concert Lettering",
+      "kind": "wordmark",
+      "prompt": "Use case: logo-brand. A premium wordmark study for Maestro by Loftwah on a horizontal black 2:1 artboard. Center a single stunning bespoke concert-quality logotype reading EXACTLY “Maestro” in warm ivory, with small tightly kerned “by Loftwah” directly underneath. One deliberate orange #FC5B05 ink stroke integral to the design, like a conductor’s upbeat. High quality original old-style custom letterforms with restrained musical cadence, enough weight to be used in a product header. No other text, no photography, no other colors, no mockup. Use only near-black ink #17181B, warm ivory #F8F3E9 and official orange #FC5B05. Perfect spelling, memorable optical letterspacing."
+    },
+    {
+      "id": "card-private-press",
+      "title": "Studio Folio",
+      "kind": "poster",
+      "prompt": "Use case: ads-marketing. One finished luxury portrait 4:5 brand card like an independent record label's premium limited edition concert folio. Generate typography with art. The only printed wording is “Maestro” (large, immaculate old-style display serif) and “by Loftwah” smaller and clear, and “maestro.loftwah.com” as a discreet but legible line in the bottom quarter. Exhibit beauty through deep onyx blacks, sincere warm ivory, a single strip of tobacco gold, a wondrous abstract graphic in the shape of the ribbon path of a conductor’s baton on long exposure. Lettering never overlaps that ribbon. Visual references could be archival ECM-like focused photography and exceptionally minimal Swiss concert programs, but image is entirely original. No furniture, fake record, symbols, music notes, faux signature, stars, extra labels, edition numbers or mockup. Keep every text line at least 10% from edges."
+    },
+    {
+      "id": "card-campaign-corrected",
+      "title": "Build It. Keep It Running.",
+      "kind": "poster",
+      "prompt": "Use case: text-localization. Produce a corrected high-resolution, landscape 1.9:1 Maestro social link card from the supplied shipped campaign art. Keep the precise current composition, positions, existing font and type sizes, mark, workshop scene, lighting and image ratio. Make exactly ONE lettering change: delete “composer.loftwah.com” from the art and write “maestro.loftwah.com” in its place, the same orange, face, baseline and optical weight. Copy the existing Maestro name and exact two-line headline “Build it.” and “Keep it running.” with no other text differences. The first domain label is maestro, m a e s t r o, then .loftwah.com. Give me one finished full-bleed high-resolution illustration with clean accurate integrated type."
+    },
+    {
+      "id": "card-build-and-run",
+      "title": "Workshop Print",
+      "kind": "poster",
+      "prompt": "Use case: ads-marketing. Compose ONE finished, portrait 4:5 social feed post for Maestro by Loftwah, a platform for making and running software. Typeset the exact on-image copy together with the art in this one generation. No URL, generic visual filler, fake dashboards or extra text. Carefully set giant strong sans display type, crisp and well kerned, plus a clear separate and smaller “Maestro by Loftwah” line. Keep all lettering at least 11% clear of the canvas edge. Exact campaign headline, two lines if possible, “Build it.” and “Keep it running.” Midnight black workshop with one small ingenious orange device feeding a roll of paper through a real workbench machine. One hand-drawn app layout visible on the roll, with no legible text. Use the light of a physical warm bulb, photographic depth, not a generic tech ad. Large off-white headline in the upper half. Second reference is product campaign mood only; omit its web address and create a new composition."
+    },
+    {
+      "id": "card-build-the-world",
+      "title": "Build the World You Want",
+      "kind": "poster",
+      "prompt": "Use case: ads-marketing. Compose ONE finished, portrait 4:5 social feed post for Maestro by Loftwah, a platform for making and running software. Typeset the exact on-image copy together with the art in this one generation. No URL, generic visual filler, fake dashboards or extra text. Carefully set giant strong sans display type, crisp and well kerned, plus a clear separate and smaller “Maestro by Loftwah” line. Keep all lettering at least 11% clear of the canvas edge. Exact campaign headline “Build the world you want.” Take an art-directed screenprint approach: vivid cream background, safety orange and dark midnight accent, one intricate cutaway mini-world built from software-window blocks, a worktable with cables and game controls, lively deliberately drawn forms. The visual story is a tiny expressive world coming out of one builder's work, with the headline set clear above. Original retro print and indie maker energy, avoiding stock AI iconography."
+    }
+  ]
+}
