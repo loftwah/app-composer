@@ -6,6 +6,7 @@ import {
   type AccessRuntime,
 } from "./lib/access-boundary.mjs";
 import { teamHubPageGate, type TeamHubRuntime } from "./lib/team-hub";
+import { maestroFrontDoorRedirect } from "./lib/public-pages.mjs";
 import {
   prepareAdminBrand,
   brandAdminResponse,
@@ -32,6 +33,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.user = undefined;
     return identityRejection;
   }
+  const maestroRedirect = maestroFrontDoorRedirect(
+    context.request,
+    Boolean(context.locals.user),
+    runtime.PUBLIC_ORIGIN,
+  );
+  if (maestroRedirect) return maestroRedirect;
   const app = context.url.pathname.match(
     /^\/(guestbook|showcase)(?:\/|$)/,
   )?.[1];

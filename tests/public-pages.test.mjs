@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {publicPagePaths, publicPageCanonical, publicPageRedirect, builderPagePaths, builderStaticPaths} from '../src/lib/public-pages.mjs';
+import {publicPagePaths, publicPageCanonical, publicPageRedirect, maestroFrontDoorRedirect, builderPagePaths, builderStaticPaths} from '../src/lib/public-pages.mjs';
 import {isBuilderPath} from '../src/lib/builder-context.mjs';
 import {sitemapXml} from '../src/lib/sitemap.mjs';
 import {maestroHostnameRequest} from '../src/lib/maestro-hostname.mjs';
@@ -58,6 +58,34 @@ test('the former tour and article URLs redirect directly with their query intact
   }
 });
 
+test('the anonymous public entry lands on Maestro without moving Composer sessions or drafts', async () => {
+  const composer = 'https://composer.loftwah.com';
+  const maestro = 'https://maestro.loftwah.com';
+  const moved = ['/', '/discover', '/docs', '/docs/how-it-works'];
+  for (const pathname of moved) {
+    assert.equal(publicPageCanonical(pathname).href, maestro + pathname);
+    const incoming = new Request(composer + pathname + '?utm_source=example');
+    const redirect = maestroFrontDoorRedirect(incoming, false, composer);
+    assert.equal(redirect.status, 302);
+    assert.equal(redirect.headers.get('Location'), maestro + pathname + '?utm_source=example');
+    assert.equal(maestroFrontDoorRedirect(incoming, true, composer), null);
+    assert.equal(maestroFrontDoorRedirect(incoming, false, 'https://preview.example.test'), null);
+    const publicRead = await maestroHostnameRequest(new Request(redirect.headers.get('Location'), {
+      headers: {Cookie: 'astro-session=fictional'},
+    }), composer);
+    assert.ok(publicRead instanceof Request);
+    assert.equal(publicRead.headers.has('cookie'), false);
+    assert.equal(maestroFrontDoorRedirect(publicRead, false, composer), null);
+    assert.ok(sitemapXml([], maestro).includes('<loc>' + maestro + pathname + '</loc>'));
+    assert.ok(!sitemapXml([]).includes('<loc>' + composer + pathname + '</loc>'));
+  }
+  for (const pathname of ['/ready', '/init', '/me', '/_emdash/admin', '/api/studio/access']) {
+    assert.equal(maestroFrontDoorRedirect(new Request(composer + pathname), false, composer), null);
+  }
+  assert.equal(maestroFrontDoorRedirect(new Request(composer, {method: 'POST'}), false, composer), null);
+  assert.ok(!(await maestroHostnameRequest(new Request(maestro + '/'), composer)).headers.has('cookie'));
+});
+
 test('the Maestro hostname serves public discovery and preserves links to the canonical site', async () => {
   const maestro = 'https://maestro.loftwah.com';
   const composer = 'https://composer.loftwah.com';
@@ -80,8 +108,8 @@ test('the Maestro hostname serves public discovery and preserves links to the ca
   });
   assert.equal(get.status, 200);
   assert.equal(query.status, 200);
-  assert.match(await get.text(), /Source: https:\/\/composer\.loftwah\.com\/docs\/how-it-works/);
-  assert.match(await query.text(), /Source: https:\/\/composer\.loftwah\.com\/docs\/how-it-works/);
+  assert.match(await get.text(), /Source: https:\/\/maestro\.loftwah\.com\/docs\/how-it-works/);
+  assert.match(await query.text(), /Source: https:\/\/maestro\.loftwah\.com\/docs\/how-it-works/);
 
   const redirect = await request('/articles/app-composer-tour?utm_source=chatgpt.com');
   assert.equal(redirect.status, 302);

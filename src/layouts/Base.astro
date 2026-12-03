@@ -10,7 +10,7 @@ import build from "../lib/build.json";
 import BuilderContext from "../components/BuilderContext.astro";
 import {agentSearchMetadata} from "../lib/public-agent-search.mjs";
 import {noindexFor} from "../lib/indexing.mjs";
-import {publicPageCanonical, publicPagePaths} from "../lib/public-pages.mjs";
+import {composerOrigin, maestroPublicOrigin, publicPageCanonical, publicPagePaths} from "../lib/public-pages.mjs";
 import {spinBrandFiles, spinDiscovery, spinOrigin} from "../lib/spin-site.mjs";
 import {printsIcon} from "../lib/prints-site.mjs";
 import {composerPageTitle, siteShareArtwork, siteShareImageType} from "../lib/site-share-artwork.mjs";
@@ -79,10 +79,12 @@ for (const name of ["view", "tag", "project", "category", "sort", "related", "or
   const value = Astro.url.searchParams.get(name);
   if (value && value.length <= 128) returnQuery.set(name, value);
 }
-const accountHref = account?.role === 50 ? "/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback" :
+const localAccountHref = account?.role === 50 ? "/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback" :
   account ? "/me" : "/_emdash/admin/login?" + new URLSearchParams({
     redirect: canonical.pathname + (returnQuery.size ? "?" + returnQuery : ""),
   });
+const accountHref = Astro.url.origin === maestroPublicOrigin
+  ? new URL(localAccountHref, composerOrigin).href : localAccountHref;
 const searchMetadata = !noindex && agentSearchMetadata(Astro.url.origin);
 const focusedExperience = Astro.props.focusedExperience === true;
 const composerHeader = !printsProduct && (!focusedExperience || spinProduct);

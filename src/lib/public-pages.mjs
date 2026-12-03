@@ -33,6 +33,7 @@ export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 
 export const composerOrigin = 'https://composer.loftwah.com';
 export const maestroPublicOrigin = 'https://maestro.loftwah.com';
+const maestroFrontDoor = new Set(['/', '/discover', '/docs', '/docs/how-it-works']);
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 const renamedPages = new Map([
@@ -51,9 +52,18 @@ function preferredPath(pathname) {
 }
 
 export function publicPageCanonical(pathname) {
-  const url = new URL(composerOrigin);
-  url.pathname = preferredPath(pathname);
+  const path = preferredPath(pathname);
+  const url = new URL(maestroFrontDoor.has(path) ? maestroPublicOrigin : composerOrigin);
+  url.pathname = path;
   return url;
+}
+
+export function maestroFrontDoorRedirect(request, signedIn, productionOrigin) {
+  const url = new URL(request.url);
+  if (signedIn || productionOrigin !== composerOrigin || url.origin !== composerOrigin ||
+      !['GET', 'HEAD'].includes(request.method) || !maestroFrontDoor.has(url.pathname)) return null;
+  url.hostname = new URL(maestroPublicOrigin).hostname;
+  return new Response(null, {status: 302, headers: {Location: url.href, 'Cache-Control': 'no-store'}});
 }
 
 export function publicPageRedirect(request) {
@@ -62,7 +72,10 @@ export function publicPageRedirect(request) {
   if (!['GET', 'HEAD'].includes(request.method)) return null;
   const path = preferredPath(url.pathname);
   if (!paths.has(path)) return null;
-  const target = publicPageCanonical(path);
+  // Normalize old paths here. The public-origin redirect runs after Astro has
+  // resolved the existing Composer session.
+  const target = new URL(composerOrigin);
+  target.pathname = path;
   target.search = url.search;
   if (target.href === url.href) return null;
   return new Response(null, {

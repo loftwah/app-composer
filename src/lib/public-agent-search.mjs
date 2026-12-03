@@ -1,4 +1,4 @@
-import { composerOrigin, maestroPublicOrigin } from './public-pages.mjs';
+import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
 
@@ -89,10 +89,18 @@ function tokens(value) {
 
 const indexes = new Map([...sites].map(([origin, pages]) => [origin, pages.map(
   ([title, path, keywords, excerpt]) => ({
-    title, source: new URL(path, origin).href, excerpt,
+    title, source: sourceUrl(path, origin), excerpt,
     titleWords: new Set(tokens(title)), words: new Set(tokens(`${title} ${keywords} ${excerpt}`)),
   }),
 )]));
+
+function sourceUrl(path, origin) {
+  const url = new URL(path, origin);
+  if (origin !== composerOrigin) return url.href;
+  const canonical = publicPageCanonical(url.pathname);
+  canonical.hash = url.hash;
+  return canonical.href;
+}
 
 export function agentSearchMetadata(origin) {
   if (origin !== maestroPublicOrigin && !indexes.has(origin)) return null;
