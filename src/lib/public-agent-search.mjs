@@ -10,10 +10,16 @@ export const publicAgentContentSignal = 'search=yes, ai-input=yes, ai-train=no';
 
 const sites = new Map([
   [composerOrigin, [
-    ['What Maestro does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
+    ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
-    ['Set up your own coding agent', '/setup', 'bring own byoa byo connect configure setup install ready code coding agent codex claude open source',
+    ['Build or deploy your first app', '/jobs/first-app',
+      'first app build create publish deploy own owned cloudflare project hello world release',
+      'Turn an idea into an app brief for your chosen agent. Follow the Hello World reference on Cloudflare, check the result at its HTTPS address and keep the source for your next change.'],
+    ['Set up your own coding agent', '/setup', 'bring own byoa byo connect configure setup install ready code coding agent codex claude open source existing cloudflare',
       'Start in your project folder with your existing coding agent. Use the portable setup guide for a new, existing or interrupted project. An owner workspace connection requires a separate expiring grant.'],
+    ['Recover a failed deployment', '/resources/pipeline',
+      'recover repair failed failure release deployment pipeline partial retry',
+      'Use the pipeline runbook to identify the failed stage and reconcile the reviewed source, build artifact and deployment target before retrying. It includes a runnable local example.'],
     ['Try the free-first route', '/ready/start-for-free', 'first free cost price plan workshop cloudflare workers get ready start account',
       'Start with a browser tool, public demo or local project. Confirm account eligibility and the services required before provisioning or enabling billable usage.'],
     ['Publish a website with Workers Builds', '/init/website#workers-builds',
@@ -51,7 +57,7 @@ const sites = new Map([
     [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords, spinDiscovery.description],
     ['Search this site from your agent', '/articles/cloudflare-search-for-agents', 'app composer search find agent discovery discover public documentation cloudflare markdown endpoint benchmarks get query',
       'Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.'],
-    ['See current capabilities', '/capabilities', 'app composer capability catalogue catalog operations machine readable json contract supported',
+    ['App capabilities for agents', '/capabilities', 'app composer agent capability catalogue catalog operations machine readable json contract supported find discover mini',
       'The public capabilities catalogue lists supported Maestro operations and their boundaries. It links to the machine-readable JSON at /capabilities.json.'],
     ['Read the architecture', '/architecture', 'architecture storage d1 durable object r2 source data worker database privacy trust boundary',
       'The public architecture guide describes the Worker, EmDash administration and the boundaries between Composer, mounted apps and independently owned data.'],
