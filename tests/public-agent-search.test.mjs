@@ -64,6 +64,25 @@ test('new public proof resolves to the relevant reference with unsupported claim
   }
 });
 
+test('plain-language app tasks lead with a relevant public source', async () => {
+  const maestro = 'https://maestro.loftwah.com';
+  for (const origin of [composer, maestro]) {
+    for (const [query, source] of [
+      ['deploy owned Cloudflare app', '/jobs/first-app'],
+      ['publish my own app', '/jobs/first-app'],
+      ['connect codex to an existing Cloudflare project', '/setup'],
+      ['find mini-app capabilities', '/capabilities'],
+      ['what can my agent do with my app', '/capabilities'],
+      ['recover failed deployment', '/resources/pipeline'],
+    ]) {
+      const response = await publicAgentSearch(route(origin, query));
+      assert.equal(response.status, 200, query);
+      const body = await response.text();
+      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + composer + source, query);
+    }
+  }
+});
+
 test('unanswerable queries abstain and the documentation endpoint never opens other routes', async () => {
   const response = await publicAgentSearch(route(prints, 'Can Prints detect a lunar eclipse?'));
   assert.match(await response.text(), /No matching source/);
