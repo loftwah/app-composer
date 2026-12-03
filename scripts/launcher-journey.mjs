@@ -109,8 +109,8 @@ export async function verifyCommandMenu(page, url, { forceAnonymous = false } = 
   const siteName = await page.locator('meta[property="og:site_name"]').first().getAttribute('content', { timeout: 1000 }).catch(() => null);
   const brandLabel = await brand.getAttribute('aria-label');
   // Standalone apps ship their own local copy of the launcher.
-  const expectedNames = siteName === 'Composer' ? ['Composer home'] : ['Composer home', 'App Composer home'];
-  ensure(expectedNames.includes(brandLabel), 'Composer branding/link missing');
+  const expectedNames = siteName === 'Maestro' ? ['Maestro home'] : ['Maestro home', 'Composer home', 'App Composer home'];
+  ensure(expectedNames.includes(brandLabel), 'Platform branding/link missing');
   ensure(await brand.locator('img').evaluate(image => image.complete && image.naturalWidth === 96), 'Composer artwork is not decoded');
   const headings = await dialog.locator('.launcher-section h3').evaluateAll(nodes => nodes.map(node => node.textContent));
   for (const heading of ['Make something', 'Continue exploring', 'Use a tool', 'Apps']) ensure(headings.includes(heading), `missing ${heading} task group`);

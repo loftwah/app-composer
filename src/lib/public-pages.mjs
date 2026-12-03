@@ -1,7 +1,7 @@
 // These are the deliberately indexable Composer pages. Mounted apps and private
 // routes keep their own routing and publication policies.
 export const publicPagePaths = Object.freeze([
-  '/', '/learn', '/articles', '/articles/app-composer-tour', '/articles/depot-agent-feedback-loop', '/articles/why-we-built-spin', '/articles/cloudflare-search-for-agents', '/articles/one-call-many-reads', '/benchmarks/tool-call-race', '/benchmarks/tool-call-race/six-packs', '/articles/rebuild-a-tiny-film', '/articles/why-databases-rewrite-data', '/articles/nanochat-pufferfish', '/articles/picking-release-art', '/articles/workers-ai-to-original', '/ready', '/ready/guide', '/setup', '/prompts', '/agent', '/agent.md', '/resources', '/resources/change', '/resources/incident', '/resources/pipeline', '/resources/hook', '/resources/operating-kit', '/init', '/init/content', '/init/launch-kit',
+  '/', '/learn', '/articles', '/articles/maestro-tour', '/articles/depot-agent-feedback-loop', '/articles/why-we-built-spin', '/articles/cloudflare-search-for-agents', '/articles/one-call-many-reads', '/benchmarks/tool-call-race', '/benchmarks/tool-call-race/six-packs', '/articles/rebuild-a-tiny-film', '/articles/why-databases-rewrite-data', '/articles/nanochat-pufferfish', '/articles/picking-release-art', '/articles/workers-ai-to-original', '/ready', '/ready/guide', '/setup', '/prompts', '/agent', '/agent.md', '/resources', '/resources/change', '/resources/incident', '/resources/pipeline', '/resources/hook', '/resources/operating-kit', '/init', '/init/content', '/init/launch-kit',
   '/roles', '/roles/service-owner', '/roles/programmer', '/roles/architect', '/roles/devops', '/roles/security', '/roles/qa',
   '/diagrams', '/discover', '/ecosystem', '/for/creator', '/for/small-business', '/for/developer', '/for/designer', '/for/wordpress', '/for/shopify', '/for/platform-team', '/for/media-producer', '/for/marketer', '/for/app-operator',
   '/jobs/profile', '/jobs/enquiries', '/jobs/first-app', '/jobs/branding', '/jobs/diagram', '/jobs/pdf', '/jobs/inspect', '/jobs/produce', '/jobs/publish', '/jobs/operate',
@@ -9,7 +9,7 @@ export const publicPagePaths = Object.freeze([
   '/tinnitus-lab/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
   '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
   '/doom-edge', '/catalogue', '/apps', '/activity', '/review', '/privacy', '/release', '/capabilities',
-  '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/app-composer-tour', '/share/workflow-replay', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
+  '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/maestro-tour', '/share/workflow-replay', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
   '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/demo/examples/creator-hub', '/manage', '/building', '/effect',
   '/creator-hub', '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
   '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example',
@@ -34,8 +34,15 @@ export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 const origin = 'https://composer.loftwah.com';
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
+const renamedPages = new Map([
+  ['/share/app-composer-tour', '/share/maestro-tour'],
+  ['/articles/app-composer-tour', '/articles/maestro-tour'],
+]);
+
 function preferredPath(pathname) {
   const withoutSlash = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const renamed = renamedPages.get(withoutSlash);
+  if (renamed) return renamed;
   if (paths.has(withoutSlash)) return withoutSlash;
   // Prerendered directory pages can opt into the URL served by the asset layer.
   const withSlash = withoutSlash + '/';

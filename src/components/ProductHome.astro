@@ -11,7 +11,7 @@ const projects = portfolioProjects.filter(project => project.site && project.id 
 const resources = [
   {title: "Learn and create", links: [["First app", "/learn"], ["Project sandbox", "/demo"], ["Illustrated workshop", "/demo/workshop"], ["Share films", "/share?view=films"], ["Screening room", "/demo/screening-room"], ["Prompt library", "/prompts"], ["Diagrams", "/diagrams"]]},
   {title: "Run your apps", links: [["Manage apps", "/manage"], ["Platform console", "/platform"], ["Console demo", "/platform/demo"], ["Analytics and reports", "/activity"], ["Creator stacks", "/studio"], ["Cloudflare costs", "/cloudflare"], ["Release evidence", "/release"]]},
-  {title: "Explore Composer", links: [["Why I built this", "/story"], ["Build story", "/building"], ["Find a tool by task", "/discover"], ["Project setup", "/setup"], ["Connect an agent", "/agent#connect-agent"], ["Service guide", "/guide"], ["Operator resources", "/resources"], ["PHP2Shell briefing", "/php2shell"]]},
+  {title: "Explore Maestro", links: [["Platform tour", "/share/maestro-tour"], ["Why I built this", "/story"], ["Build story", "/building"], ["Find a tool by task", "/discover"], ["Project setup", "/setup"], ["Connect an agent", "/agent#connect-agent"], ["Service guide", "/guide"], ["Operator resources", "/resources"], ["PHP2Shell briefing", "/php2shell"]]},
 ];
 const questions = [
   {
@@ -48,14 +48,14 @@ const questions = [
 const siteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Composer",
+  name: "Maestro",
   url: "https://composer.loftwah.com/",
 };
 ---
 
 <Base
   homePage
-  title="Composer — create, ship and run projects with AI"
+  title="Maestro — create, ship and run projects with AI"
   description="Make and run apps, websites and creative projects with your AI agent and your own Cloudflare account."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
@@ -72,13 +72,13 @@ const siteSchema = {
           </nav>
         </div>
         <figure class="campaign-print">
-          <img src="/brand/campaign/build-it-keep-it-running-864-20261202.webp"
-            srcset="/brand/campaign/build-it-keep-it-running-864-20261202.webp 864w, /brand/campaign/build-it-keep-it-running-1728-20261202.webp 1728w"
+          <img src="/brand/campaign/build-it-keep-it-running-864-20261203.webp"
+            srcset="/brand/campaign/build-it-keep-it-running-864-20261203.webp 864w, /brand/campaign/build-it-keep-it-running-1728-20261203.webp 1728w"
             sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
-            fetchpriority="high" alt="Composer. Build it. Keep it running. An illuminated workshop press feeds out an app sketch." />
+            fetchpriority="high" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch." />
         </figure>
       </div>
-      <nav class="campaign-destinations home-container" aria-label="Open Composer tools">
+      <nav class="campaign-destinations home-container" aria-label="Open Maestro tools">
         <a href="/media-studio/studio">Media Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
         <a href="/apps">App library <ArrowRight size={16} aria-hidden="true" /></a>
         <a href="/showcase/">Linkarooie <ArrowRight size={16} aria-hidden="true" /></a>
@@ -96,7 +96,7 @@ const siteSchema = {
       <div class="home-features">
         <article><a href="/media-studio/films#studio-teaser"><img src="/media-studio/low-tide-teaser-art-20261128.webp" width="442" height="252" alt="Low Tide by LoftwahFM, in white lettering over a violet and pink coastline." loading="lazy" /><h3>Watch the Media Studio teaser</h3></a><p>See Low Tide and other finished work in the Studio reel.</p><a href="/media-studio">Explore Media Studio →</a></article>
         <article><a href="/showcase/"><img src="/brand/apps/linkarooie-share-20261018-v2.jpg" width="1200" height="630" alt="Linkarooie’s workshop curator" loading="lazy" /><h3>Linkarooie</h3></a><p>Open Loftwah’s published profile for music, games, writing and the projects behind them.</p><a href="/showcase/">Explore the profile →</a></article>
-        <article><a href="/share/artwork/atlas-04-composer-family/palette"><img src="/brand/campaign/composer-family-atlas.webp" width="640" height="429" alt="The Composer family artwork shows a workshop opening onto an orange mountain landscape." loading="lazy" /><h3>Take a colour from the artwork</h3></a><p>Sample the Composer family illustration and export the colours you pick.</p><a href="/share">Browse Share →</a></article>
+        <article><a href="/share/artwork/atlas-04-composer-family/palette"><img src="/brand/campaign/composer-family-atlas.webp" width="640" height="429" alt="The Maestro family artwork shows a workshop opening onto an orange mountain landscape." loading="lazy" /><h3>Take a colour from the artwork</h3></a><p>Sample the Maestro family illustration and export the colours you pick.</p><a href="/share">Browse Share →</a></article>
       </div>
       <ul class="home-tools">{miniApps.map(app => <li><a href={app.href}><img src={app.thumbnail} alt="" width="32" height="32" loading="lazy" />{app.name}<ArrowUpRight size={15} aria-hidden="true" /></a></li>)}</ul>
       <div class="home-widget-trail">
@@ -110,7 +110,7 @@ const siteSchema = {
         <div class="home-section-head">
           <div>
             <h2 id="start-heading">From idea to live app</h2>
-            <p>Composer is open source. Explore the public examples here, then build with your own agent, GitHub repository and Cloudflare account.</p>
+            <p>Maestro is open source. Explore the public examples here, then build with your own agent, GitHub repository and Cloudflare account.</p>
           </div>
           <a class="home-text-link" href="/ready/start-for-free">See what you can start for free <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
@@ -154,7 +154,7 @@ const siteSchema = {
       </div>
     </section>
 
-    <nav class="home-resource-index home-container" aria-label="Composer guides and tools">
+    <nav class="home-resource-index home-container" aria-label="Maestro guides and tools">
       {resources.map(group => <section><h2>{group.title}</h2>{group.links.map(([label, href]) => <a href={href}>{label}</a>)}</section>)}
     </nav>
     <section class="home-other home-container" aria-label="Portfolio projects"><h2><a href="/projects">Other projects →</a></h2>

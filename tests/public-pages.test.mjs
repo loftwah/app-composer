@@ -33,3 +33,26 @@ test('Tinnitus Lab discovery uses the URLs served by its page types', () => {
   }
   assert.equal(publicPageCanonical('/articles/tinnitus-lab/').pathname, '/articles/tinnitus-lab');
 });
+
+test('the former tour and article URLs redirect directly with their query intact', () => {
+  const origin = 'https://composer.loftwah.com';
+  for (const directory of ['share', 'articles']) {
+    const oldPath = `/${directory}/app-composer-tour`;
+    const newPath = `/${directory}/maestro-tour`;
+    const canonical = origin + newPath;
+    assert.equal(publicPageCanonical(oldPath).href, canonical);
+    assert.ok(existsSync(new URL(`../src/pages${newPath}.astro`, import.meta.url)));
+    assert.ok(sitemapXml([]).includes(`<loc>${canonical}</loc>`));
+    assert.ok(!sitemapXml([]).includes(`<loc>${origin}${oldPath}</loc>`));
+
+    for (const method of ['GET', 'HEAD']) {
+      const redirect = publicPageRedirect(new Request(`${origin}${oldPath}/?at=70`, { method }));
+      assert.equal(redirect?.status, 308);
+      assert.equal(redirect?.headers.get('Location'), canonical + '?at=70');
+    }
+
+    assert.equal(publicPageRedirect(new Request(canonical)), null);
+    assert.equal(publicPageRedirect(new Request(origin + oldPath, { method: 'POST' })), null);
+    assert.equal(publicPageRedirect(new Request('https://example.com' + oldPath)), null);
+  }
+});

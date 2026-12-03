@@ -54,8 +54,8 @@ export const approvedFavicon = "/brand/composer-icon-20261022b.svg";
 export const brandDefaults = (target: BrandTarget): AdminBrandConfig => ({
   schema: "composer.admin-brand/1",
   target,
-  siteName: "App Composer",
-  footerLabel: "App Composer",
+  siteName: "Maestro",
+  footerLabel: "Maestro",
   mark: "composer-approved",
   palette: "composer-orange",
   density: "comfortable",
@@ -72,7 +72,7 @@ export function normaliseAdminBrandConfig(value: unknown): AdminBrandConfig {
       ? (value as { schema?: unknown }).schema
       : undefined;
   if (schema !== "composer.admin-brand/1")
-    throw new Error("Unsupported Composer appearance record.");
+    throw new Error("Unsupported Maestro appearance record.");
   return adminBrandConfig.parse(value);
 }
 export const brandVersion = z
