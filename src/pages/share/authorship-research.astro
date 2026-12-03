@@ -1,10 +1,20 @@
 ---
 import Base from "../../layouts/Base.astro";
+import AuthorshipPassage from "../../components/AuthorshipPassage.astro";
 import { Content as FieldReport } from "../../../benchmarks/authorship/film-article.md";
 import { maestroAuthorship as release } from "../../lib/maestro-authorship.mjs";
 import { publicPageCanonical } from "../../lib/public-pages.mjs";
 
 const canonical = publicPageCanonical(release.path);
+const chapters = [
+  { time: "0:00", seconds: 0, title: "Why I changed my mind" },
+  { time: "0:49", seconds: 49, title: "How we tested it" },
+  { time: "2:21", seconds: 141, title: "Fourteen words" },
+  { time: "2:49", seconds: 169, title: "Short bursts and rewrites" },
+  { time: "4:17", seconds: 257, title: "Where AI helped" },
+];
+const start = chapters.find(({ seconds }) => String(seconds) === Astro.url.searchParams.get("t"))?.seconds ?? 0;
+const filmSource = start ? release.film + "#t=" + start : release.film;
 const articleTitle = "Pangram 4.1 review: what a Human verdict means";
 const headline = "I was wrong about AI detectors";
 const author = { "@type": "Person", name: "Dean Lofts", url: "https://x.com/loftwah" };
@@ -50,20 +60,28 @@ const structuredData = {
         <p class="deck">Pangram caught every AI draft and rewrite in our first audit. Then it called ten passages Human even though we’d put AI-written words in each one.</p>
         <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
         <nav aria-label="Continue through the story">
-          <a href="#results">What changed my mind</a>
-          <a href="/benchmarks/authorship/audit#mixed">Inspect a real example</a>
+          <a href="#fourteen-words">Try the 14-word example</a>
+          <a href="#results">Read the findings</a>
         </nav>
       </header>
 
       <figure class="film" id="watch">
-        <video controls playsinline preload="metadata" poster={filmPoster} width="1920" height="1080" aria-label={release.title}>
-          <source src={release.film} type="video/mp4" />
+        <video id="authorship-player" controls playsinline preload="metadata" poster={filmPoster} width="1920" height="1080" aria-label={release.title}>
+          <source src={filmSource} type="video/mp4" />
           <track kind="captions" src={release.captions} srclang="en-AU" label="English (Australia)" />
           <a href={release.film}>Open the film</a>
         </video>
         <figcaption><strong>{release.title}</strong><span>5:30 · 1080p</span></figcaption>
       </figure>
     </div>
+
+    <nav class="chapters" aria-label="Film chapters">
+      {chapters.map(({ time, seconds, title }) => (
+        <a href={`?t=${seconds}#watch`} data-chapter={seconds} aria-current={start === seconds ? "time" : undefined}>
+          <span>{time}</span> {title}
+        </a>
+      ))}
+    </nav>
 
     <nav class="downloads" aria-label="Film and article downloads">
       <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">Download MP4</a>
@@ -83,11 +101,42 @@ const structuredData = {
       </div>
     </section>
 
+    <AuthorshipPassage />
+
     <div class="story">
       <FieldReport />
     </div>
   </article>
 </Base>
+
+<script>
+  const player = document.querySelector<HTMLVideoElement>("#authorship-player");
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-chapter]")];
+
+  if (player) {
+    player.addEventListener("timeupdate", () => {
+      const active = links.findLast((link) => Number(link.dataset.chapter) <= player.currentTime);
+      for (const link of links) {
+        if (link === active) link.setAttribute("aria-current", "time");
+        else link.removeAttribute("aria-current");
+      }
+    });
+
+    for (const link of links) {
+      link.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || player.error) return;
+        event.preventDefault();
+        player.currentTime = Number(link.dataset.chapter);
+        window.history.replaceState(window.history.state, "", link.href);
+        player.focus({ preventScroll: true });
+        player.scrollIntoView({ block: "nearest" });
+        player.play().catch(() => {
+          // Keep native playback available if the browser requires another gesture.
+        });
+      });
+    }
+  }
+</script>
 
 <style>
   .dispatch {
@@ -120,9 +169,19 @@ const structuredData = {
     display: inline-flex;
     align-items: center;
     text-underline-offset: .24em;
-    text-decoration: underline;
+    text-decoration: none;
   }
   .screening nav a:hover, .downloads a:hover { color: var(--film-accent); }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid var(--color-border);
+    padding: .35rem 0;
+    gap: 0 1rem;
+  }
+  .chapters a { display: inline-flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 .35rem; min-height: 44px; line-height: 1.25; }
+  .chapters span { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .chapters a[aria-current], .chapters a:hover { color: var(--film-accent); }
   .film { margin: 0; scroll-margin-top: 5rem; }
   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--color-background); }
   figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .8rem; margin-top: .52rem; font-size: .87rem; }
@@ -149,7 +208,7 @@ const structuredData = {
   .summaries p { margin: 0; max-width: 48ch; }
   .story { max-width: 49rem; margin-inline: auto; font-size: clamp(1.08rem, 1.55vw, 1.22rem); line-height: 1.68; }
   .story :global(h2) { font-size: clamp(2rem, 4vw, 3.2rem); margin: 1.65em 0 .48em; text-wrap: balance; max-width: 22ch; }
-  .story :global(a) { text-decoration: underline; text-underline-offset: .16em; }
+  .story :global(a) { color: var(--film-accent); }
   .story :global(a:hover) { color: var(--film-accent); }
   .story :global(img) { display: block; width: 100%; height: auto; margin: 1.35rem 0; border-radius: 6px; }
   .story :global(table) { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .94rem; margin-block: 1.6rem; }
@@ -160,11 +219,13 @@ const structuredData = {
     .screening h1 { max-width: 17ch; text-wrap: balance; }
     .deck { max-width: 48ch; }
     .byline { margin-bottom: 0; }
-    .screening nav { display: none; }
+    .screening nav { gap: 0 1rem; }
+    .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {
     h1 { font-size: clamp(2.55rem, 11vw, 3.35rem); }
     .summaries { grid-template-columns: 1fr; gap: 1.4rem; }
+    .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .downloads { gap: 0 .9rem; }
     .downloads .bundle { margin-inline-start: 0; }
   }
