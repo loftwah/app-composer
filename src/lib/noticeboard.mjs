@@ -62,3 +62,20 @@ ${boardMarkup(draft, true)}
 `;
   return "data:text/html;charset=utf-8," + encodeURIComponent(html);
 }
+
+export const maxBoardFileBytes = 32_768;
+
+const unescaped = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ({
+  amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'",
+})[entity]);
+
+export function readBoardFile(html) {
+  if (html.length > maxBoardFileBytes || !html.startsWith("<!doctype html>")) return null;
+  // Read the known export markup as text so an imported file never becomes a document.
+  const board = /\n<main>\s*<article class="noticeboard-app" data-board-theme="([a-z]+)">\s*<h1>([^<]*)<\/h1>\s*(?:<p>([^<]*)<\/p>\s*)?(?:<ul>([^\0]*?)<\/ul>\s*)?<\/article>\s*<\/main>\s*<\/html>\s*$/.exec(html);
+  if (!board || !Object.hasOwn(boardThemes, board[1])) return null;
+  const [, theme, title, note = "", list = ""] = board;
+  const rows = [...list.matchAll(/<li><label><input type="checkbox"><span>([^<]*)<\/span><\/label><\/li>/g)];
+  if (rows.length > 5 || rows.map(([row]) => row).join("") !== list) return null;
+  return { title: unescaped(title), note: unescaped(note), items: rows.map((row) => unescaped(row[1])).join("\n"), theme };
+}

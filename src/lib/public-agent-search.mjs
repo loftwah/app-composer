@@ -12,6 +12,9 @@ const sites = new Map([
   [composerOrigin, [
     ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
+    ['Reopen or download a noticeboard', '/jobs/first-app#try',
+      'reopen import download offline noticeboard first app html edit file starter',
+      'Edit a noticeboard in your browser and download a working HTML file. Open that file offline or reopen it in the editor to make another change.'],
     ['Build or deploy your first app', '/jobs/first-app',
       'first app build create publish deploy own owned cloudflare project hello world release',
       'Turn an idea into an app brief for your chosen agent. Follow the Hello World reference on Cloudflare, check the result at its HTTPS address and keep the source for your next change.'],

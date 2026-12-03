@@ -18,6 +18,7 @@ const draft = boardExamples.market;
           <option value="market">Night market</option>
           <option value="games">Games night</option>
           <option value="release">Music release</option>
+          <option value="opened" hidden>Opened file</option>
         </select>
       </label>
       <label>Title <input name="title" maxlength="60" value={draft.title} /></label>
@@ -37,15 +38,21 @@ const draft = boardExamples.market;
         <a class="button" data-board-download href={boardDownload(draft, boardStyles)} download="noticeboard.html">
           Download HTML <ArrowDownToLine size={17} aria-hidden="true" />
         </a>
+        <button class="starter-reopen button secondary" type="button" data-board-reopen hidden>Reopen HTML</button>
+        <input type="file" accept=".html,.htm,text/html" data-board-file hidden />
         <a class="starter-next" href="/init/website#workers-builds">Cloudflare publishing guide <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
-      <p class="starter-status" data-board-status>Open the downloaded file in your browser. Its checkboxes work offline.</p>
+      <p class="starter-status" data-board-status role="status">Open the downloaded file in your browser. Its checkboxes work offline.</p>
+      <details class="starter-handoff">
+        <summary>Continue with your agent</summary>
+        <p>Put <code>noticeboard.html</code> in the project folder your agent can access. Ask it to preview that file, make your next change and keep the offline checkboxes working. If you want a public URL, choose your Cloudflare account and review the target before publishing.</p>
+      </details>
     </div>
   </div>
 </section>
 
 <script>
-  import { boardDownload, boardExamples, boardMarkup } from '../lib/noticeboard.mjs';
+  import { boardDownload, boardExamples, boardMarkup, maxBoardFileBytes, readBoardFile } from '../lib/noticeboard.mjs';
   import boardStyles from '../styles/noticeboard-app.css?raw';
 
   const root = document.querySelector<HTMLElement>('[data-board-starter]');
@@ -53,27 +60,36 @@ const draft = boardExamples.market;
   const preview = root?.querySelector<HTMLElement>('[data-board-preview]');
   const download = root?.querySelector<HTMLAnchorElement>('[data-board-download]');
   const status = root?.querySelector<HTMLElement>('[data-board-status]');
+  const reopen = root?.querySelector<HTMLButtonElement>('[data-board-reopen]');
+  const picker = root?.querySelector<HTMLInputElement>('[data-board-file]');
   const storageKey = 'maestro.noticeboard.v1';
-  type Example = keyof typeof boardExamples;
-  type Draft = (typeof boardExamples)[Example];
+  type BuiltinExample = keyof typeof boardExamples;
+  type Example = BuiltinExample | 'opened';
+  type Draft = (typeof boardExamples)[BuiltinExample];
   type Drafts = Partial<Record<Example, Draft>>;
   const draftFields = ['title', 'note', 'items', 'theme'] as const;
 
-  if (form && preview && download && status) {
+  if (form && preview && download && status && reopen && picker) {
     const editor = form;
     const canvas = preview;
     const file = download;
     const message = status;
+    const input = picker;
     const example = editor.querySelector<HTMLSelectElement>('select[name="example"]')!;
+    const openedOption = example.querySelector<HTMLOptionElement>('option[value="opened"]')!;
+    const ids = [...Object.keys(boardExamples), 'opened'] as Example[];
     let drafts: Drafts = {};
 
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-      if (saved && Object.hasOwn(boardExamples, saved.example)) {
-        example.value = saved.example;
-        for (const id of Object.keys(boardExamples) as Example[]) {
+      if (saved) {
+        for (const id of ids) {
           const draft = saved.drafts?.[id];
           if (draft && draftFields.every((key) => typeof draft[key] === 'string')) drafts[id] = draft;
+        }
+        openedOption.hidden = !drafts.opened;
+        if (Object.hasOwn(boardExamples, saved.example) || (saved.example === 'opened' && drafts.opened)) {
+          example.value = saved.example;
         }
       }
     } catch {
@@ -85,18 +101,22 @@ const draft = boardExamples.market;
       file.href = boardDownload(draft, boardStyles);
     }
 
-    function save() {
+    function tell(text: string) {
+      if (message.textContent !== text) message.textContent = text;
+    }
+
+    function save(success = 'Edits saved in this browser. Download a file to keep a copy.') {
       try {
         localStorage.setItem(storageKey, JSON.stringify({ example: example.value, drafts }));
-        message.textContent = 'Edits saved in this browser. Download a file to keep a copy.';
+        tell(success);
       } catch {
-        message.textContent = 'This browser couldn’t save your edits. Download HTML to keep them.';
+        tell('This browser couldn’t save your edits. Download HTML to keep them.');
       }
     }
 
     function loadExample() {
       const id = example.value as Example;
-      const draft = drafts[id] ?? boardExamples[id];
+      const draft = drafts[id] ?? (id === 'opened' ? boardExamples.market : boardExamples[id]);
       for (const field of draftFields) {
         const control = editor.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
         control.value = draft[field];
@@ -104,6 +124,27 @@ const draft = boardExamples.market;
       paint(draft);
     }
 
+    reopen.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const selected = input.files?.[0];
+      input.value = '';
+      if (!selected) return;
+      try {
+        const draft = selected.size <= maxBoardFileBytes ? readBoardFile(await selected.text()) : null;
+        if (!draft) {
+          tell('Choose an HTML file downloaded from this noticeboard. Your current draft is still open.');
+          return;
+        }
+        drafts.opened = draft;
+        openedOption.hidden = false;
+        example.value = 'opened';
+        loadExample();
+        save('Noticeboard opened. Edit it here and download a new copy.');
+      } catch {
+        tell('The file couldn’t be read. Your current draft is still open.');
+      }
+    });
+    reopen.hidden = false;
     editor.addEventListener('submit', (event) => event.preventDefault());
     editor.addEventListener('input', (event) => {
       if (event.target === example) {
@@ -143,7 +184,11 @@ const draft = boardExamples.market;
   }
   .starter-controls textarea { resize: vertical; }
   .starter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 15px; }
-  .starter-actions a { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; }
+  .starter-actions :is(a, button:not([hidden])) { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; }
+  .starter-reopen[hidden] { display: none; }
+  .starter-handoff { margin-top: 8px; font-size: .88rem; }
+  .starter-handoff summary { width: fit-content; min-height: 44px; cursor: pointer; padding-block: 10px; }
+  .starter-handoff p { margin: 0; color: var(--color-muted); }
   .starter-status { color: var(--color-muted); font-size: .86rem; margin: 8px 0 0; }
   @media (max-width: 720px) {
     .starter-workbench { grid-template-columns: minmax(0, 1fr); gap: 20px; }

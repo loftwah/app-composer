@@ -15,6 +15,8 @@ import {
   parsePortfolioPeriod, previousPeriod, readProjectReport, recentPeriod, REPORT_PATH,
   reportAddress, sourceAddress,
 } from "../../../lib/portfolio-report";
+import { signalProjects } from "../../../lib/signal-room";
+import { signalReadingPath } from "../../../lib/signal-reading.mjs";
 import "../../../styles/analytics.css";
 import "../../../styles/portfolio-analytics.css";
 
@@ -32,6 +34,8 @@ const [report, previous, releases] = await Promise.all([
   project?.endpoint && prior ? readProjectReport(project, prior, runtime.DB, build.commit) : undefined,
   project?.id === "liferaft" ? liferaftDownloads(runtime.WOODHOUSE_GITHUB_TOKEN) : undefined,
 ]);
+const signalChannel = signalProjects.find((entry) => entry.id === project?.id);
+const roomLink = signalChannel && period?.days === 7 ? signalReadingPath(signalChannel.id, period) : undefined;
 const selectedMetric = query.get("metric");
 const metric = selectedMetric
   ? report?.metrics.find((item) => item.key === selectedMetric)
@@ -85,7 +89,7 @@ const availableDays = metric?.days.filter((day) => day.value !== null).length ??
       <div>
         <h1>Portfolio analytics</h1>
       </div>
-      <a class="button" href="/activity/portfolio/room">Open Signal Room <ArrowUpRight size={16} aria-hidden="true"/></a>
+      <a class="button" href={roomLink ?? "/activity/portfolio/room"}>{roomLink ? "Play this project’s week" : "Open Signal Room"} <ArrowUpRight size={16} aria-hidden="true"/></a>
       <a class="portfolio-quiet-link" href="/activity">Composer app activity <ArrowUpRight size={16} aria-hidden="true"/></a>
     </header>
 
