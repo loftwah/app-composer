@@ -307,6 +307,44 @@ test('a legacy pending upload blocks another update until a read-only check reso
   assert.equal(uploads,1);
 });
 
+test('an upload that loses its response remains unresolved after a matching read-only check', async () => {
+  const snapshots = [];
+  let uploads = 0;
+  const selected = {
+    ...adapter({ https: releaseObservation }),
+    deployOwnedReference: async (_input, { recordUploadStart }) => {
+      await recordUploadStart();
+      assert.equal(snapshots.at(-1).unacknowledgedUpload.evidence.commit, context().source);
+      uploads++;
+      throw new ReadinessFailure('unavailable');
+    },
+  };
+  const save = session => snapshots.push(structuredClone(session));
+  const interrupted = await runReadinessSession(createReadinessSession(context()), selected, save,
+    { operation: 'deploy-owned-reference' });
+  assert.equal(interrupted.pendingRelease, undefined);
+  assert.equal(interrupted.verifiedRelease, undefined);
+  assert.equal(interrupted.checks.https.state, 'verified');
+  assert.equal(inspectReadiness(interrupted).ready, false);
+  const resumed = await runReadinessSession(createReadinessSession(context(), interrupted), selected);
+  assert.equal(resumed.state, 'action_required');
+  assert.deepEqual(resumed.unacknowledgedUpload, interrupted.unacknowledgedUpload);
+  assert.equal(resumed.releaseVerifiedThisRun, undefined);
+  assert.equal(resumed.verifiedRelease, undefined);
+  assert.deepEqual(readinessReport(resumed).operations,
+    [{ id: 'deploy-owned-reference', state: 'action_required', recovery: 'agent-recheck' }]);
+  assert.doesNotMatch(JSON.stringify(readinessReport(resumed)), /fictional-hello|fixture\/hello|hello\.example/);
+  await assert.rejects(runReadinessSession(createReadinessSession(context(), resumed), selected, save,
+    { operation: 'deploy-owned-reference' }), /no saved Worker version/);
+  await assert.rejects(runReadinessSession(createReadinessSession(context(), resumed), selected, save,
+    { operation: 'update-owned-reference', useSavedRelease: true }), /no saved Worker version/);
+  assert.equal(uploads, 1);
+  const cancelled = await runReadinessSession(createReadinessSession(context(), resumed), selected, save, { cancel: true });
+  assert.equal(cancelled.state, 'cancelled');
+  assert.equal(cancelled.unacknowledgedUpload, undefined);
+  assert.equal(uploads, 1);
+});
+
 test('an acknowledged upload survives interrupted provider verification and is never repeated during recovery', async () => {
   const snapshots = [];
   let uploads = 0;
@@ -314,9 +352,12 @@ test('an acknowledged upload survives interrupted provider verification and is n
   let activeVersion = '00da331d-eadb-4c07-96ac-d0e6dfa3f311';
   const selected = {
     ...adapter({ https: releaseObservation }),
-    deployOwnedReference: async (_input, { recordUpload }) => {
+    deployOwnedReference: async (_input, { recordUploadStart, recordUpload }) => {
+      await recordUploadStart();
+      assert.equal(snapshots.at(-1).unacknowledgedUpload.id, 'deploy-owned-reference');
       uploads++;
       await recordUpload(uploadedRelease());
+      assert.equal(snapshots.at(-1).unacknowledgedUpload, undefined);
       assert.equal(snapshots.at(-1).pendingRelease.evidence.version, uploadedRelease().version);
       throw new ReadinessFailure('unavailable');
     },
