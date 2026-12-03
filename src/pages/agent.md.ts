@@ -2,13 +2,15 @@ import type { APIRoute } from 'astro';
 import { agentSearchFrontmatter, publicAgentContentSignal } from '../lib/public-agent-search.mjs';
 import { renderPrompt } from '../lib/prompt-library.ts';
 
-export const agentRequestVersion = '2026-12-02';
+export const agentRequestVersion = '2026-12-03';
 
 function markdown() {
   const request = renderPrompt('assess').text;
-  return `${agentSearchFrontmatter('https://composer.loftwah.com')}# Point your agent at Composer
+  return `${agentSearchFrontmatter('https://composer.loftwah.com')}# Point your agent at Maestro
 
 Version ${agentRequestVersion} · https://composer.loftwah.com/agent
+
+Maestro by Loftwah is the public name of App Composer.
 
 Give your existing coding agent this request in a fresh session in your project folder.
 The assessment is read-only. Nothing changes until the owner authorises it.

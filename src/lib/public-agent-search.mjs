@@ -11,8 +11,8 @@ export const publicAgentContentSignal = 'search=yes, ai-input=yes, ai-train=no';
 
 const sites = new Map([
   [composerOrigin, [
-    ['What App Composer does', '/docs/how-it-works', 'app application build compose composition cloudflare product create ship run software',
-      'App Composer brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
+    ['What Maestro does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
+      'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
     ['Set up your own coding agent', '/setup', 'bring own byoa byo connect configure setup install ready code coding agent codex claude open source',
       'Start in your project folder with your existing coding agent. Use the portable setup guide for a new, existing or interrupted project. An owner workspace connection requires a separate expiring grant.'],
     ['Try the free-first route', '/ready/start-for-free', 'first free cost price plan workshop cloudflare workers get ready start account',
@@ -50,10 +50,10 @@ const sites = new Map([
     ['Create and review media', '/media-studio', 'studio image video film audio media work published gallery tools creative local',
       'Media Studio has browser-local tools, a public gallery and signed-in production workspaces. Open the product guide for the available starting points.'],
     [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords, spinDiscovery.description],
-    ['Search this site from your agent', '/articles/cloudflare-search-for-agents', 'search find agent discovery discover public documentation cloudflare markdown endpoint benchmarks get query',
-      'App Composer advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.'],
-    ['See current capabilities', '/capabilities', 'capability catalogue catalog operations machine readable json contract supported',
-      'The public capabilities catalogue lists supported App Composer operations and their boundaries. It links to the machine-readable JSON at /capabilities.json.'],
+    ['Search this site from your agent', '/articles/cloudflare-search-for-agents', 'app composer search find agent discovery discover public documentation cloudflare markdown endpoint benchmarks get query',
+      'Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.'],
+    ['See current capabilities', '/capabilities', 'app composer capability catalogue catalog operations machine readable json contract supported',
+      'The public capabilities catalogue lists supported Maestro operations and their boundaries. It links to the machine-readable JSON at /capabilities.json.'],
     ['Read the architecture', '/architecture', 'architecture storage d1 durable object r2 source data worker database privacy trust boundary',
       'The public architecture guide describes the Worker, EmDash administration and the boundaries between Composer, mounted apps and independently owned data.'],
   ]],

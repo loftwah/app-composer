@@ -8,6 +8,8 @@ const route = (origin, query) => new Request(`${origin}/.well-known/search?q=${e
 
 test('product questions return canonical Markdown sources for the requested host', async () => {
   for (const [origin, query, source] of [
+    [composer, 'Maestro', '/docs/how-it-works'],
+    [composer, 'Maestro by Loftwah', '/docs/how-it-works'],
     [composer, 'What does App Composer do?', '/docs/how-it-works'],
     [composer, 'How do I set up my own coding agent?', '/setup'],
     [composer, 'spin', '/articles/why-we-built-spin'],
