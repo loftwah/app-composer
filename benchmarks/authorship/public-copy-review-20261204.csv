@@ -1,0 +1,213 @@
+input,part,words,status,version,label,ai,assisted,human,sha256
+/ [after],1,347,scored,4.1,AI,1,1.8246692759884757e-17,2.89128269936878e-11,cae23692e0fb3c072f65dc90fc8a1f57b19ceb0f5e52c58f3ad0223ad79dfe6f
+/ [before],1,325,scored,4.1,AI,1,1.3130370400963218e-21,6.202372837549319e-09,156a0f19a6d552f7899bd1472f801d21252f17bc6f7b7c2580710936f6b3e7cc
+/jobs/first-app [after],1,134,scored,4.1,AI,1,1.2807867963928828e-42,8.68935118873989e-25,9dc4f0a485c71d0ac0a7b9aaf3b5c11146dbeadefcf634315ad7a31d6f004ed4
+/jobs/first-app [before],1,126,scored,4.1,AI,1,8.772128386673355e-43,7.841015101645871e-25,ea5ec499b191ed331f000735fcabeb4074d733ca2bf8344fb748854cde36f308
+/learn [after],1,3786,scored,4.1,AI,1,2.380606133811848e-28,3.854223050249109e-16,389680ebf7d6822cf1238f49201a15e03b7eda1476a90b6c2f26bb970f78d2bf
+/learn [before],1,3788,scored,4.1,AI,1,3.765890227916914e-27,3.379801050574366e-14,602202eab58431033f83ae05a012e34f1018695571c1d36d3fc1e8cbc93711fd
+/ready [after],1,376,scored,4.1,AI,1,8.413216720880403e-29,1.7440087570237271e-15,ddc3d4ba2a4c81a9b920aa682dbccae5d6aa47288738acbf107d126c814416f8
+/ready [before],1,382,scored,4.1,AI,1,4.811425481833789e-22,1.0571955637306285e-11,e0fc0e76938eb418f9238655b49f0e3a993ebbe9d3b7ec2b3c1e14bb732fafb7
+/share/authorship-research [after],1,1571,scored,4.1,AI,1,6.554055072234078e-16,1.9883858557064038e-13,6e6ef68346aa06e6383c5a52a22a08d2ac8f51c98b30f709e22865e4f090fc70
+/share/authorship-research [before],1,1756,scored,4.1,AI,1,1.03435304276867e-17,4.381101313303366e-15,444a494225f73d4fcb909932f84c957ebe15351877377eb75353897c7dbb6fd0
+/story [after],1,464,scored,4.1,AI,0.9999997615814209,1.7456881039630184e-20,2.4727970071580785e-07,c8519513488e2f6648fa2935a4521be69ef11a9c5fa66de2d14cee1a1cb2b7f7
+/story [before],1,561,scored,4.1,AI,1,2.0063437413606662e-21,1.3002294553532412e-13,a5dc826270c7ede7ef8350b499651b66f62853348ae5c6dea77fd565880991e1
+https://ai.loftwah.com/,1,279,scored,4.1,AI,1,1.4425181510352892e-24,7.779912070203076e-15,8407f740f829d8fdf5ba5bdc9a13c1de04075c3667652cd479b02e22c922ad70
+https://composer.loftwah.com/agent,1,489,scored,4.1,AI,1,6.647759914756932e-42,8.319433602682995e-25,198d8699512d6c24e88a3bb9204ba21dd5163fb708fa8ded2d108ba2b699218e
+https://composer.loftwah.com/apps,1,304,scored,4.1,AI,1,1.4644242821943802e-26,2.1342258201603043e-13,218857ce84d73d5b5183d05be5c2a5327199889cc40ce42553c3eb550fd68951
+https://composer.loftwah.com/architecture,1,1688,scored,4.1,AI,1,2.582908915698264e-35,5.797372354272438e-19,d687284938f203c2b9b54bc8313dd04cead0f35c623b1ca4a267267fa798849c
+https://composer.loftwah.com/articles,1,431,scored,4.1,AI,1,3.0232135726595434e-24,6.695539955803298e-11,b366eb462a96557c21e84425c02b1c4b770dd9b8964d558dc666dbb75ca71e4f
+https://composer.loftwah.com/articles/cloudflare-search-for-agents,1,1566,scored,4.1,AI,1,1.401298464324817e-45,1.303036991977607e-25,663e78e977c7080468130f729ce9c6176c9e6cb893c968e85e3628f4a63eb921
+https://composer.loftwah.com/articles/depot-agent-feedback-loop,1,1712,scored,4.1,AI,1,1.7781449138108966e-30,1.3965798170628874e-17,fdc37eb54f12ad3669207aa515077dc5b616fe8407662eccca0b5f34d6311782
+https://composer.loftwah.com/articles/depot-agent-feedback-loop,2,648,scored,4.1,AI,1,8.298392126431418e-22,1.6168229483452313e-15,e90c01430b3b00ce0164d6789ab525c4ad8d19555127cfcb99fca4e01a9f3daa
+https://composer.loftwah.com/articles/maestro-tour,1,532,scored,4.1,AI,1,4.613263314830332e-31,3.037007846494977e-17,868ad542f3d98f65efef6a49b72977a35dd386308254eee45ea0029e3ecc0771
+https://composer.loftwah.com/articles/nanochat-pufferfish,1,1670,scored,4.1,AI,1,3.2916104790708705e-28,3.8307710240453524e-18,3ef6a4c26c9957a10efc57c73887953c530277f9ea7fac79d0a7f3eb8c4a17d7
+https://composer.loftwah.com/articles/nanochat-pufferfish,2,388,scored,4.1,AI,1,1.3879861289137313e-41,3.959099365863446e-26,b23f8d94fa7ecc24381fac40c05d29a73f2b73954cb11697ac36c40891edc310
+https://composer.loftwah.com/articles/one-call-many-reads,1,983,scored,4.1,AI,1,1.571588806904744e-28,3.930399303999199e-17,f8f063566590e851f984e752513e75b3d1d99b362f733cf03aee11d565b24708
+https://composer.loftwah.com/articles/picking-release-art,1,676,scored,4.1,AI,1,1.418479249836202e-34,1.4984370592543502e-18,fb5e08a8a1f1991f6fcfea53f99862a40ac7dbd0d7e3cc94418dcd3d8858fe20
+https://composer.loftwah.com/articles/rebuild-a-tiny-film,1,862,scored,4.1,AI,1,2.5099059231519834e-25,9.151724465217235e-17,5089c930c713c6ae30c316a98becae3be9b55a962f802e207f1314672ed28923
+https://composer.loftwah.com/articles/tinnitus-lab,1,1723,scored,4.1,AI,1,6.214400173404577e-32,3.003718964094543e-13,7ba5052ad6f791cb0b482200ca52b748cf8d9b03b9d78821108b6e80db5df50a
+https://composer.loftwah.com/articles/tinnitus-lab,2,113,scored,4.1,AI,1,4.148031788915064e-37,1.6868360874777721e-10,92f19a473da92aa4808f6ba156100ec9c8a8c39a0e5cf6664a2616778ef4211e
+https://composer.loftwah.com/articles/why-databases-rewrite-data,1,570,scored,4.1,AI,1,2.702574929378194e-34,5.2724039879732494e-21,aeeefaeb5c541263922df14daf042bd58846a30f6e6ab5e212ffaebe1b77e46c
+https://composer.loftwah.com/articles/why-we-built-spin,1,457,scored,4.1,AI,1,1.0800879182903335e-19,3.8027844762034135e-10,16822b598ed7d0eded31de2952815af59722cda4cd7ca5b99c7415c126071cf9
+https://composer.loftwah.com/articles/workers-ai-to-original,1,648,scored,4.1,AI,1,1.279090121290578e-22,6.783568390171524e-14,791a596ab3b57044cd3052cd0b33bca5d29a88e5a664710ed77a3dd0616c900d
+https://composer.loftwah.com/benchmarks,1,1692,scored,4.1,AI,1,1.0114134890802729e-30,1.4027734146174394e-17,916e80174847bf6cdfeea493f29281d6c2cdfa9176aec3e55482381aa522e22d
+https://composer.loftwah.com/benchmarks,2,237,scored,4.1,AI,1,0,3.670172472645841e-29,ac03f3cfb4770d8cf1cb5f329ddb6dc554d00d1806bbb96269071b56f2537d5a
+https://composer.loftwah.com/benchmarks/tool-call-race,1,237,scored,4.1,AI,1,3.6525871936049486e-34,3.8831739906199275e-22,6c2bd581ba8d4aec8b915b1518df34d19dde8148d20b880676829a05706a8e36
+https://composer.loftwah.com/benchmarks/tool-call-race/six-packs,1,371,scored,4.1,AI,1,9.012647775252056e-35,1.7078332464878116e-22,3640adbc06ff454699416603aa1cdcb4b16cb426f111c21d0c4d56027cb74ef2
+https://composer.loftwah.com/blueprints,1,607,scored,4.1,AI,1,0,1.3232974840116295e-31,b17915ea96def870886bb6b2f1729e0549435de4b980506084ad0d30886e2560
+https://composer.loftwah.com/building,1,1690,scored,4.1,AI,1,0,2.0152642818948356e-26,460a8113faa0ef4b296bcb49c3a47c4fa0fa24cb53cd041c47ddbd63d7727a52
+https://composer.loftwah.com/building,2,1019,scored,4.1,AI,1,3.359686611778688e-25,1.4097861525889905e-16,5c7a91a8e2d5e4420a9ab495a8b99b8766d6cebdcec35b21108f9ed04984acf5
+https://composer.loftwah.com/capabilities,1,426,scored,4.1,AI,1,3.557756671074278e-41,1.407492095754752e-23,08c94d16821cf607d5d78925ebdbaf94261240e6f2216cd3b7ab43c81cfc90c2
+https://composer.loftwah.com/catalogue,1,163,scored,4.1,AI,1,2.7065391001765693e-18,9.148392599023225e-10,16a022ac81714c618e5059e4de503cf02a91600c74c6eb34cd363c052fad5d2b
+https://composer.loftwah.com/catalogue/guestbook,1,168,scored,4.1,AI,1,6.683538033646353e-24,1.6644780172214713e-14,70817590d7f3076b91695f4339ca9f81811c8c237a29c37e38244b96fd6ced43
+https://composer.loftwah.com/catalogue/ldraw,1,225,scored,4.1,AI,1,2.0979792377498811e-22,2.8032362265869096e-14,2846efcc9efe8939cd116649e0b875e110ea4aeffd650d6ae65cf78e59d081b2
+https://composer.loftwah.com/catalogue/paperwork,1,184,scored,4.1,AI,1,2.5123439757190264e-18,2.3412783864418252e-11,48a03b37c672bcec9bad6eba06dc3f6d4e6f5bd2384dc0463f56c65a2f19fb5f
+https://composer.loftwah.com/catalogue/showcase,1,175,scored,4.1,AI,1,3.7968721814497856e-29,1.8892737692773168e-16,810df042f2991901949aa02f270ebf9defe6f7b2d416dbe309b08cc9a427f40a
+https://composer.loftwah.com/cloudflare,1,1694,scored,4.1,AI,1,0,5.376999682540923e-25,2606ed9962bfb8ae35cce79deeca2834f23b0008779b6b2fff097cea0e98ce3b
+https://composer.loftwah.com/creator-hub,1,1217,scored,4.1,AI,1,2.7616455191751665e-22,3.2408306419073104e-15,bc7060d0c1a67b0030913e75095ab3cf5e37c98093888b0af39c0ad20c3346ab
+https://composer.loftwah.com/demo,1,477,scored,4.1,AI,1,1.2681859652104158e-23,3.2156392891329044e-14,302bc2571bc134808d63bff0371b8c2ef4a593f71ea98e2e04f8eaa6fb8c85be
+https://composer.loftwah.com/demo/connected-apps,1,383,scored,4.1,AI,1,3.830605587922842e-17,1.3250810448894867e-09,2716f702e803bd20f8fef42b68be50a02876087f8ebea58f93b638bccc1e314e
+https://composer.loftwah.com/demo/examples,1,143,scored,4.1,AI,1,0,5.271322238791138e-23,c7870cb5919d97f56db8b93daa2f112797f6e3c61772f558f8c28a6fb516d2c5
+https://composer.loftwah.com/demo/examples/creator-hub,1,469,scored,4.1,AI,1,0,1.5527089878822888e-27,bb3cd66cc89426c82818f56d6f75409534012f1e92f17b0d2e019e22b33e6785
+https://composer.loftwah.com/demo/examples/print-shop,1,116,scored,4.1,AI,0.9999999403953552,2.445685027177677e-15,5.1014090729495365e-08,8ec1189a514a6c48968c85231713fc2a4b088386d26dbba507a236078b379d09
+https://composer.loftwah.com/demo/examples/signal-and-type,1,114,scored,4.1,AI,1,4.908112891402587e-17,1.154302070593971e-10,c151fdac2b17f150dade05a662348fc79982fd3be692acea49cffa03c0da6a09
+https://composer.loftwah.com/demo/examples/tool-call-race,1,164,scored,4.1,AI,1,6.323581962153073e-34,6.761191023784706e-17,ba318979a35856ad933dff7c492552e53d2ca9bb92d2fe525c0a78921bad136c
+https://composer.loftwah.com/demo/screening-room,1,69,scored,4.1,Human,0.0025884448550641537,3.8414485757946523e-14,0.9974115490913391,0303fa0954e106982ca9661d006b58dd456f7e253347da6996c1b9e7d0ddff13
+https://composer.loftwah.com/diagrams,1,1177,scored,4.1,AI,1,8.501426093818537e-27,2.1561938568165698e-14,2871112a49a61f2e2c9c8e535ae08d5040099a56d7d9daa09547ec8fd5b9219c
+https://composer.loftwah.com/doom-edge,1,1384,scored,4.1,AI,1,7.751703188742098e-23,5.675792127957102e-11,51ca4bdabaefd121d5e894b0bcbeca810f7d05ef1c2fb7bf3310e6342ff5d252
+https://composer.loftwah.com/ecosystem,1,403,scored,4.1,AI,1,8.267357954125581e-35,1.6661815068124674e-19,b91671d712682e72ba6a486ef54428b6763240a6645305be2e67f8727b89842a
+https://composer.loftwah.com/effect,1,391,scored,4.1,AI,1,0,1.0177802124917841e-27,a15374c37ca79c57ab748200757df602f44861f147614c20ff8b0d8d256dba7c
+https://composer.loftwah.com/extension,1,115,scored,4.1,AI,1,1.5692163388650246e-32,1.5403177048063987e-19,49ead6095f1e6b52e8bacd9d1f3bb021a0cd30d43e733e30edf0cbe09c6211f9
+https://composer.loftwah.com/for/app-operator,1,61,scored,4.1,Human,4.1555274846172274e-12,4.79165663259766e-20,1,b580925d8369ddb13a1ad7991df8f2bf55a029725d59a89854e5ef799b5f8d0d
+https://composer.loftwah.com/for/designer,1,60,scored,4.1,AI,0.818437933921814,2.966140054605026e-29,0.18156208097934723,d6046148d4058d657494e65b5afbadb6c038f286a4d02c0a3dc3c679dbbd1715
+https://composer.loftwah.com/for/developer,1,70,scored,4.1,AI,1,1.4815591314995594e-30,3.194894349078936e-11,c06893952529ab07e7c84c7fee8d2518d6f92ff0fb57e9e1c9b3754837227833
+https://composer.loftwah.com/for/marketer,1,58,scored,4.1,AI,1,2.035049707800359e-40,6.414728740322586e-17,f34fd2df3316048f8e97a9deb5e6c79f1e90a4b957df1614bee4963e7ec336ee
+https://composer.loftwah.com/for/media-producer,1,72,scored,4.1,AI,1,2.8571998273007623e-30,4.85354215585404e-13,048b3e295e16857192d236a572fd764d9c19b3c0e99c7b60c27050c48749627e
+https://composer.loftwah.com/for/platform-team,1,90,scored,4.1,AI,1,6.064883320980305e-35,1.0794124658665774e-17,aeb345702d06bc552064179e8ada95b04791e7857ea21877ffad0116cec12b2b
+https://composer.loftwah.com/for/shopify,1,93,scored,4.1,AI,1,5.2198367796099436e-42,9.89392601379427e-25,14b38dbcffd8dbff81b69829476683f1feb6b75999a370b4611e30b0dbc76a96
+https://composer.loftwah.com/for/small-business,1,61,scored,4.1,AI,1,3.783505853677006e-44,4.554263554198123e-17,ea8821bfc598b4fb60a4dd78c5e14e3d12275102e7002d3aace39a07dbac58e7
+https://composer.loftwah.com/for/wordpress,1,102,scored,4.1,AI,1,2.16269188296801e-38,4.6837159442286686e-21,07c24118dfcf716cae4addf19fdc1032d60d0a9be5289e7567495edecdc5140a
+https://composer.loftwah.com/guide,1,1663,scored,4.1,AI,1,9.311992633039134e-40,4.598702537552888e-20,ced50239164764d94c146e3ac8b8950c87b99413c9aa503c2e78acf8caf31271
+https://composer.loftwah.com/guide,2,115,scored,4.1,AI,1,2.613535141141394e-39,9.849956445216016e-23,88eab5ca840059d950b401bbbc41cf84db279c962f5d241dfa3f0df54f365824
+https://composer.loftwah.com/incident-replay,1,629,scored,4.1,AI,1,1.7377820818361467e-31,4.910822985828434e-20,659aa29b5f9bc01a2c11bdf18f7484c422be380d664439e4bd13f18ac7008a14
+https://composer.loftwah.com/init,1,143,scored,4.1,AI,1,3.8993529599956875e-35,2.760595611700851e-19,ec68f8b114f9d935d1172ee1556ecf0e7dca141008ed9e97f73de4071eeead2e
+https://composer.loftwah.com/init/content,1,280,scored,4.1,AI,1,0,7.147029018381593e-25,7e9a8897b02f9dd1cdb4df5cf802c38872eba64151a6a9c37da060278cd32d50
+https://composer.loftwah.com/init/launch-kit,1,68,scored,4.1,AI,1,3.3007580150662435e-33,9.69605629213592e-17,8ae5f20d8ad085d374188fd0b3a38ba43902fac5c621cf9d1bbb5675b54eb815
+https://composer.loftwah.com/init/paperwork,1,238,scored,4.1,AI,1,2.802596928649634e-45,3.872028206444496e-22,81c1c803f37af53a2e9cb3a093d2ba756913ee3d387ba886addef5214cdd136c
+https://composer.loftwah.com/jobs/branding,1,73,scored,4.1,AI,1,8.121023945510702e-34,1.64886895759694e-15,f78ef5747817b249a14cbde8b709f5ef1c53514505d39040b2e55d00098f0287
+https://composer.loftwah.com/jobs/diagram,1,63,scored,4.1,AI,1,8.459855281154927e-26,3.684339634188504e-15,cb51434c2a30c3650f82f4fe7b08c872466f0600ac565d414dbe8b51d267cf77
+https://composer.loftwah.com/jobs/enquiries,1,64,scored,4.1,AI,1,1.877739942195255e-43,5.569664524285192e-19,04b3ba3a05bf617b65d32bc0da513a6da5313a0cebbc3844968242ff7b619642
+https://composer.loftwah.com/jobs/first-app,1,126,scored,4.1,AI,1,8.772128386673355e-43,7.841015101645871e-25,ea5ec499b191ed331f000735fcabeb4074d733ca2bf8344fb748854cde36f308
+https://composer.loftwah.com/jobs/inspect,1,66,scored,4.1,AI,1,7.524908866626436e-32,1.3174873414456556e-09,2b365ec13348a757554661e6f93f61dd2e2659feb80edb9c14fc7a68981e42ce
+https://composer.loftwah.com/jobs/operate,1,67,scored,4.1,AI,1,6.446597130282107e-36,1.3583178737331097e-14,6ff2583e3c96506077568c388257c83c26735d2aed0a71254321fda6d983b421
+https://composer.loftwah.com/jobs/pdf,1,67,scored,4.1,AI,1,3.6433760072445244e-44,2.7840810423528746e-15,aef8c8a2f5fcf3d9d59603b7c0956e05d907619c0b0f31ab11822fca6d32816e
+https://composer.loftwah.com/jobs/produce,1,71,scored,4.1,AI,1,1.0995646707633642e-33,7.126062377215317e-17,a70b9b444ef9752dd5fc6537a7d98a4fe002b0685d72dcb8e92a0fced2699563
+https://composer.loftwah.com/jobs/profile,1,63,scored,4.1,AI,0.9999999403953552,1.83644339791478e-16,3.6701901962032935e-08,ce53999fa326ba85a72dfa365d4b2cb55ca755a05a84ca7e4d4873e4e89be369
+https://composer.loftwah.com/jobs/publish,1,64,scored,4.1,AI,1,0,1.1264093096653922e-25,d93a6673f0e63fa42456666577ddc865d402043d5ccdb071f95f9b6759292231
+https://composer.loftwah.com/launch-kit,1,572,scored,4.1,AI,1,4.087888920509345e-26,4.485916558328402e-15,f292f064658d5557c3b054ed02746874169b9dc7f3f79954eabbec66e52aef6f
+https://composer.loftwah.com/launcher,1,447,scored,4.1,AI,1,1.732004901905474e-42,1.8726425874547828e-24,ac869581a7757d707622f3b53290d48abe4f6f562d5110df0b9f79f4b83d9bc4
+https://composer.loftwah.com/learn,1,1702,scored,4.1,AI,1,7.805815635016844e-27,7.855537374019603e-14,263711c36a77f863ca1460b99a1e02a80ee1a32efcf57ddec743a082e2943acb
+https://composer.loftwah.com/learn,2,1688,scored,4.1,AI,1,4.134644110730226e-35,1.305157003349444e-18,a83aae35524244420d4631ad3d96fb22c353ad90fe77fecbd8f1acca0f7f078f
+https://composer.loftwah.com/learn,3,398,scored,4.1,AI,1,0,2.9929369357754804e-36,8fe2745bfc8ef975c336b0efa046b108a0ddd6d65e1a5779c9b9f439b24ccbdd
+https://composer.loftwah.com/media-studio,1,1704,scored,4.1,AI,0.9999640583992004,2.2204179976578823e-36,3.594288500607945e-05,dda2e47c7e7a7246a23fa1a3d87869bbef5e38e5e9935ed2cab2028fe7f164f6
+https://composer.loftwah.com/media-studio,2,1691,scored,4.1,AI,0.9950881600379944,1.6934833743726365e-21,0.004911861848086119,4e394f30eba3cf1eb30b03c1bd0dedcb61d1e88c08029db17ae667bf29437d64
+https://composer.loftwah.com/media-studio,3,1236,scored,4.1,AI,1,0,3.5960470883532705e-27,e39d9bb30a8a7a76c6d0a5b61d433b6ae1d1f990d841e5bd57a0211db56b6d7d
+https://composer.loftwah.com/media-studio/direct,1,1715,scored,4.1,AI,1,4.566648324628135e-29,1.0356570102862986e-17,cec5d14e2fdb223b7ea93df78bbf07be37d922c842ebab01fd3152cbfe900640
+https://composer.loftwah.com/media-studio/direct,2,67,scored,4.1,AI,1,0,4.170031533175053e-21,ec7a3686b8153e9a9f877b4c8263161686a0c2c7b113899500f3c81fd901ce72
+https://composer.loftwah.com/media-studio/films,1,554,scored,4.1,AI,1,4.371482491857641e-14,1.9886865591789427e-12,f498e774e5442899803d20f613eceeca3e7ecd528787aad87bd77d65df258976
+https://composer.loftwah.com/media-studio/tutorial,1,1708,scored,4.1,AI,1,6.473017996255627e-41,2.773117954874232e-22,6b2bda0b3e8ffa12746af95f7f87cbf6caf594734a9fb82b38042ca7ef7428cb
+https://composer.loftwah.com/media-studio/tutorial,2,1694,scored,4.1,AI,1,9.242798057563617e-32,1.2044437312656268e-19,f8ffe509b54c527c9d3d7c8d7e340b9aa3bcbe69c7f33c195c58217f9ee4e199
+https://composer.loftwah.com/media-studio/tutorial,3,749,scored,4.1,AI,1,4.977214815312716e-18,4.6349982879556606e-11,55e4716915d93291884e03229770d386bfd3265dea4e327f5ad89d6b921fd510
+https://composer.loftwah.com/migration-example,1,233,scored,4.1,AI,1,1.4074347973837238e-35,2.068331194359034e-21,bf6f1d1a617185fbed688e1b4370e5dc8c8ed535d2918f6f9aeae3a272b83e05
+https://composer.loftwah.com/opportunities,1,389,scored,4.1,AI,1,2.2580003261424386e-26,7.152036220680758e-20,efc1ac30cfcb221024c0d9e904ecc1363940999f05941a6220b565a41b7273d2
+https://composer.loftwah.com/paperwork,1,442,scored,4.1,AI,1,4.297092762199267e-30,1.6783154227335254e-15,f5de85513e3866b4d92b232987e26df4077a811906b4679d46fe8cab56e3e8af
+https://composer.loftwah.com/php2shell,1,1697,scored,4.1,AI,1,4.262432794047758e-31,7.346632800704991e-16,db6873a9d5023abcbd1a01a779e2e2a10ed244a731dcea535981a39eb7951eeb
+https://composer.loftwah.com/php2shell,2,202,scored,4.1,Mixed,0.43025094270706177,2.24117832969515e-38,0.5697490572929382,77d7da786118033fb10c1f23f9358a02d5400cf6acceb119435b4096280f0381
+https://composer.loftwah.com/pitch,1,256,scored,4.1,AI,1,1.0131927518266939e-23,7.685406130941708e-12,e26453d44bc7c876ca7be25d056bafb3d298d6f085e51e9eea313ff103a82366
+https://composer.loftwah.com/pitch/briefing,1,135,scored,4.1,AI,1,4.0086824260605413e-19,7.93383848202156e-12,8775fa8605c8f0b7a0f168632f84eb2a73ef13fbad1f6f504a2377787ea8be5d
+https://composer.loftwah.com/pitch/vision,1,1655,scored,4.1,AI,1,2.4286982685030935e-39,9.652059485316471e-24,a073d9c9619022c5af38e34e8d5d2af9dd66d4b8dcafb6b4e262ed0c7d3ef7ca
+https://composer.loftwah.com/pitch/vision,2,1674,scored,4.1,AI,1,2.589264864736655e-36,1.4865560056223097e-19,c4e24562eebb2f2251dc36224f3689bef91f2d6586fc8a6e8c062a1c7b584eaa
+https://composer.loftwah.com/pitch/vision,3,1649,scored,4.1,AI,1,1.9851636098204e-34,2.389386679590316e-18,f257e851c83eccb5028ebefc6204bf20d85d3247a5f37975d80bbf0245be794e
+https://composer.loftwah.com/pitch/vision,4,1672,scored,4.1,AI,1,1.788708378784946e-24,1.5765662972171135e-13,539f51663857d4a7536ac0e963482fb690a052eece39360d92d60607159f6a43
+https://composer.loftwah.com/pitch/vision,5,1690,scored,4.1,AI,1,0,1.3712557648348954e-27,27b9ff95c8ba92153bb4360c5bb4677cb87edb7d4ca60c1ca842482faf2965e0
+https://composer.loftwah.com/pitch/vision,6,1664,scored,4.1,AI,1,0,7.404504219901031e-26,fcc3796f08adaa0486987034d717df64b2ae59c37723f2627a864ef63f518aa7
+https://composer.loftwah.com/pitch/vision,7,1691,scored,4.1,AI,1,0,8.440956718002542e-39,797774e5d0184ab932811058087931f121e8a803b6386d25dd341c59338c9e2d
+https://composer.loftwah.com/pitch/vision,8,1684,scored,4.1,AI,1,0,1.8415725276343736e-28,44da80dd5b3a5f2e708b778bc26b97bc2200b22991a30ff9a9d1b0f648964a6c
+https://composer.loftwah.com/pitch/vision,9,1756,scored,4.1,AI,1,0,7.992677918077117e-31,9fb08cd07834a4ed1255e37699b8a0e9bcd9004da1d24fdb3bf1f036395f6be7
+https://composer.loftwah.com/platform,1,1657,scored,4.1,AI,1,3.649972510498531e-26,8.712831531183337e-18,68d0a11995f9eae51868c51c38b3aa2dccb34368af80c74d1bafef915d26ba38
+https://composer.loftwah.com/platform/demo,1,206,scored,4.1,AI,1,8.820110247390301e-39,2.140375746685643e-23,ebf87fe511c28537e8f3b693da8c9ea9df1079a4f49f9673366ae3a58d925d02
+https://composer.loftwah.com/plugin-trust,1,384,scored,4.1,AI,1,0,2.362969189604879e-29,01a1fb81dc32145cdb57a5f214f786bfbed7c85fa421f56577b76d5d9b7473b0
+https://composer.loftwah.com/privacy,1,479,scored,4.1,AI,1,0,1.6715458950952783e-28,6be5be4247e67112fe808a947ee0a77c49029775f52fce39608437be3ce5e0c1
+https://composer.loftwah.com/projects,1,643,scored,4.1,AI,0.8651827573776245,2.2436217380489287e-12,0.1348172426223755,a2604bc723c975cc372b0e292bc5d801a9d1dd303457d6a1935e074dd2a70dec
+https://composer.loftwah.com/prompts,1,1485,scored,4.1,AI,1,0,9.589861550029094e-26,9e89a7e66f7af73a9cf6e7f71a1156d305cde4ced9322c9e7e714a8d1d1b2f7b
+https://composer.loftwah.com/ready,1,382,scored,4.1,AI,1,4.811425481833789e-22,1.0571955637306285e-11,e0fc0e76938eb418f9238655b49f0e3a993ebbe9d3b7ec2b3c1e14bb732fafb7
+https://composer.loftwah.com/ready/guide,1,639,scored,4.1,AI,1,5.789437806684006e-32,3.3630500846578175e-16,e41c2c5d86e5623b92b75da4090a60147ddfe3fcdcc9aa9c55c82a8395f65f66
+https://composer.loftwah.com/release,1,1603,scored,4.1,AI,1,0,1.022242521362114e-37,3d67e68b72278cf0be03b74405a8a4c7bcc9cd975667e860cac9689f90048f20
+https://composer.loftwah.com/release,2,984,scored,4.1,AI,1,0,3.961467956049329e-39,5d0412a1d1545c72dc506fc8d7d9679c0642036cd441e63dbe2c4bbff547c8c4
+https://composer.loftwah.com/resources,1,283,scored,4.1,AI,1,2.0924100371190528e-30,1.5017088150029873e-16,381db86a1869c9f026b7adf7a09c5d5b0875bb06ef6bef24cde891069e7470ef
+https://composer.loftwah.com/resources/change,1,273,scored,4.1,AI,1,6.43194479868103e-32,1.9894262832161752e-17,7f848c8b2f4369e83af10e5d46592a2feb6801bcbe35d31f0b587ed0dbea4d34
+https://composer.loftwah.com/resources/hook,1,265,scored,4.1,AI,1,1.6550425230826762e-35,5.600616071843278e-19,d73dc83715699d5c1db2be4c649f0d3ed9ea77255971b2a29dc0dce5558c792f
+https://composer.loftwah.com/resources/incident,1,273,scored,4.1,AI,1,1.59647661122041e-31,4.532877295768932e-17,7667152825b7bc610b82e85fc253791cf98bcbd62618430bde6050df92e01afd
+https://composer.loftwah.com/resources/operating-kit,1,293,scored,4.1,AI,1,2.6696507101441042e-33,7.593015097424362e-18,bbb902c8e627883adaff3d7630f97ed645f16564f46d3ae2c36216f8865e48d8
+https://composer.loftwah.com/resources/pipeline,1,278,scored,4.1,AI,1,2.3459248923864234e-33,2.869103747908758e-17,04bc25ca2f4e4fa85c1669b10c2e6cf4611ddfb5d94792f88c1df0caf4f57d94
+https://composer.loftwah.com/roles,1,332,scored,4.1,AI,1,3.9837208559225e-38,6.387323445862941e-23,8f7ce984d4cb6dceaf8e3266ed635758f54bea6850ab266366e0a2627589eb73
+https://composer.loftwah.com/roles/architect,1,593,scored,4.1,AI,1,4.402610371251112e-27,9.215147711504126e-18,d8715fb55e377343353006d1ac5de460cc332d4b35fa9532efe7ad86b616fe1c
+https://composer.loftwah.com/roles/devops,1,586,scored,4.1,AI,1,1.2901453215235242e-27,6.913151629654272e-18,685c1683fe88b56c2d909f339abed4caef467d07429a03a8d166f08ef9ad5b0a
+https://composer.loftwah.com/roles/programmer,1,651,scored,4.1,AI,1,5.0650426423078515e-28,4.272525589408378e-18,a372920a97c6156557d0240ec6c08e704a51c0ed4da85da926c501ab9f7b309d
+https://composer.loftwah.com/roles/qa,1,602,scored,4.1,AI,1,7.71523714676517e-26,4.671806911858643e-17,5b2b82d3809924cc68942120b1387dad8af43039a530d7702d614b1e2bc0048d
+https://composer.loftwah.com/roles/security,1,606,scored,4.1,AI,1,7.5755226582132375e-28,2.2090621332343684e-18,cdadbe888ce8147751832b2431e1273a8693f8d6f6828cbe55d7d050b7e2a454
+https://composer.loftwah.com/roles/service-owner,1,669,scored,4.1,AI,1,1.0224611852216173e-27,4.81645391762426e-18,063a79fc8c56e1f27c85cd0affc3ffdcd3f3b9ccdc828fb0a75a659c0c9c83c7
+https://composer.loftwah.com/setup,1,324,scored,4.1,AI,1,1.7894499721211727e-30,2.9117441964487956e-13,a2c12dfa4e897894ca513bc29a03a514cc84754cc6ad5bbdd27225023b23a980
+https://composer.loftwah.com/share/authorship-research,1,1678,scored,4.1,AI,1,1.0841200334506779e-17,1.4423421224735167e-12,aa5088183f1ad0ed8799b8c7b798bbd639e41bf72d3ce7f4f4e43e8ef4adb3bc
+https://composer.loftwah.com/share/authorship-research,2,78,scored,4.1,AI,1,2.869996729001554e-28,1.6097816693338247e-15,27b4a3b25768c3ada23cc890226dfbd9cb9afcd149574e8ec1ae513c46e4d9e4
+https://composer.loftwah.com/share/maestro-tour,1,98,scored,4.1,AI,1,3.136133116906253e-32,3.3676555145648194e-20,f1edd1f2cbfce27da763046f838ae10876ee354f86a00b17511c70807bddbffb
+https://composer.loftwah.com/share/sites/ruth-vale,1,154,scored,4.1,AI,1,0,3.739261275265117e-22,7206a73615ba77d14a3707e2924faa4696970768860d4a55aeb36e186d21c1f7
+https://composer.loftwah.com/share/sites/ruth-vale/the-thursday-edit,1,550,scored,4.1,AI,1,8.267660939516421e-44,2.1573573155786205e-21,2dac61f420294f44bc0c0b9f4a726bd47b01dd5b6530407a7acd6b7125365eb7
+https://composer.loftwah.com/share/who-keeps-the-map,1,354,scored,4.1,AI,0.999995231628418,3.982805229683169e-22,4.758502655022312e-06,5e8d242c8cec37107ecb78d11bc1a0854dc355112691a8a488723ef2bcbd6a24
+https://composer.loftwah.com/share/who-keeps-the-map/replay,1,384,scored,4.1,AI,1,1.3355867388815024e-20,2.7171521326321835e-13,cf3e14ce170d3e78d16de98f176826eb058493b0c9f5758c877790f97f1a20f1
+https://composer.loftwah.com/share/workflow-replay,1,394,scored,4.1,AI,1,0,7.165283752766473e-25,bbe30dbe5faf472df85fbb821bfa02d3f960f27614d2a3e404cdfb0aebe41572
+https://composer.loftwah.com/state,1,120,scored,4.1,AI,1,6.344939316616339e-41,6.995448870850874e-22,78ee7c8791d275ecdc7d6268736206dcd081806674d68cc7b5c800ee6f4590a0
+https://composer.loftwah.com/story,1,561,scored,4.1,AI,1,2.0063437413606662e-21,1.3002294553532412e-13,a5dc826270c7ede7ef8350b499651b66f62853348ae5c6dea77fd565880991e1
+https://composer.loftwah.com/studio,1,370,scored,4.1,AI,1,1.6098994467659887e-25,1.5460060242536516e-17,6a0102ab2217e43e5c3a2a36ae1253b7ff4bed81a47d473eda5bb326ee99f33c
+https://composer.loftwah.com/tinnitus-lab/,1,605,scored,4.1,AI,1,1.6280068256628552e-30,4.74788172017841e-17,2134ca95369f8bab95bf507550e8fe0fe41655b39695659be6329e2dea07933b
+https://composer.loftwah.com/tinnitus-lab/hearing-replay/,1,282,scored,4.1,AI,1,1.960416551590419e-41,1.5740250562739932e-19,3dfcc818dde9b6ffd4a2f82e10b074b2c4c4333fa56027f1bdfbb1796ffac79e
+https://composer.loftwah.com/tinnitus-lab/night/,1,276,scored,4.1,AI,1,2.4993085629664707e-25,1.4013299844485344e-17,84546470a5df5851a871e6e1d1e867bf1c1a194772cd471476f3baaab4d10004
+https://composer.loftwah.com/tinnitus-lab/practice/,1,110,scored,4.1,AI,1,8.359029251508439e-21,3.805546544555227e-09,04a81bee313158d1256b7e27885b580f096f79403fe7c6fb0360164b8016dd77
+https://composer.loftwah.com/tinnitus-lab/studio/,1,82,scored,4.1,Mixed,0.4147024154663086,4.95562134252992e-31,0.5852975845336914,5bc9c8e739d4126a4dab676fdfc565b9d4b4cde5f547a8842b72ca15747efe15
+https://composer.loftwah.com/top-nine,1,193,scored,4.1,AI,0.9989435076713562,1.440516746143393e-15,0.0010564844124019146,1a5aa61b468a4155e40460b06640f5b2f6c67caf66204387769d83acc0f3aeac
+https://composer.loftwah.com/widgets,1,396,scored,4.1,AI,1,0,2.7829727663203486e-31,dba825714eb57dc2063a4e53121c34259600b7923a34be8d8acdd1a77eabd997
+https://fighter.loftwah.com/,1,56,scored,4.1,AI,0.9986884593963623,6.1096613044562024e-43,0.0013115191832184792,c42017e5c8b7d49bcde4e0af159a462bdaf90c3772c8c1aa94f43ed71ad0afe1
+https://fm.loftwah.com/,1,155,scored,4.1,AI,1,6.06572378746606e-23,2.7036278771319644e-10,b09d6cc5dfdced9a41c97b1fdac11bf9da250c21a17ec003a1f7113cfed81f9d
+https://fm.loftwah.com/releases,1,1816,scored,4.1,Mixed,0.2733554244041443,1.5235487757054518e-22,0.7266445755958557,ad85cacd0ce475d9659384565da0f90af7f3259bb1d0b33cd6f1446973aea1d1
+https://fm.loftwah.com/releases,2,740,scored,4.1,Human,5.191914606572645e-12,2.2540367289604585e-17,1,ed81b8484e7ab32f97aed5d18c20472e6c0c5b4390728c9b4820168d2141403b
+https://foilbury.loftwah.com/,1,173,scored,4.1,AI,1,5.960821548391521e-28,1.905837683849332e-12,8b622ab3096fe35ff14c9627b6fb5b26bce7b55d009b057d89b0043df472edc3
+https://liferaft.loftwah.com/,1,217,scored,4.1,AI,1,2.872456848598834e-18,3.6313450024749727e-09,6dc52916c5adf9dd298e02ffe2bef3b8dc575be7347d6b925186228a61521f44
+https://liferaft.loftwah.com/media/,1,176,scored,4.1,AI,1,1.97921745909187e-23,7.155367878070029e-13,1c53a6a4cb77ee21ef1479dd79a38a8206c289ac02c1af92ab366ac70408ede0
+https://maestro.loftwah.com/,1,325,scored,4.1,AI,1,1.3130370400963218e-21,6.202372837549319e-09,156a0f19a6d552f7899bd1472f801d21252f17bc6f7b7c2580710936f6b3e7cc
+https://max.loftwah.com/,1,765,scored,4.1,AI,0.9877877831459045,8.920703666861693e-14,0.012212206609547138,829e69ea9c65656394bb85fcb4eeb03768c033607d6e827aec62db9d32352890
+https://media.loftwah.com/,1,222,scored,4.1,Mixed,0.5898417830467224,9.983430166002512e-15,0.4101582169532776,1d1abab5c01c0f5902bb87621c1e9f9ec4f26f7a9dd11ff26e6f84e476011eda
+https://media.loftwah.com/gallery,1,889,scored,4.1,Mixed,0.7917463779449463,2.9880029538549265e-16,0.20825360715389252,d2ad5bd192cff0516adfb9b3c1c66b697654f562bb72f3a924d7f83b7b3b8849
+https://protocol11.loftwah.com/,1,141,scored,4.1,AI,1,1.1937047566569211e-31,1.913234428839732e-18,1109908b46acdd8a59a61c66394dd4c19ef2672166f6f1f08402e2a84a92d26a
+https://protocol11.loftwah.com/press,1,473,scored,4.1,AI,1,1.6179325795271556e-28,4.571085721174822e-15,31f7c7bc68bf6c39f7810176a2c0c95ddf1fdd06952d058f41f06f1f09ade691
+https://ready.loftwah.com/,1,104,scored,4.1,AI,1,2.5926417258890446e-20,5.539117409647694e-14,7c63441661b1cd61b825c800285ede2f116d4f14162ecc2daaac5691d74413a1
+https://share.loftwah.com/,1,97,scored,4.1,AI,1,6.165713243029195e-43,4.9780401347688905e-20,d879ed7cfc2c224a9154b23aa769fd98ef492bd5ed47aef4e0486460e26540f1
+https://shoalshot.loftwah.com/,1,184,scored,4.1,AI,1,3.0401170183526906e-40,9.199407153596129e-24,85b8b3c6d339635f2fcd2f03d2df2bbc419f958b0d668430ce316dfb2bc07a6c
+https://shoalshot.loftwah.com/how-to-play/,1,790,scored,4.1,AI,1,1.1521510735979183e-26,2.8902914829909365e-17,f9b1e227e12d61172e4e5e5a568f86756fe433a2da6ebdaf149e8c1910ab54db
+https://woodhouse.loftwah.com/,1,791,scored,4.1,AI,1,1.9724303944555648e-19,6.884528502837384e-10,d900c2ba493e7f8a67ced7c76cab91d5a5d267b565e6c4f54d894cffd0174e11
+https://woodhouse.loftwah.com/projects,1,777,scored,4.1,AI,0.892826497554779,2.088266981347753e-15,0.10717353224754333,fb8e0c266266a9475bed4ba397de9e058482628d9260129cb87b109a4f67e70c
+https://bubbles.loftwah.com/,,0,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/,,,redirect outside the source page,,,,,,
+https://composer.loftwah.com/activity,,,"excluded; dynamic publication, activity, or account surface",,,,,,
+https://composer.loftwah.com/activity/portfolio/room,,15,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/demo/examples/animate-01,,48,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/discover,,,redirect outside the source page,,,,,,
+https://composer.loftwah.com/explore,,35,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/for/creator,,48,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/manage,,,"excluded; dynamic publication, activity, or account surface",,,,,,
+https://composer.loftwah.com/pitch/briefing/film,,37,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/review,,38,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/share,,,"excluded; dynamic publication, activity, or account surface",,,,,,
+https://composer.loftwah.com/share/experiences/computer-club,,16,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/share/experiences/pick-a-door,,30,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/share/experiences/tech-bingo,,49,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/share/project-map,,53,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/share/sites,,,"excluded; dynamic publication, activity, or account surface",,,,,,
+https://composer.loftwah.com/share/spin,,44,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/studio/published,,,"excluded; dynamic publication, activity, or account surface",,,,,,
+https://composer.loftwah.com/tinnitus-lab/answers/,,31,fewer than 55 extractable prose words,,,,,,
+https://composer.loftwah.com/tinnitus-lab/watch/,,43,fewer than 55 extractable prose words,,,,,,
+https://fm.loftwah.com/about,,,HTTPError: HTTP Error 404: Not Found,,,,,,
+https://fm.loftwah.com/listen,,,HTTPError: HTTP Error 404: Not Found,,,,,,
+https://ldraw.loftwah.com/,,0,fewer than 55 extractable prose words,,,,,,
+https://loftwah.com/,,,redirect outside the source page,,,,,,
+https://loftwahfm.com/,,,"URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",,,,,,
+https://maestro.loftwah.com/discover,,50,fewer than 55 extractable prose words,,,,,,
+https://paperwork.loftwah.com/,,46,fewer than 55 extractable prose words,,,,,,
+https://protocol11.com/,,,URLError: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>,,,,,,
+https://protocol11.loftwah.com/og/protocol-11.jpg?v=game-night-2026-10-11,,,non-HTML,,,,,,
+https://protocol11.loftwah.com/press/campaign-2026-10-19/climax-story-1080x1920.jpg,,,non-HTML,,,,,,
+https://protocol11.loftwah.com/press/campaign-2026-10-19/decision-poster-1080x1920.jpg,,,non-HTML,,,,,,
+https://protocol11.loftwah.com/press/campaign-2026-10-19/threat-poster-1080x1920.jpg,,,non-HTML,,,,,,
+https://shoalshot.com/,,,"URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",,,,,,
+https://spin.loftwah.com/,,14,fewer than 55 extractable prose words,,,,,,
+https://woodhouse.loftwah.com/about,,,HTTPError: HTTP Error 404: Not Found,,,,,,

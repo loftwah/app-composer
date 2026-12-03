@@ -18,32 +18,32 @@ const resources = [
 const questions = [
   {
     area: "Engineering", question: "Can I build this?",
-    answer: "Start with one useful feature. Use Init to give your AI agent a brief and a working reference.",
+    answer: "In Init, name one thing a visitor should be able to do. Give your agent that brief and an example it can open.",
     href: "/init", link: "Write an app brief",
   },
   {
     area: "Product", question: "Does anyone actually want this?",
-    answer: "Show someone a working version and ask what they’d use. After launch, check what people actually open.",
+    answer: "Give someone the link and watch where they go first. If the app stays up, check whether anyone comes back.",
     href: "/activity", link: "See recorded usage",
   },
   {
     area: "Strategy", question: "Should I build, buy, integrate or reuse it?",
-    answer: "Try a working tool first. Reuse what fits, pay for a specialist service if it earns its place, and build the missing piece.",
+    answer: "Try the closest tool before you write anything. For a guestbook, start by checking who can submit a photo and who gets to approve it.",
     href: "/discover", link: "Find a tool by task",
   },
   {
     area: "Distribution", question: "How do I get it into people’s hands?",
-    answer: "Publish to your own Cloudflare account and send a working link. See how a profile and guestbook went live and changed later.",
+    answer: "Creator Hub shows a fictional profile and its guestbook on a live Cloudflare site. You can open the revised profile too.",
     href: "/creator-hub", link: "Follow the Creator Hub build",
   },
   {
     area: "Economics", question: "What does it cost to build and operate?",
-    answer: "Reuse an agent you have and start on Workers Free if it fits. Budget for hosting, maintenance and optional AI features powered by Workers AI.",
+    answer: "The free-first guide shows what you can try with an agent you already have and Cloudflare’s free tier. Check Workers AI costs if the app will call a model.",
     href: "/ready/start-for-free", link: "Read the free-first cheat sheet",
   },
   {
     area: "Leverage", question: "How does this help my next project?",
-    answer: "Carry your source, assets and workflows forward. See how Prints Desktop turns artwork into a reusable shortlist and release assets.",
+    answer: "Prints Desktop lets you compare an album cover with a release poster, then keep the shortlist for another edit.",
     href: "/articles/picking-release-art", link: "See the Prints workflow",
   },
 ];
@@ -67,7 +67,7 @@ const siteSchema = {
         <div class="campaign-copy">
           <h1 id="home-heading">Make an app<br />
             you own<span>.</span></h1>
-          <p>Start with a working example, then build and run your app with your AI agent in accounts you control.</p>
+          <p>Try the sample guestbook or start with a tiny Hello app. When you’re ready to publish, use your own GitHub and Cloudflare accounts.</p>
           <nav class="home-opening-actions" aria-label="Start exploring">
             <a class="home-button" href="/jobs/first-app#try">Build your first app <ArrowRight size={17} aria-hidden="true" /></a>
             <a class="home-text-link" href="/discover">Find a starting point <ArrowRight size={17} aria-hidden="true" /></a>
@@ -150,7 +150,7 @@ const siteSchema = {
         <div class="home-case" id="origin">
           <div>
             <h3>Why this workshop exists</h3>
-            <p>It began with systems work, music storefronts and a simple habit: reuse what works, pay for the specialist parts and build what's missing.</p>
+            <p>Dean used WordPress and WooCommerce to build stores for Shake Down Records and Grind Mode Cypher. That work taught him to look for a decent plugin before writing one.</p>
           </div>
           <a class="home-text-link" href="/story">Read the founder story <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>

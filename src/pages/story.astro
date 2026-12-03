@@ -2,53 +2,50 @@
 import Base from '../layouts/Base.astro';
 
 const title = 'Why I built App Composer';
-const description = 'From Navy systems and music storefronts to DevOps, reusable software and AI agents: the real story behind Maestro.';
+const description = 'Dean Lofts on the Navy, building music stores with WordPress and making Maestro.';
 ---
 
 <Base title={title} description={description} canonical="https://composer.loftwah.com/story" ogType="article">
   <article class="founder-story" aria-labelledby="story-title">
     <header class="story-opening">
       <p class="story-kicker">The origin of Maestro</p>
-      <h1 id="story-title">I kept finding ways to make things without building every piece myself.</h1>
-      <p class="story-lede">I didn't start with a grand plan to build a software platform. I had things I wanted to make, and a habit of finding the right tools before writing my own.</p>
-      <p>That habit followed me through the Navy, IT, music, online stores, DevOps and eventually AI agents. Maestro, which started as App Composer, is my attempt to make it useful to someone else.</p>
+      <h1 id="story-title">I built music stores before I built Maestro.</h1>
+      <p class="story-lede">Shake Down Records and Grind Mode Cypher needed places to put records and merch. I’d spent years looking after computers and networks. Figuring out how to run a shop was new to me.</p>
+      <p>I got there with WordPress and WooCommerce. The habit of looking for a good tool before writing one stuck. It’s a big part of why I built App Composer, now Maestro.</p>
     </header>
 
     <section class="story-section" aria-labelledby="story-background">
       <p class="story-chapter">01 / The long way round</p>
-      <h2 id="story-background">Music got me building for people.</h2>
+      <h2 id="story-background">From the Navy to DevOps</h2>
       <p>I served in the <strong>Royal Australian Navy from 2004 to 2010</strong>, then spent the better part of the next decade working with desktops, networks and systems. I moved into DevOps in 2019.</p>
-      <p>Around the same time, the music I was involved in started reaching more people. That meant websites, releases, merchandise and stores needed looking after. I learnt WordPress and WooCommerce, built stores for <strong>Shake Down Records</strong> and <strong>Grind Mode Cypher</strong>, and helped with the social side too.</p>
-      <p>Somehow, between music and keeping the technology running, I ended up making software.</p>
+      <p>Around the move to DevOps, the music I was involved in started reaching more people. The work outside the music grew too. I had websites, releases and social accounts to look after.</p>
     </section>
 
     <section class="story-section" aria-labelledby="story-method">
       <p class="story-chapter">02 / The method</p>
-      <h2 id="story-method">My first trick was remembering what was good.</h2>
-      <p>When I was working with WordPress, my approach was a pretty practical three-tier system:</p>
+      <h2 id="story-method">When a plugin did the job</h2>
+      <p>In WordPress I’d look for a plugin first. What I did next depended on whether I’d need it again.</p>
       <ol class="story-tiers">
         <li><span class="story-tier-index">01</span><div><h3>Reuse what works</h3><p>Find a good plugin or component. If it was something I'd need again, a lifetime licence often made sense.</p></div></li>
         <li><span class="story-tier-index">02</span><div><h3>Pay for the specialist part</h3><p>For an occasional need or a feature I couldn't reasonably build, use the right paid tool rather than pretending I could do everything.</p></div></li>
         <li><span class="story-tier-index">03</span><div><h3>Build what's missing</h3><p>Write the custom part when the available pieces couldn't do the job. Eventually that meant learning to code properly.</p></div></li>
       </ol>
       <p>I did much the same thing with GitHub repositories. Sometimes knowing which project already solved a problem made me look considerably cleverer than I was.</p>
-      <p>But finding the right thing, understanding whether it fits and knowing what still needs building <em>is</em> useful work.</p>
+      <p>A plugin still had to work with the rest of the shop.</p>
     </section>
 
     <section class="story-section" aria-labelledby="story-devops">
       <p class="story-chapter">03 / Bigger systems, same principle</p>
-      <h2 id="story-devops">The pieces got bigger.</h2>
-      <p>As my work moved deeper into DevOps, I worked with Ruby on Rails, AWS and infrastructure migrations, including moving applications away from Heroku. The problems changed, but the instinct didn't: reuse the good parts, connect the systems carefully and automate the work you shouldn't have to repeat.</p>
-      <p>AI agents changed how much I could attempt. I could describe an outcome, show examples, ask agents to investigate and implement it, then review the result. The important parts didn't disappear: judgement, taste, permissions, testing and knowing whether something actually works.</p>
+      <h2 id="story-devops">Moving apps off Heroku</h2>
+      <p>In DevOps I worked on Rails apps, AWS and migrations off Heroku. I’d look for the part we could keep and the part we had to move, then automate the work the next migration would make us do again.</p>
+      <p>With coding agents I could show an example, describe what I wanted and ask for a first version. That left me more time to open the thing, see where it fell short and decide what to change.</p>
     </section>
 
     <section class="story-section story-outcome" aria-labelledby="story-composer">
       <p class="story-chapter">04 / Why Maestro exists</p>
-      <h2 id="story-composer">What if everyone had that workshop?</h2>
-      <p>I wanted the things I'd spent years figuring out to be available to anyone with an idea: discover useful building blocks, explain what you want, bring your own agent, make the missing pieces and end up with something you can actually keep.</p>
-      <p>Not just an installer for software that already exists. A place to start with something that <em>doesn't</em> exist yet — an app, a game, a creative project or a workflow — and work towards building, running and improving it.</p>
-      <p>That's the direction of Maestro. The current product has working tools and examples alongside features still being built; it isn't a promise that every idea can already be made and deployed in one click.</p>
-      <p class="story-line"><strong>Find what works. Make what doesn't exist. Keep what you build.</strong></p>
+      <h2 id="story-composer">Why I made Maestro</h2>
+      <p>I wanted somewhere you could open a working example and get enough of the project to try your own version. You bring the agent. The app goes in your own repository and hosting account.</p>
+      <p>The guestbook is a good one to open. You can see how a photo goes from a submission to a featured card. The first-app guide starts smaller. Change the words on a Hello page and check that your own link serves the change.</p>
       <div class="story-actions" aria-label="Continue exploring Maestro">
         <a class="button" href="/discover">Explore the working tools</a>
         <a class="button secondary" href="/building">See a real build</a>
@@ -74,7 +71,6 @@ const description = 'From Navy systems and music storefronts to DevOps, reusable
   .story-tiers h3 { font-size: 1.35rem; margin: 0 0 .8rem; }
   .story-tiers p { margin: 0; font-size: .95rem; color: var(--color-muted); line-height: 1.55; }
   .story-outcome { border-bottom: 1px solid var(--color-border); }
-  .story-line { margin: 2.2rem 0; font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: 1.3 !important; max-width: 28ch !important; }
   .story-actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
   .story-actions a { min-height: 48px; }
   .story-text-link { color: var(--color-accent); display: inline-flex; align-items: center; padding: .65rem .3rem; }
