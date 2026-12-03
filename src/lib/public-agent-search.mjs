@@ -10,7 +10,7 @@ export const publicAgentContentSignal = 'search=yes, ai-input=yes, ai-train=no';
 
 const sites = new Map([
   [composerOrigin, [
-    ['What Maestro does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
+    ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
     ['Build or deploy your first app', '/jobs/first-app',
       'first app build create publish deploy own owned cloudflare project hello world release',

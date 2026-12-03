@@ -68,6 +68,7 @@ test('plain-language app tasks lead with a relevant public source', async () => 
   const maestro = 'https://maestro.loftwah.com';
   for (const origin of [composer, maestro]) {
     for (const [query, source] of [
+      ['App Composer', '/docs/how-it-works'],
       ['deploy owned Cloudflare app', '/jobs/first-app'],
       ['publish my own app', '/jobs/first-app'],
       ['connect codex to an existing Cloudflare project', '/setup'],
@@ -78,7 +79,8 @@ test('plain-language app tasks lead with a relevant public source', async () => 
       const response = await publicAgentSearch(route(origin, query));
       assert.equal(response.status, 200, query);
       const body = await response.text();
-      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + composer + source, query);
+      const canonicalOrigin = source === '/docs/how-it-works' ? maestro : composer;
+      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + canonicalOrigin + source, query);
     }
   }
 });
