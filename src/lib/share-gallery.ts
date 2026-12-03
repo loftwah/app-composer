@@ -16,11 +16,13 @@ export const artworkCategories: Record<string, string> = {
   screenshots: "Screenshots",
 };
 
+export const defaultArtworkSort = "newest";
+
 export const artworkSorts = {
+  [defaultArtworkSort]: "Latest",
   featured: "Featured",
   clef: "Clef’s best",
   "clef-variety": "Clef’s best · variety",
-  newest: "Newest",
   oldest: "Oldest",
   title: "Title A–Z",
   random: "Random",
@@ -74,7 +76,7 @@ export function artworkFilters(params: URLSearchParams) {
   const rawSort = params.get("sort") ?? "";
   const sort = Object.hasOwn(artworkSorts, rawSort)
     ? (rawSort as keyof typeof artworkSorts)
-    : "featured";
+    : defaultArtworkSort;
   const seed = params.get("seed") ?? "";
   const rawCategory = params.get("category") ?? "";
   const rawOrientation = params.get("orientation") ?? "";
@@ -114,7 +116,7 @@ export function galleryHref(
     category: state.category,
     orientation: state.orientation !== "any" ? state.orientation : "",
     tag: state.tag,
-    sort: state.sort !== "featured" || state.after ? state.sort : "",
+    sort: state.sort !== defaultArtworkSort || state.after ? state.sort : "",
     seed: state.sort === "random" ? state.seed : "",
     after: state.after,
   }))
