@@ -1,3 +1,4 @@
+import { LinkButton } from "@cloudflare/kumo";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -31,6 +32,7 @@ import {
   priorityDecisionId,
   priorityReceiptTiming,
   projectUnderstandingAvailable,
+  withCommandCentreReturn,
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
@@ -1975,6 +1977,15 @@ export function CommandCentreBoard({
   const view = !hasUnderstanding && requestedView === "understanding" ? "pulse" : requestedView;
   const views = hasUnderstanding ? projectViews : operationalViews;
   const context = projectMapInventory.find(({ repository }) => repository === repo.repository);
+  const from = commandCentreUrl(repo.repository, view);
+  const fromProject = view === "map"
+    ? `${from}&station=${mapStation}${mapIssue ? `&issue=${mapIssue}` : ""}`
+    : from;
+  const nativeIssues = repo.repository === composerProjectRepository ||
+    repo.repository === mediaStudioProjectRepository || repo.repository === "loftwah/liferaft";
+  const issueReview = mapIssue && view === "map"
+    ? composerIssueReviewUrl(repo.repository, mapIssue)
+    : `${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`;
   const selected = report.repositories.find(
     (entry) => entry.repository === report.selected,
   );
@@ -1982,7 +1993,6 @@ export function CommandCentreBoard({
     <>
       <header className="cc-board-head">
         <h2>{context?.name ?? selected?.label ?? repo.repository}</h2>
-        {context && <p>{context.summary}</p>}
         <p className="cc-repo">
           <code>{repo.repository}</code>
           <span aria-hidden="true"> · </span>
@@ -2000,20 +2010,37 @@ export function CommandCentreBoard({
         )}
       </header>
 
+      <nav className="cc-work-links" aria-label="Project work">
+        {repo.repository === composerProjectRepository && view !== "understanding" && (
+          <LinkButton variant="primary" href={withCommandCentreReturn(composerFocusDecisionUrl, fromProject)}>
+            Review focus decision
+          </LinkButton>
+        )}
+        <a href={nativeIssues ? withCommandCentreReturn(issueReview, fromProject) : `${repo.url}/issues`}>
+          {nativeIssues && view === "map" && mapIssue ? `Review issue #${mapIssue}` : "Review project issues"}
+        </a>
+        <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
+      </nav>
+      <dl className="cc-work-summary">
+        <div>
+          <dt>Agent work</dt>
+          <dd>Live execution status unavailable here</dd>
+        </div>
+        <div>
+          <dt>Ready to inspect</dt>
+          <dd>{repo.liveIdentity.state === "ok" && repo.liveIdentity.revision
+            ? <a href={repo.liveIdentity.url}>Production build <code>{repo.liveIdentity.revision.slice(0, 12)}</code></a>
+            : "Production build unconfirmed"}</dd>
+        </div>
+      </dl>
       {context && (
         <details className="cc-project-context-toggle">
           <summary>{view === "understanding" ? "Portfolio source" : "Project understanding"}</summary>
+          <p>{context.summary}</p>
           <ProjectContextDetails project={context} />
+          <a href="/ecosystem#projects">Connections and ownership</a>
         </details>
       )}
-      <nav className="cc-work-links" aria-label="Project work">
-        <a href={repo.repository === composerProjectRepository || repo.repository === mediaStudioProjectRepository || repo.repository === "loftwah/liferaft"
-          ? `${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`
-          : `${repo.url}/issues`}>Review project issues</a>
-        {repo.repository === composerProjectRepository && view !== "understanding" && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
-        <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
-        <a href="/ecosystem#projects">Connections and ownership</a>
-      </nav>
       <TabList view={view} onChange={onViewChange} views={views} />
       <div
         className="cc-panel"
@@ -2146,16 +2173,14 @@ function CommandCentre({ repository, view, station, issueNumber }: {
       className="composer-command"
       aria-labelledby="command-centre-title"
     >
-      <header className="cc-page-head">
+      <header className="cc-page-head cc-project-toolbar">
         <h1 id="command-centre-title">Command centre</h1>
-        <p className="cc-lede">Choose a project to review its work, check deliveries and see what needs a decision.</p>
+        <ProjectPicker
+          selected={projectMapInventory.find((project) => project.repository === (repository || composerProjectRepository))}
+          view={view}
+          onSelect={(href) => router.history.push(href)}
+        />
       </header>
-
-      <ProjectPicker
-        selected={projectMapInventory.find((project) => project.repository === (repository || composerProjectRepository))}
-        view={view}
-        onSelect={(href) => router.history.push(href)}
-      />
       {!report && !error && <p role="status">Reading the source…</p>}
 
       {error && (

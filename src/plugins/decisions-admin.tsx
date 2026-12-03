@@ -1,3 +1,4 @@
+import { Button } from "@cloudflare/kumo";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useBlocker, useLocation, useRouter } from "@tanstack/react-router";
 import type { PluginAdminExports } from "emdash";
@@ -6,6 +7,9 @@ import {
   adminDecisions,
   allDecisionChoices,
   noDecisionChoice,
+  deferDecisionChoice,
+  delegateDecisionChoice,
+  rejectDecisionChoice,
   decisionPreview,
   designCaptureUrl,
   decisionImageTypes,
@@ -38,7 +42,7 @@ import OwnerFeedback, { DecisionAgentOutcomes } from "../components/OwnerFeedbac
 import { DecisionResponseContent } from "./decision-response-content";
 import { DecisionAuthor } from "./decision-author";
 import { ComposerPriorityPanel } from "./composer-priority-panel";
-import { priorityDecisionId } from "../lib/composer-priority-decision";
+import { commandCentreReturn, priorityDecisionId } from "../lib/composer-priority-decision";
 import "./decisions-admin.css";
 
 class StaleDecisionResponse extends Error {}
@@ -59,13 +63,25 @@ const authoring = "new";
 const priorities = "priorities";
 const isResearchView = (value: string | null): value is ResearchView =>
   researchViews.some((view) => view === value);
-function questionLocation(id: string) {
+const decisionContextKeys = [
+  "reviewQuery", "reviewProject", "reviewCategory", "reviewAt",
+  "repo", "issue", "issueStatus", "issuePage", "issueQuery",
+] as const;
+
+function questionLocation(id: string, current?: URLSearchParams) {
   const query = new URLSearchParams(
     id === overview || id === authoring || id === priorities || isResearchView(id)
       ? { view: id }
       : { id },
   );
-  return `${adminDecisions}?${query}`;
+  for (const key of decisionContextKeys) {
+    const value = current?.get(key);
+    if (value) query.set(key, value);
+  }
+  const fromProject = commandCentreReturn(current?.get("fromProject") ?? null);
+  if (fromProject) query.set("fromProject", fromProject);
+  const anchor = id === priorities && query.has("repo") ? "#priorities-project-issues" : "";
+  return `${adminDecisions}?${query}${anchor}`;
 }
 const endpoint = "/_emdash/api/plugins/composer-decisions/";
 const percent = new Intl.NumberFormat("en-AU", {
@@ -210,6 +226,11 @@ const meaningLabels = {
 
 type QuestionFilters = { query: string; project: string; category: string };
 const emptyQuestionFilters: QuestionFilters = { query: "", project: "", category: "" };
+const responseEffects: Record<string, string> = {
+  [rejectDecisionChoice]: "Record why this question needs to change.",
+  [deferDecisionChoice]: "Set this question aside for later review.",
+  [delegateDecisionChoice]: "Record agent follow-up. Execution needs a separate handoff.",
+};
 
 function matchesQuestion(entry: DecisionSummary, filters: QuestionFilters) {
   if (filters.project && entry.project !== filters.project) return false;
@@ -269,7 +290,7 @@ function QuestionIndex({
       <ul>
         {entries.map((entry) => (
           <li key={entry.id}>
-            <button type="button" onClick={() => onGo(entry.id)}>
+            <button type="button" data-decision-row={entry.id} onClick={() => onGo(entry.id)}>
               <span className="decision-index-question">
                 <small>{entry.project}{entry.category && ` · ${entry.category}`}</small>
                 <span>{entry.question}</span>
@@ -499,7 +520,7 @@ function DecisionForm({
   const single = maxSelections === 1;
   const special = specialDecisionChoices(decision);
   const isDirectChoice = (id: string) => id === allDecisionChoices || id === noDecisionChoice;
-  const visibleOptions: Array<Pick<Decision["options"][number], "id" | "title" | "pitch" | "preview">> = [
+  const visibleOptions: Array<Pick<Decision["options"][number], "id" | "title" | "pitch" | "preview" | "pro" | "con">> = [
     ...options,
     ...special.filter((option) => isDirectChoice(option.id)).map((option) => ({
       ...option,
@@ -718,7 +739,18 @@ function DecisionForm({
           </span>
         )}
       </div>
-      <p className="decision-context">{decision.context}</p>
+      {recommendation && preferred ? (
+        <>
+          <div className="decision-recommendation">
+            <strong>Recommended · {preferred.title}</strong>
+            <p>{recommendation.basis}</p>
+          </div>
+          <details className="decision-evidence">
+            <summary>Original brief</summary>
+            <p className="decision-context">{decision.context}</p>
+          </details>
+        </>
+      ) : <p className="decision-context">{decision.context}</p>}
       {detail.openingEvidence && (
         <section className="decision-opening-evidence" aria-labelledby="decision-opening-title">
           <h3 id="decision-opening-title">Earlier phone layouts</h3>
@@ -827,17 +859,19 @@ function DecisionForm({
                         !special.some((choice) => selected.includes(choice.id))
                       }
                       aria-label={option.title}
-                      aria-describedby={recommended || option.pitch ? descriptionId : undefined}
+                      aria-describedby={recommended || option.pitch || option.pro || option.con ? descriptionId : undefined}
                       onChange={(event) =>
                         setChoice(option.id, event.currentTarget.checked)
                       }
                     />
                     <span>
                       <strong>{option.title}</strong>
-                      {(recommended || option.pitch) && (
+                      {(recommended || option.pitch || option.pro || option.con) && (
                         <span id={descriptionId}>
                           {recommended && <span className="decision-recommended">Recommended</span>}
                           {option.pitch && <small>{option.pitch}</small>}
+                          {option.pro && <small>Benefit · {option.pro}</small>}
+                          {option.con && <small>Trade-off · {option.con}</small>}
                         </span>
                       )}
                     </span>
@@ -863,11 +897,8 @@ function DecisionForm({
             })}
           </ol>
           {otherOptions.length > 0 && (
-            <details
-              className="decision-evidence decision-disclosure"
-              open={otherOptions.some((option) => response?.selected.includes(option.id))}
-            >
-              <summary>Other ways to answer</summary>
+            <fieldset className="decision-response-modes">
+              <legend>More ways to respond</legend>
               <div className="decision-special-choices">
                 {otherOptions.map((option) => (
                   <label key={option.id} className="decision-choice">
@@ -879,11 +910,11 @@ function DecisionForm({
                         setChoice(option.id, event.currentTarget.checked)
                       }
                     />
-                    <span>{option.title}</span>
+                    <span><strong>{option.title}</strong><small>{responseEffects[option.id]}</small></span>
                   </label>
                 ))}
               </div>
-            </details>
+            </fieldset>
           )}
           {(selected.length > 0 || isDirty) && (
             <div className="decision-choice-tools">
@@ -903,7 +934,6 @@ function DecisionForm({
             <details className="decision-evidence decision-disclosure">
               <summary>Why this recommendation?</summary>
               <div className="decision-evidence-inner">
-                <p>{recommendation.basis}</p>
                 {recommendationReview && (
                   <p>
                     Evidence reviewed{" "}
@@ -933,16 +963,6 @@ function DecisionForm({
                       {option.outcome && (
                         <dd>
                           <strong>Expected outcome</strong> {option.outcome}
-                        </dd>
-                      )}
-                      {option.pro && (
-                        <dd>
-                          <strong>Pro</strong> {option.pro}
-                        </dd>
-                      )}
-                      {option.con && (
-                        <dd>
-                          <strong>Con</strong> {option.con}
                         </dd>
                       )}
                     </div>
@@ -1150,7 +1170,7 @@ function DecisionForm({
                 {next ? "Use recommendation & next" : "Use recommendation"}
               </button>
             )}
-          <button
+          <Button
             ref={submitResponse}
             type="submit"
             className="decision-primary"
@@ -1158,7 +1178,7 @@ function DecisionForm({
             aria-label={position ? `${primaryLabel} from question ${position}` : primaryLabel}
           >
             {primaryLabel}
-          </button>
+          </Button>
         </div>
       </form>
       <details className="decision-evidence decision-disclosure">
@@ -1232,7 +1252,13 @@ function DecisionsPage({ search }: { search: string }) {
     research ?? (view === overview || adding || showingPriorities ? view : params.get("id"));
   const router = useRouter();
   const [decisions, setDecisions] = useState<DecisionSummary[]>([]);
-  const [questionFilters, setQuestionFilters] = useState(emptyQuestionFilters);
+  const questionFilters: QuestionFilters = {
+    query: (params.get("reviewQuery") ?? "").slice(0, 180),
+    project: params.get("reviewProject") ?? "",
+    category: params.get("reviewCategory") ?? "",
+  };
+  const fromProject = commandCentreReturn(params.get("fromProject"));
+  const lastReview = useRef<string | null>(null);
   const [sessionOrder, setSessionOrder] = useState({ ready: [] as string[], unassessed: [] as string[] });
   const reviewStarted = useRef(false);
   const advancing = useRef<{ from: string; queue: ReviewQueue; skip: boolean; target: string; fallback: string } | null>(null);
@@ -1244,9 +1270,26 @@ function DecisionsPage({ search }: { search: string }) {
   const content = useRef<HTMLElement>(null);
   const focusNext = useRef(false);
 
+  function setQuestionFilters(filters: QuestionFilters) {
+    const next = new URLSearchParams(window.location.search);
+    next.delete("reviewAt");
+    for (const [key, value] of [
+      ["reviewQuery", filters.query.slice(0, 180)],
+      ["reviewProject", filters.project],
+      ["reviewCategory", filters.category],
+    ]) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    router.history.replace(questionLocation(overview, next));
+  }
+
   function go(id: string, ignoreBlocker = true) {
+    const current = new URLSearchParams(window.location.search);
+    const selected = current.get("id");
+    if (selected) current.set("reviewAt", selected);
     focusNext.current = true;
-    router.history.push(questionLocation(id), undefined, { ignoreBlocker });
+    router.history.push(questionLocation(id, current), undefined, { ignoreBlocker });
   }
 
   useEffect(() => {
@@ -1283,13 +1326,13 @@ function DecisionsPage({ search }: { search: string }) {
         const next = nextReview(index.decisions, transition.from, transition.queue, transition.skip) ?? transition.fallback;
         advancing.current = null;
         if (next !== requested) {
-          router.history.replace(questionLocation(next), undefined, { ignoreBlocker: true });
+          router.history.replace(questionLocation(next, new URLSearchParams(window.location.search)), undefined, { ignoreBlocker: true });
           return;
         }
       }
       const id = requested ?? ready[0]?.id;
       if (!requested && id) {
-        router.history.replace(questionLocation(id), undefined, {
+        router.history.replace(questionLocation(id, new URLSearchParams(window.location.search)), undefined, {
           ignoreBlocker: true,
         });
         return;
@@ -1311,14 +1354,26 @@ function DecisionsPage({ search }: { search: string }) {
   }, [requested, research, showingPriorities, attempt, router.history]);
 
   useEffect(() => {
-    if (!loading && focusNext.current) {
+    if (loading || showingPriorities) return;
+    if (detail && detail.decision.id === requested) lastReview.current = detail.decision.id;
+    const selected = new URLSearchParams(window.location.search).get("reviewAt") ?? lastReview.current;
+    if (requested === overview && selected) {
+      const row = Array.from(content.current?.querySelectorAll<HTMLElement>("[data-decision-row]") ?? [])
+        .find((entry) => entry.dataset.decisionRow === selected && entry.getClientRects().length);
+      if (row) {
+        focusNext.current = false;
+        row.focus();
+        return;
+      }
+    }
+    if (focusNext.current) {
       focusNext.current = false;
       content.current
         ?.querySelector<HTMLElement>("[data-decision-heading]")
         ?.focus({ preventScroll: true });
       content.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
-  }, [loading]);
+  }, [loading, requested, detail?.decision.id, showingPriorities]);
 
   const interview = detail?.decision.interview;
   const primaryQuestions = decisions.filter((entry) => !entry.interview);
@@ -1390,8 +1445,7 @@ function DecisionsPage({ search }: { search: string }) {
           />
         )}
       </header>
-      {!reviewing && (
-        <nav className="decision-research-nav" aria-label="Decision sections">
+      <nav className="decision-research-nav" aria-label="Decision sections">
           <button
             type="button"
             aria-current={!showingPriorities && !research && !interview ? "page" : undefined}
@@ -1445,10 +1499,14 @@ function DecisionsPage({ search }: { search: string }) {
           >
             Saved feedback
           </button>
+          {fromProject && (
+            <Button type="button" variant="secondary" onClick={() => router.history.push(fromProject)}>
+              Return to project
+            </Button>
+          )}
         </nav>
-      )}
       {showingPriorities && (
-        <ComposerPriorityPanel openDecision={() => go(priorityDecisionId, false)} />
+        <ComposerPriorityPanel search={search} openDecision={() => go(priorityDecisionId, false)} />
       )}
       {research && (
         <DecisionResearch
@@ -1461,7 +1519,7 @@ function DecisionsPage({ search }: { search: string }) {
           onGo={go}
         />
       )}
-      <p className="decision-saved-status" role="status">
+      <p className="decision-saved-status" data-empty={!status || undefined} role="status">
         {status}
       </p>
       {!research && !showingPriorities && (
@@ -1502,7 +1560,23 @@ function DecisionsPage({ search }: { search: string }) {
             />
           )}
           {!loading && !loadError && !adding && detail && (
-            <>
+            <div className="decision-review-layout" data-with-queue={active.length > 1 || undefined}>
+              {active.length > 1 && (
+                <aside className="decision-review-queue" aria-label="Questions in this review">
+                  <h3>Review queue</h3>
+                  <ul>
+                    {active.map((entry) => (
+                      <li key={entry.id}>
+                        <button type="button" aria-current={entry.id === detail.decision.id ? "true" : undefined}
+                          onClick={() => go(entry.id, false)}>
+                          <small>{entry.project}</small>
+                          {entry.question}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
               <DecisionForm
                 key={detail.decision.id}
                 detail={detail}
@@ -1518,7 +1592,7 @@ function DecisionsPage({ search }: { search: string }) {
                   if (announce) setStatus("Response saved");
                 }}
               />
-            </>
+            </div>
           )}
           {!loading && !loadError && !adding && !detail && (
             <QuestionIndex

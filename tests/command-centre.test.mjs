@@ -27,7 +27,13 @@ import {
   readPortfolioPriorityPage,
 } from "../src/lib/command-centre.ts";
 import { parseIssueRelationships } from "../src/lib/command-centre-relationships.ts";
-import { composerIssueReviewUrl, priorityReceiptTiming } from "../src/lib/composer-priority-decision.ts";
+import {
+  commandCentreReturn,
+  commandCentreUrl,
+  composerIssueReviewUrl,
+  priorityReceiptTiming,
+  withCommandCentreReturn,
+} from "../src/lib/composer-priority-decision.ts";
 import { linkedPrioritySourceQuery } from "../src/lib/priority-source-query.ts";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import {
@@ -3121,4 +3127,16 @@ test("declared relationships resolve canonical URLs before bare local references
     evidence: "url",
     url: `https://github.com/${project}/issues/11`,
   });
+});
+
+test("a decision can return only to its native Command Centre context", () => {
+  const source = commandCentreUrl("loftwah/app-composer", "map") + "&station=handoff&issue=1789";
+  const target = withCommandCentreReturn("/_emdash/admin/plugins/composer-decisions/review?view=priorities#priorities-project-issues", source);
+  const link = new URL(target, "https://composer.loftwah.com");
+  assert.equal(link.hash, "#priorities-project-issues");
+  assert.equal(commandCentreReturn(link.searchParams.get("fromProject")), source);
+  assert.equal(commandCentreReturn(source + "&extra=ignored"), source);
+  assert.equal(commandCentreReturn("https://example.com" + source), null);
+  assert.equal(commandCentreReturn("//example.com"), null);
+  assert.equal(commandCentreReturn("/_emdash/admin/settings"), null);
 });

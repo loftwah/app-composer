@@ -1,4 +1,5 @@
 export const prioritySourceQueryLimit = 120;
+export const prioritySourceMaxPage = 1000;
 
 export function normalizePrioritySourceQuery(value: string) {
   // Quotes, escapes and invisible control characters must not escape the

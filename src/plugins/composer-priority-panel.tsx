@@ -1,3 +1,5 @@
+import { Button } from "@cloudflare/kumo";
+import { useRouter } from "@tanstack/react-router";
 import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -18,6 +20,7 @@ import {
   linkedPrioritySourceQuery,
   normalizePrioritySourceQuery,
   prioritySourceQueryLimit,
+  prioritySourceMaxPage,
 } from "../lib/priority-source-query";
 
 const sourceEndpoint = "/_emdash/api/plugins/composer-decisions/priority-source";
@@ -84,19 +87,38 @@ type Candidate = ComposerPriorities["candidates"][number];
 type SourcePage = ComposerPriorities["portfolio"][number];
 type SourceState = SourcePage["state"];
 
-function ProjectIssues({ sources }: { sources: SourcePage[] }) {
-  const params = new URLSearchParams(window.location.search);
+function ProjectIssues({ sources, search, openDecision }: { sources: SourcePage[]; search: string; openDecision: () => void }) {
+  const router = useRouter();
+  const params = new URLSearchParams(search);
   const linkedRepositories = params.getAll("repo");
   const linked = linkedRepositories.length === 1
     ? sources.find((source) => source.repository === linkedRepositories[0])
     : undefined;
-  const initialRepository = (linked ?? sources[0]).repository;
-  const initialQuery = linkedPrioritySourceQuery(params, initialRepository);
-  const [repository, setRepository] = useState(initialRepository);
-  const [state, setState] = useState<SourceState>("all");
-  const [page, setPage] = useState(1);
-  const [searchText, setSearchText] = useState(initialQuery);
-  const [query, setQuery] = useState(initialQuery);
+  const repository = (linked ?? sources[0]).repository;
+  const requestedState = params.get("issueStatus");
+  const state: SourceState = requestedState === "open" || requestedState === "closed" ? requestedState : "all";
+  const requestedPage = Number(params.get("issuePage"));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage >= 1 && requestedPage <= prioritySourceMaxPage ? requestedPage : 1;
+  const query = params.has("issueQuery")
+    ? normalizePrioritySourceQuery(params.get("issueQuery") ?? "")
+    : linkedPrioritySourceQuery(params, repository);
+  const [searchText, setSearchText] = useState(query);
+  useEffect(() => setSearchText(query), [query, repository]);
+
+  function update(next: { repository?: string; state?: SourceState; page: number; query?: string }) {
+    const url = new URL(window.location.href);
+    url.hash = "priorities-project-issues";
+    url.searchParams.set("repo", next.repository ?? repository);
+    url.searchParams.set("issueStatus", next.state ?? state);
+    url.searchParams.set("issuePage", String(next.page));
+    if (next.query !== undefined) {
+      url.searchParams.delete("issue");
+      if (next.query) url.searchParams.set("issueQuery", next.query);
+      else url.searchParams.delete("issueQuery");
+    }
+    setAttempt(0);
+    router.history.replace(url.pathname + url.search + url.hash);
+  }
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data?: SourcePage; error?: string }>();
   const initial = !query && state === "all" && page === 1 && attempt === 0
@@ -129,16 +151,15 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
 
   return (
     <section aria-labelledby="priorities-project-issues">
-      <h3 id="priorities-project-issues">GitHub issues across projects</h3>
+      <h3 id="priorities-project-issues" tabIndex={-1}>GitHub issues across projects</h3>
+      {repository === composerProjectRepository && (
+        <Button type="button" variant="secondary" onClick={openDecision}>Open the focus decision from these issues</Button>
+      )}
       <div className="priorities-filters">
         <label>Project
           <select value={repository} onChange={(event) => {
             const selected = sources.find((source) => source.repository === event.currentTarget.value);
-            if (selected) setRepository(selected.repository);
-            setPage(1);
-            setAttempt(0);
-            setSearchText("");
-            setQuery("");
+            if (selected) update({ repository: selected.repository, query: "", page: 1 });
           }}>
             {sources.map((source) => <option key={source.repository} value={source.repository}>{source.label}</option>)}
           </select>
@@ -146,9 +167,7 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
         <label>Status
           <select value={state} onChange={(event) => {
             const value = event.currentTarget.value;
-            if (value === "all" || value === "open" || value === "closed") setState(value);
-            setPage(1);
-            setAttempt(0);
+            if (value === "all" || value === "open" || value === "closed") update({ state: value, page: 1 });
           }}>
             <option value="all">Open and closed</option>
             <option value="open">Open</option>
@@ -158,9 +177,9 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
       </div>
       <form className="priorities-filters priorities-search" onSubmit={(event) => {
         event.preventDefault();
-        setQuery(normalizePrioritySourceQuery(searchText));
-        setPage(1);
-        setAttempt(0);
+        const value = normalizePrioritySourceQuery(searchText);
+        setSearchText(value);
+        update({ query: value, page: 1 });
       }}>
         <label>Search this project’s issues
           <input type="search" value={searchText} maxLength={prioritySourceQueryLimit} onChange={(event) => setSearchText(event.currentTarget.value)} placeholder="Title, description or #123" />
@@ -168,9 +187,7 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
         <button type="submit">Search GitHub</button>
         {query && <button type="button" onClick={() => {
           setSearchText("");
-          setQuery("");
-          setPage(1);
-          setAttempt(0);
+          update({ query: "", page: 1 });
         }}>Clear search</button>}
       </form>
       {!current && !reason && <p role="status">{query ? "Searching GitHub…" : "Reading GitHub…"}</p>}
@@ -199,8 +216,8 @@ function ProjectIssues({ sources }: { sources: SourcePage[] }) {
         </>
       )}
       <nav className="priorities-pagination" aria-label="GitHub issue pages">
-        <button type="button" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous page</button>
-        <button type="button" disabled={!current?.hasNext} onClick={() => setPage((value) => value + 1)}>Next page</button>
+        <button type="button" disabled={page === 1} onClick={() => update({ page: page - 1 })}>Previous page</button>
+        <button type="button" disabled={!current?.hasNext || page >= prioritySourceMaxPage} onClick={() => update({ page: page + 1 })}>Next page</button>
         <a href={commandCentreUrl(repository, repository === composerProjectRepository ? "understanding" : undefined)}>Open project in Command centre</a>
         <a href={`https://github.com/${repository}/issues`}>Search all on GitHub</a>
       </nav>
@@ -504,8 +521,10 @@ function observationWindow(hours: number | null) {
 
 export function ComposerPriorityPanel({
   openDecision,
+  search,
 }: {
   openDecision: () => void;
+  search: string;
 }) {
   const { data, error, retry } = useComposerPriorities<ComposerPrioritiesResponse>(false);
   const comparison = data?.evaluation.comparison;
@@ -518,7 +537,9 @@ export function ComposerPriorityPanel({
     if (!data) return;
     const section = window.location.hash.slice(1);
     if (section === "priorities-project-issues" || section === "priorities-evidence") {
-      document.getElementById(section)?.scrollIntoView();
+      const heading = document.getElementById(section);
+      heading?.scrollIntoView();
+      if (section === "priorities-project-issues") heading?.focus({ preventScroll: true });
     }
   }, [data]);
 
@@ -642,7 +663,7 @@ export function ComposerPriorityPanel({
               ))}
             </ul>
           </section>
-          <ProjectIssues sources={data.portfolio} />
+          <ProjectIssues sources={data.portfolio} search={search} openDecision={openDecision} />
           <section aria-labelledby="priorities-evidence">
             <h3 id="priorities-evidence">Project understanding</h3>
             <p>
