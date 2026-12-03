@@ -2528,6 +2528,19 @@ test("a fresh public build picks up its release receipt after deployment", async
   const hidden = await read();
   assert.equal(hidden.repo.liveIdentity.state, "unknown");
   assert.deepEqual(fixture.calls.slice(beforePrivate), ["/build.json", `/repos/${repository}`]);
+
+  clearCommandCentreCache();
+  responses[`/repos/${repository}`] = metadata;
+  responses["/build.json"] = () => json({ commit: headSha("b"), sourceCommittedAt: ago(1) });
+  responses[`/repos/${repository}/commits/${headSha("b")}/pulls`] = () => json([]);
+  await read();
+  responses["/build.json"] = () => json({ commit: revision, sourceCommittedAt: ago(1) });
+  now += 55_000;
+  assert.equal((await read()).repo.liveIdentity.receipt, undefined);
+  filed = true;
+  now += 55_000;
+  const restored = await read();
+  assert.equal(restored.repo.liveIdentity.receipt.url, updated.repo.liveIdentity.receipt.url);
 });
 
 test("page registration uses the creator permission and the page map", () => {

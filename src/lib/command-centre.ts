@@ -1616,9 +1616,10 @@ async function refreshNewComposerReceipt(
 }
 
 type EvidenceRead<T> = { until: number; result: Promise<T> };
+type ProjectEvidenceRead = EvidenceRead<ProjectEvidence> & { receiptRetryUntil: number };
 type ProjectEvidenceCache = {
-  projects: Map<string, EvidenceRead<ProjectEvidence>>;
-  recentBuilds: Map<string, EvidenceRead<ProjectEvidence> & { base: EvidenceRead<ProjectEvidence> }>;
+  projects: Map<string, ProjectEvidenceRead>;
+  recentBuilds: Map<string, EvidenceRead<ProjectEvidence> & { base: ProjectEvidenceRead }>;
   portfolio?: EvidenceRead<ProjectEvidence[]>;
 };
 let projectEvidenceCaches = new WeakMap<typeof fetch, ProjectEvidenceCache>();
@@ -1639,7 +1640,11 @@ function readSelectedProject(
   const cached = cache.projects.get(entry.repository);
   if (!observed && cached && now < cached.until) return cached;
   const result = readPublicProjectEvidence(entry, fetcher, now, observed);
-  const reading = { until: now + commandCentrePublicCacheSeconds * 1000, result };
+  const reading = {
+    until: now + commandCentrePublicCacheSeconds * 1000,
+    receiptRetryUntil: observed ? now + newReleaseReceiptWindowMs : 0,
+    result,
+  };
   cache.projects.set(entry.repository, reading);
   if (observed) cache.portfolio = undefined;
   void result.then(({ liveIdentity, receiptHistory }) => {
@@ -1673,8 +1678,9 @@ function readCurrentProject(entry: RepositoryEntry, fetcher: typeof fetch, now: 
     const live = { ...prior, fetchedAt, builtAt };
     const observed = { ...project, liveIdentity: live };
     const sourceAge = now - Date.parse(current.sourceCommittedAt ?? "");
+    const recentSource = sourceAge >= 0 && sourceAge < newReleaseReceiptWindowMs;
     if (entry.repository !== composerProjectRepository || live.receipt ||
-        !(sourceAge >= 0 && sourceAge < newReleaseReceiptWindowMs)) return observed;
+        (!recentSource && now >= base.receiptRetryUntil)) return observed;
 
     // The receipt is filed after deployment; poll only recent builds missing one.
     const refreshed = await refreshNewComposerReceipt(fetcher, observed, live, now);
