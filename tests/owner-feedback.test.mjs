@@ -487,11 +487,34 @@ test("a project grant returns a sourced result for owner review without reaching
   await assert.rejects(invoke("propose", { ...result, requestId: crypto.randomUUID(), revision: 2 }), { status: 409 });
   const pending = await listInboxReview(db, "admin", "review");
   assert.deepEqual(pending.items.map(({ id, revision }) => [id, revision]), [[thread.id, 2]]);
+  const more = {
+    action: "return", threadId: thread.id, revision: 2, requestId: crypto.randomUUID(),
+    note: "Check the actual public page and link the observation.",
+  };
+  await assert.rejects(save({ ...more, revision: 1 }), { status: 409 });
+  await assert.rejects(save(more, "other-owner"), { status: 404 });
+  const returned = await save(more);
+  assert.equal(returned.next, "agent");
+  assert.equal(returned.state, "open");
+  assert.deepEqual(returned.context.target, thread.context.target);
+  assert.deepEqual(returned.events[1].context.evidence, result.evidence);
+  assert.equal((await save(more)).events.length, 3);
+  assert.deepEqual((await listInboxReview(db, "admin", "review")).items, []);
+  const openRequests = await listInboxReview(db, "admin", "project-requests");
+  assert.deepEqual(new Map(openRequests.items.map(({ id, revision }) => [id, revision])),
+    new Map([[thread.id, 3], [studio.id, 1]]));
+  await assert.rejects(save({ ...more, revision: 3, requestId: crypto.randomUUID() }), { status: 409 });
+  const revised = await invoke("propose", {
+    ...result, requestId: crypto.randomUUID(), revision: 3, note: "The page heading was visible on the released build.",
+    evidence: ["https://example.test/public-page"],
+  });
+  assert.equal(revised.thread.awaiting, "attempt");
+  assert.equal(revised.thread.events.at(-1).revision, 4);
   const resolved = await save({
-    action: "resolve-evidence", threadId: thread.id, revision: 2, requestId: crypto.randomUUID(), note: "Confirmed.",
+    action: "resolve-evidence", threadId: thread.id, revision: 4, requestId: crypto.randomUUID(), note: "Confirmed.",
   });
   assert.equal(resolved.state, "closed");
-  assert.equal((await invoke("propose", result)).thread.events.length, 3);
+  assert.equal((await invoke("propose", result)).thread.events.length, 5);
   sql.prepare("DELETE FROM _emdash_api_tokens WHERE id=?").run("project-grant");
   await assert.rejects(invoke("read", { project }), { status: 403 });
 });

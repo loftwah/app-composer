@@ -367,6 +367,8 @@ function ProjectProductionCheck({ threadId }: { threadId: string }) {
   </div>;
 }
 
+const projectReviewLabels = { return: "Request more evidence", attempt: "Record evidence" } as const;
+
 function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   const [thread, setThread] = useState(initial);
   const [note, setNote] = useState("");
@@ -376,10 +378,14 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
   const { context, events, next, state, awaiting } = thread;
   const revision = events.at(-1)!.revision;
   const target = context.target;
+  const moreEvidenceRequested = events.at(-1)?.kind === "return";
   const actions: (keyof typeof ownerActions)[] = ["reply"];
   if (state === "open" && target.type !== "research") actions.push("attempt");
   const projectRequest = isProjectRequest(thread);
-  if (projectRequest) actions.push(state === "closed" ? "reopen-evidence" : "resolve-evidence");
+  if (projectRequest) {
+    actions.push(state === "closed" ? "reopen-evidence" : "resolve-evidence");
+    if (state === "open" && awaiting === "attempt") actions.push("return");
+  }
   if (context.incident) {
     if (state === "closed") actions.push("reopen");
     else {
@@ -413,8 +419,10 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
       </li>}
     </ul> : <>
       <p className="owner-feedback-next" role="status"><strong>{state === "closed" ? (projectRequest ? "Evidence request resolved" : "Satisfied") :
-        next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" : "Attempt delivered. Awaiting owner review.") :
-          target.type === "project" ? "Evidence request open" : "Agent to follow up"}</strong></p>
+        next === "owner" ? (awaiting === "question" ? "Question awaiting your reply" :
+          projectRequest ? "Evidence ready for your review" : "Attempt delivered. Awaiting owner review.") :
+          projectRequest ? (moreEvidenceRequested ? "More evidence requested. Agent to follow up." : "Evidence request open") :
+            "Agent to follow up"}</strong></p>
       <p><a href={context.url}>{target.type === "project" ? "Open the source revision" : "Open original target"}</a> · <code>{target.revision.slice(0, 12)}</code>
         {target.type === "film" && <>
           {" · "}{formatTime(target.startMs)}
@@ -427,7 +435,8 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
     <ol className="owner-feedback-history" aria-label="Feedback history">{events.map((entry) => (
       <li key={entry.id}>
         <strong>{entry.isOwner ? "You" : entry.actor}</strong>
-        {" · "}{ownerActions[entry.kind as keyof typeof ownerActions] ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? (isAgentOutcomeKind(entry.kind) ? agentOutcomeLabels[entry.kind] : entry.kind === "research" ? "Research finding" : entry.kind)}
+        {" · "}{(projectRequest && entry.kind === "return" ? "More evidence requested" :
+          projectRequest && entry.kind === "attempt" ? "Evidence submitted" : ownerActions[entry.kind as keyof typeof ownerActions]) ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? (isAgentOutcomeKind(entry.kind) ? agentOutcomeLabels[entry.kind] : entry.kind === "research" ? "Research finding" : entry.kind)}
         {" · "}<time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString("en-AU", { timeZone: "Australia/Melbourne" })}</time>
         {isAgentOutcomeKind(entry.kind) && "rationale" in entry.context && entry.context.rationale
           ? <OutcomeBody note={entry.note} rationale={entry.context.rationale} evidence={entry.context.evidence ?? []} />
@@ -439,16 +448,18 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
     <form onSubmit={(event) => void submit(event)}>
       <label>Action
         <select value={action} onChange={(event) => setAction(event.target.value as keyof typeof ownerActions)}>
-          {actions.map((value) => <option value={value} key={value}>{ownerActions[value]}</option>)}
+          {actions.map((value) => <option value={value} key={value}>
+            {projectRequest && (value === "return" || value === "attempt") ? projectReviewLabels[value] : ownerActions[value]}
+          </option>)}
         </select>
       </label>
-      <label>Your note
+      <label>{projectRequest && action === "return" ? "What should the agent verify?" : "Your note"}
         <textarea rows={3} required maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} />
       </label>
       {action === "attempt" && <label>Release, preview or evidence link
         <input type="url" required value={evidence} onChange={(event) => setEvidence(event.target.value)} />
       </label>}
-      <button type="submit" disabled={busy || !note.trim()}>{busy ? "Saving…" : "Save update"}</button>
+      <button type="submit" disabled={busy || !note.trim()}>{busy ? "Saving…" : projectRequest && action === "return" ? "Request more evidence" : "Save update"}</button>
       {error && <p role="alert">{error}</p>}
     </form>
   </>;
