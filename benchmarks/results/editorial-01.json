@@ -1,0 +1,47 @@
+{
+  "source": "ebeecd87c57a06f484a28b889b63dc9c558a0168",
+  "generatedAt": "2026-12-03T11:53:23.426Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 2,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 2
+  },
+  "suites": [
+    {
+      "id": "EDITORIAL-01",
+      "name": "Editorial quality source checks",
+      "status": "pass",
+      "durationMs": 2,
+      "checks": [
+        {
+          "id": "field-report-claims",
+          "name": "Field-report opening is supported by the frozen Pangram receipts",
+          "status": "pass",
+          "detail": "The opening draws on the 14-word Human verdict and the audit’s 33 AI-labelled drafts and rewrites.",
+          "module": "editorial-01"
+        },
+        {
+          "id": "studio-introduction-claims",
+          "name": "Benchmarks introduction reflects the recorded sandbox checks",
+          "status": "pass",
+          "detail": "The live introduction names the save/reopen, broken save, approved view and field export checks.",
+          "module": "editorial-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "EDITORIAL-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "recorded",
+      "file": "benchmarks/results/editorial-01.json",
+      "source": "203710d1179ab9af46f67d91dd64de19924f1ebd",
+      "recordedAt": "2026-12-03T11:50:18.200Z"
+    }
+  }
+}

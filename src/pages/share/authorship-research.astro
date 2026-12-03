@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import AuthorshipPassage from "../../components/AuthorshipPassage.astro";
+import editorial from "../../../benchmarks/authorship/editorial-quality-1.json";
 import { Content as FieldReport } from "../../../benchmarks/authorship/film-article.md";
 import { maestroAuthorship as release } from "../../lib/maestro-authorship.mjs";
 import { publicPageCanonical } from "../../lib/public-pages.mjs";
@@ -57,11 +58,11 @@ const structuredData = {
     <div class="screening">
       <header>
         <h1>I was wrong about <span>AI detectors.</span></h1>
-        <p class="deck">Pangram caught every AI draft and rewrite in our first audit. Then it called ten passages Human even though we’d put AI-written words in each one.</p>
+        <p class="deck">{editorial.examples.film.revision}</p>
         <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
         <nav aria-label="Continue through the story">
           <a href="#fourteen-words">Try the 14-word example</a>
-          <a href="#results">Read the findings</a>
+          <a href="/benchmarks/authorship/editorial">Compare our edits</a>
         </nav>
       </header>
 

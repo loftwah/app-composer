@@ -10,6 +10,8 @@ The registered audit expands the four-family pilot to 42 historical works, 17 el
 
 A follow-up scored 119 controlled mixtures and 21 source-matched editorial outputs on Pangram 4.1. It includes a separate byte-identical demonstration of AI critique with no accepted edits. [Report, methods and evidence](stress-test-2.md) The paired short-context check scored 64 exact excerpts and rejoined passages. [Short-excerpt results](short-bursts.md)
 
+The [editorial follow-up](editorial-follow-up.md) replays two definitions of a Human result and specifies the next reader evaluation.
+
 ## First local pilot
 
 The plan uses four historical public-domain openings, four independent prompts loosely matched to their topic and genre, and one ordinary AI copyedit of each generated draft. The edited passages remain AI-authored. This is a development sample. Date and style differ between classes, the four classics may appear in detector training data and one local writing model supplied all eight AI texts. One original and its revision share one parent. The pilot checks the evidence workflow and can reveal specific failures. A rare false-positive rate, present-day market ranking, fairness claim or ethical verdict would require different evidence.

@@ -4,6 +4,7 @@ import AgentImprovement from '../components/AgentImprovement.astro';
 import AgentSearchBenchmark from '../components/AgentSearchBenchmark.astro';
 import BenchmarksNav from '../components/BenchmarksNav.astro';
 import results from '../../benchmarks/results/latest.json';
+import editorial from '../../benchmarks/authorship/editorial-quality-1.json';
 import freeFirst from '../../benchmarks/cloudflare-composition/cases/free-first-01-20261127.json';
 import cloudflareCampaign from '../../benchmarks/cloudflare-composition/cases/scenarios.json';
 import cloudflareProfiles from '../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
@@ -25,7 +26,7 @@ const atEvidence = 'https://github.com/loftwah/app-composer/tree/main/benchmarks
  <div class="bench-heading">
   <p class="eyebrow">Benchmarks Studio · first slice</p>
   <h1>Show the run, not the promise.</h1>
-  <p class="lede">These are the checks that keep the public sandbox honest: a change really saves and reopens, a broken save is caught, approval reaches the public view, and the exported blueprint carries what you chose. The file behind this page is a real run, not a template.</p>
+  <p class="lede">{editorial.examples.studio.revision}</p>
  </div>
 
  <BenchmarksNav current="recorded" />
@@ -67,7 +68,7 @@ const atEvidence = 'https://github.com/loftwah/app-composer/tree/main/benchmarks
  <section class="bench-section" id="authorship-research" aria-labelledby="authorship-title">
   <h2 id="authorship-title">Are AI Detectors and Humanisers Unethical?</h2>
   <p>Read real detector labels beside their known-source passages, follow the edits, and see what happens when a screening programme acts on a flag.</p>
-  <p><a href="/benchmarks/authorship/audit">Compare the audit results</a> · <a href="/benchmarks/authorship">Explore the study</a></p>
+  <p><a href="/benchmarks/authorship/audit">Compare the audit results</a> · <a href="/benchmarks/authorship">Explore the study</a> · <a href="/benchmarks/authorship/editorial">Compare our editorial revisions</a></p>
  </section>
 
  <section class="bench-section" id="tool-call-race" aria-labelledby="race-link-title">
