@@ -50,6 +50,12 @@ test('an acknowledged upload stays visible as a private read-only recheck in the
  assert.match(progressStep(report.operations[0],false),/read-only check of the same deployment target/);
  assert.match(inspectReadinessReport(report,now).inspection.next.find(step=>step.operation).action,/read-only/);
  assert.doesNotMatch(JSON.stringify(report),/fixture\.example|private-owner|fictional-worker|11111111|bbb{20}/);
+ session.operation={id:'update-owned-reference',state:'blocked'};
+ session.pendingOperations.push({id:'install-workspace-tools',state:'failed',recovery:'agent-repair'});
+ assert.deepEqual(readinessReport(session,now).operations,[
+  {id:'install-workspace-tools',state:'failed',recovery:'agent-repair'},
+  report.operations[0],
+ ]);
 });
 
 test('CLI action describes a homepage failure without retaining provider text',async()=>{
