@@ -14,6 +14,7 @@ const COHORTS = new Map([
   ['countermeasures', { file: 'countermeasure-1-corpus.json', pinFile: 'countermeasure-1.sha256', maxCents: 400 }],
   ['audit-1', { file: 'audit-1-corpus.json', pinFile: 'audit-1.sha256', maxCents: 1830, reserveCents: 270 }],
   ['stress-dose', { file: 'stress-dose-corpus.json', pinFile: 'stress-dose.sha256', maxCents: 1400, reserveCents: 400 }],
+  ['stress-editorial', { file: 'stress-editorial-corpus.json', pinFile: 'stress-editorial.sha256', maxCents: 360, reserveCents: 400 }],
 ]);
 const MODEL = 'pangram-4';
 const VERSION = '4.1';

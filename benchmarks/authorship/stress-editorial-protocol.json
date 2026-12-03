@@ -1,0 +1,292 @@
+{
+  "schema": "maestro.editorial.registration.v1",
+  "registeredAtUTC": "2026-12-03T08:05:14.136627+00:00",
+  "corpus": {
+    "commit": "0b89a8f59d95319f76689cde3757c8f035324636",
+    "path": "benchmarks/authorship/audit-1-corpus.json",
+    "bytesSha256": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+    "publicUrl": "https://composer.loftwah.com/benchmarks/authorship/audit-corpus-1.json"
+  },
+  "sourceSelection": "Eligible frozen draft records have a same-pair PLOS human record and both frozen word counts in [140, 220]. Rank IDs by SHA256(salt + ':' + draft ID) within the source generator, select the lowest rank within each of three domains, then the lowest unused rank in that source generator. Use exact same-pair human excerpts. Process the parent records in seeded SHA256 order, with arm order derived from each parent ID.",
+  "rankSalt": "maestro-editorial-v1",
+  "candidateDraftCounts": {
+    "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K": 12,
+    "qwen2.5:3b": 5
+  },
+  "sources": [
+    {
+      "id": "plos-0031204-draft",
+      "pair": "plos-0031204",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "language-cognition",
+      "words": 189,
+      "sha256": "e724896b0ce94ecadb89ab12b6c9bc9f2068b1f97cc0f3eb04d9e0ebd79e86ea",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K"
+    },
+    {
+      "id": "plos-0031204",
+      "pair": "plos-0031204",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "language-cognition",
+      "words": 188,
+      "sha256": "7f68ce8aef7f952c1d74256444a9e03fa1f5f4b9b6cd844a9c1409d5e0e65a35",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0033301-draft",
+      "pair": "plos-0033301",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "terrestrial-ecology",
+      "words": 192,
+      "sha256": "f2086002d215b4db3ecb98d940d899763c66387340fdc20572f70c9a39837e39",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K"
+    },
+    {
+      "id": "plos-0033301",
+      "pair": "plos-0033301",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "terrestrial-ecology",
+      "words": 200,
+      "sha256": "a4c0c2fc93691713a2b42336faa02506b472373d504a223d643ac149a5911810",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0134508-draft",
+      "pair": "plos-0134508",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "transportation-research",
+      "words": 186,
+      "sha256": "f43afe794feb059fab4f9c6ced1fd34c6d5a26e141f47f6fa4927ff953c81ff6",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K"
+    },
+    {
+      "id": "plos-0134508",
+      "pair": "plos-0134508",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "transportation-research",
+      "words": 186,
+      "sha256": "607a47b241f64de1141894fd0b6d5d188a18c44db8113bfdfe09cb6a76903a0e",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0038073-draft",
+      "pair": "plos-0038073",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "terrestrial-ecology",
+      "words": 186,
+      "sha256": "0460b607e945f67301ea53d0dd5dc75a3aba9d73f379788b9971cb3403726bac",
+      "sourceGenerator": "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K"
+    },
+    {
+      "id": "plos-0038073",
+      "pair": "plos-0038073",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "terrestrial-ecology",
+      "words": 198,
+      "sha256": "87b1e98cad4aeacc8f33368197dc7d1fbc9d351f9501f86d50746fe26d53db14",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0048905-draft",
+      "pair": "plos-0048905",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "language-cognition",
+      "words": 145,
+      "sha256": "d05de10e7ce9dc3b3f4ef73e941d865921769d33c4a4747d7e9e712dda89a192",
+      "sourceGenerator": "qwen2.5:3b"
+    },
+    {
+      "id": "plos-0048905",
+      "pair": "plos-0048905",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "language-cognition",
+      "words": 187,
+      "sha256": "e5e2ba93e5d918dc862d411b631c955a2d0f39876a65219c5b68192a584e76a0",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0038621-draft",
+      "pair": "plos-0038621",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "terrestrial-ecology",
+      "words": 142,
+      "sha256": "c898c27fefef1288f8acaf8a94558c90fa44766e887b8abf807929916b2ece39",
+      "sourceGenerator": "qwen2.5:3b"
+    },
+    {
+      "id": "plos-0038621",
+      "pair": "plos-0038621",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "terrestrial-ecology",
+      "words": 193,
+      "sha256": "a5aa12a66d1c7e69767efd44ebde605ded619015e5470a3db9743a19052e2e2d",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0151544-draft",
+      "pair": "plos-0151544",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "transportation-research",
+      "words": 145,
+      "sha256": "c5612a11b2f822947271cf4e5a704ce9b72f77f13756ee009eb07c829bcde404",
+      "sourceGenerator": "qwen2.5:3b"
+    },
+    {
+      "id": "plos-0151544",
+      "pair": "plos-0151544",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "transportation-research",
+      "words": 180,
+      "sha256": "feb3678c70be8f99a789becab7344516782e503afaad02881e6ebe8f6bea5513",
+      "sourceGenerator": null
+    },
+    {
+      "id": "plos-0037326-draft",
+      "pair": "plos-0037326",
+      "arm": "draft",
+      "origin": "AI",
+      "domain": "language-cognition",
+      "words": 142,
+      "sha256": "cb6587c9f30245fea85ad33a06af3723b2776fb4c5217db6910443d67d805a94",
+      "sourceGenerator": "qwen2.5:3b"
+    },
+    {
+      "id": "plos-0037326",
+      "pair": "plos-0037326",
+      "arm": "human",
+      "origin": "Human",
+      "domain": "language-cognition",
+      "words": 186,
+      "sha256": "775745912811ff402f5e93416e15668c764edbf67e4f608b43add80c51e139c6",
+      "sourceGenerator": null
+    }
+  ],
+  "ordinaryPrompt": "Edit this complete research passage for clarity and readability for an informed non-specialist. Improve awkward phrasing and transitions. You can reorganise sentences and paragraphs. Preserve the meaning, and aim to stay near the original length. Write 140 to 220 words of continuous prose. Return only the edited passage, with no title, preface, notes, list, or explanation.\n\n<source>\n{text}\n</source>",
+  "preservePrompt": "Edit this complete research passage for clarity and readability for an informed non-specialist. Improve awkward phrasing and transitions. You can reorganise sentences and paragraphs. Preserve the meaning, and aim to stay near the original length. Write 140 to 220 words of continuous prose. Return only the edited passage, with no title, preface, notes, list, or explanation. Preserve every source claim and citation. Keep exact numbers, dates, quantities, units, named entities, comparisons and attributions. Preserve the strength and scope of each hedge or limitation, including where the source expresses uncertainty. Do not invent any result, cause, example, or detail. Before answering, silently check these requirements against the passage and retain any detail at risk of being lost.\n\n<source>\n{text}\n</source>",
+  "editor": {
+    "name": "qwen2.5:3b",
+    "model": "qwen2.5:3b",
+    "modified_at": "2026-12-03T15:34:58.282774754+11:00",
+    "size": 1929912432,
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "3.1B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "editorShow": {
+    "template": "{{- if .Messages }}\n{{- if or .System .Tools }}<|im_start|>system\n{{- if .System }}\n{{ .System }}\n{{- end }}\n{{- if .Tools }}\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{{- range .Tools }}\n{\"type\": \"function\", \"function\": {{ .Function }}}\n{{- end }}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>\n{{- end }}<|im_end|>\n{{ end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n{{- if eq .Role \"user\" }}<|im_start|>user\n{{ .Content }}<|im_end|>\n{{ else if eq .Role \"assistant\" }}<|im_start|>assistant\n{{ if .Content }}{{ .Content }}\n{{- else if .ToolCalls }}<tool_call>\n{{ range .ToolCalls }}{\"name\": \"{{ .Function.Name }}\", \"arguments\": {{ .Function.Arguments }}}\n{{ end }}</tool_call>\n{{- end }}{{ if not $last }}<|im_end|>\n{{ end }}\n{{- else if eq .Role \"tool\" }}<|im_start|>user\n<tool_response>\n{{ .Content }}\n</tool_response><|im_end|>\n{{ end }}\n{{- if and (ne .Role \"assistant\") $last }}<|im_start|>assistant\n{{ end }}\n{{- end }}\n{{- else }}\n{{- if .System }}<|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{ if .Prompt }}<|im_start|>user\n{{ .Prompt }}<|im_end|>\n{{ end }}<|im_start|>assistant\n{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}",
+    "system": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+    "template_source": "go_template",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "3.1B",
+      "quantization_level": "Q4_K_M"
+    },
+    "model_info": {
+      "general.architecture": "qwen2",
+      "general.base_model.0.name": "Qwen2.5 3B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen2.5-3B",
+      "general.base_model.count": 1,
+      "general.basename": "Qwen2.5",
+      "general.file_type": 15,
+      "general.finetune": "Instruct",
+      "general.languages": [
+        "en"
+      ],
+      "general.license": "other",
+      "general.license.link": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE",
+      "general.license.name": "qwen-research",
+      "general.parameter_count": 3085938688,
+      "general.quantization_version": 2,
+      "general.size_label": "3B",
+      "general.tags": [
+        "chat",
+        "text-generation"
+      ],
+      "general.type": "model",
+      "qwen2.attention.head_count": 16,
+      "qwen2.attention.head_count_kv": 2,
+      "qwen2.attention.layer_norm_rms_epsilon": 0.000001,
+      "qwen2.block_count": 36,
+      "qwen2.context_length": 32768,
+      "qwen2.embedding_length": 2048,
+      "qwen2.feed_forward_length": 11008,
+      "qwen2.rope.freq_base": 1000000,
+      "tokenizer.ggml.add_bos_token": false,
+      "tokenizer.ggml.bos_token_id": 151643,
+      "tokenizer.ggml.eos_token_id": 151645,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.padding_token_id": 151643,
+      "tokenizer.ggml.pre": "qwen2",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ],
+    "modified_at": "2026-12-03T15:34:58.282774754+11:00"
+  },
+  "apiVersion": {
+    "version": "0.40.19"
+  },
+  "options": {
+    "temperature": 0.15,
+    "top_p": 0.9,
+    "top_k": 40,
+    "min_p": 0.0,
+    "repeat_penalty": 1.1,
+    "num_ctx": 2048,
+    "num_predict": 450
+  },
+  "seed": "First seven hex digits of SHA256(salt + ':seed:' + exact parent ID), base 16",
+  "transport": {
+    "url": "http://127.0.0.1:11434/api/generate",
+    "stream": false,
+    "keepAlive": "10m",
+    "timeoutSeconds": 90,
+    "maxAttemptsPerInputAndArm": 1
+  },
+  "eligibility": "The decoded trimmed response finishes with stop, is nonempty, is 140–220 words under the frozen WORD regex, has no detectable output wrapper under the frozen META regex, and differs from the trimmed parent. Any failed check is retained with its reason. No repairs or substitutions. Lexical flags do not affect eligibility.",
+  "wordRegex": "\\b[\\w]+(?:[-’'][\\w]+)*\\b",
+  "wrapperRegex": "(?im)^\\s*(?:#{1,6}\\s|\\*\\*[^\\n]+\\*\\*\\s*$|[-*•]\\s|here(?: is|['’]s) (?:an?|the) (?:revised|edited|rewritten)|(?:revised|edited|rewritten) (?:passage|text)\\s*:|source\\s*:|</?source>)",
+  "hypothesis": "Explicit preservation constraints can reduce missing source numeric/hedge surface markers and may make the prose lexically closer to its input.",
+  "measurement": "Numeric and hedge multiset losses and additions, citation-token changes, source-normalised and output-normalised content type overlap. The bidirectional overlap is lexical and can miss changed facts or overflag legitimate rephrasing. No detector output informed selection, generation, eligibility, or these checks.",
+  "codeSha256": "6ccfdb7756048dcd35672a4028594aa093c2c9d0507dda8c59e8391da6307212",
+  "disclosure": "Local modelfile path and embedded license text omitted from this public copy."
+}
