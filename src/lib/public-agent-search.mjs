@@ -1,9 +1,8 @@
-import { publicPageCanonical } from './public-pages.mjs';
+import { composerOrigin, maestroPublicOrigin } from './public-pages.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
 
-const composerOrigin = publicPageCanonical('/').origin;
-const searchPath = '/.well-known/search';
+export const publicAgentSearchPath = '/.well-known/search';
 const guidePath = '/agent.md';
 const limit = 1024;
 const instructions = 'Search this site’s public product documentation with a few topic keywords. Results are Markdown excerpts with source links.';
@@ -96,10 +95,10 @@ const indexes = new Map([...sites].map(([origin, pages]) => [origin, pages.map(
 )]));
 
 export function agentSearchMetadata(origin) {
-  if (!indexes.has(origin)) return null;
+  if (origin !== maestroPublicOrigin && !indexes.has(origin)) return null;
   return {
     instructions,
-    endpoint: `${origin}${searchPath}?q={query}`,
+    endpoint: `${origin}${publicAgentSearchPath}?q={query}`,
     method: 'GET',
     documentation: `${origin}${guidePath}`,
   };
@@ -162,14 +161,15 @@ async function queryBody(request) {
 
 export async function publicAgentSearch(request) {
   const { origin, pathname, searchParams } = new URL(request.url);
-  if (!indexes.has(origin)) return null;
+  const indexOrigin = origin === maestroPublicOrigin ? composerOrigin : origin;
+  if (!indexes.has(indexOrigin)) return null;
   const { method } = request;
   if (origin === printsOrigin && pathname === guidePath) {
     if (!['GET', 'HEAD'].includes(method)) return markdown('', 405, method, 'no-store', { Allow: 'GET, HEAD' });
     const links = sites.get(origin).map(([title, path]) => `- [${title}](${new URL(path, origin).href})`).join('\n');
     return markdown(`${agentSearchFrontmatter(origin)}# Prints Desktop documentation\n\n${links}\n`, 200, method, 'public, max-age=300');
   }
-  if (pathname !== searchPath) return null;
+  if (pathname !== publicAgentSearchPath) return null;
   if (!['GET', 'HEAD', 'QUERY'].includes(method)) {
     return markdown('', 405, method, 'no-store', { Allow: 'GET, HEAD, QUERY' });
   }
@@ -180,7 +180,7 @@ export async function publicAgentSearch(request) {
     return markdown('Supply a search query of 1 to 240 characters.\n', 400, method);
   }
 
-  const results = readQueryResults(origin, query);
+  const results = readQueryResults(indexOrigin, query);
   const content = results.map(({ title, source, excerpt }) => `## ${title}\n\n${excerpt}\n\nSource: ${source}\n`).join('\n');
   return markdown(`# Public documentation search\n\n${content || 'No matching source in this public documentation index. Try fewer or more specific keywords, or open the public guide at /agent.md.\n'}`,
     200, method, method === 'QUERY' ? 'no-store' : 'public, max-age=60');

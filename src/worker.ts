@@ -17,6 +17,7 @@ import {printsDomainRequest} from './lib/prints-site.mjs';
 import {spinDomainRequest} from './lib/spin-site.mjs';
 import {printsFieldKitAsset} from './lib/prints-downloads.mjs';
 import {publicPageRedirect} from './lib/public-pages.mjs';
+import {maestroHostnameRequest} from './lib/maestro-hostname.mjs';
 import {runScheduledBlueskyObservations} from './lib/bluesky-observations.ts';
 import {runScheduledInboxReviews} from './lib/inbox-review-schedule.ts';
 import {runScheduledPluginTrustWatch} from './lib/plugin-trust-watch-run.ts';
@@ -30,6 +31,9 @@ const mountedAppRoute=new RegExp(`^/(${composedApps.join('|')})(?:/|$)`);
 const usageRoute=new RegExp(`^/api/usage/(${Object.keys(events).join('|')})$`);
 export { PluginBridge };
 const guardedFetch=async(request:Request,runtime:Runtime,context:ExecutionContext):Promise<Response>=>{
+ const maestroRequest=await maestroHostnameRequest(request,runtime.PUBLIC_ORIGIN);
+ if(maestroRequest instanceof Response)return maestroRequest;
+ if(maestroRequest instanceof Request)return handler.fetch!(maestroRequest as unknown as typeof request,runtime,context);
  const spinRequest=spinDomainRequest(request);
  if(spinRequest instanceof Response)return spinRequest;
  if(spinRequest instanceof Request)return handler.fetch!(spinRequest as unknown as typeof request,runtime,context);

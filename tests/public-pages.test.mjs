@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs';
 import {publicPagePaths, publicPageCanonical, publicPageRedirect, builderPagePaths, builderStaticPaths} from '../src/lib/public-pages.mjs';
 import {isBuilderPath} from '../src/lib/builder-context.mjs';
 import {sitemapXml} from '../src/lib/sitemap.mjs';
+import {maestroHostnameRequest} from '../src/lib/maestro-hostname.mjs';
 
 test('public and builder page inventories stay distinct and complete', () => {
   assert.equal(new Set(publicPagePaths).size, publicPagePaths.length, 'public paths must not repeat');
@@ -55,4 +56,46 @@ test('the former tour and article URLs redirect directly with their query intact
     assert.equal(publicPageRedirect(new Request(origin + oldPath, { method: 'POST' })), null);
     assert.equal(publicPageRedirect(new Request('https://example.com' + oldPath)), null);
   }
+});
+
+test('the Maestro hostname serves public discovery and preserves links to the canonical site', async () => {
+  const maestro = 'https://maestro.loftwah.com';
+  const composer = 'https://composer.loftwah.com';
+  const request = (path, options) => maestroHostnameRequest(new Request(maestro + path, options), composer);
+  for (const path of ['/build.json', '/agent.md']) {
+    const routed = await request(path, {
+      method: 'HEAD', headers: { Cookie: 'fictional=secret', Authorization: 'Bearer fictional' },
+    });
+    assert.ok(routed instanceof Request);
+    assert.equal(routed.url, maestro + path);
+    assert.equal(routed.method, 'HEAD');
+    assert.equal([...routed.headers].length, 0);
+  }
+  const directHttp = await maestroHostnameRequest(new Request('http://maestro.loftwah.com/build.json'), composer);
+  assert.equal(directHttp.headers.get('Location'), maestro + '/build.json');
+
+  const get = await request('/.well-known/search?q=Maestro%20by%20Loftwah');
+  const query = await request('/.well-known/search', {
+    method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: 'Maestro by Loftwah',
+  });
+  assert.equal(get.status, 200);
+  assert.equal(query.status, 200);
+  assert.match(await get.text(), /Source: https:\/\/composer\.loftwah\.com\/docs\/how-it-works/);
+  assert.match(await query.text(), /Source: https:\/\/composer\.loftwah\.com\/docs\/how-it-works/);
+
+  const redirect = await request('/articles/app-composer-tour?utm_source=chatgpt.com');
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get('Location'), composer + '/articles/maestro-tour?utm_source=chatgpt.com');
+  assert.equal(redirect.headers.get('Cache-Control'), 'no-store');
+
+  for (const path of ['/_emdash/admin', '/%5femdash/api', '/api/studio/access', '/.well-known/oauth-authorization-server', '/mcp', '/oauth/callback', '//outside.example', '/%252fapi', '/ready%2fguide']) {
+    const response = await request(path);
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.get('Location'), null, path);
+  }
+  for (const path of ['/ready', '/api/studio/access', '/.well-known/search']) {
+    assert.equal((await request(path, { method: 'POST' })).status, 405);
+  }
+  assert.equal(await maestroHostnameRequest(new Request(composer + '/_emdash/admin'), composer), null);
+  assert.equal((await maestroHostnameRequest(new Request(maestro + '/'), 'https://app-composer-preview.loftwah.workers.dev')).status, 404);
 });

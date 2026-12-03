@@ -15,6 +15,10 @@
       "custom_domain": true
     },
     {
+      "pattern": "maestro.loftwah.com",
+      "custom_domain": true
+    },
+    {
       "pattern": "prints.loftwah.com",
       "custom_domain": true
     },

@@ -31,7 +31,8 @@ export const builderPagePaths = Object.freeze([
 ]);
 export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 
-const origin = 'https://composer.loftwah.com';
+export const composerOrigin = 'https://composer.loftwah.com';
+export const maestroPublicOrigin = 'https://maestro.loftwah.com';
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 const renamedPages = new Map([
@@ -50,14 +51,14 @@ function preferredPath(pathname) {
 }
 
 export function publicPageCanonical(pathname) {
-  const url = new URL(origin);
+  const url = new URL(composerOrigin);
   url.pathname = preferredPath(pathname);
   return url;
 }
 
 export function publicPageRedirect(request) {
   const url = new URL(request.url);
-  if (url.origin !== origin && url.origin !== 'http://composer.loftwah.com') return null;
+  if (url.origin !== composerOrigin && url.origin !== 'http://composer.loftwah.com') return null;
   if (!['GET', 'HEAD'].includes(request.method)) return null;
   const path = preferredPath(url.pathname);
   if (!paths.has(path)) return null;
