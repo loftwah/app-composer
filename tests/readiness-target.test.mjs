@@ -80,6 +80,8 @@ test('an acknowledged upload must match the committed build and fully active sco
   let versionAfterHttps=null;
   let activePercentage=100;
   let responsePage;
+  const pageResponse=content=>new Response('<html><head></head><body>'+content+'</body></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
+  const homepage=(title, main='<main id="main">')=>`${main}<section class="hello"><div><h1>${title}</h1><p class="lede">Fixture &amp; friends</p></div></section></main>`;
   t.mock.method(globalThis,'fetch',async (url, options) => {
     requests.push(url);
     assert.equal(options.method??'GET','GET');
@@ -92,7 +94,7 @@ test('an acknowledged upload must match the committed build and fully active sco
     if(url===page){
       assert.equal(options.redirect,'manual');
       assert.equal(new Headers(options.headers).has('authorization'),false);
-      return responsePage?.() ?? new Response(`<main><section class="hello"><div><h1>${liveTitle}</h1><p class="lede">Fixture &amp; friends</p></div></section></main>`,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+      return responsePage?.() ?? pageResponse(homepage(liveTitle));
     }
     if(url===deployments)return response({deployments:[{versions:[{version_id:activeVersion,percentage:activePercentage}]}]});
     assert.fail('Unexpected recovery request');
@@ -104,8 +106,13 @@ test('an acknowledged upload must match the committed build and fully active sco
   await assert.rejects(selected.confirmReportedReference(reported),{code:'unavailable'});
   responsePage=()=>new Response('<main><h1>Wrong heading</h1></main>',{headers:{'Content-Type':'text/html'}});
   await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
-  for(const tag of ['template','script']){
-    responsePage=()=>new Response(`<${tag}><main><section class="hello"><div><h1>Fictional Hello</h1><p class="lede">Fixture &amp; friends</p></div></section></main></${tag}><main><h1>Sign in</h1></main>`,{headers:{'Content-Type':'text/html'}});
+  const decoy=homepage('Fictional Hello');
+  for(const content of [
+    `<template>${decoy}</template>`, `<script>${decoy}</script>`,
+    `<template><template></template>${decoy}</template>`, `<textarea>${decoy}</textarea>`,
+    homepage('Fictional Hello','<main id="main" hidden>'), `<div hidden>${decoy}</div>`,
+  ]){
+    responsePage=()=>pageResponse(content+homepage('Sign in'));
     await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
   }
   responsePage=()=>new Response('<main>'+('x'.repeat(128*1024))+'</main>',{headers:{'Content-Type':'text/html'}});
