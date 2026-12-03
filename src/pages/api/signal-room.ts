@@ -9,6 +9,6 @@ export const GET: APIRoute = async ({ url }) => {
   const snapshot = await readSignalRoom(selection, env, build.commit);
   return Response.json(snapshot, {
     status: snapshot.status === "reported" ? 200 : 503,
-    headers: { "Cache-Control": snapshot.status === "reported" ? "public, max-age=60" : "no-store" },
+    headers: { "Cache-Control": "no-store" },
   });
 };

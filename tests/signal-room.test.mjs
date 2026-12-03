@@ -17,8 +17,9 @@ test("Signal Room bounds the same project and range for browser, API and MCP", (
 
 test("Signal Room retains zero, missing observations, evidence and producer provenance", async () => {
   const selection = signalSelection({ project: "app-composer", ...week }, now);
-  const metric = { key: "app_opens", value: 0, quality: "reported", points: [
-    { date: week.from, value: 0 }, { date: "2026-11-27", value: null },
+  const metric = { key: "app_opens", value: 0, quality: "bounded", days: [
+    { date: week.from, value: 0, capped: false, partial: false },
+    { date: "2026-11-27", value: null, capped: false, partial: false },
   ] };
   const report = await readSignalRoom(selection, {}, "release", async (config, period) => {
     assert.deepEqual(config.measures, ["app_opens", "inspection_completed"]);
