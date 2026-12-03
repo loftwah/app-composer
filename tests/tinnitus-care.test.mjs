@@ -55,3 +55,16 @@ test("an absent outcome is represented as unknown and the importer rejects edite
   assert.equal(reopenCase({ ...receipt, actions: ["constructor"] }), null);
   assert.equal(reopenCase({ ...receipt, fictional: false }), null);
 });
+
+test("the presentation uses the exact care policy and keeps the withdrawn reading out of the clinic and review", async () => {
+  const { buildCareDemo } = await import("../src/lib/tinnitus-care-demo.mjs");
+  const [shared, withdrawn, blocked, finished] = buildCareDemo();
+  assert.equal(shared.clinic.point.reading, "35 dB HL");
+  assert.equal(withdrawn.patient.point.reading, "35 dB HL");
+  assert.equal(withdrawn.clinic.point, undefined);
+  assert.equal(blocked.events.at(-1).result, "denied");
+  assert.equal(finished.clinic.point, undefined);
+  assert.equal(finished.phase, 6);
+  assert.deepEqual(finished.events.map(({ id }) => id), caseReceipt(run("withdrawn")).actions);
+  assert.doesNotMatch(JSON.stringify(finished.events), /35 dB HL/);
+});

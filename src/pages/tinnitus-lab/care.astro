@@ -27,6 +27,7 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
         <a href="/tinnitus-lab/night/">I need help tonight <ArrowRight size={15} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/#offline-worksheet">I’m getting ready for an appointment <ArrowRight size={15} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/clinic/">I work in hearing care <ArrowRight size={15} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/demo/">Open the live demonstration <ArrowRight size={15} aria-hidden="true" /></a>
       </nav>
       <noscript><p>To play the case, enable JavaScript. You can still <a href="/tinnitus-lab/#workbench">read the sample appointment note</a>.</p></noscript>
       <div class="care-app" data-app hidden>
@@ -50,7 +51,7 @@ export const description = "Run a fictional six-week tinnitus care pathway with 
           <button class="care-icon" type="button" data-reset aria-label="Restart case"><RotateCcw size={20} aria-hidden="true" /></button>
         </div>
         <p class="care-scenario-note" data-scenario-note></p>
-        <button class="care-tool care-agent-replay" type="button" data-ai>Replay the Codex agent run <ArrowRight size={15} aria-hidden="true" /></button>
+        <button class="care-tool care-agent-replay" id="care-agent-replay" type="button" data-ai>Replay the Codex agent run <ArrowRight size={15} aria-hidden="true" /></button>
         <p class="care-run-source" data-source>This case stays in your browser. No appointments or messages are sent.</p>
 
         <ol class="care-timeline" aria-label="Care timeline">
