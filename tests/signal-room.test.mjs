@@ -10,6 +10,9 @@ const week = { from: "2026-11-26", to: "2026-12-02" };
 test("Signal Room bounds the same project and range for browser, API and MCP", () => {
   assert.deepEqual(signalSelection({}, now).period, signalSelection(week, now).period);
   assert.equal(signalSelection({ ...week, project: "bubbles" }, now).project, "bubbles");
+  for (const project of ["protocol-11", "fighter", "shoalshot"]) {
+    assert.equal(signalReadingSelection({ ...week, project, metric: "game_completions", date: week.from }, now)?.project, project);
+  }
   assert.equal(signalSelection({ ...week, project: "private-project" }, now), null);
   assert.equal(signalSelection({ ...week, to: "2026-12-03" }, now), null);
   assert.equal(signalSelection({ ...week, from: "2026-11-27" }, now), null);

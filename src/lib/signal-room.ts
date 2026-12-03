@@ -13,6 +13,9 @@ export const signalProjects = [
   { id: "app-composer", name: "Maestro", keys: ["app_opens", "inspection_completed"] },
   { id: "loftwahfm", name: "LoftwahFM", keys: ["listening_starts", "listening_seconds"] },
   { id: "bubbles", name: "Bubbles", keys: ["game_starts"] },
+  { id: "protocol-11", name: "Protocol 11", keys: ["game_starts", "game_completions", "active_seconds"] },
+  { id: "fighter", name: "Fighter", keys: ["game_starts", "game_completions", "active_seconds"] },
+  { id: "shoalshot", name: "SHOALSHOT", keys: ["game_starts", "game_completions", "active_seconds"] },
   { id: "foilbury", name: "Foilbury", keys: ["cabinet_views"] },
 ] as const;
 

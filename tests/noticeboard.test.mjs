@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { boardDownload, boardExamples, boardMarkup } from "../src/lib/noticeboard.mjs";
+import { boardDownload, boardExamples, boardMarkup, readBoardFile } from "../src/lib/noticeboard.mjs";
 
 test("the noticeboard export carries the same editable text, checkboxes and palette without dependencies", () => {
   const draft = {
@@ -25,4 +25,14 @@ test("an emoji at the length limit survives export", () => {
   const item = "a".repeat(79) + "🎈";
   const download = boardDownload({ ...boardExamples.market, items: item }, "");
   assert.ok(decodeURIComponent(download.split(",")[1]).includes(item));
+});
+
+
+test("an exported board can reopen with escaped text intact", () => {
+  const draft = { ...boardExamples.market, title: 'The <Moon> & "Co."', note: "Dinner’s at six 🎈", items: "Tea & toast\n<a> literal", theme: "field" };
+  const html = decodeURIComponent(boardDownload(draft, "").split(",")[1]);
+  assert.deepEqual(readBoardFile(html), draft);
+  assert.equal(readBoardFile(html.replace("Tea &amp; toast", '<img src="https://example.invalid/pixel">')), null);
+  assert.equal(readBoardFile(html.replace('data-board-theme="field"', 'data-board-theme="other"')), null);
+  assert.equal(readBoardFile("anything else"), null);
 });
