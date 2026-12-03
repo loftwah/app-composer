@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import JourneyDiagram from '../components/JourneyDiagram.astro';
+import { OwnershipMap } from '../components/OwnershipMap';
 
 const scope = 'https://github.com/loftwah/app-composer/issues/997';
 const publicProof = 'https://prints.loftwah.com/make#proof';
@@ -39,7 +40,7 @@ const projects = [
 
     <nav class="ecosystem-nav" aria-label="On this page">
       <a href="#evidence">Working examples</a>
-      <a href="#projects">Tools and sources</a>
+      <a href="#projects">Connections and ownership</a>
       <a href="#plan">Planned trials</a>
       <a href="#contribute">Contribute</a>
     </nav>
@@ -61,19 +62,23 @@ const projects = [
     </section>
 
     <section id="projects" aria-labelledby="tools-heading">
-      <h2 id="tools-heading">The tools and where they fit</h2>
+      <h2 id="tools-heading">Who owns what</h2>
+      <OwnershipMap client:visible />
       <details class="ecosystem-map">
         <summary>Trace the two working paths</summary>
         <JourneyDiagram kind="ecosystem" />
       </details>
-      <dl class="tool-list">
+      <details class="ecosystem-map">
+        <summary>All tools and source links</summary>
+        <dl class="tool-list">
         {projects.map(({ name, description, url, label, source, sourceLabel }) => (
           <div>
             <dt>{name}</dt>
             <dd><p>{description}</p><div class="row-links"><a href={url}>{label}</a><a href={source}>{sourceLabel}</a></div></dd>
           </div>
         ))}
-      </dl>
+        </dl>
+      </details>
     </section>
 
     <section id="plan" aria-labelledby="plan-heading">

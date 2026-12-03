@@ -1,4 +1,4 @@
-import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json";
+import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json" with { type: "json" };
 
 export type PortfolioProject = {
   id: string;

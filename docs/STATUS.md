@@ -2,6 +2,10 @@
 
 Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://github.com/loftwah/app-composer/issues/11) records exact release receipts and later changes. [Historical observations](history/status-through-20261018.md) retain the earlier record.
 
+## Signal Room and ecosystem ownership · 4 December 2026 AEDT
+
+[Signal Room](https://composer.loftwah.com/activity/portfolio/room) replays measured public activity for Maestro, LoftwahFM, Bubbles and Foilbury. Each reading keeps its measurement boundary and source. The [agent connection](https://composer.loftwah.com/activity/portfolio/room/agents) reads the same data. The ecosystem's [ownership map](https://composer.loftwah.com/ecosystem#projects) shows which system holds each record. Decisions has three questions about the first minute, returning from agent help and what is worth showing. [Research and integration guide](signal-room.md) · [Playable evidence #1790](https://github.com/loftwah/app-composer/issues/1790).
+
 ## AI authorship research · 3 December 2026 AEDT
 
 The [Maestro authorship report](https://composer.loftwah.com/share/authorship-research) includes a 12-passage development pilot with two local checkpoints, 24 recorded labels, a repeat run, four copyediting replays and a hypothetical prevalence calculator. The local runs incurred no provider fees. Phone and desktop interaction, the evidence export and the exact serving source were verified. [Release receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7366541574) · [Full evidence](https://composer.loftwah.com/benchmarks/authorship/evidence-1.json)

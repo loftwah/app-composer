@@ -8,7 +8,7 @@ export const publicPagePaths = Object.freeze([
   '/explore', '/demo', '/demo/screening-room', '/demo/connected-apps', '/benchmarks', '/blueprints', '/projects', '/docs', '/docs/how-it-works', '/architecture', '/guide',
   '/tinnitus-lab/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
   '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
-  '/doom-edge', '/catalogue', '/apps', '/activity', '/review', '/privacy', '/release', '/capabilities',
+  '/doom-edge', '/catalogue', '/apps', '/activity', '/activity/portfolio/room', '/review', '/privacy', '/release', '/capabilities',
   '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
   '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/demo/examples/creator-hub', '/manage', '/building', '/effect',
   '/creator-hub', '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',

@@ -1,0 +1,104 @@
+.ownership-map {
+  --owner-grid: color-mix(in srgb, var(--color-foreground) 7%, transparent);
+  --owner-rule: var(--color-border);
+  --owner-accent: var(--color-accent);
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
+  border-block: 1px solid var(--owner-rule);
+}
+.ownership-spokes {
+  isolation: isolate;
+  min-width: 0;
+  display: grid;
+  grid-template-areas:
+    "github maestro studio"
+    "cloudflare maestro fungi"
+    "agents maestro apps";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 22px;
+  padding: 20px 16px;
+  align-items: center;
+  background:
+    linear-gradient(var(--owner-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--owner-grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.ownership-spokes button {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  text-align: start;
+  min-width: 0;
+  padding: 9px 10px;
+  min-height: 64px;
+  line-height: 1.25;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  border: 1px solid var(--owner-rule);
+  border-radius: 6px;
+}
+.ownership-spokes button:hover,
+.ownership-spokes button[aria-pressed="true"] { border-color: var(--owner-accent); }
+.ownership-spokes button[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-foreground);
+}
+.ownership-spokes button span { color: var(--color-muted); font-size: .74rem; }
+.ownership-spokes button strong { overflow-wrap: anywhere; }
+.ownership-spokes [data-node="maestro"] {
+  grid-area: maestro;
+  width: 100%;
+  min-height: 94px;
+  align-content: center;
+  border-color: var(--owner-accent);
+}
+.ownership-spokes [data-node="github"] { grid-area: github; }
+.ownership-spokes [data-node="cloudflare"] { grid-area: cloudflare; }
+.ownership-spokes [data-node="agents"] { grid-area: agents; }
+.ownership-spokes [data-node="studio"] { grid-area: studio; }
+.ownership-spokes [data-node="fungi"] { grid-area: fungi; }
+.ownership-spokes [data-node="apps"] { grid-area: apps; }
+.ownership-spokes button:not([data-node="maestro"])::after {
+  position: absolute;
+  content: "";
+  top: 50%;
+  z-index: -1;
+  width: 23px;
+  border-top: 1px solid var(--owner-rule);
+}
+.ownership-spokes button:nth-child(n + 2):nth-child(-n + 4)::after { inset-inline-start: 100%; }
+.ownership-spokes button:nth-child(n + 5)::after { inset-inline-end: 100%; }
+.ownership-spokes [data-node="maestro"]::before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset-block: -62% -62%;
+  inset-inline: -2px;
+  border-inline: 1px solid var(--owner-rule);
+}
+.ownership-reading { min-width: 0; padding: 20px 18px; border-inline-start: 1px solid var(--owner-rule); }
+.ownership-reading h3 { margin: 0 0 10px; font-size: 1.5rem; }
+.ownership-reading dl { display: grid; gap: 12px; margin: 0; }
+.ownership-reading dt { font-weight: 650; }
+.ownership-reading dd { margin: 0; color: var(--color-muted); }
+.ownership-links { display: flex; flex-wrap: wrap; gap: 0 12px; margin-block-start: 8px; }
+.ownership-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.ownership-links a:hover { color: var(--owner-accent); }
+
+@media (max-width: 820px) {
+  .ownership-map { grid-template-columns: minmax(0, 1fr); }
+  .ownership-reading { border-inline-start: 0; border-block-start: 1px solid var(--owner-rule); }
+}
+@media (max-width: 510px) {
+  .ownership-spokes {
+    grid-template-areas: "maestro maestro" "github studio" "cloudflare fungi" "agents apps";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 6px;
+  }
+  .ownership-spokes button:not([data-node="maestro"])::after,
+  .ownership-spokes [data-node="maestro"]::before { content: none; }
+  .ownership-spokes [data-node="maestro"] { min-height: 65px; }
+  .ownership-reading { padding-inline: 8px; }
+}
