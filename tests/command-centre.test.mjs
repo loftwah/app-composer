@@ -2357,6 +2357,50 @@ test("the command centre refuses credentialed issue and pull reads when the repo
   assert.equal(repo.liveIdentity.state, "ok");
 });
 
+test("direct Project Understanding reads only the selected public project and keeps owner actions scoped", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  const responses = baseResponses();
+  responses["/build.json"] = () => json({ commit:headSha("a"), sourceCommittedAt:"2026-11-16T01:15:00Z" });
+  const fixture = fixtureFetch(responses);
+  const url = origin + "/_emdash/api/plugins/composer-stacks/commandCentreRead";
+  const read = (input, headers = {}) => manageCommandCentre({
+    request:new Request(url,{headers}), user:{id:"fixture-owner",role:50}, input,
+  }, {GITHUB_TOKEN:"fixture-private-token"}, fixture.fetch);
+  await assert.rejects(read({repo:"loftwah/liferaft",view:"understanding"}), {code:"INVALID"});
+  await assert.rejects(read({repo:repository,view:"everything"}), {code:"INVALID"});
+  assert.equal(fixture.calls.length,0);
+
+  const narrow = await read({view:"understanding"});
+  assert.equal(narrow.selected,repository);
+  assert.equal(narrow.mode,"understanding");
+  assert.equal(narrow.canFileProjectFeedback,true);
+  assert.equal(narrow.repo.liveIdentity.revision,headSha("a"));
+  assert.equal(narrow.repo.liveIdentity.mergedPullRequest.number,1653);
+  assert.equal("issues" in narrow.repo,false);
+  const narrowCalls = fixture.calls.length;
+  assert.equal(narrowCalls,6);
+  assert.ok(fixture.requests.every(({url,authorisation})=>
+    !authorisation&&!url.includes("/composer-media-studio")&&!url.includes("/liferaft")));
+  const existing = await read({repo:repository,view:"understanding"},{Authorization:"Bearer fixture-observer"});
+  assert.equal(existing.canFileProjectFeedback,false);
+  assert.equal(fixture.calls.length,narrowCalls);
+  const full = await read({repo:repository});
+  assert.equal(full.repo.issues.count.value,6);
+  assert.equal(fixture.calls.length - narrowCalls,18);
+
+  const {CommandCentreBoard:board} = await loadCommandCentrePage(t);
+  const understood = renderBoard(board,narrow,"understanding");
+  assert.match(understood,/Project understanding|Recent evidence requests/);
+  assert.match(understood,/repo=loftwah%2Fcomposer-media-studio&amp;view=understanding/);
+  assert.doesNotMatch(understood,/Partial read|Open pull requests/);
+  assert.doesNotMatch(renderBoard(board,narrow,"plan"),/Project understanding|Open pull requests/);
+
+  const portfolio = await readProjectEvidence(fixture.fetch);
+  assert.equal(portfolio[0].liveIdentity.revision,narrow.repo.liveIdentity.revision);
+  assert.ok(!fixture.calls.slice(narrowCalls + 18).some(path=>path.startsWith("/repos/"+repository)));
+});
+
 test("page registration uses the creator permission and the page map", () => {
   const definition = creatorPlugin("fictional-admin-entry", {});
   const page = definition.admin.pages.find(
