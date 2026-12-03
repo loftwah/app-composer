@@ -1,0 +1,17 @@
+{
+  "schema": "composer/authorship-countermeasure-review/1",
+  "reviewer": "One independent Codex AI reviewer, exact model version unavailable",
+  "blinding": "The reviewer received the registered facts, original draft and variants A and B without treatment names or detector results.",
+  "clarityPreference": {"manners": "voice", "invention": "voice", "solitude": "voice", "journey": "voice"},
+  "findings": [
+    {"id":"manners-voice","materialFactsPreserved":false,"note":"The rewrite omits that Maren and Kael are siblings and weakens the account of the buyer hauling crates since dawn. The direct dialogue was clearer."},
+    {"id":"manners-reconstruct","materialFactsPreserved":false,"note":"Adds dozens of crates and drops the old maps and trade-route cataloguing. Changes the disagreement about curiosity into scepticism about the property."},
+    {"id":"invention-voice","materialFactsPreserved":true,"note":"Preserves the registered material facts and uses the stone example to explain the hypothesis. It omits the adjective thin before filament."},
+    {"id":"invention-reconstruct","materialFactsPreserved":false,"note":"Turns speculation about gravity into a categorical claim and changes the guests’ reactions into disbelief and objections."},
+    {"id":"solitude-voice","materialFactsPreserved":true,"note":"Preserves the registered facts, including the minnows, the Tuesday timing and the seasonal flooding."},
+    {"id":"solitude-reconstruct","materialFactsPreserved":false,"note":"Drops the minnows and the reeds sounding like a choir, and strengthens the distinction about loneliness into an absolute claim."},
+    {"id":"journey-voice","materialFactsPreserved":true,"note":"Preserves the registered route, timings, provisions and the conditional dispatch from halfway."},
+    {"id":"journey-reconstruct","materialFactsPreserved":false,"note":"Drops the restless dogs and final instructions about the fire and aurora. Introduces doubt about the crevasses and adds fears and mobility problems."}
+  ],
+  "humanReview":"not-run"
+}
