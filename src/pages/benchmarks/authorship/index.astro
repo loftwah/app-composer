@@ -181,11 +181,13 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
       <p>Estimate the review queue for an institution. Enter two performance rates for the same flagging rule and the expected prevalence. These are hypothetical inputs. A flag counts as a referral for review.</p>
       <div class="scenario">
         <form id="authorship-scenario">
-          <label>Submissions screened <input name="total" type="number" min="1" max="10000000" step="1" value="100000" required /></label>
-          <label>AI-authored submissions (%) <input name="prevalence" type="number" min="0" max="100" step="any" value="1" required /></label>
-          <label>Human text wrongly flagged (%) <input name="falsePositive" type="number" min="0" max="100" step="any" value="1" required /></label>
-          <label>AI text correctly flagged (%) <input name="sensitivity" type="number" min="0" max="100" step="any" value="90" required /></label>
-          <label>Review minutes per flag <input name="minutes" type="number" min="0" max="1440" step="any" value="10" required /></label>
+          <fieldset disabled class="scenario-fields" aria-label="Screening assumptions">
+            <label>Submissions screened <input name="total" type="number" min="1" max="10000000" step="1" value="100000" required /></label>
+            <label>AI-authored submissions (%) <input name="prevalence" type="number" min="0" max="100" step="any" value="1" required /></label>
+            <label>Human text wrongly flagged (%) <input name="falsePositive" type="number" min="0" max="100" step="any" value="1" required /></label>
+            <label>AI text correctly flagged (%) <input name="sensitivity" type="number" min="0" max="100" step="any" value="90" required /></label>
+            <label>Review minutes per flag <input name="minutes" type="number" min="0" max="1440" step="any" value="10" required /></label>
+          </fieldset>
         </form>
         <div class="scenario-outputs" aria-live="polite" aria-atomic="true">
           <dl>
@@ -197,38 +199,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
           <p id="scenario-reading">47.62% of flags would identify an AI-authored submission.</p>
         </div>
       </div>
-      <script is:inline>
-        (() => {
-          const form = document.querySelector("#authorship-scenario");
-          const format = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
-          const inputs = form?.querySelectorAll("input");
-          const outputs = ["wrongly-flagged", "correctly-flagged", "missed-ai", "review-hours"].map((id) => document.getElementById(id));
-          const explanation = document.getElementById("scenario-reading");
-
-          form?.addEventListener("submit", (event) => event.preventDefault());
-          function updateScenario() {
-            if (!inputs || !explanation) return;
-            if (Array.from(inputs).some((input) => !input.validity.valid)) {
-              for (const output of outputs) if (output) output.textContent = "—";
-              explanation.textContent = "Check the submission count, percentages and review time.";
-              return;
-            }
-            const [total, prevalence, falsePositive, sensitivity, minutes] = Array.from(inputs, (input) => input.valueAsNumber);
-            const ai = total * prevalence / 100;
-            const wrong = (total - ai) * falsePositive / 100;
-            const correct = ai * sensitivity / 100;
-            const flags = wrong + correct;
-            const values = [wrong, correct, ai - correct, flags * minutes / 60];
-            outputs.forEach((output, at) => { if (output) output.textContent = format.format(values[at]); });
-            explanation.textContent = flags > 0
-              ? `${format.format(100 * correct / flags)}% of flags would identify an AI-authored submission.`
-              : "The entered rates imply zero flags.";
-          }
-
-          form?.addEventListener("input", updateScenario);
-          updateScenario();
-        })();
-      </script>
+      <script is:inline src="/brand/authorship-scenario.js"></script>
       <noscript><p>The displayed example uses the initial values. Enable JavaScript to recalculate.</p></noscript>
       <p class="measure-note">A flag can trigger a review. Whether a person breached a policy depends on the rules, the circumstances, and what other evidence exists.</p>
     </section>
@@ -298,7 +269,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
   del { background: color-mix(in srgb, #fc5b05 18%, transparent); }
   .scenario { margin-block: 1.5rem; border: 1px solid var(--color-border); }
   .scenario form, .scenario-outputs { padding: clamp(.9rem, 3vw, 1.8rem); }
-  .scenario form { display: grid; gap: .7rem; }
+  .scenario-fields { display: grid; gap: .7rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
   .scenario label { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; align-items: center; gap: .55rem; }
   .scenario input { color: var(--color-foreground); background: var(--color-background); border: 1px solid var(--color-border); border-radius: 4px; min-width: 0; min-height: 44px; padding-inline: .55rem; font: inherit; }
   .scenario-outputs { background: var(--signal); color: var(--ink); }
