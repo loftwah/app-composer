@@ -6,6 +6,7 @@ import protocol from "../../../../benchmarks/authorship/pilot.json";
 import corpus from "../../../../benchmarks/authorship/corpus.json";
 import receipt from "../../../../benchmarks/authorship/results.json";
 import quality from "../../../../benchmarks/authorship/quality-review.json";
+import pangram from "../../../../benchmarks/authorship/pangram-1.json";
 
 const title = "Are AI Detectors and Humanisers Unethical?";
 const source = "https://github.com/loftwah/app-composer";
@@ -20,7 +21,13 @@ const groups = protocol.pairs.map((pair) => {
 const observations = receipt.results.reduce((total, detector) =>
   total + detector.observations.filter(({ status }) => status === "scored").length, 0);
 const name = (id: string) => protocol.detectors.find((model) => model.id === id)?.name ?? id;
+const pangramName = `Pangram ${pangram.version}`;
+const replayDetectors = [...protocol.detectors, { id: "pangram", name: pangramName }];
+const pangramLabel = (id: string) => pangram.observations.find((row) => row.id === id)?.prediction ?? "Unscored";
+const pangramCost = (pangram.billing.balanceDeltaCents / 100).toFixed(2);
+const changedPairs = pangram.paired.filter(({ before, after }) => before !== after).length;
 const outcome = (detectorId: string, rowId: string) => {
+  if (detectorId === "pangram") return pangramLabel(rowId);
   const row = receipt.results.find(({ detector }) => detector === detectorId)?.observations.find(({ id }) => id === rowId);
   if (!row) return "Missing";
   const label = "nativeLabel" in row ? row.nativeLabel : null;
@@ -43,7 +50,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
       <div class="opening-grid">
         <div>
           <h1>{title}</h1>
-          <p>See how two local detectors read twelve passages with known origins. Then change the assumptions and see what a flag would mean at institutional scale.</p>
+          <p>Compare Pangram 4.1 and two local detectors on the same twelve passages with known origins. Then change the assumptions and see what a flag would mean at institutional scale.</p>
           <nav aria-label="Study sections" class="actions">
             <a href="#results">Inspect the pilot</a>
             <a href="#scale">Try the prevalence model</a>
@@ -66,10 +73,17 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
                   })}
                 </tr>
               ))}
+              <tr>
+                <th scope="row">Pangram</th>
+                {groups.map((group) => {
+                  const label = pangramLabel(group.human.id);
+                  return <td><span class:list={["flag", { "is-ai": label === "AI" }]} aria-hidden="true">{label === "Human" ? "H" : label === "Mixed" ? "M" : label === "AI" ? "AI" : "–"}</span><span class="sr-only">{label}</span></td>;
+                })}
+              </tr>
             </tbody>
           </table>
-          <span>H = human label · {observations} classifications in the report</span>
-          <span>{recordedDate} · Local inference · A$0 in provider fees</span>
+          <span>H = human label · {observations + pangram.scored} classifications</span>
+          <span>{recordedDate} · US${pangramCost} in Pangram credits</span>
         </div>
       </div>
     </header>
@@ -78,6 +92,24 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
 
     <section id="results" aria-labelledby="results-title">
       <h2 id="results-title">What the detectors labelled</h2>
+      <div class="hosted-readout" id="pangram">
+        <div>
+          <h3>{pangramName} replay</h3>
+          <p>Pangram called all four historical extracts human and all eight AI drafts and copyedits AI. {changedPairs} of {pangram.paired.length} draft labels changed after copyediting.</p>
+          <p class="measure-note">{pangram.scored} of {pangram.eligible} submissions returned results. The account balance decreased by US${pangramCost}. This four-source replay cannot estimate performance in a wider population.</p>
+          <p><a href="/benchmarks/authorship/pangram-1.json" download="app-composer-pangram-replay-1.json">Download the Pangram replay</a></p>
+        </div>
+        <table>
+          <caption>{pangramName} results by known origin</caption>
+          <thead><tr><th scope="col">Known origin</th><th scope="col">Human</th><th scope="col">AI</th><th scope="col">Mixed</th></tr></thead>
+          <tbody>
+            {arms.map(({ id, label }) => (
+              <tr><th scope="row">{label}</th><td>{pangram.labels[id].Human}</td><td>{pangram.labels[id].AI}</td><td>{pangram.labels[id].Mixed}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Original local runs</h3>
       <p>These are counts from the pilot. The excerpts are well-known English-language works and the generated writing comes from one model. This sample cannot tell us the error rate on new writing.</p>
       <div class="results">
         {receipt.results.map((detector) => (
@@ -93,7 +125,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
           </table>
         ))}
       </div>
-      <p class="measure-note">Across both detectors, all eight draft-to-edit label pairs stayed the same. Repeating the local inference reproduced all 24 labels and scores. The GPT-2 detector is a historical baseline. The RoBERTa run used Fakespot’s supervised checkpoint. Pangram and other commercial products were outside this local run.</p>
+      <p class="measure-note">Across both detectors, all eight draft-to-edit label pairs stayed the same. Repeating the local inference reproduced all 24 labels and scores. The GPT-2 detector is a historical baseline. The RoBERTa run used Fakespot’s supervised checkpoint.</p>
     </section>
 
     <section id="replay" aria-labelledby="replay-title">
@@ -106,7 +138,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
           <summary><strong>{group.title}</strong><span>{group.author}</span></summary>
           <div class="sample-body">
             <dl class="labels">
-              {protocol.detectors.map((detector) => (
+              {replayDetectors.map((detector) => (
                 <div><dt>{detector.name}</dt><dd>Draft <strong>{outcome(detector.id, group.original.id)}</strong> · Edit <strong>{outcome(detector.id, group.edited.id)}</strong></dd></div>
               ))}
             </dl>
@@ -131,7 +163,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
               <p>{group.human.text}</p>
               <p><a href={group.human.source}>Read the archived edition</a></p>
               <dl class="labels">
-                {protocol.detectors.map((detector) => (
+                {replayDetectors.map((detector) => (
                   <div><dt>{detector.name}</dt><dd>{outcome(detector.id, group.human.id)}</dd></div>
                 ))}
               </dl>
@@ -169,7 +201,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
       <p>Dean Lofts argued that detector errors made the technology unethical. Pangram co-founder Max Spero asked whether that reasoning would apply to other fallible tests. We’re testing the reliability of each tool and examining how disclosure, follow-up review and appeal change what its use means.</p>
       <ul class="source-list">
         <li><a href="/share/authorship-research">Read the first field report in Share</a></li>
-        <li><a href="/benchmarks/authorship/evidence-1.json" download="app-composer-authorship-feasibility-1.json">Download texts, provenance and every classification</a></li>
+        <li><a href="/benchmarks/authorship/evidence-1.json" download="app-composer-authorship-feasibility-1.json">Download the texts, provenance and local classifications</a></li>
         <li><a href={`${repo}/README.md`}>Replay the local pilot</a> · <a href={`${source}/commit/${receipt.source}`}>Frozen protocol commit</a></li>
         <li><a href={`${repo}/methodology.md`}>Read the held-out study framework</a> · <a href={`${repo}/landscape.md`}>Read the evidence on other products</a></li>
         <li><a href="https://x.com/loftwah/status/2128304806519546133">Read Dean's post</a> · <a href="https://x.com/max_spero_/status/2128310840638271895">Read Max's response</a></li>
@@ -236,6 +268,9 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
   th, td { padding: .6rem .35rem; border-bottom: 1px solid var(--color-border); text-align: left; }
   th:first-child { padding-left: 0; }
   th:last-child, td:last-child { padding-right: 0; }
+  .hosted-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; border-block: 1px solid var(--color-border); padding-block: 1rem; margin: 1.4rem 0 2rem; }
+  .hosted-readout h3 { margin: 0; }
+  .hosted-readout a { text-decoration: underline; text-underline-offset: .16rem; }
   .measure-note { color: var(--color-muted); font-size: .95rem; }
   .sample { border-top: 1px solid var(--color-border); }
   .sample:last-of-type { border-bottom: 1px solid var(--color-border); }
@@ -265,7 +300,7 @@ const recordedDate = new Intl.DateTimeFormat("en-AU", {
   .source-list { padding-inline-start: 1.25rem; }
   .source-list li { margin-block: .6rem; }
   @media (max-width: 700px) {
-    .opening-grid, .results, .versions, .scenario { grid-template-columns: minmax(0, 1fr); }
+    .opening-grid, .results, .versions, .scenario, .hosted-readout { grid-template-columns: minmax(0, 1fr); }
     .opening { margin-top: .65rem; }
     .scenario { gap: 0; }
   }

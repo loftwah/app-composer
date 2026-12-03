@@ -1,0 +1,145 @@
+{
+  "schema": "composer/authorship-pangram-replay/1",
+  "split": "development",
+  "provider": "Pangram",
+  "selector": "pangram-4",
+  "version": "4.1",
+  "source": "00c3b00a65fb257d2bf5eae570bdc924e87cbcca",
+  "corpusSha256": "727ce8d30cf83a9423f6a4d2914efb11d4147b56b4792dce7442d2a1793ecad7",
+  "startedAt": "2026-12-03T03:36:21.581Z",
+  "completedAt": "2026-12-03T03:36:56.960Z",
+  "billing": {
+    "currency": "USD",
+    "balanceDeltaCents": 120,
+    "beforeAt": "2026-12-03T03:36:20.102Z",
+    "afterAt": "2026-12-03T03:37:10.576Z"
+  },
+  "publicDashboardLinks": false,
+  "eligible": 12,
+  "scored": 12,
+  "labels": {
+    "human": {
+      "Human": 4,
+      "AI": 0,
+      "Mixed": 0
+    },
+    "draft": {
+      "Human": 0,
+      "AI": 4,
+      "Mixed": 0
+    },
+    "edit": {
+      "Human": 0,
+      "AI": 4,
+      "Mixed": 0
+    }
+  },
+  "paired": [
+    {
+      "pair": "manners",
+      "before": "AI",
+      "after": "AI"
+    },
+    {
+      "pair": "invention",
+      "before": "AI",
+      "after": "AI"
+    },
+    {
+      "pair": "solitude",
+      "before": "AI",
+      "after": "AI"
+    },
+    {
+      "pair": "journey",
+      "before": "AI",
+      "after": "AI"
+    }
+  ],
+  "observations": [
+    {
+      "id": "manners-human",
+      "arm": "human",
+      "sha256": "2f459c1ee962685f1dd993aae24cad69d4eff74915bf35f62316fdaa8a9fb5f3",
+      "prediction": "Human",
+      "elapsedMs": 3137
+    },
+    {
+      "id": "manners-draft",
+      "arm": "draft",
+      "sha256": "cb92df5b0c3f0a9ecc58e6b363a3f2903ba9a0992aa2db2eb91b2d2ccd289065",
+      "prediction": "AI",
+      "elapsedMs": 3137
+    },
+    {
+      "id": "manners-edit",
+      "arm": "edit",
+      "sha256": "c4e4d9f614d6728d09632631051a11c90251988265f983cb8392af43468635a4",
+      "prediction": "AI",
+      "elapsedMs": 1882
+    },
+    {
+      "id": "invention-human",
+      "arm": "human",
+      "sha256": "b8d66b08e763d58f0e216f275f8b7e1a9ef59087c2bd5b5b22b7e740a87b2462",
+      "prediction": "Human",
+      "elapsedMs": 3136
+    },
+    {
+      "id": "invention-draft",
+      "arm": "draft",
+      "sha256": "0661cb01e98928e7a535c814c28ff30b74b201637b17bab8f82c658da56ac3e1",
+      "prediction": "AI",
+      "elapsedMs": 3158
+    },
+    {
+      "id": "invention-edit",
+      "arm": "edit",
+      "sha256": "425f16ca6febffe816c6e33a11ee0088e4ffd0937ec165768351766550e1c187",
+      "prediction": "AI",
+      "elapsedMs": 3139
+    },
+    {
+      "id": "solitude-human",
+      "arm": "human",
+      "sha256": "ca14cbfdc861b8477b7af18c714770b9bdc3d48977393eb1044a4572e5bb2731",
+      "prediction": "Human",
+      "elapsedMs": 1855
+    },
+    {
+      "id": "solitude-draft",
+      "arm": "draft",
+      "sha256": "164f6481eee4371a3cb597e0f596a3db7e36158c4509901dab5a7cee43596102",
+      "prediction": "AI",
+      "elapsedMs": 1902
+    },
+    {
+      "id": "solitude-edit",
+      "arm": "edit",
+      "sha256": "6a0c8f40f06e64c826cfda332deed596b161fc80f3e30783d91ad5acc96b692b",
+      "prediction": "AI",
+      "elapsedMs": 5686
+    },
+    {
+      "id": "journey-human",
+      "arm": "human",
+      "sha256": "770b05f7f7ca4e03e56cf6326fa83a2a4957af5010446e8627d6b22982848b87",
+      "prediction": "Human",
+      "elapsedMs": 3201
+    },
+    {
+      "id": "journey-draft",
+      "arm": "draft",
+      "sha256": "03ed077a0174e29f834b3c773cb6057d44237e0c775392a0feb48070ab1fa7df",
+      "prediction": "AI",
+      "elapsedMs": 3222
+    },
+    {
+      "id": "journey-edit",
+      "arm": "edit",
+      "sha256": "18aadb8c60d4c13af408d311a8ffec56827d64e49343b6ed2160927bc50c2290",
+      "prediction": "AI",
+      "elapsedMs": 1862
+    }
+  ]
+}
