@@ -25,7 +25,7 @@ const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
         <h1>Can a Cloudflare Durable Object run <em>DOOM?</em></h1>
         <p>The first run delivered {failedGame.frames} frames. They all showed the same picture. After we changed the game clock, we could finally turn a corner inside DOOM running in a Linux guest on Cloudflare.</p>
         <nav aria-label="Project links">
-          <a class="primary" href="#film">Watch the film</a>
+          <a class="primary" href="#film">Watch the video</a>
           <a href="#reproduce">Run it locally</a>
         </nav>
       </div>
@@ -41,13 +41,13 @@ const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
         <video controls playsinline preload="none" poster={project.cover} width={1920} height={1080} aria-label={project.title}>
           <source src={project.feature} type="video/mp4" />
           <track kind="captions" src={project.captions} srclang="en" label="English captions" />
-          <a href={project.feature}>Download the film</a>
+          <a href={project.feature}>Download video</a>
         </video>
         <ul class="file-links">
           <li><a href={project.transcript}>Read the transcript</a></li>
           <li><a href={project.short}>Watch the vertical short</a></li>
           <li><a href={project.shortCaptions}>Download short captions</a></li>
-          <li><a href="/share?view=films#doom-edge">Watch on App Composer Share</a></li>
+          <li><a href="/share?view=films#doom-edge">Watch on Maestro Share</a></li>
         </ul>
       </section>
 

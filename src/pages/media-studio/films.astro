@@ -19,10 +19,10 @@ const studioShowcase = await loadStudioShowcase();
 const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
 ---
 
-<Base title="Media Studio films" description="Watch a Studio build, see how a social kit comes together, and find the tools and tutorials behind the films.">
+<Base title="Media Studio videos" description="See how we built Media Studio and made a social kit.">
   <header class="films-intro" id="films">
     <a href="/media-studio">← Media Studio</a>
-    <h1>Media Studio films</h1>
+    <h1>Media Studio videos</h1>
     <p class="lede">Watch the finished work and see how it was made. <a href="/demo/screening-room">Make your own screening room</a>.</p>
   </header>
 
@@ -44,7 +44,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
       <video controls playsinline preload="none" poster="/media-studio/teaser-poster-20261117.jpg" width="1080" height="1920" aria-labelledby="teaser-title">
         <source src={teaser + '.mp4'} type="video/mp4" />
         <track kind="captions" src={teaser + '.vtt'} srclang="en" label="English captions" />
-        <a href={teaser + '.mp4'}>Open the 30-second film</a>
+        <a href={teaser + '.mp4'}>Watch the 30-second video</a>
       </video>
       <div>
         <h2 id="teaser-title">{studioTeaser.title}</h2>
@@ -62,7 +62,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
       <video controls playsinline preload="none" poster={studioFilmPath + '.jpg'} width="1080" height="1920" aria-labelledby="social-kit-title">
         <source src={studioFilmPath + '.mp4'} type="video/mp4" />
         <track kind="captions" src={studioFilmPath + '.vtt'} srclang="en" label="English captions" />
-        <a href={studioFilmPath + '.mp4'}>Open the social kit film</a>
+        <a href={studioFilmPath + '.mp4'}>Watch the social kit video</a>
       </video>
       <div>
         <h2 id="social-kit-title">{socialKit.title}</h2>
@@ -70,7 +70,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
         <p class="credit">Music by LoftwahFM · Pixel Box Theory</p>
         <nav class="film-links" aria-label="One image. Four social sizes">
           <a href="https://media.loftwah.com/tools/images">Try Image Tools</a>
-          <a href={`${studioPublicationOrigin}/p/PbvQYtyGG-YlF0Dh`}>Try with a film poster</a>
+          <a href={`${studioPublicationOrigin}/p/PbvQYtyGG-YlF0Dh`}>Try it with a video poster</a>
           <a href={studioFilmPath + '.mp4'} download>Download video</a>
         </nav>
         {canReview && <ShareFilmVotes film={socialKit} />}
@@ -79,16 +79,16 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
   </div>
 
   <section class="film-library" aria-labelledby="library-title">
-    <h2 id="library-title">More films and demos</h2>
+    <h2 id="library-title">More videos and demos</h2>
     <ul role="list">
-      <li><a href="/articles/depot-agent-feedback-loop#part-one">Depot and the feedback loop for coding agents</a><p>Two films by Dean Lofts, with a working-tree CI example and a measured-rollout walkthrough.</p></li>
+      <li><a href="/articles/depot-agent-feedback-loop#part-one">Depot and the feedback loop for coding agents</a><p>Two videos by Dean Lofts. Run CI before committing, then follow a change from customer feedback to rollout.</p></li>
       <li><a href="/creator-hub#film">See the Creator Hub build</a><p>34 seconds · Two independent apps built from one brief</p></li>
       <li><a href="/pitch/briefing#watch">From Idea to Operation</a><p>6 min 41 sec · A NotebookLM explainer on the App Composer vision</p></li>
       {films.map((film) => (
         <li id={film.id}>
           <a href={film.href}>{film.title}</a>
           <p>{film.detail}</p>
-          {film.id === "take-it-with-you" && <p><a href={filmWidgetHref}>Get the captioned film widget</a></p>}
+          {film.id === "take-it-with-you" && <p><a href={filmWidgetHref}>Get the video widget with captions</a></p>}
           {canReview && <ShareFilmVotes film={film} />}
         </li>
       ))}
@@ -102,11 +102,11 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
     <article class="motion-story" aria-labelledby="motion-story-title">
       <video controls playsinline preload="none" poster={motionStory + '-poster.webp'} width="1280" height="720" aria-labelledby="motion-story-title">
         <source src={motionStory + '.mp4'} type="video/mp4" />
-        <a href={motionStory + '.mp4'}>Open the 31-second film</a>
+        <a href={motionStory + '.mp4'}>Watch the 31-second video</a>
       </video>
       <div>
         <h3 id="motion-story-title">From artwork to motion</h3>
-        <p>31 seconds · A silent film featuring the public gallery, a commissioned illustration in LDraw and a generated motion study</p>
+        <p>31 seconds · A silent video featuring the public gallery, a commissioned illustration in LDraw and a generated motion study</p>
         <a href={motionStory + '.mp4'}>Open video file</a>
       </div>
     </article>
@@ -116,7 +116,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
         return !featuredHrefs.has(href) && <li><a href={href}>{title}</a></li>;
       })}
     </ul>
-    {studioShowcase === null && <p>Studio films are temporarily unavailable. <a href="/media-studio/films#studio-showcase-films">Try again</a>.</p>}
+    {studioShowcase === null && <p>Studio videos are temporarily unavailable. <a href="/media-studio/films#studio-showcase-films">Try again</a>.</p>}
   </section>
 </Base>
 
