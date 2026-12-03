@@ -9,7 +9,7 @@ export const maestroAuthorship = {
   poster: mediaPath + "/maestro-pangram-thumbnail.png",
   posterAlt: "Orange Maestro artwork reading I was wrong. So I tested Pangram. It includes the Loftwah and Lewis posts.",
   film: watchPath + "/maestro-authorship-f7a513bd.mp4",
-  bundle: watchPath + "/maestro-authorship-share-pack-20261203.zip",
+  bundle: watchPath + "/maestro-authorship-share-pack-20261203-v2.zip",
   pdf: mediaPath + "/i-want-you-to-know-ai-helped.pdf",
   captions: mediaPath + "/film.en-AU.vtt",
   transcript: mediaPath + "/film-transcript.txt",

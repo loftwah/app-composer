@@ -5,15 +5,17 @@ import { maestroAuthorship as release } from "../../lib/maestro-authorship.mjs";
 import { publicPageCanonical } from "../../lib/public-pages.mjs";
 
 const canonical = publicPageCanonical(release.path);
-const articleTitle = "Pangram AI Detection Tested on 304 Submissions";
+const articleTitle = "Pangram 4.1 review: what a Human verdict means";
+const headline = "I was wrong about AI detectors";
 const author = { "@type": "Person", name: "Dean Lofts", url: "https://x.com/loftwah" };
 const poster = new URL(release.poster, canonical).href;
+const filmPoster = "/campaign/maestro-authorship-20261203/film-poster.jpg";
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "BlogPosting",
-      headline: release.title,
+      headline,
       description: release.description,
       image: poster,
       url: canonical.href,
@@ -41,35 +43,44 @@ const structuredData = {
   ogType="article" shareImage={release.poster} shareAlt={release.posterAlt} shareWidth={1280} shareHeight={720}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <article class="dispatch">
-    <header>
-      <a class="back" href="/benchmarks/authorship/audit">← Authorship audit</a>
-      <h1>{release.title}</h1>
-      <p class="lede">I called AI detectors unethical in public. Then I tested Pangram on writing with a known origin. The results changed what I thought a detector could do, and made me more interested in how we give AI credit.</p>
-      <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
-    </header>
-
-    <figure class="film" id="watch">
-      <video controls playsinline preload="none" poster={release.poster} width="1920" height="1080" aria-label={release.title}>
-        <source src={release.film} type="video/mp4" />
-        <track kind="captions" src={release.captions} srclang="en-AU" label="English (Australia)" />
-        <a href={release.film}>Open the film</a>
-      </video>
-      <figcaption>
-        <span>5 min 30 sec · 1080p</span>
-        <nav aria-label="Film and article files">
-          <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">MP4</a>
-          <a href={release.transcript}>Transcript</a>
-          <a href={release.pdf} download>Article PDF</a>
-          <a href={release.bundle} download="maestro-pangram-share-pack.zip">Full share pack (ZIP)</a>
+    <a class="back" href="/benchmarks/authorship/audit">← Authorship audit</a>
+    <div class="screening">
+      <header>
+        <h1>I was wrong about <span>AI detectors.</span></h1>
+        <p class="deck">Pangram caught every AI draft and rewrite in our first audit. Then it called ten passages Human even though we’d put AI-written words in each one.</p>
+        <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
+        <nav aria-label="Continue through the story">
+          <a href="#results">What changed my mind</a>
+          <a href="/benchmarks/authorship/audit#mixed">Inspect a real example</a>
         </nav>
-      </figcaption>
-    </figure>
+      </header>
 
-    <section class="summaries" aria-label="Summary">
-      <h2>TL;DR for everyone</h2>
-      <p>Pangram caught every AI draft and AI rewrite in our first registered audit. It also gave some mostly human passages a Human verdict even though they contained AI-written text. Don’t bet on fooling it, and don’t use a Human label to settle who wrote something. If you use AI for research or editing, give your sources credit and say what AI did.</p>
-      <h2>Technical TL;DR</h2>
-      <p>Pangram 4.1 called 42/42 archival controls Human and 33/33 AI-origin passages AI in the registered audit. In a separate 140-word experiment, 10/17 passages with 10% inserted AI words were Human. Zero of nine eligible score-blind AI rewrites received Human. The short-excerpt test reused eight source pairs. Human-led rewrites and commercial services need their own tests.</p>
+      <figure class="film" id="watch">
+        <video controls playsinline preload="none" poster={filmPoster} width="1920" height="1080" aria-label={release.title}>
+          <source src={release.film} type="video/mp4" />
+          <track kind="captions" src={release.captions} srclang="en-AU" label="English (Australia)" />
+          <a href={release.film}>Open the film</a>
+        </video>
+        <figcaption><strong>{release.title}</strong><span>5:30 · 1080p</span></figcaption>
+      </figure>
+    </div>
+
+    <nav class="downloads" aria-label="Film and article downloads">
+      <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">Download MP4</a>
+      <a href={release.transcript}>Transcript</a>
+      <a href={release.pdf} download>Article PDF</a>
+      <a class="bundle" href={release.bundle} download="maestro-pangram-share-pack.zip">Download share pack</a>
+    </nav>
+
+    <section class="summaries" id="results" aria-label="Results at a glance">
+      <div>
+        <h2>TL;DR for everyone</h2>
+        <p>Pangram earned my respect. The AI drafts, short excerpts and rewrites we tried still got caught. A small AI-written block sometimes went through inside mostly human writing. To establish who did the work, check the drafts, sources and editing history.</p>
+      </div>
+      <div>
+        <h2>Technical TL;DR</h2>
+        <p><strong>42/42</strong> archival controls were Human and <strong>33/33</strong> AI-origin passages were AI. At 10% inserted AI words, <strong>10/17</strong> mixtures were Human. All nine eligible score-blind AI rewrites stayed AI. The 64 short-excerpt submissions reused eight source pairs.</p>
+      </div>
     </section>
 
     <div class="story">
@@ -79,25 +90,82 @@ const structuredData = {
 </Base>
 
 <style>
-  .dispatch { width: min(100%, 58rem); margin: 1rem auto 4rem; }
-  .dispatch header { max-width: 49rem; }
-  .back { display: inline-flex; align-items: center; min-height: 44px; }
-  h1 { max-width: 18ch; font-size: clamp(2.65rem, 7vw, 5.35rem); line-height: 1.03; text-wrap: balance; margin: .2em 0; }
-  .lede { max-width: 45rem; font-size: clamp(1.1rem, 2.4vw, 1.4rem); }
-  .byline { color: var(--color-muted); }
-  .film { margin: 1.5rem 0 2.25rem; scroll-margin-top: 5rem; }
-  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #171410; }
-  figcaption, figcaption nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; align-items: center; }
-  figcaption { padding-top: .35rem; }
-  figcaption nav a { min-height: 44px; display: inline-flex; align-items: center; }
-  .story, .summaries { max-width: 72ch; }
-  .summaries { border-inline-start: 4px solid #fc5b05; padding: .4rem 0 .4rem 1rem; margin-bottom: 2.2rem; }
-  .summaries h2 { font-size: 1.12rem; margin: .3rem 0 .45rem; }
-  .summaries p { margin: 0 0 .9rem; }
-  .summaries p:last-child { margin-bottom: .3rem; }
-  .story :global(h2) { font-size: clamp(1.6rem, 3.8vw, 2.35rem); margin: 2.05rem 0 .6rem; max-width: none; }
-  .story :global(img) { display: block; width: 100%; max-width: 42rem; height: auto; border-radius: 8px; }
-  .story :global(table) { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
-  .story :global(th), .story :global(td) { padding: .5em .45em; border-bottom: 1px solid var(--color-border); }
+  .dispatch {
+    --film-accent: var(--color-accent);
+    width: min(100%, 76rem);
+    margin: 0 auto 4rem;
+  }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .55rem; }
+  .screening {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(1.4rem, 4vw, 4.5rem);
+    padding: .55rem 0 1.25rem;
+  }
+  h1 {
+    font-size: clamp(3rem, 5.25vw, 5.5rem);
+    font-weight: 700;
+    line-height: .98;
+    letter-spacing: -.04em;
+    margin: 0 0 .28em;
+    max-width: 12ch;
+  }
+  h1 span { color: var(--film-accent); }
+  .deck { max-width: 35ch; font-size: clamp(1.08rem, 1.5vw, 1.28rem); margin: 0; line-height: 1.5; }
+  .byline { color: var(--color-muted); font-size: .9rem; margin: .95rem 0 .4rem; }
+  .screening nav { gap: 0 1rem; }
+  .screening nav a, .downloads a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    text-underline-offset: .24em;
+    text-decoration: underline;
+  }
+  .screening nav a:hover, .downloads a:hover { color: var(--film-accent); }
+  .film { margin: 0; scroll-margin-top: 5rem; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--color-background); }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .8rem; margin-top: .52rem; font-size: .87rem; }
+  figcaption span { color: var(--color-muted); }
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    border-block: 1px solid var(--color-border);
+    padding: .3rem 0;
+  }
+  .downloads .bundle { margin-inline-start: auto; color: var(--film-accent); }
+  .summaries {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem clamp(1.8rem, 5vw, 5rem);
+    max-width: 66rem;
+    margin: clamp(2.8rem, 6vw, 5rem) auto 3rem;
+    scroll-margin-top: 5rem;
+  }
+  .summaries div { border-top: 2px solid var(--film-accent); padding-top: .85rem; }
+  .summaries h2 { font-size: 1.28rem; margin: 0 0 .54rem; max-width: none; }
+  .summaries p { margin: 0; max-width: 48ch; }
+  .story { max-width: 49rem; margin-inline: auto; font-size: clamp(1.08rem, 1.55vw, 1.22rem); line-height: 1.68; }
+  .story :global(h2) { font-size: clamp(2rem, 4vw, 3.2rem); margin: 1.65em 0 .48em; text-wrap: balance; max-width: 22ch; }
+  .story :global(a) { text-decoration: underline; text-underline-offset: .16em; }
+  .story :global(a:hover) { color: var(--film-accent); }
+  .story :global(img) { display: block; width: 100%; height: auto; margin: 1.35rem 0; border-radius: 6px; }
+  .story :global(table) { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .94rem; margin-block: 1.6rem; }
+  .story :global(th), .story :global(td) { padding: .52em .5em; border-bottom: 1px solid var(--color-border); }
   .story :global(tbody tr:nth-child(2)) { background: color-mix(in srgb, #fc5b05 16%, transparent); }
+  @media (max-width: 880px) {
+    .screening { grid-template-columns: 1fr; gap: .68rem; }
+    .screening h1 { max-width: 17ch; text-wrap: balance; }
+    .deck { max-width: 48ch; }
+    .byline { margin-bottom: 0; }
+    .screening nav { display: none; }
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: clamp(2.55rem, 11vw, 3.35rem); }
+    .summaries { grid-template-columns: 1fr; gap: 1.4rem; }
+    .downloads { gap: 0 .9rem; }
+    .downloads .bundle { margin-inline-start: 0; }
+  }
 </style>
