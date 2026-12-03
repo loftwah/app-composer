@@ -87,12 +87,12 @@ export function projectUnderstandingAvailable(repository: string) {
   return repository === composerProjectRepository || repository === mediaStudioProjectRepository;
 }
 
-export type CommandCentreView = "understanding" | "pulse" | "plan" | "delivery";
+export type CommandCentreView = "map" | "understanding" | "pulse" | "plan" | "delivery";
 
 export function commandCentreUrl(repository: string, view: CommandCentreView = "pulse") {
   const params = new URLSearchParams();
   if (repository) params.set("repo", repository);
-  if (view !== "pulse") params.set("view", view);
+  if (view !== "pulse" || !repository) params.set("view", view);
   return params.size ? `${commandCentrePath}?${params}` : commandCentrePath;
 }
 export const composerPriorityDecision = {

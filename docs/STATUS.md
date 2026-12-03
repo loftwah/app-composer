@@ -12,6 +12,10 @@ The [authorship audit](https://composer.loftwah.com/share/authorship-research#au
 
 The public release now collects the film, both summaries, detector audit, editorial benchmark, private-writing worksheet and downloads on one page. The paired follow-up added 136 Pangram 4.1 scans across 17 source families for US$13.60 in research credits. Position changed individual labels, while the direction flipped at the second passage length. At 25% AI input, 66/68 verdicts were Mixed. All 34 exact replays retained their labels and fractions. [Follow-up findings](https://composer.loftwah.com/share/authorship-research#position-context) · [Production lessons](video-production.md#before-the-first-render-and-the-public-handoff)
 
+## Project Map · 3 December 2026 AEDT
+
+Command centre opens on an interactive map of sampled work, open changes, the serving source and agent handoff. The handoff carries the selected GitHub issue, and workspace owners or editors can turn the existing event-driven rules on or pause them from the map. The [public replay](https://maestro.loftwah.com/share/project-map) follows the earlier release-comparison change using published records. [Integration reference](project-map.md) · [Initiative and remaining acceptance](https://github.com/loftwah/app-composer/issues/1788).
+
 ## Native administration and Get Ready · 3 December 2026 AEDT
 
 Composer Dashboard links to Projects, Inbox, Decisions and Media and shows the same served build and saved focus revision as their source records. Workspace home puts those links ahead of the existing attention view. The native sidebar groups plugin pages into Review, Projects, Workspace and Publishing. Command centre keeps the selected view while switching projects. Decisions loads live ranked GitHub issues and attributes Clef judgments. Inbox filters apply before the result limit. [Dashboard release evidence](https://github.com/loftwah/app-composer/issues/11#issuecomment-7347634274) · [Eight native admin directions and Clef comparison](design-evidence/native-admin-directions-20261203/README.md)

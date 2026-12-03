@@ -10,7 +10,7 @@ import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import "./activity-journal.css";
 
 const destinations = [
-  ["Projects", commandCentreUrl(composerProjectRepository, "understanding")],
+  ["Projects", commandCentreUrl(composerProjectRepository, "map")],
   ["Inbox", "/_emdash/admin/plugins/composer-stacks/enquiries"],
   ["Decisions", composerPrioritiesUrl],
   ["Media", "/_emdash/admin/media"],

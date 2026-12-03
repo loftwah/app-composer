@@ -37,6 +37,8 @@ import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
+import { mapStations, type MapStation } from "../components/ProjectMap";
+import { ProjectMapPanel } from "./project-map-panel";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";
@@ -1544,6 +1546,7 @@ function DeliveryLens({ report }: { report: CommandCentreReport }) {
 
 const understandingView = { id: "understanding", label: "Understanding" } as const;
 const operationalViews = [
+  { id: "map", label: "Project map" },
   { id: "pulse", label: "Pulse" },
   { id: "plan", label: "Plan" },
   { id: "delivery", label: "Delivery" },
@@ -1871,11 +1874,17 @@ export function CommandCentreBoard({
   requestedView,
   onViewChange,
   loading,
+  mapStation = "work",
+  mapIssue,
+  onMapNavigate,
 }: {
   report: CommandCentreReport | CommandCentreUnderstandingReport;
   requestedView: CommandCentreView;
   onViewChange: (next: CommandCentreView) => void;
   loading?: boolean;
+  mapStation?: MapStation;
+  mapIssue?: number;
+  onMapNavigate?: (station: MapStation, issue?: number) => void;
 }) {
   const repo = report.repo;
   const full = "mode" in report ? undefined : report;
@@ -1939,6 +1948,8 @@ export function CommandCentreBoard({
         tabIndex={0}
       >
         {view === "understanding" && <ProjectUnderstanding repo={repo} canFileFeedback={report.canFileProjectFeedback} />}
+        {view === "map" && full && onMapNavigate && <ProjectMapPanel
+          report={full} station={mapStation} issueNumber={mapIssue} onNavigate={onMapNavigate} /> }
         {view === "pulse" && full && <PulseLens report={full} />}
         {view === "plan" && full && <PlanLens report={full} />}
         {view === "delivery" && full && <DeliveryLens report={full} />}
@@ -1998,11 +2009,16 @@ export function CommandCentrePage() {
   const search = useLocation({ select: (location) => location.searchStr });
   const params = new URLSearchParams(search);
   const repository = params.get("repo") ?? "";
-  const view = projectViews.find(({ id }) => id === params.get("view"))?.id ?? "pulse";
-  return <CommandCentre key={repository} repository={repository} view={view} />;
+  const view = projectViews.find(({ id }) => id === params.get("view"))?.id ?? (repository ? "pulse" : "map");
+  const station = mapStations.find((entry) => entry === params.get("station")) ?? "work";
+  const issue = params.get("issue");
+  const issueNumber = issue && /^[1-9]\d{0,7}$/.test(issue) ? Number(issue) : undefined;
+  return <CommandCentre key={repository} repository={repository} view={view} station={station} issueNumber={issueNumber} />;
 }
 
-function CommandCentre({ repository, view }: { repository: string; view: CommandCentreView }) {
+function CommandCentre({ repository, view, station, issueNumber }: {
+  repository: string; view: CommandCentreView; station: MapStation; issueNumber: number | undefined;
+}) {
   const router = useRouter();
   const [report, setReport] = useState<CommandCentreReport | CommandCentreUnderstandingReport>();
   const [error, setError] = useState("");
@@ -2059,6 +2075,11 @@ function CommandCentre({ repository, view }: { repository: string; view: Command
       {report && (
         <CommandCentreBoard report={report} requestedView={view} loading={!error} onViewChange={(next) => {
           if (next !== view) router.history.replace(commandCentreUrl(repository, next));
+        }} mapStation={station} mapIssue={issueNumber} onMapNavigate={(next, issue) => {
+          const url = new URL(commandCentreUrl(repository, "map"), window.location.origin);
+          url.searchParams.set("station", next);
+          if (issue) url.searchParams.set("issue", String(issue));
+          router.history.replace(url.pathname + url.search);
         }} />
       )}
     </section>

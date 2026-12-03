@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import { ProjectMapReplay } from "../../components/ProjectMapReplay";
+---
+
+<Base title="Project Map replay" description="Follow a published Maestro change from issue to revision in the interactive Project Map.">
+  <article class="map-replay">
+    <a class="map-replay-back" href="/share">← Share</a>
+    <h1>Project Map</h1>
+    <p>Follow a published Maestro change from the original issue to the code that shipped. Select a station to see what happened.</p>
+    <ProjectMapReplay client:load />
+    <noscript><p>Read the <a href="https://github.com/loftwah/app-composer/pull/1746">published change and checks on GitHub</a>.</p></noscript>
+  </article>
+</Base>
+
+<style>
+  .map-replay { width: min(100%, 60rem); margin-inline: auto; padding-block: 0 3rem; }
+  .map-replay-back { display: inline-flex; align-items: center; min-height: 44px; }
+  .map-replay h1 { margin: .75rem 0; letter-spacing: -.035em; line-height: 1.05; font-size: clamp(2.55rem, 6vw, 5rem); }
+  .map-replay > p { max-width: 64ch; margin-block: 0 1.65rem; }
+</style>
