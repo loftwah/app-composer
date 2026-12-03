@@ -42,7 +42,7 @@ and renders a complete example with JavaScript off.
 
 ## Share discovery and feedback — 28 November 2026 AEDT
 
-Artwork is the working gallery. The project filter is visible beside search, and Share opens with the latest artwork first. Featured remains a sort for curated work and a mix of projects. A tag filters the same artwork wall. Signed-in collaborators can start a private review directly on a piece or film. Liked artwork gives the actor a return path to their latest positive reviews of currently public work. The catalogue and image colours remain the source of the wall.
+Artwork is the working gallery. The project filter is visible beside search, and Share opens with the latest artwork first. Featured remains a sort for curated work and a mix of projects. A tag filters the same artwork wall. Signed-in collaborators can start a private review directly on a piece or film. Liked artwork gives the actor a return path to their latest positive reviews of currently public work. The catalogue and image colours remain the source of the wall. Artwork opens with download, copy and related-work controls beside its credit. Find similar filters the same wall using shared tags and project. The Feedback shortcut opens the private form directly. Video cards copy links to the exact selected film.
 
 ## Share artwork — 18 November 2026
 

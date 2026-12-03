@@ -474,6 +474,7 @@ export interface CatalogueArtwork extends CatalogueSearchItem {
   sourceUrl: string | null;
   description: string;
   caption?: string;
+  hiddenFromGallery?: boolean;
   reviewedAt: string;
   category: string;
   tags: string[];
@@ -555,7 +556,10 @@ function catalogueArtwork(raw: unknown, origin = SHARE_CATALOGUE_ORIGIN, collect
         ? { url: thumbnailUrl, label: "", width: artworkDimension(asset.thumbnailWidth), height: artworkDimension(asset.thumbnailHeight) }
         : undefined),
     description: boundedString(asset.description, 2500) ?? "",
-    ...(origin === composerOrigin ? { caption: boundedString(asset.caption, 1000) ?? undefined } : {}),
+    ...(origin === composerOrigin ? {
+      caption: boundedString(asset.caption, 1000) ?? undefined,
+      hiddenFromGallery: asset.hiddenFromGallery === true ? true : undefined,
+    } : {}),
     kitUrl: publicArtworkUrl(asset.kitUrl, origin === composerOrigin ? composerKitPath : campaignSourcePath, origin),
     projectUrl: typeof asset.projectUrl === "string" && isSafeShareLink(asset.projectUrl) ? asset.projectUrl : null,
     sourceUrl: publicArtworkUrl(asset.sourceUrl, campaignSourcePath, origin),

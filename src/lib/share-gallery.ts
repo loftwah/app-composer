@@ -20,6 +20,7 @@ export const defaultArtworkSort = "newest";
 
 export const artworkSorts = {
   [defaultArtworkSort]: "Latest",
+  similar: "Most similar",
   featured: "Featured",
   clef: "Clef’s best",
   "clef-variety": "Clef’s best · variety",
@@ -73,15 +74,17 @@ export async function readArtworkCuration(db?: D1Database) {
 }
 
 export function artworkFilters(params: URLSearchParams) {
+  const related = normalizeShareAssetId(params.get("related")) ?? "";
   const rawSort = params.get("sort") ?? "";
-  const sort = Object.hasOwn(artworkSorts, rawSort)
+  const sort = Object.hasOwn(artworkSorts, rawSort) && (rawSort !== "similar" || related)
     ? (rawSort as keyof typeof artworkSorts)
-    : defaultArtworkSort;
+    : related ? "similar" : defaultArtworkSort;
   const seed = params.get("seed") ?? "";
   const rawCategory = params.get("category") ?? "";
   const rawOrientation = params.get("orientation") ?? "";
   return {
     liked: params.get("view") === "liked",
+    related,
     query: (params.get("art") ?? "").slice(0, SHARE_CATALOGUE_QUERY_MAX).trim(),
     project: normalizeShareAssetId(params.get("project")) ?? "",
     category: Object.hasOwn(artworkCategories, rawCategory) ? rawCategory : "",
@@ -108,15 +111,18 @@ export function galleryHref(
   updates: Partial<ArtworkFilters> = {},
 ) {
   const state = { ...filters, ...updates };
+  const defaultSort = state.related ? "similar" : defaultArtworkSort;
+  const sort = state.sort === "similar" && !state.related ? defaultSort : state.sort;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({
     view: state.liked ? "liked" : "",
+    related: state.related,
     art: state.query,
     project: state.project,
     category: state.category,
     orientation: state.orientation !== "any" ? state.orientation : "",
     tag: state.tag,
-    sort: state.sort !== defaultArtworkSort || state.after ? state.sort : "",
+    sort: sort !== defaultSort || state.after ? sort : "",
     seed: state.sort === "random" ? state.seed : "",
     after: state.after,
   }))
@@ -161,6 +167,11 @@ export function galleryPage(
   const tags = [...new Set(all.map((item) => item.tags).flat())].sort();
   const categories = [...new Set(all.map((item) => item.category))].sort();
   const words = filters.query.toLowerCase().split(/\s+/).filter(Boolean);
+  const related = filters.related
+    ? catalogue.find((item) => item.assetId === filters.related)
+    : undefined;
+  const relatedTags = new Set([...(related?.tags ?? []), ...(edits.get(filters.related)?.tags ?? [])]);
+  const relatedScores = new Map<string, number>();
   const matches = all.filter((item) => {
     if (filters.project && item.project !== filters.project) return false;
     if (filters.category && item.category !== filters.category) return false;
@@ -186,7 +197,15 @@ export function galleryPage(
     ]
       .join(" ")
       .toLowerCase();
-    return words.every((word) => text.includes(word));
+    if (!words.every((word) => text.includes(word))) return false;
+    if (!filters.related) return true;
+    if (!related || item.assetId === related.assetId) return false;
+    const sameProject = item.project === related.project;
+    const sharedTags = item.tags.filter((tag) => relatedTags.has(tag)).length;
+    if (!sameProject && sharedTags === 0) return false;
+    relatedScores.set(item.assetId, sharedTags * 3 + Number(sameProject) * 2 +
+      Number(item.category === related.category));
+    return true;
   });
   const idOrder = (a: CatalogueArtwork, b: CatalogueArtwork) =>
     a.assetId.localeCompare(b.assetId, "en");
@@ -215,6 +234,8 @@ export function galleryPage(
           a.title.localeCompare(b.title, "en", { sensitivity: "base" }) ||
           idOrder(a, b)
         );
+      case "similar":
+        return relatedScores.get(b.assetId)! - relatedScores.get(a.assetId)! || newest(a, b);
       case "random":
         return (
           shuffleKey(a.assetId, filters.seed) -
@@ -229,6 +250,7 @@ export function galleryPage(
   if (
     filters.sort === "featured" &&
     !filters.legacy &&
+    !filters.related &&
     !filters.project &&
     !filters.tag &&
     !filters.query
@@ -278,6 +300,7 @@ export function galleryPage(
       social: reviews?.get(item.assetId),
     })),
     total: matches.length,
+    relatedTitle: related?.title,
     projects,
     tags,
     categories,

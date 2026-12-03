@@ -75,7 +75,7 @@ const accountDescription = account?.role === 50 ? "Admin. Signed in as administr
   account ? "Signed in. Open your profile." : "Signed out. Sign in to Maestro";
 const accountClasses = account ? "site-account button secondary" : "site-account button";
 const returnQuery = new URLSearchParams();
-for (const name of ["view", "tag", "project", "category", "sort", "orientation", "art", "seed", "after", "cut", "at"]) {
+for (const name of ["view", "tag", "project", "category", "sort", "related", "orientation", "art", "seed", "after", "cut", "at"]) {
   const value = Astro.url.searchParams.get(name);
   if (value && value.length <= 128) returnQuery.set(name, value);
 }

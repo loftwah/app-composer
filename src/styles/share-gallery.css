@@ -510,6 +510,7 @@ html:has(.gallery-lightbox[open]) {
 .gallery-stage img {
   display: block;
   width: auto;
+  height: auto;
   max-height: min(72dvh, 54rem);
   object-fit: contain;
 }
@@ -742,9 +743,12 @@ p.gallery-piece-section a {
     inset-block-start: auto;
   }
 
-  .gallery-stage img,
-  .gallery-lightbox .gallery-stage img {
+  .gallery-stage img {
     max-height: 55dvh;
+  }
+
+  .gallery-lightbox .gallery-stage img {
+    max-height: 42dvh;
   }
 
   .gallery-tags a {
