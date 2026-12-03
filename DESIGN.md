@@ -19,7 +19,7 @@ Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 ## Public creative · 4 December 2026
 
 Use the [cartoon direction](docs/visual-direction.md#cartoon-direction-for-public-creative)
-as the starting point for most Share artwork, campaigns and social graphics.
+as the starting point for most first-party Share artwork, campaigns and social graphics.
 Lead with each project's own palette, original characters and an action that
 helps people understand the piece at a glance.
 

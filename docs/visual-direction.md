@@ -18,8 +18,8 @@ Use the [28 November review](design-evidence/20261128/README.md) before returnin
 
 ## Cartoon direction for public creative
 
-Owner direction, 4 December 2026 AEDT. Start most Share artwork, campaigns,
-promotional explainers and social graphics with the energy of the supplied
+Owner direction, 4 December 2026 AEDT. Start most first-party Share artwork,
+campaigns, promotional explainers and social graphics with the energy of the supplied
 *Teen Titans Go!* reference. Carry it into trailers, illustrated onboarding
 and game promotions where it helps the audience understand or remember the work.
 Use heavy ink contours, flat saturated colour, punchy lettering, exaggerated
@@ -82,7 +82,7 @@ The selected master is `.artwork/masters/linkarooie-curator-accepted-20261018.pn
 
 MP approved the flat orange/white direction and the orange-and-white merging-block mark for App Composer. The supplied PHP2Shell artwork is the approved campaign asset. Use the exact mark, typography and copy; do not reinterpret the logo, restore the rejected assembly-scene crop or invent a replacement campaign.
 
-The direction is a flat orange field, large white type, simple geometric symbols, thin ruled divisions and a clear action. Apply it to App Composer brand, editorial and social surfaces. Do not blanket-restyle operational interfaces, owner administration or the five independent mini-app identities. The Cloudflare reference remains a composition and simplification influence, not a vendor-logo treatment or implied affiliation.
+The approved October composition uses a flat orange field, large white type, simple geometric symbols, thin ruled divisions and a clear action. Preserve that treatment for the approved artwork. For most new first-party campaigns and social artwork, use the December cartoon direction with the established Maestro palette and mark. Give operating interfaces and independent mini-apps their own design treatment.
 
 - Choose an idea specific to the app before describing a style. Explain what the subject is doing and why it belongs to that software.
 - Give each app a distinct silhouette and focal action within the same visual world. A row of interchangeable smiling heads is insufficient.
