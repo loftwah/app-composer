@@ -33,7 +33,17 @@ const draft = boardExamples.market;
       </label>
     </form>
     <div class="starter-result">
-      <div data-board-preview set:html={boardMarkup(draft)}></div>
+      <div class="starter-stage" data-board-stage>
+        <div>
+          <p class="starter-version-label" data-board-current-label hidden>Current draft</p>
+          <div data-board-preview set:html={boardMarkup(draft)}></div>
+        </div>
+        <section data-board-comparison hidden aria-labelledby="board-saved-version">
+          <p class="starter-version-label" id="board-saved-version">Saved version</p>
+          <div data-board-saved-preview></div>
+          <a class="button secondary" data-board-saved-link href="/noticeboard">Open saved version</a>
+        </section>
+      </div>
       <div class="starter-actions">
         <a class="button" data-board-download href={boardDownload(draft, boardStyles)} download="noticeboard.html">
           Download HTML <ArrowDownToLine size={17} aria-hidden="true" />
@@ -43,6 +53,11 @@ const draft = boardExamples.market;
         <a class="button secondary" data-board-view href="/noticeboard" hidden>Open share view <ArrowUpRight size={17} aria-hidden="true" /></a>
       </div>
       <p class="starter-status" data-board-status role="status">Open the downloaded file in your browser. Its checkboxes work offline.</p>
+      <details class="starter-handoff" data-board-compare-controls hidden>
+        <summary>Compare versions</summary>
+        <p data-board-compare-hint>Save this board as a starting point, then try a different title, note or list.</p>
+        <button class="button secondary" type="button" data-board-compare-action>Save starting point</button>
+      </details>
       <details class="starter-handoff">
         <summary>Publish on your own Cloudflare account</summary>
         <p>Give this bundle to your agent. It contains the current HTML, a Workers Static Assets config and steps for publishing and updating the same address.</p>
@@ -67,6 +82,14 @@ const draft = boardExamples.market;
   const picker = root?.querySelector<HTMLInputElement>('[data-board-file]');
   const viewer = root?.querySelector<HTMLAnchorElement>('[data-board-view]');
   const deployment = root?.querySelector<HTMLButtonElement>('[data-board-deployment]');
+  const stage = root?.querySelector<HTMLElement>('[data-board-stage]')!;
+  const draftLabel = root?.querySelector<HTMLElement>('[data-board-current-label]')!;
+  const savedVersion = root?.querySelector<HTMLElement>('[data-board-comparison]')!;
+  const savedPreview = root?.querySelector<HTMLElement>('[data-board-saved-preview]')!;
+  const savedLink = root?.querySelector<HTMLAnchorElement>('[data-board-saved-link]')!;
+  const compareControls = root?.querySelector<HTMLDetailsElement>('[data-board-compare-controls]')!;
+  const compareHint = root?.querySelector<HTMLElement>('[data-board-compare-hint]')!;
+  const compareAction = root?.querySelector<HTMLButtonElement>('[data-board-compare-action]')!;
   const storageKey = 'maestro.noticeboard.v1';
   type BuiltinExample = keyof typeof boardExamples;
   type SharedSlot = `shared-${number}`;
@@ -87,6 +110,7 @@ const draft = boardExamples.market;
     const openedOption = example.querySelector<HTMLOptionElement>('option[value="opened"]')!;
     const ids = [...Object.keys(boardExamples), 'opened', ...sharedSlots] as Example[];
     const drafts: Drafts = {};
+    const comparisons: Drafts = {};
     const sharedSources: Partial<Record<SharedSlot, string>> = {};
 
     function addSharedOption(id: SharedSlot | 'unsaved', draft: Draft) {
@@ -102,6 +126,11 @@ const draft = boardExamples.market;
         for (const id of ids) {
           const draft = saved.drafts?.[id];
           if (draft && draftFields.every((key) => typeof draft[key] === 'string')) drafts[id] = draft;
+          const snapshot = saved.comparisons?.[id];
+          if (typeof snapshot === 'string') {
+            const comparison = readBoardFragment(snapshot);
+            if (comparison) comparisons[id] = comparison;
+          }
         }
         openedOption.hidden = !drafts.opened;
         for (const id of sharedSlots) {
@@ -134,7 +163,10 @@ const draft = boardExamples.market;
       try {
         const { unsaved, ...savedDrafts } = drafts;
         const selected = example.value === 'unsaved' ? 'market' : example.value;
-        localStorage.setItem(storageKey, JSON.stringify({ example: selected, drafts: savedDrafts, sharedSources }));
+        const comparisonLinks = Object.fromEntries(
+          Object.entries(comparisons).filter(([key]) => key !== 'unsaved').map(([key, draft]) => [key, boardFragment(draft)]),
+        );
+        localStorage.setItem(storageKey, JSON.stringify({ example: selected, drafts: savedDrafts, sharedSources, comparisons: comparisonLinks }));
         tell(unsaved && selected !== example.value ? 'This copy stays open here. Download HTML to keep your edits.' : success);
         return true;
       } catch {
@@ -155,7 +187,43 @@ const draft = boardExamples.market;
         control.value = draft[field];
       }
       paint(draft);
+      showComparison();
     }
+
+    let comparisonHref = '';
+    function showComparison() {
+      const saved = comparisons[example.value as Example];
+      const showing = Boolean(saved) && compareControls.open;
+      stage.classList.toggle('is-comparing', showing);
+      draftLabel.hidden = !showing;
+      savedVersion.hidden = !showing;
+      compareAction.textContent = saved ? 'Swap versions' : 'Save starting point';
+      compareHint.textContent = saved
+        ? 'Try both boards. Swapping makes the saved one your draft and keeps your current draft as the comparison.'
+        : 'Save this board as a starting point, then try a different title, note or list.';
+      if (!saved) return;
+      const href = '/noticeboard' + boardFragment(saved);
+      if (href === comparisonHref) return;
+      savedPreview.innerHTML = boardMarkup(saved);
+      savedLink.href = href;
+      comparisonHref = href;
+    }
+
+    compareControls.hidden = false;
+    compareControls.addEventListener('toggle', showComparison);
+    compareAction.addEventListener('click', () => {
+      const id = example.value as Example;
+      const saved = comparisons[id];
+      comparisons[id] = activeDraft();
+      if (saved) {
+        drafts[id] = saved;
+        loadExample();
+        save('Versions swapped. The other version is still available for comparison.');
+      } else {
+        showComparison();
+        save('Starting point saved. Changes now appear in your current draft.');
+      }
+    });
 
     reopen.addEventListener('click', () => input.click());
     input.addEventListener('change', async () => {
@@ -167,6 +235,9 @@ const draft = boardExamples.market;
         if (!draft) {
           tell('Choose an HTML file downloaded from this noticeboard. Your current draft is still open.');
           return;
+        }
+        if (drafts.opened && boardFragment(drafts.opened) !== boardFragment(draft)) {
+          delete comparisons.opened;
         }
         drafts.opened = draft;
         openedOption.hidden = false;
@@ -235,6 +306,15 @@ const draft = boardExamples.market;
   .starter-intro p { color: var(--color-muted); margin: 0 0 25px; max-width: 62ch; }
   .starter-workbench { display: grid; grid-template-columns: minmax(230px, .78fr) minmax(0, 1.22fr); gap: clamp(20px, 4vw, 54px); }
   .starter-controls, .starter-result { min-width: 0; margin: 0; }
+  .starter-stage [hidden], .starter-handoff[hidden] { display: none; }
+  .starter-stage.is-comparing { display: grid; gap: 16px; }
+  .starter-stage.is-comparing > * { min-width: 0; }
+  .starter-version-label { margin: 0 0 7px; font-weight: 650; font-size: .9rem; color: var(--color-muted); }
+  .starter-stage [data-board-saved-link] { margin-top: 8px; }
+  .starter-stage.is-comparing :global(.noticeboard-app h3) { font-size: clamp(1.65rem, 3vw, 2.65rem); }
+  @media (min-width: 1080px) {
+    .starter-stage.is-comparing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
   .starter-controls:not([hidden]) { display: grid; align-content: start; gap: 12px; }
   .starter-controls label { display: grid; gap: 4px; color: var(--color-foreground); font-size: .88rem; font-weight: 600; margin: 0; }
   .starter-controls label .starter-hint { display: block; color: var(--color-muted); font-weight: 400; }
