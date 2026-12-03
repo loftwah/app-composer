@@ -202,6 +202,9 @@ the Wrangler sign-in in the operator’s browser if the credential check
 fails. The publication scan and exact live-host source verification are
 part of the guarded release. There are no GitHub Actions. Preview is a separate named environment with separate D1/R2 and no production app service bindings; missing app services fail explicitly rather than sharing production data.
 
+The [Maestro hostname cutover](maestro-hostname-cutover.md) records the route,
+sign-in and compatibility checks for the intended public hostname.
+
 ## Secrets and human gates
 
 `OWNER_API_TOKEN` and `EMDASH_ENCRYPTION_KEY` are runtime secrets, generated in private operator storage and passed to Wrangler over stdin. They never enter specs, source or browser output. EmDash admin/API paths are protected by the exact-owner Cloudflare Access policy and a Worker-level JWT issuer/audience check. Native EmDash Access authentication validates the signed identity and provisions its first protected owner as Admin; production passkeys, self-signup and invites are replaced by Access. Preview has no audience and remains closed. The policy was activated in the authenticated browser with MP approval; preserve the exact owner allowlist. Never make admin public to work around that gate.
