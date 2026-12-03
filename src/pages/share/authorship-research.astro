@@ -1,45 +1,103 @@
 ---
 import Base from "../../layouts/Base.astro";
-import receipt from "../../../benchmarks/authorship/results.json";
-import pangram from "../../../benchmarks/authorship/pangram-1.json";
-import audit from "../../../benchmarks/authorship/audit-1-evidence.json";
+import { Content as FieldReport } from "../../../benchmarks/authorship/film-article.md";
+import { maestroAuthorship as release } from "../../lib/maestro-authorship.mjs";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
 
-const legacy = receipt.results.find(({ detector }) => detector === "gpt2")!;
-const fakespot = receipt.results.find(({ detector }) => detector === "fakespot")!;
-const title = "Are AI Detectors and Humanisers Unethical?";
-const measured = audit.analysis;
+const canonical = publicPageCanonical(release.path);
+const articleTitle = "Pangram AI Detection Tested on 304 Submissions";
+const author = { "@type": "Person", name: "Dean Lofts", url: "https://x.com/loftwah" };
+const poster = new URL(release.poster, canonical).href;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      headline: release.title,
+      description: release.description,
+      image: poster,
+      url: canonical.href,
+      author,
+      datePublished: release.releaseDate,
+      inLanguage: "en-AU",
+      video: { "@id": canonical.href + "#watch" },
+    },
+    {
+      "@type": "VideoObject",
+      "@id": canonical.href + "#watch",
+      name: release.title,
+      description: release.description,
+      thumbnailUrl: poster,
+      contentUrl: new URL(release.film, canonical).href,
+      uploadDate: release.releaseDate,
+      duration: "PT5M30S",
+      inLanguage: "en-AU",
+    },
+  ],
+};
 ---
 
-<Base title={title} description="Maestro’s field report on detector agreement, known-origin rewrites, mixed authorship and what happens when people act on a flag.">
+<Base title={articleTitle} description={release.description} canonical={canonical.href}
+  ogType="article" shareImage={release.poster} shareAlt={release.posterAlt} shareWidth={1280} shareHeight={720}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <article class="dispatch">
-    <nav aria-label="Research navigation"><a href="/share">Share</a><a href="/benchmarks/authorship">Open the study</a></nav>
-    <h1>{title}</h1>
-    <p>Dean Lofts challenged a detector company about the cost of false alarms. Pangram co-founder Max Spero asked whether the same objection would rule out other tests that sometimes get things wrong. Dean said his experience might be out of date and welcomed being proved wrong. <a href="https://x.com/loftwah/status/2128311205542654108">Read Dean’s follow-up</a>.</p>
+    <header>
+      <a class="back" href="/benchmarks/authorship/audit">← Authorship audit</a>
+      <h1>{release.title}</h1>
+      <p class="lede">I called AI detectors unethical in public. Then I tested Pangram on writing with a known origin. The results changed what I thought a detector could do, and made me more interested in how we give AI credit.</p>
+      <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
+    </header>
 
-    <h2>What a larger test exposed</h2>
-    <p>We added {measured.pangram["all-human"].planned} historical works, drafts from two model families, paired rewrites and word-by-word provenance on passages that join human and AI writing. Pangram and the open Tamarillo checkpoint disagreed on {measured.labelAgreement.disagreements.length} of {measured.labelAgreement.comparedPureRows} comparable passages of pure origin. Pangram changed its label after {measured.paired.changed.count} of {measured.paired.changed.n} rewrites.</p>
-    <p>An institution still needs evidence about its own documents and a way to review and correct errors. <a href="/benchmarks/authorship/audit">Explore the audit, known-origin mixtures and complete evidence</a>.</p>
+    <figure class="film" id="watch">
+      <video controls playsinline preload="none" poster={release.poster} width="1920" height="1080" aria-label={release.title}>
+        <source src={release.film} type="video/mp4" />
+        <track kind="captions" src={release.captions} srclang="en-AU" label="English (Australia)" />
+        <a href={release.film}>Open the film</a>
+      </video>
+      <figcaption>
+        <span>5 min 30 sec · 1080p</span>
+        <nav aria-label="Film and article files">
+          <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">MP4</a>
+          <a href={release.transcript}>Transcript</a>
+          <a href={release.pdf} download>Article PDF</a>
+          <a href={release.bundle} download="maestro-pangram-share-pack.zip">Full share pack (ZIP)</a>
+        </nav>
+      </figcaption>
+    </figure>
 
-    <h2>What happened in the first test</h2>
-    <p>We collected four published historical extracts, asked a local model to draft four new pieces from related briefs, and had it copyedit each new piece once. Then we passed every text to two local classifiers. App Composer used AI to make the drafts, edits and research software.</p>
-    <p>On these four historical texts, the Fakespot checkpoint gave {fakespot.counts.human.ai} an AI label and the historical GPT-2 detector gave {legacy.counts.human.ai} an AI label. Fakespot flagged {fakespot.counts.draft.ai} of the four new AI drafts. The GPT-2 detector flagged {legacy.counts.draft.ai}. Copyediting left every assigned label unchanged across both checkpoints.</p>
-    <h2>Then we ran the same passages through Pangram</h2>
-    <p>Pangram {pangram.version} labelled all four historical extracts human and all eight AI drafts and AI copyedits AI. The four draft labels survived copyediting. The prepaid balance fell by US${(pangram.billing.balanceDeltaCents / 100).toFixed(2)} after the run. <a href="/benchmarks/authorship/pangram-1.json">Inspect the exact-version replay</a>.</p>
-    <p>The corpus is small and potentially familiar to the detectors. A contemporary, independent holdout is needed to estimate error rates, test fairness and compare commercial products.</p>
+    <section class="summaries" aria-label="Summary">
+      <h2>TL;DR for everyone</h2>
+      <p>Pangram caught every AI draft and AI rewrite in our first registered audit. It also gave some mostly human passages a Human verdict even though they contained AI-written text. Don’t bet on fooling it, and don’t use a Human label to settle who wrote something. If you use AI for research or editing, give your sources credit and say what AI did.</p>
+      <h2>Technical TL;DR</h2>
+      <p>Pangram 4.1 called 42/42 archival controls Human and 33/33 AI-origin passages AI in the registered audit. In a separate 140-word experiment, 10/17 passages with 10% inserted AI words were Human. Zero of nine eligible score-blind AI rewrites received Human. The short-excerpt test reused eight source pairs. Human-led rewrites and commercial services need their own tests.</p>
+    </section>
 
-    <h2>We tried stronger local rewrites</h2>
-    <p>The follow-up splits full voice rewriting, reconstruction from fact notes and plain paragraph reflow. See the before-and-after text, each classification and the independent AI fact check. <a href="/benchmarks/authorship/rewrites">Open the measured comparison</a>.</p>
-
-    <h2>What would change our minds</h2>
-    <p>A detector could help a reviewer decide where to look if its referrals improve decisions and people can challenge mistakes. Before using one for grades, contracts or moderation, we want to know who gets flagged, what corroborating evidence is available and how often review catches errors. We also want to test whether disclosed AI editing improves readability while preserving the writer’s meaning, and what changes when disclosure is expected but withheld.</p>
-    <p><a href="/benchmarks/authorship#replay">See the sources, revisions and labels</a> · <a href="/benchmarks/authorship#scale">Try the screening scenario</a> · <a href="/benchmarks/authorship/evidence-1.json">Get the complete evidence</a></p>
+    <div class="story">
+      <FieldReport />
+    </div>
   </article>
 </Base>
 
 <style>
-  .dispatch { max-width: 71ch; margin: 1rem auto 4rem; }
-  .dispatch h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.65rem); line-height: 1.02; }
-  .dispatch h2 { font-size: clamp(1.6rem, 3.8vw, 2.4rem); margin-block: 2.45rem .7rem; max-width: none; }
-  .dispatch nav { margin-bottom: 1.15rem; }
-  .dispatch a { font-weight: 650; }
+  .dispatch { width: min(100%, 58rem); margin: 1rem auto 4rem; }
+  .dispatch header { max-width: 49rem; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; }
+  h1 { max-width: 18ch; font-size: clamp(2.65rem, 7vw, 5.35rem); line-height: 1.03; text-wrap: balance; margin: .2em 0; }
+  .lede { max-width: 45rem; font-size: clamp(1.1rem, 2.4vw, 1.4rem); }
+  .byline { color: var(--color-muted); }
+  .film { margin: 1.5rem 0 2.25rem; scroll-margin-top: 5rem; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #171410; }
+  figcaption, figcaption nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; align-items: center; }
+  figcaption { padding-top: .35rem; }
+  figcaption nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .story, .summaries { max-width: 72ch; }
+  .summaries { border-inline-start: 4px solid #fc5b05; padding: .4rem 0 .4rem 1rem; margin-bottom: 2.2rem; }
+  .summaries h2 { font-size: 1.12rem; margin: .3rem 0 .45rem; }
+  .summaries p { margin: 0 0 .9rem; }
+  .summaries p:last-child { margin-bottom: .3rem; }
+  .story :global(h2) { font-size: clamp(1.6rem, 3.8vw, 2.35rem); margin: 2.05rem 0 .6rem; max-width: none; }
+  .story :global(img) { display: block; width: 100%; max-width: 42rem; height: auto; border-radius: 8px; }
+  .story :global(table) { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+  .story :global(th), .story :global(td) { padding: .5em .45em; border-bottom: 1px solid var(--color-border); }
+  .story :global(tbody tr:nth-child(2)) { background: color-mix(in srgb, #fc5b05 16%, transparent); }
 </style>

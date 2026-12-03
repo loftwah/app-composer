@@ -1,0 +1,55 @@
+I want you to know AI helped
+Dean Lofts · Maestro
+Film narration
+
+I called AI detectors unethical in public. Then I put one on trial with writing where we knew who wrote every word. Pangram caught all thirty-three generated passages in that test. That made me change my mind. And AI helped make this film. I'd like you to see where.
+
+Max Spero asked me a fair question. Would I call every test with a nonzero error rate unethical? I was worried about an innocent person being accused. He was asking whether a tool can still be useful when it sometimes gets things wrong. Once I sat with that, I wanted to know what a good detector could actually tell us.
+
+Pangram’s model card reports seventy errors on nearly seven hundred and eighty-two thousand human examples in its English evaluation. That’s their result on their benchmark. They count a Mixed verdict as an error in that comparison. Ours is a much smaller independent check.
+
+Thanks to Max and the Pangram team for engaging with the criticism and contributing research credits. We funded the first scored audit ourselves. We set the test questions and kept the results.
+
+For this test we needed to know where the words came from before a detector saw them. We brought in books and research articles from before the generative AI boom. We ran two local models to create new drafts, logged the original outputs, rewrote some of them, and joined known human passages to known generated passages.
+
+We froze the rules and the files. Some attempts came in short and never made it into the scored set. That happened before the detector got a vote. You can see those attempts in the records.
+
+There were ninety-two different passages and eight exact repeats. Forty-two archived human passages came back Human on both detectors. For the thirty-three generated drafts and rewrites, Pangram got all thirty-three. Tamarillo, the open detector we compared, read twenty-two of the same thirty-three as Human. That’s the result that got my attention.
+
+Pangram returned the same verdicts and shares on all eight repeats. The label held through sixteen rewrites.
+
+Then I went digging through old music files. Here’s a bio I wrote in twenty twenty. Pangram read the excerpt as Human. I can date the writing from the old file and the email where I sent it. That gives me a separate piece of evidence about where it came from.
+
+We assembled seventeen pieces with human and generated sections. Pangram spotted a mix in all seventeen. Across that group, the estimated AI share was within about one percentage point of the known share on average.
+
+Here’s the example I kept coming back to. We can count the characters on each side of the seam. Forty-seven point six percent came from our generated passage. Pangram put it at thirty-three point one. It found the mix and underestimated how much we put in.
+
+That made me want to see how the signal changes when one part is much smaller. So we took the same source families and built a controlled range, from a completely human excerpt to a completely generated one. We held length fixed and moved the generated block between the front and the end.
+
+At ten percent generated words, Pangram called ten of seventeen passages Human. At twenty-five and fifty percent, it called every passage Mixed. Then it caught all seventeen fully generated passages. So a clean-looking Human label can still include generated words. How much you put in mattered here, and we can show exactly what we put in.
+
+Lewis agrees Pangram rarely flags long pieces of human writing. His question is whether a Human-Written verdict is reliable. Then he makes the stronger claim: anyone willing to spend the money can get that verdict.
+
+First we tried the obvious thing. We split the same one hundred and fifty words into two short bursts and ran them on their own. Then we tried fifty-five words. Pangram still caught all thirty-two generated submissions and labelled the thirty-two human submissions Human. Those were eight source pairs each measured four ways. Cutting them up didn’t change the result here.
+
+There’s independent evidence that misses do happen. Epoch AI got eighteen Human verdicts on AI that imitated somebody’s writing style, on an older Pangram model. We wanted to see what ordinary editing did on the one we tested.
+
+We tried a straightforward rewrite for clarity, and then a version explicitly asked to protect the evidence. We tried both on human research excerpts and on wholly generated drafts. Every edit was made before we saw a detector score.
+
+Pangram called all twelve eligible edits of human writing Mixed. It still called all nine eligible edits of generated drafts AI. Eleven attempts came in short and we kept them in the record. These two methods gave us zero fully Human labels on generated writing. I want an excellent editor that keeps the meaning intact. A Human verdict by itself couldn’t tell me if it did. For the edited human passages, Mixed lined up with the help we knew they’d received.
+
+Look at this actual edit. The paper says some mechanisms could help rare species persist. Even with the instruction to protect the evidence, the rewrite says those mechanisms must exist. It also gives an exact total the passage never supplied. I’d have wanted a diff and the original paper in front of me if I was clearing that copy.
+
+We kept proprietary humanisers such as StealthGPT outside the study. Their terms restrict benchmark use. Our editors did one pass without detector feedback. Lewis’s claims about paid services and how long the results last deserve tests of their own.
+
+Here’s the bit I wish we talked about more. I use AI because it helps me make things I care about. It can help dig through a stack of research, spot a hole in an argument or tell me when I’ve buried the point. Why would I want to hide that?
+
+To show what I mean, we gave an archived passage to a local AI and asked for a critique. Then we declined every suggestion. We checked all twelve hundred and eighty-seven bytes before and after. Every one matched. A detector would get the same passage either way. A record of the work can still tell you we got help.
+
+Here’s ours. I set the question and I’ll sign off on the film. AI helped organise the research and draft the script. You’re hearing my HeyGen voice. That belongs in the credits too. If you want to challenge what I concluded, the evidence is open.
+
+In Maestro, formerly App Composer, we went from an argument to a benchmark you can actually inspect. Open the audit, pick a passage and see the original text, the known source, what the detectors said and the methods behind it. You can download the evidence and check our work.
+
+I still care about somebody being wrongly accused. I’m also glad Pangram is building a tool that can pick up signals I thought were impossible to find. A reviewer can use that signal to decide what to look at next. I’d still want the person’s side and a chance to review the process before landing on a decision about them.
+
+I’m going to have to get used to unlearning things. I’ll probably be wrong about something tomorrow too. I’d like to find out what.
