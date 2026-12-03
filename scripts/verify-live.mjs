@@ -7,7 +7,7 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
         const res = await fetch(host + path + '?verification=' + Date.now(), {
           headers: {'User-Agent': 'Mozilla/5.0 (AppComposer verification)'},
           cache: 'no-store',
-          redirect: 'manual',
+          ...(host !== origin && {redirect: 'manual'}),
           signal: AbortSignal.timeout(10000),
         });
         if (!res.ok) throw Error('HTTP ' + res.status + ' at ' + host + path);
