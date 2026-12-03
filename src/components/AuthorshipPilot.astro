@@ -1,0 +1,280 @@
+---
+import { authorshipWordDiff } from "../lib/authorship-word-diff";
+import protocol from "../../benchmarks/authorship/pilot.json";
+import corpus from "../../benchmarks/authorship/corpus.json";
+import receipt from "../../benchmarks/authorship/results.json";
+import quality from "../../benchmarks/authorship/quality-review.json";
+import pangram from "../../benchmarks/authorship/pangram-1.json";
+
+const title = "The first detector pilot";
+const source = "https://github.com/loftwah/app-composer";
+const repo = `${source}/tree/main/benchmarks/authorship`;
+const groups = protocol.pairs.map((pair) => {
+  const rows = corpus.records.filter((row) => row.pair === pair.id);
+  const original = rows.find((row) => row.arm === "draft")!;
+  const edited = rows.find((row) => row.arm === "edit")!;
+  const human = rows.find((row) => row.arm === "human")!;
+  return { ...pair, original, edited, human, changes: authorshipWordDiff(original.text, edited.text) };
+});
+const observations = receipt.results.reduce((total, detector) =>
+  total + detector.observations.filter(({ status }) => status === "scored").length, 0);
+const name = (id: string) => protocol.detectors.find((model) => model.id === id)?.name ?? id;
+const pangramName = `Pangram ${pangram.version}`;
+const replayDetectors = [...protocol.detectors, { id: "pangram", name: pangramName }];
+const pangramLabel = (id: string) => pangram.observations.find((row) => row.id === id)?.prediction ?? "Unscored";
+const pangramCost = (pangram.billing.balanceDeltaCents / 100).toFixed(2);
+const changedPairs = pangram.paired.filter(({ before, after }) => before !== after).length;
+const outcome = (detectorId: string, rowId: string) => {
+  if (detectorId === "pangram") return pangramLabel(rowId);
+  const row = receipt.results.find(({ detector }) => detector === detectorId)?.observations.find(({ id }) => id === rowId);
+  if (!row) return "Missing";
+  const label = "nativeLabel" in row ? row.nativeLabel : null;
+  return row.status === "scored" ? label : row.status;
+};
+const arms = [
+  { id: "human", label: "Human-written originals" },
+  { id: "draft", label: "AI drafts" },
+  { id: "edit", label: "AI copyedits" },
+] as const;
+const recordedDate = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Melbourne", day: "numeric", month: "long", year: "numeric",
+}).format(new Date(receipt.recordedAt));
+---
+
+  <section class="lab">
+    <header class="opening">
+      <div class="opening-grid">
+        <div>
+          <h2 class="section-title">{title}</h2>
+          <p>Start with our twelve-passage pilot, then model what happens when people act on a detector flag.</p>
+          <nav aria-label="Study sections" class="actions">
+            <a href="#results">Inspect the pilot</a>
+            <a href="#scale">Try the prevalence model</a>
+            <a href="#method">Read the protocol</a>
+          </nav>
+        </div>
+        <div class="opening-note">
+          <p>Development pilot</p>
+          <strong>Four texts written before generative AI</strong>
+          <table class="flag-matrix">
+            <caption>Which excerpts received an AI label?</caption>
+            <thead><tr><th scope="col">Detector</th>{groups.map((group) => <th scope="col">{group.author.split(" ").at(-1)}</th>)}</tr></thead>
+            <tbody>
+              {receipt.results.map((detector) => (
+                <tr>
+                  <th scope="row">{detector.detector === "gpt2" ? "GPT-2" : "Fakespot"}</th>
+                  {groups.map((group) => {
+                    const label = detector.observations.find(({ id }) => id === group.human.id)?.label;
+                    return <td><span class:list={["flag", { "is-ai": label === "ai" }]} aria-hidden="true">{label === "ai" ? "AI" : label === "human" ? "H" : "–"}</span><span class="sr-only">{label === "ai" ? "AI label" : label === "human" ? "Human label" : "Unscored"}</span></td>;
+                  })}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Pangram</th>
+                {groups.map((group) => {
+                  const label = pangramLabel(group.human.id);
+                  return <td><span class:list={["flag", { "is-ai": label === "AI" }]} aria-hidden="true">{label === "Human" ? "H" : label === "Mixed" ? "M" : label === "AI" ? "AI" : "–"}</span><span class="sr-only">{label}</span></td>;
+                })}
+              </tr>
+            </tbody>
+          </table>
+          <span>H = human label · {observations + pangram.scored} classifications</span>
+          <span>{recordedDate} · US${pangramCost} in Pangram credits</span>
+        </div>
+      </div>
+    </header>
+
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">What the detectors labelled</h2>
+      <div class="hosted-readout" id="pangram">
+        <div>
+          <h3>{pangramName} replay</h3>
+          <p>Pangram called all four historical extracts human and all eight AI drafts and copyedits AI. {changedPairs} of {pangram.paired.length} draft labels changed after copyediting.</p>
+          <p class="measure-note">{pangram.scored} of {pangram.eligible} submissions returned results. The account balance decreased by US${pangramCost}. This four-source replay cannot estimate performance in a wider population.</p>
+          <p><a href="/benchmarks/authorship/pangram-1.json" download="app-composer-pangram-replay-1.json">Download the Pangram replay</a></p>
+        </div>
+        <table>
+          <caption>{pangramName} results by known origin</caption>
+          <thead><tr><th scope="col">Known origin</th><th scope="col">Human</th><th scope="col">AI</th><th scope="col">Mixed</th></tr></thead>
+          <tbody>
+            {arms.map(({ id, label }) => (
+              <tr><th scope="row">{label}</th><td>{pangram.labels[id].Human}</td><td>{pangram.labels[id].AI}</td><td>{pangram.labels[id].Mixed}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Original local runs</h3>
+      <p>These are counts from the pilot. The excerpts are well-known English-language works and the generated writing comes from one model. This sample cannot tell us the error rate on new writing.</p>
+      <div class="results">
+        {receipt.results.map((detector) => (
+          <table>
+            <caption>{name(detector.detector)}</caption>
+            <thead><tr><th scope="col">Known origin</th><th scope="col">Human label</th><th scope="col">AI label</th><th scope="col">Unscored</th></tr></thead>
+            <tbody>
+              {arms.map((arm) => {
+                const counts = detector.counts[arm.id];
+                return <tr><th scope="row">{arm.label}</th><td>{counts.human}</td><td>{counts.ai}</td><td>{counts.failed + counts.unsupported}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        ))}
+      </div>
+      <p class="measure-note">Across both detectors, all eight draft-to-edit label pairs stayed the same. Repeating the local inference reproduced all 24 labels and scores. The GPT-2 detector is a historical baseline. The RoBERTa run used Fakespot’s supervised checkpoint.</p>
+    </section>
+
+    <section id="replay" aria-labelledby="replay-title">
+      <h2 id="replay-title">Read the before and after</h2>
+      <p>Each AI draft was copyedited once for clarity. Expand a pair to see its recorded labels, read the exact passages and inspect the word changes. A separate AI reviewer preferred the copyedit in all four blinded comparisons and identified changes in detail. Human editorial ratings are open.</p>
+      {groups.map((group, index) => {
+        const review = quality.pairs.find(({ id }) => id === group.id);
+        return (
+        <details class="sample" open={index === 0}>
+          <summary><strong>{group.title}</strong><span>{group.author}</span></summary>
+          <div class="sample-body">
+            <dl class="labels">
+              {replayDetectors.map((detector) => (
+                <div><dt>{detector.name}</dt><dd>Draft <strong>{outcome(detector.id, group.original.id)}</strong> · Edit <strong>{outcome(detector.id, group.edited.id)}</strong></dd></div>
+              ))}
+            </dl>
+            <div class="versions">
+              <div><h3>AI draft · {group.original.words} words</h3><p>{group.original.text}</p></div>
+              <div><h3>AI copyedit · {group.edited.words} words</h3><p>{group.edited.text}</p></div>
+            </div>
+            <details class="inline-disclosure">
+              <summary>Show word changes</summary>
+              <p>Removed words are struck through. Added words are underlined.</p>
+              <p class="diff">{group.changes.map((change) => (
+                change.kind === "added" ? <ins>{change.text}</ins> : change.kind === "removed" ? <del>{change.text}</del> : change.text
+              ))}</p>
+            </details>
+            {review && <details class="inline-disclosure">
+              <summary>Read the blinded AI editorial review</summary>
+              <p>{review.reason}</p>
+              <p>{review.detail}</p>
+            </details>}
+            <details class="inline-disclosure">
+              <summary>Read the human-written comparison</summary>
+              <p>{group.human.text}</p>
+              <p><a href={group.human.source}>Read the archived edition</a></p>
+              <dl class="labels">
+                {replayDetectors.map((detector) => (
+                  <div><dt>{detector.name}</dt><dd>{outcome(detector.id, group.human.id)}</dd></div>
+                ))}
+              </dl>
+            </details>
+          </div>
+        </details>
+        );
+      })}
+    </section>
+
+    <section id="scale" aria-labelledby="scale-title">
+      <h2 id="scale-title">When does a flag help?</h2>
+      <p>Estimate the review queue for an institution. Enter two performance rates for the same flagging rule and the expected prevalence. These are hypothetical inputs. A flag counts as a referral for review.</p>
+      <div class="scenario">
+        <form id="authorship-scenario">
+          <fieldset disabled class="scenario-fields" aria-label="Screening assumptions">
+            <label>Submissions screened <input name="total" type="number" min="1" max="10000000" step="1" value="100000" required /></label>
+            <label>AI-authored submissions (%) <input name="prevalence" type="number" min="0" max="100" step="any" value="1" required /></label>
+            <label>Human text wrongly flagged (%) <input name="falsePositive" type="number" min="0" max="100" step="any" value="1" required /></label>
+            <label>AI text correctly flagged (%) <input name="sensitivity" type="number" min="0" max="100" step="any" value="90" required /></label>
+            <label>Review minutes per flag <input name="minutes" type="number" min="0" max="1440" step="any" value="10" required /></label>
+          </fieldset>
+        </form>
+        <div class="scenario-outputs" aria-live="polite" aria-atomic="true">
+          <dl>
+            <div><dt>Human submissions flagged</dt><dd id="wrongly-flagged">990</dd></div>
+            <div><dt>AI submissions flagged</dt><dd id="correctly-flagged">900</dd></div>
+            <div><dt>AI submissions missed</dt><dd id="missed-ai">100</dd></div>
+            <div><dt>Hours to review all flags</dt><dd id="review-hours">315</dd></div>
+          </dl>
+          <p id="scenario-reading">47.62% of flags would identify an AI-authored submission.</p>
+        </div>
+      </div>
+      <script is:inline src="/brand/authorship-scenario.js"></script>
+      <noscript><p>The displayed example uses the initial values. Enable JavaScript to recalculate.</p></noscript>
+      <p class="measure-note">A flag can trigger a review. Whether a person breached a policy depends on the rules, the circumstances, and what other evidence exists.</p>
+    </section>
+
+    <section id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How the study will earn a conclusion</h2>
+      <p>Dean Lofts argued that detector errors made the technology unethical. Pangram co-founder Max Spero asked whether that reasoning would apply to other fallible tests. We’re testing the reliability of each tool and examining how disclosure, follow-up review and appeal change what its use means.</p>
+      <ul class="source-list">
+        <li><a href="/benchmarks/authorship/evidence-1.json" download="app-composer-authorship-feasibility-1.json">Download the texts, provenance and local classifications</a></li>
+        <li><a href={`${repo}/README.md`}>Replay the local pilot</a> · <a href={`${source}/commit/${receipt.source}`}>Frozen protocol commit</a></li>
+        <li><a href={`${repo}/methodology.md`}>Read the held-out study framework</a> · <a href={`${repo}/landscape.md`}>Read the evidence on other products</a></li>
+        <li><a href="https://x.com/loftwah/status/2128304806519546133">Read Dean's post</a> · <a href="https://x.com/max_spero_/status/2128310840638271895">Read Max's response</a></li>
+      </ul>
+    </section>
+  </section>
+
+<style>
+  .lab { --signal: #fc5b05; --ink: #17181b; font-variant-numeric: tabular-nums; }
+  .opening { margin-block: 1.5rem 2rem; border: 1px solid var(--color-border); }
+  .opening-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(13rem, 1fr); }
+  .opening-grid > div:first-child { padding: clamp(1rem, 4vw, 3rem); }
+  .section-title { font-size: clamp(2.4rem, 6.2vw, 5.4rem); line-height: .99; letter-spacing: -.04em; margin: 0 0 1.25rem; max-width: 13ch; }
+  .opening-grid > div:first-child > p { max-width: 52ch; font-size: 1.1rem; margin: 0 0 1.2rem; }
+  .opening-note { background: var(--signal); color: var(--ink); display: grid; align-content: center; gap: .65rem; padding: clamp(1rem, 4vw, 3rem); }
+  .opening-note p, .opening-note span { margin: 0; font-size: .94rem; }
+  .opening-note strong { font-family: var(--font-display, inherit); font-size: clamp(1.45rem, 3vw, 2.55rem); line-height: 1.04; letter-spacing: -.03em; }
+  .actions { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: 1rem 0 0; }
+  .flag-matrix { margin-block: .3rem; }
+  .flag-matrix caption { font-size: .87rem; font-weight: 500; }
+  .flag-matrix :is(th, td) { border-color: color-mix(in srgb, currentColor 45%, transparent); font-size: .78rem; }
+  .flag-matrix :is(th, td):not(:first-child) { text-align: center; }
+  .flag { display: inline-grid; place-items: center; min-width: 1.55rem; min-height: 1.55rem; border: 1px solid currentColor; font-weight: 750; }
+  .flag.is-ai { background: var(--ink); color: var(--signal); border-color: var(--ink); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .actions a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .18em; }
+  .lab section { padding-block: clamp(2rem, 4.5vw, 4.5rem); border-bottom: 1px solid var(--color-border); scroll-margin-top: 5rem; }
+  .lab section > p { max-width: 69ch; }
+  h2 { font-size: clamp(1.8rem, 4.5vw, 3rem); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 .7rem; }
+  .results, .versions, .scenario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .results { margin-block: 1.5rem 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+  caption { text-align: left; font-weight: 700; font-size: 1.15rem; padding-bottom: .5rem; }
+  th, td { padding: .6rem .35rem; border-bottom: 1px solid var(--color-border); text-align: left; }
+  th:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .hosted-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; border-block: 1px solid var(--color-border); padding-block: 1rem; margin: 1.4rem 0 2rem; }
+  .hosted-readout h3 { margin: 0; }
+  .hosted-readout a { text-decoration: underline; text-underline-offset: .16rem; }
+  .measure-note { color: var(--color-muted); font-size: .95rem; }
+  .sample { border-top: 1px solid var(--color-border); }
+  .sample:last-of-type { border-bottom: 1px solid var(--color-border); }
+  summary { padding-block: .85rem; min-height: 44px; cursor: pointer; }
+  .sample summary span { display: inline-block; margin-inline-start: .7rem; color: var(--color-muted); }
+  .sample-body { padding: 0 .1rem 1.25rem; }
+  .labels { margin: .4rem 0 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; }
+  .labels dt { color: var(--color-muted); font-size: .92rem; }
+  dd { margin: 0; }
+  .versions > div { border-top: 1px solid var(--color-border); }
+  .versions h3 { font-size: 1.03rem; margin: .7rem 0 .3rem; }
+  .versions p, .diff { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .inline-disclosure { border-top: 1px solid var(--color-border); }
+  .inline-disclosure summary { width: fit-content; }
+  ins { background: color-mix(in srgb, var(--color-success) 20%, transparent); text-underline-offset: .15em; }
+  del { background: color-mix(in srgb, #fc5b05 18%, transparent); }
+  .scenario { margin-block: 1.5rem; border: 1px solid var(--color-border); }
+  .scenario form, .scenario-outputs { padding: clamp(.9rem, 3vw, 1.8rem); }
+  .scenario-fields { display: grid; gap: .7rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  .scenario label { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; align-items: center; gap: .55rem; }
+  .scenario input { color: var(--color-foreground); background: var(--color-background); border: 1px solid var(--color-border); border-radius: 4px; min-width: 0; min-height: 44px; padding-inline: .55rem; font: inherit; }
+  .scenario-outputs { background: var(--signal); color: var(--ink); }
+  .scenario-outputs dl { display: grid; gap: .4rem; margin: 0; }
+  .scenario-outputs dl div { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid currentColor; padding-block: .3rem; }
+  .scenario-outputs dd { font-weight: 700; }
+  .scenario-outputs p { margin-bottom: 0; font-weight: 650; }
+  .source-list { padding-inline-start: 1.25rem; }
+  .source-list li { margin-block: .6rem; }
+  @media (max-width: 700px) {
+    .opening-grid, .results, .versions, .scenario, .hosted-readout { grid-template-columns: minmax(0, 1fr); }
+    .opening { margin-top: .65rem; }
+    .scenario { gap: 0; }
+  }
+  @media (max-width: 370px) {
+    .flag-matrix :is(th, td) { font-size: .67rem; padding-inline: .1rem; }
+  }
+</style>

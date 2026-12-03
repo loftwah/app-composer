@@ -1,6 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
 import AuthorshipPassage from "../../components/AuthorshipPassage.astro";
+import AuthorshipAudit from "../../components/AuthorshipAudit.astro";
+import AuthorshipEditorial from "../../components/AuthorshipEditorial.astro";
+import AuthorshipPilot from "../../components/AuthorshipPilot.astro";
+import AuthorshipRewrites from "../../components/AuthorshipRewrites.astro";
 import editorial from "../../../benchmarks/authorship/editorial-quality-1.json";
 import { Content as FieldReport } from "../../../benchmarks/authorship/film-article.md";
 import { maestroAuthorship as release } from "../../lib/maestro-authorship.mjs";
@@ -54,15 +58,16 @@ const structuredData = {
   ogType="article" shareImage={release.poster} shareAlt={release.posterAlt} shareWidth={1280} shareHeight={720}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <article class="dispatch">
-    <a class="back" href="/benchmarks/authorship/audit">← Authorship audit</a>
     <div class="screening">
       <header>
         <h1>I was wrong about <span>AI detectors.</span></h1>
         <p class="deck">{editorial.examples.film.revision}</p>
         <p class="byline">Dean Lofts (Loftwah) · <time datetime={release.releaseDate}>3 December 2026</time></p>
-        <nav aria-label="Continue through the story">
-          <a href="#fourteen-words">Try the 14-word example</a>
-          <a href="/benchmarks/authorship/editorial">Compare our edits</a>
+        <nav class="contents" aria-label="On this page">
+          <a href="#watch">Watch</a>
+          <a href="#findings">Findings</a>
+          <a href="#writing">Writing benchmark</a>
+          <a href="#downloads">Downloads</a>
         </nav>
       </header>
 
@@ -84,14 +89,7 @@ const structuredData = {
       ))}
     </nav>
 
-    <nav class="downloads" aria-label="Film and article downloads">
-      <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">Download MP4</a>
-      <a href={release.transcript}>Transcript</a>
-      <a href={release.pdf} download>Article PDF</a>
-      <a class="bundle" href={release.bundle} download="maestro-pangram-share-pack.zip">Download share pack</a>
-    </nav>
-
-    <section class="summaries" id="results" aria-label="Results at a glance">
+    <section class="summaries" id="findings" aria-label="Results at a glance">
       <div>
         <h2>TL;DR for everyone</h2>
         <p>Pangram earned my respect. The AI drafts, short excerpts and rewrites we tried still got caught. A small AI-written block sometimes went through inside mostly human writing. To establish who did the work, check the drafts, sources and editing history.</p>
@@ -107,10 +105,51 @@ const structuredData = {
     <div class="story">
       <FieldReport />
     </div>
+
+    <div class="research">
+      <details id="writing">
+        <summary>Writing benchmark and private worksheet</summary>
+        <AuthorshipEditorial />
+      </details>
+      <details id="audit">
+        <summary>Full detector audit and source evidence</summary>
+        <AuthorshipAudit />
+      </details>
+      <details id="earlier-rewrites">
+        <summary>Earlier rewrite experiments</summary>
+        <AuthorshipRewrites />
+      </details>
+      <details id="pilot">
+        <summary>Original pilot and false-referral calculator</summary>
+        <AuthorshipPilot />
+      </details>
+    </div>
+
+    <section class="download-section" id="downloads" aria-labelledby="downloads-title">
+      <h2 id="downloads-title">Downloads</h2>
+      <nav class="downloads" aria-label="Film and article downloads">
+      <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">Download MP4</a>
+      <a href={release.transcript}>Transcript</a>
+      <a href={release.pdf} download>Film article PDF</a>
+      <a class="bundle" href={release.bundle} download="maestro-pangram-share-pack.zip">Film share pack ZIP</a>
+    </nav>
+    </section>
   </article>
 </Base>
 
 <script>
+  function revealResearchAnchor() {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (!target) return;
+    let detail = target.closest<HTMLDetailsElement>("details");
+    if (!detail || !detail.closest(".research")) return;
+    for (; detail; detail = detail.parentElement?.closest("details") ?? null) detail.open = true;
+    target.scrollIntoView({ block: "start" });
+  }
+
+  revealResearchAnchor();
+  window.addEventListener("hashchange", revealResearchAnchor);
+
   const player = document.querySelector<HTMLVideoElement>("#authorship-player");
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-chapter]")];
 
@@ -145,7 +184,6 @@ const structuredData = {
     width: min(100%, 76rem);
     margin: 0 auto 4rem;
   }
-  .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .55rem; }
   .screening {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
@@ -164,7 +202,7 @@ const structuredData = {
   h1 span { color: var(--film-accent); }
   .deck { max-width: 35ch; font-size: clamp(1.08rem, 1.5vw, 1.28rem); margin: 0; line-height: 1.5; }
   .byline { color: var(--color-muted); font-size: .9rem; margin: .95rem 0 .4rem; }
-  .screening nav { gap: 0 1rem; }
+  .contents { display: flex; flex-wrap: wrap; gap: 0 1rem; }
   .screening nav a, .downloads a {
     min-height: 44px;
     display: inline-flex;
@@ -215,12 +253,18 @@ const structuredData = {
   .story :global(table) { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .94rem; margin-block: 1.6rem; }
   .story :global(th), .story :global(td) { padding: .52em .5em; border-bottom: 1px solid var(--color-border); }
   .story :global(tbody tr:nth-child(2)) { background: color-mix(in srgb, #fc5b05 16%, transparent); }
+  .research, .download-section { max-width: 66rem; margin: 3.5rem auto 0; }
+  .research > details { border-top: 1px solid var(--color-border); scroll-margin-top: 5rem; }
+  .research > details:last-child { border-bottom: 1px solid var(--color-border); }
+  .research > details > summary { padding: 1rem .15rem; cursor: pointer; font-weight: 650; font-size: 1.08rem; }
+  .research > details > summary::marker { color: var(--film-accent); }
+  .research > details > summary:hover { color: var(--film-accent); }
+  .research :global([id]), .download-section { scroll-margin-top: 5rem; }
   @media (max-width: 880px) {
     .screening { grid-template-columns: 1fr; gap: .68rem; }
     .screening h1 { max-width: 17ch; text-wrap: balance; }
     .deck { max-width: 48ch; }
     .byline { margin-bottom: 0; }
-    .screening nav { gap: 0 1rem; }
     .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {

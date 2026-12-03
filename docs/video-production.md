@@ -68,7 +68,7 @@ revisions. Provide a focused preview when an unresolved creative choice
 benefits from one. Once the owner asks for delivery, carry the accepted
 work through the final cut and the authorised publication.
 
-The Maestro Pangram film exposed three repeatable failures:
+The Maestro Pangram release exposed five repeatable failures:
 
 | What went wrong | How to catch it before delivery |
 | --- | --- |
@@ -76,6 +76,8 @@ The Maestro Pangram film exposed three repeatable failures:
 | Screenshots appeared without enough setup, and emphasis boxes covered parts of the public posts. | Introduce the question before the cutaway. Give each shot one job and hold it long enough to read. For posts, preserve the supplied wording, author and source URL. Place captions and annotations outside the image. Check the final crop at normal speed and on a phone. |
 | The companion read like an internal report, and the watch page buried the reason to press play. | Start the article with the disagreement and the result that changed the maker’s mind. Keep the film in the first screen on desktop and in the first scroll on a phone. Give every evidence image a clear reason to be there. Keep technical detail available without making readers work through it before they meet the story. |
 | The rendered film and article were still on disk when the handoff implied that people could find them on the site. The older public research page had no player, Share still listed the film as upcoming, and the owning issues lacked a release receipt. | Keep a file preview labelled local. When publishing is authorised, put the player and downloads on the same public article, link that page from the existing audience entry points, and open the live URL signed out. Start playback, seek to a late section, and exercise the MP4 and share-pack downloads before posting a completion receipt. |
+| We finished the cut while a decision-relevant follow-up was still sitting in the research plan. Viewers could not tell where the tested evidence ended. | Before paid rendering, map each result in the script to a completed receipt. Decide which unanswered questions affect the story. Run those tests first, or record their status and cut any unsupported line. Keep the approved master and date subsequent findings on the same article. |
+| The handoff sent viewers to different URLs for the film, audit and writing benchmark. | Pick one public URL in the brief. Put the player, both summaries, evidence, tools and downloads there. Give technical sections direct anchors, and preserve existing bookmarks with redirects when consolidating. Test those links signed out on desktop and phone. |
 
 Check the first seconds for a clear spoken hook and an intentional frame.
 Prepare a separate platform thumbnail with its own readable crop. Use the
