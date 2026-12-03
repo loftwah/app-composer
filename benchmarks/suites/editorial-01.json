@@ -5,12 +5,27 @@
   "description": "Verify that two public Maestro revisions describe events backed by the saved Pangram and sandbox receipts. Blind reader preferences, editorial timing and detector labels are recorded separately.",
   "kind": "deterministic",
   "providerFree": true,
-  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
   "checks": [
-    { "module": "editorial-01", "id": "field-report-claims" },
-    { "module": "editorial-01", "id": "studio-introduction-claims" }
+    {
+      "module": "editorial-01",
+      "id": "field-report-claims"
+    },
+    {
+      "module": "editorial-01",
+      "id": "studio-introduction-claims"
+    }
   ],
-  "evidence": { "status": "not-run", "note": "Run the source checks against the committed examples to record evidence." },
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/editorial-01.json",
+    "source": "ebeecd87c57a06f484a28b889b63dc9c558a0168",
+    "recordedAt": "2026-12-03T11:53:23.426Z"
+  },
   "limits": [
     "These checks establish correspondence to saved source records for two specific revisions.",
     "Reader preference, voice and trust require human judgments. Pangram is a separate diagnostic."
