@@ -1,0 +1,3080 @@
+{
+  "schema": 1,
+  "edition": "position-context-1",
+  "source": "1bf60b4a96ffdf1d8a25632bc8d38649e5915483",
+  "corpusSha256": "6e31c1ec7e6499f7ad5acbb8e67fb4c78fa952e47b276f9163e841b894160240",
+  "protocolSha256": "293d90c5f04549fa7bed2735abeba555a8970b4f49474e9d16b4bf0ea5210d12",
+  "model": "pangram-4",
+  "version": "4.1",
+  "openedAt": "2026-12-03T12:12:20.940Z",
+  "closedAt": "2026-12-03T12:18:21.436Z",
+  "balanceDeltaCents": 1360,
+  "families": 17,
+  "scans": 136,
+  "position": [
+    {
+      "words": 140,
+      "share": 10,
+      "first": {
+        "Human": 13,
+        "Mixed": 4,
+        "AI": 0
+      },
+      "second": {
+        "Human": 10,
+        "Mixed": 7,
+        "AI": 0
+      },
+      "both": 9,
+      "firstOnly": 4,
+      "secondOnly": 1,
+      "neither": 3,
+      "discordant": 5,
+      "exactTwoSidedP": 0.375
+    },
+    {
+      "words": 140,
+      "share": 25,
+      "first": {
+        "Human": 1,
+        "Mixed": 16,
+        "AI": 0
+      },
+      "second": {
+        "Human": 0,
+        "Mixed": 17,
+        "AI": 0
+      },
+      "both": 0,
+      "firstOnly": 1,
+      "secondOnly": 0,
+      "neither": 16,
+      "discordant": 1,
+      "exactTwoSidedP": 1
+    },
+    {
+      "words": 180,
+      "share": 10,
+      "first": {
+        "Human": 8,
+        "Mixed": 9,
+        "AI": 0
+      },
+      "second": {
+        "Human": 10,
+        "Mixed": 7,
+        "AI": 0
+      },
+      "both": 6,
+      "firstOnly": 2,
+      "secondOnly": 4,
+      "neither": 5,
+      "discordant": 6,
+      "exactTwoSidedP": 0.6875
+    },
+    {
+      "words": 180,
+      "share": 25,
+      "first": {
+        "Human": 0,
+        "Mixed": 17,
+        "AI": 0
+      },
+      "second": {
+        "Human": 1,
+        "Mixed": 16,
+        "AI": 0
+      },
+      "both": 0,
+      "firstOnly": 0,
+      "secondOnly": 1,
+      "neither": 16,
+      "discordant": 1,
+      "exactTwoSidedP": 1
+    }
+  ],
+  "length": [
+    {
+      "share": 10,
+      "position": "first",
+      "first": {
+        "Human": 13,
+        "Mixed": 4,
+        "AI": 0
+      },
+      "second": {
+        "Human": 8,
+        "Mixed": 9,
+        "AI": 0
+      },
+      "both": 8,
+      "firstOnly": 5,
+      "secondOnly": 0,
+      "neither": 4,
+      "discordant": 5,
+      "exactTwoSidedP": 0.0625
+    },
+    {
+      "share": 10,
+      "position": "last",
+      "first": {
+        "Human": 10,
+        "Mixed": 7,
+        "AI": 0
+      },
+      "second": {
+        "Human": 10,
+        "Mixed": 7,
+        "AI": 0
+      },
+      "both": 6,
+      "firstOnly": 4,
+      "secondOnly": 4,
+      "neither": 3,
+      "discordant": 8,
+      "exactTwoSidedP": 1
+    },
+    {
+      "share": 25,
+      "position": "first",
+      "first": {
+        "Human": 1,
+        "Mixed": 16,
+        "AI": 0
+      },
+      "second": {
+        "Human": 0,
+        "Mixed": 17,
+        "AI": 0
+      },
+      "both": 0,
+      "firstOnly": 1,
+      "secondOnly": 0,
+      "neither": 16,
+      "discordant": 1,
+      "exactTwoSidedP": 1
+    },
+    {
+      "share": 25,
+      "position": "last",
+      "first": {
+        "Human": 0,
+        "Mixed": 17,
+        "AI": 0
+      },
+      "second": {
+        "Human": 1,
+        "Mixed": 16,
+        "AI": 0
+      },
+      "both": 0,
+      "firstOnly": 0,
+      "secondOnly": 1,
+      "neither": 16,
+      "discordant": 1,
+      "exactTwoSidedP": 1
+    }
+  ],
+  "historical": {
+    "source": "eaad84c94c7278be73222439746de3da569b5433",
+    "version": "4.1",
+    "corpusSha256": "353e58db8f2cb342517e12931527361a94a4190ba1ecbf00c2e01096d8b167f1",
+    "repeated": 34,
+    "changedLabels": 0,
+    "changedFractions": 0,
+    "rows": [
+      {
+        "id": "plos-0031204-n140-p10-last",
+        "priorId": "plos-0031204-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 0,
+        "currentAiOrAssisted": 0,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0038201-n140-p10-last",
+        "priorId": "plos-0038201-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.1713973730802536,
+        "currentAiOrAssisted": 0.1713973730802536,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0134508-n140-p25-last",
+        "priorId": "plos-0134508-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.2769230902194977,
+        "currentAiOrAssisted": 0.2769230902194977,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0030657-n140-p25-last",
+        "priorId": "plos-0030657-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.11221121996641159,
+        "currentAiOrAssisted": 0.11221121996641159,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0106696-n140-p10-last",
+        "priorId": "plos-0106696-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 3.9001400445752744e-18,
+        "currentAiOrAssisted": 3.9001400445752744e-18,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0151544-n140-p10-first",
+        "priorId": "plos-0151544-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 0,
+        "currentAiOrAssisted": 0,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0148419-n140-p10-first",
+        "priorId": "plos-0148419-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 1.5928085517202906e-8,
+        "currentAiOrAssisted": 1.5928085517202906e-8,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0037094-n140-p25-last",
+        "priorId": "plos-0037094-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.31398963928222656,
+        "currentAiOrAssisted": 0.31398963928222656,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0030657-n140-p10-first",
+        "priorId": "plos-0030657-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 0,
+        "currentAiOrAssisted": 0,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0029469-n140-p10-first",
+        "priorId": "plos-0029469-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 1.0747959221371347e-42,
+        "currentAiOrAssisted": 1.0747959221371347e-42,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0171090-n140-p25-first",
+        "priorId": "plos-0171090-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.23271889984607697,
+        "currentAiOrAssisted": 0.23271889984607697,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0030506-n140-p25-first",
+        "priorId": "plos-0030506-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.21374866366386414,
+        "currentAiOrAssisted": 0.21374866366386414,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0030506-n140-p10-last",
+        "priorId": "plos-0030506-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 3.812460256870786e-33,
+        "currentAiOrAssisted": 3.812460256870786e-33,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0171090-n140-p10-last",
+        "priorId": "plos-0171090-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.17586207389831543,
+        "currentAiOrAssisted": 0.17586207389831543,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0029469-n140-p25-last",
+        "priorId": "plos-0029469-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.4789743721485138,
+        "currentAiOrAssisted": 0.4789743721485138,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0031204-n140-p25-first",
+        "priorId": "plos-0031204-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.2294238656759262,
+        "currentAiOrAssisted": 0.2294238656759262,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0156089-n140-p10-first",
+        "priorId": "plos-0156089-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.17399999499320984,
+        "currentAiOrAssisted": 0.17399999499320984,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0038201-n140-p25-first",
+        "priorId": "plos-0038201-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.26545843482017517,
+        "currentAiOrAssisted": 0.26545843482017517,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0134508-n140-p10-first",
+        "priorId": "plos-0134508-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.2502015233039856,
+        "currentAiOrAssisted": 0.2502015233039856,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0037094-n140-p10-first",
+        "priorId": "plos-0037094-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.2177075892686844,
+        "currentAiOrAssisted": 0.2177075892686844,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0037326-n140-p10-last",
+        "priorId": "plos-0037326-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 0,
+        "currentAiOrAssisted": 0,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0038621-n140-p25-last",
+        "priorId": "plos-0038621-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.27426159381866455,
+        "currentAiOrAssisted": 0.27426159381866455,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0048905-n140-p10-last",
+        "priorId": "plos-0048905-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 0,
+        "currentAiOrAssisted": 0,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0033301-n140-p25-first",
+        "priorId": "plos-0033301-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.2197125256061554,
+        "currentAiOrAssisted": 0.2197125256061554,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0038073-n140-p10-last",
+        "priorId": "plos-0038073-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.13946868479251862,
+        "currentAiOrAssisted": 0.13946868479251862,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0038621-n140-p10-first",
+        "priorId": "plos-0038621-dose-14",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.17289212346076965,
+        "currentAiOrAssisted": 0.17289212346076965,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0151544-n140-p25-last",
+        "priorId": "plos-0151544-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.37211740016937256,
+        "currentAiOrAssisted": 0.37211740016937256,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0048905-n140-p25-first",
+        "priorId": "plos-0048905-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.1912568360567093,
+        "currentAiOrAssisted": 0.1912568360567093,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0033301-n140-p10-last",
+        "priorId": "plos-0033301-dose-14",
+        "previous": "Human",
+        "current": "Human",
+        "previousAiOrAssisted": 0,
+        "currentAiOrAssisted": 0,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0148419-n140-p25-last",
+        "priorId": "plos-0148419-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.3317919075489044,
+        "currentAiOrAssisted": 0.3317919075489044,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0037326-n140-p25-first",
+        "priorId": "plos-0037326-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.214067280292511,
+        "currentAiOrAssisted": 0.214067280292511,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0106696-n140-p25-first",
+        "priorId": "plos-0106696-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.20466220378875732,
+        "currentAiOrAssisted": 0.20466220378875732,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0156089-n140-p25-last",
+        "priorId": "plos-0156089-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.3365664482116699,
+        "currentAiOrAssisted": 0.3365664482116699,
+        "changedFields": []
+      },
+      {
+        "id": "plos-0038073-n140-p25-first",
+        "priorId": "plos-0038073-dose-35",
+        "previous": "Mixed",
+        "current": "Mixed",
+        "previousAiOrAssisted": 0.3587360680103302,
+        "currentAiOrAssisted": 0.3587360680103302,
+        "changedFields": []
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "plos-0031204-n140-p10-last",
+      "pair": "plos-0031204",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        848,
+        939
+      ],
+      "priorId": "plos-0031204-dose-14",
+      "label": "Human",
+      "submittedSha256": "4b5a3dbd433845d5f0ba6409c74475d2c84443ed3187fef10c5d9b49300996a4",
+      "analyzedSha256": "514ffa25e00d7085dc485857e5f47f2d4e557ca13ced5a560cd07f75cd37291f",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0171090-n180-p25-first",
+      "pair": "plos-0171090",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        320
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "535248a85bdf8fd6f18c31534691178db9d19cba4b647fb7905addde8c235fdb",
+      "analyzedSha256": "af83a218a7bbe2856892cfa7db9c1b1501029323ab612d42b78600bbca2c5354",
+      "fraction_human": 0.6134752035140991,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.38652482628822327
+    },
+    {
+      "id": "plos-0038201-n140-p10-last",
+      "pair": "plos-0038201",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        816,
+        917
+      ],
+      "priorId": "plos-0038201-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "79f8978a742d1b044641a04ff8a29c03cbfeccfa809f93bdc792dd3a06be84e8",
+      "analyzedSha256": "1daf240a211b14f14cf52833f7c3c96f8080fe304627a1bb0eaa45a897d7df58",
+      "fraction_human": 0.8286026120185852,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1713973730802536
+    },
+    {
+      "id": "plos-0134508-n140-p10-last",
+      "pair": "plos-0134508",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        855,
+        959
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "39f8f5b2919437d471e710cd5a93d6b28be63e5bf83e348edad6c3f236c916ad",
+      "analyzedSha256": "1c69790bf1d039787876e16d5ee85e827576aef3f87c91fb9f3be18c10225266",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 1.8782239374410349e-28
+    },
+    {
+      "id": "plos-0134508-n180-p10-last",
+      "pair": "plos-0134508",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1090,
+        1220
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "87fcf3b553fd0c26fb4feec53199b41fe0190d2a6141c4fc711d0af2034940b4",
+      "analyzedSha256": "bcea1ba7242f4bef4fa15cf01de4f06682138a02fe82d4be8e90d223c667e412",
+      "fraction_human": 0.8925348520278931,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.10746513307094574
+    },
+    {
+      "id": "plos-0031204-n180-p25-last",
+      "pair": "plos-0031204",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        907,
+        1232
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "55a4fcbdf19b71833d2ed82fa03777c41ec8ed16a0702be8f71077f300de5603",
+      "analyzedSha256": "174fe950c82c9a89f6a00c1769bb0536333c22f220631f8a0ca6c22ff28de72b",
+      "fraction_human": 0.7221770882606506,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.27782291173934937
+    },
+    {
+      "id": "plos-0038201-n180-p10-first",
+      "pair": "plos-0038201",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        127
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "0a882d8022ffa8cc179e1f9bff56c22122fa7f15115c0d0fbb8f4428676496e1",
+      "analyzedSha256": "43e0039dd2170b6153b376996cf3c592b12b10e6465b8adbd7dda6af8916f86e",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0106696-n180-p10-first",
+      "pair": "plos-0106696",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        120
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "2c8023b7cf9ed368bcd52b0f1b8d57f1a59c6a2202ce5fb9efa02cb24432b264",
+      "analyzedSha256": "91f9d534ae579e19b01dd48b62d288ff27f901b85a64633426d9c18b97d55353",
+      "fraction_human": 0.8292291760444641,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1707708090543747
+    },
+    {
+      "id": "plos-0134508-n140-p25-last",
+      "pair": "plos-0134508",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        707,
+        976
+      ],
+      "priorId": "plos-0134508-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "e71c3fe431b94fc2db3b315ae7be91fa52b47d6963eed662a8eab26ae3a4fe81",
+      "analyzedSha256": "4e963b9a0eade45cfa8dea0b6b2a0c2a8571fed5b014925a84e6efe3a7b892e3",
+      "fraction_human": 0.7230769395828247,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2769230902194977
+    },
+    {
+      "id": "plos-0033301-n180-p25-first",
+      "pair": "plos-0033301",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        326
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "a90aaac890126d7b17c65c812b8b64b8999cb1e7c605fa30498ec04534d81190",
+      "analyzedSha256": "ed9e66cce21f50969083b5f8b8e66d04159d96f0462863455a8ca91daf090ce0",
+      "fraction_human": 0.6377049088478088,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.36229509115219116
+    },
+    {
+      "id": "plos-0106696-n140-p25-last",
+      "pair": "plos-0106696",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        727,
+        988
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "97b9198ec7bdb5cb5e580355399df286cc3984d63bfac5172ec36e42e49655c6",
+      "analyzedSha256": "0bc004bba260ec7d8e31b9a7db480f06f3f35219b24fd0f3de7dc805bfff4255",
+      "fraction_human": 0.7102330327033997,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.28976696729660034
+    },
+    {
+      "id": "plos-0156089-n140-p10-last",
+      "pair": "plos-0156089",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        899,
+        1001
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "7af06c19de4c7fa3cf3f3fddfd418451229951fef0a1cb2143d36a2d59c15c69",
+      "analyzedSha256": "857faba4156fd32848ae46b2de01c01f21ab41d91d7c6f3688f5de7aefd2aebd",
+      "fraction_human": 0.8623821139335632,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.13761790096759796
+    },
+    {
+      "id": "plos-0048905-n180-p25-last",
+      "pair": "plos-0048905",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        866,
+        1157
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "6e1c9fccb1d66d8d986d461372bcff5f231c434d452a58c2d08738db70cc62be",
+      "analyzedSha256": "6ec7f76a7a366d2cffcaa28514752b28908e652e1d4152b3eb12fd56ba4de1ae",
+      "fraction_human": 0.6479238867759705,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.35207611322402954
+    },
+    {
+      "id": "plos-0030506-n140-p10-first",
+      "pair": "plos-0030506",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        96
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "c8c8ab2eb59b4a23d2a47f9831fb84930199b1956654a3c876a8ff28fb3a6e10",
+      "analyzedSha256": "6694e3c099a91f60614a5d785895c2743f362c895a1800d9f57f611d42d29801",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 5.666010210650965e-41
+    },
+    {
+      "id": "plos-0151544-n140-p10-last",
+      "pair": "plos-0151544",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        846,
+        948
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "8c5fa108a2e20a39646b0d0d92aad84710409ef6c465015085468cb0cb0ed159",
+      "analyzedSha256": "b481d6af6bcd899c399e76ae40dee8dca8e93d1aa873395e2e2494cc11474742",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0030506-n180-p25-last",
+      "pair": "plos-0030506",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        864,
+        1209
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "cd87f610dfd5bb1be63b742ed0d4bbe2797d18ca9c832f65960330ff9132d07b",
+      "analyzedSha256": "da18bef9e2064b343114b653f4c18d75724f43384d1f38a6ceb6c7e6ae2b1ef2",
+      "fraction_human": 0.5877483487129211,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.41225165128707886
+    },
+    {
+      "id": "plos-0030657-n180-p25-first",
+      "pair": "plos-0030657",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        355
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "0e9366f824622ed9876d4a4e71c9c6b6edf5d51e856bb9ecfe7488dbdc777a91",
+      "analyzedSha256": "ffc26836d2060292f013ead087ff617a1734fc77f72586cd974e6ed94c0985b2",
+      "fraction_human": 0.5448997616767883,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.45510026812553406
+    },
+    {
+      "id": "plos-0030657-n140-p25-last",
+      "pair": "plos-0030657",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        653,
+        910
+      ],
+      "priorId": "plos-0030657-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "7d194918bea2289da66e56fb25b2ae2ec762e155c4e4e560893151db92e2dde6",
+      "analyzedSha256": "dfbf8355d15c4a5d3b596cb7ea8e8d9e204eccbc7f579ad7d5c0547e8fd4b8a8",
+      "fraction_human": 0.8877887725830078,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.11221121996641159
+    },
+    {
+      "id": "plos-0030506-n140-p25-last",
+      "pair": "plos-0030506",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        676,
+        932
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "20380b89b5c22843f650ed0bdf270e717213f5157e81f92b1465f47551ebdce9",
+      "analyzedSha256": "f462b1412ba2af73de4d26d951803eeff7aef147856f29c03812efe7d8a54582",
+      "fraction_human": 0.512961745262146,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.487038254737854
+    },
+    {
+      "id": "plos-0148419-n180-p10-first",
+      "pair": "plos-0148419",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        131
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "f1664b4f28a0dba3982f66da0d1d5ef0dfe8f06663d04ea091c0bfeb2c50f645",
+      "analyzedSha256": "3803ffde626c870ec111d1e79e568f3d1b99a3ccc227e0f2b117689b0f147ea1",
+      "fraction_human": 0.7871592044830322,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.21284081041812897
+    },
+    {
+      "id": "plos-0106696-n140-p10-last",
+      "pair": "plos-0106696",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        867,
+        958
+      ],
+      "priorId": "plos-0106696-dose-14",
+      "label": "Human",
+      "submittedSha256": "b29e051d7e920bbc542dc3101147d7717435eaf7487cc5d95874fce9f2cdb64a",
+      "analyzedSha256": "8814e74e4096e5d6f6d99d8b9c6a4049051a450424923a3c43096fd97fe35ad9",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.9001400445752744e-18
+    },
+    {
+      "id": "plos-0030657-n180-p10-first",
+      "pair": "plos-0030657",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        111
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "84cffd61f2965535e83f0180bf5e7ad2ed1dfd485ee5a243e713424f92f48053",
+      "analyzedSha256": "2c363276fa5556cf855861d82d5867db107410e6ada30f01fc2d416429087437",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 1.401298464324817e-45,
+      "fraction_ai": 1.895368826873447e-19
+    },
+    {
+      "id": "plos-0029469-n180-p25-first",
+      "pair": "plos-0029469",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        329
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "7292e82a0dc833224587458e7c8100a92d1a5abb86071fb4ba24671264777a2b",
+      "analyzedSha256": "2b69ee7342bdd733c9c2b2e385fdbf086b9c1eef3a5356352c4b36c66eaf5d53",
+      "fraction_human": 0.8253588676452637,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17464114725589752
+    },
+    {
+      "id": "plos-0151544-n180-p10-first",
+      "pair": "plos-0151544",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        120
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "e576aa589abcca4ee9cec3eaf2c454e8de0ae0fce5a669ee913ca87667e15cf3",
+      "analyzedSha256": "c7b266cd6b34f7302b416667a3748ac315257a8f28187fe39bebc3e64fc0a0fc",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0037326-n180-p25-last",
+      "pair": "plos-0037326",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        912,
+        1243
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "e83296e1de1c49e2884fe95265e6499f6fb01b57fcd41090d4a51085804e9019",
+      "analyzedSha256": "eae67a38542f39441cdd707c73737d6a72168e7aafb4ed4527efec2d24222562",
+      "fraction_human": 0.9025756120681763,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.09742441773414612
+    },
+    {
+      "id": "plos-0151544-n140-p10-first",
+      "pair": "plos-0151544",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        102
+      ],
+      "priorId": "plos-0151544-dose-14",
+      "label": "Human",
+      "submittedSha256": "f99851f08ef1f6075955fa945d950b0f386e73c03082d4f886c047d1be08c149",
+      "analyzedSha256": "3778dbe91e26a84eb100497e446a2a2019aed74863f97edcd5848f61fca0a9c7",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0156089-n140-p25-first",
+      "pair": "plos-0156089",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        271
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "e31bff8d3ce534652c10e5e622f32638e3cdbe94404fcdb694cead67224e1f45",
+      "analyzedSha256": "b6bbe278b29fc5743f0320532fb3dadc1310fa2666a626b3905e50137000ea8f",
+      "fraction_human": 0.7864294648170471,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.21357053518295288
+    },
+    {
+      "id": "plos-0148419-n140-p10-first",
+      "pair": "plos-0148419",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        103
+      ],
+      "priorId": "plos-0148419-dose-14",
+      "label": "Human",
+      "submittedSha256": "5c97fbe9fd9f667d0746d0ef8fdff2b6bc62a88d5b2416a97f6c1df60fa5c8c3",
+      "analyzedSha256": "0f5f7c2f2445db529575a3da00dbea5e756f9daa0259f5850a83a618b3fa5d48",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 9.017641294803086e-23,
+      "fraction_ai": 1.5928085517202817e-8
+    },
+    {
+      "id": "plos-0148419-n180-p10-last",
+      "pair": "plos-0148419",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1007,
+        1138
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "cc09377b3d3aeb724e9d00ab7ea3b28115b2c23bba7fc2af03013ee9a90d4adf",
+      "analyzedSha256": "f5b30abc63905c2aab76b2986e283bae72274c5b6bfba22e11b3acda02c0319b",
+      "fraction_human": 0.9759973287582397,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.024002689868211746
+    },
+    {
+      "id": "plos-0037094-n140-p25-last",
+      "pair": "plos-0037094",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        691,
+        966
+      ],
+      "priorId": "plos-0037094-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "bfc3110ad0380b1cc77c50842bccd49309b67acc91ea71c4f6a40a28f4379768",
+      "analyzedSha256": "71ded8fa2115fe9b0720bdf7b503d4462a46fedbba22e516268fe7bd80c2a2ba",
+      "fraction_human": 0.6860103607177734,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.31398963928222656
+    },
+    {
+      "id": "plos-0033301-n140-p25-last",
+      "pair": "plos-0033301",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        714,
+        975
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "4805e35c4cb3887fdaa079db4af433bd5bb77e07ded0d3d27a06735693540862",
+      "analyzedSha256": "d91edf4c85e9283ef51712568146d3314ea9969b00eab328bed35a70da3f0114",
+      "fraction_human": 0.7176591157913208,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2823408544063568
+    },
+    {
+      "id": "plos-0029469-n180-p25-last",
+      "pair": "plos-0029469",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        926,
+        1255
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "65e02d2ea7dbc61f8e1919808b6eb9b34152d8375578dd41fd0aa00bd054715a",
+      "analyzedSha256": "c516d3824d9833aac3d3234de9cc277aa1343b634171c30869559465614b999a",
+      "fraction_human": 0.7065390944480896,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2934609353542328
+    },
+    {
+      "id": "plos-0030657-n140-p10-first",
+      "pair": "plos-0030657",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        95
+      ],
+      "priorId": "plos-0030657-dose-14",
+      "label": "Human",
+      "submittedSha256": "02c067eaa8cd0aad8d1c0395a2f6c0ef44d389675caae1bfb25e7bc8c4b4dd02",
+      "analyzedSha256": "499dd5a62fe15243cf7b2f4c7a445413857ccf412a6a82e2c1ef52d88ac022be",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0038201-n140-p25-last",
+      "pair": "plos-0038201",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        665,
+        939
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "df30ee26c783c5ee82d2c16abba3facc5f12c6a8b185bfb07fba5051db4a91ec",
+      "analyzedSha256": "ae353ebe3a8d2499c8787c632ccab8c010bbfb1ad6eb2691b5a43d7b5ee81f4e",
+      "fraction_human": 0.6705756783485413,
+      "fraction_ai_assisted": 9.565414127838885e-31,
+      "fraction_ai": 0.32942432165145874
+    },
+    {
+      "id": "plos-0030657-n180-p10-last",
+      "pair": "plos-0030657",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        945,
+        1056
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "e0b60ecdf35d4d3d7730f0ed5b30f2a012891951904a818c00aaaf7541930dcf",
+      "analyzedSha256": "28f0626e0b37898e38adaa132363edf3a1071c38b9ca445e18097b9a9b4b00a5",
+      "fraction_human": 0.8748815059661865,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.12511847913265228
+    },
+    {
+      "id": "plos-0048905-n140-p10-first",
+      "pair": "plos-0048905",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        94
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "1f6b013b0e83cc585c330e79b93f59c6fa490c1a5a4c2bc6b16df36f333fe34d",
+      "analyzedSha256": "c635fa5866584f9256911d9ec2945ba8caacc1d35c8ed211eebda2a7eb08d673",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0029469-n140-p10-first",
+      "pair": "plos-0029469",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        104
+      ],
+      "priorId": "plos-0029469-dose-14",
+      "label": "Human",
+      "submittedSha256": "a8b1f3b557ab6b3b8e4d9078a3bea676fd9150f31452db2a134f2a8697949492",
+      "analyzedSha256": "0f88973731d6f53b9f7028423bc6f7453e619f6337461fc2c6a6270c653fcf70",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 1.0747959221371347e-42
+    },
+    {
+      "id": "plos-0134508-n140-p25-first",
+      "pair": "plos-0134508",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        269
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "bbe595e8b0955f2522c65e83cfa80488cfadb7b8fb1a4ab6e0f219367730f3ba",
+      "analyzedSha256": "675e35850f1fe011e14a71a3700756400774027a62f402fa90fed37075f18dd9",
+      "fraction_human": 0.8092307448387146,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.190769225358963
+    },
+    {
+      "id": "plos-0171090-n140-p25-first",
+      "pair": "plos-0171090",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        233
+      ],
+      "priorId": "plos-0171090-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "771f27ed9ad6322b36ea94ceedbb95e4c64f06284cd07682d9fa1d0d57906c5a",
+      "analyzedSha256": "b9151488ad7973c23b1bf7086780f2982ee5ebb45f8432e1f28184d0f7db74a6",
+      "fraction_human": 0.7672811150550842,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.23271889984607697
+    },
+    {
+      "id": "plos-0148419-n140-p25-first",
+      "pair": "plos-0148419",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        272
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "849a36e268f128811c62021fbb7f30fe92aba18df1ab95876347b4be7c7f3b4b",
+      "analyzedSha256": "fab36a26c30e680391f8d97b098db2368f69c19a8da860b407f748cbc1b0c880",
+      "fraction_human": 0.558750569820404,
+      "fraction_ai_assisted": 1.269996558760079e-23,
+      "fraction_ai": 0.44124940037727356
+    },
+    {
+      "id": "plos-0029469-n180-p10-last",
+      "pair": "plos-0029469",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1120,
+        1257
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "6feda24f46e6334fb3d5aa2cbbc784e83c9a48c89477599a9437ed4480d64b61",
+      "analyzedSha256": "c85d4393da726c14e0c8f1037588a5bc369fa26c39c3c85c9335dc44344ce4d3",
+      "fraction_human": 0.8017516136169434,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.19824840128421783
+    },
+    {
+      "id": "plos-0037326-n180-p10-last",
+      "pair": "plos-0037326",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1108,
+        1235
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "7ead171c7bbd540f28f72420348f91b325ac249cfc033690269bc83ead677444",
+      "analyzedSha256": "17b0a562134e9e4ab0a289a1724e04d8c85636887c6d24beaeb7fd69af90ac3c",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0171090-n140-p10-first",
+      "pair": "plos-0171090",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        99
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "928f33488bb3185a0c9ce10a53d04b2605d584a30ef0c41875e9f386a630b89b",
+      "analyzedSha256": "7031e1b637579d22a005fad61b03ff6d9e56af777b7d989bb320b15cc07a3423",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 8.148853364005684e-15
+    },
+    {
+      "id": "plos-0038621-n180-p25-last",
+      "pair": "plos-0038621",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        883,
+        1192
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "d496af188018abd6fe8b2c58138a97e4debe475e2e97ba77483ef189eef97626",
+      "analyzedSha256": "e4fb9be0b7732b6b4998cd560fb4c3dcf610cd50a619d6cc51fad04300ef5973",
+      "fraction_human": 0.6582703590393066,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.34172964096069336
+    },
+    {
+      "id": "plos-0033301-n180-p25-last",
+      "pair": "plos-0033301",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        895,
+        1221
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "a9c99ef11a2825dc0ea2d61aa5fa3ce4642e361e625ed49136cbd2bc8c4082e6",
+      "analyzedSha256": "98f27a3cc05e56e8ea462f3b5e208ab5ed289c17d87e2d782fa3cb9a168fdd34",
+      "fraction_human": 0.66557377576828,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.33442622423171997
+    },
+    {
+      "id": "plos-0037094-n180-p10-last",
+      "pair": "plos-0037094",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1099,
+        1230
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "0d053ecc84793eed303143b6ae4360e8b273f9f2390b51aed0fe0e631cb547dd",
+      "analyzedSha256": "93d83dc3afe756fd130414930e1a1b6fdae37abcae1915945781c5738912d2b4",
+      "fraction_human": 0.8218063712120056,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17819365859031677
+    },
+    {
+      "id": "plos-0031204-n140-p25-last",
+      "pair": "plos-0031204",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        707,
+        973
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "5fef5e958af767ded0c22959479e1c6db4e4513cdcede4ebd8babbc4b87b1c8b",
+      "analyzedSha256": "5d0ace3e94caaa1ea9d205cff748907c7f42571c810cb56dd7df91d370ea3ded",
+      "fraction_human": 0.6316872239112854,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3683127462863922
+    },
+    {
+      "id": "plos-0033301-n180-p10-first",
+      "pair": "plos-0033301",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        121
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "f68350a17a9e4cb7c52b0efa16731ed5ed05df201e053a96f7cab7d3ddd56c6a",
+      "analyzedSha256": "5f8b5ed8028b73b8f34f56c0c0822496759d9934d39c75daf8519a82f5153225",
+      "fraction_human": 0.999999463558197,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 5.520391823665705e-7
+    },
+    {
+      "id": "plos-0134508-n180-p10-first",
+      "pair": "plos-0134508",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        130
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "9abaa80655529df60c3b046ef7574bf08ad7d41ae5c2d852b9535367d7d7f45d",
+      "analyzedSha256": "23ad9ff71a98268b0e6bd4185824b634b36da24bc02e38ef579f8f19d8956b79",
+      "fraction_human": 0.7752255797386169,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.22477440536022186
+    },
+    {
+      "id": "plos-0030506-n140-p25-first",
+      "pair": "plos-0030506",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        256
+      ],
+      "priorId": "plos-0030506-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "b656cc43329db635bff8794ea1e2f34ef9e893644e3fb56a6f5e0bf90df32b1f",
+      "analyzedSha256": "05892222a91466795f0efc78f42e04e6d398ac919aa508b37c0848aa2b45abea",
+      "fraction_human": 0.7862513661384583,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.21374866366386414
+    },
+    {
+      "id": "plos-0029469-n140-p10-last",
+      "pair": "plos-0029469",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        862,
+        966
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "cb99c53fe575d9e7fb2b135e3317957b9647fb4ff06e782a13719c4471835f6f",
+      "analyzedSha256": "e6e33c3028405994c25cfc29f29697cfd8365d881f3ff24f7450153b22b80e0d",
+      "fraction_human": 0.9997561573982239,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.0002438473020447418
+    },
+    {
+      "id": "plos-0038621-n180-p10-first",
+      "pair": "plos-0038621",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        134
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "fe749f9dc410961ca317536a1f59d36167182cffcb545c28e548946b6f166d82",
+      "analyzedSha256": "430db2fdb7c7ade01fa89f40b40d176f6c86981a2435ff66505a530a777b6e95",
+      "fraction_human": 0.8436481952667236,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.15635178983211517
+    },
+    {
+      "id": "plos-0030657-n140-p10-last",
+      "pair": "plos-0030657",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        749,
+        844
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "c731ea79f61b3f7ed2b5e2bcf36a621305a826a6800bf879a4d7178486781ca2",
+      "analyzedSha256": "cc75c4671b4a759762451785943175bfe1c23d52540f5557a6a34d811d5cbd24",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0030506-n140-p10-last",
+      "pair": "plos-0030506",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        802,
+        898
+      ],
+      "priorId": "plos-0030506-dose-14",
+      "label": "Human",
+      "submittedSha256": "bce51a2769067a5b5a97011cae195926b2086c51017c9413bfeb9c9e50793cd8",
+      "analyzedSha256": "810f7bbfdf4880392f52d3e6cb192d791e70a1d28a5661d8604267369b9aee3f",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.812460256870786e-33
+    },
+    {
+      "id": "plos-0171090-n140-p10-last",
+      "pair": "plos-0171090",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        772,
+        871
+      ],
+      "priorId": "plos-0171090-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "5ff76171468499e7173e6840c9f024b99a6a1e5b1ccfc9b4f5dd4eb6a9faabf1",
+      "analyzedSha256": "247e35d9327187a011dde0289639834cc15df6c06a0f7693db3ba9e556c803d8",
+      "fraction_human": 0.8241379261016846,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17586207389831543
+    },
+    {
+      "id": "plos-0037094-n180-p10-first",
+      "pair": "plos-0037094",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        131
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "2c9633a6fc38d5b217efbaab148e79dba2a519286e5c34c421b28202f0b31a2f",
+      "analyzedSha256": "966fe598814efb4f1e418649ab65b0a599c7192183a8d1f1f3997eda6d48901a",
+      "fraction_human": 0.8120422959327698,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.18795768916606903
+    },
+    {
+      "id": "plos-0156089-n180-p25-first",
+      "pair": "plos-0156089",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        347
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "25a7f1a69e7ace04a55df79a64b31cab5d21d0f2a01bac65cec1161004ba21cc",
+      "analyzedSha256": "24d35a6e4cdc74771f296bee094474aa3a2b85e80982a5153b8224cfc78ddb3c",
+      "fraction_human": 0.6759474277496338,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3240526020526886
+    },
+    {
+      "id": "plos-0033301-n140-p10-first",
+      "pair": "plos-0033301",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        95
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "64ed4ce763e30813fbc2f14e508adf3c361bcb2afbb6ccde1be6db6a3d35f8f1",
+      "analyzedSha256": "5358224b60b115bf4676232efdf932399315cf6f0d7dd19aedbf55ed8aed792f",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 1.605474009550813e-30,
+      "fraction_ai": 9.229056693947201e-15
+    },
+    {
+      "id": "plos-0038201-n180-p25-last",
+      "pair": "plos-0038201",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        867,
+        1220
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "0f8408711da364f62788a3a7df7139b06928a7ab6d8cf7c1bf973725719115d6",
+      "analyzedSha256": "01f83805bbd32ff31cfdc5281a79d01b3a7fbb0c4c7c17f8c51425beb31e5cca",
+      "fraction_human": 0.6226415038108826,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.37735849618911743
+    },
+    {
+      "id": "plos-0029469-n140-p25-last",
+      "pair": "plos-0029469",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        716,
+        976
+      ],
+      "priorId": "plos-0029469-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "1c471dd053bdeb56bb56861b28f017149183accbc8371a1ec96b3364e26dff2e",
+      "analyzedSha256": "0394e85f15f6b86ca829f84849d5d18320f370ca7f28c66cd231b7254c96902d",
+      "fraction_human": 0.5210256576538086,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.4789743721485138
+    },
+    {
+      "id": "plos-0038073-n180-p25-first",
+      "pair": "plos-0038073",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        374
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "ba0def808cc4f5d46b55d98c580a6e4012f780280bec138c6023b34258175639",
+      "analyzedSha256": "19e99dff913d7d58ab848f35937528ab9d5f53554f97cf5bdaa6a9b94a482289",
+      "fraction_human": 0.6661860346794128,
+      "fraction_ai_assisted": 4.405624933096564e-31,
+      "fraction_ai": 0.33381399512290955
+    },
+    {
+      "id": "plos-0031204-n140-p25-first",
+      "pair": "plos-0031204",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        266
+      ],
+      "priorId": "plos-0031204-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "a2d115d1fa6b3ff04b4753b599c3c8292c13e2c12773602bda3cc1f70385f117",
+      "analyzedSha256": "3e8d30b6ae19652c25abcfeee909f5b49a67f5cc1dc5927fe623ad2c7d9e0f0e",
+      "fraction_human": 0.7705761194229126,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2294238656759262
+    },
+    {
+      "id": "plos-0048905-n180-p10-first",
+      "pair": "plos-0048905",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        125
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "b428ce7c8a266ebf831fd72637fd7dc1e2902e0b5abadd39057b7467bb371f9f",
+      "analyzedSha256": "634433721ac19088bcd87f64d2fe4a9ba6d3728c8d08b68ea4e6c168df798ffe",
+      "fraction_human": 0.8138343095779419,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1861656755208969
+    },
+    {
+      "id": "plos-0148419-n140-p10-last",
+      "pair": "plos-0148419",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        751,
+        854
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "808dfaa45adebf5086bcd45e08fb41df1c276bae1d44954903087504958b8e86",
+      "analyzedSha256": "6ad37723b53a655b31c33e19f1bc4d22c68ce119661194762add7f917d2f7542",
+      "fraction_human": 0.862837016582489,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1371629536151886
+    },
+    {
+      "id": "plos-0156089-n140-p10-first",
+      "pair": "plos-0156089",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        102
+      ],
+      "priorId": "plos-0156089-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "d49b3fd84bef996954c6a8d05fb4b4a5e43be66e46c6e4bc55b2fc1086d3b8bd",
+      "analyzedSha256": "3b27b4f12f584a0d8b5c7ceb410eac78db1ef694a704e0fa87323afe6c1d10e1",
+      "fraction_human": 0.8259999752044678,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17399999499320984
+    },
+    {
+      "id": "plos-0171090-n180-p10-first",
+      "pair": "plos-0171090",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        115
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "32151ae5a00f1bae1658fee7a2b492f73844281dae22c90d74f19a8ffd8767ac",
+      "analyzedSha256": "0f7734cb194f234639a58734932671cb84467da571e5b03de23a190a42b9f586",
+      "fraction_human": 0.8051056861877441,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.19489431381225586
+    },
+    {
+      "id": "plos-0106696-n180-p10-last",
+      "pair": "plos-0106696",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1104,
+        1224
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "545df3b90ae34ef90c0e38db189c3a5eae5fcc657dacab3164a2fb4cebb21567",
+      "analyzedSha256": "8980e50bd94524295c3c95d42fb0b836b596dff0b03493af80023c288824799c",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 1.1670013610897077e-41
+    },
+    {
+      "id": "plos-0038073-n140-p25-last",
+      "pair": "plos-0038073",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        780,
+        1077
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "99d67ce1fbaeec960a461c24865255f39abeddb94f4e2562660a7d72e527dd86",
+      "analyzedSha256": "bf632a1c9f06e18c09e4884b2fd8ad66db81011cf8f84362214d9a59547beff1",
+      "fraction_human": 0.6533457040786743,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3466542661190033
+    },
+    {
+      "id": "plos-0038201-n140-p25-first",
+      "pair": "plos-0038201",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        274
+      ],
+      "priorId": "plos-0038201-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "2a42dac8bd3fe17cce1d62cfc24eb393f7910ef6f76510449b9d8135ed5d6a1a",
+      "analyzedSha256": "c4d91768e48b4544c1944f87086bb2a85d344e98a307cd541a2f263ece001d81",
+      "fraction_human": 0.7345415949821472,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.26545843482017517
+    },
+    {
+      "id": "plos-0031204-n180-p10-last",
+      "pair": "plos-0031204",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1084,
+        1209
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "dd6594664199ad51bbb18056dae53cb73306cdbee8eb6b795135ea3f3baa68e0",
+      "analyzedSha256": "5149626d0a2cf3e24d97f7851f53fb207214148d51bec336e0d3318c56509616",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0134508-n140-p10-first",
+      "pair": "plos-0134508",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        104
+      ],
+      "priorId": "plos-0134508-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "ca3c09149608b517f1bf86412051f080ffe9d6d85a76426fbec3a4d8dffc5b8c",
+      "analyzedSha256": "dc22de61207dde44f4237b3c205cc777562795acba1d98596a1667e96ee1edb8",
+      "fraction_human": 0.7497984766960144,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2502015233039856
+    },
+    {
+      "id": "plos-0037326-n140-p10-first",
+      "pair": "plos-0037326",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        94
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "dc09b8b129971f98e6cb57a629bc4811a0bda90234bb024ca1e597e7c9fc42a3",
+      "analyzedSha256": "1323d43d99e5c1c3bc671e207ba99d576db3fa3a1a62c7f14cfa0da0cfb1fdee",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0030506-n180-p10-last",
+      "pair": "plos-0030506",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1037,
+        1161
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "9450fedd05ac1c931c4c9bef16b4dbab8a7184e125f6161881c3a292cb9f2b8f",
+      "analyzedSha256": "68e712939201d080f3a5ce906c89cdbec077ddbb217a0958d7cf6601e76b392f",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 2.3615104978146454e-23
+    },
+    {
+      "id": "plos-0037094-n140-p10-first",
+      "pair": "plos-0037094",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        109
+      ],
+      "priorId": "plos-0037094-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "11dab10290ff84ea23de816b5954a7a84fec57d987a7e89dad41b401b85642e2",
+      "analyzedSha256": "086df86518748d135e1f8d5d48e6a16fed52889807065c9799c71ffaf539c6f5",
+      "fraction_human": 0.7822924256324768,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2177075892686844
+    },
+    {
+      "id": "plos-0033301-n180-p10-last",
+      "pair": "plos-0033301",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1100,
+        1221
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "7271ff549d5112d53d895f5a540a707b31f911ae4a18fa898e760c57192dd2b4",
+      "analyzedSha256": "4502cf7224c72cd18c033cee5b37f923671d82e0a7e2e5b03b66e6c09da3c4bf",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 4.3836097288949584e-21
+    },
+    {
+      "id": "plos-0037094-n140-p25-first",
+      "pair": "plos-0037094",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        275
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "0599783b0b3ef4e4edc3fb937fa7353b769e8c831b56d9a6ced268bcd92aab96",
+      "analyzedSha256": "9f8a123364c2d550fde126e446d473cbaeb85d1d733ad3a7664f97627b95a419",
+      "fraction_human": 0.6121776700019836,
+      "fraction_ai_assisted": 1.2790208464369775e-36,
+      "fraction_ai": 0.38782235980033875
+    },
+    {
+      "id": "plos-0048905-n180-p10-last",
+      "pair": "plos-0048905",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1047,
+        1172
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "32c52797172080a8452601d1dfe260cdc3dacd14a4c794884df5df98cfd5b38c",
+      "analyzedSha256": "ce723292e9cd33fda030bddd4e014b853d9e20461c4087dfafa14dd6d7380483",
+      "fraction_human": 0.8070025444030762,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.19299744069576263
+    },
+    {
+      "id": "plos-0029469-n140-p25-first",
+      "pair": "plos-0029469",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        260
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "f796d13b3a8e470ec1ee3cfd67fbcf2828d2cdc7f8fe6f49d0e82cb0ddb28726",
+      "analyzedSha256": "27802244006d85c0d7f942aa3246c38538f06528900cc123deab624a57bd2772",
+      "fraction_human": 0.7753846049308777,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.22461538016796112
+    },
+    {
+      "id": "plos-0031204-n140-p10-first",
+      "pair": "plos-0031204",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        91
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "5ce368b3aaa634263dddb9d492e8819d24720f9f67a76d3590354d607fcd3fa2",
+      "analyzedSha256": "7ae9a9e9a5b7ae821e29147af7bd137be826ea38663b467ac6a31b2e0bfbf740",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 1.0030634537483473e-40
+    },
+    {
+      "id": "plos-0037326-n140-p10-last",
+      "pair": "plos-0037326",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        869,
+        963
+      ],
+      "priorId": "plos-0037326-dose-14",
+      "label": "Human",
+      "submittedSha256": "1dd3fcc4035feab2030fc5c8decf0d48759ab6f15c5a70ca36d5dc53e7667e76",
+      "analyzedSha256": "974af2a426604e7253e79c5bd1074e70e16bfd84ec9c0d2024eed0e61d7bb5dd",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0038621-n140-p25-last",
+      "pair": "plos-0038621",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        696,
+        949
+      ],
+      "priorId": "plos-0038621-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "bba5e82db2d8baf8f49bf4224c97c9183ae137eced058aba74cf7966cfd22f8d",
+      "analyzedSha256": "dd3e1ad62e73b987b41f5773d2973d862425a44fc7431ac9be01f8aa5dcaf55c",
+      "fraction_human": 0.7257384061813354,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.27426159381866455
+    },
+    {
+      "id": "plos-0037326-n180-p25-first",
+      "pair": "plos-0037326",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        331
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "892b981db6bfd88544482f9461dd6414378f05d020f0a3e397128779133632e6",
+      "analyzedSha256": "be213b39fe26a840a2694251bf64b820c5005f52d3564718eba4cc5f21672b9c",
+      "fraction_human": 0.8309178948402405,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.16908212006092072
+    },
+    {
+      "id": "plos-0037094-n140-p10-last",
+      "pair": "plos-0037094",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        852,
+        961
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "b75c99ae42466e9c2e370fdb60c24bd329d6cf4178974669dede1f1d2699583e",
+      "analyzedSha256": "d0babab39a6e90684161e98cec11dc3f35a10671335729a2dd2700ff11a3adcf",
+      "fraction_human": 0.8520833253860474,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.14791665971279144
+    },
+    {
+      "id": "plos-0171090-n180-p10-last",
+      "pair": "plos-0171090",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        969,
+        1084
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "64e88ce1c88cceae47fb48c8b8d8e6267061a4df30c086c2f218f4d69fef811d",
+      "analyzedSha256": "afe32e224766b8fe8859aeb81887c563490bab84cb52a8abc6e2530867bf4056",
+      "fraction_human": 0.8928900957107544,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.10710988193750381
+    },
+    {
+      "id": "plos-0048905-n140-p10-last",
+      "pair": "plos-0048905",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        819,
+        913
+      ],
+      "priorId": "plos-0048905-dose-14",
+      "label": "Human",
+      "submittedSha256": "1b1dc2bfdc1d898cdaf92be2c6b708557b5b650368032ec4b5b4cd723a5273f8",
+      "analyzedSha256": "00577e7a421f8e31a5dd7138c83e7a122a3a198c0a266402d5cad5ec09d93909",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0029469-n180-p10-first",
+      "pair": "plos-0029469",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        137
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "5ea7531e144dafee3ea338dcdc11f6d87729a8e2def1ed39dabd5c8ea761ceb7",
+      "analyzedSha256": "76c4d552135954032cad54727ac50b7128be51d1c03ee76aa87d110d40144a31",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.9413620132988264e-26
+    },
+    {
+      "id": "plos-0030657-n180-p25-last",
+      "pair": "plos-0030657",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        793,
+        1148
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "255249ae853f42ce36c6aaef44a866e7c58f8280b60084f7bac876d18200b877",
+      "analyzedSha256": "4848dbac4c4febdeb25d800736f9ea478c913dc34ad4d03933106a1491444c0d",
+      "fraction_human": 0.8256320953369141,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17436791956424713
+    },
+    {
+      "id": "plos-0038073-n140-p10-first",
+      "pair": "plos-0038073",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        112
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "ee11b1c358eef612637cdb6483b8d3432d98a82c4203b8679cd0566ef2f13020",
+      "analyzedSha256": "c63ff2d88c521b4b517fb841e42800236595c14f29a1b2912e774527151661b6",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 1.401298464324817e-45,
+      "fraction_ai": 2.672296293150576e-23
+    },
+    {
+      "id": "plos-0151544-n180-p10-last",
+      "pair": "plos-0151544",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1126,
+        1246
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "79e0189ca4c2806c56c9bdfaf2938f49e1035f0d9785742aee98d0814e9d3554",
+      "analyzedSha256": "5e7dcadf98a167bc2f61245dbfa47aaa45d13541c411b09fe457a16cf50e0fd3",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.472524490177875e-10
+    },
+    {
+      "id": "plos-0033301-n140-p25-first",
+      "pair": "plos-0033301",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        261
+      ],
+      "priorId": "plos-0033301-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "91d1da0de3a7f0e035bf98e4da4495bcfe5b3a7c69831f10f9ff6fd6eebee3ed",
+      "analyzedSha256": "b90c36f31d9f2f911b2871c33a0dbc51bb4d08866512428808211f7b08d4c065",
+      "fraction_human": 0.7802874445915222,
+      "fraction_ai_assisted": 2.6553533468424954e-35,
+      "fraction_ai": 0.2197125256061554
+    },
+    {
+      "id": "plos-0106696-n180-p25-first",
+      "pair": "plos-0106696",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        325
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "d470a431320ff9394948295d37cbd5abec153dad51d11318ced9f1503c2f7593",
+      "analyzedSha256": "26c343aa87785cdef1a0d614e4a6b579a83f99bef7659e3b7e8de5b5c706b565",
+      "fraction_human": 0.669329047203064,
+      "fraction_ai_assisted": 1.2271482997443127e-30,
+      "fraction_ai": 0.33067092299461365
+    },
+    {
+      "id": "plos-0038621-n180-p10-last",
+      "pair": "plos-0038621",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1095,
+        1229
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "7a96194e58e79860018fa9dec409d661139a5b5ebe3daaf3e60af2c4fefbafec",
+      "analyzedSha256": "71e282cc946a494e21d0642f37d522900a97e4aa497070eead2150a79e348f0a",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 8.586277636787581e-26
+    },
+    {
+      "id": "plos-0038073-n140-p10-last",
+      "pair": "plos-0038073",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        943,
+        1055
+      ],
+      "priorId": "plos-0038073-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "238b3f4bf450dea328d2367eaef5b1551b1e0f9d8717bfdad48cc2bbf525f265",
+      "analyzedSha256": "0318eda8697d10800acaa7c1ad140d81a15c5dbe279e081292673ecbd2bc3635",
+      "fraction_human": 0.8605313301086426,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.13946868479251862
+    },
+    {
+      "id": "plos-0038621-n140-p10-first",
+      "pair": "plos-0038621",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        104
+      ],
+      "priorId": "plos-0038621-dose-14",
+      "label": "Mixed",
+      "submittedSha256": "e9feff5b56deaf536f580d1fdf3f1760266eb1ddc13988884c068755a728d373",
+      "analyzedSha256": "ebe1f2606ebd0d99ba7182f1a64842b3fbe52741a3e6440f81cb3fefc9636295",
+      "fraction_human": 0.827107846736908,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17289212346076965
+    },
+    {
+      "id": "plos-0106696-n140-p10-first",
+      "pair": "plos-0106696",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        91
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "548709c039549e56fd27fc91037e8d019fb8b3dd531fbb52d613bd3d0754e5e8",
+      "analyzedSha256": "0af43f9db9c9e254fe47759cc46866f5a9f7416b4c54e70e75ad490c33bc69bc",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.2344058970023865e-17
+    },
+    {
+      "id": "plos-0151544-n140-p25-last",
+      "pair": "plos-0151544",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        713,
+        955
+      ],
+      "priorId": "plos-0151544-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "d8d1fa56ac3d5efe286ff6b2d4753bd4926f12f8205f7fa6412744601254254c",
+      "analyzedSha256": "7d992089ae631ff68b8d69774c638a9a84f57ec498ebcb5343e4b369395b7b3c",
+      "fraction_human": 0.6278825998306274,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.37211740016937256
+    },
+    {
+      "id": "plos-0030657-n140-p25-first",
+      "pair": "plos-0030657",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        257
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "e30415baee87365d42948f59baf4c40702cffaba6e12bf7f821142cd9d99ce63",
+      "analyzedSha256": "3445aba8ef8830c042b7b267f99eeafaaa590c129c275ee22840001beb45fa8e",
+      "fraction_human": 0.8294829726219177,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.17051705718040466
+    },
+    {
+      "id": "plos-0048905-n180-p25-first",
+      "pair": "plos-0048905",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        291
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "7b25f2ca85cc424aa915ac852fc9cd8e8fdbf2b58f6280f95f446582053c4a66",
+      "analyzedSha256": "b2cdfd38e7a1a732c8da66b2fec772507b90a5dc431c204411664cc9b8b6464d",
+      "fraction_human": 0.6678200960159302,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3321799337863922
+    },
+    {
+      "id": "plos-0030506-n180-p25-first",
+      "pair": "plos-0030506",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        345
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "b3af51ac8ce924126f7563cd97e323222529700494bf0d4295cfb0f5233ccf27",
+      "analyzedSha256": "f28d7823166e9e13a091ea0a12470dc4c67f5acc9666d87841b7397f097781b9",
+      "fraction_human": 0.6076158881187439,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3923841118812561
+    },
+    {
+      "id": "plos-0048905-n140-p25-first",
+      "pair": "plos-0048905",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        227
+      ],
+      "priorId": "plos-0048905-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "d809c72199153dd1e1ea68f1f9c8dcedeac4d9315d82a40f3bf337fd54aff80b",
+      "analyzedSha256": "6c5b42359ef1b4fc714de88dfd6cea1211fcd44391689a5f4e825c4984a5056b",
+      "fraction_human": 0.8087431788444519,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1912568360567093
+    },
+    {
+      "id": "plos-0038073-n180-p10-last",
+      "pair": "plos-0038073",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1218,
+        1366
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "3a34eb74b3a501ff12ad33bdb20af1bfb4031f977d434d18b4fc78f88b2cf089",
+      "analyzedSha256": "55cdfd8d62f4fbe382393e411ca2b78045f1b4e48540b0da60c26466ee85bb96",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 2.5708936715607145e-11
+    },
+    {
+      "id": "plos-0031204-n180-p25-first",
+      "pair": "plos-0031204",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        325
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "801562f95d511fe37c52b443986175bee78d67eb939e58501d18bcb9f497724f",
+      "analyzedSha256": "9a443a88a2206814c9749a0609657de37e1c40d144ac50d79cbad8c5bbd10bf1",
+      "fraction_human": 0.6742485761642456,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3257514238357544
+    },
+    {
+      "id": "plos-0038201-n180-p25-first",
+      "pair": "plos-0038201",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        353
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "c0bf21c2ab601d8ba31afb8556ec7501758dfd45353fc6820a7d747d51561366",
+      "analyzedSha256": "9dbe24f5e43fa77563cdb7ceb114eb8bbd950c8bdb0dd1da93a896c6137f6579",
+      "fraction_human": 0.7957342267036438,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2042657881975174
+    },
+    {
+      "id": "plos-0037094-n180-p25-first",
+      "pair": "plos-0037094",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        358
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "b548a56a7e6958664948946143aa227438cbe9614bbd92cd4f220fd1b133617d",
+      "analyzedSha256": "9b4eae95e1a1498d8cdd2af406874a543080ce1eb2189ac6395131867f304b29",
+      "fraction_human": 0.6410658359527588,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3589341640472412
+    },
+    {
+      "id": "plos-0038621-n180-p25-first",
+      "pair": "plos-0038621",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        309
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "125a5938be6ec0f020333a0f3b6ad27c5dd9d1ef6321f9422e7a402cca47b641",
+      "analyzedSha256": "2abcf1217f678a2889101e5cf1f8937882571d3fb1d87d06abad1297e75fdfd9",
+      "fraction_human": 0.6918556094169617,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3081444203853607
+    },
+    {
+      "id": "plos-0038201-n180-p10-last",
+      "pair": "plos-0038201",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1045,
+        1172
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "13c7545cf9c5fbf24617abb35d5b7ee69c215ceae23a77e1e072029b17d0c7dc",
+      "analyzedSha256": "1f2f8629b7a5764c41d26f3e94ca5f1780149f4a7f185b046559b5d137890869",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 5.688703229976518e-21
+    },
+    {
+      "id": "plos-0106696-n180-p25-last",
+      "pair": "plos-0106696",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        928,
+        1253
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "8d4ca696f92fa4d1a9ee67920c91f17a6db5729c9f530757f46c500055406a0f",
+      "analyzedSha256": "8bb6a6ff07218da814ee9f3caacabf42649fc48757a89cd23533b6eb88895acc",
+      "fraction_human": 0.719648540019989,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.2803514301776886
+    },
+    {
+      "id": "plos-0031204-n180-p10-first",
+      "pair": "plos-0031204",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        125
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "06fe619d7f3ca2a283946222cd1a0b5e4320fc4a29851485a47910fd89d066eb",
+      "analyzedSha256": "c4ef48292278fbf3c40d012fe82dc259d030fad57a472f0131c93092c32b2a7d",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 6.660883481296049e-29
+    },
+    {
+      "id": "plos-0134508-n180-p25-last",
+      "pair": "plos-0134508",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        910,
+        1246
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "12540f6fae8b9d62caf680c7f5bd17bbf393689f4a7de7358654a3b3bde2f6d7",
+      "analyzedSha256": "f55d883d279a3a6285ce8706981453be6bdaec8b9f7d0b13e8b76d75ec9c748e",
+      "fraction_human": 0.8794962763786316,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.120503731071949
+    },
+    {
+      "id": "plos-0037326-n180-p10-first",
+      "pair": "plos-0037326",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        127
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "c3d566434e68f394d3eecaeb12698af56652ead818f432a626235939d208b46c",
+      "analyzedSha256": "e8824b1381c9af16dfe23147a45f8b8478afc1e15cfca4e7af49378ee81574ff",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 4.882348505877463e-37,
+      "fraction_ai": 1.6269320938602374e-26
+    },
+    {
+      "id": "plos-0148419-n180-p25-first",
+      "pair": "plos-0148419",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        340
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "0cf40e589aeb5f9face94b78f66a542fedf1ac815d8259e5df0bda09de18a5be",
+      "analyzedSha256": "406d7de3b28210546b6ea9b4926d9d06602133392ce8fed2c532655945273f19",
+      "fraction_human": 0.6078261137008667,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3921739161014557
+    },
+    {
+      "id": "plos-0038621-n140-p25-first",
+      "pair": "plos-0038621",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        253
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "dc67158cecd6e1c9a513360d3fb0ad160583051f92673c5d87542914e71734e1",
+      "analyzedSha256": "86fcf73b7850dd0a8ba9d4f4bd06240537f0a4a83cc05b06dc7dfc822d831bfe",
+      "fraction_human": 0.6719412207603455,
+      "fraction_ai_assisted": 3.343606641876942e-17,
+      "fraction_ai": 0.32805874943733215
+    },
+    {
+      "id": "plos-0156089-n180-p25-last",
+      "pair": "plos-0156089",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        947,
+        1294
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "26dc6adc1ae3fb04c8f3de0aa7b98c2cc4263e8945542100874608c2bd3e66b1",
+      "analyzedSha256": "4d17dd786a3389f314d1054c4da46b96548e878fb6856c095086b214cf98450f",
+      "fraction_human": 0.6558391451835632,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.34416085481643677
+    },
+    {
+      "id": "plos-0048905-n140-p25-last",
+      "pair": "plos-0048905",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        689,
+        916
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "e824a0d68966b597a51eea06e43d5c254243b88f3477385985c3260df2766cf4",
+      "analyzedSha256": "6b806b6183b73c1780b26531c2c9606803e3aef7ec8d18514f75cd6621bc144f",
+      "fraction_human": 0.6393442749977112,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3606557250022888
+    },
+    {
+      "id": "plos-0033301-n140-p10-last",
+      "pair": "plos-0033301",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        829,
+        924
+      ],
+      "priorId": "plos-0033301-dose-14",
+      "label": "Human",
+      "submittedSha256": "5cacba5a799663bb012c1f55cf115c790a0440b7e019746c4019b622c1abb7e2",
+      "analyzedSha256": "8bca19bd4715393340b926c1b6ab34a244e8ae0b9673617ed33875343a00a2ef",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0
+    },
+    {
+      "id": "plos-0148419-n140-p25-last",
+      "pair": "plos-0148419",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        594,
+        866
+      ],
+      "priorId": "plos-0148419-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "c5cd571252157857deb0d01c9895434c1369b53158107297a1c85ae9c9a3ed10",
+      "analyzedSha256": "e13486fb543be240c0930b17602dbc70443986ea80396ae910ac772101bfa6bf",
+      "fraction_human": 0.668208122253418,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3317919075489044
+    },
+    {
+      "id": "plos-0038621-n140-p10-last",
+      "pair": "plos-0038621",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "last",
+      "aiSpanUtf16": [
+        834,
+        938
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "1d704840a14a35a00cc6bfc3a5e28f1d981843a68d3395fc255304d9306db2ed",
+      "analyzedSha256": "9438ab18620e8cfb76878eb6cfe69cb013d72ea235447ca5e9b733a43e357b0d",
+      "fraction_human": 0.8399677276611328,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.160032257437706
+    },
+    {
+      "id": "plos-0037326-n140-p25-first",
+      "pair": "plos-0037326",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        266
+      ],
+      "priorId": "plos-0037326-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "2c1fde5f413fccfc37954f373fa35ddcc9ed238215a705bc886d544ab67eb99f",
+      "analyzedSha256": "cbd1b531345eb258d85943e9b7a1ae6365c08b051e68c019eb97970526536094",
+      "fraction_human": 0.785932719707489,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.214067280292511
+    },
+    {
+      "id": "plos-0106696-n140-p25-first",
+      "pair": "plos-0106696",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        261
+      ],
+      "priorId": "plos-0106696-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "375ea480a71b4bc33f62d667d43a5f00c8277587571ce04a1e5fe82dad74a9e3",
+      "analyzedSha256": "f508af9a11897a12af9d7b016b723a7972fba7c06df0fe9241f2da17c5952f18",
+      "fraction_human": 0.7953377962112427,
+      "fraction_ai_assisted": 1.6113587093209644e-39,
+      "fraction_ai": 0.20466220378875732
+    },
+    {
+      "id": "plos-0171090-n180-p25-last",
+      "pair": "plos-0171090",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        809,
+        1129
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "a33fc6eec8bf09c9c85a2a1d7aadc750db18741b4b881b4e5b3c694f215f4915",
+      "analyzedSha256": "17d3d1dfbbbefcca34e47edc48ba20b543572a4ebab014c6ea478955ec7e5edd",
+      "fraction_human": 0.6356382966041565,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3643617033958435
+    },
+    {
+      "id": "plos-0156089-n180-p10-last",
+      "pair": "plos-0156089",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "last",
+      "aiSpanUtf16": [
+        1127,
+        1259
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "8b8cb8b5fead6f549445dbf6e4fe1161e65815ec0f50a9a3d1c0771039cafae7",
+      "analyzedSha256": "3df008439230cfbed63f8577142ade3f26fa02e41e774327c0111c6c1a93a241",
+      "fraction_human": 0.8942766189575195,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.10572337359189987
+    },
+    {
+      "id": "plos-0038201-n140-p10-first",
+      "pair": "plos-0038201",
+      "words": 140,
+      "share": 10,
+      "aiWords": 14,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        101
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "c57c4097ecc8f59d7513765fe306b40bd8a9d0f3fe6ba6f093dffad00afe6f22",
+      "analyzedSha256": "e0d4fe94fbda3d42d4de507a0ddaed4b058f92eb28b717187e593b66e6d367c9",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.8863052833942025e-17
+    },
+    {
+      "id": "plos-0151544-n140-p25-first",
+      "pair": "plos-0151544",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        242
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "cf132b929820f7ad59fb38ab30477f67f930dc3a2c75fc95356de35e6dc382f9",
+      "analyzedSha256": "0fc4d38ffda364cc9977b5e28aba1771b64dd65583e20f0824deb036d8576eb8",
+      "fraction_human": 1,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 3.0087148987846673e-19
+    },
+    {
+      "id": "plos-0171090-n140-p25-last",
+      "pair": "plos-0171090",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        636,
+        869
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "7cb6ec85462c8d9b5ef47c81931612ca36f0a3e56821f922e910960ef7ebd94e",
+      "analyzedSha256": "8022332a97ae02adf651e097ddf2c9ea9dbb9f5407885cdd0e8822a68a22138a",
+      "fraction_human": 0.6981566548347473,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3018433153629303
+    },
+    {
+      "id": "plos-0037094-n180-p25-last",
+      "pair": "plos-0037094",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        919,
+        1277
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "c6c4a8430a182cbcb16b1379a1de1dc1a7cdf3a8ed07c5f797a9617e5d7ae155",
+      "analyzedSha256": "c414eb79bd79184879be1d976a27a2ac1f78c1abf7132322e6ae4a552c07f64b",
+      "fraction_human": 0.6410658359527588,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3589341640472412
+    },
+    {
+      "id": "plos-0038073-n180-p10-first",
+      "pair": "plos-0038073",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        148
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "ba746520e0996aaaf0d2e91ec2d3ff8970834a13c4a2e06dd1f1f33a872e7aa4",
+      "analyzedSha256": "40859710d1ed1cd511cad3c691cacb9d451aeb4cd15ea8ef19594a0b695a78df",
+      "fraction_human": 0.8263736367225647,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1736263781785965
+    },
+    {
+      "id": "plos-0030506-n180-p10-first",
+      "pair": "plos-0030506",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        124
+      ],
+      "priorId": null,
+      "label": "Human",
+      "submittedSha256": "f9d938b7ac801af584e55023e9f1280cf3745ebfa83b77b6027e5366830fcd9b",
+      "analyzedSha256": "2287da286d9d2111a1e0594acd4d87e3ad6196a7a97b72f0be5e044174dd9d8c",
+      "fraction_human": 0.9999997615814209,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 2.439168724777119e-7
+    },
+    {
+      "id": "plos-0038073-n180-p25-last",
+      "pair": "plos-0038073",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        1014,
+        1388
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "4a95c4ddd2fcf2004f9e4fa55a7b1f0d994ad145163b03fc854f4c7f235cc454",
+      "analyzedSha256": "63d2fcc7f4c8491d5335754fc00c2fbf78ffe91116d0e85b1944430b330c9bcc",
+      "fraction_human": 0.7180966138839722,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.28190338611602783
+    },
+    {
+      "id": "plos-0148419-n180-p25-last",
+      "pair": "plos-0148419",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        811,
+        1151
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "d1e94c76cc23b658bba64774aa9ae3dca7b8253fc05992b451d866d663bbbbf6",
+      "analyzedSha256": "c6926d943fcdb66eb248232d29e9df736014131e83e50541d7ba4f40e34c2216",
+      "fraction_human": 0.6399999856948853,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.36000001430511475
+    },
+    {
+      "id": "plos-0037326-n140-p25-last",
+      "pair": "plos-0037326",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        716,
+        982
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "ed0da292af62e492614f048c43a481504de8998f8f45eefaaa25535f176e47ed",
+      "analyzedSha256": "3e492b3c768e5ef0b59cff37fe34210575eca1af66db864b9f1b6295cf8c0a48",
+      "fraction_human": 0.6615698337554932,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.33843016624450684
+    },
+    {
+      "id": "plos-0151544-n180-p25-first",
+      "pair": "plos-0151544",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        328
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "7e1b56ca7d8f0e51223527536a1850fb6860970a2537f23b5538e728debad1ca",
+      "analyzedSha256": "9acaef71ac9dc6ce785cab7640821f0119978a227baac0db1bea6c895cfdec19",
+      "fraction_human": 0.7840451002120972,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.21595486998558044
+    },
+    {
+      "id": "plos-0156089-n180-p10-first",
+      "pair": "plos-0156089",
+      "words": 180,
+      "share": 10,
+      "aiWords": 18,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        132
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "412902ba842b3ddaa0c2c6724c037d78808c89f1d023afeb48d6c2cc14862496",
+      "analyzedSha256": "8aa69693c43c28c92cf18c42b15d7aaf05f6e2213b96236ed8d88073926758e1",
+      "fraction_human": 0.837837815284729,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.1621621549129486
+    },
+    {
+      "id": "plos-0134508-n180-p25-first",
+      "pair": "plos-0134508",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        336
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "7869bef7bfd41d9259eea75fc7739a8b628227189d17a8319c38a408271fb4dd",
+      "analyzedSha256": "2da5ac3947b62d4e6399a60a54f857b0de1a30a6f1b8f381a06537ce309eef04",
+      "fraction_human": 0.6144578456878662,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3855421543121338
+    },
+    {
+      "id": "plos-0156089-n140-p25-last",
+      "pair": "plos-0156089",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "last",
+      "aiSpanUtf16": [
+        761,
+        1032
+      ],
+      "priorId": "plos-0156089-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "2e4e6459eb1036ef8661c27c81b462d3f10e006bc7f83de017130417294b35a9",
+      "analyzedSha256": "7800c965254df51a8665d56dfc0ab16ef49e338aa792113a5fb02afa7a81550d",
+      "fraction_human": 0.6634335517883301,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3365664482116699
+    },
+    {
+      "id": "plos-0151544-n180-p25-last",
+      "pair": "plos-0151544",
+      "words": 180,
+      "share": 25,
+      "aiWords": 45,
+      "position": "last",
+      "aiSpanUtf16": [
+        914,
+        1242
+      ],
+      "priorId": null,
+      "label": "Mixed",
+      "submittedSha256": "e13753069f8c2347731bb9c515c70969312b397a82b34b2cb5d398d2093fb138",
+      "analyzedSha256": "eb17dcb160468f65d7ecd964db968e38284e0daed86518d5e608ffa961e8f7d4",
+      "fraction_human": 0.6921837329864502,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3078162670135498
+    },
+    {
+      "id": "plos-0038073-n140-p25-first",
+      "pair": "plos-0038073",
+      "words": 140,
+      "share": 25,
+      "aiWords": 35,
+      "position": "first",
+      "aiSpanUtf16": [
+        0,
+        297
+      ],
+      "priorId": "plos-0038073-dose-35",
+      "label": "Mixed",
+      "submittedSha256": "dc3e397a17d23f16b69858cfaec29bfd36b3b41eeacce53905ad8bccfbe63f04",
+      "analyzedSha256": "1e6b7d1045f3605598e18e0dde8c398a7a6b0ee017b1b8c9eacb7f498f624fd3",
+      "fraction_human": 0.6412639617919922,
+      "fraction_ai_assisted": 0,
+      "fraction_ai": 0.3587360680103302
+    }
+  ]
+}

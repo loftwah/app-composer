@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import AuthorshipPassage from "../../components/AuthorshipPassage.astro";
 import AuthorshipAudit from "../../components/AuthorshipAudit.astro";
 import AuthorshipEditorial from "../../components/AuthorshipEditorial.astro";
+import AuthorshipPosition from "../../components/AuthorshipPosition.astro";
 import AuthorshipPilot from "../../components/AuthorshipPilot.astro";
 import AuthorshipRewrites from "../../components/AuthorshipRewrites.astro";
 import editorial from "../../../benchmarks/authorship/editorial-quality-1.json";
@@ -66,7 +67,7 @@ const structuredData = {
         <nav class="contents" aria-label="On this page">
           <a href="#watch">Watch</a>
           <a href="#findings">Findings</a>
-          <a href="#writing">Writing benchmark</a>
+          <a href="#writing">Writing test</a>
           <a href="#downloads">Downloads</a>
         </nav>
       </header>
@@ -92,15 +93,17 @@ const structuredData = {
     <section class="summaries" id="findings" aria-label="Results at a glance">
       <div>
         <h2>TL;DR for everyone</h2>
-        <p>Pangram earned my respect. The AI drafts, short excerpts and rewrites we tried still got caught. A small AI-written block sometimes went through inside mostly human writing. To establish who did the work, check the drafts, sources and editing history.</p>
+        <p>Pangram earned my respect. The AI drafts, short excerpts and rewrites we tried still got caught. A small AI-written block sometimes went through inside mostly human writing. Moving the same block sometimes changed the verdict. To establish who did the work, check the drafts, sources and editing history.</p>
       </div>
       <div>
         <h2>Technical TL;DR</h2>
-        <p><strong>42/42</strong> archival controls were Human and <strong>33/33</strong> AI-origin passages were AI. At 10% inserted AI words, <strong>10/17</strong> mixtures were Human. All nine eligible score-blind AI rewrites stayed AI. The 64 short-excerpt submissions reused eight source pairs.</p>
+        <p><strong>42/42</strong> archival controls were Human and <strong>33/33</strong> AI-origin passages were AI. At 10% inserted AI words, <strong>10/17</strong> mixtures were Human. All nine eligible score-blind AI rewrites stayed AI. The 64 short-excerpt submissions reused eight source pairs. <a href="#position-context">The paired follow-up</a> used 17 source families and 136 scans.</p>
       </div>
     </section>
 
     <AuthorshipPassage />
+
+    <AuthorshipPosition />
 
     <div class="story">
       <FieldReport />
@@ -131,6 +134,7 @@ const structuredData = {
       <a href={release.film} download="maestro-i-want-you-to-know-ai-helped.mp4">Download MP4</a>
       <a href={release.transcript}>Transcript</a>
       <a href={release.pdf} download>Film article PDF</a>
+      <a href="/benchmarks/authorship/position-context-evidence.json" download>Follow-up data</a>
       <a class="bundle" href={release.bundle} download="maestro-pangram-share-pack.zip">Film share pack ZIP</a>
     </nav>
     </section>
