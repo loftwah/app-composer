@@ -6,7 +6,7 @@ import {
   sourceAddress, type Period,
 } from "./portfolio-report.ts";
 
-export const signalRoomPath = "/activity/portfolio/room";
+export { signalRoomPath } from "./signal-reading.mjs";
 export const signalRoomApi = "/api/signal-room";
 
 export const signalProjects = [
@@ -38,6 +38,32 @@ export function signalSelection(input: unknown, now = Date.now()): SignalSelecti
 export function signalQuery(params: URLSearchParams) {
   if (new Set(params.keys()).size !== params.size) return null;
   return signalSelection(Object.fromEntries(params));
+}
+
+export const signalReadingInput = signalRoomInput.extend({
+  metric: z.string().min(1).max(48),
+  date: day,
+});
+
+export function signalReadingSelection(input: unknown, now = Date.now()) {
+  const parsed = signalReadingInput.safeParse(input);
+  if (!parsed.success) return null;
+  const { metric, date, ...range } = parsed.data;
+  const selection = signalSelection(range, now);
+  const validDate = new Date(date + "T00:00:00Z");
+  if (!selection || !Number.isFinite(validDate.valueOf()) ||
+      validDate.toISOString().slice(0, 10) !== date ||
+      date < selection.period.from || date > selection.period.to ||
+      !signalProjects.some((channel) => channel.id === selection.project && channel.keys.some((key) => key === metric))) return null;
+  return { ...selection, metric, date };
+}
+
+export function signalPageQuery(params: URLSearchParams, now = Date.now()) {
+  if (new Set(params.keys()).size !== params.size) return null;
+  const query = Object.fromEntries(params);
+  if ("metric" in query || "date" in query) return signalReadingSelection(query, now);
+  const selection = signalSelection(query, now);
+  return selection ? { ...selection, metric: undefined, date: undefined } : null;
 }
 
 const deliveryNotes = [

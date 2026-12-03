@@ -2,7 +2,11 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import build from "../../../lib/build.json";
-import { readSignalRoom, signalRoomInput, signalSelection } from "../../../lib/signal-room";
+import { composerOrigin } from "../../../lib/public-pages.mjs";
+import { signalReadingPath } from "../../../lib/signal-reading.mjs";
+import {
+  readSignalRoom, signalReadingInput, signalReadingSelection, signalRoomInput, signalSelection,
+} from "../../../lib/signal-room";
 
 const mcp = createMcpHandler(() => {
   const server = new McpServer({ name: "maestro-signal-room", version: "1.0.0" });
@@ -20,6 +24,33 @@ const mcp = createMcpHandler(() => {
       content: [{ type: "text", text: JSON.stringify(snapshot) }],
       structuredContent: snapshot,
     };
+  });
+  server.registerTool("read_signal_day", {
+    description: "Read one public Signal Room measurement for a UTC day and return a link that opens the same reading. Use read_signal_room to find the project’s measure keys.",
+    inputSchema: signalReadingInput,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+  }, async (input) => {
+    const selection = signalReadingSelection(input);
+    if (!selection) {
+      return { isError: true, content: [{ type: "text", text: "Choose a measure from that project and a UTC date within the selected week." }] };
+    }
+    const { project, period, metric: key, date } = selection;
+    const snapshot = await readSignalRoom(selection, env, build.commit);
+    const metric = snapshot.metrics.find((entry) => entry.key === key);
+    const reading = {
+      project,
+      date,
+      metric: key,
+      label: metric?.label,
+      unit: metric?.unit,
+      definition: metric?.definition,
+      quality: metric?.quality ?? "unavailable",
+      point: metric?.days.find((day) => day.date === date) ?? null,
+      deliveryNote: snapshot.deliveryNotes.find((note) => note.date === date),
+      source: snapshot.source,
+      url: new URL(signalReadingPath(project, period, key, date), composerOrigin).href,
+    };
+    return { content: [{ type: "text", text: JSON.stringify(reading) }], structuredContent: reading };
   });
   return server;
 }, { maxRequestBodySize: 8192, responseMode: "json" });

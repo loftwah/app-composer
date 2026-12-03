@@ -196,6 +196,8 @@
   color: var(--signal-muted);
 }
 .signal-evidence-line { align-items: center; justify-content: space-between; }
+.signal-reading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.signal-reading-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .87rem; }
 .signal-evidence p { margin: 5px 0; max-width: 70ch; }
 .signal-evidence details { margin-block-start: 2px; }
 .signal-evidence summary { width: fit-content; min-height: 44px; padding-block: 8px; color: var(--signal-ink); }

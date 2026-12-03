@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readSignalRoom, signalQuery, signalSelection } from "../src/lib/signal-room.ts";
+import { readSignalRoom, signalPageQuery, signalQuery, signalReadingSelection, signalSelection } from "../src/lib/signal-room.ts";
+
+import { signalReadingPath } from "../src/lib/signal-reading.mjs";
 
 const now = Date.parse("2026-12-03T12:00:00Z");
 const week = { from: "2026-11-26", to: "2026-12-02" };
@@ -33,4 +35,20 @@ test("Signal Room retains zero, missing observations, evidence and producer prov
   const missing = await readSignalRoom(selection, {}, "release", async () => null);
   assert.equal(missing.status, "unavailable");
   assert.deepEqual(missing.metrics, []);
+});
+
+test("reading links restore the exact public measure and UTC day without widening the week API", () => {
+  const reading = { project: "loftwahfm", ...week, metric: "listening_seconds", date: "2026-11-27" };
+  const url = new URL(signalReadingPath(reading.project, week, reading.metric, reading.date), "https://composer.loftwah.com");
+  const expected = { project: reading.project, period: { ...week, days: 7 }, metric: reading.metric, date: reading.date };
+  assert.deepEqual(signalPageQuery(url.searchParams, now), expected);
+  assert.deepEqual(signalReadingSelection(reading, now), expected);
+  assert.equal(signalQuery(url.searchParams), null);
+
+  for (const patch of [
+    { metric: "game_starts" }, { date: "2026-11-31" }, { date: "2026-11-25" },
+    { date: "2026-12-03" }, { project: "private-project" },
+  ]) assert.equal(signalReadingSelection({ ...reading, ...patch }, now), null);
+  url.searchParams.append("date", reading.date);
+  assert.equal(signalPageQuery(url.searchParams, now), null);
 });

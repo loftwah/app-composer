@@ -14,6 +14,7 @@ const example = "/api/signal-room?project=loftwahfm&from=2026-11-26&to=2026-12-0
     <p>Add the URL below as a Streamable HTTP MCP server in your client. It needs no account or token.</p>
     <pre><code>{mcp}</code></pre>
     <p>Call <code>read_signal_room</code>. Try asking “Compare the recorded listening starts from 26 November through 2 December UTC for LoftwahFM. Show me the busiest day and the source.”</p>
+    <p>Use <code>read_signal_day</code> with a measure key and UTC date to get one reading and a link that opens that day in Signal Room.</p>
     <h2>JSON API</h2>
     <p><a href={example}>Read that LoftwahFM week</a>. Pass <code>project</code> and a pair of <code>from</code> and <code>to</code> dates spanning seven closed UTC days. Omit both dates to use the latest complete week.</p>
     <p>Counts are recorded events. A zero is a reported zero. A null value means the producer could not report that measure.</p>

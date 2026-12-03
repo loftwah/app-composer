@@ -1,0 +1,53 @@
+.noticeboard-app {
+  --board-paper: #ffd572;
+  color-scheme: light;
+  box-sizing: border-box;
+  color: #211a13;
+  background: var(--board-paper);
+  min-width: 0;
+  padding: clamp(22px, 4vw, 42px);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.noticeboard-app[data-board-theme="night"] { --board-paper: #d8cafa; }
+.noticeboard-app[data-board-theme="field"] { --board-paper: #ddefa1; }
+.noticeboard-app :is(h1, h3) {
+  color: inherit;
+  font: 700 clamp(2rem, 4vw, 3.35rem)/1.02 system-ui, sans-serif;
+  letter-spacing: -.04em;
+  margin: 0 0 12px;
+  max-width: 17ch;
+}
+.noticeboard-app p {
+  color: inherit;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 42ch;
+}
+.noticeboard-app ul {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  border-bottom: 1px solid #211a1366;
+}
+.noticeboard-app li { margin: 0; border-top: 1px solid #211a1366; }
+.noticeboard-app label {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 5px 0;
+  margin: 0;
+  cursor: pointer;
+}
+.noticeboard-app input {
+  appearance: auto;
+  accent-color: #211a13;
+  margin: 0;
+  width: 19px;
+  height: 19px;
+}
+.noticeboard-app input:focus-visible { outline: 2px solid #211a13; outline-offset: 3px; }
+.noticeboard-app input:checked + span { text-decoration: line-through; }
