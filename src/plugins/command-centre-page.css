@@ -101,43 +101,41 @@
 .composer-command button:hover {
   border-color: var(--cc-accent);
 }
-.cc-switcher {
-  margin: 22px 0 0;
-}
-.cc-switcher-label {
-  margin: 0 0 8px !important;
-  font-size: 12px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--cc-muted);
-}
-.cc-switcher ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.cc-switcher a {
+.cc-project-picker {
   display: grid;
-  gap: 1px;
-  padding: 9px 13px;
-  border: 1px solid var(--cc-rule);
-  border-radius: 999px;
+  gap: 4px;
+  max-width: 25rem;
+  margin: 18px 0 0;
+  font-weight: 650;
+}
+.cc-project-picker select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--cc-ink);
   background: var(--cc-raised);
-  font-size: 0.92rem;
-  line-height: 1.25;
+  border: 1px solid var(--cc-rule);
+  border-radius: 6px;
+  font: inherit;
 }
-.cc-switcher a code {
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--cc-muted);
+.cc-project-picker select:focus-visible {
+  outline: 2px solid var(--cc-accent);
+  outline-offset: 3px;
 }
-.cc-switcher a[aria-current="page"] {
-  border-color: var(--cc-accent);
-  box-shadow: inset 0 0 0 1px var(--cc-accent);
+.cc-project-profile,
+.cc-project-context-toggle {
+  margin-block: 18px;
 }
+.cc-project-context-toggle summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.cc-project-context dl { margin: 10px 0; }
+.cc-project-context dt { font-weight: 650; }
+.cc-project-context dd { margin: 0 0 10px; }
 .cc-board-head {
   margin-top: 26px;
   padding-top: 20px;
@@ -764,13 +762,6 @@
 @media (max-width: 620px) {
   .composer-command {
     padding: 16px;
-  }
-  .cc-switcher ul {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cc-switcher a {
-    border-radius: 8px;
   }
   .cc-stats {
     grid-template-columns: minmax(0, 1fr);

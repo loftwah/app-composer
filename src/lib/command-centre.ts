@@ -22,6 +22,7 @@
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import { isCreatorRole } from "./creator-access.ts";
+import { projectMapInventory, projectMapInventoryRead } from "./project-map-inventory.ts";
 import {
   blockedLabelNames,
   commandCentreCacheSeconds,
@@ -92,7 +93,7 @@ const maximumRepositories = 10;
 // `live` is an explicit opt-in: only repositories that publish a public
 // build.json are listed, and the exact URL is recorded with every reading. Its
 // absence is a named state, never an implication that nothing is deployed.
-export const commandCentreRepositories = [
+const primaryCommandCentreRepositories = [
   {
     repository: "loftwah/app-composer",
     label: "App Composer",
@@ -115,6 +116,15 @@ export const commandCentreRepositories = [
   },
   { repository: "loftwah/liferaft", label: "Liferaft" },
 ] as const;
+
+export const commandCentreRepositories = [
+  ...primaryCommandCentreRepositories,
+  ...projectMapInventory.flatMap(({ name, repository }) =>
+    repository && !primaryCommandCentreRepositories.some((entry) => entry.repository === repository)
+      ? [{ repository, label: name }]
+      : [],
+  ),
+];
 
 const source = { id: "github", label: "GitHub" } as const;
 
@@ -408,7 +418,7 @@ export function readComposerPriorityIssues(runtime: Runtime, fetcher = fetch) {
   return entry.result;
 }
 
-export const prioritySourceRepositories = commandCentreRepositories.map(
+export const prioritySourceRepositories = primaryCommandCentreRepositories.map(
   ({ repository }) => repository,
 );
 export const prioritySourceMaxPage = 1000;
@@ -420,7 +430,7 @@ const prioritySearchResult = z.object({
   total_count: z.number().int().nonnegative(),
   incomplete_results: z.boolean(),
 });
-type PrioritySourceRepository = (typeof commandCentreRepositories)[number]["repository"];
+type PrioritySourceRepository = (typeof primaryCommandCentreRepositories)[number]["repository"];
 export type PrioritySourceSelection = {
   repository: PrioritySourceRepository;
   state: "all" | "open" | "closed";
@@ -564,7 +574,7 @@ export async function readPortfolioPriorityPage(
   fetcher = fetch,
 ) {
   const selection = { ...requested, query: normalizePrioritySourceQuery(requested.query ?? "") || undefined };
-  const project = commandCentreRepositories.find(({ repository }) => repository === selection.repository);
+  const project = primaryCommandCentreRepositories.find(({ repository }) => repository === selection.repository);
   const maxPage = selection.query ? prioritySearchMaxPage : prioritySourceMaxPage;
   if (!project || !["all", "open", "closed"].includes(selection.state) ||
       !Number.isInteger(selection.page) || selection.page < 1 || selection.page > maxPage)
@@ -1762,6 +1772,15 @@ export async function manageCommandCentre(
     ctx.input && typeof ctx.input === "object" && !Array.isArray(ctx.input)
       ? (ctx.input as Record<string, unknown>)
       : {};
+  if (input.view === "portfolio") {
+    if (Object.keys(input).some((key) => key !== "view" && key !== "project") ||
+        (input.project !== undefined && typeof input.project !== "string"))
+      return reject("INVALID", "Choose a project from the portfolio.", 400);
+    const context = projectMapInventoryRead(typeof input.project === "string" ? input.project : undefined);
+    if (!context.projects.length)
+      return reject("INVALID", "Choose a project from the portfolio.", 400);
+    return context;
+  }
   const extra = Object.keys(input).filter((key) => key !== "repo" && key !== "view");
   if (extra.length)
     return reject(

@@ -2,12 +2,15 @@
 
 [Open the native map](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map) or [play a public replay](https://maestro.loftwah.com/share/project-map).
 
+The picker draws from the [dated Woodhouse inventory](portfolio/woodhouse-inventory-20261116.md), connected apps, maintained public source and named research or reference projects. Project understanding gives the purpose, its source and, where recorded, the date, state and what still needed checking. Paused and retired projects retain their history. Public repositories have a bounded GitHub sample. A public dossier can appear without access to the project's internal source or issues.
+
 Choose a project and an issue from its bounded GitHub sample. The map remembers the station and issue number in its address. Review and production show independent observations for the project. A release receipt is only presented as a live check when the receipt records one for that revision. Use Decisions to persist project focus.
 
 ## API and agent use
 
 | Job | Existing interface | Authority and result |
 | --- | --- | --- |
+| List project context, or read one project by ID | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?view=portfolio`, optionally with `&project=bubbles` | Admitted creator. Returns `composer.project-context/1` with the same names, summaries, lifecycle and dated public evidence as the picker. No provider request. |
 | Read the project and source evidence | `GET /_emdash/api/plugins/composer-stacks/commandCentreRead?repo=loftwah%2Fapp-composer` | Admitted creator. Returns the `app-composer.command-centre/3` envelope with allowlisted project IDs and bounded observations. |
 | Hand off a GitHub issue | Copy the brief at the Hand off station, then use the agent's existing GitHub connection or CLI. | The agent acts under its own existing project access. The issue and resulting PR are the records to return to. |
 | Discover workspace rules and private run receipts | `GET /_emdash/api/plugins/composer-stacks/workflowsRead?action=list&workspace=WORKSPACE_ID` | Admitted creator and current workspace member. Read the `composer.workflow/1` response, the workspace role, account, environment and recipe revision. |

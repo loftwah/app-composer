@@ -12,6 +12,10 @@ The [authorship audit](https://composer.loftwah.com/share/authorship-research#au
 
 The public release now collects the film, both summaries, detector audit, editorial benchmark, private-writing worksheet and downloads on one page. The paired follow-up added 136 Pangram 4.1 scans across 17 source families for US$13.60 in research credits. Position changed individual labels, while the direction flipped at the second passage length. At 25% AI input, 66/68 verdicts were Mixed. All 34 exact replays retained their labels and fractions. [Follow-up findings](https://composer.loftwah.com/share/authorship-research#position-context) · [Production lessons](video-production.md#before-the-first-render-and-the-public-handoff)
 
+## Project Map portfolio coverage · 3 December 2026 AEDT
+
+Project Map includes the dated Woodhouse inventory, named connected apps, maintained public source and research references. Project understanding shows its purpose, source and recorded proof limits. The shared context API exposes the same public-safe records. Public repository work uses the existing selected-project read. [Project Map guide](project-map.md) · [Coverage #658](https://github.com/loftwah/app-composer/issues/658) · [Project understanding #1596](https://github.com/loftwah/app-composer/issues/1596).
+
 ## Project Map · 3 December 2026 AEDT
 
 Command centre opens on an interactive map of sampled work, open changes, the serving source and agent handoff. The handoff carries the selected GitHub issue, and workspace owners or editors can turn the existing event-driven rules on or pause them from the map. The [public replay](https://maestro.loftwah.com/share/project-map) follows the earlier release-comparison change using published records. [Integration reference](project-map.md) · [Initiative and remaining acceptance](https://github.com/loftwah/app-composer/issues/1788).
