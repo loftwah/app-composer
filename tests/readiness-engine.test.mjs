@@ -326,14 +326,26 @@ test('an upload that loses its response remains unresolved after a matching read
   assert.equal(interrupted.verifiedRelease, undefined);
   assert.equal(interrupted.checks.https.state, 'verified');
   assert.equal(inspectReadiness(interrupted).ready, false);
-  const resumed = await runReadinessSession(createReadinessSession(context(), interrupted), selected);
+  const reading={source:context().source,version:uploadedRelease().version};
+  const resumed = await runReadinessSession(createReadinessSession(context(), interrupted), {
+    ...selected, observeUnacknowledgedReference:async (attempt, previous)=>{
+      assert.deepEqual(attempt,interrupted.unacknowledgedUpload);
+      assert.equal(previous,undefined);
+      return {...reading,privateProviderData:'fixture private body'};
+    },
+  });
+  assert.deepEqual(resumed.activeUploadObservation,reading);
+  const noObservation=await runReadinessSession(createReadinessSession(context(),resumed), {
+    ...selected,observeUnacknowledgedReference:async()=>{throw new ReadinessFailure('unavailable');},
+  });
+  assert.equal(noObservation.activeUploadObservation,undefined);
   assert.equal(resumed.state, 'action_required');
   assert.deepEqual(resumed.unacknowledgedUpload, interrupted.unacknowledgedUpload);
   assert.equal(resumed.releaseVerifiedThisRun, undefined);
   assert.equal(resumed.verifiedRelease, undefined);
   assert.deepEqual(readinessReport(resumed).operations,
     [{ id: 'deploy-owned-reference', state: 'action_required', recovery: 'agent-recheck' }]);
-  assert.doesNotMatch(JSON.stringify(readinessReport(resumed)), /fictional-hello|fixture\/hello|hello\.example/);
+  assert.doesNotMatch(JSON.stringify(readinessReport(resumed)), /fictional-hello|fixture\/hello|hello\.example|78687861|fixture private body/);
   await assert.rejects(runReadinessSession(createReadinessSession(context(), resumed), selected, save,
     { operation: 'deploy-owned-reference' }), /no saved Worker version/);
   await assert.rejects(runReadinessSession(createReadinessSession(context(), resumed), selected, save,

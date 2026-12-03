@@ -74,14 +74,20 @@ test('an acknowledged upload must match the committed build and fully active sco
   const deployments=provider+'scripts/'+context.worker+'/deployments?page=1&per_page=1';
   const requests=[];
   let liveTitle=hello.title;
+  let liveSource=uploadedSource;
+  let activeVersion=version;
+  let versionAfterHttps=null;
   let activePercentage=100;
   t.mock.method(globalThis,'fetch',async (url, options) => {
     requests.push(url);
     assert.equal(options.method??'GET','GET');
     if(url===provider+'subdomain')return response({subdomain:'fixture'});
     if(url===provider+'scripts/'+context.worker+'/subdomain')return response({enabled:true});
-    if(url===build)return Response.json({app:'hello',commit:uploadedSource,title:liveTitle,contract:1,dataVersion:1});
-    if(url===deployments)return response({deployments:[{versions:[{version_id:version,percentage:activePercentage}]}]});
+    if(url===build){
+      if(versionAfterHttps)activeVersion=versionAfterHttps;
+      return Response.json({app:'hello',commit:liveSource,title:liveTitle,contract:1,dataVersion:1});
+    }
+    if(url===deployments)return response({deployments:[{versions:[{version_id:activeVersion,percentage:activePercentage}]}]});
     assert.fail('Unexpected recovery request');
   });
   const selected=createLocalAdapter(context,f.env);
@@ -97,4 +103,25 @@ test('an acknowledged upload must match the committed build and fully active sco
   const count=requests.length;
   await assert.rejects(selected.confirmReportedReference({...reported,evidence:{...reported.evidence,worker:'another-app'}}),{code:'source'});
   assert.equal(requests.length,count);
+
+  activePercentage=100;
+  const {version: _, ...knownScope}=reported.evidence;
+  const attempt={id:'update-owned-reference',evidence:{...knownScope,commit:context.source}};
+  const before=requests.length;
+  assert.deepEqual(await selected.observeUnacknowledgedReference(attempt,reported),{source:uploadedSource,version});
+  assert.deepEqual(requests.slice(before),[deployments,provider+'subdomain',provider+'scripts/'+context.worker+'/subdomain',build,deployments]);
+
+  const newerVersion='00da331d-eadb-4c07-96ac-d0e6dfa3f311';
+  liveSource=context.source;
+  liveTitle='Local edit';
+  activeVersion=newerVersion;
+  assert.deepEqual(await selected.observeUnacknowledgedReference(attempt,reported),{source:context.source,version:newerVersion});
+  versionAfterHttps=version;
+  await assert.rejects(selected.observeUnacknowledgedReference(attempt,reported),{code:'source'});
+  versionAfterHttps=null;
+  liveSource='d'.repeat(40);
+  await assert.rejects(selected.observeUnacknowledgedReference(attempt,reported),{code:'source'});
+  activePercentage=50;
+  await assert.rejects(selected.observeUnacknowledgedReference(attempt,reported),{code:'source'});
+  assert.equal(requests.at(-1),deployments);
 });
