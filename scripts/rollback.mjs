@@ -25,9 +25,14 @@ const previous = JSON.parse(readFileSync(lockFile, "utf8"));
 validateComposition(previous.apps.map((app) => app.manifest));
 const credential = productionCredential(config, workspace, process.env);
 const releaseQuery = (sql, params) => query(sql, params, credential);
-const activeRows = await releaseQuery("SELECT id,manifest_json FROM composer_releases WHERE state='active'");
-const active = activeRows[0]?.results;
-if (active?.length !== 1) throw new Error("A single actual active release is required");
+const releaseRows = await releaseQuery(
+  "SELECT id,state,manifest_json FROM composer_releases WHERE state='active' OR id=?", [previous.id],
+);
+const recorded = releaseRows[0]?.results ?? [];
+const active = recorded.filter((release) => release.state === "active");
+if (active.length !== 1) throw new Error("A single actual active release is required");
+if (!recorded.some((release) => release.id === previous.id))
+  throw new Error("The reviewed previous composition has no release record. No Worker rollback was started.");
 
 const current = JSON.parse(active[0].manifest_json);
 const origin = config.vars.PUBLIC_ORIGIN;
@@ -64,8 +69,16 @@ try {
     throw new Error("Wrangler did not confirm the rollback. Check the active Worker version before retrying.");
   }
   await verifyLive(source, previous, origin);
-  await releaseQuery("UPDATE composer_releases SET state='superseded' WHERE state='active' AND id!=?", [previous.id]);
-  await releaseQuery("UPDATE composer_releases SET state='active' WHERE id=?", [previous.id]);
+  const activated = await releaseQuery(`WITH eligible AS MATERIALIZED (
+    SELECT id FROM composer_releases WHERE id=?
+      AND (SELECT count(*) FROM composer_releases WHERE state='active')=1
+      AND EXISTS (SELECT 1 FROM composer_releases WHERE id=? AND state='active')
+  )
+  UPDATE composer_releases SET state=CASE WHEN id=? THEN 'active' ELSE 'superseded' END
+    WHERE id IN (?,?) AND EXISTS (SELECT 1 FROM eligible)
+    RETURNING id,state`, [previous.id, active[0].id, previous.id, previous.id, active[0].id]);
+  if (!activated[0]?.results?.some((release) => release.id === previous.id && release.state === "active"))
+    throw new Error("The Worker rollback was verified, but the release record changed. Reconcile the active record before any retry.");
   const stagedReceipt = resolve(staging, "rollback.json");
   try {
     writeFileSync(stagedReceipt, JSON.stringify({
