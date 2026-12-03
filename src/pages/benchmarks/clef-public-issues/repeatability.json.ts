@@ -21,6 +21,7 @@ export const GET = () => {
     rubricVersion: original.rubricVersion,
     candidates: original.assessments.length,
     sameInput: comparison.sameInput,
+    candidateRanks: comparison.candidateRanks,
     trials: trials.map(({ trial, source }, index) => ({
       source,
       evaluatedAt: trial.evaluatedAt,
