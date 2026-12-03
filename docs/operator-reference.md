@@ -193,7 +193,14 @@ The independent Node example also supports pre-idea setup without invented cloud
 
 `pnpm compose` fetches and validates known public app manifests at exact commits, verifies their actual deployed identities and stages an inspectable cached candidate. Arbitrary catalogue repositories are never executed. `pnpm compose --spec path/to/spec.json --apply` additionally validates the portable spec and applies authorised configuration using private owner credential files in the adjacent independent app checkouts; purchases and unverified targets are blocked. This operator path is deliberately narrow, not public multi-tenant provisioning.
 
-Production uses `pnpm deploy`: clean pushed main, dependency audit, production build and publication scan, remote migrations, Worker upload and exact live-host source verification. There are no GitHub Actions. Preview is a separate named environment with separate D1/R2 and no production app service bindings; missing app services fail explicitly rather than sharing production data.
+Production uses `pnpm deploy` from clean, pushed `main`. It checks read
+access to the production D1 database before the dependency audit and build.
+Use the existing authorised deployment token or the existing Wrangler
+OAuth sign-in for the configured Composer account. The release uses the
+same credential for D1 checks, migrations and the Worker upload. Restore
+the Wrangler sign-in in the operator’s browser if the credential check
+fails. The publication scan and exact live-host source verification are
+part of the guarded release. There are no GitHub Actions. Preview is a separate named environment with separate D1/R2 and no production app service bindings; missing app services fail explicitly rather than sharing production data.
 
 ## Secrets and human gates
 

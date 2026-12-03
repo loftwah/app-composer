@@ -12,7 +12,7 @@ import { resolve, dirname } from "node:path";
 import { query } from "./records.mjs";
 import { assertReceiptCounterSchema } from "../lib/usage/schema.mjs";
 import { execFileSync } from "node:child_process";
-import { isSupportedNode } from "../lib/get-ready/local-checks.mjs";
+import { cloudflareToken, isSupportedNode } from "../lib/get-ready/local-checks.mjs";
 import {
   assertProductionEnvironment,
   assertProductionTarget,
@@ -132,6 +132,27 @@ const stage = async (name, work) => {
   return result;
 };
 try {
+const credential = await stage("production D1 access", async () => {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_ACCOUNT_ID !== cfg.account_id)
+    throw new Error("The selected Cloudflare account differs from the reviewed Composer deployment account.");
+  let token;
+  try {
+    token = cloudflareToken({ workspace: process.cwd(), account: cfg.account_id }, process.env);
+  } catch {
+    throw new Error(
+      "Wrangler cannot authenticate to the Composer Cloudflare account. Restore the existing Wrangler sign-in or use the authorised deployment token.",
+    );
+  }
+  try {
+    const result = await query("SELECT 1 AS accessible", [], token);
+    if (result[0]?.results?.[0]?.accessible !== 1) throw new Error("Unexpected database response");
+  } catch {
+    throw new Error("The selected credential could not read the Composer production database.");
+  }
+  return token;
+});
+const releaseEnv = { ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: cfg.account_id };
+const releaseQuery = (sql, params) => query(sql, params, credential);
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
 );
@@ -174,10 +195,10 @@ await stage("remote D1 migrations", () =>
       "app-composer-emdash",
       "--remote",
     ],
-    { stdio: "inherit" },
+    { stdio: "inherit", env: releaseEnv },
   ),
 );
-const usageSchema = await query(
+const usageSchema = await releaseQuery(
   "SELECT sql FROM sqlite_schema WHERE type='table' AND name='composer_usage'",
 );
 assertReceiptCounterSchema(usageSchema[0]?.results?.[0]?.sql);
@@ -187,7 +208,7 @@ guard();
 // the existing code+secret upload. Any current plugin data refuses replacement.
 if (replacingEmdashKey) {
   await stage("empty plugin stores before initial key recovery", () =>
-    assertEmptyPluginStoresForFreshKey(query),
+    assertEmptyPluginStoresForFreshKey(releaseQuery),
   );
   guard();
 }
@@ -208,7 +229,7 @@ await stage("Worker upload", () => {
             "--secrets-file",
             snapshot.path,
           ],
-          { stdio: ["ignore", "pipe", "pipe"] },
+          { stdio: ["ignore", "pipe", "pipe"], env: releaseEnv },
         );
       } catch {
         throw Error(
@@ -219,7 +240,7 @@ await stage("Worker upload", () => {
       execFileSync(
         "pnpm",
         ["wrangler", "deploy", "--message", "App Composer " + sha],
-        { stdio: "inherit" },
+        { stdio: "inherit", env: releaseEnv },
       );
   } finally {
     snapshot?.remove();
@@ -264,11 +285,11 @@ await stage("anonymous administration boundary", async () => {
   }
 });
 await stage("release record", async () => {
-  await query(
+  await releaseQuery(
     "UPDATE composer_releases SET state='superseded' WHERE state='active' AND id!=?",
     [lock.id],
   );
-  await query("UPDATE composer_releases SET state='active' WHERE id=?", [
+  await releaseQuery("UPDATE composer_releases SET state='active' WHERE id=?", [
     lock.id,
   ]);
 });

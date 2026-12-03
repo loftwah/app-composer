@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { compositionServices } from "../scripts/deployment-target.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const synthetic = "emdash_enc_v1_" + Buffer.alloc(32, 13).toString("base64url");
-function fixture(t, nonempty = false) {
+function fixture(t, nonempty = false, credential = "token") {
   const root = mkdtempSync(join(tmpdir(), "composer-key-deploy-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
@@ -43,7 +43,7 @@ function fixture(t, nonempty = false) {
     HOME: root,
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_CONFIG_GLOBAL: "/dev/null",
-    CLOUDFLARE_API_TOKEN: "fictional-provider-token",
+    ...(credential === "token" ? { CLOUDFLARE_API_TOKEN: "fictional-provider-token" } : {}),
   };
   const git = (args) =>
     execFileSync("git", ["-c", "core.hooksPath=/dev/null", ...args], {
@@ -76,7 +76,7 @@ function fixture(t, nonempty = false) {
   git(["push", "--quiet", "origin", "main"]);
   writeFileSync(
     join(root, ".git/info/exclude"),
-    "bin/\n.private/\n.release/\npublic/\n.wrangler/\ndist/\nupload-keys.json\n",
+    "bin/\n.private/\n.release/\npublic/\n.wrangler/\ndist/\nnode_modules/\nupload-keys.json\n",
   );
   mkdirSync(join(root, ".private"), { mode: 0o700 });
   writeFileSync(
@@ -84,6 +84,22 @@ function fixture(t, nonempty = false) {
     JSON.stringify({ EMDASH_ENCRYPTION_KEY: synthetic }),
     { mode: 0o600 },
   );
+  if (credential !== "token") {
+    const packageRoot = join(root, "node_modules/wrangler");
+    mkdirSync(join(packageRoot, "bin"), { recursive: true });
+    writeFileSync(join(packageRoot, "package.json"), JSON.stringify({
+      name: "wrangler", version: "4.158.0", bin: { wrangler: "./bin/wrangler.js" },
+    }));
+    writeFileSync(join(packageRoot, "bin/wrangler.js"), `
+      const ready = ${credential === "oauth"};
+      if (process.argv.includes("whoami")) {
+        console.log(JSON.stringify({ loggedIn: ready, accounts: ready ? [{ id: ${JSON.stringify(config.account_id)} }] : [] }));
+      } else if (ready && process.argv.includes("token")) {
+        console.log(JSON.stringify({ type: "oauth", token: "fictional-wrangler-oauth" }));
+      } else process.exit(1);
+    `);
+  }
+  const expectedToken = credential === "oauth" ? "fictional-wrangler-oauth" : "fictional-provider-token";
   const preloader = `import{registerHooks}from'node:module';
  registerHooks({resolve(specifier,context,next){
   if(specifier==='./package-get-ready.mjs')return{url:'data:text/javascript,export const assertReleasePackage=()=>{}',shortCircuit:true};
@@ -91,13 +107,16 @@ function fixture(t, nonempty = false) {
   if(specifier==='../lib/usage/schema.mjs')return{url:'data:text/javascript,export const assertReceiptCounterSchema=()=>{}',shortCircuit:true};
   return next(specifier,context);
  }});
- globalThis.fetch=async(url,init)=>{if(!String(url).startsWith('https://api.cloudflare.com/client/v4/accounts/'))throw Error('Unexpected provider');const sql=JSON.parse(init.body).sql;if(!sql.startsWith('SELECT'))throw Error('No mutation allowed');
- let row=sql.includes('FROM options')?{plugin_option_rows:${nonempty ? 1 : 0},plugin_settings_rows:${nonempty ? 1 : 0},encrypted_envelopes:0}:sql.includes('FROM _plugin_storage')?{plugin_storage_rows:0}:sql.includes('FROM _plugin_state')?{plugin_state_rows:4,nonempty_state_rows:0}:{sql:'fixture'};
+ globalThis.fetch=async(url,init)=>{if(!String(url).startsWith('https://api.cloudflare.com/client/v4/accounts/'))throw Error('Unexpected provider');if(new Headers(init.headers).get('Authorization')!=='Bearer '+${JSON.stringify(expectedToken)})throw Error('The D1 call did not receive the selected credential');const sql=JSON.parse(init.body).sql;if(!sql.startsWith('SELECT'))throw Error('No mutation allowed');
+ let row=sql==='SELECT 1 AS accessible'?{accessible:1}:sql.includes('FROM options')?{plugin_option_rows:${nonempty ? 1 : 0},plugin_settings_rows:${nonempty ? 1 : 0},encrypted_envelopes:0}:sql.includes('FROM _plugin_storage')?{plugin_storage_rows:0}:sql.includes('FROM _plugin_state')?{plugin_state_rows:4,nonempty_state_rows:0}:{sql:'fixture'};
  return new Response(JSON.stringify({success:true,result:[{success:true,results:[row]}]}),{headers:{'Content-Type':'application/json'}});};`;
   writeFileSync(join(bin, "preload.mjs"), preloader);
   const tool = `#!/usr/bin/env node
  import{readFileSync,writeFileSync,mkdirSync,statSync}from'node:fs';import{join}from'node:path';
  const args=process.argv.slice(2);console.log('fixture command '+args.slice(0,3).join(' '));
+ if(args[0]==='wrangler'&&(process.env.CLOUDFLARE_API_TOKEN!==${JSON.stringify(expectedToken)}||
+   process.env.CLOUDFLARE_ACCOUNT_ID!==${JSON.stringify(config.account_id)}))process.exit(3);
+ if(args[0]==='build'&&${credential === "oauth"}&&process.env.CLOUDFLARE_API_TOKEN)process.exit(4);
  if(args[0]==='build'){
   mkdirSync('public/downloads',{recursive:true});for(const name of ['get-ready-core','get-ready-mcp']){writeFileSync('public/downloads/'+name+'.json','{}');writeFileSync('public/downloads/'+name+'.tgz','fixture');}
   mkdirSync('.wrangler/deploy',{recursive:true});mkdirSync('dist/server',{recursive:true});writeFileSync('.wrangler/deploy/config.json',JSON.stringify({configPath:'../../dist/server/wrangler.json'}));writeFileSync('dist/server/wrangler.json',readFileSync('wrangler.jsonc'));
@@ -175,4 +194,25 @@ test("explicit combined flags keep existing mini-app keys and add only the nativ
     JSON.parse(readFileSync(join(f.root, "upload-keys.json"), "utf8")),
     ["EMDASH_ENCRYPTION_KEY", "GUESTBOOK_OWNER_TOKEN", "SHOWCASE_OWNER_TOKEN"],
   );
+});
+
+test("a signed-out deployment fails before the build or a Wrangler write", (t) => {
+  const f = fixture(t, false, "signed-out");
+  assert.throws(() => f.deploy([]), (error) => {
+    assert.match(String(error.stderr), /Restore the existing Wrangler sign-in/);
+    assert.doesNotMatch(String(error.stdout), /dependency audit|fixture command build|fixture command wrangler/);
+    return true;
+  });
+});
+test("the existing Wrangler OAuth credential is reused for D1 and the guarded upload only", (t) => {
+  const f = fixture(t, false, "oauth");
+  assert.throws(() => f.deploy(), (error) => {
+    const output = String(error.stdout);
+    assert.ok(output.indexOf("production D1 access") < output.indexOf("fixture command build"));
+    assert.match(output, /fixture command wrangler d1 migrations/);
+    assert.match(String(error.stderr), /secret-bearing Worker upload could not be confirmed/);
+    assert.doesNotMatch(output + String(error.stderr), /fictional-wrangler-oauth/);
+    return true;
+  });
+  assert.deepEqual(JSON.parse(readFileSync(join(f.root, "upload-keys.json"), "utf8")), ["EMDASH_ENCRYPTION_KEY"]);
 });
