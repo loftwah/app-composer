@@ -6,11 +6,14 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, parseEnv } from 'node:util';
 
-const CORPUS_PATH = 'benchmarks/authorship/corpus.json';
-const CORPUS_HASH = '727ce8d30cf83a9423f6a4d2914efb11d4147b56b4792dce7442d2a1793ecad7';
-const COUNTERMEASURE_PATH = 'benchmarks/authorship/countermeasure-1-corpus.json';
-const COUNTERMEASURE_PIN = 'benchmarks/authorship/countermeasure-1.sha256';
-const MAX_COUNTERMEASURE_CENTS = 400;
+const COHORTS = new Map([
+  ['pilot', {
+    file: 'corpus.json',
+    pin: '727ce8d30cf83a9423f6a4d2914efb11d4147b56b4792dce7442d2a1793ecad7',
+  }],
+  ['countermeasures', { file: 'countermeasure-1-corpus.json', pinFile: 'countermeasure-1.sha256', maxCents: 400 }],
+  ['audit-1', { file: 'audit-1-corpus.json', pinFile: 'audit-1.sha256', maxCents: 1830, reserveCents: 270 }],
+]);
 const MODEL = 'pangram-4';
 const VERSION = '4.1';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -26,11 +29,11 @@ function sha256(text) {
 }
 
 export function preparePangramPilot(bytes, capCents) {
-  return prepareCorpus(bytes, CORPUS_HASH, capCents);
+  return prepareCorpus(bytes, COHORTS.get('pilot').pin, capCents);
 }
 
-function prepareCorpus(bytes, reviewedHash, capCents) {
-  if (sha256(bytes) !== reviewedHash) throw new Stop('Corpus differs from the reviewed feasibility pilot');
+function prepareCorpus(bytes, reviewedHash, capCents, reserveCents) {
+  if (sha256(bytes) !== reviewedHash) throw new Stop('Corpus differs from the reviewed cohort');
   const corpus = JSON.parse(bytes);
   const records = corpus.records.map(({ id, sha256: hash, text, words }) => {
     // Pangram bills by started 100-word block. Use the largest of the pilot,
@@ -48,6 +51,7 @@ function prepareCorpus(bytes, reviewedHash, capCents) {
     expectedVersion: VERSION,
     estimatedCents,
     capCents: capCents ?? null,
+    ...(reserveCents === undefined ? {} : { reserveCents }),
     publicDashboardLink: false,
     documents: records.map(({ text, ...metadata }) => metadata),
   };
@@ -143,10 +147,11 @@ export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRe
     throw new Stop('Apply requires --cap-cents and --auto-refill-off');
   }
 
-  const requiredCents = plan.capCents ?? plan.estimatedCents;
+  const requiredCents = (plan.capCents ?? plan.estimatedCents) + (plan.reserveCents ?? 0);
   const balance = await query(request, '/balance');
-  if (balanceCents(balance?.available_balance_usd) < BigInt(requiredCents)) {
-    throw new Stop('Available Pangram credits do not cover the stated cap');
+  const startingCents = balanceCents(balance?.available_balance_usd);
+  if (startingCents < BigInt(requiredCents)) {
+    throw new Stop('Available Pangram credits do not cover the stated cap and reserve');
   }
   const catalog = await query(request, '/models');
   if (!Array.isArray(catalog?.models) || !catalog.models.includes(MODEL)) {
@@ -169,6 +174,15 @@ export async function runPangramPilot({ plan, records }, { mode = 'plan', autoRe
       await journal.append({ event: 'stopped', id: record.id, reason: error instanceof Stop ? error.message : 'Receipt write or run failed' });
       throw error;
     }
+  }
+  if (plan.reserveCents !== undefined) {
+    const after = await query(request, '/balance');
+    if (typeof after?.available_balance_usd !== 'string' || !/^\d+(?:\.\d{1,8})?$/.test(after.available_balance_usd)) {
+      throw new Stop('Scoring finished but the closing balance was unavailable');
+    }
+    const balanceDeltaCents = Number(startingCents - balanceCents(after.available_balance_usd));
+    await journal.append({ event: 'billing', balanceDeltaCents });
+    return { completed, balanceDeltaCents };
   }
   return { completed };
 }
@@ -243,7 +257,7 @@ async function main() {
     cohort: { type: 'string' },
   } });
   if (values.help) {
-    console.log('Usage: node benchmarks/authorship/pangram.mjs [--cap-cents CENTS] [--cohort pilot|countermeasures]');
+    console.log('Usage: node benchmarks/authorship/pangram.mjs [--cap-cents CENTS] [--cohort pilot|countermeasures|audit-1]');
     console.log('Read-only entitlement and credit check: --preflight [--cap-cents CENTS]');
     console.log('Apply once: --apply --cap-cents CENTS --auto-refill-off');
     console.log('Poll a known existing task: --resume');
@@ -261,14 +275,15 @@ async function main() {
   const root = await realpath(ROOT);
   const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   const cohort = values.cohort ?? 'pilot';
-  if (!['pilot', 'countermeasures'].includes(cohort)) throw new Stop('Unknown registered cohort');
-  if (cohort === 'countermeasures' && capCents > MAX_COUNTERMEASURE_CENTS) {
-    throw new Stop('The registered countermeasure cap is US$4.00');
+  const registration = COHORTS.get(cohort);
+  if (!registration) throw new Stop('Unknown registered cohort');
+  if (registration.maxCents !== undefined && capCents > registration.maxCents) {
+    throw new Stop(`The registered ${cohort} cap is ${registration.maxCents} US cents`);
   }
-  const readCommitted = (path) => execFileSync('git', ['show', `${source}:${path}`], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
-  const bytes = readCommitted(cohort === 'pilot' ? CORPUS_PATH : COUNTERMEASURE_PATH);
-  const reviewedHash = cohort === 'pilot' ? CORPUS_HASH : readCommitted(COUNTERMEASURE_PIN).toString().trim();
-  const pilot = prepareCorpus(bytes, reviewedHash, capCents);
+  const readCommitted = (path) => execFileSync('git', ['show', `${source}:benchmarks/authorship/${path}`], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
+  const bytes = readCommitted(registration.file);
+  const reviewedHash = registration.pin ?? readCommitted(registration.pinFile).toString().trim();
+  const pilot = prepareCorpus(bytes, reviewedHash, capCents, registration.reserveCents);
   if (mode === 'plan') {
     console.log(JSON.stringify({ mode: 'plan', source, ...pilot.plan }, null, 2));
     return;
