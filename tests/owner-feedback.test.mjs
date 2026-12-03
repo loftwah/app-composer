@@ -515,6 +515,38 @@ test("a project grant returns a sourced result for owner review without reaching
   });
   assert.equal(resolved.state, "closed");
   assert.equal((await invoke("propose", result)).thread.events.length, 5);
+  // Newer resolved requests must not displace older agent work, even when
+  // multiple pending requests share the exact same timestamp.
+  const pendingIds = [];
+  for (let i = 0; i < 7; i++) {
+    const pending = await createRequest(project);
+    pendingIds.push(pending.id);
+    const recent = await createRequest(project);
+    await save({ action: "resolve-evidence", threadId: recent.id, revision: 1,
+      requestId: crypto.randomUUID(), note: "Already checked." });
+  }
+  for (const id of pendingIds)
+    sql.prepare("UPDATE composer_owner_feedback SET created_at=? WHERE owner_id=? AND thread_id=?")
+      .run("2026-11-01T00:00:00.000Z", "admin", id);
+  const recent = await invoke("read", { project });
+  assert.ok(recent.items.every(({ state }) => state === "resolved"));
+  const firstPage = await invoke("read", { project, awaitingAgent: true });
+  const expected = pendingIds.toSorted();
+  assert.deepEqual(firstPage.items.map(({ id }) => id), expected.slice(0, 5));
+  assert.deepEqual(firstPage.nextCursor, { updatedAt: "2026-11-01T00:00:00.000Z", id: expected[4] });
+  assert.equal(firstPage.hasMore, true);
+  const finalPage = await invoke("read", { project, awaitingAgent: true, before: firstPage.nextCursor });
+  assert.deepEqual(finalPage.items.map(({ id }) => id), expected.slice(5));
+  assert.equal(finalPage.hasMore, false);
+  assert.equal(finalPage.nextCursor, null);
+  assert.deepEqual((await invoke("read", { project: "loftwah/composer-media-studio", awaitingAgent: true }))
+    .items.map(({ id }) => id), [studio.id]);
+  assert.equal(plugin.routes.read.input.safeParse({
+    project, threadId: thread.id, before: firstPage.nextCursor,
+  }).success, false);
+  assert.equal(plugin.routes.read.input.safeParse({
+    project, before: { ...firstPage.nextCursor, updatedAt: "yesterday" },
+  }).success, false);
   sql.prepare("DELETE FROM _emdash_api_tokens WHERE id=?").run("project-grant");
   await assert.rejects(invoke("read", { project }), { status: 403 });
 });

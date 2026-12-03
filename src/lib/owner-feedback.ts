@@ -148,9 +148,12 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
 
 export async function listProjectEvidenceRequests(
   db: D1Database, owner: string, project: Extract<FeedbackTarget, { type: "project" }>["id"],
+  options?: { awaitingAgent?: boolean; before?: Pick<ProjectEvidenceRequest, "updatedAt" | "id"> },
 ) {
   const limit = 5;
-  const { results } = await db.prepare(`SELECT first.thread_id AS id,
+  const before = options?.before;
+  const { results } = await db.prepare(`WITH project_requests AS (
+    SELECT first.thread_id AS id,
     json_extract(first.context, '$.target.revision') AS source,
     substr(trim(first.note), 1, 120) AS summary,
     CASE WHEN NOT (${openProjectRequest}) THEN 'resolved'
@@ -161,8 +164,14 @@ export async function listProjectEvidenceRequests(
     FROM composer_owner_feedback first
     WHERE first.owner_id=? AND first.revision=1 AND ${projectEvidenceRequest}
       AND json_extract(first.context, '$.target.id')=?
-    ORDER BY updatedAt DESC, first.thread_id LIMIT ?`)
-    .bind(owner, project, limit + 1).all<ProjectEvidenceRequest>();
+    )
+    SELECT id, source, summary, state, updatedAt FROM project_requests
+    WHERE (?=0 OR state='open')
+      AND (? IS NULL OR updatedAt<? OR (updatedAt=? AND id>?))
+    ORDER BY updatedAt DESC, id LIMIT ?`)
+    .bind(owner, project, options?.awaitingAgent ? 1 : 0, before?.updatedAt ?? null,
+      before?.updatedAt ?? null, before?.updatedAt ?? null, before?.id ?? null, limit + 1)
+    .all<ProjectEvidenceRequest>();
   return { items: results.slice(0, limit), hasMore: results.length > limit };
 }
 

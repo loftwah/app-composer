@@ -402,8 +402,12 @@ administrator’s requests for App Composer and Composer Media Studio. Select
 one registered project for each call. Existing feedback observer grants have
 their original access.
 
-Use the plugin’s `read` tool with `project` to list recent requests. Pass
-`threadId` to read the request and its exact source. To return a result,
+Use the plugin’s `read` tool with `project` and `awaitingAgent: true` to list
+requests waiting for an agent. Omit the filter to include all states. Pass
+`nextCursor` as `before` with the same project and filter to continue the list.
+Start at the first page again to catch requests updated during the read.
+Pass only `project` and `threadId` to read a request and its exact source.
+To return a result,
 call `propose` with the project, thread, pinned `source`, latest thread
 `revision`, a `requestId` UUID, the result in `note` and one or more HTTPS
 `evidence` links. Reuse the request UUID on retry. The named agent’s result
