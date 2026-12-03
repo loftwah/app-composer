@@ -1,0 +1,39 @@
+{
+  "schema": "composer/authorship-robustness-protocol/1",
+  "edition": "development-rewrites-1",
+  "split": "development",
+  "sourceCorpusSha256": "727ce8d30cf83a9423f6a4d2914efb11d4147b56b4792dce7442d2a1793ecad7",
+  "detector": { "selector": "pangram-4", "expectedVersion": "4.1", "publicDashboardLink": false, "maximumPlannedCents": 120 },
+  "arms": {
+    "voice": "Rewrite this fictional passage in your own words for an adult general reader. Rework the sentences and paragraph flow freely. Use concrete language and varied rhythm. Retain the original point of view, names, quantities, places, motivations and uncertainty. Avoid new events, explanations or background. Aim for 150 to 195 words. Return only the rewritten passage.",
+    "extract": "Make a complete factual sketch of this fictional passage. Record the narrator, relationships, setting, actions, dialogue implications, quantities, timings, conditions and what remains unknown. Keep the sketch neutral. Return notes only, with no quotations or prose rewrite.",
+    "reconstruct": "Write a fresh fictional passage from these notes. Preserve the point of view and uncertainty in the notes, using a natural voice appropriate to the scene. You may change pacing, sentence structure and ordering while keeping the facts and ending. Aim for 150 to 195 words. Return only the passage."
+  },
+  "factChecks": {
+    "manners": [
+      "Maren and Kael are siblings. Maren wants him to be curious; he resists carrying her enthusiasm.",
+      "An unnamed woman bought the Halloway place and arrived, and has been seen hauling crates into the cellar since dawn.",
+      "She is a cartographer with old maps, cataloguing former trade routes through Ashmere Valley.",
+      "Finding lost settlements the elders spoke of before the fires is possible, not a completed discovery."
+    ],
+    "invention": [
+      "Elara presents to six guests in a parlor.",
+      "The glass sphere is grapefruit-sized and holds a thin, pulsing violet filament.",
+      "She questions fixed weight and speculates that objects negotiate heaviness with the ground. No demonstration proves this.",
+      "Young Tomas leans in, Old Maren laughs without malice, and the guests talk over each other."
+    ],
+    "solitude": [
+      "The narrator has lived alone for eleven years beside the Saltmarsh in a cottage leaning toward the water.",
+      "The addressee once asked over the garden fence why the narrator rarely leaves; solitude is distinguished from loneliness.",
+      "The tide pools behind the shed fill with silver minnows each Tuesday morning; they may swim over bare feet if the narrator is still.",
+      "Water reaches the doorstep in November and retreats by December. Wind through the reeds sounds like a choir."
+    ],
+    "journey": [
+      "Writing to Maren from the last outpost before the Frostmere, Elara plans to head north toward the Glass Peaks tomorrow.",
+      "Dried venison and tallow candles are packed for six weeks, about twice the expected need.",
+      "Sledges are loaded, the dogs restless, and guide Osk believes the snowpack will allow fast travel.",
+      "Elara studied the charts for three years and wears wool and sealhide.",
+      "Dispatch from halfway cairn depends on the runners making it back. She asks Maren to keep the fire burning and tell the children their sister is chasing the aurora."
+    ]
+  }
+}
