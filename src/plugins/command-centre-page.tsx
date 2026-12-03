@@ -36,6 +36,7 @@ import {
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
+import { projectMapInventory } from "../lib/project-map-inventory.ts";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import { mapStations, type MapStation } from "../components/ProjectMap";
 import { ProjectMapPanel } from "./project-map-panel";
@@ -1869,6 +1870,88 @@ function ProjectUnderstanding({ repo, canFileFeedback }: {
   );
 }
 
+type ProjectContext = (typeof projectMapInventory)[number];
+
+export function projectHref(project: ProjectContext, view: CommandCentreView) {
+  if (!project.repository)
+    return `${commandCentreUrl("", "map")}&project=${encodeURIComponent(project.id)}`;
+  return commandCentreUrl(project.repository,
+    view === "understanding" && !projectUnderstandingAvailable(project.repository) ? "map" : view);
+}
+
+export function ProjectPicker({
+  selected, view, onSelect,
+}: {
+  selected?: ProjectContext;
+  view: CommandCentreView;
+  onSelect: (href: string) => void;
+}) {
+  const groups = [
+    { name: "GitHub work and project context", projects: projectMapInventory.filter(({ repository }) => repository) },
+    { name: "Project context", projects: projectMapInventory.filter(({ repository, lifecycle }) => !repository && lifecycle !== "paused" && lifecycle !== "retired") },
+    { name: "Paused and retired", projects: projectMapInventory.filter(({ lifecycle }) => lifecycle === "paused" || lifecycle === "retired") },
+  ];
+  return (
+    <label className="cc-project-picker">
+      Project
+      <select value={selected?.id ?? ""} onChange={(event) => {
+        const next = projectMapInventory.find(({ id }) => id === event.target.value);
+        if (next) onSelect(projectHref(next, view));
+      }}>
+        {!selected && <option value="" disabled>Choose a project</option>}
+        {groups.map(({ name, projects }) => (
+          <optgroup key={name} label={name}>
+            {[...projects].sort((a, b) => a.name.localeCompare(b.name)).map(({ id, name }) => (
+              <option key={id} value={id}>{name}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function ProjectContextDetails({ project }: { project: ProjectContext }) {
+  const snapshot = project.snapshot;
+  return (
+    <div className="cc-project-context">
+      {snapshot ? (
+        <>
+          <p className="cc-meta">
+            {project.lifecycle === "retired" ? "Retired" : project.lifecycle === "paused" ? "Paused" : "Active in portfolio snapshot"}
+            {" · "}<a href={snapshot.source}>Reviewed {dayStamp(snapshot.reviewed)}</a>
+          </p>
+          <dl>
+            <dt>Recorded state</dt><dd>{snapshot.state}</dd>
+            <dt>What still needed checking</dt><dd>{snapshot.nextProof}</dd>
+            <dt>What the source established</dt><dd>{snapshot.boundary}</dd>
+          </dl>
+        </>
+      ) : <p className="cc-meta">{project.lifecycle === "reference" ? "Reference project" : "Project purpose from the linked source"}</p>}
+      <div className="cc-work-links">
+        <a href={project.source}>Read project source</a>
+        {project.site && project.site !== project.source && <a href={project.site}>Open project</a>}
+      </div>
+    </div>
+  );
+}
+
+function ProjectContextPage({ project, onSelect }: { project?: ProjectContext; onSelect: (href: string) => void }) {
+  return (
+    <>
+      <ProjectPicker selected={project} view="map" onSelect={onSelect} />
+      {project ? (
+        <section className="cc-section cc-project-profile" aria-labelledby="cc-profile-title">
+          <h2 id="cc-profile-title">{project.name}</h2>
+          <p>{project.summary}</p>
+          <ProjectContextDetails project={project} />
+          <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>
+        </section>
+      ) : <p role="alert">That project is unavailable. Choose another project from the portfolio.</p>}
+    </>
+  );
+}
+
 export function CommandCentreBoard({
   report,
   requestedView,
@@ -1891,32 +1974,15 @@ export function CommandCentreBoard({
   const hasUnderstanding = projectUnderstandingAvailable(repo.repository);
   const view = !hasUnderstanding && requestedView === "understanding" ? "pulse" : requestedView;
   const views = hasUnderstanding ? projectViews : operationalViews;
+  const context = projectMapInventory.find(({ repository }) => repository === repo.repository);
   const selected = report.repositories.find(
     (entry) => entry.repository === report.selected,
   );
   return (
     <>
-      <nav className="cc-switcher" aria-label="Project">
-        <p className="cc-switcher-label">Projects</p>
-        <ul>
-          {report.repositories.map((entry) => (
-            <li key={entry.repository}>
-              <a
-                href={commandCentreUrl(entry.repository, view === "understanding" && !projectUnderstandingAvailable(entry.repository) ? "pulse" : view)}
-                aria-current={
-                  entry.repository === report.selected ? "page" : undefined
-                }
-              >
-                <span>{entry.label}</span>
-                <code>{entry.repository}</code>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
       <header className="cc-board-head">
-        <h2>{selected?.label ?? repo.repository}</h2>
+        <h2>{context?.name ?? selected?.label ?? repo.repository}</h2>
+        {context && <p>{context.summary}</p>}
         <p className="cc-repo">
           <code>{repo.repository}</code>
           <span aria-hidden="true"> · </span>
@@ -1934,8 +2000,16 @@ export function CommandCentreBoard({
         )}
       </header>
 
+      {context && (
+        <details className="cc-project-context-toggle">
+          <summary>{view === "understanding" ? "Portfolio source" : "Project understanding"}</summary>
+          <ProjectContextDetails project={context} />
+        </details>
+      )}
       <nav className="cc-work-links" aria-label="Project work">
-        <a href={`${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`}>Review project issues</a>
+        <a href={repo.repository === composerProjectRepository || repo.repository === mediaStudioProjectRepository || repo.repository === "loftwah/liferaft"
+          ? `${composerPrioritiesUrl}&repo=${encodeURIComponent(repo.repository)}#priorities-project-issues`
+          : `${repo.url}/issues`}>Review project issues</a>
         {repo.repository === composerProjectRepository && view !== "understanding" && <a href={composerFocusDecisionUrl}>Review focus decision</a>}
         <a href="/_emdash/admin/plugins/composer-stacks/enquiries">Open Inbox</a>
       </nav>
@@ -2008,12 +2082,27 @@ export function CommandCentreBoard({
 export function CommandCentrePage() {
   const search = useLocation({ select: (location) => location.searchStr });
   const params = new URLSearchParams(search);
-  const repository = params.get("repo") ?? "";
+  const projectId = params.get("project");
+  const project = projectId === null ? undefined : projectMapInventory.find(({ id }) => id === projectId);
+  const repository = project?.repository ?? params.get("repo") ?? "";
   const view = projectViews.find(({ id }) => id === params.get("view"))?.id ?? (repository ? "pulse" : "map");
   const station = mapStations.find((entry) => entry === params.get("station")) ?? "work";
   const issue = params.get("issue");
   const issueNumber = issue && /^[1-9]\d{0,7}$/.test(issue) ? Number(issue) : undefined;
+  if (projectId !== null && !project?.repository)
+    return <PortfolioContext projectId={projectId} />;
   return <CommandCentre key={repository} repository={repository} view={view} station={station} issueNumber={issueNumber} />;
+}
+
+function PortfolioContext({ projectId }: { projectId: string }) {
+  const router = useRouter();
+  const project = projectMapInventory.find(({ id }) => id === projectId);
+  return (
+    <section className="composer-command" aria-labelledby="command-centre-title">
+      <header className="cc-page-head"><h1 id="command-centre-title">Command centre</h1></header>
+      <ProjectContextPage project={project?.repository ? undefined : project} onSelect={(href) => router.history.push(href)} />
+    </section>
+  );
 }
 
 function CommandCentre({ repository, view, station, issueNumber }: {
@@ -2061,6 +2150,11 @@ function CommandCentre({ repository, view, station, issueNumber }: {
         <p className="cc-lede">Choose a project to review its work, check deliveries and see what needs a decision.</p>
       </header>
 
+      <ProjectPicker
+        selected={projectMapInventory.find((project) => project.repository === (repository || composerProjectRepository))}
+        view={view}
+        onSelect={(href) => router.history.push(href)}
+      />
       {!report && !error && <p role="status">Reading the source…</p>}
 
       {error && (

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { projectMapInventory } from "../src/lib/project-map-inventory.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,6 +33,7 @@ import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import {
   loadCommandCentrePage,
   renderBoard,
+  renderPicker,
 } from "./command-centre-page-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -639,18 +641,18 @@ test("cold project reads confirm release evidence while unrelated GitHub request
   assert.equal(fixture.calls.length, 17);
 });
 
-test("the command centre lists only the three default public repositories", () => {
+test("the project map has the portfolio inventory without granting private repository access", () => {
   const names = commandCentreRepositories.map((entry) => entry.repository);
-  assert.equal(names.length, 3);
-  assert.ok(names.includes("loftwah/app-composer"));
-  assert.ok(names.includes("loftwah/composer-media-studio"));
-  assert.ok(names.includes("loftwah/liferaft"));
-  assert.ok(
-    !names.includes("loftwah/card-collector-bot"),
-    "Foilbury is outside the default three",
-  );
-  assert.ok(!names.includes("loftwah/club"), "archived club is not listed");
-  assert.equal(new Set(names).size, names.length);
+  const inventoryNames = projectMapInventory.flatMap(({ repository }) => repository ? [repository] : []);
+  assert.deepEqual(new Set(names), new Set(inventoryNames));
+  assert.equal(new Set(projectMapInventory.map(({ id }) => id)).size, projectMapInventory.length);
+  for (const name of ["loftwah/app-composer", "loftwah/composer-media-studio", "loftwah/liferaft", "loftwah/card-collector-bot"])
+    assert.ok(names.includes(name));
+  assert.ok(!names.includes("loftwah/club"), "archived club retains context only");
+  const privateContext = projectMapInventory.find(({ id }) => id === "bubbles");
+  assert.equal(privateContext.repository, undefined);
+  assert.ok(privateContext.summary);
+  assert.ok(privateContext.snapshot.nextProof);
 });
 
 test("long issue bodies keep peer rows and bound relationship claims", async () => {
@@ -1254,7 +1256,7 @@ test("project switching keeps each repository's own read and cache", async (t) =
     fetch: fixture.fetch,
   });
   assert.equal(composer.selected, "loftwah/app-composer");
-  assert.equal(composer.repositories.length, 3);
+  assert.equal(composer.repositories.length, commandCentreRepositories.length);
 
   const studio = await readCommandCentre({
     repository: "loftwah/composer-media-studio",
@@ -1281,7 +1283,7 @@ test("project switching keeps each repository's own read and cache", async (t) =
   assert.doesNotMatch(studioUnderstanding, /Recent evidence requests/);
   assert.match(renderBoard(board, { ...studio, canFileProjectFeedback: true }, "understanding"), /Recent evidence requests/);
   assert.match(renderBoard(board, { ...composer, canFileProjectFeedback: true }, "understanding"), /Correct or request evidence/);
-  assert.ok(renderBoard(board, composer, "understanding").includes("repo=loftwah%2Fcomposer-media-studio&amp;view=understanding"));
+  assert.match(renderBoard(board, composer, "understanding"), /Portfolio source/);
   assert.ok(
     fixture.calls.some((call) =>
       call.startsWith("/repos/loftwah/composer-media-studio/"),
@@ -2410,9 +2412,9 @@ test("direct Project Understanding reads only the selected public project and ke
   const {CommandCentreBoard:board} = await loadCommandCentrePage(t);
   const understood = renderBoard(board,narrow,"understanding");
   assert.match(understood,/Project understanding|Recent evidence requests/);
-  assert.match(understood,/repo=loftwah%2Fcomposer-media-studio&amp;view=understanding/);
+  assert.match(understood,/Portfolio source/);
   assert.doesNotMatch(understood,/Partial read|Open pull requests/);
-  assert.doesNotMatch(renderBoard(board,narrow,"plan"),/Project understanding|Open pull requests/);
+  assert.doesNotMatch(renderBoard(board,narrow,"plan"),/id="cc-understanding-title"|Open pull requests/);
 
   const portfolio = await readProjectEvidence(fixture.fetch);
   assert.equal(portfolio[0].liveIdentity.revision,narrow.repo.liveIdentity.revision);
@@ -2618,6 +2620,24 @@ test("the page request sends X-EmDash-Request and unwraps the data envelope", as
   }
 });
 
+test("the portfolio context API uses the same public-safe inventory and no provider reads", async () => {
+  const url = origin + "/_emdash/api/plugins/composer-stacks/commandCentreRead";
+  const unusedFetch = () => { throw new Error("Inventory must not request GitHub"); };
+  const read = (input, role = 20) => manageCommandCentre({
+    request: new Request(url), user: { id: "fictional-creator", role }, input,
+  }, {}, unusedFetch);
+  const all = await read({ view: "portfolio" });
+  assert.equal(all.version, "composer.project-context/1");
+  assert.deepEqual(all.projects, projectMapInventory);
+  const bubbles = await read({ view: "portfolio", project: "bubbles" });
+  assert.equal(bubbles.projects[0].repository, undefined);
+  assert.equal(bubbles.projects[0].id, "bubbles");
+  assert.ok(bubbles.projects[0].snapshot.source);
+  await assert.rejects(read({ view: "portfolio", project: "foreign-project" }), { code: "INVALID" });
+  await assert.rejects(read({ view: "portfolio", repo: "someone/private" }), { code: "INVALID" });
+  await assert.rejects(read({ view: "portfolio" }, 10), { code: "FORBIDDEN" });
+});
+
 test("the Pulse board keeps the existing counts, tabs and empty state", async (t) => {
   const { report } = await readNormal();
   const board = (await loadCommandCentrePage(t)).CommandCentreBoard;
@@ -2626,16 +2646,22 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.match(html, /Command centre|Open issues/);
   assert.match(html, /Open issues/);
   assert.match(html, /Open pull requests/);
-  assert.match(html, /href="\/_emdash\/admin\/plugins\/composer-stacks\/command-centre\?repo=loftwah%2Fcomposer-media-studio"/);
+  assert.match(html, /<summary>Project understanding<\/summary>/);
   assert.match(html, /<summary>Source details<\/summary>/);
-  assert.match(renderBoard(board, report, "plan"), /repo=loftwah%2Fcomposer-media-studio&amp;view=plan/);
+  const { projectHref, ProjectPicker } = await loadCommandCentrePage(t);
+  const studio = projectMapInventory.find(({ id }) => id === "media-studio");
+  assert.match(projectHref(studio, "plan"), /repo=loftwah%2Fcomposer-media-studio&view=plan/);
+  const bubbles = projectMapInventory.find(({ id }) => id === "bubbles");
+  assert.match(projectHref(bubbles, "map"), /view=map&project=bubbles/);
   const understanding = renderBoard(board, report, "understanding");
   assert.match(understanding, /Current focus decision/);
   assert.doesNotMatch(understanding, /Compare deployed source with the default branch/);
   assert.match(understanding, /href="https:\/\/github\.com\/loftwah\/app-composer\/pull\/1653">Keep the saved project focus on hold/);
   assert.match(understanding, /[?]id=composer-priority-focus">Open the focus decision/);
   assert.doesNotMatch(understanding, /Review focus decision/);
-  assert.match(html, /aria-current="page"/);
+  const picker = renderPicker(ProjectPicker, bubbles);
+  assert.match(picker, /<option value="bubbles" selected="">Bubbles<\/option>/);
+  assert.match(picker, /<optgroup label="Paused and retired">/);
   assert.match(html, /v1\.2\.0/);
   assert.match(html, /aaaaaaaaaaaa/);
   assert.match(html, /blocked/);

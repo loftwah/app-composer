@@ -31,7 +31,7 @@ import {
 } from "./command-centre-relationships.ts";
 
 export const commandCentreSchema = "app-composer.command-centre/3";
-export const maximumCommandCentreRepositories = 10;
+export const maximumCommandCentreRepositories = 32;
 // A credentialed read can use the short window. The unauthenticated public API
 // allows only 60 requests per hour, so the long window keeps a real read usable
 // across ordinary page loads instead of exhausting the quota immediately.

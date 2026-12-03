@@ -50,3 +50,9 @@ export function renderBoard(board, report, requestedView = "pulse") {
     React.createElement(board, { report, requestedView, onViewChange() {} }),
   );
 }
+
+export function renderPicker(picker, selected) {
+  return renderToStaticMarkup(
+    React.createElement(picker, { selected, view: "map", onSelect() {} }),
+  );
+}
