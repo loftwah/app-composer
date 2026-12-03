@@ -2,6 +2,12 @@
 
 Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://github.com/loftwah/app-composer/issues/11) records exact release receipts and later changes. [Historical observations](history/status-through-20261018.md) retain the earlier record.
 
+## AI authorship research · 3 December 2026 AEDT
+
+[Benchmarks Studio](https://composer.loftwah.com/benchmarks/authorship) and the [Share field report](https://composer.loftwah.com/share/authorship-research) publish a 12-passage development pilot with two local checkpoints, 24 recorded labels, a repeat run, four copyediting replays and a hypothetical prevalence calculator. The local runs incurred no provider fees. Phone and desktop interaction, the evidence export and the exact serving source were verified. [Release receipt](https://github.com/loftwah/app-composer/issues/11#issuecomment-7366541574) · [Full evidence](https://composer.loftwah.com/benchmarks/authorship/evidence-1.json)
+
+The [offline Pangram plan](../benchmarks/authorship/README.md#pangram-operational-pilot) estimates US$1.20 to scan the frozen pilot via the official API. Hosted collection waits for funded authorisation. Fresh holdout collection, commercial comparisons, human editorial assessment and the final film remain open in [#1749](https://github.com/loftwah/app-composer/issues/1749) and [#1750](https://github.com/loftwah/app-composer/issues/1750).
+
 ## Native administration and Get Ready · 3 December 2026 AEDT
 
 Composer Dashboard links to Projects, Inbox, Decisions and Media and shows the same served build and saved focus revision as their source records. Workspace home puts those links ahead of the existing attention view. The native sidebar groups plugin pages into Review, Projects, Workspace and Publishing. Command centre keeps the selected view while switching projects. Decisions loads live ranked GitHub issues and attributes Clef judgments. Inbox filters apply before the result limit. [Dashboard release evidence](https://github.com/loftwah/app-composer/issues/11#issuecomment-7347634274) · [Eight native admin directions and Clef comparison](design-evidence/native-admin-directions-20261203/README.md)

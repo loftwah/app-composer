@@ -19,3 +19,20 @@ python benchmarks/authorship/score.py benchmarks/authorship/corpus.json WEIGHTS_
 ```
 
 The command reads the exact released corpus, validates parent and text hashes, and exclusively creates its receipt. New latency and timestamp fields vary by run. Model files are never evaluated as Python code. To collect fresh outputs, use `node benchmarks/authorship/collect.mjs SOURCE_DIR NEW_CORPUS.json` with the specified local Ollama checkpoint installed. Put each pinned raw source in `SOURCE_DIR/BOOK_ID.txt` and its immutable URL in `SOURCE_DIR/BOOK_ID.url`. This collector runs only the frozen study. Its append-only JSONL ledger keeps the start, terminal failure or collected output for each generation attempt. Generation can vary with runtime or hardware, so use the archived exact bytes for score replay. No external classifier received these texts during this run. Local compute time was incurred and no provider fees were billed.
+
+## Pangram operational pilot
+
+The first hosted comparison uses the same 12 rights-cleared inputs and exact UTF-8 corpus hash. It remains a development replay. Pangram's documented realtime pricing and started word units give a conservative US$1.20 estimate for this corpus. The estimate is a local limit on planned requests. An account balance can change independently, and the provider determines actual billing. No authenticated preflight, live request or use of credits has taken place. [Pangram pricing](https://www.pangram.com/solutions/api) · [REST detection](https://docs.pangram.com/api-reference/ai-detection) · [Balance](https://docs.pangram.com/api-reference/balance) · [Model entitlement](https://docs.pangram.com/api-reference/models)
+
+```sh
+node benchmarks/authorship/pangram.mjs --cap-cents 120
+node --test benchmarks/authorship/pangram.test.mjs
+```
+
+The default plan reads the exact corpus from Git and reports counts, per-document estimates and hashes. It sends no requests, loads no credential and writes no files. The tests use simulated transport and check denial, sufficient credit, model selection, the absence of public links, uncertain submissions and the no-resubmission recovery path.
+
+Once the owner confirms funded access, `--preflight --cap-cents 120` can read the account's available balance and model families without running inference. Use inherited `PANGRAM_KEY` or pass `--key-file /absolute/path/to/the/existing/.env`. The program reads only that key into its request code. Keep the file in its existing ignored location. Do not put the key itself on a command line.
+
+Once the owner authorises this capped pilot and verifies auto-refill is off, use `--apply --cap-cents 120 --auto-refill-off` and the same key source. The runner checks balance and model access first, requests the `pangram-4` series and expects the exact terminal version `4.1`. It submits each input once with public links disabled. It stops further submissions if authorisation, credit, transport, identity or version cannot be reconciled. It records provider-native AI, Human and Mixed labels alongside fraction fields. A fraction estimates the type of writing in the text under the provider's model. It does not give the probability that a writer broke a rule.
+
+Receipts go to `output/authorship-pangram/` with private permissions. The text-free journal records attempts and statuses separately from full terminal responses. An interruption with a recorded task ID can be checked using `--resume`, which only polls that ID. A submission with an unknown outcome must be reconciled in the provider account before any follow-up. Keep the original receipt. Publish only rights-cleared comparison data and an explicitly scoped analysis. Quote and authorise larger runs separately.
