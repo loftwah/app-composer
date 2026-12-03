@@ -34,6 +34,8 @@ Get Ready retains an idea in the original tab while the guide is open. The guide
 
 The [care rehearsal](https://composer.loftwah.com/tinnitus-lab/care/) follows one fictional musician through six weeks. Run the patient, clinic and reviewer workflow, challenge it with a cancellation, an unreadable report, a permission withdrawal or a missing follow-up, and export the action replay. The [agent contract](../labs/tinnitus-care/README.md) runs the same actions with role-specific views. The [clinic and evaluation protocol](tinnitus-lab/care-pilot.md) defines the manual baseline and the controls a prospective pilot would have to exercise.
 
+The [guided walkthrough](https://composer.loftwah.com/tinnitus-lab/care/) shows each decision in plain language. The [hearing care team guide](https://composer.loftwah.com/tinnitus-lab/clinic/) links to case exercises, Australian provider routes and a matched practice rehearsal.
+
 ## Tinnitus Lab · Care beyond the appointment · 2 December 2026 AEDT
 
 [Start here](https://composer.loftwah.com/tinnitus-lab/#start) leads to a dim night

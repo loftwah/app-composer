@@ -36,13 +36,14 @@ test("a cancelled appointment cannot advance and a patient cannot close the clin
 
 test("unreadable or withdrawn data stays out of the clinic projection", () => {
   const beforeFlag = run("ambiguous", "flag");
-  assert.doesNotMatch(reportFor(beforeFlag, "Clinic").detail, /35/);
+  assert.equal(reportFor(beforeFlag, "Clinic").point, undefined);
   const unclear = run("ambiguous", "guess");
-  assert.doesNotMatch(reportFor(unclear, "Clinic").detail, /35/);
+  assert.equal(reportFor(unclear, "Clinic").point, undefined);
+  assert.deepEqual(reportFor(run("ambiguous"), "Clinic").point, { ear: "Left", frequency: "4 kHz", reading: "35 dB HL" });
   const revoked = run("withdrawn", "forward");
   assert.match(reportFor(revoked, "Clinic").detail, /withdrew/);
-  assert.doesNotMatch(reportFor(run("withdrawn"), "Clinic").detail, /35/);
-  assert.doesNotMatch(reportFor(run("standard"), "Reviewer").detail, /35/);
+  assert.equal(reportFor(run("withdrawn"), "Clinic").point, undefined);
+  assert.equal(reportFor(run("standard"), "Reviewer").point, undefined);
 });
 
 test("an absent outcome is represented as unknown and the importer rejects edited records", () => {

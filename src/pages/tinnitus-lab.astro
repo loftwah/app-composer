@@ -25,17 +25,13 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         <div class="lab-front-copy">
           <h1>Tinnitus Lab<span>.</span></h1>
           <p class="lab-front-lead">Care beyond the appointment.</p>
-          <p class="lab-front-description">Try what you could do on a difficult night, after a hearing test, or before you see an audiologist. An independent App Composer research project.</p>
+          <p class="lab-front-description">Tinnitus Lab is a guide for people living with tinnitus and a place to try out better ways to follow up between visits. Find something for tonight, get ready for an appointment or follow a fictional case.</p>
           <a class="lab-film-link" href={`${tinnitusLab.article}#film`}>Watch the film and read the case study <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
         <nav class="lab-start" aria-labelledby="start-here" id="start">
           <h2 id="start-here">Start here</h2>
-          <a href="/tinnitus-lab/care/">
-            <span><strong>Run six weeks of tinnitus care</strong><small>Follow a fictional musician, or break a handoff and watch what happens.</small></span>
-            <ArrowRight size={22} aria-hidden="true" />
-          </a>
           <a href="/tinnitus-lab/night">
-            <span><strong>I’m awake right now</strong><small>Open the night guide or try a fictional CBT exercise.</small></span>
+            <span><strong>I’m awake right now</strong><small>Read something short for tonight.</small></span>
             <ArrowRight size={22} aria-hidden="true" />
           </a>
           <a href="#hearing-report">
@@ -43,8 +39,12 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
             <ArrowDown size={22} aria-hidden="true" />
           </a>
           <a href="#workbench">
-            <span><strong>I have an appointment coming up</strong><small>Choose what goes into a fictional note.</small></span>
+            <span><strong>I have an appointment coming up</strong><small>Try a sample or get the private worksheet.</small></span>
             <ArrowDown size={22} aria-hidden="true" />
+          </a>
+          <a href="/tinnitus-lab/care/">
+            <span><strong>Walk through Jules’s story</strong><small>See what happens between appointments and who follows up.</small></span>
+            <ArrowRight size={22} aria-hidden="true" />
           </a>
         </nav>
       </div>
@@ -53,6 +53,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
     <section class="lab-reference lab-quick" aria-label="Explore Tinnitus Lab">
       <div class="lab-wrap lab-quick-links">
         <a href="/tinnitus-lab/answers">Find an answer with its source <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/clinic/">For audiologists and care teams <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="#evidence">Explore the research roadmap <ArrowDown size={17} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/hearing-replay">Try the silent hearing replay <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
