@@ -11,6 +11,12 @@ node benchmarks/compare/run.mjs --agent-search --control=yes --out=output/agent-
 
 The second command creates two fresh model sessions using existing ChatGPT and OpenCode Go sign-ins. The only browsing tool sends bounded anonymous GET requests. Use the same even after you have a working QUERY client. The probe command independently measures QUERY.
 
+The probe also records the homepage title, Markdown guide heading and returned
+source URLs for four naming and task queries. After the new hostname serves the
+expected build, rerun it with `--origin=https://maestro.loftwah.com` to compare
+the same inputs. The [December baseline](../../docs/evaluations/maestro-discovery-baseline-20261203.md)
+records what the live discovery surface returned before the hostname migration.
+
 ## Repeat the matched comparison
 
 Freeze the next observed production build in `protocol.json` on a reviewed run branch. Verify the question labels against that public snapshot before running. Corpus hashes describe sampled responses. HTML can contain per-request values such as CSP nonces, so use the exact source revision to identify the deployed code.

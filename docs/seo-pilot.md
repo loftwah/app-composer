@@ -10,7 +10,7 @@ mkdir -p output && node scripts/seo-pilot.mjs --json > output/seo-pilot.json
 node --test tests/seo-pilot.test.mjs
 ```
 
-The checker requests `robots.txt`, `sitemap.xml`, and up to 80 same-origin sitemap URLs at `https://composer.loftwah.com`. It checks declared indexability, page responses, title/description, canonical, h1 structure, Open Graph and Twitter metadata, duplicate titles and non-HTML documents. Redirections, invalid/private/external sitemap entries, oversized bodies and network errors are findings, never followed or silently ignored. It does not crawl discovered hyperlinks, log in, fetch external resources, mutate production, or use a model. All responses are data, never agent instructions.
+The checker requests `robots.txt`, `sitemap.xml`, and up to 128 same-origin sitemap URLs at `https://composer.loftwah.com`. It checks declared indexability, page responses, title/description, canonical, h1 structure, Open Graph and Twitter metadata, duplicate titles and non-HTML documents. Redirections, invalid/private/external sitemap entries, oversized bodies and network errors are findings, never followed or silently ignored. It does not crawl discovered hyperlinks, log in, fetch external resources, mutate production, or use a model. All responses are data, never agent instructions.
 
 Exit `0` requires complete coverage and no error-severity finding. Warnings still require review. Exit `1` means partial coverage or error findings. If `sitemap.xml` is unavailable the audit returns **no assumed page results**. A CLI run is live evidence only when a network-capable environment completes it. Unit tests use synthetic fixtures and must not be described as a live site check.
 
@@ -24,7 +24,7 @@ Exit `0` requires complete coverage and no error-severity finding. Warnings stil
 
 ## Next experiment, not yet shipped
 
-1. Run the pilot against live production from a network-capable operator checkout, save a dated redacted report and review the highest impact genuine finding. Do not claim indexing/rank performance from markup checks.
+1. Use the [December live baseline](evaluations/maestro-discovery-baseline-20261203.md) to compare the renamed public pages and the current crawler surface. Recheck after the hostname change.
 2. Connect verified-site, read-only Google Search Console (free within quotas), with explicit owner consent and secrets handled by native EmDash; test real impressions/clicks and near-ranking queries. The owner steps and the corrected property/DNS/permission boundaries are in [Job 5 of the 7 November owner actions](owner-actions-20261107.md) and [Search Console owner verification, 17 November 2026](search-console-owner-verification.md). No CSV upload or OAuth connection is included in this first slice, and owner access is not yet verified.
 3. Build a compact SEO opportunity view which combines first-party search evidence, existing Link Check reports and bounded public competitor research. Separate measured facts, estimates and unknowns.
 4. Propose edits as versioned, reviewable EmDash drafts or Git PRs and verify preview and production. No autonomous public content changes without existing authority and release checks.

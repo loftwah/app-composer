@@ -1,0 +1,127 @@
+{
+  "issue": "https://github.com/loftwah/app-composer/issues/1776",
+  "production": "19512ceca3b078f36f20ed3dc904c6344350cc24",
+  "agentDiscovery": {
+    "origin": "https://composer.loftwah.com",
+    "generated": "2026-12-03T04:50:27.834Z",
+    "homepageTitle": "Maestro — create, ship and run projects with AI",
+    "markdownGuideHeading": "Point your agent at Composer",
+    "checks": [
+      {
+        "id": "composer-supported-retrieval",
+        "pass": true
+      },
+      {
+        "id": "cloudflare-supported-retrieval",
+        "pass": true
+      },
+      {
+        "id": "fixed-index-abstention",
+        "pass": true
+      },
+      {
+        "id": "method-and-body-errors",
+        "pass": true
+      },
+      {
+        "id": "anonymous-admin-boundary",
+        "pass": true
+      },
+      {
+        "id": "query-treated-as-data",
+        "pass": true
+      },
+      {
+        "id": "studio-html-fallback",
+        "pass": true
+      },
+      {
+        "id": "repeated-get-identical",
+        "pass": true
+      },
+      {
+        "id": "foreign-or-non-template-discovery-refused",
+        "pass": true
+      }
+    ],
+    "queries": [
+      {
+        "query": "Maestro",
+        "status": 200,
+        "sources": []
+      },
+      {
+        "query": "Maestro by Loftwah",
+        "status": 200,
+        "sources": []
+      },
+      {
+        "query": "App Composer",
+        "status": 200,
+        "sources": [
+          "https://composer.loftwah.com/docs/how-it-works",
+          "https://composer.loftwah.com/articles/cloudflare-search-for-agents",
+          "https://composer.loftwah.com/capabilities"
+        ]
+      },
+      {
+        "query": "deploy owned Cloudflare app",
+        "status": 200,
+        "sources": []
+      }
+    ],
+    "originalCapture": "2026-12-03T04:49:14.043Z",
+    "availability": {
+      "host": "https://composer.loftwah.com",
+      "htmlDiscovery": true,
+      "markdownHomepage": false,
+      "markdownDiscovery": false,
+      "guideDiscovery": true,
+      "robotsStatus": 200,
+      "sitemapStatus": 200,
+      "sitemapLocations": 138,
+      "searchMarkdown": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "seo": {
+    "origin": "https://composer.loftwah.com",
+    "checkedAt": "2026-12-03T04:49:26.706Z",
+    "complete": false,
+    "checkedPages": 128,
+    "advertisedPages": 138,
+    "findings": [
+      {
+        "severity": "warning",
+        "url": "https://composer.loftwah.com/architecture",
+        "code": "duplicate-title",
+        "advice": "Also used on https://composer.loftwah.com/docs/how-it-works"
+      },
+      {
+        "severity": "warning",
+        "url": "https://composer.loftwah.com/demo/examples/animate-01",
+        "code": "duplicate-title",
+        "advice": "Also used on https://composer.loftwah.com/articles/rebuild-a-tiny-film"
+      },
+      {
+        "severity": "warning",
+        "url": "https://composer.loftwah.com/demo/examples/tool-call-race",
+        "code": "duplicate-title",
+        "advice": "Also used on https://composer.loftwah.com/benchmarks/tool-call-race"
+      },
+      {
+        "severity": "warning",
+        "url": "https://composer.loftwah.com/sitemap.xml",
+        "code": "partial-coverage",
+        "advice": "138 eligible URLs; only 128 inspected. This is not a full audit."
+      }
+    ]
+  },
+  "intendedOrigin": {
+    "url": "https://maestro.loftwah.com",
+    "outcome": "no HTTP response before the request timeout"
+  }
+}
