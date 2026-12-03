@@ -550,6 +550,48 @@ async function readNormal() {
   return { report, ...fixture };
 }
 
+test("cold project reads confirm release evidence while unrelated GitHub requests are pending", async (t) => {
+  clearCommandCentreCache();
+  t.after(clearCommandCentreCache);
+  const fixture = fixtureFetch(baseResponses());
+  const slow = Promise.withResolvers();
+  const buildStarted = Promise.withResolvers();
+  const allStarted = Promise.withResolvers();
+  const waiting = new Set(["default branch", "live build", "live PR", "PR review", "blocked count"]);
+  let timer;
+  const pending = readCommandCentre({
+    repository, token: "fictional-command-centre-token", now: checkedNow,
+    fetch: async (input, init) => {
+      const url = new URL(input);
+      const path = url.pathname;
+      const started = path === `/repos/${repository}/commits` ? "default branch"
+        : path === "/build.json" ? "live build"
+        : path === `/repos/${repository}/commits/${headSha("a")}/pulls` ? "live PR"
+        : path.endsWith("/701/reviews") ? "PR review"
+        : url.searchParams.get("labels") === "blocked" ? "blocked count" : null;
+      if (started) waiting.delete(started);
+      if (!waiting.size) allStarted.resolve();
+      if (started === "live build") buildStarted.resolve();
+      if (started === "default branch") await buildStarted.promise;
+      if (path.endsWith("/releases") || started === "PR review") await slow.promise;
+      return fixture.fetch(input, init);
+    },
+  });
+  try {
+    await Promise.race([allStarted.promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Source reads waited for unrelated results: ${[...waiting].join(", ")}`)), 750);
+    })]);
+  } finally {
+    clearTimeout(timer);
+    buildStarted.resolve();
+    slow.resolve();
+  }
+  const report = await pending;
+  assert.equal(report.repo.liveIdentity.mergedPullRequest?.number, 1653);
+  assert.equal(report.repo.complete, true);
+  assert.equal(fixture.calls.length, 17);
+});
+
 test("the command centre lists only the three default public repositories", () => {
   const names = commandCentreRepositories.map((entry) => entry.repository);
   assert.equal(names.length, 3);

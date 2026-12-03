@@ -64,7 +64,6 @@ import {
   openIssueCount,
   pullRequestCountFromList,
   utcClock,
-  type CommandCentreBlockedSection,
   type CommandCentrePullRequestItem,
   type CommandCentreRepo,
   type CommandCentreReport,
@@ -628,7 +627,6 @@ function liveIdentityNotConfigured(): CommandCentreRepo["liveIdentity"] {
 function readLiveIdentity(
   fetcher: typeof fetch,
   entry: RepositoryEntry,
-  defaultBranchCommit: string | null,
   now: number,
 ): Promise<CommandCentreRepo["liveIdentity"]> {
   if (!("live" in entry) || !entry.live)
@@ -723,9 +721,8 @@ function readLiveIdentity(
       revision,
       app: parsed.data.app ?? null,
       builtAt,
-      defaultBranchCommit,
-      matchesDefaultBranch:
-        defaultBranchCommit === null ? null : revision === defaultBranchCommit,
+      defaultBranchCommit: null,
+      matchesDefaultBranch: null,
     };
   })();
 }
@@ -733,7 +730,7 @@ function readLiveIdentity(
 export async function readProjectFeedbackIdentity(repository: string, fetcher: typeof fetch = fetch) {
   const entry = commandCentreRepositories.find((entry) => entry.repository === repository);
   if (!entry || !projectUnderstandingAvailable(entry.repository)) return null;
-  return { label: entry.label, live: await readLiveIdentity(fetcher, entry, null, Date.now()) };
+  return { label: entry.label, live: await readLiveIdentity(fetcher, entry, Date.now()) };
 }
 
 const releaseCommentLimit = 10;
@@ -990,6 +987,26 @@ async function readBlockedLabelCount(
   };
 }
 
+async function readBlockedSection(
+  fetcher: typeof fetch, repository: string, token: string | null, rate: RateLimit, result: GetResult,
+): Promise<CommandCentreRepo["blocked"]> {
+  const labels = parseGithub(githubLabelList, result);
+  if (!labels.ok) return unknown(labels.reason);
+  const names = blockedLabelNames(labels.data);
+  if (!names.length) {
+    return labels.data.length >= commandCentreLabelLimit
+      ? unknown("This repository returned 100 labels; this view reads one page and cannot confirm no blocked label exists.")
+      : { state: "ok", labels: [], count: null };
+  }
+  const counts = await Promise.all(names.map((name) => readBlockedLabelCount(fetcher, repository, name, token, rate)));
+  const entries = [];
+  for (const [index, count] of counts.entries()) {
+    if (!count.ok) return unknown(count.reason);
+    entries.push({ name: names[index], count: count.data });
+  }
+  return { state: "ok", labels: entries, count: entries.reduce((sum, { count }) => sum + count, 0) };
+}
+
 // Review and check state for one open pull request. Each read is separate so a
 // review failure never makes a check look clean, and a check failure never
 // makes a review look approved.
@@ -1139,14 +1156,19 @@ async function readLiveReceiptPages(read: (path: string) => Promise<GetResult>, 
 async function readProjectLiveEvidence(
   fetcher: typeof fetch,
   entry: RepositoryEntry,
-  branch: { name: string; revision: string | null; pullHint?: string } | null,
+  readBranch: Promise<{ name: string; revision: string | null; pullHint?: string } | null>,
   read: (path: string) => Promise<GetResult>,
   readPublicReceipt: (path: string) => Promise<GetResult>,
   now: number,
   receiptHistoryRead?: ReturnType<typeof readReceiptHistory>,
 ): Promise<CommandCentreRepo["liveIdentity"]> {
-  const liveIdentity = await readLiveIdentity(fetcher, entry, branch?.revision ?? null, now);
-  if (liveIdentity.state !== "ok" || !branch) return liveIdentity;
+  const [observed, branch] = await Promise.all([readLiveIdentity(fetcher, entry, now), readBranch]);
+  if (observed.state !== "ok" || !branch) return observed;
+  const liveIdentity = {
+    ...observed,
+    defaultBranchCommit: branch.revision,
+    matchesDefaultBranch: branch.revision === null ? null : observed.revision === branch.revision,
+  };
   const repository = entry.repository;
   const revision = liveIdentity.revision;
   const since = liveIdentity.sourceCommittedAt ?? (repository === mediaStudioProjectRepository ? liveIdentity.builtAt : null);
@@ -1244,30 +1266,45 @@ async function readRepository(
     ? publicMetadata.then((metadata) => metadata.ok ? readReceiptHistory(readPublicReceipt, now) : unknown(metadata.reason))
     : undefined;
 
+  // Each follow-up depends only on the initial record that selects its scope.
+  // In particular, slow review and label lookups need not delay release evidence.
+  const pullsRead = read("/pulls?state=open&sort=updated&direction=desc&per_page=100");
+  const openPullRequestsRead = pullsRead.then((pullResult) => readOpenPullRequests({
+    fetcher, repository, token, rate, pullResult, detail: parseGithub(githubPullDetailList, pullResult),
+  }));
+  const blockedRead = read("/labels?per_page=100").then((result) => readBlockedSection(
+    fetcher, repository, token, rate, result,
+  ));
+  const deliveryRead = publicMetadata.then(async (metadata) => {
+    const commitRead = metadata.ok
+      ? readDefaultCommit(read, metadata.data.default_branch)
+      : Promise.resolve({ commit: unknown(metadata.reason), pullHint: undefined });
+    const entry = commandCentreRepositories.find((candidate) => candidate.repository === repository)
+      ?? commandCentreRepositories[0];
+    const readBranch = commitRead.then(({ commit, pullHint }) => metadata.ok ? {
+      name: metadata.data.default_branch,
+      revision: commit.state === "ok" ? commit.latest?.sha ?? null : null,
+      pullHint,
+    } : null);
+    const [current, liveIdentity] = await Promise.all([
+      commitRead,
+      readProjectLiveEvidence(fetcher, entry, readBranch, read, readPublicReceipt, now, receiptHistoryRead),
+    ]);
+    return { commit: current.commit, liveIdentity };
+  });
+
   const [
-    metadataResult,
-    metadata,
-    pullResult,
-    labelResult,
-    releaseResult,
-    recentResult,
-    closedResult,
+    metadataResult, metadata, pullResult, releaseResult, recentResult, closedResult,
+    openPullRequests, blocked, { commit, liveIdentity }, receiptHistory,
   ] = await Promise.all([
-    metadataRead,
-    publicMetadata,
-    // One bounded page of open pull requests. It carries both the confirmed
-    // count (through the Link header) and the detail rows, so a repository with
-    // no open issues and two open pull requests is described accurately.
-    read("/pulls?state=open&sort=updated&direction=desc&per_page=100"),
-    read("/labels?per_page=100"),
+    metadataRead, publicMetadata, pullsRead,
     read(`/releases?per_page=${commandCentreReleaseLimit}`),
     read("/issues?state=open&sort=updated&direction=desc&per_page=100"),
     read("/issues?state=closed&sort=updated&direction=desc&per_page=100"),
+    openPullRequestsRead, blockedRead, deliveryRead, receiptHistoryRead,
   ]);
 
   const pulls = parseGithub(githubPullList, pullResult);
-  const pullDetail = parseGithub(githubPullDetailList, pullResult);
-  const labels = parseGithub(githubLabelList, labelResult);
   const releases = parseGithub(githubReleaseList, releaseResult);
   const recent = parseGithub(githubIssueList, recentResult);
   const closed = parseGithub(githubIssueList, closedResult);
@@ -1310,15 +1347,6 @@ async function readRepository(
       : { state: "ok", value: pullCount }
     : unknown(pulls.reason);
 
-  const openPullRequests = await readOpenPullRequests({
-    fetcher,
-    repository,
-    token,
-    rate,
-    pullResult,
-    detail: pullDetail,
-  });
-
   const recentIssues: CommandCentreRepo["issues"]["recent"] = recent.ok
     ? { state: "ok", ...mapRecentIssues(recent.data) }
     : unknown(recent.reason);
@@ -1356,61 +1384,12 @@ async function readRepository(
     };
   }
 
-  let blocked: CommandCentreRepo["blocked"];
-  if (!labels.ok) blocked = unknown(labels.reason);
-  else {
-    const names = blockedLabelNames(labels.data);
-    if (names.length === 0) {
-      blocked =
-        labels.data.length >= commandCentreLabelLimit
-          ? unknown(
-              "This repository returned 100 labels; this view reads one page and cannot confirm no blocked label exists.",
-            )
-          : ({
-              state: "ok",
-              labels: [],
-              count: null,
-            } satisfies CommandCentreBlockedSection);
-    } else {
-      const counts = await Promise.all(
-        names.map((name) =>
-          readBlockedLabelCount(fetcher, repository, name, token, rate),
-        ),
-      );
-      const failed = counts.find((count) => !count.ok);
-      blocked =
-        failed && !failed.ok
-          ? unknown(failed.reason)
-          : ({
-              state: "ok",
-              labels: names.map((name, index) => ({
-                name,
-                count: (counts[index] as { ok: true; data: number }).data,
-              })),
-              count: counts.reduce(
-                (total, count) => total + (count.ok ? count.data : 0),
-                0,
-              ),
-            } satisfies CommandCentreBlockedSection);
-    }
-  }
-
-  const { commit, pullHint } = metadata.ok
-    ? await readDefaultCommit(read, metadata.data.default_branch)
-    : { commit: unknown(metadata.reason), pullHint: undefined };
-  const entry = commandCentreRepositories.find((candidate) => candidate.repository === repository)
-    ?? commandCentreRepositories[0];
-  const branch = metadata.ok ? {
-    name: metadata.data.default_branch,
-    revision: commit.state === "ok" ? commit.latest?.sha ?? null : null,
-    pullHint,
-  } : null;
-  const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, readPublicReceipt, now, receiptHistoryRead);
   const projects = projectsAvailability(metadata.ok ? metadataResult : { ...metadata, status: null }, token);
 
   const closedPageComplete = closed.ok
     ? !(closedResult.ok && closedResult.link !== null)
-    : null;  const forecast = deriveForecast({
+    : null;
+  const forecast = deriveForecast({
     observedAt: checkedAt,
     open:
       issueCount.state === "ok"
@@ -1436,7 +1415,6 @@ async function readRepository(
         : null,
   });
 
-  const receiptHistory = await receiptHistoryRead;
   const complete =
     metadata.ok &&
     !receiptHistory?.reason &&
@@ -1574,7 +1552,7 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
     if (!metadataRead.ok && metadataRead.temporary) {
       // The registered public deployment is independent of GitHub's current
       // availability. Keep its observed identity without opening repo reads.
-      const liveIdentity = await readLiveIdentity(fetcher, entry, null, now);
+      const liveIdentity = await readLiveIdentity(fetcher, entry, now);
       const githubUnavailableReason = metadataRead.reason;
       const receiptHistory = repository === composerProjectRepository ? unknown(githubUnavailableReason) : null;
       return { repository, label, fetchedAt, liveIdentity, receiptHistory, githubUnavailableReason };
@@ -1585,9 +1563,10 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
       return unavailable("GitHub no longer confirms this as the selected public repository.");
     const name = metadata.data.default_branch;
     const receiptHistoryRead = repository === composerProjectRepository ? readReceiptHistory(read, now) : undefined;
-    const { commit, pullHint } = await readDefaultCommit(read, name);
-    const branch = { name, revision: commit.state === "ok" ? commit.latest?.sha ?? null : null, pullHint };
-    const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, read, now, receiptHistoryRead);
+    const readBranch = readDefaultCommit(read, name).then(({ commit, pullHint }) => ({
+      name, revision: commit.state === "ok" ? commit.latest?.sha ?? null : null, pullHint,
+    }));
+    const liveIdentity = await readProjectLiveEvidence(fetcher, entry, readBranch, read, read, now, receiptHistoryRead);
     return { repository, label, fetchedAt, liveIdentity, receiptHistory: (await receiptHistoryRead) ?? null };
   } catch {
     return unavailable("The public project evidence could not be confirmed.");
