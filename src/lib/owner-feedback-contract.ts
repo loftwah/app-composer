@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { adminDecisions, decisionResponseRevision, readDecisions } from "./portfolio-decision-contract.ts";
 import { composerProjectRepository, mediaStudioProjectRepository } from "./composer-priority-decision.ts";
-import type { CommandCentreRepo } from "./command-centre-contract.ts";
+import type { CommandCentreRepo, compareReleaseToProduction } from "./command-centre-contract.ts";
 
 export const feedbackInbox = "/_emdash/admin/plugins/composer-stacks/enquiries";
 export const feedbackEndpoint = "/_emdash/api/owner-feedback";
@@ -27,6 +27,7 @@ export type ProjectEvidenceRequest = {
   state: "open" | "review" | "resolved";
   updatedAt: string;
 };
+export type ProjectProductionComparison = ReturnType<typeof compareReleaseToProduction> & { checkedAt?: string };
 export const feedbackTarget = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("page"),
