@@ -1,0 +1,18 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "EDITORIAL-01",
+  "name": "Editorial quality source checks",
+  "description": "Verify that two public Maestro revisions describe events backed by the saved Pangram and sandbox receipts. Blind reader preferences, editorial timing and detector labels are recorded separately.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "editorial-01", "id": "field-report-claims" },
+    { "module": "editorial-01", "id": "studio-introduction-claims" }
+  ],
+  "evidence": { "status": "not-run", "note": "Run the source checks against the committed examples to record evidence." },
+  "limits": [
+    "These checks establish correspondence to saved source records for two specific revisions.",
+    "Reader preference, voice and trust require human judgments. Pangram is a separate diagnostic."
+  ]
+}

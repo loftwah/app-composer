@@ -1,0 +1,28 @@
+{
+  "edition": "EDITORIAL-01",
+  "rubric": [
+    { "id": "specificity", "label": "Specificity", "description": "Can you point to a concrete example or fact that earns the claim?" },
+    { "id": "voice", "label": "Voice", "description": "Does it sound like someone with a view, speaking to this reader?" },
+    { "id": "structure", "label": "Structure", "description": "Does the strong detail arrive early, in an order you can follow?" },
+    { "id": "usefulness", "label": "Usefulness", "description": "Can you tell what the piece gives you or what to do next?" },
+    { "id": "trust", "label": "Trust", "description": "Can you tell where the claims came from and how sure the writer is?" }
+  ],
+  "examples": {
+    "film": {
+      "label": "Maestro’s Pangram field report",
+      "path": "/share/authorship-research",
+      "baseline": "Pangram caught every AI draft and rewrite in our first audit. Then it called ten passages Human even though we’d put AI-written words in each one.",
+      "revision": "Fourteen words came from an AI draft. I could point to each one. Pangram called the passage Human. Earlier, it had caught all 33 AI drafts and rewrites we tested. I wanted to know what those two results could tell me.",
+      "notes": "Open on one passage whose origin you can check. Put the result of the larger audit next to it. The revision turns the summary into the question that mattered to the reader.",
+      "baselineSource": "https://github.com/loftwah/app-composer/blob/dfb9bb0a8b3d1bc019f270db4926632570624de7/src/pages/share/authorship-research.astro"
+    },
+    "studio": {
+      "label": "Benchmarks Studio introduction",
+      "path": "/benchmarks",
+      "baseline": "These are the checks that keep the public sandbox honest: a change really saves and reopens, a broken save is caught, approval reaches the public view, and the exported blueprint carries what you chose. The file behind this page is a real run, not a template.",
+      "revision": "Change a setting, reopen the sandbox and see if it stuck. The checks below try a broken save, follow approval to the public view, and compare the exported blueprint with what you chose. The run records what passed and where it stopped.",
+      "notes": "Start with the action you can take. Keep the failure, approval and export checks visible. Describe the receipt in plain words.",
+      "baselineSource": "https://github.com/loftwah/app-composer/blob/dfb9bb0a8b3d1bc019f270db4926632570624de7/src/pages/benchmarks.astro"
+    }
+  }
+}
