@@ -92,7 +92,7 @@ test('an acknowledged upload must match the committed build and fully active sco
     if(url===page){
       assert.equal(options.redirect,'manual');
       assert.equal(new Headers(options.headers).has('authorization'),false);
-      return responsePage?.() ?? new Response(`<main><h1>${liveTitle}</h1><p class="lede">Fixture &amp; friends</p></main>`,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+      return responsePage?.() ?? new Response(`<main><section class="hello"><div><h1>${liveTitle}</h1><p class="lede">Fixture &amp; friends</p></div></section></main>`,{headers:{'Content-Type':'text/html; charset=utf-8'}});
     }
     if(url===deployments)return response({deployments:[{versions:[{version_id:activeVersion,percentage:activePercentage}]}]});
     assert.fail('Unexpected recovery request');
@@ -104,6 +104,10 @@ test('an acknowledged upload must match the committed build and fully active sco
   await assert.rejects(selected.confirmReportedReference(reported),{code:'unavailable'});
   responsePage=()=>new Response('<main><h1>Wrong heading</h1></main>',{headers:{'Content-Type':'text/html'}});
   await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  for(const tag of ['template','script']){
+    responsePage=()=>new Response(`<${tag}><main><section class="hello"><div><h1>Fictional Hello</h1><p class="lede">Fixture &amp; friends</p></div></section></main></${tag}><main><h1>Sign in</h1></main>`,{headers:{'Content-Type':'text/html'}});
+    await assert.rejects(selected.confirmReportedReference(reported),{code:'source'});
+  }
   responsePage=()=>new Response('<main>'+('x'.repeat(128*1024))+'</main>',{headers:{'Content-Type':'text/html'}});
   await assert.rejects(selected.confirmReportedReference(reported),{code:'response'});
   responsePage=()=>new Response(null,{status:302,headers:{Location:'https://fixture.example.test/login'}});
