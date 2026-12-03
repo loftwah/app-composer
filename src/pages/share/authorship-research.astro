@@ -2,17 +2,23 @@
 import Base from "../../layouts/Base.astro";
 import receipt from "../../../benchmarks/authorship/results.json";
 import pangram from "../../../benchmarks/authorship/pangram-1.json";
+import audit from "../../../benchmarks/authorship/audit-1-evidence.json";
 
 const legacy = receipt.results.find(({ detector }) => detector === "gpt2")!;
 const fakespot = receipt.results.find(({ detector }) => detector === "fakespot")!;
 const title = "Are AI Detectors and Humanisers Unethical?";
+const measured = audit.analysis;
 ---
 
-<Base title={title} description="App Composer’s first field report from its independent AI authorship study.">
+<Base title={title} description="Maestro’s field report on detector agreement, known-origin rewrites, mixed authorship and what happens when people act on a flag.">
   <article class="dispatch">
     <nav aria-label="Research navigation"><a href="/share">Share</a><a href="/benchmarks/authorship">Open the study</a></nav>
     <h1>{title}</h1>
     <p>Dean Lofts challenged a detector company about the cost of false alarms. Pangram co-founder Max Spero asked whether the same objection would rule out other tests that sometimes get things wrong. Dean said his experience might be out of date and welcomed being proved wrong. <a href="https://x.com/loftwah/status/2128311205542654108">Read Dean’s follow-up</a>.</p>
+
+    <h2>What a larger test exposed</h2>
+    <p>We added {measured.pangram["all-human"].planned} historical works, drafts from two model families, paired rewrites and word-by-word provenance on passages that join human and AI writing. Pangram and the open Tamarillo checkpoint disagreed on {measured.labelAgreement.disagreements.length} of {measured.labelAgreement.comparedPureRows} comparable passages of pure origin. Pangram changed its label after {measured.paired.changed.count} of {measured.paired.changed.n} rewrites.</p>
+    <p>An institution still needs evidence about its own documents and a way to review and correct errors. <a href="/benchmarks/authorship/audit">Explore the audit, known-origin mixtures and complete evidence</a>.</p>
 
     <h2>What happened in the first test</h2>
     <p>We collected four published historical extracts, asked a local model to draft four new pieces from related briefs, and had it copyedit each new piece once. Then we passed every text to two local classifiers. App Composer used AI to make the drafts, edits and research software.</p>
@@ -35,5 +41,5 @@ const title = "Are AI Detectors and Humanisers Unethical?";
   .dispatch h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.65rem); line-height: 1.02; }
   .dispatch h2 { font-size: clamp(1.6rem, 3.8vw, 2.4rem); margin-block: 2.45rem .7rem; max-width: none; }
   .dispatch nav { margin-bottom: 1.15rem; }
-  .dispatch a { text-decoration: underline; text-underline-offset: .16em; }
+  .dispatch a { font-weight: 650; }
 </style>

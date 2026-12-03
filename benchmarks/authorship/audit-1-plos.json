@@ -1,0 +1,1241 @@
+{
+  "schemaVersion": 1,
+  "collectedAtUtc": "2026-12-03T04:34:53.307648+00:00",
+  "selectionSeed": "maestro-authorship-archival-prose-v1",
+  "sourceNote": "PLOS ONE JATS text with author and source attribution; no detector queried",
+  "cohortCounts": {
+    "terrestrial-ecology": 10,
+    "language-cognition": 10,
+    "transportation-research": 10
+  },
+  "candidates": [
+    {
+      "id": "plos-0030506",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0030506",
+      "title": "Predicting Tropical Dry Forest Successional Attributes from Space: Is the Key Hidden in Image Texture?",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0030506",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0030506&type=manuscript",
+      "sourceSha256": "fec93c471c5bd2dbfd7c6fe67806c3b08120c91a166eac41c3fbfedaa60eb178",
+      "publicationDate": "2012-02-20",
+      "authors": [
+        "J. Alberto Gallardo-Cruz",
+        "Jorge A. Meave",
+        "Edgar J. González",
+        "Edwin E. Lebrija-Trejos",
+        "Marco A. Romero-Romero",
+        "Eduardo A. Pérez-García",
+        "Rodrigo Gallardo-Cruz",
+        "José Luis Hernández-Stefanoni",
+        "Carlos Martorell"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1214
+      },
+      "text": "In the dawn of the 21st century the magnitude of the human footprint on the planet's ecological systems has become undeniable –. Although much emphasis has been placed on the effects of industrial activities and their potential contribution to global change through greenhouse gas emissions –, the chronic effects of land clearance for the purpose of food production on the Earth's natural vegetation are likely to be among the most long-lasting human legacies –. Ecologists now acknowledge that the majority of the planet's vegetation during the present century will consist of secondary or successional communities: from now on we will co-exist with secondary forests, use them, and entirely depend on them,. The maintenance of terrestrial biodiversity will be possible as long as we are capable of keeping expanses of secondary forests,, and the regulation of the world's ecosystems will be closely linked to their existence,. Secondary forests have also been identified as important carbon reservoirs and may play a crucial role in mitigating future global warming –.\n\nVegetation ecologists currently struggle in their attempts to distinguish secondary forests from primary vegetation through remote sensing –.",
+      "wordCount": 185,
+      "sha256": "ddf0ab98c777567ad8365530ba04bc6c5292bd5d4dd0f0d80bfdce307c7b4ff1"
+    },
+    {
+      "id": "plos-0038621",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0038621",
+      "title": "Community Compensatory Trend Prevails from Tropical to Temperate Forest",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038621",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0038621&type=manuscript",
+      "sourceSha256": "76e40b910b11b2afc330dc2fa73a4740b229f531969f0cda82b4c17e00997eac",
+      "publicationDate": "2012-06-11",
+      "authors": [
+        "Lin Xiao",
+        "Shixiao Yu",
+        "Mingguang Li",
+        "Yongfan Wang"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1277
+      },
+      "text": "Persistence of rare species in a community is intriguing. Compared with common species, rare species usually show low levels of self-compatibility, low overall reproductive effort and poor dispersal ability. However, rare species still occur in nature and contribute a large proportion of the total number of species in most forests – (e.g. there are 300 rare species, accounting for 36% of all species of the Pasoh forest ). Thus, mechanisms that compensate for the disadvantages faced by rare species in competition with more common species could facilitate their persistence.\n\nSome studies have postulated that compensatory mechanisms might be driven by density-dependent death rates –. These mechanisms could be general and have been termed ‘community compensatory trend (CCT)’, –. Most researchers consider CCT as a process that confers advantage to rare species as a result of increased density dependent mortality with increasing abundance. Therefore, at the community level, a negative relationship between species population growth rates and abundance of the populations would indicate the existence of CCT.\n\nIn the past thirty years, there have been many attempts to document the action of CCT operating on the community level, but the results have been inconsistent.",
+      "wordCount": 193,
+      "sha256": "a5aa12a66d1c7e69767efd44ebde605ded619015e5470a3db9743a19052e2e2d"
+    },
+    {
+      "id": "plos-0035952",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0035952",
+      "title": "Effects of Mowing on Methane Uptake in a Semiarid Grassland in Northern China",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0035952",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0035952&type=manuscript",
+      "sourceSha256": "e277129b59db906507df910e087a68ee6965b80eabd7449bfeac75b78cb27a14",
+      "publicationDate": "2012-04-25",
+      "authors": [
+        "Lihua Zhang",
+        "Dufa Guo",
+        "Shuli Niu",
+        "Changhui Wang",
+        "Changliang Shao",
+        "Linghao Li"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1186
+      },
+      "text": "Methane (CH4) is an important greenhouse gas and plays an important role in the global carbon (C) cycle. It has a potent global warming potential (i.e. 25-fold higher than carbon dioxide in mass at a 100-year time horizon ) and is increasing at an annual rate of 1% in the atmosphere due to anthropogenic activities.\n\nArid and semiarid grasslands have been considered to be sinks for atmospheric CH4,. Recent studies demonstrated that human activities have greatly altered the strength of CH4 uptake in grasslands and may affect the global CH4 budget –. Mowing, an important human practice in the Eurasian steppe management, has various effects on this semiarid grassland ecosystem –, including changes to CH4 uptake. Discerning the effect of mowing on CH4 fluxes is especially important because mowing is increasingly being used as a method to collect forage and feed livestock relative to traditional grazing practices. Removal of biomass by mowing may affect CH4 uptake due to concurrent changes in nutrients for soil microbial growth –. In addition, mowing can alter availability of light to plants, soil surface temperature, and moisture that affect CH4 production and consumption.",
+      "wordCount": 188,
+      "sha256": "d16a4e977582132915a8979efffc7dbae52e6ba7a5a4ec5ac36340c7639986fc"
+    },
+    {
+      "id": "plos-0039058",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0039058",
+      "title": "Influence of Forest Management Regimes on Forest Dynamics in the Upstream Region of the Hun River in Northeastern China",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0039058",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0039058&type=manuscript",
+      "sourceSha256": "0d957801486592b4032072fab8316cd5296f8db46b809a8814380c6795471c48",
+      "publicationDate": "2012-06-18",
+      "authors": [
+        "Jing Yao",
+        "Xingyuan He",
+        "Anzhi Wang",
+        "Wei Chen",
+        "Xiaoyu Li",
+        "Bernard J. Lewis",
+        "Xiaotao Lv"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1352
+      },
+      "text": "Conservation and responsible utilization are two essential facets of the harmonious relationship between humans and nature, as well as two interrelated strategies of sustainable forest development. Forests around the world are shrinking due to over-exploitation –. Because forests play a critical role in water conservation,, prevention of soil erosion, and climate regulation, ecological problems such as massive soil erosion, catastrophic flooding, and severe dust storms often follow forest degradation. As a reaction to this, a host of theories and methods on forest restoration have been explored by researchers –. Still, some research has questioned whether the strategy to restore forest ecosystems following the pathway of historical forest succession is a proper one under conditions of uncertain variation of climatic patterns induced by climate change,. Ravenscroft et al. have also pointed out that high diversity of conditions and species within forest landscapes is the most effective means of ensuring the future resistance of ecosystems to climate-induced declines in productivity.\n\nMeanwhile, some research on the effects of utilization especially timber harvesting, on forest ecosystems has found that while there is an initial setback of forest succession after the forest is harvested, harvesting can increase ecosystem diversity –.",
+      "wordCount": 195,
+      "sha256": "ddd375be2a6c3c0c673214188bc79b84bff6006f0d90c4afdf0bdf9d6089772e"
+    },
+    {
+      "id": "plos-0031672",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0031672",
+      "title": "Selection of Reserves for Woodland Caribou Using an Optimization Approach",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0031672",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0031672&type=manuscript",
+      "sourceSha256": "27b2fc69c2cb1d3b98dd53f5a7d69d20a5b2df21125550915857941aeb34ddfb",
+      "publicationDate": "2012-02-20",
+      "authors": [
+        "Richard R. Schneider",
+        "Grant Hauer",
+        "Kimberly Dawe",
+        "Wiktor Adamowicz",
+        "Stan Boutin"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1299
+      },
+      "text": "Woodland caribou herds are declining across much of their range in Canada, prompting the development of recovery strategies at the federal and provincial levels. The protection of caribou habitat has been identified as an important component of recovery efforts, given the underlying role of anthropogenic disturbances in the decline of caribou populations –. The implementation of protection is challenging, however. Caribou ranges are typically thousands of square kilometres in size, meaning that a prohibition on industrial activities may carry a large economic opportunity cost (i.e., the value of foregone resource development opportunities).\n\nBecause of the trade-off between habitat protection and resource development it is unlikely that all ranges can be protected in their entirety. A decision must therefore be made as to which areas will be protected, and which will not. One approach is to place a priority on herds that are at immediate risk of extirpation. Managers are likely to utilize this approach if the loss of even one herd is considered an unacceptable outcome. In this study we explore an alternative approach in which protection is allocated strategically, at the township scale (∼9500 ha), with the aim of maximizing overall conservation gains given economic constraints,.",
+      "wordCount": 197,
+      "sha256": "35086db0de1c954a616575ac5fdbc19199a927ee9e552db95c229edb7ac4ca09"
+    },
+    {
+      "id": "plos-0038876",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0038876",
+      "title": "Mosaic-Level Inference of the Impact of Land Cover Changes in Agricultural Landscapes on Biodiversity: A Case-Study with a Threatened Grassland Bird",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038876",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0038876&type=manuscript",
+      "sourceSha256": "023e159d02ad903ccc29cf57c0a7b4bc61252c95b02d4a01d7c058174284b797",
+      "publicationDate": "2012-06-18",
+      "authors": [
+        "Francisco Moreira",
+        "João P. Silva",
+        "Beatriz Estanque",
+        "Jorge M. Palmeirim",
+        "Miguel Lecoq",
+        "Márcia Pinto",
+        "Domingos Leitão",
+        "Ivan Alonso",
+        "Rui Pedroso",
+        "Eduardo Santos",
+        "Teresa Catry",
+        "Patricia Silva",
+        "Inês Henriques",
+        "Ana Delgado"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1285
+      },
+      "text": "Mediterranean ecosystems are amongst those ecosystem types predicted to undergo the greatest biodiversity changes in the long term. The drivers for these changes include modifications in atmospheric carbon dioxide, climate, vegetation, and land use, but the latter is expected to play the main role. In fact, the landscapes of the Mediterranean basin, particularly in Southern Europe, are changing at a fast pace (e.g.,, ), with potential consequences for biodiversity that represent a major research topic (e.g.,, ). In Mediterranean Europe, agricultural landscapes are particularly prone to change due to two major contrasting drivers: (i) abandonment of farming activities on marginal land, leading to loss of agricultural fields, shrub encroachment and afforestations of former agricultural land, and (ii) agricultural intensification in the most productive land, with consequences including the replacement of dry crops by irrigated crops, and loss of fallow land, pastures, and other non-crop habitats (e.g.,, –).\n\nWithin Mediterranean Europe, vast regions of the Iberian Peninsula are covered by agricultural landscapes known as pseudosteppes, characterised by a mosaic of land covers including cereal crops, dry legumes, ploughed fields, and grasslands (pastures and fallows),.",
+      "wordCount": 183,
+      "sha256": "1a2b561620ee13463dd7921552c8de821b128e6d9ac26d53170e1f932db41d9a"
+    },
+    {
+      "id": "plos-0033301",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0033301",
+      "title": "Pervasive Growth Reduction in Norway Spruce Forests following Wind Disturbance",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0033301",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0033301&type=manuscript",
+      "sourceSha256": "3d98e495d0e7db4032d77a5c8f9da32b1fd5449ae774c8f7311a80cdd715a537",
+      "publicationDate": "2012-03-07",
+      "authors": [
+        "Rupert Seidl",
+        "Kristina Blennow"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1375
+      },
+      "text": "Natural disturbances have been increasing in frequency and severity in forests around the world in recent decades,. As a consequence, disturbances by e.g., wildfires, insect outbreaks, and strong wind events are increasingly becoming a challenge for the sustainable management of forest ecosystems. Disturbances can have strong negative effects on timber production and the timber-based economy, e.g., through a devaluation of wood, the need to harvest prematurely, and pulses of salvaged timber saturating the market. A single storm event on January 8th–9th 2005 (storm “Gudrun”), for instance, was estimated to have caused an overall economic damage of 2.4 billion Euros in Swedish forestry alone. In addition, disturbance events can turn forests acting as a carbon (C) sink to the atmosphere into a C source,. They thus have the potential to strongly interfere with objectives of mitigating climate change through forest management. In turn, anthropogenic climate change is also affecting disturbance regimes. The observed intensification of disturbances has been partly linked to recent changes in the climate system,, and projections under future climate scenarios point towards a further increase in disturbances,. Addressing disturbances is thus increasingly becoming a central issue in the sustainability sciences in general and in ecosystem management in particular.",
+      "wordCount": 200,
+      "sha256": "a4c0c2fc93691713a2b42336faa02506b472373d504a223d643ac149a5911810"
+    },
+    {
+      "id": "plos-0038073",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0038073",
+      "title": "Organic Farming and Landscape Structure: Effects on Insect-Pollinated Plant Diversity in Intensively Managed Grasslands",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038073",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0038073&type=manuscript",
+      "sourceSha256": "104b2d680b54ac0416b6a824069913943304784db860df3350d9f612b3b39042",
+      "publicationDate": "2012-05-30",
+      "authors": [
+        "Eileen F. Power",
+        "Daniel L. Kelly",
+        "Jane C. Stout"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1486
+      },
+      "text": "Animal-mediated pollination is required for successful reproduction in many angiosperms. However, there are concerns for the future of many pollinator species due to agricultural intensification. Parallel declines in insect-pollinated plants and their pollinators have been reported. Changes in plant communities in intensively managed arable systems are evident, with a dominance of self-pollinated plants that can better withstand disturbance (frequent soil cultivation, crop harvesting and crop rotations) over plants that depend on animals for pollination and/or other plants as pollen donors,. In comparison, natural or semi-natural systems tend to have lower proportions of self-pollinated plants.\n\nIt is not clear whether intensive grasslands also have reduced proportions of insect-pollinated plants. Most western European lowland grasslands - covering millions of hectares - are intensively managed. Intensive grasslands receive high fertilizer application rates and frequent defoliation. This results in degraded species pools and structurally homogenous swards. The majority of agricultural land in the Republic of Ireland is intensive grassland; these intensive grasslands support considerably fewer plant and pollinator, species compared to the communities of plants, and pollinators, found in semi-natural grasslands. Declines in plant species richness are likely to be reflected in declines in insect-pollinated plant numbers within intensive grassland plant communities.",
+      "wordCount": 198,
+      "sha256": "87b1e98cad4aeacc8f33368197dc7d1fbc9d351f9501f86d50746fe26d53db14"
+    },
+    {
+      "id": "plos-0029616",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0029616",
+      "title": "Factors Affecting Soil Fauna Feeding Activity in a Fragmented Lowland Temperate Deciduous Woodland",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0029616",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0029616&type=manuscript",
+      "sourceSha256": "0f411a12f37b36340937157d48f155b8c8fb65275465f9a266486021c3cc3a37",
+      "publicationDate": "2012-01-03",
+      "authors": [
+        "Jake E. Simpson",
+        "Eleanor Slade",
+        "Terhi Riutta",
+        "Michele E. Taylor"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1299
+      },
+      "text": "Leaf litter decomposition is a key step in the cycling of carbon and nutrients, and is achieved by the activity of soil microbes and fauna working in tandem. Decomposition by soil microbes is facilitated by the mechanical and metabolic degradation of litter by soil invertebrates –. Trophic activity of soil fauna is constrained by physical and biological factors: soil temperature and moisture, soil profile structure, the presence of above ground leaf litter, soil chemistry (following fertilisation, liming or pollution),, substrate quality, and soil fauna community composition. Soil moisture and temperature are particularly variable with proximity to woodland edges, and therefore may influence the feeding activity of soil invertebrates.\n\nSince the advent of modern agriculture and industrial and urban development, British forests have been extensively fragmented. They now cover approximately 12% of the UK land area compared to 75% of continuous forest 6000 years ago, with 75% of wooded areas being less than 2 ha and consisting of largely edge habitat,. The forest microclimate at woodland edges is drier and warmer than forest interior, this is brought about by both the direct and indirect effects (i.e. greater rate of transpiration) of increased solar radiation and air turbulence,,.",
+      "wordCount": 196,
+      "sha256": "e6b584bc49d0c1468e43f71b7d6792097da425d4b7fe196e3993921d444fc94f"
+    },
+    {
+      "id": "plos-0029469",
+      "domain": "terrestrial-ecology",
+      "doi": "10.1371/journal.pone.0029469",
+      "title": "Local-Scale Drivers of Tree Survival in a Temperate Forest",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0029469",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0029469&type=manuscript",
+      "sourceSha256": "eb052bfefff8dbd3058ed08b0f79f8d9cc3ee48fe0dd693fac9a9ed292f582d7",
+      "publicationDate": "2012-02-13",
+      "authors": [
+        "Xugao Wang",
+        "Liza S. Comita",
+        "Zhanqing Hao",
+        "Stuart J. Davies",
+        "Ji Ye",
+        "Fei Lin",
+        "Zuoqiang Yuan"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1291
+      },
+      "text": "Forests are an important and substantial part of the terrestrial biosphere, providing a number of key ecosystem functions such as carbon sequestration, and water and nutrient cycling. Tree mortality plays a critical role in forests. It can determine forest dynamics or succession, alter nutrient cycling, and further contribute to tree species coexistence –. Without a proper understanding of the patterns and determinants of tree mortality, our overall understanding of forest dynamics is severely hampered. However, studies of tree mortality are hindered by the fact that trees are long-lived and mortality rates are often low, particularly for mature trees, making it difficult to gather sufficient observations and to gain insights into the factors influencing mortality and survival. Ecologists are often forced to make overly simplistic assumptions about tree mortality processes. For instance, tree mortality has been hypothesized to be random, with all trees having an equal probability of survival. However, in various natural forest communities numerous studies have rejected this random mortality hypothesis –. This is because trees are sessile and tree mortality is likely to be strongly affected by intrinsic properties of individuals and by their local immediate neighborhoods.",
+      "wordCount": 189,
+      "sha256": "082b7744cc8b293ee3f24e76cd752afbedef0268cb501a29f0cd14016ba272b7"
+    },
+    {
+      "id": "plos-0033337",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0033337",
+      "title": "Top-Down Modulations from Dorsal Stream in Lexical Recognition: An Effective Connectivity fMRI Study",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0033337",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0033337&type=manuscript",
+      "sourceSha256": "d5aa6cb3df31cb945a4c54aad20b5cf297027d5b44e1c54279b1d5e632a7379c",
+      "publicationDate": "2012-03-13",
+      "authors": [
+        "Yuan Deng",
+        "Ruifang Guo",
+        "Guosheng Ding",
+        "Danling Peng"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1321
+      },
+      "text": "According to the well-known visual domain hypothesis, when humans process visual stimuli, visual information first arrives at the occipital lobe of the brain, and is then processed via the dorsal and ventral visual pathways. In the ventral pathway, visual information is projected to the temporal lobe for the identification of visual features (“what”). In the dorsal pathway, visual information is projected to the parietal lobe for the spatial/motion analysis (“where”).\n\nConsistent with the what/where visual pathways, the ventral and dorsal visual streams also play important roles during reading. According to a modern vision of the cortical networks for reading, the ventral pathway (e.g., occipito-temporal region) is responsible for identifying the word form while the dorsal pathway (e.g., posterior parietal region) plays a role in top-down attention and serial reading. This notion is supported by converging evidence from brain imaging studies. For example, in ventral circuits, the left fusiform gyrus [FG, Broadmans area(BA) 37/19)] performs pattern-based visual analysis specific to a word or word-like stimulus –. In dorsal circuits, evidence from both normal and abnormal reading suggests that the posterior parietal region is involved in word and non-word reading, as well as letter position encoding –.",
+      "wordCount": 195,
+      "sha256": "bf1b0912710b477f5371768ce6a21b4c636d3fc6734f0834f6e597114dffef0d"
+    },
+    {
+      "id": "plos-0031204",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0031204",
+      "title": "Language Comprehension in the Balance: The Robustness of the Action-Compatibility Effect (ACE)",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0031204",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0031204&type=manuscript",
+      "sourceSha256": "46769f0ba75b28c95d4889934fba14bd57d6fddaff4134bb8591b17534270dbf",
+      "publicationDate": "2012-02-21",
+      "authors": [
+        "Rolf A. Zwaan",
+        "Nathan van der Stoep",
+        "Tulio Guadalupe",
+        "Samantha Bouwmeester"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1253
+      },
+      "text": "What happens when we understand a sentence like The boy dove into the pool? The traditional assumption is that we construct a language-like mental representation, such as [[P1,DOVE, BOY][P2, INTO, POOL, P1]], whereby the first proposition, P1, represents the fact that the boy dove and the second proposition, P2, that the target location of this action was the pool. This representation captures the intuition that the sentence conveys two things about the described situation. However, such representations may be viewed as “a convenient shorthand” of the mental representations actually formed by comprehenders. According to more recent theories of cognition –, mental representations can be summarized in language-like propositions for certain research purposes but they should be thought of as mental representations that are grounded in the brain's systems for perception and action. For example, in the case of the example sentence the comprehender might form a visual representation of the pool, a somatosensory representation of cool water suddenly enveloping the body, and a motor representation of the act of diving. In this article, we are concerned with this latter component of a purported sensorimotor representation: the motor component.",
+      "wordCount": 188,
+      "sha256": "7f68ce8aef7f952c1d74256444a9e03fa1f5f4b9b6cd844a9c1409d5e0e65a35"
+    },
+    {
+      "id": "plos-0052318",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0052318",
+      "title": "Brain Responses before and after Intensive Second Language Learning: Proficiency Based Changes and First Language Background Effects in Adult Learners",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0052318",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0052318&type=manuscript",
+      "sourceSha256": "04e2250403c02e71c2c31e940961d84973d6f0420bdefa965a4b8a0bfae87113",
+      "publicationDate": "2012-12-26",
+      "authors": [
+        "Erin Jacquelyn White",
+        "Fred Genesee",
+        "Karsten Steinhauer"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1251
+      },
+      "text": "When adults begin learning a second language (L2), they start with an already-established first language (L1) system. Depending on the similarity between the two languages, transferring knowledge from the L1 can provide a useful basis to begin L2 communication, be it through shared phonological, lexical-semantic, or grammatical forms. It has been argued that anything that can transfer from the L1 will and that this can, in some cases, assist learning. However, L1 transfer can also be problematic if the L1 and L2 systems do not map exactly onto one another, and this can lead to difficulties acquiring some aspects of the L2. What is unclear, and highly debated, is the extent to which a learner’s L1 continues to influence L2 acquisition and processing as he/she advances in L2 proficiency. Some researchers claim that late (i.e., post-puberty) L2 learners can only acquire grammatical structures that are present in the L1 (e.g., ) while others argue that qualitatively new structures in L2 can also be acquired, albeit more slowly than structures that are also instantiated in the L1. From a neuro-cognitive perspective, it has been argued that L2 acquisition in late learners is influenced by the neural networks that underpin L1 processing,.",
+      "wordCount": 200,
+      "sha256": "19a5866f9ab12fd28f6eb0ddf730d6f4b2287a1501539f6aab7d88b51ad510db"
+    },
+    {
+      "id": "plos-0038201",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0038201",
+      "title": "Differences in Brain Function and Changes with Intervention in Children with Poor Spelling and Reading Abilities",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0038201",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0038201&type=manuscript",
+      "sourceSha256": "c5818cf8a22ecb5a4450e1baea7cbf23bd5ec5fdb9f6694d52881ec9ef2912d3",
+      "publicationDate": "2012-05-31",
+      "authors": [
+        "Daniela Gebauer",
+        "Andreas Fink",
+        "Reinhard Kargl",
+        "Gernot Reishofer",
+        "Karl Koschutnig",
+        "Christian Purgstaller",
+        "Franz Fazekas",
+        "Christian Enzinger"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1267
+      },
+      "text": "According to the ICD 10 definition, spelling and reading impairment (dyslexia; F 81.0) is diagnosed if reading and spelling skills are located two standard deviations below the level that might be expected based on general intelligence, age and education. The main feature of isolated spelling disorder (F 81.1) is a specific and significant impairment in the development of spelling skills in the absence of a history of specific reading disorder, which is not accounted for by age, intelligence or inadequate education. However, it has to be noted that difficulties in spelling and reading occur in various degrees of severity. Although cut points are placed to help define groups, they have been criticized for being arbitrary and lack biological validity. Reading difficulties, including dyslexia, occur as the lower part of a continuum for reading ability that includes nonimpaired as well as disabled readers,. In this study we thus conceptualize spelling and reading ability as a continuum ranging from lower to higher abilities, rather than relying on categorical definitions such as “dyslexic” or “spelling impaired” children. In defining our experimental groups, we chose children exhibiting a comparatively poor performance level on this ability continuum.",
+      "wordCount": 192,
+      "sha256": "add7d5cc0f27de04e198fe65359d742f78ffac3dcd31dddea12bdcd473abc578"
+    },
+    {
+      "id": "plos-0048905",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0048905",
+      "title": "Word Boundaries Affect Visual Attention in Chinese Reading",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0048905",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0048905&type=manuscript",
+      "sourceSha256": "86b190b4a4d0e5deabeb68c289f5b1c30dc6ddcdb2f33a35ae1b6e0cd4bd5745",
+      "publicationDate": "2012-11-09",
+      "authors": [
+        "Xingshan Li",
+        "Guojie Ma"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1217
+      },
+      "text": "To correctly understand text, readers have to encode the order of the information correctly. Covert attention arguably plays an important role in this. Most western language reading models assume that words are the primary unit of processing in reading, and assume that attentional deployment is constrained by word boundaries,. In English, word boundaries can be perceived easily with the help of low-level visual features (i.e., spaces between words). Hence, words are likely to be a primary unit of attentional deployment. However, not all writing systems have spaces between words. For example, Chinese sentences consist of characters that vary in the complexity of their shapes, but each character fits within the same sized rectangular region. A word consists of one, two, three, or more characters, but because there are no spaces between words to mark word boundaries, Chinese readers cannot segment words with low-level visual features. To successfully segment words, they have to rely on high level knowledge such as which sequences of characters are words. Given this special property of Chinese reading, it is not clear whether attention is constrained by word boundary information during Chinese reading.",
+      "wordCount": 187,
+      "sha256": "e5e2ba93e5d918dc862d411b631c955a2d0f39876a65219c5b68192a584e76a0"
+    },
+    {
+      "id": "plos-0030666",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0030666",
+      "title": "The Settlement of Madagascar: What Dialects and Languages Can Tell Us",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0030666",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0030666&type=manuscript",
+      "sourceSha256": "494638aecadf78667356f01d698fc6ce50bb5fdfb5d4bf0a88f9f904f9279b51",
+      "publicationDate": "2012-02-21",
+      "authors": [
+        "Maurizio Serva"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1205
+      },
+      "text": "The Malagasy language (as well all its dialects) belongs to the Austronesian linguistic family. This was definitively established in where a particularly close relationship is also shown between Malagasy and Maanyan, which is spoken by a Dayak community of Borneo. A relevant contribution also comes from loanwords of other Indonesian languages such as Ngaju Dayak, Buginese, Javanese and Malay,. In particular, Malay is very well represented in the domain of navigation terms. A very small amount of vocabulary can be associated with non-Austronesian languages (for example Bantu languages for faunal names ).\n\nThe Indonesian colonizers reached Madagascar by a maritime trek at a time that we estimated in a recent paper to be around 650 CE, a date which is within the widely accepted range,. In the same paper we found a strong indication that the landing area was in the south-east of the Island. This was established assuming that the homeland is the area exhibiting the maximum of current linguistic diversity. Diversity was measured by comparing lexical and geographical distances.\n\nIn this paper we confirm the south-east location as the area of landing (where the population dispersal originated).",
+      "wordCount": 189,
+      "sha256": "9c5843c96659c73f27227ac88d438e54336f1d85f73337ebbe668fbfbe65ad90"
+    },
+    {
+      "id": "plos-0037094",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0037094",
+      "title": "Concurrent Word Generation and Motor Performance: Further Evidence for Language-Motor Interaction",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0037094",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0037094&type=manuscript",
+      "sourceSha256": "dda03b706ee4841481cebdd4d53666fc69d691771afa5aa0efcbb453f1b57d34",
+      "publicationDate": "2012-05-15",
+      "authors": [
+        "Amy D. Rodriguez",
+        "Matthew L. McCabe",
+        "Joe R. Nocera",
+        "Jamie Reilly"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1236
+      },
+      "text": "Semantic memory is a subsystem of human memory that underlies knowledge of word and object meaning. As such, this form of memory acts as the substrate for many of our most fundamental interactions with the world. Our understanding of semantic memory has rapidly evolved during the last few decades. A dominant prior approach to semantic memory with roots in philosophy held that humans represent object knowledge via an abstract, amodal manner that does not honor the sensorimotor features of objects. This disembodied view of conceptual knowledge has waned in favor of theories premised upon modality-specific roles of perception, action, and mental simulation. Most contemporary theories of semantic memory exist along a continuum from abstract propositional (or modality-neutral) to embodied (or modality-specific). Today, a condition of virtually all neurologically constrained theories of semantic memory is that they must specify the extent to which object concepts are grounded in perception and action.\n\nThe strictest account of embodied cognition holds that object concepts are represented as fully distributed patterns of activation across modality-specific brain regions that are also engaged during actual perception or use.",
+      "wordCount": 181,
+      "sha256": "ded2197f949e007d23b026091736c13cd7fe2a8eb21f1085ce8e8afc685ae537"
+    },
+    {
+      "id": "plos-0037326",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0037326",
+      "title": "Delayed Retention of New Word-Forms Is Better in Children than Adults Regardless of Language Ability: A Factorial Two-Way Study",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0037326",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0037326&type=manuscript",
+      "sourceSha256": "2e0e13a43fe49a3567c5581618420a8bb83cf0b8d74dac703f84e7ad5af758a9",
+      "publicationDate": "2012-05-16",
+      "authors": [
+        "Dorothy V. M. Bishop",
+        "Johanna G. Barry",
+        "Mervyn J. Hardiman"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1274
+      },
+      "text": "People vary in their language-learning ability; some have language-learning problems in the context of otherwise normal development and are diagnosed with specific language impairment (SLI), a strongly heritable condition affecting around 3–7% of children. Studies of children with SLI have considered how far their deficits are specific to linguistic processing, and how far they may be secondary to general problems in perception or memory. The notion of a core deficit in phonological short-term memory was first given prominence in a study by Gathercole and Baddeley, which found that children with SLI had severe problems in repeating nonwords. Subsequent studies have adopted a genetically informative design by including individuals with different degrees of genetic relationship to affected children and have identified impaired nonword repetition as a marker not only in children with SLI, but also in their first degree relatives,. Nonword repetition has subsequently been used as a phenotype in molecular genetic studies searching for genes associated with SLI,.\n\nAlthough poor nonword repetition is now well-established as a correlate of SLI, there remains some debate concerning the extent to which this impairment is responsible for language-learning problems.",
+      "wordCount": 186,
+      "sha256": "775745912811ff402f5e93416e15668c764edbf67e4f608b43add80c51e139c6"
+    },
+    {
+      "id": "plos-0051872",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0051872",
+      "title": "Language Lateralization in Children Aged 10 to 11 Years: A Combined fMRI and Dichotic Listening Study",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0051872",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0051872&type=manuscript",
+      "sourceSha256": "b22719fdb769c8e9f59b13741578c86c6e4506b0d393bbe7cb1eb4e3768ecd7f",
+      "publicationDate": "2012-12-20",
+      "authors": [
+        "Fritjof Norrelgen",
+        "Anders Lilja",
+        "Martin Ingvar",
+        "Jens Gisselgård",
+        "Peter Fransson"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1247
+      },
+      "text": "For patients with medically intractable epilepsy the option of epilepsy surgery is considered if the origin of the seizures can be located. In the presurgical planning of such cases it is important to determine hemispheric dominance for language to weigh possible benefits of the surgery against the risks of postoperative deficits. Previously the intracarotid amobarbital test, IAT (also known as the Wada test) was the state of the art method for determining hemispheric language dominance but it is also invasive, known to carry risks for complications, and is more expensive than language mapping using fMRI. In a number of studies results from WADA testing and fMRI have been compared and in spite of considerable methodological differences between studies an overall concordance between these two methods of approximately 90% has been reported,,. Intra-subject reproducibility of global and regional language lateralization results with fMRI within and across sessions for epilepsy patients has been reported to have sufficient reproducibility for clinical use,,. Language fMRI is now being used in many centres as a clinical tool in the planning of neurosurgical treatment of epilepsy in adults and, increasingly, in pediatric populations,.",
+      "wordCount": 187,
+      "sha256": "f514af37d40d47e04afc34662c150838ac00dd90511433ac442bf1d00527714e"
+    },
+    {
+      "id": "plos-0030657",
+      "domain": "language-cognition",
+      "doi": "10.1371/journal.pone.0030657",
+      "title": "Tracking Down Abstract Linguistic Meaning: Neural Correlates of Spatial Frame of Reference Ambiguities in Language",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0030657",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0030657&type=manuscript",
+      "sourceSha256": "afc6a9717191689013eeaf1f9c9b3a0d07a67b8fdfe4e41d14f9944798fd9349",
+      "publicationDate": "2012-02-17",
+      "authors": [
+        "Gabriele Janzen",
+        "Daniel B. M. Haun",
+        "Stephen C. Levinson"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1071
+      },
+      "text": "The aim of the study reported here is to shed light on the cortical systems underlying the spatial frame of reference concepts crucially involved in spatial language. Here we use linguistic ambiguities of frames of reference to pinpoint the cortical activations associated with each of two distinct frames of reference. In doing so, we are able to localize the circuitry associated with an abstract parameter of linguistic meaning.\n\nLanguage constructs ambiguities – two takes on the same linguistic string. For example, Visiting relatives can be boring could mean ‘going to see relatives is boring’, or it could mean ‘relatives who come and see us are boring’. In a similar way, The ball is in front of the man could mean ‘the ball is at the man's front’ (see Figure 1, Panel A) or ‘the ball is between me and the man’. In some spatial arrangements, both kinds of interpretation may be equally valid (see e.g. Panel B, C1). In the latter case, how could we tell which way an observer is thinking? We will suggest that each perspective has a distinctive neural signature.",
+      "wordCount": 183,
+      "sha256": "19758c2fca34fe9e693d7f12eeaba001b044de55f468601278f65f0b88c8ff87"
+    },
+    {
+      "id": "plos-0121825",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0121825",
+      "title": "Predictability of Road Traffic and Congestion in Urban Areas",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0121825",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0121825&type=manuscript",
+      "sourceSha256": "136fe14086b97ad02eec179d4897a7698bbcedd614672080b1d454bd91721ae1",
+      "publicationDate": "2015-04-07",
+      "authors": [
+        "Jingyuan Wang",
+        "Yu Mao",
+        "Jing Li",
+        "Zhang Xiong",
+        "Wen-Xu Wang"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec001",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1192
+      },
+      "text": "The past decades have witnessed a rapid development of modern society accompanied with an increasing demand for mobility in metropolises [–], accounting for the conflict between the limits of road capacity and the increment of traffic demand reflected by severe traffic congestions [–]. Induced by such problem, citizens suffer from the reduction of travel efficiency and the increase of both fuel consumption [] and air pollution [] related with vehicle emission. For instance, in recent years, a number of major cities in China have frequently experienced persistent haze, raising the need of better traffic management to mitigate congestion that is likely one of the main factors for the pollution [, ]. Despite much effort dedicated to address the problems of traffic jam [], urban planning [, ], traffic prediction [–], as well as subway and bus system design [, ], we still lack a comprehensive understanding of the dynamical behaviors of urban traffic. The difficulty stems from two factors: the lack of systematic and accurate data in conventional researches based on travel surveys and the diversity of drivers’ complex self-adaptive behaviors in making routing choice decision [, ].",
+      "wordCount": 188,
+      "sha256": "b7c22323ee662bc1e8df36b31a35883b12a0ff67b53b760cb7f9da04ccbbde9b"
+    },
+    {
+      "id": "plos-0171090",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0171090",
+      "title": "Preliminary study on alterations of altitude road traffic in China from 2006 to 2013",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0171090",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0171090&type=manuscript",
+      "sourceSha256": "9d6bbad6496a772edd1faf3d63a3a096ffe2ce712074a4a51736f1b3e77eb1d1",
+      "publicationDate": "2017-02-10",
+      "authors": [
+        "Hui Zhao",
+        "Zhiyong Yin",
+        "Hongyi Xiang",
+        "Zhikang Liao",
+        "Zhengguo Wang"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec005",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1104
+      },
+      "text": "Road traffic can play an important role in strengthening regional economic activities, especially at high altitude. With increasing road traffic around the world, road traffic accidents (RTAs) represent a great threat to public health, especially in middle- and low- income countries. According to the World Health Organization [–], over 1.2 million people die each year on the world’s roads, and up to 50 million people incur non-fatal injuries as a result of RTAs. The WHO [] predicted that, by 2030, road traffic deaths will become the fifth leading cause of death if urgent action is not taken in time.\n\nIn the past decade, RTAs in China have led to numerous injuries and fatalities, causing a major social burden. The number of RTA-related injuries and fatalities in China in 2012 were up to 213 724 and 58 539, respectively, according to the data issued by the Bureau of Traffic Management of the Ministry of Public Security of the People’s Republic of China []. Qiu et al. [] and Huang et al. [] suggested that RTA-induced casualties are likely to be severely underestimated in police-issued data.",
+      "wordCount": 184,
+      "sha256": "f6f8ed35734d7316e1ee785ed56a66efa04191cebca70ec6dd90df0667ddf8ec"
+    },
+    {
+      "id": "plos-0156089",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0156089",
+      "title": "Tracing Road Network Bottleneck by Data Driven Approach",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0156089",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0156089&type=manuscript",
+      "sourceSha256": "53deb35d6b9126f3fb04c3adca4bfcf41059aa87da713c1913b27ee80e6cbb20",
+      "publicationDate": "2016-05-26",
+      "authors": [
+        "Hongsheng Qi",
+        "Meiqi Liu",
+        "Lihui Zhang",
+        "Dianhai Wang"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec001",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1461
+      },
+      "text": "Traffic congestion often occurs at or originates from bottleneck areas. Therefore, modeling and analysis of traffic bottleneck are crucial for relieving traffic congestion and improving transportation operation. When bottlenecks propagate in the network, the network operational efficiency would be greatly decreased [, ].\n\nLiterature on traffic bottlenecks can be found in fields like transportation economies, physics of traffic flow and traffic engineering []. The majority of the work in transportation economies focuses on congestions induced by bottleneck during morning commute time. The “bottleneck model” formulated by Vickrey [] is a fundamental model in congestion analysis. The model provided significant insights for understanding many features of traffic congestion. Many follow-up research papers extended the “bottleneck model”, e.g. Xiao et al [] considered the case that two flows merged into one link, and the link capacity was stochastic. In physics, traffic bottleneck studies usually focus on local-level bottlenecks. For example, in Zhang et al.[], the bottleneck was caused by lane drops; Nakata et al. [] studied the game dilemma at a two into one bottleneck junction; in a two-route system, Hino and Nagatani [] derived the travel time and mean density according to the bottleneck’s strength; Kerner et al. [] proved the nucleation nature of empirical traffic breakdown at highway bottlenecks with traffic flow data of nearly 20 years.",
+      "wordCount": 217,
+      "sha256": "3a3ce6f7c50e47f3993dcfc61b307802154e2c4a2a8599adda6ef3f286bc16ab"
+    },
+    {
+      "id": "plos-0175526",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0175526",
+      "title": "Comparative analysis of quantitative efficiency evaluation methods for transportation networks",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0175526",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0175526&type=manuscript",
+      "sourceSha256": "c695925c3a281b797fac4d56200725b012f7612a7347df4800c20570d2556cfb",
+      "publicationDate": "2017-04-11",
+      "authors": [
+        "Yuxin He",
+        "Jin Qin",
+        "Jian Hong"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec001",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1496
+      },
+      "text": "Transportation network efficiency as a comprehensive reflection of the operation of transportation networks, is primarily determined by its network structure, by the volume and distribution of travel demand, and by drivers’ routing behavior. Transportation network efficiency has become one of the focal problems in transportation network research and practical work in recent years. It is generally defined as the degree of users satisfaction with the certain amount of transportation investments to traffic demand. But this definition cannot completely reflect the effects of network topology, travel choice behaviors, traffic demands and travel costs on transportation network efficiency. In fact, the connotation of the transportation network efficiency is multi-level, the consideration and evaluation of the transportation network efficiency are different according to different stakeholders, different system objectives and different research perspectives. Depending on the characteristics of research methods, the current study of the transportation network efficiency evaluation can be divided into qualitative research and quantitative research.\n\nIn qualitative research, transportation network efficiency evaluations are mainly based on the multi-index evaluation method. Costa and Markellos analyzed the production efficiency of urban public transport services, but in fact they analyzed the competitive efficiency of the bus enterprises instead of the network operating efficiency[].",
+      "wordCount": 199,
+      "sha256": "d57f4ce9f92133aa6d1c8ee3ade99d67ad89c87336531581f8cfb900f087076e"
+    },
+    {
+      "id": "plos-0151544",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0151544",
+      "title": "Neighbourhood Walkability and Daily Steps in Adults with Type 2 Diabetes",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0151544",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0151544&type=manuscript",
+      "sourceSha256": "cadb6d7dbfc0bf2916fb3328a5359b82baaa3e2ac1caec7b85f2993420880f37",
+      "publicationDate": "2016-03-18",
+      "authors": [
+        "Samantha Hajna",
+        "Nancy A. Ross",
+        "Lawrence Joseph",
+        "Sam Harper",
+        "Kaberi Dasgupta"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec005",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1262
+      },
+      "text": "Higher neighbourhood walkability (i.e., the ‘walking friendliness’ of a neighbourhood) has been linked to higher levels of biosensor-assessed total walking in Europe and in Asia [], but there is evidence that this association may be null in the Canadian context []. Since adults living with chronic diseases face a unique set of challenges to engaging in physical activity, they may be particularly sensitive to features of their neighbourhood environments [, ]. Adults with type 2 diabetes are a group of individuals who are particularly inactive and unmotivated to engage in physical activity [–]. Several studies have demonstrated positive associations between neighbourhood walkability and physical activity in this population [,, ], but to our knowledge, no studies have been conducted in North America using biosensor-assessed measures of total walking. From a socio-ecological perspective, it is important to understand the influence of the environment on walking levels in this high-risk, sedentary group of individuals.\n\nNeighbourhood walkability can be assessed using participant-reported (i.e., perceived) measures of walkability, in-field or virtual street-level audits (e.g., Google Street View), and publicly available measures (e.g., Walk Score®).",
+      "wordCount": 180,
+      "sha256": "feb3678c70be8f99a789becab7344516782e503afaad02881e6ebe8f6bea5513"
+    },
+    {
+      "id": "plos-0146319",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0146319",
+      "title": "Associations of Physical Activity, Sports Participation and Active Commuting on Mathematic Performance and Inhibitory Control in Adolescents",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0146319",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0146319&type=manuscript",
+      "sourceSha256": "13ca47e0ee2324cd1a7c7c3b951b9d2b29eb5d4dfb31d6e70cbb9e13bf1dd004",
+      "publicationDate": "2016-01-04",
+      "authors": [
+        "Sidsel L. Domazet",
+        "Jakob Tarp",
+        "Tao Huang",
+        "Anne Kær Gejl",
+        "Lars Bo Andersen",
+        "Karsten Froberg",
+        "Anna Bugge"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec005",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1385
+      },
+      "text": "Evidence has established habitual physical activity (PA) to have a wide range of beneficial effects on physiological [] as well as psychological [] health compounds such as blood pressure, the metabolic syndrome, bone mineral density, and self-esteem in children and youth. PA has further been associated with better cognitive performance and improved brain structures and functioning in elderly and cognitively impaired subjects [,]. A growing body of evidence suggests similar beneficial effects on the developing brain []. Specifically, aerobically fit children have demonstrated increased activity in the prefrontal cortex relative to lower fit children prior to stimulus presentation during a modified Eriksen flanker task indicating stronger proactive inhibition []. Whether these relationships are directly transferable to adolescents is questionable due to lack of investigations conducted in the adolescent population and the potential influence of changing sex hormonal status during puberty on neuroplasticity []. So far the majority of studies has been conducted in pre-adolescent children and has mainly relied on self-reported PA measures due to higher feasibility []. In children, gains in mental functioning due to exercise are mostly observed on tasks that involve executive functions [], which comprise working memory, cognitive flexibility and inhibitory control [].",
+      "wordCount": 197,
+      "sha256": "161a94f517b313eb7e7c1d322bb62e37941fb3c5e24182998b63af7de2055ad4"
+    },
+    {
+      "id": "plos-0148419",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0148419",
+      "title": "Mobile Phone Use Behaviors and Postures on Public Transportation Systems",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0148419",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0148419&type=manuscript",
+      "sourceSha256": "f54e30827192dac2944a609aea31418f8f50092f7fdcea282d9822ce6b185aa3",
+      "publicationDate": "2016-02-01",
+      "authors": [
+        "Huey-Wen Liang",
+        "Yaw-Huei Hwang"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec001",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1193
+      },
+      "text": "A mobile phone is no longer just a telephone and has become an integral part of modern living for many people. Mobile phone production rose from 450 million per year in 2011 to 984 million per year in 2013 [], and more than 50% of the population in many western countries, as well as in Taiwan, own mobile phones [, ]. Approximately a decade ago, the major health concern with regard to mobile phone use was cancer, such as brain tumors or acoustic neuroma []. Currently, the exposure patterns have changed greatly, and mobile phones are not only used for talking and listening. The technical advancement of user interfaces through integrated touch-displays allows mobile devices to be controlled by the fingers, not styli or keyboards. Furthermore, the fast development of software and widespread of internet access widen the scope of applications far beyond communication. Therefore, the health concerns associated with mobile phone use have shifted to addictive use, psychological impact, safety issues and musculoskeletal symptoms [–].\n\nThe epidemiological data regarding the preferences of behaviors and postures among mobile phone users are important for evaluating their health effects.",
+      "wordCount": 187,
+      "sha256": "dd279c16d92000a72ce87fbffe9fdc931e92f279b8afe54cc0a8615eb5ecb21f"
+    },
+    {
+      "id": "plos-0106696",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0106696",
+      "title": "Critical Environmental Factors for Transportation Cycling in Children: A Qualitative Study Using Bike-Along Interviews",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0106696",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0106696&type=manuscript",
+      "sourceSha256": "19a497d18490a3129cda0df3492ccddf8ef64963f3b7abeb99667141465692f4",
+      "publicationDate": "2014-09-24",
+      "authors": [
+        "Ariane Ghekiere",
+        "Jelle Van Cauwenberg",
+        "Bas de Geus",
+        "Peter Clarys",
+        "Greet Cardon",
+        "Jo Salmon",
+        "Ilse De Bourdeaudhuij",
+        "Benedicte Deforche"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": null,
+      "licenseNotice": "This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Background",
+        "sectionId": "s1",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1252
+      },
+      "text": "Many children around the world do not meet the recommended amount of physical activity,. Promoting active transport (i.e. walking or cycling to a specific destination) is considered one solution to integrate physical activity into children's daily life,. Walking and cycling are inexpensive and very accessible forms of physical activity. In order to design effective interventions to promote walking and cycling, there is a need for studies identifying its influencing factors. Cycling for transport has been linked to higher total physical activity levels,, better cardiorespiratory fitness,, and a healthier body composition in children. Cycling has also some ecological and economic benefits, e.g. cycling can also reduce noise, traffic congestions, air pollution and carbon emissions. Despite these advantages, cycling is the main transport mode in only 11% of Flemish 6- to 12-year old children. Knowing that independent mobility increases from the age of ten and physical activity levels of children decrease during transition into adolescence, children in their last years of primary school are an important target group to encourage cycling for transport.\n\nEcological models differentiate multiple levels of influence on cycling for transport.",
+      "wordCount": 182,
+      "sha256": "44d067a017b944db444b15b2702dbde02276efbafa60721325a196ad8e197a80"
+    },
+    {
+      "id": "plos-0175840",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0175840",
+      "title": "Hierarchical and coupling model of factors influencing vessel traffic flow",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0175840",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0175840&type=manuscript",
+      "sourceSha256": "4484abcb07bd43c547fb50a01e569bb98111e07ad37307f2e157d4653be5b5af",
+      "publicationDate": "2017-04-17",
+      "authors": [
+        "Zhao Liu",
+        "Jingxian Liu",
+        "Huanhuan Li",
+        "Zongzhi Li",
+        "Zhirong Tan",
+        "Ryan Wen Liu",
+        "Yi Liu"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec001",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1398
+      },
+      "text": "With the rapid development of water-transportation systems and the innovation of shipbuilding technology, the characteristics of vessel traffic flow including number, type, size, and cruising speed of vessels constantly change. In addition, the characteristics of vessel traffic flow are becoming increasingly complex []. This complexity increases the safety risk of waterway traffic and mismatching pressure between waterway transportation demand and limited capacity of navigable waterways. Hence, waterway traffic safety monitoring and navigation scheduling efficiency need to be improved. The factors that influence vessel traffic flow have features of hierarchy, uncertainty, nonlinearity, complexity, etc. Understanding the characteristics of vessel traffic flow are crucial to maintain safe and efficient operations of waterway transportation. Therefore, it is significant to clarify the impact mechanism of such influencing factors. Several previous studies have analyzed characteristics of vessel traffic flow and identified a list of influencing factors, creating some basis for analyzing the impact mechanism of influencing factors.\n\nVessel traffic flow generally contains five basic elements: the location, direction, width, density, and velocity of traffic flow. In general, data obtained by radar and Automatic Identification System (AIS) is analyzed to study vessel traffic flow [–].",
+      "wordCount": 189,
+      "sha256": "50e415bfc9a017e2b795c862fd535fe767997e01d9e0e1356d3bfed4f407f8c7"
+    },
+    {
+      "id": "plos-0134508",
+      "domain": "transportation-research",
+      "doi": "10.1371/journal.pone.0134508",
+      "title": "Supersampling and Network Reconstruction of Urban Mobility",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0134508",
+      "xmlUrl": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0134508&type=manuscript",
+      "sourceSha256": "52ccf90ac2a43f6d0607aba8c5f4b763c072c3ae6b6e31d1f4495e3bbbb86c58",
+      "publicationDate": "2015-08-14",
+      "authors": [
+        "Oleguer Sagarra",
+        "Michael Szell",
+        "Paolo Santi",
+        "Albert Díaz-Guilera",
+        "Carlo Ratti"
+      ],
+      "license": "Creative Commons Attribution (CC BY)",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "licenseNotice": "This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited",
+      "copyrightNotice": "",
+      "locator": {
+        "section": "Introduction",
+        "sectionId": "sec001",
+        "normalizedCodePointStart": 0,
+        "normalizedCodePointEnd": 1250
+      },
+      "text": "The increased pervasiveness of information and communication technologies is enabling the tracking of human mobility at an unprecedented scale. Massive call detail records from mobile phone activities [, ] and the use of global positioning systems (GPS) in large vehicle fleets [] for instance, are generating extraordinary quantities of positional and movement data available for researchers who aim to understand human activity in space. Other data sources, such as observations of banknote circulation [, ], online location-based social networks [, ], radio frequency identification traces [–], or even virtual movements of avatars in online games [] have also been used as proxies for human movements. These studies have provided valuable insights into several aspects of human mobility, uncovering distinct features of human travel behavior such as scaling laws [, ] or predictability of trajectories [] among others. Besides empirical studies, the surge of available data on human mobility has also evoked interest in developing new theoretical models of mobility at several scales. Such models have deep implications for various subjects ranging from epidemiology to urbanism [–], with special importance in city planning and policy action [].",
+      "wordCount": 186,
+      "sha256": "607a47b241f64de1141894fd0b6d5d188a18c44db8113bfdfe09cb6a76903a0e"
+    }
+  ],
+  "selectionTrace": [
+    {
+      "domain": "terrestrial-ecology",
+      "searchUrl": "https://api.plos.org/search?q=journal%3A%22PLOS+ONE%22+AND+article_type%3A%22Research+Article%22+AND+publication_date%3A%5B2012-01-01T00%3A00%3A00Z+TO+2018-12-31T23%3A59%3A59Z%5D+AND+subject%3AEcology+AND+title%3A%28forest+OR+meadow+OR+grassland+OR+woodland+OR+prairie%29+AND+-title%3A%28malaria+OR+disease+OR+pathogen+OR+epidemic%29&fq=doc_type%3Afull&fl=id%2Ctitle_display%2Cpublication_date%2Cauthor_display&rows=40&wt=json&sort=id+asc",
+      "searchResultCount": 1093,
+      "rankedDois": [
+        "10.1371/journal.pone.0030506",
+        "10.1371/journal.pone.0038621",
+        "10.1371/journal.pone.0030991",
+        "10.1371/journal.pone.0035952",
+        "10.1371/journal.pone.0039058",
+        "10.1371/journal.pone.0031672",
+        "10.1371/journal.pone.0038876",
+        "10.1371/journal.pone.0033301",
+        "10.1371/journal.pone.0038073",
+        "10.1371/journal.pone.0029616",
+        "10.1371/journal.pone.0029469",
+        "10.1371/journal.pone.0032155",
+        "10.1371/journal.pone.0033124",
+        "10.1371/journal.pone.0033257",
+        "10.1371/journal.pone.0030888",
+        "10.1371/journal.pone.0035734",
+        "10.1371/journal.pone.0033065",
+        "10.1371/journal.pone.0030338",
+        "10.1371/journal.pone.0035555",
+        "10.1371/journal.pone.0034133",
+        "10.1371/journal.pone.0033710",
+        "10.1371/journal.pone.0036396",
+        "10.1371/journal.pone.0035742",
+        "10.1371/journal.pone.0034448",
+        "10.1371/journal.pone.0033373",
+        "10.1371/journal.pone.0030859",
+        "10.1371/journal.pone.0035448",
+        "10.1371/journal.pone.0031404",
+        "10.1371/journal.pone.0035468",
+        "10.1371/journal.pone.0031042",
+        "10.1371/journal.pone.0034968",
+        "10.1371/journal.pone.0034527",
+        "10.1371/journal.pone.0036131",
+        "10.1371/journal.pone.0035228",
+        "10.1371/journal.pone.0036992",
+        "10.1371/journal.pone.0032088",
+        "10.1371/journal.pone.0034767",
+        "10.1371/journal.pone.0030002",
+        "10.1371/journal.pone.0036462",
+        "10.1371/journal.pone.0033927"
+      ],
+      "screenedOut": [
+        {
+          "doi": "10.1371/journal.pone.0030991",
+          "reason": "Introduction too short"
+        }
+      ]
+    },
+    {
+      "domain": "language-cognition",
+      "searchUrl": "https://api.plos.org/search?q=journal%3A%22PLOS+ONE%22+AND+article_type%3A%22Research+Article%22+AND+publication_date%3A%5B2012-01-01T00%3A00%3A00Z+TO+2018-12-31T23%3A59%3A59Z%5D+AND+subject%3ALinguistics+AND+title%3A%28reading+OR+language+OR+vocabulary+OR+lexical+OR+sentence%29&fq=doc_type%3Afull&fl=id%2Ctitle_display%2Cpublication_date%2Cauthor_display&rows=40&wt=json&sort=id+asc",
+      "searchResultCount": 382,
+      "rankedDois": [
+        "10.1371/journal.pone.0033337",
+        "10.1371/journal.pone.0031204",
+        "10.1371/journal.pone.0052318",
+        "10.1371/journal.pone.0051382",
+        "10.1371/journal.pone.0038201",
+        "10.1371/journal.pone.0048905",
+        "10.1371/journal.pone.0030666",
+        "10.1371/journal.pone.0037094",
+        "10.1371/journal.pone.0037326",
+        "10.1371/journal.pone.0051872",
+        "10.1371/journal.pone.0030657",
+        "10.1371/journal.pone.0048327",
+        "10.1371/journal.pone.0047872",
+        "10.1371/journal.pone.0030027",
+        "10.1371/journal.pone.0048712",
+        "10.1371/journal.pone.0033202",
+        "10.1371/journal.pone.0040517",
+        "10.1371/journal.pone.0029689",
+        "10.1371/journal.pone.0037192",
+        "10.1371/journal.pone.0033718",
+        "10.1371/journal.pone.0050665",
+        "10.1371/journal.pone.0029484",
+        "10.1371/journal.pone.0035289",
+        "10.1371/journal.pone.0037033",
+        "10.1371/journal.pone.0036091",
+        "10.1371/journal.pone.0030182",
+        "10.1371/journal.pone.0033171",
+        "10.1371/journal.pone.0030843",
+        "10.1371/journal.pone.0048386",
+        "10.1371/journal.pone.0046995",
+        "10.1371/journal.pone.0050287",
+        "10.1371/journal.pone.0035025",
+        "10.1371/journal.pone.0040137",
+        "10.1371/journal.pone.0035932",
+        "10.1371/journal.pone.0035851",
+        "10.1371/journal.pone.0034243",
+        "10.1371/journal.pone.0036030",
+        "10.1371/journal.pone.0038236",
+        "10.1371/journal.pone.0032974",
+        "10.1371/journal.pone.0039618"
+      ],
+      "screenedOut": [
+        {
+          "doi": "10.1371/journal.pone.0051382",
+          "reason": "search metadata exclusion or repeated first author"
+        }
+      ]
+    },
+    {
+      "domain": "transportation-research",
+      "searchUrl": "https://api.plos.org/search?q=journal%3A%22PLOS+ONE%22+AND+article_type%3A%22Research+Article%22+AND+publication_date%3A%5B2012-01-01T00%3A00%3A00Z+TO+2018-12-31T23%3A59%3A59Z%5D+AND+title%3A%28%22traffic+flow%22+OR+%22public+transport%22+OR+%22public+transportation%22+OR+%22traffic+congestion%22+OR+%22urban+mobility%22+OR+%22road+network%22+OR+%22road+traffic%22+OR+%22vehicular+traffic%22+OR+%22transportation+network%22+OR+%22transportation+cycling%22+OR+%22active+travel%22+OR+walkability+OR+commuting%29&fq=doc_type%3Afull&fl=id%2Ctitle_display%2Cpublication_date%2Cauthor_display&rows=80&wt=json&sort=id+asc",
+      "searchResultCount": 107,
+      "rankedDois": [
+        "10.1371/journal.pone.0153742",
+        "10.1371/journal.pone.0130903",
+        "10.1371/journal.pone.0107406",
+        "10.1371/journal.pone.0170292",
+        "10.1371/journal.pone.0121825",
+        "10.1371/journal.pone.0112721",
+        "10.1371/journal.pone.0086742",
+        "10.1371/journal.pone.0171090",
+        "10.1371/journal.pone.0156089",
+        "10.1371/journal.pone.0122732",
+        "10.1371/journal.pone.0087244",
+        "10.1371/journal.pone.0175526",
+        "10.1371/journal.pone.0151544",
+        "10.1371/journal.pone.0146319",
+        "10.1371/journal.pone.0149070",
+        "10.1371/journal.pone.0102007",
+        "10.1371/journal.pone.0115230",
+        "10.1371/journal.pone.0089405",
+        "10.1371/journal.pone.0072129",
+        "10.1371/journal.pone.0180081",
+        "10.1371/journal.pone.0149719",
+        "10.1371/journal.pone.0148419",
+        "10.1371/journal.pone.0102046",
+        "10.1371/journal.pone.0106696",
+        "10.1371/journal.pone.0051462",
+        "10.1371/journal.pone.0155328",
+        "10.1371/journal.pone.0069912",
+        "10.1371/journal.pone.0103001",
+        "10.1371/journal.pone.0040454",
+        "10.1371/journal.pone.0085295",
+        "10.1371/journal.pone.0164362",
+        "10.1371/journal.pone.0151676",
+        "10.1371/journal.pone.0098518",
+        "10.1371/journal.pone.0174198",
+        "10.1371/journal.pone.0153251",
+        "10.1371/journal.pone.0175840",
+        "10.1371/journal.pone.0101066",
+        "10.1371/journal.pone.0030961",
+        "10.1371/journal.pone.0134508",
+        "10.1371/journal.pone.0144002",
+        "10.1371/journal.pone.0083002",
+        "10.1371/journal.pone.0170064",
+        "10.1371/journal.pone.0176907",
+        "10.1371/journal.pone.0079396",
+        "10.1371/journal.pone.0161738",
+        "10.1371/journal.pone.0037027",
+        "10.1371/journal.pone.0119044",
+        "10.1371/journal.pone.0164780",
+        "10.1371/journal.pone.0039283",
+        "10.1371/journal.pone.0096634",
+        "10.1371/journal.pone.0048921",
+        "10.1371/journal.pone.0137290",
+        "10.1371/journal.pone.0082640",
+        "10.1371/journal.pone.0074972",
+        "10.1371/journal.pone.0147128",
+        "10.1371/journal.pone.0142551",
+        "10.1371/journal.pone.0118675",
+        "10.1371/journal.pone.0167082",
+        "10.1371/journal.pone.0144971",
+        "10.1371/journal.pone.0162618",
+        "10.1371/journal.pone.0099662",
+        "10.1371/journal.pone.0127095",
+        "10.1371/journal.pone.0148831",
+        "10.1371/journal.pone.0122145",
+        "10.1371/journal.pone.0040961",
+        "10.1371/journal.pone.0031091",
+        "10.1371/journal.pone.0111088",
+        "10.1371/journal.pone.0065198",
+        "10.1371/journal.pone.0096180",
+        "10.1371/journal.pone.0137477",
+        "10.1371/journal.pone.0166083",
+        "10.1371/journal.pone.0089231",
+        "10.1371/journal.pone.0131962",
+        "10.1371/journal.pone.0168241",
+        "10.1371/journal.pone.0159110",
+        "10.1371/journal.pone.0063980",
+        "10.1371/journal.pone.0049171",
+        "10.1371/journal.pone.0161259",
+        "10.1371/journal.pone.0048151",
+        "10.1371/journal.pone.0120617"
+      ],
+      "screenedOut": [
+        {
+          "doi": "10.1371/journal.pone.0153742",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0130903",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0107406",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0170292",
+          "reason": "missing unique Introduction or Background"
+        },
+        {
+          "doi": "10.1371/journal.pone.0112721",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0086742",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0122732",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0087244",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0149070",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0102007",
+          "reason": "encountered non-prose or embedded quotation before cutoff"
+        },
+        {
+          "doi": "10.1371/journal.pone.0115230",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0089405",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0072129",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0180081",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0149719",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0102046",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0051462",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0155328",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0069912",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0103001",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0040454",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0085295",
+          "reason": "search metadata exclusion or repeated first author"
+        },
+        {
+          "doi": "10.1371/journal.pone.0164362",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0151676",
+          "reason": "missing unique Introduction or Background"
+        },
+        {
+          "doi": "10.1371/journal.pone.0098518",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0174198",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0153251",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0101066",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0030961",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0144002",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0083002",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0170064",
+          "reason": "outside the transportation-planning title filter"
+        },
+        {
+          "doi": "10.1371/journal.pone.0176907",
+          "reason": "outside the transportation-planning title filter"
+        }
+      ]
+    }
+  ]
+}

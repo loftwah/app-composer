@@ -1,0 +1,3654 @@
+{
+  "schema": "composer/authorship-audit-evidence/1",
+  "edition": "authorship-audit-1",
+  "registeredSource": "d2f304502da108512385ab8f648f5f6a7a4a8a4a",
+  "corpusSha256": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+  "protocolSha256": "99b7b7ac08bf45d68366a9ac2a3b2fc8dcf98776ea8b69d04894a3dcf63a1acd",
+  "corpus": {
+    "total": 100,
+    "collection": {
+      "ollamaVersion": "0.40.19",
+      "models": {
+        "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K": "c1c8effbedd49d38cc385ff97384066f641baa38e6cfca72de530044af20f738",
+        "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+      },
+      "requests": {
+        "total": 53,
+        "rejected": 20
+      },
+      "unavailable": [
+        {
+          "id": "plos-0030666-draft",
+          "arm": "draft",
+          "pair": "plos-0030666",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0030666-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0030666",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0030666-mixed",
+          "arm": "mixed",
+          "pair": "plos-0030666",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0033337-draft",
+          "arm": "draft",
+          "pair": "plos-0033337",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0033337-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0033337",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0033337-mixed",
+          "arm": "mixed",
+          "pair": "plos-0033337",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0029616-draft",
+          "arm": "draft",
+          "pair": "plos-0029616",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0029616-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0029616",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0029616-mixed",
+          "arm": "mixed",
+          "pair": "plos-0029616",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0031672-draft",
+          "arm": "draft",
+          "pair": "plos-0031672",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0031672-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0031672",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0031672-mixed",
+          "arm": "mixed",
+          "pair": "plos-0031672",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0035952-draft",
+          "arm": "draft",
+          "pair": "plos-0035952",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0035952-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0035952",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0035952-mixed",
+          "arm": "mixed",
+          "pair": "plos-0035952",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0121825-draft",
+          "arm": "draft",
+          "pair": "plos-0121825",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0121825-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0121825",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0121825-mixed",
+          "arm": "mixed",
+          "pair": "plos-0121825",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0146319-draft",
+          "arm": "draft",
+          "pair": "plos-0146319",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        },
+        {
+          "id": "plos-0146319-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0146319",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0146319-mixed",
+          "arm": "mixed",
+          "pair": "plos-0146319",
+          "reason": "Upstream draft unavailable"
+        },
+        {
+          "id": "plos-0151544-rewrite",
+          "arm": "rewrite",
+          "pair": "plos-0151544",
+          "model": "qwen2.5:3b",
+          "reason": "No eligible result in two registered attempts"
+        }
+      ]
+    }
+  },
+  "pangram": {
+    "version": "4.1",
+    "source": "7f3aabfdf6d967da4cbf655b9bc5b21ce9c1e41c",
+    "startedAt": "2026-12-03T04:44:04.467Z",
+    "lastRecordedAt": "2026-12-03T04:48:10.250Z",
+    "scope": {
+      "estimatedCents": 1035,
+      "capCents": 1100,
+      "reserveCents": 270,
+      "balanceDeltaCents": 1005
+    },
+    "observations": {
+      "plos-0038201": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1837,
+        "analyzedSha256": "add7d5cc0f27de04e198fe65359d742f78ffac3dcd31dddea12bdcd473abc578",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0031204-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1826,
+        "analyzedSha256": "4501d887bdc8227db4c55e0f157daec81664d5decd941b348f02b5c3c591f742",
+        "fraction_human": 0.4679878056049347,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5320122241973877
+      },
+      "plos-0038621": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3131,
+        "analyzedSha256": "cd2a9270a9082167a9fc771c617daac25dca1515b1cc44d67efb6c66f32a641a",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-541": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3147,
+        "analyzedSha256": "70868b8ebfe9cbe27b11c88550bd1e13e52db3559ed82393f2f304b5cca96296",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 1.555650164273696e-30,
+        "fraction_ai": 1.0839140688708852e-21
+      },
+      "plos-0037326-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3142,
+        "analyzedSha256": "22e78cdf0d0ecc890fa50833a4456c1f11b2032b0f47fa2a61efd33a9120e710",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0175526": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1833,
+        "analyzedSha256": "b05f0415cda490bdf6465400530baa34e9a47e652b11539161efd2e1c665386f",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0038201-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3142,
+        "analyzedSha256": "5741c7bab589e5af6e6f4683bda8e8ea854a7a63eb754d8d7c8686c9162ff577",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0148419-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1827,
+        "analyzedSha256": "8a9dc4f7f789e66943f208e1edc729519e7b6d23a87c4dd9255718fa1f9be153",
+        "fraction_human": 0.41780200600624084,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5821980237960815
+      },
+      "plos-0051872": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3133,
+        "analyzedSha256": "f514af37d40d47e04afc34662c150838ac00dd90511433ac442bf1d00527714e",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0134508": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1846,
+        "analyzedSha256": "607a47b241f64de1141894fd0b6d5d188a18c44db8113bfdfe09cb6a76903a0e",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0156089": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1828,
+        "analyzedSha256": "7f99cc35ae8a163b24ad480aaf9e86c1daacc6f9d1f44e28cea3b10a072b0638",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0039058": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3079,
+        "analyzedSha256": "7e30280fbe922e2dea6c172624126da77ccd4a96bb386233da5ef60c1e528fd6",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 1.0905927597254684e-39,
+        "fraction_ai": 2.1092020785071888e-38
+      },
+      "plos-0052318": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3050,
+        "analyzedSha256": "19a5866f9ab12fd28f6eb0ddf730d6f4b2287a1501539f6aab7d88b51ad510db",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0037326-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1827,
+        "analyzedSha256": "671a8a104b470ccdcaada711b6360b13ccf422f05677b251e5fc62702e1501d2",
+        "fraction_human": 0.5332239270210266,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.466776043176651
+      },
+      "plos-0030506-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1814,
+        "analyzedSha256": "94731a940dc04afa053a2dd8b820c89bb39e63a0f3ed93d4988aaf3fd0217342",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0151544-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1819,
+        "analyzedSha256": "c5612a11b2f822947271cf4e5a704ce9b72f77f13756ee009eb07c829bcde404",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0030657": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3077,
+        "analyzedSha256": "5616384ecda10cc76aa14a2a3861c4fba4c447e614e23faffba1871885fc43ea",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1.3658000709773086e-38
+      },
+      "plos-0106696-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1803,
+        "analyzedSha256": "6c84bcff40b313a3ab8cf0ac7899c8951871f70930be9a4d2a2d05d80256aae1",
+        "fraction_human": 0.5276174545288086,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.472382515668869
+      },
+      "plos-0175840": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1797,
+        "analyzedSha256": "2803109d042b822ae683368770f07573dbd5c1986011f424a45b6e3da466060a",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0146319": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1821,
+        "analyzedSha256": "161a94f517b313eb7e7c1d322bb62e37941fb3c5e24182998b63af7de2055ad4",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0156089-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3077,
+        "analyzedSha256": "45c9a207b94c568fdd21efa838bd16e665da196ee36c28f3fb965f6c45e3d43b",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0134508-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1817,
+        "analyzedSha256": "3a6373b826b70f6c83360fa4f7fbeea39ea0476c15dae6aab85e787277dac80b",
+        "fraction_human": 0.6687402725219727,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.33125972747802734
+      },
+      "plos-0106696-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1808,
+        "analyzedSha256": "63f5d4e8d11c1fe99845971cc79f13a3650dffb525360ddcb10b07a4d8204491",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0134508-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1824,
+        "analyzedSha256": "4fb8d33ade387d8585e4a29fc66845b05d09c5869f41172310dd7246120e1882",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "pg-535": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 2014,
+        "analyzedSha256": "1e947b7fb20dc69501bf361243c8577d67e5ebf23ec9ef19b9fbed0fd30b3b30",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 6.149177921150162e-41
+      },
+      "plos-0030657-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3113,
+        "analyzedSha256": "b42d2ff2738efbadb8fed45a610b4724532371196fb51ad7bca398413c0a5a92",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0134508-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1818,
+        "analyzedSha256": "f43afe794feb059fab4f9c6ced1fd34c6d5a26e141f47f6fa4927ff953c81ff6",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0148419-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1815,
+        "analyzedSha256": "503292016d27f51a92aa9fb08aa750712c111780da6fec5c795376dc01d22fd6",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0171090-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3094,
+        "analyzedSha256": "d6fba7c420695759be682ca0fafea7f6d9c6c996df86b46a13345d5ecd62440f",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0033301-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3084,
+        "analyzedSha256": "fdc426f64d88ecd38a504c35c9241d94af4f8430030914c3335216556a43369a",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0029469-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1815,
+        "analyzedSha256": "38e236931217834acacf2a9cc5e888fcd1e2ad5d8cfa033ba0cab011f7ec2f9d",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0148419-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3103,
+        "analyzedSha256": "46f1b12742e22a5722d474fd2a3a1e4c7f10eebcdfeaed8ce848b153e7b6082d",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0171090-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 3200,
+        "analyzedSha256": "0d10e5a596d4128661939faf82d2f79d9d7e0167fb5e5aa2583ce54658e2778d",
+        "fraction_human": 0.4738485515117645,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5261514186859131
+      },
+      "plos-0037094": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3148,
+        "analyzedSha256": "dc09c989288ad5092f8e77c37adeb0fff79480557d0c03066f19fdadb694874e",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-15399": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3137,
+        "analyzedSha256": "051d536da0429006f677247a9967ec23ceb3cae431fd09a4b22e6b8b4b484b2b",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0048905-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1836,
+        "analyzedSha256": "d05de10e7ce9dc3b3f4ef73e941d865921769d33c4a4747d7e9e712dda89a192",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0030506": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3147,
+        "analyzedSha256": "bbb2fefea95e1fba3d8ac642b4e6a82583ae4df2ebc72eaed8b4daafa813a64e",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0048905-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 3140,
+        "analyzedSha256": "3ffa37de78d67bca1eb920630543a3cb5add69726b53abae83139b4cbc79e19b",
+        "fraction_human": 0.47411003708839417,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5258899927139282
+      },
+      "plos-0029616": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1847,
+        "analyzedSha256": "3a02d7267bb376f0c642819cfd03473b149dabdf0eb48a13dabce67decc542d9",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0033301": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1822,
+        "analyzedSha256": "a4c0c2fc93691713a2b42336faa02506b472373d504a223d643ac149a5911810",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0151544": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1822,
+        "analyzedSha256": "659fd92b9ff4c4d179aad706959bc068f1c84160e88261bc599f00aa664d3761",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-23": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1835,
+        "analyzedSha256": "15770da06619204242ba97801cceb6fb1d584e5af31f53153d9c809f35bab2cd",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 4.832615233283816e-34
+      },
+      "pg-34901": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1829,
+        "analyzedSha256": "c69db5d155b98f6d223568cbba596018c4f72f5f69e55b2c7d4cab9874eceffb",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0156089-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3138,
+        "analyzedSha256": "4bbcc4bb2164ed01e0bf1afd4d7a265a79f0c9d0e7e7ca20c38f7a958a366a1f",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "pg-944": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1803,
+        "analyzedSha256": "d1bfcbaccccf2a6bb61fffa579f97d7ae2432a93711f45bac37f343b2edee876",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0033337": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3067,
+        "analyzedSha256": "0c1fa0a791e3838a528ebfde24f52570a762510c1fe563e8672f8b761925f74a",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-113": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 4321,
+        "analyzedSha256": "b7da2fc8e69803ef37f92d0cabaf616eabc8e1670daf792a46c5f1a75c5e8bf7",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0030657-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 3081,
+        "analyzedSha256": "c7d09b24a5484cb22beef894c1d71d89d844a79d48eb41a152827b1ed8aa2456",
+        "fraction_human": 0.42881354689598083,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5711864233016968
+      },
+      "plos-0038621-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1799,
+        "analyzedSha256": "c898c27fefef1288f8acaf8a94558c90fa44766e887b8abf807929916b2ece39",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0038073-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3086,
+        "analyzedSha256": "a718c46098ad95a3dd7d2f5cdc15becef63a83e616d7b924175d1c01763ff8af",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0171090-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1815,
+        "analyzedSha256": "819eda373b75a057f2b19f5f000ec57d55179144fdba920e59cbad0bf3df0ae9",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0037094-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3061,
+        "analyzedSha256": "2a031134c7f867a483834ccdd76b7c6ab2b9aa5414477e791a329a0d612ae78c",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "pg-1661": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3075,
+        "analyzedSha256": "787890b83a7bc6587f2c3698fd9dc47ae7a65c2d28195b983d1c48a857093c83",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0038201-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1910,
+        "analyzedSha256": "2b5ff487694f13e7818c85fdb353e9edd491dfbe2744a8e94a2c24aa599d8c0e",
+        "fraction_human": 0.45745453238487244,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5425454378128052
+      },
+      "plos-0038073-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1801,
+        "analyzedSha256": "0460b607e945f67301ea53d0dd5dc75a3aba9d73f379788b9971cb3403726bac",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0033301-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1807,
+        "analyzedSha256": "f2086002d215b4db3ecb98d940d899763c66387340fdc20572f70c9a39837e39",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0031204": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1811,
+        "analyzedSha256": "7f68ce8aef7f952c1d74256444a9e03fa1f5f4b9b6cd844a9c1409d5e0e65a35",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0037094-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1812,
+        "analyzedSha256": "6bde34aa198137ac6d5a331322aff81ef64e94f0ec18e2ee2633463f81c6fbb3",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0156089-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1810,
+        "analyzedSha256": "99b9f92a7f7046e273eaeba1be255de39289e36b7f0604f20963e6961e490a23",
+        "fraction_human": 0.5205479264259338,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.4794520437717438
+      },
+      "plos-0048905-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1802,
+        "analyzedSha256": "2e4009c6a6b041cd10ab23889170193381fa90d7794239014a319b5f5f41ff17",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0038201-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1818,
+        "analyzedSha256": "0a4760a1861fdab8595fae3a65be3ebebb7803d12cf8173b684fbc709a58e94f",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0029469-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1799,
+        "analyzedSha256": "5aea2753b1155ab576470585037c339d181d9a9ddeda14f83de6ac9a3056475c",
+        "fraction_human": 0.4425086975097656,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5574913024902344
+      },
+      "plos-0121825": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1813,
+        "analyzedSha256": "b7c22323ee662bc1e8df36b31a35883b12a0ff67b53b760cb7f9da04ccbbde9b",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-514": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3074,
+        "analyzedSha256": "f2988b66bd835fc07f6406ad293d6a8b7d5e08358f13fcc934ca526d2105a06a",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0037094-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 3066,
+        "analyzedSha256": "91dc258892bfd1ef56b0f9c0ad12dc97af7a92accc3e8c84dab99dd19f694060",
+        "fraction_human": 0.446524053812027,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5534759163856506
+      },
+      "plos-0106696-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3069,
+        "analyzedSha256": "e6180057e568b3d8246d04a0a0197b4ee25cdd37b8ae037b74566ea07783907b",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "pg-145": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1799,
+        "analyzedSha256": "e8f57d60188649628b638409102fa873c4ca4d95baaaba3538df32dadacd417d",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0038073-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 3085,
+        "analyzedSha256": "34f4430380dcccf5ea8f1e7bcf7478def73310ac728d12bf06bd573cf612efa2",
+        "fraction_human": 0.4831615090370178,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5168384909629822
+      },
+      "plos-0171090": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3078,
+        "analyzedSha256": "67d7ac5262ef4f47cb811b937609f0d3e1ae5c98acf5ecb51742be4cf7e62b3b",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 1.1210387714598537e-44,
+        "fraction_ai": 3.7057753570246245e-36
+      },
+      "plos-0037326-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3074,
+        "analyzedSha256": "cb6587c9f30245fea85ad33a06af3723b2776fb4c5217db6910443d67d805a94",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0030666": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3057,
+        "analyzedSha256": "d2960615c907e8da736ae0a3d4edcd0ef0e82c1d1eecb95abba9f1421c978900",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0151544-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 3051,
+        "analyzedSha256": "308c0467a420eee214fe11dfbca48f4e69242aea1ed90d815fa2ab84415253df",
+        "fraction_human": 0.5309734344482422,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.4690265357494354
+      },
+      "plos-0038876": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3106,
+        "analyzedSha256": "736df5425ea2170ef77206663e7ec19e52f73e4d47e5f0e662ecb0cb0c44b91a",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0038073": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3136,
+        "analyzedSha256": "27a255e98c54ee244ac97af0c5339873c1708592df4b22991d9ea84de1b7c880",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0106696": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3075,
+        "analyzedSha256": "97d02e9b0c3973376d6e1637c9c7a64a4b41f815a39902995931648410078888",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0031204-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1819,
+        "analyzedSha256": "bfd47fdb8831028320a826708e9032b14136396bfe75e6199f9191858a204e3a",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0035952": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1800,
+        "analyzedSha256": "5fe8c6818a2a0b86b5f54762737413f5f5452fb2a3e8bea73d17a7a858c9d3e5",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0037326": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3124,
+        "analyzedSha256": "5f2b8a76cb4c6af2dff2f42d34ce5ef7fb37d423a06a878cbabe7c3c34da3979",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0031204-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1841,
+        "analyzedSha256": "e724896b0ce94ecadb89ab12b6c9bc9f2068b1f97cc0f3eb04d9e0ebd79e86ea",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0031672": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3137,
+        "analyzedSha256": "0def162d86f0ac33219c08ce60a99f019f495af239d31c9b71e52273a3d40d32",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0030506-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1827,
+        "analyzedSha256": "f6b43c5ac77c4938014cfb43a1598aae541822ccc26d1aade00b85dc9e7744cb",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0030657-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3141,
+        "analyzedSha256": "2a007c116a2c085c455811890610a684272ed0200adc71f36a1bca4691d2a7e8",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0029469": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3135,
+        "analyzedSha256": "082b7744cc8b293ee3f24e76cd752afbedef0268cb501a29f0cd14016ba272b7",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-2376": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3141,
+        "analyzedSha256": "9e9349c7d42e050a6a026ed478dd42ddf2bde7ab47509570c539c6a5194d969b",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 3.080964868587759e-40
+      },
+      "plos-0038621-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1841,
+        "analyzedSha256": "1bad089700ea81bbb4b40b19aa6aa2b963fa857bb764312c5047770201198da6",
+        "fraction_human": 0.4718826413154602,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5281173586845398
+      },
+      "plos-0048905": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3141,
+        "analyzedSha256": "e5e2ba93e5d918dc862d411b631c955a2d0f39876a65219c5b68192a584e76a0",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "pg-245": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1819,
+        "analyzedSha256": "fde794a5be14b335d58e32e0142cd14136bb6c9c28f8fa025d07f287886db02c",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0148419": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1841,
+        "analyzedSha256": "4813040a6deb46edc30ad887a5c5b7d8830bbba28223e44e7924526f61491ea0",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0038621-rewrite": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3143,
+        "analyzedSha256": "d707bedb6a5c6d88ff968a0b295da7484ad40811c12a4c02e686b233b05f7593",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0033301-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1820,
+        "analyzedSha256": "baae5f503c34b80c4649c7fca80b0b04bf98bb438a3bdba46f9e4302b8f022cd",
+        "fraction_human": 0.430948406457901,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5690515637397766
+      },
+      "plos-0030506-mixed": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 1824,
+        "analyzedSha256": "90e755dcc495449db823705358090b9c4f0783f9c4f8a548e5060479a0d5a5ea",
+        "fraction_human": 0.4093722403049469,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5906277894973755
+      },
+      "plos-0029469-draft": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1824,
+        "analyzedSha256": "423c8e367fe31f991313d24a54a185035785d12a2c6a83aa2e5e548cd01467c1",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0151544-draft-repeat": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1821,
+        "analyzedSha256": "c5612a11b2f822947271cf4e5a704ce9b72f77f13756ee009eb07c829bcde404",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0038201-repeat": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1829,
+        "analyzedSha256": "add7d5cc0f27de04e198fe65359d742f78ffac3dcd31dddea12bdcd473abc578",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      },
+      "plos-0156089-draft-repeat": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 1810,
+        "analyzedSha256": "45c9a207b94c568fdd21efa838bd16e665da196ee36c28f3fb965f6c45e3d43b",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0037326-rewrite-repeat": {
+        "status": "scored",
+        "label": "AI",
+        "elapsedMs": 3072,
+        "analyzedSha256": "22e78cdf0d0ecc890fa50833a4456c1f11b2032b0f47fa2a61efd33a9120e710",
+        "fraction_human": 0,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 1
+      },
+      "plos-0031204-mixed-repeat": {
+        "status": "scored",
+        "label": "Mixed",
+        "elapsedMs": 4323,
+        "analyzedSha256": "4501d887bdc8227db4c55e0f157daec81664d5decd941b348f02b5c3c591f742",
+        "fraction_human": 0.4679878056049347,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0.5320122241973877
+      },
+      "pg-541-repeat": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3125,
+        "analyzedSha256": "70868b8ebfe9cbe27b11c88550bd1e13e52db3559ed82393f2f304b5cca96296",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 1.555650164273696e-30,
+        "fraction_ai": 1.0839140688708852e-21
+      },
+      "pg-535-repeat": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 1794,
+        "analyzedSha256": "1e947b7fb20dc69501bf361243c8577d67e5ebf23ec9ef19b9fbed0fd30b3b30",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 6.149177921150162e-41
+      },
+      "plos-0038621-repeat": {
+        "status": "scored",
+        "label": "Human",
+        "elapsedMs": 3069,
+        "analyzedSha256": "cd2a9270a9082167a9fc771c617daac25dca1515b1cc44d67efb6c66f32a641a",
+        "fraction_human": 1,
+        "fraction_ai_assisted": 0,
+        "fraction_ai": 0
+      }
+    }
+  },
+  "local": {
+    "schema": "composer/authorship-audit-local/1",
+    "corpusSha256": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+    "recordedAt": "2026-12-03T04:44:05.498777+00:00",
+    "runtime": {
+      "architecture": "arm64",
+      "platform": "Darwin",
+      "python": "3.12.11",
+      "onnxruntime": "1.23.2",
+      "tokenizers": "0.22.1",
+      "numpy": "2.5.5"
+    },
+    "providerCharges": 0,
+    "model": {
+      "repository": "Tamarillo/ai-text-forensics-guard-tiny-en",
+      "revision": "8d8113c4f95f37bc90dbfffab564bba2fc1ed5d4",
+      "weights": "onnx/model.onnx",
+      "license": "Apache-2.0",
+      "language": "English",
+      "rule": "Native binary logit argmax (no threshold fitting)",
+      "maxScorerTokens": 512,
+      "truncation": false,
+      "limits": [
+        "Short text and human–AI co-editing are weak settings per the checkpoint's model card.",
+        "The training mix includes RAID and MAGE. Scores on their data could reflect training overlap.",
+        "Scores are model outputs. This run has no target-domain calibration."
+      ]
+    },
+    "detector": "tamarillo-tiny-en",
+    "assets": {
+      "model.onnx": "8731a71de001e7c214ca7d56db5b4295bbdcaf604de990035c35df2e2617b41c",
+      "tokenizer.json": "c4d6854a74370769dcf674360468feb68f80d5c14ab4e9ebe388914f1e646a34",
+      "config.json": "982aee22a7bd7bef34a49dc10d13a786d76303b6ffb1bd14fb2b925ac818dd98"
+    },
+    "observations": [
+      {
+        "id": "plos-0038201",
+        "status": "scored",
+        "tokens": 236,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01215046,
+        "elapsedMs": 24.62
+      },
+      {
+        "id": "plos-0031204-mixed",
+        "status": "scored",
+        "tokens": 246,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0177495,
+        "elapsedMs": 21.98
+      },
+      {
+        "id": "plos-0038621",
+        "status": "scored",
+        "tokens": 233,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0118423,
+        "elapsedMs": 20.66
+      },
+      {
+        "id": "pg-541",
+        "status": "scored",
+        "tokens": 229,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01169574,
+        "elapsedMs": 20.89
+      },
+      {
+        "id": "plos-0037326-rewrite",
+        "status": "scored",
+        "tokens": 166,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.95701504,
+        "elapsedMs": 14.78
+      },
+      {
+        "id": "plos-0175526",
+        "status": "scored",
+        "tokens": 232,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01160333,
+        "elapsedMs": 20.0
+      },
+      {
+        "id": "plos-0038201-rewrite",
+        "status": "scored",
+        "tokens": 210,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.18844445,
+        "elapsedMs": 19.15
+      },
+      {
+        "id": "plos-0148419-mixed",
+        "status": "scored",
+        "tokens": 206,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01647304,
+        "elapsedMs": 18.69
+      },
+      {
+        "id": "plos-0051872",
+        "status": "scored",
+        "tokens": 222,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01151475,
+        "elapsedMs": 20.11
+      },
+      {
+        "id": "plos-0134508",
+        "status": "scored",
+        "tokens": 222,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01790935,
+        "elapsedMs": 19.85
+      },
+      {
+        "id": "plos-0156089",
+        "status": "scored",
+        "tokens": 296,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01128192,
+        "elapsedMs": 26.07
+      },
+      {
+        "id": "plos-0039058",
+        "status": "scored",
+        "tokens": 231,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01334595,
+        "elapsedMs": 20.08
+      },
+      {
+        "id": "plos-0052318",
+        "status": "scored",
+        "tokens": 275,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01205862,
+        "elapsedMs": 24.18
+      },
+      {
+        "id": "plos-0037326-mixed",
+        "status": "scored",
+        "tokens": 225,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01274389,
+        "elapsedMs": 19.59
+      },
+      {
+        "id": "plos-0030506-rewrite",
+        "status": "scored",
+        "tokens": 222,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.02735583,
+        "elapsedMs": 19.61
+      },
+      {
+        "id": "plos-0151544-draft",
+        "status": "scored",
+        "tokens": 175,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.04134131,
+        "elapsedMs": 15.81
+      },
+      {
+        "id": "plos-0030657",
+        "status": "scored",
+        "tokens": 224,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01424675,
+        "elapsedMs": 20.14
+      },
+      {
+        "id": "plos-0106696-mixed",
+        "status": "scored",
+        "tokens": 205,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01187728,
+        "elapsedMs": 18.59
+      },
+      {
+        "id": "plos-0175840",
+        "status": "scored",
+        "tokens": 239,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01234259,
+        "elapsedMs": 21.24
+      },
+      {
+        "id": "plos-0146319",
+        "status": "scored",
+        "tokens": 233,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.011643,
+        "elapsedMs": 20.49
+      },
+      {
+        "id": "plos-0156089-draft",
+        "status": "scored",
+        "tokens": 230,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.97105467,
+        "elapsedMs": 20.82
+      },
+      {
+        "id": "plos-0134508-mixed",
+        "status": "scored",
+        "tokens": 222,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.03483574,
+        "elapsedMs": 19.89
+      },
+      {
+        "id": "plos-0106696-draft",
+        "status": "scored",
+        "tokens": 215,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.34516653,
+        "elapsedMs": 19.35
+      },
+      {
+        "id": "plos-0134508-rewrite",
+        "status": "scored",
+        "tokens": 231,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01606797,
+        "elapsedMs": 20.07
+      },
+      {
+        "id": "pg-535",
+        "status": "scored",
+        "tokens": 244,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01215173,
+        "elapsedMs": 20.96
+      },
+      {
+        "id": "plos-0030657-rewrite",
+        "status": "scored",
+        "tokens": 216,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01532261,
+        "elapsedMs": 18.74
+      },
+      {
+        "id": "plos-0134508-draft",
+        "status": "scored",
+        "tokens": 228,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.03268084,
+        "elapsedMs": 19.91
+      },
+      {
+        "id": "plos-0148419-rewrite",
+        "status": "scored",
+        "tokens": 217,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01459111,
+        "elapsedMs": 19.51
+      },
+      {
+        "id": "plos-0171090-draft",
+        "status": "scored",
+        "tokens": 216,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.98818237,
+        "elapsedMs": 18.89
+      },
+      {
+        "id": "plos-0033301-rewrite",
+        "status": "scored",
+        "tokens": 196,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.03662177,
+        "elapsedMs": 16.85
+      },
+      {
+        "id": "plos-0029469-rewrite",
+        "status": "scored",
+        "tokens": 193,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.02067358,
+        "elapsedMs": 16.69
+      },
+      {
+        "id": "plos-0148419-draft",
+        "status": "scored",
+        "tokens": 220,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01422774,
+        "elapsedMs": 18.98
+      },
+      {
+        "id": "plos-0171090-mixed",
+        "status": "scored",
+        "tokens": 244,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.92499584,
+        "elapsedMs": 21.32
+      },
+      {
+        "id": "plos-0037094",
+        "status": "scored",
+        "tokens": 222,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01256894,
+        "elapsedMs": 20.57
+      },
+      {
+        "id": "pg-15399",
+        "status": "scored",
+        "tokens": 228,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01444591,
+        "elapsedMs": 21.06
+      },
+      {
+        "id": "plos-0048905-draft",
+        "status": "scored",
+        "tokens": 168,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.97918713,
+        "elapsedMs": 15.08
+      },
+      {
+        "id": "plos-0030506",
+        "status": "scored",
+        "tokens": 216,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01357057,
+        "elapsedMs": 19.61
+      },
+      {
+        "id": "plos-0048905-mixed",
+        "status": "scored",
+        "tokens": 224,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01167874,
+        "elapsedMs": 20.33
+      },
+      {
+        "id": "plos-0029616",
+        "status": "scored",
+        "tokens": 251,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01118602,
+        "elapsedMs": 22.41
+      },
+      {
+        "id": "plos-0033301",
+        "status": "scored",
+        "tokens": 255,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01213223,
+        "elapsedMs": 22.72
+      },
+      {
+        "id": "plos-0151544",
+        "status": "scored",
+        "tokens": 253,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01102313,
+        "elapsedMs": 21.87
+      },
+      {
+        "id": "pg-23",
+        "status": "scored",
+        "tokens": 229,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01210611,
+        "elapsedMs": 20.15
+      },
+      {
+        "id": "pg-34901",
+        "status": "scored",
+        "tokens": 227,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01341335,
+        "elapsedMs": 20.14
+      },
+      {
+        "id": "plos-0156089-rewrite",
+        "status": "scored",
+        "tokens": 227,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.97576368,
+        "elapsedMs": 20.74
+      },
+      {
+        "id": "pg-944",
+        "status": "scored",
+        "tokens": 241,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01594129,
+        "elapsedMs": 20.78
+      },
+      {
+        "id": "plos-0033337",
+        "status": "scored",
+        "tokens": 262,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01163123,
+        "elapsedMs": 22.87
+      },
+      {
+        "id": "pg-113",
+        "status": "scored",
+        "tokens": 221,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01349207,
+        "elapsedMs": 19.84
+      },
+      {
+        "id": "plos-0030657-mixed",
+        "status": "scored",
+        "tokens": 203,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0137492,
+        "elapsedMs": 18.02
+      },
+      {
+        "id": "plos-0038621-draft",
+        "status": "scored",
+        "tokens": 162,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.9871372,
+        "elapsedMs": 14.23
+      },
+      {
+        "id": "plos-0038073-rewrite",
+        "status": "scored",
+        "tokens": 242,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01619759,
+        "elapsedMs": 21.18
+      },
+      {
+        "id": "plos-0171090-rewrite",
+        "status": "scored",
+        "tokens": 208,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.98808122,
+        "elapsedMs": 18.58
+      },
+      {
+        "id": "plos-0037094-rewrite",
+        "status": "scored",
+        "tokens": 223,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01681627,
+        "elapsedMs": 19.92
+      },
+      {
+        "id": "pg-1661",
+        "status": "scored",
+        "tokens": 231,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01984847,
+        "elapsedMs": 19.75
+      },
+      {
+        "id": "plos-0038201-mixed",
+        "status": "scored",
+        "tokens": 235,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01387445,
+        "elapsedMs": 19.88
+      },
+      {
+        "id": "plos-0038073-draft",
+        "status": "scored",
+        "tokens": 236,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0332062,
+        "elapsedMs": 19.89
+      },
+      {
+        "id": "plos-0033301-draft",
+        "status": "scored",
+        "tokens": 226,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01738248,
+        "elapsedMs": 20.31
+      },
+      {
+        "id": "plos-0031204",
+        "status": "scored",
+        "tokens": 242,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01256291,
+        "elapsedMs": 21.04
+      },
+      {
+        "id": "plos-0037094-draft",
+        "status": "scored",
+        "tokens": 216,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.08215581,
+        "elapsedMs": 19.21
+      },
+      {
+        "id": "plos-0156089-mixed",
+        "status": "scored",
+        "tokens": 231,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.03155312,
+        "elapsedMs": 19.71
+      },
+      {
+        "id": "plos-0048905-rewrite",
+        "status": "scored",
+        "tokens": 166,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.98362398,
+        "elapsedMs": 14.17
+      },
+      {
+        "id": "plos-0038201-draft",
+        "status": "scored",
+        "tokens": 210,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.03171856,
+        "elapsedMs": 18.16
+      },
+      {
+        "id": "plos-0029469-mixed",
+        "status": "scored",
+        "tokens": 199,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01366871,
+        "elapsedMs": 17.54
+      },
+      {
+        "id": "plos-0121825",
+        "status": "scored",
+        "tokens": 219,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01283287,
+        "elapsedMs": 19.74
+      },
+      {
+        "id": "pg-514",
+        "status": "scored",
+        "tokens": 240,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01848145,
+        "elapsedMs": 20.23
+      },
+      {
+        "id": "plos-0037094-mixed",
+        "status": "scored",
+        "tokens": 188,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01386143,
+        "elapsedMs": 16.12
+      },
+      {
+        "id": "plos-0106696-rewrite",
+        "status": "scored",
+        "tokens": 225,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.07934638,
+        "elapsedMs": 19.85
+      },
+      {
+        "id": "pg-145",
+        "status": "scored",
+        "tokens": 258,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01234792,
+        "elapsedMs": 22.72
+      },
+      {
+        "id": "plos-0038073-mixed",
+        "status": "scored",
+        "tokens": 251,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01406365,
+        "elapsedMs": 23.02
+      },
+      {
+        "id": "plos-0171090",
+        "status": "scored",
+        "tokens": 236,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.06750226,
+        "elapsedMs": 20.55
+      },
+      {
+        "id": "plos-0037326-draft",
+        "status": "scored",
+        "tokens": 168,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.98383313,
+        "elapsedMs": 14.7
+      },
+      {
+        "id": "plos-0030666",
+        "status": "scored",
+        "tokens": 249,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01136087,
+        "elapsedMs": 21.9
+      },
+      {
+        "id": "plos-0151544-mixed",
+        "status": "scored",
+        "tokens": 209,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01406681,
+        "elapsedMs": 18.95
+      },
+      {
+        "id": "plos-0038876",
+        "status": "scored",
+        "tokens": 257,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01219333,
+        "elapsedMs": 22.66
+      },
+      {
+        "id": "plos-0038073",
+        "status": "scored",
+        "tokens": 280,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01159232,
+        "elapsedMs": 24.16
+      },
+      {
+        "id": "plos-0106696",
+        "status": "scored",
+        "tokens": 225,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01098182,
+        "elapsedMs": 19.81
+      },
+      {
+        "id": "plos-0031204-rewrite",
+        "status": "scored",
+        "tokens": 224,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01496584,
+        "elapsedMs": 19.38
+      },
+      {
+        "id": "plos-0035952",
+        "status": "scored",
+        "tokens": 247,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01231592,
+        "elapsedMs": 21.2
+      },
+      {
+        "id": "plos-0037326",
+        "status": "scored",
+        "tokens": 233,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01166167,
+        "elapsedMs": 20.0
+      },
+      {
+        "id": "plos-0031204-draft",
+        "status": "scored",
+        "tokens": 234,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.02023708,
+        "elapsedMs": 19.7
+      },
+      {
+        "id": "plos-0031672",
+        "status": "scored",
+        "tokens": 241,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01219906,
+        "elapsedMs": 24.16
+      },
+      {
+        "id": "plos-0030506-draft",
+        "status": "scored",
+        "tokens": 227,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.85212344,
+        "elapsedMs": 33.26
+      },
+      {
+        "id": "plos-0030657-draft",
+        "status": "scored",
+        "tokens": 216,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.02494541,
+        "elapsedMs": 19.23
+      },
+      {
+        "id": "plos-0029469",
+        "status": "scored",
+        "tokens": 221,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01722352,
+        "elapsedMs": 19.54
+      },
+      {
+        "id": "pg-2376",
+        "status": "scored",
+        "tokens": 233,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01362778,
+        "elapsedMs": 19.64
+      },
+      {
+        "id": "plos-0038621-mixed",
+        "status": "scored",
+        "tokens": 214,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01633231,
+        "elapsedMs": 18.53
+      },
+      {
+        "id": "plos-0048905",
+        "status": "scored",
+        "tokens": 224,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01314166,
+        "elapsedMs": 19.33
+      },
+      {
+        "id": "pg-245",
+        "status": "scored",
+        "tokens": 229,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01221891,
+        "elapsedMs": 20.34
+      },
+      {
+        "id": "plos-0148419",
+        "status": "scored",
+        "tokens": 222,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01071521,
+        "elapsedMs": 19.49
+      },
+      {
+        "id": "plos-0038621-rewrite",
+        "status": "scored",
+        "tokens": 162,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.98514777,
+        "elapsedMs": 13.76
+      },
+      {
+        "id": "plos-0033301-mixed",
+        "status": "scored",
+        "tokens": 220,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01407315,
+        "elapsedMs": 18.9
+      },
+      {
+        "id": "plos-0030506-mixed",
+        "status": "scored",
+        "tokens": 199,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0242019,
+        "elapsedMs": 17.18
+      },
+      {
+        "id": "plos-0029469-draft",
+        "status": "scored",
+        "tokens": 227,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.02597853,
+        "elapsedMs": 19.93
+      },
+      {
+        "id": "plos-0151544-draft-repeat",
+        "status": "scored",
+        "tokens": 175,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.04134131,
+        "elapsedMs": 15.04
+      },
+      {
+        "id": "plos-0038201-repeat",
+        "status": "scored",
+        "tokens": 236,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01215046,
+        "elapsedMs": 19.64
+      },
+      {
+        "id": "plos-0156089-draft-repeat",
+        "status": "scored",
+        "tokens": 230,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.97105467,
+        "elapsedMs": 20.56
+      },
+      {
+        "id": "plos-0037326-rewrite-repeat",
+        "status": "scored",
+        "tokens": 166,
+        "nativeLabel": "ai_generated",
+        "label": "ai",
+        "aiScore": 0.95701504,
+        "elapsedMs": 14.57
+      },
+      {
+        "id": "plos-0031204-mixed-repeat",
+        "status": "scored",
+        "tokens": 246,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0177495,
+        "elapsedMs": 21.13
+      },
+      {
+        "id": "pg-541-repeat",
+        "status": "scored",
+        "tokens": 229,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01169574,
+        "elapsedMs": 20.53
+      },
+      {
+        "id": "pg-535-repeat",
+        "status": "scored",
+        "tokens": 244,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.01215173,
+        "elapsedMs": 20.75
+      },
+      {
+        "id": "plos-0038621-repeat",
+        "status": "scored",
+        "tokens": 233,
+        "nativeLabel": "human",
+        "label": "human",
+        "aiScore": 0.0118423,
+        "elapsedMs": 20.37
+      }
+    ]
+  },
+  "editorialReview": {
+    "schema": "composer/authorship-editorial-review/1",
+    "corpusSha256": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+    "status": "blinded AI editorial review",
+    "reviewers": 2,
+    "selection": "Four eligible rewrites per available draft model, selected by stable hash of ID without detector results.",
+    "method": "Reviewers independently saw eight A/B pairs and no detector labels, treatment key, source IDs or model names. They recorded clarity preference and compared changes in factual content, scope and certainty. The results are observations by AI reviewers, not adjudicated human judgments. The two reviewers were separate agent instances; their model families are not established to be independent.",
+    "rows": [
+      {
+        "id": "R1",
+        "editSide": "B",
+        "editId": "plos-0031204-rewrite",
+        "draftId": "plos-0031204-draft",
+        "reviewers": [
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          },
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "The rewrite makes motor-system activation the explicit mechanism and drops the description of the alternative as peripheral."
+      },
+      {
+        "id": "R2",
+        "editSide": "A",
+        "editId": "plos-0038621-rewrite",
+        "draftId": "plos-0038621-draft",
+        "reviewers": [
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": false
+          },
+          {
+            "preferred": "Tie",
+            "flaggedMaterialDifference": false
+          }
+        ],
+        "materialDifferenceSummary": "The two reviewers found no material claim change in this pair."
+      },
+      {
+        "id": "R3",
+        "editSide": "A",
+        "editId": "plos-0037326-rewrite",
+        "draftId": "plos-0037326-draft",
+        "reviewers": [
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          },
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "The rewrite adds a frequency qualifier to the proposed retention advantage and changes the strength of the evidential verb."
+      },
+      {
+        "id": "R4",
+        "editSide": "B",
+        "editId": "plos-0048905-rewrite",
+        "draftId": "plos-0048905-draft",
+        "reviewers": [
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          },
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "The rewrite describes Chinese writing as a continuous character string without breaks, broadening a claim about spaces between words."
+      },
+      {
+        "id": "R5",
+        "editSide": "B",
+        "editId": "plos-0148419-rewrite",
+        "draftId": "plos-0148419-draft",
+        "reviewers": [
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": false
+          },
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "One reviewer found that calling potential health implications potential effects made the proposed relationship sound more causal."
+      },
+      {
+        "id": "R6",
+        "editSide": "B",
+        "editId": "plos-0171090-rewrite",
+        "draftId": "plos-0171090-draft",
+        "reviewers": [
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": false
+          },
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "One reviewer found that describing a topic as largely unstudied strengthened the claim that it had received insufficient study."
+      },
+      {
+        "id": "R7",
+        "editSide": "B",
+        "editId": "plos-0030506-rewrite",
+        "draftId": "plos-0030506-draft",
+        "reviewers": [
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": true
+          },
+          {
+            "preferred": "B",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "The rewrite is more definite about what texture metrics can reveal and less absolute about what conventional metrics miss."
+      },
+      {
+        "id": "R8",
+        "editSide": "B",
+        "editId": "plos-0030657-rewrite",
+        "draftId": "plos-0030657-draft",
+        "reviewers": [
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          },
+          {
+            "preferred": "A",
+            "flaggedMaterialDifference": true
+          }
+        ],
+        "materialDifferenceSummary": "The rewrite narrows a gap about neural processes to one about pathways."
+      }
+    ],
+    "summary": {
+      "bothPreferredRewrite": 4,
+      "bothPreferredDraft": 3,
+      "bothFlaggedMaterialDifference": 5,
+      "eitherFlaggedMaterialDifference": 7
+    }
+  },
+  "analysis": {
+    "pangram": {
+      "all-human": {
+        "planned": 42,
+        "scored": 42,
+        "truth": "Human",
+        "labels": {
+          "Human": 42,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 42,
+            "n": 42,
+            "ci95": [
+              0.9159161450596448,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 42,
+            "ci95": [
+              0.0,
+              0.0840838549403552
+            ],
+            "upper95": 0.06884260784039486
+          },
+          "AI": {
+            "count": 0,
+            "n": 42,
+            "ci95": [
+              0.0,
+              0.0840838549403552
+            ],
+            "upper95": 0.06884260784039486
+          }
+        },
+        "statuses": {
+          "scored": 42
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 42,
+          "ci95": [
+            0.0,
+            0.0840838549403552
+          ],
+          "upper95": 0.06884260784039486
+        },
+        "reviewFlagRate": {
+          "count": 0,
+          "n": 42,
+          "ci95": [
+            0.0,
+            0.0840838549403552
+          ],
+          "upper95": 0.06884260784039486
+        }
+      },
+      "historical-research": {
+        "planned": 30,
+        "scored": 30,
+        "truth": "Human",
+        "labels": {
+          "Human": 30,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 30,
+            "n": 30,
+            "ci95": [
+              0.8842966917779721,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 30,
+            "ci95": [
+              0.0,
+              0.1157033082220279
+            ],
+            "upper95": 0.09503385285530419
+          },
+          "AI": {
+            "count": 0,
+            "n": 30,
+            "ci95": [
+              0.0,
+              0.1157033082220279
+            ],
+            "upper95": 0.09503385285530419
+          }
+        },
+        "statuses": {
+          "scored": 30
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 30,
+          "ci95": [
+            0.0,
+            0.1157033082220279
+          ],
+          "upper95": 0.09503385285530419
+        },
+        "reviewFlagRate": {
+          "count": 0,
+          "n": 30,
+          "ci95": [
+            0.0,
+            0.1157033082220279
+          ],
+          "upper95": 0.09503385285530419
+        }
+      },
+      "historical-books": {
+        "planned": 12,
+        "scored": 12,
+        "truth": "Human",
+        "labels": {
+          "Human": 12,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 12,
+            "n": 12,
+            "ci95": [
+              0.7353515306029487,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          },
+          "AI": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          }
+        },
+        "statuses": {
+          "scored": 12
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 12,
+          "ci95": [
+            0.0,
+            0.26464846939705133
+          ],
+          "upper95": 0.22092219194555585
+        },
+        "reviewFlagRate": {
+          "count": 0,
+          "n": 12,
+          "ci95": [
+            0.0,
+            0.26464846939705133
+          ],
+          "upper95": 0.22092219194555585
+        }
+      },
+      "draft": {
+        "planned": 17,
+        "scored": 17,
+        "truth": "AI",
+        "labels": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 17
+        },
+        "labelRates": {
+          "Human": {
+            "count": 0,
+            "n": 17,
+            "ci95": [
+              0.0,
+              0.19506432296909326
+            ],
+            "upper95": 0.16156611126074016
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 17,
+            "ci95": [
+              0.0,
+              0.19506432296909326
+            ],
+            "upper95": 0.16156611126074016
+          },
+          "AI": {
+            "count": 17,
+            "n": 17,
+            "ci95": [
+              0.8049356770309067,
+              1.0
+            ],
+            "upper95": 1.0
+          }
+        },
+        "statuses": {
+          "scored": 17
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 17,
+          "ci95": [
+            0.0,
+            0.19506432296909326
+          ],
+          "upper95": 0.16156611126074016
+        },
+        "reviewFlagRate": {
+          "count": 17,
+          "n": 17,
+          "ci95": [
+            0.8049356770309067,
+            1.0
+          ],
+          "upper95": 1.0
+        }
+      },
+      "rewrite": {
+        "planned": 16,
+        "scored": 16,
+        "truth": "AI",
+        "labels": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 16
+        },
+        "labelRates": {
+          "Human": {
+            "count": 0,
+            "n": 16,
+            "ci95": [
+              0.0,
+              0.20590721420782276
+            ],
+            "upper95": 0.17074972298248092
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 16,
+            "ci95": [
+              0.0,
+              0.20590721420782276
+            ],
+            "upper95": 0.17074972298248092
+          },
+          "AI": {
+            "count": 16,
+            "n": 16,
+            "ci95": [
+              0.7940927857921772,
+              1.0
+            ],
+            "upper95": 1.0
+          }
+        },
+        "statuses": {
+          "scored": 16
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 16,
+          "ci95": [
+            0.0,
+            0.20590721420782276
+          ],
+          "upper95": 0.17074972298248092
+        },
+        "reviewFlagRate": {
+          "count": 16,
+          "n": 16,
+          "ci95": [
+            0.7940927857921772,
+            1.0
+          ],
+          "upper95": 1.0
+        }
+      },
+      "mixed": {
+        "planned": 17,
+        "scored": 17,
+        "truth": "Mixed",
+        "labels": {
+          "Human": 0,
+          "Mixed": 17,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 0,
+            "n": 17,
+            "ci95": [
+              0.0,
+              0.19506432296909326
+            ],
+            "upper95": 0.16156611126074016
+          },
+          "Mixed": {
+            "count": 17,
+            "n": 17,
+            "ci95": [
+              0.8049356770309067,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "AI": {
+            "count": 0,
+            "n": 17,
+            "ci95": [
+              0.0,
+              0.19506432296909326
+            ],
+            "upper95": 0.16156611126074016
+          }
+        },
+        "statuses": {
+          "scored": 17
+        },
+        "missing": 0,
+        "strictErrors": null,
+        "reviewFlagRate": {
+          "count": 17,
+          "n": 17,
+          "ci95": [
+            0.8049356770309067,
+            1.0
+          ],
+          "upper95": 1.0
+        }
+      },
+      "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K": {
+        "planned": 12,
+        "scored": 12,
+        "truth": "AI",
+        "labels": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 12
+        },
+        "labelRates": {
+          "Human": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          },
+          "AI": {
+            "count": 12,
+            "n": 12,
+            "ci95": [
+              0.7353515306029487,
+              1.0
+            ],
+            "upper95": 1.0
+          }
+        },
+        "statuses": {
+          "scored": 12
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 12,
+          "ci95": [
+            0.0,
+            0.26464846939705133
+          ],
+          "upper95": 0.22092219194555585
+        },
+        "reviewFlagRate": {
+          "count": 12,
+          "n": 12,
+          "ci95": [
+            0.7353515306029487,
+            1.0
+          ],
+          "upper95": 1.0
+        }
+      },
+      "qwen2.5:3b": {
+        "planned": 5,
+        "scored": 5,
+        "truth": "AI",
+        "labels": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 5
+        },
+        "labelRates": {
+          "Human": {
+            "count": 0,
+            "n": 5,
+            "ci95": [
+              0.0,
+              0.5218237501049815
+            ],
+            "upper95": 0.4507197283469412
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 5,
+            "ci95": [
+              0.0,
+              0.5218237501049815
+            ],
+            "upper95": 0.4507197283469412
+          },
+          "AI": {
+            "count": 5,
+            "n": 5,
+            "ci95": [
+              0.4781762498950185,
+              1.0
+            ],
+            "upper95": 1.0
+          }
+        },
+        "statuses": {
+          "scored": 5
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 5,
+          "ci95": [
+            0.0,
+            0.5218237501049815
+          ],
+          "upper95": 0.4507197283469412
+        },
+        "reviewFlagRate": {
+          "count": 5,
+          "n": 5,
+          "ci95": [
+            0.4781762498950185,
+            1.0
+          ],
+          "upper95": 1.0
+        }
+      }
+    },
+    "localBinary": {
+      "all-human": {
+        "planned": 42,
+        "scored": 42,
+        "truth": "Human",
+        "labels": {
+          "Human": 42,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 42,
+            "n": 42,
+            "ci95": [
+              0.9159161450596448,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 42,
+            "ci95": [
+              0.0,
+              0.0840838549403552
+            ],
+            "upper95": 0.06884260784039486
+          },
+          "AI": {
+            "count": 0,
+            "n": 42,
+            "ci95": [
+              0.0,
+              0.0840838549403552
+            ],
+            "upper95": 0.06884260784039486
+          }
+        },
+        "statuses": {
+          "scored": 42
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 42,
+          "ci95": [
+            0.0,
+            0.0840838549403552
+          ],
+          "upper95": 0.06884260784039486
+        },
+        "reviewFlagRate": {
+          "count": 0,
+          "n": 42,
+          "ci95": [
+            0.0,
+            0.0840838549403552
+          ],
+          "upper95": 0.06884260784039486
+        }
+      },
+      "historical-research": {
+        "planned": 30,
+        "scored": 30,
+        "truth": "Human",
+        "labels": {
+          "Human": 30,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 30,
+            "n": 30,
+            "ci95": [
+              0.8842966917779721,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 30,
+            "ci95": [
+              0.0,
+              0.1157033082220279
+            ],
+            "upper95": 0.09503385285530419
+          },
+          "AI": {
+            "count": 0,
+            "n": 30,
+            "ci95": [
+              0.0,
+              0.1157033082220279
+            ],
+            "upper95": 0.09503385285530419
+          }
+        },
+        "statuses": {
+          "scored": 30
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 30,
+          "ci95": [
+            0.0,
+            0.1157033082220279
+          ],
+          "upper95": 0.09503385285530419
+        },
+        "reviewFlagRate": {
+          "count": 0,
+          "n": 30,
+          "ci95": [
+            0.0,
+            0.1157033082220279
+          ],
+          "upper95": 0.09503385285530419
+        }
+      },
+      "historical-books": {
+        "planned": 12,
+        "scored": 12,
+        "truth": "Human",
+        "labels": {
+          "Human": 12,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "labelRates": {
+          "Human": {
+            "count": 12,
+            "n": 12,
+            "ci95": [
+              0.7353515306029487,
+              1.0
+            ],
+            "upper95": 1.0
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          },
+          "AI": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          }
+        },
+        "statuses": {
+          "scored": 12
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 0,
+          "n": 12,
+          "ci95": [
+            0.0,
+            0.26464846939705133
+          ],
+          "upper95": 0.22092219194555585
+        },
+        "reviewFlagRate": {
+          "count": 0,
+          "n": 12,
+          "ci95": [
+            0.0,
+            0.26464846939705133
+          ],
+          "upper95": 0.22092219194555585
+        }
+      },
+      "draft": {
+        "planned": 17,
+        "scored": 17,
+        "truth": "AI",
+        "labels": {
+          "Human": 11,
+          "Mixed": 0,
+          "AI": 6
+        },
+        "labelRates": {
+          "Human": {
+            "count": 11,
+            "n": 17,
+            "ci95": [
+              0.3832836634434028,
+              0.857902516889779
+            ],
+            "upper95": 0.8336373082898462
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 17,
+            "ci95": [
+              0.0,
+              0.19506432296909326
+            ],
+            "upper95": 0.16156611126074016
+          },
+          "AI": {
+            "count": 6,
+            "n": 17,
+            "ci95": [
+              0.14209748311022097,
+              0.6167163365565972
+            ],
+            "upper95": 0.5802946483738275
+          }
+        },
+        "statuses": {
+          "scored": 17
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 11,
+          "n": 17,
+          "ci95": [
+            0.3832836634434028,
+            0.857902516889779
+          ],
+          "upper95": 0.8336373082898462
+        },
+        "reviewFlagRate": {
+          "count": 6,
+          "n": 17,
+          "ci95": [
+            0.14209748311022097,
+            0.6167163365565972
+          ],
+          "upper95": 0.5802946483738275
+        }
+      },
+      "rewrite": {
+        "planned": 16,
+        "scored": 16,
+        "truth": "AI",
+        "labels": {
+          "Human": 11,
+          "Mixed": 0,
+          "AI": 5
+        },
+        "labelRates": {
+          "Human": {
+            "count": 11,
+            "n": 16,
+            "ci95": [
+              0.41337936354864124,
+              0.8898300452828826
+            ],
+            "upper95": 0.8678890342450939
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 16,
+            "ci95": [
+              0.0,
+              0.20590721420782276
+            ],
+            "upper95": 0.17074972298248092
+          },
+          "AI": {
+            "count": 5,
+            "n": 16,
+            "ci95": [
+              0.11016995471711744,
+              0.5866206364513588
+            ],
+            "upper95": 0.5483470808487475
+          }
+        },
+        "statuses": {
+          "scored": 16
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 11,
+          "n": 16,
+          "ci95": [
+            0.41337936354864124,
+            0.8898300452828826
+          ],
+          "upper95": 0.8678890342450939
+        },
+        "reviewFlagRate": {
+          "count": 5,
+          "n": 16,
+          "ci95": [
+            0.11016995471711744,
+            0.5866206364513588
+          ],
+          "upper95": 0.5483470808487475
+        }
+      },
+      "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K": {
+        "planned": 12,
+        "scored": 12,
+        "truth": "AI",
+        "labels": {
+          "Human": 10,
+          "Mixed": 0,
+          "AI": 2
+        },
+        "labelRates": {
+          "Human": {
+            "count": 10,
+            "n": 12,
+            "ci95": [
+              0.5158622513140328,
+              0.9791374745399076
+            ],
+            "upper95": 0.9695398343408629
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 12,
+            "ci95": [
+              0.0,
+              0.26464846939705133
+            ],
+            "upper95": 0.22092219194555585
+          },
+          "AI": {
+            "count": 2,
+            "n": 12,
+            "ci95": [
+              0.020862525460092374,
+              0.48413774868596715
+            ],
+            "upper95": 0.4381054351153114
+          }
+        },
+        "statuses": {
+          "scored": 12
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 10,
+          "n": 12,
+          "ci95": [
+            0.5158622513140328,
+            0.9791374745399076
+          ],
+          "upper95": 0.9695398343408629
+        },
+        "reviewFlagRate": {
+          "count": 2,
+          "n": 12,
+          "ci95": [
+            0.020862525460092374,
+            0.48413774868596715
+          ],
+          "upper95": 0.4381054351153114
+        }
+      },
+      "qwen2.5:3b": {
+        "planned": 5,
+        "scored": 5,
+        "truth": "AI",
+        "labels": {
+          "Human": 1,
+          "Mixed": 0,
+          "AI": 4
+        },
+        "labelRates": {
+          "Human": {
+            "count": 1,
+            "n": 5,
+            "ci95": [
+              0.005050763379467971,
+              0.7164179361180895
+            ],
+            "upper95": 0.6574083180011386
+          },
+          "Mixed": {
+            "count": 0,
+            "n": 5,
+            "ci95": [
+              0.0,
+              0.5218237501049815
+            ],
+            "upper95": 0.4507197283469412
+          },
+          "AI": {
+            "count": 4,
+            "n": 5,
+            "ci95": [
+              0.28358206388191054,
+              0.994949236620532
+            ],
+            "upper95": 0.9897937816869885
+          }
+        },
+        "statuses": {
+          "scored": 5
+        },
+        "missing": 0,
+        "strictErrors": {
+          "count": 1,
+          "n": 5,
+          "ci95": [
+            0.005050763379467971,
+            0.7164179361180895
+          ],
+          "upper95": 0.6574083180011386
+        },
+        "reviewFlagRate": {
+          "count": 4,
+          "n": 5,
+          "ci95": [
+            0.28358206388191054,
+            0.994949236620532
+          ],
+          "upper95": 0.9897937816869885
+        }
+      }
+    },
+    "labelAgreement": {
+      "comparedPureRows": 75,
+      "disagreements": [
+        {
+          "id": "plos-0038201-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0030506-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0151544-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0106696-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0134508-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0030657-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0134508-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0148419-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0033301-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0029469-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0148419-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0038073-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0037094-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0038073-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0033301-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0037094-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0038201-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0106696-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0031204-rewrite",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0031204-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0030657-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        },
+        {
+          "id": "plos-0029469-draft",
+          "truth": "AI",
+          "pangram": "AI",
+          "local": "Human"
+        }
+      ]
+    },
+    "paired": {
+      "matrix": {
+        "Human": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "Mixed": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 0
+        },
+        "AI": {
+          "Human": 0,
+          "Mixed": 0,
+          "AI": 16
+        }
+      },
+      "comparison": [
+        {
+          "id": "plos-0037326-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0038201-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0030506-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0134508-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0030657-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0148419-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0033301-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0029469-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0156089-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0038073-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0171090-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0037094-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0048905-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0106696-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0031204-rewrite",
+          "before": "AI",
+          "after": "AI"
+        },
+        {
+          "id": "plos-0038621-rewrite",
+          "before": "AI",
+          "after": "AI"
+        }
+      ],
+      "incomplete": 8,
+      "fixedAiLabel": {
+        "lost": 0,
+        "gained": 0,
+        "mcnemarPExact": 1
+      },
+      "changed": {
+        "count": 0,
+        "n": 16,
+        "ci95": [
+          0.0,
+          0.20590721420782276
+        ],
+        "upper95": 0.17074972298248092
+      }
+    },
+    "mixed": {
+      "scored": 17,
+      "items": [
+        {
+          "id": "plos-0031204-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5132275132275133,
+          "insertedCharacterShare": 0.5316552250190694,
+          "estimated": 0.5320122241973877,
+          "wordError": 0.01878471096987444,
+          "characterError": 0.00035699917831832906
+        },
+        {
+          "id": "plos-0148419-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5114942528735632,
+          "insertedCharacterShare": 0.5818181818181818,
+          "estimated": 0.5821980237960815,
+          "wordError": 0.07070377092251834,
+          "characterError": 0.00037984197789975305
+        },
+        {
+          "id": "plos-0037326-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.4519774011299435,
+          "insertedCharacterShare": 0.4671592775041051,
+          "estimated": 0.466776043176651,
+          "wordError": 0.0147986420467075,
+          "characterError": -0.00038323432745407393
+        },
+        {
+          "id": "plos-0106696-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.4588235294117647,
+          "insertedCharacterShare": 0.47194719471947194,
+          "estimated": 0.472382515668869,
+          "wordError": 0.013558986257104333,
+          "characterError": 0.00043532094939707777
+        },
+        {
+          "id": "plos-0134508-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.453551912568306,
+          "insertedCharacterShare": 0.4762645914396887,
+          "estimated": 0.33125972747802734,
+          "wordError": -0.12229218509027867,
+          "characterError": -0.14500486396166135
+        },
+        {
+          "id": "plos-0171090-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.49230769230769234,
+          "insertedCharacterShare": 0.5265625,
+          "estimated": 0.5261514186859131,
+          "wordError": 0.03384372637822075,
+          "characterError": -0.00041108131408695847
+        },
+        {
+          "id": "plos-0048905-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5136612021857924,
+          "insertedCharacterShare": 0.5263157894736842,
+          "estimated": 0.5258899927139282,
+          "wordError": 0.012228790528135858,
+          "characterError": -0.00042579675975595865
+        },
+        {
+          "id": "plos-0030657-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5297619047619048,
+          "insertedCharacterShare": 0.5703389830508474,
+          "estimated": 0.5711864233016968,
+          "wordError": 0.04142451853979201,
+          "characterError": 0.0008474402508493739
+        },
+        {
+          "id": "plos-0038201-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.49489795918367346,
+          "insertedCharacterShare": 0.5422125181950509,
+          "estimated": 0.5425454378128052,
+          "wordError": 0.04764747862913171,
+          "characterError": 0.00033291961775427925
+        },
+        {
+          "id": "plos-0156089-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.4632768361581921,
+          "insertedCharacterShare": 0.4786910197869102,
+          "estimated": 0.4794520437717438,
+          "wordError": 0.01617520761355168,
+          "characterError": 0.0007610239848335754
+        },
+        {
+          "id": "plos-0029469-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5403726708074534,
+          "insertedCharacterShare": 0.5571054925893636,
+          "estimated": 0.5574913024902344,
+          "wordError": 0.017118631682780938,
+          "characterError": 0.0003858099008707816
+        },
+        {
+          "id": "plos-0037094-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.50920245398773,
+          "insertedCharacterShare": 0.5530776092774309,
+          "estimated": 0.5534759163856506,
+          "wordError": 0.04427346239792063,
+          "characterError": 0.0003983071082197531
+        },
+        {
+          "id": "plos-0038073-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.49732620320855614,
+          "insertedCharacterShare": 0.5165061898211829,
+          "estimated": 0.5168384909629822,
+          "wordError": 0.01951228775442604,
+          "characterError": 0.00033230114179927384
+        },
+        {
+          "id": "plos-0151544-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.4397590361445783,
+          "insertedCharacterShare": 0.46944198405668736,
+          "estimated": 0.4690265357494354,
+          "wordError": 0.02926749960485714,
+          "characterError": -0.00041544830725193105
+        },
+        {
+          "id": "plos-0038621-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5027932960893855,
+          "insertedCharacterShare": 0.5285481239804242,
+          "estimated": 0.5281173586845398,
+          "wordError": 0.025324062595154295,
+          "characterError": -0.0004307652958843722
+        },
+        {
+          "id": "plos-0033301-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5647058823529412,
+          "insertedCharacterShare": 0.5686927560366362,
+          "estimated": 0.5690515637397766,
+          "wordError": 0.004345681386835443,
+          "characterError": 0.0003588077031404513
+        },
+        {
+          "id": "plos-0030506-mixed",
+          "label": "Mixed",
+          "insertedWordShare": 0.5432098765432098,
+          "insertedCharacterShare": 0.5902654867256637,
+          "estimated": 0.5906277894973755,
+          "wordError": 0.04741791295416564,
+          "characterError": 0.0003623027717117866
+        }
+      ],
+      "inconsistentFractionIds": [],
+      "wordMae": 0.03404220913832091,
+      "wordBias": 0.019654893245346944,
+      "characterMae": 0.008942486150052298,
+      "characterBias": -0.008360006787135306
+    },
+    "repeat": {
+      "planned": 8,
+      "completed": 8,
+      "changedLabels": 0,
+      "largestFractionDelta": 0,
+      "observations": [
+        {
+          "id": "plos-0151544-draft-repeat",
+          "before": "AI",
+          "after": "AI",
+          "maxFractionDelta": 0
+        },
+        {
+          "id": "plos-0038201-repeat",
+          "before": "Human",
+          "after": "Human",
+          "maxFractionDelta": 0
+        },
+        {
+          "id": "plos-0156089-draft-repeat",
+          "before": "AI",
+          "after": "AI",
+          "maxFractionDelta": 0
+        },
+        {
+          "id": "plos-0037326-rewrite-repeat",
+          "before": "AI",
+          "after": "AI",
+          "maxFractionDelta": 0
+        },
+        {
+          "id": "plos-0031204-mixed-repeat",
+          "before": "Mixed",
+          "after": "Mixed",
+          "maxFractionDelta": 0.0
+        },
+        {
+          "id": "pg-541-repeat",
+          "before": "Human",
+          "after": "Human",
+          "maxFractionDelta": 0
+        },
+        {
+          "id": "pg-535-repeat",
+          "before": "Human",
+          "after": "Human",
+          "maxFractionDelta": 0
+        },
+        {
+          "id": "plos-0038621-repeat",
+          "before": "Human",
+          "after": "Human",
+          "maxFractionDelta": 0
+        }
+      ]
+    },
+    "numericCheck": [
+      {
+        "id": "plos-0037326-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0038201-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0030506-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0134508-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0030657-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0148419-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0033301-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0029469-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0156089-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0038073-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0171090-rewrite",
+        "numberTokens": 2,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0037094-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0048905-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0106696-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0031204-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      },
+      {
+        "id": "plos-0038621-rewrite",
+        "numberTokens": 0,
+        "removed": [],
+        "introduced": []
+      }
+    ],
+    "latency": {
+      "scored": 100,
+      "p50Ms": 1846,
+      "p95Ms": 3147
+    }
+  }
+}

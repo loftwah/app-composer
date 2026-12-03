@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "candidates": [
+    {
+      "id": "pg-23",
+      "domain": "historical-books",
+      "genre": "memoir",
+      "topic": "A recollection about childhood and the uncertainty of age",
+      "language": "en",
+      "title": "Narrative of the Life of Frederick Douglass, an American Slave",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/23",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/23/pg23.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/23/pg23.rdf",
+      "sourceSha256": "234c15348a66919bad1d534cdd48ee8ddf91f50115a706cbefaa8edd049672fd",
+      "metadataSha256": "b04c99d5cd82e835fcbb0d9045275f7e10f37045a94132ce406b2cedd27c499d",
+      "year": 1845,
+      "publicationDate": "1845",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Douglass",
+          "givenNames": "Frederick",
+          "deathYear": 1895
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1845 in the credited author's lifetime. The author died in 1895, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Chapter I",
+        "anchor": "I was born in Tuckahoe, near Hillsborough",
+        "startOffset": 26886,
+        "endOffset": 27925,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "I have no accurate knowledge of my age, never having seen any authentic record containing it. By far the larger part of the slaves know as little of their ages as horses know of theirs, and it is the wish of most masters within my knowledge to keep their slaves thus ignorant. I do not remember to have ever met a slave who could tell of his birthday. They seldom come nearer to it than planting-time, harvest-time, cherry-time, spring-time, or fall-time. A want of information concerning my own was a source of unhappiness to me even during childhood. The white children could tell their ages. I could not tell why I ought to be deprived of the same privilege. I was not allowed to make any inquiries of my master concerning it. He deemed all such inquiries on the part of a slave improper and impertinent, and evidence of a restless spirit. The nearest estimate I can give makes me now between twenty-seven and twenty-eight years of age. I come to this, from hearing my master say, some time during 1835, I was about seventeen years old.",
+      "wordCount": 187,
+      "whitespaceWordCount": 187,
+      "sha256": "15770da06619204242ba97801cceb6fb1d584e5af31f53153d9c809f35bab2cd"
+    },
+    {
+      "id": "pg-113",
+      "domain": "historical-books",
+      "genre": "fiction",
+      "topic": "A child notices strange changes while staying in a house",
+      "language": "en",
+      "title": "The Secret Garden",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/113",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/113/pg113.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/113/pg113.rdf",
+      "sourceSha256": "40709a2894f0816a97dd8a67d3082cfc4dac31e45b45ee55a908d62e1dd18c23",
+      "metadataSha256": "1785c88a4c975cb0380a5f6f072b65674ffa1e9eefd0f011044b898d733b4b53",
+      "year": 1911,
+      "publicationDate": "1911",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Burnett",
+          "givenNames": "Frances Hodgson",
+          "deathYear": 1924
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1911 in the credited author's lifetime. The author died in 1924, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Chapter I, There Is No One Left",
+        "anchor": "When Mary Lennox was sent to Misselthwaite Manor",
+        "startOffset": 1352,
+        "endOffset": 2313,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "Her father had held a position under the English Government and had always been busy and ill himself, and her mother had been a great beauty who cared only to go to parties and amuse herself with gay people. She had not wanted a little girl at all, and when Mary was born she handed her over to the care of an Ayah, who was made to understand that if she wished to please the Mem Sahib she must keep the child out of sight as much as possible. So when she was a sickly, fretful, ugly little baby she was kept out of the way, and when she became a sickly, fretful, toddling thing she was kept out of the way also. She never remembered seeing familiarly anything but the dark faces of her Ayah and the other native servants, and as they always obeyed her and gave her her own way in everything, because the Mem Sahib would be angry if she was disturbed by her crying, by the time she was six years old she was as tyrannical and selfish a little pig as ever lived.",
+      "wordCount": 189,
+      "whitespaceWordCount": 189,
+      "sha256": "b7da2fc8e69803ef37f92d0cabaf616eabc8e1670daf792a46c5f1a75c5e8bf7"
+    },
+    {
+      "id": "pg-145",
+      "domain": "historical-books",
+      "genre": "fiction",
+      "topic": "A narrator describes two sisters and what their clothes tell people",
+      "language": "en",
+      "title": "Middlemarch",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/145",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/145/pg145.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/145/pg145.rdf",
+      "sourceSha256": "dc2e0107e6ae07e8e33da934b2ec4e8e600826a2e0cd48df265119cd02e5fb50",
+      "metadataSha256": "86c45aef0b6767adc7d4fdfcd1715d7a8b7edee93c44e9fcc46784a82d8a9a9b",
+      "year": 1872,
+      "publicationDate": "1872",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Eliot",
+          "givenNames": "George",
+          "deathYear": 1880
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1872 in the credited author's lifetime. The author died in 1880, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Book I, Miss Brooke, Chapter I",
+        "anchor": "Miss Brooke had that kind of beauty",
+        "startOffset": 5425,
+        "endOffset": 6588,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "Nevertheless, Celia wore scarcely more trimmings; and it was only to close observers that her dress differed from her sister’s, and had a shade of coquetry in its arrangements; for Miss Brooke’s plain dressing was due to mixed conditions, in most of which her sister shared. The pride of being ladies had something to do with it: the Brooke connections, though not exactly aristocratic, were unquestionably “good:” if you inquired backward for a generation or two, you would not find any yard-measuring or parcel-tying forefathers—anything lower than an admiral or a clergyman; and there was even an ancestor discernible as a Puritan gentleman who served under Cromwell, but afterwards conformed, and managed to come out of all political troubles as the proprietor of a respectable family estate. Young women of such birth, living in a quiet country-house, and attending a village church hardly larger than a parlor, naturally regarded frippery as the ambition of a huckster’s daughter. Then there was well-bred economy, which in those days made show in dress the first item to be deducted from, when any margin was required for expenses more distinctive of rank.",
+      "wordCount": 189,
+      "whitespaceWordCount": 188,
+      "sha256": "e8f57d60188649628b638409102fa873c4ca4d95baaaba3538df32dadacd417d"
+    },
+    {
+      "id": "pg-245",
+      "domain": "historical-books",
+      "genre": "travel writing",
+      "topic": "Geographic and practical observations about a large river",
+      "language": "en",
+      "title": "Life on the Mississippi",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/245",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/245/pg245.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/245/pg245.rdf",
+      "sourceSha256": "91388a58a49f9c321fc5b1611560b0302d043a7e955c2f3f6c619d91befc8f01",
+      "metadataSha256": "f9ad2e15287003e5243c625043ea25942e5da3f20dc4e56cc5d713e8450ae3b9",
+      "year": 1883,
+      "publicationDate": "1883",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Twain",
+          "givenNames": "Mark",
+          "deathYear": 1910
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1883 in the credited author's lifetime. The author died in 1910, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Chapter I, The River and Its History",
+        "anchor": "THE Mississippi is well worth reading about.",
+        "startOffset": 13080,
+        "endOffset": 14128,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "It is not a commonplace river, but on the contrary is in all ways remarkable. Considering the Missouri its main branch, it is the longest river in the world--four thousand three hundred miles. It seems safe to say that it is also the crookedest river in the world, since in one part of its journey it uses up one thousand three hundred miles to cover the same ground that the crow would fly over in six hundred and seventy-five. It discharges three times as much water as the St. Lawrence, twenty-five times as much as the Rhine, and three hundred and thirty-eight times as much as the Thames. No other river has so vast a drainage-basin: it draws its water supply from twenty-eight States and Territories; from Delaware, on the Atlantic seaboard, and from all the country between that and Idaho on the Pacific slope--a spread of forty-five degrees of longitude. The Mississippi receives and carries to the Gulf water from fifty-four subordinate rivers that are navigable by steamboats, and from some hundreds that are navigable by flats and keels.",
+      "wordCount": 182,
+      "whitespaceWordCount": 180,
+      "sha256": "fde794a5be14b335d58e32e0142cd14136bb6c9c28f8fa025d07f287886db02c"
+    },
+    {
+      "id": "pg-514",
+      "domain": "historical-books",
+      "genre": "fiction",
+      "topic": "Four sisters discuss gifts during an unusually difficult winter",
+      "language": "en",
+      "title": "Little Women",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/514",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/514/pg514.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/514/pg514.rdf",
+      "sourceSha256": "36831477b339dbcd7e7206119d77e9e58b9727ef3c299d1a1dc4446e1db97850",
+      "metadataSha256": "ece1fa31675ad3b8e4acc7b38e1a061f71591b949005d7a689980da6aac0600f",
+      "year": 1868,
+      "publicationDate": "1868",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first publication of the selected part",
+      "authors": [
+        {
+          "surname": "Alcott",
+          "givenNames": "Louisa May",
+          "deathYear": 1888
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1868 in the credited author's lifetime. The author died in 1888, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Part 1, Chapter One, Playing Pilgrims",
+        "anchor": "“Christmas won’t be Christmas without any presents,”",
+        "startOffset": 1832,
+        "endOffset": 2856,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "“I don’t think it’s fair for some girls to have plenty of pretty things, and other girls nothing at all,” added little Amy, with an injured sniff. “We’ve got Father and Mother, and each other,” said Beth contentedly from her corner. The four young faces on which the firelight shone brightened at the cheerful words, but darkened again as Jo said sadly, “We haven’t got Father, and shall not have him for a long time.” She didn’t say “perhaps never,” but each silently added it, thinking of Father far away, where the fighting was. Nobody spoke for a minute; then Meg said in an altered tone, “You know the reason Mother proposed not having any presents this Christmas was because it is going to be a hard winter for everyone; and she thinks we ought not to spend money for pleasure, when our men are suffering so in the army. We can’t do much, but we can make our little sacrifices, and ought to do it gladly. But I am afraid I don’t,” and Meg shook her head, as she thought regretfully of all the pretty things she wanted.",
+      "wordCount": 189,
+      "whitespaceWordCount": 189,
+      "sha256": "f2988b66bd835fc07f6406ad293d6a8b7d5e08358f13fcc934ca526d2105a06a"
+    },
+    {
+      "id": "pg-535",
+      "domain": "historical-books",
+      "genre": "travel writing",
+      "topic": "A traveller describes help preparing for a journey on foot",
+      "language": "en",
+      "title": "Travels with a donkey in the Cevennes",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/535",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/535/pg535.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/535/pg535.rdf",
+      "sourceSha256": "97e3fb7d44fbe37fcd7a6d7ff7d4ad6f35f1b541cc81bbea13d8143a751241c0",
+      "metadataSha256": "d372df59a567253aa5b3160b22caec6548490f1036c56eb66ebda69703ef6a04",
+      "year": 1879,
+      "publicationDate": "1879",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Stevenson",
+          "givenNames": "Robert Louis",
+          "deathYear": 1894
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1879 in the credited author's lifetime. The author died in 1894, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "The Donkey, the Pack, and the Pack-Saddle",
+        "anchor": "In a little place called Le Monastier",
+        "startOffset": 1906,
+        "endOffset": 2960,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "There are adherents of each of the four French parties--Legitimists, Orleanists, Imperialists, and Republicans--in this little mountain-town; and they all hate, loathe, decry, and calumniate each other. Except for business purposes, or to give each other the lie in a tavern brawl, they have laid aside even the civility of speech. 'Tis a mere mountain Poland. In the midst of this Babylon I found myself a rallying-point; every one was anxious to be kind and helpful to the stranger. This was not merely from the natural hospitality of mountain people, nor even from the surprise with which I was regarded as a man living of his own free will in Le Monastier, when he might just as well have lived anywhere else in this big world; it arose a good deal from my projected excursion southward through the Cevennes. A traveller of my sort was a thing hitherto unheard of in that district. I was looked upon with contempt, like a man who should project a journey to the moon, but yet with a respectful interest, like one setting forth for the inclement Pole.",
+      "wordCount": 186,
+      "whitespaceWordCount": 184,
+      "sha256": "1e947b7fb20dc69501bf361243c8577d67e5ebf23ec9ef19b9fbed0fd30b3b30"
+    },
+    {
+      "id": "pg-541",
+      "domain": "historical-books",
+      "genre": "fiction",
+      "topic": "Social customs and practical choices during a winter evening at the opera",
+      "language": "en",
+      "title": "The Age of Innocence",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/541",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/541/pg541.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/541/pg541.rdf",
+      "sourceSha256": "aae279f1a60ac64be53f63357e708a2fdaabdb334a1c92f81fc1c3b5c848a092",
+      "metadataSha256": "1af4e266f65a8a5bafbb5a07631e4e83f39e88d7fb33fe3c00b558848648b17d",
+      "year": 1920,
+      "publicationDate": "1920",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Wharton",
+          "givenNames": "Edith",
+          "deathYear": 1937
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1920 in the credited author's lifetime. The author died in 1937, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Book I, Chapter I",
+        "anchor": "On a January evening of the early seventies",
+        "startOffset": 1182,
+        "endOffset": 2208,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "To come to the Opera in a Brown coupe was almost as honourable a way of arriving as in one's own carriage; and departure by the same means had the immense advantage of enabling one (with a playful allusion to democratic principles) to scramble into the first Brown conveyance in the line, instead of waiting till the cold-and-gin congested nose of one's own coachman gleamed under the portico of the Academy. It was one of the great livery-stableman's most masterly intuitions to have discovered that Americans want to get away from amusement even more quickly than they want to get to it. When Newland Archer opened the door at the back of the club box the curtain had just gone up on the garden scene. There was no reason why the young man should not have come earlier, for he had dined at seven, alone with his mother and sister, and had lingered afterward over a cigar in the Gothic library with glazed black-walnut bookcases and finial-topped chairs which was the only room in the house where Mrs. Archer allowed smoking.",
+      "wordCount": 181,
+      "whitespaceWordCount": 181,
+      "sha256": "70868b8ebfe9cbe27b11c88550bd1e13e52db3559ed82393f2f304b5cca96296"
+    },
+    {
+      "id": "pg-944",
+      "domain": "historical-books",
+      "genre": "natural history",
+      "topic": "A voyage reaches a volcanic island and its landscape surprises the travellers",
+      "language": "en",
+      "title": "The Voyage of the Beagle",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/944",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/944/pg944.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/944/pg944.rdf",
+      "sourceSha256": "e13d57170a6dd9f7d97ddbc14cbde961dffbd95e8861ed199e5f00a525e7e52a",
+      "metadataSha256": "2d91d85233b9ccdf6313aacb8afe701fca8ba8c5209091e52f49a9f2799e6abb",
+      "year": 1839,
+      "publicationDate": "1839",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Darwin",
+          "givenNames": "Charles",
+          "deathYear": 1882
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1839 in the credited author's lifetime. The author died in 1882, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Chapter I, St. Jago—Cape de Verd Islands",
+        "anchor": "The object of the expedition was to complete the survey",
+        "startOffset": 5428,
+        "endOffset": 6479,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "This was the first of many delightful days never to be forgotten. On the 16th of January, 1832, we anchored at Porto Praya, in St. Jago, the chief island of the Cape de Verd archipelago. The neighbourhood of Porto Praya, viewed from the sea, wears a desolate aspect. The volcanic fires of a past age, and the scorching heat of a tropical sun, have in most places rendered the soil unfit for vegetation. The country rises in successive steps of table-land, interspersed with some truncate conical hills, and the horizon is bounded by an irregular chain of more lofty mountains. The scene, as beheld through the hazy atmosphere of this climate, is one of great interest; if, indeed, a person, fresh from sea, and who has just walked, for the first time, in a grove of cocoa-nut trees, can be a judge of anything but his own happiness. The island would generally be considered as very uninteresting, but to anyone accustomed only to an English landscape, the novel aspect of an utterly sterile land possesses a grandeur which more vegetation might spoil.",
+      "wordCount": 182,
+      "whitespaceWordCount": 182,
+      "sha256": "d1bfcbaccccf2a6bb61fffa579f97d7ae2432a93711f45bac37f343b2edee876"
+    },
+    {
+      "id": "pg-1661",
+      "domain": "historical-books",
+      "genre": "fiction",
+      "topic": "A narrator considers a detective’s temperament and observes his habits",
+      "language": "en",
+      "title": "The Adventures of Sherlock Holmes",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/1661",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/1661/pg1661.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/1661/pg1661.rdf",
+      "sourceSha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+      "metadataSha256": "79f7ebdf3453472604f1e9ba6d643a2d78cc607afd0845bc821652da201d14fb",
+      "year": 1892,
+      "publicationDate": "1892",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Doyle",
+          "givenNames": "Arthur Conan",
+          "deathYear": 1930
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1892 in the credited author's lifetime. The author died in 1930, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "A Scandal in Bohemia, Part I",
+        "anchor": "To Sherlock Holmes she is always _the_ woman.",
+        "startOffset": 603,
+        "endOffset": 1646,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position. He never spoke of the softer passions, save with a gibe and a sneer. They were admirable things for the observer—excellent for drawing the veil from men’s motives and actions. But for the trained reasoner to admit such intrusions into his own delicate and finely adjusted temperament was to introduce a distracting factor which might throw a doubt upon all his mental results. Grit in a sensitive instrument, or a crack in one of his own high-power lenses, would not be more disturbing than a strong emotion in a nature such as his. And yet there was but one woman to him, and that woman was the late Irene Adler, of dubious and questionable memory.",
+      "wordCount": 188,
+      "whitespaceWordCount": 187,
+      "sha256": "787890b83a7bc6587f2c3698fd9dc47ae7a65c2d28195b983d1c48a857093c83"
+    },
+    {
+      "id": "pg-2376",
+      "domain": "historical-books",
+      "genre": "memoir",
+      "topic": "An autobiographer reconstructs the earliest years of family life from partial memories",
+      "language": "en",
+      "title": "Up from Slavery: An Autobiography",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/2376",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/2376/pg2376.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/2376/pg2376.rdf",
+      "sourceSha256": "084e7f54e60b9ae26ecf2ab23f1789db44d926c3b02106a984f475f9ccc7bdbe",
+      "metadataSha256": "1906237a7c0d413fb1d38264086d5087ef852aefeef3868d7cfc2d720628eac3",
+      "year": 1901,
+      "publicationDate": "1901",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Washington",
+          "givenNames": "Booker T.",
+          "deathYear": 1915
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1901 in the credited author's lifetime. The author died in 1915, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Chapter I, A Slave Among Slaves",
+        "anchor": "I was born a slave on a plantation in Franklin County",
+        "startOffset": 18402,
+        "endOffset": 19467,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "As nearly as I have been able to learn, I was born near a cross-roads post-office called Hale’s Ford, and the year was 1858 or 1859. I do not know the month or the day. The earliest impressions I can now recall are of the plantation and the slave quarters—the latter being the part of the plantation where the slaves had their cabins. My life had its beginning in the midst of the most miserable, desolate, and discouraging surroundings. This was so, however, not because my owners were especially cruel, for they were not, as compared with many others. I was born in a typical log cabin, about fourteen by sixteen feet square. In this cabin I lived with my mother and a brother and sister till after the Civil War, when we were all declared free. Of my ancestry I know almost nothing. In the slave quarters, and even later, I heard whispered conversations among the coloured people of the tortures which the slaves, including, no doubt, my ancestors on my mother’s side, suffered in the middle passage of the slave ship while being conveyed from Africa to America.",
+      "wordCount": 191,
+      "whitespaceWordCount": 190,
+      "sha256": "9e9349c7d42e050a6a026ed478dd42ddf2bde7ab47509570c539c6a5194d969b"
+    },
+    {
+      "id": "pg-15399",
+      "domain": "historical-books",
+      "genre": "memoir",
+      "topic": "An autobiographer reflects on what makes ordinary lives worth describing",
+      "language": "en",
+      "title": "The Interesting Narrative of the Life of Olaudah Equiano, Or Gustavus Vassa, The African Written By Himself",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/15399",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/15399/pg15399.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/15399/pg15399.rdf",
+      "sourceSha256": "0bb6c55d53e1b4cd673e303bd8779bb22aad87b6e40eefa7a4d6e3aa52a1ca47",
+      "metadataSha256": "7fda1207b357d06ad279280a00f2af145f4f78f6f76d5c7856f98b80aeeeb339",
+      "year": 1789,
+      "publicationDate": "1789",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Equiano",
+          "givenNames": "Olaudah",
+          "deathYear": 1797
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1789 in the credited author's lifetime. The author died in 1797, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Volume I, Chapter I",
+        "anchor": "I believe it is difficult for those who publish their own memoirs",
+        "startOffset": 12299,
+        "endOffset": 13349,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "If it affords any satisfaction to my numerous friends, at whose request it has been written, or in the smallest degree promotes the interests of humanity, the ends for which it was undertaken will be fully attained, and every wish of my heart gratified. Let it therefore be remembered, that, in wishing to avoid censure, I do not aspire to praise. That part of Africa, known by the name of Guinea, to which the trade for slaves is carried on, extends along the coast above 3400 miles, from the Senegal to Angola, and includes a variety of kingdoms. Of these the most considerable is the kingdom of Benen, both as to extent and wealth, the richness and cultivation of the soil, the power of its king, and the number and warlike disposition of the inhabitants. It is situated nearly under the line, and extends along the coast about 170 miles, but runs back into the interior part of Africa to a distance hitherto I believe unexplored by any traveller; and seems only terminated at length by the empire of Abyssinia, near 1500 miles from its beginning.",
+      "wordCount": 186,
+      "whitespaceWordCount": 186,
+      "sha256": "051d536da0429006f677247a9967ec23ceb3cae431fd09a4b22e6b8b4b484b2b"
+    },
+    {
+      "id": "pg-34901",
+      "domain": "historical-books",
+      "genre": "essay",
+      "topic": "An essay discusses the historical conflict between political authority and liberty",
+      "language": "en",
+      "title": "On Liberty",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/34901",
+      "textUrl": "https://gutenberg.pglaf.org/cache/epub/34901/pg34901.txt",
+      "xmlUrl": "https://gutenberg.pglaf.org/cache/epub/34901/pg34901.rdf",
+      "sourceSha256": "9ecc51191d7ba36f99b0f17b2f60ed54c3929577856f47f0616d8f198422b657",
+      "metadataSha256": "178e961fc194f931b17e7798c37d6435930bf8a2b80b3f868c11f764d71734ab",
+      "year": 1859,
+      "publicationDate": "1859",
+      "publicationDatePrecision": "year",
+      "publicationDateScope": "first book publication",
+      "authors": [
+        {
+          "surname": "Mill",
+          "givenNames": "John Stuart",
+          "deathYear": 1873
+        }
+      ],
+      "license": "Public domain (US and Australia)",
+      "licenseUrl": "https://www.gutenberg.org/policy/license.html",
+      "australianRightsUrl": "https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last",
+      "licenseNotice": "The catalogue marks the prose public domain in the US. First published 1859 in the credited author's lifetime. The author died in 1873, before Australia’s 1955 threshold for previously published works. The excerpt excludes the source headers, licence, and other editorial matter.",
+      "locator": {
+        "section": "Chapter I, Introductory",
+        "anchor": "The subject of this Essay is not the so-called Liberty of the Will",
+        "startOffset": 25761,
+        "endOffset": 26929,
+        "coordinateSpace": "UTF-16 code units in NFC, whitespace-collapsed body after the opening marker; end exclusive"
+      },
+      "text": "It is so far from being new, that in a certain sense, it has divided mankind, almost from the remotest ages; but in the stage of progress into which the more civilised portions of the species have now entered, it presents itself under new conditions, and requires a different and more fundamental treatment. The struggle between Liberty and Authority is the most conspicuous feature in the portions of history with which we are earliest familiar, particularly in that of Greece, Rome, and England. But in old times this contest was between subjects, or some classes of subjects, and the government. By liberty, was meant protection against the tyranny of the political rulers. The rulers were conceived (except in some of the popular governments of Greece) as in a necessarily antagonistic position to the people whom they ruled. They consisted of a governing One, or a governing tribe or caste, who derived their authority from inheritance or conquest, who, at all events, did not hold it at the pleasure of the governed, and whose supremacy men did not venture, perhaps did not desire, to contest, whatever precautions might be taken against its oppressive exercise.",
+      "wordCount": 193,
+      "whitespaceWordCount": 193,
+      "sha256": "c69db5d155b98f6d223568cbba596018c4f72f5f69e55b2c7d4cab9874eceffb"
+    }
+  ]
+}

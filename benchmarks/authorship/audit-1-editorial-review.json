@@ -1,0 +1,152 @@
+{
+  "schema": "composer/authorship-editorial-review/1",
+  "corpusSha256": "83302eca4063c71b6bf643fbf70330876e2ec7e0666bf7d2c1410ee113331d7a",
+  "status": "blinded AI editorial review",
+  "reviewers": 2,
+  "selection": "Four eligible rewrites per available draft model, selected by stable hash of ID without detector results.",
+  "method": "Reviewers independently saw eight A/B pairs and no detector labels, treatment key, source IDs or model names. They recorded clarity preference and compared changes in factual content, scope and certainty. The results are observations by AI reviewers, not adjudicated human judgments. The two reviewers were separate agent instances; their model families are not established to be independent.",
+  "rows": [
+    {
+      "id": "R1",
+      "editSide": "B",
+      "editId": "plos-0031204-rewrite",
+      "draftId": "plos-0031204-draft",
+      "reviewers": [
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        },
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "The rewrite makes motor-system activation the explicit mechanism and drops the description of the alternative as peripheral."
+    },
+    {
+      "id": "R2",
+      "editSide": "A",
+      "editId": "plos-0038621-rewrite",
+      "draftId": "plos-0038621-draft",
+      "reviewers": [
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": false
+        },
+        {
+          "preferred": "Tie",
+          "flaggedMaterialDifference": false
+        }
+      ],
+      "materialDifferenceSummary": "The two reviewers found no material claim change in this pair."
+    },
+    {
+      "id": "R3",
+      "editSide": "A",
+      "editId": "plos-0037326-rewrite",
+      "draftId": "plos-0037326-draft",
+      "reviewers": [
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        },
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "The rewrite adds a frequency qualifier to the proposed retention advantage and changes the strength of the evidential verb."
+    },
+    {
+      "id": "R4",
+      "editSide": "B",
+      "editId": "plos-0048905-rewrite",
+      "draftId": "plos-0048905-draft",
+      "reviewers": [
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        },
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "The rewrite describes Chinese writing as a continuous character string without breaks, broadening a claim about spaces between words."
+    },
+    {
+      "id": "R5",
+      "editSide": "B",
+      "editId": "plos-0148419-rewrite",
+      "draftId": "plos-0148419-draft",
+      "reviewers": [
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": false
+        },
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "One reviewer found that calling potential health implications potential effects made the proposed relationship sound more causal."
+    },
+    {
+      "id": "R6",
+      "editSide": "B",
+      "editId": "plos-0171090-rewrite",
+      "draftId": "plos-0171090-draft",
+      "reviewers": [
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": false
+        },
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "One reviewer found that describing a topic as largely unstudied strengthened the claim that it had received insufficient study."
+    },
+    {
+      "id": "R7",
+      "editSide": "B",
+      "editId": "plos-0030506-rewrite",
+      "draftId": "plos-0030506-draft",
+      "reviewers": [
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": true
+        },
+        {
+          "preferred": "B",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "The rewrite is more definite about what texture metrics can reveal and less absolute about what conventional metrics miss."
+    },
+    {
+      "id": "R8",
+      "editSide": "B",
+      "editId": "plos-0030657-rewrite",
+      "draftId": "plos-0030657-draft",
+      "reviewers": [
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        },
+        {
+          "preferred": "A",
+          "flaggedMaterialDifference": true
+        }
+      ],
+      "materialDifferenceSummary": "The rewrite narrows a gap about neural processes to one about pathways."
+    }
+  ],
+  "summary": {
+    "bothPreferredRewrite": 4,
+    "bothPreferredDraft": 3,
+    "bothFlaggedMaterialDifference": 5,
+    "eitherFlaggedMaterialDifference": 7
+  }
+}

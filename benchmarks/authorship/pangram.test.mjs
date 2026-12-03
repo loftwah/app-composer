@@ -74,6 +74,23 @@ test('preflight performs credit and model reads only, with no journal or submiss
   assert.deepEqual(events, []);
 });
 
+test('reserves unspent funds before submitting and records only the final debit', async () => {
+  const { firstDocument, options, calls, events } = scenario();
+  firstDocument.plan.reserveCents = 10;
+  await assert.rejects(runPangramPilot(firstDocument, options), /cap and reserve/);
+  assert.deepEqual(calls, ['/balance']);
+  assert.deepEqual(events, []);
+
+  const request = options.request;
+  let balances = 0;
+  options.request = (path, body) => path === '/balance'
+    ? ok({ available_balance_usd: ++balances === 1 ? '1.30000' : '1.20000' })
+    : request(path, body);
+  assert.deepEqual(await runPangramPilot(firstDocument, options), { completed: 1, balanceDeltaCents: 10 });
+  assert.deepEqual(events.at(-1), { event: 'billing', balanceDeltaCents: 10 });
+  assert.equal(balances, 2);
+});
+
 test('checks the exposed model series, uses the official task shape, and keeps a correlated native receipt', async () => {
   const { firstDocument, options, calls, events } = scenario();
   assert.deepEqual(await runPangramPilot(firstDocument, options), { completed: 1 });
