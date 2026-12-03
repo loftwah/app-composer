@@ -834,3 +834,52 @@
   padding: 0 0 10px;
   border-top: 1px solid var(--cc-rule);
 }
+
+.cc-project-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.cc-project-toolbar h1 {
+  font-size: 1.75rem;
+  padding-block: 0.35rem;
+}
+
+.cc-project-toolbar .cc-project-picker {
+  margin: 0;
+  width: min(100%, 18rem);
+}
+
+.cc-project-toolbar + .cc-board-head {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0.75rem;
+}
+
+.cc-work-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.86rem;
+}
+
+.cc-work-summary dt {
+  font-weight: 650;
+}
+
+.cc-work-summary dd {
+  margin: 0;
+  color: var(--cc-muted);
+}
+
+.cc-work-summary + .cc-project-context-toggle {
+  margin-block: 0.35rem;
+}
+
+.composer-command .cc-work-links a[data-kumo-component="LinkButton"] {
+  border-bottom: 0;
+}

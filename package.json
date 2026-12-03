@@ -71,6 +71,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",
     "@astrojs/react": "7.1.9",
+    "@cloudflare/kumo": "2.19.0",
     "@emdash-cms/cloudflare": "1.7.0",
     "@lucide/astro": "1.86.0",
     "@resvg/resvg-wasm": "2.6.2",

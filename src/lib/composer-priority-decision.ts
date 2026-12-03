@@ -83,6 +83,26 @@ const commandCentrePath = "/_emdash/admin/plugins/composer-stacks/command-centre
 export const composerProjectRepository = "loftwah/app-composer";
 export const mediaStudioProjectRepository = "loftwah/composer-media-studio";
 
+export function commandCentreReturn(value: string | null) {
+  if (!value) return null;
+  const [path, search, ...rest] = value.split("?");
+  if (path !== commandCentrePath || rest.length || value.includes("#")) return null;
+  const input = new URLSearchParams(search);
+  const params = new URLSearchParams();
+  for (const key of ["repo", "view", "station", "issue"]) {
+    const entry = input.get(key);
+    if (entry) params.set(key, entry);
+  }
+  return params.size ? `${commandCentrePath}?${params}` : commandCentrePath;
+}
+
+export function withCommandCentreReturn(href: string, from: string) {
+  const returnTo = commandCentreReturn(from);
+  if (!returnTo) return href;
+  const [destination, hash] = href.split("#");
+  return `${destination}${destination.includes("?") ? "&" : "?"}fromProject=${encodeURIComponent(returnTo)}${hash ? "#" + hash : ""}`;
+}
+
 export function projectUnderstandingAvailable(repository: string) {
   return repository === composerProjectRepository || repository === mediaStudioProjectRepository;
 }

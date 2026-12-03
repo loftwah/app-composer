@@ -76,7 +76,7 @@ import {
 } from "./command-centre-contract.ts";
 import { composerProjectRepository, mediaStudioProjectRepository, priorityCandidates, projectUnderstandingAvailable } from "./composer-priority-decision.ts";
 import { deriveForecast } from "./command-centre-forecast.ts";
-import { normalizePrioritySourceQuery, prioritySourceIssueNumber } from "./priority-source-query.ts";
+import { normalizePrioritySourceQuery, prioritySourceIssueNumber, prioritySourceMaxPage } from "./priority-source-query.ts";
 
 const api = "https://api.github.com";
 const userAgent =
@@ -421,7 +421,7 @@ export function readComposerPriorityIssues(runtime: Runtime, fetcher = fetch) {
 export const prioritySourceRepositories = primaryCommandCentreRepositories.map(
   ({ repository }) => repository,
 );
-export const prioritySourceMaxPage = 1000;
+export { prioritySourceMaxPage } from "./priority-source-query.ts";
 const prioritySourcePageSize = 25;
 // GitHub exposes at most 1,000 results for one search query.
 const prioritySearchMaxPage = 1000 / prioritySourcePageSize;
