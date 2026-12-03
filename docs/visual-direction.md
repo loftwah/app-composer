@@ -10,6 +10,12 @@ Owner direction, 28 November 2026 AEDT. App Composer carries this direction for 
 
 For visual work the direction is **sharp, modern, bright, fun and neon**. Commit to clear colour choices. Cloudflare is a reference for confident flat colour, with each product bringing its own palette and identity. Use Composer's canonical vivid orange, dark ink and exact interlocking mark. Default mixed palettes, beige retro equipment and generic clip-art imagery have already failed this brief.
 
+Use clean neutral white for white type, paper, backgrounds and highlights.
+Use neutral greys for their shadows. The owner dislikes cream and off-white
+as defaults and yellow casts across an image. Reserve warm whites for a
+specific material, lighting effect or brief that needs them. Keep the tint
+local to that purpose and inspect the rendered artwork for colour drift.
+
 Take the same ambition into everything a user sees, reads or touches. Try genuinely different premises when the first one feels familiar, then select and refine the most expressive direction that does the job. A range of swatches following the same composition counts as one premise. Make every visible decision earn its place. Keep copy direct and distinctive, and make the interaction feel quick, clear and rewarding to use. Dense workspaces and high-consequence actions still need readable hierarchy, accessible controls and clear recovery.
 
 Verify rendered pixels at the real display size, including the phone and feed crop where relevant, and operate the real affected journey. Record the outside references, the creative choice and the actual live evidence in the existing PR or issue. Owner taste, technical checks and delivery state each need their own evidence. Follow explicit holds and the owning product's access, safety and release boundaries.
@@ -54,7 +60,7 @@ Reviewed 28 November 2026 AEDT using the owner's Cloudflare examples. Give every
 
 Decide what deserves the lead before designing the card or page around it. Write down who it serves, what they can do next and what the chosen piece proves or makes them want to explore. Compare genuinely different leads, including a product result, a type-led layout or removing the image. Availability, recency and matching the brand palette are insufficient reasons to feature work. For Share, consider work the visitor can open, trace to its source and use. For Media Studio, consider a finished result alongside the edit or source that makes the result credible. Escalate to a second creative judgement when those options are hard to distinguish, and revisit the premise if the candidate is weak at its actual placement.
 
-Use exact signature colours for brand elements and the actual solid colour for flat subjects. White paper, gloves or backgrounds should read as white. A deliberate neutral tint can serve the lighting or context. A brand-coloured cast across unrelated objects and artwork obscures the subject. Use crisp type and separation for the hierarchy. An authored graphic with real assets and type is appropriate when it gives better control than generating the lettering and picture together. Inspect actual pixels, crop and title at 1200×630 and around 300px wide.
+Use exact signature colours for brand elements and the actual solid colour for flat subjects. Use the [portfolio rule for clean white](#portfolio-design-bar) when prompting, rendering and reviewing Share artwork. Use crisp type and separation for the hierarchy. An authored graphic with real assets and type is appropriate when it gives better control than generating the lettering and picture together. Inspect actual pixels, crop and title at 1200×630 and around 300px wide.
 
 Artwork should work across posts and pages. Print `maestro.loftwah.com` on new Maestro artwork when it needs an address. Put page paths in clickable links, captions or metadata. Verify the current destination before changing site links and read the exported image before publishing it.
 
