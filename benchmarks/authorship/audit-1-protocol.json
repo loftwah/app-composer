@@ -1,0 +1,32 @@
+{
+  "schema": "composer/authorship-audit-protocol/1",
+  "edition": "authorship-audit-1",
+  "split": "fresh-evaluation",
+  "human": {
+    "plosPerDiscipline": 10,
+    "plosDisciplines": 3,
+    "gutenberg": 12,
+    "words": [180, 220]
+  },
+  "familiesPerDiscipline": 8,
+  "generators": [
+    "hf.co/mradermacher/Artemis-31B-v1.2-heretic-i1-GGUF:Q6_K",
+    "qwen2.5:3b"
+  ],
+  "editor": "qwen2.5:3b",
+  "options": { "num_ctx": 2048, "num_predict": 370, "temperature": 0.5, "top_p": 0.9 },
+  "draft": "Write a 160–185-word English prose introduction to the broad research topic suggested by the title below. Write as an academic author describing a new, hypothetical project or scholarly question. Discuss background and rationale. Do not imitate an existing paper, state made-up study results, add citations or identify people. No heading, list or preamble. Return only prose.",
+  "rewrite": "Rewrite the draft below from beginning to end for a general reader of a research publication. Vary sentence structure and organisation when it improves clarity. Preserve the topic, material claims, uncertainty and any numbers. Do not add results, citations or other facts. Write 160–185 words. Return only prose.",
+  "generation": { "words": [140, 220], "attempts": 2, "seedBase": 174900 },
+  "mixed": { "maxWordsPerParent": 100, "minWordsPerParent": 68 },
+  "repeats": { "research": 2, "books": 2, "drafts": 2, "rewrites": 1, "mixed": 1 },
+  "repeatOrderSeed": "composer-authorship-audit-1-repeat",
+  "scanOrderSeed": "composer-authorship-audit-1-primary",
+  "scoring": {
+    "model": "pangram-4",
+    "terminalVersion": "4.1",
+    "maximumPlannedCents": 1830,
+    "minimumReservedCents": 270,
+    "publicDashboardLink": false
+  }
+}
