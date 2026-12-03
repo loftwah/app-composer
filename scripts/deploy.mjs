@@ -12,7 +12,7 @@ import { resolve, dirname } from "node:path";
 import { query } from "./records.mjs";
 import { assertReceiptCounterSchema } from "../lib/usage/schema.mjs";
 import { execFileSync } from "node:child_process";
-import { cloudflareToken, isSupportedNode } from "../lib/get-ready/local-checks.mjs";
+import { cloudflareToken, isSupportedNode, wranglerEnvironment } from "../lib/get-ready/local-checks.mjs";
 import {
   assertProductionEnvironment,
   assertProductionTarget,
@@ -151,7 +151,15 @@ const credential = await stage("production D1 access", async () => {
   }
   return token;
 });
-const releaseEnv = { ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: cfg.account_id };
+const releaseEnv = wranglerEnvironment({
+  ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: cfg.account_id,
+});
+const runReleaseWrangler = (args, stdio = "inherit") => {
+  const [file, prefix] = pnpmCommand();
+  return execFileSync(file, [...prefix, "wrangler", ...args, "--env-file=/dev/null"], {
+    stdio, env: releaseEnv,
+  });
+};
 const releaseQuery = (sql, params) => query(sql, params, credential);
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
@@ -185,18 +193,7 @@ guard();
 // The workspace schema ships with the Worker. Applying recorded migrations here is
 // idempotent and prevents a release serving a page whose tables do not exist yet.
 await stage("remote D1 migrations", () =>
-  execFileSync(
-    "pnpm",
-    [
-      "wrangler",
-      "d1",
-      "migrations",
-      "apply",
-      "app-composer-emdash",
-      "--remote",
-    ],
-    { stdio: "inherit", env: releaseEnv },
-  ),
+  runReleaseWrangler(["d1", "migrations", "apply", "app-composer-emdash", "--remote"]),
 );
 const usageSchema = await releaseQuery(
   "SELECT sql FROM sqlite_schema WHERE type='table' AND name='composer_usage'",
@@ -219,17 +216,9 @@ await stage("Worker upload", () => {
   try {
     if (snapshot) {
       try {
-        execFileSync(
-          "pnpm",
-          [
-            "wrangler",
-            "deploy",
-            "--message",
-            "App Composer " + sha,
-            "--secrets-file",
-            snapshot.path,
-          ],
-          { stdio: ["ignore", "pipe", "pipe"], env: releaseEnv },
+        runReleaseWrangler(
+          ["deploy", "--message", "App Composer " + sha, "--secrets-file", snapshot.path],
+          ["ignore", "pipe", "pipe"],
         );
       } catch {
         throw Error(
@@ -237,11 +226,7 @@ await stage("Worker upload", () => {
         );
       }
     } else
-      execFileSync(
-        "pnpm",
-        ["wrangler", "deploy", "--message", "App Composer " + sha],
-        { stdio: "inherit", env: releaseEnv },
-      );
+      runReleaseWrangler(["deploy", "--message", "App Composer " + sha]);
   } finally {
     snapshot?.remove();
   }

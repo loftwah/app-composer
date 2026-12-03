@@ -43,6 +43,9 @@ function fixture(t, nonempty = false, credential = "token") {
     HOME: root,
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_CONFIG_GLOBAL: "/dev/null",
+    CLOUDFLARE_API_KEY: "fictional-unselected-key",
+    CLOUDFLARE_EMAIL: "fixture@example.invalid",
+    CLOUDFLARE_API_BASE_URL: "https://not-the-provider.example.invalid",
     ...(credential === "token" ? { CLOUDFLARE_API_TOKEN: "fictional-provider-token" } : {}),
   };
   const git = (args) =>
@@ -115,7 +118,9 @@ function fixture(t, nonempty = false, credential = "token") {
  import{readFileSync,writeFileSync,mkdirSync,statSync}from'node:fs';import{join}from'node:path';
  const args=process.argv.slice(2);console.log('fixture command '+args.slice(0,3).join(' '));
  if(args[0]==='wrangler'&&(process.env.CLOUDFLARE_API_TOKEN!==${JSON.stringify(expectedToken)}||
-   process.env.CLOUDFLARE_ACCOUNT_ID!==${JSON.stringify(config.account_id)}))process.exit(3);
+   process.env.CLOUDFLARE_ACCOUNT_ID!==${JSON.stringify(config.account_id)}||
+   process.env.CLOUDFLARE_API_KEY||process.env.CLOUDFLARE_EMAIL||process.env.CLOUDFLARE_API_BASE_URL||
+   !args.includes('--env-file=/dev/null')))process.exit(3);
  if(args[0]==='build'&&${credential === "oauth"}&&process.env.CLOUDFLARE_API_TOKEN)process.exit(4);
  if(args[0]==='build'){
   mkdirSync('public/downloads',{recursive:true});for(const name of ['get-ready-core','get-ready-mcp']){writeFileSync('public/downloads/'+name+'.json','{}');writeFileSync('public/downloads/'+name+'.tgz','fixture');}
