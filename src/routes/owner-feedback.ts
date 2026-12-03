@@ -14,10 +14,10 @@ import { decisionHistory, getDecision } from "../lib/portfolio-decisions.ts";
 import { publicPagePaths } from "../lib/public-pages.mjs";
 import { artworkRevision, publicShareArtwork } from "../lib/share-catalogue-asset.ts";
 import {
-  feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, inboxScheduleMutation, researchDecisionLink, researchFinding,
+  feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, inboxScheduleMutation, projectFeedbackId, researchDecisionLink, researchFinding,
   type FeedbackTarget,
 } from "../lib/owner-feedback-contract.ts";
-import { FeedbackError, decisionAgentOutcomes, listInboxReview, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
+import { FeedbackError, decisionAgentOutcomes, listInboxReview, listProjectEvidenceRequests, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
 export const prerender = false;
 
@@ -28,7 +28,8 @@ const readInput = z.strictObject({
   review: z.uuid().optional(),
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
+  project: projectFeedbackId.optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "project-requests", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
 });
 
 async function contextFor(target: FeedbackTarget, db: D1Database, owner: string, origin: string) {
@@ -103,7 +104,13 @@ const route: APIRoute = async ({ locals, request, url }) => {
   const schedulesAvailable = runtime.PUBLIC_ORIGIN === "https://composer.loftwah.com";
   try {
     if (request.method === "GET") {
-      const { thread, target, query, kind, review: reviewId } = readInput.parse(Object.fromEntries(url.searchParams));
+      const { thread, target, query, kind, project, review: reviewId } = readInput.parse(Object.fromEntries(url.searchParams));
+      if (kind === "project-requests") {
+        if (!project || url.searchParams.getAll("project").length !== 1 || thread || target || query || reviewId)
+          return json({ error: "Choose one project to read its evidence requests." }, 400);
+        return json(await listProjectEvidenceRequests(db, owner.id, project));
+      }
+      if (project) return json({ error: "Open project evidence requests to use that project filter." }, 400);
       if (reviewId && kind !== "weekly-saved" && kind !== "weekly-comparison")
         return json({ error: "Open that record in the saved weekly reviews." }, 400);
       if (kind === "weekly-schedule") {

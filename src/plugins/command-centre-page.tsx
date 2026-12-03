@@ -33,7 +33,7 @@ import {
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
-import OwnerFeedback from "../components/OwnerFeedback";
+import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";
@@ -1797,6 +1797,8 @@ function ComposerUnderstandingNotes({ history }: { history: CommandCentreRepo["r
 function ProjectUnderstanding({ repo, canFileFeedback }: { repo: CommandCentreRepo; canFileFeedback?: boolean }) {
   const live = repo.liveIdentity;
   const studio = repo.repository === mediaStudioProjectRepository;
+  const project = studio ? mediaStudioProjectRepository : composerProjectRepository;
+  const [requestRevision, setRequestRevision] = useState(0);
   return (
     <section className="cc-section cc-understanding" aria-labelledby="cc-understanding-title">
       <h3 id="cc-understanding-title">Project understanding</h3>
@@ -1818,12 +1820,14 @@ function ProjectUnderstanding({ repo, canFileFeedback }: { repo: CommandCentreRe
           {canFileFeedback && (
             <OwnerFeedback
               key={live.revision}
-              target={{ type: "project", id: studio ? mediaStudioProjectRepository : composerProjectRepository, revision: live.revision }}
+              target={{ type: "project", id: project, revision: live.revision }}
               label="Correct or request evidence"
+              onSaved={() => setRequestRevision((current) => current + 1)}
             />
           )}
         </>
       ) : <p>{live.reason}</p>}
+      {canFileFeedback && <ProjectEvidenceRequests key={project} project={project} refresh={requestRevision} />}
 
       {studio ? (
         <div className="cc-work-links">

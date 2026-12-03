@@ -18,6 +18,15 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,127}$/);
 const revision = z.string().regex(/^[a-f0-9]{40,64}$/);
 const note = z.string().max(4000).refine((value) => value.trim().length > 0);
 const position = z.number().int().min(0).max(35000);
+export const projectFeedbackId = z.enum([composerProjectRepository, mediaStudioProjectRepository]);
+
+export type ProjectEvidenceRequest = {
+  id: string;
+  source: string;
+  summary: string;
+  state: "open" | "review" | "resolved";
+  updatedAt: string;
+};
 export const feedbackTarget = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("page"),
@@ -36,7 +45,7 @@ export const feedbackTarget = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("decision"), id, revision }),
   z.strictObject({
     type: z.literal("project"),
-    id: z.enum([composerProjectRepository, mediaStudioProjectRepository]),
+    id: projectFeedbackId,
     revision: z.string().regex(/^[a-f0-9]{40}$/),
   }),
 ]);

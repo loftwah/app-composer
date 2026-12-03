@@ -51,6 +51,8 @@
 .owner-feedback-list, .owner-feedback-history { padding-inline-start: 1.25rem; }
 .owner-feedback-list > li, .owner-feedback-history > li { margin-block: .65rem; }
 .owner-feedback-list span { margin-inline-start: .6rem; }
+.owner-feedback-project-requests a { overflow-wrap: anywhere; }
+.owner-feedback-project-requests small { display: block; }
 .owner-feedback-list p, .owner-feedback-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .owner-feedback-search { display: flex !important; justify-content: flex-start; }
 

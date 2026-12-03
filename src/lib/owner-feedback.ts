@@ -12,6 +12,7 @@ import {
   type InboxProjectRequestChange,
   type InboxReviewList,
   type InboxReviewThread,
+  type ProjectEvidenceRequest,
   type ResearchDecisionReference,
   type researchFinding,
 } from "./owner-feedback-contract.ts";
@@ -93,8 +94,9 @@ const openIncident = `json_extract(first.context, '$.incident')=1 AND (
     AND incident.revision>1 AND incident.kind IN ('satisfied','reopen')
   ORDER BY incident.revision DESC LIMIT 1
 ) IS NOT 'satisfied'`;
-const openProjectRequest = `json_extract(first.context, '$.target.type')='project'
-  AND json_extract(first.context, '$.incident')=0 AND (
+const projectEvidenceRequest = `json_extract(first.context, '$.target.type')='project'
+  AND json_extract(first.context, '$.incident')=0`;
+const openProjectRequest = `${projectEvidenceRequest} AND (
     SELECT request.kind FROM composer_owner_feedback request
     WHERE request.owner_id=first.owner_id AND request.thread_id=first.thread_id
       AND request.revision>1 AND request.kind IN ('resolve-evidence','reopen-evidence')
@@ -142,6 +144,26 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
   const { results } = await inboxRowsStatement(db, owner, key, query, view, inboxThreadLimit).all<{ id: string }>();
   const threads = await Promise.all(results.map(({ id }) => readThread(db, owner, id)));
   return threads.flatMap((thread) => thread ? [thread] : []);
+}
+
+export async function listProjectEvidenceRequests(
+  db: D1Database, owner: string, project: Extract<FeedbackTarget, { type: "project" }>["id"],
+) {
+  const limit = 5;
+  const { results } = await db.prepare(`SELECT first.thread_id AS id,
+    json_extract(first.context, '$.target.revision') AS source,
+    substr(trim(first.note), 1, 120) AS summary,
+    CASE WHEN NOT (${openProjectRequest}) THEN 'resolved'
+      WHEN ${needsOwnerReview} THEN 'review' ELSE 'open' END AS state,
+    (SELECT latest.created_at FROM composer_owner_feedback latest
+      WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id
+      ORDER BY latest.revision DESC LIMIT 1) AS updatedAt
+    FROM composer_owner_feedback first
+    WHERE first.owner_id=? AND first.revision=1 AND ${projectEvidenceRequest}
+      AND json_extract(first.context, '$.target.id')=?
+    ORDER BY updatedAt DESC, first.thread_id LIMIT ?`)
+    .bind(owner, project, limit + 1).all<ProjectEvidenceRequest>();
+  return { items: results.slice(0, limit), hasMore: results.length > limit };
 }
 
 export async function listInboxReview(db: D1Database, owner: string, view: InboxReviewView): Promise<InboxReviewList> {

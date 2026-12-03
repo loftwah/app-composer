@@ -1185,6 +1185,8 @@ test("project switching keeps each repository's own read and cache", async (t) =
   assert.doesNotMatch(studioUnderstanding, /Current focus decision|Open the focus decision/);
   assert.doesNotMatch(studioUnderstanding, /Correct or request evidence/);
   assert.match(renderBoard(board, { ...studio, canFileProjectFeedback: true }, "understanding"), /Correct or request evidence/);
+  assert.doesNotMatch(studioUnderstanding, /Recent evidence requests/);
+  assert.match(renderBoard(board, { ...studio, canFileProjectFeedback: true }, "understanding"), /Recent evidence requests/);
   assert.match(renderBoard(board, { ...composer, canFileProjectFeedback: true }, "understanding"), /Correct or request evidence/);
   assert.ok(renderBoard(board, composer, "understanding").includes("repo=loftwah%2Fcomposer-media-studio&amp;view=understanding"));
   assert.ok(
