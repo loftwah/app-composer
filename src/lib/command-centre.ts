@@ -1143,6 +1143,7 @@ async function readProjectLiveEvidence(
   read: (path: string) => Promise<GetResult>,
   readPublicReceipt: (path: string) => Promise<GetResult>,
   now: number,
+  receiptHistoryRead?: ReturnType<typeof readReceiptHistory>,
 ): Promise<CommandCentreRepo["liveIdentity"]> {
   const liveIdentity = await readLiveIdentity(fetcher, entry, branch?.revision ?? null, now);
   if (liveIdentity.state !== "ok" || !branch) return liveIdentity;
@@ -1150,10 +1151,11 @@ async function readProjectLiveEvidence(
   const revision = liveIdentity.revision;
   const since = liveIdentity.sourceCommittedAt ?? (repository === mediaStudioProjectRepository ? liveIdentity.builtAt : null);
   const defaultRevision = liveIdentity.matchesDefaultBranch === false ? liveIdentity.defaultBranchCommit : null;
-  const [associated, comments, branchDifference] = await Promise.all([
+  const [associated, comments, branchDifference, receiptHistory] = await Promise.all([
     read(`/commits/${revision}/pulls?per_page=${githubCommitPullLimit}`),
     projectUnderstandingAvailable(repository) && since ? readLiveReceiptPages(readPublicReceipt, since) : [],
     defaultRevision ? readLiveBranchDifference(read, repository, revision, defaultRevision) : undefined,
+    receiptHistoryRead,
   ]);
   const parsed = parseGithub(githubCommitPullList, associated);
   const introducedRevision = (pull: z.infer<typeof githubCommitPull>) =>
@@ -1171,10 +1173,19 @@ async function readProjectLiveEvidence(
     if (direct.ok && String(direct.data.number) === branch.pullHint && introducedRevision(direct.data))
       pull = direct.data;
   }
-  const receipt = repository === composerProjectRepository
+  const exactReceipt = repository === composerProjectRepository
     ? comments.flatMap((page) => releaseReceipts(page, releaseCommentLimit) ?? [])
       .filter((entry) => entry.revision === revision).sort((a, b) => b.id - a.id)[0]
     : undefined;
+  // Both reads validate public owner receipts, but they can observe different
+  // comment pages. Use the newest exact match observed by either read.
+  const historyReceipt = receiptHistory?.state === "ok"
+    ? receiptHistory.items.find((entry) => entry.revision === revision)
+    : undefined;
+  const receipt = historyReceipt &&
+      (!exactReceipt || Number(historyReceipt.url.split("#issuecomment-")[1]) > exactReceipt.id)
+    ? historyReceipt
+    : exactReceipt;
   // GitHub can move rows between pages during the read. Compare validated
   // comment IDs across responses instead of treating page number as recency.
   const studioReceiptId = repository === mediaStudioProjectRepository && pull
@@ -1394,7 +1405,7 @@ async function readRepository(
     revision: commit.state === "ok" ? commit.latest?.sha ?? null : null,
     pullHint,
   } : null;
-  const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, readPublicReceipt, now);
+  const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, readPublicReceipt, now, receiptHistoryRead);
   const projects = projectsAvailability(metadata.ok ? metadataResult : { ...metadata, status: null }, token);
 
   const closedPageComplete = closed.ok
@@ -1573,13 +1584,11 @@ async function readPublicProjectEvidence(entry: RepositoryEntry, fetcher: typeof
     if (metadata.data.private !== false || metadata.data.full_name.toLowerCase() !== repository)
       return unavailable("GitHub no longer confirms this as the selected public repository.");
     const name = metadata.data.default_branch;
-    const [{ commit, pullHint }, receiptHistory] = await Promise.all([
-      readDefaultCommit(read, name),
-      repository === composerProjectRepository ? readReceiptHistory(read, now) : null,
-    ]);
+    const receiptHistoryRead = repository === composerProjectRepository ? readReceiptHistory(read, now) : undefined;
+    const { commit, pullHint } = await readDefaultCommit(read, name);
     const branch = { name, revision: commit.state === "ok" ? commit.latest?.sha ?? null : null, pullHint };
-    const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, read, now);
-    return { repository, label, fetchedAt, liveIdentity, receiptHistory };
+    const liveIdentity = await readProjectLiveEvidence(fetcher, entry, branch, read, read, now, receiptHistoryRead);
+    return { repository, label, fetchedAt, liveIdentity, receiptHistory: (await receiptHistoryRead) ?? null };
   } catch {
     return unavailable("The public project evidence could not be confirmed.");
   }
