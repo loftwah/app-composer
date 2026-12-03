@@ -561,6 +561,10 @@ test('selecting a deployment target retains relevant local preparation without r
    {operation:'own-reference',repository:'fixture/different-owner-repo'}),/another repository/);
  const changedRepo=createReadinessSession({...selected,repo:'fixture/another-project'},saved);
  assert.deepEqual(changedRepo.pendingOperations.map(({id})=>id),workspaceOps);
+ const unknownRepo=createReadinessSession({...before,repo:null});
+ unknownRepo.pendingOperations=saved.pendingOperations;
+ const unknownRepositoryAfterTargetChange=createReadinessSession({...selected,repo:null},unknownRepo);
+ assert.deepEqual(unknownRepositoryAfterTargetChange.pendingOperations.map(({id})=>id),workspaceOps);
  const changedWorkspace=createReadinessSession({...selected,workspace:'/fictional/other-project'},saved);
  assert.equal(changedWorkspace.pendingOperations,undefined);
 });
