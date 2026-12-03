@@ -173,16 +173,17 @@ node scripts/init-hello.mjs --spec hello-spec.json \
 
 The same shared engine checks actual ownership/current private main and the old HTTPS source before preparing only `config.json`. It rechecks all bytes after provider waits, preserves changed owner work and refuses hard-linked/replaced files. Portable multiline introductions use the same text policy in plan/apply. A changed configuration stays action-required with no readiness expiry; it is not a deployment. An unchanged request writes nothing. The maintained authored custom-domain path remains supported separately.
 
-Review/commit/push that configuration, then explicitly update using the **source SHA and active Worker version actually verified before the change**:
+Review, commit and push that configuration. For an explicit owned update, reuse the verified receipt for the same workspace and target:
 
 ```sh
 node scripts/ready.mjs --workspace /path/to/owned-hello \
   --account YOUR_ACCOUNT_ID --reference-worker my-first-app \
   --reference-url https://my-first-app.YOUR_SUBDOMAIN.workers.dev \
   --reference-repo YOUR_GITHUB_LOGIN/my-first-app \
-  --update-owned-reference --previous-source PREVIOUS_SHA \
-  --previous-version PREVIOUS_WORKER_VERSION
+  --update-owned-reference --use-saved-release
 ```
+
+If the receipt is unavailable, the explicit alternative is `--previous-source PREVIOUS_SHA --previous-version PREVIOUS_WORKER_VERSION`, using the source and active Worker version verified before the change. If an upload is still pending verification, recheck the same target read-only first.
 
 The update accepts only the three bounded Hello fields plus the prepared deployment profile; every other tracked byte/mode must match actual maintained main. It proves the previous source is in the selected private repository/history and has the same target/profile. Actual routing, previous HTTPS app/source/title and Cloudflare’s latest active single 100% version must agree. Split traffic, foreign/stale bindings and changed source are refused. The version is rechecked **after** the final routing/HTTPS wait, before synchronous source/snapshot checks and upload. These provider reads are snapshots, not an atomic compare-and-swap lease: avoid simultaneous writes to the selected Worker. A local receipt alone authorises no overwrite, and direct adapter calls with absent/malformed update intent cannot fall back to creation.
 

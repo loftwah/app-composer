@@ -350,6 +350,8 @@ test('an existing-app change uses the same target and ignores first-app address 
   assert.match(copied(), /keep the check read-only/);
   assert.match(copied(), /update-owned-reference/);
   assert.match(copied(), /changed behaviour at the same HTTPS address/);
+  assert.match(copied(), /--update-owned-reference --use-saved-release/);
+  assert.match(copied(), /run a read-only check on the same target first/);
   assert.doesNotMatch(copied(), /wrong-first-address|fictional pub roster|genuinely new app/);
   assert.equal(readyTaskHref('revise', 'codex'), '/ready?task=revise&agent=codex#agent-start');
 });

@@ -449,12 +449,28 @@ test('later checks retain the last verified release for the same app without reu
 
   const nextVersion = '00da331d-eadb-4c07-96ac-d0e6dfa3f311';
   const newLive = { ...releaseObservation(), commit: nextSource };
+  const opts = { operation: 'update-owned-reference', useSavedRelease: true };
+  const calls = [];
+  const noChecks = adapter({}, calls);
+  const wrongScope = createReadinessSession({ ...edited, worker: 'another-hello' }, checked);
+  await assert.rejects(runReadinessSession(wrongScope, noChecks, () => {}, opts), /No verified release receipt matches/);
+  const pending = createReadinessSession(edited, { ...checked, pendingRelease: { ...recorded, id: 'update-owned-reference' } });
+  await assert.rejects(runReadinessSession(pending, noChecks, () => {}, opts), /upload still needs verification/);
+  await assert.rejects(runReadinessSession(createReadinessSession(edited, checked), noChecks, () => {},
+    { ...opts, previousDeployment: { source: recorded.evidence.commit, version: recorded.evidence.version } }),
+  /without a separate previous source or version/);
+  assert.deepEqual(calls, []);
+
   const updated = await runReadinessSession(createReadinessSession(edited, checked), {
-    ...adapter({ https: () => newLive }),
-    updateOwnedReference: async () => ({ ...uploadedRelease(), commit: nextSource, version: nextVersion }),
-  }, () => {}, { operation: 'update-owned-reference',
-    previousDeployment: { source: recorded.evidence.commit, version: recorded.evidence.version },
-  });
+    ...adapter({ https: () => newLive }, calls),
+    updateOwnedReference: async (previous) => {
+      assert.deepEqual(calls, ['agent', 'github', 'cloudflare']);
+      assert.deepEqual(previous, { source: recorded.evidence.commit, version: recorded.evidence.version });
+      calls.push('upload');
+      return { ...uploadedRelease(), commit: nextSource, version: nextVersion };
+    },
+  }, () => {}, opts);
+  assert.deepEqual(calls, ['agent', 'github', 'cloudflare', 'upload', 'https']);
   assert.equal(updated.state, 'verified');
   assert.equal(updated.releaseVerifiedThisRun, true);
   assert.equal(updated.verifiedRelease.evidence.version, nextVersion);

@@ -91,3 +91,36 @@ test('a check without target flags preserves a scoped release receipt and its pe
    assert.equal(readFileSync(receipt,'utf8'),bytes);
  }
 });
+
+
+test('the CLI requires full target scope and keeps another target’s private receipt on a saved update', t => {
+ const {root,workspace,storage}=fixture();
+ t.after(()=>rmSync(root,{recursive:true}));
+ const receipt=join(storage,'readiness.json');
+ const selected={workspace,repo:'fixture/hello',source:'a'.repeat(40),account:'b'.repeat(32),
+   worker:'fixture-hello',target:{origin:'https://fixture.example.test',repo:'fixture/hello'}};
+ const bytes=JSON.stringify({...createReadinessSession(selected),verifiedRelease:{
+   id:'deploy-owned-reference',state:'performed',
+   evidence:{repository:selected.repo,commit:selected.source,account:selected.account,worker:selected.worker,
+     url:selected.target.origin,version:'78687861-1b3d-4274-a378-350b7501b8c6'},
+ }});
+ writeFileSync(receipt,bytes);
+ const launch=(args)=>spawnSync(process.execPath,[fileURLToPath(new URL('../lib/get-ready/cli.mjs',import.meta.url)),
+   '--workspace',workspace,...args],{encoding:'utf8',timeout:10000});
+ const scope=['--account','c'.repeat(32),'--reference-worker','another-hello',
+   '--reference-url','https://other.example.test','--reference-repo','fixture/other'];
+ for(const [args,message] of [
+   [['--use-saved-release'],/only with --update-owned-reference/],
+   [['--update-owned-reference','--use-saved-release'],/requires explicit workspace/],
+   [[...scope,'--update-owned-reference'],/either --use-saved-release or both/],
+   [[...scope,'--update-owned-reference','--use-saved-release','--report'],/No verified release receipt matches/],
+ ]){
+  const result=launch(args);
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,'');
+  assert.match(result.stderr,message);
+  assert.doesNotMatch(result.stderr,/fixture-hello|fixture\.example|78687861/);
+  assert.equal(readFileSync(receipt,'utf8'),bytes);
+  assert.equal(existsSync(join(storage,'readiness.lock')),false);
+ }
+});
