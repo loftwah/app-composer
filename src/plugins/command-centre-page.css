@@ -848,6 +848,16 @@
   padding-block: 0.35rem;
 }
 
+.composer-command .cc-prompt-shortcut {
+  align-self: center;
+  min-height: 44px;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: center;
+  border-bottom: 0;
+}
+
 .cc-project-toolbar .cc-project-picker {
   margin: 0;
   width: min(100%, 18rem);
