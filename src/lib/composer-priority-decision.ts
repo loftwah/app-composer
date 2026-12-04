@@ -2,6 +2,7 @@ import {
   adminDecisions,
   type Decision,
 } from "./portfolio-decision-contract.ts";
+import { normalizePrioritySourceQuery, prioritySourceMaxPage } from "./priority-source-query.ts";
 
 const repository = "https://github.com/loftwah/app-composer";
 
@@ -71,6 +72,24 @@ export const usePriorityRecommendation = "use-recommendation";
 export const requestPriorityEvidence = "request-evidence";
 
 export const composerPrioritiesUrl = `${adminDecisions}?view=priorities`;
+function prioritySourceContext(input: URLSearchParams) {
+  const state = input.get("issueStatus");
+  const page = Number(input.get("issuePage"));
+  const query = normalizePrioritySourceQuery(input.get("issueQuery") ?? "");
+  const params = new URLSearchParams({
+    issueStatus: state === "open" || state === "closed" ? state : "all",
+    issuePage: String(Number.isSafeInteger(page) && page >= 1 && page <= prioritySourceMaxPage ? page : 1),
+  });
+  if (query) params.set("issueQuery", query);
+  return params;
+}
+
+export function prioritySourceReturnUrl(repository: string, source: URLSearchParams) {
+  const params = new URLSearchParams({ view: "priorities", repo: repository });
+  for (const [key, value] of prioritySourceContext(source)) params.set(key, value);
+  return `${adminDecisions}?${params}#priorities-project-issues`;
+}
+
 export function composerIssueReviewUrl(repository: string, issue: number) {
   const params = new URLSearchParams({ view: "priorities", repo: repository, issue: String(issue) });
   return `${adminDecisions}?${params}#priorities-project-issues`;
@@ -109,10 +128,11 @@ export function projectUnderstandingAvailable(repository: string) {
 
 export type CommandCentreView = "map" | "understanding" | "pulse" | "plan" | "delivery";
 
-export function commandCentreUrl(repository: string, view: CommandCentreView = "pulse") {
+export function commandCentreUrl(repository: string, view: CommandCentreView = "pulse", issueSource?: URLSearchParams) {
   const params = new URLSearchParams();
   if (repository) params.set("repo", repository);
   if (view !== "pulse" || !repository) params.set("view", view);
+  if (issueSource) params.set("fromPriorities", prioritySourceContext(issueSource).toString());
   return params.size ? `${commandCentrePath}?${params}` : commandCentrePath;
 }
 export const composerPriorityDecision = {

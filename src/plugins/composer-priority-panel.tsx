@@ -219,7 +219,8 @@ function ProjectIssues({ sources, search, openDecision }: { sources: SourcePage[
       <nav className="priorities-pagination" aria-label="GitHub issue pages">
         <button type="button" disabled={page === 1} onClick={() => update({ page: page - 1 })}>Previous page</button>
         <button type="button" disabled={!current?.hasNext || page >= prioritySourceMaxPage} onClick={() => update({ page: page + 1 })}>Next page</button>
-        <a href={commandCentreUrl(repository, repository === composerProjectRepository ? "understanding" : undefined)}>Open project in Command centre</a>
+        <a href={commandCentreUrl(repository, repository === composerProjectRepository ? "understanding" : undefined,
+          new URLSearchParams({ issueStatus: state, issuePage: String(page), issueQuery: query }))}>Open project in Command centre</a>
         <a href={`https://github.com/${repository}/issues`}>Search all on GitHub</a>
       </nav>
     </section>

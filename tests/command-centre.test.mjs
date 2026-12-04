@@ -33,6 +33,7 @@ import {
   commandCentreUrl,
   composerIssueReviewUrl,
   priorityReceiptTiming,
+  prioritySourceReturnUrl,
   withCommandCentreReturn,
 } from "../src/lib/composer-priority-decision.ts";
 import { linkedPrioritySourceQuery } from "../src/lib/priority-source-query.ts";
@@ -3155,4 +3156,24 @@ test("a decision can return only to its native Command Centre context", () => {
   assert.equal(commandCentreReturn("https://example.com" + source), null);
   assert.equal(commandCentreReturn("//example.com"), null);
   assert.equal(commandCentreReturn("/_emdash/admin/settings"), null);
+});
+
+test("Command Centre can return to the same filtered issue results", () => {
+  const source = new URLSearchParams({ issueStatus: "closed", issuePage: "2", issueQuery: "release receipt" });
+  const project = new URL(commandCentreUrl(repository, "understanding", source), origin);
+  const saved = new URLSearchParams(project.searchParams.get("fromPriorities"));
+  const map = new URL(commandCentreUrl(repository, "map", saved), origin);
+  assert.deepEqual(new URLSearchParams(map.searchParams.get("fromPriorities")), source);
+  const result = new URL(prioritySourceReturnUrl(repository, saved), origin);
+  assert.equal(result.pathname, "/_emdash/admin/plugins/composer-decisions/review");
+  assert.equal(result.hash, "#priorities-project-issues");
+  assert.deepEqual(Object.fromEntries(result.searchParams), {
+    view: "priorities", repo: repository, issueStatus: "closed", issuePage: "2", issueQuery: "release receipt",
+  });
+
+  const invalid = new URLSearchParams({ issueStatus: "waiting", issuePage: "1001", redirect: "https://example.com", repo: "other/repo" });
+  const normalized = new URL(prioritySourceReturnUrl(repository, invalid), origin);
+  assert.deepEqual(Object.fromEntries(normalized.searchParams), {
+    view: "priorities", repo: repository, issueStatus: "all", issuePage: "1",
+  });
 });
