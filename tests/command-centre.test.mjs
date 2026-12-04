@@ -2659,6 +2659,9 @@ test("the Pulse board keeps the existing counts, tabs and empty state", async (t
   assert.match(projectHref(studio, "plan"), /repo=loftwah%2Fcomposer-media-studio&view=plan/);
   const bubbles = projectMapInventory.find(({ id }) => id === "bubbles");
   assert.match(projectHref(bubbles, "map"), /view=map&project=bubbles/);
+  const map = renderBoard(board, report, "map");
+  assert.match(map, /id="cc-panel-map"[^]*aria-label="Project work"[^]*Open Inbox/);
+  assert.match(html, /aria-label="Project work"[^]*id="cc-panel-pulse"/);
   const understanding = renderBoard(board, report, "understanding");
   assert.match(understanding, /Current focus decision/);
   assert.doesNotMatch(understanding, /Compare deployed source with the default branch/);
