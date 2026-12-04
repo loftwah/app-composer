@@ -14,6 +14,7 @@ import {
   openIssueCount,
   pullRequestCountFromList,
   pullRequestCountFromPage,
+  projectHandoffBrief,
   releaseIssueNumbers,
 } from "../src/lib/command-centre-contract.ts";
 import {
@@ -1822,6 +1823,13 @@ test("release history fills a short newest page from one preceding page", async 
   assert.deepEqual(report.repo.receiptHistory.items.map(({stage,title}) => [stage,title]), [
     ["verified", "New behaviour"], ["deployed", "A fresh change"], ["verified", "Prior page release"],
   ]);
+  const issue = report.repo.plan.items[0];
+  const relevant = projectHandoffBrief(report.repo, { ...issue, number: 1432 });
+  assert.match(relevant, /loftwah\/app-composer #1432/);
+  assert.match(relevant, /"linkedChanges":/);
+  assert.match(relevant, /"latestMatchingRelease": \{[^]*"url": "https:\/\/github.com\/loftwah\/app-composer\/issues\/11#issuecomment-103",[^]*"stage": "deployed"/);
+  assert.doesNotMatch(relevant, /issuecomment-104/);
+  assert.doesNotMatch(projectHandoffBrief(report.repo, { ...issue, number: 1_234_567 }), /"latestMatchingRelease"|issuecomment-/);
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
   const html = renderBoard(board, report, "understanding");
   assert.match(html, /issuecomment-104">New behaviour/);

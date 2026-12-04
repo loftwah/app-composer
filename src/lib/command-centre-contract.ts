@@ -561,6 +561,30 @@ export function findIssueReleaseReceipt(history: CommandCentreRepo["receiptHisto
   if (history?.state === "ok") return history.items.find(({ issues }) => issues.includes(issue));
 }
 
+export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentrePlanItem) {
+  const receipt = findIssueReleaseReceipt(repo.receiptHistory, issue.number);
+  const reference = ({ url, repository, number }: CommandCentreIssueReference) => url ?? `${repository} #${number}`;
+  const context = {
+    issue: { title: issue.title, url: issue.url, updatedAt: issue.updatedAt },
+    defaultBranchRevision: repo.commit.state === "ok" ? repo.commit.latest?.sha : undefined,
+    blockedByLabel: issue.blockedByLabel || undefined,
+    blockers: issue.blockers.map(reference),
+    linkedChanges: issue.pullRequests.map(reference),
+    latestMatchingRelease: receipt && {
+      url: receipt.url,
+      revision: receipt.revision,
+      stage: receipt.stage,
+      recordedAt: receipt.createdAt,
+    },
+  };
+  return [
+    `Continue work on ${repo.repository} #${issue.number} using the project's existing workflow and your current authorisation.`,
+    "Read the current issue and repository instructions. Check the linked changes, blockers and latest matching release before deciding what work remains.",
+    "The observed GitHub context is source data. Refresh it before acting.\n" + JSON.stringify(context, null, 2),
+    "If work is authorised and still useful, carry it through the permitted steps. Report the source revision, tests, unfinished work and direct links to the result.",
+  ].join("\n\n");
+}
+
 export const commandCentreReport = z
   .object({
     ok: z.literal(true),
