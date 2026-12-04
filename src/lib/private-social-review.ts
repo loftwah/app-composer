@@ -13,6 +13,21 @@ const activity = z.object({
   accountPost: timestamp.optional(),
   accountPostId: id.optional(),
 });
+export const liveAccountEvidence = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("post-observed"),
+    checkedAt: timestamp,
+    handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/),
+    postId: id,
+    postedAt: timestamp,
+  }).refine(({ checkedAt, postedAt }) => Date.parse(postedAt) <= Date.parse(checkedAt), "Activity cannot post after it was checked."),
+  z.object({
+    status: z.enum(["protected", "no-post-returned", "unavailable"]),
+    checkedAt: timestamp,
+    handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/).optional(),
+  }),
+]);
+
 const account = z.object({
   id,
   handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/).optional(),
@@ -20,6 +35,7 @@ const account = z.object({
   counts: z.object({ reply: count.optional(), mention: count.optional(), repost: count.optional(), like: count.optional() }),
   recent: count.optional(),
   last: activity,
+  live: liveAccountEvidence.optional(),
   examples: z.array(z.object({
     kind: z.enum(["reply", "mention", "repost"]), id, date: timestamp,
   })).max(4),

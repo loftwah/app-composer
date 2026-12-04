@@ -875,6 +875,8 @@ test("private X review resumes from owner answers and isolates archive reads", a
       action: "defer", reason: "Await owner judgement.",
     })),
   };
+  snapshot.accounts[0].live = { status: "post-observed", checkedAt: date, handle: "fictional_new",
+    postId: "900", postedAt: "2026-11-27T09:00:00Z" };
   await assert.rejects(importSocialSnapshot(bucket, "fictional-reviewer", { ...snapshot, accounts: [] }),
     { code: "INVALID_SNAPSHOT" });
   await importSocialSnapshot(bucket, "fictional-reviewer", snapshot);
@@ -883,6 +885,9 @@ test("private X review resumes from owner answers and isolates archive reads", a
   const save = (id, revision, choice, note = "") =>
     saveSocialReview(db, bucket, "fictional-reviewer", { account: String(id), etag, revision, choice, note });
   assert.equal((await read()).accounts.length, 10);
+  const liveMatch = await read({ tab: "inventory", query: "@fictional_new" });
+  assert.equal(liveMatch.total, 1);
+  assert.equal(liveMatch.accounts[0].live.postId, "900");
   await save(1, 0, undefined, "How did we meet?");
   assert.equal((await read()).answered, 0);
   for (let id = 1; id <= 10; id++) await save(id, id === 1 ? 1 : 0, "protect");

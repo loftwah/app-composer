@@ -88,7 +88,8 @@ function AccountReview({ account, etag, onSaved }: {
     }
   }
 
-  const title = account.handle ? `@${account.handle}` : `Account ${account.id}`;
+  const handle = account.live?.handle ?? account.handle;
+  const title = handle ? `@${handle}` : `Account ${account.id}`;
   const evidence = [
     ["Replies", account.counts.reply], ["Mentions", account.counts.mention], ["Reposts", account.counts.repost], ["Matched likes", account.counts.like],
   ].filter(([, value]) => value).map(([label, value]) => `${number(Number(value))} ${String(label).toLowerCase()}`);
@@ -96,7 +97,7 @@ function AccountReview({ account, etag, onSaved }: {
     <li className="fr-account">
       <div>
         <h2><a href={`https://x.com/i/user/${account.id}`}>{title}</a></h2>
-        <p className="fr-meta">{account.mutual ? "Mutual at export" : "One-way at export"}{account.handle && " · Archived handle"}
+        <p className="fr-meta">{account.mutual ? "Mutual at export" : "One-way at export"}{handle && (account.live?.handle ? " · X identity checked" : " · Archived handle")}
           {account.response?.choice && ` · Saved: ${socialChoiceLabels[account.response.choice]}`}</p>
       </div>
       <p><strong>{actions[account.action]}</strong> · {account.reason}</p>
@@ -107,8 +108,15 @@ function AccountReview({ account, etag, onSaved }: {
         {" "}
         {account.last.accountPost && account.last.accountPostId
           ? <a href={postUrl(account.last.accountPostId)}>Referenced account post {formatDate(account.last.accountPost)}</a>
-          : "Latest account activity unknown."}
+          : "The archive has no dated post from this account."}
       </p>
+      {account.live ? <p className="fr-meta">
+        Checked on X {formatDate(account.live.checkedAt)} · {account.live.status === "post-observed"
+          ? <a href={postUrl(account.live.postId)}>Latest public post returned · {formatDate(account.live.postedAt)}</a>
+          : account.live.status === "protected" ? "Protected account. Public activity unavailable."
+          : account.live.status === "no-post-returned" ? "The API returned no recent public post."
+          : "The API could not verify this account."}
+      </p> : <p className="fr-meta">Current activity has not been checked.</p>}
       {account.examples.length > 0 && <details>
         <summary>Open source posts</summary>
         <ul>
@@ -287,7 +295,7 @@ export function FollowingReviewPage() {
           ) : (
             <>
               {tab === "review" && !linkedAccount && <p>{number(result.answered)} of {number(result.coverage.following)} decisions saved. Any change to your following list happens individually on X.</p>}
-              <p className="fr-meta">{number(result.coverage.direct)} accounts have dated interactions linked by ID. Older evidence may be stale. Current activity is unverified.</p>
+              <p className="fr-meta">{number(result.coverage.direct)} accounts have dated interactions linked by ID. Archive dates describe historical evidence. Any X checks include the date they ran.</p>
               {result.accounts.length === 0 && <p>No accounts match these filters.</p>}
               <ol className="fr-list" start={result.page * result.size + 1}>
                 {result.accounts.map((account) => <AccountReview key={account.id} account={account} etag={result.etag}
