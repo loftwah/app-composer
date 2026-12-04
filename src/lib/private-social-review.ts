@@ -109,10 +109,10 @@ export type SocialAccount = SocialSnapshot["accounts"][number];
 export const reviewCohorts = ["both", "one-way", "quiet", "connected", "kept", "set-aside"] as const;
 export type ReviewCohort = typeof reviewCohorts[number];
 export const reviewCohortCopy: Record<ReviewCohort, { title: string; detail: string }> = {
-  both: { title: "One-way, no interactions", detail: "They did not follow you back at export, and the archive has no linked reply, mention, repost or matched like from you. Start here to see which follows still earn a place." },
-  "one-way": { title: "One-way, some history", detail: "They did not follow you back at export. You have linked activity with them, so open the evidence before deciding." },
-  quiet: { title: "Mutual, no interactions", detail: "You followed each other at export. The archive has no linked interaction from you." },
-  connected: { title: "Mutual, with history", detail: "You followed each other at export, and there is linked activity. These are available to browse when you want them." },
+  both: { title: "Didn’t follow you back, no archived interactions", detail: "You followed these accounts at export. They didn’t follow you back, and the archive shows no linked reply, mention, repost or matched like from you." },
+  "one-way": { title: "Didn’t follow you back, with archived interactions", detail: "You followed these accounts at export. They didn’t follow you back, and the archive shows at least one interaction from you." },
+  quiet: { title: "Followed each other, no archived interactions", detail: "You followed each other at export. The archive has no linked interaction from you." },
+  connected: { title: "Followed each other, with archived interactions", detail: "You followed each other at export, and the archive shows at least one interaction from you." },
   kept: { title: "Kept or protected", detail: "Your saved keep and protect choices." },
   "set-aside": { title: "Set aside", detail: "Your saved decisions to defer or consider removing. Open an account to see its note or change the choice." },
 };
