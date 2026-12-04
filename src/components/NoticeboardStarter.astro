@@ -42,6 +42,12 @@ const draft = boardExamples.market;
         <a class="button secondary" data-board-view href="/noticeboard" hidden>Open share view <ArrowUpRight size={17} aria-hidden="true" /></a>
       </div>
       <p class="starter-status" data-board-status role="status">Open the downloaded file in your browser. Its checkboxes work offline.</p>
+      <details class="starter-handoff starter-publish" id="noticeboard-publish">
+        <summary>Publish on your own Cloudflare account</summary>
+        <p>Give this bundle to your agent. It contains the current HTML, a Workers Static Assets config and steps for publishing and updating the same address.</p>
+        <button class="button secondary" type="button" data-board-deployment hidden>Download deployment kit <ArrowDownToLine size={17} aria-hidden="true" /></button>
+        <noscript><p>Enable JavaScript to download the deployment kit.</p></noscript>
+      </details>
       <div class="starter-stage" data-board-stage>
         <div>
           <p class="starter-version-label" data-board-current-label hidden>Current draft</p>
@@ -57,12 +63,6 @@ const draft = boardExamples.market;
         <summary>Compare versions</summary>
         <p data-board-compare-hint>Save this board as a starting point, then try a different title, note or list.</p>
         <button class="button secondary" type="button" data-board-compare-action>Save starting point</button>
-      </details>
-      <details class="starter-handoff">
-        <summary>Publish on your own Cloudflare account</summary>
-        <p>Give this bundle to your agent. It contains the current HTML, a Workers Static Assets config and steps for publishing and updating the same address.</p>
-        <button class="button secondary" type="button" data-board-deployment hidden>Download deployment kit <ArrowDownToLine size={17} aria-hidden="true" /></button>
-        <noscript><p>Enable JavaScript to download the deployment kit.</p></noscript>
       </details>
     </div>
   </div>
@@ -329,6 +329,7 @@ const draft = boardExamples.market;
   .starter-actions :is(a, button):not([hidden]) { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; }
   .starter-actions [hidden], .starter-handoff [hidden] { display: none; }
   .starter-handoff { margin-top: 8px; font-size: .88rem; }
+  .starter-publish { margin-block-end: 12px; scroll-margin-block-start: 6rem; }
   .starter-handoff summary { width: fit-content; min-height: 44px; cursor: pointer; padding-block: 10px; }
   .starter-handoff p { max-width: 58ch; margin: 0 0 9px; color: var(--color-muted); }
   .starter-status { color: var(--color-muted); font-size: .86rem; margin: 8px 0 12px; }
