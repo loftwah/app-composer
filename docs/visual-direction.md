@@ -57,6 +57,12 @@ after checking that the full message and focal action survive.
 
 Use the [Share director prompt and local exporter](../.artwork/share/director.md)
 to compare different premises at feed size before making the format variants.
+The 5 December Share trials gave us a working sequence. Compare ideas in a
+contact sheet, choose the one that reads at 300px against the existing piece,
+then generate a complete frame at each intended placement. Keep the original
+next to a targeted edit so changes to lettering, contours or objects are easy
+to spot. The [dispatch campaign brief](../.artwork/share/this-one-send-it.json)
+shows the same Share action as an inked comic and a quieter editorial photo.
 
 ## What the work needs to express
 

@@ -34,6 +34,23 @@ credits and factual claims tied to the source. Assemble each aspect ratio in
 generation as a finished design. Type, action and framing belong in the same
 source. Move the camera between formats when that makes the joke clearer.
 
+## Use a board to find a first cut
+
+Give each spot on a board its own subject, camera, action and exact headline.
+Keep the scenes distinct enough to recognise when the board is small. Try a
+straightforward view beside the strongest illustrated premise. For
+[the Share dispatch](this-one-send-it.json), the two treatments put the same
+flying print in an inked comic and a photograph of a steel cabinet. The comic
+gives the send gesture more movement. The photo gives the print and headline
+more space. Compare both with the piece visitors see today.
+
+Take a strong board idea and generate it at the intended placement. Use the
+selected finished artwork as the reference and specify the key details to
+carry over. Give each format its own camera angle, reading order and lettering
+placement. A test of a single change, such as background colour, uses the
+same anchored image and exact words. Compare the results for drift in the
+other details before attributing a change to the edit.
+
 ## Run and compare
 
 ```sh
@@ -57,7 +74,8 @@ node scripts/prepare-share-art.mjs --plan output/share-study/variants.json \
 The exporter uses ImageMagick. It resizes and makes small centred trims. If the
 crop needs more than 7.5% of an axis, return to the composition. Reopen the PNG
 and the 300px WebP after export. For stories, check the lettering and focal
-action against the top and bottom interface space.
+action against the top and bottom interface space. For sticker art, keep the
+transparent PNG master and check real alpha on light and dark backgrounds.
 
 Compare the existing piece and the candidates at the same width. For each
 one, write down the first thing you saw, what happened in the scene, whether
@@ -65,6 +83,15 @@ you read every word, and what survived the small view. Keep the useful miss
 and name what you'd change in one reroll. Record the exact prompts, selected
 reference and provider with the exports. Use the existing Share or Decisions
 review to choose what goes public.
+
+Add `photo` (1500 × 1000) for an editorial image, `poster` (1000 × 1500) for a
+portrait print layout or `panorama` (1434 × 600) for a wide music or film piece.
+Pick the formats that have a placement and prepare a finished master for
+each one.
+
+```sh
+pnpm share:art --brief .artwork/share/this-one-send-it.json --formats link,photo
+```
 
 For captions, real product captures, games, music and film, use the matching
 [placement direction](placements.md) and the plan's source-aware handoff.
