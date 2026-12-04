@@ -41,7 +41,12 @@ const { id, title, remove = false } = Astro.props;
     if (empty) empty.hidden = count > 0;
     const label = document.querySelector<HTMLElement>('[data-shortlist-count]');
     if (label) label.textContent = count ? `Shortlist (${count})` : 'Shortlist';
-    if (shortlist) shortlist.hidden = count === 0 && window.location.hash !== '#shortlist';
+    if (shortlist) {
+      const targeted = window.location.hash === '#shortlist';
+      const revealAtAnchor = targeted && shortlist.hidden;
+      shortlist.hidden = count === 0 && !targeted;
+      if (revealAtAnchor) requestAnimationFrame(() => shortlist.scrollIntoView());
+    }
     const link = document.querySelector<HTMLElement>('[data-shortlist-link]');
     if (link) link.hidden = false;
   }
