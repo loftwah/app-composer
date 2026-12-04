@@ -2,7 +2,7 @@ Why shouldn't I just use GitHub Actions?
 
 Using Depot or something like it should be something I can turn on or off, right? Same with GitHub Actions and local, or yolo mode with nothing. I want all of that seamless and well thought out and integrated.
 
-Depot came back with twelve instead of twenty. Put the line back. Same commit, same test, passed. The little example's in the links if you want to run it.
+The local example came back with twelve instead of twenty. Put the line back. Same commit, same test, passed. The little example's in the links if you want to run it.
 
 You can do this one with Python and Git. Run the proof, look for twelve instead of twenty, and check that you get the original line back at the end.
 

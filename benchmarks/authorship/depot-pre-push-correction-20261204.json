@@ -1,0 +1,13 @@
+{
+  "dateMelbourne": "2026-12-04",
+  "model": "pangram-4.1",
+  "surface": "Pangram signed-in dashboard, included account credits",
+  "scope": "Complete spoken script. The working-tree failure is identified as the local example.",
+  "path": "public/articles/depot-agent-feedback-loop/pre-push-script.txt",
+  "sourceSha256": "17088fa526624a148df990c80c0e295408914613bc1b860320405e99072d9884",
+  "inputSha256": "7eca63e9ab4c51f0f8c588e44d8e021702982bd6c365be82a721aae01e3cf6e0",
+  "label": "Human",
+  "displayedHumanPercent": 100,
+  "displayedCombinedPercent": 0,
+  "precision": "Dashboard display precision; raw fraction fields were not exported."
+}
