@@ -17,6 +17,10 @@ const tabs = { review: "Groups", inventory: "All accounts", posts: "Top posts" }
 type Tab = keyof typeof tabs;
 type Account = SocialReviewResult["accounts"][number];
 
+const relationshipAtExport = (mutual: boolean) => mutual
+  ? "You followed each other at export."
+  : "At export, you followed them and they didn’t follow you back.";
+
 async function request<T>(action: string, body: string, signal?: AbortSignal) {
   const response = await apiFetch(route + action, {
     method: "POST", cache: "no-store", signal, headers: { "Content-Type": "application/json" }, body,
@@ -100,13 +104,14 @@ function AccountReview({ account, etag, onSaved, onTag }: {
           referrerPolicy="no-referrer" src={account.profile.avatar} onError={(event) => { event.currentTarget.hidden = true; }} />}
         <div>
           <h3><a href={`https://x.com/i/user/${account.id}`}>{title}</a></h3>
-          <p className="fr-meta">
-            {account.profile?.name && handle && `@${handle} · `}
-            {account.mutual ? "Mutual at export" : "One-way at export"}
-            {account.response?.choice && ` · ${socialChoiceLabels[account.response.choice]}`}
-          </p>
+          {((account.profile?.name && handle) || account.response?.choice) && <p className="fr-meta">
+            {account.profile?.name && handle && `@${handle}`}
+            {account.profile?.name && handle && account.response?.choice && " · "}
+            {account.response?.choice && socialChoiceLabels[account.response.choice]}
+          </p>}
         </div>
       </div>
+      <p>{relationshipAtExport(account.mutual)}</p>
       <p>{evidence.length ? evidence.join(" · ") : "No linked interactions from you in the archive."}</p>
       {account.profile?.bio && <p className="fr-bio">{account.profile.bio}</p>}
       {account.profile && account.profile.tags.length > 0 && <ul className="fr-tags" aria-label="Topics suggested by the public bio">
@@ -208,7 +213,7 @@ function GroupQuestions({ result, cohort }: { result: SocialReviewResult; cohort
   async function copy() {
     const accounts = result.accounts.map(({ id, handle, live, profile, counts, mutual, response }) => ({
       url: `https://x.com/i/user/${id}`, handle: live?.handle ?? handle, tags: profile?.tags,
-      relationshipAtExport: mutual ? "mutual" : "one-way", linkedInteractionsFromMe: counts, savedChoice: response?.choice,
+      relationshipAtExport: relationshipAtExport(mutual), linkedInteractionsFromMe: counts, savedChoice: response?.choice,
       publicPostReturned: live?.status === "post-observed" ? { id: live.postId, date: live.postedAt } : undefined,
     }));
     try {
@@ -306,7 +311,7 @@ export function FollowingReviewPage() {
       <header>
         <a href={adminDecisions}>Decisions</a>
         <h1 id="fr-title">X following review</h1>
-        <p>Find one-way follows and accounts with little history. Open the evidence and save a choice when you have one.</p>
+        <p>Review the accounts you followed at export and see who followed you back.</p>
       </header>
       {linkedAccount ? <p><a href={followingReview}>Return to the review queue</a></p> :
         <nav className="fr-tabs" aria-label="X review views">
@@ -331,8 +336,8 @@ export function FollowingReviewPage() {
           setFilter(event.target.value);
           setPage(0);
         }}>
-          <option value="all">All accounts</option><option value="mutual">Mutual at export</option>
-          <option value="one-way">One-way at export</option><option value="unreviewed">Awaiting a choice</option>
+          <option value="all">All accounts</option><option value="mutual">Followed each other</option>
+          <option value="one-way">Didn’t follow you back</option><option value="unreviewed">Awaiting a choice</option>
           <option value="protected">Protected</option>
         </select></label>}
         <Button type="submit" variant="secondary">Find accounts</Button>
@@ -343,7 +348,7 @@ export function FollowingReviewPage() {
       {result && groupLoaded && (
         <>
           <p className="fr-meta">
-            Archive from {formatDate(result.generated)} · {number(result.coverage.following)} followed · {number(result.coverage.mutual)} mutual · {number(result.coverage.following - result.coverage.mutual)} one-way
+            Archive from {formatDate(result.generated)} · You followed {number(result.coverage.following)} accounts · {number(result.coverage.mutual)} followed you back · {number(result.coverage.following - result.coverage.mutual)} didn’t follow you back
             {result.partial && " · Partial export"}
           </p>
           {tab === "posts" ? (
