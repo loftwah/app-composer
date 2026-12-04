@@ -1,0 +1,94 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  remove?: boolean;
+}
+const { id, title, remove = false } = Astro.props;
+---
+<button
+  class="secondary"
+  type="button"
+  aria-label={remove ? `Remove ${title} from shortlist` : `Save ${title}`}
+  aria-pressed={remove ? undefined : "false"}
+  data-save-opportunity={id}
+  hidden
+>{remove ? "Remove" : "Save"}</button>
+
+<script>
+  const key = 'composer-opportunities-shortlist-v1';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-save-opportunity]');
+  const shortlist = document.querySelector<HTMLElement>('[data-opportunity-shortlist]');
+  const rows = shortlist?.querySelectorAll<HTMLElement>('[data-saved-opportunity]');
+
+  function readSaved(): Set<string> {
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return new Set(Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []);
+  }
+
+  function render(saved: Set<string>) {
+    for (const button of buttons) {
+      const selected = saved.has(button.dataset.saveOpportunity ?? '');
+      if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', String(selected));
+      button.hidden = false;
+    }
+    let count = 0;
+    for (const row of rows ?? []) {
+      row.hidden = !saved.has(row.dataset.savedOpportunity ?? '');
+      if (!row.hidden) count++;
+    }
+    const empty = shortlist?.querySelector<HTMLElement>('[data-shortlist-empty]');
+    if (empty) empty.hidden = count > 0;
+    const label = document.querySelector<HTMLElement>('[data-shortlist-count]');
+    if (label) label.textContent = count ? `Shortlist (${count})` : 'Shortlist';
+    if (shortlist) shortlist.hidden = count === 0 && window.location.hash !== '#shortlist';
+    const link = document.querySelector<HTMLElement>('[data-shortlist-link]');
+    if (link) link.hidden = false;
+  }
+
+  function refresh() {
+    try {
+      render(readSaved());
+    } catch {
+      // The directory remains available when browser storage is blocked.
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const id = button.dataset.saveOpportunity;
+      if (!id) return;
+      try {
+        const saved = readSaved();
+        if (saved.has(id)) saved.delete(id);
+        else saved.add(id);
+        localStorage.setItem(key, JSON.stringify([...saved]));
+        const wasInShortlist = Boolean(button.closest('[data-opportunity-shortlist]'));
+        render(saved);
+        if (wasInShortlist) {
+          const next = shortlist?.querySelector<HTMLElement>('[data-saved-opportunity]:not([hidden]) a');
+          const heading = shortlist?.hidden
+            ? document.querySelector<HTMLElement>('[data-shortlist-link]')
+            : shortlist?.querySelector<HTMLElement>('h2');
+          (next ?? heading)?.focus();
+        }
+      } catch {
+        const note = document.querySelector<HTMLElement>('[data-opportunity-save-error]');
+        if (note) note.hidden = false;
+      }
+    });
+  }
+
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('hashchange', refresh);
+  window.addEventListener('storage', (event) => {
+    if (event.key === key || event.key === null) refresh();
+  });
+</script>
+
+<style>
+  button[hidden] { display: none; }
+  button { min-height: 44px; padding-inline: 14px; white-space: nowrap; }
+  button[aria-pressed="true"] { background: var(--color-selected); color: var(--color-foreground); }
+</style>
