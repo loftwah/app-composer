@@ -33,7 +33,7 @@ test('webhook URLs are redacted and the post stays within the Discord bound',()=
  assert.doesNotMatch(body,/discord\.com\/api\/webhooks/);
  assert.equal(body.length<=1900,true);
  assert.match(body,/Reached main/);
- assert.match(messageBody({...announcement,deployed:true}).body,/Shipped to production/);
+ assert.match(messageBody({...announcement,deployed:true,production:"live-version"}).body,/Shipped to production/);
 });
 
 test('a dry run formats without a webhook or network and reports configuration honestly',async()=>{
@@ -72,4 +72,44 @@ test('a real send never includes the webhook in the payload and retries one rate
  for(const payload of payloads)assert.doesNotMatch(payload,new RegExp(hook.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
  await assert.rejects(()=>announce({value:announcement,workspace,send:true,fetchImpl:async()=>({ok:false,status:500})}),/status 500/);
  }finally{rmSync(workspace,{recursive:true,force:true});}
+});
+
+test("explicit delivery stages require matching evidence before transport", async () => {
+  const evidence = "https://example.invalid/release";
+  const verified = {
+    ...announcement,
+    stage: "PRODUCTION_VERIFIED",
+    deployed: true,
+    production: "live-version",
+    checks: ["Opened the affected flow and verified its source"],
+    evidence,
+  };
+  assert.match(messageBody(verified).body, /PRODUCTION_VERIFIED.*\n[\s\S]*live-version/);
+
+  for (const change of [
+    { stage: "SHIPPED" },
+    { deployed: false },
+    { deployed: "true" },
+    { commit: "" },
+    { production: "" },
+    { checks: [" "] },
+    { checks: [false, null, {}] },
+    { evidence: "" },
+    { stage: "MERGED_TO_MAIN" },
+  ]) {
+    await assert.rejects(() => announce({
+      value: { ...verified, ...change },
+      send: true,
+      fetchImpl: () => assert.fail("Invalid release reached the transport"),
+    }), /Announcement/);
+  }
+  const { stage: _stage, ...legacyVerified } = verified;
+  assert.match(messageBody(legacyVerified).body, /Shipped to production/);
+  assert.throws(() => messageBody({ ...legacyVerified, checks: [false] }), /completed live check/);
+
+  for (const stage of ["MERGED_TO_MAIN", "DOCS_TOOLING_DONE", "BLOCKED", "RELEASE_FAILED"]) {
+    assert.match(messageBody({ ...announcement, stage, evidence }).body, new RegExp(stage));
+  }
+  assert.throws(() => messageBody({ ...announcement, stage: "BLOCKED", next: "" }), /next action/);
+  assert.throws(() => messageBody({ ...announcement, stage: "DOCS_TOOLING_DONE", checks: [] }), /focused check/);
 });

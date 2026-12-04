@@ -1,0 +1,22 @@
+{
+  "app-composer": "Composer control plane",
+  "app-composer-guestbook": "Composition lock and catalogue",
+  "app-composer-showcase": "Composition lock and catalogue",
+  "app-composer-paperwork": "Composer mini-app catalogue",
+  "app-composer-linkcheck": "Composer mini-app catalogue",
+  "app-composer-hello": "Composer mini-app catalogue",
+  "app-composer-state": "Composer mini-app catalogue",
+  "app-composer-ldraw": "Composer mini-app catalogue",
+  "app-composer-launch-kit": "Composer recipes and portfolio",
+  "creator-hub-guestbook": "Guestbook predecessor",
+  "creator-hub-showcase": "Showcase predecessor",
+  "composer-media-studio": "Composer portfolio and integration",
+  "media-studio-showcase-video": "Media Studio companion",
+  "woodhouse-new": "Composer predecessor and portfolio",
+  "woodhouse": "Original Composer predecessor",
+  "club": "Composer historical portfolio",
+  "card-collector-bot": "Composer portfolio and Foilbury",
+  "liferaft": "Composer portfolio",
+  "prints-desktop": "Composer portfolio and native project flow",
+  "depot-educator-lab": "Composer education companion"
+}
