@@ -1,7 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, SlidersHorizontal, X } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
-import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
+import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { writingDeskPage } from '../lib/writing-desk.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import ShareSections from './ShareSections.astro';
@@ -178,7 +178,8 @@ const options = {
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
             signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
-          <a class="gallery-tile-feedback" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>
+          <a class="gallery-tile-action" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>
+          {liked && !item.hiddenFromGallery && <a class="gallery-tile-action" href={relatedArtworkHref(item.assetId)} aria-label={`Find artwork similar to ${item.title}`}><Search size={16} aria-hidden="true" /> Find similar</a>}
           </div>}
         </article>
       ))}

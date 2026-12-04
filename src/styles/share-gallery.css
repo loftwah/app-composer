@@ -308,7 +308,7 @@
   color: var(--color-foreground);
 }
 
-.gallery-tile-reactions .gallery-tile-feedback {
+.gallery-tile-reactions .gallery-tile-action {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
@@ -319,7 +319,7 @@
   color: var(--color-accent);
 }
 
-.gallery-tile-feedback:hover { color: var(--color-foreground); }
+.gallery-tile-action:hover { color: var(--color-foreground); }
 
 .gallery-tile > a:is(:hover, :focus-visible) :is(h2, .gallery-caption svg) {
   color: var(--color-accent);
