@@ -63,5 +63,6 @@
     ]
   },
   "cli": "0.174.0",
-  "isolationAmendment": "The transcript audit found a worker reading an adjacent source tree under the default workspace-write sandbox. That entire batch was excluded. The final scored batch uses an allowlisted filesystem profile with no network or web search, fresh per-trial homes and independent checkouts outside the shared temporary directory. Sibling, original checkout, auth-file and network denials were checked with canaries. Scoring and prune rule are unchanged."
+  "isolationAmendment": "The transcript audit found a worker reading an adjacent source tree under the default workspace-write sandbox. That entire batch was excluded. The final scored batch uses an allowlisted filesystem profile with no network or web search, fresh per-trial homes and independent checkouts outside the shared temporary directory. Sibling, original checkout, auth-file and network denials were checked with canaries. Scoring and prune rule are unchanged.",
+  "probeAmendment": "Before unblinding, independent review found probe false positives. The final regrade checks missing evidence independently from empty live checks, checks preview evidence/recovery text, requires a completed original download before crediting preservation, and runs candidate Node entry points and builds inside the filesystem profile. All workers, tasks, point definitions and the prune rule are unchanged."
 }
