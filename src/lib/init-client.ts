@@ -12,6 +12,7 @@ import {bindReferenceEvidence} from './init-reference-evidence';
 import {buildRecipe,humanOnlyActions} from './build-recipe.mjs';
 import {globalAppSettings as appSettings,selectedSources,appConfiguration} from './app-settings.mjs';
 const form=document.querySelector<HTMLFormElement>('#init-form')!;
+const saveDraftButton = document.querySelector<HTMLButtonElement>('#save-draft')!;
 const message=document.querySelector<HTMLElement>('#message')!;
 const handoffStatus=document.querySelector<HTMLElement>('#handoff-status')!;
 const prompt = document.querySelector<HTMLElement>('#prompt')!;
@@ -402,3 +403,6 @@ if (start === 'creator-hub') {
   }
  }catch{message.textContent='The workbench starting point could not be validated. Your current and saved drafts are unchanged.';}
 }
+
+form.inert = false;
+saveDraftButton.disabled = false;
