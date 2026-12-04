@@ -308,7 +308,7 @@
   color: var(--color-foreground);
 }
 
-.gallery-tile-reactions .gallery-tile-action {
+.gallery-tile-reactions .gallery-tile-action:not([hidden]) {
   display: inline-flex;
   align-items: center;
   gap: .4rem;

@@ -178,8 +178,10 @@ const options = {
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
             signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
+          {signedIn && !item.hiddenFromGallery && <a class="gallery-tile-action" data-like-similar
+            hidden={likes?.get(item.assetId) !== revisions.get(item.assetId)}
+            href={relatedArtworkHref(item.assetId)} aria-label={`Find artwork similar to ${item.title}`}><Search size={16} aria-hidden="true" /> Find similar</a>}
           <a class="gallery-tile-action" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>
-          {liked && !item.hiddenFromGallery && <a class="gallery-tile-action" href={relatedArtworkHref(item.assetId)} aria-label={`Find artwork similar to ${item.title}`}><Search size={16} aria-hidden="true" /> Find similar</a>}
           </div>}
         </article>
       ))}
