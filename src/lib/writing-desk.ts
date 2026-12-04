@@ -1,0 +1,95 @@
+import { z } from "zod";
+
+export const writingDeskId = "composer-writing";
+export const writingDeskScope = `mcp:tools:${writingDeskId}`;
+export const writingDeskRoute = `/_emdash/api/plugins/${writingDeskId}`;
+export const writingDeskPage = `/_emdash/admin/plugins/${writingDeskId}/desk`;
+
+export const writingFormats = [
+  "article", "tutorial", "reference", "interface", "accessibility", "release",
+  "landing", "case-study", "script", "podcast", "caption", "visual-brief",
+  "social", "email", "support", "meeting", "proposal", "game", "music", "creative", "other",
+] as const;
+export const writingModes = ["source-led", "personal-draft", "author-excerpts"] as const;
+export const writingLanes = ["signal review", "Pangram text scan", "Media Studio generation", "X API"] as const;
+
+export const writingBrief = z.strictObject({
+  project: z.string().trim().min(1).max(120),
+  audience: z.string().trim().min(1).max(160),
+  outcome: z.string().trim().min(1).max(500),
+  format: z.enum(writingFormats),
+  mode: z.enum(writingModes),
+  evidence: z.string().trim().max(2000),
+  text: z.string().max(12000),
+});
+export type WritingBrief = z.infer<typeof writingBrief>;
+
+export const writingList = z.strictObject({ cursor: z.string().max(1500).optional() });
+export const writingRead = z.strictObject({ id: z.uuid() });
+export const writingSave = z.strictObject({
+  id: z.uuid(),
+  requestId: z.uuid(),
+  revision: z.number().int().nonnegative(),
+  brief: writingBrief,
+});
+export const writingReview = z.strictObject({ id: z.uuid(), revision: z.number().int().positive() });
+
+export interface WritingRecord {
+  id: string;
+  brief: WritingBrief;
+  revision: number;
+  reviewed: boolean;
+  updatedAt: string;
+}
+export type WritingSummary = Omit<WritingRecord, "brief"> & Pick<WritingBrief, "project" | "format" | "outcome">;
+export interface WritingDeskList {
+  items: WritingSummary[];
+  cursor?: string;
+}
+
+export const writingPlan = z.strictObject({
+  lane: z.enum(writingLanes),
+  words: z.number().int().min(0).max(100_000).optional(),
+  mode: z.enum(["manual", "delegation-proposal"]).default("manual"),
+  capCents: z.number().int().min(1).max(10_000).optional(),
+});
+export type WritingPlanInput = z.input<typeof writingPlan>;
+
+const directions = {
+  "signal review": "Read official platform changes and existing approved measurements. Save useful findings to the private log.",
+  "Pangram text scan": "Freeze the exact cleared final prose and run the existing editorial scanner in plan mode. The approved runner can apply the scan against prepaid credits with a US-cent cap.",
+  "Media Studio generation": "Open Media Studio. Select the exact provider, operation and input, then obtain the quote and approval there.",
+  "X API": "Use Share Calendar's manual X export while API scope, endpoint prices and the provider spending limit are being checked.",
+} as const;
+
+export function prepareWritingRun(raw: WritingPlanInput) {
+  const input = writingPlan.parse(raw);
+  const paid = input.lane !== "signal review";
+  const estimateCents = input.lane === "Pangram text scan" && input.words && input.words >= 50 && input.words <= 5000
+    ? Math.ceil(input.words / 100) * 5
+    : paid ? null : 0;
+  const requirements = paid
+    ? ["Verify provider scope, input revision and current price.",
+       "Approve the exact operation, hard budget and expiry. Keep auto-refill off.",
+       "Retain the receipt, reconcile uncertain responses and stop at the cap."]
+    : ["Use only public sources and existing approved observations."];
+  const canHandOff = input.mode === "delegation-proposal" &&
+    (input.lane === "signal review" || (
+      input.lane === "Pangram text scan" &&
+      estimateCents !== null && input.capCents !== undefined && input.capCents >= estimateCents
+    ));
+  return {
+    version: 1,
+    lane: input.lane,
+    mode: input.mode,
+    estimateCents,
+    capCents: paid ? input.capCents ?? null : null,
+    state: canHandOff ? "handoff" as const : "manual" as const,
+    configuredAutomation: false,
+    approvalGranted: false,
+    providerCalled: false,
+    ...(input.lane === "Pangram text scan" && { planner: "node benchmarks/authorship/editorial-scan.mjs MANIFEST.json" }),
+    direction: directions[input.lane],
+    requirements,
+  };
+}
