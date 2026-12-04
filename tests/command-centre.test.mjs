@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   commandCentreReport,
   combineCheckState,
+  findIssueOpenPullRequest,
   linkedReleaseFromBody,
   mapRecentIssues,
   mapReviewDecision,
@@ -2211,6 +2212,12 @@ test("check labels stay distinct when nothing ran, a result is stale or a read f
   });
   commandCentreReport.parse(report);
   const [noChecks, stale] = report.repo.openPullRequests.items;
+  const issue = report.repo.plan.items[0];
+  const linked = { repository, number: stale.number, url: stale.url, kind: "pull-request", evidence: "url", title: null };
+  assert.equal(findIssueOpenPullRequest(report.repo, issue), undefined);
+  assert.equal(findIssueOpenPullRequest(report.repo, { ...issue, pullRequests: [
+    { ...linked, number: noChecks.number, repository: "loftwah/prints-desktop" }, linked,
+  ] }), stale);
   assert.equal(noChecks.review.value, "none");
   assert.equal(noChecks.checks.value, "none");
   assert.match(
