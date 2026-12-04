@@ -2122,12 +2122,23 @@ export function CommandCentrePage() {
   return <CommandCentre key={repository} repository={repository} view={view} station={station} issueNumber={issueNumber} />;
 }
 
+function PromptShortcut() {
+  return (
+    <LinkButton className="cc-prompt-shortcut" variant="primary" size="lg" href="/prompts">
+      TLDR · Just give me the prompts
+    </LinkButton>
+  );
+}
+
 function PortfolioContext({ projectId }: { projectId: string }) {
   const router = useRouter();
   const project = projectMapInventory.find(({ id }) => id === projectId);
   return (
     <section className="composer-command" aria-labelledby="command-centre-title">
-      <header className="cc-page-head"><h1 id="command-centre-title">Command centre</h1></header>
+      <header className="cc-page-head cc-project-toolbar">
+        <h1 id="command-centre-title">Command centre</h1>
+        <PromptShortcut />
+      </header>
       <ProjectContextPage project={project?.repository ? undefined : project} onSelect={(href) => router.history.push(href)} />
     </section>
   );
@@ -2175,6 +2186,7 @@ function CommandCentre({ repository, view, station, issueNumber }: {
     >
       <header className="cc-page-head cc-project-toolbar">
         <h1 id="command-centre-title">Command centre</h1>
+        <PromptShortcut />
         <ProjectPicker
           selected={projectMapInventory.find((project) => project.repository === (repository || composerProjectRepository))}
           view={view}
