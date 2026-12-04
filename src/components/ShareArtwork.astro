@@ -164,6 +164,10 @@ const options = {
               <div>
                 <h2>{item.title}</h2>
                 <p>{artworkLabel(item.project)} <span aria-hidden="true">·</span> {artworkCategories[item.category]}</p>
+                {item.relation && <p>{[
+                  item.relation.sameProject && 'Same project',
+                  item.relation.sharedTags.map(artworkLabel).join(', '),
+                ].filter(Boolean).join(' · ')}</p>}
                 {ranked && <p>{item.social ? `Clef · ${item.social.score.toFixed(2)} / 4` : 'Needs a current review'}</p>}
               </div>
               <Maximize2 size={15} aria-hidden="true" />

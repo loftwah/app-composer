@@ -480,6 +480,7 @@ export interface CatalogueArtwork extends CatalogueSearchItem {
   reviewedAt: string;
   category: string;
   tags: string[];
+  subjectTags: string[];
   thumbnailSize: ArtworkFile | undefined;
   original: ArtworkFile | null;
   formats: ArtworkFile[];
@@ -544,15 +545,16 @@ function catalogueArtwork(raw: unknown, origin = SHARE_CATALOGUE_ORIGIN, collect
     : stage === "share poster" || stage === "collectible print" ? "posters"
     : asset.use === "banner" ? "banners"
     : asset.use === "sketch" ? "sketches" : "illustration";
-  const tags = [...new Set([asset.use, asset.stage, ...(Array.isArray(asset.tags) ? asset.tags.slice(0, 12) : [])]
-    .flatMap((value) => {
-      const tag = boundedString(value, 48)?.toLowerCase();
-      return tag && /^[a-z0-9][a-z0-9 -]*$/.test(tag) ? [tag] : [];
-    }))];
+  const normalizeTags = (values: unknown[]) => values.flatMap((value) => {
+    const tag = boundedString(value, 48)?.toLowerCase();
+    return tag && /^[a-z0-9][a-z0-9 -]*$/.test(tag) ? [tag] : [];
+  });
+  const subjectTags = [...new Set(normalizeTags(Array.isArray(asset.tags) ? asset.tags.slice(0, 12) : []))];
+  const tags = [...new Set([...normalizeTags([asset.use, asset.stage]), ...subjectTags])];
   const source = catalogueObject(asset.original);
   return {
     assetId, project, title, alt, credit, thumbnailUrl, previewUrl, shareUrl,
-    category, tags, reviewedAt, original, formats, versions,
+    category, tags, subjectTags, reviewedAt, original, formats, versions,
     thumbnailSize: [...formats, ...(original ? [original] : [])].find((file) => file.url === thumbnailUrl)
       ?? (artworkDimension(asset.thumbnailWidth) && artworkDimension(asset.thumbnailHeight)
         ? { url: thumbnailUrl, label: "", width: artworkDimension(asset.thumbnailWidth), height: artworkDimension(asset.thumbnailHeight) }
