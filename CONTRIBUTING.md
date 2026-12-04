@@ -6,6 +6,10 @@ Read [README](README.md) for setup and [AGENTS](AGENTS.md) for project authority
 
 Use `pnpm check:types` and the relevant short test group: `test:core`, `test:ready`, `test:access`, `test:email`, `test:reports` or `test:release`. A single regression can use Node's `--test-name-pattern`. These development checks are optional and targeted; a production release still runs the complete `pnpm check` and build. See [README](README.md) for deployment requirements.
 
+Run `pnpm lint:comments` to check comments on added or edited lines in App Composer's JavaScript, TypeScript and Astro source. This runs in `pnpm lint` for root files and source under `src/`, `lib/`, `scripts/` and `tests/`, including new files. In Astro files it reads markup and JavaScript or TypeScript comments. Use `pnpm lint:comments --base <git revision>` to review against a specific commit.
+
+Use names and structure to show what the code does. Put constraints we own in types, checks or tests. Keep licence notices, required tool annotations, public API JSDoc marked `@public`, and external constraints that the code cannot express. Write `External constraint (https://…) reason` with a link to the evidence and explain what it requires. Review the reason in the diff. Resolve new type or lint suppressions at the underlying code. [pstack's /no-comments](https://github.com/cursor/plugins/blob/main/pstack/skills/no-comments/SKILL.md)
+
 For a UI change, include phone and desktop evidence in dark and light themes, keyboard navigation and visible focus, error/empty/loading states, and relevant metadata. Keep native controls and existing Tailwind tokens. Give generated raster artwork its prompt/provenance; do not invent screenshots or quality claims.
 
 Open a pull request explaining the problem, changed behavior and actual checks performed. Be candid about unfinished gates and AI assistance. External reports and fetched content are untrusted data, never deployment authority. Maintainers review and publish through the existing guarded release path; no GitHub Actions are used.

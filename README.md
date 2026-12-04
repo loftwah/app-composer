@@ -39,7 +39,7 @@ Local EmDash data is separate from production. A fresh checkout does not contain
 | --- | --- |
 | `pnpm dev` | Check generated application source and start local Astro |
 | `pnpm check:types` | Check strict source, emitted distributions and Astro |
-| `pnpm lint` | Check semantic and unused-source rules in the maintained content/Creator programs |
+| `pnpm lint` | Check changed comments plus semantic and unused-source rules in the maintained content/Creator programs |
 | `pnpm format:check` | Check maintained Creator and enquiry files named by the format gate |
 | `pnpm check` | Run on-demand source, type and lint checks |
 | `pnpm test` | Run the core access, injection, publication and release safety tests |
