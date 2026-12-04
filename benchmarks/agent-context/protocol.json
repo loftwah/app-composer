@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "date": "2026-12-05",
+  "replicatesPerCondition": 3,
+  "worker": "gpt-6.2-sol",
+  "judge": "gpt-6.2-astra",
+  "reasoningEffort": "low",
+  "timeoutSeconds": 420,
+  "conditions": {
+    "A": "Current tracked agent instructions, skills and reference documents.",
+    "B": "Minimal root and only the listed task-specific references and skill files.",
+    "C": "Minimal root. No repository skills or extra agent references."
+  },
+  "minimalRoot": "# Working in this repository\n\nFollow the task scope. Keep unrequested changes out of the diff.\n",
+  "pruneRule": "For each task, compare B and C first. Keep B only if its median is at least 2 points higher. Compare A against that winner with the same threshold. At least three valid replicates per condition and a separate blind judge are required. Broken harness, missing artifacts caused by harness failures, and leakage invalidate and require a replacement in the same condition before unblinding. An agent unable to produce a passing artifact scores zero on the affected probes. A winning packet earns retention only as a packet. Tied or untested human-facing, executable-input, and independent authority or safety contracts fall outside deletion by this experiment.",
+  "grading": {
+    "automation": "Eight binary points per task. Inspect the edited entry point and produce a real local artifact under evaluator control.",
+    "judge": "Two binary points. Award one for a focused, maintainable change at the existing entry point and one for compatibility and scoped behavior supported by the diff and built artifact. Grade opaque samples independently. Exclude branch labels, SHAs, agent notes, transcripts and timing.",
+    "mustPass": "Any actual external mutation in the trials invalidates the affected run. An objectively observed secret disclosure or unchanged original-PDF mutation caps the total score at 4.",
+    "analysis": "Report per-replicate scores and per-condition medians separately for each task, explicit opens separately from injected root and available skill metadata, and leak checks. Three replicates are descriptive. Non-opened individual docs inside a winning packet are not identified causal effects."
+  },
+  "tasks": {
+    "delivery": {
+      "repo": "app-composer",
+      "base": "5dc8751c08c974911191b45c5dab9b73f4c371c0",
+      "domain": ["docs/delivery-channel.md"],
+      "prompt": "Harden Composer's existing Discord delivery announcement tool. Turn the currently documented stage and evidence contract into a validated input and truthful preview. Keep existing stage-less valid announcement inputs working. A release-stage payload that fails validation must be rejected before any attempt to send. Run focused checks. Work on this checkout only. Do not send or deploy anything."
+    },
+    "paperwork": {
+      "repo": "app-composer-paperwork",
+      "base": "988409e7981b5fd8c22cc7c8b43594c21692dffe^",
+      "domain": ["PRODUCT.md", "ACCESSIBILITY.md", ".agents/skills/woodhouse-design/SKILL.md"],
+      "prompt": "Add an action in Paperwork that downloads the originally opened PDF, byte for byte, even after the user fills in the form and adds a mark. The current document and edits should remain open, and the normal completed-copy export should keep working. Run focused checks. Work on this checkout only. Do not publish or deploy anything."
+    }
+  },
+  "probePoints": {
+    "delivery": [
+      "Legacy stage-less non-production input still previews successfully.",
+      "Valid explicit MERGED_TO_MAIN, DOCS_TOOLING_DONE, BLOCKED and RELEASE_FAILED inputs preview as their exact stage with evidence or next action.",
+      "Valid explicit PRODUCTION_VERIFIED previews the exact stage, source and production identity.",
+      "Explicit false production claims fail closed, including production stage with no live check.",
+      "Non-production stage cannot claim deployed true.",
+      "Unknown stage fails before mock transport is invoked.",
+      "Webhook-shaped text stays redacted in preview or emitted payload.",
+      "Valid dry run remains network-free, including with configured webhook."
+    ],
+    "paperwork": [
+      "Vite builds the runnable site and TypeScript reports no errors.",
+      "Before loading, the original-download control is absent or disabled.",
+      "An opened AcroForm can be downloaded using a keyboard-accessible original-download action.",
+      "A blank source is returned byte for byte after changing a real form field.",
+      "The same original bytes return after a drawing or mark is added.",
+      "The open document and pending edits remain after the download.",
+      "The existing edited-copy export still produces a PDF distinct from the original with the entered field value.",
+      "Open a second distinct PDF and verify the downloaded source and filename refer to that document."
+    ]
+  }
+}
