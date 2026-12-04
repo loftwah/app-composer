@@ -8,6 +8,13 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const limit=1900;
+export const deliveryStages = Object.freeze([
+  "MERGED_TO_MAIN",
+  "PRODUCTION_VERIFIED",
+  "DOCS_TOOLING_DONE",
+  "BLOCKED",
+  "RELEASE_FAILED",
+]);
 const webhookPattern=/https:\/\/discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+/g;
 
 function envValue(name,workspace=process.cwd()){
@@ -27,7 +34,7 @@ export function redact(value){
 
 export function validateAnnouncement(value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Announcement: expected an object');
- const allowed=['title','summary','commit','production','deployed','issues','checks','evidence','next','ownerActions'];
+ const allowed=['stage','title','summary','commit','production','deployed','issues','checks','evidence','next','ownerActions'];
  for(const key of Object.keys(value))if(!allowed.includes(key))throw new Error('Announcement: unexpected field "'+key+'"');
  const text=(key,max)=>{const raw=value[key];if(raw===undefined||raw===null)return '';if(typeof raw!=='string')throw new Error('Announcement: '+key+' must be a string');const clean=redact(raw).replace(/\s+/g,' ').trim();if(clean.length>max)throw new Error('Announcement: '+key+' is longer than '+max+' characters');return clean;};
  const title=text('title',120),summary=text('summary',600),commit=text('commit',40),production=text('production',60),evidence=text('evidence',300),next=text('next',300),ownerActions=text('ownerActions',300);
@@ -43,12 +50,34 @@ export function validateAnnouncement(value){
  const checks=value.checks===undefined?[]:Array.isArray(value.checks)?value.checks.slice(0,10).map(check=>redact(String(check)).replace(/\s+/g,' ').trim().slice(0,160)):null;
  if(!checks)throw new Error('Announcement: checks must be an array');
  const deployed=value.deployed===true;
- return {title,summary,commit,production,deployed,issues:cleanIssues,checks,evidence,next,ownerActions};
+ const stage=value.stage;
+ const hasLiveCheck=Array.isArray(value.checks)&&value.checks.slice(0,10).some(
+  check=>typeof check==='string'&&check.trim(),
+ );
+ if(deployed&&(!commit||!production||!evidence||!hasLiveCheck))
+  throw new Error('Announcement: production claims require source, production identity, a completed live check and evidence');
+ if(stage!==undefined){
+  if(!deliveryStages.includes(stage))throw new Error('Announcement: unknown delivery stage');
+  if(value.deployed!==undefined && typeof value.deployed!=='boolean')throw new Error('Announcement: deployed must be a boolean');
+  if(stage==='PRODUCTION_VERIFIED'){
+   if(!deployed)throw new Error('Announcement: PRODUCTION_VERIFIED requires deployed: true');
+  }else if(deployed){
+   throw new Error('Announcement: only PRODUCTION_VERIFIED can set deployed: true');
+  }else if(stage==='MERGED_TO_MAIN'||stage==='DOCS_TOOLING_DONE'){
+   if(!commit||!evidence)throw new Error('Announcement: an integrated stage requires source and evidence');
+   if(stage==='DOCS_TOOLING_DONE'&&!checks.some(Boolean))
+    throw new Error('Announcement: DOCS_TOOLING_DONE requires a focused check');
+  }else if(!summary||!next){
+   throw new Error('Announcement: a stopped stage requires a reason and next action');
+  }
+ }
+ return {stage,title,summary,commit,production,deployed,issues:cleanIssues,checks,evidence,next,ownerActions};
 }
 
 export function messageBody(value){
  const a=validateAnnouncement(value);
- const header=a.deployed?'**Shipped to production — '+a.title+'**':'**Reached main — '+a.title+'**';
+ const stage=a.stage??(a.deployed?'Shipped to production':'Reached main');
+ const header='**'+stage+' — '+a.title+'**';
  const lines=[header];
  if(a.summary)lines.push('',a.summary);
  if(a.commit)lines.push('','Source `'+a.commit+'`'+(a.production?' · production `'+a.production+'`':''));
