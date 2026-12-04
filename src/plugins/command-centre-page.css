@@ -850,12 +850,23 @@
 
 .composer-command .cc-prompt-shortcut {
   align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   max-width: 100%;
-  height: auto;
-  white-space: normal;
+  padding: 0.5rem 1rem;
+  border: 1px solid #b14c22;
+  border-radius: 6px;
+  background: #ff915a;
+  color: #231714;
+  line-height: 1.25;
   text-align: center;
-  border-bottom: 0;
+}
+
+.composer-command .cc-prompt-shortcut:hover {
+  background: #ffad82;
+  border-color: #b14c22;
 }
 
 .cc-project-toolbar .cc-project-picker {

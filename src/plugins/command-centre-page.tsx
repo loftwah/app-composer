@@ -2124,9 +2124,9 @@ export function CommandCentrePage() {
 
 function PromptShortcut() {
   return (
-    <LinkButton className="cc-prompt-shortcut" variant="primary" size="lg" href="/prompts">
+    <a className="cc-prompt-shortcut" href="/prompts">
       TLDR · Just give me the prompts
-    </LinkButton>
+    </a>
   );
 }
 

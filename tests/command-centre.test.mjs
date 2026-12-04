@@ -3012,6 +3012,11 @@ test("the tabs are labelled, roving and keyboard operable in source", () => {
   assert.match(source, /role="tabpanel"/);
 });
 
+test("the prompt shortcut leaves the admin router for the public prompt library", () => {
+  const source = readFileSync(join(root, "src/plugins/command-centre-page.tsx"), "utf8");
+  assert.match(source, /<a className="cc-prompt-shortcut" href="\/prompts">/);
+});
+
 test("declared relationships resolve canonical URLs before bare local references", () => {
   const project = "loftwah/app-composer";
   const woodhouse = "https://github.com/loftwah/woodhouse-new/issues/171";
