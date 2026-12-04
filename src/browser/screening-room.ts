@@ -6,9 +6,12 @@ const player = print.querySelector('video')!;
 const title = document.querySelector<HTMLInputElement>('#room-title')!;
 const note = document.querySelector<HTMLTextAreaElement>('#room-note')!;
 const save = document.querySelector<HTMLButtonElement>('#room-save')!;
+const open = document.querySelector<HTMLButtonElement>('#room-open')!;
 const file = document.querySelector<HTMLInputElement>('#room-file')!;
 const status = document.querySelector<HTMLElement>('#room-status')!;
-let edition = initialEdition(document.querySelector<HTMLInputElement>('input[name=room-film]:checked')!.value as FilmId);
+const filmOptions = Array.from(document.querySelectorAll<HTMLInputElement>('input[name=room-film]'));
+const inkOptions = Array.from(document.querySelectorAll<HTMLInputElement>('input[name=room-ink]'));
+let edition = initialEdition(filmOptions.find(radio => radio.defaultChecked)!.value as FilmId);
 
 function draw(next: Edition) {
   const film = screeningFilms[next.film];
@@ -39,18 +42,20 @@ function fill(next: Edition) {
   draw(next);
 }
 
+function changeFilm(draft: Edition, film: FilmId): Edition {
+  const defaults = initialEdition(film);
+  const previous = initialEdition(draft.film);
+  return {...defaults, treatment: draft.treatment,
+    title: draft.title === previous.title ? defaults.title : draft.title,
+    note: draft.note === previous.note ? defaults.note : draft.note};
+}
+
 title.addEventListener('input', () => draw({...edition, title: title.value}));
 note.addEventListener('input', () => draw({...edition, note: note.value}));
-for (const radio of document.querySelectorAll<HTMLInputElement>('input[name=room-film]')) {
-  radio.addEventListener('change', () => {
-    const defaults = initialEdition(radio.value as FilmId);
-    const previous = initialEdition(edition.film);
-    fill({...defaults, treatment: edition.treatment,
-      title: edition.title === previous.title ? defaults.title : edition.title,
-      note: edition.note === previous.note ? defaults.note : edition.note});
-  });
+for (const radio of filmOptions) {
+  radio.addEventListener('change', () => fill(changeFilm(edition, radio.value as FilmId)));
 }
-for (const radio of document.querySelectorAll<HTMLInputElement>('input[name=room-ink]')) {
+for (const radio of inkOptions) {
   radio.addEventListener('change', () => draw({...edition, treatment: radio.value as Edition['treatment']}));
 }
 
@@ -132,7 +137,7 @@ save.addEventListener('click', async () => {
   }
 });
 
-document.querySelector('#room-open')!.addEventListener('click', () => file.click());
+open.addEventListener('click', () => file.click());
 file.addEventListener('change', async () => {
   const selected = file.files?.[0];
   if (!selected) return;
@@ -152,3 +157,10 @@ file.addEventListener('change', async () => {
     file.value = '';
   }
 });
+
+// The browser may already contain edits when this module finishes loading.
+const film = filmOptions.find(radio => radio.checked)!.value as FilmId;
+const treatment = inkOptions.find(radio => radio.checked)!.value as Edition['treatment'];
+fill(changeFilm({...edition, title: title.value, note: note.value, treatment}, film));
+save.disabled = false;
+open.disabled = false;
