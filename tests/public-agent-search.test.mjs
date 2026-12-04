@@ -85,6 +85,24 @@ test('plain-language app tasks lead with a relevant public source', async () => 
   }
 });
 
+test('public tool searches link to the usable example or owning site', async () => {
+  for (const origin of [composer, 'https://maestro.loftwah.com']) {
+    for (const [query, source] of [
+      ['compare two WAVs', 'https://media.loftwah.com/tools/audio-compare'],
+      ['compare WAV audio', 'https://media.loftwah.com/tools/audio-compare'],
+      ['download Prints for Mac', prints + '/#downloads'],
+      ['find similar artwork', composer + '/share/artwork/atlas-04-composer-family'],
+      ['fill and sign a PDF', composer + '/paperwork'],
+    ]) {
+      const response = await publicAgentSearch(route(origin, query));
+      const body = await response.text();
+      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
+    }
+    const response = await publicAgentSearch(route(origin, 'copy private issue handoff'));
+    assert.match(await response.text(), /No matching source/);
+  }
+});
+
 test('unanswerable queries abstain and the documentation endpoint never opens other routes', async () => {
   const response = await publicAgentSearch(route(prints, 'Can Prints detect a lunar eclipse?'));
   assert.match(await response.text(), /No matching source/);
