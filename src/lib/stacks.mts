@@ -867,6 +867,15 @@ export async function resolveWorkspace(
 ): Promise<Workspace> {
   const own = await workspaceForUser(db, user);
   if (!requestedId) return own;
+  return resolveExistingWorkspace(db, user, requestedId);
+}
+
+// Scoped read consumers must never provision a workspace on first access.
+export async function resolveExistingWorkspace(
+  db: D1Database,
+  user: { id: string },
+  requestedId: unknown,
+): Promise<Workspace> {
   if (typeof requestedId !== "string" || !isId(requestedId))
     throw new StackError("INVALID", "Choose a valid workspace.");
   const role = await membership(db, requestedId, user.id);
