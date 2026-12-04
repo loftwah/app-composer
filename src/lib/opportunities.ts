@@ -31,8 +31,12 @@ export function staleOpportunity(record: Opportunity, now: number) {
   return today.format(now) > reviewBy;
 }
 
+const sourceDate = new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'UTC' });
+const melbourneDate = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Melbourne' });
+const melbourneDateTime = new Intl.DateTimeFormat('en-AU', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Australia/Melbourne' });
+
 export function opportunityDate(date: string) {
-  return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
+  return sourceDate.format(new Date(date));
 }
 
 export function opportunityCalendarDates(record: Opportunity, now: number) {
@@ -44,11 +48,11 @@ export function opportunityCalendarDates(record: Opportunity, now: number) {
 }
 
 export function opportunityShortDate(date: string) {
-  return new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Melbourne' }).format(new Date(date));
+  return melbourneDate.format(new Date(date));
 }
 
 export function opportunityDateTime(date: string) {
-  return new Intl.DateTimeFormat('en-AU', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Australia/Melbourne' }).format(new Date(date));
+  return melbourneDateTime.format(new Date(date));
 }
 
 export function opportunities() {

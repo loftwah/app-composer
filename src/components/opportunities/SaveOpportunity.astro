@@ -13,23 +13,32 @@ const { id, title, remove = false } = Astro.props;
   aria-pressed={remove ? undefined : "false"}
   data-save-opportunity={id}
   hidden
->{remove ? "Remove" : "Save"}</button>
+>{remove ? "Remove" : <><span aria-hidden="true" data-save-check hidden>✓ </span>Save</>}</button>
 
 <script>
-  const key = 'composer-opportunities-shortlist-v1';
+  import { createOpportunityShortlist, isShortlistStorageKey } from '../../lib/opportunity-shortlist.mjs';
+
+  const state = createOpportunityShortlist(() => window.localStorage);
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-save-opportunity]');
   const shortlist = document.querySelector<HTMLElement>('[data-opportunity-shortlist]');
   const rows = shortlist?.querySelectorAll<HTMLElement>('[data-saved-opportunity]');
 
-  function readSaved(): Set<string> {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-    return new Set(Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []);
-  }
+  const ids = new Set([...buttons].flatMap(button => button.dataset.saveOpportunity ?? []));
+  const empty = shortlist?.querySelector<HTMLElement>('[data-shortlist-empty]');
+  const link = document.querySelector<HTMLElement>('[data-shortlist-link]');
+  const note = document.querySelector<HTMLElement>('[data-opportunity-save-error]');
+  const notice = 'Shortlist changes on this page are temporary.';
 
-  function render(saved: Set<string>) {
+  function render({ saved, temporary }: ReturnType<typeof state.read>) {
+    const focusedRow = document.activeElement?.closest<HTMLElement>('[data-saved-opportunity]');
+    if (note && temporary !== Boolean(note.textContent)) note.textContent = temporary ? notice : '';
     for (const button of buttons) {
       const selected = saved.has(button.dataset.saveOpportunity ?? '');
-      if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', String(selected));
+      const check = button.querySelector<HTMLElement>('[data-save-check]');
+      if (check) {
+        button.setAttribute('aria-pressed', String(selected));
+        check.hidden = !selected;
+      }
       button.hidden = false;
     }
     let count = 0;
@@ -37,50 +46,32 @@ const { id, title, remove = false } = Astro.props;
       row.hidden = !saved.has(row.dataset.savedOpportunity ?? '');
       if (!row.hidden) count++;
     }
-    const empty = shortlist?.querySelector<HTMLElement>('[data-shortlist-empty]');
     if (empty) empty.hidden = count > 0;
-    const label = document.querySelector<HTMLElement>('[data-shortlist-count]');
-    if (label) label.textContent = count ? `Shortlist (${count})` : 'Shortlist';
+    if (link) {
+      link.textContent = count ? `Shortlist (${count})` : 'Shortlist';
+      link.hidden = false;
+    }
     if (shortlist) {
       const targeted = window.location.hash === '#shortlist';
       const revealAtAnchor = targeted && shortlist.hidden;
       shortlist.hidden = count === 0 && !targeted;
       if (revealAtAnchor) requestAnimationFrame(() => shortlist.scrollIntoView());
     }
-    const link = document.querySelector<HTMLElement>('[data-shortlist-link]');
-    if (link) link.hidden = false;
+    if (focusedRow?.hidden) {
+      const next = shortlist?.querySelector<HTMLElement>('[data-saved-opportunity]:not([hidden]) a');
+      const heading = shortlist?.hidden ? link : shortlist?.querySelector<HTMLElement>('h2');
+      (next ?? heading)?.focus();
+    }
   }
 
   function refresh() {
-    try {
-      render(readSaved());
-    } catch {
-      // The directory remains available when browser storage is blocked.
-    }
+    render(state.read(ids));
   }
 
   for (const button of buttons) {
     button.addEventListener('click', () => {
       const id = button.dataset.saveOpportunity;
-      if (!id) return;
-      try {
-        const saved = readSaved();
-        if (saved.has(id)) saved.delete(id);
-        else saved.add(id);
-        localStorage.setItem(key, JSON.stringify([...saved]));
-        const wasInShortlist = Boolean(button.closest('[data-opportunity-shortlist]'));
-        render(saved);
-        if (wasInShortlist) {
-          const next = shortlist?.querySelector<HTMLElement>('[data-saved-opportunity]:not([hidden]) a');
-          const heading = shortlist?.hidden
-            ? document.querySelector<HTMLElement>('[data-shortlist-link]')
-            : shortlist?.querySelector<HTMLElement>('h2');
-          (next ?? heading)?.focus();
-        }
-      } catch {
-        const note = document.querySelector<HTMLElement>('[data-opportunity-save-error]');
-        if (note) note.hidden = false;
-      }
+      if (id) render(state.set(id, button.getAttribute('aria-pressed') === 'false'));
     });
   }
 
@@ -88,12 +79,12 @@ const { id, title, remove = false } = Astro.props;
   window.addEventListener('pageshow', refresh);
   window.addEventListener('hashchange', refresh);
   window.addEventListener('storage', (event) => {
-    if (event.key === key || event.key === null) refresh();
+    if (isShortlistStorageKey(event.key)) refresh();
   });
 </script>
 
 <style>
-  button[hidden] { display: none; }
+  [hidden] { display: none; }
   button { min-height: 44px; padding-inline: 14px; white-space: nowrap; }
   button[aria-pressed="true"] { background: var(--color-selected); color: var(--color-foreground); }
 </style>

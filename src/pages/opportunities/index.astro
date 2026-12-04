@@ -27,7 +27,7 @@ const upcoming = result.matches.flatMap(item => {
 
       <div class="quick-links">
         <a class="button" href="#directory">Browse listings</a>
-        <a href="#shortlist" data-shortlist-link data-shortlist-count hidden>Shortlist</a>
+        <a href="#shortlist" data-shortlist-link hidden>Shortlist</a>
         <a href="#follow">Follow this directory</a>
       </div>
     </header>
@@ -47,7 +47,7 @@ const upcoming = result.matches.flatMap(item => {
         </ol>
       </section>
     )}
-    <p class="dates" role="status" data-opportunity-save-error hidden>Your browser could not update the shortlist. Check whether site storage is available.</p>
+    <p class="dates" role="status" data-opportunity-save-error></p>
     <section id="shortlist" class="shortlist" aria-labelledby="shortlist-title" data-opportunity-shortlist hidden>
       <h2 id="shortlist-title" tabindex="-1">Your shortlist</h2>
       <p class="dates">Saved in this browser. Dates use Melbourne time.</p>
@@ -144,6 +144,7 @@ const upcoming = result.matches.flatMap(item => {
   .upcoming-type { font-size: .84rem; color: var(--color-muted); }
   #directory, #shortlist, #follow { scroll-margin-top: 100px; }
   [hidden] { display: none; }
+  [data-opportunity-save-error]:empty { margin: 0; }
   .shortlist, .follow { border-block: 1px solid var(--color-border); padding-block: 18px; margin-block: 24px 32px; }
   .shortlist p, .follow p { margin-block: 4px 10px; }
   .shortlist .directory li { padding-block: 10px; }
