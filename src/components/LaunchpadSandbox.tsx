@@ -301,12 +301,12 @@ export default function LaunchpadSandbox() {
       <div className="lp-preview" id="lp-preview">
         <div className="lp-preview-label">
           <span>Preview · updates as you change the settings</span>
-          <span>{saved === "blocked" ? "Saving is blocked" : "Saved in this browser"}</span>
+          <span role="status">{!hydrated ? "Loading editor…" : saved === "blocked" ? "Saving is blocked" : saved === "ok" ? "Saved in this browser" : "Editor ready"}</span>
         </div>
         <Preview state={state} />
       </div>
 
-      <div className="lp-controls">
+      <div className="lp-controls" inert={!hydrated}>
         <section aria-labelledby="lp-shape">
           <h2 id="lp-shape">Make it yours</h2>
           <p className="lp-help">
