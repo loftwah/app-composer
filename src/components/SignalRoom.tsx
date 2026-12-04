@@ -5,6 +5,7 @@ import { signalReadingPath } from "../lib/signal-reading.mjs";
 import "./signal-room.css";
 
 type Channel = { id: string; name: string };
+type ReadingCopy = { message: string; download?: { href: string; fileName: string } };
 const number = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
 const dateLabel = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
 const weekday = new Intl.DateTimeFormat("en-AU", { weekday: "short", timeZone: "UTC" });
@@ -64,7 +65,8 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
   const [soundMessage, setSoundMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState<{ project: string; period: Period }>();
-  const [copied, setCopied] = useState("");
+  const [copied, setCopied] = useState<ReadingCopy>();
+  const copyAttempt = useRef(0);
   const request = useRef<AbortController>(null);
   const soundEngine = useRef<AudioContext>(null);
 
@@ -147,7 +149,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
     setPending({ project, period });
     setPlayback("ready");
     setError("");
-    setCopied("");
+    clearReadingCopy();
     try {
       const query = new URLSearchParams({ project, from: period.from, to: period.to });
       const response = await fetch(api + "?" + query, { signal: controller.signal });
@@ -170,7 +172,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
 
   function selectReading(key: string | undefined, index: number) {
     setPlayback("paused");
-    setCopied("");
+    clearReadingCopy();
     if (key) setMetricKey(key);
     setDayIndex(index);
     const date = snapshot.metrics.find((entry) => entry.key === key)?.days[index]?.date;
@@ -178,20 +180,40 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
     history.replaceState(history.state, "", signalReadingPath(snapshot.project, snapshot.period, key, date));
   }
 
+  function clearReadingCopy() {
+    copyAttempt.current++;
+    setCopied(undefined);
+  }
+
   async function copyReading() {
+    const attempt = ++copyAttempt.current;
+    setCopied(undefined);
     const value = point?.value == null ? "Unavailable" : format(point.value, metric?.unit);
+    const dayLabel = selectedDate ? ` for ${dateLabel.format(new Date(selectedDate))} UTC` : "";
+    const coverage = [
+      metric ? qualityLabel[metric.quality] : "Source unavailable",
+      point?.capped && "Daily cap reached",
+      point?.partial && "Partial coverage",
+    ].filter(Boolean).join(". ");
     const text = [
       `${snapshot.name} · ${measureName} · ${selectedDate ?? weekLabel(snapshot.period)} UTC`,
-      `${value}. ${metric ? qualityLabel[metric.quality] : "Source unavailable"}.`,
+      `${value}. ${coverage}.`,
       metric?.definition,
       snapshot.source.url,
       dayHref && new URL(dayHref, location.origin).href,
     ].filter(Boolean).join("\n");
     try {
       await navigator.clipboard.writeText(text);
-      setCopied("Reading copied.");
+      if (attempt === copyAttempt.current) setCopied({ message: `Reading${dayLabel} copied.` });
     } catch {
-      setCopied("Clipboard unavailable. Open the source to copy the figures.");
+      if (attempt !== copyAttempt.current) return;
+      setCopied({
+        message: `Clipboard unavailable. Download the reading${dayLabel}.`,
+        download: {
+          href: `data:text/plain;charset=utf-8,${encodeURIComponent(text.toWellFormed())}`,
+          fileName: `signal-room-${snapshot.project}-${selectedDate ?? snapshot.period.from}.txt`,
+        },
+      });
     }
   }
 
@@ -306,9 +328,10 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
             <div className="signal-reading-actions">
               {dayHref && <a href={dayHref}>Open day link</a>}
               <button type="button" disabled={!ready} onClick={() => void copyReading()}>Copy reading</button>
+              {copied?.download && <a href={copied.download.href} download={copied.download.fileName}>Download reading</a>}
             </div>
           </div>
-          <span className="signal-copy-message" role="status">{copied}</span>
+          <span className="signal-copy-message" role="status">{copied?.message}</span>
           {release && <p className="signal-release"><a href={release.url}>{release.label}</a><span> · Same UTC day</span></p>}
           <details>
             <summary>Source &amp; coverage</summary>
