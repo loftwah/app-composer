@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
 import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const item = opportunities().find(record => record.id === Astro.params.id);
@@ -28,6 +29,7 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
     </dl>
     <div class="actions">
       <a class="button" href={item.action}>{watch ? 'Read the organiser’s current status' : 'Continue to the organiser'}</a>
+      <SaveOpportunity id={item.id} title={item.title} />
       {calendarDates.map(({ kind }) => (
         <a href={`/opportunities/calendar/${item.id}.ics?kind=${kind}`} download>
           {kind === 'deadline' ? 'Download deadline (.ics)' : 'Download event (.ics)'}
@@ -35,6 +37,7 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
       ))}
       {item.source !== item.action && <a href={item.source}>Read the primary listing</a>}
     </div>
+    <p class="meta" role="status" data-opportunity-save-error hidden>Your browser could not update the shortlist. Check whether site storage is available.</p>
   </article>
 </Base>
 

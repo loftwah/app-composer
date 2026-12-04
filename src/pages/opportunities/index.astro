@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { categories, filterOpportunities, opportunityDate, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
+import { categories, filterOpportunities, opportunities, opportunityDate, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const now = Date.now();
 const result = filterOpportunities(Astro.url.searchParams, now);
@@ -9,6 +10,8 @@ const scopeQuery = scope.size ? `?${scope}` : '';
 const feedHref = '/opportunities/feed.xml' + scopeQuery;
 const dataHref = '/opportunities/data.json' + scopeQuery;
 const hasFilters = Boolean(result.q || result.region || result.category || result.sort !== 'local' || result.show === 'all');
+const savedListings = opportunities().map(item => ({ item, next: opportunityNextDate(item, now) }))
+  .sort((a, b) => (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999') || a.item.title.localeCompare(b.item.title));
 const upcoming = result.matches.flatMap(item => {
   const next = opportunityNextDate(item, now);
   return next ? [{ item, ...next }] : [];
@@ -23,7 +26,9 @@ const upcoming = result.matches.flatMap(item => {
       <p>Find small-business support, technical meetups, startup funding and routes to consulting work. Start near Sunbury or look across Australia.</p>
 
       <div class="quick-links">
-        <a class="button" href="#directory">Search listings</a>
+        <a class="button" href="#directory">Browse listings</a>
+        <a href="#shortlist" data-shortlist-link data-shortlist-count hidden>Shortlist</a>
+        <a href="#follow">Follow this directory</a>
       </div>
     </header>
     {!hasFilters && upcoming.length > 0 && (
@@ -42,9 +47,36 @@ const upcoming = result.matches.flatMap(item => {
         </ol>
       </section>
     )}
+    <p class="dates" role="status" data-opportunity-save-error hidden>Your browser could not update the shortlist. Check whether site storage is available.</p>
+    <section id="shortlist" class="shortlist" aria-labelledby="shortlist-title" data-opportunity-shortlist hidden>
+      <h2 id="shortlist-title" tabindex="-1">Your shortlist</h2>
+      <p class="dates">Saved in this browser. Dates use Melbourne time.</p>
+      <p data-shortlist-empty>Save a listing to keep its next date and source handy.</p>
+      <ul class="directory">
+        {savedListings.map(({ item, next }) => (
+          <li class="saved-row" data-saved-opportunity={item.id} hidden>
+            <div>
+              <a href={opportunityPath(item.id)}>{item.title}</a>
+              <div class="dates">
+                {statuses[opportunityStatus(item, now)]}
+                {next && <> · {next.kind === 'deadline' ? 'Closes' : 'Event'} <time datetime={next.date}>{opportunityShortDate(next.date)}</time></>}
+                {staleOpportunity(item, now) && ' · Needs recheck'}
+              </div>
+              {next && <a class="calendar-link" href={`/opportunities/calendar/${item.id}.ics?kind=${next.kind}`} download>Download {next.kind} (.ics)</a>}
+            </div>
+            <SaveOpportunity id={item.id} title={item.title} remove />
+          </li>
+        ))}
+      </ul>
+    </section>
     <section id="directory" aria-labelledby="directory-title">
       <h2 id="directory-title">Browse opportunities</h2>
-      <form method="get" action="/opportunities" aria-label="Filter opportunities">
+      <nav class="quick-links presets" aria-label="Popular directory views">
+        <a href="/opportunities?region=north-west#directory">Sunbury &amp; north-west</a>
+        <a href="/opportunities?region=melbourne&amp;category=meetup&amp;sort=date#directory">Melbourne meetups</a>
+        <a href="/opportunities?category=funding&amp;sort=deadline#directory">Funding deadlines</a>
+      </nav>
+      <form method="get" action="/opportunities#directory" aria-label="Filter opportunities">
         <label class="search">Search <input name="q" type="search" value={result.q} maxlength="120" placeholder="Try Sunbury, Cloudflare or meetups" /></label>
         <label>Region <select name="region">
           <option value="">All regions</option>
@@ -73,19 +105,25 @@ const upcoming = result.matches.flatMap(item => {
         {result.matches.map(item => (
           <li>
             <div class="details"><span>{item.location}</span><span>{statuses[opportunityStatus(item, now)]}</span></div>
-            <h2><a href={opportunityPath(item.id)}>{item.title}</a></h2>
+            <div class="listing-title">
+              <h3><a href={opportunityPath(item.id)}>{item.title}</a></h3>
+              <SaveOpportunity id={item.id} title={item.title} />
+            </div>
             <p>{item.summary}</p>
             {item.closesAt && <p class="listing-deadline">{opportunityStatus(item, now) === 'closed' ? 'Closed' : 'Closes'} <time datetime={item.closesAt}>{opportunityShortDate(item.closesAt)}</time></p>}
             <p class="dates">{item.organiser} · {staleOpportunity(item, now) ? 'Needs recheck. Last checked' : 'Source checked'} <time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time></p>
           </li>
         ))}
       </ul> : <p>No opportunities match. Try a different region or include watch and past entries.</p>}
+    </section>
+    <section id="follow" class="follow" aria-labelledby="follow-title">
+      <h2 id="follow-title">Follow the directory</h2>
+      <p class="dates">{scope.size ? 'The feeds below follow your selected region and type.' : 'Choose a region or type above for a more focused feed.'} Confirm dates, eligibility and terms with the organiser before applying.</p>
       <nav class="quick-links" aria-label="Directory feeds">
-        <a href={feedHref}>{scope.size ? 'RSS for selected region or type' : 'Subscribe by RSS'}</a>
-        <a href={dataHref}>Get directory data (JSON)</a>
+        <a href={feedHref}>Subscribe by RSS</a>
+        <a href={dataHref}>Get listings as JSON</a>
       </nav>
     </section>
-    <p class="dates">Source checks are dated. Confirm availability and terms with the organiser before applying.</p>
   </section>
 </Base>
 
@@ -104,7 +142,17 @@ const upcoming = result.matches.flatMap(item => {
   .upcoming-date { font-weight: 750; font-variant-numeric: tabular-nums; color: var(--color-accent); }
   .upcoming-name { font-weight: 720; line-height: 1.25; }
   .upcoming-type { font-size: .84rem; color: var(--color-muted); }
-  #directory { scroll-margin-top: 100px; }
+  #directory, #shortlist, #follow { scroll-margin-top: 100px; }
+  [hidden] { display: none; }
+  .shortlist, .follow { border-block: 1px solid var(--color-border); padding-block: 18px; margin-block: 24px 32px; }
+  .shortlist p, .follow p { margin-block: 4px 10px; }
+  .shortlist .directory li { padding-block: 10px; }
+  .saved-row, .listing-title { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .saved-row > div { min-width: 0; }
+  .calendar-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; color: var(--color-accent); }
+  .presets { margin-block: 4px 10px; }
+  .presets a { color: var(--color-accent); }
+  .quick-links a:hover, .directory a:hover { color: var(--color-accent-hover); }
   form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 14px; padding-block: 18px; border-block: 1px solid var(--color-border); }
   label { margin: 0; display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: .9rem; }
   .search { grid-column: 1 / -1; }
@@ -116,7 +164,12 @@ const upcoming = result.matches.flatMap(item => {
   .details { display: flex; flex-wrap: wrap; gap: 3px 18px; font-size: .9rem; color: var(--color-muted); }
   .details span:last-child { font-weight: 650; color: var(--color-foreground); }
   h2 { margin: 2px 0; font-size: clamp(1.25rem, 3vw, 1.65rem); }
-  h2 a { display: inline-flex; align-items: center; min-height: 44px; }
+  h3 { margin: 0; font-size: 1.3rem; }
+  h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 480px) {
+    input, select { font-size: 1rem; }
+    .presets { column-gap: 14px; }
+  }
   li p { max-width: 72ch; margin: 3px 0 10px; }
   .listing-deadline { font-weight: 650; font-variant-numeric: tabular-nums; }
   .dates { font-size: .9rem; color: var(--color-muted); }
