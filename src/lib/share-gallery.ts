@@ -170,7 +170,9 @@ export function galleryPage(
   const related = filters.related
     ? catalogue.find((item) => item.assetId === filters.related)
     : undefined;
-  const relatedTags = new Set([...(related?.subjectTags ?? []), ...(edits.get(filters.related)?.tags ?? [])]);
+  const relatedProjectLabel = related && artworkLabel(related.project).toLowerCase();
+  const relatedTags = new Set([...(related?.subjectTags ?? []), ...(edits.get(filters.related)?.tags ?? [])]
+    .filter((tag) => artworkLabel(tag).toLowerCase() !== relatedProjectLabel));
   const relations = new Map<string, { sharedTags: string[]; sameProject: boolean; score: number }>();
   const matches = all.filter((item) => {
     if (filters.project && item.project !== filters.project) return false;
@@ -203,7 +205,7 @@ export function galleryPage(
     const sameProject = item.project === related.project;
     const subjectTags = new Set([...item.subjectTags, ...(edits.get(item.assetId)?.tags ?? [])]);
     const sharedTags = [...subjectTags].filter((tag) => relatedTags.has(tag));
-    if (!sameProject && !sharedTags.length) return false;
+    if (!sharedTags.length) return false;
     relations.set(item.assetId, {
       sharedTags,
       sameProject,
@@ -306,6 +308,7 @@ export function galleryPage(
     })),
     total: matches.length,
     relatedTitle: related?.title,
+    relatedProject: related?.project,
     projects,
     tags,
     categories,
