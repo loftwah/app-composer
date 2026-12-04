@@ -114,7 +114,7 @@ export const reviewCohortCopy: Record<ReviewCohort, { title: string; detail: str
   quiet: { title: "Followed each other, no archived interactions", detail: "You followed each other at export. The archive has no linked interaction from you." },
   connected: { title: "Followed each other, with archived interactions", detail: "You followed each other at export, and the archive shows at least one interaction from you." },
   kept: { title: "Kept or protected", detail: "Your saved keep and protect choices." },
-  "set-aside": { title: "Set aside", detail: "Your saved decisions to defer or consider removing. Open an account to see its note or change the choice." },
+  "set-aside": { title: "Set aside", detail: "Accounts flagged for removal review or deferred. Open any card to change its choice." },
 };
 
 export function accountHasInteraction(account: SocialAccount) {
@@ -126,6 +126,45 @@ export const socialChoices = ["keep", "remove", "defer", "protect"] as const;
 export const socialChoiceLabels = {
   keep: "Keep following", remove: "Consider removing", defer: "Defer", protect: "Protect",
 };
+export const quietPostingDays = 180;
+export const activityFreshDays = 30;
+const dayMs = 86_400_000;
+
+export function postingEvidence(account: SocialAccount, now: number) {
+  const observation = account.live;
+  if (!observation) return "unchecked";
+  if (observation.status === "protected") return "protected";
+  if (now - Date.parse(observation.checkedAt) > activityFreshDays * dayMs) return "stale";
+  if (observation.status !== "post-observed") return "unavailable";
+  return Date.parse(observation.checkedAt) - Date.parse(observation.postedAt) >= quietPostingDays * dayMs
+    ? "quiet" : "recent";
+}
+
+// Clef Flash scored ten synthetic archive evidence classes on a 0–4 rubric.
+// No real account identity, profile or source text was sent to the model.
+const clefImportance = {
+  oneWay: { none: 0.2019, likes: 1.1439, historical: 1.3749, recent: 1.0964, repeated: 2.4827 },
+  mutual: { none: 0.596, likes: 1.656, historical: 1.6345, recent: 1.6835, repeated: 3.1478 },
+};
+
+export function documentedImportance(account: SocialAccount) {
+  const direct = (account.counts.reply ?? 0) + (account.counts.mention ?? 0) + (account.counts.repost ?? 0);
+  const recent = account.recent ?? 0;
+  const signal = direct
+    ? recent >= 2 ? "repeated" : recent ? "recent" : "historical"
+    : account.counts.like ? "likes" : "none";
+  const score = clefImportance[account.mutual ? "mutual" : "oneWay"][signal];
+  return { score, signal };
+}
+
+export type PostingEvidence = ReturnType<typeof postingEvidence>;
+export const postingFilter = z.enum(["all", "quiet", "recheck"]);
+const snapshotEtag = z.string().regex(/^[a-f0-9]{32}(?:-[0-9]+)?$/);
+export const socialGroupSave = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("flag"), etag: snapshotEtag, revision: count, total: count.positive() }),
+  z.strictObject({ action: z.literal("undo"), revision: count.positive() }),
+]);
+
 export const socialRead = z.object({
   tab: z.enum(["review", "inventory", "posts"]).default("review"),
   page: count.optional(),
@@ -133,10 +172,12 @@ export const socialRead = z.object({
   query: z.string().trim().max(100).default(""),
   account: id.optional(),
   cohort: z.enum(reviewCohorts).optional(),
+  activity: postingFilter.default("all"),
+  sort: z.enum(["default", "importance"]).default("default"),
 }).strict();
 export const socialSave = z.object({
   account: id,
-  etag: z.string().regex(/^[a-f0-9]{32}(?:-[0-9]+)?$/),
+  etag: snapshotEtag,
   revision: count,
   choice: z.enum(socialChoices).optional(),
   note: z.string().trim().max(4000),
@@ -161,7 +202,9 @@ export type SocialReviewResult = {
   cohorts: Record<ReviewCohort, number>;
   outcomes: Record<typeof socialChoices[number], number>;
   cohort?: ReviewCohort;
-  accounts: (SocialAccount & { response?: SocialResponse; cohort: ReviewCohort })[];
+  groupFlags: { revision: number; count: number; canUndo: boolean };
+  activity: Record<PostingEvidence, number> & { quietCandidates: number };
+  accounts: (SocialAccount & { response?: SocialResponse; cohort: ReviewCohort; groupFlagged: boolean; posting: PostingEvidence })[];
   posts: SocialSnapshot["posts"];
   writing?: SocialSnapshot["writing"];
 };
