@@ -82,7 +82,7 @@ export async function getSocialReview(
   }
   const needle = input.query.toLowerCase().replace(/^@/, "");
   const filtered = accounts.filter((row) => (
-    (!needle || row.id.includes(needle) || row.handle?.toLowerCase().includes(needle)) &&
+    (!needle || row.id.includes(needle) || row.handle?.toLowerCase().includes(needle) || row.live?.handle?.toLowerCase().includes(needle)) &&
     (input.filter === "all" ||
       (input.filter === "mutual" && row.mutual) ||
       (input.filter === "one-way" && !row.mutual) ||
