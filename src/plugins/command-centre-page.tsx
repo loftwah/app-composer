@@ -1993,6 +1993,9 @@ export function CommandCentreBoard({
   const fromProject = view === "map"
     ? `${from}&station=${mapStation}${mapIssue ? `&issue=${mapIssue}` : ""}`
     : from;
+  const focusDecisionHref = repo.repository === composerProjectRepository && view !== "understanding"
+    ? withCommandCentreReturn(composerFocusDecisionUrl, fromProject)
+    : undefined;
   const nativeIssues = repo.repository === composerProjectRepository ||
     repo.repository === mediaStudioProjectRepository || repo.repository === "loftwah/liferaft";
   const issueReview = mapIssue && view === "map"
@@ -2023,8 +2026,8 @@ export function CommandCentreBoard({
       </header>
 
       <nav className="cc-work-links" aria-label="Project work">
-        {repo.repository === composerProjectRepository && view !== "understanding" && (
-          <LinkButton variant="primary" href={withCommandCentreReturn(composerFocusDecisionUrl, fromProject)}>
+        {focusDecisionHref && (
+          <LinkButton variant="primary" href={focusDecisionHref}>
             Review focus decision
           </LinkButton>
         )}
@@ -2066,7 +2069,8 @@ export function CommandCentreBoard({
       >
         {view === "understanding" && <ProjectUnderstanding repo={repo} canFileFeedback={report.canFileProjectFeedback} />}
         {view === "map" && full && onMapNavigate && <ProjectMapPanel
-          report={full} station={mapStation} issueNumber={mapIssue} onNavigate={onMapNavigate} /> }
+          report={full} station={mapStation} issueNumber={mapIssue} onNavigate={onMapNavigate}
+          focusDecisionHref={focusDecisionHref} /> }
         {view === "pulse" && full && <PulseLens report={full} />}
         {view === "plan" && full && <PlanLens report={full} />}
         {view === "delivery" && full && <DeliveryLens report={full} />}

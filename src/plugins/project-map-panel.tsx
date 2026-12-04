@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { CopyProjectBrief, ProjectMap, type MapStation } from "../components/ProjectMap";
 import type { CommandCentreReport } from "../lib/command-centre-contract";
-import { composerFocusDecisionUrl, composerProjectRepository } from "../lib/composer-priority-decision";
 import { WorkspaceAutomation } from "./workspace-automation";
 
 function issueCountLabel(count: number, singular: string) {
@@ -9,12 +8,13 @@ function issueCountLabel(count: number, singular: string) {
 }
 
 export function ProjectMapPanel({
-  report, station, issueNumber, onNavigate,
+  report, station, issueNumber, onNavigate, focusDecisionHref,
 }: {
   report: CommandCentreReport;
   station: MapStation;
   issueNumber: number | undefined;
   onNavigate: (station: MapStation, issueNumber?: number) => void;
+  focusDecisionHref?: string;
 }) {
   const { repo } = report;
   const issues = repo.plan.state === "ok" ? repo.plan.items : [];
@@ -84,7 +84,7 @@ export function ProjectMapPanel({
                   onNavigate("handoff", issue.number);
                   map?.querySelector<HTMLButtonElement>('[data-map-station="handoff"]')?.focus();
                 }}>Hand off this issue</button>
-                {repo.repository === composerProjectRepository && <a href={composerFocusDecisionUrl}>Set project focus</a>}
+                {focusDecisionHref && <a href={focusDecisionHref}>Set project focus</a>}
               </div>
             </>
           ) : <p>{repo.plan.state !== "ok" ? repo.plan.reason : unlistedIssue ? `#${issueNumber} is outside the latest sample. Choose a listed issue or open the repository to find it.` : "The latest read found no open issues in its sample."}</p>}
