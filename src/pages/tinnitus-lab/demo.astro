@@ -15,8 +15,11 @@ const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six week
   <tinnitus-demo class="t-demo">
     <div class="t-demo-wrap">
       <header class="t-demo-top">
-        <a href="/tinnitus-lab/#start"><ArrowLeft size={17} aria-hidden="true" /> Tinnitus Lab</a>
-        <span>Fictional patient · live demonstration</span>
+        <div class="t-demo-context">
+          <a href="/tinnitus-lab/#start"><ArrowLeft size={17} aria-hidden="true" /> Tinnitus Lab</a>
+          <span>Fictional case</span>
+        </div>
+        <a class="t-demo-build-link" href="/tinnitus-lab/build/">Project &amp; business guide <ArrowRight size={16} aria-hidden="true" /></a>
       </header>
       <section class="t-demo-stage" aria-labelledby="t-demo-heading">
         <div class="t-demo-intro" aria-live="polite" aria-atomic="true">
@@ -74,6 +77,7 @@ const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six week
         <p>Use the arrow keys to move through the demo. Nothing is sent to a clinic.</p>
       </details>
       <nav class="t-demo-links" aria-label="Explore further">
+        <a href="/tinnitus-lab/build/">Build a project or business <ArrowRight size={16} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/care/">Open the full walkthrough <ArrowRight size={16} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/care/?case=withdrawn#care-agent-replay">Show the recorded AI run <ArrowRight size={16} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/care/?case=missing">Try a missing follow-up <ArrowRight size={16} aria-hidden="true" /></a>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; script-src 'sha256-/faMjr6fHQSjy22tAWJMnWiGeVjeQevlBYl5JSLJk5c=';">
+<title>Build from Tinnitus Lab</title>
+<style>
+:root { color-scheme: light dark; --paper: light-dark(#fafbfc,#111923); --ink: light-dark(#142030,#f3f6fa); --muted: light-dark(#43536a,#bbc8d9); --rule: light-dark(#bac6d4,#61748c); --panel: light-dark(#e8eef4,#1f3043); --accent: light-dark(#8c330c,#ffb487); --button: #fc5b05; font: 1rem/1.55 system-ui,sans-serif; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+main { width: min(72rem, 100% - 2rem); margin-inline: auto; padding-bottom: 4rem; }
+a { color: var(--accent); text-decoration: none; font-weight: 680; }
+a:hover { color: var(--ink); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -.027em; }
+h1 { max-width: 15ch; font-size: clamp(2.4rem,6vw,5.4rem); margin: .6rem 0 1rem; }
+h2 { font-size: clamp(1.6rem,3vw,2.75rem); }
+h3 { font-size: 1.08rem; }
+p { margin: 0 0 .8rem; max-width: 68ch; }
+header { padding-block: clamp(1rem,4vw,3rem) 1rem; }
+.back-to-demo { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .5rem; }
+header .label { color: var(--accent); font-weight: 760; }
+header .intro { font-size: clamp(1.05rem,2vw,1.25rem); }
+nav { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; padding-block: .4rem .8rem; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; }
+section { border-top: 1px solid var(--rule); padding-block: clamp(1.15rem,3.5vw,2.5rem); scroll-margin-top: 1rem; }
+.split { display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.7fr); gap: .9rem 2.7rem; }
+.paths { padding: 0; margin: 0; }
+.paths div { padding-block: .7rem; }
+.paths div + div { border-top: 1px solid var(--rule); }
+dt { font-weight: 760; }
+dd { margin: .25rem 0 0; max-width: 64ch; }
+.links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .55rem; }
+.compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+label { display: grid; align-content: start; gap: .2rem; font-size: .92rem; font-weight: 650; }
+input { width: 100%; min-height: 44px; padding: .45rem .55rem; border: 1px solid var(--rule); border-radius: .4rem; color: var(--ink); background: var(--paper); font: inherit; }
+.controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
+button { min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--rule); border-radius: .43rem; background: var(--paper); color: var(--ink); font: inherit; font-weight: 710; cursor: pointer; }
+button.primary { background: var(--button); color: #111923; border-color: var(--button); }
+button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.output { background: var(--panel); border-radius: .65rem; padding: 1rem; }
+.output p { margin: 0; }
+.output output { display: block; font-size: clamp(1rem,2.5vw,1.3rem); font-weight: 720; font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: .89rem; }
+ol, ul { padding-inline-start: 1.3rem; }
+li + li { margin-block-start: .5rem; }
+@media (max-width: 740px) { .split { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 420px) { .compare { grid-template-columns: minmax(0,1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { :root { color-scheme: light; } main { width: 100%; padding-bottom: 0; } nav, .controls { display: none; } header, section { padding-block: .6rem; } h1 { font-size: 2.45rem; } .split { display: block; } h2 { margin-bottom: .5rem; } .output, .paths div { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back-to-demo" href="/tinnitus-lab/demo/">← Back to the live demo</a>
+    <p class="label">Tinnitus Lab · project and business guide</p>
+    <h1>Start with one clinic’s follow-up list.</h1>
+    <p class="intro">In the demo, Jules takes back their hearing report and the visit can still go ahead. If you want to do something with that idea, start by asking a clinic to show you what happens when a patient goes quiet after the first appointment. Who calls? Where do they write it down? Who checks that it happened?</p>
+    <nav aria-label="In this guide">
+      <a href="#paths">Ways to build</a><a href="#first">First pilot</a><a href="#numbers">Run the numbers</a><a href="#before">Before using real records</a>
+    </nav>
+  </header>
+
+  <section class="split" id="paths" data-copy>
+    <h2>Choose what you want to run</h2>
+    <dl class="paths">
+      <div><dt>An open project</dt><dd>Use the fictional cases to teach consent and follow-up, or change the workflow and publish what your version does better. Start with the source and the case tests. The repository licence covers the software it applies to. Check the rights to any artwork or third-party material before reusing it. Use your own name and accounts.</dd>
+        <dd class="links"><a href="https://github.com/loftwah/app-composer/tree/main/labs/tinnitus-care">Open the agent lab ↗</a><a href="https://github.com/loftwah/app-composer/blob/main/LICENSE">Read the licence ↗</a></dd></div>
+      <div><dt>A clinic project</dt><dd>Let the clinic keep its appointment book and clinical record. Have reception and an audiologist try the same cancellation and missed follow-up with their usual tools and the rehearsal. Write down what each person had to do twice. You might find a phone call and a named owner fix most of it.</dd></div>
+      <div><dt>A business</dt><dd>The first buyer is a practice owner or an operations lead who can pay for fewer dropped follow-ups. Offer a fixed-scope setup and staff rehearsal for one site. A recurring fee only makes sense once they know what support they need and where this saves work. Build an integration when there’s a clinic ready to use it. Keep a line in the budget for the calls people still have to make.</dd></div>
+    </dl>
+  </section>
+
+  <section class="split" id="first" data-copy>
+    <h2>What I’d ask one clinic to try</h2>
+    <div>
+      <ol>
+        <li><strong>Pick one queue.</strong> Use missed follow-ups after a first visit. Put an actual receptionist and audiologist in the room. Ask who owns the queue when either one is away.</li>
+        <li><strong>Time both versions.</strong> Give both the same fictional cases and appointment slots. Count calls, corrections and minutes of staff time. Count people who never reach the visit too. If you only time the cases that go well, the busy week disappears from your numbers.</li>
+        <li><strong>Write down what earns a second run.</strong> Agree the acceptable workload, who signs off the result and which error would stop the pilot. Show the practice owner the receipt from each run. Ask if they would pay for setup or want to repeat it with their current tools first.</li>
+      </ol>
+      <p>For a research project, bring a clinic or university in early. Agree on outcomes, consent, how missing responses count and which ethics review applies before recruiting people.</p>
+      <div class="links"><a href="https://composer.loftwah.com/tinnitus-lab/clinic/#practice">Clinic rehearsal ↗</a><a href="https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/care-pilot.md">Protocol and scoring sheet ↗</a><a href="https://www.nhmrc.gov.au/research-policy/ethics/national-statement-ethical-conduct-human-research">Australian human-research guidance ↗</a></div>
+    </div>
+  </section>
+
+  <section class="split" id="numbers" data-copy>
+    <div>
+      <h2>Is there room to charge?</h2>
+      <p class="note">Use observed staff minutes if you have them. The example is made up. Enter costs on the same GST basis.</p>
+    </div>
+    <div>
+      <form id="pilot" autocomplete="off">
+        <div class="compare">
+          <label>Cases in the queue each month<input name="cases" type="number" min="0" max="100000" step="1" inputmode="numeric" required></label>
+          <label>Staff cost per hour in AUD<input name="rate" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></label>
+          <label>Usual staff minutes per case<input name="usual" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></label>
+          <label>Pilot staff minutes per case<input name="pilot" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></label>
+          <label>Proposed monthly fee in AUD<input name="fee" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" required></label>
+          <label>Other new monthly costs in AUD<input name="other" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" required></label>
+        </div>
+        <div class="controls">
+          <button class="primary" type="submit">Calculate</button>
+          <button type="button" id="example">Try made-up numbers</button>
+          <button type="reset">Clear</button>
+        </div>
+        <div class="output">
+          <output aria-live="polite" id="answer">Add six numbers to see the estimate.</output>
+          <p class="note" id="detail"></p>
+        </div>
+      </form>
+      <p class="note" style="margin-top:.75rem">This values staff time. It doesn’t put cash in the bank. Allow for training and one-off integration separately. Check that the same people still get through the queue before calling the pilot a win.</p>
+      <div class="links"><a href="https://business.gov.au/planning/new-businesses/calculate-the-start-up-costs-of-your-business">Australian start-up cost guide ↗</a><a href="https://www.health.gov.au/our-work/hearing-services-program">Check Hearing Services Program rules ↗</a></div>
+    </div>
+  </section>
+
+  <section class="split" id="before" data-copy>
+    <h2>Before the first real record</h2>
+    <div>
+      <p>Give the clinic responsibility for clinical decisions and the patient record. Write down who can see each piece of data, where copies go, when records must be kept or deleted, and who takes the call if something goes wrong. Run those checks with fictional records first.</p>
+      <p>Recheck the regulatory position if the product starts screening, monitoring a condition or recommending treatment. The TGA looks at what the software is meant to do. Budget for the reviews, security work and support your version needs before quoting a price.</p>
+      <div class="links"><a href="https://www.tga.gov.au/resources/guidance/understanding-how-we-regulate-software-based-medical-devices">TGA software guidance ↗</a><a href="https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/health-service-providers/guide-to-health-privacy">OAIC health privacy guide ↗</a><a href="https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/australian-deployment.md">Tinnitus Lab deployment notes ↗</a></div>
+      <p class="note">Tinnitus Lab is an independent fictional rehearsal. This guide was prepared with AI assistance.</p>
+      <div class="controls"><button type="button" id="print">Print or save as PDF</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const form = document.querySelector("#pilot");
+const answer = document.querySelector("#answer");
+const detail = document.querySelector("#detail");
+const keys = ["cases", "rate", "usual", "pilot", "fee", "other"];
+const fields = keys.map(key => form.elements.namedItem(key));
+const currency = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 2 });
+const hours = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
+
+function clearResult() {
+  answer.textContent = "Add six numbers to see the estimate.";
+  detail.textContent = "";
+}
+
+function calculate() {
+  if (!form.reportValidity()) return;
+  const [cases, rate, usual, pilot, fee, other] = fields.map(field => field.valueAsNumber);
+  const time = cases * (usual - pilot) / 60;
+  const staffTime = time * rate;
+  const difference = staffTime - fee - other;
+  answer.textContent = difference < 0
+    ? currency.format(-difference) + " monthly shortfall on staff time alone"
+    : currency.format(difference) + " left after fees and other monthly costs";
+  const timeText = time < 0 ? hours.format(-time) + " more staff hours" : hours.format(time) + " staff hours freed";
+  detail.textContent = timeText + " per month. Value at the entered rate: " + currency.format(staffTime) + ". Fee plus other costs: " + currency.format(fee + other) + ".";
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  calculate();
+});
+form.addEventListener("input", clearResult);
+form.addEventListener("reset", clearResult);
+document.querySelector("#example").addEventListener("click", () => {
+  const example = [60, 60, 14, 9, 150, 60];
+  fields.forEach((field, index) => { field.value = example[index]; });
+  calculate();
+  detail.textContent = "Made-up example. " + detail.textContent;
+});
+document.querySelector("#print").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
