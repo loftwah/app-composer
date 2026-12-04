@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Copy, Play, QrCode, Share2 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
+import creatorHub from '../../config/creator-hub-reference.json';
 import { appComposerTour } from '../lib/app-composer-tour.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { qrMatrix } from '../lib/qr-code';
@@ -17,8 +18,8 @@ const seconds = String(appComposerTour.durationSeconds % 60).padStart(2, '0');
 const publicAddress = canonical.host + canonical.pathname;
 const highlights = [
   { title: 'Spin', action: 'Put a decision on the wheel', href: 'https://spin.loftwah.com/' },
-  { title: 'Tinnitus Lab', action: 'Try a fictional care handoff', href: '/tinnitus-lab/' },
-  { title: 'Media Studio', action: 'Watch the Studio reel', href: '/media-studio/films' },
+  { title: 'Tinnitus Lab', action: 'Try a fictional care handoff', href: '/tinnitus-lab/care/' },
+  { title: 'Media Studio', action: 'Watch the Studio reel', href: '/media-studio/films#studio-teaser' },
   { title: 'Project Map', action: 'Trace a change from issue to release', href: '/share/project-map' },
 ];
 ---
@@ -36,7 +37,7 @@ const highlights = [
         </nav>
 
         <div class="tour-sharing">
-          <div class="public-page-share" aria-label="Share the tour" data-page-share hidden>
+          <div class="public-page-share" role="group" aria-label="Share the tour" data-page-share hidden>
             <button type="button" data-page-native hidden><Share2 size={17} aria-hidden="true" /> Share</button>
             <button type="button" data-page-copy hidden><Copy size={17} aria-hidden="true" /> Copy link</button>
             <p role="status" aria-live="polite" data-share-status></p>
@@ -56,7 +57,7 @@ const highlights = [
       </div>
 
       <div class="tour-feature">
-        <a class="tour-feature-link" href="/demo/examples/creator-hub">
+        <a class="tour-feature-link" href={creatorHub.apps.showcase.origin}>
           <img src="/creator-hub/share-20261112.jpg" width="1200" height="630" alt="" />
           <span>Try Creator Hub <ArrowRight size={22} aria-hidden="true" /></span>
         </a>
@@ -164,6 +165,7 @@ const highlights = [
   }
 
   .tour-sharing :is(button, summary):hover { color: var(--color-accent-hover); }
+  .tour-qr { margin: 0; }
   .tour-qr summary { cursor: pointer; list-style: none; }
   .tour-qr summary::-webkit-details-marker { display: none; }
   .tour-qr[open] { padding-bottom: .4rem; }
