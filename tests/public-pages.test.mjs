@@ -90,7 +90,7 @@ test('the Maestro hostname serves public discovery and preserves links to the ca
   const maestro = 'https://maestro.loftwah.com';
   const composer = 'https://composer.loftwah.com';
   const request = (path, options) => maestroHostnameRequest(new Request(maestro + path, options), composer);
-  for (const path of ['/build.json', '/agent.md']) {
+  for (const path of ['/build.json', '/agent.md', '/_server-islands/DiscoveryArtwork?e=fixture&p=opaque&s=']) {
     const routed = await request(path, {
       method: 'HEAD', headers: { Cookie: 'fictional=secret', Authorization: 'Bearer fictional' },
     });
@@ -110,6 +110,10 @@ test('the Maestro hostname serves public discovery and preserves links to the ca
   assert.equal(query.status, 200);
   assert.match(await get.text(), /Source: https:\/\/maestro\.loftwah\.com\/docs\/how-it-works/);
   assert.match(await query.text(), /Source: https:\/\/maestro\.loftwah\.com\/docs\/how-it-works/);
+
+  const otherIsland = await request('/_server-islands/RecentReleaseReceipts?e=fixture');
+  assert.equal(otherIsland.headers.get('Location'), composer + '/_server-islands/RecentReleaseReceipts?e=fixture');
+  assert.equal((await request('/_server-islands/DiscoveryArtwork', { method: 'POST' })).status, 405);
 
   const redirect = await request('/articles/app-composer-tour?utm_source=chatgpt.com');
   assert.equal(redirect.status, 302);
