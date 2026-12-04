@@ -1,0 +1,25 @@
+{
+  "id": "this-one-send-it",
+  "project": "App Composer Share",
+  "audience": "Someone who has found a piece of work they want to send to a friend",
+  "outcome": "Give the reader a reason to open Share and find one piece worth passing on",
+  "baseline": "https://composer.loftwah.com/brand/campaign/share-find-artwork-20261203.png",
+  "destination": "https://composer.loftwah.com/share",
+  "evidence": "The Share wall lets visitors browse artwork, open its source and download available files. The orange filing cabinet and its flying print are editorial props.",
+  "identity": "Use Maestro orange #FC5B05, clean white and dark ink. Keep the App Composer Share credit as plain lettering.",
+  "lettering": ["THIS ONE. SEND IT.", "APP COMPOSER SHARE"],
+  "directions": [
+    {
+      "id": "pneumatic-dispatch",
+      "hypothesis": "The path from the lever to the flying print explains the handoff in one glance.",
+      "scene": "An orange pneumatic chute bursts from an office filing cabinet and sends one white art print across the frame. The print depicts a black ink hand opening a window. Crop the clerk to one deadpan eye and a gloved thumb pushing the lever. Place the chute, sheet and lever on a clear diagonal so the eye can trace the action.",
+      "treatment": "Original inked editorial comic. Use black block lettering on optical white, flat orange motion behind the print, and dense ink only where it sharpens the cabinet and hand. A small, legible product credit sits under the headline."
+    },
+    {
+      "id": "cabinet-photo",
+      "hypothesis": "A quieter photograph keeps the sheet and headline legible in an editorial spread.",
+      "scene": "Frame a scuffed steel filing cabinet in a neutral grey studio. One orange chute pushes a clean white print toward the camera. The print depicts a black ink hand opening a window. Put the headline and product credit into the shot as black screen-printed letters on the cabinet beside the chute.",
+      "treatment": "Use a 50 mm view with the camera slightly below the chute. Freeze the paper in hard neutral light. Let the scratches, dark cabinet seam and orange lip do the rest."
+    }
+  ]
+}

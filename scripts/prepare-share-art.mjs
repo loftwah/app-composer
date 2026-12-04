@@ -36,6 +36,24 @@ const formats = {
     "9:16",
     "Compose the complete poster inside the middle 66% of the portrait. The top 17% and bottom 17% stay blank background. Put the bottom line directly under the action, clear of the bottom band.",
   ],
+  photo: [
+    1500,
+    1000,
+    "3:2",
+    "Use the extra height for the material and the action. Keep the title and the important detail visible together.",
+  ],
+  poster: [
+    1000,
+    1500,
+    "2:3",
+    "Compose a top-to-bottom reading order and leave breathing room around the type and the whole subject.",
+  ],
+  panorama: [
+    1434,
+    600,
+    "2.39:1",
+    "Use the long field to carry one action across the frame. Keep the title, credit and focal action clear of both ends.",
+  ],
 };
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const pngSignature = Buffer.from("89504e470d0a1a0a", "hex");
@@ -317,6 +335,7 @@ const help = `Prepare Share artwork
   node scripts/prepare-share-art.mjs --brief <brief.json> --direction <id> --anchor <image reference>
   node scripts/prepare-share-art.mjs --plan <plan.json> --masters <folder> --out <new folder>
 
+Formats: wide, link, square, feed, story, photo, poster, panorama.
 Generate one finished composition per job using its prompt. Attach the selected
 image as the reference for format variants. Save each master as <job.id>.png.
 Pass a --fal plan to generate-app-art.mjs for a text-to-image batch.
