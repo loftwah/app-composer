@@ -129,6 +129,10 @@ html[data-mode="dark"] .portfolio-decisions {
   max-width: 67ch;
 }
 
+.decision-full-context {
+  white-space: pre-wrap;
+}
+
 .decision-subject {
   margin: 0 0 1.15rem;
 }

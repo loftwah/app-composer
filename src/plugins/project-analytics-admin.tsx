@@ -26,6 +26,7 @@ import {
   reportAddress,
   type Period,
 } from "../lib/portfolio-report";
+import { Explain } from "../components/Explain";
 import "./project-analytics-admin.css";
 
 const dayMs = 86_400_000;
@@ -995,6 +996,10 @@ function AnalyticsReport({ search }: { search: string }) {
           <a href={workspaceOutcomesPath}>Workspace outcomes</a>
         </div>
       </header>
+      <Explain>
+        <p>Usage measures activity a project’s provider recorded during the selected dates. A site check tells you whether its address responded at the time of the check. The two can change independently.</p>
+        <p>Unavailable means there is no reading for that period. Open a chart to see its dates and source.</p>
+      </Explain>
       <div className="pa-controls" aria-label="Report controls">
         <nav
           aria-label="Latest completed reporting periods"

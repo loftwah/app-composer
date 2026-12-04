@@ -39,6 +39,7 @@ import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import { projectMapInventory } from "../lib/project-map-inventory.ts";
+import { Explain } from "../components/Explain";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import { mapStations, type MapStation } from "../components/ProjectMap";
 import { ProjectMapPanel } from "./project-map-panel";
@@ -1557,6 +1558,14 @@ const operationalViews = [
 
 const projectViews = [understandingView, ...operationalViews] as const;
 
+const viewExplanation: Record<CommandCentreView, string> = {
+  map: "Follow work from an open issue to what is running live. Select an issue to review it or give an agent the starting context.",
+  pulse: "See what people have asked to change, what is waiting for review and where work has moved recently.",
+  plan: "See what is queued next and which work is waiting on something else.",
+  delivery: "Check what is live right now and how it compares with the latest code on GitHub.",
+  understanding: "Find out what this project does, where to try it and what we have verified so far.",
+};
+
 function TabList({
   view,
   onChange,
@@ -1946,7 +1955,9 @@ function ProjectContextPage({ project, onSelect }: { project?: ProjectContext; o
         <section className="cc-section cc-project-profile" aria-labelledby="cc-profile-title">
           <h2 id="cc-profile-title">{project.name}</h2>
           <p>{project.summary}</p>
-          <ProjectContextDetails project={project} />
+          <Explain label="Full context">
+            <ProjectContextDetails project={project} />
+          </Explain>
           <p className="cc-meta">GitHub work and live release checks are unavailable for this project in Command centre.</p>
         </section>
       ) : <p role="alert">That project is unavailable. Choose another project from the portfolio.</p>}
@@ -2042,6 +2053,9 @@ export function CommandCentreBoard({
         </details>
       )}
       <TabList view={view} onChange={onViewChange} views={views} />
+      <Explain key={view}>
+        <p>{viewExplanation[view]}</p>
+      </Explain>
       <div
         className="cc-panel"
         role="tabpanel"

@@ -132,7 +132,7 @@ const hooks = registerHooks({
     );
   },
 });
-const { decisionHistory, getDecision, listDecisions, recordDecision } =
+const { decisionHistory, getDecision, listDecisions, recordDecision, storeDecisionBrief } =
   await import("../src/lib/portfolio-decisions.ts");
 const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
@@ -201,6 +201,32 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     },
   };
   const focus = await getDecision(db, owner, priorityDecisionId);
+  const originalBrief = { ...focus.decision, id: "fictional-copy-review" };
+  await storeDecisionBrief(db, owner, originalBrief);
+  const beforeCopy = await getDecision(db, owner, originalBrief.id);
+  const reviewCopy = {
+    title: "Pick the next project improvement",
+    explanation: "Decide which issue the team should tackle first.",
+  };
+  sql.prepare(
+    "UPDATE composer_decision_briefs SET brief = json_set(brief, '$.reviewCopyOverride', json(?)) WHERE owner_id = ? AND decision_id = ?",
+  ).run(JSON.stringify(reviewCopy), owner, originalBrief.id);
+  const afterCopy = await getDecision(db, owner, originalBrief.id);
+  assert.deepEqual(afterCopy.decision.reviewCopy, reviewCopy);
+  assert.equal(afterCopy.decision.question, beforeCopy.decision.question);
+  assert.equal(afterCopy.briefRevision, beforeCopy.briefRevision);
+  assert.deepEqual(
+    (await listDecisions(db, owner)).find(({ id }) => id === originalBrief.id).reviewCopy,
+    reviewCopy,
+  );
+  assert.equal((await storeDecisionBrief(db, owner, originalBrief)).decision.id, originalBrief.id);
+  await assert.rejects(storeDecisionBrief(db, owner, { ...originalBrief, question: "A new request?" }), {
+    code: "DUPLICATE_BRIEF",
+  });
+  await assert.rejects(getDecision(db, "other-owner", originalBrief.id), { code: "NOT_FOUND" });
+  sql.prepare("DELETE FROM composer_decision_briefs WHERE owner_id = ? AND decision_id = ?")
+    .run(owner, originalBrief.id);
+
   const recordFocus = (revision, selected, note, briefRevision = focus.briefRevision, reaction = null) =>
     recordDecision(db, owner, saveDecision.parse({
       id: priorityDecisionId, revision, selected, note, briefRevision, reaction,
