@@ -188,6 +188,8 @@ export default function LaunchpadSandbox() {
   const [report, setReport] = useState<Report | null>(null);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState("");
+  const [fileRead, setFileRead] = useState<"pending" | "ready" | null>(null);
+  const importRead = useRef(0);
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
@@ -272,8 +274,33 @@ export default function LaunchpadSandbox() {
     }
   }
 
+  async function readImportFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file) return;
+    input.value = "";
+    const request = ++importRead.current;
+    setImportError("");
+    if (file.size > 65_536) {
+      setFileRead(null);
+      setImportError("Choose a blueprint file up to 64 KB.");
+      return;
+    }
+    setFileRead("pending");
+    try {
+      const text = await file.text();
+      if (request !== importRead.current) return;
+      setImportText(text);
+      setFileRead("ready");
+    } catch {
+      if (request !== importRead.current) return;
+      setFileRead(null);
+      setImportError("Couldn’t read that file. Choose it again or paste its JSON.");
+    }
+  }
+
   function applyImport() {
     setImportError("");
+    setFileRead(null);
     let parsed: unknown;
     try {
       parsed = JSON.parse(importText);
@@ -547,9 +574,16 @@ export default function LaunchpadSandbox() {
           </details>
           <details className="lp-details">
             <summary>Import a blueprint</summary>
-            <p className="lp-help">
-              Paste an exported file to check the round trip. Fields the current schema
-              cannot represent are listed instead of being dropped quietly.
+            <p className="lp-help" id="lp-import-help">
+              Choose a downloaded blueprint or paste its JSON, then apply it to this preview.
+            </p>
+            <label className="lp-field">
+              <span>Blueprint file</span>
+              <input type="file" accept=".json,application/json" aria-describedby="lp-import-help"
+                onChange={(event) => void readImportFile(event.currentTarget)} />
+            </label>
+            <p className="lp-help" role="status">
+              {fileRead === "pending" ? "Reading blueprint…" : fileRead === "ready" ? "File ready to apply." : ""}
             </p>
             <label className="lp-field">
               <span>Blueprint JSON</span>
@@ -557,14 +591,19 @@ export default function LaunchpadSandbox() {
                 value={importText}
                 rows={4}
                 spellCheck={false}
-                onChange={(event) => setImportText(event.target.value)}
+                onChange={(event) => {
+                  importRead.current++;
+                  setFileRead(null);
+                  setImportError("");
+                  setImportText(event.target.value);
+                }}
                 placeholder='{"version":2,…}'
               />
             </label>
-            <button type="button" className="secondary" onClick={applyImport}>
+            <button type="button" className="secondary" disabled={fileRead === "pending"} onClick={applyImport}>
               Apply blueprint
             </button>
-            {importError && <p className="lp-error">{importError}</p>}
+            {importError && <p className="lp-error" role="alert">{importError}</p>}
             {report && (
               <div className="lp-report-block">
                 <p>

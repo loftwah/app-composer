@@ -227,6 +227,10 @@
   margin-top: 6px;
   font-size: 15px;
 }
+.lp-field input[type="file"] {
+  min-height: 44px;
+  max-width: 100%;
+}
 .lp-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
