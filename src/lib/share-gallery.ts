@@ -170,8 +170,10 @@ export function galleryPage(
   const related = filters.related
     ? catalogue.find((item) => item.assetId === filters.related)
     : undefined;
-  const relatedTags = new Set([...(related?.tags ?? []), ...(edits.get(filters.related)?.tags ?? [])]);
-  const relatedScores = new Map<string, number>();
+  const relatedProjectLabel = related && artworkLabel(related.project).toLowerCase();
+  const relatedTags = new Set([...(related?.subjectTags ?? []), ...(edits.get(filters.related)?.tags ?? [])]
+    .filter((tag) => artworkLabel(tag).toLowerCase() !== relatedProjectLabel));
+  const relations = new Map<string, { sharedTags: string[]; sameProject: boolean; score: number }>();
   const matches = all.filter((item) => {
     if (filters.project && item.project !== filters.project) return false;
     if (filters.category && item.category !== filters.category) return false;
@@ -201,10 +203,14 @@ export function galleryPage(
     if (!filters.related) return true;
     if (!related || item.assetId === related.assetId) return false;
     const sameProject = item.project === related.project;
-    const sharedTags = item.tags.filter((tag) => relatedTags.has(tag)).length;
-    if (!sameProject && sharedTags === 0) return false;
-    relatedScores.set(item.assetId, sharedTags * 3 + Number(sameProject) * 2 +
-      Number(item.category === related.category));
+    const subjectTags = new Set([...item.subjectTags, ...(edits.get(item.assetId)?.tags ?? [])]);
+    const sharedTags = [...subjectTags].filter((tag) => relatedTags.has(tag));
+    if (!sharedTags.length) return false;
+    relations.set(item.assetId, {
+      sharedTags,
+      sameProject,
+      score: sharedTags.length * 4 + Number(sameProject) * 2 + Number(item.category === related.category),
+    });
     return true;
   });
   const idOrder = (a: CatalogueArtwork, b: CatalogueArtwork) =>
@@ -235,7 +241,7 @@ export function galleryPage(
           idOrder(a, b)
         );
       case "similar":
-        return relatedScores.get(b.assetId)! - relatedScores.get(a.assetId)! || newest(a, b);
+        return relations.get(b.assetId)!.score - relations.get(a.assetId)!.score || newest(a, b);
       case "random":
         return (
           shuffleKey(a.assetId, filters.seed) -
@@ -298,9 +304,11 @@ export function galleryPage(
     items: items.map((item) => ({
       ...item,
       social: reviews?.get(item.assetId),
+      relation: relations.get(item.assetId),
     })),
     total: matches.length,
     relatedTitle: related?.title,
+    relatedProject: related?.project,
     projects,
     tags,
     categories,

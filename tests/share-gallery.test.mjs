@@ -103,24 +103,29 @@ test("Share opens on the newest work in the same catalogue and keeps Latest when
   assert.equal(galleryPage(artwork, curation, tagged).total, recent.length);
 });
 
-test("similar artwork ranks shared tags and project while excluding missing and unrelated work", () => {
+test("similar artwork requires shared subject tags beyond a format or project label", () => {
   const anchor = composerShareCollection("maestro-brand")[0];
   const piece = (id, project, tags, reviewedAt) => ({
-    ...anchor, assetId: id, project, tags, reviewedAt,
+    ...anchor, assetId: id, project, tags, subjectTags: tags, reviewedAt,
   });
   const artwork = [
     piece("same-project", anchor.project, [], "2026-11-29"),
     piece("same-tag", "elsewhere", ["ink-study"], "2026-12-01"),
     piece("unrelated", "elsewhere", [], "2026-12-03"),
     piece("both", anchor.project, ["ink-study"], "2026-11-28"),
-    { ...anchor, tags: [] },
+    { ...piece("same-format", "elsewhere", [], "2026-12-04"), tags: ["art", "social"] },
+    piece("project-tag", "elsewhere", [anchor.project.replaceAll("-", " ")], "2026-12-04"),
+    { ...anchor, tags: ["art", "social"], subjectTags: [anchor.project] },
   ];
   const curation = [{ assetId: anchor.assetId, featured: false, tags: ["ink-study"] }];
   const filters = artworkFilters(new URLSearchParams({ related: anchor.assetId }));
   assert.equal(filters.sort, "similar");
   const page = galleryPage(artwork, curation, filters);
   assert.equal(page.relatedTitle, anchor.title);
-  assert.deepEqual(page.items.map(item => item.assetId), ["both", "same-tag", "same-project"]);
+  assert.deepEqual(page.items[0].relation.sharedTags, ["ink-study"]);
+  assert.equal(page.items[0].relation.sameProject, true);
+  assert.equal(page.relatedProject, anchor.project);
+  assert.deepEqual(page.items.map(item => item.assetId), ["both", "same-tag"]);
   assert.equal(galleryHref(filters, { related: "" }), "/share");
   const latest = artworkFilters(new URLSearchParams({ related: anchor.assetId, sort: "newest" }));
   assert.equal(galleryPage(artwork, curation, latest).items[0].assetId, "same-tag");
@@ -128,6 +133,9 @@ test("similar artwork ranks shared tags and project while excluding missing and 
   const withdrawn = galleryPage(artwork, curation, { ...filters, related: "withdrawn" });
   assert.equal(withdrawn.relatedTitle, undefined);
   assert.equal(withdrawn.total, 0);
+  const noSharedTags = galleryPage(artwork, [], filters);
+  assert.equal(noSharedTags.total, 0);
+  assert.equal(noSharedTags.relatedProject, anchor.project);
 });
 
 test("Clef scores order the entire filtered cohort and leave unknowns browseable", () => {
