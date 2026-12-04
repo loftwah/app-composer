@@ -85,9 +85,16 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path, help="new directory for local draft and receipt")
     parser.add_argument("--verify", action="store_true", help="check existing output against current packet")
+    parser.add_argument(
+        "--require-complete", action="store_true", help="require a reviewed author excerpt for every beat"
+    )
     args = parser.parse_args()
     try:
         draft, receipt = assemble(args.manifest.read_bytes(), args.manifest.resolve().parent)
+        parsed = json.loads(receipt)
+        if args.require_complete and parsed["gaps"]:
+            questions = "\n".join(f"- {gap['beat']}: {gap['question']}" for gap in parsed["gaps"])
+            raise ValueError(f"author material is missing for {len(parsed['gaps'])} beat(s)\n{questions}")
         files = {"draft.txt": draft, "provenance.json": receipt}
         if args.verify:
             if any((args.output / name).read_bytes() != data for name, data in files.items()):
@@ -98,8 +105,9 @@ def main():
             for name, data in files.items():
                 with (args.output / name).open("xb") as handle:
                     handle.write(data)
-            parsed = json.loads(receipt)
             print(f"Assembled {parsed['words']} words. {len(parsed['gaps'])} beat(s) need material.")
+        if args.require_complete:
+            print(f"Complete packet. Reviewed excerpts supply all {parsed['words']} assembled words.")
     except (OSError, ValueError) as error:
         print(f"Voice packet: {error}", file=sys.stderr)
         return 1
