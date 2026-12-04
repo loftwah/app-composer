@@ -4,6 +4,12 @@ import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './publ
 const maestroHostname = new URL(maestroPublicOrigin).hostname;
 const operationalPath = /^\/(?:_emdash[^/]*|api|cdn-cgi|mcp[^/]*|auth|oauth|id_rsa|service-account\.json)(?:\/|$)/i;
 const unsafeEncoding = /%|\\|\/\//;
+// DiscoveryArtwork reads the public catalogue and needs a same-origin island
+// response. Other server islands remain on their canonical Composer origin.
+const publicMaestroReads = new Set([
+  '/agent.md', '/build.json', '/robots.txt', '/sitemap.xml', publicAgentSearchPath,
+  '/_server-islands/DiscoveryArtwork',
+]);
 
 // The Maestro hostname delivers public pages without using Composer sessions.
 export async function maestroHostnameRequest(request, productionOrigin) {
@@ -15,7 +21,7 @@ export async function maestroHostnameRequest(request, productionOrigin) {
     return publicAgentSearch(request);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return closed(405);
-  if (['/agent.md', '/build.json', '/robots.txt', '/sitemap.xml', publicAgentSearchPath].includes(url.pathname)) {
+  if (publicMaestroReads.has(url.pathname)) {
     if (url.origin === maestroPublicOrigin) return new Request(url, { method: request.method });
     const target = new URL(maestroPublicOrigin);
     target.pathname = url.pathname;
