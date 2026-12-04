@@ -357,3 +357,92 @@ test("Native routes require admin and agent routes require an exact live grant",
   expiresAt = new Date(Date.now() - 1000).toISOString();
   await assert.rejects(call("agentProject", { bearer: true }), /scoped only/);
 });
+
+test("Mini-app usage keeps app identity, committed actions and historical gaps", async () => {
+  const db = {
+    prepare(sql) {
+      return {
+        bind: () => ({
+          all: async () =>
+            sql.includes("MIN(day)")
+              ? { success: true, results: [{ first_day: "2026-12-02" }] }
+              : {
+                  success: true,
+                  results: [
+                    {
+                      day: week.to,
+                      app: "guestbook",
+                      event: "postcard_received",
+                      n: 2,
+                      composed_n: 1,
+                    },
+                    {
+                      day: week.to,
+                      app: "guestbook",
+                      event: "app_open",
+                      n: 5,
+                      composed_n: 3,
+                    },
+                    {
+                      day: week.to,
+                      app: "showcase",
+                      event: "app_open",
+                      n: 7,
+                      composed_n: 5,
+                    },
+                  ],
+                },
+        }),
+      };
+    },
+  };
+  const guestbook = await readAnalyticsUsage(
+    analyticsSelection({ project: "guestbook", ...week }, now),
+    { DB: db },
+    "deadbeef",
+    now,
+  );
+  assert.equal(guestbook.status, "reported");
+  assert.deepEqual(
+    guestbook.metrics.map(({ key, value }) => [key, value]),
+    [
+      ["app_opens", 5],
+      ["photo_opens", 0],
+      ["guest_postcards_received", 2],
+    ],
+  );
+  const postcards = guestbook.metrics.at(-1);
+  assert.equal(postcards.quality, "partial");
+  assert.equal(postcards.readDays, 2);
+  assert.equal(postcards.days[0].value, null);
+  assert.equal(postcards.days.at(-2).partial, true);
+  assert.equal(postcards.comparison, null);
+  const linkarooie = await readAnalyticsUsage(
+    analyticsSelection({ project: "linkarooie", ...week }, now),
+    { DB: db },
+    "deadbeef",
+    now,
+  );
+  assert.equal(linkarooie.metrics[0].value, 7);
+  assert.equal(linkarooie.source.revision, "deadbeef");
+  assert.equal(linkarooie.publicReport, "/activity/showcase?days=7");
+  const historical = await readAnalyticsUsage(
+    analyticsSelection(
+      {
+        project: "guestbook",
+        from: "2026-10-01",
+        to: "2026-10-07",
+      },
+      now,
+    ),
+    { DB: db },
+    "deadbeef",
+    now,
+  );
+  assert.equal(historical.status, "no-observations");
+  assert.ok(
+    historical.metrics.every(
+      (metric) => metric.value === null && metric.readDays === 0,
+    ),
+  );
+});

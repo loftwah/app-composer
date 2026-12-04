@@ -1,4 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
+import { portfolioSummary } from "../../lib/usage/portfolio.mjs";
+import { appSignals, type PublicHistory } from "./activity-view.ts";
+import { reportMetricView } from "./public-report.ts";
 import {
   portfolioProjects,
   type PortfolioProject,
@@ -6,6 +9,7 @@ import {
 import {
   comparePortfolioMetric,
   parsePortfolioPeriod,
+  parseProjectReport,
   previousPeriod,
   readProjectReport,
   reportAddress,
@@ -31,15 +35,18 @@ import {
 const dayMs = 86_400_000;
 type Runtime = { DB?: D1Database };
 type Monitor = (typeof projectMonitors)[number];
-type Project = PortfolioProject & { monitor?: Monitor };
-const additionalProjects: PortfolioProject[] = [
+const composerEndpoint = "https://composer.loftwah.com/api/portfolio-analytics";
+type Project = PortfolioProject & { monitor?: Monitor; composerApp?: string };
+const additionalProjects: Array<
+  Omit<Project, "measures"> & { composerApp: string }
+> = [
   {
     id: "guestbook",
     name: "Guestbook",
     category: "Publishing",
     github: "loftwah/app-composer-guestbook",
     tone: "amber",
-    measures: [],
+    composerApp: "guestbook",
   },
   {
     id: "linkarooie",
@@ -47,7 +54,7 @@ const additionalProjects: PortfolioProject[] = [
     category: "Publishing",
     github: "loftwah/app-composer-showcase",
     tone: "amber",
-    measures: [],
+    composerApp: "showcase",
   },
   {
     id: "linkcheck",
@@ -55,7 +62,7 @@ const additionalProjects: PortfolioProject[] = [
     category: "Utilities",
     github: "loftwah/app-composer-linkcheck",
     tone: "amber",
-    measures: [],
+    composerApp: "linkcheck",
   },
   {
     id: "hello",
@@ -63,10 +70,17 @@ const additionalProjects: PortfolioProject[] = [
     category: "Building",
     github: "loftwah/app-composer-hello",
     tone: "amber",
-    measures: [],
+    composerApp: "hello",
   },
 ];
-const projects: Project[] = [...portfolioProjects, ...additionalProjects]
+const projects: Project[] = [
+  ...portfolioProjects,
+  ...additionalProjects.map((project) => ({
+    ...project,
+    endpoint: composerEndpoint,
+    measures: appSignals[project.composerApp],
+  })),
+]
   .filter(
     (project) =>
       project.lifecycle !== "paused" && project.lifecycle !== "retired",
@@ -104,7 +118,11 @@ export function analyticsSelection(input: unknown, now = Date.now()) {
 function projectLinks(project: Project, period: Period) {
   return {
     admin: reportAddress(project.id, period, undefined, analyticsPath),
-    publicReport: project.endpoint ? reportAddress(project.id, period) : null,
+    publicReport: project.composerApp
+      ? `/activity/${project.composerApp}?days=${period.days}`
+      : project.endpoint
+        ? reportAddress(project.id, period)
+        : null,
     source: sourceAddress(project, period)?.href ?? null,
     repository: project.github ? `https://github.com/${project.github}` : null,
   };
@@ -142,6 +160,67 @@ function monitorSummary(
   };
 }
 
+type ComposerSnapshot = Awaited<ReturnType<typeof portfolioSummary>>;
+async function readComposerSnapshot(
+  period: Period,
+  runtime: Runtime,
+  revision: string,
+  now: number,
+) {
+  if (!runtime.DB) return null;
+  return portfolioSummary(
+    runtime.DB,
+    period,
+    new Date(now),
+    revision,
+    "all",
+  ).catch(() => null);
+}
+
+function miniAppReport(
+  project: Project,
+  period: Period,
+  snapshot: ComposerSnapshot | null,
+) {
+  const app = project.composerApp;
+  if (
+    !snapshot ||
+    !app ||
+    !snapshot.apps.find((entry) => entry.app === app)?.connected
+  )
+    return null;
+  const metrics = (appSignals[app] ?? []).map((key) => {
+    const view = reportMetricView(snapshot as PublicHistory, app, key);
+    const daily = view.daily.filter(({ value }) => value !== null);
+    return {
+      ...view,
+      key,
+      daily,
+      unit: "count",
+      value: daily.length ? view.value : null,
+      quality: !daily.length
+        ? "unavailable"
+        : daily.length < period.days
+          ? "partial"
+          : view.quality,
+    };
+  });
+  const parsed = parseProjectReport(
+    { ...snapshot, project: project.id, metrics },
+    project,
+    period,
+  );
+  return (
+    parsed && {
+      ...parsed,
+      limitations: [
+        "Recorded across this app’s connected standalone and composed routes.",
+        ...parsed.limitations,
+      ],
+    }
+  );
+}
+
 async function readLatest(runtime: Runtime, now: number) {
   if (runtime.DB) return recentProjectChecks(runtime.DB, now).catch(() => null);
   return null;
@@ -155,7 +234,11 @@ export async function readAnalyticsOverview(
 ) {
   const latestRead = readLatest(runtime, now);
   const reports = new Map<string, ProjectReport | null>();
-  const configured = projects.filter(({ endpoint }) => endpoint);
+  const composerRead = readComposerSnapshot(period, runtime, revision, now);
+  const configured = projects.filter(
+    ({ id, endpoint, composerApp }) =>
+      endpoint && !composerApp && (id !== "app-composer" || !runtime.DB),
+  );
   for (let index = 0; index < configured.length; index += 4) {
     await Promise.all(
       configured.slice(index, index + 4).map(async (project) => {
@@ -166,9 +249,13 @@ export async function readAnalyticsOverview(
       }),
     );
   }
-  const latest = await latestRead;
+  const [latest, composer] = await Promise.all([latestRead, composerRead]);
   const rows = projects.map((project) => {
-    const report = reports.get(project.id) ?? null;
+    const report = project.composerApp
+      ? miniAppReport(project, period, composer)
+      : project.id === "app-composer" && composer
+        ? parseProjectReport(composer, project, period)
+        : (reports.get(project.id) ?? null);
     const metrics = report?.metrics ?? [];
     return {
       id: project.id,
@@ -207,9 +294,18 @@ export async function readAnalyticsUsage(
   now = Date.now(),
 ) {
   const prior = previousPeriod(period);
+  const read = async (window: Period) =>
+    project.composerApp
+      ? miniAppReport(
+          project,
+          window,
+          await readComposerSnapshot(window, runtime, revision, now),
+        )
+      : readProjectReport(project, window, runtime.DB, revision);
+  // Composer’s app counters are bounded and have no comparable baseline.
   const [report, comparison] = await Promise.all([
-    readProjectReport(project, period, runtime.DB, revision),
-    readProjectReport(project, prior, runtime.DB, revision),
+    read(period),
+    project.composerApp ? null : read(prior),
   ]);
   const metrics = report?.metrics ?? [];
   return {
@@ -258,7 +354,7 @@ export async function readAnalyticsUsage(
       previous: sourceAddress(project, prior)?.href ?? null,
       revision: report?.revision ?? null,
     },
-    publicReport: project.endpoint ? reportAddress(project.id, period) : null,
+    publicReport: projectLinks(project, period).publicReport,
   };
 }
 

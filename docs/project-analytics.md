@@ -8,7 +8,7 @@ Open **Projects → Project analytics** in EmDash. Choose a project to see its r
 - **Endpoint checks.** Open the named endpoint and its recent samples, daily coverage, failures and first-seen revision changes. Two adjacent failed checks flag repeated failure. Two missed 15-minute intervals make the latest result stale. A check against an HTML page covers the response from that endpoint. App actions and dependency health need their own evidence.
 - **Evidence.** Download the full result as JSON or the selected measure as daily CSV. A dated link retains the project and dates and queries the sources again. Use the downloaded result to preserve the numbers as read. The public portfolio remains available for published aggregate data and frozen reports.
 
-The producer owns its definitions and collection. Treat listening time, game completions, clicks and other actions by their own definitions. A project can have a working endpoint and unavailable activity data. The overview shows both so you can see where to investigate.
+The producer owns its definitions and collection. Guestbook, Linkarooie, Link Check and Hello World use their existing bounded Composer counters. Their public app pages use a rolling window, while the source JSON carries the exact dates selected here. Treat listening time, game completions, clicks and other actions by their own definitions. A project can have a working endpoint and unavailable activity data. The overview shows both so you can see where to investigate.
 
 ## Monitoring
 
