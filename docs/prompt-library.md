@@ -10,6 +10,16 @@ result. Setup/check/resume import the existing `readyTasks` handoffs directly;
 the library is not a second setup engine. Content-model and composition jobs
 link to the real Init editor and require its validated specification.
 
+## Promote a release
+
+Open [Promote this release](https://maestro.loftwah.com/prompts#promote-release). Try the Maestro example or enter your own release evidence. Copy the prompt or download it as Markdown.
+
+From a Composer checkout, prepare the same prompt body for your agent:
+
+```sh
+node scripts/prepare-release-promotion.mjs < src/data/release-promotion-maestro.json
+```
+
 ## Maintenance tasks
 
 The library includes the project health pass and all 22 maintenance playbook
