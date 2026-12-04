@@ -1010,6 +1010,20 @@ test("an artwork decision can return only to one local artwork ID", () => {
   assert.equal(decisionArtworkReturn(new URLSearchParams()), null);
 });
 
+test("an artwork decision restores only the gallery browsing context", () => {
+  const browse = new URLSearchParams({
+    view: "liked", related: "previous-artwork", art: "badge & wire", from: "discovery",
+    redirect: "//example.com", id: "another-decision",
+  });
+  const params = new URLSearchParams({ fromArtwork: "maestro-brand-avatar-ember", artworkBrowse: String(browse) });
+  const expected = "/share/artwork/maestro-brand-avatar-ember";
+  assert.equal(decisionArtworkReturn(params), expected + "?view=liked&related=previous-artwork&art=badge+%26+wire&from=discovery");
+  params.append("artworkBrowse", "from=discovery");
+  assert.equal(decisionArtworkReturn(params), expected);
+  params.set("artworkBrowse", "view=films&from=//example.com&redirect=//example.com");
+  assert.equal(decisionArtworkReturn(params), expected);
+});
+
 test("only an exact Studio comparison with two distinct assets is featured", () => {
   const first = `asset_${"a".repeat(32)}`;
   const second = `asset_${"b".repeat(32)}`;

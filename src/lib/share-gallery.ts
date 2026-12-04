@@ -107,6 +107,16 @@ export function artworkFilters(params: URLSearchParams) {
 
 export type ArtworkFilters = ReturnType<typeof artworkFilters>;
 
+export function artworkBrowseParams(params: URLSearchParams) {
+  const filters = new URLSearchParams();
+  for (const key of ["view", "related", "art", "project", "category", "orientation", "tag", "sort", "seed", "after"]) {
+    const value = params.get(key);
+    if (value && (key !== "view" || value === "liked")) filters.set(key, value.slice(0, 128));
+  }
+  if (params.get("from") === "discovery") filters.set("from", "discovery");
+  return filters;
+}
+
 export function relatedArtworkHref(assetId: string, fromDiscovery = false) {
   const params = new URLSearchParams({ related: assetId });
   if (fromDiscovery) params.set("from", "discovery");

@@ -6,12 +6,16 @@ interface Props {
   question: MaestroBrandQuestion;
   seeStudies?: boolean;
   artworkId?: string;
+  artworkBrowse?: URLSearchParams;
 }
 
-const { question, seeStudies, artworkId } = Astro.props;
+const { question, seeStudies, artworkId, artworkBrowse } = Astro.props;
 const decision = maestroBrandDecisions[question];
 const reviewQuery = new URLSearchParams({ id: decision.id });
-if (artworkId) reviewQuery.set('fromArtwork', artworkId);
+if (artworkId) {
+  reviewQuery.set('fromArtwork', artworkId);
+  if (artworkBrowse?.size) reviewQuery.set('artworkBrowse', artworkBrowse.toString());
+}
 ---
 
 {Astro.locals.user?.role === 50 && (
