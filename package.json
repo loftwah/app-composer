@@ -15,6 +15,7 @@
     "check:fast": "node scripts/check-fast.mjs",
     "test": "node --test tests/access-boundary.test.mjs tests/injection-boundary.test.mjs tests/publication-secrets.test.mjs tests/promotion-boundary.test.mjs tests/verify-live.test.mjs",
     "bench": "node benchmarks/runner.mjs --write",
+    "bench:meta-ads": "python3 benchmarks/meta-ads/compare.py",
     "bench:release-timing": "node benchmarks/release-timing/report.mjs",
     "inventory:check": "node scripts/model-inventory.mjs",
     "jobs:check": "node scripts/studio-job-evidence.mjs --check",

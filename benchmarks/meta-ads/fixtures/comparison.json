@@ -1,0 +1,15 @@
+{
+  "source": "synthetic",
+  "before": {
+    "file": "before.csv",
+    "timezone": "Australia/Melbourne",
+    "selection": "All campaigns, no delivery-status filter or breakdown",
+    "conversion_column": "Website purchases"
+  },
+  "after": {
+    "file": "after.csv",
+    "timezone": "Australia/Melbourne",
+    "selection": "All campaigns, no delivery-status filter or breakdown",
+    "conversion_column": "Website purchases"
+  }
+}
