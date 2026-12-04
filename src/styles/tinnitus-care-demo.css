@@ -28,6 +28,9 @@ body:has(.t-demo) > #main { max-width: none; padding: 0; }
 .t-demo-wrap { width: min(100% - 2.5rem, 74rem); margin-inline: auto; }
 .t-demo-top { display: flex; justify-content: space-between; align-items: center; gap: .25rem 1rem; flex-wrap: wrap; padding-block: .85rem; color: var(--demo-muted); font-size: .92rem; }
 .t-demo-top a, .t-demo-links a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--demo-ink); }
+.t-demo-context { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem; }
+.t-demo-context span::before { content: "· "; }
+.t-demo-top .t-demo-build-link { color: var(--demo-alert); font-weight: 740; }
 .t-demo-stage { border-top: 1px solid var(--demo-rule); padding-block: clamp(1.2rem, 4vw, 2.5rem) 1.4rem; }
 .t-demo-intro { display: grid; gap: .7rem; margin-bottom: clamp(1rem, 2vw, 1.6rem); }
 .t-demo-intro h1 { max-width: none; margin: 0; font-size: clamp(2.1rem, 5.35vw, 4.9rem); letter-spacing: -.036em; line-height: 1; }
