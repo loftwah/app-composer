@@ -2,6 +2,7 @@
 import { ArrowUpRight } from '@lucide/astro';
 import CreatorHubShareKit from './CreatorHubShareKit.astro';
 import { shareExamples, type ShareExample } from '../lib/share-examples';
+import { tinnitusLab } from '../lib/tinnitus-lab.mjs';
 import { eventHubStartHref } from '../lib/creator-hub-event.mjs';
 
 interface Props {
@@ -9,6 +10,12 @@ interface Props {
 }
 
 const { example } = Astro.props;
+const directory = [{
+  href: `${tinnitusLab.path}/`,
+  title: tinnitusLab.title,
+  description: 'Watch the film, then follow a fictional patient as they take back access to a hearing report.',
+  lead: { src: tinnitusLab.cover, width: 1200, height: 630 },
+}, ...shareExamples];
 ---
 
 <section class="examples" aria-labelledby="examples-heading">
@@ -58,9 +65,9 @@ const { example } = Astro.props;
   ) : (
     <>
       <h1 id="examples-heading">Try a finished project</h1>
-      <p class="lede">Open a working creator page, edit a design, or download a finished PDF.</p>
+      <p class="lede">Try a hearing-care demo, open a working creator page or edit a design.</p>
       <ul class="example-list">
-        {shareExamples.map((item) => (
+        {directory.map((item) => (
           <li>
             <a href={item.href}>
               <img src={item.lead.src} width={item.lead.width} height={item.lead.height} alt="" decoding="async" />
