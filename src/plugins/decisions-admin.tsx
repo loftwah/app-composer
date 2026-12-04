@@ -531,6 +531,7 @@ function DecisionForm({
   const [staleSuggestion, setStaleSuggestion] = useState("");
   const [conflict, setConflict] = useState<DecisionResponse>();
   const moving = useRef(false);
+  const returningToArtwork = useRef(false);
   const submitResponse = useRef<HTMLButtonElement>(null);
   const { maxSelections, options, recommendation, recommendationReview } =
     decision;
@@ -568,9 +569,16 @@ function DecisionForm({
   const prefill = !response && !decision.archived && !choiceEdited && !staleSuggestion ? preferred : undefined;
   const shownChoices = prefill ? [prefill.id] : selected;
 
+  useEffect(() => {
+    if (!backToArtwork) return;
+    const reset = () => { returningToArtwork.current = false; };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, [backToArtwork]);
+
   useBlocker({
     disabled: !isDirty && !pending,
-    enableBeforeUnload: isDirty || pending,
+    enableBeforeUnload: () => !returningToArtwork.current && (isDirty || pending),
     shouldBlockFn: () =>
       moving.current ||
       pending ||
@@ -624,9 +632,13 @@ function DecisionForm({
         restore(saved.response);
         setConflict(undefined);
       }
-      if (id === null) onAdvance(!isDirty && !suggestedChoice);
+      if (id === null && backToArtwork) {
+        returningToArtwork.current = true;
+        window.location.assign(backToArtwork);
+      } else if (id === null) onAdvance(!isDirty && !suggestedChoice);
       else onGo(id);
     } catch (failure) {
+      returningToArtwork.current = false;
       if (failure instanceof StaleDecisionRecommendation) {
         setStaleSuggestion(failure.message);
       } else if (failure instanceof StaleDecisionResponse) {
@@ -720,17 +732,16 @@ function DecisionForm({
         : backTo === "projects"
           ? "Projects"
           : "Question list";
+  const readyToSave = Boolean(prefill) || (isDirty && !empty);
   const primaryLabel = pending
     ? "Saving…"
-    : prefill || (isDirty && !empty)
-      ? next
-        ? "Save & next"
-        : "Save & return"
-      : next
-        ? response
-          ? "Next question"
-          : "Skip for now"
-        : backLabel;
+    : backToArtwork
+      ? (readyToSave ? "Save & return to artwork" : "Return to artwork")
+      : readyToSave
+        ? (next ? "Save & next" : "Save & return")
+        : next
+          ? (response ? "Next question" : "Skip for now")
+          : backLabel;
 
   return (
     <article className="decision-question">
