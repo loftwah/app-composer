@@ -1,0 +1,7 @@
+{
+  "project": "Maestro · loftwah/app-composer",
+  "release": "App blueprint demo. Verified replay: https://github.com/loftwah/app-composer/issues/1901#issuecomment-7414195526",
+  "audience": "Developers who bring their own coding agent.",
+  "action": "Rename the film club at https://maestro.loftwah.com/demo#lp-preview, download its blueprint and reopen it.",
+  "record": "https://github.com/loftwah/app-composer/issues/1901"
+}

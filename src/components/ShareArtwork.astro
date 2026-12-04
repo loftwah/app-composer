@@ -34,6 +34,7 @@ const facets = [
   { key: 'orientation', label: orientation !== 'any' && artworkOrientations[orientation] },
   { key: 'tag', label: tag && artworkLabel(tag) },
 ].filter(facet => facet.label);
+const noSubjectMatches = Boolean(related && catalogue?.relatedTitle && facets.length === 1 && !liked);
 const ranked = sort === 'clef' || sort === 'clef-variety';
 const facetCount = [category, orientation !== 'any', tag].filter(Boolean).length;
 const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'featured' || sort === 'random');
@@ -164,6 +165,10 @@ const options = {
               <div>
                 <h2>{item.title}</h2>
                 <p>{artworkLabel(item.project)} <span aria-hidden="true">·</span> {artworkCategories[item.category]}</p>
+                {item.relation && <p>{[
+                  item.relation.sameProject && 'Same project',
+                  item.relation.sharedTags.map(artworkLabel).join(', '),
+                ].filter(Boolean).join(' · ')}</p>}
                 {ranked && <p>{item.social ? `Clef · ${item.social.score.toFixed(2)} / 4` : 'Needs a current review'}</p>}
               </div>
               <Maximize2 size={15} aria-hidden="true" />
@@ -180,7 +185,8 @@ const options = {
     </div>
   ) : (
     <div class="gallery-empty">
-      <h2>{related && !catalogue.relatedTitle ? 'This artwork is unavailable' : facets.length ? 'No artwork matches these filters' : liked ? 'No liked artwork yet' : 'No artwork available'}</h2>
+      <h2>{related && !catalogue.relatedTitle ? 'This artwork is unavailable' : noSubjectMatches ? 'No artwork shares these tags yet' : facets.length ? 'No artwork matches these filters' : liked ? 'No liked artwork yet' : 'No artwork available'}</h2>
+      {noSubjectMatches && catalogue.relatedProject && <a href={href({ related: '', project: catalogue.relatedProject, sort: defaultArtworkSort })}>Browse {artworkLabel(catalogue.relatedProject)} artwork</a>}
       {liked && !facets.length && <p>Give a piece a thumbs-up using Feedback, then find it here.</p>}
       <a href={liked && facets.length ? "/share?view=liked" : "/share"}>{liked && facets.length ? 'Clear filters' : 'Browse all artwork'}</a>
     </div>

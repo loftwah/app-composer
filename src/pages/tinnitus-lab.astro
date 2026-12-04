@@ -10,6 +10,7 @@ import "../styles/tinnitus-lab.css";
 export const prerender = true;
 const pilotProtocol = "https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/care-pilot.md";
 const pilotContact = "https://loftwah.com/contact/";
+const appointmentWorksheet = "/tinnitus-lab/tools/appointment-worksheet.html";
 const axes = [0, 20, 40, 60, 80];
 const x = (i: number) => 58 + i * 61;
 const y = (value: number) => 24 + value * 2;
@@ -33,9 +34,9 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         </div>
         <TinnitusFilm />
         <nav class="lab-actions lab-front-actions" aria-label="Explore the project">
-          <a class="lab-primary" href="#live-demo">Try the live demo <ArrowDown size={18} aria-hidden="true" /></a>
-          <a href={tinnitusLab.article}>Read the case study <ArrowRight size={16} aria-hidden="true" /></a>
-          <a href="#pilot">Discuss a pilot <ArrowDown size={16} aria-hidden="true" /></a>
+          <a class="lab-primary" href="/tinnitus-lab/night/">Read the night guide <ArrowRight size={17} aria-hidden="true" /></a>
+          <a href={appointmentWorksheet} download>Download the appointment worksheet <ArrowDownToLine size={17} aria-hidden="true" /></a>
+          <a href="#live-demo">Try the fictional care demo <ArrowDown size={18} aria-hidden="true" /></a>
         </nav>
       </div>
     </header>
@@ -52,7 +53,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
           <li>
             <span>Before an appointment</span>
             <a href="#hearing-report">Read a fictional hearing report <ArrowDown size={16} aria-hidden="true" /></a>
-            <a href="#workbench">Make an appointment note <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#workbench">Try a fictional appointment note <ArrowDown size={16} aria-hidden="true" /></a>
           </li>
           <li>
             <span>At follow-up</span>
@@ -70,7 +71,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
       <dl>
         <div>
           <dt>People living with tinnitus and their families</dt>
-          <dd><a href="/tinnitus-lab/night/">Read the night guide <ArrowRight size={15} aria-hidden="true" /></a><a href="#workbench">Prepare an appointment note <ArrowDown size={15} aria-hidden="true" /></a></dd>
+          <dd><a href="/tinnitus-lab/night/">Read the night guide <ArrowRight size={15} aria-hidden="true" /></a><a href={appointmentWorksheet} download>Download the appointment worksheet <ArrowDownToLine size={15} aria-hidden="true" /></a></dd>
         </div>
         <div>
           <dt>Audiologists and care teams</dt>
@@ -117,9 +118,9 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
           <span><strong>I want to read a hearing report</strong><small>Follow the chart back to its exact fictional values.</small></span>
           <ArrowDown size={21} aria-hidden="true" />
         </a>
-        <a href="#workbench">
-          <span><strong>I have an appointment coming up</strong><small>Try a sample or get the private worksheet.</small></span>
-          <ArrowDown size={21} aria-hidden="true" />
+        <a href={appointmentWorksheet} download>
+          <span><strong>I have an appointment coming up</strong><small>Download the offline worksheet.</small></span>
+          <ArrowDownToLine size={21} aria-hidden="true" />
         </a>
         <a href="/tinnitus-lab/practice/">
           <span><strong>I want to see a coping exercise</strong><small>Try the fictional CBT walkthrough.</small></span>
@@ -136,7 +137,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
 
     <section id="workbench" class="lab-wrap lab-section" aria-labelledby="workbench-title">
       <div class="lab-heading">
-        <h2 id="workbench-title">Make an appointment note</h2>
+        <h2 id="workbench-title">Try a fictional appointment note</h2>
         <p>Choose a fictional person and review what their clinician would see. You can approve and download the sample note in this tab.</p>
       </div>
       <tinnitus-workbench>
@@ -271,7 +272,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
     <aside class="lab-reference" aria-labelledby="offline-worksheet">
       <div class="lab-wrap lab-offline">
         <div><h2 id="offline-worksheet">Bring your own questions</h2><p>Download a standalone worksheet and open the file on your device. It works offline and lets you save a text copy when you choose.</p></div>
-        <a href="/tinnitus-lab/tools/appointment-worksheet.html" download>Download the offline worksheet <ArrowDownToLine size={17} aria-hidden="true" /></a>
+        <a href={appointmentWorksheet} download>Download the offline worksheet <ArrowDownToLine size={17} aria-hidden="true" /></a>
       </div>
     </aside>
 
