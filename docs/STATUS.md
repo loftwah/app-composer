@@ -2,6 +2,10 @@
 
 Reviewed 25 October 2026 and updated 19 November 2026 AEDT. [Issue #11](https://github.com/loftwah/app-composer/issues/11) records exact release receipts and later changes. [Historical observations](history/status-through-20261018.md) retain the earlier record.
 
+## Australian AI opportunities · 4 December 2026 AEDT
+
+The [directory](https://composer.loftwah.com/opportunities) has shortcuts for Sunbury, Melbourne meetups and funding deadlines. Save listings in the current browser and return to the shortlist for status, dates and individual calendar files. The signed-out phone and desktop checks covered saving, removal, reload, calendar download and scoped RSS and JSON. Search and organiser links also worked on a phone viewport with JavaScript disabled. [Production evidence](https://github.com/loftwah/app-composer/issues/11#issuecomment-7397254359) · [Editorial and distribution work](https://github.com/loftwah/app-composer/issues/1206).
+
 ## Signal Room and ecosystem ownership · 4 December 2026 AEDT
 
 [Signal Room](https://composer.loftwah.com/activity/portfolio/room) replays measured public activity for Maestro, LoftwahFM, Bubbles and Foilbury. Each reading keeps its measurement boundary and source. The [agent connection](https://composer.loftwah.com/activity/portfolio/room/agents) reads the same data. The ecosystem's [ownership map](https://composer.loftwah.com/ecosystem#projects) shows which system holds each record. Decisions has three questions about the first minute, returning from agent help and what is worth showing. [Research and integration guide](signal-room.md) · [Playable evidence #1790](https://github.com/loftwah/app-composer/issues/1790).
