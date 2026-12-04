@@ -1,14 +1,17 @@
 ---
 import Base from "../../layouts/Base.astro";
+import { mapStations } from "../../components/ProjectMap";
 import { ProjectMapReplay } from "../../components/ProjectMapReplay";
+
+const initialStation = mapStations.find((station) => station === Astro.url.searchParams.get("station"));
 ---
 
-<Base title="Project Map replay" description="Follow a published Maestro change from issue to revision in the interactive Project Map.">
+<Base title="Project Map replay" description="Follow a published Maestro change from issue to revision in the interactive Project Map." noindex={initialStation ? true : undefined}>
   <article class="map-replay">
     <a class="map-replay-back" href="/share">← Share</a>
     <h1>Project Map</h1>
     <p>Follow a published Maestro change from the original issue to the code that shipped. Select a station to see what happened.</p>
-    <ProjectMapReplay client:load />
+    <ProjectMapReplay client:load initialStation={initialStation ?? "work"} />
     <noscript><p>Read the <a href="https://github.com/loftwah/app-composer/pull/1746">published change and checks on GitHub</a>.</p></noscript>
   </article>
 </Base>
