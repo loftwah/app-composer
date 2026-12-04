@@ -352,6 +352,7 @@ function mountNine(
     text: root.querySelector<HTMLTextAreaElement>("[data-list-text]")!,
     fill: root.querySelector<HTMLButtonElement>("[data-list-fill]")!,
     undo: root.querySelector<HTMLButtonElement>("[data-list-undo]")!,
+    save: root.querySelector<HTMLButtonElement>("[data-list-save]")!,
     view: root.querySelector<HTMLButtonElement>("[data-list-view]")!,
     status: root.querySelector<HTMLElement>("[data-list-status]")!,
   };
@@ -873,7 +874,9 @@ function mountNine(
     if (previewCount) {
       previewCount.textContent = `${filled} of 9 titles`;
     }
-    list.view.hidden = !entry(title.value, 72) || filled !== objects.length;
+    const complete = Boolean(entry(title.value, 72)) && filled === objects.length;
+    list.view.hidden = !complete;
+    list.save.hidden = !complete;
     previewCells.forEach((cell, index) => {
       const slot = covers[index];
       const showRank = ranked && Boolean(objects[index].value.trim());
@@ -5861,7 +5864,7 @@ export function mountShareExperience(root: HTMLElement) {
   const status = root.querySelector<HTMLElement>("[data-status]")!;
   const exportPanel = root.querySelector<HTMLElement>("[data-export-panel]");
   const download = root.querySelector<HTMLButtonElement>("[data-download]")!;
-  // Quiz reveals can offer a download shortcut beside their heading;
+  // A quiz reveal or complete Top Nine list can offer a download shortcut;
   // both controls below share the same export callable and disabled state.
   const revealDownload = root.querySelector<HTMLButtonElement>("[data-reveal-download]");
   const revealDownloadNote = root.querySelector<HTMLElement>("[data-reveal-download-note]");
@@ -6265,8 +6268,8 @@ export function mountShareExperience(root: HTMLElement) {
     manual.select();
   };
 
-  /** The one PNG export path, shared by the detailed Download result control
-   * and the quiz reveal shortcut. Both read the same captured snapshot,
+  /** The one PNG export path, shared by the main download and shortcuts.
+   * Both read the same captured snapshot,
    * format, skin, byline and renderer, and the one `busy` lock covers both. */
   const runDownload = async (action: "download" | "reveal" | "package" | "preview" = "download") => {
     const fromReveal = action === "reveal";

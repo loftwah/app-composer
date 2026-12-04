@@ -786,9 +786,11 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
           <div class="exhibit-list-actions">
             <button type="submit" data-list-fill disabled>Add to empty slots</button>
             <button type="button" class="secondary" data-list-undo disabled>Undo fill</button>
+            <button type="button" class="secondary" data-list-save data-reveal-download hidden disabled>Save PNG</button>
             <button type="button" class="secondary" data-list-view hidden>View board</button>
           </div>
         </form>
+        <p class="experience-note" aria-hidden="true" data-reveal-download-note></p>
         <details class="exhibit-list-detail">
           <summary>Add pages or music links from a spreadsheet</summary>
           <p class="experience-note">From a spreadsheet, add a tab and a public HTTPS page, then optionally another tab and an exact Apple Music or Spotify album or track link. Leave the page column blank when there isn’t one.</p>
