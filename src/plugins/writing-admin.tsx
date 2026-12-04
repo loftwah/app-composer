@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button } from "@cloudflare/kumo";
+import { useRouter } from "@tanstack/react-router";
 import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
@@ -119,6 +120,7 @@ function PlanPanel() {
 }
 
 function WritingDeskPage() {
+  const router = useRouter();
   const [drafts, setDrafts] = useState<WritingDeskList>();
   const [brief, setBrief] = useState<WritingBrief>(blank);
   const [current, setCurrent] = useState<WritingRecord>();
@@ -168,6 +170,14 @@ function WritingDeskPage() {
     setStatus("");
   }
 
+  function updateDraftAddress(id: string | null) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("draft") === id) return;
+    if (id) url.searchParams.set("draft", id);
+    else url.searchParams.delete("draft");
+    router.history.replace(url.pathname + url.search + url.hash);
+  }
+
   async function open(id: string) {
     setBusy(true);
     setError("");
@@ -176,7 +186,8 @@ function WritingDeskPage() {
       setCurrent(result);
       setBrief(result.brief);
       setStatus("");
-      setSelected(id);
+      setSelected(result.id);
+      updateDraftAddress(result.id);
     } catch (cause) {
       setError(message(cause));
     } finally {
@@ -203,6 +214,7 @@ function WritingDeskPage() {
       setCurrent(result);
       setBrief(result.brief);
       setStatus(`Saved revision ${result.revision}.`);
+      updateDraftAddress(result.id);
       loadList();
     } catch (cause) {
       setError(message(cause));
@@ -243,6 +255,7 @@ function WritingDeskPage() {
   }
 
   function startOver() {
+    updateDraftAddress(null);
     setSelected(undefined);
     setCurrent(undefined);
     setBrief(blank);
