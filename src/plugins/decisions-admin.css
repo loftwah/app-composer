@@ -85,6 +85,7 @@ html[data-mode="dark"] .portfolio-decisions {
 
 .decision-review-navigation {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -94,6 +95,12 @@ html[data-mode="dark"] .portfolio-decisions {
 .decision-review-navigation button {
   border-color: transparent;
   padding-inline: 0.25rem;
+}
+
+.decision-review-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .decision-position {

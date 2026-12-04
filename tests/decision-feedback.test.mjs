@@ -9,7 +9,7 @@ import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-202
 import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterPublicIssueOutcomes from "../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
-import { decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
+import { decisionArtworkReturn, decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
   const complete = comparePublicIssueRepeats(publicIssueTrial, publicIssueRepeat);
@@ -976,4 +976,14 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
   assert.deepEqual(await flag({ action: "undo", revision: 1 }), { count: 1 });
   assert.equal((await read({ tab: "inventory" })).groupFlags.count, 0);
   assert.equal((await read({ account: "11" })).accounts[0].response.choice, "keep");
+});
+
+test("an artwork decision can return only to one local artwork ID", () => {
+  const fromArtwork = (assetId) => new URLSearchParams({ fromArtwork: assetId });
+  assert.equal(decisionArtworkReturn(fromArtwork("maestro-brand-avatar-ember")), "/share/artwork/maestro-brand-avatar-ember");
+  for (const unsafe of ["//example.com", "../outside", "a%2fb", "a?tab=1", "a#fragment"]) {
+    assert.equal(decisionArtworkReturn(fromArtwork(unsafe)), null);
+  }
+  assert.equal(decisionArtworkReturn(new URLSearchParams("fromArtwork=ember&fromArtwork=enamel")), null);
+  assert.equal(decisionArtworkReturn(new URLSearchParams()), null);
 });

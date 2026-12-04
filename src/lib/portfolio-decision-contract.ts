@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeShareAssetId } from "./share-catalogue-asset.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9-]{1,63}$/);
 const text = (limit: number) => z.string().trim().min(1).max(limit);
@@ -11,6 +12,12 @@ const source = z
 
 export const adminDecisions =
   "/_emdash/admin/plugins/composer-decisions/review";
+export function decisionArtworkReturn(params: URLSearchParams) {
+  const values = params.getAll("fromArtwork");
+  const assetId = values.length === 1 ? normalizeShareAssetId(values[0]) : null;
+  return assetId ? `/share/artwork/${assetId}` : null;
+}
+
 export function decisionResponseUrl(id: string, revision: number) {
   const query = new URLSearchParams({ id, revision: String(revision) });
   return `${adminDecisions}?${query}`;
