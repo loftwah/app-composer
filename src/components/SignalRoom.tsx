@@ -57,7 +57,9 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
     ? Math.max(0, initial.metrics.find(({ key }) => key === initialMetric)?.days.findIndex(({ date }) => date === initialDate) ?? 0)
     : peakIndex(initial));
   const [requestedDate, setRequestedDate] = useState(initialDate);
-  const [playing, setPlaying] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [playback, setPlayback] = useState<"ready" | "playing" | "paused">("ready");
+  const playing = playback === "playing";
   const [sound, setSound] = useState(false);
   const [soundMessage, setSoundMessage] = useState("");
   const [error, setError] = useState("");
@@ -70,6 +72,8 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
   const points = metric?.days ?? [];
   const point = points[dayIndex];
   const hasValues = points.some(({ value }) => value !== null);
+  const canResume = playback === "paused" && dayIndex < points.length - 1;
+  const playbackLabel = playing ? "Pause" : canResume ? "Resume" : "Play week";
   const ceiling = axisTop(Math.max(0, ...points.map(({ value }) => value ?? 0)));
   const selectedDate = point?.date ?? requestedDate;
   const measureName = metric?.label ?? (metricKey.replaceAll("_", " ") || "Usage");
@@ -79,14 +83,17 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
   const activePeriod = pending?.period ?? snapshot.period;
   const periods = windows.some(({ from }) => from === activePeriod.from) ? windows : [...windows, activePeriod];
 
-  useEffect(() => () => {
-    request.current?.abort();
-    void soundEngine.current?.close().catch(() => {});
+  useEffect(() => {
+    setReady(true);
+    return () => {
+      request.current?.abort();
+      void soundEngine.current?.close().catch(() => {});
+    };
   }, []);
 
   useEffect(() => {
     function pauseWhenHidden() {
-      if (document.hidden) setPlaying(false);
+      if (document.hidden) setPlayback((state) => state === "playing" ? "paused" : state);
     }
     document.addEventListener("visibilitychange", pauseWhenHidden);
     return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
@@ -95,7 +102,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
-      if (dayIndex >= points.length - 1) setPlaying(false);
+      if (dayIndex >= points.length - 1) setPlayback("ready");
       else setDayIndex(dayIndex + 1);
     }, audioInterval);
     return () => window.clearTimeout(timer);
@@ -138,7 +145,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
     const controller = new AbortController();
     request.current = controller;
     setPending({ project, period });
-    setPlaying(false);
+    setPlayback("ready");
     setError("");
     setCopied("");
     try {
@@ -162,7 +169,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
   }
 
   function selectReading(key: string | undefined, index: number) {
-    setPlaying(false);
+    setPlayback("paused");
     setCopied("");
     if (key) setMetricKey(key);
     setDayIndex(index);
@@ -198,7 +205,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
       <div className="signal-console" aria-busy={!!pending}>
         <nav className="signal-channels" aria-label="Projects">
           {channels.map((channel) => (
-            <button type="button" key={channel.id} aria-pressed={activeProject === channel.id}
+            <button type="button" key={channel.id} disabled={!ready} aria-pressed={activeProject === channel.id}
               onClick={() => { if (activeProject !== channel.id) void load(channel.id, activePeriod); }}>
               <span className="signal-channel-dot" aria-hidden="true" />{channel.name}
             </button>
@@ -230,7 +237,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
                   const valueLabel = value === null ? "Unavailable" : `${format(value, metric?.unit)}${capped ? " capped" : partial ? " partial" : ""}`;
                   const height = value === null ? 0 : (value / ceiling) * 100;
                   return (
-                    <button type="button" key={date} className="signal-day" aria-pressed={index === dayIndex}
+                    <button type="button" key={date} className="signal-day" disabled={!ready} aria-pressed={index === dayIndex}
                       aria-label={`${weekday.format(calendar)} ${dateLabel.format(calendar)}: ${valueLabel}`}
                       data-missing={value === null}
                       onClick={() => selectReading(metric?.key, index)}>
@@ -250,13 +257,20 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
           </div>
 
           <div className="signal-transport">
-            <button className="signal-play" type="button" disabled={!hasValues || !!pending}
-              onClick={() => { if (!playing) setDayIndex(0); setPlaying(!playing); }}>
-              <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>{playing ? "Pause" : "Play week"}
+            <button className="signal-play" type="button" disabled={!ready || !hasValues || !!pending}
+              onClick={() => {
+                if (playing) {
+                  setPlayback("paused");
+                  return;
+                }
+                if (!canResume) setDayIndex(0);
+                setPlayback("playing");
+              }}>
+              <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>{playbackLabel}
             </button>
             <label className="signal-control">
               <span>Week</span>
-              <select value={activePeriod.from} onChange={(event) => {
+              <select disabled={!ready} value={activePeriod.from} onChange={(event) => {
                 const period = periods.find(({ from }) => from === event.target.value);
                 if (period) void load(activeProject, period);
               }}>
@@ -266,13 +280,13 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
             {(snapshot.metrics.length > 1 || (!metric && snapshot.metrics.length > 0)) && (
               <label className="signal-control">
                 <span>Measure</span>
-                <select value={metric?.key ?? ""} onChange={(event) => selectReading(event.target.value, dayIndex)}>
+                <select disabled={!ready} value={metric?.key ?? ""} onChange={(event) => selectReading(event.target.value, dayIndex)}>
                   {!metric && <option value="" disabled>Measure unavailable</option>}
                   {snapshot.metrics.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </label>
             )}
-            <button type="button" className="signal-sound" aria-pressed={sound} onClick={() => void toggleSound()}>
+            <button type="button" className="signal-sound" disabled={!ready} aria-pressed={sound} onClick={() => void toggleSound()}>
               Sound {sound ? "on" : "off"}
             </button>
           </div>
@@ -291,7 +305,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
             </p>
             <div className="signal-reading-actions">
               {dayHref && <a href={dayHref}>Open day link</a>}
-              <button type="button" onClick={() => void copyReading()}>Copy reading</button>
+              <button type="button" disabled={!ready} onClick={() => void copyReading()}>Copy reading</button>
             </div>
           </div>
           <span className="signal-copy-message" role="status">{copied}</span>
