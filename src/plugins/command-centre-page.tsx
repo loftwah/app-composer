@@ -31,6 +31,7 @@ import {
   priorityCandidates,
   priorityDecisionId,
   priorityReceiptTiming,
+  prioritySourceReturnUrl,
   projectUnderstandingAvailable,
   withCommandCentreReturn,
   type CommandCentreView,
@@ -2149,14 +2150,17 @@ export function CommandCentrePage() {
   const station = mapStations.find((entry) => entry === params.get("station")) ?? "work";
   const issue = params.get("issue");
   const issueNumber = issue && /^[1-9]\d{0,7}$/.test(issue) ? Number(issue) : undefined;
+  const sourceSearch = params.get("fromPriorities");
+  const issueSource = repository && sourceSearch ? new URLSearchParams(sourceSearch) : undefined;
   if (projectId !== null && !project?.repository)
     return <PortfolioContext projectId={projectId} />;
-  return <CommandCentre key={repository} repository={repository} view={view} station={station} issueNumber={issueNumber} />;
+  return <CommandCentre key={repository} repository={repository} view={view} station={station} issueNumber={issueNumber} issueSource={issueSource} />;
 }
 
-function PromptShortcut({ compact = false }: { compact?: boolean }) {
+function PromptShortcut({ compact = false, issueResults }: { compact?: boolean; issueResults?: string }) {
   return (
     <nav className="cc-toolbar-links" aria-label="Quick links">
+      {issueResults && <a href={issueResults}>Return to issue results</a>}
       <a className={compact ? undefined : "cc-prompt-shortcut"} href="/prompts">
         {compact ? "Prompt library" : "TLDR · Just give me the prompts"}
       </a>
@@ -2179,8 +2183,8 @@ function PortfolioContext({ projectId }: { projectId: string }) {
   );
 }
 
-function CommandCentre({ repository, view, station, issueNumber }: {
-  repository: string; view: CommandCentreView; station: MapStation; issueNumber: number | undefined;
+function CommandCentre({ repository, view, station, issueNumber, issueSource }: {
+  repository: string; view: CommandCentreView; station: MapStation; issueNumber: number | undefined; issueSource?: URLSearchParams;
 }) {
   const router = useRouter();
   const [report, setReport] = useState<CommandCentreReport | CommandCentreUnderstandingReport>();
@@ -2221,7 +2225,7 @@ function CommandCentre({ repository, view, station, issueNumber }: {
     >
       <header className="cc-page-head cc-project-toolbar" data-map-toolbar={view === "map" || undefined}>
         <h1 id="command-centre-title">Command centre</h1>
-        <PromptShortcut compact={view === "map"} />
+        <PromptShortcut compact={view === "map"} issueResults={issueSource && prioritySourceReturnUrl(repository, issueSource)} />
         <ProjectPicker
           selected={projectMapInventory.find((project) => project.repository === (repository || composerProjectRepository))}
           view={view}
@@ -2241,9 +2245,9 @@ function CommandCentre({ repository, view, station, issueNumber }: {
 
       {report && (
         <CommandCentreBoard report={report} requestedView={view} loading={!error} onViewChange={(next) => {
-          if (next !== view) router.history.replace(commandCentreUrl(repository, next));
+          if (next !== view) router.history.replace(commandCentreUrl(repository, next, issueSource));
         }} mapStation={station} mapIssue={issueNumber} onMapNavigate={(next, issue) => {
-          const url = new URL(commandCentreUrl(repository, "map"), window.location.origin);
+          const url = new URL(commandCentreUrl(repository, "map", issueSource), window.location.origin);
           url.searchParams.set("station", next);
           if (issue) url.searchParams.set("issue", String(issue));
           router.history.replace(url.pathname + url.search);
