@@ -132,7 +132,7 @@ function WritingDeskPage() {
   const [attempt, setAttempt] = useState(0);
   const writeKey = useRef<{ payload: string; requestId: string } | undefined>(undefined);
   const changed = JSON.stringify(brief) !== JSON.stringify(current?.brief ?? blank);
-  const draftLinks = writingDraftLinks(current?.brief.text ?? "");
+  const reviewLinks = current ? writingDraftLinks(`${current.brief.evidence}\n${current.brief.text}`) : [];
 
   useEffect(() => {
     const { success, data } = writingRead.safeParse({ id: new URLSearchParams(location.search).get("draft") });
@@ -293,9 +293,9 @@ function WritingDeskPage() {
         </section>
         <section aria-labelledby="wd-work-heading">
           <h2 id="wd-work-heading">{current ? `Revision ${current.revision}` : "Prepare a brief"}</h2>
-          {draftLinks.length > 0 && <nav className="wd-draft-links" aria-label="Links in the saved draft">
-            <h3>Links in this draft</h3>
-            <ul>{draftLinks.map(({ href, label }) => (
+          {reviewLinks.length > 0 && <nav className="wd-draft-links" aria-label="Review links">
+            <h3>Review links</h3>
+            <ul>{reviewLinks.map(({ href, label }) => (
               <li key={href}><a href={href} target="_blank" rel="noreferrer noopener">{label}</a></li>
             ))}</ul>
           </nav>}
@@ -315,7 +315,9 @@ function WritingDeskPage() {
                 </select></label>
               </div>
               <label>What should the audience know or do?<input required maxLength={500} value={brief.outcome} onChange={(e) => edit("outcome", e.target.value)} /></label>
-              <label>Evidence<textarea rows={2} maxLength={2000} value={brief.evidence} onChange={(e) => edit("evidence", e.target.value)} /></label>
+              <label>Evidence<textarea rows={2} maxLength={2000} value={brief.evidence} onChange={(e) => edit("evidence", e.target.value)} />
+                <small>Add named Markdown links for sources you want to open during review.</small>
+              </label>
               <label>Draft text<textarea rows={7} maxLength={12000} value={brief.text} onChange={(e) => edit("text", e.target.value)} /></label>
               <div className="wd-actions">
                 <Button type="submit" variant="primary" disabled={busy || !changed}>Save draft</Button>
