@@ -1,7 +1,7 @@
 ---
 import { ArrowDown, ArrowDownToLine, ArrowRight, Plus } from "@lucide/astro";
 import Base from "../layouts/Base.astro";
-import { appointmentHandoff, choices, defaultScenario, education, frequencies, scenarios, sources, tinnitusLab } from "../lib/tinnitus-lab.mjs";
+import { appointmentHandoff, choices, defaultScenario, education, frequencies, scenarios, sources, tinnitusLab, tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
 import { tinnitusLabRoadmap } from "../data/tinnitus-lab-roadmap";
 import "../styles/tinnitus-lab.css";
 
@@ -26,7 +26,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
           <h1>Tinnitus Lab<span>.</span></h1>
           <p class="lab-front-lead">Care beyond the appointment.</p>
           <p class="lab-front-description">Tinnitus Lab is a guide for people living with tinnitus and a place to try out better ways to follow up between visits. Find something for tonight, get ready for an appointment or follow a fictional case.</p>
-          <a class="lab-film-link" href={`${tinnitusLab.article}#film`}>Watch the film and read the case study <ArrowRight size={17} aria-hidden="true" /></a>
+          <a class="lab-film-link" href={tinnitusLabMedia.path}>Watch the 2:36 video <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
         <nav class="lab-start" aria-labelledby="start-here" id="start">
           <h2 id="start-here">Start here</h2>
@@ -138,30 +138,31 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
             {scenarios.map((scenario) => (
               <div data-hearing={scenario.id} hidden={scenario.id !== defaultScenario.id}>
                 {scenario.chart ? (
-                  <>
-                    <svg class="lab-chart" viewBox="0 0 420 234" role="img" aria-label="Fictional air-conduction thresholds by ear. Exact values follow in the table.">
-                      <text x="10" y="13">dB HL</text>
-                      {axes.map((value) => <g><text x="20" y={y(value) + 4}>{value}</text><line x1="46" x2="379" y1={y(value)} y2={y(value)} /></g>)}
-                      {frequencies.map((value, index) => <text x={x(index)} y="209" text-anchor="middle">{value}</text>)}
-                      <text x="211" y="230" text-anchor="middle">Frequency (Hz)</text>
-                      <polyline class="lab-left" points={scenario.chart.left.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
-                      <polyline class="lab-right" points={scenario.chart.right.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
-                      {scenario.chart.left.map((v, i) => <rect class="lab-left" x={x(i) - 3} y={y(v) - 3} width="6" height="6" />)}
-                      {scenario.chart.right.map((v, i) => <circle class="lab-right" cx={x(i)} cy={y(v)} r="4" />)}
-                    </svg>
-                    <p class="lab-legend"><span>■ Left ear</span><span>● Right ear</span><span>Fictional air conduction</span></p>
-                    <details class="lab-values">
-                      <summary>View exact thresholds</summary>
+                  <div class="lab-report-layout">
+                    <figure class="lab-report-plot">
+                      <svg class="lab-chart" viewBox="0 0 420 234" role="img" aria-label="Fictional air-conduction thresholds by ear. Exact values follow in the table.">
+                        <text x="10" y="13">dB HL</text>
+                        {axes.map((value) => <g><text x="20" y={y(value) + 4}>{value}</text><line x1="46" x2="379" y1={y(value)} y2={y(value)} /></g>)}
+                        {frequencies.map((value, index) => <text x={x(index)} y="209" text-anchor="middle">{value}</text>)}
+                        <text x="211" y="230" text-anchor="middle">Frequency (Hz)</text>
+                        <polyline class="lab-left" points={scenario.chart.left.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
+                        <polyline class="lab-right" points={scenario.chart.right.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
+                        {scenario.chart.left.map((v, i) => <rect class="lab-left" x={x(i) - 3} y={y(v) - 3} width="6" height="6" />)}
+                        {scenario.chart.right.map((v, i) => <circle class="lab-right" cx={x(i)} cy={y(v)} r="4" />)}
+                      </svg>
+                      <figcaption class="lab-legend"><span>■ Left ear</span><span>● Right ear</span><span>Fictional air conduction</span></figcaption>
+                    </figure>
+                    <div class="lab-values">
                       <table>
                         <caption>Fictional source values for {scenario.name}</caption>
                         <thead><tr><th scope="col">Hz</th><th scope="col">Left (dB HL)</th><th scope="col">Right (dB HL)</th></tr></thead>
                         <tbody>{frequencies.map((f, i) => <tr><th scope="row">{f}</th><td>{scenario.chart?.left[i]}</td><td>{scenario.chart?.right[i]}</td></tr>)}</tbody>
                       </table>
-                      <a class="lab-report-download" href={`data:text/csv;charset=utf-8,${encodeURIComponent(["frequency_hz,left_db_hl,right_db_hl", ...frequencies.map((frequency, i) => [frequency, scenario.chart?.left[i], scenario.chart?.right[i]].join(","))].join("\n")+"\n")}`} download={`tinnitus-lab-fictional-${scenario.id}-air-conduction.csv`}>Download the fictional source values</a>
-                    </details>
-                  </>
+                      <a class="lab-report-download" href={`data:text/csv;charset=utf-8,${encodeURIComponent(["frequency_hz,left_db_hl,right_db_hl", ...frequencies.map((frequency, i) => [frequency, scenario.chart?.left[i], scenario.chart?.right[i]].join(","))].join("\n")+"\n")}`} download={`tinnitus-lab-fictional-${scenario.id}-air-conduction.csv`}>Download the fictional source values <ArrowDownToLine size={16} aria-hidden="true" /></a>
+                      <p class="lab-minor">A hearing chart shows measured thresholds. A clinician explains the findings alongside the rest of the assessment.</p>
+                    </div>
+                  </div>
                 ) : <p>There’s no hearing report in this example. Missing information stays blank.</p>}
-                <p class="lab-minor">A hearing chart shows measured thresholds. A clinician explains the findings alongside the rest of the assessment.</p>
               </div>
             ))}
           </details>

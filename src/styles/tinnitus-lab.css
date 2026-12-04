@@ -103,11 +103,14 @@ tinnitus-workbench { display: block; }
 .lab-note .lab-primary:hover { background: #355687; }
 .lab-note .lab-primary:focus-visible { outline-color: #263f66; }
 .lab-status { min-height: 1.5em; margin: .45rem 0 0; font-size: .85rem; }
-.lab-inspect { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 0 1.25rem; padding-top: 1.6rem; align-items: start; }
+.lab-inspect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.25rem; padding-top: 1.6rem; align-items: start; }
 .lab-inspect > details { margin: 0; min-width: 0; border-block-start: 1px solid var(--lab-rule); }
+.lab-inspect > #hearing-report { grid-column: 1 / -1; }
 .lab-inspect summary { color: var(--lab-link); }
 .lab-inspect p { font-size: .94rem; }
 .lab-minor { color: var(--lab-muted); }
+.lab-report-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem clamp(1.25rem, 3vw, 2.75rem); margin-block: 1rem; align-items: start; }
+.lab-report-plot { margin: 0; }
 .lab-chart, .lab-texture { display: block; width: 100%; height: auto; border: 1px solid var(--lab-rule); padding: .35rem; background: var(--lab-sheet); }
 .lab-chart text { fill: currentColor; font-size: 12px; }
 .lab-chart line { stroke: var(--lab-rule); stroke-width: .8; }
@@ -117,10 +120,13 @@ tinnitus-workbench { display: block; }
 .lab-chart rect, .lab-chart circle { fill: var(--lab-sheet); stroke-width: 2; }
 .lab-chart polyline.lab-right { stroke-dasharray: 4 3; }
 .lab-texture path { fill: none; stroke-width: 2; }
-.lab-legend { display: flex; gap: .2rem .85rem; flex-wrap: wrap; }
+.lab-legend { display: flex; gap: .2rem .85rem; flex-wrap: wrap; margin-top: .7rem; font-size: .9rem; }
 .lab-legend span:first-child { color: var(--lab-link); }
 .lab-legend span:nth-child(2) { color: var(--lab-accent); }
-.lab-values { margin: 0; }
+.lab-values table { width: 100%; margin-block: 0 .25rem; font-variant-numeric: tabular-nums; }
+.lab-values :is(th, td) { text-align: start; padding: .42rem .5rem; }
+.lab-values .lab-minor { margin-block: .35rem 0; }
+#workbench.lab-section { padding-bottom: clamp(2.25rem, 4vw, 3.5rem); }
 .lab-reference { border-block: 1px solid var(--lab-rule); background: var(--lab-sheet); }
 .lab-reading dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; }
 .lab-reading dl > div { border-top: 1px solid var(--lab-rule); padding-top: .85rem; }
@@ -133,7 +139,7 @@ tinnitus-workbench { display: block; }
   .lab-chapter-intro h3 { max-width: none; }
   .lab-index { gap: 0 .8rem; margin-bottom: 2rem; }
   .lab-note { border-inline-start: 0; border-top: 1px solid var(--lab-rule); }
-  .lab-inspect > details + details { margin-top: .6rem; }
+  .lab-report-layout { grid-template-columns: minmax(0, 1fr); }
   .lab-fields > p, .lab-note pre { min-height: 0; }
 }
 @media (max-width: 530px) {
@@ -300,7 +306,7 @@ tinnitus-workbench { display: block; }
 .lab-start a svg { flex: none; color: #ffc7a3; }
 #hearing-report, #workbench { scroll-margin-top: 1.25rem; }
 .lab-note pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; }
-.lab-values caption { padding-block: .4rem; color: var(--lab-muted); text-align: left; font-size: .9rem; }
+.lab-values caption { padding-bottom: .55rem; text-align: left; font-size: .94rem; font-weight: 680; }
 .lab-bedside { color-scheme: dark; --lab-bg: #131c2b; --lab-sheet: #1d2a3d; --lab-ink: #f6e9dc; --lab-muted: #d5dcec; --lab-link: #b8cffc; --lab-rule: #657690; --lab-accent: #f7bc96; }
 [data-theme="dark"] .lab-bedside { --lab-bg: #131c2b; --lab-sheet: #1d2a3d; --lab-ink: #f6e9dc; --lab-muted: #d5dcec; --lab-link: #b8cffc; --lab-rule: #657690; --lab-accent: #f7bc96; }
 .lab-bedside .lab-guide-intro { max-width: 880px; padding-top: clamp(1.7rem, 5vw, 4rem); }
@@ -325,8 +331,9 @@ tinnitus-workbench { display: block; }
   .lab-answer-layout { grid-template-columns: 1fr; }
 }
 
-#hearing-report [data-report-picker] { min-height: 44px; margin-top: .3rem; appearance: auto; background: var(--lab-bg); color: var(--lab-ink); border: 1px solid var(--lab-rule); padding-inline: .5rem; }
-.lab-report-download { display: inline-flex; align-items: center; min-height: 44px; color: var(--lab-link); }
+#hearing-report [data-report-picker] { min-height: 44px; max-width: 26rem; margin-top: .3rem; appearance: auto; background: var(--lab-bg); color: var(--lab-ink); border: 1px solid var(--lab-rule); padding-inline: .5rem; }
+.lab-report-download { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--lab-link); }
+.lab-report-download svg { flex: none; }
 .lab-practice h2 { max-width: 24ch; }
 .lab-practice [tabindex="-1"]:focus { outline: none; }
 .lab-practice fieldset { max-width: 41rem; border: 0; border-block-start: 1px solid var(--lab-rule); padding: .5rem 0 0; margin: 1.25rem 0 0; }
