@@ -189,7 +189,9 @@ export default function LaunchpadSandbox() {
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState("");
   const [fileRead, setFileRead] = useState<"pending" | "ready" | null>(null);
+  const [showAgentBrief, setShowAgentBrief] = useState(false);
   const importRead = useRef(0);
+  const agentBriefRef = useRef<HTMLTextAreaElement | null>(null);
   const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
@@ -221,9 +223,16 @@ export default function LaunchpadSandbox() {
   }, [state, hydrated]);
 
   const exported = useMemo(() => launchpadSpec(state), [state]);
+  const agentBrief = useMemo(() => showAgentBrief ? agentPrompt(state) : "", [showAgentBrief, state]);
   const approvedCount = state.contributions.filter((n) => n.status === "approved").length;
   const pendingCount = state.contributions.filter((n) => n.status === "pending").length;
   const appCount = (state.blocks.profile ? 1 : 0) + (state.blocks.guestbook ? 1 : 0);
+
+  useEffect(() => {
+    if (!showAgentBrief) return;
+    agentBriefRef.current?.focus();
+    agentBriefRef.current?.select();
+  }, [showAgentBrief]);
 
   function say(text: string) {
     setMessage(text);
@@ -265,12 +274,16 @@ export default function LaunchpadSandbox() {
   }
 
   async function copyPrompt() {
-    const text = agentPrompt(state);
+    const text = agentBrief || agentPrompt(state);
     try {
       await navigator.clipboard.writeText(text);
+      setShowAgentBrief(false);
       say("Agent brief copied. Paste it into your own coding agent when you are ready.");
     } catch {
-      say("Copying was blocked by this browser. Use the download instead.");
+      setMessage("Clipboard unavailable. Copy the selected brief or download it.");
+      setShowAgentBrief(true);
+      agentBriefRef.current?.focus();
+      agentBriefRef.current?.select();
     }
   }
 
@@ -549,6 +562,13 @@ export default function LaunchpadSandbox() {
               Copy agent brief
             </button>
           </div>
+          {showAgentBrief && <div>
+            <label className="lp-field">
+              <span>Agent brief</span>
+              <textarea ref={agentBriefRef} readOnly rows={5} value={agentBrief} />
+            </label>
+            <a className="button secondary" href={`data:text/markdown;charset=utf-8,${encodeURIComponent(agentBrief.toWellFormed())}`} download="maestro-agent-brief.md">Download agent brief</a>
+          </div>}
           <details className="lp-details">
             <summary>What the blueprint carries</summary>
             <dl className="lp-report">
