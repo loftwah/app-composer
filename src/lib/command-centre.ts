@@ -1826,7 +1826,16 @@ export async function manageCommandCentre(
       fetch: fetcher,
     });
     return { ...report, canFileProjectFeedback };
-  } catch {
+  } catch (error) {
+    const failure = error instanceof z.ZodError
+      ? error.issues.slice(0, 6).map(({ code, path }) => ({ code, path }))
+      : error instanceof Error && error.message.includes("I/O on behalf of a different request")
+        ? "cross-request I/O"
+        : error instanceof TypeError ? "type error" : "unexpected read failure";
+    console.warn("Command centre source read failed", {
+      view: input.view === "understanding" ? "understanding" : "full",
+      failure,
+    });
     return reject(
       "UNAVAILABLE",
       "The command centre could not confirm a valid source reading. Nothing is shown as complete.",
