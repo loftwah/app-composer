@@ -6,6 +6,7 @@ import { ArrowRight } from '@lucide/astro';
 import reference from '../../config/creator-hub-reference.json';
 import { readCreatorHubRelease } from '../lib/creator-hub-release';
 import { eventHubStartHref } from '../lib/creator-hub-event.mjs';
+import { creatorHubOrca as orca } from '../lib/creator-hub-orca.mjs';
 
 const apps = [
   {
@@ -33,25 +34,39 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
 });
 ---
 <Base
- title="Creator Hub demo: Linkarooie and a guestbook"
- description="A live Creator Hub built through App Composer: two independently owned apps, a real contribution reviewed by its owner, and an exported plan any agent can follow."
- shareImage="/creator-hub/share-20261112.jpg"
- shareType="image/jpeg"
- shareAlt="App Composer Creator Hub. Two live apps. One home for your work. The example creator profile appears on an orange card."
+ title="Orca’s control room · LoftwahFM Creator Hub"
+ description="Join Mara Kincaid in the LoftwahFM control room. Hear a record, leave a track suggestion and see how the guestbook works."
+ shareImage={orca.portrait}
+ shareType="image/webp"
+ shareAlt={orca.portraitAlt}
+ shareWidth={768}
+ shareHeight={768}
 >
- <div class="hub-intro">
-  <h1>Creator Hub demo</h1>
-  <p class="lede">Mara Quinn is a fictional ceramicist. This working example shows how a creator can put their work on a Linkarooie profile and review visitor notes in a separate guestbook. An agent built the two apps from an App Composer specification. Each has its own source, database and release.</p>
-  <div class="actions">
-   <a class="button" href={reference.apps.showcase.origin}>Open Mara’s demo profile <ArrowRight size={18} aria-hidden="true"/></a>
-   <a class="button secondary" href={eventHubStartHref}>Use this setup for an event</a>
-   <a class="button secondary" href="/demo/examples/creator-hub">Open the working example</a>
+ <div class="hub-intro hub-on-air">
+  <div>
+   <h1>Orca’s control room</h1>
+   <p class="lede">Mara Kincaid runs the LoftwahFM control room. <em>Who Keeps the Map?</em> is on the desk. Give it a spin, then leave the station a postcard with one track you’d play after it and why.</p>
+   <div class="actions">
+    <a class="button" href={orca.record}>Listen to Who Keeps the Map? <ArrowRight size={18} aria-hidden="true"/></a>
+    <a class="button secondary" href={orca.postcard}>Leave a postcard</a>
+   </div>
+   <p class="small">Use your guest code to send a request. Dean reviews postcards before they appear in <a href={orca.guestbook}>Loftwah’s guestbook</a>.</p>
+   <p class="small"><a href={orca.profile}>Meet Orca on LoftwahFM</a> · <a href="#journey">See how guestbook moderation works</a></p>
   </div>
-  <p class="small">The demo runs in the operator’s Cloudflare account. You can build the same setup for your own work and domain.</p>
+  <figure>
+   <img src={orca.portrait} width="768" height="768" alt={orca.portraitAlt} />
+   <figcaption class="small">Original portrait from LoftwahFM’s Signal Menagerie.</figcaption>
+  </figure>
  </div>
 
  <section class="hub-section hub-film" id="film" aria-labelledby="hub-film-title">
-  <h2 id="hub-film-title">See the Creator Hub build</h2>
+  <h2 id="hub-film-title">How the original Creator Hub was built</h2>
+  <p>The build below follows an earlier ceramics showcase. It shows how a Linkarooie profile and guestbook can run together and keep their own source and data.</p>
+  <div class="actions">
+   <a class="button secondary" href={reference.apps.showcase.origin}>Open the original profile</a>
+   <a class="button secondary" href={eventHubStartHref}>Use this setup for an event</a>
+   <a class="button secondary" href="/demo/examples/creator-hub">Open the working example</a>
+  </div>
   <video class="landscape-film" controls playsinline preload="none" width="1280" height="720" poster={film + '.jpg'} aria-labelledby="hub-film-title">
    <source src={film + '.mp4'} type="video/mp4" />
    <a href={film + '.mp4'}>Open the Creator Hub film</a>
@@ -81,7 +96,7 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  </section>
 
  <section class="hub-section" id="live">
-  <h2>What is live now.</h2>
+  <h2>The two apps from the original build</h2>
   <div class="hub-apps">
    {apps.map((app) => (
     <article>
@@ -112,7 +127,7 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  </section>
 
  <section class="hub-section" id="journey">
-  <h2>How the apps were built</h2>
+  <h2>What happened to a guest’s postcard</h2>
   <ol class="hub-steps">
    <li><strong>Get Ready.</strong> The agent checked the GitHub and Cloudflare access it already had. Nobody installed anything by hand for this build.</li>
    <li><strong>Describe and configure.</strong> Init exported a versioned specification for Guestbook + Linkarooie: the title, introduction, appearance, four work links and a review-before-publication rule. The form is the same one at <a href="/init">/init</a>.</li>
@@ -196,6 +211,12 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  .hub-intro{max-width:900px}
  .hub-intro h1{font-size:clamp(2.4rem,5vw,4.2rem);max-width:22ch;margin:0 0 20px}
  .hub-intro .lede{font-size:1.15rem;max-width:68ch}
+ .hub-on-air{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1.25rem,5vw,4rem);align-items:center;max-width:none}
+ .hub-on-air figure{margin:0}
+ .hub-on-air img{display:block;width:100%;height:auto;border-radius:12px}
+ .hub-on-air figcaption{margin-top:.5rem}
+ @media(max-width:720px){.hub-on-air{grid-template-columns:1fr}}
+
  .hub-section{padding:36px 0;border-bottom:1px solid var(--color-border)}
  .hub-section h2{font-size:2rem;max-width:30ch;margin:0 0 20px}
  .hub-section p,.hub-section li{max-width:72ch}
