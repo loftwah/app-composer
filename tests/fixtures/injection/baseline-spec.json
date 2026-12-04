@@ -9,9 +9,7 @@
   },
   "privacy": "review-first",
   "cards": [],
-  "deployment": {
-    "mode": "preview"
-  },
+  "deployment": { "mode": "preview" },
   "sources": [
     {
       "id": "guestbook",
@@ -26,7 +24,5 @@
       "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c"
     }
   ],
-  "decisions": {
-    "goal": "composition"
-  }
+  "decisions": { "goal": "composition" }
 }
