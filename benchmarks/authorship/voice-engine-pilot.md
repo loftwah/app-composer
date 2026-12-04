@@ -75,6 +75,8 @@ python3 benchmarks/authorship/voice-packet.py .private/my-piece/packet.json .pri
 python3 benchmarks/authorship/voice-packet.py .private/my-piece/packet.json .private/my-piece/assembled --verify
 ```
 
+Add `--require-complete` when every beat needs an author excerpt. The command prints the missing questions and fails before writing a draft. With `--verify`, it also requires complete coverage before checking the existing files.
+
 The tool joins the excerpts in beat order, trimming only their outer whitespace. It makes no network calls. The receipt records source and draft hashes, declared attribution and missing beats. A matching receipt verifies assembly. The person preparing the packet still has to establish attribution and permission. If the author adds new material, create a new packet revision and keep the old one for comparison.
 
 For the reader test, give both versions of each brief to readers in varied order with the treatments and scores hidden. Start with a practical question. “Which link would you send to a listener?” tests something a pleasant-sounding paragraph can still get wrong. Record correct answers, time to find them and a tie or preference on the existing editorial rubric. Have Dean supply the genuine author revision for the firsthand script, then time a full read against the footage. Use the [existing editorial and publication workflow](writing-workflow.md) for the final copy.
