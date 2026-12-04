@@ -27,8 +27,8 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
       <div class="lab-wrap lab-front">
         <div class="lab-front-copy">
           <h1>Tinnitus Lab<span>.</span></h1>
-          <p class="lab-front-lead">Care beyond the appointment</p>
-          <p class="lab-front-description">Questions about tinnitus often come up at home. Try an independent research demo that follows Jules, a fictional musician, from sharing a hearing report to checking in six weeks later.</p>
+          <p class="lab-front-lead">Care beyond the appointment.</p>
+          <p class="lab-front-description">Tinnitus Lab is a guide for people living with tinnitus and a place to try out better ways to follow up between visits. Find something for tonight, get ready for an appointment or follow a fictional case.</p>
         </div>
         <figure class="lab-front-film" id="film">
           <div class="lab-player">
@@ -55,26 +55,23 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
     </header>
 
     <section class="lab-wrap lab-overview" aria-labelledby="lab-overview-title">
-      <div>
-        <h2 id="lab-overview-title">In brief</h2>
-        <p>What the lab can show you today.</p>
-      </div>
+      <h2 id="lab-overview-title">In brief</h2>
       <dl>
         <div>
           <dt>People living with tinnitus and their families</dt>
-          <dd>Read a dim guide for a sleepless night, try a fictional coping exercise or prepare a question for an appointment. <a href="#start">Find a tool <ArrowDown size={15} aria-hidden="true" /></a></dd>
+          <dd><a href="/tinnitus-lab/night/">Read the night guide <ArrowRight size={15} aria-hidden="true" /></a><a href="#workbench">Prepare an appointment note <ArrowDown size={15} aria-hidden="true" /></a></dd>
         </div>
         <div>
-          <dt>Audiologists and hearing care teams</dt>
-          <dd>Withdraw Jules’s report and see what disappears from the clinic view, what Jules keeps and how a rejected forwarding attempt is recorded. <a href="/tinnitus-lab/clinic/">Open the hearing care team guide <ArrowRight size={15} aria-hidden="true" /></a></dd>
+          <dt>Audiologists and care teams</dt>
+          <dd><a href="/tinnitus-lab/demo/">Try withdrawing Jules’s report <ArrowRight size={15} aria-hidden="true" /></a><a href="/tinnitus-lab/clinic/">Open the care team guide <ArrowRight size={15} aria-hidden="true" /></a></dd>
         </div>
         <div>
           <dt>Care providers</dt>
-          <dd>Explore where education and a patient-reviewed handoff could fit alongside phone, video and in-person care. <a href="#pilot">See the proposed pilot <ArrowDown size={15} aria-hidden="true" /></a></dd>
+          <dd><a href={`${tinnitusLab.article}#a-pilot-worth-running`}>See the proposed pilot <ArrowRight size={15} aria-hidden="true" /></a></dd>
         </div>
         <div>
           <dt>Technology, privacy and governance teams</dt>
-          <dd>The public demo runs on Astro and Cloudflare. Fixed fictional cases run in the browser and exports stay local. Using clinical records would require an approved private deployment with access, audit and retention controls. <a href={`${tinnitusLab.article}#where-the-service-could-run`}>Read the deployment options <ArrowRight size={15} aria-hidden="true" /></a></dd>
+          <dd><span>Astro and Cloudflare · Fictional cases · Local exports</span><a href={`${tinnitusLab.article}#where-the-service-could-run`}>Read the deployment options <ArrowRight size={15} aria-hidden="true" /></a></dd>
         </div>
       </dl>
     </section>
@@ -82,18 +79,18 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
     <section class="lab-pilot" id="pilot" aria-labelledby="lab-pilot-title">
       <div class="lab-wrap lab-pilot-layout">
         <div>
-          <h2 id="lab-pilot-title">Start with one clinic workflow</h2>
-          <p>When a patient takes back a report, can the team respect that choice and still carry out the follow-up they agreed to?</p>
+          <h2 id="lab-pilot-title">Discuss a pilot</h2>
           <div class="lab-actions">
             <a class="lab-primary" href={pilotContact}>Contact Dean about a pilot <ArrowRight size={17} aria-hidden="true" /></a>
-            <a href={pilotProtocol}>Read the pilot protocol <ArrowRight size={16} aria-hidden="true" /></a>
           </div>
-          <p class="lab-pilot-contact">Tell Dean which workflow you’d like to test. Please leave out patient names and records.</p>
+          <p class="lab-pilot-contact">For pilot enquiries. Please leave out patient names and records.</p>
         </div>
         <div>
           <h3>What we’d measure</h3>
-          <p>Give staff equivalent fictional cases. Compare their usual checklist with the structured demo and record staff time, corrections and whether the handoff was handled correctly.</p>
-          <p>Any exposure of a withdrawn report fails the exercise. A study with real patients would need clinical and privacy approvals.</p>
+          <p>Staff time · Corrections · Handoff decisions</p>
+          <div class="lab-actions">
+            <a href={`${pilotProtocol}#compare-three-workflows-on-the-same-cases`}>Read the pilot protocol <ArrowRight size={16} aria-hidden="true" /></a>
+          </div>
         </div>
       </div>
     </section>

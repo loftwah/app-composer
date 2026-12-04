@@ -326,12 +326,10 @@ tinnitus-workbench { display: block; }
 .tinnitus-lab :is(.lab-front, .lab-pilot) a.lab-primary:hover { color: #202739; }
 .lab-overview, .lab-pilot-layout { display: grid; grid-template-columns: minmax(0, .68fr) minmax(0, 1.32fr); gap: 1rem clamp(2rem, 6vw, 6rem); padding-block: clamp(2rem, 5vw, 4rem); }
 .lab-overview h2, .lab-pilot h2, .lab-tools h2 { margin: 0; font-size: clamp(1.65rem, 3.7vw, 3.1rem); line-height: 1.04; }
-.lab-overview p, .lab-pilot p { max-width: 64ch; }
-.lab-overview p { color: var(--lab-muted); margin-block: .65rem 0; }
 .lab-overview dl { margin: 0; border-block-start: 1px solid var(--lab-rule); }
 .lab-overview dl > div { padding-block: .8rem .45rem; border-block-end: 1px solid var(--lab-rule); }
 .lab-overview dt { font-weight: 750; }
-.lab-overview dd { margin: .18rem 0 0; color: var(--lab-muted); }
+.lab-overview dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: .18rem 0 0; color: var(--lab-muted); }
 .lab-overview a, .lab-pilot a, .lab-tools a { color: var(--lab-link); }
 .lab-overview a { display: flex; align-items: center; width: fit-content; gap: .4rem; min-height: 44px; font-weight: 650; }
 .lab-pilot { background: var(--lab-note); color: var(--lab-note-ink); scroll-margin-top: 1rem; }
