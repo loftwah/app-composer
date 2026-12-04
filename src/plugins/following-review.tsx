@@ -277,6 +277,7 @@ export function FollowingReviewPage() {
   function changeCohort(next: ReviewCohort) {
     if (next === cohort) return;
     setCohort(next);
+    setError("");
     setPage(undefined);
     setSearch("");
     setQuery("");
@@ -284,11 +285,11 @@ export function FollowingReviewPage() {
     listHeading.current?.focus();
   }
   function searchFor(term: string) {
-    if (term === search && !page) return;
     setQuery(term);
+    if (term === search && (page ?? 0) === 0) return;
+    loading();
     setSearch(term);
     setPage(0);
-    setSavedNotice("");
   }
   function retry() {
     loading();
@@ -365,7 +366,12 @@ export function FollowingReviewPage() {
                 {result.accounts.map((account) => <AccountReview key={account.id} account={account} etag={result.etag}
                   onTag={linkedAccount ? undefined : searchFor}
                   onSaved={(response) => {
+                    setError("");
                     setSavedNotice(response.choice ? `Saved as ${socialChoiceLabels[response.choice].toLowerCase()}.` : "Note saved.");
+                    setResult((latest) => latest?.etag === result.etag ? {
+                      ...latest,
+                      accounts: latest.accounts.map((row) => row.id === account.id ? { ...row, response } : row),
+                    } : latest);
                     setAttempt((value) => value + 1);
                   }} />)}
               </ol>
