@@ -10,6 +10,19 @@ result. Setup/check/resume import the existing `readyTasks` handoffs directly;
 the library is not a second setup engine. Content-model and composition jobs
 link to the real Init editor and require its validated specification.
 
+## Promote a release
+
+Open [Promote this release](/prompts#promote-release). Give your agent the release evidence. You can also supply the project, audience, visitor action and campaign to reopen. Your agent can recover missing context from the existing project. The preview and Markdown download contain the complete brief. Use public-safe references when handing it to another agent. Existing authorisation governs private creative, reporting, spend and publication.
+
+From a Composer checkout, the same renderer accepts a brief on standard input and writes the task to standard output. Use the two examples as starting points for your own project.
+
+```sh
+node scripts/prepare-release-promotion.mjs < public/downloads/release-promotion/maestro.json
+node scripts/prepare-release-promotion.mjs < public/downloads/release-promotion/depot-lab.json
+```
+
+The project, campaign record, release revision and saved variant identify work to resume. The agent checks the existing record and actual destination before returning a result. The [Maestro example](../public/downloads/release-promotion/maestro.json) leads to an editable demo. The [Depot example](../public/downloads/release-promotion/depot-lab.json) links the original remote receipts and the reader’s local replay. Preparing a brief runs locally. The output can travel to the agent that holds the project’s existing access.
+
 ## Maintenance tasks
 
 The library includes the project health pass and all 22 maintenance playbook

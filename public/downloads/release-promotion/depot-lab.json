@@ -1,0 +1,7 @@
+{
+  "project": "Independent Depot Educator Lab · loftwah/depot-educator-lab",
+  "release": "Working-tree CI proof. Compare the failed and fixed runs on the same commit in https://github.com/loftwah/depot-educator-lab/blob/1635f5395bfb0568f592907f7c388183aac91d44/evidence/depot-trial-20261204.json.",
+  "audience": "A developer wants to know whether an uncommitted change can be tested in real CI before they push.",
+  "action": "Inspect the two recorded Depot runs. Use the local quickstart to reproduce the working-tree change at https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart. Describe the local replay and the recorded remote runs separately.",
+  "record": "https://github.com/loftwah/depot-educator-lab/issues/58"
+}
