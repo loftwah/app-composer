@@ -396,6 +396,17 @@ test("editing artwork feedback preserves an explicit quick like or unlike beside
     assert.equal(unliked.item.vote, "up");
     assert.equal((await readLikedArtworkIds("casey", db)).size, 0);
 
+    for (const desired of [false, true, false]) {
+      const intent = { ...unlike, liked: desired };
+      for (let repeat = 0; repeat < 2; repeat++) {
+        assert.deepEqual(await (await call("casey", base, intent)).json(), { liked: desired });
+        const saved = await read("casey");
+        assert.equal(saved.liked, desired);
+        assert.equal(saved.item.note, firstNote);
+        assert.equal(saved.item.vote, "up");
+      }
+    }
+
     const editedNote = "Still warm, though the crop could breathe more.";
     assert.equal((await call("casey", base, { ...save, note: editedNote })).status, 200);
     const edited = await read("casey");

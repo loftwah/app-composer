@@ -27,13 +27,15 @@ async function toggle(button: HTMLButtonElement) {
   const liked = button.getAttribute("aria-pressed") !== "true";
   pending.add(key);
   button.disabled = true;
-  status.textContent = "";
+  status.textContent = "Saving…";
+  const signal = AbortSignal.timeout(8_000);
   try {
     const response = await fetch("/api/share-feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "quick-like", assetId, revision, liked }),
       cache: "no-store",
+      signal,
     });
     if (response.status === 401 && signIn) {
       const link = document.createElement("a");
@@ -42,12 +44,16 @@ async function toggle(button: HTMLButtonElement) {
       status.replaceChildren(link);
       return;
     }
-    const data = await response.json();
-    if (!response.ok || data.liked !== liked) throw Error(data.error ?? "Could not save your like.");
+    const data = await response.json().catch(() => null);
+    if (!response.ok || data?.liked !== liked) {
+      throw Error(data?.error ?? "Could not save your like. Try again.");
+    }
     renderQuickLike(assetId, revision, liked);
     status.textContent = liked ? "Saved to Liked artwork." : "Removed from Liked artwork.";
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : "Could not save your like.";
+    status.textContent = signal.aborted || error instanceof TypeError
+      ? "Couldn’t confirm the change. Try again."
+      : error instanceof Error ? error.message : "Could not save your like.";
   } finally {
     pending.delete(key);
     button.disabled = false;
