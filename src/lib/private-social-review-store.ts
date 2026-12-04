@@ -2,10 +2,11 @@ import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import type { z } from "zod";
 import type { Decision } from "./portfolio-decision-contract.ts";
+import { readFollowingFlags, writeFollowingFlags } from "./following-group-flags.ts";
 import { getBrief, recordDecision, storeDecisionBrief } from "./portfolio-decisions.ts";
 import {
-  accountHasInteraction, followingReview, socialChoiceLabels, socialChoices, socialSnapshot,
-  type ReviewCohort, type socialRead, type socialSave, type SocialAccount, type SocialResponse, type SocialReviewResult, type SocialSnapshot,
+  accountHasInteraction, documentedImportance, followingReview, postingEvidence, socialChoiceLabels, socialChoices, socialSnapshot,
+  type ReviewCohort, type socialGroupSave, type socialRead, type socialSave, type SocialAccount, type SocialResponse, type SocialReviewResult, type SocialSnapshot,
 } from "./private-social-review.ts";
 
 const decisionId = (id: string) => `x-follow-${id}`;
@@ -76,20 +77,31 @@ export async function getSocialReview(
   const stored = await readSnapshot(bucket, owner);
   if (!stored) return null;
   const { coverage, generated, partial, sourceSha, writing, accounts, posts } = stored.data;
-  const saved = await responses(db, owner);
+  const [saved, group] = await Promise.all([responses(db, owner), readFollowingFlags(db, owner)]);
+  const now = Date.now();
+  const activity = { quiet: 0, recent: 0, protected: 0, stale: 0, unavailable: 0, unchecked: 0, quietCandidates: 0 };
+  let groupFlagCount = 0;
   const cohorts = { both: 0, "one-way": 0, quiet: 0, connected: 0, kept: 0, "set-aside": 0 };
   const outcomes = { keep: 0, remove: 0, defer: 0, protect: 0 };
   let profiles = 0;
   const classified = accounts.map((account) => {
     if (account.profile) profiles++;
     const response = saved.get(account.id);
-    const cohort = accountCohort(account, response);
+    const groupFlagged = !response?.choice && group.flagged.has(account.id);
+    const cohort = groupFlagged ? "set-aside" : accountCohort(account, response);
+    const posting = postingEvidence(account, now);
+    activity[posting]++;
+    const quietCandidate = posting === "quiet" && !groupFlagged &&
+      (!response?.choice || response.choice === "defer");
+    if (quietCandidate) activity.quietCandidates++;
     cohorts[cohort]++;
+    if (groupFlagged) groupFlagCount++;
     if (response?.choice) outcomes[response.choice]++;
-    return { ...account, response, cohort };
+    return { ...account, response, cohort, groupFlagged, posting, quietCandidate };
   });
   const answered = cohorts.kept + cohorts["set-aside"];
-  const common = { coverage, generated, partial, sourceSha, etag: stored.etag, answered, cohorts, outcomes, profiles };
+  const groupFlags = { revision: group.revision, count: groupFlagCount, canUndo: Boolean(group.latest) };
+  const common = { coverage, generated, partial, sourceSha, etag: stored.etag, answered, cohorts, outcomes, profiles, activity, groupFlags };
 
   if (input.tab === "posts") {
     const page = Math.min(input.page ?? 0, Math.max(0, Math.ceil(posts.length / postSize) - 1));
@@ -101,13 +113,16 @@ export async function getSocialReview(
   const filtered = classified.filter((row) => (
 
     (!cohort || row.cohort === cohort) &&
+    (input.activity === "all" ||
+      (input.activity === "quiet" && row.quietCandidate) ||
+      (input.activity === "recheck" && (row.posting === "stale" || row.posting === "unavailable" || row.posting === "unchecked"))) &&
     (!needle || [
       row.id, row.handle, row.live?.handle, row.profile?.name, row.profile?.bio, ...(row.profile?.tags ?? []),
     ].some((value) => value?.toLowerCase().includes(needle))) &&
     (input.filter === "all" ||
       (input.filter === "mutual" && row.mutual) ||
       (input.filter === "one-way" && !row.mutual) ||
-      (input.filter === "unreviewed" && !saved.get(row.id)?.choice) ||
+      (input.filter === "unreviewed" && !row.response?.choice && !row.groupFlagged) ||
       (input.filter === "protected" && saved.get(row.id)?.choice === "protect"))
   ));
   if (input.account && !filtered.some((row) => row.id === input.account))
@@ -124,11 +139,49 @@ export async function getSocialReview(
       (a.last.interaction ?? "").localeCompare(b.last.interaction ?? ""),
     );
   }
+  if (input.activity === "quiet") matching.sort((a, b) => {
+    const left = a.live?.status === "post-observed" ? a.live.postedAt : "";
+    const right = b.live?.status === "post-observed" ? b.live.postedAt : "";
+    return left.localeCompare(right);
+  });
+  if (input.activity === "recheck") {
+    const weight = { stale: 0, unavailable: 1, unchecked: 2, quiet: 3, recent: 3, protected: 3 };
+    matching.sort((a, b) =>
+      Number(a.groupFlagged || Boolean(a.response?.choice)) - Number(b.groupFlagged || Boolean(b.response?.choice)) ||
+      weight[a.posting] - weight[b.posting]);
+  }
+  if (input.sort === "importance")
+    matching.sort((a, b) => documentedImportance(b).score - documentedImportance(a).score);
+
   const page = Math.min(input.page ?? 0, Math.max(0, Math.ceil(matching.length / reviewSize) - 1));
   return {
     ...common, cohort, page, size: reviewSize, total: matching.length, posts: [],
-    accounts: matching.slice(page * reviewSize, (page + 1) * reviewSize),
+    accounts: matching.slice(page * reviewSize, (page + 1) * reviewSize).map(({ quietCandidate: _, ...account }) => account),
   };
+}
+
+export async function saveSocialGroup(
+  db: D1Database, bucket: R2Bucket | undefined, owner: string, input: z.infer<typeof socialGroupSave>,
+) {
+  const group = await readFollowingFlags(db, owner);
+  if (input.revision !== group.revision)
+    throw new PluginRouteError("GROUP_CHANGED", "A group flag changed. Reload the review and try again.", 409);
+  const at = new Date().toISOString();
+  if (input.action === "undo") {
+    if (!group.latest) throw new PluginRouteError("GROUP_CHANGED", "There is no active group flag to undo.", 409);
+    await writeFollowingFlags(db, owner, group, group.batches.map((batch) => batch === group.latest ? { ...batch, undoneAt: at } : batch));
+    return { count: group.latest.accounts.length };
+  }
+  const [snapshot, saved] = await Promise.all([readSnapshot(bucket, owner), responses(db, owner)]);
+  if (!snapshot || snapshot.etag !== input.etag)
+    throw new PluginRouteError("SNAPSHOT_CHANGED", "The archive changed. Reload before flagging the group.", 409);
+  const accounts = snapshot.data.accounts.filter((account) =>
+    !group.flagged.has(account.id) && accountCohort(account, saved.get(account.id)) === "both"
+  ).map(({ id }) => id);
+  if (accounts.length !== input.total)
+    throw new PluginRouteError("GROUP_CHANGED", "The group changed. Check the new count before flagging.", 409);
+  await writeFollowingFlags(db, owner, group, [...group.batches, { accounts, at, snapshot: snapshot.data.sourceSha }]);
+  return { count: accounts.length };
 }
 
 const pitches = {

@@ -21,8 +21,8 @@ import {
   saveDecision,
 } from "../lib/portfolio-decision-contract.ts";
 import { decisionReviewVersion } from "../lib/decision-review.ts";
-import { socialImportBytes, socialRead, socialSave } from "../lib/private-social-review.ts";
-import { getSocialReview, importSocialSnapshot, saveSocialReview } from "../lib/private-social-review-store.ts";
+import { socialGroupSave, socialImportBytes, socialRead, socialSave } from "../lib/private-social-review.ts";
+import { getSocialReview, importSocialSnapshot, saveSocialGroup, saveSocialReview } from "../lib/private-social-review-store.ts";
 import {
   addDecision,
   decisionHistory,
@@ -106,6 +106,16 @@ export function createPlugin(options: { adminEntry: string }) {
         handler: async ({ input, user }) => {
           const { db, owner } = database(user);
           return saveSocialReview(db, socialBucket(), owner, socialSave.parse(input));
+        },
+      },
+      "following-group": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: 2048 },
+        input: socialGroupSave,
+        handler: async ({ input, user }) => {
+          const { db, owner } = database(user);
+          return saveSocialGroup(db, socialBucket(), owner, socialGroupSave.parse(input));
         },
       },
       "following-import": {

@@ -141,7 +141,7 @@ const { readComposerPriorities, readPriorityStatus } = await import("../src/lib/
 const { clearCommandCentreCache } = await import("../src/lib/command-centre.ts");
 const { priorityDecisionId, usePriorityRecommendation } = await import("../src/lib/composer-priority-decision.ts");
 const { createPlugin } = await import("../src/plugins/decisions.ts");
-const { getSocialReview, importSocialSnapshot, saveSocialReview } =
+const { getSocialReview, importSocialSnapshot, saveSocialGroup, saveSocialReview } =
   await import("../src/lib/private-social-review-store.ts");
 const { socialRead } = await import("../src/lib/private-social-review.ts");
 const { env: fixtureEnv } = await import(cloudflareFixture);
@@ -906,6 +906,11 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
     postId: "900", postedAt: "2026-11-27T09:00:00Z" };
   snapshot.accounts[0].profile = { name: "Example profile", bio: "Software engineer", tags: ["Software & infrastructure"],
     avatar: "https://pbs.twimg.com/profile_images/12345/demo.jpg", followers: 10, posts: 21 };
+  snapshot.accounts[4].live = { status: "protected", checkedAt: new Date().toISOString() };
+  snapshot.accounts[5].live = { status: "post-observed", checkedAt: new Date().toISOString(),
+    handle: "fictional_quiet", postId: "901", postedAt: "2022-01-01T00:00:00Z" };
+  snapshot.accounts[6].live = { status: "post-observed", checkedAt: "2022-12-01T00:00:00Z",
+    handle: "fictional_stale", postId: "902", postedAt: "2022-01-01T00:00:00Z" };
   snapshot.accounts[11].counts = { reply: 2 };
   snapshot.accounts[12].mutual = true;
   snapshot.accounts[13].mutual = true;
@@ -928,6 +933,12 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
   const liveMatch = await read({ tab: "inventory", query: "@fictional_new" });
   assert.equal(liveMatch.total, 1);
   assert.equal(liveMatch.accounts[0].live.postId, "900");
+  const quiet = await read({ tab: "inventory", activity: "quiet" });
+  assert.equal(quiet.total, 1);
+  assert.equal(quiet.accounts[0].id, "6");
+  assert.equal(quiet.activity.protected, 1);
+  assert.equal((await read({ tab: "inventory", activity: "recheck", query: "fictional_stale" })).accounts[0].posting, "stale");
+  assert.equal((await read({ tab: "inventory", sort: "importance" })).accounts[0].id, "14");
   await save(1, 0, undefined, "How did we meet?");
   assert.equal((await read()).answered, 0);
   for (let id = 1; id <= 10; id++) await save(id, id === 1 ? 1 : 0, "protect");
@@ -947,4 +958,17 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
   }), { code: "STALE_SNAPSHOT" });
   const history = await decisionHistory(db, "fictional-reviewer", "x-follow-1");
   assert.equal(history.revisions[1].note, "How did we meet?");
+  const flag = (input) => saveSocialGroup(db, bucket, "fictional-reviewer", input);
+  await assert.rejects(flag({ action: "flag", etag, revision: 0, total: 11 }), { code: "GROUP_CHANGED" });
+  assert.deepEqual(await flag({ action: "flag", etag, revision: 0, total: 1 }), { count: 1 });
+  assert.equal((await read()).cohorts.both, 0);
+  assert.equal((await read({ account: "11" })).accounts[0].groupFlagged, true);
+  assert.equal((await read({ account: "1" })).accounts[0].response.choice, "protect");
+  assert.ok((await listDecisions(db, "fictional-reviewer")).every((decision) => !decision.id.startsWith("x-follow-")));
+  await assert.rejects(flag({ action: "undo", revision: 2 }), { code: "GROUP_CHANGED" });
+  await save(11, 0, "keep");
+  assert.equal((await read({ account: "11" })).accounts[0].groupFlagged, false);
+  assert.deepEqual(await flag({ action: "undo", revision: 1 }), { count: 1 });
+  assert.equal((await read({ tab: "inventory" })).groupFlags.count, 0);
+  assert.equal((await read({ account: "11" })).accounts[0].response.choice, "keep");
 });

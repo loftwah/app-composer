@@ -92,3 +92,46 @@
 @media (max-width: 520px) {
   .fr-cohorts button { min-height: 3rem; font-size: .875rem; }
 }
+
+.fr-group-action {
+  border-block: 1px solid var(--fr-line);
+  margin-block: 1rem;
+  padding-block: .85rem;
+}
+.fr-group-action .fr-actions { align-items: center; }
+.fr-activity-controls { margin-block: 1rem; max-inline-size: 70ch; }
+.fr-activity-controls button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--fr-accent); }
+.fr-feedback { color: var(--fr-accent); font-weight: 650; }
+.fr-review .fr-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.fr-review .fr-card-grid > li {
+  display: block;
+  border: 1px solid var(--fr-line);
+  border-radius: 12px;
+  padding: clamp(.8rem, 2vw, 1.15rem);
+  min-inline-size: 0;
+}
+.fr-card-grid .fr-profile h3 { font-size: 1.15rem; }
+.fr-card-context, .fr-importance { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .65rem; font-size: .84rem; }
+.fr-card-context { margin-block: .75rem; }
+.fr-card-context span + span { color: var(--fr-accent); }
+.fr-review .fr-card-status { width: fit-content; color: var(--fr-accent); font-size: .83rem; font-weight: 650; }
+.fr-card-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: .75rem;
+  gap: .35rem;
+}
+.fr-card-stats div { display: grid; align-content: start; background: var(--fr-surface); border-radius: 6px; padding: .4rem; min-inline-size: 0; }
+.fr-card-stats dd { grid-row: 1; font-size: 1.15rem; line-height: 1.2; font-weight: 650; margin: 0; font-variant-numeric: tabular-nums; }
+.fr-card-stats dt { font-size: .77rem; line-height: 1.25; margin-top: .2rem; }
+.fr-importance { justify-content: space-between; }
+.fr-importance meter { flex: 1 1 100%; block-size: .6rem; inline-size: 100%; accent-color: var(--fr-accent); }
+.fr-importance meter::-webkit-meter-bar { background: var(--fr-surface); border: 0; }
+.fr-importance meter::-webkit-meter-optimum-value { background: var(--fr-accent); }
+.fr-importance meter::-moz-meter-bar { background: var(--fr-accent); }
