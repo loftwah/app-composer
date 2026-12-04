@@ -106,20 +106,23 @@ test("Share opens on the newest work in the same catalogue and keeps Latest when
 test("similar artwork ranks shared tags and project while excluding missing and unrelated work", () => {
   const anchor = composerShareCollection("maestro-brand")[0];
   const piece = (id, project, tags, reviewedAt) => ({
-    ...anchor, assetId: id, project, tags, reviewedAt,
+    ...anchor, assetId: id, project, tags, subjectTags: tags, reviewedAt,
   });
   const artwork = [
     piece("same-project", anchor.project, [], "2026-11-29"),
     piece("same-tag", "elsewhere", ["ink-study"], "2026-12-01"),
     piece("unrelated", "elsewhere", [], "2026-12-03"),
     piece("both", anchor.project, ["ink-study"], "2026-11-28"),
-    { ...anchor, tags: [] },
+    { ...piece("same-format", "elsewhere", [], "2026-12-04"), tags: ["art", "social"] },
+    { ...anchor, tags: ["art", "social"], subjectTags: [] },
   ];
   const curation = [{ assetId: anchor.assetId, featured: false, tags: ["ink-study"] }];
   const filters = artworkFilters(new URLSearchParams({ related: anchor.assetId }));
   assert.equal(filters.sort, "similar");
   const page = galleryPage(artwork, curation, filters);
   assert.equal(page.relatedTitle, anchor.title);
+  assert.deepEqual(page.items[0].relation.sharedTags, ["ink-study"]);
+  assert.equal(page.items[2].relation.sameProject, true);
   assert.deepEqual(page.items.map(item => item.assetId), ["both", "same-tag", "same-project"]);
   assert.equal(galleryHref(filters, { related: "" }), "/share");
   const latest = artworkFilters(new URLSearchParams({ related: anchor.assetId, sort: "newest" }));
