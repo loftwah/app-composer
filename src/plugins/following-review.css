@@ -93,9 +93,13 @@
   .fr-cohorts { display: none; }
   .fr-review .fr-cohort-select { display: grid; margin-block-end: .75rem; }
   .fr-cohort-select select { min-inline-size: 0; inline-size: 100%; }
-  .fr-search { display: flex; align-items: end; }
-  .fr-search label:first-child { flex-basis: 100%; }
-  .fr-tabs { gap: .55rem; margin-block: .65rem .75rem; font-size: .875rem; }
+  .fr-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .fr-search label { min-inline-size: 0; }
+  .fr-search label:first-child { grid-column: 1 / -1; }
+  .fr-search select { inline-size: 100%; min-inline-size: 0; }
+  .fr-tabs { gap: .25rem; margin-block: .65rem .75rem; }
+  .fr-tabs button { font-size: .8125rem; padding-inline: .12rem; }
+  .fr-review .fr-results-heading { margin-block: .9rem .35rem; }
 }
 
 .fr-group-action {
