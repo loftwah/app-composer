@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeShareAssetId } from "./share-catalogue-asset.ts";
+import { artworkBrowseParams } from "./share-gallery.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9-]{1,63}$/);
 const text = (limit: number) => z.string().trim().min(1).max(limit);
@@ -15,7 +16,10 @@ export const adminDecisions =
 export function decisionArtworkReturn(params: URLSearchParams) {
   const values = params.getAll("fromArtwork");
   const assetId = values.length === 1 ? normalizeShareAssetId(values[0]) : null;
-  return assetId ? `/share/artwork/${assetId}` : null;
+  if (!assetId) return null;
+  const browse = params.getAll("artworkBrowse");
+  const filters = browse.length === 1 ? artworkBrowseParams(new URLSearchParams(browse[0])) : null;
+  return `/share/artwork/${assetId}` + (filters?.size ? `?${filters}` : "");
 }
 
 export function isStudioComparisonSource(value: string) {
