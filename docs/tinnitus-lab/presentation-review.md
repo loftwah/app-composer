@@ -14,6 +14,11 @@ Checked the public MP4 against the local release master. Both had SHA-256 `f18e5
 | Product footage | The night guide and CBT choice, fictional report and source table, sourced Spanish text, note approval and export, silent hearing replay and proposed roadmap still have public equivalents. The brief landing-page shot at 1:37.32 shows the earlier layout. The end card still lands on the current project. |
 | Claims | The film presents a fictional workbench and a proposal for future care support. The Australian service and urgent-care references match the published provider and public guidance. [Hearing Australia telehealth](https://www.hearing.com.au/adult-hearing-services/telehealth-services) · [DVA pilot](https://www.dva.gov.au/news/latest-stories/tinnitus-treatment-and-support-how-early-intervention-can-make-a-real-difference) · [healthdirect hearing loss](https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss) |
 
+## Playback defects found
+
+- At 1:16.28, one frame of the previous landing page appeared between Dean and the appointment note. The corrected master replaces that frame with the adjacent presenter frame and places the chapter jump at the workbench cut, 1:16.32. The runtime and total frame count are unchanged. Stream hashes confirm identical narration and embedded captions. The revised MP4 is `eee130ea811eb651a0394e08394d82d214ab32a7bebf968c3bafff82586d3d22`. The original master remains addressable by its original URL.
+- A choice selected before the CBT script attached left Continue disabled. The walkthrough now reads the selected answer when it starts, so the feedback and Continue button reflect the choice already on screen.
+
 ## Brief coverage
 
 | Original outcome | Evidence and remaining acceptance |

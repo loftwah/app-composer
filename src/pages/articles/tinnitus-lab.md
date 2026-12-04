@@ -25,11 +25,11 @@ An independent App Composer research project about what people could do between 
 
 <figure id="film">
   <video controls playsinline preload="none" width="1920" height="1080" poster="/campaign/tinnitus-lab-20261202/care-film-poster-v2.jpg" aria-label="Dean Lofts presents Tinnitus Lab, Care beyond the appointment.">
-    <source src="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" type="video/mp4">
+    <source src="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-eee130ea.mp4" type="video/mp4">
     <track kind="captions" srclang="en-AU" label="English (Australia)" src="/campaign/tinnitus-lab-20261202/care-film.en-AU.vtt">
-    <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4">Download video</a>
+    <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-eee130ea.mp4">Download video</a>
   </video>
-  <figcaption>Dean Lofts · 2 min 36 sec. <a href="/tinnitus-lab/watch/">Open the video page</a> · <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" download>Download video</a>.</figcaption>
+  <figcaption>Dean Lofts · 2 min 36 sec. <a href="/tinnitus-lab/watch/">Open the video page</a> · <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-eee130ea.mp4" download>Download video</a>.</figcaption>
 </figure>
 
 [Start here in Tinnitus Lab](/tinnitus-lab/#start) · [Try the live demo](/tinnitus-lab/#live-demo) · [Try the CBT walkthrough](/tinnitus-lab/practice) · [Discuss a pilot](/tinnitus-lab/#pilot) · [Visit App Composer](/).

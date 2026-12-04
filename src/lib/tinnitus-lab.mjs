@@ -117,9 +117,9 @@ export const tinnitusLabMedia = {
   path: "/tinnitus-lab/watch/",
   title: "Tinnitus Lab — Care beyond the appointment",
   description: "Dean Lofts shares his experience of tinnitus and demonstrates fictional tools for the hours between hearing-care appointments.",
-  film: "/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4",
+  film: "/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-eee130ea.mp4",
   poster: "/campaign/tinnitus-lab-20261202/care-film-poster-v2.jpg",
   captions: "/campaign/tinnitus-lab-20261202/care-film.en-AU.vtt",
   transcript: "/campaign/tinnitus-lab-20261202/care-film-transcript.txt",
-  revision: "f18e5dae37d750933c091b6ee123931745e3e04b8962e74ba4012b72554b5292",
+  revision: "eee130ea811eb651a0394e08394d82d214ab32a7bebf968c3bafff82586d3d22",
 };

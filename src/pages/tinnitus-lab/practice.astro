@@ -89,13 +89,15 @@ const steps = [
         const next = step.querySelector<HTMLButtonElement>("[data-next]");
         const response = step.querySelector<HTMLElement>("[role=status]");
         if (!next || !response) return;
-        next.hidden = false;
         const picked = () => step.querySelector<HTMLInputElement>("[data-choice]:checked");
-        step.addEventListener("change", () => {
+        const syncChoice = () => {
           const choice = picked();
           response.textContent = choice?.dataset.reply ?? "";
           next.disabled = !choice;
-        });
+        };
+        step.addEventListener("change", syncChoice);
+        syncChoice();
+        next.hidden = false;
         next.addEventListener("click", () => {
           const choice = picked();
           if (!choice) return;
