@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CopyProjectBrief, ProjectMap, type MapStation } from "../components/ProjectMap";
-import { findIssueReleaseReceipt, projectHandoffBrief, type CommandCentreReport } from "../lib/command-centre-contract";
+import { findIssueOpenPullRequest, findIssueReleaseReceipt, projectHandoffBrief, releasePullRequestUrl, type CommandCentreReport } from "../lib/command-centre-contract";
 import { WorkspaceAutomation } from "./workspace-automation";
 
 function issueCountLabel(count: number, singular: string) {
@@ -22,10 +22,15 @@ export function ProjectMapPanel({
     ? issues.find(({ number }) => number === issueNumber)
     : issues.find((entry) => !entry.blockedByLabel && !entry.blockers.length) ?? issues[0];
   const unlistedIssue = Boolean(issueNumber && !issue && repo.plan.state === "ok");
-  const pull = repo.openPullRequests.state === "ok" ? repo.openPullRequests.items[0] : undefined;
+  const reviewIssueNumber = issue?.number ?? issueNumber;
+  const pull = reviewIssueNumber
+    ? issue && findIssueOpenPullRequest(repo, issue)
+    : repo.openPullRequests.state === "ok" ? repo.openPullRequests.items[0] : undefined;
   const live = repo.liveIdentity.state === "ok" ? repo.liveIdentity : undefined;
   const blocked = Boolean(issue?.blockedByLabel || issue?.blockers.length);
   const issueReceipt = issue && findIssueReleaseReceipt(repo.receiptHistory, issue.number);
+  const releasedPullNumber = issueReceipt?.pullRequestNumber;
+  const releasedPullUrl = releasePullRequestUrl(repo.repository, releasedPullNumber);
   const [automationOpen, setAutomationOpen] = useState(false);
   const liveStatus = live?.receipt?.stage === "verified" ? "Live check recorded"
     : live?.receipt?.stage === "deployed" ? "Deployment recorded"
@@ -43,7 +48,8 @@ export function ProjectMapPanel({
             : repo.plan.state === "ok" ? "No sampled issues" : "Issues unavailable",
           state: blocked ? "attention" : undefined,
         },
-        review: { label: pull ? `PR #${pull.number}` : repo.openPullRequests.state === "ok" ? "None in sample" : "Review unavailable" },
+        review: { label: pull ? `PR #${pull.number}` : releasedPullUrl ? `Released PR #${releasedPullNumber}`
+          : repo.openPullRequests.state === "ok" ? "None in sample" : "Review unavailable" },
         live: { label: liveStatus, state: live?.receipt?.stage === "verified" ? "confirmed" : undefined },
         handoff: { label: "Agent or workspace" },
       }}
@@ -83,8 +89,8 @@ export function ProjectMapPanel({
               {issueReceipt && <p className="project-map-meta">
                 {issueReceipt.stage === "verified" ? "Live check recorded" : "Deployment recorded"}
                 {" · "}<a href={issueReceipt.url} target="_blank" rel="noreferrer">{issueReceipt.title}</a>
-                {issueReceipt.pullRequestNumber && <>{" · "}
-                  <a href={`${repo.url}/pull/${issueReceipt.pullRequestNumber}`} target="_blank" rel="noreferrer">PR #{issueReceipt.pullRequestNumber}</a>
+                {releasedPullUrl && <>{" · "}
+                  <a href={releasedPullUrl} target="_blank" rel="noreferrer">PR #{releasedPullNumber}</a>
                 </>}
               </p>}
             </>
@@ -94,14 +100,20 @@ export function ProjectMapPanel({
       )}
       {station === "review" && (
         <>
-          <h2>{pull ? pull.title : "Open changes"}</h2>
+          <h2>{pull?.title ?? (reviewIssueNumber ? `Changes for #${reviewIssueNumber}` : "Open changes")}</h2>
           {pull ? (
             <>
               <p>{pull.draft ? "Draft pull request" : "Open pull request"} · #{pull.number}</p>
               <div className="project-map-actions"><a className="project-map-primary" href={pull.url}>Review on GitHub</a></div>
             </>
-          ) : <p>{repo.openPullRequests.state === "ok" ? "No open pull requests in the latest sample." : repo.openPullRequests.reason}</p>}
-          <p className="project-map-meta">This station shows the most recently updated open pull request in the project sample.</p>
+          ) : <p>{repo.openPullRequests.state === "ok"
+            ? reviewIssueNumber ? "No open pull request is linked to this issue in the latest sample." : "No open pull requests in the latest sample."
+            : repo.openPullRequests.reason}</p>}
+          {releasedPullUrl && <div className="project-map-actions">
+            <a className={pull ? undefined : "project-map-primary"} href={releasedPullUrl}>Review released PR #{releasedPullNumber}</a>
+            {issueReceipt && <a href={issueReceipt.url}>Read its release receipt</a>}
+          </div>}
+          <div className="project-map-actions"><a href={repo.links.pullRequests}>View all repository pull requests</a></div>
         </>
       )}
       {station === "live" && (

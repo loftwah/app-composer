@@ -562,6 +562,18 @@ export function findIssueReleaseReceipt(history: CommandCentreRepo["receiptHisto
   if (history?.state === "ok") return history.items.find(({ issues }) => issues.includes(issue));
 }
 
+export function findIssueOpenPullRequest(repo: CommandCentreRepo, issue: CommandCentrePlanItem) {
+  if (repo.openPullRequests.state !== "ok") return;
+  return repo.openPullRequests.items.find((pull) => issue.pullRequests.some((reference) =>
+    reference.kind === "pull-request" && reference.number === pull.number &&
+    reference.repository.toLowerCase() === repo.repository.toLowerCase(),
+  ));
+}
+
+export function releasePullRequestUrl(repository: string, number?: number) {
+  if (number) return `https://github.com/${repository}/pull/${number}`;
+}
+
 export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentrePlanItem) {
   const receipt = findIssueReleaseReceipt(repo.receiptHistory, issue.number);
   const reference = ({ url, repository, number }: CommandCentreIssueReference) => url ?? `${repository} #${number}`;
@@ -576,7 +588,7 @@ export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentr
       revision: receipt.revision,
       stage: receipt.stage,
       recordedAt: receipt.createdAt,
-      pullRequest: receipt.pullRequestNumber ? `https://github.com/${repo.repository}/pull/${receipt.pullRequestNumber}` : undefined,
+      pullRequest: releasePullRequestUrl(repo.repository, receipt.pullRequestNumber),
     },
   };
   return [
