@@ -38,13 +38,12 @@ The two answers were **QA:** Verdict → Release blocker, and **programmer:** Re
 
 In direct mode, the model names the document-reading tool on each call. In native Code Mode, the model can write a short program that invokes the same tool several times. Here is the entire second program from the first native run.
 
-```js
-const [qa, prog] = await Promise.all([
+<pre tabindex="0"><code>const [qa, prog] = await Promise.all([
   tools.publicsite.read_page({ url: "/roles/v1/qa.md" }),
   tools.publicsite.read_page({ url: "/roles/v1/programmer.md" })
 ]);
 return { qa, prog };
-```
+</code></pre>
 
 One call appeared in the outer trace. The catalogue server recorded two reads. The server handled them sequentially, and the program returned both full documents. In our second experiment we asked the agent to extract the labels before returning its answer. [Step through the tool-call replay](/benchmarks/tool-call-race).
 
@@ -96,9 +95,8 @@ Download the [two-role JSON](/benchmarks/tool-call-race/bookends.json) or the [s
 
 To independently check the second workload from the repository root, run this command.
 
-```sh
-node benchmarks/code-mode/verify-six-packs.mjs
-```
+<pre tabindex="0"><code>node benchmarks/code-mode/verify-six-packs.mjs
+</code></pre>
 
 This reads the frozen role documents, checks each recorded response against the corpus hash and reports each answer’s score. It runs offline.
 
