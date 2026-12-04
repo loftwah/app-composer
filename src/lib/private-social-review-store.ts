@@ -4,8 +4,8 @@ import type { z } from "zod";
 import type { Decision } from "./portfolio-decision-contract.ts";
 import { getBrief, recordDecision, storeDecisionBrief } from "./portfolio-decisions.ts";
 import {
-  followingReview, socialChoiceLabels, socialChoices, socialSnapshot,
-  type socialRead, type socialSave, type SocialResponse, type SocialReviewResult, type SocialSnapshot,
+  accountHasInteraction, followingReview, socialChoiceLabels, socialChoices, socialSnapshot,
+  type ReviewCohort, type socialRead, type socialSave, type SocialAccount, type SocialResponse, type SocialReviewResult, type SocialSnapshot,
 } from "./private-social-review.ts";
 
 const decisionId = (id: string) => `x-follow-${id}`;
@@ -63,6 +63,13 @@ async function responses(db: D1Database, owner: string) {
   }));
 }
 
+function accountCohort(account: SocialAccount, response?: SocialResponse): ReviewCohort {
+  if (response?.choice === "protect" || response?.choice === "keep") return "kept";
+  if (response?.choice) return "set-aside";
+  if (account.mutual) return accountHasInteraction(account) ? "connected" : "quiet";
+  return accountHasInteraction(account) ? "one-way" : "both";
+}
+
 export async function getSocialReview(
   db: D1Database, bucket: R2Bucket | undefined, owner: string, input: z.infer<typeof socialRead>,
 ): Promise<SocialReviewResult | null> {
@@ -70,10 +77,19 @@ export async function getSocialReview(
   if (!stored) return null;
   const { coverage, generated, partial, sourceSha, writing, accounts, posts } = stored.data;
   const saved = await responses(db, owner);
-  const answered = accounts.filter(({ id }) => saved.get(id)?.choice).length;
-  const next = accounts.findIndex(({ id }) => !saved.get(id)?.choice);
-  const resume = Math.floor((next < 0 ? Math.max(0, accounts.length - 1) : next) / reviewSize);
-  const common = { coverage, generated, partial, sourceSha, etag: stored.etag, answered, resume };
+  const cohorts = { both: 0, "one-way": 0, quiet: 0, connected: 0, kept: 0, "set-aside": 0 };
+  const outcomes = { keep: 0, remove: 0, defer: 0, protect: 0 };
+  let profiles = 0;
+  const classified = accounts.map((account) => {
+    if (account.profile) profiles++;
+    const response = saved.get(account.id);
+    const cohort = accountCohort(account, response);
+    cohorts[cohort]++;
+    if (response?.choice) outcomes[response.choice]++;
+    return { ...account, response, cohort };
+  });
+  const answered = cohorts.kept + cohorts["set-aside"];
+  const common = { coverage, generated, partial, sourceSha, etag: stored.etag, answered, cohorts, outcomes, profiles };
 
   if (input.tab === "posts") {
     const page = Math.min(input.page ?? 0, Math.max(0, Math.ceil(posts.length / postSize) - 1));
@@ -81,8 +97,13 @@ export async function getSocialReview(
       posts: posts.slice(page * postSize, (page + 1) * postSize) };
   }
   const needle = input.query.toLowerCase().replace(/^@/, "");
-  const filtered = accounts.filter((row) => (
-    (!needle || row.id.includes(needle) || row.handle?.toLowerCase().includes(needle) || row.live?.handle?.toLowerCase().includes(needle)) &&
+  const cohort = input.tab === "review" && !input.account ? input.cohort ?? "both" : undefined;
+  const filtered = classified.filter((row) => (
+
+    (!cohort || row.cohort === cohort) &&
+    (!needle || [
+      row.id, row.handle, row.live?.handle, row.profile?.name, row.profile?.bio, ...(row.profile?.tags ?? []),
+    ].some((value) => value?.toLowerCase().includes(needle))) &&
     (input.filter === "all" ||
       (input.filter === "mutual" && row.mutual) ||
       (input.filter === "one-way" && !row.mutual) ||
@@ -93,12 +114,20 @@ export async function getSocialReview(
     throw new PluginRouteError("ACCOUNT_MISSING", "That account is absent from this view.", 404);
 
   const matching = input.account ? filtered.filter((row) => row.id === input.account) : filtered;
-  const defaultPage = input.tab === "review" && !input.query && input.filter === "all" ? resume : 0;
-  const page = Math.min(input.page ?? defaultPage, Math.max(0, Math.ceil(matching.length / reviewSize) - 1));
+  if (cohort === "both" || cohort === "quiet") {
+    // Prefer accounts with a usable identity, followed by stable archive order.
+    matching.sort((a, b) => Number(Boolean(b.live?.handle || b.handle)) - Number(Boolean(a.live?.handle || a.handle)));
+  }
+  if (cohort === "one-way") {
+    matching.sort((a, b) =>
+      (a.recent ?? 0) - (b.recent ?? 0) ||
+      (a.last.interaction ?? "").localeCompare(b.last.interaction ?? ""),
+    );
+  }
+  const page = Math.min(input.page ?? 0, Math.max(0, Math.ceil(matching.length / reviewSize) - 1));
   return {
-    ...common, page, size: reviewSize, total: matching.length, posts: [],
-    accounts: matching.slice(page * reviewSize, (page + 1) * reviewSize)
-      .map((row) => ({ ...row, response: saved.get(row.id) })),
+    ...common, cohort, page, size: reviewSize, total: matching.length, posts: [],
+    accounts: matching.slice(page * reviewSize, (page + 1) * reviewSize),
   };
 }
 

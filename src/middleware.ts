@@ -114,6 +114,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
       response.headers.set("content-security-policy", csp.replace("img-src 'self'", "img-src 'self' blob:"));
     }
   }
+  if (context.locals.user?.role === 50 && context.url.pathname.startsWith("/_emdash/admin")) {
+    const csp = response.headers.get("content-security-policy");
+    if (csp) {
+      // The EmDash shell navigates between pages without reloading its policy.
+      response.headers.set("content-security-policy", csp.replace(
+        "img-src 'self'",
+        "img-src 'self' https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/sticky/default_profile_images/",
+      ));
+    }
+  }
   response.headers.set("X-Content-Type-Options", "nosniff");
   if (!response.headers.has("Referrer-Policy")) {
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
