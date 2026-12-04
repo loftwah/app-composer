@@ -1,0 +1,358 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import test from "node:test";
+import {
+  analyticsSelection,
+  analyticsWindow,
+  readAnalyticsUsage,
+  readProjectAnalytics,
+} from "../src/lib/project-analytics.ts";
+import { projectAnalyticsPlugin } from "../src/plugins/project-analytics.ts";
+import { analyticsMcpScope } from "../src/lib/project-analytics-contract.ts";
+import {
+  checkDay,
+  checkState,
+  probeInterval,
+  probeProject,
+  projectMonitors,
+} from "../src/lib/project-monitors.ts";
+
+const now = Date.parse("2026-12-04T10:00:00Z");
+const dayMs = 86_400_000;
+const week = { from: "2026-11-27", to: "2026-12-03" };
+
+test("Only known projects and equal, completed windows can be selected", () => {
+  assert.deepEqual(analyticsWindow({ days: 7 }, now), { ...week, days: 7 });
+  assert.deepEqual(analyticsWindow(week, now), { ...week, days: 7 });
+  for (const input of [
+    { ...week, days: 7 },
+    { from: week.from },
+    { ...week, to: "2026-12-04" },
+    { days: 8 },
+    { path: "/" },
+  ])
+    assert.equal(analyticsWindow(input, now), null);
+  for (const input of [
+    { ...week, project: "pirates" },
+    { project: "fictional" },
+    { project: "app-composer", url: "https://example.test/" },
+  ])
+    assert.equal(analyticsSelection(input, now), null);
+  assert.equal(
+    analyticsSelection({ project: "media-studio" }, now).project.endpoint,
+    undefined,
+  );
+  assert.equal(
+    new Set(projectMonitors.map(({ project }) => project)).size,
+    projectMonitors.length,
+  );
+  assert.ok(
+    projectMonitors.every(({ project }) =>
+      analyticsSelection({ project }, now),
+    ),
+  );
+});
+
+test("Usage distinguishes held comparisons, exact zero and coverage gaps", async (t) => {
+  const selection = analyticsSelection({ project: "loftwahfm", ...week }, now);
+  const metric = "listening_starts";
+  let incomplete = false;
+  let priorTotal = 0;
+  t.mock.method(globalThis, "fetch", async (target) => {
+    const url = new URL(target);
+    assert.equal(url.origin, "https://fm.loftwah.com");
+    const from = url.searchParams.get("from");
+    const to = url.searchParams.get("to");
+    const current = from === week.from;
+    const dailyValue = current ? 3 : priorTotal;
+    const daily = Array.from(
+      { length: incomplete && !current ? 6 : 7 },
+      (_, i) => ({
+        date: new Date(Date.parse(from) + i * dayMs).toISOString().slice(0, 10),
+        value: dailyValue,
+      }),
+    );
+    return Response.json({
+      schema: "woodhouse.portfolio-analytics/1",
+      project: "loftwahfm",
+      timezone: "UTC",
+      period: { from, to, days: 7, complete: true },
+      coverage: { comparableFrom: "2026-11-01", limitations: [] },
+      metrics: [
+        {
+          key: metric,
+          label: "Listening starts",
+          definition: "Starts",
+          unit: "count",
+          quality: "exact",
+          value: dailyValue * 7,
+          daily,
+        },
+      ],
+    });
+  });
+  const fresh = await readAnalyticsUsage(selection, {}, "release", now);
+  assert.equal(fresh.status, "reported");
+  assert.equal(fresh.metrics[0].comparison.value, 0);
+  assert.equal(fresh.metrics[0].comparison.delta, 21);
+  assert.equal(fresh.metrics[0].comparison.percent, null);
+  assert.equal(fresh.metrics[0].readDays, 7);
+  assert.ok(fresh.missingMeasures.includes("listening_seconds"));
+  priorTotal = 2;
+  assert.equal(
+    (await readAnalyticsUsage(selection, {}, "release", now)).metrics[0]
+      .comparison.percent,
+    50,
+  );
+  incomplete = true;
+  assert.equal(
+    (await readAnalyticsUsage(selection, {}, "release", now)).metrics[0]
+      .comparison,
+    null,
+  );
+});
+
+test("Checks validate the registered response and never follow redirects", async () => {
+  const slot = Math.floor(now / probeInterval) * probeInterval;
+  const maestro = projectMonitors.find(
+    ({ project }) => project === "app-composer",
+  );
+  const body = {
+    status: "up",
+    check: "liveness",
+    app: "app-composer",
+    revision: "deadbeef",
+  };
+  const result = await probeProject(maestro, slot, async (url, options) => {
+    assert.equal(url, maestro.url);
+    assert.equal(options.redirect, "manual");
+    assert.equal(options.headers["X-Composer-Verification"], "1");
+    return Response.json(body);
+  });
+  assert.equal(result.state, "passed");
+  assert.equal(result.revision, "deadbeef");
+  const mock = (response) => probeProject(maestro, slot, async () => response);
+  assert.equal(
+    (await mock(Response.json({ ...body, app: "wrong" }))).state,
+    "contract",
+  );
+  assert.equal(
+    (await mock(Response.json({ ...body, extra: "x".repeat(9000) }))).state,
+    "contract",
+  );
+  assert.equal(
+    (await mock(Response.redirect("https://example.test"))).state,
+    "http",
+  );
+  assert.equal(
+    (
+      await mock(
+        new Response("<html>Login</html>", {
+          headers: { "Content-Type": "text/html" },
+        }),
+      )
+    ).state,
+    "contract",
+  );
+  assert.equal(
+    (
+      await mock(
+        new Response("{bad", {
+          headers: { "Content-Type": "application/json" },
+        }),
+      )
+    ).state,
+    "contract",
+  );
+});
+
+test("Missing slots differ from failures and recovery requires adjacent samples", () => {
+  const sample = { slot: now, state: "passed", elapsedMs: 110 };
+  const failure = { ...sample, state: "http" };
+  assert.equal(checkState([], now), "waiting");
+  assert.equal(checkState([sample], now + 2 * probeInterval), "stale");
+  assert.equal(
+    checkState([failure, { ...failure, slot: now - 2 * probeInterval }], now),
+    "failed-once",
+  );
+  assert.equal(
+    checkState([failure, { ...failure, slot: now - probeInterval }], now),
+    "failing",
+  );
+  assert.equal(
+    checkState([sample, { ...failure, slot: now - probeInterval }], now),
+    "recovered",
+  );
+  assert.deepEqual(checkDay(week.to, [sample, failure]), {
+    date: week.to,
+    expected: 96,
+    passed: 1,
+    failed: 1,
+    p95Ms: null,
+  });
+  const dense = Array.from({ length: 20 }, (_, index) => ({
+    ...sample,
+    elapsedMs: index + 1,
+  }));
+  assert.equal(checkDay(week.to, dense).p95Ms, 19);
+});
+
+test("Migration supports idempotent sampling and preserves history and revision changes", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  try {
+    sqlite.exec(
+      readFileSync(
+        new URL("../migrations/0054_project_checks.sql", import.meta.url),
+        "utf8",
+      ),
+    );
+    const add = sqlite.prepare(
+      "INSERT INTO composer_project_checks VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(project, slot) DO NOTHING",
+    );
+    const first = Date.parse(week.to);
+    assert.equal(
+      add.run("media-studio", first, first, "passed", 200, 21, "aabbccd")
+        .changes,
+      1,
+    );
+    assert.equal(
+      add.run("media-studio", first, first, "http", 503, 250, null).changes,
+      0,
+    );
+    add.run(
+      "media-studio",
+      first + probeInterval,
+      first + probeInterval,
+      "http",
+      503,
+      30,
+      null,
+    );
+    add.run(
+      "media-studio",
+      first + 2 * probeInterval,
+      first + 2 * probeInterval,
+      "passed",
+      200,
+      24,
+      "bbcddaa",
+    );
+    const db = {
+      prepare: (sql) => ({
+        bind: (...args) => ({
+          all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+        }),
+      }),
+    };
+    const report = await readProjectAnalytics(
+      analyticsSelection({ project: "media-studio", ...week }, now),
+      { DB: db },
+      "release",
+      now,
+    );
+    assert.equal(report.checks.state, "stale");
+    assert.equal(report.usage.status, "unconfigured");
+    assert.equal(report.monitoring.history.expected, 672);
+    assert.equal(report.monitoring.history.passed, 2);
+    assert.equal(report.monitoring.history.failed, 1);
+    assert.equal(
+      report.monitoring.history.revisionChanges[0].previous,
+      "aabbccd",
+    );
+    assert.ok(
+      report.monitoring.history.revisionChanges[0].url.endsWith(
+        "/commit/bbcddaa",
+      ),
+    );
+    assert.equal(report.monitoring.history.days[0].passed, 0);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("Native routes require admin and agent routes require an exact live grant", async () => {
+  let scopes = [analyticsMcpScope];
+  let expiresAt = new Date(Date.now() + 60_000).toISOString();
+  const workspaceSql = [];
+  const db = {
+    prepare: (sql) => {
+      if (sql.includes("creator_")) workspaceSql.push(sql);
+      if (sql.includes("_emdash_api_tokens"))
+        return {
+          bind: (_hash, owner) => ({
+            first: async () =>
+              owner === "owner"
+                ? {
+                    id: "grant",
+                    name: "Synthetic",
+                    scopes: JSON.stringify(scopes),
+                    expiresAt,
+                  }
+                : null,
+          }),
+        };
+      if (sql.includes("creator_workspaces"))
+        return { bind: () => ({ first: async () => null }) };
+      return {
+        bind: () => ({
+          all: async () => ({ results: [] }),
+          first: async () => null,
+        }),
+      };
+    },
+  };
+  const plugin = projectAnalyticsPlugin("fixture", {
+    DB: db,
+    PUBLIC_ORIGIN: "https://composer.loftwah.com",
+  });
+  assert.deepEqual(Object.keys(plugin.mcp.tools), [
+    "overview",
+    "project",
+    "workspace",
+  ]);
+  const call = (
+    route,
+    {
+      owner = "owner",
+      role = 50,
+      bearer = false,
+      input = { ...week, project: "media-studio" },
+    } = {},
+  ) =>
+    plugin.routes[route].handler({
+      input,
+      user: { id: owner, role },
+      request: new Request("https://composer.loftwah.com/_emdash/api/mcp", {
+        method: "POST",
+        headers: bearer
+          ? { Authorization: "Bearer ec_pat_fictional_observability_fixture" }
+          : {},
+      }),
+    });
+  assert.equal((await call("project")).schema, "composer.project-analytics/1");
+  assert.equal(
+    (await call("agentProject", { bearer: true })).schema,
+    "composer.project-analytics/1",
+  );
+  const denied = await call("agentWorkspace", {
+    bearer: true,
+    input: { workspace: "fake-workspace" },
+  });
+  assert.equal(denied.ok, false);
+  assert.equal(denied.code, "FORBIDDEN");
+  assert.deepEqual(workspaceSql, [
+    "SELECT role FROM creator_members WHERE workspace_id = ? AND user_id = ?",
+  ]);
+  await assert.rejects(call("agentProject"), /scoped only/);
+  await assert.rejects(call("project", { role: 40 }), /administrator/);
+  await assert.rejects(
+    call("agentProject", { owner: "different", bearer: true }),
+    /scoped only/,
+  );
+  scopes = [analyticsMcpScope, "admin"];
+  await assert.rejects(call("agentProject", { bearer: true }), /scoped only/);
+  scopes = [analyticsMcpScope];
+  expiresAt = new Date(Date.now() - 1000).toISOString();
+  await assert.rejects(call("agentProject", { bearer: true }), /scoped only/);
+});

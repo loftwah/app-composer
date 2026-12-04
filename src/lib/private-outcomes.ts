@@ -6,6 +6,7 @@ import { reportUrl } from "./public-report.ts";
 import { isCreatorRole } from "./creator-access.ts";
 import {
   resolveWorkspace,
+  resolveExistingWorkspace,
   requireCapability,
   membership,
   StackError,
@@ -451,7 +452,11 @@ async function options(db: D1Database, workspace: string, selected?: StackRow) {
   };
 }
 
-export async function managePrivateOutcomes(ctx: Context, runtime: Runtime) {
+export async function managePrivateOutcomes(
+  ctx: Context,
+  runtime: Runtime,
+  agentRead?: Omit<z.input<typeof readInput>, "action"> & { workspace: string },
+) {
   if (!ctx.user || !isCreatorRole(ctx.user.role) || !ctx.user.id)
     return fail("FORBIDDEN", "A signed-in Composer creator is required.");
   if (runtime.PUBLIC_ORIGIN !== origin || !runtime.DB)
@@ -459,7 +464,7 @@ export async function managePrivateOutcomes(ctx: Context, runtime: Runtime) {
       "UNAVAILABLE",
       "Private outcomes are disconnected in this environment.",
     );
-  const reading = ctx.request.method === "GET";
+  const reading = agentRead !== undefined || ctx.request.method === "GET";
   if (
     (ctx.request.headers.has("Origin") &&
       ctx.request.headers.get("Origin") !== origin) ||
@@ -469,7 +474,9 @@ export async function managePrivateOutcomes(ctx: Context, runtime: Runtime) {
   )
     return fail("FORBIDDEN", "Open this report from Composer administration.");
   try {
-    const input = (reading ? readInput : writeInput).parse(ctx.input);
+    const input = agentRead
+      ? readInput.parse({ ...agentRead, action: "export" })
+      : (reading ? readInput : writeInput).parse(ctx.input);
     if (!reading && ctx.request.method !== "POST")
       throw new StackError("INVALID", "Choose a supported outcome action.");
     if (reading) {
@@ -478,8 +485,10 @@ export async function managePrivateOutcomes(ctx: Context, runtime: Runtime) {
         if (params.getAll(key).length > 1)
           throw new StackError("INVALID", "Choose each report filter once.");
     }
-    const db = runtime.DB,
-      workspace = await resolveWorkspace(db, ctx.user, input.workspace ?? null);
+    const db = runtime.DB;
+    const workspace = agentRead
+      ? await resolveExistingWorkspace(db, ctx.user, agentRead.workspace)
+      : await resolveWorkspace(db, ctx.user, input.workspace ?? null);
     requireCapability(workspace.role, "read");
     let stack: StackRow | undefined;
     if (input.stack) {
