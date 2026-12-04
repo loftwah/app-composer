@@ -67,6 +67,8 @@ Use the existing media-publication path to obtain a production MP4 with byte-ran
 
 ## Release recut · 2 December 2026 AEDT
 
+For the current MP4 revision and frame correction, see the [film review](presentation-review.md#playback-defects-found).
+
 Dean’s supplied camera take and continuous narration lead the new 2:35.8 film.
 The recut replaces the earlier staged cutaways with recordings of the fictional
 CBT choice, report values, source-linked language switch, selective note
