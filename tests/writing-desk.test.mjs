@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { writingPlugin } from "../src/plugins/writing.ts";
+import { prepareWritingRun, writingDeskScope } from "../src/lib/writing-desk.ts";
+
+const id = "50fa47b7-4329-4fa0-85c5-e36f2c8d0861";
+const brief = {
+  project: "Fictional project", audience: "Reviewers", outcome: "Check the next step",
+  format: "release", mode: "source-led", evidence: "Synthetic fixture", text: "Exact draft",
+};
+
+function fixture() {
+  const records = new Map();
+  let counter = 0;
+  const collection = {
+    get: async (key) => records.get(key)?.value ?? null,
+    getVersioned: async (key) => records.get(key) ?? null,
+    async compareAndSet(key, expected, value) {
+      if ((records.get(key)?.revision ?? null) !== expected) return { applied: false };
+      const revision = String(++counter);
+      records.set(key, { value, revision });
+      return { applied: true, revision };
+    },
+    async query({ where }) {
+      return { items: [...records.values()].filter(({ value }) => value.owner === where.owner)
+        .map(({ value }) => ({ data: value })), hasMore: false };
+    },
+  };
+  const db = {
+    prepare() {
+      return { bind: (_hash, owner) => ({ first: async () => owner === "owner"
+        ? { id: "grant", name: "Test writer", scopes: JSON.stringify([writingDeskScope]),
+            expiresAt: new Date(Date.now() + 60_000).toISOString() }
+        : null }) };
+    },
+  };
+  const plugin = writingPlugin({ adminEntry: "fixture" }, db);
+  const call = (route, input, owner = "owner", role = 50, bearer = false) =>
+    plugin.routes[route].handler({
+      input, user: { id: owner, role },
+      request: new Request("https://example.test/", { headers: bearer
+        ? { Authorization: "Bearer ec_pat_synthetic_writing_scope_test" } : {} }),
+      storage: { briefs: collection },
+    });
+  return { call, plugin };
+}
+
+test("paid run plans remain manual by default and never authorize spending", () => {
+  const manual = prepareWritingRun({ lane: "Pangram text scan", words: 801 });
+  assert.equal(manual.mode, "manual");
+  assert.equal(manual.estimateCents, 45);
+  assert.equal(manual.state, "manual");
+  assert.equal(manual.providerCalled, false);
+  assert.equal(manual.approvalGranted, false);
+  const delegated = { lane: "Pangram text scan", words: 801, mode: "delegation-proposal" };
+  assert.equal(prepareWritingRun({ ...delegated, capCents: 44 }).state, "manual");
+  assert.equal(prepareWritingRun({ ...delegated, capCents: 45 }).state, "handoff");
+  assert.equal(prepareWritingRun({ ...delegated, words: 30, capCents: 45 }).state, "manual");
+  for (const lane of ["X API", "Media Studio generation"]) {
+    assert.equal(prepareWritingRun({ lane, mode: "delegation-proposal", capCents: 500 }).state, "manual");
+  }
+});
+
+test("REST and scoped MCP share one owner draft and prevent stale writes", async () => {
+  const { call, plugin } = fixture();
+  assert.deepEqual(Object.keys(plugin.mcp.tools), ["list", "read", "save", "plan"]);
+  const input = { id, requestId: crypto.randomUUID(), revision: 0, brief };
+  const first = await call("save", input);
+  assert.equal(first.revision, 1);
+  assert.deepEqual(await call("save", input), first);
+  assert.deepEqual(await call("agentRead", { id }, "owner", 50, true), first);
+  await assert.rejects(call("agentRead", { id }), /scoped only/);
+  await assert.rejects(call("read", { id }, "other"), /unavailable/);
+  await assert.rejects(call("read", { id }, "owner", 40), /administrator/);
+  assert.deepEqual((await call("list", {}, "other")).items, []);
+  assert.equal("text" in (await call("list", {})).items[0], false);
+  await assert.rejects(call("save", { ...input, requestId: crypto.randomUUID() }), /changed/);
+  await assert.rejects(call("save", { ...input, brief: { ...brief, text: "Different" } }), /different content/);
+  assert.equal((await call("review", { id, revision: 1 })).reviewed, true);
+  assert.equal((await call("agentSave", {
+    id, revision: 1, requestId: crypto.randomUUID(), brief: { ...brief, text: "Revision" },
+  }, "owner", 50, true)).reviewed, false);
+  await assert.rejects(call("review", { id, revision: 1 }), /latest revision/);
+});
