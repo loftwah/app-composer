@@ -936,3 +936,9 @@
   align-items: center;
   min-height: 44px;
 }
+
+.cc-map-project-details {
+  margin-block-start: 1.5rem;
+  border-block-start: 1px solid var(--cc-rule);
+  padding-block-start: 0.5rem;
+}

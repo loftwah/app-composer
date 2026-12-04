@@ -2004,27 +2004,20 @@ export function CommandCentreBoard({
   const selected = report.repositories.find(
     (entry) => entry.repository === report.selected,
   );
-  return (
+  const mapIsOpen = view === "map";
+  const repositorySource = (
+    <p className="cc-repo">
+      <code>{repo.repository}</code>
+      <span aria-hidden="true"> · </span>
+      <a href={repo.url} rel="noreferrer noopener" target="_blank">
+        Open repository
+      </a>
+      <span aria-hidden="true"> · </span>
+      <span>Source: {report.source.label}</span>
+    </p>
+  );
+  const projectDetails = (
     <>
-      <header className="cc-board-head">
-        <h2>{context?.name ?? selected?.label ?? repo.repository}</h2>
-        <p className="cc-repo">
-          <code>{repo.repository}</code>
-          <span aria-hidden="true"> · </span>
-          <a href={repo.url} rel="noreferrer noopener" target="_blank">
-            Open repository
-          </a>
-          <span aria-hidden="true"> · </span>
-          <span>Source: {report.source.label}</span>
-        </p>
-        {full && !full.repo.complete && <p className="cc-hint">Partial read. Some sources could not be confirmed.</p>}
-        {full?.repo.archived === true && (
-          <p className="cc-archived">
-            This repository is archived. Its open state is historical.
-          </p>
-        )}
-      </header>
-
       <nav className="cc-work-links" aria-label="Project work">
         {focusDecisionHref && (
           <LinkButton variant="primary" href={focusDecisionHref}>
@@ -2056,10 +2049,24 @@ export function CommandCentreBoard({
           <a href="/ecosystem#projects">Connections and ownership</a>
         </details>
       )}
+    </>
+  );
+  const explanation = <Explain key={view}><p>{viewExplanation[view]}</p></Explain>;
+  return (
+    <>
+      <header className="cc-board-head">
+        <h2>{context?.name ?? selected?.label ?? repo.repository}</h2>
+        {!mapIsOpen && repositorySource}
+        {full && !full.repo.complete && <p className="cc-hint">Partial read. Some sources could not be confirmed.</p>}
+        {full?.repo.archived === true && (
+          <p className="cc-archived">
+            This repository is archived. Its open state is historical.
+          </p>
+        )}
+      </header>
+      {!mapIsOpen && projectDetails}
       <TabList view={view} onChange={onViewChange} views={views} />
-      <Explain key={view}>
-        <p>{viewExplanation[view]}</p>
-      </Explain>
+      {!mapIsOpen && explanation}
       <div
         className="cc-panel"
         role="tabpanel"
@@ -2076,6 +2083,12 @@ export function CommandCentreBoard({
         {view === "delivery" && full && <DeliveryLens report={full} />}
         {view !== "understanding" && !full && loading && <p role="status">Reading issues and reviews…</p>}
       </div>
+
+      {mapIsOpen && <div className="cc-map-project-details">
+        {explanation}
+        {repositorySource}
+        {projectDetails}
+      </div>}
 
       {full ? <details className="cc-limits">
         <summary>Source details</summary>
