@@ -1,4 +1,9 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type PointerEvent,
+  type SubmitEvent,
+} from "react";
 import { Button } from "@cloudflare/kumo";
 import type { PluginAdminExports } from "emdash";
 import { useLocation } from "@tanstack/react-router";
@@ -117,7 +122,7 @@ function Overview({ report }: { report: AnalyticsOverview }) {
   });
   return (
     <>
-      <dl className="pa-overview-totals">
+      <dl className="pa-overview-totals" aria-label="Portfolio summary">
         <div>
           <dt>Projects reporting usage</dt>
           <dd>
@@ -149,25 +154,43 @@ function Overview({ report }: { report: AnalyticsOverview }) {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
-            <label>
-              Show
-              <select
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-              >
-                <option value="all">All projects</option>
-                <option value="attention">Checks to investigate</option>
-                <option value="gaps">Usage gaps</option>
-              </select>
-            </label>
           </div>
+        </div>
+        <div
+          className="pa-board-controls"
+          role="group"
+          aria-label="Filter projects"
+        >
+          {[
+            { id: "all", label: "All projects", count: report.projects.length },
+            { id: "attention", label: "Check issues", count: attention },
+            {
+              id: "gaps",
+              label: "Usage limits",
+              count: report.projects.filter(usageGap).length,
+            },
+          ].map(({ id, label, count }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+            >
+              {label} <span>{count}</span>
+            </button>
+          ))}
         </div>
         {shown.length ? (
           <ul className="pa-project-list">
             {shown.map((row) => (
               <li key={row.id}>
                 <div className="pa-project-name">
-                  <a href={row.links.admin}>{row.name}</a>
+                  <a href={row.links.admin}>
+                    {row.name}
+                    <span className="pa-project-arrow" aria-hidden="true">
+                      <TransportIcon kind="next" />
+                    </span>
+                  </a>
                   <span>{row.category}</span>
                 </div>
                 <div className="pa-project-usage">
@@ -213,9 +236,56 @@ function Overview({ report }: { report: AnalyticsOverview }) {
   );
 }
 
-function Trend({ report }: { report: ProjectAnalytics }) {
-  const [key, setKey] = useState<string>();
-  const [day, setDay] = useState(report.period.days - 1);
+function TransportIcon({ kind }: { kind: "prev" | "next" | "play" | "pause" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        d={
+          {
+            prev: "m14 6-6 6 6 6",
+            next: "m10 6 6 6-6 6",
+            play: "m9 5 11 7-11 7z",
+            pause: "M9 5v14m6-14v14",
+          }[kind]
+        }
+      />
+    </svg>
+  );
+}
+
+function Trend({
+  report,
+  initialDay,
+  initialMetric,
+}: {
+  report: ProjectAnalytics;
+  initialDay: string | null;
+  initialMetric: string | null;
+}) {
+  const [key, setKey] = useState(initialMetric);
+  const last = report.period.days - 1;
+  const [day, setDay] = useState(() => {
+    if (!initialDay || !/^\d{4}-\d{2}-\d{2}$/.test(initialDay)) return last;
+    const time = Date.parse(initialDay);
+    if (
+      !Number.isFinite(time) ||
+      new Date(time).toISOString().slice(0, 10) !== initialDay
+    )
+      return last;
+    const offset = (time - Date.parse(report.period.from)) / dayMs;
+    return offset >= 0 && offset <= last ? offset : last;
+  });
+  const [playing, setPlaying] = useState(false);
   const metric =
     report.usage.metrics.find((item) => item.key === key) ??
     report.usage.metrics.find(({ value }) => value !== null) ??
@@ -223,7 +293,7 @@ function Trend({ report }: { report: ProjectAnalytics }) {
   const checksOnDay = report.monitoring.history?.days[day];
   const activeDay = metric?.days[day];
   const priorDay = metric?.comparison?.days[day];
-  const height = 122;
+  const height = 142;
   const width = metric ? Math.max(metric.days.length * 22, 176) : 176;
   const step = metric ? width / metric.days.length : width;
   const prior = metric?.comparison;
@@ -232,6 +302,44 @@ function Trend({ report }: { report: ProjectAnalytics }) {
     ...(metric?.days ?? []).map((point) => point.value ?? 0),
     ...(prior?.days ?? []).map((point) => point.value ?? 0),
   );
+
+  useEffect(() => {
+    if (!playing || day >= last) return;
+    const timer = window.setTimeout(
+      () => {
+        setDay(day + 1);
+        if (day + 1 === last) setPlaying(false);
+      },
+      report.period.days === 7 ? 630 : 280,
+    );
+    return () => window.clearTimeout(timer);
+  }, [day, last, playing, report.period.days]);
+
+  function moveTo(index: number) {
+    setPlaying(false);
+    setDay(Math.min(Math.max(index, 0), last));
+  }
+
+  function pickOnPlot(event: PointerEvent<SVGSVGElement>) {
+    const plot = event.currentTarget;
+    if (event.type === "pointerdown") {
+      if (!event.isPrimary || event.button !== 0) return;
+      plot.setPointerCapture(event.pointerId);
+    } else if (!plot.hasPointerCapture(event.pointerId)) return;
+    const rect = plot.getBoundingClientRect();
+    if (rect.width > 0)
+      moveTo(
+        Math.floor(((event.clientX - rect.left) / rect.width) * (last + 1)),
+      );
+  }
+
+  function togglePlayback() {
+    if (playing) setPlaying(false);
+    else {
+      if (day === last) setDay(0);
+      setPlaying(true);
+    }
+  }
 
   return (
     <section className="pa-panel" aria-labelledby="pa-usage">
@@ -290,116 +398,192 @@ function Trend({ report }: { report: ProjectAnalytics }) {
               )}
             </div>
           </div>
-          <div className="pa-chart">
-            <svg
-              aria-hidden="true"
-              viewBox={`0 0 ${width} ${height + 8}`}
-              preserveAspectRatio="none"
-            >
-              <path
-                className="pa-gridline"
-                d={`M0 ${height / 2}H${width} M0 ${height}H${width}`}
-              />
-              <rect
-                className="pa-selected"
-                x={day * step}
-                y="0"
-                width={step}
-                height={height + 8}
-              />
-              {metric.days.map((point, index) => {
-                const previous = prior?.days[index].value;
-                const current = point.value;
-                const currentHeight =
-                  current === null
-                    ? 0
-                    : Math.max(2, (current / max) * (height - 15));
-                const previousHeight =
-                  previous === undefined || previous === null
-                    ? 0
-                    : Math.max(2, (previous / max) * (height - 15));
-                return (
-                  <g key={point.date}>
-                    {previousHeight > 0 && (
-                      <rect
-                        className="pa-previous-bar"
-                        x={index * step + step * 0.14}
-                        y={height - previousHeight}
-                        width={step * 0.27}
-                        height={previousHeight}
-                      />
-                    )}
-                    {current !== null ? (
-                      <rect
-                        className={
-                          point.partial || point.capped
-                            ? "pa-limited-bar"
-                            : "pa-current-bar"
-                        }
-                        x={index * step + step * (prior ? 0.49 : 0.2)}
-                        y={height - currentHeight}
-                        width={step * (prior ? 0.32 : 0.6)}
-                        height={currentHeight}
-                      />
-                    ) : (
-                      <path
-                        className="pa-gap"
-                        d={`M${index * step + step * 0.3} ${height - 2}l${step * 0.4} -8m${-step * 0.4} 0l${step * 0.4} 8`}
-                      />
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="pa-chart-axis">
-              <span>{report.period.from}</span>
-              <span>{report.period.to}</span>
+          <div className="pa-instrument">
+            <header className="pa-instrument-head">
+              <div
+                className="pa-transport"
+                role="group"
+                aria-label="Timeline playback"
+              >
+                <button
+                  type="button"
+                  aria-label="Previous day"
+                  disabled={day === 0}
+                  onClick={() => moveTo(day - 1)}
+                >
+                  <TransportIcon kind="prev" />
+                </button>
+                <button
+                  type="button"
+                  className="pa-play"
+                  onClick={togglePlayback}
+                >
+                  <TransportIcon kind={playing ? "pause" : "play"} />
+                  {playing ? "Pause" : "Play timeline"}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next day"
+                  disabled={day === last}
+                  onClick={() => moveTo(day + 1)}
+                >
+                  <TransportIcon kind="next" />
+                </button>
+              </div>
+              <p>Tap or drag the chart to pick a day.</p>
+            </header>
+            <div className="pa-instrument-body">
+              <div className="pa-chart">
+                <div className="pa-scale" aria-hidden="true">
+                  <span>{valueText(max, metric.unit)}</span>
+                  <span>{valueText(0, metric.unit)}</span>
+                </div>
+                <div className="pa-plot">
+                  <svg
+                    id="pa-plot"
+                    aria-hidden="true"
+                    viewBox={`0 0 ${width} ${height + 14}`}
+                    preserveAspectRatio="none"
+                    onPointerDown={pickOnPlot}
+                    onPointerMove={pickOnPlot}
+                  >
+                    <path
+                      className="pa-gridline"
+                      d={`M0 14H${width} M0 ${(height + 14) / 2}H${width} M0 ${height}H${width}`}
+                    />
+                    <rect
+                      className="pa-selected"
+                      x={day * step}
+                      y="0"
+                      width={step}
+                      height={height + 14}
+                    />
+                    {metric.days.map((point, index) => {
+                      const x = index * step;
+                      const previous = prior?.days[index].value;
+                      const bar =
+                        point.value === null
+                          ? 0
+                          : Math.max(1.4, (point.value / max) * (height - 14));
+                      const baseline =
+                        previous === undefined || previous === null
+                          ? 0
+                          : Math.max(1.4, (previous / max) * (height - 14));
+                      return (
+                        <g
+                          key={point.date}
+                          className="pa-plot-day"
+                          data-active={index === day}
+                        >
+                          <path
+                            className="pa-day-rule"
+                            d={`M${x} 14V${height}`}
+                          />
+                          {baseline > 0 && (
+                            <rect
+                              className="pa-previous-bar"
+                              x={x + step * 0.16}
+                              y={height - baseline}
+                              width={step * 0.25}
+                              height={baseline}
+                            />
+                          )}
+                          {point.value === null ? (
+                            <path
+                              className="pa-gap"
+                              d={`M${x + step * 0.34} ${height - 2}l${step * 0.32} -8m${-step * 0.32} 0l${step * 0.32} 8`}
+                            />
+                          ) : (
+                            <rect
+                              className={
+                                point.partial || point.capped
+                                  ? "pa-limited-bar"
+                                  : "pa-current-bar"
+                              }
+                              x={x + step * (prior ? 0.49 : 0.24)}
+                              y={height - bar}
+                              width={step * (prior ? 0.31 : 0.52)}
+                              height={bar}
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
+                    <path
+                      className="pa-cursor"
+                      d={`M${(day + 0.5) * step} 0V${height + 12}`}
+                    />
+                  </svg>
+                  <div className="pa-chart-axis">
+                    <span>{report.period.from}</span>
+                    <span>{report.period.to}</span>
+                  </div>
+                </div>
+                <div className="pa-chart-key">
+                  <span>
+                    <i className="pa-key-current" /> Current period
+                  </span>
+                  {prior && (
+                    <span>
+                      <i className="pa-key-previous" /> Prior period
+                    </span>
+                  )}
+                  {metric.days.some(({ value }) => value === null) && (
+                    <span>× Missing day</span>
+                  )}
+                </div>
+              </div>
+              <output
+                className="pa-day-reading"
+                aria-live={playing ? "off" : "polite"}
+              >
+                <time dateTime={activeDay.date}>
+                  {fullDate.format(new Date(activeDay.date))} UTC
+                </time>
+                <strong>
+                  {activeDay.capped ? "≥ " : ""}
+                  {valueText(activeDay.value, metric.unit)}
+                </strong>
+                <span>
+                  {metric.label}
+                  {activeDay.partial ? " · Partial day" : ""}
+                </span>
+                {priorDay && (
+                  <span>
+                    {fullDate.format(new Date(priorDay.date))} ·{" "}
+                    {valueText(priorDay.value, metric.unit)} in the prior period
+                  </span>
+                )}
+                {checksOnDay && (
+                  <span className="pa-day-checks">
+                    Endpoint checks · {checksOnDay.passed} passed ·{" "}
+                    {checksOnDay.failed} failed ·{" "}
+                    {checksOnDay.expected -
+                      checksOnDay.passed -
+                      checksOnDay.failed}{" "}
+                    missing
+                  </span>
+                )}
+              </output>
             </div>
-            <div className="pa-chart-key">
-              <span>
-                <i className="pa-key-current" /> Current period
-              </span>
-              {prior && (
-                <span>
-                  <i className="pa-key-previous" /> Prior period
-                </span>
-              )}
-              <span>× Missing day</span>
-            </div>
-          </div>
-          <div className="pa-day">
-            <label>
-              Inspect UTC day
-              <input
-                type="range"
-                min={0}
-                max={metric.days.length - 1}
-                value={day}
-                aria-valuetext={fullDate.format(new Date(activeDay.date))}
-                onChange={(event) => setDay(Number(event.target.value))}
-              />
-            </label>
-            <output aria-live="polite">
-              {activeDay.date} · {activeDay.capped ? "At least " : ""}
-              {valueText(activeDay.value, metric.unit)}
-              {activeDay.partial && " (partial)"}
-              {priorDay && (
-                <span>
-                  Prior {priorDay.date} ·{" "}
-                  {valueText(priorDay.value, metric.unit)}
-                </span>
-              )}
-              {checksOnDay && (
-                <span>
-                  Endpoint checks · {checksOnDay.passed} passed ·{" "}
-                  {checksOnDay.failed} failed ·{" "}
-                  {checksOnDay.expected -
-                    checksOnDay.passed -
-                    checksOnDay.failed}{" "}
-                  missing
-                </span>
-              )}
-            </output>
+            <footer className="pa-day">
+              <label>
+                Inspect UTC day
+                <input
+                  type="range"
+                  min={0}
+                  max={last}
+                  value={day}
+                  aria-valuetext={fullDate.format(new Date(activeDay.date))}
+                  onChange={(event) => moveTo(Number(event.target.value))}
+                />
+              </label>
+              <a
+                href={`${adminLink(report.period, report.project.id)}&${new URLSearchParams({ day: activeDay.date, metric: metric.key })}#pa-usage`}
+              >
+                Link to this reading
+              </a>
+            </footer>
           </div>
           <p>{metric.definition}</p>
           <details className="pa-disclosure">
@@ -492,6 +676,57 @@ function Trend({ report }: { report: ProjectAnalytics }) {
   );
 }
 
+const shortTime = new Intl.DateTimeFormat("en-AU", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "UTC",
+});
+
+function SampleStrip({
+  recent,
+}: {
+  recent: ProjectAnalytics["monitoring"]["recent"];
+}) {
+  const [selected, setSelected] = useState<number>();
+  const sample = recent.find(({ slot }) => slot === selected) ?? recent[0];
+  if (!sample) return null;
+  return (
+    <div className="pa-sample-strip">
+      <h3>
+        Recent samples <span>UTC</span>
+      </h3>
+      <div className="pa-sample-keys" role="group" aria-label="Recent samples">
+        {[...recent].reverse().map((item) => (
+          <button
+            key={item.slot}
+            type="button"
+            data-probe={item.state}
+            aria-pressed={sample.slot === item.slot}
+            aria-label={`${utcTime.format(item.observedAt)} UTC · ${probeStateLabels[item.state]}`}
+            onClick={() => setSelected(item.slot)}
+          >
+            <span className="pa-sample-light" aria-hidden="true" />
+            {shortTime.format(item.observedAt)}
+          </button>
+        ))}
+      </div>
+      <output aria-live="polite">
+        {utcTime.format(sample.observedAt)} UTC ·{" "}
+        {probeStateLabels[sample.state]}
+        {sample.status !== null && ` · HTTP ${sample.status}`} ·{" "}
+        {sample.elapsedMs} ms
+        {sample.revision && (
+          <>
+            {" "}
+            · <code>{sample.revision}</code>
+          </>
+        )}
+      </output>
+    </div>
+  );
+}
+
 function Checks({ report }: { report: ProjectAnalytics }) {
   const {
     checks,
@@ -577,21 +812,7 @@ function Checks({ report }: { report: ProjectAnalytics }) {
               The selected check history could not be read. Refresh to retry.
             </p>
           )}
-          {recent.length > 0 && (
-            <details className="pa-disclosure">
-              <summary>Latest scheduled samples</summary>
-              <ul className="pa-evidence-list">
-                {recent.map((sample) => (
-                  <li key={sample.slot}>
-                    {utcTime.format(sample.observedAt)} UTC ·{" "}
-                    {probeStateLabels[sample.state]}
-                    {sample.status !== null &&
-                      ` · HTTP ${sample.status}`} · {sample.elapsedMs} ms
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
+          {recent.length > 0 && <SampleStrip recent={recent} />}
           {history?.failedSamples.length ? (
             <details className="pa-disclosure">
               <summary>Recent failures in this period</summary>
@@ -656,7 +877,12 @@ function AnalyticsReport({ search }: { search: string }) {
     const from = params.get("from");
     const to = params.get("to");
     const days = params.get("days") === "30" ? 30 : 7;
-    return { project, input: from && to ? { from, to } : { days } };
+    return {
+      project,
+      input: from && to ? { from, to } : { days },
+      day: params.get("day"),
+      metric: params.get("metric"),
+    };
   });
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
@@ -762,8 +988,8 @@ function AnalyticsReport({ search }: { search: string }) {
             <h1>{detail?.project.name ?? "Project analytics"}</h1>
             <p>
               {detail
-                ? "Usage, endpoint history and source evidence."
-                : "See which projects have activity, what can be compared and which production endpoints need a look."}
+                ? "Explore recorded usage and endpoint history."
+                : "Pick a project to explore its usage and endpoint checks."}
             </p>
           </div>
           <a href={workspaceOutcomesPath}>Workspace outcomes</a>
@@ -841,6 +1067,8 @@ function AnalyticsReport({ search }: { search: string }) {
               <Trend
                 key={`${detail.project.id}-${detail.period.to}`}
                 report={detail}
+                initialDay={selection.day}
+                initialMetric={selection.metric}
               />
               <Checks report={detail} />
             </>

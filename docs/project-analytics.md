@@ -4,6 +4,8 @@ Open **Projects → Project analytics** in EmDash. Choose a project to see its r
 
 ## Read a project
 
+Tap or drag the timeline, use the arrow controls, or play through the dates in order. **Link to this reading** reopens the chosen day and measure. In **Endpoint checks**, select a recent sample for its response, timing and revision where available.
+
 - **Usage.** Select 7 or 30 complete UTC days. Inspect the same measure over those days and the preceding window. Period changes appear only when both series reconcile to exact totals, every day is present, and the producer confirms the same definition and comparable coverage. With a zero baseline, the count change is available and the percentage is unavailable.
 - **Endpoint checks.** Open the named endpoint and its recent samples, daily coverage, failures and first-seen revision changes. Two adjacent failed checks flag repeated failure. Two missed 15-minute intervals make the latest result stale. A check against an HTML page covers the response from that endpoint. App actions and dependency health need their own evidence.
 - **Evidence.** Download the full result as JSON or the selected measure as daily CSV. A dated link retains the project and dates and queries the sources again. Use the downloaded result to preserve the numbers as read. The public portfolio remains available for published aggregate data and frozen reports.
