@@ -20,6 +20,12 @@ export function validateInspectionReport(value){
    for(const field of ['width','height','bytes'])if(!Number.isInteger(image[field])||image[field]<=0)throw new Error('Invalid reported image dimensions.');
    if(image.width>10000||image.height>10000||image.bytes>5*1024*1024)throw new Error('Reported image exceeds supported limits.');
    detail+=` Reported file: ${image.width} × ${image.height}, ${image.bytes} bytes.`;
+   if (image.sha256 !== undefined) {
+    if (typeof image.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(image.sha256)) {
+     throw new Error('Invalid reported image SHA-256.');
+    }
+    detail += ` Reported SHA-256: ${image.sha256.toLowerCase()}.`;
+   }
   }
   findings.push({status:image.status==='verified'?'pass':'fix',label:image.kind+' image',detail});
  }

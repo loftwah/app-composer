@@ -175,8 +175,9 @@ test('the public report and review surfaces read validated fields as text, never
   assert.match(reportPage, /const payload = report \? JSON\.stringify\(\{[^}]*\}\)\.replaceAll\("<", "\\\\u003c"\)/);
   assert.ok(!/set:html=\{report\.(headline|detail|metricLabel)/.test(reportPage));
   const review = readFileSync(`${root}/src/pages/review.astro`, 'utf8');
-  assert.match(review, /import \{validateInspectionReport,reviewPrompt\}/);
-  assert.match(review, /prompt=reviewPrompt\(report\)/);
+  assert.match(review, /import\s*\{\s*validateInspectionReport,\s*reviewPrompt\s*\}/);
+  assert.match(review, /const nextPrompt\s*=\s*reviewPrompt\(report\)/);
   assert.ok(!review.includes("'+JSON.stringify(report"), 'the prompt composition lives in one tested module');
-  assert.match(review, /textContent=`\$\{finding\.status/, 'finding text is assigned as text, not HTML');
+  assert.match(review, /li\.textContent\s*=\s*`\$\{label\}[^\n]+`;/, 'finding text is assigned as text');
+  assert.doesNotMatch(review, /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/, 'the review does not insert raw HTML');
 });
