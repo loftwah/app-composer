@@ -52,9 +52,9 @@ const film = screeningFilms[edition.film];
             <label><input type="radio" name="room-ink" value="matinee" />Matinee</label>
           </div>
         </fieldset>
-        <button class="room-save" type="button" id="room-save">Download screening room <span aria-hidden="true">↓</span></button>
+        <button class="room-save" type="button" id="room-save" disabled>Download screening room <span aria-hidden="true">↓</span></button>
         <p class="room-format">One HTML file with the film inside. Plays offline.</p>
-        <button class="room-open" type="button" id="room-open">Open a saved screening room</button>
+        <button class="room-open" type="button" id="room-open" disabled>Open a saved screening room</button>
         <input type="file" accept=".html,text/html" id="room-file" hidden />
         <p id="room-status" role="status"></p>
         <a class="room-jump" href="#screening-print">Watch your screening ↑</a>
