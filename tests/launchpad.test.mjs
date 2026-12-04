@@ -149,9 +149,13 @@ test("an empty selection exports nothing and says why", () => {
   assert.match(notCarried.join(" "), /nothing to export/i);
 });
 
-test("the agent brief describes work, not a completed deployment", () => {
-  const brief = agentPrompt(initialLaunchpad());
+test("the agent brief carries the blueprint's local preview intent", () => {
+  const state = initialLaunchpad();
+  const brief = agentPrompt(state);
+  assert.equal(launchpadSpec(state).spec.deployment.mode, "preview");
   assert.match(brief, /The wheel, in motion/);
-  assert.match(brief, /not a deployment/i);
-  assert.doesNotMatch(brief, /deployed successfully|is live now/i);
+  assert.match(brief, /Deployment intent: preview/);
+  assert.match(brief, /pnpm compose --spec PATH --plan-only/);
+  assert.match(brief, /Build or update a local preview/);
+  assert.doesNotMatch(brief, /exact live address|deployed successfully|is live now/i);
 });
