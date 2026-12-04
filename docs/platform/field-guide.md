@@ -6,6 +6,8 @@ This guide answers how App Composer could support a business platform, where Wor
 
 Source baseline: [`29fc65c2983769f140bad3bdef298a20c0185b0e`](https://github.com/loftwah/app-composer/tree/29fc65c2983769f140bad3bdef298a20c0185b0e). This identifies the inspected source; production release evidence remains in [#11](https://github.com/loftwah/app-composer/issues/11). Newer source, provider features, contractual terms and deployment evidence must be checked before implementation.
 
+For the December release of workerd clustering and its implications for the celld candidate, see the [current workerd evaluation](workerd-cluster.md).
+
 ## 1. The practical answer
 
 App Composer can become the place where a team requests an application, receives approved resources, manages its content and configuration, sees releases and operating health, and retires the service safely. The business can adopt that operating model while keeping workloads on several suitable runtimes. This is the proposed Platform Teams extension in [#216](https://github.com/loftwah/app-composer/issues/216).

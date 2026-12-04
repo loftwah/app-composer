@@ -1,0 +1,37 @@
+{
+  "runtime": {
+    "tag": "v1.20261202.1",
+    "host": "Darwin arm64",
+    "archiveSha256": "061c93ecc1a2d67270bd8e02d006e03bcb559771cd82a42146ab32278146267b",
+    "binaryVersion": "workerd 2026-12-02"
+  },
+  "composerSource": {
+    "commit": "7a3a81fe01881353322dc50a8545df5e3d7d2f0f",
+    "wranglerSha256": "2e5f19eb1f49954cc768ffa9da6c4df50bd03c3bbe31ec3195dfd5e7b4f1a786"
+  },
+  "unchangedComposerConfig": "wrangler.jsonc: unknown field `account_id`",
+  "objectStore": {
+    "image": "docker.io/rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c",
+    "containerImageId": "sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c"
+  },
+  "routing": "write on first node visible through second",
+  "concurrentWrites": {
+    "acknowledged": 16,
+    "clients": 8,
+    "p50Ms": 58.0,
+    "p95Ms": 66.4
+  },
+  "leaderKill": {
+    "recoveredWrites": 17,
+    "alarmEffects": 1,
+    "secondsToConfirmedRecovery": 19.84
+  },
+  "storageOutage": {
+    "writeStatus": 500,
+    "visibleBeforeRetry": false,
+    "priorEffectsRecovered": 18,
+    "finalEffects": 19
+  },
+  "objectStoreRemoved": true,
+  "temporaryRootRemoved": true
+}
