@@ -121,10 +121,11 @@ export function ProjectMapPanel({
       {station === "handoff" && (
         <>
           <h2>{issue ? `Hand off #${issue.number}` : "Hand off project work"}</h2>
-          {brief ? (
+          {brief && issue ? (
             <>
               <p>Paste this into your chosen agent. It can use its existing GitHub access. Its results stay with the linked issue or pull request.</p>
-              <CopyProjectBrief key={issue?.number} brief={brief} />
+              <CopyProjectBrief key={issue.number} brief={brief}
+                fileName={`${repo.repository.split("/").at(-1)}-issue-${issue.number}.md`} />
             </>
           ) : <p>Choose an issue from the project sample to prepare an agent brief.</p>}
           <div className="project-map-actions">
