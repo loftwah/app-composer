@@ -32,7 +32,7 @@ An independent App Composer research project about what people could do between 
   <figcaption>Dean Lofts · 2 min 36 sec. <a href="/tinnitus-lab/watch/">Open the video page</a> · <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" download>Download video</a>.</figcaption>
 </figure>
 
-[Try the live demo](/tinnitus-lab/demo/) · [Go to Tinnitus Lab](/tinnitus-lab/) · [Discuss a pilot](/tinnitus-lab/#pilot).
+[Start here in Tinnitus Lab](/tinnitus-lab/#start) · [Try the live demo](/tinnitus-lab/demo/) · [Try the CBT walkthrough](/tinnitus-lab/practice) · [Discuss a pilot](/tinnitus-lab/#pilot) · [Visit App Composer](/).
 
 ## The night before the next appointment
 
@@ -47,7 +47,7 @@ Hearing Australia already offers phone and video appointments, tinnitus counsell
 
 Sam can [read the night guide](/tinnitus-lab/night), [try a fictional CBT walkthrough](/tinnitus-lab/practice), or wait until morning, then select a sleep goal and check the wording of an appointment note. Alex, who finds group conversations tiring, might instead bring a question about a report. Jo might bring a sound-comfort preference and no report at all. Missing information stays missing, and a blank follow-up entry never means the person improved.
 
-Someone with sudden hearing loss should go to their local emergency department. Persistent tinnitus, tinnitus in one ear, or a sound that follows the pulse is worth discussing with a clinician. The lab offers information and links. For personal care, use the health services below. [healthdirect hearing loss](https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss) · [healthdirect tinnitus](https://www.healthdirect.gov.au/symptoms/tinnitus) · [NICE referral guidance](https://www.nice.org.uk/guidance/ng155/chapter/Recommendations).
+Someone with sudden hearing loss should go to their local emergency department. Persistent tinnitus, tinnitus in one ear, or a sound that follows the pulse is worth discussing with a clinician. The lab offers information and links. It has no monitored inbox or staffed after-hours service. [healthdirect hearing loss](https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss) · [healthdirect tinnitus](https://www.healthdirect.gov.au/symptoms/tinnitus) · [NICE referral guidance](https://www.nice.org.uk/guidance/ng155/chapter/Recommendations).
 
 ## What the audiologist gets
 
@@ -135,4 +135,4 @@ Australian hosting is one control. A pilot needs a privacy impact assessment, a 
 
 Start with consumers, audiologists, reception, clinical governance and privacy teams in a synthetic co-design session. Include people in regional or remote communities, people with and without hearing loss, and people who prefer another language. If a simple handoff improves the visit, secure approvals for a restricted private pilot. Consider clinically validated screening or therapy as separate release decisions. Where a workflow adds effort or introduces risk, keep the simpler path.
 
-If you work in hearing care, [discuss a pilot with Dean](/tinnitus-lab/#pilot). Bring one workflow you would like to test with fictional cases.
+If you work in hearing care, try [making a fictional note](/tinnitus-lab#workbench). What would you keep before an appointment? What would you leave out? Explore the work at [composer.loftwah.com](/).

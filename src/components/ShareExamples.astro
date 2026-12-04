@@ -13,7 +13,7 @@ const { example } = Astro.props;
 const directory = [{
   href: `${tinnitusLab.path}/`,
   title: tinnitusLab.title,
-  description: 'Watch the film, then follow a fictional patient as they take back access to a hearing report.',
+  description: 'Film and fictional hearing-care demo.',
   lead: { src: tinnitusLab.cover, width: 1200, height: 630 },
 }, ...shareExamples];
 ---
@@ -65,7 +65,7 @@ const directory = [{
   ) : (
     <>
       <h1 id="examples-heading">Try a finished project</h1>
-      <p class="lede">Try a hearing-care demo, open a working creator page or edit a design.</p>
+      <p class="lede">Open a working creator page, edit a design, or download a finished PDF.</p>
       <ul class="example-list">
         {directory.map((item) => (
           <li>
