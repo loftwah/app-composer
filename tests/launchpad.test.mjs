@@ -155,7 +155,8 @@ test("the agent brief carries the blueprint's local preview intent", () => {
   assert.equal(launchpadSpec(state).spec.deployment.mode, "preview");
   assert.match(brief, /The wheel, in motion/);
   assert.match(brief, /Deployment intent: preview/);
-  assert.match(brief, /pnpm compose --spec PATH --plan-only/);
+  assert.match(brief, /pnpm run compose:plan --spec PATH/);
+  assert.doesNotMatch(brief, /pnpm compose .*--plan-only/);
   assert.match(brief, /Build or update a local preview/);
   assert.doesNotMatch(brief, /exact live address|deployed successfully|is live now/i);
 });
