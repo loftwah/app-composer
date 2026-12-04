@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, Copy, Play, QrCode, Share2 } from '@lucide/astro';
+import { ArrowDown, ArrowRight, Copy, Play, QrCode, Share2 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import creatorHub from '../../config/creator-hub-reference.json';
 import { appComposerTour } from '../lib/app-composer-tour.mjs';
@@ -16,15 +16,61 @@ const qrPath = modules.flatMap((row, y) => row.map((dark, x) =>
 const minutes = Math.floor(appComposerTour.durationSeconds / 60);
 const seconds = String(appComposerTour.durationSeconds % 60).padStart(2, '0');
 const publicAddress = canonical.host + canonical.pathname;
-const highlights = [
-  { title: 'Spin', action: 'Put a decision on the wheel', href: 'https://spin.loftwah.com/' },
-  { title: 'Tinnitus Lab', action: 'Try a fictional care handoff', href: '/tinnitus-lab/care/' },
-  { title: 'Media Studio', action: 'Watch the Studio reel', href: '/media-studio/films#studio-teaser' },
-  { title: 'Project Map', action: 'Trace a change from issue to release', href: '/share/project-map' },
+const routes = [
+  {
+    id: 'just-curious',
+    label: 'Just curious',
+    summary: 'Try tools you can use today.',
+    stops: [
+      { label: 'Put a decision on the Spin wheel', href: 'https://spin.loftwah.com/' },
+      { label: 'Read the Creator Hub guestbook', href: creatorHub.apps.guestbook.origin },
+      { label: 'Try a fictional Tinnitus Lab care handoff', href: '/tinnitus-lab/care/' },
+    ],
+  },
+  {
+    id: 'developers',
+    label: 'For developers',
+    summary: 'Follow the source, data and release.',
+    stops: [
+      { label: 'Add a postcard to a shared collection', href: '/demo/connected-apps#composition-workbench' },
+      { label: 'Replay an issue-to-release change', href: '/share/project-map' },
+      { label: 'Watch DOOM run on Cloudflare', href: '/doom-edge#film' },
+    ],
+  },
+  {
+    id: 'with-an-agent',
+    label: 'With an agent',
+    summary: 'Check fit before changing your project.',
+    stops: [
+      { label: 'Copy the read-only assessment prompt', href: '/agent#request-heading' },
+      { label: 'Choose a Get Ready task', href: '/ready#agent-start' },
+      { label: 'Write your own app brief', href: '/init' },
+    ],
+  },
+  {
+    id: 'creative',
+    label: 'For creatives',
+    summary: 'Pick a palette or edit an image.',
+    stops: [
+      { label: 'Take a colour from the Maestro artwork', href: '/share/artwork/atlas-04-composer-family/palette' },
+      { label: 'Edit an image in Media Studio', href: 'https://media.loftwah.com/tools/images' },
+      { label: 'Watch the Media Studio reel', href: '/media-studio/films#studio-teaser' },
+    ],
+  },
+];
+
+const projectIndex = [
+  { label: 'Find tools and guides by role', href: '/discover#roles' },
+  { label: 'Meet the portfolio projects', href: '/projects' },
+  { label: 'Explore the app library', href: '/apps' },
+  { label: 'Browse artwork and videos', href: '/share' },
+  { label: 'See how Maestro works', href: '/docs/how-it-works' },
+  { label: 'Check what’s live', href: '/release' },
+  { label: 'Read the roadmap', href: 'https://github.com/loftwah/app-composer/blob/main/docs/roadmap.md' },
 ];
 ---
 
-<Base title="Maestro tour" description="See what you can make with Maestro. Try Creator Hub, watch the platform tour, or open the App Composer pitch and vision." focusedExperience>
+<Base title="Maestro tour" description="Take the Maestro tour. Try a live example, see how it was built, or bring your agent. Open the pitch and product vision." focusedExperience>
   <div class="tour">
     <section class="tour-opening" aria-labelledby="tour-title">
       <div class="tour-intro">
@@ -54,6 +100,11 @@ const highlights = [
             </div>
           </details>
         </div>
+        <nav class="tour-jumps" aria-label="Choose a tour route">
+          {routes.map(({ id, label }) => (
+            <a href={`#${id}`}>{label} <ArrowDown size={15} aria-hidden="true" /></a>
+          ))}
+        </nav>
       </div>
 
       <div class="tour-feature">
@@ -65,19 +116,31 @@ const highlights = [
       </div>
     </section>
 
-    <section class="tour-section" aria-labelledby="tour-more">
-      <h2 id="tour-more">More to try</h2>
-      <ul class="tour-highlights" role="list">
-        {highlights.map(({ title, action, href }) => (
-          <li>
-            <a href={href}>
-              <span><strong>{title}</strong><span>{action}</span></span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </a>
-          </li>
+    <section class="tour-routes" aria-labelledby="tour-routes">
+      <h2 id="tour-routes">Pick a route</h2>
+      {routes.map(({ id, label, summary, stops }) => (
+        <section class="tour-route" id={id} aria-labelledby={`${id}-title`}>
+          <div>
+            <h3 id={`${id}-title`}>{label}</h3>
+            <p>{summary}</p>
+          </div>
+          <ol class="tour-stops">
+            {stops.map(({ label: action, href }) => (
+              <li><a href={href}>{action} <ArrowRight size={17} aria-hidden="true" /></a></li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </section>
+
+    <details class="tour-index" id="project-index">
+      <summary>Explore the wider project</summary>
+      <ul role="list">
+        {projectIndex.map(({ label, href }) => (
+          <li><a href={href}>{label} <ArrowRight size={16} aria-hidden="true" /></a></li>
         ))}
       </ul>
-    </section>
+    </details>
 
     <section class="tour-next" aria-labelledby="tour-next">
       <h2 id="tour-next">Build your first app</h2>
@@ -219,7 +282,30 @@ const highlights = [
     margin-inline-start: .2rem;
   }
 
-  .tour-section, .tour-next {
+  .tour-jumps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 .85rem;
+    margin-top: .85rem;
+    max-width: 27rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .tour-jumps a, .tour-stops a, .tour-index a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    line-height: 1.35;
+  }
+
+  .tour-jumps svg, .tour-stops svg, .tour-index svg {
+    flex: none;
+    color: var(--color-accent);
+  }
+
+  .tour-routes, .tour-index, .tour-next {
     border-top: 1px solid var(--color-border);
     margin-top: clamp(1.5rem, 4vw, 3rem);
     padding-top: clamp(1.3rem, 3vw, 2rem);
@@ -227,34 +313,39 @@ const highlights = [
 
   h2 { font-size: clamp(1.75rem, 3.2vw, 2.7rem); margin: 0; }
 
-  .tour-highlights {
+  .tour-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(.5rem, 5vw, 5rem);
+    padding-block: clamp(.85rem, 2vw, 1.4rem);
+    border-bottom: 1px solid var(--color-border);
+    scroll-margin-top: .7rem;
+  }
+
+  .tour-route:last-child { border-bottom: 0; }
+  .tour-route h3 { margin: 0 0 .25rem; }
+  .tour-route:target h3 { color: var(--color-accent); }
+  .tour-route p { margin: 0; color: var(--color-muted); }
+  .tour-stops { margin: 0; padding-inline-start: 1.55rem; max-width: none; }
+  .tour-stops li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .tour-stops a, .tour-index a { padding-block: .25rem; color: var(--color-foreground); }
+
+  .tour-index { margin-block-end: 0; padding-top: .7rem; }
+  .tour-index summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 650; }
+
+  .tour-index ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 5vw, 5rem);
-    list-style: none;
+    gap: 0 clamp(1.5rem, 5vw, 5rem);
+    max-width: none;
     padding: 0;
-    margin: .65rem 0 0;
+    list-style: none;
   }
-
-  .tour-highlights a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: .8rem;
-    min-height: 4rem;
-    padding-block: .65rem;
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-foreground);
-  }
-
-  .tour-highlights strong { display: block; }
-  .tour-highlights strong + span { display: block; color: var(--color-muted); font-size: .875rem; font-weight: 400; }
-  .tour-highlights svg { flex-shrink: 0; color: var(--color-accent); }
 
   .tour-next { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; }
 
   @media (max-width: 735px) {
-    .tour-opening, .tour-highlights { grid-template-columns: 1fr; }
+    .tour-opening, .tour-route, .tour-index ul { grid-template-columns: 1fr; }
     .tour-pitch { margin-block-start: .7rem; }
     .tour-sharing { margin-block-start: .35rem; }
   }
