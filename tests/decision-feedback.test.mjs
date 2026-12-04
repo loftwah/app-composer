@@ -9,7 +9,7 @@ import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-202
 import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterPublicIssueOutcomes from "../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
-import { decisionArtworkReturn, decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
+import { decisionArtworkReturn, decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, isStudioComparisonSource, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
   const complete = comparePublicIssueRepeats(publicIssueTrial, publicIssueRepeat);
@@ -986,4 +986,17 @@ test("an artwork decision can return only to one local artwork ID", () => {
   }
   assert.equal(decisionArtworkReturn(new URLSearchParams("fromArtwork=ember&fromArtwork=enamel")), null);
   assert.equal(decisionArtworkReturn(new URLSearchParams()), null);
+});
+
+test("only an exact Studio comparison with two distinct assets is featured", () => {
+  const first = `asset_${"a".repeat(32)}`;
+  const second = `asset_${"b".repeat(32)}`;
+  const base = "https://media.loftwah.com/studio#/p/test-project/library/compare/";
+  const comparison = base + first + "/" + second;
+  assert.equal(isStudioComparisonSource(comparison), true);
+  for (const other of [base + first, base + first + "/" + first, comparison + "/", comparison + "\n",
+    comparison.replace("media.loftwah.com", "media.loftwah.com.example"), comparison.replace("/studio#", "/studio?forward=1#"),
+    comparison.replace("https://", "https://name@"), comparison.replace("/library/compare/", "/library/")]) {
+    assert.equal(isStudioComparisonSource(other), false, other);
+  }
 });

@@ -22,6 +22,7 @@ import {
   decisionArtworkReturn,
   decisionResponseRevision,
   findSavedDecisionResponse,
+  isStudioComparisonSource,
   maxDecisionImageBytes,
   readDecisions,
   specialDecisionChoices,
@@ -513,6 +514,8 @@ function DecisionForm({
   backToArtwork: string | null;
 }) {
   const { decision, response } = detail;
+  const comparison = decision.sources.find(({ url }) => isStudioComparisonSource(url));
+  const contextSources = decision.sources.filter(({ url }) => url !== comparison?.url);
   const [selected, setSelected] = useState(response?.selected ?? []);
   const [choiceEdited, setChoiceEdited] = useState(false);
   const [note, setNote] = useState(response?.note ?? "");
@@ -757,6 +760,11 @@ function DecisionForm({
           </span>
         )}
       </div>
+      {comparison && (
+        <a className="decision-comparison-link" href={comparison.url} target="_blank" rel="noreferrer">
+          {comparison.label}
+        </a>
+      )}
       <Explain>
         {decision.reviewCopy ? (
           <p>{decision.reviewCopy.explanation}</p>
@@ -770,9 +778,9 @@ function DecisionForm({
       <Explain label="Full context">
         {decision.reviewCopy && <p><strong>Original question</strong><br />{decision.question}</p>}
         <p className="decision-full-context">{decision.context}</p>
-        {decision.sources.length > 0 && (
+        {contextSources.length > 0 && (
           <ul aria-label="Sources">
-            {decision.sources.map(({ url, label }, index) => (
+            {contextSources.map(({ url, label }, index) => (
               <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
             ))}
           </ul>

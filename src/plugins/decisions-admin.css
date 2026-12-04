@@ -103,6 +103,14 @@ html[data-mode="dark"] .portfolio-decisions {
   min-height: 44px;
 }
 
+.decision-comparison-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .decision-position {
   font-variant-numeric: tabular-nums;
 }
