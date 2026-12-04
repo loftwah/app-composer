@@ -555,6 +555,7 @@ export async function resolveWorkspace(db, user, requestedId) {
         return own;
     return resolveExistingWorkspace(db, user, requestedId);
 }
+// Scoped read consumers must never provision a workspace on first access.
 export async function resolveExistingWorkspace(db, user, requestedId) {
     if (typeof requestedId !== "string" || !isId(requestedId))
         throw new StackError("INVALID", "Choose a valid workspace.");
