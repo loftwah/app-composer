@@ -44,3 +44,11 @@ test('Learn exposes only a same-origin resume link gated by the saved draft', ()
   // No synthetic progress or second project list is introduced.
   assert.doesNotMatch(page, /data-init-resume[\s\S]{0,300}<progress/);
 });
+
+test('Init keeps draft entry local while the client is loading', () => {
+  const page = readFileSync(new URL('../src/pages/init.astro', import.meta.url), 'utf8');
+  const client = readFileSync(new URL('../src/lib/init-client.ts', import.meta.url), 'utf8');
+  assert.match(page, /<form id="init-form" method="dialog" inert\b/);
+  assert.match(page, /<button type="submit" form="init-form" id="save-draft" disabled>/);
+  assert.match(client, /form\.addEventListener\('submit',[\s\S]*form\.inert = false;\s*saveDraftButton\.disabled = false;/);
+});
