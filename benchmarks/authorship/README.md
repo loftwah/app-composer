@@ -14,6 +14,10 @@ The position and context follow-up scored 136 inputs across 17 matched source fa
 
 The [editorial follow-up](editorial-follow-up.md) replays two definitions of a Human result and specifies the next reader evaluation.
 
+## Voice Engine editorial pilot
+
+[Voice Engine replay and portfolio writing pilot](voice-engine-pilot.md) measures how well archived drafts match their sources and which current product facts the archive can supply. It includes the local excerpt assembler and the next reader test.
+
 ## First local pilot
 
 The plan uses four historical public-domain openings, four independent prompts loosely matched to their topic and genre, and one ordinary AI copyedit of each generated draft. The edited passages remain AI-authored. This is a development sample. Date and style differ between classes, the four classics may appear in detector training data and one local writing model supplied all eight AI texts. One original and its revision share one parent. The pilot checks the evidence workflow and can reveal specific failures. A rare false-positive rate, present-day market ranking, fairness claim or ethical verdict would require different evidence.
