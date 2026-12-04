@@ -9,6 +9,7 @@ import {
 interface StoredWriting extends WritingRecord {
   owner: string;
   requestId: string;
+  sortKey: string;
 }
 
 function publicRecord({ id, brief, revision, reviewed, updatedAt }: StoredWriting): WritingRecord {
@@ -33,7 +34,13 @@ async function desk(ctx: RouteContext, agent: boolean, db?: D1Database) {
 async function list(ctx: RouteContext, agent = false, db?: D1Database) {
   const { owner, collection } = await desk(ctx, agent, db);
   const { cursor } = writingList.parse(ctx.input);
-  const page = await collection.query({ where: { owner }, orderBy: { updatedAt: "desc" }, limit: 30, cursor });
+  // Keep both the owner and the boundary in the indexed filter. EmDash's
+  // legacy storage cursor fallback may look up a boundary row outside where.
+  const page = await collection.query({
+    where: { owner, ...(cursor && { sortKey: { lt: cursor } }) },
+    orderBy: { sortKey: "desc" },
+    limit: 30,
+  });
   const items = (page.items as { data: StoredWriting }[]).map(({ data }) => ({
     id: data.id,
     project: data.brief.project,
@@ -43,7 +50,8 @@ async function list(ctx: RouteContext, agent = false, db?: D1Database) {
     reviewed: data.reviewed,
     updatedAt: data.updatedAt,
   }));
-  return { items, cursor: page.cursor };
+  const last = page.items.at(-1)?.data as StoredWriting | undefined;
+  return { items, cursor: page.hasMore ? last?.sortKey : undefined };
 }
 
 async function read(ctx: RouteContext, agent = false, db?: D1Database) {
@@ -67,9 +75,10 @@ async function save(ctx: RouteContext, agent = false, db?: D1Database) {
   }
   if ((previous?.revision ?? 0) !== revision)
     throw new PluginRouteError("CONFLICT", "This draft changed. Open the latest version before saving.", 409);
+  const updatedAt = new Date().toISOString();
   const next: StoredWriting = {
     owner, id, requestId, brief, revision: revision + 1, reviewed: false,
-    updatedAt: new Date().toISOString(),
+    updatedAt, sortKey: `${updatedAt}:${id}`,
   };
   if (!(await collection.compareAndSet(recordKey, current?.revision ?? null, next)).applied)
     throw new PluginRouteError("CONFLICT", "This draft changed. Open the latest version before saving.", 409);
@@ -86,7 +95,8 @@ async function review(ctx: RouteContext) {
   if (row.revision !== revision)
     throw new PluginRouteError("CONFLICT", "Review the latest revision first.", 409);
   if (row.reviewed) return publicRecord(row);
-  const next = { ...row, reviewed: true, updatedAt: new Date().toISOString() };
+  const updatedAt = new Date().toISOString();
+  const next = { ...row, reviewed: true, updatedAt, sortKey: `${updatedAt}:${id}` };
   if (!(await collection.compareAndSet(recordKey, current.revision, next)).applied)
     throw new PluginRouteError("CONFLICT", "Review the latest revision first.", 409);
   return publicRecord(next);
@@ -108,7 +118,7 @@ export function writingPlugin(options: { adminEntry: string }, db?: D1Database) 
   return definePlugin({
     id: writingDeskId,
     version: "1.0.0",
-    storage: { briefs: { indexes: [["owner", "updatedAt"]] } },
+    storage: { briefs: { indexes: [["owner", "sortKey"]] } },
     admin: {
       entry: options.adminEntry,
       pages: [{ path: "/desk", label: "Writing Desk", icon: "pencil-simple", group: "Publishing" }],

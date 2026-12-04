@@ -21,8 +21,9 @@ function fixture() {
       records.set(key, { value, revision });
       return { applied: true, revision };
     },
-    async query({ where }) {
-      return { items: [...records.values()].filter(({ value }) => value.owner === where.owner)
+    async query({ where, cursor }) {
+      assert.equal(cursor, undefined);
+      return { items: [...records.values()].filter(({ value }) => value.owner === where.owner && (!where.sortKey || value.sortKey < where.sortKey.lt))
         .map(({ value }) => ({ data: value })), hasMore: false };
     },
   };
@@ -73,6 +74,8 @@ test("REST and scoped MCP share one owner draft and prevent stale writes", async
   await assert.rejects(call("read", { id }, "other"), /unavailable/);
   await assert.rejects(call("read", { id }, "owner", 40), /administrator/);
   assert.deepEqual((await call("list", {}, "other")).items, []);
+  assert.deepEqual((await call("list", { cursor: `${first.updatedAt}:${id}` }, "other")).items, []);
+  await assert.rejects(call("list", { cursor: btoa(JSON.stringify({ id: `owner:${id}` })) }));
   assert.equal("text" in (await call("list", {})).items[0], false);
   await assert.rejects(call("save", { ...input, requestId: crypto.randomUUID() }), /changed/);
   await assert.rejects(call("save", { ...input, brief: { ...brief, text: "Different" } }), /different content/);

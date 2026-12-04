@@ -24,7 +24,9 @@ export const writingBrief = z.strictObject({
 });
 export type WritingBrief = z.infer<typeof writingBrief>;
 
-export const writingList = z.strictObject({ cursor: z.string().max(1500).optional() });
+export const writingList = z.strictObject({
+  cursor: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z:[0-9a-f-]{36}$/i).optional(),
+});
 export const writingRead = z.strictObject({ id: z.uuid() });
 export const writingSave = z.strictObject({
   id: z.uuid(),
