@@ -1,0 +1,177 @@
+---
+import { ArrowLeft, ArrowRight, Ban, Check, FileText, RotateCcw } from "@lucide/astro";
+import { buildCareDemo } from "../lib/tinnitus-care-demo.mjs";
+import "../styles/tinnitus-care-demo.css";
+
+interface Props {
+  embedded?: boolean;
+}
+
+const { embedded = false } = Astro.props;
+const start = buildCareDemo()[0];
+const steps = ["Report shared", "Access withdrawn", "Forward blocked", "Six weeks later"];
+---
+<tinnitus-demo class="t-demo" id="live-demo" tabindex="-1" aria-label="Jules’s fictional case">
+  <div class="t-demo-wrap">
+    <section class="t-demo-stage" aria-labelledby="t-demo-heading">
+      <header class="t-demo-case">
+        <h2>Try Jules’s story</h2>
+        <span>Fictional case</span>
+        <a href={embedded ? "#film" : "#demo-video"}>Back to the video</a>
+      </header>
+      <div class="t-demo-intro" aria-live="polite" aria-atomic="true">
+        <h3 id="t-demo-heading" data-title>{start.title}</h3>
+        <p data-detail>{start.detail}</p>
+      </div>
+      <div class="t-demo-views" aria-label="Compare the patient and clinic views">
+        {["Patient", "Clinic"].map((role) => {
+          const record = role === "Patient" ? start.patient : start.clinic;
+          const point = record.point;
+          return (
+          <section class:list={["t-demo-view", { "is-withdrawn": !point }]} data-view={role.toLowerCase()} aria-label={role === "Patient" ? "Jules’s view" : "Clinic view"}>
+            <header>
+              <div><p>{role === "Patient" ? "Patient" : "Care team"}</p>
+                <h4>{role === "Patient" ? "Jules" : "The clinic"}</h4></div>
+              <span class="t-demo-view-status" data-view-status>{role === "Patient" ? (start.clinic.point ? "Shared with the clinic" : "Jules still has a copy") : (point ? "Report visible" : "Report access removed")}</span>
+            </header>
+            <div class="t-demo-document" data-document>
+              <FileText size={20} aria-hidden="true" />
+              <div>
+                <p>Hearing report <span>· fictional excerpt</span></p>
+                <p class="t-demo-reading" data-value>{point?.reading ?? "Report unavailable"}</p>
+                <p data-source>{point ? `${point.ear} ear · ${point.frequency}` : "Jules took back access."}</p>
+              </div>
+            </div>
+            <div class="t-demo-goal">
+              <div><p>Jules’s goal</p><strong>Get through one two-hour rehearsal.</strong><p class="t-demo-visit">First visit confirmed · Thursday, 10 am</p></div>
+              <Check size={18} aria-hidden="true" />
+            </div>
+          </section>
+          );
+        })}
+      </div>
+      <p class="t-demo-result" data-result data-state="accepted">Mae confirmed the first appointment.</p>
+      <nav class="t-demo-navigation" aria-label="Demonstration controls" data-controls hidden>
+        <ol aria-label="Demonstration progress">
+          {steps.map((step, index) => <li data-index={index} aria-current={index === 0 ? "step" : undefined}>{step}</li>)}
+        </ol>
+        <div class="t-demo-actions">
+          <button class="t-demo-back" type="button" data-back disabled hidden><ArrowLeft size={18} aria-hidden="true" /> Back</button>
+          <button class="t-demo-next" type="button" data-next><span>{start.action}</span><ArrowRight size={19} aria-hidden="true" /></button>
+        </div>
+      </nav>
+      <noscript><p>Enable JavaScript to step through the case. <a href="/tinnitus-lab/clinic/">Read the hearing care team guide</a>.</p></noscript>
+    </section>
+    <section class="t-demo-history" aria-labelledby="t-demo-history-title">
+      <div><h3 id="t-demo-history-title">What the reviewer sees</h3><p>The reviewer sees what happened to the report. The hearing value stays out of this view.</p>
+        <a href="/tinnitus-lab/care/?case=withdrawn#care-agent-replay">Show the recorded AI run <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+      <ol data-log aria-label="Reviewer’s history">
+        {start.events.map((event) => <li><Check size={17} aria-hidden="true" /><span><strong>{event.role}</strong> · {event.summary}</span></li>)}
+      </ol>
+    </section>
+    <details class="t-demo-notes">
+      <summary>Presenter notes</summary>
+      <p data-note>{start.note}</p>
+      <p>With the demo in focus, use the arrow keys. Nothing is sent to a clinic.</p>
+    </details>
+    <nav class="t-demo-links" aria-label="Explore further">
+      <a href="/tinnitus-lab/care/">Open the full walkthrough <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href="/tinnitus-lab/care/?case=missing">Try a missing follow-up <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href={embedded ? "#pilot" : "/tinnitus-lab/#pilot"}>Discuss a pilot <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href="/tinnitus-lab/clinic/">For hearing care teams <ArrowRight size={16} aria-hidden="true" /></a>
+    </nav>
+  </div>
+  <template data-icon-check><Check size={17} aria-hidden="true" /></template>
+  <template data-icon-ban><Ban size={17} aria-hidden="true" /></template>
+  <template data-icon-reset><RotateCcw size={19} aria-hidden="true" /></template>
+  <template data-icon-next><ArrowRight size={19} aria-hidden="true" /></template>
+</tinnitus-demo>
+
+<script>
+  import { buildCareDemo } from "../lib/tinnitus-care-demo.mjs";
+
+  class TinnitusDemo extends HTMLElement {
+    listeners?: AbortController;
+
+    connectedCallback() {
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+      const get = <T extends HTMLElement = HTMLElement>(selector: string) => this.querySelector<T>(selector)!;
+      const set = (selector: string, value: string) => { get(selector).textContent = value; };
+      const next = get<HTMLButtonElement>("[data-next]");
+      const back = get<HTMLButtonElement>("[data-back]");
+      const copyIcon = (name: string) => get<HTMLTemplateElement>(`[data-icon-${name}]`).content.cloneNode(true);
+      const frames = buildCareDemo();
+      const steps = [...this.querySelectorAll<HTMLElement>("[data-index]")];
+      let current = 0;
+
+      const render = () => {
+        const frame = frames[current];
+        const last = current === frames.length - 1;
+        set("[data-title]", frame.title);
+        set("[data-detail]", frame.detail);
+        set("[data-note]", frame.note);
+        const event = frame.events.at(-1);
+        const result = get("[data-result]");
+        result.textContent = event?.reason ?? event?.summary ?? "";
+        result.dataset.state = event?.result ?? "accepted";
+        for (const name of ["patient", "clinic"] as const) {
+          const prefix = `[data-view="${name}"]`;
+          const record = frame[name];
+          get(prefix).classList.toggle("is-withdrawn", !record.point);
+          set(`${prefix} [data-view-status]`, name === "patient" ? (frame.clinic.point ? "Shared with the clinic" : "Jules still has a copy") :
+            (record.point ? "Report visible" : "Report access removed"));
+          set(`${prefix} [data-value]`, record.point?.reading ?? "Report unavailable");
+          set(`${prefix} [data-source]`, record.point ? `${record.point.ear} ear · ${record.point.frequency}` : "Jules took back access.");
+        }
+        const label = document.createElement("span");
+        label.textContent = frame.action;
+        next.replaceChildren(label, copyIcon(last ? "reset" : "next"));
+        back.disabled = current === 0;
+        back.hidden = back.disabled;
+        for (const [index, step] of steps.entries()) {
+          if (index === current) step.setAttribute("aria-current", "step");
+          else step.removeAttribute("aria-current");
+          step.classList.toggle("is-before", index < current);
+        }
+        get("[data-log]").replaceChildren(...frame.events.slice().reverse().map((event) => {
+          const row = document.createElement("li");
+          const line = document.createElement("span");
+          const actor = document.createElement("strong");
+          const blocked = event.result === "denied";
+          actor.textContent = blocked ? `${event.role} · Blocked` : event.role;
+          line.append(actor, ` · ${(event.reason ?? event.summary).replace(/^Rejected\. /, "")}`);
+          row.append(copyIcon(blocked ? "ban" : "check"), line);
+          row.classList.toggle("is-blocked", blocked);
+          return row;
+        }));
+      };
+
+      const move = (offset: number) => {
+        const hadBackFocus = document.activeElement === back;
+        current = Math.max(0, Math.min(frames.length - 1, current + offset));
+        render();
+        if (back.disabled && hadBackFocus) next.focus();
+      };
+      next.addEventListener("click", () => move(current === frames.length - 1 ? -current : 1), { signal });
+      back.addEventListener("click", () => move(-1), { signal });
+      this.addEventListener("keydown", (event) => {
+        if (event.target instanceof HTMLElement && event.target.closest("a, summary")) return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          move(event.key === "ArrowRight" ? 1 : -1);
+        }
+      }, { signal });
+      render();
+      get("[data-controls]").hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.listeners?.abort();
+    }
+  }
+
+  customElements.define("tinnitus-demo", TinnitusDemo);
+</script>

@@ -36,7 +36,7 @@ Get Ready retains an idea in the original tab while the guide is open. The guide
 
 ## Tinnitus Lab · Presentation and pilot enquiry · 4 December 2026 AEDT
 
-The [presentation](https://composer.loftwah.com/tinnitus-lab/) opens with the captioned video, Jules’s interactive demo, the written case study and a pilot enquiry. It links directly to Dean’s existing public contact page and the protocol for comparing the usual checklist with the structured handoff using fictional cases. The Maestro homepage and [finished projects directory](https://composer.loftwah.com/demo/examples) link to the same presentation. [Tinnitus Lab research and release scope](https://github.com/loftwah/app-composer/issues/1526).
+The [presentation](https://composer.loftwah.com/tinnitus-lab/) opens with the captioned video and five chapter jumps. Jules’s interactive case runs on the same page alongside links for the night guide, appointment preparation, follow-up, the case study and a pilot enquiry. It links directly to Dean’s existing public contact page and the protocol for comparing the usual checklist with the structured handoff using fictional cases. The Maestro homepage and [finished projects directory](https://composer.loftwah.com/demo/examples) link to the same presentation. [Film and brief review](tinnitus-lab/presentation-review.md) · [Research and release scope](https://github.com/loftwah/app-composer/issues/1526).
 
 ## Tinnitus Lab · Six-week care rehearsal · 4 December 2026 AEDT
 

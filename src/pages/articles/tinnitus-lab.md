@@ -32,7 +32,7 @@ An independent App Composer research project about what people could do between 
   <figcaption>Dean Lofts · 2 min 36 sec. <a href="/tinnitus-lab/watch/">Open the video page</a> · <a href="/campaign/tinnitus-lab-20261202/care-film-transcript.txt">Read the transcript</a> · <a href="/campaign/tinnitus-lab-20261202/care-film.en-AU.srt" download>Download captions</a> · <a href="/media-studio/watch/tinnitus-lab-care-beyond-the-appointment-20261202.mp4" download>Download video</a>.</figcaption>
 </figure>
 
-[Start here in Tinnitus Lab](/tinnitus-lab/#start) · [Try the live demo](/tinnitus-lab/demo/) · [Try the CBT walkthrough](/tinnitus-lab/practice) · [Discuss a pilot](/tinnitus-lab/#pilot) · [Visit App Composer](/).
+[Start here in Tinnitus Lab](/tinnitus-lab/#start) · [Try the live demo](/tinnitus-lab/#live-demo) · [Try the CBT walkthrough](/tinnitus-lab/practice) · [Discuss a pilot](/tinnitus-lab/#pilot) · [Visit App Composer](/).
 
 ## The night before the next appointment
 

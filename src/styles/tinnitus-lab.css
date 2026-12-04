@@ -296,7 +296,7 @@ tinnitus-workbench { display: block; }
 .lab-front-lead { margin: .55em 0 .3em; color: #ffc7a3; font: 650 clamp(1.3rem, 2.7vw, 2.15rem)/1.15 Space, sans-serif; letter-spacing: -.025em; }
 .lab-front-description { max-width: 42ch; margin: .65rem 0 0; color: #e1e8f7; }
 .lab-front-film { grid-column: 2; grid-row: 1 / span 2; min-width: 0; margin: 0; }
-.lab-player { position: relative; }
+.lab-player { display: block; position: relative; }
 .lab-player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0e1624; border: 1px solid #677b9b; border-radius: .55rem; }
 .tinnitus-lab .lab-player button {
   position: absolute;
@@ -317,6 +317,12 @@ tinnitus-workbench { display: block; }
 .lab-front-film figcaption { display: flex; justify-content: space-between; align-items: center; gap: .3rem 1rem; flex-wrap: wrap; color: #d2dcee; font-size: .88rem; }
 .lab-front-film figcaption span:last-child { display: flex; flex-wrap: wrap; column-gap: .85rem; }
 .lab-front-film figcaption a { display: inline-flex; align-items: center; min-height: 44px; color: #ffc7a3; font-weight: 650; }
+.lab-film-chapters { margin: 0; border-block-start: 1px solid #677b9b; }
+.lab-film-chapters summary { display: list-item; min-height: 44px; padding-block: .55rem; color: #fff; cursor: pointer; font-weight: 650; }
+.lab-film-chapters ol { list-style: none; padding: 0; margin: 0; }
+.lab-film-chapters li + li { border-block-start: 1px solid #677b9b; }
+.lab-film-chapters a { display: flex; align-items: center; gap: .8rem; min-height: 44px; color: #e1e8f7; }
+.lab-film-chapters a span { color: #ffc7a3; min-width: 3ch; font-variant-numeric: tabular-nums; }
 .lab-front-actions { column-gap: 1rem; }
 .lab-front-actions a { color: #fff; font-weight: 650; }
 .tinnitus-lab :is(.lab-front, .lab-overview, .lab-pilot, .lab-tools) a { text-decoration: none; }
@@ -324,6 +330,16 @@ tinnitus-workbench { display: block; }
 .tinnitus-lab .lab-front a:hover { color: #ffc7a3; }
 .tinnitus-lab .lab-pilot a:hover { color: #994124; }
 .tinnitus-lab :is(.lab-front, .lab-pilot) a.lab-primary:hover { color: #202739; }
+.lab-journey { background: var(--lab-sheet); padding-block: clamp(1.3rem, 3.6vw, 2.45rem); }
+.lab-journey h2 { margin: 0 0 .75rem; font-size: clamp(1.45rem, 3.4vw, 2.45rem); }
+.lab-journey ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0; list-style: none; border-block-start: 1px solid var(--lab-rule); }
+.lab-journey li { padding: .8rem .8rem 0; }
+.lab-journey li:first-child { padding-inline-start: 0; }
+.lab-journey li + li { border-inline-start: 1px solid var(--lab-rule); }
+.lab-journey li > span { display: block; font-weight: 750; }
+.tinnitus-lab .lab-journey a { display: flex; align-items: center; gap: .4rem; width: fit-content; min-height: 44px; color: var(--lab-link); text-decoration: none; }
+.tinnitus-lab .lab-journey a:hover { color: var(--lab-accent); }
+.lab-journey svg { flex: none; }
 .lab-overview, .lab-pilot-layout { display: grid; grid-template-columns: minmax(0, .68fr) minmax(0, 1.32fr); gap: 1rem clamp(2rem, 6vw, 6rem); padding-block: clamp(2rem, 5vw, 4rem); }
 .lab-overview h2, .lab-pilot h2, .lab-tools h2 { margin: 0; font-size: clamp(1.65rem, 3.7vw, 3.1rem); line-height: 1.04; }
 .lab-overview dl { margin: 0; border-block-start: 1px solid var(--lab-rule); }
@@ -369,10 +385,12 @@ tinnitus-workbench { display: block; }
 .lab-answer-layout details > div { padding-inline: .5rem; }
 .lab-answer-layout details a { color: var(--lab-link); }
 @media (max-width: 720px) {
-  .lab-front, .lab-overview, .lab-pilot-layout, .lab-start { grid-template-columns: minmax(0, 1fr); }
+  .lab-front, .lab-journey ol, .lab-overview, .lab-pilot-layout, .lab-start { grid-template-columns: minmax(0, 1fr); }
   .lab-front { gap: .95rem; padding-block: 1.25rem 1.5rem; }
   .lab-front h1 { font-size: clamp(2.7rem, 11vw, 4.25rem); }
   .lab-front-film { grid-column: auto; grid-row: auto; }
+  .lab-journey li { padding-inline: 0; }
+  .lab-journey li + li { border-inline-start: 0; border-block-start: 1px solid var(--lab-rule); }
   .lab-front-actions { margin: 0; }
   .lab-start a { padding-inline: .25rem; min-height: 64px; }
   .lab-start a:nth-child(even) { border-inline-start: 0; }

@@ -1,0 +1,82 @@
+---
+import { Play } from "@lucide/astro";
+import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
+
+interface Props {
+  id?: string;
+}
+
+const { id = "film" } = Astro.props;
+const { film, poster, captions, transcript, path: videoPage } = tinnitusLabMedia;
+const chapters = [
+  { start: 46.68, time: "0:47", label: "The night guide and CBT example" },
+  { start: 58.48, time: "0:58", label: "Reading the hearing report" },
+  { start: 76.28, time: "1:16", label: "Reviewing the appointment note" },
+  { start: 99.8, time: "1:40", label: "The silent hearing replay" },
+  { start: 112.96, time: "1:53", label: "Clinical and privacy safeguards" },
+];
+---
+<figure class="lab-front-film" id={id}>
+  <tinnitus-film class="lab-player">
+    <video id={`${id}-player`} controls playsinline preload="none" poster={poster} width="1920" height="1080" aria-label="Care beyond the appointment, presented by Dean Lofts">
+      <source src={film} type="video/mp4" />
+      <track kind="captions" src={captions} srclang="en-AU" label="English (Australia)" />
+      <a href={videoPage}>Open the video page</a>
+    </video>
+    <button type="button" data-play-intro aria-controls={`${id}-player`} aria-label="Play Care beyond the appointment" hidden>
+      <Play size={26} fill="currentColor" aria-hidden="true" />
+    </button>
+  </tinnitus-film>
+  <figcaption>
+    <span>Dean Lofts · 2 min 36 sec</span>
+    <span><a href={transcript}>Transcript</a><a href={videoPage}>Video and downloads</a></span>
+  </figcaption>
+  <details class="lab-film-chapters">
+    <summary>Film chapters</summary>
+    <ol>
+      {chapters.map(({ start, time, label }) => (
+        <li><a href={`${film}#t=${start}`} data-film-time={start}><span>{time}</span>{label}</a></li>
+      ))}
+    </ol>
+  </details>
+</figure>
+
+<script>
+  class TinnitusFilm extends HTMLElement {
+    listeners?: AbortController;
+
+    connectedCallback() {
+      const video = this.querySelector("video");
+      const play = this.querySelector<HTMLButtonElement>("[data-play-intro]");
+      if (!video || !play) return;
+
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+      const startPlayback = () => {
+        video.focus();
+        void video.play().catch(() => { play.hidden = true; });
+      };
+
+      play.hidden = !video.paused;
+      video.addEventListener("playing", () => { play.hidden = true; }, { signal, once: true });
+      play.addEventListener("click", startPlayback, { signal });
+      for (const chapter of this.closest("figure")?.querySelectorAll<HTMLAnchorElement>("[data-film-time]") ?? []) {
+        chapter.addEventListener("click", event => {
+          if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          video.currentTime = Number(chapter.dataset.filmTime);
+          startPlayback();
+        }, { signal });
+      }
+      window.addEventListener("hashchange", () => {
+        if (window.location.hash === "#live-demo") video.pause();
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this.listeners?.abort();
+    }
+  }
+
+  customElements.define("tinnitus-film", TinnitusFilm);
+</script>
