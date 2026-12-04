@@ -1,0 +1,35 @@
+---
+import build from '../lib/build.json';
+import { readComposerReceiptHistory } from '../lib/command-centre.ts';
+
+const history = await readComposerReceiptHistory().catch(() => null);
+const receipts = history?.state === 'ok'
+  ? history.items.filter(({ stage }) => stage === 'verified')
+  : [];
+const receiptDate = new Intl.DateTimeFormat('en-AU', {
+  dateStyle: 'medium',
+  timeZone: 'Australia/Melbourne',
+});
+---
+
+{receipts.length ? (
+  <ul class="recent-receipts">
+    {receipts.map((receipt) => (
+      <li>
+        <a href={receipt.url}>{receipt.title}</a>
+        <p class="small">
+          <time datetime={receipt.createdAt}>{receiptDate.format(new Date(receipt.createdAt))}</time>
+          {receipt.revision === build.commit && ' · Current build'}
+        </p>
+        {receipt.verificationScope && <p>{receipt.verificationScope}</p>}
+      </li>
+    ))}
+  </ul>
+) : <p>{history?.state === 'ok' ? 'No verified receipts found in the recent sample.' : 'Recent receipts could not load.'}</p>}
+
+<style>
+  .recent-receipts { padding-inline-start: 1.25rem; }
+  .recent-receipts li + li { margin-block-start: 1rem; }
+  .recent-receipts li > a { font-weight: 650; }
+  .recent-receipts p { margin: .2rem 0; max-width: 68ch; }
+</style>
