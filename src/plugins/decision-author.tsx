@@ -6,6 +6,7 @@ import {
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 
 type BriefInput = ReturnType<typeof newDecision.parse>;
+const blindChoice = "blind-review";
 const choices = [
   { id: "option-a", label: "First option" },
   { id: "option-b", label: "Second option" },
@@ -25,6 +26,8 @@ export function DecisionAuthor({
   const [locked, setLocked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [recommendationChoice, setRecommendationChoice] = useState("");
+  const blindReview = recommendationChoice === blindChoice;
   useEffect(() => heading.current?.focus(), []);
   useNavigationGuard({
     changed: dirty,
@@ -76,6 +79,7 @@ export function DecisionAuthor({
         setError("Give the decision both a short title and a plain-English explanation.");
         return;
       }
+      const choice = value("recommendation");
       const parsed = newDecision.safeParse({
         requestId: crypto.randomUUID(),
         project: value("project"),
@@ -85,15 +89,17 @@ export function DecisionAuthor({
         maxSelections: 1,
         sources,
         options,
-        recommendation: {
-          choice: value("recommendation"),
-          confidence: Number(value("confidence")) / 100,
-          basis: value("basis"),
-        },
+        ...(choice === blindChoice
+          ? { blindReview: true }
+          : { recommendation: {
+              choice,
+              confidence: Number(value("confidence")) / 100,
+              basis: value("basis"),
+            } }),
       });
       if (!parsed.success) {
         setError(
-          "Complete the question, sources, options and recommendation before saving.",
+          "Complete the question, sources and options. Recommend an option or choose Blind review.",
         );
         return;
       }
@@ -126,8 +132,7 @@ export function DecisionAuthor({
         New decision
       </h2>
       <p className="decision-question-meta">
-        Save a private question for review. Your recommendation is part of the
-        brief.
+        Save a private question for review. Choose Blind review to leave both options unselected.
       </p>
       <form
         aria-busy={saving}
@@ -221,7 +226,8 @@ export function DecisionAuthor({
             <div className="decision-author-pair">
               <label>
                 Recommend
-                <select name="recommendation" required defaultValue="">
+                <select name="recommendation" required value={recommendationChoice}
+                  onChange={(event) => setRecommendationChoice(event.currentTarget.value)}>
                   <option value="" disabled>
                     Choose an option
                   </option>
@@ -230,6 +236,7 @@ export function DecisionAuthor({
                       {label}
                     </option>
                   ))}
+                  <option value={blindChoice}>Blind review</option>
                 </select>
               </label>
               <label>
@@ -237,14 +244,15 @@ export function DecisionAuthor({
                 <input
                   name="confidence"
                   type="number"
-                  required
+                  required={!blindReview}
+                  disabled={blindReview}
                   min={0}
                   max={100}
                 />
               </label>
             </div>
             <label>
-              Reason <textarea name="basis" rows={3} required maxLength={600} />
+              Reason <textarea name="basis" rows={3} required={!blindReview} disabled={blindReview} maxLength={600} />
             </label>
           </fieldset>
         </fieldset>

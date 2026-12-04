@@ -283,7 +283,7 @@ export function createPlugin(options: { adminEntry: string }) {
         },
         add: {
           description:
-            "Add a sourced decision brief to the current administrator's private queue. Supply reviewCopy with a concrete title and a short plain-English explanation of the choice and why it matters. Put background and technical detail in context. Use your actual confidence (0 to 1) and explain its basis. Use followUpTo to link an earlier decision and carry its feedback into the new brief. Creates a question without recording an answer or executing it.",
+            "Add a sourced decision brief to the current administrator's private queue. Supply reviewCopy with a concrete title and a short plain-English explanation of the choice. Put background in context. Use your actual recommendation confidence (0 to 1) and explain its basis. Set blindReview to true and omit the recommendation for a blind comparison. Use followUpTo to link an earlier decision. Creates a question without recording an answer or executing it.",
           route: "add",
           input: newDecision,
         },

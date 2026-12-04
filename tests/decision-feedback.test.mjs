@@ -9,7 +9,7 @@ import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-202
 import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterPublicIssueOutcomes from "../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
-import { decisionArtworkReturn, decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, isStudioComparisonSource, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
+import { decisionArtworkReturn, decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, isStudioComparisonSource, newDecision, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
   const complete = comparePublicIssueRepeats(publicIssueTrial, publicIssueRepeat);
@@ -132,7 +132,7 @@ const hooks = registerHooks({
     );
   },
 });
-const { decisionHistory, getDecision, listDecisions, recordDecision, storeDecisionBrief } =
+const { addDecision, decisionHistory, getDecision, listDecisions, recordDecision, storeDecisionBrief } =
   await import("../src/lib/portfolio-decisions.ts");
 const { decisionRecommendationLifetimeMs } =
   await import("../src/lib/decision-recommendation.ts");
@@ -201,6 +201,28 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     },
   };
   const focus = await getDecision(db, owner, priorityDecisionId);
+  const blindBrief = {
+    requestId: "b402dc49-4b70-4688-af5d-e7a0ec3910a7",
+    project: "Fictional audio review",
+    question: "Which of these copies would you keep?",
+    context: "Compare two versions before reading the processing notes.",
+    maxSelections: 1,
+    sources: [{ label: "Comparator", url: "https://example.org/listen" }],
+    options: ["a", "b"].map((key) => ({
+      id: `option-${key}`, title: key.toUpperCase(), pitch: "Select this version.",
+      outcome: "Record a preference.", pro: "Keeps your choice.", con: "One recording only.",
+    })),
+  };
+  const suggestion = { choice: "option-a", confidence: 0.7, basis: "A stated reason." };
+  assert.equal(newDecision.safeParse(blindBrief).success, false);
+  assert.equal(newDecision.safeParse({ ...blindBrief, recommendation: suggestion }).success, true);
+  assert.equal(newDecision.safeParse({ ...blindBrief, blindReview: true, recommendation: suggestion }).success, false);
+  const opened = await addDecision(db, owner, newDecision.parse({ ...blindBrief, blindReview: true }));
+  assert.equal(opened.decision.recommendation, undefined);
+  const same = await getDecision(db, owner, opened.decision.id);
+  assert.equal(same.decision.blindReview, true);
+  assert.equal(same.decision.recommendation, undefined);
+  assert.equal(same.response, null);
   const originalBrief = { ...focus.decision, id: "fictional-copy-review" };
   await storeDecisionBrief(db, owner, originalBrief);
   const beforeCopy = await getDecision(db, owner, originalBrief.id);
