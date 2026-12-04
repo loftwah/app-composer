@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   artworkFilters,
+  discoveryLikedArtwork,
   galleryHref,
   galleryPage,
   relatedArtworkHref,
@@ -13,6 +14,21 @@ import {
 } from "../src/lib/share-catalogue-asset.ts";
 import { handleShareFeedback, readLikedArtworkIds } from "../src/lib/share-feedback.ts";
 import { migration, sqliteD1 } from "./helpers/stacks-sqlite.mjs";
+
+test("Discovery suggests only the currently liked revision of public gallery artwork", async () => {
+  const artwork = (assetId, hiddenFromGallery = false) => ({ assetId, hiddenFromGallery, revisionSource: "current" });
+  const hidden = artwork("hidden", true);
+  const stale = artwork("stale");
+  const publicPieces = ["first", "second", "third", "fourth"].map((id) => artwork(id));
+  const likes = new Map([
+    ["hidden", await artworkRevision(hidden)],
+    ["stale", await artworkRevision({ ...stale, revisionSource: "earlier" })],
+    ["withdrawn", await artworkRevision(artwork("withdrawn"))],
+    ...await Promise.all(publicPieces.map(async (piece) => [piece.assetId, await artworkRevision(piece)])),
+  ]);
+  assert.deepEqual(await discoveryLikedArtwork([hidden, stale, ...publicPieces], likes), publicPieces.slice(0, 3));
+  assert.deepEqual(await discoveryLikedArtwork(publicPieces, new Map()), []);
+});
 
 test("artwork facets and featured picks apply before pagination and shuffle stays stable", () => {
   const entries = Array.from({ length: 53 }, (_, index) => ({

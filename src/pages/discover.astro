@@ -2,7 +2,11 @@
 import Base from '../layouts/Base.astro';
 import DiscoverWork from '../components/DiscoverWork.astro';
 import DiscoveryArtwork from '../components/DiscoveryArtwork.astro';
-import { SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
+import { env } from 'cloudflare:workers';
+import type { D1Database } from '@cloudflare/workers-types';
+import { listShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
+import { discoveryLikedArtwork, relatedArtworkHref } from '../lib/share-gallery.ts';
+import { readArtworkLikes } from '../lib/share-feedback.ts';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { ArrowRight } from '@lucide/astro';
@@ -11,6 +15,16 @@ import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/r
 const shareUrl = publicPageCanonical('/share');
 const shuffleUrl = new URL(shareUrl);
 shuffleUrl.searchParams.set('sort', 'random');
+const likedUrl = new URL(shareUrl);
+likedUrl.searchParams.set('view', 'liked');
+const user = Astro.locals.user;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+const likes = user
+  ? await readArtworkLikes(user.id, (env as unknown as {DB?: D1Database}).DB).catch(() => null)
+  : null;
+const catalogue = likes?.size ? await listShareArtwork({ timeoutMs: 2000 }) : null;
+const likedPieces = catalogue && likes ? await discoveryLikedArtwork(catalogue, likes) : [];
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 ---
 <Base title="Find a Maestro tool or example" description={discoveryHubDescription}>
@@ -50,7 +64,20 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
     <nav class="discovery-return" aria-label="Browse Share artwork">
       <a href={shareUrl.href}>Browse all artwork <ArrowRight size={16} aria-hidden="true" /></a>
       <a href={shuffleUrl.href}>Shuffle artwork <ArrowRight size={16} aria-hidden="true" /></a>
+      {user && <a href={likedUrl.href}>Your liked artwork <ArrowRight size={16} aria-hidden="true" /></a>}
     </nav>
+    {likedPieces.length > 0 && (
+      <section class="discovery-liked" aria-labelledby="discovery-liked-heading">
+        <h3 id="discovery-liked-heading">Start with something you liked</h3>
+        <ul>
+          {likedPieces.map((piece) => <li>
+            <a href={new URL(relatedArtworkHref(piece.assetId, true), shareUrl).href}>
+              Find artwork similar to {piece.title} <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </li>)}
+        </ul>
+      </section>
+    )}
     <DiscoveryArtwork server:defer />
   </section>
   <details class="more-tools"><summary>More working tools and walkthroughs</summary><DiscoverWork /></details>
@@ -87,6 +114,11 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
   .choice-list svg { flex-shrink:0; }
   .discovery-artwork { margin-top: 2rem; border-block-start: 1px solid var(--color-border); padding-top: 1.25rem; }
   .discovery-artwork h2 { font-size: 1.55rem; margin: 0; }
+  .discovery-liked { padding-block: .75rem; border-block: 1px solid var(--color-border); }
+  .discovery-liked h3 { margin: 0; font-size: 1rem; }
+  .discovery-liked ul { display:flex; flex-wrap:wrap; gap: 0 1rem; list-style:none; margin: 0; padding: 0; }
+  .discovery-liked a { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-size:.9rem; }
+  .discovery-liked a svg { flex: 0 0 auto; }
   .discovery-artwork .discovery-return { margin-top: .25rem; }
   .discovery-artwork .discovery-return a { display: inline-flex; align-items: center; gap: .35rem; }
   .more-tools { margin-top:32px; border-top:1px solid var(--color-border); padding-top:16px; }
