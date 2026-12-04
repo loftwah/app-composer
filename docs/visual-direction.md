@@ -55,6 +55,9 @@ lettering or framing pass. Make a finished composition for each distinct
 aspect ratio. Related export sizes can resize or trim the finished master
 after checking that the full message and focal action survive.
 
+Use the [Share director prompt and local exporter](../.artwork/share/director.md)
+to compare different premises at feed size before making the format variants.
+
 ## What the work needs to express
 
 Useful software with an authored world around it: inventive machinery, strange inhabitants, music and game culture, character and humour. Things have a job. A joke can come from what a character does, what a machine gets wrong, or a small consequence in the scene. Smiling at the viewer with an arbitrary prop does not establish a character.

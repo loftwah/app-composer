@@ -18,6 +18,7 @@
     "bench:release-timing": "node benchmarks/release-timing/report.mjs",
     "inventory:check": "node scripts/model-inventory.mjs",
     "jobs:check": "node scripts/studio-job-evidence.mjs --check",
+    "share:art": "node scripts/prepare-share-art.mjs",
     "deploy": "node scripts/deploy.mjs",
     "delivery": "node scripts/delivery-journey.mjs",
     "delivery:jenkins": "node scripts/jenkins-fixture.mjs",

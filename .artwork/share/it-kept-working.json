@@ -1,0 +1,28 @@
+{
+  "id": "it-kept-working",
+  "project": "Loftwah Share",
+  "audience": "People who have tried one more absurd request while building with AI",
+  "outcome": "Make the escalation and the surprise of a working result readable in one glance",
+  "baseline": "https://composer.loftwah.com/share/artwork/it-kept-working",
+  "destination": "https://composer.loftwah.com/share/campaigns/it-kept-working",
+  "evidence": "The two lines below are Dean Lofts's caption from the published workshop meme. The illustrated action is fictional. Treat it as a reaction meme.",
+  "identity": "Use original characters and chunky black ink. Keep whites neutral and use hot orange and electric lime with intent. The existing meme series carries no logo.",
+  "lettering": [
+    "I JUST KEPT ASKING FOR CRAZIER AND BIGGER THINGS FROM THE AI,",
+    "AND IT KEPT WORKING."
+  ],
+  "directions": [
+    {
+      "id": "volume-knob",
+      "hypothesis": "The tiny cause and planetary consequence make the escalation instantly visible.",
+      "scene": "A late-night inventor in an orange welding visor leans back and twists a colossal hi-fi volume dial past its hard stop. A single cable from the dial disappears into an orange mechanical planet that has pushed through the workshop ceiling. Show its curved hull and one lime power light. The inventor is still holding the dial while looking up at what they have done.",
+      "treatment": "An original exaggerated action cartoon. Dark ink contours, clean whites, warped perspective, a tight three-colour palette and a sharply drawn face. Oversized condensed comic lettering keeps the reader's eye on the dial, the cable and the light."
+    },
+    {
+      "id": "load-bearing-tick",
+      "hypothesis": "The green tick carries the whole picture and the mundane cup of tea lands the punchline.",
+      "scene": "The lower bend of a huge neon-lime tick physically hooks a single orange lifting ring. From that ring hangs a precarious upside-down stack of arcade cabinets and cassette mechanisms. Bolt the tick's upper arm to a beam. Put one small technician on the bottom edge with their boots dangling, calmly drinking from an enamel mug. Leave clean white air around the whole assembly.",
+      "treatment": "A hard-edged screenprinted gig poster. Orange and electric lime on clean neutral white, heavy black type and coarse halftone only on the main shapes. Keep the tick and suspended weight readable in silhouette."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "first-app",
+  "project": "Maestro",
+  "audience": "A maker who has a small app working locally and has never shipped their own URL",
+  "outcome": "Make the jump from a local app to a place someone else can visit feel small enough to try",
+  "baseline": "https://composer.loftwah.com/campaign/internet-workshop-20261122/the-small-build-v1.jpg",
+  "destination": "https://composer.loftwah.com/ready/start-for-free",
+  "evidence": "The published guide walks through deploying to a Cloudflare account you control. The artwork is an invitation to use the guide. Show no screen, testimonial, deployment result or fictional URL.",
+  "identity": "Maestro orange #FC5B05, black ink and optical white. This editorial card uses the MAESTRO word in plain lettering. Omit pictorial trademarks.",
+  "lettering": ["DEPLOY A FIRST APP", "MAESTRO"],
+  "directions": [
+    {
+      "id": "curbside-internet",
+      "hypothesis": "A front door bursting open onto the entire street gives a first deployment a visible consequence.",
+      "scene": "An original cartoon builder in socks yanks a server-sized orange front door out of the side of a tiny laptop. The door unfolds onto a white concrete street. At the very end of a curving orange path, one parcel carrier immediately walks through the door; the builder is still sitting on the floor in their tiny room. Strong spatial joke, one tiny laptop and one huge door, perspective bending around the hinge.",
+      "treatment": "Masthead-width black hand lettering on white in the top fifth, with a small typeset MAESTRO credit spaced below the illustration. Two giant orange planes, flat clean shadows and precise ink contours. The door punches forward out of the picture. Zero decoration."
+    },
+    {
+      "id": "stamp-the-address",
+      "hypothesis": "The enormous postmark makes the idea of an address readable with less visual explanation.",
+      "scene": "A giant industrial orange address stamp comes down on a miniature house-sized orange server in an empty white room. Where it hits, a long piece of white receipt paper buckles into a single orange road and leaves the frame. A small hand holding the stamp is the only human presence. Keep the road and impact precise, like a clack in a quiet room.",
+      "treatment": "Build this as a crisp industrial process poster with radically cropped stamp, clear white ground, flat orange and hard black type. One ink splash at the mechanical impact. Put the big headline down the path of the eye, with MAESTRO as the quiet colophon."
+    }
+  ]
+}

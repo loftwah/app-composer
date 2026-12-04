@@ -1,0 +1,25 @@
+{
+  "id": "top-nine",
+  "project": "Maestro Top Nine",
+  "audience": "Friends who already trade recommendations in a group chat",
+  "outcome": "Get someone to pick nine favourites and make their own board",
+  "baseline": "https://composer.loftwah.com/campaign/internet-workshop-20261122/top-nine-v1.jpg",
+  "destination": "https://composer.loftwah.com/top-nine",
+  "evidence": "Top Nine takes the visitor's own nine picks. This is an invitation. It is editorial artwork with a fictional set of objects.",
+  "identity": "Use the experience's violet exhibition world, true white and near-black. An acid orange accent can signal the unruly ninth pick. No borrowed game characters.",
+  "lettering": ["YOUR TOP NINE"],
+  "directions": [
+    {
+      "id": "gallery-escape",
+      "hypothesis": "Eight orderly display plinths give the escaping ninth object a visible punchline.",
+      "scene": "Frame a clean top-down three-by-three gallery of exactly nine evenly spaced lilac plinths, each a separate silhouette. Eight ownerless objects sit in orderly pools of violet light: an old controller, a dice cube, a cassette, a skateboard wheel, a book, a pencil, a folding headphone and a tiny photo print. The ninth plinth is being dragged towards the bottom right by a runaway fluorescent orange rubber duck wearing the plinth's velvet rope as a harness. Give it two very clear skid lines. The first eight objects stay still.",
+      "treatment": "A precise museum floor plan that turns into an absurd comic in one corner. Strong modular composition, huge title in thick black hand-set sans serif on clean white. Orange duck far larger than seems reasonable, carried by a single flat orange silhouette."
+    },
+    {
+      "id": "crt-exhibition",
+      "hypothesis": "Putting personal picks on an oversized CRT wall makes it feel like a case for your own taste.",
+      "scene": "A three-by-three bank of nine lavender CRTs at a small video art opening, each showing a boldly drawn simple object. A guest at the bottom leans in so far toward the bottom-middle glowing orange rubber duck that their own nose touches the glass. Exactly nine screens, arranged in an immediately countable square grid, and one guest only.",
+      "treatment": "Hard-lit gig flyer with purple silhouettes and one orange screen. Big slightly awkward original inked block lettering above the grid. The glass is clean, with a single neutral white highlight."
+    }
+  ]
+}
