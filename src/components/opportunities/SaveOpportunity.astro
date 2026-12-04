@@ -25,6 +25,7 @@ const { id, title, remove = false } = Astro.props;
 
   const ids = new Set([...buttons].flatMap(button => button.dataset.saveOpportunity ?? []));
   const empty = shortlist?.querySelector<HTMLElement>('[data-shortlist-empty]');
+  const download = shortlist?.querySelector<HTMLAnchorElement>('[data-shortlist-download]');
   const link = document.querySelector<HTMLElement>('[data-shortlist-link]');
   const note = document.querySelector<HTMLElement>('[data-opportunity-save-error]');
   const notice = 'Shortlist changes on this page are temporary.';
@@ -41,12 +42,22 @@ const { id, title, remove = false } = Astro.props;
       }
       button.hidden = false;
     }
-    let count = 0;
+    const entries: string[] = [];
     for (const row of rows ?? []) {
       row.hidden = !saved.has(row.dataset.savedOpportunity ?? '');
-      if (!row.hidden) count++;
+      if (!row.hidden && row.dataset.shortlistEntry) entries.push(row.dataset.shortlistEntry);
     }
+    const count = entries.length;
     if (empty) empty.hidden = count > 0;
+    if (download) {
+      download.hidden = count === 0;
+      if (count) {
+        const reading = ['Australian AI opportunities shortlist', 'Dates use Melbourne time. Confirm dates and eligibility with the organiser.', ...entries].join('\n\n');
+        download.href = `data:text/plain;charset=utf-8,${encodeURIComponent(reading.toWellFormed())}`;
+      } else {
+        download.removeAttribute('href');
+      }
+    }
     if (link) {
       link.textContent = count ? `Shortlist (${count})` : 'Shortlist';
       link.hidden = false;
