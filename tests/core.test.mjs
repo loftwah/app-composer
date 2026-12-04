@@ -79,6 +79,40 @@ test('unsupported apply targets fail before workspace checks, staging or provide
  }finally{rmSync(workspace,{recursive:true,force:true});}
 });
 
+test('composition refuses ambiguous arguments before reading a blueprint or staging', () => {
+ const workspace = mkdtempSync(join(tmpdir(), 'composer-argument-preflight-'));
+ try {
+  const script = fileURLToPath(new URL('../scripts/compose.mjs', import.meta.url));
+  const missing = join(workspace, 'unread-blueprint.json');
+  const lock = join(workspace, 'composition.lock.json');
+  const sentinel = 'existing composition stays intact\n';
+  writeFileSync(lock, sentinel);
+  const cases = [
+   [['--spec', missing, '--plan-onyl'], /Unknown option '--plan-onyl'/],
+   [['--spec', missing, '--spec', missing], /Pass --spec once/],
+   [['--spec', missing, 'apply'], /Unexpected argument 'apply'/],
+   [['--spec'], /argument missing/],
+   [['--spec', missing, '--apply', '--apply-settings'], /Choose settings-only or composition apply/],
+   [['--spec', missing, '--plan-only', '--apply'], /--plan-only runs separately from apply/],
+   [['--spec', missing, '--candidate', 'main'], /Candidate must be a known app namespace and exact commit SHA/],
+   [['--spec', missing, '--apply-settings', '--origin', 'typo'], /An --origin value is id=https/],
+   [['--spec', missing, '--source', 'guestbook'], /A --source value is id=/],
+  ];
+  for (const [flags, message] of cases) {
+   const result = spawnSync(process.execPath, [script, ...flags], {
+    cwd: workspace, env: {PATH: ''}, encoding: 'utf8', timeout: 5000,
+   });
+   assert.equal(result.error, undefined);
+   assert.equal(result.status, 1);
+   assert.match(result.stderr, message);
+   assert.equal(readFileSync(lock, 'utf8'), sentinel);
+   assert.equal(existsSync(join(workspace, '.private')), false);
+  }
+ } finally {
+  rmSync(workspace, {recursive: true, force: true});
+ }
+});
+
 test('guest postcard configuration is app-scoped and defaults closed before promotion',()=>{
  const field={type:'select',options:['closed','postcards'],default:'closed'};const guest={...app('guestbook'),configuration:{guestAccess:field}};
  assert.equal(validateComposition([guest]),true);
