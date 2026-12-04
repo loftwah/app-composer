@@ -335,12 +335,13 @@ test("Native routes require admin and agent routes require an exact live grant",
     (await call("agentProject", { bearer: true })).schema,
     "composer.project-analytics/1",
   );
-  const denied = await call("agentWorkspace", {
-    bearer: true,
-    input: { workspace: "fake-workspace" },
-  });
-  assert.equal(denied.ok, false);
-  assert.equal(denied.code, "FORBIDDEN");
+  await assert.rejects(
+    call("agentWorkspace", {
+      bearer: true,
+      input: { workspace: "fake-workspace" },
+    }),
+    /This workspace is not yours/,
+  );
   assert.deepEqual(workspaceSql, [
     "SELECT role FROM creator_members WHERE workspace_id = ? AND user_id = ?",
   ]);

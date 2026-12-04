@@ -131,8 +131,23 @@ export function projectAnalyticsPlugin(adminEntry: string, runtime: Runtime) {
             ...filters,
             days: days === 30 ? "30" : "7",
           });
-          if (!result.ok || !("export" in result) || !result.export)
-            return result;
+          if (!result.ok) {
+            const status =
+              result.code === "FORBIDDEN"
+                ? 403
+                : result.code === "NOT_FOUND"
+                  ? 404
+                  : result.code === "INVALID"
+                    ? 400
+                    : 503;
+            throw new PluginRouteError(result.code, result.message, status);
+          }
+          if (!("export" in result) || !result.export)
+            throw new PluginRouteError(
+              "UNAVAILABLE",
+              "The workspace report is unavailable.",
+              503,
+            );
           const params = new URLSearchParams({
             ...filters,
             days: String(days),

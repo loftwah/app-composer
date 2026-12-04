@@ -214,13 +214,13 @@ function Overview({ report }: { report: AnalyticsOverview }) {
 }
 
 function Trend({ report }: { report: ProjectAnalytics }) {
-  const [key, setKey] = useState(
-    () =>
-      report.usage.metrics.find(({ value }) => value !== null)?.key ??
-      report.usage.metrics[0]?.key,
-  );
+  const [key, setKey] = useState<string>();
   const [day, setDay] = useState(report.period.days - 1);
-  const metric = report.usage.metrics.find((item) => item.key === key);
+  const metric =
+    report.usage.metrics.find((item) => item.key === key) ??
+    report.usage.metrics.find(({ value }) => value !== null) ??
+    report.usage.metrics[0];
+  const checksOnDay = report.monitoring.history?.days[day];
   const activeDay = metric?.days[day];
   const priorDay = metric?.comparison?.days[day];
   const height = 122;
@@ -387,6 +387,16 @@ function Trend({ report }: { report: ProjectAnalytics }) {
                 <span>
                   Prior {priorDay.date} ·{" "}
                   {valueText(priorDay.value, metric.unit)}
+                </span>
+              )}
+              {checksOnDay && (
+                <span>
+                  Endpoint checks · {checksOnDay.passed} passed ·{" "}
+                  {checksOnDay.failed} failed ·{" "}
+                  {checksOnDay.expected -
+                    checksOnDay.passed -
+                    checksOnDay.failed}{" "}
+                  missing
                 </span>
               )}
             </output>
