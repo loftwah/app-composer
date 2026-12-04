@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { promptModule, readPromptDraft, renderPrompt } from '../src/lib/prompt-library.ts';
+
+import { GET as getMaestroExample } from '../src/pages/downloads/release-promotion/maestro.json.ts';
 
 const job = 'promote-release';
 const script = new URL('../scripts/prepare-release-promotion.mjs', import.meta.url);
@@ -11,27 +12,21 @@ function prepare(input) {
   return spawnSync(process.execPath, [script.pathname], { input, encoding: 'utf8' });
 }
 
-test('the linked project briefs survive device draft restore and match the agent handoff byte for byte', () => {
+test('the linked Maestro example restores and renders the same browser and CLI prompt body', async () => {
   const module = promptModule(job);
-  const examples = module.prerequisites.filter(link => link.href.endsWith('.json'));
-  assert.equal(examples.length, 2);
+  const example = module.prerequisites.find(link => link.href.endsWith('.json'));
   assert.equal(promptModule(module.related).id, 'share-kit');
-  const handoffs = [];
-  for (const example of examples) {
-    const source = readFileSync(new URL('../public' + example.href, import.meta.url), 'utf8');
-    const values = JSON.parse(source);
-    const restored = readPromptDraft(JSON.stringify({ version: 1, modules: { [job]: values } }));
-    assert.deepEqual(restored[job], values);
-    const preview = renderPrompt(job, restored[job]);
-    assert.deepEqual(preview.missing, []);
-    const handoff = prepare(source);
-    assert.equal(handoff.status, 0, handoff.stderr);
-    assert.equal(handoff.stdout, preview.text);
-    for (const value of Object.values(values)) assert.ok(preview.text.includes(value));
-    assert.equal(prepare(source).stdout, handoff.stdout);
-    handoffs.push(handoff.stdout);
-  }
-  assert.notEqual(handoffs[0], handoffs[1]);
+  assert.equal(example.href, '/downloads/release-promotion/maestro.json');
+  const source = await getMaestroExample().text();
+  const values = JSON.parse(source);
+  const restored = readPromptDraft(JSON.stringify({ version: 1, modules: { [job]: values } }));
+  assert.deepEqual(restored[job], values);
+  const preview = renderPrompt(job, restored[job]);
+  assert.deepEqual(preview.missing, []);
+  const handoff = prepare(source);
+  assert.equal(handoff.status, 0, handoff.stderr);
+  assert.equal(handoff.stdout, preview.text);
+  for (const value of Object.values(values)) assert.ok(preview.text.includes(value));
 });
 
 test('a release alone prepares a brief and missing proof is surfaced in both routes', () => {

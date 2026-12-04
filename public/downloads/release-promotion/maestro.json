@@ -1,7 +1,0 @@
-{
-  "project": "Maestro · loftwah/app-composer",
-  "release": "The app blueprint demo. Shipped example and browser checks at https://github.com/loftwah/app-composer/issues/603#issuecomment-6891476506. Confirm the current demo before reusing a claim.",
-  "audience": "A developer wants to take an app they customised to the coding agent they already use.",
-  "action": "Change an app setting at https://maestro.loftwah.com/demo, download its blueprint, then re-import the file to check that the setting survived.",
-  "record": "https://github.com/loftwah/app-composer/issues/1901"
-}

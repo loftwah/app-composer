@@ -1,3 +1,4 @@
+import maestroExample from '../data/release-promotion-maestro.json' with { type: 'json' };
 import { currentClipboard } from './current-clipboard';
 import { promptModules, promptModule, renderPrompt, readPromptDraft, promptStorageKey, type PromptValues } from './prompt-library';
 
@@ -160,5 +161,12 @@ if (root) {
   });
   search.addEventListener('input', filter);
   window.addEventListener('hashchange', () => { select(hashId(), true); });
-  select(hashId(), false); filter();
+  const promotionExample = hashId() === 'promote-release' &&
+    new URLSearchParams(location.search).get('example') === 'maestro';
+  if (promotionExample) {
+    drafts['promote-release'] = { ...maestroExample };
+    applyDrafts();
+  }
+  select(hashId(), promotionExample);
+  filter();
 }
