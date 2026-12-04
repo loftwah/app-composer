@@ -733,7 +733,13 @@ test("the native surface has a deliberate send action and a copyable fallback", 
   assert.match(page, /blueskySend/);
   assert.match(page, /blueskyReconcile/);
   assert.match(page, /connection\.state !== "configured"/);
-  assert.match(page, /Configure an encrypted app password/);
+  assert.match(page, /href=\{connectionsHref\}>\s*Open Share connections/);
+  assert.doesNotMatch(page, /name="appPassword"/);
+  const connectionsPage = readFileSync(
+    new URL("../src/plugins/share-connections-page.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(connectionsPage, /name="appPassword"\s+type="password"/);
   assert.doesNotMatch(page, /onCheckSend/);
 
   const loadStart = page.indexOf("async function load()");
