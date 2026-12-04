@@ -15,8 +15,8 @@ import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import { campaignPath, shareCampaigns } from '../lib/share-campaigns.ts';
 import '../styles/share-gallery.css';
 
-interface Props { artwork: CatalogueArtwork; signedIn: boolean; tags: string[]; browseQuery: string; }
-const { artwork, signedIn, tags, browseQuery } = Astro.props;
+interface Props { artwork: CatalogueArtwork; signedIn: boolean; tags: string[]; browseQuery: string; fromDiscovery: boolean; }
+const { artwork, signedIn, tags, browseQuery, fromDiscovery } = Astro.props;
 const path = `/share/artwork/${artwork.assetId}`;
 const signInAt = (id: string) => '/_emdash/admin/login?' + new URLSearchParams({
   redirect: path + (browseQuery ? '?' + browseQuery : '') + '#' + id,
@@ -80,7 +80,7 @@ const packageData = JSON.stringify({
     <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
       <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
       <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
-      {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId)}><Search size={16} aria-hidden="true" /> Find similar</a>}
+      {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
       <button class="secondary" type="button" data-gallery-copy-image hidden><Copy size={17} aria-hidden="true" /> Copy image</button>
       <button class="secondary" type="button" data-gallery-share-image hidden><Share2 size={17} aria-hidden="true" /> Share image</button>
       <button class="secondary" type="button" data-gallery-native={shareUrl} hidden><Share2 size={16} aria-hidden="true" /> Share link</button>

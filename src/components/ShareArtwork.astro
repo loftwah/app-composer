@@ -24,6 +24,9 @@ const shareCalendarHref = shareCalendarEntry(signedIn);
 const { query, project, sort, category, orientation, tag, after, legacy, liked, related } = filters;
 const href = (updates: Partial<ArtworkFilters> = {}) => galleryHref(filters, { after: '', ...updates });
 const browse = new URL(href({ after }), 'https://composer.loftwah.com').search;
+const subjectHref = related && catalogue?.relatedTitle
+  ? `/share/artwork/${related}${filters.fromDiscovery ? '?from=discovery' : ''}`
+  : null;
 const signIn = '/_emdash/admin/login?' + new URLSearchParams({ redirect: href({ after }) });
 const shuffle = href({ sort: 'random', seed: crypto.randomUUID().slice(0, 8) });
 const facets = [
@@ -107,6 +110,7 @@ const options = {
     <button class="secondary gallery-apply" type="submit">Apply <span class="gallery-visually-hidden">search, project and sort</span></button>
     {liked && <input type="hidden" name="view" value="liked" />}
     {related && <input type="hidden" name="related" value={related} />}
+    {filters.fromDiscovery && <input type="hidden" name="from" value="discovery" />}
     {filters.seed && <input type="hidden" name="seed" value={filters.seed} />}
   </form>}
 
@@ -126,6 +130,7 @@ const options = {
         </a>
       ))}
       {facets.length > 1 && <a href={href({ related: '', query: '', project: '', category: '', orientation: 'any', tag: '' })}>Clear filters</a>}
+      {subjectHref && <a href={subjectHref}><ArrowLeft size={14} aria-hidden="true" /> Back to original artwork</a>}
     </div>
     <details class="gallery-more">
       <summary>More from Share</summary>

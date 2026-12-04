@@ -18,7 +18,7 @@ for (const piece of catalogue?.items ?? []) {
   <ul class="discovery-artwork-list">
     {pieces.map((piece) => (
       <li>
-        <a href={publicPageCanonical(`/share/artwork/${piece.assetId}`).href}>
+        <a href={`${publicPageCanonical(`/share/artwork/${piece.assetId}`).href}?from=discovery`}>
           <img src={piece.thumbnailUrl} alt={piece.alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <strong>{piece.title}</strong>
           <span>{artworkLabel(piece.project)}</span>

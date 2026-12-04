@@ -85,6 +85,7 @@ export function artworkFilters(params: URLSearchParams) {
   return {
     liked: params.get("view") === "liked",
     related,
+    fromDiscovery: Boolean(related) && params.get("from") === "discovery",
     query: (params.get("art") ?? "").slice(0, SHARE_CATALOGUE_QUERY_MAX).trim(),
     project: normalizeShareAssetId(params.get("project")) ?? "",
     category: Object.hasOwn(artworkCategories, rawCategory) ? rawCategory : "",
@@ -106,8 +107,10 @@ export function artworkFilters(params: URLSearchParams) {
 
 export type ArtworkFilters = ReturnType<typeof artworkFilters>;
 
-export function relatedArtworkHref(assetId: string) {
-  return `/share?${new URLSearchParams({ related: assetId })}`;
+export function relatedArtworkHref(assetId: string, fromDiscovery = false) {
+  const params = new URLSearchParams({ related: assetId });
+  if (fromDiscovery) params.set("from", "discovery");
+  return `/share?${params}`;
 }
 
 export function galleryHref(
@@ -121,6 +124,7 @@ export function galleryHref(
   for (const [key, value] of Object.entries({
     view: state.liked ? "liked" : "",
     related: state.related,
+    from: state.related && state.fromDiscovery ? "discovery" : "",
     art: state.query,
     project: state.project,
     category: state.category,

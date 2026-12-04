@@ -4,6 +4,7 @@ import {
   artworkFilters,
   galleryHref,
   galleryPage,
+  relatedArtworkHref,
 } from "../src/lib/share-gallery.ts";
 import {
   artworkRevision,
@@ -136,6 +137,16 @@ test("similar artwork requires shared subject tags beyond a format or project la
   const noSharedTags = galleryPage(artwork, [], filters);
   assert.equal(noSharedTags.total, 0);
   assert.equal(noSharedTags.relatedProject, anchor.project);
+});
+
+test("similar artwork preserves the Discovery return only while browsing a source", () => {
+  const link = new URL(relatedArtworkHref("maestro-brand-avatar-ember", true), "https://example.test");
+  const filters = artworkFilters(link.searchParams);
+  assert.equal(filters.fromDiscovery, true);
+  assert.equal(galleryHref(filters, { category: "icons" }), `${link.pathname}${link.search}&category=icons`);
+  assert.equal(galleryHref(filters, { related: "" }), "/share");
+  link.searchParams.set("from", "https://elsewhere.test");
+  assert.equal(artworkFilters(link.searchParams).fromDiscovery, false);
 });
 
 test("Clef scores order the entire filtered cohort and leave unknowns browseable", () => {

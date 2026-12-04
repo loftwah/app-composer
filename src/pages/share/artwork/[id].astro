@@ -21,11 +21,15 @@ const edits = artwork ? await readArtworkCuration((env as unknown as {DB?: D1Dat
 const tags = artwork ? [...new Set([...artwork.tags, ...(edits.find(item => item.assetId === artwork.assetId)?.tags ?? [])])] : [];
 const title = artwork?.title ?? (result.status === 404 ? 'Artwork unavailable' : 'Artwork temporarily unavailable');
 const canonical = artwork ? publicPageCanonical(`/share/artwork/${artwork.assetId}`).href : undefined;
+const fromDiscovery = Astro.url.searchParams.get('from') === 'discovery';
+const discoveryUrl = publicPageCanonical('/discover');
+discoveryUrl.hash = 'from-share';
 const filters = new URLSearchParams();
 for (const key of ['view', 'related', 'art', 'project', 'category', 'orientation', 'tag', 'sort', 'seed', 'after']) {
   const value = Astro.url.searchParams.get(key);
   if (value && (key !== 'view' || value === 'liked')) filters.set(key, value.slice(0, 128));
 }
+if (fromDiscovery) filters.set('from', 'discovery');
 const browseHref = '/share' + (filters.size ? `?${filters}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
 const feedbackRevision = artwork && Astro.locals.user?.role === 50 ? await artworkRevision(artwork) : null;
 const questionsByTag: Record<string, MaestroBrandQuestion> = {
@@ -43,14 +47,17 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 ---
 
 <Base title={title} description={artwork?.alt ?? title} canonical={canonical}
-  noindex={noindexFor(Astro.url.hostname, Boolean(artwork))}
+  noindex={noindexFor(Astro.url.hostname, Boolean(artwork) && !fromDiscovery)}
   shareImage={artwork?.previewUrl} shareType={shareType} shareAlt={artwork?.alt}
   shareWidth={null} shareHeight={null}>
   <nav class="artwork-nav" aria-label="Share">
-    <a href={browseHref}><ArrowLeft size={16} aria-hidden="true" /> Browse artwork</a>
+    {fromDiscovery && !filters.has('related') ? (
+      <a href={discoveryUrl.href}><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>
+    ) : <a href={browseHref}><ArrowLeft size={16} aria-hidden="true" /> Browse artwork</a>}
   </nav>
   {artwork ? (
-    <ShareArtworkDetail artwork={artwork} signedIn={Boolean(Astro.locals.user)} tags={tags} browseQuery={filters.toString()}>
+    <ShareArtworkDetail artwork={artwork} signedIn={Boolean(Astro.locals.user)} tags={tags}
+      browseQuery={filters.toString()} fromDiscovery={fromDiscovery}>
       <Fragment slot="owner-feedback">
         {feedbackRevision && <OwnerFeedback client:load target={{type:"artwork",id:artwork.assetId,revision:feedbackRevision}}
           label="Give feedback on this artwork" openAt="owner-artwork-feedback" />}
