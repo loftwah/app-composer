@@ -481,7 +481,7 @@ export function agentPrompt(state) {
     "",
     "## What I need from you",
     "1. Inspect my workspace and the exported blueprint. Keep my source, data and configuration under my ownership.",
-    "2. If you are working in an App Composer checkout, run `pnpm compose --spec PATH --plan-only` with the blueprint's file path to check the pinned apps and proposed settings.",
+    "2. In an App Composer checkout with the `compose:plan` script, run `pnpm run compose:plan --spec PATH` using the blueprint's file path. If the script is unavailable, read the blueprint directly and tell me which pins you could check.",
     "3. Build or update a local preview of my selected blocks. Show me the working result or the exact setup still needed.",
     "4. Ask before provisioning cloud resources, publishing, spending, or replacing existing data.",
     "",

@@ -25,6 +25,7 @@
     "delivery:jenkins": "node scripts/jenkins-fixture.mjs",
     "ready": "node scripts/ready.mjs",
     "compose": "node scripts/compose.mjs",
+    "compose:plan": "node scripts/compose.mjs --plan-only",
     "ui:assets": "node scripts/public-ui-assets.mjs",
     "compose:promote": "node scripts/promote.mjs",
     "check:types": "pnpm source:check && astro check",
