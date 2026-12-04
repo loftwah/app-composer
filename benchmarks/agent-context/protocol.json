@@ -2,8 +2,9 @@
   "version": 1,
   "date": "2026-12-05",
   "replicatesPerCondition": 3,
-  "worker": "gpt-6.2-sol",
-  "judge": "gpt-6.2-astra",
+  "worker": "gpt-5.6-sol",
+  "judge": "gpt-5.6-terra",
+  "modelAmendment": "The originally registered GPT-6.2 CLI model IDs both returned account-catalogue rejection in transport-only smoke checks. GPT-5.6 Sol and GPT-5.6 Terra were verified before any benchmark prompts were sent. Rubric and prune rule are unchanged.",
   "reasoningEffort": "low",
   "timeoutSeconds": 420,
   "conditions": {
