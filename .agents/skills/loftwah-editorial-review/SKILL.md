@@ -1,6 +1,6 @@
 ---
 name: loftwah-editorial-review
-description: Draft, rewrite, and verify Loftwah articles, public project copy, and spoken tech scripts using first-hand evidence, real voice samples, the UNSLOP rubric, and repeatable Pangram comparisons. Use for unclear openings, Depot education material, or requests to improve a detector score alongside the writing.
+description: Draft, edit, and review writing across App Composer and Loftwah projects. Use for interface copy, docs, scripts, articles, release notes, social, captions, visual and audio briefs, email drafts, games, and music writing.
 ---
 
 # Loftwah editorial review
@@ -12,6 +12,10 @@ Put the reader in the scene. Name the problem or result in the first two sentenc
 3. Write from the example. Use the actual terminal output, decision or before-and-after observation. Then do one Humanizer pass for openings that stall, repeated claims, manufactured oppositions and filler. Read the article and speak the script from start to finish. Check the facts and keep the AI contribution visible.
 4. Measure the candidate when the brief calls for it. Set the target first. Keep the baseline, candidate, raw fractions, segment results and hashes with the version. Use a flagged section to find an editorial problem and change the underlying paragraph, then freeze the next candidate and rescan. A flat result after a source-backed edit and a distinct second pass calls for better first-hand material or the editorial owner's decision.
 5. Use the [workflow and runbook](../../../benchmarks/authorship/writing-workflow.md) for the A/B/C/D comparison, the rubric and supported Pangram routes. A real author edit is version D. An edit made from voice samples is still an assisted edit.
+
+## Route the work by medium
+
+Use the [cross-media writing standard](https://github.com/loftwah/app-composer/blob/main/docs/writing-standard.md). For a longer piece, prepare a brief with `benchmarks/authorship/writing-desk.py` or the installed `scripts/writing-desk.py`. For a short edit, apply the medium's check directly in context. Share the [portable handoff](https://github.com/loftwah/app-composer/blob/main/docs/writing-agent.md) with agents outside the portfolio workspace.
 
 ## Use the archive for first-person work
 

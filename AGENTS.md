@@ -121,6 +121,14 @@ tracked in [Woodhouse #171](https://github.com/loftwah/woodhouse-new/issues/171)
   safety and explicit hold boundaries. Do not add GitHub Actions, infrastructure
   or a second deployment system for announcements.
 
+## Writing across the portfolio
+
+Use the [writing standard](docs/writing-standard.md) for authored project material, including UI
+labels, documentation, release notes, scripts, captions, creative briefs and external drafts.
+Scale the review to the medium. Start from the owning project’s facts, identity and release rules.
+For a longer piece or a handoff, prepare the brief with the [writing desk](docs/writing-standard.md#use-this-with-any-agent)
+or give another agent the [standalone handoff](docs/writing-agent.md).
+
 ## Delivery contract — current owner direction
 
 This section supersedes older routine checkpoint, approval and blanket testing defaults. Preserve explicit task-specific owner holds, security/privacy, data integrity, credentials, spending and destructive-operation boundaries.
