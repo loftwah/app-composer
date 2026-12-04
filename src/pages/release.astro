@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import OwnerFeedback from '../components/OwnerFeedback.tsx';
+import RecentReleaseReceipts from '../components/RecentReleaseReceipts.astro';
 import { deliveryFeedback } from '../../lib/delivery/owner-email.mjs';
 import release from '../lib/release.json';
 import build from '../lib/build.json';
@@ -28,6 +29,11 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
   </section>
 )}
 <p><a href="/discover">Open the working tools and walkthroughs →</a></p>
+<section id="recent-releases" class="section" aria-labelledby="recent-releases-title">
+  <h2 id="recent-releases-title">Recent release receipts</h2>
+  <RecentReleaseReceipts server:defer />
+  <p><a href="https://github.com/loftwah/app-composer/issues/11">Open the full release ledger →</a></p>
+</section>
 <section class="section"><h2>Serving now</h2><p>Composition <code>{composition.id.slice(0,12)}</code>, activated {lockDate}. Each app runs at its own origin and is mounted on Composer at the path below. Both serve the same pinned revision, and that route’s <code>build.json</code> returns it.</p>
 <div class="table-wrap"><table><thead><tr><th>App</th><th>Standalone origin</th><th>Mounted on Composer</th><th>Source revision</th></tr></thead><tbody>{mountedApps.map(app=><tr><td>{app.name} <span class="small">v{app.version}</span><br/>{' '}<a href={app.repository}>Repository</a></td><td><a href={app.url}>{app.url.replace('https://','')}</a></td><td><a href={app.route}>{app.route}</a></td><td><code>{app.short}</code></td></tr>)}</tbody></table></div>
 <p class="small">To change what runs, promote a reviewed composition. This updates <code>composition.lock.json</code>; editing this list alone does not change the pins.</p></section>
