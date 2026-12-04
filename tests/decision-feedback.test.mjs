@@ -141,6 +141,9 @@ const { readComposerPriorities, readPriorityStatus } = await import("../src/lib/
 const { clearCommandCentreCache } = await import("../src/lib/command-centre.ts");
 const { priorityDecisionId, usePriorityRecommendation } = await import("../src/lib/composer-priority-decision.ts");
 const { createPlugin } = await import("../src/plugins/decisions.ts");
+const { getSocialReview, importSocialSnapshot, saveSocialReview } =
+  await import("../src/lib/private-social-review-store.ts");
+const { socialRead } = await import("../src/lib/private-social-review.ts");
 const { env: fixtureEnv } = await import(cloudflareFixture);
 hooks.deregister();
 
@@ -825,4 +828,74 @@ test("scoped priorities opt in to public release evidence for both Understanding
   assert.equal(JSON.stringify(delivered.projectEvidence).includes("fictional-test-token"), false);
   await assert.rejects(route.handler({ user: { id: owner, role: 40 }, input }), { code: "FORBIDDEN" });
   assert.deepEqual(builds.toSorted(), [composer, studio]);
+});
+
+test("private X review resumes from owner answers and isolates archive reads", async (t) => {
+  const sql = new DatabaseSync(":memory:");
+  t.after(() => sql.close());
+  for (const name of ["0047_portfolio_decisions", "0048_decision_feedback_media"])
+    sql.exec(readFileSync(new URL(`../migrations/${name}.sql`, import.meta.url), "utf8"));
+  const db = {
+    prepare(query) {
+      return {
+        bind(...args) {
+          return {
+            first: async () => sql.prepare(query).get(...args) ?? null,
+            all: async () => ({ results: sql.prepare(query).all(...args) }),
+          };
+        },
+      };
+    },
+  };
+  const date = "2026-11-28T09:18:51.749Z";
+  const etag = "a".repeat(32);
+  const objects = new Map();
+  const bucket = {
+    async head(key) { return objects.get(key); },
+    async get(key) { return objects.get(key); },
+    async put(key, body, { customMetadata, onlyIf }) {
+      const existing = objects.get(key);
+      if (existing ? onlyIf.etagMatches !== existing.etag : onlyIf.etagDoesNotMatch !== "*")
+        return null;
+      const entry = { etag, customMetadata, json: async () => JSON.parse(body) };
+      objects.set(key, entry);
+      return entry;
+    },
+  };
+  const breakdown = { format: {}, topics: {}, year: {}, hour: Array(24).fill(0), humour: 0 };
+  const snapshot = {
+    schema: 1, generated: date, sourceSha: "b".repeat(64), partial: false,
+    coverage: { following: 11, followers: 0, followingRows: 11, followerRows: 0, mutual: 0, direct: 0,
+      postActivity: 0, handles: 0, formats: {}, media: {}, ranked: 0, metrics: {},
+      likes: 0, handleBearingLikeLinks: 0, tweetMembers: {}, likeMembers: {},
+      postMediaFiles: 0, dateStart: null, dateEnd: null },
+    writing: { top: breakdown, all: breakdown }, posts: [],
+    accounts: Array.from({ length: 11 }, (_, index) => ({
+      id: String(index + 1), mutual: false, counts: {}, last: {}, examples: [],
+      action: "defer", reason: "Await owner judgement.",
+    })),
+  };
+  await assert.rejects(importSocialSnapshot(bucket, "fictional-reviewer", { ...snapshot, accounts: [] }),
+    { code: "INVALID_SNAPSHOT" });
+  await importSocialSnapshot(bucket, "fictional-reviewer", snapshot);
+  assert.equal(await getSocialReview(db, bucket, "another-owner", socialRead.parse({})), null);
+  const read = (input = {}) => getSocialReview(db, bucket, "fictional-reviewer", socialRead.parse(input));
+  const save = (id, revision, choice, note = "") =>
+    saveSocialReview(db, bucket, "fictional-reviewer", { account: String(id), etag, revision, choice, note });
+  assert.equal((await read()).accounts.length, 10);
+  await save(1, 0, undefined, "How did we meet?");
+  assert.equal((await read()).answered, 0);
+  for (let id = 1; id <= 10; id++) await save(id, id === 1 ? 1 : 0, "protect");
+  const resumed = await read();
+  assert.equal(resumed.page, 1);
+  assert.equal(resumed.accounts[0].id, "11");
+  assert.equal(resumed.answered, 10);
+  assert.equal((await read({ tab: "inventory", filter: "protected" })).total, 10);
+  await assert.rejects(save(1, 1, "remove"), { code: "STALE_RESPONSE" });
+  await assert.rejects(save(12, 0, "keep"), { code: "ACCOUNT_MISSING" });
+  await assert.rejects(importSocialSnapshot(bucket, "fictional-reviewer", {
+    ...snapshot, generated: "2026-11-27T00:00:00Z",
+  }), { code: "STALE_SNAPSHOT" });
+  const history = await decisionHistory(db, "fictional-reviewer", "x-follow-1");
+  assert.equal(history.revisions[1].note, "How did we meet?");
 });
