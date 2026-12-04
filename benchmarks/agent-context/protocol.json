@@ -62,5 +62,6 @@
       "Open a second distinct PDF and verify the downloaded source and filename refer to that document."
     ]
   },
-  "cli": "0.174.0"
+  "cli": "0.174.0",
+  "isolationAmendment": "The transcript audit found a worker reading an adjacent source tree under the default workspace-write sandbox. That entire batch was excluded. The final scored batch uses an allowlisted filesystem profile with no network or web search, fresh per-trial homes and independent checkouts outside the shared temporary directory. Sibling, original checkout, auth-file and network denials were checked with canaries. Scoring and prune rule are unchanged."
 }
