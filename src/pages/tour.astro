@@ -5,6 +5,7 @@ import creatorHub from '../../config/creator-hub-reference.json';
 import { appComposerTour } from '../lib/app-composer-tour.mjs';
 import { composerOrigin, publicPageCanonical } from '../lib/public-pages.mjs';
 import { qrMatrix } from '../lib/qr-code';
+import { creatorHubOrca as orca } from '../lib/creator-hub-orca.mjs';
 import { publicLinkGroups } from '../lib/important-links.mjs';
 import { adminLinkGroups, importantAdminLinksPath } from '../lib/important-admin-links.mjs';
 
@@ -111,7 +112,7 @@ const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicL
         <a class="button tour-profile-link" href={loftwahProfile}>Open Loftwah’s profile <ArrowRight size={18} aria-hidden="true" /></a>
         <nav class="tour-feature-actions" aria-label="Loftwah profile and examples">
           <a href={loftwahGuestbook}>Read Loftwah’s guestbook <ArrowRight size={15} aria-hidden="true" /></a>
-          <a href="#creator-hub-example">See a second example <ArrowDown size={15} aria-hidden="true" /></a>
+          <a href="#creator-hub-example">Visit Orca’s control room <ArrowDown size={15} aria-hidden="true" /></a>
         </nav>
       </section>
     </section>
@@ -135,16 +136,16 @@ const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicL
 
     <section class="tour-example" id="creator-hub-example" aria-labelledby="creator-hub-title">
       <div>
-        <h2 id="creator-hub-title">Creator Hub demo</h2>
-        <p>For artists and makers who want a site for their work and a place for visitors to leave a note. Mara Quinn is a fictional ceramicist. Her demo pairs a Linkarooie profile with a separate guestbook, where the owner chooses which notes go live.</p>
-        <nav class="tour-feature-actions" aria-label="Creator Hub demo">
-          <a href={creatorHub.apps.guestbook.origin}>Read the demo guestbook <ArrowRight size={15} aria-hidden="true" /></a>
-          <a href="/creator-hub">See how Maestro built it <ArrowRight size={15} aria-hidden="true" /></a>
+        <h2 id="creator-hub-title">Orca’s control room</h2>
+        <p>Mara Kincaid keeps LoftwahFM’s control room moving. Put on <em>Who Keeps the Map?</em>, then tell the station what you’d play next. Track suggestions go to Loftwah’s guestbook for Dean to review.</p>
+        <nav class="tour-feature-actions" aria-label="Orca’s control room">
+          <a href={orca.record}>Listen on LoftwahFM <ArrowRight size={15} aria-hidden="true" /></a>
+          <a href={orca.postcard}>Leave a postcard <ArrowRight size={15} aria-hidden="true" /></a>
         </nav>
       </div>
-      <a class="tour-feature-link" href={creatorHub.apps.showcase.origin}>
-        <img src="/creator-hub/share-20261112.jpg" width="1200" height="630" alt="" loading="lazy" />
-        <span>Open Mara’s demo profile <ArrowRight size={22} aria-hidden="true" /></span>
+      <a class="tour-feature-link tour-orca-link" href="/creator-hub">
+        <img src={orca.portrait} width="768" height="768" alt="" loading="lazy" />
+        <span>Open Orca’s control room <ArrowRight size={22} aria-hidden="true" /></span>
       </a>
     </section>
 
@@ -403,6 +404,12 @@ const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicL
     gap: .6rem;
     min-height: 44px;
     overflow-wrap: anywhere;
+  }
+
+  .tour-orca-link img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center 46%;
   }
 
   .tour-next { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; }
