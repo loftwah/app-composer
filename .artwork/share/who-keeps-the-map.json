@@ -1,0 +1,25 @@
+{
+  "id": "who-keeps-the-map",
+  "project": "LoftwahFM",
+  "audience": "Record listeners curious about the neighbourhood story on Who Keeps the Map?",
+  "outcome": "Give the listener a reason to open the album player",
+  "baseline": "https://composer.loftwah.com/share/artwork/map-release-sleeve",
+  "destination": "https://fm.loftwah.com/album/who-keeps-the-map/",
+  "evidence": "A promotional companion to the existing album. The official sleeve stays the release identity. The public campaign describes a shortcut removed from the map and a neighbourhood drawing it back in.",
+  "identity": "Use black plate ink, deep cobalt, neutral bright white and one signal-red accent. Original promotional print. No people or lettering lifted from the original sleeve.",
+  "lettering": ["WHO KEEPS THE MAP?", "LOFTWAH"],
+  "directions": [
+    {
+      "id": "stylus-shortcut",
+      "hypothesis": "The groove becoming a shortcut makes the music and story legible in the same object.",
+      "scene": "A huge vinyl record almost touches all four edges, shot top-down. Its thick outer grooves gradually unspool into an overhead street grid threaded through roof silhouettes in the middle of the disc. At one broken junction a real metal record stylus draws a vivid red hand-marked footpath that completes the route. Make the red path an arresting 90-degree cut through the black grooves. No human figure.",
+      "treatment": "A serious screenprinted record-shop window poster with tight registration and dark cobalt, solid black and clean whites. Spare title in boldly cut geometric lettering seated in the print, with LOFTWAH in matching small type. Tactile ink only where it serves the grooves."
+    },
+    {
+      "id": "neighbourhood-needle",
+      "hypothesis": "A giant red thread can turn a blocked street back into a route in one frame.",
+      "scene": "A neutral-white paper street map has been sliced cleanly in half. Two neighbours' cropped hands pull one thick red thread taut as a bridge between the paper halves. Along the thread, tiny drawn windows switch on, one at a time from the left edge of the paper to the far side. The hands and the torn road fill the frame and make the repair physical.",
+      "treatment": "Photographic paper sculpture and hand-printed geometric lettering. Hard cobalt shadows on a neutral-white table, one saturated signal red, clean tactile edges. The title reads across the opening above the thread, with LOFTWAH as the artist credit."
+    }
+  ]
+}

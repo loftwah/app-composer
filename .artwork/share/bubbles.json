@@ -1,0 +1,29 @@
+{
+  "id": "bubbles-bank-shot",
+  "project": "Bubbles",
+  "audience": "Someone who loves making an unlikely bank shot in an arcade game",
+  "outcome": "Make the wall bounce and the consequence of a blue match instantly visible",
+  "baseline": "https://bubbles.loftwah.com/og-image-20261112.jpg",
+  "destination": "https://bubbles.loftwah.com/",
+  "evidence": "In the public game you can bank a bubble off the wall and match three. This is illustrated key art for that mechanic. The composition is a poster.",
+  "identity": "Deep violet, arcade blue, the genuine Bubblecap design and colourful glass spheres. Give the blue shot a single colour lane. Use the existing wordmark as the lettering reference for BUBBLES and keep the rest spare.",
+  "reference": {
+    "source": "https://bubbles.loftwah.com/og-image-20261112.jpg",
+    "role": "Lock Bubblecap anatomy from the supplied official link card: round translucent gold-lilac body, violet oval eyes, short bubble droplets and its specific bubble crown. Use the Bubbles letterforms for the title. Make a different scene."
+  },
+  "lettering": ["BUBBLES"],
+  "directions": [
+    {
+      "id": "wall-of-blue",
+      "hypothesis": "A single sharp reflection off the wall reads as a bank shot at link-card size.",
+      "scene": "Freeze the moment a single blue shot caroms off a tall straight wall at a ridiculously sharp angle and almost touches two blue neighbours on the far side of a narrow column of red bubbles. Show the incoming and outgoing path as one crisp angular streak with an unmistakable corner. Bubblecap braces near the launcher in a delighted eyes-wide lean, following the streak. Reserve the left side for the wordmark.",
+      "treatment": "Frame the coloured bubbles like a late-night experimental arcade flyer. Dark violet arena, hard black contours, blue trails, glass glints small and local. One clean graphic arrow-shaped trajectory, clean typographic silhouette and generous margins."
+    },
+    {
+      "id": "bubble-avalanche",
+      "hypothesis": "One match dropping a whole precarious cluster makes the reward readable beyond the genre.",
+      "scene": "Freeze the instant the third blue bubble completes the match, cutting loose an absurdly big overhanging cluster of red and violet bubbles. A tiny gap already separates the falling cluster from the board above. Bubblecap leans backwards as far as their short bubble droplets allow, thrilled. Freeze the avalanche before it can land. Keep the blue triple and its white flash the only bright point.",
+      "treatment": "Original comic splash page at an arcade poster's aspect. Exaggerated perspective so the loose bubbles loom into the foreground. Use deep violet negative space and bold clean white title up top."
+    }
+  ]
+}

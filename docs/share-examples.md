@@ -12,6 +12,8 @@ different. Link directly to the working tool, editable sample or finished export
 Record who owns each piece, its usage terms, its original source and why it was
 selected. Keep the original with the owning project and follow its publication
 approval. Keep private or exploratory work in the owning project's workspace.
+The [Share director prompt](../.artwork/share/director.md) produces drafts for
+campaigns, downloads, videos and other placements linked from Share.
 
 Use the actual output or a capture of the working tool. Inspect the real pixels
 at phone and desktop widths in both themes. Check that the image, source and
