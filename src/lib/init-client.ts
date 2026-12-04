@@ -42,6 +42,7 @@ const addReference = document.querySelector<HTMLButtonElement>('#add-project-ref
 const referenceEvidence = bindReferenceEvidence(() => { edited(); show(); previewRecommendation(); });
 let savedDraftUnreadable = false;
 let observedSnapshot='',savedSnapshot:string|null=null,revision=0,pendingImport:ReturnType<typeof validateSpec>|null=null;
+let pendingWorkbench: string | null = null;
 function snapshot(){return JSON.stringify({fields:Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input:not([type=file]),textarea:not(#reference-report-json),select')).map(control=>[control.name,control.value,'checked' in control?control.checked:null]),decisions,importedStudioSource,referenceEvidence:referenceEvidence.snapshot()});}
 function updateDraftStatus(){draftStatus.textContent=savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?'Saved on this device':'Unsaved changes';}
 // The handoff changes with the draft and the assistance level, so its feedback
@@ -55,7 +56,17 @@ function beginHandoff(text: string) {
  const startedAt = revision;
  return () => attemptId === exportAttempt && startedAt === revision && prompt.textContent === text;
 }
-function dismissImport(){pendingImport=null;importReview.hidden=true;}
+function dismissImport() {
+ pendingImport = null;
+ importReview.hidden = true;
+ if (pendingWorkbench === null) return;
+ try {
+  if (sessionStorage.getItem(HANDOFF_KEY) === pendingWorkbench) sessionStorage.removeItem(HANDOFF_KEY);
+ } catch {
+  // A browser storage restriction must not prevent using or dismissing the preview.
+ }
+ pendingWorkbench = null;
+}
 function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string, loadLabel = 'Replace current draft') {
  pendingImport = candidate;
  const names = candidate.apps.map((id: string) => id === 'media-studio' ? 'Media Studio' : appSettings[id]?.name ?? 'Hello World reference');
@@ -385,8 +396,9 @@ if (start === 'creator-hub') {
  try{
   const raw=sessionStorage.getItem(HANDOFF_KEY);
   if(raw){
-   reviewCandidate(validateSpec(JSON.parse(raw)), 'Workbench starting point ready to review.');
-   sessionStorage.removeItem(HANDOFF_KEY);
+   const candidate = validateSpec(JSON.parse(raw));
+   pendingWorkbench = raw;
+   reviewCandidate(candidate, 'Workbench starting point ready to review.');
   }
  }catch{message.textContent='The workbench starting point could not be validated. Your current and saved drafts are unchanged.';}
 }
