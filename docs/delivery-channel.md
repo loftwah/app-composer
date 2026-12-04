@@ -32,6 +32,14 @@ environment, and the report is safe to share only after checking its content.
 }
 ```
 
-For a production receipt on #11, put `- Verification scope · ` on the first
-nonblank line after the production declaration. Give the observed live check and
-its main limit in one plain-text line. Projects and Inbox read that line.
+For a production receipt on #11, use this shape so Projects and Inbox can
+read the release, its issues and the live check. Replace the example values with
+the verified source, Worker and issue links. Keep the verification line plain
+text and within 420 characters.
+
+```markdown
+### PRODUCTION_VERIFIED · Short description of the change
+
+- Production serves [short SHA](https://github.com/loftwah/app-composer/commit/FULL_SHA) on Worker `VERSION`. [Owning issue](https://github.com/loftwah/app-composer/issues/1789)
+- Verification scope · Describe the observed live check and its main limit.
+```

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CopyProjectBrief, ProjectMap, type MapStation } from "../components/ProjectMap";
-import type { CommandCentreReport } from "../lib/command-centre-contract";
+import { findIssueReleaseReceipt, type CommandCentreReport } from "../lib/command-centre-contract";
 import { WorkspaceAutomation } from "./workspace-automation";
 
 function issueCountLabel(count: number, singular: string) {
@@ -26,6 +26,7 @@ export function ProjectMapPanel({
   const live = repo.liveIdentity.state === "ok" ? repo.liveIdentity : undefined;
   const revision = repo.commit.state === "ok" ? repo.commit.latest?.sha : undefined;
   const blocked = Boolean(issue?.blockedByLabel || issue?.blockers.length);
+  const issueReceipt = issue && findIssueReleaseReceipt(repo.receiptHistory, issue.number);
   const [automationOpen, setAutomationOpen] = useState(false);
   const liveStatus = live?.receipt?.stage === "verified" ? "Live check recorded"
     : live?.receipt?.stage === "deployed" ? "Deployment recorded"
@@ -86,6 +87,10 @@ export function ProjectMapPanel({
                 }}>Hand off this issue</button>
                 {focusDecisionHref && <a href={focusDecisionHref}>Set project focus</a>}
               </div>
+              {issueReceipt && <p className="project-map-meta">
+                {issueReceipt.stage === "verified" ? "Live check recorded" : "Deployment recorded"}
+                {" · "}<a href={issueReceipt.url} target="_blank" rel="noreferrer">{issueReceipt.title}</a>
+              </p>}
             </>
           ) : <p>{repo.plan.state !== "ok" ? repo.plan.reason : unlistedIssue ? `#${issueNumber} is outside the latest sample. Choose a listed issue or open the repository to find it.` : "The latest read found no open issues in its sample."}</p>}
           <p className="project-map-meta">Issue selection follows this map’s address. Project focus is saved in Decisions.</p>
