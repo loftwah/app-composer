@@ -144,7 +144,7 @@ const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicL
         </nav>
       </div>
       <a class="tour-feature-link tour-orca-link" href="/creator-hub">
-        <img src={orca.portrait} width="768" height="768" alt="" loading="lazy" />
+        <img src={orca.portrait} width={orca.portraitWidth} height={orca.portraitHeight} alt="" loading="lazy" />
         <span>Open Orca’s control room <ArrowRight size={22} aria-hidden="true" /></span>
       </a>
     </section>
@@ -407,7 +407,7 @@ const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicL
   }
 
   .tour-orca-link img {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     object-position: center 46%;
   }

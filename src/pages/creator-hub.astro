@@ -39,8 +39,8 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  shareImage={orca.portrait}
  shareType="image/webp"
  shareAlt={orca.portraitAlt}
- shareWidth={768}
- shareHeight={768}
+ shareWidth={orca.portraitWidth}
+ shareHeight={orca.portraitHeight}
 >
  <div class="hub-intro hub-on-air">
   <div>
@@ -54,8 +54,8 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
    <p class="small"><a href={orca.profile}>Meet Orca on LoftwahFM</a> · <a href="#journey">See how guestbook moderation works</a></p>
   </div>
   <figure>
-   <img src={orca.portrait} width="768" height="768" alt={orca.portraitAlt} />
-   <figcaption class="small">Original portrait from LoftwahFM’s Signal Menagerie.</figcaption>
+   <img src={orca.portrait} width={orca.portraitWidth} height={orca.portraitHeight} alt={orca.portraitAlt} />
+   <figcaption class="small">Mara Kincaid in LoftwahFM’s <em>Who Gets the Change?</em></figcaption>
   </figure>
  </div>
 
