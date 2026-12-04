@@ -193,7 +193,7 @@ The independent Node example also supports pre-idea setup without invented cloud
 
 `pnpm compose` fetches and validates known public app manifests at exact commits, verifies their actual deployed identities and stages an inspectable cached candidate. Arbitrary catalogue repositories are never executed. `pnpm compose --spec path/to/spec.json --apply` additionally validates the portable spec and applies authorised configuration using private owner credential files in the adjacent independent app checkouts; purchases and unverified targets are blocked. This operator path is deliberately narrow, not public multi-tenant provisioning.
 
-To inspect a downloaded demo blueprint first, run `pnpm compose --spec path/to/spec.json --plan-only`. It checks the pinned manifests and mounted build identities using public reads, then prints the proposed app settings as JSON. The output includes the blueprint's deployment intent.
+To inspect a downloaded demo blueprint first, run `pnpm compose --spec path/to/spec.json --plan-only`. It checks the current pinned composition's manifests and mounted build identities using public reads, then prints the proposed app settings and complete deployment intent as JSON. For a standalone app, follow its own guide.
 
 Production uses `pnpm deploy` from clean, pushed `main`. It checks read
 access to the production D1 database before the dependency audit and build.

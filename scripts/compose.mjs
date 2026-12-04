@@ -7,7 +7,12 @@ import {appConfigurationPatch} from '../src/lib/app-settings.mjs';
 const REVIEWED='2026-10-24';
 const args=process.argv.slice(2);const at=args.indexOf('--spec');const spec=at<0?null:validateSpec(JSON.parse(readFileSync(args[at+1],'utf8')));const overrideAt=args.indexOf('--candidate');const override=overrideAt<0?null:args[overrideAt+1]?.match(/^(guestbook|showcase):([a-f0-9]{40})$/);if(overrideAt>=0&&!override)throw new Error('Candidate must be a known app namespace and exact commit SHA');const settingsOnly=args.includes('--apply-settings');if(settingsOnly&&args.includes('--apply'))throw new Error('Choose settings-only or composition apply, separately.');const applying=settingsOnly||args.includes('--apply');
 const planOnly = args.includes('--plan-only');
-if (planOnly && (!spec || applying)) throw new Error('--plan-only requires a validated --spec and is separate from apply.');
+if (planOnly) {
+ if (!spec?.sources.length) throw new Error('--plan-only requires a blueprint for the pinned composition.');
+ if (applying || ['--source', '--candidate', '--origin'].some(flag => args.includes(flag))) {
+  throw new Error('--plan-only runs separately from apply and uses the checked-in source pins and app origins.');
+ }
+}
 if(applying){
  if(!spec)throw new Error('--apply requires a validated --spec');if(settingsOnly&&spec.cards.length)throw new Error('Settings-only preserves all cards. Apply a card specification through the separate composition path.');if(spec.preset==='hello')throw new Error('Use the independently owned Hello reference config and deployment command; this pair apply command cannot report a no-op as success.');if(spec.deployment.mode==='preview')throw new Error('Preview intent does not authorise production writes. Prepare and verify isolated app targets before applying a preview spec.');if(spec.deployment.mode==='new-domain')throw new Error('A purchase requires explicit MP authority; exploration cannot approve it');if(spec.deployment.mode==='existing-domain'&&spec.deployment.hostname!=='composer.loftwah.com')throw new Error('This operator target has not been verified');
  await currentGuard();
@@ -35,6 +40,9 @@ const explicit=args.reduce((list,value,index)=>{if(value==='--source')list.push(
 const origins=args.reduce((map,value,index)=>{if(value==='--origin'){const match=/^([a-z][a-z0-9-]{0,40})=(https:\/\/[a-z0-9.-]+)$/.exec(args[index+1]??'');if(!match)throw new Error('An --origin value is id=https://host');map[match[1]]=match[2];}return map},{});
 const pinnedLock=existsSync('composition.lock.json')?JSON.parse(readFileSync('composition.lock.json','utf8')):null;
 const pinnedCommit=id=>pinnedLock?.apps?.find(value=>value.id===id)?.commit??null;
+if (planOnly && spec.sources.some(source => !pinnedLock?.apps?.some(app =>
+ source.id === app.id && source.repository === app.repository && source.commit === app.commit && source.manifestDigest === app.manifestDigest,
+))) throw new Error('This blueprint does not match the pinned composition. Use a current composition blueprint or the standalone app guide.');
 const sources=explicit.length?explicit:[{id:'guestbook',repository:'https://github.com/loftwah/app-composer-guestbook',commit:pinnedCommit('guestbook'),path:'',url:'https://guestbook.loftwah.com'},{id:'showcase',repository:'https://github.com/loftwah/app-composer-showcase',commit:pinnedCommit('showcase'),path:'',url:'https://showcase.loftwah.com'}];const apps=[];
 for(const source of sources){const id=source.id;const repository=source.repository.replace('https://github.com/','');const locator=validateSourceLocator({repository:source.repository,commit:override?.[1]===id?override[2]:source.commit??execFileSync('gh',['api','repos/'+repository+'/commits/main','--hostname','github.com','--jq','.sha'],{encoding:'utf8'}).trim(),path:source.path});const commit=locator.commit;const manifestPath=locator.path?locator.path+'/app.manifest.json':'app.manifest.json';const result=execFileSync('gh',['api','repos/'+repository+'/contents/'+manifestPath+'?ref='+commit,'--hostname','github.com'],{encoding:'utf8'});const blob=JSON.parse(result);if(blob.type!=='file'||blob.encoding!=='base64')throw new Error('The selected source did not return a readable manifest');const manifest=validateManifest(JSON.parse(Buffer.from(blob.content.replace(/\n/g,''),'base64').toString()));if(manifest.id!==id||manifest.repository!==locator.repository)throw new Error('Repository identity does not match its contract');const url=origins[id]??source.url??'';const mountedResponse=await fetch('https://composer.loftwah.com/'+id+'/build.json',{headers:{'User-Agent':'Mozilla/5.0 (AppComposer verification)'},signal:AbortSignal.timeout(10000)});if(!mountedResponse.ok)throw new Error(id+' mounted source identity is unavailable');const mounted=await mountedResponse.json();if(mounted.revision!==commit)throw new Error(id+' mounted source differs from the selected composition pin');apps.push({id,repository:locator.repository,commit,url,manifest,manifestDigest:'sha256:'+createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),...(locator.path?{path:locator.path}:{})});}
 validateSourceSet(apps);
@@ -42,7 +50,7 @@ if(apps.some(app=>!app.url))throw new Error('Every composed app needs its own de
 validateComposition(apps.map(a=>a.manifest));
 const plan = spec ? configurationPlan(spec, apps) : [];
 if (planOnly) {
- const report = { state: 'plan-only', deployment: spec.deployment.mode, applications: plan };
+ const report = { state: 'plan-only', deployment: spec.deployment, applications: plan };
  writeFileSync(process.stdout.fd, JSON.stringify(report, null, 2) + '\n');
  process.exit(0);
 }
