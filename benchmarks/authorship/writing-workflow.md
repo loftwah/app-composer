@@ -4,6 +4,8 @@
 
 Use this for an article, a script or a project page. Before drafting, say what the reader will learn or try and what they will see if it works. For Depot, that might be a patch in a working tree and the output of the test you can run before pushing it. Put those facts in the opening and put the terminal on screen.
 
+Use the [cross-media writing standard](../../docs/writing-standard.md) for the review that fits your medium. Give an agent outside this workspace the [portable handoff](../../docs/writing-agent.md).
+
 ## Prepare the piece
 
 1. **Pick one reader and one result.** “A developer with an agent's unpushed patch can run the same check before and after a fix.” Open with the patch and the check. Move the explanation of how we got here lower down.

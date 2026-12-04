@@ -27,3 +27,7 @@ src/lib/get-ready-mcp-package.json
 
 # Local NotebookLM exports. Publish selected media through the existing media bucket.
 /notebooklm/
+
+# Private editorial research archives, drafts and provider receipts.
+/tools/voice-engine/
+/tools/pangram-humanizer/
