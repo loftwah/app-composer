@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import build from "../../../lib/build.json";
 import { composerOrigin } from "../../../lib/public-pages.mjs";
+import { listImportantLinks } from "../../../lib/important-links.mjs";
 import { signalReadingPath } from "../../../lib/signal-reading.mjs";
 import {
   readSignalRoom, signalReadingInput, signalReadingSelection, signalRoomInput, signalSelection,
@@ -13,6 +14,14 @@ import { analyticsSelection, readAnalyticsUsage } from "../../../lib/project-ana
 
 const mcp = createMcpHandler(() => {
   const server = new McpServer({ name: "maestro-signal-room", version: "1.0.0" });
+  server.registerTool("list_important_links", {
+    description: "List the important public Maestro links for building with an agent, finding projects and getting help or release evidence.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+  }, async () => {
+    const links = listImportantLinks();
+    return { content: [{ type: "text", text: JSON.stringify(links) }], structuredContent: links };
+  });
   server.registerTool("read_signal_room", {
     description: "Read public usage and dated delivery notes for one project and seven closed UTC days. Omit dates for the latest complete week. Null means unavailable. Counts are events and may include repeat visits.",
     inputSchema: signalRoomInput,
