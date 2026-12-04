@@ -184,6 +184,9 @@ export declare function resolveWorkspace(db: D1Database, user: {
     id: string;
     name?: string | null;
 }, requestedId?: unknown): Promise<Workspace>;
+export declare function resolveExistingWorkspace(db: D1Database, user: {
+    id: string;
+}, requestedId: unknown): Promise<Workspace>;
 export declare function listStacks(db: D1Database, workspaceId: string): Promise<Stack[]>;
 export declare function readStack(db: D1Database, workspaceId: string, stackId: unknown): Promise<Stack>;
 export declare function createStack(db: D1Database, workspaceId: string, name: unknown, actor?: unknown): Promise<Stack>;
