@@ -84,7 +84,7 @@ function changedLines(base, file, previous) {
     "--",
     ...paths,
   );
-  return [...patch.matchAll(/^@@ .* \+(\d+)(?:,(\d+))? @@/gm)].map(
+  return [...patch.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)].map(
     ([, start, count = "1"]) => ({
       first: Number(start),
       last: Number(start) + Number(count) - 1,
