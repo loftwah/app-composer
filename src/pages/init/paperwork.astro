@@ -14,9 +14,11 @@ const initHref = '/init' + handoffQuery(undefined, selectedAgent);
   title="Configure Paperwork PDF editor" description="Prepare an independently owned browser-local PDF editor with a reviewed source pin and portable configuration.">
 <a href={initHref}>← Init</a><h1>Your own Paperwork.</h1><p class="lede">Give the editor a name, write the instructions people will see, and choose a starting theme. Try your settings on a sample PDF before building your own copy.</p>
 <p><a href={source.origin}>Open Paperwork</a> · <a href="/paperwork">See the working editor</a></p>
-<form id="paperwork-config">
+<form id="paperwork-config" method="dialog" inert>
   <label>Open a saved configuration<input id="paperwork-file" type="file" accept="application/json,.json" disabled /></label>
-  <label>Title<input name="title" value="Paperwork" required maxlength="80"/></label><label>Introduction<textarea name="intro" maxlength="240">Fill the fields. Write on the page. Add your signature.</textarea></label><label>Starting theme<select name="theme"><option value="midnight">Dark</option><option value="daylight">Light</option></select></label><div class="actions"><button type="submit">Download configuration</button><button type="button" class="secondary" id="paperwork-copy">Copy creation request</button></div><p id="paperwork-status" role="status" aria-live="polite"></p></form>
+  <label>Title<input name="title" value="Paperwork" required maxlength="80"/></label><label>Introduction<textarea name="intro" maxlength="240">Fill the fields. Write on the page. Add your signature.</textarea></label><label>Starting theme<select name="theme"><option value="midnight">Dark</option><option value="daylight">Light</option></select></label><div class="actions"><button type="submit">Download configuration</button><button type="button" class="secondary" id="paperwork-copy">Copy creation request</button></div>
+</form>
+<p id="paperwork-status" role="status" aria-live="polite">Loading the configuration editor…</p>
 <section class="section" aria-labelledby="try-settings"><h2 id="try-settings">Try your editor</h2>
 <p>Download the configuration above. Open the preview and choose that <code>paperwork.json</code> file. You’ll see your title, instructions and theme in the working editor.</p>
 <p><a class="action" href={source.origin + '/?preview=settings'} target="_blank" rel="noopener noreferrer">Open Paperwork preview ↗</a></p>

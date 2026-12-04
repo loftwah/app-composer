@@ -13,7 +13,6 @@ form.addEventListener("input", () => {
   status.textContent = "";
 });
 
-configFile.disabled = false;
 configFile.addEventListener("change", async () => {
   const file = configFile.files?.[0];
   configFile.value = "";
@@ -85,3 +84,7 @@ document.querySelector<HTMLButtonElement>("#paperwork-copy")!.onclick =
       copying = false;
     }
   };
+
+form.inert = false;
+configFile.disabled = false;
+status.textContent = "";
