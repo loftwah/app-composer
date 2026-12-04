@@ -2,6 +2,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, SlidersHorizontal, X } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
+import { writingDeskPage } from '../lib/writing-desk.ts';
 import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import ShareSections from './ShareSections.astro';
 import ShareCollectionLinks from './ShareCollectionLinks.astro';
@@ -12,9 +13,10 @@ interface Props {
   catalogue: ReturnType<typeof galleryPage> | null;
   filters: ArtworkFilters;
   signedIn: boolean;
+  showDrafts?: boolean;
   likes?: Map<string, string>;
 }
-const { catalogue, filters, signedIn, likes } = Astro.props;
+const { catalogue, filters, signedIn, likes, showDrafts } = Astro.props;
 const revisions = signedIn && catalogue ? new Map(await Promise.all(catalogue.items.map(async (item) =>
   [item.assetId, await artworkRevision(item)] as const,
 ))) : new Map<string, string>();
@@ -46,7 +48,7 @@ const options = {
 };
 ---
 
-<section class:list={["share-gallery", { "gallery-artwork-first": artworkFirst }]} aria-labelledby="artwork-heading" data-share-artwork>
+<section class:list={["share-gallery", { "gallery-artwork-first": artworkFirst }]} aria-labelledby="artwork-heading" data-share-artwork data-share-drafts={showDrafts || undefined}>
   <header class="gallery-heading">
     <h1 id="artwork-heading">{liked ? 'Liked artwork' : <>Share<span>.</span></>}</h1>
     <div class="gallery-intro">
@@ -130,6 +132,7 @@ const options = {
         <ShareCollectionLinks />
         {starts.map(({ title, href: toolHref }) => <a href={toolHref}>{title} <ArrowUpRight size={13} aria-hidden="true" /></a>)}
         {tag === "computer-club" && <a href="/share/experiences/computer-club">Play Computer Club <ArrowUpRight size={13} aria-hidden="true" /></a>}
+        {showDrafts && <a href={writingDeskPage}>Private drafts <ArrowUpRight size={13} aria-hidden="true" /></a>}
         <a href={shareCalendarHref}>{signedIn ? 'Share calendar' : 'Share calendar (invited access)'} <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/share/campaigns/first-app">Campaign kits <ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href="/share/project-map">Project Map replay <ArrowUpRight size={13} aria-hidden="true" /></a>

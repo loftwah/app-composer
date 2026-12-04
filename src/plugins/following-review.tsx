@@ -64,7 +64,8 @@ function ImportSnapshot({ onSuccess }: { onSuccess: () => void }) {
 function AccountReview({ account, etag, onSaved, onTag }: {
   account: Account; etag: string; onSaved: (response: SocialResponse) => void; onTag?: (tag: string) => void;
 }) {
-  const [choice, setChoice] = useState(account.response?.choice ?? "");
+  const suggested = account.clef?.action === "keep" || account.clef?.action === "defer" ? account.clef.action : "";
+  const [choice, setChoice] = useState(account.response ? account.response.choice ?? "" : suggested);
   const [note, setNote] = useState(account.response?.note ?? "");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -141,6 +142,9 @@ function AccountReview({ account, etag, onSaved, onTag }: {
               {socialChoices.map((item) => <option value={item} key={item}>{socialChoiceLabels[item]}</option>)}
             </select>
           </label>
+          {!account.response && suggested && <p className="fr-meta">
+            Clef suggested {socialChoiceLabels[suggested].toLowerCase()} from archive evidence.
+          </p>}
           <label>What would you like to remember?
             <textarea rows={3} maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} />
           </label>

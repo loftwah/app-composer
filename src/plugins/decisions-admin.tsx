@@ -511,6 +511,7 @@ function DecisionForm({
 }) {
   const { decision, response } = detail;
   const [selected, setSelected] = useState(response?.selected ?? []);
+  const [choiceEdited, setChoiceEdited] = useState(false);
   const [note, setNote] = useState(response?.note ?? "");
   const [reaction, setReaction] = useState(response?.reaction ?? null);
   const [media, setMedia] = useState(response?.media ?? []);
@@ -557,6 +558,9 @@ function DecisionForm({
   const preferred = options.find(
     (option) => option.id === recommendation?.choice,
   );
+
+  const prefill = !response && !decision.archived && !choiceEdited && !staleSuggestion ? preferred : undefined;
+  const shownChoices = prefill ? [prefill.id] : selected;
 
   useBlocker({
     disabled: !isDirty && !pending,
@@ -659,6 +663,7 @@ function DecisionForm({
 
   function restore(saved?: DecisionResponse | null) {
     setSelected(saved?.selected ?? []);
+    setChoiceEdited(false);
     setNote(saved?.note ?? "");
     setReaction(saved?.reaction ?? null);
     setMedia(saved?.media ?? []);
@@ -669,16 +674,15 @@ function DecisionForm({
 
   function setChoice(id: string, checked: boolean) {
     setError("");
-    setSelected((current) => {
-      if (single || special.some((option) => option.id === id))
-        return checked ? [id] : [];
-      const ordinary = current.filter(
-        (value) => !special.some((option) => option.id === value),
-      );
-      return checked
-        ? [...ordinary, id]
-        : ordinary.filter((value) => value !== id);
-    });
+    setChoiceEdited(true);
+    if (single || special.some((option) => option.id === id)) {
+      setSelected(checked ? [id] : []);
+      return;
+    }
+    const ordinary = shownChoices.filter(
+      (value) => !special.some((option) => option.id === value),
+    );
+    setSelected(checked ? [...ordinary, id] : ordinary.filter((value) => value !== id));
   }
 
   async function loadEarlier() {
@@ -712,7 +716,7 @@ function DecisionForm({
           : "Question list";
   const primaryLabel = pending
     ? "Saving…"
-    : isDirty && !empty
+    : prefill || (isDirty && !empty)
       ? next
         ? "Save & next"
         : "Save & return"
@@ -853,7 +857,7 @@ function DecisionForm({
       <form
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
           event.preventDefault();
-          void move(null);
+          void move(null, prefill?.id);
         }}
       >
         <fieldset disabled={pending}>
@@ -862,7 +866,7 @@ function DecisionForm({
           </legend>
           <ol className="decision-options">
             {visibleOptions.map((option) => {
-              const checked = selected.includes(option.id);
+              const checked = shownChoices.includes(option.id);
               const recommended = option.id === preferred?.id;
               const descriptionId = `${decision.id}-${option.id}-description`;
               return (
@@ -879,7 +883,7 @@ function DecisionForm({
                       disabled={
                         !single &&
                         !checked &&
-                        selected.length >= maxSelections &&
+                        shownChoices.length >= maxSelections &&
                         !isDirectChoice(option.id) &&
                         !special.some((choice) => selected.includes(choice.id))
                       }
@@ -941,10 +945,11 @@ function DecisionForm({
               </div>
             </fieldset>
           )}
-          {(selected.length > 0 || isDirty) && (
+          {prefill && <p>Suggested answer selected. Change it or save it below.</p>}
+          {(shownChoices.length > 0 || isDirty) && (
             <div className="decision-choice-tools">
-              {selected.length > 0 && (
-                <button type="button" onClick={() => setSelected([])}>
+              {shownChoices.length > 0 && (
+                <button type="button" onClick={() => { setChoiceEdited(true); setSelected([]); }}>
                   Clear choices
                 </button>
               )}
@@ -1149,6 +1154,11 @@ function DecisionForm({
           <p className="decision-error" role="alert">{staleSuggestion}</p>
         )}
         <div className="decision-actions">
+          {prefill && next && !isDirty && (
+            <button type="button" disabled={pending} onClick={() => void move(null)}>
+              Skip for now
+            </button>
+          )}
           {previous && (
             <button
               type="button"
@@ -1158,20 +1168,6 @@ function DecisionForm({
               Previous question
             </button>
           )}
-          {recommendationReview?.token &&
-            preferred &&
-            !staleSuggestion &&
-            !response &&
-            !decision.archived &&
-            selected.length === 0 && (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => void move(null, preferred.id)}
-              >
-                {next ? "Use recommendation & next" : "Use recommendation"}
-              </button>
-            )}
           <Button
             ref={submitResponse}
             type="submit"

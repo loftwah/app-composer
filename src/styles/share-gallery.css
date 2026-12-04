@@ -885,3 +885,38 @@ p.gallery-piece-section a {
   gap: 0.35rem;
   min-height: 2.75rem;
 }
+
+.gallery-writing-draft {
+  display: grid;
+  gap: .6rem;
+  padding: clamp(.8rem, 2vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  overflow-wrap: anywhere;
+}
+
+.gallery-writing-draft :is(h2, p) {
+  margin: 0;
+}
+
+.gallery-writing-draft h2 {
+  font-size: clamp(1rem, 1.8vw, 1.28rem);
+  line-height: 1.2;
+}
+
+.gallery-writing-label {
+  font-size: .8rem;
+  font-weight: 650;
+  color: var(--color-muted);
+}
+
+.gallery-writing-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  line-height: 1.4;
+}

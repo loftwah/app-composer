@@ -85,3 +85,24 @@ test("REST and scoped MCP share one owner draft and prevent stale writes", async
   }, "owner", 50, true)).reviewed, false);
   await assert.rejects(call("review", { id, revision: 1 }), /latest revision/);
 });
+
+test("Share returns at most two ranked excerpts from the signed-in owner's writing", async () => {
+  const { call } = fixture();
+  const save = (owner, format, text, evidence) => call("save", {
+    id: crypto.randomUUID(), requestId: crypto.randomUUID(), revision: 0,
+    brief: { ...brief, format, text, evidence },
+  }, owner);
+  const sourced = await save("owner", "social", "A".repeat(321), "Private source");
+  await save("owner", "script", "Short script", "");
+  await save("owner", "article", "Third option", "");
+  await save("owner", "email", "Private email", "Private source");
+  await save("another-owner", "caption", "Other owner's caption", "Other source");
+  const preview = await call("share", {});
+  assert.equal(preview.length, 2);
+  assert.equal(preview[0].id, sourced.id);
+  assert.equal(preview[0].excerpt, "A".repeat(320) + "…");
+  assert.ok(preview.every((draft) => !Object.hasOwn(draft, "brief")));
+  assert.doesNotMatch(JSON.stringify(preview), /Private source|Private email|Other owner/);
+  assert.deepEqual(await call("share", {}, "no-drafts"), []);
+  await assert.rejects(call("share", {}, "owner", 40), /Sign in as a Composer administrator/);
+});
