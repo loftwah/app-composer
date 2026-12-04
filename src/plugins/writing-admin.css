@@ -25,6 +25,14 @@
   margin-top: 1.4rem;
 }
 .wd-grid > section { min-width: 0; }
+.wd-draft-links {
+  margin-block: .7rem .85rem;
+  padding-block: .55rem .25rem;
+  border-block: 1px solid var(--wd-line);
+}
+.wd-draft-links ul { display: flex; flex-wrap: wrap; gap: 0 .95rem; padding: 0; list-style: none; }
+.wd-draft-links li { min-width: 0; overflow-wrap: anywhere; }
+.wd-draft-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
 .wd-queue > button { margin-block: .75rem; }
 .wd-queue ul { padding: 0; list-style: none; max-height: 27rem; overflow: auto; }
 .wd-queue li { border-block-end: 1px solid var(--wd-line); }

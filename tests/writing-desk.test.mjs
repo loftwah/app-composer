@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { writingPlugin } from "../src/plugins/writing.ts";
-import { prepareWritingRun, writingDeskScope } from "../src/lib/writing-desk.ts";
+import { prepareWritingRun, writingDraftLinks, writingDeskScope } from "../src/lib/writing-desk.ts";
 
 const id = "50fa47b7-4329-4fa0-85c5-e36f2c8d0861";
 const brief = {
@@ -105,4 +105,20 @@ test("Share returns at most two ranked excerpts from the signed-in owner's writi
   assert.doesNotMatch(JSON.stringify(preview), /Private source|Private email|Other owner/);
   assert.deepEqual(await call("share", {}, "no-drafts"), []);
   await assert.rejects(call("share", {}, "owner", 40), /Sign in as a Composer administrator/);
+});
+
+test("draft links keep named HTTPS destinations and skip duplicate or unsafe input", () => {
+  const links = writingDraftLinks([
+    "[Two versions](https://media.loftwah.com/studio#/p/example/library/compare/left/right)",
+    "[Case study](https://example.com/case#results)",
+    "[Repeated link](https://example.com/case#results)",
+    "![Inline media](https://example.com/pixel.png)",
+    "[Unsecured](http://example.com)",
+    "[Script](javascript:alert(1))",
+    "[Credentials](https://name:secret@example.com/)",
+  ].join("\n"));
+  assert.deepEqual(links, [
+    { label: "Two versions", href: "https://media.loftwah.com/studio#/p/example/library/compare/left/right" },
+    { label: "Case study", href: "https://example.com/case#results" },
+  ]);
 });
