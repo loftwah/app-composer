@@ -1,0 +1,43 @@
+{
+  "title": "And it kept working",
+  "caption": "I just kept asking for crazier and bigger things from the AI, and it kept working.",
+  "captionAuthor": "Dean Lofts",
+  "artwork": "Original workshop illustration generated with the built-in ImageGen tool.",
+  "production": "Four separately composed, lettered images, resized and trimmed to fit.",
+  "prompts": {
+    "original": "Make an original finished wide 16:9 old-school two-caption reaction meme. Original scene with expressive hand-inked flat cel animation on a grain-free image. Inside a neutral white small suburban workshop, a startled lanky inventor with shaggy silver hair, thick purple safety goggles resting on their head and a teal utility vest is holding an absurdly oversized illuminated green Enter key with both hands. Behind the inventor a tangled stack of operational orange and grey machines has bent through the ceiling, with one cheerful green status light at the top. Inventor's expression is genuinely rattled that the whole thing still works. Strong simple silhouettes, practical flat colors, dry adult humor. No other characters, no branding, no logos, no watermark. Type the finished caption in pristine white uppercase condensed Impact style with black outlines and visible margins. Top says exactly over two lines “I JUST KEPT ASKING FOR CRAZIER” / “AND BIGGER THINGS FROM THE AI,”. Bottom says exactly “AND IT KEPT WORKING.”. No other text, including on the oversized key. Keep important art and letters fully in the frame.",
+    "workshop-square": "Produce a finished 1:1 square meme variation from the attached finished reaction meme. Preserve the inventor, giant green key and tall stack, and use a clean sharp neutral white layout. Copy the exact text into a left-aligned heavy black headline in the top third, “I just kept asking for crazier and bigger things from the AI,” followed by the whole original workshop panel in the middle and a heavy black punchline “and it kept working.” below. Zoom and crop the illustrative panel only as needed to have the visibly shocked face, Enter key and status light share the frame. The old overlay should appear only once, in the new text positions. No marks, tags or other copy.",
+    "workshop-feed": "Make a finished 4:5 portrait feed meme, using the same original inventor, absurd giant bright green key and ceiling-breaking stack from the supplied finished meme. Recompose so everything important is visible in a sharp black-framed illustrated panel across the middle. Above the art put crisp large white text with green emphasis for “crazier and bigger”, reading exactly “I just kept asking for crazier and bigger things from the AI,”. The bottom line says “and it kept working.” in large white bold type. Matte black canvas, typography roomy and simple, vibrant illustrated middle. Caption appears once in these new text positions. Good safe margins for minor crop corrections. No other words, no logo.",
+    "workshop-story": "Make a finished 9:16 portrait social story using the same original cartoon inventor, enormous green key and stacked orange machines from the supplied meme. In the central 74% story safe area, set the exact caption above the reaction “I just kept asking for crazier and bigger things from the AI,”, then show the wide workshop reaction close to full width with its visibly startled face, key and stack, and finish in oversized flat white type on two lines “and it kept” / “working.”. Flat charcoal background and mobile-legible typography. The caption appears only once in these new text positions. No other words or logos. Leave helpful empty space at top and bottom."
+  },
+  "files": [
+    {
+      "label": "Classic landscape",
+      "width": 1600,
+      "height": 900,
+      "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop.png",
+      "sha256": "03ce481c167cfba86023ab68117e23a81650dd66fcd2a6b474ff3d51a3e5903a"
+    },
+    {
+      "label": "Square",
+      "width": 1080,
+      "height": 1080,
+      "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-square.png",
+      "sha256": "da418e0b1659d8f7fe4346830009d9a56287b24b0cbebbc07e76685d139f725e"
+    },
+    {
+      "label": "Portrait feed",
+      "width": 1080,
+      "height": 1350,
+      "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-feed.png",
+      "sha256": "0743c077b67ca7432de5d2f4a120f904d08283792ecb4d6639a6cadb9c4d1d2b"
+    },
+    {
+      "label": "Story",
+      "width": 1080,
+      "height": 1920,
+      "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-story.png",
+      "sha256": "997a79f406211de2eefeaa44a387c020c5d6b3711b2eda2e6fb546d956a0449f"
+    }
+  ]
+}

@@ -24,6 +24,8 @@ interface ShareCampaign {
   placements: readonly [CampaignPlacement, CampaignPlacement];
 }
 
+const itKeptWorkingCaption = "I just kept asking for crazier and bigger things from the AI, and it kept working.";
+
 export const shareCampaigns = [
   {
     id: "first-app",
@@ -115,6 +117,37 @@ export const shareCampaigns = [
         caption: "Try “Change the Default” when you have a few minutes. It’s my way into Who Keeps the Map? Tell me which track sticks with you.",
         medium: "referral",
         angle: "one-track-first",
+      },
+    ],
+  },
+  {
+    id: "it-kept-working",
+    title: "And it kept working",
+    outcome: "Download the meme in landscape, square, portrait feed and story formats.",
+    action: "See all sizes",
+    evidenceUrl: "https://composer.loftwah.com/campaign/it-kept-working-20261204/source.json",
+    artworkId: "it-kept-working",
+    landing: { url: "https://composer.loftwah.com/share/artwork/it-kept-working" },
+    placements: [
+      {
+        id: "bluesky",
+        label: "Bluesky",
+        audience: "People building with AI",
+        reason: "Use the classic landscape meme so the setup and punchline fit in one image.",
+        effort: "One image and caption.",
+        caption: itKeptWorkingCaption,
+        medium: "social",
+        angle: "classic-meme",
+      },
+      {
+        id: "message",
+        label: "Direct message",
+        audience: "Someone who kept asking for one more thing",
+        reason: "The square version stays legible in a chat preview.",
+        effort: "One image or a link to the full pack.",
+        caption: itKeptWorkingCaption,
+        medium: "referral",
+        angle: "square-reaction",
       },
     ],
   },

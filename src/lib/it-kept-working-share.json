@@ -1,0 +1,60 @@
+[
+  {
+    "id": "it-kept-working",
+    "title": "And it kept working",
+    "project": "app-composer",
+    "description": "A workshop meme in four sizes.",
+    "caption": "I just kept asking for crazier and bigger things from the AI, and it kept working.",
+    "alt": "A startled inventor holds a giant green Enter key beside a machine that has burst through the workshop ceiling. The meme reads, “I just kept asking for crazier and bigger things from the AI, and it kept working.”",
+    "credit": "Dean Lofts (caption) · ImageGen (artwork)",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "kind": "editorial composition",
+    "use": "social",
+    "stage": "share poster",
+    "tags": [
+      "it-kept-working",
+      "meme",
+      "app-composer"
+    ],
+    "reviewedAt": "2026-12-04",
+    "projectUrl": "https://composer.loftwah.com/share/campaigns/it-kept-working",
+    "sourceUrl": "https://composer.loftwah.com/campaign/it-kept-working-20261204/source.json",
+    "kitUrl": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-pack.zip",
+    "previewUrl": "https://composer.loftwah.com/campaign/it-kept-working-20261204/preview.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/it-kept-working-20261204/thumbnail.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 270,
+    "original": {
+      "label": "Classic landscape",
+      "width": 1600,
+      "height": 900,
+      "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop.png",
+      "sha256": "03ce481c167cfba86023ab68117e23a81650dd66fcd2a6b474ff3d51a3e5903a",
+      "version": "it-kept-working-workshop-20261204"
+    },
+    "formats": [
+      {
+        "label": "Square",
+        "width": 1080,
+        "height": 1080,
+        "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-square.png",
+        "sha256": "da418e0b1659d8f7fe4346830009d9a56287b24b0cbebbc07e76685d139f725e"
+      },
+      {
+        "label": "Portrait feed",
+        "width": 1080,
+        "height": 1350,
+        "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-feed.png",
+        "sha256": "0743c077b67ca7432de5d2f4a120f904d08283792ecb4d6639a6cadb9c4d1d2b"
+      },
+      {
+        "label": "Story",
+        "width": 1080,
+        "height": 1920,
+        "url": "https://composer.loftwah.com/campaign/it-kept-working-20261204/it-kept-working-workshop-story.png",
+        "sha256": "997a79f406211de2eefeaa44a387c020c5d6b3711b2eda2e6fb546d956a0449f"
+      }
+    ]
+  }
+]
