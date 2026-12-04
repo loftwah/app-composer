@@ -174,6 +174,7 @@ type Assessment = {
 const assessments: Record<string, Assessment> =
   recommendationRun.decisions as Record<string, Assessment>;
 async function assessedBrief(decision: Decision): Promise<Decision> {
+  if (decision.blindReview) return decision;
   const assessment = assessments[decision.id];
   if (!assessment) return decision;
   const evaluatedAt = recommendationRun.evaluated;
@@ -643,7 +644,7 @@ export async function addDecision(
   const decision: Decision = {
     ...brief,
     id: `brief-${requestId}`,
-    recommendation: { ...recommendation, method: "submitted" },
+    ...(recommendation && { recommendation: { ...recommendation, method: "submitted" } }),
   };
   return storeDecisionBrief(db, owner, decision);
 }

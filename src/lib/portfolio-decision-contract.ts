@@ -161,13 +161,15 @@ export const newDecision = z
       .array(option.omit({ preview: true }))
       .min(2)
       .max(9),
+    blindReview: z.literal(true).optional(),
     recommendation: z
       .object({
         choice: id,
         confidence: z.number().min(0).max(1),
         basis: text(600),
       })
-      .strict(),
+      .strict()
+      .optional(),
   })
   .strict()
   .superRefine((input, ctx) => {
@@ -195,13 +197,19 @@ export const newDecision = z
       ids.has("all-of-the-above") ||
       ids.has("none-of-the-above") ||
       additionalChoices.some((choice) => ids.has(choice.id)) ||
-      !ids.has(input.recommendation.choice) ||
       input.maxSelections > ids.size
     )
       ctx.addIssue({
         code: "custom",
         message:
-          "Use distinct option IDs, a matching recommendation and a valid selection limit.",
+          "Use distinct option IDs and a valid selection limit.",
+      });
+    const hasListedRecommendation = input.recommendation && ids.has(input.recommendation.choice);
+    if (input.blindReview ? input.recommendation !== undefined : !hasListedRecommendation)
+      ctx.addIssue({
+        code: "custom",
+        path: ["recommendation"],
+        message: input.blindReview ? "Leave the recommendation out of a blind review." : "Recommend one of the listed options.",
       });
   });
 
@@ -213,6 +221,7 @@ export type Decision = {
   followUpTo?: string;
   allowAll?: boolean;
   baseline?: string;
+  blindReview?: true;
   interview?: string;
   subject?: { assetId: string; revision: string; thumbnailUrl?: string };
   project: string;
