@@ -9,20 +9,24 @@
   },
   "privacy": "review-first",
   "cards": [],
-  "deployment": { "mode": "preview" },
+  "deployment": {
+    "mode": "preview"
+  },
   "sources": [
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "5075d7be53b43aca288d3707fd06851aca91e8c2",
-      "manifestDigest": "sha256:7ec9d6adde9ce3b1f01f384250b56a520c84b1350566688dda8c244d2ab47972"
+      "commit": "14b52c3099e15b0b0b5bbf317440b1096dbb68c5",
+      "manifestDigest": "sha256:100e332442ed3acbfc90aeef3c0372a9320ef32fd21ec0ed9412079e7f84260a"
     },
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "f1dd27952ca8548f81fde5c5905346dae4a2b61b",
-      "manifestDigest": "sha256:2ff55f023d211afc1de5c479a3a52879e1dd2a31fd361ca79acc6360a2bee9be"
+      "commit": "9b43fc0404476d4781414fff2505a81716d84b16",
+      "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c"
     }
   ],
-  "decisions": { "goal": "composition" }
+  "decisions": {
+    "goal": "composition"
+  }
 }
