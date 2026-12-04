@@ -1,6 +1,7 @@
 import type { SocialReview } from "./decision-research-contract.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
+  artworkRevision,
   normalizeShareAssetId,
   SHARE_CATALOGUE_QUERY_MAX,
   type CatalogueArtwork,
@@ -115,6 +116,17 @@ export function artworkBrowseParams(params: URLSearchParams) {
   }
   if (params.get("from") === "discovery") filters.set("from", "discovery");
   return filters;
+}
+
+export async function discoveryLikedArtwork(
+  catalogue: readonly CatalogueArtwork[],
+  likes: ReadonlyMap<string, string>,
+) {
+  const candidates = catalogue.filter(({ assetId, hiddenFromGallery }) => !hiddenFromGallery && likes.has(assetId));
+  const checked = await Promise.all(candidates.slice(0, 12).map(async (artwork) =>
+    likes.get(artwork.assetId) === await artworkRevision(artwork) ? artwork : null,
+  ));
+  return checked.flatMap((artwork) => artwork ? [artwork] : []).slice(0, 3);
 }
 
 export function relatedArtworkHref(assetId: string, fromDiscovery = false) {
