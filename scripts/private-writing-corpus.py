@@ -15,6 +15,7 @@ import tempfile
 
 
 SHARD = re.compile(r"(?:.*/)?conversations(?:-\d+)?\.json")
+LOCATOR = re.compile(r"([0-9]{4,}\.jsonl\.gz):([1-9][0-9]{0,7}):([0-9a-f]{64})")
 EXPORT_VERSION = 1
 
 
@@ -120,7 +121,7 @@ def find_records(version, query, offset, limit):
     matches = 0
     for shard in manifest["shards"]:
         with gzip.open(version / shard["file"], "rt", encoding="utf-8") as stream:
-            for line in stream:
+            for row, line in enumerate(stream, 1):
                 record = json.loads(line)
                 message = record["message"]
                 parts = message_parts(message)
@@ -132,11 +133,39 @@ def find_records(version, query, offset, limit):
                     start = next((match.start() for match in re.finditer(re.escape(query), matching, re.I)), 0)
                     results.append({
                         "excerpt": matching[max(0, start - 90):start + len(query) + 180],
+                        "locator": f"{shard['file']}:{row}:{record['messageSha256']}",
                         "class": record["class"], "member": shard["member"], "ordinal": record["ordinal"],
                         "conversation": record["conversation"], "node": record["node"], "parent": record["parent"],
                         "messageSha256": record["messageSha256"], "created": record.get("timestamp", message.get("create_time")),
                     })
     return {"matches": matches, "offset": offset, "sourceSha256": manifest["sourceSha256"], "results": results}
+
+
+def read_record(version, locator):
+    match = LOCATOR.fullmatch(locator)
+    if not match:
+        raise ValueError("Copy a record locator from the search result")
+    file, row, message_sha256 = match.groups()
+    row = int(row)
+    manifest = json.loads((version / "manifest.json").read_text())
+    shard = next((entry for entry in manifest["shards"] if entry["file"] == file), None)
+    if shard is None or row > shard["rows"]:
+        raise ValueError("That record is outside the retained version")
+    path = version / file
+    if file_sha256(path) != shard["sha256"]:
+        raise ValueError("The retained shard did not match its manifest")
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        for position, line in enumerate(stream, 1):
+            if position == row:
+                record = json.loads(line)
+                if record["messageSha256"] == message_sha256:
+                    return {
+                        "locator": locator, "sourceSha256": manifest["sourceSha256"],
+                        "member": shard["member"], "memberSha256": shard["memberSha256"],
+                        "record": record,
+                    }
+                break
+    raise ValueError("That locator does not match a record in this version")
 
 
 def codex_snapshot(root):
@@ -305,6 +334,17 @@ def codex_main(argv):
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "codex":
         return codex_main(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] == "read":
+        parser = argparse.ArgumentParser(description="Read one original record from a retained local writing export")
+        parser.add_argument("version", type=Path, help="Retained export directory containing manifest.json")
+        parser.add_argument("locator", help="Locator from a --find result")
+        args = parser.parse_args(sys.argv[2:])
+        try:
+            record = read_record(args.version, args.locator)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(record, ensure_ascii=False))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive_tools", type=Path, help="Existing private archive directory")
     parser.add_argument("output", type=Path, help="Parent folder for the private versioned derivative")
