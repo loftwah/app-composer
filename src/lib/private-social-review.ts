@@ -1,0 +1,116 @@
+import { z } from "zod";
+
+export const followingReview = "/_emdash/admin/plugins/composer-decisions/following";
+export const socialImportBytes = 8 * 1024 * 1024;
+
+const id = z.string().regex(/^[1-9][0-9]{0,19}$/);
+const timestamp = z.iso.datetime({ offset: true });
+const count = z.number().int().nonnegative();
+const counts = z.record(z.string(), count);
+const recommendation = z.enum(["keep", "review", "defer"]);
+const activity = z.object({
+  interaction: timestamp.optional(),
+  accountPost: timestamp.optional(),
+  accountPostId: id.optional(),
+});
+const account = z.object({
+  id,
+  handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/).optional(),
+  mutual: z.boolean(),
+  counts: z.object({ reply: count.optional(), mention: count.optional(), repost: count.optional(), like: count.optional() }),
+  recent: count.optional(),
+  last: activity,
+  examples: z.array(z.object({
+    kind: z.enum(["reply", "mention", "repost"]), id, date: timestamp,
+  })).max(4),
+  action: recommendation,
+  reason: z.string().min(1).max(320),
+  clef: z.object({
+    action: recommendation,
+    confidence: z.number().min(0).max(1),
+  }).optional(),
+});
+
+const observation = z.object({
+  title: z.string().min(1).max(120),
+  body: z.string().min(1).max(700),
+  evidence: z.array(id).max(6),
+});
+
+const breakdown = z.object({
+  format: counts,
+  topics: counts,
+  year: counts,
+  hour: z.array(count).length(24),
+  humour: count,
+});
+
+export const socialSnapshot = z.object({
+  schema: z.literal(1),
+  generated: timestamp,
+  sourceSha: z.string().regex(/^[a-f0-9]{64}$/),
+  partial: z.boolean(),
+  coverage: z.object({
+    following: count, followers: count, followingRows: count, followerRows: count,
+    mutual: count, direct: count, postActivity: count, handles: count,
+    formats: counts, media: counts, ranked: count, metrics: counts,
+    likes: count, handleBearingLikeLinks: count, joinedLikes: count.optional(), tweetMembers: counts, likeMembers: counts,
+    postMediaFiles: count, dateStart: timestamp.nullable(), dateEnd: timestamp.nullable(),
+  }),
+  writing: z.object({ top: breakdown, all: breakdown, observations: z.array(observation).max(12).optional() }),
+  accounts: z.array(account),
+  posts: z.array(z.object({
+    id, date: timestamp, text: z.string(), likes: count, reposts: count,
+    format: z.string(), member: z.string().regex(/^data\/tweets(?:-part\d+)?\.js$/),
+    ordinal: count, topics: z.array(z.string()), hour: count.max(23), year: count, humourCue: z.boolean(),
+  })).max(100),
+}).refine(({ accounts, coverage, posts }) => (
+  accounts.length === coverage.following &&
+  accounts.filter((row) => row.mutual).length === coverage.mutual &&
+  new Set(accounts.map((row) => row.id)).size === accounts.length &&
+  posts.length === Math.min(coverage.ranked, 100) &&
+  new Set(posts.map((row) => row.id)).size === posts.length
+), "The snapshot counts did not reconcile.");
+
+export type SocialSnapshot = z.infer<typeof socialSnapshot>;
+export type SocialAccount = SocialSnapshot["accounts"][number];
+
+export const socialChoices = ["keep", "remove", "defer", "protect"] as const;
+export const socialChoiceLabels = {
+  keep: "Keep following", remove: "Consider removing", defer: "Defer", protect: "Protect",
+};
+export const socialRead = z.object({
+  tab: z.enum(["review", "inventory", "posts"]).default("review"),
+  page: count.optional(),
+  filter: z.enum(["all", "mutual", "one-way", "unreviewed", "protected"]).default("all"),
+  query: z.string().trim().max(100).default(""),
+  account: id.optional(),
+}).strict();
+export const socialSave = z.object({
+  account: id,
+  etag: z.string().regex(/^[a-f0-9]{32}(?:-[0-9]+)?$/),
+  revision: count,
+  choice: z.enum(socialChoices).optional(),
+  note: z.string().trim().max(4000),
+}).strict().refine(({ choice, note }) => choice || note, "Choose an answer or write a note.");
+
+export type SocialResponse = {
+  revision: number;
+  choice?: typeof socialChoices[number];
+  note: string;
+};
+export type SocialReviewResult = {
+  generated: string;
+  sourceSha: string;
+  partial: boolean;
+  etag: string;
+  coverage: SocialSnapshot["coverage"];
+  page: number;
+  size: number;
+  total: number;
+  answered: number;
+  resume: number;
+  accounts: (SocialAccount & { response?: SocialResponse })[];
+  posts: SocialSnapshot["posts"];
+  writing?: SocialSnapshot["writing"];
+};

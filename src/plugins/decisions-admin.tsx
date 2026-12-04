@@ -1,3 +1,5 @@
+import { FollowingReviewPage } from "./following-review";
+import { followingReview } from "../lib/private-social-review";
 import { Button } from "@cloudflare/kumo";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useBlocker, useLocation, useRouter } from "@tanstack/react-router";
@@ -1446,6 +1448,7 @@ function DecisionsPage({ search }: { search: string }) {
         )}
       </header>
       <nav className="decision-research-nav" aria-label="Decision sections">
+          <a href={followingReview}>X following review</a>
           <button
             type="button"
             aria-current={!showingPriorities && !research && !interview ? "page" : undefined}
@@ -1677,4 +1680,4 @@ function DecisionReviewPage() {
   return <SavedDecisionRevision key={`${id}:${revision}`} id={id} revision={revision} />;
 }
 
-export const pages: PluginAdminExports["pages"] = { "/review": DecisionReviewPage };
+export const pages: PluginAdminExports["pages"] = { "/review": DecisionReviewPage, "/following": FollowingReviewPage };

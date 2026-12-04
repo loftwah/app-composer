@@ -1,4 +1,4 @@
-import type { D1Database } from "@cloudflare/workers-types";
+import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
 import { env } from "cloudflare:workers";
 import { definePlugin, PluginRouteError } from "emdash";
 import { z } from "zod";
@@ -21,6 +21,8 @@ import {
   saveDecision,
 } from "../lib/portfolio-decision-contract.ts";
 import { decisionReviewVersion } from "../lib/decision-review.ts";
+import { socialImportBytes, socialRead, socialSave } from "../lib/private-social-review.ts";
+import { getSocialReview, importSocialSnapshot, saveSocialReview } from "../lib/private-social-review-store.ts";
 import {
   addDecision,
   decisionHistory,
@@ -44,6 +46,10 @@ function database(user?: { id: string; role: number }) {
       503,
     );
   return { db, owner: user.id };
+}
+
+function socialBucket() {
+  return (env as unknown as { MEDIA?: R2Bucket }).MEDIA;
 }
 
 const servingBuild = {
@@ -76,9 +82,41 @@ export function createPlugin(options: { adminEntry: string }) {
     version: "1.0.0",
     admin: {
       entry: options.adminEntry,
-      pages: [{ path: "/review", label: "Decisions", icon: "list-checks", group: "Review" }],
+      pages: [
+        { path: "/review", label: "Decisions", icon: "list-checks", group: "Review" },
+        { path: "/following", label: "X following review", icon: "users", group: "Review" },
+      ],
     },
     routes: {
+      "following-read": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: 2048 },
+        input: socialRead,
+        handler: async ({ input, user }) => {
+          const { db, owner } = database(user);
+          return { review: await getSocialReview(db, socialBucket(), owner, socialRead.parse(input)) };
+        },
+      },
+      "following-save": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: 20_000 },
+        input: socialSave,
+        handler: async ({ input, user }) => {
+          const { db, owner } = database(user);
+          return saveSocialReview(db, socialBucket(), owner, socialSave.parse(input));
+        },
+      },
+      "following-import": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: socialImportBytes },
+        handler: async ({ input, user }) => {
+          const { owner } = database(user);
+          return importSocialSnapshot(socialBucket(), owner, input);
+        },
+      },
       priorities: {
         methods: ["POST"],
         permission: "plugins:manage",
