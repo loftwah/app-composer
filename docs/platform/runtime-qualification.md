@@ -2,6 +2,8 @@
 
 Reviewed 23 October 2026, Australia/Melbourne. Owners: [#252](https://github.com/loftwah/app-composer/issues/252), [#253](https://github.com/loftwah/app-composer/issues/253), alternate host [#179](https://github.com/loftwah/app-composer/issues/179) and recovery [#118](https://github.com/loftwah/app-composer/issues/118). The [field guide](field-guide.md) describes placement; this record separates observed local behaviour from candidate designs.
 
+The [4 December workerd evaluation](workerd-cluster.md) records the successor to celld as a candidate and the first local workerd cluster replay. The October results below retain their original source and scope.
+
 ## What was exercised
 
 Baseline `29fc65c2983769f140bad3bdef298a20c0185b0e`, macOS arm64, Node **22.23.1**, pnpm **12.8.1**. Existing installed dependencies were inspected and reused from the owner's Composer checkout without changing them: EmDash **1.2.0**, `@emdash-cms/cloudflare` **1.2.0**, Astro **7.3.5**, `@astrojs/cloudflare` **14.3.3**, Wrangler **4.143.1**, workerd package **1.20261013.1** (binary reports `2026-10-13`). `@astrojs/node` and `celld` were absent from the selected dependency tree/PATH. No dependency was installed.

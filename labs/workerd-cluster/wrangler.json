@@ -1,0 +1,12 @@
+{
+  "name": "composer-portability-probe",
+  "main": "./worker.mjs",
+  "no_bundle": true,
+  "compatibility_date": "2026-10-13",
+  "exports": {
+    "Job": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
