@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TPlFeJF/eMgc4ZI3TuvTdfVWwwuaG9EDLU219qjWhEg='; style-src 'sha256-JhbRWTQFnuQFcsi+Lf5pkMknLdr9gDA8jYsZxzvMcC4='; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uybd+UyW31zfICiK7WKLKclB/dLmEWBwmDAHnoTPyv4='; style-src 'sha256-JhbRWTQFnuQFcsi+Lf5pkMknLdr9gDA8jYsZxzvMcC4='; base-uri 'none'; form-action 'none'">
     <title>Original writing · Private reader</title>
     <style>
       :root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
@@ -65,6 +65,10 @@
         </form>
         <output id="results-status" role="status"></output>
         <progress id="progress" aria-label="Shards searched" hidden></progress>
+        <nav id="result-pages" aria-label="Search result pages" hidden>
+          <button id="previous-results" type="button">Previous results</button>
+          <button id="next-results" type="button">Next results</button>
+        </nav>
         <ol id="results" aria-label="Matching messages"></ol>
       </section>
 
@@ -89,6 +93,9 @@
       const resultsStatus = byId("results-status");
       const results = byId("results");
       const progress = byId("progress");
+      const resultPages = byId("result-pages");
+      const previousResults = byId("previous-results");
+      const nextResults = byId("next-results");
       const detail = byId("detail");
       const hashPattern = /^[a-f0-9]{64}$/;
       const shardPattern = /^\d{4,}\.jsonl\.gz$/;
@@ -97,6 +104,7 @@
       let archive;
       let operation;
       let selectedResult;
+      let resultsPage;
 
       const setBusy = (busy, searching = false) => {
         folder.disabled = busy;
@@ -105,6 +113,9 @@
         cancel.hidden = !searching;
         progress.hidden = !searching;
         results.inert = busy;
+        resultPages.hidden = !resultsPage || resultsPage.count <= resultLimit;
+        previousResults.disabled = busy || !resultsPage || resultsPage.offset === 0;
+        nextResults.disabled = busy || !resultsPage || resultsPage.offset + resultLimit >= resultsPage.count;
       };
 
       function clearDetail() {
@@ -215,6 +226,7 @@
       folder.addEventListener("change", async () => {
         archive = undefined;
         phrase.value = "";
+        resultsPage = undefined;
         results.replaceChildren();
         clearDetail();
         resultsStatus.textContent = "";
@@ -241,15 +253,12 @@
 
       cancel.addEventListener("click", () => operation?.abort());
 
-      byId("search").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const query = phrase.value.trim().toLowerCase();
-        if (!archive || !query) return;
+      async function search(query, offset = 0) {
+        if (!archive || !query || operation) return;
         operation = new AbortController();
         const { signal } = operation;
         progress.value = 0;
         progress.max = archive.shards.length || 1;
-        results.replaceChildren();
         clearDetail();
         resultsStatus.textContent = "Searching verified shards…";
         setBusy(true, true);
@@ -260,7 +269,8 @@
             for await (const { row, record } of readRows(shard, signal)) {
               const part = textParts(record).find((text) => text.toLowerCase().includes(query));
               if (part === undefined) continue;
-              if (++count > resultLimit) continue;
+              count += 1;
+              if (count <= offset || count > offset + resultLimit) continue;
               const from = part.toLowerCase().indexOf(query);
               const item = document.createElement("li");
               const button = document.createElement("button");
@@ -276,15 +286,38 @@
             progress.value += 1;
           }
           signal.throwIfAborted();
-          results.append(found);
+          resultsPage = { query, offset, count };
+          results.start = offset + 1;
+          results.replaceChildren(found);
           resultsStatus.textContent = count === 0 ? "No matching messages." : countLabel(count, "matching message") +
-            (count > resultLimit ? " · showing the first " + resultLimit + ". Enter a more specific phrase to narrow the results." : ".");
+            (count > resultLimit ? " · showing " + (offset + 1).toLocaleString() + "–" + Math.min(count, offset + resultLimit).toLocaleString() + "." : ".");
         } catch (error) {
-          resultsStatus.textContent = signal.aborted ? "Search cancelled." : error instanceof SyntaxError ? "An archive shard contains invalid JSON." : error.message;
+          if (!signal.aborted) {
+            resultsPage = undefined;
+            results.replaceChildren();
+          }
+          resultsStatus.textContent = signal.aborted
+            ? (resultsPage ? "Search cancelled. Showing the previous results." : "Search cancelled.")
+            : error instanceof SyntaxError ? "An archive shard contains invalid JSON." : error.message;
         } finally {
           operation = undefined;
           setBusy(false);
           (results.querySelector("button") ?? phrase).focus();
+        }
+      }
+
+      byId("search").addEventListener("submit", (event) => {
+        event.preventDefault();
+        void search(phrase.value.trim().toLowerCase());
+      });
+      previousResults.addEventListener("click", () => {
+        if (resultsPage && resultsPage.offset > 0) {
+          void search(resultsPage.query, resultsPage.offset - resultLimit);
+        }
+      });
+      nextResults.addEventListener("click", () => {
+        if (resultsPage && resultsPage.offset + resultLimit < resultsPage.count) {
+          void search(resultsPage.query, resultsPage.offset + resultLimit);
         }
       });
     </script>
