@@ -57,6 +57,12 @@ const sites = new Map([
       'Paperwork supports browser-local PDF form filling and visual signatures. The product guide links to the hosted editor and the portable recipe.'],
     ['Create and review media', '/media-studio', 'studio image video film audio media work published gallery tools creative local',
       'Media Studio has browser-local tools, a public gallery and signed-in production workspaces. Open the product guide for the available starting points.'],
+    ['Compare two WAVs', 'https://media.loftwah.com/tools/audio-compare', 'wav audio ab a b compare switch listen same playhead files local browser before after',
+      'Open two WAV files in Media Studio to hear each version at the same playhead. The files stay in your browser.'],
+    ['Download Prints for Mac', `${printsOrigin}/#downloads`, 'install desktop apple silicon macos arm64 zip archive checksum release',
+      `Download Prints Desktop v${printsPreviewVersion} for Apple Silicon macOS 14 or later. The download section lists the package and SHA-256 checksum.`],
+    ['Find similar artwork on Share', '/share/artwork/atlas-04-composer-family', 'share related image art browse discover topic subject catalogue gallery',
+      'Open this public example and choose Find similar to see artwork on related subjects. You can do the same from other public artwork pages.'],
     [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords, spinDiscovery.description],
     ['Search this site from your agent', '/articles/cloudflare-search-for-agents', 'app composer search find agent discovery discover public documentation cloudflare markdown endpoint benchmarks get query',
       'Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.'],
@@ -89,6 +95,7 @@ const aliases = new Map(Object.entries({
   applications: 'application', apps: 'app', capabilities: 'capability',
   macbook: 'mac', signing: 'sign', forms: 'form',
   images: 'image', exporting: 'export', generated: 'generate', generating: 'generate',
+  wavs: 'wav',
 }));
 function tokens(value) {
   return [...new Set((value.toLowerCase().match(/[a-z0-9]+/g) ?? [])
@@ -105,7 +112,7 @@ const indexes = new Map([...sites].map(([origin, pages]) => [origin, pages.map(
 
 function sourceUrl(path, origin) {
   const url = new URL(path, origin);
-  if (origin !== composerOrigin) return url.href;
+  if (origin !== composerOrigin || url.origin !== origin) return url.href;
   const canonical = publicPageCanonical(url.pathname);
   canonical.hash = url.hash;
   return canonical.href;
