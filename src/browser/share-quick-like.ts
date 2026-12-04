@@ -6,6 +6,8 @@ export function renderQuickLike(id: string, revision: string, liked: boolean) {
     button.setAttribute("aria-pressed", String(liked));
     const label = button.querySelector("[data-like-label]");
     if (label) label.textContent = liked ? "Liked" : "Like";
+    const similar = button.closest("[data-artwork-id]")?.querySelector<HTMLAnchorElement>("[data-like-similar]");
+    if (similar) similar.hidden = !liked;
   }
 }
 
@@ -26,7 +28,7 @@ async function toggle(button: HTMLButtonElement) {
   if (!status) return;
   const liked = button.getAttribute("aria-pressed") !== "true";
   pending.add(key);
-  button.disabled = true;
+  button.setAttribute("aria-disabled", "true");
   status.textContent = "Saving…";
   const signal = AbortSignal.timeout(8_000);
   try {
@@ -56,6 +58,6 @@ async function toggle(button: HTMLButtonElement) {
       : error instanceof Error ? error.message : "Could not save your like.";
   } finally {
     pending.delete(key);
-    button.disabled = false;
+    button.removeAttribute("aria-disabled");
   }
 }
