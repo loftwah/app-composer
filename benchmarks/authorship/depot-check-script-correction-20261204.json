@@ -1,0 +1,13 @@
+{
+  "dateMelbourne": "2026-12-04",
+  "model": "pangram-4.1",
+  "surface": "Pangram signed-in dashboard, included account credits",
+  "scope": "Complete spoken script. Reordered existing wording to state the comparison scope first.",
+  "path": "public/articles/depot-agent-feedback-loop/where-to-run-the-check-script.txt",
+  "sourceSha256": "bd75d9e0992c669e230a4e16f1c4f936867e099cd99e759af014bd178fcafb27",
+  "inputSha256": "a022392b41fd28018b92e4f76fa844d6379264730bacccd8c69bd3a0dc77c88e",
+  "label": "Human",
+  "displayedHumanPercent": 100,
+  "displayedCombinedPercent": 0,
+  "precision": "Dashboard display precision; raw fraction fields were not exported."
+}

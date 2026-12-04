@@ -30,6 +30,7 @@ I want to document how it fits in with Maestro and all of the projects inside it
 <figure>
   <video controls playsinline preload="metadata" width="1920" height="1080" poster="/articles/depot-agent-feedback-loop/film-poster-20261129.jpg" aria-label="Depot, built for the way we build now. A 3-minute 35-second captioned video by Dean Lofts.">
     <source src="/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4" type="video/mp4">
+    <track kind="captions" src="/articles/depot-agent-feedback-loop/depot-english.vtt" srclang="en" label="English" default>
   </video>
 </figure>
 
