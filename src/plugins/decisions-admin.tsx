@@ -42,6 +42,7 @@ import type {
 import type { z } from "zod";
 import OwnerFeedback, { DecisionAgentOutcomes } from "../components/OwnerFeedback";
 import { DecisionResponseContent } from "./decision-response-content";
+import { Explain } from "../components/Explain";
 import { DecisionAuthor } from "./decision-author";
 import { ComposerPriorityPanel } from "./composer-priority-panel";
 import { commandCentreReturn, priorityDecisionId } from "../lib/composer-priority-decision";
@@ -238,8 +239,10 @@ function matchesQuestion(entry: DecisionSummary, filters: QuestionFilters) {
   if (filters.project && entry.project !== filters.project) return false;
   if (filters.category && entry.category !== filters.category) return false;
   const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const text = [entry.question, entry.project, entry.category, ...(entry.tags ?? [])]
-    .join(" ").toLowerCase();
+  const text = [
+    entry.question, entry.reviewCopy?.title, entry.reviewCopy?.explanation,
+    entry.project, entry.category, ...(entry.optionTitles ?? []), ...(entry.tags ?? []),
+  ].join(" ").toLowerCase();
   return words.every((word) => text.includes(word));
 }
 
@@ -295,7 +298,12 @@ function QuestionIndex({
             <button type="button" data-decision-row={entry.id} onClick={() => onGo(entry.id)}>
               <span className="decision-index-question">
                 <small>{entry.project}{entry.category && ` · ${entry.category}`}</small>
-                <span>{entry.question}</span>
+                <span>{entry.reviewCopy?.title ?? entry.question}</span>
+                {entry.reviewCopy ? (
+                  <span className="decision-index-reason">{entry.reviewCopy.explanation}</span>
+                ) : (entry.optionTitles?.length === 2 && (
+                  <span className="decision-index-reason">{entry.optionTitles.join(" or ")}</span>
+                ))}
                 {showNextStep && <span className="decision-index-reason">{entry.reason}</span>}
                 {filtering && entry.tags?.length ? (
                   <span className="decision-index-reason">{entry.tags.join(" · ")}</span>
@@ -729,7 +737,7 @@ function DecisionForm({
         )}
       </div>
       <h2 tabIndex={-1} data-decision-heading>
-        {decision.question}
+        {decision.reviewCopy?.title ?? decision.question}
       </h2>
       <div className="decision-question-meta">
         <span>{decision.project}</span>
@@ -741,18 +749,33 @@ function DecisionForm({
           </span>
         )}
       </div>
-      {recommendation && preferred ? (
-        <>
-          <div className="decision-recommendation">
-            <strong>Recommended · {preferred.title}</strong>
-            <p>{recommendation.basis}</p>
-          </div>
-          <details className="decision-evidence">
-            <summary>Original brief</summary>
-            <p className="decision-context">{decision.context}</p>
-          </details>
-        </>
-      ) : <p className="decision-context">{decision.context}</p>}
+      <Explain>
+        {decision.reviewCopy ? (
+          <p>{decision.reviewCopy.explanation}</p>
+        ) : (
+          <>
+            <p>{decision.maxSelections === 1 ? "You can pick one option." : `You can pick up to ${decision.maxSelections} options.`}</p>
+            <ul>{decision.options.map((option) => <li key={option.id}>{option.title}</li>)}</ul>
+          </>
+        )}
+      </Explain>
+      <Explain label="Full context">
+        {decision.reviewCopy && <p><strong>Original question</strong><br />{decision.question}</p>}
+        <p className="decision-full-context">{decision.context}</p>
+        {decision.sources.length > 0 && (
+          <ul aria-label="Sources">
+            {decision.sources.map(({ url, label }, index) => (
+              <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
+            ))}
+          </ul>
+        )}
+      </Explain>
+      {recommendation && preferred && (
+        <div className="decision-recommendation">
+          <strong>Recommended · {preferred.title}</strong>
+          <p>{recommendation.basis}</p>
+        </div>
+      )}
       {detail.openingEvidence && (
         <section className="decision-opening-evidence" aria-labelledby="decision-opening-title">
           <h3 id="decision-opening-title">Earlier phone layouts</h3>
@@ -970,30 +993,7 @@ function DecisionForm({
                     </div>
                   ))}
                 </dl>
-                <ul>
-                  {decision.sources.map((source, index) => (
-                    <li key={`${source.url}-${index}`}>
-                      <a href={source.url} target="_blank" rel="noreferrer">
-                        {source.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
               </div>
-            </details>
-          )}
-          {!recommendation && decision.sources.length > 0 && (
-            <details className="decision-evidence">
-              <summary>Sources and examples</summary>
-              <ul className="decision-evidence-inner">
-                {decision.sources.map((source) => (
-                  <li key={source.url}>
-                    <a href={source.url} target="_blank" rel="noreferrer">
-                      {source.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
             </details>
           )}
           <div className="decision-note">
@@ -1209,7 +1209,7 @@ function DecisionForm({
           <ul className="decision-media-links" aria-label="Follow-up questions">
             {detail.followUps.map((brief) => (
               <li key={brief.id}>
-                <a href={brief.url}>Follow-up · {brief.question}</a>
+                <a href={brief.url}>Follow-up · {brief.reviewCopy?.title ?? brief.question}</a>
               </li>
             ))}
           </ul>
@@ -1573,7 +1573,7 @@ function DecisionsPage({ search }: { search: string }) {
                         <button type="button" aria-current={entry.id === detail.decision.id ? "true" : undefined}
                           onClick={() => go(entry.id, false)}>
                           <small>{entry.project}</small>
-                          {entry.question}
+                          {entry.reviewCopy?.title ?? entry.question}
                         </button>
                       </li>
                     ))}
@@ -1654,7 +1654,7 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
           <p role="status">Loading saved response…</p>
         ) : (
           <>
-            <h2>{result.decision.question}</h2>
+            <h2>{result.decision.reviewCopy?.title ?? result.decision.question}</h2>
             {result.response ? (
               <>
                 <p>Saved <time dateTime={result.response.savedAt}>{new Date(result.response.savedAt).toLocaleString("en-AU")}</time></p>

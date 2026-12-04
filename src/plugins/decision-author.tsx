@@ -70,11 +70,18 @@ export function DecisionAuthor({
         setError("Give the two options distinct titles.");
         return;
       }
+      const title = value("review-title");
+      const explanation = value("review-explanation");
+      if (Boolean(title) !== Boolean(explanation)) {
+        setError("Give the decision both a short title and a plain-English explanation.");
+        return;
+      }
       const parsed = newDecision.safeParse({
         requestId: crypto.randomUUID(),
         project: value("project"),
         question: value("question"),
         context: value("context"),
+        reviewCopy: title ? { title, explanation } : undefined,
         maxSelections: 1,
         sources,
         options,
@@ -133,10 +140,19 @@ export function DecisionAuthor({
             Project <input name="project" required maxLength={80} />
           </label>
           <label>
-            Question <input name="question" required maxLength={180} />
+            Short title (optional)
+            <input name="review-title" maxLength={100} />
           </label>
           <label>
-            Context{" "}
+            In plain English (with a short title)
+            <textarea name="review-explanation" rows={2} maxLength={320} />
+            <small>Say what the choice is and what changes depending on the answer.</small>
+          </label>
+          <label>
+            Exact question <input name="question" required maxLength={180} />
+          </label>
+          <label>
+            Full context{" "}
             <textarea name="context" rows={3} required maxLength={800} />
           </label>
           <fieldset>

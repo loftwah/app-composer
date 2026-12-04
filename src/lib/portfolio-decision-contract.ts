@@ -120,10 +120,16 @@ const option = z
     capture: designCapture.optional(),
   })
   .strict();
+const reviewCopy = z.object({
+  title: text(100).describe("Name the actual choice, using words the reviewer knows."),
+  explanation: text(320).describe("In one or two plain sentences, say what is being decided and why it matters now."),
+}).strict();
+
 const fields = {
   project: text(80),
   question: text(180),
   context: text(800),
+  reviewCopy: reviewCopy.optional(),
   maxSelections: z.number().int().min(1).max(5),
   sources: z.array(source).min(1).max(8),
 };
@@ -200,6 +206,7 @@ export type Decision = {
   project: string;
   question: string;
   context: string;
+  reviewCopy?: z.infer<typeof reviewCopy>;
   maxSelections: number;
   sources: z.infer<typeof source>[];
   options: (z.infer<typeof option> & { weight?: number })[];
@@ -330,14 +337,15 @@ export type DecisionReview = {
 
 export type DecisionSummary = Pick<
   Decision,
-  "id" | "project" | "question" | "archived" | "interview" | "category" | "tags"
+  "id" | "project" | "question" | "reviewCopy" | "archived" | "interview" | "category" | "tags"
 > &
   DecisionReview & {
     status: "open" | "context" | "selected";
     hasArtwork: boolean;
+    optionTitles: string[];
   };
 
-export type LinkedDecision = Pick<Decision, "id" | "question"> & {
+export type LinkedDecision = Pick<Decision, "id" | "question" | "reviewCopy"> & {
   url: string;
 };
 

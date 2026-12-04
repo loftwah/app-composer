@@ -134,9 +134,14 @@ const readResponse = (row: ResponseRow): DecisionResponse => ({
       ? { revision: row.image_revision, name: row.image_name }
       : null,
 });
-const briefLink = ({ id, question }: Decision) => ({
+// Existing private briefs can get clearer display copy without changing the
+// original request, its idempotency key, or any saved response.
+type StoredDecision = Decision & { reviewCopyOverride?: Decision["reviewCopy"] };
+
+const briefLink = ({ id, question, reviewCopy, reviewCopyOverride }: StoredDecision) => ({
   id,
   question,
+  reviewCopy: reviewCopyOverride ?? reviewCopy,
   url: `${adminDecisions}?id=${id}`,
 });
 
@@ -203,7 +208,7 @@ async function assessedBrief(decision: Decision): Promise<Decision> {
   };
 }
 
-export async function getBrief(db: D1Database, owner: string, id: string) {
+export async function getBrief(db: D1Database, owner: string, id: string): Promise<StoredDecision> {
   const seed = seedBriefs.get(id);
   if (seed) return assessedBrief(seed);
   const row = await db
@@ -218,7 +223,7 @@ export async function getBrief(db: D1Database, owner: string, id: string) {
       "That decision could not be found.",
       404,
     );
-  return JSON.parse(row.brief) as Decision;
+  return JSON.parse(row.brief) as StoredDecision;
 }
 
 export async function decisionHistory(
@@ -297,13 +302,15 @@ export async function getDecision(
     reviewDecision(decision, interpretation),
   ]);
   const openingEvidence = openingEvidenceFor(id);
+  const { reviewCopyOverride, ...original } = decision;
   return {
-    decision: visual
-      ? {
-          ...decision,
-          context: `${decision.context} Clef’s thumbnail review suggests ${visual.placement.toLowerCase()}. ${visual.fix}.`,
-        }
-      : decision,
+    decision: {
+      ...original,
+      reviewCopy: reviewCopyOverride ?? original.reviewCopy,
+      context: visual
+        ? `${decision.context} Clef’s thumbnail review suggests ${visual.placement.toLowerCase()}. ${visual.fix}.`
+        : decision.context,
+    },
     ...(currentArtwork && {
       artworkPreview: {
         thumbnailUrl: currentArtwork.thumbnailUrl,
@@ -375,7 +382,7 @@ export async function listDecisions(
     }),
   );
   const submitted = briefs.results.map(
-    (row) => JSON.parse((row as BriefRow).brief) as Decision,
+    (row) => JSON.parse((row as BriefRow).brief) as StoredDecision,
   );
   const candidates = [
     ...initial.filter((brief) => !brief.archived),
@@ -385,7 +392,7 @@ export async function listDecisions(
     ...initial.filter((brief) => brief.archived),
   ];
   const queue = await Promise.all(
-    candidates.map(async (decision): Promise<DecisionSummary> => {
+    candidates.map(async (decision: StoredDecision): Promise<DecisionSummary> => {
       const {
         id,
         project,
@@ -408,6 +415,8 @@ export async function listDecisions(
         id,
         project,
         question,
+        reviewCopy: decision.reviewCopyOverride ?? decision.reviewCopy,
+        optionTitles: options.map(({ title }) => title),
         archived,
         interview,
         category,
@@ -661,7 +670,8 @@ export async function storeDecisionBrief(
       existing.subject?.revision === decision.subject.revision;
     if (sameArtwork)
       return { decision: existing, url: `${adminDecisions}?id=${decision.id}` };
-    if (JSON.stringify(existing) !== encoded)
+    const { reviewCopyOverride: _reviewCopyOverride, ...submitted } = existing;
+    if (JSON.stringify(submitted) !== encoded)
       throw new PluginRouteError(
         "DUPLICATE_BRIEF",
         "This request ID already belongs to a different brief.",

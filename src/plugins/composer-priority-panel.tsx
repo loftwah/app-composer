@@ -1,3 +1,4 @@
+import { Explain } from "../components/Explain";
 import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
 import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
@@ -549,10 +550,10 @@ export function ComposerPriorityPanel({
         <h2 tabIndex={-1} data-decision-heading>
           Composer priorities
         </h2>
-        <p>
-          Review the next focus for App Composer against current source
-          evidence.
-        </p>
+        <p>See what App Composer is working on and what could come next.</p>
+        <Explain>
+          <p>Your pinned focus is the work you chose. The ranking suggests what deserves attention next. Open an issue to see the work and the evidence behind its place in the list.</p>
+        </Explain>
       </header>
       {!data && !error && (
         <p role="status">Reading GitHub, Share and Decisions…</p>

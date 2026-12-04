@@ -30,6 +30,12 @@ Whether you’re naming a button, writing a game tutorial or recording a founder
 
 Use Australian English for Loftwah and App Composer where it fits the audience. Preserve official names and literal commands. Put humour where the subject supports it. End on the action, observation or question that belongs there. [The Loftwah Voice](https://github.com/loftwah/woodhouse-new/blob/main/docs/LOFTWAH-VOICE.md)
 
+## Explain unfamiliar work
+
+Give people enough to decide whether a screen, question or task needs their attention. Name the actual choice in the title. Use **Explain this** where the subject is unfamiliar. In one or two sentences, say what it is, why it matters here and what the person can do. For a decision, say what changes depending on their answer. Use **Full context** for the original brief, evidence and technical detail. Use an inline disclosure people can open with touch or a keyboard.
+
+When asking someone to decide, show who needs to act and why. If an agent can handle the next step, leave that work with the agent and keep the evidence available for anyone who wants to check it.
+
 ## Check the result
 
 1. Answer one practical reader question using the finished piece. For short copy, check the whole message in its actual interaction. For longer writing, read the whole piece and ask which line makes the reader want to continue.
