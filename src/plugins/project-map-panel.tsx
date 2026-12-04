@@ -83,6 +83,9 @@ export function ProjectMapPanel({
               {issueReceipt && <p className="project-map-meta">
                 {issueReceipt.stage === "verified" ? "Live check recorded" : "Deployment recorded"}
                 {" · "}<a href={issueReceipt.url} target="_blank" rel="noreferrer">{issueReceipt.title}</a>
+                {issueReceipt.pullRequestNumber && <>{" · "}
+                  <a href={`${repo.url}/pull/${issueReceipt.pullRequestNumber}`} target="_blank" rel="noreferrer">PR #{issueReceipt.pullRequestNumber}</a>
+                </>}
               </p>}
             </>
           ) : <p>{repo.plan.state !== "ok" ? repo.plan.reason : unlistedIssue ? `#${issueNumber} is outside the latest sample. Choose a listed issue or open the repository to find it.` : "The latest read found no open issues in its sample."}</p>}
