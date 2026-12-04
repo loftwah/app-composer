@@ -9,6 +9,7 @@ type Channel = { id: string; name: string };
 type ReadingCopy = { message: string; download?: { href: string; fileName: string } };
 const number = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
 const dateLabel = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+const chartWeekLabel = new Intl.DateTimeFormat("en-AU", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 const weekday = new Intl.DateTimeFormat("en-AU", { weekday: "short", timeZone: "UTC" });
 const stamp = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne" });
 const qualityLabel = {
@@ -225,7 +226,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
       saveSignalChart({
         project: snapshot.name,
         metric,
-        week: weekLabel(snapshot.period),
+        week: chartWeekLabel.formatRange(new Date(snapshot.period.from), new Date(snapshot.period.to)),
         selectedDate,
         ceiling,
         coverage: qualityLabel[metric.quality],
