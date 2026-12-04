@@ -904,3 +904,35 @@
 .composer-command .cc-work-links a[data-kumo-component="LinkButton"] {
   border-bottom: 0;
 }
+
+.cc-toolbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1rem;
+}
+
+.cc-toolbar-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.cc-link-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.5rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.cc-link-directory ul {
+  padding: 0;
+  margin: .5rem 0 0;
+  list-style: none;
+}
+
+.cc-link-directory li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}

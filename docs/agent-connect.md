@@ -12,6 +12,10 @@ briefing and submit a proposal. It cannot accept, reject, request changes,
 prepare a handoff, deploy, merge, spend, read secrets or change access. Those
 stay on a signed-in human session.
 
+## Find the important public links
+
+Ask your agent “Give me the important Maestro links” using the read-only Streamable HTTP tool `list_important_links` at `https://composer.loftwah.com/api/signal-room/mcp`. The tool returns the same public destinations as [Important links on the tour](https://maestro.loftwah.com/tour#important-links). An administrator can also open Important links from the native Workspace menu.
+
 ## What a permission is
 
 One fixed catalogue, shown to the owner before authorising and to the agent when

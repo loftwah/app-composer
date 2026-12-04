@@ -36,6 +36,7 @@ import {
   type CommandCentreView,
 } from "../lib/composer-priority-decision";
 import { decisionResponseUrl } from "../lib/portfolio-decision-contract";
+import { importantAdminLinksPath } from "../lib/important-admin-links.mjs";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorityStatus } from "../lib/composer-priorities.ts";
 import { projectMapInventory } from "../lib/project-map-inventory.ts";
@@ -2138,9 +2139,10 @@ export function CommandCentrePage() {
 
 function PromptShortcut() {
   return (
-    <a className="cc-prompt-shortcut" href="/prompts">
-      TLDR · Just give me the prompts
-    </a>
+    <nav className="cc-toolbar-links" aria-label="Quick links">
+      <a className="cc-prompt-shortcut" href="/prompts">TLDR · Just give me the prompts</a>
+      <a href={importantAdminLinksPath}>Important links</a>
+    </nav>
   );
 }
 

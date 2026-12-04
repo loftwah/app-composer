@@ -16,6 +16,7 @@ import { BrandStudioPage } from "./brand-studio-page";
 import { PluginTrustPage } from "./plugin-trust-page";
 import { DeliveryRunsPage } from "./delivery-runs-page";
 import { CommandCentrePage } from "./command-centre-page";
+import { ImportantLinksPage } from "./important-links-page";
 import { StackStatusPage } from "./stack-status-page";
 import { ProposalsPage } from "./proposals-page";
 import { ShareArtworkPage } from "./share-artwork-page";
@@ -2178,6 +2179,7 @@ export const pages: PluginAdminExports["pages"] = {
   "/stack-status": StackStatusPage,
   "/delivery": DeliveryRunsPage,
   "/command-centre": CommandCentrePage,
+  "/important-links": ImportantLinksPage,
   "/brand-studio": BrandStudioPage,
   "/incidents": IncidentsPage,
   "/share-calendar": ShareCalendarPage,

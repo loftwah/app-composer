@@ -3,8 +3,10 @@ import { ArrowDown, ArrowRight, Copy, Play, QrCode, Share2 } from '@lucide/astro
 import Base from '../layouts/Base.astro';
 import creatorHub from '../../config/creator-hub-reference.json';
 import { appComposerTour } from '../lib/app-composer-tour.mjs';
-import { publicPageCanonical } from '../lib/public-pages.mjs';
+import { composerOrigin, publicPageCanonical } from '../lib/public-pages.mjs';
 import { qrMatrix } from '../lib/qr-code';
+import { publicLinkGroups } from '../lib/important-links.mjs';
+import { adminLinkGroups, importantAdminLinksPath } from '../lib/important-admin-links.mjs';
 
 const canonical = publicPageCanonical('/tour');
 const { modules, size } = qrMatrix(canonical.href);
@@ -59,15 +61,8 @@ const routes = [
   },
 ];
 
-const projectIndex = [
-  { label: 'Find tools and guides by role', href: '/discover#roles' },
-  { label: 'Meet the portfolio projects', href: '/projects' },
-  { label: 'Explore the app library', href: '/apps' },
-  { label: 'Browse artwork and videos', href: '/share' },
-  { label: 'See how Maestro works', href: '/docs/how-it-works' },
-  { label: 'Check what’s live', href: '/release' },
-  { label: 'Read the roadmap', href: 'https://github.com/loftwah/app-composer/blob/main/docs/roadmap.md' },
-];
+const isAdmin = Astro.locals.user?.role === 50;
+const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicLinkGroups;
 ---
 
 <Base title="Maestro tour" description="Take the Maestro tour. Try a live example, see how it was built, or bring your agent. Open the pitch and product vision." focusedExperience>
@@ -76,6 +71,7 @@ const projectIndex = [
       <div class="tour-intro">
         <h1 id="tour-title">Maestro tour</h1>
         <p class="tour-lede">Make an app you own, with the agent you already use.</p>
+        <a class="button tour-links-action" href="#important-links">Give me the important links <ArrowDown size={17} aria-hidden="true" /></a>
         <nav class="tour-pitch" aria-label="Pitch, vision and video">
           <a href="/pitch">Pitch <ArrowRight size={16} aria-hidden="true" /></a>
           <a href="/pitch/vision">Vision <ArrowRight size={16} aria-hidden="true" /></a>
@@ -133,14 +129,23 @@ const projectIndex = [
       ))}
     </section>
 
-    <details class="tour-index" id="project-index">
-      <summary>Explore the wider project</summary>
-      <ul role="list">
-        {projectIndex.map(({ label, href }) => (
-          <li><a href={href}>{label} <ArrowRight size={16} aria-hidden="true" /></a></li>
+    <section class="tour-index" id="important-links" aria-labelledby="important-links-title">
+      <span id="project-index" aria-hidden="true"></span>
+      <h2 id="important-links-title">Important links</h2>
+      {isAdmin && <p><a href={new URL(importantAdminLinksPath, composerOrigin).href}>Open Important links in admin <ArrowRight size={16} aria-hidden="true" /></a></p>}
+      <div class="tour-link-groups">
+        {linkGroups.map(({ label, links }) => (
+          <section>
+            <h3>{label}</h3>
+            <ul>
+              {links.map((link) => (
+                <li><a href={link.url}>{link.label} <ArrowRight size={16} aria-hidden="true" /></a></li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
-    </details>
+      </div>
+    </section>
 
     <section class="tour-next" aria-labelledby="tour-next">
       <h2 id="tour-next">Build your first app</h2>
@@ -330,22 +335,43 @@ const projectIndex = [
   .tour-stops li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
   .tour-stops a, .tour-index a { padding-block: .25rem; color: var(--color-foreground); }
 
-  .tour-index { margin-block-end: 0; padding-top: .7rem; }
-  .tour-index summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 650; }
+  .tour-links-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 44px;
+    margin-block: 1rem .25rem;
+  }
+
+  .tour-index { scroll-margin-top: 1rem; }
+  .tour-link-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+    margin-top: 1.25rem;
+  }
+  .tour-link-groups h3 { margin: 0; }
 
   .tour-index ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 clamp(1.5rem, 5vw, 5rem);
-    max-width: none;
+    margin: .5rem 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  .tour-index li { border-bottom: 1px solid var(--color-border); }
+  .tour-index li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    min-height: 44px;
+    overflow-wrap: anywhere;
   }
 
   .tour-next { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; }
 
   @media (max-width: 735px) {
-    .tour-opening, .tour-route, .tour-index ul { grid-template-columns: 1fr; }
+    .tour-opening, .tour-route, .tour-link-groups { grid-template-columns: 1fr; }
     .tour-pitch { margin-block-start: .7rem; }
     .tour-sharing { margin-block-start: .35rem; }
   }
