@@ -49,6 +49,13 @@ test("no-comments checks the current diff with the language parsers", (t) => {
   ];
   const [legacyComment, , ...unchanged] = legacy;
   write("src/legacy.ts", legacy.join("\n"));
+  const hunk = [
+    'export function demo(mode = " +877 @@") {',
+    "  const result = mode.trim();",
+    "  return result;",
+    "}",
+  ];
+  write("src/hunk.ts", hunk.join("\n"));
   git("add", ".");
   git("-c", "commit.gpgsign=false", "commit", "-m", "Fixture baseline");
 
@@ -122,6 +129,9 @@ test("no-comments checks the current diff with the language parsers", (t) => {
     ),
   );
 
+  hunk.splice(2, 0, "  // Return the result");
+  write("src/hunk.ts", hunk.join("\n"));
+
   const violations = lint("--base", "main");
   assert.equal(violations.status, 1);
   const locations = violations.stderr
@@ -131,6 +141,7 @@ test("no-comments checks the current diff with the language parsers", (t) => {
   assert.deepEqual(locations.sort(), [
     "src/actions.ts:1",
     "src/actions.ts:5",
+    "src/hunk.ts:3",
     "src/notes.astro:2",
     "src/notes.astro:4",
     "src/notes.astro:6",
