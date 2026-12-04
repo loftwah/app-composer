@@ -8,6 +8,9 @@ import {
   readSignalRoom, signalReadingInput, signalReadingSelection, signalRoomInput, signalSelection,
 } from "../../../lib/signal-room";
 
+import { analyticsProjectInput } from "../../../lib/project-analytics-contract";
+import { analyticsSelection, readAnalyticsUsage } from "../../../lib/project-analytics";
+
 const mcp = createMcpHandler(() => {
   const server = new McpServer({ name: "maestro-signal-room", version: "1.0.0" });
   server.registerTool("read_signal_room", {
@@ -51,6 +54,18 @@ const mcp = createMcpHandler(() => {
       url: new URL(signalReadingPath(project, period, key, date), composerOrigin).href,
     };
     return { content: [{ type: "text", text: JSON.stringify(reading) }], structuredContent: reading };
+  });
+  server.registerTool("compare_project_activity", {
+    description: "Read public project usage for 7 or 30 closed UTC days. Compare with the immediately preceding equal window when both sets of daily values are complete and comparable. Missing data and ineligible comparisons are null.",
+    inputSchema: analyticsProjectInput,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+  }, async (input) => {
+    const selection = analyticsSelection(input);
+    if (!selection || !selection.project.endpoint) {
+      return { isError: true, content: [{ type: "text", text: "Choose a project with a public report and 7 or 30 closed UTC days." }] };
+    }
+    const report = await readAnalyticsUsage(selection, env, build.commit);
+    return { content: [{ type: "text", text: JSON.stringify(report) }], structuredContent: report };
   });
   return server;
 }, { maxRequestBodySize: 8192, responseMode: "json" });

@@ -19,6 +19,7 @@ import {printsFieldKitAsset} from './lib/prints-downloads.mjs';
 import {publicPageRedirect} from './lib/public-pages.mjs';
 import {maestroHostnameRequest} from './lib/maestro-hostname.mjs';
 import {runScheduledBlueskyObservations} from './lib/bluesky-observations.ts';
+import {collectProjectChecks,purgeProjectChecks} from './lib/project-monitors.ts';
 import {runScheduledInboxReviews} from './lib/inbox-review-schedule.ts';
 import {runScheduledPluginTrustWatch} from './lib/plugin-trust-watch-run.ts';
 import {pluginTrustSnapshot} from './lib/plugin-trust-contract.ts';
@@ -68,6 +69,12 @@ const cmsScheduled=createScheduledHandler();
 export default {...handler,fetch:guardedFetch,scheduled:async(controller:ScheduledController,runtime:Runtime,context:ExecutionContext)=>{
  const date=new Date(controller.scheduledTime);
  if(runtime.PUBLIC_ORIGIN==='https://composer.loftwah.com'&&date.getUTCMinutes()%15===0) {
+  context.waitUntil(collectProjectChecks(runtime.DB,controller.scheduledTime).catch(()=>{
+   console.error('Project endpoint checks could not be recorded');
+  }));
+  if(date.getUTCHours()===0&&date.getUTCMinutes()===0)context.waitUntil(purgeProjectChecks(runtime.DB,controller.scheduledTime).catch(()=>{
+   console.error('Project endpoint check retention unavailable');
+  }));
   context.waitUntil(runScheduledInboxReviews(runtime.DB,date,build.commit).catch(()=>{
    console.error('Inbox weekly review preparation unavailable');
   }));

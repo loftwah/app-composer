@@ -413,6 +413,15 @@ call `propose` with the project, thread, pinned `source`, latest thread
 `evidence` links. Reuse the request UUID on retry. The named agent’s result
 appears in Inbox for owner review. The owner can resolve or reopen the request.
 
+## Read project analytics
+
+Open **Projects → Project analytics** in EmDash to choose a project and period.
+The analytics plugin exposes read-only overview, project and workspace tools.
+Enable Agent access for the plugin and use the existing Cloudflare Access
+connection with a token scoped only to `mcp:tools:composer-analytics`. The
+workspace tool also requires an explicit workspace ID and current membership.
+[Filters, source links and examples](project-analytics.md#agent-access)
+
 ## Research findings in the owner Inbox
 
 Keep the full evidence and follow-up in the owning GitHub issue and its

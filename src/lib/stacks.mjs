@@ -553,6 +553,9 @@ export async function resolveWorkspace(db, user, requestedId) {
     const own = await workspaceForUser(db, user);
     if (!requestedId)
         return own;
+    return resolveExistingWorkspace(db, user, requestedId);
+}
+export async function resolveExistingWorkspace(db, user, requestedId) {
     if (typeof requestedId !== "string" || !isId(requestedId))
         throw new StackError("INVALID", "Choose a valid workspace.");
     const role = await membership(db, requestedId, user.id);
