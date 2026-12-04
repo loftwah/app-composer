@@ -11,6 +11,12 @@ Use this for an article, a script or a project page. Before drafting, say what t
 3. **Find the author's words.** Start with a few real examples in the format you're writing. To build a larger reusable voice set, aim for 10–20 excerpts across relevant formats from confirmed originals. If using old emails, rank the Sent material by authored word count and date after stripping replies, signatures, forwards and forms. For reports, verify the author from the byline, attached source or first-person provenance before using the text. A file owner or sender alone doesn't establish who wrote every paragraph. Keep representative natural prose over bulk. Use the voice patterns in the draft and retain private originals in their current access boundary.
 4. **Cut, check, speak.** Move a verified fact or visible action up. Cut lines that could introduce any project. Free each paragraph to make the next point. Read everything aloud. In a script, rehearse alongside the actual footage and give people time to read the output. Check the final spoken or published words and keep the disclosure with them.
 
+## Build from the author's words
+
+Use [The Loftwah Voice](https://github.com/loftwah/woodhouse-new/blob/main/docs/LOFTWAH-VOICE.md) for the relevant project and format. Founder stories, first-person posts and narration can start with the Voice Engine archive. Look up the project locally and read each candidate in its original context. Confirm who wrote it, whether you can reuse it for this audience, and whether its claims still hold. A ChatGPT message or an account export can contain pasted text. Time-sensitive instructions, interface labels and release notes start with the owning product's current source or working flow.
+
+Give each beat one job. If the author has already said it, use their words and keep the source. Where a beat is missing, ask a question the author can answer in a short voice note. For a script, keep footage cues beside the spoken copy, and show the action before it needs a long explanation. The [local voice packet](voice-engine-pilot.md#assemble-and-verify-locally) joins reviewed excerpts, records their hashes and leaves unfilled beats out of the body. The existing review and publication steps apply to the assembled draft.
+
 ## Apply the research formula
 
 | Version | How to make it | What you can learn |

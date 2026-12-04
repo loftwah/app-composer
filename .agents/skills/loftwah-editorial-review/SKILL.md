@@ -13,6 +13,10 @@ Put the reader in the scene. Name the problem or result in the first two sentenc
 4. Measure the candidate when the brief calls for it. Set the target first. Keep the baseline, candidate, raw fractions, segment results and hashes with the version. Use a flagged section to find an editorial problem and change the underlying paragraph, then freeze the next candidate and rescan. A flat result after a source-backed edit and a distinct second pass calls for better first-hand material or the editorial owner's decision.
 5. Use the [workflow and runbook](../../../benchmarks/authorship/writing-workflow.md) for the A/B/C/D comparison, the rubric and supported Pangram routes. A real author edit is version D. An edit made from voice samples is still an assisted edit.
 
+## Use the archive for first-person work
+
+Open [The Loftwah Voice](https://github.com/loftwah/woodhouse-new/blob/main/docs/LOFTWAH-VOICE.md) for the project and format. For founder narration, articles or social posts, use the [local Voice Engine workflow](https://github.com/loftwah/app-composer/blob/main/benchmarks/authorship/voice-engine-pilot.md) to select exact, reviewed author excerpts and keep a gap list. Start with live product evidence for instructions, labels and current release claims. Keep the mixed archive local. Read the assembled draft as a whole, verify the claims, and disclose AI selection or editing where applicable.
+
 ## Publishing gate
 
 Apply Dean's **20% maximum combined AI-generated and AI-assisted share** to new and revised public copy. Start from the relevant sitemaps, repo and publication ledger. Include public guides, scripts, captions and archived references in the requested scope. Keep each destination, current revision, ownership and outcome visible. A low-confidence short-text label stays unverified. A passing result is one editorial check; retain the production record and AI disclosure.
