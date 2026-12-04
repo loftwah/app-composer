@@ -325,17 +325,18 @@ export default function LaunchpadSandbox() {
 
   return (
     <div className="lp">
-      <div className="lp-preview" id="lp-preview">
+      <div className="lp-preview" id="lp-preview" tabIndex={-1}>
         <div className="lp-preview-label">
           <span>Preview · updates as you change the settings</span>
           <span role="status">{!hydrated ? "Loading editor…" : saved === "blocked" ? "Saving is blocked" : saved === "ok" ? "Saved in this browser" : "Editor ready"}</span>
         </div>
+        <a className="lp-mobile-jump" href="#lp-shape">Edit this app</a>
         <Preview state={state} />
       </div>
 
       <div className="lp-controls" inert={!hydrated}>
         <section aria-labelledby="lp-shape">
-          <h2 id="lp-shape">Make it yours</h2>
+          <h2 id="lp-shape" tabIndex={-1}>Make it yours</h2>
           <p className="lp-help">
             These are real settings on a small local app. Nothing is deployed and no
             account is created.
@@ -391,6 +392,7 @@ export default function LaunchpadSandbox() {
               </div>
             </fieldset>
           </div>
+          <a className="lp-mobile-jump" href="#lp-preview">Back to preview</a>
           <fieldset className="lp-choice">
             <legend>Accent</legend>
             <div className="lp-swatches" role="radiogroup" aria-label="Accent colour">
