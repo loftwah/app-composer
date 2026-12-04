@@ -2054,10 +2054,10 @@ export function CommandCentreBoard({
   const explanation = <Explain key={view}><p>{viewExplanation[view]}</p></Explain>;
   return (
     <>
-      <header className="cc-board-head">
-        <h2>{context?.name ?? selected?.label ?? repo.repository}</h2>
+      <header className="cc-board-head" data-map-context={mapIsOpen || undefined}>
+        {!mapIsOpen && <h2>{context?.name ?? selected?.label ?? repo.repository}</h2>}
         {!mapIsOpen && repositorySource}
-        {full && !full.repo.complete && <p className="cc-hint">Partial read. Some sources could not be confirmed.</p>}
+        {full && !full.repo.complete && <p className="cc-hint">{mapIsOpen ? "Partial source read" : "Partial read. Some sources could not be confirmed."}</p>}
         {full?.repo.archived === true && (
           <p className="cc-archived">
             This repository is archived. Its open state is historical.
@@ -2154,10 +2154,12 @@ export function CommandCentrePage() {
   return <CommandCentre key={repository} repository={repository} view={view} station={station} issueNumber={issueNumber} />;
 }
 
-function PromptShortcut() {
+function PromptShortcut({ compact = false }: { compact?: boolean }) {
   return (
     <nav className="cc-toolbar-links" aria-label="Quick links">
-      <a className="cc-prompt-shortcut" href="/prompts">TLDR · Just give me the prompts</a>
+      <a className={compact ? undefined : "cc-prompt-shortcut"} href="/prompts">
+        {compact ? "Prompt library" : "TLDR · Just give me the prompts"}
+      </a>
       <a href={importantAdminLinksPath}>Important links</a>
     </nav>
   );
@@ -2217,9 +2219,9 @@ function CommandCentre({ repository, view, station, issueNumber }: {
       className="composer-command"
       aria-labelledby="command-centre-title"
     >
-      <header className="cc-page-head cc-project-toolbar">
+      <header className="cc-page-head cc-project-toolbar" data-map-toolbar={view === "map" || undefined}>
         <h1 id="command-centre-title">Command centre</h1>
-        <PromptShortcut />
+        <PromptShortcut compact={view === "map"} />
         <ProjectPicker
           selected={projectMapInventory.find((project) => project.repository === (repository || composerProjectRepository))}
           view={view}

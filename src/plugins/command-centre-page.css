@@ -942,3 +942,25 @@
   border-block-start: 1px solid var(--cc-rule);
   padding-block-start: 0.5rem;
 }
+
+.cc-project-toolbar + .cc-board-head[data-map-context] {
+  padding-top: 0;
+}
+
+.cc-board-head[data-map-context]:empty {
+  display: none;
+}
+
+.composer-command .project-map h2 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 560px) {
+  .cc-project-toolbar[data-map-toolbar] .cc-project-picker {
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+    align-items: center;
+    gap: .75rem;
+  }
+}

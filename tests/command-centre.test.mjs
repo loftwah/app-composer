@@ -3017,7 +3017,7 @@ test("the tabs are labelled, roving and keyboard operable in source", () => {
 
 test("the prompt shortcut leaves the admin router for the public prompt library", () => {
   const source = readFileSync(join(root, "src/plugins/command-centre-page.tsx"), "utf8");
-  assert.match(source, /<a className="cc-prompt-shortcut" href="\/prompts">/);
+  assert.match(source, /<a\b[^>]*\bhref="\/prompts">/);
 });
 
 test("declared relationships resolve canonical URLs before bare local references", () => {

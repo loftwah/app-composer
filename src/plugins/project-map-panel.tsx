@@ -57,7 +57,7 @@ export function ProjectMapPanel({
     >
       {station === "work" && (
         <>
-          <h3>{issue ? issue.title : "Choose what to work on"}</h3>
+          <h2>{issue ? issue.title : "Choose what to work on"}</h2>
           {issues.length > 0 && (
             <label className="project-map-field">
               Open issues in the latest sample
@@ -98,7 +98,7 @@ export function ProjectMapPanel({
       )}
       {station === "review" && (
         <>
-          <h3>{pull ? pull.title : "Open changes"}</h3>
+          <h2>{pull ? pull.title : "Open changes"}</h2>
           {pull ? (
             <>
               <p>{pull.draft ? "Draft pull request" : "Open pull request"} · #{pull.number}</p>
@@ -110,7 +110,7 @@ export function ProjectMapPanel({
       )}
       {station === "live" && (
         <>
-          <h3>{liveStatus}</h3>
+          <h2>{liveStatus}</h2>
           {live ? (
             <>
               <p>Production source <code>{live.revision.slice(0, 12)}</code>.
@@ -127,7 +127,7 @@ export function ProjectMapPanel({
       )}
       {station === "handoff" && (
         <>
-          <h3>{issue ? `Hand off #${issue.number}` : "Hand off project work"}</h3>
+          <h2>{issue ? `Hand off #${issue.number}` : "Hand off project work"}</h2>
           {brief ? (
             <>
               <p>Paste this into your chosen agent. It can use its existing GitHub access. Its results stay with the linked issue or pull request.</p>
