@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TPlFeJF/eMgc4ZI3TuvTdfVWwwuaG9EDLU219qjWhEg='; style-src 'sha256-JhbRWTQFnuQFcsi+Lf5pkMknLdr9gDA8jYsZxzvMcC4='; base-uri 'none'; form-action 'none'">
+    <title>Original writing · Private reader</title>
+    <style>
+      :root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
+      body { margin: 0; padding: clamp(1rem, 5vw, 5rem); }
+      main { max-width: 58rem; margin: auto; }
+      h1 { font-size: clamp(2.4rem, 7vw, 4rem); letter-spacing: -.06em; line-height: 1.03; margin-block: .2em; }
+      h2 { font-size: 1.25rem; line-height: 1.3; scroll-margin-block-start: 1rem; }
+      p { max-width: 64ch; }
+      .intro, #archive, .evidence { border-bottom: 1px solid GrayText; padding-bottom: 1rem; }
+      section { margin-block: 1.65rem; }
+      label, output, progress { display: block; }
+      label { font-weight: 650; margin-bottom: .35rem; }
+      form { display: flex; align-items: end; gap: .6rem; flex-wrap: wrap; }
+      form div { flex: 1 1 15rem; min-width: 0; }
+      input { max-width: 100%; box-sizing: border-box; }
+      input, button, input::file-selector-button { font: inherit; }
+      input[type="search"] { width: 100%; padding: .55rem .65rem; }
+      button, input::file-selector-button { min-height: 44px; padding-inline: .75rem; }
+      button { cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+      button:disabled { cursor: default; }
+      [hidden] { display: none; }
+      :focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+      output { margin-block: .65rem; }
+      progress { width: 100%; }
+      ol { padding-inline-start: 1.5rem; }
+      li { padding-block: .45rem; }
+      li span { display: block; font-size: .85rem; margin-top: .25rem; }
+      pre, code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+      pre { white-space: pre-wrap; }
+      #message { font-family: inherit; }
+      .evidence { font-size: .9rem; overflow-wrap: anywhere; white-space: pre-line; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="intro">
+        <h1>Original writing</h1>
+        <p>Search a retained ChatGPT or Codex export. The files you select stay in this browser session. The source labels flag pasted text, wrappers and uncertain authorship.</p>
+      </header>
+
+      <section id="archive" aria-labelledby="archive-heading">
+        <h2 id="archive-heading">Open an export</h2>
+        <label for="folder">Retained export folder</label>
+        <input id="folder" type="file" webkitdirectory disabled aria-describedby="archive-help">
+        <p id="archive-help">Choose the folder that holds <code>manifest.json</code> and the numbered <code>.jsonl.gz</code> files.</p>
+        <output id="archive-status" role="status"></output>
+      </section>
+
+      <section aria-labelledby="search-heading">
+        <h2 id="search-heading">Find a message</h2>
+        <form id="search" method="dialog">
+          <div>
+            <label for="phrase">Exact phrase</label>
+            <input id="phrase" type="search" maxlength="250" autocomplete="off" required disabled>
+          </div>
+          <button id="submit" type="submit" disabled>Search</button>
+          <button id="cancel" type="button" hidden>Cancel search</button>
+        </form>
+        <output id="results-status" role="status"></output>
+        <progress id="progress" aria-label="Shards searched" hidden></progress>
+        <ol id="results" aria-label="Matching messages"></ol>
+      </section>
+
+      <section id="detail" aria-labelledby="detail-heading" hidden>
+        <h2 id="detail-heading" tabindex="-1">Retained message</h2>
+        <button id="return-to-result" type="button">Back to result</button>
+        <p id="evidence" class="evidence"></p>
+        <pre id="message"></pre>
+        <details>
+          <summary>Full source record</summary>
+          <pre id="record"></pre>
+        </details>
+      </section>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const folder = byId("folder");
+      const phrase = byId("phrase");
+      const submit = byId("submit");
+      const cancel = byId("cancel");
+      const archiveStatus = byId("archive-status");
+      const resultsStatus = byId("results-status");
+      const results = byId("results");
+      const progress = byId("progress");
+      const detail = byId("detail");
+      const hashPattern = /^[a-f0-9]{64}$/;
+      const shardPattern = /^\d{4,}\.jsonl\.gz$/;
+      const resultLimit = 30;
+      const countLabel = (count, noun) => count.toLocaleString() + " " + noun + (count === 1 ? "" : "s");
+      let archive;
+      let operation;
+      let selectedResult;
+
+      const setBusy = (busy, searching = false) => {
+        folder.disabled = busy;
+        phrase.disabled = busy || !archive;
+        submit.disabled = busy || !archive;
+        cancel.hidden = !searching;
+        progress.hidden = !searching;
+        results.inert = busy;
+      };
+
+      function clearDetail() {
+        detail.hidden = true;
+        selectedResult = undefined;
+        detail.querySelector("details").open = false;
+        for (const id of ["evidence", "message", "record"]) byId(id).textContent = "";
+      }
+
+      async function openArchive(files) {
+        const manifestFile = files.find((file) => file.name === "manifest.json" && file.webkitRelativePath.split("/").length === 2);
+        if (!manifestFile) throw Error("Choose the export folder that directly contains manifest.json.");
+        const manifest = JSON.parse(await manifestFile.text());
+        if (manifest.schema !== 1 || !hashPattern.test(manifest.sourceSha256) || !Array.isArray(manifest.shards)) {
+          throw Error("This folder does not contain a supported writing export.");
+        }
+        const prefix = manifestFile.webkitRelativePath.slice(0, -"manifest.json".length);
+        const filesByPath = new Map(files.map((file) => [file.webkitRelativePath, file]));
+        const seen = new Set();
+        const shards = manifest.shards.map((entry) => {
+          const file = filesByPath.get(prefix + entry.file);
+          if (!shardPattern.test(entry.file) || seen.has(entry.file) || !hashPattern.test(entry.sha256) ||
+              !Number.isSafeInteger(entry.rows) || entry.rows < 0 || !file || file.size !== entry.bytes) {
+            throw Error("An archive shard is missing or does not match the manifest.");
+          }
+          seen.add(entry.file);
+          return { ...entry, file };
+        });
+        if (shards.reduce((count, shard) => count + shard.rows, 0) !== manifest.records) {
+          throw Error("The shard counts do not match the manifest.");
+        }
+        return { manifest, shards };
+      }
+
+      async function* readRows(shard, signal) {
+        const digest = await crypto.subtle.digest("SHA-256", await shard.file.arrayBuffer());
+        const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+        signal.throwIfAborted();
+        if (hash !== shard.sha256) throw Error("Archive shard " + shard.file.name + " did not pass its integrity check.");
+
+        const reader = shard.file.stream()
+          .pipeThrough(new DecompressionStream("gzip"))
+          .pipeThrough(new TextDecoderStream("utf-8", { fatal: true }))
+          .getReader();
+        let pending = "";
+        let row = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            signal.throwIfAborted();
+            if (done) break;
+            const lines = (pending + value).split("\n");
+            pending = lines.pop();
+            for (const line of lines) yield { row: ++row, record: JSON.parse(line) };
+          }
+          if (pending) yield { row: ++row, record: JSON.parse(pending) };
+          if (row !== shard.rows) throw Error("Archive shard " + shard.file.name + " has an unexpected record count.");
+        } finally {
+          await reader.cancel().catch(() => {});
+          reader.releaseLock();
+        }
+      }
+
+      function textParts(record) {
+        const content = record.message.content;
+        const parts = Array.isArray(content)
+          ? content.map((part) => part?.type === "input_text" ? part.text : part)
+          : content?.parts ?? [];
+        return parts.filter((part) => typeof part === "string");
+      }
+
+      async function showRecord(shard, target, expectedHash, button) {
+        clearDetail();
+        setBusy(true);
+        try {
+          const signal = new AbortController().signal;
+          for await (const { row, record } of readRows(shard, signal)) {
+            if (row !== target) continue;
+            if (!hashPattern.test(expectedHash) || record.messageSha256 !== expectedHash) break;
+            byId("evidence").textContent = [
+              record.class, shard.member, "Record " + record.ordinal,
+              [shard.file.name, row, expectedHash].join(":"),
+            ].join("\n");
+            byId("message").textContent = textParts(record).join("\n\n");
+            byId("record").textContent = JSON.stringify(record, null, 2);
+            detail.hidden = false;
+            selectedResult = button;
+            const heading = byId("detail-heading");
+            heading.focus({ preventScroll: true });
+            heading.scrollIntoView({ block: "start" });
+            return;
+          }
+          resultsStatus.textContent = "This message could not be matched to its locator.";
+        } catch (error) {
+          resultsStatus.textContent = error instanceof SyntaxError ? "The retained record is not valid JSON." : error.message;
+        } finally {
+          setBusy(false);
+          if (detail.hidden) button.focus();
+        }
+      }
+
+      if (!("webkitdirectory" in folder) || !("DecompressionStream" in window) || !crypto.subtle) {
+        archiveStatus.textContent = "Use a browser that supports local folders, gzip and file integrity checks.";
+      } else {
+        setBusy(false);
+      }
+
+      folder.addEventListener("change", async () => {
+        archive = undefined;
+        phrase.value = "";
+        results.replaceChildren();
+        clearDetail();
+        resultsStatus.textContent = "";
+        archiveStatus.textContent = "";
+        if (!folder.files.length) return setBusy(false);
+        setBusy(true);
+        try {
+          archive = await openArchive(Array.from(folder.files));
+          const label = archive.manifest.source === "local-codex-sessions" ? "Codex" : "ChatGPT";
+          archiveStatus.textContent = label + " · " + countLabel(archive.manifest.records, "retained message") + " · " + countLabel(archive.shards.length, "shard");
+        } catch (error) {
+          archiveStatus.textContent = error instanceof SyntaxError ? "The manifest is not valid JSON." : error.message;
+        } finally {
+          setBusy(false);
+          (archive ? phrase : folder).focus();
+        }
+      });
+
+      byId("return-to-result").addEventListener("click", () => {
+        const button = selectedResult;
+        clearDetail();
+        button?.focus();
+      });
+
+      cancel.addEventListener("click", () => operation?.abort());
+
+      byId("search").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const query = phrase.value.trim().toLowerCase();
+        if (!archive || !query) return;
+        operation = new AbortController();
+        const { signal } = operation;
+        progress.value = 0;
+        progress.max = archive.shards.length || 1;
+        results.replaceChildren();
+        clearDetail();
+        resultsStatus.textContent = "Searching verified shards…";
+        setBusy(true, true);
+        let count = 0;
+        const found = document.createDocumentFragment();
+        try {
+          for (const shard of archive.shards) {
+            for await (const { row, record } of readRows(shard, signal)) {
+              const part = textParts(record).find((text) => text.toLowerCase().includes(query));
+              if (part === undefined) continue;
+              if (++count > resultLimit) continue;
+              const from = part.toLowerCase().indexOf(query);
+              const item = document.createElement("li");
+              const button = document.createElement("button");
+              button.type = "button";
+              button.textContent = part.slice(Math.max(0, from - 30), from + query.length + 86);
+              const expectedHash = record.messageSha256;
+              button.addEventListener("click", () => showRecord(shard, row, expectedHash, button));
+              const label = document.createElement("span");
+              label.textContent = record.class + " · " + shard.file.name + " · row " + row;
+              item.append(button, label);
+              found.append(item);
+            }
+            progress.value += 1;
+          }
+          signal.throwIfAborted();
+          results.append(found);
+          resultsStatus.textContent = count === 0 ? "No matching messages." : countLabel(count, "matching message") +
+            (count > resultLimit ? " · showing the first " + resultLimit + ". Enter a more specific phrase to narrow the results." : ".");
+        } catch (error) {
+          resultsStatus.textContent = signal.aborted ? "Search cancelled." : error instanceof SyntaxError ? "An archive shard contains invalid JSON." : error.message;
+        } finally {
+          operation = undefined;
+          setBusy(false);
+          (results.querySelector("button") ?? phrase).focus();
+        }
+      });
+    </script>
+  </body>
+</html>
