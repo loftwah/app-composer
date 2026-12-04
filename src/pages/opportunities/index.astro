@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
-import { categories, filterOpportunities, opportunities, opportunityDate, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunities, opportunityDate, opportunityDateTime, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const now = Date.now();
 const result = filterOpportunities(Astro.url.searchParams, now);
@@ -52,21 +53,34 @@ const upcoming = result.matches.flatMap(item => {
       <h2 id="shortlist-title" tabindex="-1">Your shortlist</h2>
       <p class="dates">Saved in this browser. Dates use Melbourne time.</p>
       <p data-shortlist-empty>Save a listing to keep its next date and source handy.</p>
+      <a class="shortlist-download" data-shortlist-download download="ai-opportunities-shortlist.txt" hidden>Download shortlist</a>
       <ul class="directory">
-        {savedListings.map(({ item, next }) => (
-          <li class="saved-row" data-saved-opportunity={item.id} hidden>
+        {savedListings.map(({ item, next }) => {
+          const path = opportunityPath(item.id);
+          const status = statuses[opportunityStatus(item, now)];
+          const needsRecheck = staleOpportunity(item, now);
+          const dateLabel = next?.kind === 'deadline' ? 'Closes' : 'Event';
+          const exportEntry = [
+            item.title,
+            `${status} · ${item.location}`,
+            ...(next ? [`${dateLabel} ${opportunityDateTime(next.date)}`] : []),
+            `${needsRecheck ? 'Needs recheck. Last checked' : 'Source checked'} ${opportunityDate(item.verifiedOn)}`,
+            `Listing ${publicPageCanonical(path).href}`,
+            `Source ${item.source}`,
+          ].join('\n');
+          return <li class="saved-row" data-saved-opportunity={item.id} data-shortlist-entry={exportEntry} hidden>
             <div>
-              <a href={opportunityPath(item.id)}>{item.title}</a>
+              <a href={path}>{item.title}</a>
               <div class="dates">
-                {statuses[opportunityStatus(item, now)]}
-                {next && <> · {next.kind === 'deadline' ? 'Closes' : 'Event'} <time datetime={next.date}>{opportunityShortDate(next.date)}</time></>}
-                {staleOpportunity(item, now) && ' · Needs recheck'}
+                {status}
+                {next && <> · {dateLabel} <time datetime={next.date}>{opportunityShortDate(next.date)}</time></>}
+                {needsRecheck && ' · Needs recheck'}
               </div>
               {next && <a class="calendar-link" href={`/opportunities/calendar/${item.id}.ics?kind=${next.kind}`} download>Download {next.kind} (.ics)</a>}
             </div>
             <SaveOpportunity id={item.id} title={item.title} remove />
-          </li>
-        ))}
+          </li>;
+        })}
       </ul>
     </section>
     <section id="directory" aria-labelledby="directory-title">
@@ -150,7 +164,7 @@ const upcoming = result.matches.flatMap(item => {
   .shortlist .directory li { padding-block: 10px; }
   .saved-row, .listing-title { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
   .saved-row > div { min-width: 0; }
-  .calendar-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; color: var(--color-accent); }
+  .calendar-link, .shortlist-download:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; color: var(--color-accent); }
   .presets { margin-block: 4px 10px; }
   .presets a { color: var(--color-accent); }
   .quick-links a:hover, .directory a:hover { color: var(--color-accent-hover); }
