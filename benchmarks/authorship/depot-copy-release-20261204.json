@@ -1,0 +1,43 @@
+{
+  "model": "pangram-4.1",
+  "version": "4.1",
+  "maxCombinedPercent": 20,
+  "dateMelbourne": "2026-12-04",
+  "authorship": "Edited with AI from Dean Lofts’s public lab prose and verified run records.",
+  "historicalMedia": "The November films, captions and exact transcripts remain available. The two checked scripts are new shorts.",
+  "records": [
+    {
+      "path": "src/pages/articles/depot-agent-feedback-loop.md",
+      "sourceSha256": "05b1186b956016a1d8ce3f0511fc1556d0e829ddd7cdf53505ae5008b93814e2",
+      "inputSha256": "0d1506efafc8a03b25a1d48710e5cbdec0ffdfcf02ad90f8b38b10e3c46d3272",
+      "scope": "Complete rendered reader prose, including headings and visible links. Code and the agent prompt are machine inputs.",
+      "label": "Human",
+      "ai": 4.0970906667325835e-09,
+      "assisted": 8.074612884942535e-18,
+      "human": 1,
+      "combinedPercent": 4.097090674807196e-07
+    },
+    {
+      "path": "public/articles/depot-agent-feedback-loop/pre-push-script.txt",
+      "sourceSha256": "0a544e3ddf9217e5eea9f60ac2f24b37744bc4f6a5c4c6e10db1a7cf726a7d7b",
+      "inputSha256": "d18fd462024dfd6c5bcf3f2b620e4d0e77b03e372a7094ae74dd18cfb570d0b0",
+      "scope": "Complete spoken script.",
+      "label": "Human",
+      "ai": 1.2645905156372095e-11,
+      "assisted": 1.3896635336131564e-26,
+      "human": 1,
+      "combinedPercent": 1.264590515637211e-09
+    },
+    {
+      "path": "public/articles/depot-agent-feedback-loop/where-to-run-the-check-script.txt",
+      "sourceSha256": "30bddc49dafb09e922bc0df0a9341ba06bf0e8189e92aeaaf8cd93dd10f9b41d",
+      "inputSha256": "ae58483cf46d5f995f38d6f683aa81582a4c4501f99597caeef7e108fb004b2e",
+      "scope": "Complete spoken script.",
+      "label": "Human",
+      "ai": 5.730849750307243e-08,
+      "assisted": 5.09737986069397e-22,
+      "human": 0.9999999403953552,
+      "combinedPercent": 5.730849750307294e-06
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+There's Maestro's build in the Depot run log. Eighty-four seconds. Now here's the little Media Studio check on the Mac. Less than a second. Different jobs. I'd keep that one local.
+
+Using Depot or something like it should be something I can turn on or off, right? Same with GitHub Actions and local, or yolo mode with nothing. I want all of that seamless and well thought out and integrated.
+
+I want to document how it fits in with Maestro and all of the projects inside it, what we could do and how we could do it, and then how we'd optimise it and drive it down. We had a seven-day free trial to try that out.
+
+What would good video and educational topics be? Where are the boundaries? What are the roles of the people who use Depot? What do they care about? We want to answer all of that.
