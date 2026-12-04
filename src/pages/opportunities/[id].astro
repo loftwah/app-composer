@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { categories, opportunities, opportunityDate, opportunityDateTime, opportunityStatus, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const item = opportunities().find(record => record.id === Astro.params.id);
 if (!item) return new Response('Opportunity not found', { status: 404 });
@@ -9,6 +9,7 @@ const status = opportunityStatus(item, now);
 const eventDate = item.startsAt && opportunityDateTime(item.startsAt);
 const type = categories[item.category as keyof typeof categories];
 const deadline = item.closesAt && opportunityDateTime(item.closesAt);
+const calendarDates = opportunityCalendarDates(item, now);
 const watch = status === 'watch' || status === 'past' || status === 'paused' || status === 'closed';
 ---
 <Base title={item.title} description={item.summary}>
@@ -27,6 +28,11 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
     </dl>
     <div class="actions">
       <a class="button" href={item.action}>{watch ? 'Read the organiser’s current status' : 'Continue to the organiser'}</a>
+      {calendarDates.map(({ kind }) => (
+        <a href={`/opportunities/calendar/${item.id}.ics?kind=${kind}`} download>
+          {kind === 'deadline' ? 'Download deadline (.ics)' : 'Download event (.ics)'}
+        </a>
+      ))}
       {item.source !== item.action && <a href={item.source}>Read the primary listing</a>}
     </div>
   </article>

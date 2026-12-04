@@ -35,6 +35,18 @@ export function opportunityDate(date: string) {
   return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 }
 
+export function opportunityCalendarDates(record: Opportunity, now: number) {
+  if (!actionable.has(opportunityStatus(record, now))) return [];
+  return [
+    { kind: 'deadline', date: record.closesAt, end: undefined },
+    { kind: 'event', date: record.startsAt, end: record.endsAt || undefined },
+  ].flatMap(({ kind, date, end }) => date && Date.parse(date) > now ? [{ kind, date, end }] : []);
+}
+
+export function opportunityShortDate(date: string) {
+  return new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Melbourne' }).format(new Date(date));
+}
+
 export function opportunityDateTime(date: string) {
   return new Intl.DateTimeFormat('en-AU', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Australia/Melbourne' }).format(new Date(date));
 }
@@ -59,13 +71,17 @@ export function opportunityFeedScope(input: URLSearchParams) {
 }
 
 const actionable = new Set(['open', 'ongoing', 'upcoming']);
+export function opportunityNextDate(record: Opportunity, now: number) {
+  return opportunityCalendarDates(record, now).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))[0] ?? null;
+}
+
 export function filterOpportunities(params: URLSearchParams, now: number) {
   const q = (params.get('q') ?? '').trim().slice(0, 120);
   const region = params.get('region') ?? '';
   const category = params.get('category') ?? '';
   const show = params.get('show') === 'all' ? 'all' : 'current';
   const sortParam = params.get('sort');
-  const sort = sortParam === 'date' || sortParam === 'verified' ? sortParam : 'local';
+  const sort = sortParam === 'date' || sortParam === 'verified' || sortParam === 'deadline' ? sortParam : 'local';
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rank = Object.keys(regions);
   const matches = entries.filter(record => {
@@ -75,8 +91,10 @@ export function filterOpportunities(params: URLSearchParams, now: number) {
     return words.every(word => search.includes(word));
   }).sort((a, b) => {
     const eventOrder = (a.startsAt ?? '9999').localeCompare(b.startsAt ?? '9999');
+    const deadlineOrder = (a.closesAt && opportunityStatus(a, now) === 'open' ? a.closesAt : '9999')
+      .localeCompare(b.closesAt && opportunityStatus(b, now) === 'open' ? b.closesAt : '9999');
     const verifiedOrder = b.verifiedOn.localeCompare(a.verifiedOn);
-    return (sort === 'date' ? eventOrder : sort === 'verified' ? verifiedOrder : 0) ||
+    return (sort === 'date' ? eventOrder : sort === 'verified' ? verifiedOrder : sort === 'deadline' ? deadlineOrder : 0) ||
       rank.indexOf(a.region) - rank.indexOf(b.region) || verifiedOrder || a.title.localeCompare(b.title);
   });
   return { matches, q, region, category, sort, show };

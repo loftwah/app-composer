@@ -1472,7 +1472,7 @@ export function calendarFilename(name: string): string {
 }
 
 // RFC 5545 TEXT escaping. Backslash first so the inserted escapes survive.
-function escapeText(value: string): string {
+export function escapeIcsText(value: string): string {
   return value
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
     .replace(/\\/g, "\\\\")
@@ -1483,7 +1483,7 @@ function escapeText(value: string): string {
 
 // Fold at 75 octets per physical line (74 for continuation content plus the
 // leading space). Iterate code points so a UTF-8 character is never split.
-function foldLine(line: string): string {
+export function foldIcsLine(line: string): string {
   const encoder = new TextEncoder();
   let output = "";
   let current = "";
@@ -1539,7 +1539,7 @@ export function buildShareCalendarIcs(
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "X-WR-CALNAME:" +
-      escapeText(options.calendarName ?? "App Composer share calendar"),
+      escapeIcsText(options.calendarName ?? "App Composer share calendar"),
     "X-WR-TIMEZONE:Australia/Melbourne",
   ];
   for (const item of [...items].sort(
@@ -1574,9 +1574,9 @@ export function buildShareCalendarIcs(
       icsProperty("DTSTAMP", stamp),
       icsProperty("DTSTART", icsUtcTimestamp(start)),
       icsProperty("DTEND", icsUtcTimestamp(end)),
-      icsProperty("SUMMARY", escapeText(`${channel} · ${item.stackName}`)),
-      icsProperty("DESCRIPTION", escapeText(description)),
-      icsProperty("CATEGORIES", escapeText(channel)),
+      icsProperty("SUMMARY", escapeIcsText(`${channel} · ${item.stackName}`)),
+      icsProperty("DESCRIPTION", escapeIcsText(description)),
+      icsProperty("CATEGORIES", escapeIcsText(channel)),
       ...(item.link ? [icsProperty("URL", item.link)] : []),
       icsProperty("STATUS", "CONFIRMED"),
       icsProperty("TRANSP", "TRANSPARENT"),
@@ -1590,5 +1590,5 @@ export function buildShareCalendarIcs(
     );
   }
   lines.push("END:VCALENDAR");
-  return lines.map(foldLine).join("\r\n") + "\r\n";
+  return lines.map(foldIcsLine).join("\r\n") + "\r\n";
 }
