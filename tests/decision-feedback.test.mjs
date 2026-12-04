@@ -856,12 +856,13 @@ test("scoped priorities opt in to public release evidence for both Understanding
   assert.deepEqual(builds.toSorted(), [composer, studio]);
 });
 
-test("private X review resumes from owner answers and isolates archive reads", async (t) => {
+test("private X review surfaces weak ties and keeps owner choices out of the global queue", async (t) => {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   for (const name of ["0047_portfolio_decisions", "0048_decision_feedback_media"])
     sql.exec(readFileSync(new URL(`../migrations/${name}.sql`, import.meta.url), "utf8"));
   const db = {
+    batch: (queries) => Promise.all(queries.map((query) => query.all())),
     prepare(query) {
       return {
         bind(...args) {
@@ -891,18 +892,24 @@ test("private X review resumes from owner answers and isolates archive reads", a
   const breakdown = { format: {}, topics: {}, year: {}, hour: Array(24).fill(0), humour: 0 };
   const snapshot = {
     schema: 1, generated: date, sourceSha: "b".repeat(64), partial: false,
-    coverage: { following: 11, followers: 0, followingRows: 11, followerRows: 0, mutual: 0, direct: 0,
+    coverage: { following: 14, followers: 2, followingRows: 14, followerRows: 2, mutual: 2, direct: 0,
       postActivity: 0, handles: 0, formats: {}, media: {}, ranked: 0, metrics: {},
       likes: 0, handleBearingLikeLinks: 0, tweetMembers: {}, likeMembers: {},
       postMediaFiles: 0, dateStart: null, dateEnd: null },
     writing: { top: breakdown, all: breakdown }, posts: [],
-    accounts: Array.from({ length: 11 }, (_, index) => ({
+    accounts: Array.from({ length: 14 }, (_, index) => ({
       id: String(index + 1), mutual: false, counts: {}, last: {}, examples: [],
       action: "defer", reason: "Await owner judgement.",
     })),
   };
   snapshot.accounts[0].live = { status: "post-observed", checkedAt: date, handle: "fictional_new",
     postId: "900", postedAt: "2026-11-27T09:00:00Z" };
+  snapshot.accounts[0].profile = { name: "Example profile", bio: "Software engineer", tags: ["Software & infrastructure"],
+    avatar: "https://pbs.twimg.com/profile_images/12345/demo.jpg", followers: 10, posts: 21 };
+  snapshot.accounts[11].counts = { reply: 2 };
+  snapshot.accounts[12].mutual = true;
+  snapshot.accounts[13].mutual = true;
+  snapshot.accounts[13].counts = { like: 1 };
   await assert.rejects(importSocialSnapshot(bucket, "fictional-reviewer", { ...snapshot, accounts: [] }),
     { code: "INVALID_SNAPSHOT" });
   await importSocialSnapshot(bucket, "fictional-reviewer", snapshot);
@@ -910,7 +917,14 @@ test("private X review resumes from owner answers and isolates archive reads", a
   const read = (input = {}) => getSocialReview(db, bucket, "fictional-reviewer", socialRead.parse(input));
   const save = (id, revision, choice, note = "") =>
     saveSocialReview(db, bucket, "fictional-reviewer", { account: String(id), etag, revision, choice, note });
-  assert.equal((await read()).accounts.length, 10);
+  const first = await read();
+  assert.equal(first.accounts.length, 10);
+  assert.deepEqual(first.cohorts, { both: 11, "one-way": 1, quiet: 1, connected: 1, kept: 0, "set-aside": 0 });
+  assert.ok(first.accounts.every((account) => account.cohort === "both"));
+  assert.equal((await read({ cohort: "one-way" })).accounts[0].id, "12");
+  assert.equal((await read({ cohort: "quiet" })).accounts[0].id, "13");
+  assert.equal((await read({ cohort: "connected" })).accounts[0].id, "14");
+  assert.equal((await read({ query: "software & infrastructure" })).accounts[0].profile.followers, 10);
   const liveMatch = await read({ tab: "inventory", query: "@fictional_new" });
   assert.equal(liveMatch.total, 1);
   assert.equal(liveMatch.accounts[0].live.postId, "900");
@@ -918,12 +932,16 @@ test("private X review resumes from owner answers and isolates archive reads", a
   assert.equal((await read()).answered, 0);
   for (let id = 1; id <= 10; id++) await save(id, id === 1 ? 1 : 0, "protect");
   const resumed = await read();
-  assert.equal(resumed.page, 1);
+  assert.equal(resumed.page, 0);
   assert.equal(resumed.accounts[0].id, "11");
   assert.equal(resumed.answered, 10);
+  assert.equal(resumed.outcomes.protect, 10);
+  assert.equal((await read({ cohort: "kept" })).total, 10);
+  assert.equal((await read({ account: "1" })).accounts[0].response.choice, "protect");
+  assert.ok((await listDecisions(db, "fictional-reviewer")).every((decision) => !decision.id.startsWith("x-follow-")));
   assert.equal((await read({ tab: "inventory", filter: "protected" })).total, 10);
   await assert.rejects(save(1, 1, "remove"), { code: "STALE_RESPONSE" });
-  await assert.rejects(save(12, 0, "keep"), { code: "ACCOUNT_MISSING" });
+  await assert.rejects(save(99, 0, "keep"), { code: "ACCOUNT_MISSING" });
   await assert.rejects(importSocialSnapshot(bucket, "fictional-reviewer", {
     ...snapshot, generated: "2026-11-27T00:00:00Z",
   }), { code: "STALE_SNAPSHOT" });

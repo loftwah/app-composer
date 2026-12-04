@@ -358,7 +358,8 @@ export async function listDecisions(
     db
       .prepare(
         `
-      SELECT brief FROM composer_decision_briefs WHERE owner_id = ?
+      SELECT brief FROM composer_decision_briefs
+      WHERE owner_id = ? AND decision_id NOT GLOB 'x-follow-[0-9]*'
       ORDER BY created_at DESC, decision_id
     `,
       )
@@ -367,7 +368,7 @@ export async function listDecisions(
       .prepare(
         `
       SELECT decision_id, ${responseFields} FROM composer_decision_responses AS response
-      WHERE owner_id = ? AND revision = (
+      WHERE owner_id = ? AND decision_id NOT GLOB 'x-follow-[0-9]*' AND revision = (
         SELECT MAX(revision) FROM composer_decision_responses
         WHERE owner_id = response.owner_id AND decision_id = response.decision_id
       )

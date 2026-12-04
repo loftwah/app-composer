@@ -3,8 +3,8 @@ import { Button } from "@cloudflare/kumo";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import {
-  followingReview, socialChoiceLabels, socialChoices, socialImportBytes,
-  type SocialResponse, type SocialReviewResult,
+  followingReview, reviewCohortCopy, reviewCohorts, socialChoiceLabels, socialChoices, socialImportBytes,
+  type ReviewCohort, type SocialResponse, type SocialReviewResult,
 } from "../lib/private-social-review";
 import "./following-review.css";
 
@@ -13,8 +13,7 @@ const dateFormat = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeZ
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 const number = (value: number) => value.toLocaleString("en-AU");
 const postUrl = (id: string) => `https://x.com/i/web/status/${id}`;
-const actions = { keep: "Keep following", review: "Discuss this account", defer: "Defer for more evidence" };
-const tabs = { review: "Review queue", inventory: "All accounts", posts: "Top posts" } as const;
+const tabs = { review: "Groups", inventory: "All accounts", posts: "Top posts" } as const;
 type Tab = keyof typeof tabs;
 type Account = SocialReviewResult["accounts"][number];
 
@@ -62,8 +61,8 @@ function ImportSnapshot({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function AccountReview({ account, etag, onSaved }: {
-  account: Account; etag: string; onSaved: (response: SocialResponse) => void;
+function AccountReview({ account, etag, onSaved, onTag }: {
+  account: Account; etag: string; onSaved: (response: SocialResponse) => void; onTag?: (tag: string) => void;
 }) {
   const [choice, setChoice] = useState(account.response?.choice ?? "");
   const [note, setNote] = useState(account.response?.note ?? "");
@@ -80,7 +79,7 @@ function AccountReview({ account, etag, onSaved }: {
         ...(choice && { choice }), note,
       }));
       onSaved(response);
-      setMessage("Saved in Decisions.");
+      setMessage("Saved.");
     } catch (error) {
       setMessage(errorMessage(error));
     } finally {
@@ -89,57 +88,65 @@ function AccountReview({ account, etag, onSaved }: {
   }
 
   const handle = account.live?.handle ?? account.handle;
-  const title = handle ? `@${handle}` : `Account ${account.id}`;
+  const title = account.profile?.name || (handle ? `@${handle}` : `Account ${account.id}`);
   const evidence = [
     ["Replies", account.counts.reply], ["Mentions", account.counts.mention], ["Reposts", account.counts.repost], ["Matched likes", account.counts.like],
   ].filter(([, value]) => value).map(([label, value]) => `${number(Number(value))} ${String(label).toLowerCase()}`);
   return (
     <li className="fr-account">
-      <div>
-        <h2><a href={`https://x.com/i/user/${account.id}`}>{title}</a></h2>
-        <p className="fr-meta">{account.mutual ? "Mutual at export" : "One-way at export"}{handle && (account.live?.handle ? " · X identity checked" : " · Archived handle")}
-          {account.response?.choice && ` · Saved: ${socialChoiceLabels[account.response.choice]}`}</p>
+      <div className="fr-profile">
+        {account.profile?.avatar && <img alt="" className="fr-avatar" width="44" height="44" loading="lazy"
+          referrerPolicy="no-referrer" src={account.profile.avatar} onError={(event) => { event.currentTarget.hidden = true; }} />}
+        <div>
+          <h3><a href={`https://x.com/i/user/${account.id}`}>{title}</a></h3>
+          <p className="fr-meta">
+            {account.profile?.name && handle && `@${handle} · `}
+            {account.mutual ? "Mutual at export" : "One-way at export"}
+            {account.response?.choice && ` · ${socialChoiceLabels[account.response.choice]}`}
+          </p>
+        </div>
       </div>
-      <p><strong>{actions[account.action]}</strong> · {account.reason}</p>
-      {account.clef && <p className="fr-meta">Clef suggests {actions[account.clef.action].toLowerCase()} · {Math.round(account.clef.confidence * 100)}% model score</p>}
-      <p>{evidence.length ? evidence.join(" · ") : "No replies, mentions or reposts linked by account ID."}</p>
-      <p className="fr-meta">
-        {account.last.interaction ? `Last archived interaction ${formatDate(account.last.interaction)}.` : "Last interaction unknown."}
-        {" "}
-        {account.last.accountPost && account.last.accountPostId
-          ? <a href={postUrl(account.last.accountPostId)}>Referenced account post {formatDate(account.last.accountPost)}</a>
-          : "The archive has no dated post from this account."}
-      </p>
-      {account.live ? <p className="fr-meta">
-        Checked on X {formatDate(account.live.checkedAt)} · {account.live.status === "post-observed"
-          ? <a href={postUrl(account.live.postId)}>Latest public post returned · {formatDate(account.live.postedAt)}</a>
-          : account.live.status === "protected" ? "Protected account. Public activity unavailable."
-          : account.live.status === "no-post-returned" ? "The API returned no recent public post."
-          : "The API could not verify this account."}
-      </p> : <p className="fr-meta">Current activity has not been checked.</p>}
-      {account.examples.length > 0 && <details>
-        <summary>Open source posts</summary>
-        <ul>
+      <p>{evidence.length ? evidence.join(" · ") : "No linked interactions from you in the archive."}</p>
+      {account.profile?.bio && <p className="fr-bio">{account.profile.bio}</p>}
+      {account.profile && account.profile.tags.length > 0 && <ul className="fr-tags" aria-label="Topics suggested by the public bio">
+        {account.profile.tags.map((tag) => <li key={tag}>{onTag
+          ? <button type="button" onClick={() => onTag(tag)}>{tag}</button>
+          : tag}</li>)}
+      </ul>}
+      {account.live?.status === "post-observed" &&
+        <p className="fr-meta"><a href={postUrl(account.live.postId)}>Latest public post returned · {formatDate(account.live.postedAt)}</a></p>}
+      {account.live?.status === "protected" && <p className="fr-meta">Protected profile · activity unavailable</p>}
+      <details>
+        <summary>Source evidence</summary>
+        <p className="fr-meta">
+          {account.live ? `Checked on X ${formatDate(account.live.checkedAt)}.` : "Current activity has not been checked."}
+          {" "}
+          {account.last.interaction && `Last archived interaction ${formatDate(account.last.interaction)}.`}
+        </p>
+        {account.profile?.followers !== undefined && <p>{number(account.profile.followers)} followers at the profile check.</p>}
+        {account.last.accountPost && account.last.accountPostId &&
+          <p><a href={postUrl(account.last.accountPostId)}>Referenced account post {formatDate(account.last.accountPost)}</a></p>}
+        {account.examples.length > 0 && <ul>
           {account.examples.map((example) => <li key={example.id}>
             <a href={postUrl(example.id)}>{example.kind} · {formatDate(example.date)}</a>
           </li>)}
-        </ul>
-      </details>}
+        </ul>}
+      </details>
       <details className="fr-response">
-        <summary>{account.response ? "Review or revise your answer" : "Discuss this account"}</summary>
+        <summary>{account.response ? "Review your note or choice" : "Add a note or choice"}</summary>
         <form onSubmit={save}>
-          <label>What should happen with this follow?
+          <label>Where should this account go?
             <select value={choice} onChange={(event) => setChoice(event.target.value as typeof choice)}>
               <option value="">Leave a note first</option>
               {socialChoices.map((item) => <option value={item} key={item}>{socialChoiceLabels[item]}</option>)}
             </select>
           </label>
-          <label>What makes this account worth keeping or revisiting?
+          <label>What would you like to remember?
             <textarea rows={3} maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
           <div className="fr-actions">
             <Button type="submit" variant="secondary" disabled={busy || (!choice && !note.trim())}>
-              {busy ? "Saving…" : "Save in Decisions"}
+              {busy ? "Saving…" : "Save choice"}
             </Button>
             {account.response && <a href={decisionResponseUrl(`x-follow-${account.id}`, account.response.revision)}>Saved answer</a>}
           </div>
@@ -192,11 +199,45 @@ function PostPatterns({ result }: { result: SocialReviewResult }) {
   );
 }
 
+function GroupQuestions({ result, cohort }: { result: SocialReviewResult; cohort: ReviewCohort }) {
+  const [copyStatus, setCopyStatus] = useState("");
+  async function copy() {
+    const accounts = result.accounts.map(({ id, handle, live, profile, counts, mutual, response }) => ({
+      url: `https://x.com/i/user/${id}`, handle: live?.handle ?? handle, tags: profile?.tags,
+      relationshipAtExport: mutual ? "mutual" : "one-way", linkedInteractionsFromMe: counts, savedChoice: response?.choice,
+      publicPostReturned: live?.status === "post-observed" ? { id: live.postId, date: live.postedAt } : undefined,
+    }));
+    try {
+      await navigator.clipboard.writeText(
+        `Help me review this small group of X follows. Explain the evidence for each account and what is still unknown. Ask at most one question that would change the recommendation. Skip anyone marked keep or protect. Make no changes to X.\n\n` +
+        JSON.stringify({ group: reviewCohortCopy[cohort].title, archiveDate: result.generated, accounts }, null, 2),
+      );
+      setCopyStatus("Copied the visible group. Paste it into our chat.");
+    } catch {
+      setCopyStatus("Copy failed. You can bring an account link to our chat.");
+    }
+  }
+  return <details className="fr-questions">
+    <summary>Ask about this group</summary>
+    <h3>Why are these accounts here?</h3>
+    <p>{reviewCohortCopy[cohort].detail}</p>
+    <h3>How much do we know?</h3>
+    <p>{number(result.profiles)} of {number(result.coverage.following)} profiles have a current lookup. Relationship and interaction evidence comes from the export. Profile tags come from words in public bios.</p>
+    <h3>What have I saved?</h3>
+    <p>{number(result.outcomes.keep)} kept · {number(result.outcomes.protect)} protected · {number(result.outcomes.remove)} to consider removing · {number(result.outcomes.defer)} deferred.</p>
+    <Button type="button" variant="secondary" onClick={() => void copy()} disabled={!result.accounts.length}>Copy visible group for Codex</Button>
+    <p className="fr-meta">Copy a brief to discuss here, or <a href="/_emdash/admin/plugins/composer-stacks/enquiries#owner-feedback">continue in Inbox</a>. The brief includes public profile links and archive signals. Your notes stay in Composer.</p>
+    {copyStatus && <p role="status">{copyStatus}</p>}
+  </details>;
+}
+
 export function FollowingReviewPage() {
   const linkedAccount = new URLSearchParams(location.search).get("account") ?? undefined;
   const [tab, setTab] = useState<Tab>("review");
   const [page, setPage] = useState<number>();
   const [filter, setFilter] = useState("all");
+  const [cohort, setCohort] = useState<ReviewCohort>("both");
+  const [savedNotice, setSavedNotice] = useState("");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [result, setResult] = useState<SocialReviewResult | null>();
@@ -206,16 +247,17 @@ export function FollowingReviewPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const body = JSON.stringify({ tab, page, filter, query: search, account: linkedAccount });
+    const body = JSON.stringify({ tab, page, filter, query: search, account: linkedAccount, cohort });
     void request<{ review: SocialReviewResult | null }>("read", body, controller.signal)
       .then(({ review }) => { if (!controller.signal.aborted) setResult(review); })
       .catch((failure) => { if (!controller.signal.aborted) setError(errorMessage(failure)); });
     return () => controller.abort();
-  }, [tab, page, filter, search, linkedAccount, attempt]);
+  }, [tab, page, filter, search, linkedAccount, cohort, attempt]);
 
   function loading() {
     setResult(undefined);
     setError("");
+    setSavedNotice("");
   }
   function selectTab(next: Tab) {
     if (next === tab) return;
@@ -232,17 +274,34 @@ export function FollowingReviewPage() {
     setPage(next);
     listHeading.current?.focus();
   }
+  function changeCohort(next: ReviewCohort) {
+    if (next === cohort) return;
+    setCohort(next);
+    setPage(undefined);
+    setSearch("");
+    setQuery("");
+    setSavedNotice("");
+    listHeading.current?.focus();
+  }
+  function searchFor(term: string) {
+    if (term === search && !page) return;
+    setQuery(term);
+    setSearch(term);
+    setPage(0);
+    setSavedNotice("");
+  }
   function retry() {
     loading();
     setAttempt((value) => value + 1);
   }
 
+  const groupLoaded = tab !== "review" || Boolean(linkedAccount) || result?.cohort === cohort;
   return (
     <section className="fr-review" aria-labelledby="fr-title">
       <header>
         <a href={adminDecisions}>Decisions</a>
         <h1 id="fr-title">X following review</h1>
-        <p>See who you follow, what the archive remembers, and which accounts you want to keep in your feed.</p>
+        <p>Find one-way follows and accounts with little history. Open the evidence and save a choice when you have one.</p>
       </header>
       {linkedAccount ? <p><a href={followingReview}>Return to the review queue</a></p> :
         <nav className="fr-tabs" aria-label="X review views">
@@ -250,15 +309,19 @@ export function FollowingReviewPage() {
             onClick={() => selectTab(item)}>{tabs[item]}</button>)}
         </nav>}
       {error && <div role="alert"><p>{error}</p><Button type="button" variant="secondary" onClick={retry}>Retry</Button></div>}
-      {tab === "inventory" && !linkedAccount && <form className="fr-search" onSubmit={(event) => {
+      {result && tab === "review" && !linkedAccount && <nav className="fr-cohorts" aria-label="Account groups">
+        {reviewCohorts.map((key) => <button key={key} type="button" aria-pressed={cohort === key}
+          onClick={() => changeCohort(key)}>
+          <span>{reviewCohortCopy[key].title}</span>
+          <strong>{number(result.cohorts[key])}</strong>
+        </button>)}
+      </nav>}
+      {tab !== "posts" && !linkedAccount && <form className="fr-search" onSubmit={(event) => {
         event.preventDefault();
-        if (query.trim() === search && page === 0) return;
-        loading();
-        setSearch(query.trim());
-        setPage(0);
+        searchFor(query.trim());
       }}>
-        <label>Handle or account ID<input value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} /></label>
-        <label>Relationship<select value={filter} onChange={(event) => {
+        <label>Name, handle, bio or tag<input value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} /></label>
+        {tab === "inventory" && <label>Relationship<select value={filter} onChange={(event) => {
           loading();
           setFilter(event.target.value);
           setPage(0);
@@ -266,13 +329,13 @@ export function FollowingReviewPage() {
           <option value="all">All accounts</option><option value="mutual">Mutual at export</option>
           <option value="one-way">One-way at export</option><option value="unreviewed">Awaiting a choice</option>
           <option value="protected">Protected</option>
-        </select></label>
+        </select></label>}
         <Button type="submit" variant="secondary">Find accounts</Button>
       </form>}
-      <h2 className="fr-results-heading" ref={listHeading} tabIndex={-1}>{linkedAccount ? "Account evidence" : tabs[tab]}</h2>
-      {result === undefined && !error && <p role="status">Opening the private snapshot…</p>}
+      <h2 className="fr-results-heading" ref={listHeading} tabIndex={-1}>{linkedAccount ? "Account evidence" : tab === "review" ? reviewCohortCopy[cohort].title : tabs[tab]}</h2>
+      {(result === undefined || Boolean(result && !groupLoaded)) && !error && <p role="status">Opening the private snapshot…</p>}
       {result === null && <><p>Import the review snapshot from your existing X archive to begin.</p><ImportSnapshot onSuccess={retry} /></>}
-      {result && (
+      {result && groupLoaded && (
         <>
           <p className="fr-meta">
             Archive from {formatDate(result.generated)} · {number(result.coverage.following)} followed · {number(result.coverage.mutual)} mutual · {number(result.coverage.following - result.coverage.mutual)} one-way
@@ -294,16 +357,17 @@ export function FollowingReviewPage() {
             </>
           ) : (
             <>
-              {tab === "review" && !linkedAccount && <p>{number(result.answered)} of {number(result.coverage.following)} decisions saved. Any change to your following list happens individually on X.</p>}
-              <p className="fr-meta">{number(result.coverage.direct)} accounts have dated interactions linked by ID. Archive dates describe historical evidence. Any X checks include the date they ran.</p>
+              {tab === "review" && !linkedAccount && <GroupQuestions key={cohort} result={result} cohort={cohort} />}
+              {search && <p className="fr-meta">Showing results for {search} · <button type="button" onClick={() => searchFor("")}>Clear search</button></p>}
+              {savedNotice && <p role="status">{savedNotice}</p>}
               {result.accounts.length === 0 && <p>No accounts match these filters.</p>}
               <ol className="fr-list" start={result.page * result.size + 1}>
                 {result.accounts.map((account) => <AccountReview key={account.id} account={account} etag={result.etag}
-                  onSaved={(response) => setResult((latest) => latest?.etag !== result.etag ? latest : {
-                    ...latest,
-                    answered: latest.answered + Number(Boolean(response.choice)) - Number(Boolean(account.response?.choice)),
-                    accounts: latest.accounts.map((row) => row.id === account.id ? { ...row, response } : row),
-                  })} />)}
+                  onTag={linkedAccount ? undefined : searchFor}
+                  onSaved={(response) => {
+                    setSavedNotice(response.choice ? `Saved as ${socialChoiceLabels[response.choice].toLowerCase()}.` : "Note saved.");
+                    setAttempt((value) => value + 1);
+                  }} />)}
               </ol>
             </>
           )}
@@ -313,8 +377,8 @@ export function FollowingReviewPage() {
             <span>{number(result.page * result.size + 1)}–{number(Math.min((result.page + 1) * result.size, result.total))} of {number(result.total)}</span>
             <Button type="button" variant="secondary" disabled={(result.page + 1) * result.size >= result.total}
               onClick={() => changePage(result.page + 1)}>Next</Button>
-            {tab === "review" && page !== undefined && <Button type="button" variant="secondary"
-              onClick={() => changePage(undefined)}>Resume saved review</Button>}
+            {tab === "review" && result.page > 0 && <Button type="button" variant="secondary"
+              onClick={() => changePage(0)}>Start of group</Button>}
           </nav>}
           {!linkedAccount && <details className="fr-source">
             <summary>Archive coverage and refresh</summary>

@@ -28,6 +28,20 @@ export const liveAccountEvidence = z.discriminatedUnion("status", [
   }),
 ]);
 
+const profileCard = z.object({
+  name: z.string().max(200),
+  bio: z.string().max(800),
+  tags: z.array(z.string().max(40)).max(6),
+  avatar: z.url({ protocol: /^https$/, hostname: /^pbs\.twimg\.com$/ }).max(500).refine((url) => {
+    const source = new URL(url);
+    return !source.username && !source.password &&
+      /^\/(?:profile_images|sticky\/default_profile_images)\//.test(source.pathname);
+  }).optional(),
+  followers: count.optional(),
+  posts: count.optional(),
+  createdAt: timestamp.optional(),
+});
+
 const account = z.object({
   id,
   handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/).optional(),
@@ -36,6 +50,7 @@ const account = z.object({
   recent: count.optional(),
   last: activity,
   live: liveAccountEvidence.optional(),
+  profile: profileCard.optional(),
   examples: z.array(z.object({
     kind: z.enum(["reply", "mention", "repost"]), id, date: timestamp,
   })).max(4),
@@ -91,6 +106,22 @@ export const socialSnapshot = z.object({
 export type SocialSnapshot = z.infer<typeof socialSnapshot>;
 export type SocialAccount = SocialSnapshot["accounts"][number];
 
+export const reviewCohorts = ["both", "one-way", "quiet", "connected", "kept", "set-aside"] as const;
+export type ReviewCohort = typeof reviewCohorts[number];
+export const reviewCohortCopy: Record<ReviewCohort, { title: string; detail: string }> = {
+  both: { title: "One-way, no interactions", detail: "They did not follow you back at export, and the archive has no linked reply, mention, repost or matched like from you. Start here to see which follows still earn a place." },
+  "one-way": { title: "One-way, some history", detail: "They did not follow you back at export. You have linked activity with them, so open the evidence before deciding." },
+  quiet: { title: "Mutual, no interactions", detail: "You followed each other at export. The archive has no linked interaction from you." },
+  connected: { title: "Mutual, with history", detail: "You followed each other at export, and there is linked activity. These are available to browse when you want them." },
+  kept: { title: "Kept or protected", detail: "Your saved keep and protect choices." },
+  "set-aside": { title: "Set aside", detail: "Your saved decisions to defer or consider removing. Open an account to see its note or change the choice." },
+};
+
+export function accountHasInteraction(account: SocialAccount) {
+  const { reply, mention, repost, like } = account.counts;
+  return Boolean(reply || mention || repost || like);
+}
+
 export const socialChoices = ["keep", "remove", "defer", "protect"] as const;
 export const socialChoiceLabels = {
   keep: "Keep following", remove: "Consider removing", defer: "Defer", protect: "Protect",
@@ -101,6 +132,7 @@ export const socialRead = z.object({
   filter: z.enum(["all", "mutual", "one-way", "unreviewed", "protected"]).default("all"),
   query: z.string().trim().max(100).default(""),
   account: id.optional(),
+  cohort: z.enum(reviewCohorts).optional(),
 }).strict();
 export const socialSave = z.object({
   account: id,
@@ -125,8 +157,11 @@ export type SocialReviewResult = {
   size: number;
   total: number;
   answered: number;
-  resume: number;
-  accounts: (SocialAccount & { response?: SocialResponse })[];
+  profiles: number;
+  cohorts: Record<ReviewCohort, number>;
+  outcomes: Record<typeof socialChoices[number], number>;
+  cohort?: ReviewCohort;
+  accounts: (SocialAccount & { response?: SocialResponse; cohort: ReviewCohort })[];
   posts: SocialSnapshot["posts"];
   writing?: SocialSnapshot["writing"];
 };
