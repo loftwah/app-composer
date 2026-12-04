@@ -52,3 +52,10 @@ test('Init keeps draft entry local while the client is loading', () => {
   assert.match(page, /<button type="submit" form="init-form" id="save-draft" disabled>/);
   assert.match(client, /form\.addEventListener\('submit',[\s\S]*form\.inert = false;\s*saveDraftButton\.disabled = false;/);
 });
+
+test('the Paperwork configuration editor stays local during startup', () => {
+  const page = readFileSync(new URL('../src/pages/init/paperwork.astro', import.meta.url), 'utf8');
+  const client = readFileSync(new URL('../src/lib/paperwork-client.ts', import.meta.url), 'utf8');
+  assert.match(page, /<form id="paperwork-config" method="dialog" inert>/);
+  assert.match(client, /form\.onsubmit[\s\S]*form\.inert = false;\s*configFile\.disabled = false;/);
+});
