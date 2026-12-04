@@ -3,7 +3,7 @@ import { Button } from "@cloudflare/kumo";
 import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
-  prepareWritingRun, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
+  prepareWritingRun, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
   type WritingBrief, type WritingDeskList, type WritingPlanInput, type WritingRecord,
 } from "../lib/writing-desk";
 import "./writing-admin.css";
@@ -130,6 +130,23 @@ function WritingDeskPage() {
   const [attempt, setAttempt] = useState(0);
   const writeKey = useRef<{ payload: string; requestId: string } | undefined>(undefined);
   const changed = JSON.stringify(brief) !== JSON.stringify(current?.brief ?? blank);
+
+  useEffect(() => {
+    const { success, data } = writingRead.safeParse({ id: new URLSearchParams(location.search).get("draft") });
+    if (!success) return;
+    const controller = new AbortController();
+    setBusy(true);
+    void callDesk<WritingRecord>("read", data, controller.signal)
+      .then((value) => {
+        if (controller.signal.aborted) return;
+        setCurrent(value);
+        setSelected(value.id);
+        setBrief(value.brief);
+      })
+      .catch((cause) => { if (!controller.signal.aborted) setError(message(cause)); })
+      .finally(() => { if (!controller.signal.aborted) setBusy(false); });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

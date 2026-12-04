@@ -86,7 +86,8 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>
       )}
-      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} likes={likes ?? undefined}>
+      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} likes={likes ?? undefined}
+        showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
           {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}
         </Fragment>

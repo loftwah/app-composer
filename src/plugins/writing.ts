@@ -1,5 +1,6 @@
 import { definePlugin, PluginRouteError, type RouteContext } from "emdash";
 import type { D1Database } from "@cloudflare/workers-types";
+import { shareWritingDrafts } from "../lib/share-writing-drafts.ts";
 import { resolveFeedbackGrant } from "../lib/owner-feedback-observer.ts";
 import {
   prepareWritingRun, writingDeskId, writingDeskScope, writingList, writingPlan,
@@ -52,6 +53,13 @@ async function list(ctx: RouteContext, agent = false, db?: D1Database) {
   }));
   const last = page.items.at(-1)?.data as StoredWriting | undefined;
   return { items, cursor: page.hasMore ? last?.sortKey : undefined };
+}
+
+async function share(ctx: RouteContext) {
+  const { owner, collection } = await desk(ctx, false);
+  const page = await collection.query({ where: { owner }, orderBy: { sortKey: "desc" }, limit: 30 });
+  const records = (page.items as { data: StoredWriting }[]).map(({ data }) => data);
+  return shareWritingDrafts(records);
 }
 
 async function read(ctx: RouteContext, agent = false, db?: D1Database) {
@@ -125,6 +133,7 @@ export function writingPlugin(options: { adminEntry: string }, db?: D1Database) 
     },
     routes: {
       list: { ...small, input: writingList, handler: (ctx) => list(ctx) },
+      share: { ...small, handler: share },
       read: { ...small, input: writingRead, handler: (ctx) => read(ctx) },
       save: { ...upload, input: writingSave, handler: (ctx) => save(ctx) },
       review: { ...small, input: writingReview, handler: review },

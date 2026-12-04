@@ -1,3 +1,4 @@
+import { mountShareWritingDrafts } from "./share-writing-drafts.ts";
 import type { ShareFeedback } from "../lib/share-feedback.ts";
 import { buildArtworkPackage, readArtworkPackageBytes, type ArtworkPackageInput } from "../lib/share-artwork-package.ts";
 
@@ -372,6 +373,7 @@ export function mountShareGallery(wall: HTMLElement) {
   const status = wall.querySelector<HTMLElement>("[data-artwork-status]");
   const pages = more?.closest("nav");
   const resize = mountMasonry(grid);
+  if (wall.hasAttribute("data-share-drafts")) mountShareWritingDrafts(grid, resize);
   const seen = new Set(
     [...grid.querySelectorAll<HTMLElement>("[data-artwork-id]")].map(
       (tile) => tile.dataset.artworkId,
