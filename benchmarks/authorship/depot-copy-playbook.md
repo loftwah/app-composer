@@ -55,4 +55,6 @@ PY
 
 For script downloads, run the same preparer in its plain-text mode. Compare the normalised input hash and the exact downloaded file hash with `inputSha256` and `sourceSha256`. For the lab pages, fetch the README and Start Here Markdown on the reviewed Git revision and use the default Markdown mode. Save the results for every destination alongside one row per scored revision. These checks reuse the recorded scans and make no new Pangram calls.
 
+The current **Choosing a check script** puts the comparison scope first. Use its [revision-specific dashboard receipt](depot-check-script-correction-20261204.json) for that download. The article and the pre-push script still use the original receipt.
+
 [Live article and downloads](https://composer.loftwah.com/articles/depot-agent-feedback-loop#series-resources)

@@ -1,4 +1,4 @@
-There's Maestro's build in the Depot run log. Eighty-four seconds. Now here's the little Media Studio check on the Mac. Less than a second. Different jobs. I'd keep that one local.
+Different jobs. There's Maestro's build in the Depot run log. Eighty-four seconds. Now here's the little Media Studio check on the Mac. Less than a second. I'd keep that one local.
 
 Using Depot or something like it should be something I can turn on or off, right? Same with GitHub Actions and local, or yolo mode with nothing. I want all of that seamless and well thought out and integrated.
 
