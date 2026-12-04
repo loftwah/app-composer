@@ -27,7 +27,10 @@ const videoMetadata = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(videoMetadata)} />
   <article class="tour">
     <header>
-      <a class="back" href="/share?view=films">All videos</a>
+      <nav aria-label="Tour and videos">
+        <a class="back" href="/tour">Maestro tour</a>
+        <a class="back" href="/share?view=films">All videos</a>
+      </nav>
       <h1 id="tour-title">{tour.title}</h1>
       <p>Bring an idea and the agent you already use. See how Maestro connects the tools you need to make it, run it and keep improving it.</p>
       <p>Dean Lofts presents the original App Composer tour, filmed before the rename.</p>

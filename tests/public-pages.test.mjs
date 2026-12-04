@@ -61,7 +61,7 @@ test('the former tour and article URLs redirect directly with their query intact
 test('the anonymous public entry lands on Maestro without moving Composer sessions or drafts', async () => {
   const composer = 'https://composer.loftwah.com';
   const maestro = 'https://maestro.loftwah.com';
-  const moved = ['/', '/discover', '/docs', '/docs/how-it-works'];
+  const moved = ['/', '/tour', '/discover', '/docs', '/docs/how-it-works'];
   for (const pathname of moved) {
     assert.equal(publicPageCanonical(pathname).href, maestro + pathname);
     const incoming = new Request(composer + pathname + '?utm_source=example');
