@@ -62,7 +62,7 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
       <p>{result.status === 404 ? 'This piece is no longer in the public catalogue or the link is incomplete.' : 'The catalogue did not respond. Reload this page to try again.'}</p>
     </section>
   )}
-  {brandQuestion && <MaestroReviewPrompt question={brandQuestion} seeStudies />}
+  {artwork && brandQuestion && <MaestroReviewPrompt question={brandQuestion} artworkId={artwork.assetId} seeStudies />}
   <Fragment slot="page-share" />
 </Base>
 

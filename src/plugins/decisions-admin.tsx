@@ -19,6 +19,7 @@ import {
   decisionMediaUrl,
   decisionPriorityFactors,
   decisionReactionLabels,
+  decisionArtworkReturn,
   decisionResponseRevision,
   findSavedDecisionResponse,
   maxDecisionImageBytes,
@@ -498,6 +499,7 @@ function DecisionForm({
   onAdvance,
   onGo,
   backTo,
+  backToArtwork,
 }: {
   detail: DecisionDetail;
   position: number;
@@ -508,6 +510,7 @@ function DecisionForm({
   onAdvance: (skip: boolean) => void;
   onGo: (id: string) => void;
   backTo: string;
+  backToArtwork: string | null;
 }) {
   const { decision, response } = detail;
   const [selected, setSelected] = useState(response?.selected ?? []);
@@ -736,6 +739,7 @@ function DecisionForm({
         >
           {backLabel}
         </button>
+        {backToArtwork && <a href={backToArtwork}>Return to artwork</a>}
         {position > 0 && (
           <span className="decision-position">Question {position} of {total}</span>
         )}
@@ -1586,6 +1590,7 @@ function DecisionsPage({ search }: { search: string }) {
                 onAdvance={advance}
                 onGo={go}
                 backTo={backTo}
+                backToArtwork={decisionArtworkReturn(params)}
                 onSave={(response, announce = true) => {
                   setDetail({ ...detail, response });
                   if (announce) setStatus("Response saved");

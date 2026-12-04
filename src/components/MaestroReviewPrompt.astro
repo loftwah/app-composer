@@ -5,17 +5,20 @@ import { maestroBrandCollection, maestroBrandDecisions, type MaestroBrandQuestio
 interface Props {
   question: MaestroBrandQuestion;
   seeStudies?: boolean;
+  artworkId?: string;
 }
 
-const { question, seeStudies } = Astro.props;
+const { question, seeStudies, artworkId } = Astro.props;
 const decision = maestroBrandDecisions[question];
+const reviewQuery = new URLSearchParams({ id: decision.id });
+if (artworkId) reviewQuery.set('fromArtwork', artworkId);
 ---
 
 {Astro.locals.user?.role === 50 && (
   <aside class="maestro-review-prompt" aria-label="Private Maestro design question">
     <p><strong>{decision.question}</strong> A quick pick or a few words helps shape the next round.</p>
     <nav aria-label="Maestro design review">
-      <a href={`${adminDecisions}?id=${decision.id}`}>Answer privately <span aria-hidden="true">↗</span></a>
+      <a href={`${adminDecisions}?${reviewQuery}`}>Answer privately <span aria-hidden="true">↗</span></a>
       {seeStudies && <a href={maestroBrandCollection}>See the studies <span aria-hidden="true">→</span></a>}
     </nav>
   </aside>
