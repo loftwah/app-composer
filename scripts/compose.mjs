@@ -3,16 +3,47 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';import {
 import {query} from './records.mjs';
 import {configurationPlan,applyConfiguration,verifyConfigurationTarget} from './app-configuration.mjs';
 import {appConfigurationPatch} from '../src/lib/app-settings.mjs';
+import {parseArgs} from 'node:util';
 // One reviewed date for this pin authoring run, recorded on both the sources and the lock.
 const REVIEWED='2026-10-24';
-const args=process.argv.slice(2);const at=args.indexOf('--spec');const spec=at<0?null:validateSpec(JSON.parse(readFileSync(args[at+1],'utf8')));const overrideAt=args.indexOf('--candidate');const override=overrideAt<0?null:args[overrideAt+1]?.match(/^(guestbook|showcase):([a-f0-9]{40})$/);if(overrideAt>=0&&!override)throw new Error('Candidate must be a known app namespace and exact commit SHA');const settingsOnly=args.includes('--apply-settings');if(settingsOnly&&args.includes('--apply'))throw new Error('Choose settings-only or composition apply, separately.');const applying=settingsOnly||args.includes('--apply');
-const planOnly = args.includes('--plan-only');
-if (planOnly) {
- if (!spec?.sources.length) throw new Error('--plan-only requires a blueprint for the pinned composition.');
- if (applying || ['--source', '--candidate', '--origin'].some(flag => args.includes(flag))) {
-  throw new Error('--plan-only runs separately from apply and uses the checked-in source pins and app origins.');
+const {values: options, tokens} = parseArgs({
+ args: process.argv.slice(2),
+ options: {
+  spec: {type: 'string'},
+  candidate: {type: 'string'},
+  source: {type: 'string', multiple: true},
+  origin: {type: 'string', multiple: true},
+  apply: {type: 'boolean'},
+  'apply-settings': {type: 'boolean'},
+  'plan-only': {type: 'boolean'},
+ },
+ strict: true,
+ allowPositionals: false,
+ tokens: true,
+});
+for (const name of ['spec', 'candidate']) {
+ if (tokens.filter(token => token.kind === 'option' && token.name === name).length > 1) {
+  throw new Error(`Pass --${name} once.`);
  }
 }
+const {apply, 'apply-settings': settingsOnly, 'plan-only': planOnly} = options;
+if (settingsOnly && apply) throw new Error('Choose settings-only or composition apply, separately.');
+const applying = settingsOnly || apply;
+if (planOnly && (applying || options.source?.length || options.candidate !== undefined || options.origin?.length)) {
+ throw new Error('--plan-only runs separately from apply and uses the checked-in source pins and app origins.');
+}
+const override = options.candidate?.match(/^(guestbook|showcase):([a-f0-9]{40})$/);
+if (options.candidate !== undefined && !override) throw new Error('Candidate must be a known app namespace and exact commit SHA');
+// An explicit source accepts an exact revision and an optional mini-app directory.
+const explicit = (options.source ?? []).map(parseSourceArgument);
+const origins = {};
+for (const origin of options.origin ?? []) {
+ const match = /^([a-z][a-z0-9-]{0,40})=(https:\/\/[a-z0-9.-]+)$/.exec(origin);
+ if (!match) throw new Error('An --origin value is id=https://host');
+ origins[match[1]] = match[2];
+}
+const spec = options.spec === undefined ? null : validateSpec(JSON.parse(readFileSync(options.spec, 'utf8')));
+if (planOnly && !spec?.sources.length) throw new Error('--plan-only requires a blueprint for the pinned composition.');
 if(applying){
  if(!spec)throw new Error('--apply requires a validated --spec');if(settingsOnly&&spec.cards.length)throw new Error('Settings-only preserves all cards. Apply a card specification through the separate composition path.');if(spec.preset==='hello')throw new Error('Use the independently owned Hello reference config and deployment command; this pair apply command cannot report a no-op as success.');if(spec.deployment.mode==='preview')throw new Error('Preview intent does not authorise production writes. Prepare and verify isolated app targets before applying a preview spec.');if(spec.deployment.mode==='new-domain')throw new Error('A purchase requires explicit MP authority; exploration cannot approve it');if(spec.deployment.mode==='existing-domain'&&spec.deployment.hostname!=='composer.loftwah.com')throw new Error('This operator target has not been verified');
  await currentGuard();
@@ -33,11 +64,6 @@ async function currentGuard(app=null){
  }
 }
 const credential=id=>{const env=process.env['COMPOSER_OWNER_TOKEN_'+id.toUpperCase().replace(/-/g,'_')];if(env?.trim())return env.trim();return readFileSync('../app-composer-'+id+'/.private/OWNER_API_TOKEN','utf8').trim();};
-const explicit=args.reduce((list,value,index)=>{if(value==='--source')list.push(parseSourceArgument(args[index+1]));return list},[]);
-// Separate repositories keep the implicit root path, so the default pair is
-// unchanged. An explicit --source accepts repository + exact commit + optional
-// relative path for a mini-app that lives inside a host monorepo.
-const origins=args.reduce((map,value,index)=>{if(value==='--origin'){const match=/^([a-z][a-z0-9-]{0,40})=(https:\/\/[a-z0-9.-]+)$/.exec(args[index+1]??'');if(!match)throw new Error('An --origin value is id=https://host');map[match[1]]=match[2];}return map},{});
 const pinnedLock=existsSync('composition.lock.json')?JSON.parse(readFileSync('composition.lock.json','utf8')):null;
 const pinnedCommit=id=>pinnedLock?.apps?.find(value=>value.id===id)?.commit??null;
 if (planOnly && spec.sources.some(source => !pinnedLock?.apps?.some(app =>
@@ -55,5 +81,5 @@ if (planOnly) {
  process.exit(0);
 }
 if(settingsOnly){const active=JSON.parse(readFileSync('composition.lock.json','utf8'));for(const app of apps){const pinned=active.apps.find(value=>value.id===app.id);if(!pinned||['commit','manifestDigest','path'].some(key=>pinned[key]!==app[key]))throw new Error('Settings-only requires the currently pinned composition.');const mounted=await(await fetch('https://composer.loftwah.com/'+app.id+'/build.json',{headers:{'User-Agent':'Mozilla/5.0 (AppComposer verification)'},signal:AbortSignal.timeout(10000)})).json();if(mounted.revision!==app.commit)throw new Error('Mounted source differs from the selected settings contract.');}const result=await applyConfiguration(plan,{credential,beforeWrite:currentGuard});console.log('Verified configuration responses for '+result.configured.join(' + ')+'. Source pins, cards and deployment were unchanged; verify the live views.');process.exit(0);}const input={contract:1,apps,spec};const digest=createHash('sha256').update(JSON.stringify(input)).digest('hex');mkdirSync('.private/candidates',{recursive:true,mode:0o700});const file='.private/candidates/'+digest+'.json';if(!existsSync(file))writeFileSync(file,JSON.stringify({id:digest,state:'staged',...input},null,2),{mode:0o600});const active=existsSync('composition.lock.json')?JSON.parse(readFileSync('composition.lock.json','utf8')):null;if(active)guardPromotion(active,{apps},active.id);for(const a of apps)await query('INSERT INTO composer_sources(id,repository,commit_sha,manifest_json,reviewed) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET commit_sha=excluded.commit_sha,manifest_json=excluded.manifest_json,reviewed=excluded.reviewed',[a.id,a.repository,a.commit,JSON.stringify(a.manifest),REVIEWED]);await query("INSERT INTO composer_releases(id,state,manifest_json) VALUES(?,'staged',?) ON CONFLICT(id) DO NOTHING",[digest,JSON.stringify(input)]);writeFileSync('composition.lock.json',JSON.stringify({id:digest,reviewed:REVIEWED,apps},null,2));
-if(args.includes('--apply')){for(const app of apps.filter(a=>spec.apps.includes(a.id))){const token=credential(app.id);const res=await fetch(app.url+'/api/config',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'User-Agent':'Mozilla/5.0 (AppComposer verification)'},body:JSON.stringify(appConfigurationPatch(spec,app.id))});if(!res.ok)throw new Error('Configuration failed for '+app.id+': '+res.status);if(app.id==='showcase'){const previous=await fetch(app.url+'/api/export',{headers:{'Authorization':'Bearer '+token,'User-Agent':'Mozilla/5.0 (AppComposer verification)'}});if(!previous.ok)throw new Error('Could not inspect existing cards');const cards=(await previous.json()).cards;for(const c of spec.cards){if(cards.some(old=>old.title===c.title&&old.url===c.url))continue;const add=await fetch(app.url+'/api/cards',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'User-Agent':'Mozilla/5.0 (AppComposer verification)'},body:JSON.stringify({...c,description:'',status:'published'})});if(!add.ok)throw new Error('Configured card could not be published: '+add.status);}}}}
-console.log('Validated pinned composition '+digest+'. No source code downloaded from the registry was executed. '+(args.includes('--apply')?'Approved configuration applied; verify live views before claiming completion.':'Candidate staged; nothing deployed.'));
+if(apply){for(const app of apps.filter(a=>spec.apps.includes(a.id))){const token=credential(app.id);const res=await fetch(app.url+'/api/config',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'User-Agent':'Mozilla/5.0 (AppComposer verification)'},body:JSON.stringify(appConfigurationPatch(spec,app.id))});if(!res.ok)throw new Error('Configuration failed for '+app.id+': '+res.status);if(app.id==='showcase'){const previous=await fetch(app.url+'/api/export',{headers:{'Authorization':'Bearer '+token,'User-Agent':'Mozilla/5.0 (AppComposer verification)'}});if(!previous.ok)throw new Error('Could not inspect existing cards');const cards=(await previous.json()).cards;for(const c of spec.cards){if(cards.some(old=>old.title===c.title&&old.url===c.url))continue;const add=await fetch(app.url+'/api/cards',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'User-Agent':'Mozilla/5.0 (AppComposer verification)'},body:JSON.stringify({...c,description:'',status:'published'})});if(!add.ok)throw new Error('Configured card could not be published: '+add.status);}}}}
+console.log('Validated pinned composition '+digest+'. No source code downloaded from the registry was executed. '+(apply?'Approved configuration applied; verify live views before claiming completion.':'Candidate staged; nothing deployed.'));
