@@ -473,7 +473,7 @@ function Trend({ report }: { report: ProjectAnalytics }) {
         )}
         <nav aria-label="Usage evidence" className="pa-links">
           {report.links.publicReport && (
-            <a href={report.links.publicReport}>Public activity report</a>
+            <a href={report.links.publicReport}>Public activity page</a>
           )}
           {report.usage.source.current && (
             <a href={report.usage.source.current}>Current producer data</a>
