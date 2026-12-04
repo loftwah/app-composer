@@ -782,9 +782,10 @@ function releaseReceipts(rows: unknown, limit: number) {
     if (!stage) return [];
     const declarationIndex = lines.findIndex((line) => line.trim());
     const declaration = lines[declarationIndex];
-    const claim = declaration?.match(/^- (?:App Composer \[#[1-9]\d*\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/[1-9]\d*\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\(https:\/\/github\.com\/loftwah\/app-composer\/commit\/([a-f0-9]{40})\)/);
+    const claim = declaration?.match(/^- (?:App Composer \[#([1-9]\d*)\]\(https:\/\/github\.com\/loftwah\/app-composer\/pull\/([1-9]\d*)\) (?:is merged|is on main)\. )?Production serves \[[^\]\r\n]{1,100}\]\(https:\/\/github\.com\/loftwah\/app-composer\/commit\/([a-f0-9]{40})\)/);
     if (!claim || !declaration) return [];
-    const [, revision] = claim;
+    const [, pullLabel, pullPath, revision] = claim;
+    const pullRequestNumber = pullLabel === pullPath ? Number(pullPath) : NaN;
     const scopeLine = lines.slice(declarationIndex + 1).find((line) => line.trim());
     const verificationScope = stage === "PRODUCTION_VERIFIED" ? receiptVerificationScope(scopeLine) : undefined;
     const references = declaration.slice(claim[0].length).replace(/`[^`]*`/g, "");
@@ -800,6 +801,7 @@ function releaseReceipts(rows: unknown, limit: number) {
       title: title.slice(0, 160) || `Release ${revision.slice(0, 12)}`,
       createdAt: date.success ? date.data : null,
       ...(verificationScope && { verificationScope }),
+      ...(pullRequestNumber <= 10_000_000 && { pullRequestNumber }),
     }];
   }).sort((a, b) => b.id - a.id);
 }
@@ -840,10 +842,11 @@ async function readReceiptHistory(
     const items: Extract<NonNullable<CommandCentreRepo["receiptHistory"]>, { state: "ok" }>["items"] = [];
     // Page membership can shift between requests. The selected comment and its
     // scope stay together and the latest validated ID for each revision wins.
-    for (const { revision, url, stage, issues, title, createdAt, verificationScope } of rows.toSorted((a, b) => b.id - a.id)) {
+    for (const { revision, url, stage, issues, title, createdAt, verificationScope, pullRequestNumber } of rows.toSorted((a, b) => b.id - a.id)) {
       if (!createdAt || seen.has(revision)) continue;
       seen.add(revision);
-      items.push({ revision, url, stage, issues, title, createdAt, ...(verificationScope && { verificationScope }) });
+      items.push({ revision, url, stage, issues, title, createdAt,
+        ...(verificationScope && { verificationScope }), ...(pullRequestNumber && { pullRequestNumber }) });
       if (items.length === receiptHistoryLimit) break;
     }
     return items;

@@ -427,6 +427,7 @@ const composerReceiptHistory = z.object({
     revision: sha,
     title: z.string().min(1).max(160),
     createdAt: instant,
+    pullRequestNumber: z.number().int().positive().max(10_000_000).optional(),
   }).strict()).max(5),
 }).strict();
 
@@ -575,6 +576,7 @@ export function projectHandoffBrief(repo: CommandCentreRepo, issue: CommandCentr
       revision: receipt.revision,
       stage: receipt.stage,
       recordedAt: receipt.createdAt,
+      pullRequest: receipt.pullRequestNumber ? `https://github.com/${repo.repository}/pull/${receipt.pullRequestNumber}` : undefined,
     },
   };
   return [

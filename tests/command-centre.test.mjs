@@ -1797,8 +1797,10 @@ test("release history fills a short newest page from one preceding page", async 
   });
   const older = receipt(90, headSha("c"), "PRODUCTION_VERIFIED", "Prior page release");
   const deployed = receipt(103, headSha("a"), "MERGED_TO_MAIN · deployed", "A fresh change");
+  deployed.body = deployed.body.replace("- Production serves", `- App Composer [#42](https://github.com/${repository}/pull/42) is on main. Production serves`);
   deployed.body += ` [Related item](https://github.com/${repository}/issues/1432).`;
   const verified = receipt(104, headSha("b"), "PRODUCTION_VERIFIED", "New behaviour");
+  verified.body = verified.body.replace("- Production serves", `- App Composer [#19](https://github.com/${repository}/pull/20) is on main. Production serves`);
   verified.body += "\n- Verification scope · The public sample ran in desktop Chromium.";
   const pages = [];
   const nextUrl = `https://api.github.com${path}?per_page=20&page=3`;
@@ -1820,6 +1822,7 @@ test("release history fills a short newest page from one preceding page", async 
   assert.equal(receiptRequests.length, 3);
   assert.ok(receiptRequests.every(({ authorisation }) => authorisation === null));
   assert.equal(report.repo.receiptHistory.state, "ok");
+  assert.equal(report.repo.receiptHistory.items[0].pullRequestNumber, undefined);
   assert.equal(report.repo.receiptHistory.items[0].verificationScope, "The public sample ran in desktop Chromium.");
   assert.deepEqual(report.repo.receiptHistory.items.map(({stage,title}) => [stage,title]), [
     ["verified", "New behaviour"], ["deployed", "A fresh change"], ["verified", "Prior page release"],
@@ -1829,6 +1832,7 @@ test("release history fills a short newest page from one preceding page", async 
   assert.match(relevant, /loftwah\/app-composer #1432/);
   assert.match(relevant, /"linkedChanges":/);
   assert.match(relevant, /"latestMatchingRelease": \{[^]*"url": "https:\/\/github.com\/loftwah\/app-composer\/issues\/11#issuecomment-103",[^]*"stage": "deployed"/);
+  assert.match(relevant, /"pullRequest": "https:\/\/github.com\/loftwah\/app-composer\/pull\/42"/);
   assert.doesNotMatch(relevant, /issuecomment-104/);
   assert.doesNotMatch(projectHandoffBrief(report.repo, { ...issue, number: 1_234_567 }), /"latestMatchingRelease"|issuecomment-/);
   const { CommandCentreBoard: board } = await loadCommandCentrePage(t);
