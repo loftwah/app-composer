@@ -18,6 +18,11 @@ export function decisionArtworkReturn(params: URLSearchParams) {
   return assetId ? `/share/artwork/${assetId}` : null;
 }
 
+export function isStudioComparisonSource(value: string) {
+  const match = /^https:\/\/media\.loftwah\.com\/studio#\/p\/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\/library\/compare\/(asset_[0-9a-f]{32})\/(asset_[0-9a-f]{32})$/.exec(value);
+  return match !== null && match[0] === value && match[1] !== match[2];
+}
+
 export function decisionResponseUrl(id: string, revision: number) {
   const query = new URLSearchParams({ id, revision: String(revision) });
   return `${adminDecisions}?${query}`;
