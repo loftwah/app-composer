@@ -4,9 +4,8 @@ import { campaignDraft, campaignPath, shareCampaign, shareCampaigns } from "../s
 import { publicShareArtwork } from "../src/lib/share-catalogue-asset.ts";
 import { blueskyUsage } from "../src/lib/share-approval.ts";
 
-test("the three public campaigns resolve exact artwork and two deterministic placement drafts", async () => {
-  assert.equal(shareCampaigns.length, 3);
-  assert.equal(new Set(shareCampaigns.map(({ artworkId }) => artworkId)).size, 3);
+test("public campaigns resolve exact artwork and two deterministic placement drafts", async () => {
+  assert.equal(new Set(shareCampaigns.map(({ artworkId }) => artworkId)).size, shareCampaigns.length);
   for (const plan of shareCampaigns) {
     const result = await publicShareArtwork(plan.artworkId);
     assert.equal(result.status, 200);

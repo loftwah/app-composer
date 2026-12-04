@@ -58,6 +58,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
               <p>{artwork.title} <span aria-hidden="true">·</span> {artwork.credit}</p>
               <div class="campaign-links">
                 <a href={artworkDownload} download><Download size={16} aria-hidden="true" /> Download {artwork.original ? 'original artwork' : 'artwork preview'}</a>
+                {artwork.kitUrl && <a href={artwork.kitUrl} download><Download size={16} aria-hidden="true" /> Download full pack</a>}
                 <a href={artworkUrl}>Open artwork record <ArrowUpRight size={16} aria-hidden="true" /></a>
               </div>
             </figcaption>

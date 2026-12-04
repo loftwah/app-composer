@@ -11,6 +11,7 @@ import internetWorkshop from "./internet-workshop-20261122.json" with { type: "j
 import spinShare from "./spin-share-20261127.json" with { type: "json" };
 import linkCheckPreview from "./link-check-preview-share.json" with { type: "json" };
 import doomEdgeShare from "./doom-edge-share.json" with { type: "json" };
+import itKeptWorking from "./it-kept-working-share.json" with { type: "json" };
 import keepTheMap from "./who-keeps-the-map-share.json" with { type: "json" };
 import operationWorldDomination from "./operation-world-domination-share.json" with { type: "json" };
 import {
@@ -37,6 +38,7 @@ interface ComposerShareRecord {
 }
 
 const nativeCollections = new Map<string, readonly ComposerShareRecord[]>([
+  ["it-kept-working", itKeptWorking],
   ["maestro-brand", maestroBrand],
   ["tinnitus-lab", tinnitusLabShare],
   ["workshop-series", workshopShare],
