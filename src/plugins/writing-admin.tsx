@@ -3,7 +3,7 @@ import { Button } from "@cloudflare/kumo";
 import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
-  prepareWritingRun, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
+  prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
   type WritingBrief, type WritingDeskList, type WritingPlanInput, type WritingRecord,
 } from "../lib/writing-desk";
 import "./writing-admin.css";
@@ -130,6 +130,7 @@ function WritingDeskPage() {
   const [attempt, setAttempt] = useState(0);
   const writeKey = useRef<{ payload: string; requestId: string } | undefined>(undefined);
   const changed = JSON.stringify(brief) !== JSON.stringify(current?.brief ?? blank);
+  const draftLinks = writingDraftLinks(current?.brief.text ?? "");
 
   useEffect(() => {
     const { success, data } = writingRead.safeParse({ id: new URLSearchParams(location.search).get("draft") });
@@ -279,6 +280,12 @@ function WritingDeskPage() {
         </section>
         <section aria-labelledby="wd-work-heading">
           <h2 id="wd-work-heading">{current ? `Revision ${current.revision}` : "Prepare a brief"}</h2>
+          {draftLinks.length > 0 && <nav className="wd-draft-links" aria-label="Links in the saved draft">
+            <h3>Links in this draft</h3>
+            <ul>{draftLinks.map(({ href, label }) => (
+              <li key={href}><a href={href} target="_blank" rel="noreferrer noopener">{label}</a></li>
+            ))}</ul>
+          </nav>}
           {error && <p role="alert" className="wd-error">{error} {!drafts && (
             <button type="button" onClick={() => { setError(""); loadList(); }}>Retry</button>
           )}</p>}

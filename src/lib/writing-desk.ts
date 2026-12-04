@@ -24,6 +24,17 @@ export const writingBrief = z.strictObject({
 });
 export type WritingBrief = z.infer<typeof writingBrief>;
 
+export function writingDraftLinks(text: string) {
+  const links = new Map<string, string>();
+  for (const [, label, destination] of text.matchAll(/(?<!!)\[([^\[\]\r\n]+)\]\((https:\/\/[^\s<>()]+)\)/gi)) {
+    const url = URL.parse(destination);
+    if (!label.trim() || url?.protocol !== "https:" || url.username || url.password || links.has(url.href)) continue;
+    links.set(url.href, label.trim());
+  }
+  return [...links].map(([href, label]) => ({ href, label }));
+}
+
+
 export const writingList = z.strictObject({
   cursor: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z:[0-9a-f-]{36}$/i).optional(),
 });
