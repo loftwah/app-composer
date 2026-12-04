@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { categories, filterOpportunities, opportunityDate, opportunityFeedScope, opportunityPath, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunityDate, opportunityFeedScope, opportunityNextDate, opportunityPath, opportunityShortDate, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const now = Date.now();
 const result = filterOpportunities(Astro.url.searchParams, now);
@@ -8,6 +8,11 @@ const scope = opportunityFeedScope(Astro.url.searchParams);
 const scopeQuery = scope.size ? `?${scope}` : '';
 const feedHref = '/opportunities/feed.xml' + scopeQuery;
 const dataHref = '/opportunities/data.json' + scopeQuery;
+const hasFilters = Boolean(result.q || result.region || result.category || result.sort !== 'local' || result.show === 'all');
+const upcoming = result.matches.flatMap(item => {
+  const next = opportunityNextDate(item, now);
+  return next ? [{ item, ...next }] : [];
+}).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 4);
 ---
 <Base title="Australian AI opportunities" description="Find AI training, meetup dates, startup funding and procurement pathways in Melbourne, Victoria and across Australia.">
   <link slot="head" rel="alternate" type="application/rss+xml" title="Australian AI opportunities" href={feedHref} />
@@ -16,55 +21,90 @@ const dataHref = '/opportunities/data.json' + scopeQuery;
     <header>
       <h1 id="opportunities-title">Australian AI opportunities</h1>
       <p>Find small-business support, technical meetups, startup funding and routes to consulting work. Start near Sunbury or look across Australia.</p>
-      <nav aria-label="Directory feeds">
+
+      <div class="quick-links">
+        <a class="button" href="#directory">Search listings</a>
+      </div>
+    </header>
+    {!hasFilters && upcoming.length > 0 && (
+      <section class="upcoming" aria-labelledby="upcoming-title">
+        <h2 id="upcoming-title">Coming up</h2>
+        <ol>
+          {upcoming.map(({ item, date, kind }) => (
+            <li>
+              <a href={opportunityPath(item.id)}>
+                <span class="upcoming-date"><time datetime={date}>{opportunityShortDate(date)}</time></span>
+                <span class="upcoming-name">{item.title}</span>
+                <span class="upcoming-type">{kind === 'deadline' ? 'Deadline' : 'Event'} · {item.location}{staleOpportunity(item, now) && ' · Needs recheck'}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+    <section id="directory" aria-labelledby="directory-title">
+      <h2 id="directory-title">Browse opportunities</h2>
+      <form method="get" action="/opportunities" aria-label="Filter opportunities">
+        <label class="search">Search <input name="q" type="search" value={result.q} maxlength="120" placeholder="Try Sunbury, Cloudflare or meetups" /></label>
+        <label>Region <select name="region">
+          <option value="">All regions</option>
+          {Object.entries(regions).map(([value, label]) => <option value={value} selected={value === result.region}>{label}</option>)}
+        </select></label>
+        <label>Type <select name="category">
+          <option value="">All types</option>
+          {Object.entries(categories).map(([value, label]) => <option value={value} selected={value === result.category}>{label}</option>)}
+        </select></label>
+        <label>Availability <select name="show">
+          <option value="current" selected={result.show === 'current'}>Current</option>
+          <option value="all" selected={result.show === 'all'}>All statuses</option>
+        </select></label>
+        <label>Sort <select name="sort">
+          <option value="local" selected={result.sort === 'local'}>Local first</option>
+          <option value="deadline" selected={result.sort === 'deadline'}>Closing soon</option>
+          <option value="date" selected={result.sort === 'date'}>Dated events first</option>
+          <option value="verified" selected={result.sort === 'verified'}>Recently verified</option>
+        </select></label>
+        <button class="button" type="submit">Apply filters</button>
+      </form>
+      <div class="result-line"><p>{result.matches.length} {result.matches.length === 1 ? 'opportunity' : 'opportunities'}</p>
+        {Astro.url.search && <a href="/opportunities">Clear filters</a>}
+      </div>
+      {result.matches.length ? <ul class="directory">
+        {result.matches.map(item => (
+          <li>
+            <div class="details"><span>{item.location}</span><span>{statuses[opportunityStatus(item, now)]}</span></div>
+            <h2><a href={opportunityPath(item.id)}>{item.title}</a></h2>
+            <p>{item.summary}</p>
+            {item.closesAt && <p class="listing-deadline">{opportunityStatus(item, now) === 'closed' ? 'Closed' : 'Closes'} <time datetime={item.closesAt}>{opportunityShortDate(item.closesAt)}</time></p>}
+            <p class="dates">{item.organiser} · {staleOpportunity(item, now) ? 'Needs recheck. Last checked' : 'Source checked'} <time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time></p>
+          </li>
+        ))}
+      </ul> : <p>No opportunities match. Try a different region or include watch and past entries.</p>}
+      <nav class="quick-links" aria-label="Directory feeds">
         <a href={feedHref}>{scope.size ? 'RSS for selected region or type' : 'Subscribe by RSS'}</a>
         <a href={dataHref}>Get directory data (JSON)</a>
       </nav>
-    </header>
-    <form method="get" action="/opportunities" aria-label="Filter opportunities">
-      <label class="search">Search <input name="q" type="search" value={result.q} maxlength="120" placeholder="Try Sunbury, Cloudflare or meetups" /></label>
-      <label>Region <select name="region">
-        <option value="">All regions</option>
-        {Object.entries(regions).map(([value, label]) => <option value={value} selected={value === result.region}>{label}</option>)}
-      </select></label>
-      <label>Type <select name="category">
-        <option value="">All types</option>
-        {Object.entries(categories).map(([value, label]) => <option value={value} selected={value === result.category}>{label}</option>)}
-      </select></label>
-      <label>Availability <select name="show">
-        <option value="current" selected={result.show === 'current'}>Current</option>
-        <option value="all" selected={result.show === 'all'}>All statuses</option>
-      </select></label>
-      <label>Sort <select name="sort">
-        <option value="local" selected={result.sort === 'local'}>Local first</option>
-        <option value="date" selected={result.sort === 'date'}>Dated events first</option>
-        <option value="verified" selected={result.sort === 'verified'}>Recently verified</option>
-      </select></label>
-      <button class="button" type="submit">Apply filters</button>
-    </form>
-    <div class="result-line"><p>{result.matches.length} {result.matches.length === 1 ? 'opportunity' : 'opportunities'}</p>
-      {Astro.url.search && <a href="/opportunities">Clear filters</a>}
-    </div>
-    {result.matches.length ? <ul class="directory">
-      {result.matches.map(item => (
-        <li>
-          <div class="details"><span>{item.location}</span><span>{statuses[opportunityStatus(item, now)]}</span></div>
-          <h2><a href={opportunityPath(item.id)}>{item.title}</a></h2>
-          <p>{item.summary}</p>
-          <p class="dates">{item.organiser} · {staleOpportunity(item, now) ? 'Needs recheck. Last checked' : 'Source checked'} <time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time></p>
-        </li>
-      ))}
-    </ul> : <p>No opportunities match. Try a different region or include watch and past entries.</p>}
-    <p class="note">Source checks are dated. Confirm availability and terms with the organiser before applying.</p>
+    </section>
+    <p class="dates">Source checks are dated. Confirm availability and terms with the organiser before applying.</p>
   </section>
 </Base>
 
 <style>
   .opportunities { max-width: 1000px; margin-inline: auto; }
-  header { max-width: 70ch; margin-block: 18px 20px; }
-  h1 { font-size: clamp(2.35rem, 6vw, 4.5rem); line-height: 1.03; margin: 0 0 .3em; letter-spacing: -.035em; text-wrap: balance; }
+  header { max-width: none; margin-block: 10px 28px; }
+  h1 { font-size: clamp(2.25rem, 5.3vw, 4.15rem); line-height: 1.03; margin: 0 0 .3em; letter-spacing: -.035em; text-wrap: balance; }
   header p { font-size: 1.1rem; max-width: 60ch; }
-  header a, .result-line a { padding-block: 6px; display: inline-block; }
+  .quick-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; }
+  .quick-links a, .result-line a { display: inline-flex; align-items: center; min-height: 44px; }
+  .upcoming { margin-block: 24px 40px; border-block: 1px solid var(--color-border); padding-block: 14px 4px; }
+  .upcoming ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); list-style: none; padding: 0; margin: 0; }
+  .upcoming li { padding: 0; border: 0; }
+  .upcoming a { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 14px 0; min-height: 44px; color: var(--color-foreground); }
+  .upcoming a:hover .upcoming-name { color: var(--color-accent); }
+  .upcoming-date { font-weight: 750; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+  .upcoming-name { font-weight: 720; line-height: 1.25; }
+  .upcoming-type { font-size: .84rem; color: var(--color-muted); }
+  #directory { scroll-margin-top: 100px; }
   form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 14px; padding-block: 18px; border-block: 1px solid var(--color-border); }
   label { margin: 0; display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: .9rem; }
   .search { grid-column: 1 / -1; }
@@ -78,10 +118,12 @@ const dataHref = '/opportunities/data.json' + scopeQuery;
   h2 { margin: 2px 0; font-size: clamp(1.25rem, 3vw, 1.65rem); }
   h2 a { display: inline-flex; align-items: center; min-height: 44px; }
   li p { max-width: 72ch; margin: 3px 0 10px; }
-  .dates, .note { font-size: .9rem; color: var(--color-muted); }
+  .listing-deadline { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .dates { font-size: .9rem; color: var(--color-muted); }
   @media (max-width: 660px) {
     form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .search, form button { grid-column: 1 / -1; }
     form button { grid-row: auto; }
+    .upcoming ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
