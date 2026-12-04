@@ -3,9 +3,10 @@ import { Button } from "@cloudflare/kumo";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { adminDecisions, decisionResponseUrl } from "../lib/portfolio-decision-contract";
 import {
-  activityFreshDays, documentedImportance, followingReview, quietPostingDays, reviewCohortCopy, reviewCohorts, socialChoiceLabels, socialChoices, socialImportBytes,
+  activityFreshDays, documentedImportance, followingReview, quietPostingDays, reviewCohortCopy, reviewCohorts, socialChoiceLabels, strongImportance, socialChoices, socialImportBytes,
   type ReviewCohort, type SocialResponse, type SocialReviewResult,
 } from "../lib/private-social-review";
+import { FollowingReviewStats } from "./following-review-stats.tsx";
 import "./following-review.css";
 
 const route = "/_emdash/api/plugins/composer-decisions/following-";
@@ -13,7 +14,7 @@ const dateFormat = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium", timeZ
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 const number = (value: number) => value.toLocaleString("en-AU");
 const postUrl = (id: string) => `https://x.com/i/web/status/${id}`;
-const tabs = { review: "Groups", activity: "Posting activity", inventory: "All accounts", posts: "Top posts" } as const;
+const tabs = { removal: "Removal review", review: "Groups", activity: "Posting activity", inventory: "All accounts", posts: "Top posts" } as const;
 type Tab = keyof typeof tabs;
 type Account = SocialReviewResult["accounts"][number];
 
@@ -65,23 +66,23 @@ function ImportSnapshot({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function AccountReview({ account, etag, expanded, onSaved, onTag }: {
-  account: Account; etag: string; expanded: boolean; onSaved: (response: SocialResponse) => void; onTag?: (tag: string) => void;
+function AccountReview({ account, etag, expanded, onSaved, onTag, removal }: {
+  account: Account; etag: string; expanded: boolean; removal?: boolean;
+  onSaved: (response: SocialResponse) => void; onTag?: (tag: string) => void;
 }) {
   const suggested = account.clef?.action === "keep" || account.clef?.action === "defer" ? account.clef.action : "";
   const [choice, setChoice] = useState(account.response?.choice ?? (account.groupFlagged ? "remove" : account.response ? "" : suggested));
   const [note, setNote] = useState(account.response?.note ?? "");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  async function save(nextChoice: typeof choice) {
     if (busy) return;
     setBusy(true);
     setMessage("");
     try {
       const response = await request<SocialResponse>("save", JSON.stringify({
         account: account.id, etag, revision: account.response?.revision ?? 0,
-        ...(choice && { choice }), note,
+        ...(nextChoice && { choice: nextChoice }), note,
       }));
       onSaved(response);
       setMessage("Saved.");
@@ -94,6 +95,8 @@ function AccountReview({ account, etag, expanded, onSaved, onTag }: {
 
   const handle = account.live?.handle ?? account.handle;
   const title = account.profile?.name || (handle ? `@${handle}` : `Account ${account.id}`);
+  const profileUrl = `https://x.com/i/user/${account.id}`;
+  const examples = account.examples.slice(0, 2);
   const stats = [
     ["Replies", account.counts.reply], ["Mentions", account.counts.mention], ["Reposts", account.counts.repost], ["Matched likes", account.counts.like],
   ] as const;
@@ -115,12 +118,15 @@ function AccountReview({ account, etag, expanded, onSaved, onTag }: {
               <span>{account.mutual ? "You followed each other" : "Didn’t follow you back"}</span>
               <span>{activity}</span>
               {account.groupFlagged && <span className="fr-card-status">Flagged by group</span>}
-              {account.response?.choice && <span className="fr-card-status">{socialChoiceLabels[account.response.choice]}</span>}
+              {account.response?.choice && <span className="fr-card-status">
+                {account.response.choice === "protect" ? "Important · protected by you" : socialChoiceLabels[account.response.choice]}
+              </span>}
+              {!account.response?.choice && importance.score >= strongImportance && <span className="fr-card-status">Likely important · Clef</span>}
             </span>
           </span>
         </summary>
         <div className="fr-account-evidence">
-          <p><a href={`https://x.com/i/user/${account.id}`}>Open profile on X</a></p>
+
           <dl className="fr-card-stats" aria-label="Archived interactions from you">
             {stats.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{number(count ?? 0)}</dd></div>)}
           </dl>
@@ -138,6 +144,21 @@ function AccountReview({ account, etag, expanded, onSaved, onTag }: {
           </ul>}
           {account.live?.status === "post-observed" &&
             <p className="fr-meta"><a href={postUrl(account.live.postId)}>Latest public post returned · {formatDate(account.live.postedAt)}</a></p>}
+          {examples.length > 0 && <ul className="fr-interactions" aria-label="Recent interactions in your archive">
+            {examples.map((example) => <li key={example.id}>
+              <a href={postUrl(example.id)} target="_blank" rel="noreferrer">{example.kind} · {formatDate(example.date)}</a>
+              {example.excerpt && <p>{example.excerpt}</p>}
+            </li>)}
+          </ul>}
+          <div className="fr-actions fr-removal-actions">
+            <a href={profileUrl} target="_blank" rel="noreferrer">{removal ? "Check account on X" : "Open profile on X"}</a>
+            {removal && !account.groupFlagged && account.response?.choice !== "remove" &&
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => void save("remove")}>Flag to go</Button>}
+            {removal && <Button type="button" variant="secondary" disabled={busy} onClick={() => void save("keep")}>Keep</Button>}
+            {account.response?.choice !== "protect" && <Button type="button" variant="secondary" disabled={busy}
+              onClick={() => void save("protect")}>Mark important</Button>}
+          </div>
+          {message && <p role="status">{message}</p>}
           <details>
             <summary>Source evidence</summary>
             <p>{relationshipAtExport(account.mutual)}</p>
@@ -153,12 +174,13 @@ function AccountReview({ account, etag, expanded, onSaved, onTag }: {
             {account.examples.length > 0 && <ul>
               {account.examples.map((example) => <li key={example.id}>
                 <a href={postUrl(example.id)}>{example.kind} · {formatDate(example.date)}</a>
+                {example.member && example.ordinal !== undefined && ` · ${example.member}, record ${example.ordinal + 1}`}
               </li>)}
             </ul>}
           </details>
           <details className="fr-response">
             <summary>{account.response || account.groupFlagged ? "Change choice or add a note" : "Add a note or choice"}</summary>
-            <form onSubmit={save}>
+            <form onSubmit={(event) => { event.preventDefault(); void save(choice); }}>
               <label>Where should this account go?
                 <select value={choice} onChange={(event) => setChoice(event.target.value as typeof choice)}>
                   <option value="">Leave a note first</option>
@@ -177,7 +199,6 @@ function AccountReview({ account, etag, expanded, onSaved, onTag }: {
                 </Button>
                 {account.response && <a href={decisionResponseUrl(`x-follow-${account.id}`, account.response.revision)}>Saved answer</a>}
               </div>
-              {message && <p role="status">{message}</p>}
             </form>
           </details>
         </div>
@@ -263,12 +284,18 @@ function GroupQuestions({ result, cohort }: { result: SocialReviewResult; cohort
 export function FollowingReviewPage() {
   const params = new URLSearchParams(location.search);
   const linkedAccount = params.get("account") ?? undefined;
-  const [tab, setTab] = useState<Tab>(() => !linkedAccount && params.get("view") === "activity" ? "activity" : "review");
+  const [tab, setTab] = useState<Tab>(() => {
+    if (linkedAccount || params.get("view") === "flagged" || params.get("view") === "groups") return "review";
+    if (params.get("view") === "activity") return "activity";
+    if (params.get("view") === "important") return "inventory";
+    return "removal";
+  });
+  const [removalMode, setRemovalMode] = useState<"one-way" | "quiet">(() => params.get("basis") === "quiet" ? "quiet" : "one-way");
   const [page, setPage] = useState<number>();
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(() => params.get("view") === "important" ? "important" : "all");
   const [cohort, setCohort] = useState<ReviewCohort>(() => params.get("view") === "flagged" ? "set-aside" : "both");
   const [activity, setActivity] = useState<"quiet" | "recheck">("quiet");
-  const [sort, setSort] = useState<"default" | "importance">("default");
+  const [sort, setSort] = useState<"default" | "importance">(() => params.get("view") === "important" ? "importance" : "default");
   const [groupBusy, setGroupBusy] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
   const [query, setQuery] = useState("");
@@ -281,14 +308,16 @@ export function FollowingReviewPage() {
   useEffect(() => {
     const controller = new AbortController();
     const body = JSON.stringify({
-      tab: tab === "activity" ? "inventory" : tab, page, filter, query: search, account: linkedAccount, cohort,
-      activity: tab === "activity" ? activity : "all", sort,
+      tab: tab === "activity" || tab === "removal" ? "inventory" : tab, page,
+      filter: tab === "removal" && removalMode === "one-way" ? "removal" : filter,
+      query: search, account: linkedAccount, cohort, sort,
+      activity: tab === "activity" ? activity : tab === "removal" && removalMode === "quiet" ? "quiet" : "all",
     });
     void request<{ review: SocialReviewResult | null }>("read", body, controller.signal)
       .then(({ review }) => { if (!controller.signal.aborted) setResult(review); })
       .catch((failure) => { if (!controller.signal.aborted) setError(errorMessage(failure)); });
     return () => controller.abort();
-  }, [tab, page, filter, search, linkedAccount, cohort, activity, sort, attempt]);
+  }, [tab, page, filter, search, linkedAccount, cohort, activity, removalMode, sort, attempt]);
 
   function loading() {
     setResult(undefined);
@@ -388,6 +417,22 @@ export function FollowingReviewPage() {
         </label>
       </>}
       {savedNotice && <p role="status" className="fr-feedback">{savedNotice}</p>}
+      {!linkedAccount && result && tab !== "posts" && <FollowingReviewStats result={result} />}
+      {tab === "removal" && <div className="fr-activity-controls">
+        <p>Check faces and exchanges here, then open the account on X to verify the relationship and unfollow manually. Keeps and protected accounts stay out of this list.</p>
+        <div className="fr-actions">
+          <Button type="button" variant="secondary" aria-pressed={removalMode === "one-way"} onClick={() => {
+            if (removalMode === "one-way") return;
+            setPage(undefined); setRemovalMode("one-way"); setSavedNotice("");
+          }}>Didn’t follow back at export{result && ` · ${number(result.removalCandidates)}`}</Button>
+          <Button type="button" variant="secondary" aria-pressed={removalMode === "quiet"} onClick={() => {
+            if (removalMode === "quiet") return;
+            setPage(undefined); setRemovalMode("quiet"); setSavedNotice("");
+          }}>Quiet posting{result && ` · ${number(result.activity.quietCandidates)}`}</Button>
+        </div>
+        <p><a href={`${followingReview}?view=important`}>See important accounts</a></p>
+        {removalMode === "quiet" && <p className="fr-meta">The last public post was at least {quietPostingDays} days old at a check within the past {activityFreshDays} days.</p>}
+      </div>}
       {tab === "activity" && result && <div className="fr-activity-controls">
         <p>Look for accounts whose latest public post was already {quietPostingDays} days old when checked. Checks expire after {activityFreshDays} days. This measures visible posting activity.</p>
         <div className="fr-actions">
@@ -407,19 +452,19 @@ export function FollowingReviewPage() {
         searchFor(query.trim());
       }}>
         <label>Name, handle, bio or tag<input value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} /></label>
-        {tab === "inventory" && <label>Relationship<select value={filter} onChange={(event) => {
+        {tab === "inventory" && <label>Account filter<select value={filter} onChange={(event) => {
           loading();
           setFilter(event.target.value);
           setPage(0);
         }}>
           <option value="all">All accounts</option><option value="mutual">Followed each other</option>
           <option value="one-way">Didn’t follow you back</option><option value="unreviewed">Awaiting a choice</option>
-          <option value="protected">Protected</option>
+          <option value="important">Likely or marked important</option><option value="protected">Protected</option>
         </select></label>}
         <label>Sort<select value={sort} onChange={(event) => {
           setPage(undefined); setSort(event.target.value as typeof sort);
         }}>
-          <option value="default">{tab === "activity" && activity === "quiet" ? "Oldest public post first" : "Review order"}</option>
+          <option value="default">{(tab === "activity" && activity === "quiet") || (tab === "removal" && removalMode === "quiet") ? "Oldest public post first" : "Review order"}</option>
           <option value="importance">Strongest importance evidence</option>
         </select></label>
         <Button type="submit" variant="secondary">Find accounts</Button>
@@ -468,7 +513,7 @@ export function FollowingReviewPage() {
               {search && <p className="fr-meta">Showing results for {search} · <button type="button" onClick={() => searchFor("")}>Clear search</button></p>}
               {result.accounts.length === 0 && <p>No accounts match these filters.</p>}
               <ul className="fr-list fr-account-list" role="list">
-                {result.accounts.map((account) => <AccountReview key={`${account.id}:${account.groupFlagged}:${account.response?.revision ?? 0}`} account={account} etag={result.etag} expanded={Boolean(linkedAccount)}
+                {result.accounts.map((account) => <AccountReview key={`${account.id}:${account.groupFlagged}:${account.response?.revision ?? 0}`} account={account} etag={result.etag} expanded={Boolean(linkedAccount)} removal={tab === "removal"}
                   onTag={linkedAccount ? undefined : searchFor}
                   onSaved={(response) => {
                     setError("");

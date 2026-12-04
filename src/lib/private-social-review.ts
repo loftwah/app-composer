@@ -53,6 +53,9 @@ const account = z.object({
   profile: profileCard.optional(),
   examples: z.array(z.object({
     kind: z.enum(["reply", "mention", "repost"]), id, date: timestamp,
+    excerpt: z.string().min(1).max(440).optional(),
+    member: z.string().regex(/^data\/tweets(?:-part\d+)?\.js$/).optional(),
+    ordinal: count.optional(),
   })).max(4),
   action: recommendation,
   reason: z.string().min(1).max(320),
@@ -142,6 +145,7 @@ export function postingEvidence(account: SocialAccount, now: number) {
 
 // Clef Flash scored ten synthetic archive evidence classes on a 0–4 rubric.
 // No real account identity, profile or source text was sent to the model.
+export const strongImportance = 2.4;
 const clefImportance = {
   oneWay: { none: 0.2019, likes: 1.1439, historical: 1.3749, recent: 1.0964, repeated: 2.4827 },
   mutual: { none: 0.596, likes: 1.656, historical: 1.6345, recent: 1.6835, repeated: 3.1478 },
@@ -168,7 +172,7 @@ export const socialGroupSave = z.discriminatedUnion("action", [
 export const socialRead = z.object({
   tab: z.enum(["review", "inventory", "posts"]).default("review"),
   page: count.optional(),
-  filter: z.enum(["all", "mutual", "one-way", "unreviewed", "protected"]).default("all"),
+  filter: z.enum(["all", "mutual", "one-way", "unreviewed", "protected", "removal", "important"]).default("all"),
   query: z.string().trim().max(100).default(""),
   account: id.optional(),
   cohort: z.enum(reviewCohorts).optional(),
@@ -199,6 +203,7 @@ export type SocialReviewResult = {
   total: number;
   answered: number;
   profiles: number;
+  removalCandidates: number;
   cohorts: Record<ReviewCohort, number>;
   outcomes: Record<typeof socialChoices[number], number>;
   cohort?: ReviewCohort;

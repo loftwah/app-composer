@@ -5,7 +5,7 @@ import type { Decision } from "./portfolio-decision-contract.ts";
 import { readFollowingFlags, writeFollowingFlags } from "./following-group-flags.ts";
 import { getBrief, recordDecision, storeDecisionBrief } from "./portfolio-decisions.ts";
 import {
-  accountHasInteraction, documentedImportance, followingReview, postingEvidence, socialChoiceLabels, socialChoices, socialSnapshot,
+  accountHasInteraction, documentedImportance, followingReview, postingEvidence, strongImportance, socialChoiceLabels, socialChoices, socialSnapshot,
   type ReviewCohort, type socialGroupSave, type socialRead, type socialSave, type SocialAccount, type SocialResponse, type SocialReviewResult, type SocialSnapshot,
 } from "./private-social-review.ts";
 
@@ -84,12 +84,18 @@ export async function getSocialReview(
   const cohorts = { both: 0, "one-way": 0, quiet: 0, connected: 0, kept: 0, "set-aside": 0 };
   const outcomes = { keep: 0, remove: 0, defer: 0, protect: 0 };
   let profiles = 0;
+  let removalCandidates = 0;
   const classified = accounts.map((account) => {
     if (account.profile) profiles++;
     const response = saved.get(account.id);
     const groupFlagged = !response?.choice && group.flagged.has(account.id);
     const cohort = groupFlagged ? "set-aside" : accountCohort(account, response);
     const posting = postingEvidence(account, now);
+    const markedImportant = response?.choice === "protect" ? 2 : response?.choice === "keep" ? 1 : 0;
+    const importance = documentedImportance(account).score;
+    const importantCandidate = markedImportant || importance >= strongImportance;
+    const removalCandidate = !account.mutual && response?.choice !== "keep" && response?.choice !== "protect";
+    if (removalCandidate) removalCandidates++;
     activity[posting]++;
     const quietCandidate = posting === "quiet" && !groupFlagged &&
       (!response?.choice || response.choice === "defer");
@@ -97,11 +103,11 @@ export async function getSocialReview(
     cohorts[cohort]++;
     if (groupFlagged) groupFlagCount++;
     if (response?.choice) outcomes[response.choice]++;
-    return { ...account, response, cohort, groupFlagged, posting, quietCandidate };
+    return { ...account, response, cohort, groupFlagged, posting, quietCandidate, removalCandidate, importantCandidate, markedImportant, importance };
   });
   const answered = cohorts.kept + cohorts["set-aside"];
   const groupFlags = { revision: group.revision, count: groupFlagCount, canUndo: Boolean(group.latest) };
-  const common = { coverage, generated, partial, sourceSha, etag: stored.etag, answered, cohorts, outcomes, profiles, activity, groupFlags };
+  const common = { coverage, generated, partial, sourceSha, etag: stored.etag, answered, cohorts, outcomes, profiles, activity, groupFlags, removalCandidates };
 
   if (input.tab === "posts") {
     const page = Math.min(input.page ?? 0, Math.max(0, Math.ceil(posts.length / postSize) - 1));
@@ -121,6 +127,8 @@ export async function getSocialReview(
     ].some((value) => value?.toLowerCase().includes(needle))) &&
     (input.filter === "all" ||
       (input.filter === "mutual" && row.mutual) ||
+      (input.filter === "removal" && row.removalCandidate) ||
+      (input.filter === "important" && row.importantCandidate) ||
       (input.filter === "one-way" && !row.mutual) ||
       (input.filter === "unreviewed" && !row.response?.choice && !row.groupFlagged) ||
       (input.filter === "protected" && saved.get(row.id)?.choice === "protect"))
@@ -139,6 +147,14 @@ export async function getSocialReview(
       (a.last.interaction ?? "").localeCompare(b.last.interaction ?? ""),
     );
   }
+  if (input.filter === "removal") {
+    const priority = (row: typeof matching[number]) =>
+      Number(row.groupFlagged || row.response?.choice === "remove") * 4 +
+      Number(Boolean(row.profile?.avatar)) * 2 +
+      Number(Boolean(row.profile?.name || row.live?.handle || row.handle));
+    matching.sort((a, b) => priority(b) - priority(a) ||
+      a.importance - b.importance);
+  }
   if (input.activity === "quiet") matching.sort((a, b) => {
     const left = a.live?.status === "post-observed" ? a.live.postedAt : "";
     const right = b.live?.status === "post-observed" ? b.live.postedAt : "";
@@ -150,13 +166,14 @@ export async function getSocialReview(
       Number(a.groupFlagged || Boolean(a.response?.choice)) - Number(b.groupFlagged || Boolean(b.response?.choice)) ||
       weight[a.posting] - weight[b.posting]);
   }
-  if (input.sort === "importance")
-    matching.sort((a, b) => documentedImportance(b).score - documentedImportance(a).score);
+  if (input.sort === "importance" || input.filter === "important")
+    matching.sort((a, b) => Number(b.markedImportant) - Number(a.markedImportant) || b.importance - a.importance);
 
   const page = Math.min(input.page ?? 0, Math.max(0, Math.ceil(matching.length / reviewSize) - 1));
   return {
     ...common, cohort, page, size: reviewSize, total: matching.length, posts: [],
-    accounts: matching.slice(page * reviewSize, (page + 1) * reviewSize).map(({ quietCandidate: _, ...account }) => account),
+    accounts: matching.slice(page * reviewSize, (page + 1) * reviewSize).map(({ quietCandidate: _, removalCandidate: _removal, importantCandidate: _important,
+      importance: _score, markedImportant: _owner, ...account }) => account),
   };
 }
 

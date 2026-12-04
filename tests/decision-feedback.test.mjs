@@ -912,6 +912,8 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
   snapshot.accounts[6].live = { status: "post-observed", checkedAt: "2022-12-01T00:00:00Z",
     handle: "fictional_stale", postId: "902", postedAt: "2022-01-01T00:00:00Z" };
   snapshot.accounts[11].counts = { reply: 2 };
+  snapshot.accounts[11].examples = [{ id: "903", kind: "reply", date, excerpt: "Example reply",
+    member: "data/tweets.js", ordinal: 26 }];
   snapshot.accounts[12].mutual = true;
   snapshot.accounts[13].mutual = true;
   snapshot.accounts[13].counts = { like: 1 };
@@ -927,6 +929,7 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
   assert.deepEqual(first.cohorts, { both: 11, "one-way": 1, quiet: 1, connected: 1, kept: 0, "set-aside": 0 });
   assert.ok(first.accounts.every((account) => account.cohort === "both"));
   assert.equal((await read({ cohort: "one-way" })).accounts[0].id, "12");
+  assert.equal((await read({ cohort: "one-way" })).accounts[0].examples[0].excerpt, "Example reply");
   assert.equal((await read({ cohort: "quiet" })).accounts[0].id, "13");
   assert.equal((await read({ cohort: "connected" })).accounts[0].id, "14");
   assert.equal((await read({ query: "software & infrastructure" })).accounts[0].profile.followers, 10);
@@ -951,6 +954,8 @@ test("private X review surfaces weak ties and keeps owner choices out of the glo
   assert.equal((await read({ account: "1" })).accounts[0].response.choice, "protect");
   assert.ok((await listDecisions(db, "fictional-reviewer")).every((decision) => !decision.id.startsWith("x-follow-")));
   assert.equal((await read({ tab: "inventory", filter: "protected" })).total, 10);
+  assert.equal((await read({ tab: "inventory", filter: "removal" })).total, 2);
+  assert.equal((await read({ tab: "inventory", filter: "important" })).total, 10);
   await assert.rejects(save(1, 1, "remove"), { code: "STALE_RESPONSE" });
   await assert.rejects(save(99, 0, "keep"), { code: "ACCOUNT_MISSING" });
   await assert.rejects(importSocialSnapshot(bucket, "fictional-reviewer", {
