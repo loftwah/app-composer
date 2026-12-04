@@ -74,11 +74,12 @@ export function ProjectMap({
   );
 }
 
-export function CopyProjectBrief({ brief }: { brief: string }) {
+export function CopyProjectBrief({ brief, fileName }: { brief: string; fileName: string }) {
   const [status, setStatus] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
   return (
     <div className="project-map-brief">
-      <textarea readOnly rows={7} aria-label="Agent brief" value={brief} />
+      <textarea ref={field} readOnly rows={7} aria-label="Agent brief" value={brief} />
       <div className="project-map-actions">
         <button
           type="button"
@@ -87,12 +88,17 @@ export function CopyProjectBrief({ brief }: { brief: string }) {
               await navigator.clipboard.writeText(brief);
               setStatus("Brief copied.");
             } catch {
-              setStatus("Select the brief above to copy it manually.");
+              field.current?.focus();
+              field.current?.select();
+              setStatus("Brief selected. Copy it or download Markdown.");
             }
           }}
         >
           Copy agent brief
         </button>
+        <a href={`data:text/markdown;charset=utf-8,${encodeURIComponent(brief.toWellFormed())}`} download={fileName}>
+          Download Markdown
+        </a>
         <span role="status">{status}</span>
       </div>
     </div>
