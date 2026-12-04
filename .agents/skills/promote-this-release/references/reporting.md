@@ -2,7 +2,9 @@
 
 Pull two complete, comparable periods from the same explicitly authorized account or export. Use non-overlapping totals. Confirm currency, timezone, attribution window, click definition, conversion event and placement scope match. Save the source exports privately. Convert Ads Manager rows to one object per period with inclusive `start` and `end` dates in YYYY-MM-DD format, a `scope` object and `rows` array. Supply the earlier period first. Use one total row or mutually exclusive breakdown rows. The scope keys are `currency`, `timezone`, `attribution`, `clickDefinition`, `conversionEvent` and `placement`. Each row has `spend` in the account's major currency unit, `impressions`, `linkClicks` and `conversions`. Use JSON numbers and use null for unavailable values.
 
-Run the pack's local command.
+For an English campaign-level Ads Manager CSV, run the [local Meta export comparison](../../../../benchmarks/meta-ads/README.md) against a private manifest. It checks export grain and account scope. Its CTR uses percentages and its change uses percentage points. The JSON command below uses a fraction.
+
+Run the pack's local command for normalized JSON.
 
 ```sh
 node .agents/skills/promote-this-release/scripts/compare-periods.mjs period-a.json period-b.json

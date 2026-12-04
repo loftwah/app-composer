@@ -37,6 +37,27 @@ class ExportComparisonTests(unittest.TestCase):
         self.assertEqual(output["metrics"]["cost_per_conversion"]["after"], "15.0000")
         self.assertNotIn("1001", run.stdout)
 
+    def test_invalid_paths_dates_and_settings_do_not_echo_input(self):
+        canary = "private-campaign-canary"
+        original = self.manifest.read_text()
+        before = (self.root / "after.csv").read_bytes()
+        cli = [sys.executable, str(Path(__file__).with_name("compare.py")), str(self.manifest)]
+        for field, expected in [("file", "readable"), ("timezone", "timezone"), ("date", "Row 2")]:
+            with self.subTest(field=field):
+                manifest = json.loads(original)
+                (self.root / "after.csv").write_bytes(before)
+                if field == "date":
+                    self.edit_csv(lambda rows: rows[1].__setitem__(2, canary))
+                else:
+                    manifest["after"][field] = canary
+                self.manifest.write_text(json.dumps(manifest))
+                run = subprocess.run(cli, capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2)
+                self.assertEqual(run.stdout, "")
+                self.assertIn(expected, run.stderr)
+                self.assertNotIn(canary, run.stderr)
+                self.assertNotIn(str(self.root), run.stderr)
+
     def test_partial_metric_propagates_without_hiding_other_totals(self):
         self.edit_csv(lambda r: r[2].__setitem__(-1, "—"))
         metrics = compare(self.manifest)["metrics"]

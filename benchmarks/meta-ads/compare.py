@@ -17,9 +17,22 @@ DIGITS = re.compile(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?")
 MISSING = {"", "—", "–", "-", "--", "N/A"}
 
 
+class ExportValidationError(ValueError):
+    pass
+
+
 def require(condition, message):
     if not condition:
-        raise ValueError(message)
+        raise ExportValidationError(message)
+
+
+def reporting_date(cell, row):
+    try:
+        require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", cell),
+                f"Row {row}: reporting dates must use YYYY-MM-DD.")
+        return date.fromisoformat(cell)
+    except ValueError:
+        raise ExportValidationError(f"Row {row}: supply valid reporting dates in YYYY-MM-DD.") from None
 
 
 def number(cell, column, row):
@@ -42,7 +55,10 @@ def ratio(numerator, denominator, factor=1):
 def read_period(root, spec):
     require(isinstance(spec, dict) and all(isinstance(spec.get(k), str) and spec[k].strip()
             for k in (*SCOPE_KEYS, "file")), "Supply file, timezone, selection and conversion_column for each export.")
-    ZoneInfo(spec["timezone"])
+    try:
+        ZoneInfo(spec["timezone"])
+    except (KeyError, ValueError):
+        raise ExportValidationError("Supply a valid IANA reporting timezone.") from None
     event = spec["conversion_column"]
     require(event not in FIXED_COLUMNS | {"Campaign name"}
             and not re.search(r"\b(results|cost|value|rate|roas|unique|amount)\b|%", event, re.I),
@@ -68,7 +84,7 @@ def read_period(root, spec):
                     f"Row {line}: supply intact numeric account and campaign IDs. Remove total rows.")
             require(campaign not in campaigns, f"Row {line}: repeated campaign. Export one row per campaign for the full period.")
             campaigns.add(campaign)
-            start, end = (date.fromisoformat(row[key]) for key in ("Reporting starts", "Reporting ends"))
+            start, end = (reporting_date(row[key], line) for key in ("Reporting starts", "Reporting ends"))
             attribution = row["Attribution setting"]
             require(start <= end and re.search(r"\b[0-9]+[- ]day (?:click|view|engaged)", attribution, re.I)
                     and not re.search(r"multiple|mixed", attribution, re.I),
@@ -129,6 +145,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         print(json.dumps(compare(args.manifest), indent=2))
-    except (OSError, ValueError, KeyError, csv.Error) as exc:
-        print(f"Cannot compare exports: {exc}", file=sys.stderr)
-        sys.exit(2)
+    except ExportValidationError as exc:
+        parser.exit(2, f"Cannot compare exports: {exc}\n")
+    except OSError:
+        parser.exit(2, "Cannot compare exports: check that the manifest and both export files are readable.\n")
+    except (ValueError, csv.Error):
+        parser.exit(2, "Cannot compare exports: check the manifest JSON and CSV encoding and format.\n")
