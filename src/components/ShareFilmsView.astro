@@ -8,7 +8,7 @@ import { doomEdge } from "../lib/doom-edge.mjs";
 import doomEdgeShare from "../lib/doom-edge-share.json";
 import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
 import { maestroAuthorship } from '../lib/maestro-authorship.mjs';
-import { appComposerTourFilm, doomEdgeFilm, shareFilms, studioFilmPath, tinnitusLabFilm } from '../lib/share-films.ts';
+import { appComposerTourFilm, depotArticle, depotFilms, doomEdgeFilm, shareFilms, studioFilmPath, tinnitusLabFilm } from '../lib/share-films.ts';
 
 const signedIn = Boolean(Astro.locals.user);
 const { indexUrl } = Astro.props as { indexUrl: string };
@@ -107,7 +107,6 @@ const selectedFilms = [
   { id: tinnitusLabFilm.id, title: tinnitusLabFilm.title, poster: tinnitusLabMedia.poster, time: '2:36' },
   { id: doomEdgeFilm.id, title: doomEdgeFilm.title, poster: doomEdge.cover, time: '0:59' },
 ];
-const depotArticle = '/articles/depot-agent-feedback-loop';
 const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
 ---
 
@@ -133,8 +132,16 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
         <div class="film-index-depot-copy">
           <h2>Depot</h2>
           <ol role="list">
-            <li><a href={depotArticle + '#part-one'}><span><small>Part 1</small>Built for the Way We Build Now</span><span class="film-index-time">3:35</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
-            <li><a href={depotArticle + '#part-two'}><span><small>Part 2</small>From Customer Behaviour to Deployed Code</span><span class="film-index-time">4:09</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
+            {depotFilms.map((film) => (
+              <li id={film.id}>
+                <a href={film.href}>
+                  <span><small>{film.part}</small>{film.title}</span>
+                  <span class="film-index-time">{film.duration}</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+                {signedIn && <div class="film-index-feedback"><ShareFilmVotes film={film} /></div>}
+              </li>
+            ))}
           </ol>
         </div>
       </article>
@@ -249,6 +256,7 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
   .film-index-depot > img { display: block; width: 100%; height: auto; }
   .film-index-depot-copy { padding: .75rem 1rem .35rem; }
   .film-index-depot h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  .film-index-feedback { padding-block-end: .6rem; }
   .film-index-depot small { display: block; color: var(--color-muted); font-size: .78rem; font-weight: 500; }
   .film-index :is(ol, ul) { list-style: none; padding: 0; margin: 0; }
   .film-index-programme li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .65rem; min-height: 44px; padding-block: .45rem; border-top: 1px solid var(--color-border); color: inherit; font-weight: 650; text-decoration: none; }
