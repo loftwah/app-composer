@@ -106,6 +106,10 @@ export function artworkFilters(params: URLSearchParams) {
 
 export type ArtworkFilters = ReturnType<typeof artworkFilters>;
 
+export function relatedArtworkHref(assetId: string) {
+  return `/share?${new URLSearchParams({ related: assetId })}`;
+}
+
 export function galleryHref(
   filters: ArtworkFilters,
   updates: Partial<ArtworkFilters> = {},
