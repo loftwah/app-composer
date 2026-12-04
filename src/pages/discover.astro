@@ -1,9 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import DiscoverWork from '../components/DiscoverWork.astro';
+import DiscoveryArtwork from '../components/DiscoveryArtwork.astro';
+import { SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
+import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { ArrowRight } from '@lucide/astro';
 import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/role-discovery';
+
+const shareUrl = publicPageCanonical('/share');
+const shuffleUrl = new URL(shareUrl);
+shuffleUrl.searchParams.set('sort', 'random');
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 ---
 <Base title="Find a Maestro tool or example" description={discoveryHubDescription}>
   <header class="discovery-heading">
@@ -14,6 +22,7 @@ import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/r
     <nav aria-label="Find a starting point">
       <a href="#jobs">Browse by task <ArrowRight size={16} aria-hidden="true" /></a>
       <a href="#roles">Browse by role <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href="#from-share">See artwork <ArrowRight size={16} aria-hidden="true" /></a>
       <a href="/release#recent-releases">See recent releases <ArrowRight size={16} aria-hidden="true" /></a>
     </nav>
   </header>
@@ -32,6 +41,14 @@ import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/r
       </nav>
     </section>
   </div>
+  <section id="from-share" class="discovery-group discovery-artwork" aria-labelledby="from-share-heading">
+    <h2 id="from-share-heading">From Share</h2>
+    <nav class="discovery-return" aria-label="Browse Share artwork">
+      <a href={shareUrl.href}>Browse all artwork <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href={shuffleUrl.href}>Shuffle artwork <ArrowRight size={16} aria-hidden="true" /></a>
+    </nav>
+    <DiscoveryArtwork server:defer />
+  </section>
   <details class="more-tools"><summary>More working tools and walkthroughs</summary><DiscoverWork /></details>
   <p class="discovery-return"><a href="/incident-replay">Try the labelled incident review replay</a><a href="/plugin-trust">Review plugin evidence</a><a href="/ecosystem">Explore the Maestro and Fungi ecosystem</a></p>
   <p class="discovery-return"><a href="/apps">All apps</a><a href="/setup">Set up your project</a><a href="/prompts">TLDR just give me the prompts</a></p>
@@ -64,6 +81,10 @@ import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/r
   .choice-copy strong { display:block; font-size:.98rem; line-height:1.35; }
   .choice-copy small { display:block; margin-top:3px; font-size:.82rem; line-height:1.45; color:var(--color-muted); font-weight:400; }
   .choice-list svg { flex-shrink:0; }
+  .discovery-artwork { margin-top: 2rem; border-block-start: 1px solid var(--color-border); padding-top: 1.25rem; }
+  .discovery-artwork h2 { font-size: 1.55rem; margin: 0; }
+  .discovery-artwork .discovery-return { margin-top: .25rem; }
+  .discovery-artwork .discovery-return a { display: inline-flex; align-items: center; gap: .35rem; }
   .more-tools { margin-top:32px; border-top:1px solid var(--color-border); padding-top:16px; }
   .more-tools>summary { min-height:44px; cursor:pointer; font-weight:500; }
   .discovery-return { display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:22px; }
