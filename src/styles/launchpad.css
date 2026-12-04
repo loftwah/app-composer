@@ -23,6 +23,9 @@
   color: var(--color-muted);
   margin-bottom: 10px;
 }
+.lp-mobile-jump {
+  display: none;
+}
 .lp-app {
   background: var(--lp-bg);
   color: var(--lp-ink);
@@ -500,6 +503,15 @@
   }
   .lp-preview {
     position: static;
+  }
+  .lp-mobile-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block-end: .35rem;
+  }
+  #lp-shape {
+    scroll-margin-block-start: 1rem;
   }
   .lp-app {
     padding: 18px;
