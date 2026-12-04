@@ -37,7 +37,7 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
       ))}
       {item.source !== item.action && <a href={item.source}>Read the primary listing</a>}
     </div>
-    <p class="meta" role="status" data-opportunity-save-error hidden>Your browser could not update the shortlist. Check whether site storage is available.</p>
+    <p class="meta" role="status" data-opportunity-save-error></p>
   </article>
 </Base>
 
@@ -50,6 +50,7 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
   dl { display: grid; grid-template-columns: minmax(115px, .6fr) minmax(0, 2fr); gap: 12px 18px; border-block: 1px solid var(--color-border); padding-block: 18px; }
   dt { font-weight: 650; }
   dd { margin: 0; }
+  [data-opportunity-save-error]:empty { margin: 0; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   @media (max-width: 470px) { dl { display: block; } dd + dt { margin-top: 14px; } }
 </style>
