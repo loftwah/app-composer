@@ -1,11 +1,23 @@
 import { useState } from "react";
-import { ProjectMap, type MapStation } from "./ProjectMap";
+import { CopyProjectBrief, ProjectMap, type MapStation } from "./ProjectMap";
 
 const repo = "https://github.com/loftwah/app-composer";
 const revision = "cbdf2a0c384c265948c398d43be50c82c3f1554d";
+const replayBrief = [
+  "# Trace a published Maestro change",
+  "",
+  "Use these public links for a read-only review of how Maestro connects release receipts to the code serving production.",
+  "",
+  `- [Issue #1596](${repo}/issues/1596)`,
+  `- [Merged PR #1746](${repo}/pull/1746)`,
+  `- [Recorded merge source](${repo}/commit/${revision})`,
+  "- [Current serving build](https://composer.loftwah.com/build.json)",
+  "",
+  "Report what changed, which revision is serving at the time of your check, and which source supports each claim. Keep the recorded merge and current serving revision distinct.",
+].join("\n");
 
-export function ProjectMapReplay() {
-  const [station, setStation] = useState<MapStation>("work");
+export function ProjectMapReplay({ initialStation = "work" }: { initialStation?: MapStation }) {
+  const [station, setStation] = useState<MapStation>(initialStation);
   return (
     <ProjectMap station={station} onStation={setStation} signals={{
       work: { label: "Issue #1596" },
@@ -46,9 +58,10 @@ export function ProjectMapReplay() {
       {station === "handoff" && (
         <>
           <h3>Pick up from the evidence</h3>
-          <p>Give your agent an issue to work from and use the linked source and receipts to inspect what happened. In your own workspace you can turn on rules that prepare a summary draft after publication or leave an item when a platform request needs attention.</p>
+          <p>Copy or download this brief to ask your agent to check the public issue, merged change and current build.</p>
+          <CopyProjectBrief brief={replayBrief} fileName="maestro-project-map-replay.md" />
           <div className="project-map-actions">
-            <a className="project-map-primary" href="https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map&station=handoff">Open Command centre</a>
+            <a href="https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/command-centre?view=map&station=handoff">Sign in to hand off your own issue</a>
             <a href="/docs#project-map">API and MCP guidance</a>
           </div>
         </>
