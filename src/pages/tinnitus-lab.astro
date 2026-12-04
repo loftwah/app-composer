@@ -1,12 +1,13 @@
 ---
-import { ArrowDown, ArrowDownToLine, ArrowRight, Play, Plus } from "@lucide/astro";
+import { ArrowDown, ArrowDownToLine, ArrowRight, Plus } from "@lucide/astro";
 import Base from "../layouts/Base.astro";
-import { appointmentHandoff, choices, defaultScenario, education, frequencies, scenarios, sources, tinnitusLab, tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
+import TinnitusFilm from "../components/TinnitusFilm.astro";
+import TinnitusCareDemo from "../components/TinnitusCareDemo.astro";
+import { appointmentHandoff, choices, defaultScenario, education, frequencies, scenarios, sources, tinnitusLab } from "../lib/tinnitus-lab.mjs";
 import { tinnitusLabRoadmap } from "../data/tinnitus-lab-roadmap";
 import "../styles/tinnitus-lab.css";
 
 export const prerender = true;
-const { film, poster, captions, transcript, path: videoPage } = tinnitusLabMedia;
 const pilotProtocol = "https://github.com/loftwah/app-composer/blob/main/docs/tinnitus-lab/care-pilot.md";
 const pilotContact = "https://loftwah.com/contact/";
 const axes = [0, 20, 40, 60, 80];
@@ -30,29 +31,39 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
           <p class="lab-front-lead">Care beyond the appointment.</p>
           <p class="lab-front-description">Tinnitus Lab is a guide for people living with tinnitus and a place to try out better ways to follow up between visits. Find something for tonight, get ready for an appointment or follow a fictional case.</p>
         </div>
-        <figure class="lab-front-film" id="film">
-          <div class="lab-player">
-            <video id="tinnitus-intro-video" controls playsinline preload="none" poster={poster} width="1920" height="1080" aria-label="Care beyond the appointment, presented by Dean Lofts">
-              <source src={film} type="video/mp4" />
-              <track kind="captions" src={captions} srclang="en-AU" label="English (Australia)" />
-              <a href={videoPage}>Open the video page</a>
-            </video>
-            <button type="button" data-play-intro aria-controls="tinnitus-intro-video" aria-label="Play Care beyond the appointment" hidden>
-              <Play size={26} fill="currentColor" aria-hidden="true" />
-            </button>
-          </div>
-          <figcaption>
-            <span>Dean Lofts · 2 min 36 sec</span>
-            <span><a href={transcript}>Transcript</a><a href={videoPage}>Video page</a></span>
-          </figcaption>
-        </figure>
+        <TinnitusFilm />
         <nav class="lab-actions lab-front-actions" aria-label="Explore the project">
-          <a class="lab-primary" href="/tinnitus-lab/demo/">Try the live demo <ArrowRight size={18} aria-hidden="true" /></a>
+          <a class="lab-primary" href="#live-demo">Try the live demo <ArrowDown size={18} aria-hidden="true" /></a>
           <a href={tinnitusLab.article}>Read the case study <ArrowRight size={16} aria-hidden="true" /></a>
           <a href="#pilot">Discuss a pilot <ArrowDown size={16} aria-hidden="true" /></a>
         </nav>
       </div>
     </header>
+
+    <section class="lab-journey" aria-labelledby="lab-journey-title">
+      <div class="lab-wrap">
+        <h2 id="lab-journey-title">From tonight to follow-up</h2>
+        <ol>
+          <li>
+            <span>At home</span>
+            <a href="/tinnitus-lab/night/">Read the night guide <ArrowRight size={16} aria-hidden="true" /></a>
+            <a href="/tinnitus-lab/practice/">Try the fictional CBT walkthrough <ArrowRight size={16} aria-hidden="true" /></a>
+          </li>
+          <li>
+            <span>Before an appointment</span>
+            <a href="#hearing-report">Read a fictional hearing report <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#workbench">Make an appointment note <ArrowDown size={16} aria-hidden="true" /></a>
+          </li>
+          <li>
+            <span>At follow-up</span>
+            <a href="#live-demo">Follow Jules’s care journey <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="/tinnitus-lab/care/?case=missing">Try a missing follow-up <ArrowRight size={16} aria-hidden="true" /></a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <TinnitusCareDemo embedded />
 
     <section class="lab-wrap lab-overview" aria-labelledby="lab-overview-title">
       <h2 id="lab-overview-title">In brief</h2>
@@ -63,7 +74,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         </div>
         <div>
           <dt>Audiologists and care teams</dt>
-          <dd><a href="/tinnitus-lab/demo/">Try withdrawing Jules’s report <ArrowRight size={15} aria-hidden="true" /></a><a href="/tinnitus-lab/clinic/">Open the care team guide <ArrowRight size={15} aria-hidden="true" /></a></dd>
+          <dd><a href="#live-demo">Try withdrawing Jules’s report <ArrowDown size={15} aria-hidden="true" /></a><a href="/tinnitus-lab/clinic/">Open the care team guide <ArrowRight size={15} aria-hidden="true" /></a></dd>
         </div>
         <div>
           <dt>Care providers</dt>
@@ -389,7 +400,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         <p>Open the case study or share it with someone who works in hearing care.</p>
       </div>
       <div class="lab-actions">
-        <a href={`${tinnitusLab.article}#film`}>Watch the film and read the case study <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href={tinnitusLab.article}>Read the case study <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/campaign/tinnitus-lab-20261201/workbench-preview-20261201.mp4">Watch the launch walkthrough <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/share?tag=tinnitus-lab">Open the share artwork <ArrowRight size={17} aria-hidden="true" /></a>
         <a href="/campaign/tinnitus-lab-20261202/care-share-kit.zip" download>Download the share kit <ArrowDownToLine size={17} aria-hidden="true" /></a>
@@ -400,22 +411,6 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
 </Base>
 
 <script>
-  const introVideo = document.querySelector<HTMLVideoElement>("#tinnitus-intro-video");
-  const playIntro = document.querySelector<HTMLButtonElement>("[data-play-intro]");
-  if (introVideo && playIntro) {
-    playIntro.hidden = false;
-    introVideo.addEventListener("playing", () => {
-      if (document.activeElement === playIntro) introVideo.focus();
-      playIntro.hidden = true;
-    }, { once: true });
-    playIntro.addEventListener("click", () => {
-      void introVideo.play().catch(() => {
-        introVideo.focus();
-        playIntro.hidden = true;
-      });
-    });
-  }
-
   import { appointmentHandoff, choices, defaultScenario, scenarios } from "../lib/tinnitus-lab.mjs";
 
   class TinnitusWorkbench extends HTMLElement {

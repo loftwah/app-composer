@@ -2,7 +2,15 @@
 
 The presenter film follows the approved narrative arc for App Composer’s independent Hearing Australia case study. It opens with the founder’s account, follows a night-time question into preparation for a clinical appointment, demonstrates working software and ends with the safeguards an Australian pilot would need. The domain-level call to action is **composer.loftwah.com**.
 
-## Review and source material
+## Current public assets
+
+[Presentation with the interactive case](https://composer.loftwah.com/tinnitus-lab/) · [Video, transcript and downloads](https://composer.loftwah.com/tinnitus-lab/watch/) · [Film and brief review](presentation-review.md)
+
+## Original production plan
+
+The following source notes, storyboard and production prompts document the original plan. See the release recut below for the issued film and poster.
+
+### Review and source material
 
 The reviewed owner commission in [publication issue #1532](https://github.com/loftwah/app-composer/issues/1532) is the narration authority for this cut. The owner’s private production folder holds the exact 356-word script, an English transcript, provisional SRT and WebVTT, and the matching private article revision. Keep these files in the owner-controlled production workspace. The public [December 1 launch handoff](launch-handoff.md) preserves earlier creative work and the released silent workbench short.
 

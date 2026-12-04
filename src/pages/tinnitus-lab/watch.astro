@@ -37,12 +37,13 @@ const videoMetadata = {
         <a href={transcript}>Read the transcript</a>
         <a href={captions} download>Download captions</a>
         <a href={film} download>Download video</a>
+        <a href="/campaign/tinnitus-lab-20261202/care-share-kit.zip" download>Download artwork and diagrams</a>
       </figcaption>
     </figure>
     <p>{description} Tinnitus Lab is an independent App Composer research project.</p>
     <nav aria-label="Explore Tinnitus Lab">
       <a href={`${tinnitusLab.path}/`}>Go to Tinnitus Lab</a>
-      <a href="/tinnitus-lab/demo/">Try the live demo</a>
+      <a href="/tinnitus-lab/#live-demo">Try the live demo</a>
       <a href={tinnitusLab.article}>Read the case study</a>
     </nav>
   </article>
@@ -56,5 +57,5 @@ const videoMetadata = {
   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .5rem; background: #161f32; }
   figcaption { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-block: .3rem 1rem; }
   nav { gap: 0 1.25rem; }
-  figcaption a, nav a { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; min-height: 44px; }
+  figcaption a, nav a { display: inline-flex; align-items: center; text-decoration: none; font-weight: 650; min-height: 44px; }
 </style>
