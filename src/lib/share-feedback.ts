@@ -1,7 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { artworkRevision, publicShareArtwork } from "./share-catalogue-asset.ts";
-import { filmFeedbackReasons, shareFilms } from "./share-films.ts";
+import { feedbackFilms, filmFeedbackReasons } from "./share-films.ts";
 
 const key = {
   assetId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,127}$/),
@@ -116,14 +116,14 @@ export async function handleShareFeedback(request: Request, actorId: string | un
         .bind(actorId, input.assetId, input.revision).run();
       return reply({ item: null });
     }
-    const film = shareFilms.find((film) => film.id === input.assetId && film.revision === input.revision);
+    const film = feedbackFilms.find((film) => film.id === input.assetId && film.revision === input.revision);
     let asset: {title: string; href: string};
     if (film) {
       asset = film;
     } else {
       // Existing film bookmarks retain their version check. Artwork must still
       // be public and match the exact revision the visitor opened.
-      if (shareFilms.some((item) => item.id === input.assetId))
+      if (feedbackFilms.some((item) => item.id === input.assetId))
         return reply({ error: "That film version changed. Reload to review the current cut." }, 409);
       if (input.action === "film-vote")
         return reply({ error: "That film version changed. Reload to review the current cut." }, 409);

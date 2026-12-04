@@ -31,6 +31,26 @@ export const tinnitusLabFilm = {
   revision: tinnitusLabMedia.revision,
 } as const;
 
+export const depotArticle = "/articles/depot-agent-feedback-loop";
+export const depotFilms = [
+  {
+    id: "depot-part-one",
+    part: "Part 1",
+    title: "Built for the Way We Build Now",
+    duration: "3:35",
+    href: depotArticle + "#part-one",
+    revision: "72e410c52db77d6035f7ba861efc89a8a1bc278133a58ced9bf0003e060fd2af",
+  },
+  {
+    id: "depot-part-two",
+    part: "Part 2",
+    title: "From Customer Behaviour to Deployed Code",
+    duration: "4:09",
+    href: depotArticle + "#part-two",
+    revision: "872de2248bb30c9ddfdba02c7e2cf4975b3f139c639d4566e81cbe09f32ba3f3",
+  },
+] as const;
+
 export const shareFilms = [
   { id: "studio-social-kit", title: "One image. Four social sizes.", href: `${studioFilmPath}.mp4`, revision: "f7f72173c14167a47f86e83b3078eff5ebeef8e6e4248734edec1c5a3f1f3c2a" },
   { id: "studio-teaser", title: "Media Studio in 30 seconds", href: "/media-studio/films#studio-teaser", detail: "30 seconds · Vertical teaser", revision: "6726f9dfe1c6e9ef1724700dd8c7c701cdaffcc973e673c17cbb9b68fdee25a0" },
@@ -47,6 +67,8 @@ export const shareFilms = [
   { id: maestroAuthorship.id, title: maestroAuthorship.title, href: maestroAuthorship.path + "#watch", detail: "5:30 · Dean Lofts tests Pangram and shares how AI helped make the film.", revision: maestroAuthorship.revision },
   { id: "tool-call-race", title: "Tool Call Race", href: "/articles/one-call-many-reads#watch", detail: "95 seconds · Replay four real OpenCode runs and find out why the fastest answer failed.", revision: "f7be261310ed5ef71eb18f9cbf4f4fb9851c997db618c54f3b23f01c984ad9d1" },
 ] as const;
+
+export const feedbackFilms = [...shareFilms, ...depotFilms] as const;
 
 // Reasons are suggestions, not scores. A note can disagree with its vote.
 export const filmFeedbackReasons = {

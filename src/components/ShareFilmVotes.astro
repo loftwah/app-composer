@@ -1,6 +1,6 @@
 ---
-import type { shareFilms } from "../lib/share-films.ts";
-interface Props { film: (typeof shareFilms)[number]; signIn?: string }
+import type { feedbackFilms } from "../lib/share-films.ts";
+interface Props { film: (typeof feedbackFilms)[number]; signIn?: string }
 const { film, signIn } = Astro.props;
 ---
 <div class="film-votes" role="group" aria-label={`Feedback on ${film.title}`} data-feedback-film={film.id} data-feedback-revision={film.revision} data-feedback-title={film.title} data-film-sign-in={signIn}>
