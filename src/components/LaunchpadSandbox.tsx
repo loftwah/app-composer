@@ -223,7 +223,7 @@ export default function LaunchpadSandbox() {
   }, [state, hydrated]);
 
   const exported = useMemo(() => launchpadSpec(state), [state]);
-  const agentBrief = useMemo(() => showAgentBrief ? agentPrompt(state) : "", [showAgentBrief, state]);
+  const agentBrief = useMemo(() => showAgentBrief && exported.spec ? agentPrompt(state) : "", [showAgentBrief, exported.spec, state]);
   const approvedCount = state.contributions.filter((n) => n.status === "approved").length;
   const pendingCount = state.contributions.filter((n) => n.status === "pending").length;
   const appCount = (state.blocks.profile ? 1 : 0) + (state.blocks.guestbook ? 1 : 0);
@@ -274,6 +274,10 @@ export default function LaunchpadSandbox() {
   }
 
   async function copyPrompt() {
+    if (!exported.spec) {
+      say("Turn on at least one app block before copying an agent brief.");
+      return;
+    }
     const text = agentBrief || agentPrompt(state);
     try {
       await navigator.clipboard.writeText(text);
@@ -562,7 +566,7 @@ export default function LaunchpadSandbox() {
               Copy agent brief
             </button>
           </div>
-          {showAgentBrief && <div>
+          {agentBrief && <div>
             <label className="lp-field">
               <span>Agent brief</span>
               <textarea ref={agentBriefRef} readOnly rows={5} value={agentBrief} />

@@ -466,7 +466,7 @@ export function agentPrompt(state) {
     .filter(([, on]) => on)
     .map(([key]) => blockLabels[/** @type {keyof Blocks} */ (key)]);
   return [
-    `# Build my App Composer project: ${state.project.name || "My project"}`,
+    `# Preview my App Composer project: ${state.project.name || "My project"}`,
     "",
     "Use the exported versioned blueprint in this same conversation. It is the source of truth for the fields it covers.",
     "",
@@ -476,17 +476,18 @@ export function agentPrompt(state) {
     `- Blocks: ${enabled.join(", ") || "(none selected)"}`,
     `- Theme: ${state.project.theme}`,
     `- Layout: ${state.project.layout}`,
+    "- Deployment intent: preview",
     `- Review before anything is public: yes`,
     "",
     "## What I need from you",
-    "1. Inspect my existing environment, repository and Cloudflare account before changing anything.",
-    "2. Create or update my own copy of the selected blocks. Keep my source, data and configuration under my ownership.",
-    "3. Apply the exported settings, then show me the changed result and the exact live address.",
-    "4. Stop before any spend, new account, new domain or destructive change and ask me.",
+    "1. Inspect my workspace and the exported blueprint. Keep my source, data and configuration under my ownership.",
+    "2. If you are working in an App Composer checkout, run `pnpm compose --spec PATH --plan-only` with the blueprint's file path to check the pinned apps and proposed settings.",
+    "3. Build or update a local preview of my selected blocks. Show me the working result or the exact setup still needed.",
+    "4. Ask before provisioning cloud resources, publishing, spending, or replacing existing data.",
     "",
     "## Not covered by this blueprint",
     ...exported.notCarried.map((note) => `- ${note}`),
     "",
-    "This brief is not a deployment. Nothing has been built or published from the browser sandbox.",
+    "The browser demo produced the blueprint and this brief. Use them to prepare the preview.",
   ].join("\n");
 }
