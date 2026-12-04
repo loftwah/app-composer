@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Period } from "../lib/portfolio-report";
 import type { SignalSnapshot } from "../lib/signal-room";
 import { signalReadingPath } from "../lib/signal-reading.mjs";
+import { saveSignalChart } from "../browser/signal-chart";
 import "./signal-room.css";
 
 type Channel = { id: string; name: string };
@@ -217,6 +218,26 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
     }
   }
 
+  function downloadChart() {
+    if (!metric || !hasValues || pending) return;
+    clearReadingCopy();
+    try {
+      saveSignalChart({
+        project: snapshot.name,
+        metric,
+        week: weekLabel(snapshot.period),
+        selectedDate,
+        ceiling,
+        coverage: qualityLabel[metric.quality],
+        source: `Source ${snapshot.source.url ? new URL(snapshot.source.url).hostname : "Maestro"} · Read ${stamp.format(new Date(snapshot.observedAt))} Melbourne time`,
+        valueLabel: (value) => format(value, metric.unit),
+      }, `signal-room-${snapshot.project}-${metric.key}-${snapshot.period.from}.png`);
+      setCopied({ message: "Chart PNG ready." });
+    } catch {
+      setCopied({ message: "The chart could not be saved. Copy the reading to keep the source and value." });
+    }
+  }
+
   return (
     <section className="signal-room" aria-labelledby="signal-room-title">
       <header className="signal-room-heading">
@@ -328,6 +349,7 @@ export function SignalRoom({ initial, channels, windows, api, initialMetric, ini
             <div className="signal-reading-actions">
               {dayHref && <a href={dayHref}>Open day link</a>}
               <button type="button" disabled={!ready} onClick={() => void copyReading()}>Copy reading</button>
+              <button type="button" disabled={!ready || !!pending || !hasValues} onClick={downloadChart}>Save chart PNG</button>
               {copied?.download && <a href={copied.download.href} download={copied.download.fileName}>Download reading</a>}
             </div>
           </div>
