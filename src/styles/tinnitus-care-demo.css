@@ -93,9 +93,9 @@ body:has(.t-demo) > #main { max-width: none; padding: 0; }
 @media (max-width: 600px) {
   .t-demo-wrap { width: min(100% - 1.7rem, 74rem); }
   .t-demo-top { padding-block: .3rem; }
-  .t-demo-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .t-demo-menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .t-demo-menu a { gap: .24rem; padding-inline: .2rem; text-align: center; font-size: .85rem; }
-  .t-demo-menu a:last-child svg { display: none; }
+  .t-demo-menu a:nth-child(n+3) svg { display: none; }
   .t-demo-film { grid-template: auto / minmax(0, 1fr); }
   .t-demo-film-copy, .t-demo-film-actions, .t-demo-film video { grid-column: auto; grid-row: auto; }
   .t-demo-film h1 { max-width: none; }

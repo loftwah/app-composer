@@ -314,7 +314,7 @@
 .campaign-print img { display: block; width: 100%; height: auto; }
 .campaign-apps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: #fc5b05;
   color: #17181b;
 }
@@ -362,7 +362,10 @@
   .campaign-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campaign-destinations a:nth-child(3) { border-inline-start: 0; }
   .campaign-destinations a:nth-child(n+3) { border-top: 1px solid var(--home-hero-rule); }
-  .composer-home .campaign-apps a { align-items: flex-start; flex-direction: column; font-size: .8rem; }
+  .campaign-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campaign-apps a:nth-child(3) { border-inline-start: 0; }
+  .campaign-apps a:nth-child(n+3) { border-block-start: 1px solid currentColor; }
+  .composer-home .campaign-apps a { font-size: .88rem; }
 }
 @media (max-width: 400px) {
   .campaign-apps { grid-template-columns: 1fr; }

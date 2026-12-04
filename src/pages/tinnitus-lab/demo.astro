@@ -17,13 +17,14 @@ const { film, poster, captions, transcript, path: videoPage } = tinnitusLabMedia
     <div class="t-demo-wrap">
       <header class="t-demo-top">
         <div class="t-demo-context">
-          <a href="/tinnitus-lab/#start"><ArrowLeft size={17} aria-hidden="true" /> Tinnitus Lab</a>
+          <a href="/tinnitus-lab/"><ArrowLeft size={17} aria-hidden="true" /> Tinnitus Lab</a>
           <span>Fictional case</span>
         </div>
         <nav class="t-demo-menu" aria-label="Tinnitus Lab demonstration">
           <a href={videoPage} data-show-video aria-controls="demo-video" aria-expanded="false"><Play size={15} aria-hidden="true" /> Watch video</a>
           <a href="#live-demo" data-show-demo aria-current="true">Live demo</a>
-          <a href="/tinnitus-lab/build/">Business guide <ArrowRight size={15} aria-hidden="true" /></a>
+          <a href={tinnitusLab.article}><span>Case study</span><ArrowRight size={15} aria-hidden="true" /></a>
+          <a href="/tinnitus-lab/build/"><span>Business guide</span><ArrowRight size={15} aria-hidden="true" /></a>
         </nav>
       </header>
       <section class="t-demo-film" id="demo-video" aria-labelledby="demo-video-heading" data-film hidden>
@@ -101,6 +102,7 @@ const { film, poster, captions, transcript, path: videoPage } = tinnitusLabMedia
       <nav class="t-demo-links" aria-label="Explore further" data-live-demo>
         <a href="/tinnitus-lab/care/">Open the full walkthrough <ArrowRight size={16} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/care/?case=missing">Try a missing follow-up <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/tinnitus-lab/#pilot">Discuss a pilot <ArrowRight size={16} aria-hidden="true" /></a>
         <a href="/tinnitus-lab/clinic/">For hearing care teams <ArrowRight size={16} aria-hidden="true" /></a>
       </nav>
     </div>
