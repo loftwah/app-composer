@@ -7,12 +7,21 @@ const readSource = (path) => readFileSync(new URL(path, import.meta.url), 'utf8'
 test('the owner-selected campaign leads into Studio, the app library, Linkarooie and Share', () => {
   const home = readSource('../src/components/ProductHome.astro');
   const opening = home.slice(home.indexOf('<section class="home-opening'), home.indexOf('<section class="home-miniapps'));
-  assert.match(opening, /class="campaign-master" src="\/brand\/campaign\/build-it-keep-it-running-864-20261128\.webp"/);
+  assert.match(opening, /<figure class="campaign-print">\s*<img src="\/brand\/campaign\/build-it-keep-it-running-864-maestro\.webp"/);
   for (const href of ['/media-studio/studio', '/apps', '/showcase/', '/share']) assert.ok(opening.includes('href="' + href + '"'));
   assert.doesNotMatch(opening, /PostcardDesk|guestbook|fighter|orbital/i);
   assert.ok(home.includes('href="/projects">Other projects'));
   assert.ok(home.includes('id="make-something"') && home.includes('id="example"'));
   assert.ok(readSource('../src/pages/demo/postcards/edit.astro').includes('<PostcardDesk />'));
+});
+
+test('the homepage leads with the prompt library and an own-agent starter', () => {
+  const home = readSource('../src/components/ProductHome.astro');
+  const opening = home.slice(home.indexOf('<section class="home-opening'), home.indexOf('<section class="home-miniapps'));
+  assert.match(opening, /<a class="home-button" href="\/prompts">TLDR just give me the prompts/);
+  assert.match(opening, /data-home-starter-text[\s\S]*?Copy starter prompt/);
+  for (const href of ['/prompts#build', '/prompts#change', '/agent']) assert.ok(opening.includes(`href="${href}"`));
+  assert.match(home, /I want to use \${maestroPublicOrigin}\//);
 });
 
 test('the workshop and captioned commercial remain reachable through Demos', () => {
@@ -24,13 +33,13 @@ test('the workshop and captioned commercial remain reachable through Demos', () 
   assert.match(readSource('../src/pages/media-studio/direct.astro'), /href: "\/demo#commercial"/);
 });
 
-test('the shared header leads with Learn, keeps setup under More and preserves mobile and app navigation', () => {
+test('the shared header leads with Prompts and preserves setup, mobile and app navigation', () => {
   const base = readFileSync(new URL('../src/layouts/Base.astro', import.meta.url), 'utf8');
   const start = base.indexOf('<nav class="site-navigation"');
   const nav = base.slice(start, base.indexOf('</nav>', start))
     .replace(/href=\{composerHref\("([^"]+)"\)\}/g, 'href="$1"');
-  const peers = [...nav.matchAll(/class="nav-direct" href="([^"]+)">([^<]+)<\/a>/g)].map((m) => `${m[2]}:${m[1]}`);
-  assert.deepEqual(peers, ['Learn:/learn', 'Demos:/demo', 'Media Studio:/media-studio'], 'Learn leads the desktop peers');
+  const peers = [...nav.matchAll(/class="nav-direct[^"]*" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[2]}:${m[1]}`);
+  assert.deepEqual(peers, ['Prompts:/prompts', 'Learn:/learn', 'Demos:/demo', 'Media Studio:/media-studio'], 'Prompts leads the desktop peers');
   assert.equal([...nav.matchAll(/href="\/ready"/g)].length, 1, 'one setup link in the shared navigation');
 
   assert.match(
@@ -40,8 +49,8 @@ test('the shared header leads with Learn, keeps setup under More and preserves m
   );
   assert.match(
     nav,
-    /<div class="site-menu-quick compact-only">[\s\S]*?<a href="\/learn">Learn<\/a>[\s\S]*?<a href="\/demo">Demos<\/a>[\s\S]*?<\/div>/,
-    'mobile quick links keep Learn and Demos',
+    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts">Prompts<\/a>[\s\S]*?<a href="\/learn">Learn<\/a>[\s\S]*?<a href="\/demo">Demos<\/a>[\s\S]*?<\/div>/,
+    'mobile quick links include Prompts for the smallest screens and keep Learn and Demos',
   );
 
   // Namespace, launcher and the rest of the More menu keep their existing routes.

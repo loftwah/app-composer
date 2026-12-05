@@ -4,7 +4,7 @@ import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
 import { ArrowRight, ArrowUpRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
-import { publicPageCanonical } from "../lib/public-pages.mjs";
+import { maestroPublicOrigin, publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
 import "../styles/product-home.css";
 
@@ -42,6 +42,7 @@ const questions = [
     href: "/articles/picking-release-art", link: "See the Prints workflow",
   },
 ];
+const starterPrompt = `I want to use ${maestroPublicOrigin}/ for this project. Read the agent guide and tell me where to start.`;
 const siteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -63,9 +64,22 @@ const siteSchema = {
         <div class="campaign-copy">
           <h1 id="home-heading">Make an app<br />
             you own<span>.</span></h1>
-          <p>Edit a sample noticeboard and download it as a page you can open offline. When you’re ready to publish an app, use your own GitHub and Cloudflare accounts.</p>
+          <p>Bring your own agent. Build with Maestro’s examples and run the app on your own Cloudflare account.</p>
+          <div class="home-agent-start" data-home-agent-start>
+            <a class="home-button" href="/prompts">TLDR just give me the prompts <ArrowRight size={17} aria-hidden="true" /></a>
+            <div class="home-starter">
+              <p tabindex="-1" data-home-starter-text>{starterPrompt}</p>
+              <button class="secondary" type="button" data-home-starter-copy hidden>Copy starter prompt</button>
+            </div>
+            <p class="home-starter-status" role="status"></p>
+            <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
+              <a class="home-text-link" href="/prompts#build">Build an app</a>
+              <a class="home-text-link" href="/prompts#change">Change an app</a>
+              <a class="home-text-link" href="/agent">Agent guide</a>
+            </nav>
+          </div>
           <nav class="home-opening-actions" aria-label="Start exploring">
-            <a class="home-button" href="/jobs/first-app#try">Build your first app <ArrowRight size={17} aria-hidden="true" /></a>
+            <a class="home-text-link" href="/jobs/first-app#try">Try the noticeboard <ArrowRight size={17} aria-hidden="true" /></a>
             <a class="home-text-link" href="/tour">Take the tour <ArrowRight size={17} aria-hidden="true" /></a>
             <a class="home-text-link" href="/guide">CMS and hosting <ArrowRight size={17} aria-hidden="true" /></a>
           </nav>
@@ -166,6 +180,31 @@ const siteSchema = {
 
 
 <script>
+  import { copyTutorialPrompt } from "../lib/tutorial-copy";
+
+  const starter = document.querySelector("[data-home-agent-start]");
+  const prompt = starter?.querySelector<HTMLElement>("[data-home-starter-text]");
+  const copy = starter?.querySelector<HTMLButtonElement>("[data-home-starter-copy]");
+  const status = starter?.querySelector('[role="status"]');
+  if (prompt && copy && status) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      const result = await copyTutorialPrompt(prompt.textContent ?? "", navigator.clipboard?.writeText.bind(navigator.clipboard));
+      if (result === "copied") {
+        status.textContent = "Copied. Paste it into your agent.";
+        return;
+      }
+
+      prompt.focus();
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      status.textContent = "Select and copy the prompt text.";
+    });
+  }
+
   // Bookmarks to editions created by the former homepage editor still open that edition.
   if (location.hash.startsWith('#postcards=1&')) location.replace('/demo/postcards/edit' + location.hash);
 </script>
