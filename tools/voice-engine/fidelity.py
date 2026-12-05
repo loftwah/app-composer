@@ -533,6 +533,10 @@ def main() -> None:
         print(f"Quality floor: {result['min_quality']:g} — {'pass' if result['quality_floor_pass'] else 'FAIL'}")
         print(f"Quality gate: {'pass' if result['quality_pass'] else 'FAIL'}")
         print(f"Overlap: {result['overlap_share']:.1%} ({result['overlap_words']} words)")
+        if result["warnings"]:
+            print("Warnings:")
+            for warning in result["warnings"]:
+                print(f"  - {warning}")
         print(f"Recommendation: {result['recommendation']}")
 
     if args.check and not result["voice_pass"]:
