@@ -176,6 +176,13 @@
   }
 }
 
+@media (861px <= width <= 1020px) {
+  .site-navigation .nav-direct,
+  .site-menu > summary {
+    padding-inline: 8px;
+  }
+}
+
 @media (max-width: 860px) {
   .site-header {
     min-height: 72px;

@@ -49,7 +49,7 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
   );
   assert.match(
     nav,
-    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts">Prompts<\/a>[\s\S]*?<a href="\/learn">Learn<\/a>[\s\S]*?<a href="\/demo">Demos<\/a>[\s\S]*?<\/div>/,
+    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts"[^>]*>Prompts<\/a>[\s\S]*?<a href="\/learn">Learn<\/a>[\s\S]*?<a href="\/demo">Demos<\/a>[\s\S]*?<\/div>/,
     'mobile quick links include Prompts for the smallest screens and keep Learn and Demos',
   );
 
