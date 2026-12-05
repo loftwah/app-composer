@@ -197,3 +197,22 @@ unzip voice-engine-full.zip -d voice-engine-package
 ```
 
 The full package contains private writing. Keep it in the private bucket.
+
+### Check a shortlist against the X archive
+
+Use the original X extraction for this check. A database made from the
+shortlist can test the pack's format. It cannot establish provenance.
+
+```sh
+python3 tools/voice-engine/verify_social_sources.py selected-posts.jsonl x.jsonl
+```
+
+The selection takes `url`, `date` and `text`. The extraction takes the same
+fields plus the original numeric `id` (optionally prefixed with `x-`), `source: "x"` and the archive's
+`kind`. The check matches a unique permalink, the corresponding numeric status ID,
+the recorded calendar date and text after folding whitespace as the voice index does. Only rows marked as posts can pass. The check relies on the
+source classifications for replies, quotes and reposts. The JSON receipt includes both file
+hashes, counts by archive kind and any failed selection line numbers. It leaves
+out post text, authors and URLs. A match establishes that the row is present in the supplied
+extraction. Use a separately obtained export to establish its origin, and
+review authorship, AI assistance and permission to reuse it separately.
