@@ -2,25 +2,18 @@ import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
 import type { PluginAdminExports } from "emdash";
-import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
-  prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
+  creatorDeskPage, prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
   type WritingBrief, type WritingDeskList, type WritingPlanInput, type WritingRecord,
 } from "../lib/writing-desk";
+import { CreatorDeskPage } from "./creator-desk";
+import { callDesk } from "./writing-client";
 import "./writing-admin.css";
 
 const blank: WritingBrief = {
   project: "", audience: "", outcome: "", format: "article", mode: "source-led",
   evidence: "", text: "",
 };
-
-async function callDesk<T>(action: string, input: object, signal?: AbortSignal) {
-  const response = await apiFetch(`${writingDeskRoute}/${action}`, {
-    method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input), signal,
-  });
-  return parseApiResponse<T>(response, "Writing Desk is unavailable. Sign in and try again.");
-}
 
 function message(error: unknown) {
   return error instanceof Error ? error.message : "The request could not be completed.";
@@ -269,6 +262,7 @@ function WritingDeskPage() {
         <h1 id="wd-heading">Writing Desk</h1>
         <p>Keep the brief, source and reviewed copy together. Save only the material you want in this workspace.</p>
         <nav aria-label="Publishing tools">
+          <a href={creatorDeskPage}>Creator Desk</a>
           <a href="/_emdash/admin/plugins/composer-stacks/share-calendar">Share Calendar</a>
           <a href="/_emdash/admin/plugins/composer-decisions/review">Decisions</a>
           <a href="https://media.loftwah.com/">Media Studio</a>
@@ -341,4 +335,4 @@ function WritingDeskPage() {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = { "/desk": WritingDeskPage };
+export const pages: PluginAdminExports["pages"] = { "/desk": WritingDeskPage, "/creator": CreatorDeskPage };

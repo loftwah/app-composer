@@ -5,6 +5,11 @@ export const writingDeskScope = `mcp:tools:${writingDeskId}`;
 export const writingDeskRoute = `/_emdash/api/plugins/${writingDeskId}`;
 export const writingDeskPage = `/_emdash/admin/plugins/${writingDeskId}/desk`;
 
+export const creatorDeskProject = "Depot Educator Lab";
+export const creatorDeskPage = `/_emdash/admin/plugins/${writingDeskId}/creator`;
+export const editorialStages = ["lead", "test", "produce", "learn", "park"] as const;
+export const editorialAngles = ["independent", "field-test", "walkthrough"] as const;
+
 export const writingFormats = [
   "article", "tutorial", "reference", "interface", "accessibility", "release",
   "landing", "case-study", "script", "podcast", "caption", "visual-brief",
@@ -18,6 +23,19 @@ export const writingBrief = z.strictObject({
   audience: z.string().trim().min(1).max(160),
   outcome: z.string().trim().min(1).max(500),
   format: z.enum(writingFormats),
+  editorialStage: z.enum(editorialStages).optional(),
+  editorialAngle: z.enum(editorialAngles).optional(),
+  editorialTest: z.string().trim().max(1000).optional(),
+  editorialRelease: z.strictObject({
+    placement: z.string().trim().max(500).optional(),
+    disclosure: z.string().trim().max(500).optional(),
+    callToAction: z.string().trim().max(500).optional(),
+    activation: z.string().trim().max(500).optional(),
+    handoff: z.string().trim().max(500).optional(),
+    receipt: z.string().trim().max(1000).optional(),
+    day7: z.string().trim().max(1000).optional(),
+    day30: z.string().trim().max(1000).optional(),
+  }).optional(),
   mode: z.enum(writingModes),
   evidence: z.string().trim().max(2000),
   text: z.string().max(12000),
@@ -36,6 +54,7 @@ export function writingDraftLinks(text: string) {
 
 
 export const writingList = z.strictObject({
+  project: z.string().trim().min(1).max(120).optional(),
   cursor: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z:[0-9a-f-]{36}$/i).optional(),
 });
 export const writingRead = z.strictObject({ id: z.uuid() });
@@ -54,7 +73,7 @@ export interface WritingRecord {
   reviewed: boolean;
   updatedAt: string;
 }
-export type WritingSummary = Omit<WritingRecord, "brief"> & Pick<WritingBrief, "project" | "format" | "outcome">;
+export type WritingSummary = Omit<WritingRecord, "brief"> & Pick<WritingBrief, "project" | "format" | "outcome" | "editorialStage" | "editorialAngle">;
 export interface WritingDeskList {
   items: WritingSummary[];
   cursor?: string;
