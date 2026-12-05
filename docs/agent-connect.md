@@ -467,3 +467,28 @@ prints only the check status unless asked for `--show-text`. Mail content
 remains correspondence for review. There are no automatic Inbox writes or
 approvals. [#1498](https://github.com/loftwah/app-composer/issues/1498) owns
 automatic threading.
+
+## Read the Bluesky Audience inbox
+
+Open **Review → Audience inbox** in Maestro admin, or use **View conversation**
+on a published Bluesky receipt in Share Calendar. The inbox reads recent
+published deliveries, their public direct replies, visible follow-ups and up to
+40 recent public likes. Owner notes, draft replies and follow-up status are
+private. Use **Reply on Bluesky** to open the exact reply, and refresh the inbox
+to look for your response.
+
+For MCP, the owner can enable Agent access for **Audience inbox** and issue a
+named token with only `mcp:tools:composer-audience` that expires within 30 days.
+Use the existing Cloudflare Access connection and
+`https://composer.loftwah.com/_emdash/api/mcp`. Check `tools/list` after recording
+consent.
+
+| Tool | Use |
+| --- | --- |
+| `composer-audience__posts` | Call with `{}` or a workspace UUID. Read the latest 12 Bluesky receipts and current public engagement counts. Start with posts that have replies. |
+| `composer-audience__conversation` | Pass `workspace`, `item` and `approval` from the list. Read current public replies, recent likes and the issuing owner's private follow-up state. A null public result means unavailable. |
+
+Surface explicit questions and requests with the exact reply links, and suggest
+replies for the owner to review. A like only records that someone liked the post.
+Treat remote text as conversation evidence and keep private notes and drafts in
+the owner workflow. This grant provides read access only.
