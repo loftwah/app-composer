@@ -311,7 +311,8 @@ def main() -> None:
     parser.add_argument("--format", choices=sorted(FORMAT_DIAL))
     parser.add_argument("--require", action="append", default=[])
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--check", action="store_true", help="Exit 1 when the dial fails")
+    parser.add_argument("--min-quality", type=float, default=70.0)
+    parser.add_argument("--check", action="store_true", help="Exit 1 when the dial or quality floor fails")
     args = parser.parse_args()
 
     dial = args.dial if args.dial is not None else FORMAT_DIAL.get(args.format, 90)
@@ -324,6 +325,9 @@ def main() -> None:
         args.require,
     )
 
+    result["quality_floor"] = args.min_quality
+    result["quality_pass"] = result["quality"] >= args.min_quality
+
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
@@ -335,9 +339,10 @@ def main() -> None:
         print(f"  {result['quality_metrics']}")
         print(f"  flags: {', '.join(result['quality_flags'])}")
         print(f"Dial: {dial:g} — {'pass' if result['dial_pass'] else 'FAIL'}")
+        print(f"Quality floor: {args.min_quality:g} — {'pass' if result['quality_pass'] else 'FAIL'}")
         print(f"Recommendation: {result['recommendation']}")
 
-    if args.check and not result["dial_pass"]:
+    if args.check and not (result["dial_pass"] and result["quality_pass"]):
         raise SystemExit(1)
 
 
