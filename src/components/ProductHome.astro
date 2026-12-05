@@ -13,7 +13,7 @@ const projects = portfolioProjects.filter(project => project.site && project.id 
 const resources = [
   {title: "Learn and create", links: [["First app", "/learn"], ["Project sandbox", "/demo"], ["Illustrated workshop", "/demo/workshop"], ["Videos", "/share?view=films"], ["Screening room", "/demo/screening-room"], ["Prompt library", "/prompts"], ["Diagrams", "/diagrams"]]},
   {title: "Run your apps", links: [["Manage apps", "/manage"], ["Platform console", "/platform"], ["Console demo", "/platform/demo"], ["Analytics and reports", "/activity"], ["Creator stacks", "/studio"], ["Cloudflare costs", "/cloudflare"], ["Release evidence", "/release"]]},
-  {title: "Explore Maestro", links: [["Tour", "/tour"], ["Platform video", "/share/maestro-tour"], ["Why I built this", "/story"], ["Build story", "/building"], ["Find a tool by task", "/discover"], ["Project setup", "/setup"], ["Connect an agent", "/agent#connect-agent"], ["Service guide", "/guide"], ["Operator resources", "/resources"], ["PHP2Shell briefing", "/php2shell"]]},
+  {title: "Explore Maestro", links: [["Tour", "/tour"], ["Platform video", "/share/maestro-tour"], ["Why I built this", "/story"], ["Build story", "/building"], ["Find a tool by task", "/discover"], ["Project setup", "/setup"], ["Connect an agent", "/agent#connect-agent"], ["Operator resources", "/resources"], ["PHP2Shell briefing", "/php2shell"]]},
 ];
 const questions = [
   {
@@ -67,6 +67,7 @@ const siteSchema = {
           <nav class="home-opening-actions" aria-label="Start exploring">
             <a class="home-button" href="/jobs/first-app#try">Build your first app <ArrowRight size={17} aria-hidden="true" /></a>
             <a class="home-text-link" href="/tour">Take the tour <ArrowRight size={17} aria-hidden="true" /></a>
+            <a class="home-text-link" href="/guide">CMS and hosting <ArrowRight size={17} aria-hidden="true" /></a>
           </nav>
         </div>
         <figure class="campaign-print">
