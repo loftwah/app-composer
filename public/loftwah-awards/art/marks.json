@@ -1,0 +1,1092 @@
+{
+  "OpenAI": {
+    "file": "openai.png",
+    "source": "https://www.google.com/s2/favicons?domain=openai.com&sz=128",
+    "domain": "openai.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "8dba942326ba6368c2670603c0ef1d2087fc2bf3ed992fed9d57b2ea69907ddf"
+  },
+  "Anthropic": {
+    "file": "anthropic.png",
+    "source": "https://www.google.com/s2/favicons?domain=anthropic.com&sz=128",
+    "domain": "anthropic.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "b6dac81e24afd95ac357753998eff24144f8efa3f0d41e433ba4ba5e2c575f1c"
+  },
+  "NVIDIA": {
+    "file": "nvidia.png",
+    "source": "https://www.google.com/s2/favicons?domain=nvidia.com&sz=128",
+    "domain": "nvidia.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "24c21375cca347d2f3e86b9bd27d7fdf4774ca7bd5d59482251723cb6dea82b0"
+  },
+  "Google / DeepMind": {
+    "file": "google-deepmind.png",
+    "source": "https://www.google.com/s2/favicons?domain=google.com&sz=128",
+    "domain": "google.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "07e659b8dad50a8dcd5cedea1f521c94530286826207524937337fb47f337085"
+  },
+  "Apple": {
+    "file": "apple.png",
+    "source": "https://www.google.com/s2/favicons?domain=developer.apple.com&sz=128",
+    "domain": "developer.apple.com",
+    "size": [
+      64,
+      64
+    ],
+    "input_sha256": "797e632284539122e3824403631ddf7dd63fe1e3e2b6dec7cbf0c621a054925c"
+  },
+  "Microsoft": {
+    "file": "microsoft.png",
+    "source": "https://www.google.com/s2/favicons?domain=microsoft.com&sz=128",
+    "domain": "microsoft.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "b6ba5811173dc31f3b64c874651217571d9ac7f7e5f2533db85eb8ee9ef33b35"
+  },
+  "Meta": {
+    "file": "meta.png",
+    "source": "https://www.google.com/s2/favicons?domain=meta.com&sz=128",
+    "domain": "meta.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "0ee32bcff9179915f842e12c3d4351b4c8d5de63a96a9c1fbc0ef992f20c7498"
+  },
+  "SpaceX": {
+    "file": "spacex.png",
+    "source": "https://www.google.com/s2/favicons?domain=spacex.com&sz=128",
+    "domain": "spacex.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "d38f4b51806fcb3be24a9862e15f2887ffb003ca21bf6abda652babcabfe9f9a"
+  },
+  "Amazon / AWS": {
+    "file": "amazon-aws.png",
+    "source": "https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=128",
+    "domain": "aws.amazon.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "218088b686acff127255c0ace0113e5d40d985f77cb2b2c2a82b98ea5058adcf"
+  },
+  "TSMC": {
+    "file": "tsmc.png",
+    "source": "https://www.google.com/s2/favicons?domain=tsmc.com&sz=128",
+    "domain": "tsmc.com",
+    "size": [
+      16,
+      16
+    ],
+    "input_sha256": "b3ab50c47c8f77aeae1f44e4a10f5639831d71c1c253588d2c599cdcaab786d2"
+  },
+  "Databricks": {
+    "file": "databricks.png",
+    "source": "https://www.google.com/s2/favicons?domain=databricks.com&sz=128",
+    "domain": "databricks.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "afeb47cf6637a5324ff1250e7c4b0386108b29551607b062823df74dc357d344"
+  },
+  "Stripe": {
+    "file": "stripe.png",
+    "source": "https://www.google.com/s2/favicons?domain=stripe.com&sz=128",
+    "domain": "stripe.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "9bfd1838ae9214d0f553ffb9bc703486529f747daaf8590f2741bc8ee76e8caa"
+  },
+  "ASML": {
+    "file": "asml.png",
+    "source": "https://www.google.com/s2/favicons?domain=asml.com&sz=128",
+    "domain": "asml.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "541db029325d8bc3aea33bae835580f25e610d32bbf42b7f72d5e1a61752e3bb"
+  },
+  "ByteDance": {
+    "file": "bytedance.png",
+    "source": "https://www.google.com/s2/favicons?domain=bytedance.com&sz=128",
+    "domain": "bytedance.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "c8b1e0ee6642d09222c011ba45a85a027d91e34a2e89cd3b5251ad88438f1174"
+  },
+  "Netflix": {
+    "file": "netflix.png",
+    "source": "https://www.google.com/s2/favicons?domain=netflixtechblog.com&sz=128",
+    "domain": "netflixtechblog.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "94f7c693955dcc24b6f2fafeca02c54b3d4a91d13a929626c9f1a434f4bdac07"
+  },
+  "GitHub": {
+    "file": "github.png",
+    "source": "https://www.google.com/s2/favicons?domain=github.com&sz=128",
+    "domain": "github.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "1a81fbfbf0a8efe0a8a9a16f0951e679dbbda131fe014a150176056199968e06"
+  },
+  "AMD": {
+    "file": "amd.png",
+    "source": "https://www.google.com/s2/favicons?domain=amd.com&sz=128",
+    "domain": "amd.com",
+    "size": [
+      16,
+      16
+    ],
+    "input_sha256": "4add9abf7e637b5422ceff3d9e8d74abd5b1c44992196bed40564da97227c998"
+  },
+  "DeepSeek": {
+    "file": "deepseek.png",
+    "source": "https://www.google.com/s2/favicons?domain=deepseek.com&sz=128",
+    "domain": "deepseek.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "379e91319f8bf2d9bfb3d2804d0b3ac5fee6fb171b26af3916fd407f3257352f"
+  },
+  "Broadcom": {
+    "file": "broadcom.png",
+    "source": "https://www.google.com/s2/favicons?domain=broadcom.com&sz=128",
+    "domain": "broadcom.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "c72059a9c47074b409a9b8ba87fa6ea7dabb28b7f7ae9c7c9bcaf114849da3ae"
+  },
+  "Samsung Electronics": {
+    "file": "samsung-electronics.png",
+    "source": "https://www.google.com/s2/favicons?domain=semiconductor.samsung.com&sz=128",
+    "domain": "semiconductor.samsung.com",
+    "size": [
+      96,
+      96
+    ],
+    "input_sha256": "fdee6bae72da635de45eb9c1ee45a9e0bddda3d26edd09194f14a2f79455ae47"
+  },
+  "Tencent": {
+    "file": "tencent.png",
+    "source": "https://www.google.com/s2/favicons?domain=tencent.com&sz=128",
+    "domain": "tencent.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "07eac7c5e244ba0816f04fa313a5093931a5b4ae7067635a17e4ec66369ae1b9"
+  },
+  "Waymo": {
+    "file": "waymo.png",
+    "source": "https://www.google.com/s2/favicons?domain=waymo.com&sz=128",
+    "domain": "waymo.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "461f429c0eca804daf46eb2d552d7b71dfc12e5793da22561226605c95da0982"
+  },
+  "Palantir": {
+    "file": "palantir.png",
+    "source": "https://www.google.com/s2/favicons?domain=palantir.com&sz=128",
+    "domain": "palantir.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "4635852d01b7e2ad0d2b6f5a6cce543a61ee8efe3acb9151b443bf451b9ec766"
+  },
+  "Tesla": {
+    "file": "tesla.png",
+    "source": "https://www.google.com/s2/favicons?domain=tesla.com&sz=128",
+    "domain": "tesla.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "b4be4f01063591bf8e715388c3e798339f22fb5b7e1e20a504d5c7cad796d55d"
+  },
+  "Cloudflare": {
+    "file": "cloudflare.png",
+    "source": "https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128",
+    "domain": "cloudflare.com",
+    "size": [
+      99,
+      96
+    ],
+    "input_sha256": "9cd748335f60c87cf5b70e53a76869162f908a906dc4043947516f063b27d2c3"
+  },
+  "Arm": {
+    "file": "arm.png",
+    "source": "https://www.google.com/s2/favicons?domain=arm.com&sz=128",
+    "domain": "arm.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "91149de7529299c30ebf00eef2b96e157c7eedccd345e6a6c821eedfcca416c3"
+  },
+  "Alibaba": {
+    "file": "alibaba.png",
+    "source": "https://www.google.com/s2/favicons?domain=alibabacloud.com&sz=128",
+    "domain": "alibabacloud.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "b0b2306023dc0594031fc5fac06a228e08d347f0d6af6737db0f3a9044354173"
+  },
+  "Snowflake": {
+    "file": "snowflake.png",
+    "source": "https://www.google.com/s2/favicons?domain=snowflake.com&sz=128",
+    "domain": "snowflake.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "06bc457cfa7bb0482ffc3b1ee8d128007667003e31c4315e032b5b8773895472"
+  },
+  "Oracle": {
+    "file": "oracle.png",
+    "source": "https://www.google.com/s2/favicons?domain=oracle.com&sz=128",
+    "domain": "oracle.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "c20c4ae2ebd375a3262e14609f3cc9de36ea5ff0481b7c3fd5b9ebb0983a2460"
+  },
+  "Datadog": {
+    "file": "datadog.png",
+    "source": "https://www.google.com/s2/favicons?domain=datadoghq.com&sz=128",
+    "domain": "datadoghq.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "10d1c58d2fd63806d013242cde0a6b536437bd715377410808d9ef853bcbf68d"
+  },
+  "Hugging Face": {
+    "file": "hugging-face.png",
+    "source": "https://www.google.com/s2/favicons?domain=huggingface.co&sz=128",
+    "domain": "huggingface.co",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "37f5c02ffad6619b064ee1e23fd50b7e591afff27310a2714fa0011a9eccf541"
+  },
+  "Vercel": {
+    "file": "vercel.png",
+    "source": "https://www.google.com/s2/favicons?domain=vercel.com&sz=128",
+    "domain": "vercel.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "454d6e2691d7c8ebde50872272960d1d430b5176b54610da64239a609e688a62"
+  },
+  "Spotify": {
+    "file": "spotify.png",
+    "source": "https://www.google.com/s2/favicons?domain=engineering.atspotify.com&sz=128",
+    "domain": "engineering.atspotify.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "8e6219940c74bc4ba9d18fbdb7962333b8ec19dc74da4e2736e4e5e5b7ceb1d2"
+  },
+  "Canva": {
+    "file": "canva.png",
+    "source": "https://www.google.com/s2/favicons?domain=canva.com&sz=128",
+    "domain": "canva.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "89e47d33adbb2f53253cfba659ef6d444bee1c49753fc63f13a33afa8ebfb089"
+  },
+  "Figma": {
+    "file": "figma.png",
+    "source": "https://www.google.com/s2/favicons?domain=figma.com&sz=128",
+    "domain": "figma.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "f072e59a9c0fc36b5005ed541c0eb7d2f94ad9f3ef8204f8fe62f55cd01eaa98"
+  },
+  "Adobe": {
+    "file": "adobe.png",
+    "source": "https://www.google.com/s2/favicons?domain=adobe.com&sz=128",
+    "domain": "adobe.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "286e93c383df76e2116b506f120d315ef333479fdbd844a70ec049a947b0906d"
+  },
+  "Siemens": {
+    "file": "siemens.png",
+    "source": "https://www.google.com/s2/favicons?domain=siemens.com&sz=128",
+    "domain": "siemens.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "887034c1f7919d11f486b274695193fa6ddd2125e9db119426883f6beed420d5"
+  },
+  "Mistral AI": {
+    "file": "mistral-ai.png",
+    "source": "https://www.google.com/s2/favicons?domain=mistral.ai&sz=128",
+    "domain": "mistral.ai",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "b9630fca63b9b289da6b6e13a65fff0b1fcc457a988e50022922d0f974caa32f"
+  },
+  "Shopify": {
+    "file": "shopify.png",
+    "source": "https://www.google.com/s2/favicons?domain=shopify.com&sz=128",
+    "domain": "shopify.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "cf9c86eb0452efa873535d0341a0ba98c728c004196321171cda16bd33ac6e39"
+  },
+  "Atlassian": {
+    "file": "atlassian.png",
+    "source": "https://www.google.com/s2/favicons?domain=atlassian.com&sz=128",
+    "domain": "atlassian.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "9f049b383d89575326e520ca432814561417fe7fecc196f2d15ff4acf2fb3857"
+  },
+  "Uber": {
+    "file": "uber.png",
+    "source": "https://www.google.com/s2/favicons?domain=uber.com&sz=128",
+    "domain": "uber.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "00fccd2d5fd317a187d6ad03229884ae36016d4bf3bb48ce2ebb83ebb0fcecce"
+  },
+  "Airbnb": {
+    "file": "airbnb.png",
+    "source": "https://www.google.com/s2/favicons?domain=airbnb.tech&sz=128",
+    "domain": "airbnb.tech",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "eed2a5046184fc2ad03d946c8dad031df1945606894312f81245ab6f1cf6fa0b"
+  },
+  "Intel": {
+    "file": "intel.png",
+    "source": "https://www.google.com/s2/favicons?domain=intel.com&sz=128",
+    "domain": "intel.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "980a86e685569b5a066eb2e04d453841a15778647d8e84d27c26eeaa3017c254"
+  },
+  "Qualcomm": {
+    "file": "qualcomm.png",
+    "source": "https://www.google.com/s2/favicons?domain=qualcomm.com&sz=128",
+    "domain": "qualcomm.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "bdb62f2bd31838c6714c20d8fd24a8e3255582c0443658578a566c89ae5df0a0"
+  },
+  "Huawei": {
+    "file": "huawei.png",
+    "source": "https://www.google.com/s2/favicons?domain=huawei.com&sz=128",
+    "domain": "huawei.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "3f4e11bd7abe37edfde27b93d6a9347b9f87aba1e3f5eb7bfe9d452e2597fdfb"
+  },
+  "CrowdStrike": {
+    "file": "crowdstrike.png",
+    "source": "https://www.google.com/s2/favicons?domain=crowdstrike.com&sz=128",
+    "domain": "crowdstrike.com",
+    "size": [
+      117,
+      121
+    ],
+    "input_sha256": "c7960363be93c59f564c79203917356562d74b3dab68d10ffece1a6f00b9482b"
+  },
+  "Palo Alto Networks": {
+    "file": "palo-alto-networks.png",
+    "source": "https://paloaltonetworks.com/favicon.ico",
+    "domain": "paloaltonetworks.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "5d967a2b624b90757d568b0219ca3a115cb7c6fd3f37ab88d606a97fd6824e19"
+  },
+  "ServiceNow": {
+    "file": "servicenow.png",
+    "source": "https://www.google.com/s2/favicons?domain=servicenow.com&sz=128",
+    "domain": "servicenow.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "fbcbb7c98b23ce172ea7db8e04ccc35d7a3e04b23ffda0d133cf345825041511"
+  },
+  "Roblox": {
+    "file": "roblox.png",
+    "source": "https://www.google.com/s2/favicons?domain=corp.roblox.com&sz=128",
+    "domain": "corp.roblox.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "cb60be1efab68045be98ab89197824e6dc69236a70c5e4615527e445882f720c"
+  },
+  "Salesforce": {
+    "file": "salesforce.png",
+    "source": "https://www.google.com/s2/favicons?domain=salesforce.com&sz=128",
+    "domain": "salesforce.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "abcc0840c906aef643ba63da8d2d3f1487a8324ccc6ea7f122dd06168099e586"
+  },
+  "Cognition": {
+    "file": "cognition.png",
+    "source": "https://www.google.com/s2/favicons?domain=cognition.ai&sz=128",
+    "domain": "cognition.ai",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "cc0d90f719b018b8d8330b4e0b91f9c38fd6ed8209ac9fa1738da95dc3540bae"
+  },
+  "ElevenLabs": {
+    "file": "elevenlabs.png",
+    "source": "https://www.google.com/s2/favicons?domain=elevenlabs.io&sz=128",
+    "domain": "elevenlabs.io",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "199f98823d466cb217323e29a4caca4e5d7b346ed564902b27f96e1c2bd92ebc"
+  },
+  "Perplexity": {
+    "file": "perplexity.png",
+    "source": "https://www.google.com/s2/favicons?domain=perplexity.ai&sz=128",
+    "domain": "perplexity.ai",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "1154a99c21d0b9da491064ceeaa02941ec8721d0f4ac630e51add2a72aaca8fb"
+  },
+  "Replit": {
+    "file": "replit.png",
+    "source": "https://www.google.com/s2/favicons?domain=replit.com&sz=128",
+    "domain": "replit.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "dfd77a7316d990846c9843c44b2b6536842e486b3edfcc7d3c69230f804f25ac"
+  },
+  "Linear": {
+    "file": "linear.png",
+    "source": "https://www.google.com/s2/favicons?domain=linear.app&sz=128",
+    "domain": "linear.app",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "2cbe0688befec9bc7fddaf12db3bf78603be71da9cdd72964c733a4dcdc44f3f"
+  },
+  "Supabase": {
+    "file": "supabase.png",
+    "source": "https://www.google.com/s2/favicons?domain=supabase.com&sz=128",
+    "domain": "supabase.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "abbb031c79cc6de0038e4a8417df0fc6959d912ecc8d148a09e776e554c052a6"
+  },
+  "Notion": {
+    "file": "notion.png",
+    "source": "https://www.google.com/s2/favicons?domain=notion.com&sz=128",
+    "domain": "notion.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "1ed28dcaed4e4c326206e7fc8e552bb473c84762bff6999194c13328c8637c06"
+  },
+  "Red Hat": {
+    "file": "red-hat.png",
+    "source": "https://www.google.com/s2/favicons?domain=redhat.com&sz=128",
+    "domain": "redhat.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "bb92168446f810d00c7f3ed5becd8dff1379670cee7fc13ddb2d17c4d410884d"
+  },
+  "MongoDB": {
+    "file": "mongodb.png",
+    "source": "https://www.google.com/s2/favicons?domain=mongodb.com&sz=128",
+    "domain": "mongodb.com",
+    "size": [
+      64,
+      64
+    ],
+    "input_sha256": "8476bc88b13f4161da7aea5e538cbff0d793ad55c02af6f941fcd1f263dfdb6d"
+  },
+  "GitLab": {
+    "file": "gitlab.png",
+    "source": "https://www.google.com/s2/favicons?domain=gitlab.com&sz=128",
+    "domain": "gitlab.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "85e85e66a46a1df46bd442782daf43567e5ce548103646c9ea5a7c4c953e9418"
+  },
+  "Docker": {
+    "file": "docker.png",
+    "source": "https://www.google.com/s2/favicons?domain=docker.com&sz=128",
+    "domain": "docker.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "d5da614a04923b9d53914db1c0c6116aa22fcb2558a8334f4fa51f586550c821"
+  },
+  "Grafana Labs": {
+    "file": "grafana-labs.png",
+    "source": "https://www.google.com/s2/favicons?domain=grafana.com&sz=128",
+    "domain": "grafana.com",
+    "size": [
+      16,
+      16
+    ],
+    "input_sha256": "6a0f31b02f8248a1a99e991a5bb546f53be2505da337a5ea8a32a7315a9a8f1f"
+  },
+  "Tailscale": {
+    "file": "tailscale.png",
+    "source": "https://www.google.com/s2/favicons?domain=tailscale.com&sz=128",
+    "domain": "tailscale.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "13b466e1698952a4ab7e2e536cc81cf52d5a023b6d9a623224739bc647931738"
+  },
+  "CoreWeave": {
+    "file": "coreweave.png",
+    "source": "https://www.google.com/s2/favicons?domain=coreweave.com&sz=128",
+    "domain": "coreweave.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "d9381766b1b2a26057be81af3213f1d7919fb97ec5473888cfe76f821fa72319"
+  },
+  "IBM": {
+    "file": "ibm.png",
+    "source": "https://www.google.com/s2/favicons?domain=ibm.com&sz=128",
+    "domain": "ibm.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "002bf16e498f94efaf9a53d59ab1796fda6662675b7e1ee20e4681449babbd67"
+  },
+  "Cisco": {
+    "file": "cisco.png",
+    "source": "https://www.google.com/s2/favicons?domain=cisco.com&sz=128",
+    "domain": "cisco.com",
+    "size": [
+      16,
+      16
+    ],
+    "input_sha256": "b8464a59f392de55d1c105f7b26670dc660baecfcccf81c5511b4abadf2dcd66"
+  },
+  "SAP": {
+    "file": "sap.png",
+    "source": "https://www.google.com/s2/favicons?domain=sap.com&sz=128",
+    "domain": "sap.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "2fd3f284317be5d92d502cae235f3b1118702d77cc84525f85497106274add55"
+  },
+  "Cloudinary": {
+    "file": "cloudinary.png",
+    "source": "https://www.google.com/s2/favicons?domain=cloudinary.com&sz=128",
+    "domain": "cloudinary.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "745875019d4b3d5dacc2e672cd596af4bcedb084424e2a623717f96014789a4a"
+  },
+  "Elastic": {
+    "file": "elastic.png",
+    "source": "https://www.google.com/s2/favicons?domain=elastic.co&sz=128",
+    "domain": "elastic.co",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "5e7832c2363858db660d153020ffe4c018ad3041735d97ab5e05c837031f6c8d"
+  },
+  "Discord": {
+    "file": "discord.png",
+    "source": "https://www.google.com/s2/favicons?domain=discord.com&sz=128",
+    "domain": "discord.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "33cf3d76bd64c8b4f95ff68593095d9df63a6dac758a0434d1abea06ae1e7bbd"
+  },
+  "Epic Games": {
+    "file": "epic-games.png",
+    "source": "https://www.google.com/s2/favicons?domain=unrealengine.com&sz=128",
+    "domain": "unrealengine.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "fc954cb43a6167a06a321f2c3c3ee772e1fbc0ac3c3b81fe7ba136de20a5fab5"
+  },
+  "Valve": {
+    "file": "valve.png",
+    "source": "https://www.google.com/s2/favicons?domain=valvesoftware.com&sz=128",
+    "domain": "valvesoftware.com",
+    "size": [
+      16,
+      16
+    ],
+    "input_sha256": "46c42a112ee801ee6aa2676221b7dd249be765cbecaf721ce5489654371eb309"
+  },
+  "Nintendo": {
+    "file": "nintendo.png",
+    "source": "https://www.google.com/s2/favicons?domain=nintendo.co.jp&sz=128",
+    "domain": "nintendo.co.jp",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "ed174a97c1fcd836edd06c2797608ce581846c39d9ea4804d7c0eaf0c958474c"
+  },
+  "Sony Group": {
+    "file": "sony-group.png",
+    "source": "https://www.google.com/s2/favicons?domain=sony.com&sz=128",
+    "domain": "sony.com",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "68dd94c6700af78d0abc4a7dabe90fb1ed427269fd616e6c8ad1df6bf0fb1ced"
+  },
+  "PostHog": {
+    "file": "posthog.png",
+    "source": "https://www.google.com/s2/favicons?domain=posthog.com&sz=128",
+    "domain": "posthog.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "2540d0e80440b34526e1a6244d0ed2b6e4859d34005f29b2e4c4baf0720efc34"
+  },
+  "Sentry": {
+    "file": "sentry.png",
+    "source": "https://www.google.com/s2/favicons?domain=sentry.io&sz=128",
+    "domain": "sentry.io",
+    "size": [
+      48,
+      48
+    ],
+    "input_sha256": "34860979d391b4091ac1ae4d01b26f89861a0d64be28e9980343673b621fac5b"
+  },
+  "JetBrains": {
+    "file": "jetbrains.png",
+    "source": "https://www.google.com/s2/favicons?domain=jetbrains.com&sz=128",
+    "domain": "jetbrains.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "2f9f28600de0377160ca1bad95dcb0b2ff45c211a7c95dd875641b7e50c66098"
+  },
+  "HashiCorp": {
+    "file": "hashicorp.png",
+    "source": "https://www.google.com/s2/favicons?domain=hashicorp.com&sz=128",
+    "domain": "hashicorp.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "ff71809e0fcfa8dc448dc15e60a24afc35230396f29ee2b09f2c3da10b6474fb"
+  },
+  "CloudBees": {
+    "file": "cloudbees.png",
+    "source": "https://www.google.com/s2/favicons?domain=cloudbees.com&sz=128",
+    "domain": "cloudbees.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "67b35619ad0e70f75676d9dcace59545bfaa99621a8446c348298bf30396187d"
+  },
+  "Harness": {
+    "file": "harness.png",
+    "source": "https://www.google.com/s2/favicons?domain=harness.io&sz=128",
+    "domain": "harness.io",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "d9bbaa07f56b8d80d01de1481751cf3a924bede0974379de07b82f55521612f5"
+  },
+  "Temporal": {
+    "file": "temporal.png",
+    "source": "https://www.google.com/s2/favicons?domain=temporal.io&sz=128",
+    "domain": "temporal.io",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "9bf0913b8b7cf7a6115e930ae2bc306cddf82bb223a238dd65bb97e9f7674127"
+  },
+  "ClickHouse": {
+    "file": "clickhouse.png",
+    "source": "https://www.google.com/s2/favicons?domain=clickhouse.com&sz=128",
+    "domain": "clickhouse.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "a79bb18fca91605e29a3c044bf38e3d5492e3a2d67aa838391996a7ccfaab447"
+  },
+  "Confluent": {
+    "file": "confluent.png",
+    "source": "https://www.google.com/s2/favicons?domain=confluent.io&sz=128",
+    "domain": "confluent.io",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "e4789f8d0275b4773ffb288be33f3bbcccf154ef3de9682a1bdd2f4a929300f6"
+  },
+  "Redis": {
+    "file": "redis.png",
+    "source": "https://www.google.com/s2/favicons?domain=redis.io&sz=128",
+    "domain": "redis.io",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "6011d5bc2d363bc2fbe1e057aefca7ee9e6820aec48404a26569c5e9940d8269"
+  },
+  "Unity": {
+    "file": "unity.png",
+    "source": "https://www.google.com/s2/favicons?domain=unity.com&sz=128",
+    "domain": "unity.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "af6865f30df9f4c5d9e3cea6f76bd5556cb88152e0ebfe46ac6be7476de9fa66"
+  },
+  "DigitalOcean": {
+    "file": "digitalocean.png",
+    "source": "https://www.google.com/s2/favicons?domain=digitalocean.com&sz=128",
+    "domain": "digitalocean.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "34c812a07d1894339514e318bdf06616d3a4da39fbb1e413e3161c1a78365f60"
+  },
+  "Ramp": {
+    "file": "ramp.png",
+    "source": "https://www.google.com/s2/favicons?domain=ramp.com&sz=128",
+    "domain": "ramp.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "3060b02234a681a4773d65f1f355b237f22ae33fe2474c402c59eda1ba1c47ab"
+  },
+  "Coinbase": {
+    "file": "coinbase.png",
+    "source": "https://www.google.com/s2/favicons?domain=coinbase.com&sz=128",
+    "domain": "coinbase.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "5584cfbbb445f600acdf174a8afa8b937d839b1844b8a76f3f6ffd2453a38897"
+  },
+  "Revolut": {
+    "file": "revolut.png",
+    "source": "https://www.google.com/s2/favicons?domain=revolut.com&sz=128",
+    "domain": "revolut.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "7306205febc17023523ccf230e6a39ab2bd08446e06f1e07402de5ff1857956a"
+  },
+  "Twilio": {
+    "file": "twilio.png",
+    "source": "https://www.google.com/s2/favicons?domain=twilio.com&sz=128",
+    "domain": "twilio.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "c7656a6187e26df4842bac4556fe67623b364dfba61f6b119d0abfb5354a60f2"
+  },
+  "Cloudsmith": {
+    "file": "cloudsmith.png",
+    "source": "https://www.google.com/s2/favicons?domain=cloudsmith.com&sz=128",
+    "domain": "cloudsmith.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "30da4b4fd4915be7772144d7efd4caa7e085c9620354f3c695c77b4a663cc001"
+  },
+  "Runway": {
+    "file": "runway.png",
+    "source": "https://www.google.com/s2/favicons?domain=runwayml.com&sz=128",
+    "domain": "runwayml.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "31ce3bd8e808c34a638c04ec221eabbe398e9d6d384668b43a113b479001d450"
+  },
+  "Midjourney": {
+    "file": "midjourney.png",
+    "source": "https://www.google.com/s2/favicons?domain=midjourney.com&sz=128",
+    "domain": "midjourney.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "8a25cc9c3f32ebe9d673ca50bad8b22ba3186e856aff658c0122cb06da47971e"
+  },
+  "Lovable": {
+    "file": "lovable.png",
+    "source": "https://www.google.com/s2/favicons?domain=lovable.dev&sz=128",
+    "domain": "lovable.dev",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "72b341b1756e5a15b1c0b4ab30007ec667419687e3ffa91e2e68bbd5ea2632ec"
+  },
+  "Modal": {
+    "file": "modal.png",
+    "source": "https://www.google.com/s2/favicons?domain=modal.com&sz=128",
+    "domain": "modal.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "f8de7f3e97af19e37c4f39eba40c4e71004df4e455a053dfe2f16a6f051585a9"
+  },
+  "LangChain": {
+    "file": "langchain.png",
+    "source": "https://www.google.com/s2/favicons?domain=langchain.com&sz=128",
+    "domain": "langchain.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "300cf9efe19d4f9224b049044d220fbd5adb0cb95f53f41a4826736beb1f6506"
+  },
+  "Fireworks AI": {
+    "file": "fireworks-ai.png",
+    "source": "https://www.google.com/s2/favicons?domain=fireworks.ai&sz=128",
+    "domain": "fireworks.ai",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "f8cd2a1c00a7ceaff1635430c6a93716f53c01412d8385db3353c2ed562da89e"
+  },
+  "Together AI": {
+    "file": "together-ai.png",
+    "source": "https://www.google.com/s2/favicons?domain=together.ai&sz=128",
+    "domain": "together.ai",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "5bbd6ce8c5cd1b3bc1f7ebff7d95aeb539e5693be65d8857c12b19b4605195a7"
+  },
+  "Cerebras": {
+    "file": "cerebras.png",
+    "source": "https://www.google.com/s2/favicons?domain=cerebras.ai&sz=128",
+    "domain": "cerebras.ai",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "e37b2541dfd601917c69a9d56e86cf1efb7eb40b7d1ed913a49ec589185001c0"
+  },
+  "Anduril": {
+    "file": "anduril.png",
+    "source": "https://www.google.com/s2/favicons?domain=anduril.com&sz=128",
+    "domain": "anduril.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "0fb8116a654e36c1183ffbc201566b6b74c6898947319447116e665300bb1b6b"
+  },
+  "GitHub Actions": {
+    "file": "github-actions.png",
+    "source": "https://www.google.com/s2/favicons?domain=github.com&sz=128",
+    "domain": "github.com",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "1a81fbfbf0a8efe0a8a9a16f0951e679dbbda131fe014a150176056199968e06"
+  },
+  "GitLab CI/CD": {
+    "file": "gitlab-ci-cd.png",
+    "source": "https://www.google.com/s2/favicons?domain=gitlab.com&sz=128",
+    "domain": "gitlab.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "85e85e66a46a1df46bd442782daf43567e5ce548103646c9ea5a7c4c953e9418"
+  },
+  "Buildkite": {
+    "file": "buildkite.png",
+    "source": "https://www.google.com/s2/favicons?domain=buildkite.com&sz=128",
+    "domain": "buildkite.com",
+    "size": [
+      64,
+      64
+    ],
+    "input_sha256": "2858fc6df32422c60331770c457177f6633a58a901686a8a15f462036cdbab68"
+  },
+  "Harness CI": {
+    "file": "harness-ci.png",
+    "source": "https://www.google.com/s2/favicons?domain=harness.io&sz=128",
+    "domain": "harness.io",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "d9bbaa07f56b8d80d01de1481751cf3a924bede0974379de07b82f55521612f5"
+  },
+  "Depot": {
+    "file": "depot.png",
+    "source": "https://depot.dev/favicon-light/apple-touch-icon.png",
+    "domain": "depot.dev",
+    "size": [
+      180,
+      180
+    ],
+    "input_sha256": "7b2fe93a655230b28eba5f71e87f49eb8812ee7c2029e3edd10046ded9be738d"
+  },
+  "CircleCI": {
+    "file": "circleci.png",
+    "source": "https://www.google.com/s2/favicons?domain=circleci.com&sz=128",
+    "domain": "circleci.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "3ba880ba86c28136019c25f720d486410a438cc5179310fc55e9e303f5828447"
+  },
+  "CloudBees CI": {
+    "file": "cloudbees-ci.png",
+    "source": "https://www.google.com/s2/favicons?domain=cloudbees.com&sz=128",
+    "domain": "cloudbees.com",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "67b35619ad0e70f75676d9dcace59545bfaa99621a8446c348298bf30396187d"
+  },
+  "Blacksmith": {
+    "file": "blacksmith.png",
+    "source": "https://www.google.com/s2/favicons?domain=blacksmith.sh&sz=128",
+    "domain": "blacksmith.sh",
+    "size": [
+      128,
+      128
+    ],
+    "input_sha256": "9963a84e51f72ffd680caa209076542dbb7e25fe6192ecbc09ea0883d4ebdf87"
+  },
+  "Dagger": {
+    "file": "dagger.png",
+    "source": "https://www.google.com/s2/favicons?domain=dagger.io&sz=128",
+    "domain": "dagger.io",
+    "size": [
+      32,
+      32
+    ],
+    "input_sha256": "e92eaed1889fa4aa229faeb97f178441406fd1ae455dd431dbfd2edbbc11fb0e"
+  }
+}
