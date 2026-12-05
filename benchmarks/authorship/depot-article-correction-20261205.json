@@ -1,0 +1,15 @@
+{
+  "dateMelbourne": "2026-12-05",
+  "model": "pangram-4.1",
+  "surface": "Pangram signed-in dashboard, included account credits",
+  "scope": "Complete rendered article prose. The opening line about the test reuses the wording from the published pre-push script.",
+  "path": "src/pages/articles/depot-agent-feedback-loop.md",
+  "sourceSha256": "53266cad1b095506d4c5cb5baeb0406adab6d4f9272d3409c8c5ed5034989531",
+  "inputSha256": "09baed7373f0753bab7963df9d0303746a5d9993742a57b0815563e2d55258db",
+  "label": "Human",
+  "displayedAiPercent": 0,
+  "displayedAssistedPercent": 0,
+  "displayedHumanPercent": 100,
+  "precision": "Dashboard display precision. Raw fractions were not exported.",
+  "decision": "Clear the factual correction for publication."
+}
