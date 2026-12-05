@@ -1,11 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Button } from "@cloudflare/kumo";
 import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
-  audienceApi, audienceLimit, audienceList, audienceRead, audienceScope,
-  type AudienceConversation, type AudienceList, type AudiencePost, type AudienceReply,
+  audienceApi, audienceList, audienceRead, audienceReplyStatus,
+  type AudienceConversation, type AudienceInbox, type AudienceInboxReply, type AudiencePost,
   type AudienceStatus, type AudienceTarget, type AudienceWork,
 } from "../lib/bluesky-audience-contract";
 import "./audience-admin.css";
@@ -13,11 +13,20 @@ import "./audience-admin.css";
 const melbourne = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne",
 });
+const shortDate = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric", month: "short", timeZone: "Australia/Melbourne",
+});
+const folders = [
+  { id: "needs_reply", label: "To reply" },
+  { id: "waiting", label: "Waiting" },
+  { id: "done", label: "Done" },
+  { id: "posts", label: "Post activity" },
+] as const;
+type Folder = (typeof folders)[number]["id"];
 
-async function call<T>(action: string, input: object, signal?: AbortSignal) {
+async function call<T>(action: string, body: string, signal?: AbortSignal) {
   const response = await apiFetch(`${audienceApi}/${action}`, {
-    method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input), signal,
+    method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body, signal,
   });
   return parseApiResponse<T>(response, "Audience inbox is unavailable. Try again.");
 }
@@ -26,246 +35,358 @@ function failure(error: unknown) {
   return error instanceof Error ? error.message : "The request could not be completed.";
 }
 
+function useAudienceResource<T>(action: string, body: string | null, refresh: number) {
+  const [result, setResult] = useState<{ body: string; value: T }>();
+  const [outcome, setOutcome] = useState<{ key: string; error?: string }>();
+  const key = body ? `${body}:${refresh}` : "";
+  useEffect(() => {
+    if (!body) return;
+    const abort = new AbortController();
+    void call<T>(action, body, abort.signal).then(
+      (value) => {
+        if (abort.signal.aborted) return;
+        setResult({ body, value });
+        setOutcome({ key });
+      },
+      (error) => { if (!abort.signal.aborted) setOutcome({ key, error: failure(error) }); },
+    );
+    return () => abort.abort();
+  }, [action, body, key]);
+  return {
+    value: body && result?.body === body ? result.value : undefined,
+    loading: Boolean(body && outcome?.key !== key),
+    error: outcome?.key === key ? outcome.error : undefined,
+    update: (apply: (value: T) => T) => setResult((current) => (
+      current && current.body === body ? { ...current, value: apply(current.value) } : current
+    )),
+  };
+}
+
 function countLabel(count: number | null, singular: string, plural: string) {
   return `${count ?? "–"} ${count === 1 ? singular : plural}`;
 }
 
 function metrics(post: AudiencePost) {
-  if (!post.counts) return "Public counts unavailable";
+  if (!post.counts) return "Activity unavailable";
   const { replies, likes, reposts, quotes } = post.counts;
   return [
-    countLabel(replies, "reply", "replies"),
-    countLabel(likes, "like", "likes"),
-    countLabel(reposts, "repost", "reposts"),
-    countLabel(quotes, "quote", "quotes"),
+    countLabel(replies, "reply", "replies"), countLabel(likes, "like", "likes"),
+    countLabel(reposts, "repost", "reposts"), countLabel(quotes, "quote", "quotes"),
   ].join(" · ");
 }
 
-function needsReply(reply: AudienceReply) {
-  return !reply.answeredOnBluesky && (reply.work === null || reply.work.status === "needs_reply");
+function format(value: string, formatter = melbourne) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : formatter.format(date);
 }
 
-function Reply({ reply, target, onSave }: {
-  reply: AudienceReply; target: AudienceTarget; onSave: (work: AudienceWork) => void;
+const postKey = (post: AudiencePost | AudienceTarget) => `${post.item}:${post.approval}`;
+const replyKey = ({ post, reply }: AudienceInboxReply) => `${postKey(post)}:${reply.uri}`;
+
+function ReplyDetail({ entry, target, busy, onSaving, onSave }: {
+  entry: AudienceInboxReply;
+  target: AudienceTarget;
+  busy: boolean;
+  onSaving: (saving: boolean) => void;
+  onSave: (work: AudienceWork) => void;
 }) {
-  const stored = reply.work;
-  const [status, setStatus] = useState<AudienceStatus>(reply.work?.status ?? (reply.answeredOnBluesky ? "done" : "needs_reply"));
+  const { post, reply } = entry;
+  const savedRevision = reply.work?.revision ?? 0;
+  const [draftRevision, setDraftRevision] = useState(savedRevision);
+  const [status, setStatus] = useState<AudienceStatus>(audienceReplyStatus(reply));
   const [draft, setDraft] = useState(reply.work?.draft ?? "");
   const [note, setNote] = useState(reply.work?.note ?? "");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const state = { ...reply, work: stored };
 
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (busy || savedRevision !== draftRevision) return;
     setNotice("");
     setError("");
     setSaving(true);
+    onSaving(true);
     try {
-      onSave(await call<AudienceWork>("save", {
-        ...target, replyUri: reply.uri, replyCid: reply.cid, revision: stored?.revision ?? 0,
+      const work = await call<AudienceWork>("save", JSON.stringify({
+        ...target, replyUri: reply.uri, replyCid: reply.cid, revision: draftRevision,
         requestId: crypto.randomUUID(), status, note, draft,
       }));
+      setDraftRevision(work.revision);
+      setDraft(work.draft);
+      setNote(work.note);
+      onSave(work);
       setNotice("Follow-up saved.");
     } catch (err) {
       setError(failure(err));
     } finally {
       setSaving(false);
+      onSaving(false);
     }
   }
 
-  async function copy() {
+  async function copyDraft() {
     setNotice("");
     setError("");
     try {
-      await navigator.clipboard.writeText(draft);
-      setNotice("Reply draft copied.");
+      await navigator.clipboard.writeText(draft.trim());
+      setNotice("Draft copied. Paste it into your reply on Bluesky.");
     } catch {
-      setError("Couldn't use the clipboard. Select and copy the reply draft.");
+      setError("Select and copy the text from your draft.");
     }
   }
 
-  return <article className="aud-reply">
-    <div className="aud-row">
-      <a href={reply.actor.profileUrl} target="_blank" rel="noreferrer">@{reply.actor.handle}</a>
-      <span className={needsReply(state) ? "aud-attention" : "aud-muted"}>
-        {reply.answeredOnBluesky ? "Replied on Bluesky" : (stored?.status === "done" ? "Done" : stored?.status === "waiting" ? "Waiting" : "Review")}
-      </span>
-    </div>
-    <time className="aud-muted" dateTime={reply.indexedAt}>{melbourne.format(new Date(reply.indexedAt))}</time>
-    <p className="aud-message" dir="auto">{reply.text || "This reply has no text. Open it on Bluesky."}</p>
-    {reply.responses.length > 0 && <details>
-      <summary>{reply.responses.length} visible follow-up{reply.responses.length === 1 ? "" : "s"}</summary>
+  return <>
+    <header className="aud-detail-head">
+      <div>
+        <h2><a href={reply.actor.profileUrl} target="_blank" rel="noreferrer">@{reply.actor.handle}</a></h2>
+        <time dateTime={reply.indexedAt}>{format(reply.indexedAt)}</time>
+      </div>
+      <a className="aud-reply-link" href={reply.permalink} target="_blank" rel="noreferrer">Reply on Bluesky</a>
+    </header>
+    <p className="aud-message" dir="auto">{reply.text || "Open on Bluesky to see the reply."}</p>
+    {reply.answeredOnBluesky && <p className="aud-muted">You replied on Bluesky.</p>}
+    <details className="aud-context">
+      <summary>Original post and follow-ups</summary>
+      <a href={post.permalink} target="_blank" rel="noreferrer">View original post</a>
+      {post.text && <p className="aud-message" dir="auto">{post.text}</p>}
       <ul className="aud-follow-ups">
         {reply.responses.map((response) => <li key={response.uri}>
           <a href={response.permalink} target="_blank" rel="noreferrer">@{response.actor.handle}</a>
-          <p dir="auto">{response.text || "Open on Bluesky to see this follow-up."}</p>
+          <p dir="auto">{response.text || "Open on Bluesky to see the follow-up."}</p>
         </li>)}
       </ul>
-    </details>}
-    <div className="aud-actions">
-      <a href={reply.permalink} target="_blank" rel="noreferrer">Reply on Bluesky</a>
-    </div>
-    <details className="aud-work">
-      <summary>{stored?.draft ? "Edit draft and follow-up" : "Draft a reply or record a follow-up"}</summary>
-      {stored?.sourceChanged && <p>This reply changed. Check the latest text before reusing your note.</p>}
-      <form onSubmit={save}>
-        <fieldset disabled={saving}>
-          <label>Follow-up
-            <select value={status} onChange={(event) => setStatus(event.target.value as AudienceStatus)}>
-              <option value="needs_reply">Needs a look</option>
-              <option value="waiting">Waiting</option>
-              <option value="done">Done</option>
-            </select>
-          </label>
-          <label>Private note
-            <textarea rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
-          </label>
-          <label>Reply draft
-            <textarea rows={3} maxLength={3000} value={draft} onChange={(event) => setDraft(event.target.value)} />
-          </label>
-          <div className="aud-actions">
-            <Button type="submit" variant="primary">{saving ? "Saving…" : "Save follow-up"}</Button>
-            {draft.trim() && <Button type="button" variant="secondary" onClick={copy}>Copy reply draft</Button>}
-          </div>
-        </fieldset>
-      </form>
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert" className="aud-error">{error}</p>}
     </details>
-  </article>;
+    <form className="aud-form" onSubmit={save}>
+      <fieldset disabled={saving}>
+        {reply.work?.sourceChanged && <p>The reply changed. Read it again before using your note.</p>}
+        <label>Draft a reply
+          <textarea rows={3} maxLength={3000} value={draft} onChange={(event) => setDraft(event.target.value)} />
+        </label>
+        <details open={note ? true : undefined}>
+          <summary>Private note</summary>
+          <textarea aria-label="Private note" rows={2} maxLength={1000} value={note}
+            onChange={(event) => setNote(event.target.value)} />
+        </details>
+        <label className="aud-status-field">Move to
+          <select value={status} onChange={(event) => setStatus(event.target.value as AudienceStatus)}>
+            {folders.filter(({ id }) => id !== "posts").map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+        <div className="aud-actions">
+          <Button type="submit" variant="primary" disabled={busy || savedRevision !== draftRevision}>
+            {saving ? "Saving…" : "Save follow-up"}
+          </Button>
+          {draft.trim() && <Button type="button" variant="secondary" onClick={copyDraft}>Copy draft</Button>}
+        </div>
+      </fieldset>
+    </form>
+    {savedRevision !== draftRevision && <div className="aud-notice aud-actions">
+      <p role="status">A newer follow-up was saved.</p>
+      <Button type="button" variant="secondary" onClick={() => {
+        setDraftRevision(savedRevision);
+        setStatus(audienceReplyStatus(reply));
+        setDraft(reply.work?.draft ?? "");
+        setNote(reply.work?.note ?? "");
+        setError("");
+      }}>Load saved follow-up</Button>
+    </div>}
+    {notice && <p role="status" className="aud-notice">{notice}</p>}
+    {error && <p role="alert" className="aud-error">{error}</p>}
+  </>;
 }
 
-type Load<T> = { key: string; value: T } | { key: string; error: string };
-const samePost = (left: AudienceTarget | null, right: AudienceTarget) =>
-  left?.item === right.item && left.approval === right.approval && left.workspace === right.workspace;
+function PostedDetail({ conversation, openReply }: {
+  conversation: AudienceConversation;
+  openReply: (entry: AudienceInboxReply) => void;
+}) {
+  const { post, replies, likes } = conversation;
+  return <>
+    <header className="aud-detail-head">
+      <div>
+        <h2>Post activity</h2>
+        <time dateTime={post.publishedAt}>{format(post.publishedAt)}</time>
+      </div>
+      <a href={post.permalink} target="_blank" rel="noreferrer">View post on Bluesky</a>
+    </header>
+    <p className="aud-message" dir="auto">{post.text ?? "Bluesky couldn't show this post."}</p>
+    <p className="aud-muted">{metrics(post)}</p>
+    <section className="aud-engagement">
+      <h3>Replies</h3>
+      {replies === null ? <p>Couldn't check replies. Try refreshing.</p> : !replies.length ?
+        <p>No public replies yet.</p> : <ul className="aud-list">
+          {replies.map((reply) => <li key={reply.uri}>
+            <button className="aud-list-row" type="button" onClick={() => openReply({ post, reply })}>
+              <span className="aud-list-subject">@{reply.actor.handle}</span>
+              <span className="aud-list-preview" dir="auto">{reply.text || "Open reply"}</span>
+            </button>
+          </li>)}
+        </ul>}
+    </section>
+    <section className="aud-engagement">
+      <h3>Likes</h3>
+      {likes === null ? <p>Couldn't check likes. Try refreshing.</p> : !likes.people.length ?
+        <p>No public likes yet.</p> : <ul className="aud-people">
+          {likes.people.map((person) => <li key={person.did}>
+            <a href={person.profileUrl} target="_blank" rel="noreferrer">@{person.handle}</a>
+          </li>)}
+        </ul>}
+      {likes?.hasMore && <p className="aud-muted">Showing the 40 most recent public likes.</p>}
+    </section>
+  </>;
+}
 
-function AudienceInbox() {
-  const search = useLocation({ select: (location) => location.searchStr });
-  const params = new URLSearchParams(search);
-  const workspaceParam = params.get("workspace") ?? undefined;
-  const workspace = audienceList.safeParse({ workspace: workspaceParam });
-  const deepLink = audienceRead.safeParse({
-    workspace: workspaceParam, item: params.get("item"), approval: Number(params.get("approval")),
-  });
-  const [choice, setChoice] = useState<{ search: string; target: AudienceTarget }>();
+function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink: AudienceTarget | null }) {
+  const [folder, setFolder] = useState<Folder>(deepLink ? "posts" : "needs_reply");
+  const [selectedPost, setSelectedPost] = useState<AudienceTarget | null>(deepLink);
+  const [selectedReply, setSelectedReply] = useState<AudienceInboxReply>();
   const [refresh, setRefresh] = useState(0);
-  const [list, setList] = useState<Load<AudienceList>>();
-  const [detail, setDetail] = useState<Load<AudienceConversation>>();
-  const listKey = `${search}:${refresh}`;
-  const loaded = list?.key === listKey ? list : undefined;
-  const value = loaded && "value" in loaded ? loaded.value : undefined;
-  const posts = [...(value?.posts ?? [])].sort((a, b) => (b.counts?.replies ?? -1) - (a.counts?.replies ?? -1));
-  const defaultPost = posts[0];
-  const selected = choice?.search === search ? choice.target : deepLink.success ? deepLink.data :
-    defaultPost && value?.workspace ? { workspace: value.workspace, item: defaultPost.item, approval: defaultPost.approval } : null;
-  const detailTarget = selected ? JSON.stringify(selected) : "";
-  const detailKey = detailTarget ? `${detailTarget}:${refresh}` : "";
-  const active = detail?.key === detailKey ? detail : undefined;
-  const conversation = active && "value" in active ? active.value : undefined;
-  const shown = conversation;
-  const invalidLink = !workspace.success || (params.has("item") && !deepLink.success);
+  const [saving, setSaving] = useState(false);
+  const detailRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const focusAfterChange = useRef<"list" | "detail" | null>(null);
+
+  const inbox = useAudienceResource<AudienceInbox>("inbox", JSON.stringify({ workspace }), refresh);
+  const activity = useAudienceResource<AudienceConversation>("read", selectedPost ? JSON.stringify(selectedPost) : null, refresh);
+  const result = inbox.value;
+  const entries = result?.replies ?? [];
+  const posts = result?.posts ?? [];
+  const activityValue = activity.value;
+  const postReply = activityValue?.replies?.find((reply) => reply.uri === selectedReply?.reply.uri);
+  const selected = selectedReply && (folder === "posts"
+    ? activityValue && postReply && { post: activityValue.post, reply: postReply }
+    : entries.find((entry) => replyKey(entry) === replyKey(selectedReply)));
+  const shownReplies = entries.filter(({ reply }) => audienceReplyStatus(reply) === folder);
+  const showingDetail = Boolean(selectedReply || (folder === "posts" && selectedPost));
+  const hasListRows = folder === "posts" ? posts.length > 0 : shownReplies.length > 0;
+  const visibleFolder = folders.find(({ id }) => id === folder)?.label ?? "To reply";
 
   useEffect(() => {
-    if (invalidLink) return;
-    const abort = new AbortController();
-    void call<AudienceList>("list", { workspace: workspaceParam }, abort.signal).then(
-      (result) => { if (!abort.signal.aborted) setList({ key: listKey, value: result }); },
-      (error) => { if (!abort.signal.aborted) setList({ key: listKey, error: failure(error) }); },
-    );
-    return () => abort.abort();
-  }, [invalidLink, listKey, workspaceParam]);
+    const focus = focusAfterChange.current;
+    if (focus === "detail") detailRef.current?.focus();
+    if (focus === "list") listRef.current?.focus();
+    focusAfterChange.current = null;
+  }, [folder, selectedPost, selectedReply]);
 
-  useEffect(() => {
-    if (invalidLink || !detailTarget) return;
-    const abort = new AbortController();
-    void call<AudienceConversation>("read", JSON.parse(detailTarget), abort.signal).then(
-      (result) => { if (!abort.signal.aborted) setDetail({ key: detailKey, value: result }); },
-      (error) => { if (!abort.signal.aborted) setDetail({ key: detailKey, error: failure(error) }); },
+  function switchFolder(next: Folder) {
+    setFolder(next);
+    setSelectedReply(undefined);
+    setSelectedPost(null);
+  }
+  function openPost(post: AudiencePost) {
+    focusAfterChange.current = "detail";
+    setSelectedPost({ workspace: result?.workspace ?? workspace, item: post.item, approval: post.approval });
+    setSelectedReply(undefined);
+  }
+  function openReply(entry: AudienceInboxReply) {
+    focusAfterChange.current = "detail";
+    setSelectedReply(entry);
+  }
+  function back() {
+    focusAfterChange.current = selectedReply && selectedPost ? "detail" : "list";
+    if (selectedReply) setSelectedReply(undefined);
+    else setSelectedPost(null);
+  }
+  function updateReply(work: AudienceWork) {
+    if (!selected) return;
+    const update = (reply: AudienceInboxReply["reply"]) => (
+      reply.uri === selected.reply.uri && reply.cid === selected.reply.cid && (reply.work?.revision ?? 0) < work.revision
+        ? { ...reply, work } : reply
     );
-    return () => abort.abort();
-  }, [detailKey, detailTarget, invalidLink]);
+    inbox.update((current) => ({ ...current, replies: current.replies.map((entry) =>
+      postKey(entry.post) === postKey(selected.post) ? { ...entry, reply: update(entry.reply) } : entry) }));
+    activity.update((current) => postKey(current.post) === postKey(selected.post)
+      ? { ...current, replies: current.replies?.map(update) ?? null } : current);
+  }
 
-  const replies = shown?.replies ? [...shown.replies].sort((a, b) => Number(needsReply(b)) - Number(needsReply(a))) : undefined;
   return <section className="aud">
     <header className="aud-head">
-      <div>
-        <h1>Audience inbox</h1>
-        <p>See who engaged with posts published from Maestro and pick up conversations on Bluesky.</p>
-      </div>
-      <Button variant="secondary" onClick={() => {
-        if (selected) setChoice({ search, target: selected });
-        setRefresh((count) => count + 1);
-      }}>Refresh Bluesky</Button>
+      <div><h1>Audience inbox</h1><p>Bluesky replies and post activity</p></div>
+      <Button variant="secondary" disabled={inbox.loading || activity.loading || saving} onClick={() => setRefresh((n) => n + 1)}>
+        {inbox.loading || activity.loading ? "Checking Bluesky…" : "Refresh"}
+      </Button>
     </header>
-    {invalidLink ? <p role="alert">This inbox link is invalid. Open the inbox from Share Calendar.</p> : <>
-      {loaded && "error" in loaded && <p role="alert" className="aud-error">{loaded.error}</p>}
-      <div className="aud-grid">
-        <nav aria-label="Published Bluesky posts">
-          <h2>Published posts</h2>
-          <p className="aud-muted">Latest {audienceLimit} · posts with replies first</p>
-          {!loaded && <p role="status">Checking Bluesky…</p>}
-          {value?.posts.length === 0 && <p>No Bluesky deliveries for this workspace yet.</p>}
-          <ul className="aud-posts">
-            {posts.map((post) => {
-              const target = { workspace: value?.workspace ?? undefined, item: post.item, approval: post.approval };
-              return <li key={`${post.item}:${post.approval}`}>
-                <button type="button" aria-current={samePost(selected, target) ? "true" : undefined}
-                  onClick={() => setChoice({ search, target })}>
-                  <span className="aud-preview" dir="auto">{post.text ?? "Open published receipt"}</span>
-                  <small>@{post.account} · {melbourne.format(new Date(post.publishedAt))}</small>
-                  <small>{metrics(post)}</small>
-                </button>
-              </li>;
-            })}
-          </ul>
-        </nav>
-        <section aria-label="Selected conversation" className="aud-conversation" aria-busy={Boolean(selected && !active)}>
-          {selected && !active && <p role="status">Checking this conversation…</p>}
-          {active && "error" in active && <p role="alert" className="aud-error">{active.error}</p>}
-          {selected && shown && <>
-            <div className="aud-root">
-              <div className="aud-row">
-                <h2>Conversation</h2>
-                <a href={shown.post.permalink} target="_blank" rel="noreferrer">View original post</a>
-              </div>
-              <p className="aud-message" dir="auto">{shown.post.text ?? "The original post is unavailable in Bluesky's public view."}</p>
-              <p className="aud-muted">{metrics(shown.post)} · Checked {melbourne.format(new Date(shown.checkedAt))} Melbourne time</p>
-            </div>
-            <section className="aud-replies" aria-label="Public replies">
-              <h3>Public replies</h3>
-              {replies && replies.length > 0 && <p className="aud-muted">{replies.filter(needsReply).length} to review in this view</p>}
-              {replies && replies.length === 0 && <p>No direct public replies visible.</p>}
-              {!replies && <p>Replies are unavailable. Refresh to try again.</p>}
-              {replies?.map((reply) => <Reply key={`${reply.uri}:${reply.cid}`} reply={reply} target={selected}
-                onSave={(work) => setDetail((current) => {
-                  if (!current || !("value" in current) || current.key !== detailKey) return current;
-                  return { ...current, value: { ...current.value, replies: current.value.replies?.map((entry) =>
-                    entry.uri === reply.uri ? { ...entry, work } : entry) ?? null } };
-                })} />)}
-            </section>
-            <details className="aud-likes">
-              <summary>Who liked this post {shown.likes ? `(${shown.likes.people.length}${shown.likes.hasMore ? "+" : ""})` : ""}</summary>
-              {shown.likes === null ? <p>Likes are unavailable.</p> : shown.likes.people.length === 0 ?
-                <p>No public likes visible.</p> : <>
-                  <ul>{shown.likes.people.map((person) => <li key={person.did}>
-                    <a href={person.profileUrl} target="_blank" rel="noreferrer">@{person.handle}</a>
-                  </li>)}</ul>
-                  {shown.likes.hasMore && <p>Showing up to 40 recent public likes.</p>}
-                </>}
-            </details>
+    <nav className="aud-folders" aria-label="Inbox views">
+      {folders.map(({ id, label }) => {
+        const count = id === "posts" ? undefined : entries.filter(({ reply }) => audienceReplyStatus(reply) === id).length;
+        return <button key={id} type="button" aria-pressed={id === folder} onClick={() => switchFolder(id)}>
+          {label}{count ? <span className="aud-count">{count}</span> : null}
+        </button>;
+      })}
+    </nav>
+    {inbox.error && <p role="alert" className="aud-error">Couldn't refresh replies. {result ? "Showing the last check." : "Try refreshing."}</p>}
+    {result && result.uncheckedPosts > 0 && <p role="status" className="aud-notice">
+      Bluesky didn't return replies for {countLabel(result.uncheckedPosts, "post", "posts")}. Try refreshing.
+    </p>}
+    <div className={`aud-body${showingDetail ? " aud-open" : ""}${hasListRows || showingDetail ? " aud-split" : ""}`}>
+      <section className="aud-queue" aria-label={visibleFolder} tabIndex={-1} ref={listRef}>
+        {!result && inbox.loading && <p className="aud-placeholder" role="status">Checking for Bluesky replies…</p>}
+        {folder === "posts" && posts.length > 0 && <ul className="aud-list">
+          {posts.map((post) => <li key={postKey(post)}>
+            <button type="button" className="aud-list-row" onClick={() => openPost(post)}
+              aria-current={selectedPost && postKey(selectedPost) === postKey(post) ? "true" : undefined}>
+              <span className="aud-list-subject" dir="auto">{post.text?.split("\n")[0] || "Published Bluesky post"}</span>
+              <time dateTime={post.publishedAt}>{format(post.publishedAt, shortDate)}</time>
+              <span className="aud-list-preview">{metrics(post)}</span>
+            </button>
+          </li>)}
+        </ul>}
+        {folder !== "posts" && shownReplies.length > 0 && <ul className="aud-list">
+          {shownReplies.map((entry) => <li key={replyKey(entry)}>
+            <button type="button" className="aud-list-row" onClick={() => openReply(entry)}
+              aria-current={selectedReply && replyKey(selectedReply) === replyKey(entry) ? "true" : undefined}>
+              <span className="aud-list-subject">@{entry.reply.actor.handle}</span>
+              <time dateTime={entry.reply.indexedAt}>{format(entry.reply.indexedAt, shortDate)}</time>
+              <span className="aud-list-preview" dir="auto">{entry.reply.text || "Open reply"}</span>
+            </button>
+          </li>)}
+        </ul>}
+        {result && !hasListRows && <div className="aud-empty">
+          {folder === "needs_reply" && <>
+            <h2>{result.uncheckedPosts ? "No replies found so far" : "No replies to answer"}</h2>
+            <p>{posts.length ? `Checked ${countLabel(posts.length - result.uncheckedPosts, "recent post", "recent posts")}.` :
+              "Replies appear here after you publish from Share Calendar."}</p>
+            {posts.length > 0 && <Button variant="secondary" onClick={() => switchFolder("posts")}>See post activity</Button>}
           </>}
-        </section>
-      </div>
-    </>}
-    <details className="aud-agent">
-      <summary>Read with MCP</summary>
-      <p>With an audience read token scoped to <code>{audienceScope}</code>, an agent can find questions worth answering and suggest replies with links to the originals.</p>
+          {folder === "posts" && <><h2>No published posts</h2><p>Publish a Bluesky post from Share Calendar to see it here.</p></>}
+          {folder === "waiting" && <><h2>No replies waiting</h2><p>Move a reply here when you're waiting to hear back.</p></>}
+          {folder === "done" && <><h2>No completed replies</h2><p>Replies you've answered or marked done appear here.</p></>}
+        </div>}
+      </section>
+      {(hasListRows || showingDetail) && <section className="aud-detail" aria-label="Reading pane" tabIndex={-1} ref={detailRef}>
+        {showingDetail && <Button className={selectedReply && selectedPost ? "aud-back aud-back-post" : "aud-back"}
+          variant="secondary" onClick={back}>
+          {selectedReply && selectedPost ? "Back to post" : folder === "posts" ? "Back to posts" : "Back to replies"}
+        </Button>}
+        {selected && <ReplyDetail key={`${replyKey(selected)}:${selected.reply.cid}`} entry={selected}
+          target={{ workspace: result?.workspace ?? activityValue?.workspace ?? workspace, item: selected.post.item, approval: selected.post.approval }}
+          busy={saving || inbox.loading || activity.loading} onSaving={setSaving} onSave={updateReply} />}
+        {selectedReply && !selected && <p className="aud-placeholder">This reply is no longer in the latest Bluesky results.</p>}
+        {folder === "posts" && selectedPost && !selectedReply && <>
+          {activity.loading && !activityValue && <p className="aud-placeholder" role="status">Checking post activity…</p>}
+          {activity.error && <p role="alert" className="aud-error">{activity.error}</p>}
+          {activityValue && <PostedDetail conversation={activityValue} openReply={openReply} />}
+        </>}
+        {!showingDetail && <p className="aud-placeholder">Select a {folder === "posts" ? "post" : "reply"} to open it.</p>}
+      </section>}
+    </div>
+    <footer className="aud-footer">
       <a href="https://github.com/loftwah/app-composer/blob/main/docs/agent-connect.md#read-the-bluesky-audience-inbox"
         target="_blank" rel="noreferrer">Connect an agent</a>
-    </details>
+    </footer>
   </section>;
 }
 
-export const pages: PluginAdminExports["pages"] = { "/inbox": AudienceInbox };
+function AudienceInboxPage() {
+  const search = useLocation({ select: (location) => location.searchStr });
+  const params = new URLSearchParams(search);
+  const workspace = audienceList.safeParse({ workspace: params.get("workspace") ?? undefined });
+  const target = audienceRead.safeParse({
+    workspace: params.get("workspace") ?? undefined, item: params.get("item"), approval: Number(params.get("approval")),
+  });
+  if (!workspace.success || (params.has("item") && !target.success))
+    return <section className="aud"><h1>Audience inbox</h1><p role="alert">Open this inbox from Share Calendar to check that post.</p></section>;
+  return <WorkspaceInbox key={search} workspace={workspace.data.workspace} deepLink={target.success ? target.data : null} />;
+}
+
+export const pages: PluginAdminExports["pages"] = { "/inbox": AudienceInboxPage };

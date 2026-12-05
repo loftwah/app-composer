@@ -74,3 +74,16 @@ export type AudienceConversation = {
   replies: AudienceReply[] | null;
   likes: { people: AudienceActor[]; hasMore: boolean } | null;
 };
+
+export type AudienceInboxReply = { post: AudiencePost; reply: AudienceReply };
+export type AudienceInbox = AudienceList & {
+  replies: AudienceInboxReply[];
+  uncheckedPosts: number;
+};
+
+export function audienceReplyStatus(reply: AudienceReply): AudienceStatus {
+  if (reply.work?.sourceChanged) return "needs_reply";
+  if (reply.work?.status === "waiting") return "waiting";
+  if (reply.answeredOnBluesky) return "done";
+  return reply.work?.status ?? "needs_reply";
+}

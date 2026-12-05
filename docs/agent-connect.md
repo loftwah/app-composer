@@ -470,8 +470,10 @@ automatic threading.
 
 ## Read the Bluesky Audience inbox
 
-Open **Review → Audience inbox** in Maestro admin, or use **View conversation**
-on a published Bluesky receipt in Share Calendar. The inbox reads recent
+Open **Review → Audience inbox** in Maestro admin, or choose **See replies and likes**
+on a published Bluesky post in Share Calendar. **To reply** collects replies
+across recent posts. Use **Waiting** and **Done** to track follow-ups, and
+**Post activity** to check who liked a post. The inbox reads recent
 published deliveries, their public direct replies, visible follow-ups and up to
 40 recent public likes. Owner notes, draft replies and follow-up status are
 private. Use **Reply on Bluesky** to open the exact reply, and refresh the inbox

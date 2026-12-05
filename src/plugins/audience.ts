@@ -5,7 +5,7 @@ import {
   audienceList, audiencePluginId, audienceRead, audienceSave, audienceScope,
 } from "../lib/bluesky-audience-contract.ts";
 import {
-  AudienceError, audienceWorkspace, listAudiencePosts, readAudienceConversation, saveAudienceWork,
+  AudienceError, audienceWorkspace, listAudiencePosts, readAudienceConversation, readAudienceInbox, saveAudienceWork,
 } from "../lib/bluesky-audience.ts";
 import { resolveFeedbackGrant } from "../lib/owner-feedback-observer.ts";
 
@@ -70,6 +70,10 @@ export function createPlugin(options: { adminEntry: string }) {
       pages: [{ path: "/inbox", label: "Audience inbox", icon: "chat-circle", group: "Review" }],
     },
     routes: {
+      inbox: { ...postRoute, input: audienceList, handler: (ctx) => {
+        const { workspace } = audienceList.parse(ctx.input);
+        return handle(ctx, false, workspace, (db, owner, id) => readAudienceInbox(db, owner, id));
+      } },
       list: { ...postRoute, input: audienceList, handler: (ctx) => list(ctx, false) },
       read: { ...postRoute, input: audienceRead, handler: (ctx) => read(ctx, false) },
       save: { ...postRoute, request: { body: "json", maxBytes: 28_000 }, input: audienceSave, handler: (ctx) => {

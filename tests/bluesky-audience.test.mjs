@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { migration, sqliteD1 } from "./helpers/stacks-sqlite.mjs";
-import { audienceWorkspace, listAudiencePosts, readAudienceConversation, saveAudienceWork } from "../src/lib/bluesky-audience.ts";
+import { audienceWorkspace, listAudiencePosts, readAudienceConversation, readAudienceInbox, saveAudienceWork } from "../src/lib/bluesky-audience.ts";
+
+import { audienceReplyStatus } from "../src/lib/bluesky-audience-contract.ts";
 
 const schema = ["0003_stacks.sql", "0031_share_calendar.sql", "0032_share_calendar_packages.sql",
   "0034_share_approvals.sql", "0035_bluesky_deliveries.sql",
@@ -108,4 +110,28 @@ test("private follow-up state persists per owner and rejects stale writes and ch
   const stale = await readAudienceConversation(db, owner, workspace, target, changed);
   assert.deepEqual(stale.replies[0].work, { revision: 2, note: input.note, status: "needs_reply", draft: "", sourceChanged: true });
   await assert.rejects(saveAudienceWork(db, owner, workspace, { ...next, revision: 2 }, changed), { status: 409 });
+});
+
+test("inbox collects only visible replies on recent receipts and distinguishes missing checks from zero", async (t) => {
+  const db = await setup(t);
+  const filled = await readAudienceInbox(db, owner, workspace, provider());
+  assert.equal(filled.uncheckedPosts, 0);
+  assert.equal(filled.replies[0].reply.uri, direct.uri);
+  assert.equal(audienceReplyStatus(filled.replies[0].reply), "needs_reply");
+  const answered = await readAudienceInbox(db, owner, workspace, provider({ replies: [thread(response)] }));
+  const answeredReply = answered.replies[0].reply;
+  assert.equal(audienceReplyStatus(answeredReply), "done");
+  const saved = { status: "needs_reply", revision: 1, draft: "A reply draft", note: "", sourceChanged: false };
+  assert.equal(audienceReplyStatus({ ...answeredReply, work: saved }), "done");
+  assert.equal(audienceReplyStatus({ ...answeredReply, work: { ...saved, status: "waiting" } }), "waiting");
+  const silent = provider({ rootPost: { ...original, replyCount: 0 } });
+  const empty = await readAudienceInbox(db, owner, workspace, (url, options) => {
+    assert.ok(url.pathname.endsWith(".getPosts"));
+    return silent(url, options);
+  });
+  assert.deepEqual(empty.replies, []);
+  assert.equal(empty.uncheckedPosts, 0);
+  const unavailable = await readAudienceInbox(db, owner, workspace, provider({ fail: true }));
+  assert.equal(unavailable.uncheckedPosts, 1);
+  assert.deepEqual(unavailable.replies, []);
 });
