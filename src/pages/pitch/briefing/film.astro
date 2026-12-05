@@ -9,7 +9,7 @@ const durationSeconds = 401;
 const timestamp = Astro.url.searchParams.get('t');
 const seconds = timestamp !== null && /^\d{1,3}$/.test(timestamp) ? Number(timestamp) : NaN;
 const startAt = seconds >= 0 && seconds < durationSeconds ? seconds : undefined;
-const description = 'A captioned App Composer explainer about going from an idea to a working project you can own, operate and come back to improve.';
+const description = 'A captioned November 2026 film about the App Composer product vision, from a project brief to running an app you own.';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
@@ -36,7 +36,7 @@ const schema = {
   <article class="watch-page">
     <a href="/pitch/briefing">← Film, discussions and slides</a>
     <h1 id="idea-to-operation-title">From Idea to Operation</h1>
-    <p class="film-credit">A NotebookLM film based on the App Composer product vision.</p>
+    <p class="film-credit">NotebookLM made this film from the November 2026 App Composer plan. For what you can use today, try the connected-apps demo below or read the <a href="/release">release record</a>.</p>
     <BriefingRecording recording={film} startAt={startAt} chapterPage="/pitch/briefing/film" titleIsPageHeading />
     <nav aria-label="Continue after the film">
       <a href="/pitch/briefing#listen">Hear the full discussions</a>
