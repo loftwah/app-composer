@@ -1,0 +1,1 @@
+This is some AI slop thing I need to get around fixing or refining. That's basically how I work. I get AI to plow forward and then I go through and use everything and make sure it is good until it all works and there is nothing wrong left. Why shouldn't I just use GitHub Actions? I want all of that seamless and well thought out and integrated.

@@ -47,6 +47,26 @@ PASS  corrupt draft rejected: new entity, missing fact, forbidden phrase, 0% sou
 
 The cut-only edit was scored by Pangram 4.1 as **Human 100%, AI 0, humanizer 0**. A short, fact-wrong paraphrase also passed Pangram, so the source/fact gate is mandatory.
 
+## Fidelity dial
+
+`fidelity.py` measures how much of a draft is exactly Dean's text, separately from whether it reads well.
+
+```sh
+python3 fidelity.py   --draft piece.md   --dean-source dean-source.txt   --ai-source ai-source.txt   --dial 90 --check
+```
+
+- **fidelity 0–100** — exact Dean words / total words. An exact sentence from an AI-assisted source scores 0.
+- **band** — Verbatim (100), Extractive (85–99), Framed (60–84), Co-written (30–59), Generated (0–29).
+- **quality proxy 0–100** — rhythm, repetition, long sentences, stock AI connectors in non-Dean text, required terms.
+
+A high fidelity score does not excuse a low quality score. A smooth AI lesson cut can score 0 fidelity and 100 quality. The dial is a policy; the quality proxy is a warning; the human read is still required.
+
+```sh
+python3 test_fidelity.py
+```
+
+Full rules: `/Users/deanlofts/gits/just-stuff/voice-system/FIDELITY.md`.
+
 ## Build the index
 
 The inputs are private. Point the builder at your local copies:
