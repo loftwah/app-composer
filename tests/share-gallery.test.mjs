@@ -15,9 +15,11 @@ import {
 import { handleShareFeedback, readLikedArtworkIds } from "../src/lib/share-feedback.ts";
 import { migration, sqliteD1 } from "./helpers/stacks-sqlite.mjs";
 
-test("Discovery suggests only the currently liked revision of public gallery artwork", async () => {
-  const artwork = (assetId, hiddenFromGallery = false) => ({ assetId, hiddenFromGallery, revisionSource: "current" });
-  const hidden = artwork("hidden", true);
+test("Discovery suggests only the currently liked revision and checks for public subject matches", async () => {
+  const artwork = (assetId, hiddenFromGallery = false) => ({
+    assetId, hiddenFromGallery, revisionSource: "current", project: "maestro", subjectTags: [],
+  });
+  const hidden = { ...artwork("hidden", true), subjectTags: ["hidden-only"] };
   const stale = artwork("stale");
   const publicPieces = ["first", "second", "third", "fourth"].map((id) => artwork(id));
   const likes = new Map([
@@ -26,7 +28,17 @@ test("Discovery suggests only the currently liked revision of public gallery art
     ["withdrawn", await artworkRevision(artwork("withdrawn"))],
     ...await Promise.all(publicPieces.map(async (piece) => [piece.assetId, await artworkRevision(piece)])),
   ]);
-  assert.deepEqual(await discoveryLikedArtwork([hidden, stale, ...publicPieces], likes), publicPieces.slice(0, 3));
+  const edits = [
+    { assetId: "first", tags: ["maestro", "ink-study"] },
+    { assetId: "second", tags: ["ink-study"] },
+    { assetId: "third", tags: ["hidden-only"] },
+    { assetId: "fourth", tags: ["maestro"] },
+  ];
+  assert.deepEqual(await discoveryLikedArtwork([hidden, stale, ...publicPieces], likes, edits), [
+    { artwork: publicPieces[0], hasRelated: true },
+    { artwork: publicPieces[1], hasRelated: true },
+    { artwork: publicPieces[2], hasRelated: false },
+  ]);
   assert.deepEqual(await discoveryLikedArtwork(publicPieces, new Map()), []);
 });
 
