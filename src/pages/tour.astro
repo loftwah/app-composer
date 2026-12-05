@@ -19,6 +19,10 @@ const seconds = String(appComposerTour.durationSeconds % 60).padStart(2, '0');
 const publicAddress = canonical.host + canonical.pathname;
 const loftwahProfile = 'https://showcase.loftwah.com/';
 const loftwahGuestbook = 'https://guestbook.loftwah.com/';
+const postcardDemo = {
+  label: 'Try the two-app postcard demo',
+  href: '/demo/connected-apps#composition-workbench',
+};
 const routes = [
   {
     id: 'just-curious',
@@ -35,7 +39,7 @@ const routes = [
     label: 'For developers',
     summary: 'Connect apps with their own source and data.',
     stops: [
-      { label: 'Try the two-app postcard demo', href: '/demo/connected-apps#composition-workbench' },
+      postcardDemo,
       { label: 'Replay an issue-to-release change', href: '/share/project-map' },
       { label: 'Watch DOOM run on Cloudflare', href: '/doom-edge#film' },
     ],
@@ -110,6 +114,7 @@ const linkGroups = isAdmin ? [...adminLinkGroups, ...publicLinkGroups] : publicL
         <a class="button tour-profile-link" href={loftwahProfile}>Open Loftwah’s profile <ArrowRight size={18} aria-hidden="true" /></a>
         <nav class="tour-feature-actions" aria-label="Loftwah profile and examples">
           <a href={loftwahGuestbook}>Read Loftwah’s guestbook <ArrowRight size={15} aria-hidden="true" /></a>
+          <a href={postcardDemo.href}>{postcardDemo.label} <ArrowRight size={15} aria-hidden="true" /></a>
         </nav>
       </section>
     </section>
