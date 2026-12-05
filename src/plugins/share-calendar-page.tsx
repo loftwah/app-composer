@@ -3999,7 +3999,7 @@ function ShareCalendar({ search }: { search: string }) {
                           {isOwner && delivery?.state === "published" && (
                             <> · <a className="sc-text-link"
                               href={`${audiencePage}?workspace=${encodeURIComponent(snapshot.workspace.id)}&item=${encodeURIComponent(item.id)}&approval=${delivery.approvalRevision}`}>
-                              View conversation
+                              See replies and likes
                             </a></>
                           )}
                         </span>

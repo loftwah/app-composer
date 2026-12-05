@@ -2,7 +2,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { isBlueskyDid } from "./bluesky-account.ts";
 import {
-  audienceLimit, type AudienceActor, type AudienceConversation, type AudienceList,
+  audienceLimit, type AudienceActor, type AudienceConversation, type AudienceInbox, type AudienceList,
   type AudienceMessage, type AudiencePost, type AudienceReply, type AudienceSave,
   type AudienceStatus, type AudienceTarget, type AudienceWork,
 } from "./bluesky-audience-contract.ts";
@@ -137,9 +137,8 @@ function toPost(receipt: Delivery, post?: PublicPost): AudiencePost {
   };
 }
 
-export async function listAudiencePosts(db: D1Database, workspace: string | null, fetcher = globalThis.fetch): Promise<AudienceList> {
-  const checkedAt = new Date().toISOString();
-  if (!workspace) return { workspace, posts: [], checkedAt };
+async function recentAudiencePosts(db: D1Database, workspace: string | null, fetcher: typeof fetch) {
+  if (!workspace) return [];
   const { results } = await db.prepare(`${published} ORDER BY published_at DESC, item_id, approval_revision LIMIT ?`)
     .bind(workspace, audienceLimit).all<Delivery>();
   const owned = results.filter(validReceipt);
@@ -151,10 +150,15 @@ export async function listAudiencePosts(db: D1Database, workspace: string | null
     const result = postView.safeParse(entry);
     return result.success ? [result.data] : [];
   }) : [];
-  return {
-    workspace, checkedAt,
-    posts: owned.map((row) => toPost(row, views.find((post) => matches(row, post)))),
-  };
+  return owned.map((receipt) => ({
+    receipt,
+    post: toPost(receipt, views.find((view) => matches(receipt, view))),
+  }));
+}
+
+export async function listAudiencePosts(db: D1Database, workspace: string | null, fetcher = globalThis.fetch): Promise<AudienceList> {
+  const recent = await recentAudiencePosts(db, workspace, fetcher);
+  return { workspace, checkedAt: new Date().toISOString(), posts: recent.map(({ post }) => post) };
 }
 
 function message(post: PublicPost): AudienceMessage | null {
@@ -225,26 +229,54 @@ function directReplies(thread: z.infer<typeof threadView>, receipt: Delivery) {
     .filter((entry) => entry.post.author.did !== receipt.account_did);
 }
 
-export async function readAudienceConversation(db: D1Database, owner: string, workspace: string, target: AudienceTarget,
-  fetcher = globalThis.fetch): Promise<AudienceConversation> {
-  const receipt = await receiptFor(db, workspace, target);
-  const [thread, likes, { results }] = await Promise.all([
-    readThread(receipt, fetcher),
-    readLikes(receipt, fetcher),
-    db.prepare(`SELECT reply_uri, reply_cid, status, note, draft, revision, request_id FROM creator_bluesky_audience_work
-      WHERE delivery_key=? AND owner_id=?`).bind(receipt.idempotency_key, owner).all<SavedWork>(),
-  ]);
+async function readReplies(db: D1Database, owner: string, receipt: Delivery, fetcher: typeof fetch) {
+  const thread = await readThread(receipt, fetcher);
+  if (!thread) return null;
+  const { results } = await db.prepare(
+    `SELECT reply_uri, reply_cid, status, note, draft, revision, request_id FROM creator_bluesky_audience_work
+      WHERE delivery_key=? AND owner_id=?`,
+  ).bind(receipt.idempotency_key, owner).all<SavedWork>();
   const work = new Map(results.map((row) => [row.reply_uri, row]));
-  const replies = thread ? directReplies(thread, receipt).map((entry): AudienceReply => {
+  const replies = directReplies(thread, receipt).map((entry): AudienceReply => {
     const responses = children(entry.replies, entry.post, thread.post).map((child) => child.message);
     const saved = work.get(entry.message.uri);
     return {
       ...entry.message, responses, answeredOnBluesky: responses.some(({ actor }) => actor.did === receipt.account_did),
       work: saved ? toWork(saved, entry.message.cid) : null,
     };
-  }) : null;
-  return { workspace, post: toPost(receipt, thread?.post), checkedAt: new Date().toISOString(), replies,
-    likes: thread ? likes : null };
+  });
+  return { post: toPost(receipt, thread.post), replies };
+}
+
+export async function readAudienceInbox(db: D1Database, owner: string, workspace: string | null,
+  fetcher = globalThis.fetch): Promise<AudienceInbox> {
+  const recent = await recentAudiencePosts(db, workspace, fetcher);
+  const conversations = await Promise.all(recent.map(async ({ receipt, post }) => {
+    // AppView can omit a counter. Keep that distinct from a confirmed zero.
+    const replies = post.counts?.replies;
+    if (replies === 0) return { post, replies: [] };
+    if (replies == null) return { post, replies: null };
+    const conversation = await readReplies(db, owner, receipt, fetcher);
+    return conversation ?? { post, replies: null };
+  }));
+  return {
+    workspace,
+    checkedAt: new Date().toISOString(),
+    posts: conversations.map(({ post }) => post),
+    replies: conversations.flatMap(({ post, replies }) => (replies ?? []).map((reply) => ({ post, reply })))
+      .sort((a, b) => Date.parse(b.reply.indexedAt) - Date.parse(a.reply.indexedAt)),
+    uncheckedPosts: conversations.filter(({ replies }) => replies === null).length,
+  };
+}
+
+export async function readAudienceConversation(db: D1Database, owner: string, workspace: string, target: AudienceTarget,
+  fetcher = globalThis.fetch): Promise<AudienceConversation> {
+  const receipt = await receiptFor(db, workspace, target);
+  const [conversation, likes] = await Promise.all([readReplies(db, owner, receipt, fetcher), readLikes(receipt, fetcher)]);
+  return {
+    workspace, post: conversation?.post ?? toPost(receipt), checkedAt: new Date().toISOString(),
+    replies: conversation?.replies ?? null, likes: conversation ? likes : null,
+  };
 }
 
 export async function saveAudienceWork(db: D1Database, owner: string, workspace: string, input: AudienceSave,
