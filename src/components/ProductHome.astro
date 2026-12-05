@@ -17,9 +17,19 @@ const resources = [
 ];
 const questions = [
   {
-    area: "Engineering", question: "Can I build this?",
-    answer: "In Init, name one thing a visitor should be able to do. Give your agent that brief and an example it can open.",
-    href: "/init", link: "Write an app brief",
+    area: "Engineering", question: "How full stack is it?",
+    answer: "Take Guestbook. A guest sends a postcard, the owner approves it and it appears on the site. A Worker serves the page and API, D1 keeps the records and R2 stores the photos.",
+    href: "/creator-hub#journey", link: "See how the guestbook works",
+  },
+  {
+    area: "Integration", question: "Can I keep my own frontend?",
+    answer: "Yes. If you use TanStack or Effect UI, keep building there. For example, your agent can connect an existing site to Guestbook’s API to show approved postcards. That connection is custom work.",
+    href: "/creator-hub#prompt-add", link: "Add a guestbook to an existing app",
+  },
+  {
+    area: "Ownership", question: "What if I stop using Maestro?",
+    answer: "When you deploy an independent app in your own account, you can edit its code and deploy it directly. Guestbook has its own repository, database, photo bucket and moderation screen. Moving it off Cloudflare also means moving those services.",
+    href: "/creator-hub#own", link: "See what you keep",
   },
   {
     area: "Product", question: "Does anyone actually want this?",
@@ -38,7 +48,7 @@ const questions = [
   },
   {
     area: "Economics", question: "What does it cost to build and operate?",
-    answer: "The free-first guide shows what you can try with an agent you already have and Cloudflare’s free tier. Check Workers AI costs if the app will call a model.",
+    answer: "Try the noticeboard in your browser for free. Some apps also fit Cloudflare’s free tier. Workers Paid starts at US$5 a month per account. Usage above the included amounts and services such as AI can cost extra.",
     href: "/ready/start-for-free", link: "Read the free-first cheat sheet",
   },
   {
@@ -58,8 +68,8 @@ const siteSchema = {
 
 <Base
   homePage
-  title="Maestro — create, ship and run projects with AI"
-  description="Make and run apps, websites and creative projects with your AI agent and your own Cloudflare account."
+  title="Maestro — use the whole stack or take one part"
+  description="Build with your AI agent. Use Maestro’s WordPress-style editor and backend together, or connect your own frontend to one API. Deploy in your own Cloudflare account."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
   <div class="composer-home">
@@ -68,7 +78,7 @@ const siteSchema = {
         <div class="campaign-copy">
           <h1 id="home-heading">Make an app<br />
             you own<span>.</span></h1>
-          <p>Edit a sample noticeboard and download it as a page you can open offline. When you’re ready to publish an app, use your own GitHub and Cloudflare accounts.</p>
+          <p>Use Maestro like WordPress, with an editor, a database and file storage. Already have a frontend? Connect just the parts you need. Build with your own agent and deploy to your own Cloudflare account.</p>
           <nav class="home-opening-actions" aria-label="Start exploring">
             <a class="home-button" href="/jobs/first-app#try">Build your first app <ArrowRight size={17} aria-hidden="true" /></a>
             <a class="home-text-link" href="/tour">Take the tour <ArrowRight size={17} aria-hidden="true" /></a>
