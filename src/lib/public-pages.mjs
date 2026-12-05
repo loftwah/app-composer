@@ -32,7 +32,7 @@ export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 
 export const composerOrigin = 'https://composer.loftwah.com';
 export const maestroPublicOrigin = 'https://maestro.loftwah.com';
-const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/docs', '/docs/how-it-works']);
+const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/projects', '/docs', '/docs/how-it-works']);
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 const renamedPages = new Map([

@@ -2,7 +2,7 @@
 
 The intended public address is `https://maestro.loftwah.com`. On 3 December 2026 it inherited the proxied `*.loftwah.com` DNS record and returned Cloudflare 522 over HTTP and HTTPS. A temporary Cloudflare 302 restored public links while `https://composer.loftwah.com` remained canonical. It preserved `task`, Share filters and referral parameters. [Routing and verification record](https://github.com/loftwah/app-composer/issues/1769)
 
-Maestro serves the public homepage, Discover and both main documentation pages directly. Anonymous reads of those pages on Composer redirect to Maestro, with the query intact. Signed-in visitors can still use the Composer views. Each hostname publishes its own canonical sitemap. Build identity, the Markdown agent guide and public search over GET and HTTP QUERY also serve directly on the new hostname.
+Maestro serves the public homepage, Discover, Projects and both main documentation pages directly. Anonymous reads of those pages on Composer redirect to Maestro, with the query intact. Signed-in visitors can still use the Composer views. Each hostname publishes its own canonical sitemap. Build identity, the Markdown agent guide and public search over GET and HTTP QUERY also serve directly on the new hostname.
 
 Get Ready and Init still use Composer so returning visitors can open browser drafts saved on that origin. Sign-in, grants, private endpoints and callbacks use their existing Composer addresses. Public links to other pages continue to resolve to the origin that serves them.
 
