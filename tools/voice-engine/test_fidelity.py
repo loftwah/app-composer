@@ -62,6 +62,32 @@ def main() -> None:
     assert generated["generated_share"] == 1.0, generated
     print("PASS  generated draft: 0/100, no Dean source")
 
+    dean_text = (FIX / "fidelity-draft-dean.md").read_text()
+    first = sentences(dean_text)[0]
+
+    low = analyze(dean_text, DEAN, AI, 90, min_quality=101)
+    assert not low["quality_floor_pass"], low
+    assert not low["voice_pass"], low
+    print("PASS  quality floor enforced: 101 rejects a 100-quality draft")
+
+    missing = analyze(dean_text, DEAN, AI, 90, require=["definitely-not-there"])
+    assert missing["required_missing"], missing
+    assert not missing["voice_pass"], missing
+    print("PASS  missing required term fails the verdict")
+
+    key = normalize(first)
+    overlap = analyze(first, {key: ["dean.txt"]}, {key: ["ai.txt"]}, 90)
+    assert overlap["overlap_words"] > 0 and overlap["overlap_share"] == 1.0, overlap
+    strict = analyze(first, {key: ["dean.txt"]}, {key: ["ai.txt"]}, 90, strict_overlap=True)
+    assert not strict["voice_pass"], strict
+    print("PASS  overlap reported; strict overlap rejects the sentence")
+
+    duplicated = analyze(dean_text + " " + first, DEAN, AI, 90)
+    assert duplicated["quality_metrics"]["duplicate_sentences"] >= 1, duplicated
+    assert not duplicated["quality_pass"], duplicated
+    assert not duplicated["voice_pass"], duplicated
+    print("PASS  duplicate sentence fails the quality gate")
+
     assert policy(100)["label"] == "Verbatim"
     assert policy(90)["label"] == "Extractive"
     assert policy(70)["label"] == "Framed"

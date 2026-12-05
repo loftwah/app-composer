@@ -22,7 +22,7 @@ WORD = re.compile(r"[A-Za-z][A-Za-z0-9'’.-]*")
 STOP = {
     "the", "this", "that", "these", "those", "i", "i'm", "i've", "i'd", "i'll",
     "it", "it's", "its", "my", "we", "we're", "our", "a", "an", "if", "with",
-    "for", "and", "but", "so", "there", "they", "you", "he", "she", "in", "on",
+    "for", "and", "but", "so", "there", "there's", "that's", "here's", "what's", "who's", "where's", "they're", "you're", "they", "you", "he", "she", "in", "on",
     "at", "as", "to", "of", "from", "when", "what", "why", "how", "not", "no",
     "yes", "then", "now", "later", "was", "were", "is", "are", "be", "been",
     "also", "after", "before", "because", "although", "while", "where", "who",
@@ -41,9 +41,29 @@ def sentences(text: str) -> list[str]:
     return parts
 
 
+OPERATORS = (
+    ("!=", " ne "),
+    ("==", " eq "),
+    (">=", " ge "),
+    ("<=", " le "),
+    (">", " gt "),
+    ("<", " lt "),
+    ("%", " percent "),
+    ("$", " usd "),
+)
+
+QUALIFIERS = {
+    "local", "simulation", "simulated", "fixture", "synthetic", "made-up",
+    "measured", "measurement", "trial", "estimate", "estimated", "expected",
+    "example", "teaching", "demo", "sample", "test",
+}
+
+
 def normalize(text: str) -> str:
-    text = text.lower()
-    text = text.replace("’", "'")
+    text = text.lower().replace("’", "'")
+    for source, target in OPERATORS:
+        text = text.replace(source, target)
+    text = re.sub(r"(?<!\w)([+-])(?=\d)", lambda m: " plus " if m.group(1) == "+" else " minus ", text)
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
     return " ".join(text.split())
 
@@ -126,12 +146,31 @@ def gates(source: list[str], output: list[str], target_words: int, require: list
     required_missing = [t for t in require if t.lower() not in " ".join(output).lower()]
     forbidden_found = [t for t in forbid if t.lower() in " ".join(output).lower()]
     word_count = total_words
+    source_norm_list = [normalize(s) for s in source]
+    source_index = {sentence: i for i, sentence in enumerate(source_norm_list)}
+    output_text = " ".join(output).lower()
+    unbound_qualifiers = []
+    for sentence in output:
+        key = normalize(sentence)
+        if key not in source_index or not re.search(r"\d", sentence):
+            continue
+        index = source_index[key]
+        window = source[max(0, index - 2) : index + 3]
+        qualifiers = {
+            qualifier
+            for qualifier in QUALIFIERS
+            if any(re.search(r"\b" + re.escape(qualifier) + r"\b", item.lower()) for item in window)
+        }
+        missing = sorted(qualifier for qualifier in qualifiers if qualifier not in output_text)
+        if missing:
+            unbound_qualifiers.append({"sentence": sentence, "missing": missing})
     passed = (
         not not_source
         and not new_entities
         and not new_numbers
         and not required_missing
         and not forbidden_found
+        and not unbound_qualifiers
         and exact_share >= 0.99
         and 0.5 * target_words <= word_count <= 1.6 * target_words
     )
@@ -145,6 +184,7 @@ def gates(source: list[str], output: list[str], target_words: int, require: list
         "new_numbers": new_numbers,
         "required_missing": required_missing,
         "forbidden_found": forbidden_found,
+        "unbound_qualifiers": unbound_qualifiers,
     }
 
 
