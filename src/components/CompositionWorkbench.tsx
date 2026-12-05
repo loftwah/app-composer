@@ -146,8 +146,10 @@ function Collection({
 }
 export default function CompositionWorkbench({
   sources,
+  isolatedPreview = false,
 }: {
   sources: Source[];
+  isolatedPreview?: boolean;
 }) {
   const [state, dispatch] = useReducer(
     (
@@ -157,7 +159,7 @@ export default function CompositionWorkbench({
     undefined,
     initialBench,
   );
-  const editionKey = useRef<string | null>(null);
+  const sessionKey = useRef<string | null>(null);
   const [ready, setReady] = useState(false),
     [message, setMessage] = useState(
       "Choose a postcard, then add it to your collection.",
@@ -240,12 +242,17 @@ export default function CompositionWorkbench({
     else if (action.type !== "inspect" && action.type !== "select") setMessage("");
   };
   useEffect(() => {
-    const edition = readEdition(location.hash);
-    if (edition) {
-      editionKey.current = DEMO_KEY + editionHash(edition);
+    const edition = isolatedPreview ? null : readEdition(location.hash);
+    if (isolatedPreview) {
+      sessionKey.current = DEMO_KEY + ":design-specialists:v1";
+      try {
+        dispatch({ type: "load", state: readBench(sessionStorage.getItem(sessionKey.current)) });
+      } catch { /* The study still works in memory. */ }
+    } else if (edition) {
+      sessionKey.current = DEMO_KEY + editionHash(edition);
       let draft = editionWorkbench(edition);
       try {
-        const saved = sessionStorage.getItem(editionKey.current);
+        const saved = sessionStorage.getItem(sessionKey.current);
         if (saved) draft = readBench(saved);
       } catch { /* The edition still works in memory. */ }
       dispatch({type: "load", state: draft});
@@ -255,11 +262,11 @@ export default function CompositionWorkbench({
       } catch { /* Storage is optional for the demo. */ }
     }
     setReady(true);
-  }, []);
+  }, [isolatedPreview]);
   useEffect(() => {
     if (ready) {
       try {
-        if (editionKey.current) sessionStorage.setItem(editionKey.current, JSON.stringify(state));
+        if (sessionKey.current) sessionStorage.setItem(sessionKey.current, JSON.stringify(state));
         else localStorage.setItem(DEMO_KEY, JSON.stringify(state));
       } catch {
         setMessage(
@@ -522,7 +529,7 @@ export default function CompositionWorkbench({
                 "Reset the demo and remove its saved versions from this browser? Your app setup draft will stay unchanged.",
               )
             ) {
-              if (editionKey.current) sessionStorage.removeItem(editionKey.current);
+              if (sessionKey.current) sessionStorage.removeItem(sessionKey.current);
               else localStorage.removeItem(DEMO_KEY);
               location.reload();
             }
@@ -1072,15 +1079,17 @@ export default function CompositionWorkbench({
             This browser keeps your latest 24 demo versions.
           </p>
         </div>
-        <div className="bench-handoff">
-          <button type="button" className="button" onClick={handoff}>
-            Use these settings →
-          </button>
-          <p className="bench-handoff-note">
-            Carry your collection title and layout into app setup. Example
-            postcards and saved demo versions stay here.
-          </p>
-        </div>
+        {!isolatedPreview && (
+          <div className="bench-handoff">
+            <button type="button" className="button" onClick={handoff}>
+              Use these settings →
+            </button>
+            <p className="bench-handoff-note">
+              Carry your collection title and layout into app setup. Example
+              postcards and saved demo versions stay here.
+            </p>
+          </div>
+        )}
       </footer>
       {ready && new URLSearchParams(location.search).has("studies") && (
         <details className="bench-studies">

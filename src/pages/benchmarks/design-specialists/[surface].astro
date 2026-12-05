@@ -1,0 +1,357 @@
+---
+import CompositionWorkbench from '../../../components/CompositionWorkbench';
+import { mountedApps } from '../../../lib/composition';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return ['tour', 'owner', 'fm', 'composer', 'depot'].map((surface) => ({ params: { surface } }));
+}
+
+const { surface } = Astro.params;
+const fm = 'https://fm.loftwah.com';
+const media = fm + '/media/interference-pattern/';
+if (surface === 'fm') {
+  Astro.csp?.insertDirective(`img-src ${media}`);
+  Astro.csp?.insertDirective(`media-src 'self' ${media}`);
+}
+const art = media + 'cover.jpg';
+const album = fm + '/album/interference-pattern';
+const tracks = [
+  { title: 'Can’t Tell', file: "Can't Tell.mp3", duration: '4:38' },
+  { title: 'Weather Outside', file: 'Weather Outside.mp3', duration: '5:44' },
+  { title: 'Soft Static Halo', file: 'Soft Static Halo.mp3', duration: '5:36' },
+];
+const records = [
+  { id: 'project', title: 'Trail Notes', label: 'Project' },
+  { id: 'inbox', title: 'Welcome copy', label: 'Inbox' },
+  { id: 'decision', title: 'Choose the launch view', label: 'Decision' },
+  { id: 'media', title: 'Trail Notes media', label: 'Media' },
+];
+const titles: Record<string, string> = {
+  tour: 'Maestro tour',
+  owner: 'Harbour Workshop',
+  fm: 'Interference Pattern',
+  composer: 'A guestbook and a showcase, connected',
+  depot: 'Where’d the time go?',
+};
+const title = surface ? titles[surface] : '';
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} · Design study</title>
+  </head>
+  <body class={surface}>
+    <a class="skip" href="#study-main">Skip to content</a>
+    <header class="bar">
+      <a href="/benchmarks/design-specialists">Design study</a>
+      {surface === 'tour' && <a href="/tour">Maestro tour</a>}
+      {surface === 'owner' && <span>Fictional workspace</span>}
+      {surface === 'fm' && <a href={album}>LoftwahFM</a>}
+      {surface === 'composer' && <a href="/demo/connected-apps#composition-workbench">Open the live workbench</a>}
+      {surface === 'depot' && <a href="/depot-academy/">Depot Academy</a>}
+    </header>
+    <main id="study-main">
+      {surface === 'tour' && (
+        <>
+          <section class="tour-hero">
+            <img src="/brand/composer-icon-20261022b-96.png" width="72" height="72" alt="Maestro" />
+            <h1>Make an app you own, with the agent you already use.</h1>
+            <div class="tour-actions">
+              <a class="action" href="/demo/connected-apps#composition-workbench">Try the two-app postcard demo</a>
+              <a class="action secondary" href="/jobs/first-app#try">Start with Hello</a>
+            </div>
+          </section>
+          <nav class="routes" aria-label="Tour routes">
+            <a href="/tour#developers">For developers</a>
+            <a href="/tour#with-an-agent">With an agent</a>
+            <a href="/tour#creative">For creatives</a>
+            <a href="https://showcase.loftwah.com/">Open Loftwah’s profile</a>
+            <a href="https://guestbook.loftwah.com/">Read Loftwah’s guestbook</a>
+          </nav>
+        </>
+      )}
+      {surface === 'owner' && (
+        <>
+          <h1>Harbour Workshop</h1>
+          <nav class="desk-nav" aria-label="Workspace records">
+            {records.map((record) => <a href={`#${record.id}`}><small>{record.label}</small>{record.title}</a>)}
+          </nav>
+          <div class="desk">
+            <section id="project" aria-labelledby="project-title">
+              <h2 id="project-title">Trail Notes</h2>
+              <p>A field journal for short walking routes.</p>
+              <a class="desk-link" href="#inbox">Reply to Welcome copy</a>
+            </section>
+            <section id="inbox" aria-labelledby="inbox-title">
+              <h2 id="inbox-title">Welcome copy</h2>
+              <p>Could we shorten the welcome message before launch?</p>
+              <form id="mock-reply">
+                <label for="reply">Your reply</label>
+                <textarea id="reply" rows="3" required maxlength="1200"></textarea>
+                <button type="submit">Save mock reply</button>
+                <output id="reply-status" aria-live="polite"></output>
+              </form>
+            </section>
+            <section id="decision" aria-labelledby="decision-title">
+              <h2 id="decision-title">Choose the launch view</h2>
+              <details>
+                <summary>Inspect launch evidence</summary>
+                <p>The Map opens on the route. The Notes view opens on the writing.</p>
+              </details>
+            </section>
+            <section id="media" aria-labelledby="media-title">
+              <h2 id="media-title">Trail Notes media</h2>
+              <details>
+                <summary>Open cover record</summary>
+                <p>Trail Notes workspace capture · PNG source · Fictional record</p>
+              </details>
+            </section>
+          </div>
+        </>
+      )}
+      {surface === 'composer' && (
+        <section class="composition">
+          <h1>{title}</h1>
+          <p>Add a postcard, edit its caption and see the collection update.</p>
+          <CompositionWorkbench sources={mountedApps.filter((app) => ['guestbook', 'showcase'].includes(app.id))} isolatedPreview client:idle />
+          <a href="/init?start=composition">Create your own</a>
+        </section>
+      )}
+      {surface === 'depot' && (
+        <section class="depot-lesson">
+          <h1>{title}</h1>
+          <p>Synthetic fixture</p>
+          <dl class="timings">
+            <div><dt>Queued</dt><dd>8 seconds</dd></div>
+            <div><dt>Ran</dt><dd>12 seconds</dd></div>
+            <div><dt>Expected elapsed</dt><dd>20 seconds</dd></div>
+          </dl>
+          <form id="queue-check">
+            <fieldset>
+              <legend>What should the check report as elapsed?</legend>
+              <label><input type="radio" name="elapsed" value="12" required /> Execution only</label>
+              <label><input type="radio" name="elapsed" value="20" /> Queue plus execution</label>
+            </fieldset>
+            <button type="submit">Run check</button>
+          </form>
+          <output id="queue-result" role="status"></output>
+          <nav aria-label="Source evidence">
+            <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md">Replay the fixture</a>
+            <a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json">Compare both Depot runs</a>
+          </nav>
+        </section>
+      )}
+      {surface === 'fm' && (
+        <>
+          <h1>Interference Pattern</h1>
+          <p class="album-meta">Loftwah · 29 July 2026</p>
+          <div class="station">
+            <section class="broadcast" aria-labelledby="selected-track">
+              <h2 id="selected-track">Can’t Tell</h2>
+              <button class="play" type="button" id="play-track">Play Can’t Tell</button>
+              <audio controls preload="none" id="player" aria-label="Interference Pattern player" src={media + encodeURIComponent(tracks[0].file)}>
+                <a href={album}>Open album on LoftwahFM</a>
+              </audio>
+              <p role="status" id="playback-status"></p>
+            </section>
+            <section class="sleeve" aria-label="Artwork">
+              <button type="button" id="open-cover" aria-label="Open album artwork">
+                <img src={art} width="600" height="600" alt="Original Interference Pattern album cover" />
+              </button>
+            </section>
+            <section class="cue" aria-labelledby="cue-title">
+              <h2 id="cue-title">Cue sheet</h2>
+              <ol>
+                {tracks.map((track) => <li><button type="button" data-track={track.title} data-src={media + encodeURIComponent(track.file)} aria-label={`Play ${track.title}`}>{track.title}<span>{track.duration}</span></button></li>)}
+              </ol>
+              <a href={album}>Open the full album on LoftwahFM</a>
+            </section>
+          </div>
+          <dialog id="cover" aria-labelledby="cover-title">
+            <h2 id="cover-title">Interference Pattern artwork</h2>
+            <form method="dialog"><button type="submit" autofocus>Close artwork</button></form>
+            <img src={art} width="600" height="600" alt="Original Interference Pattern album cover" />
+          </dialog>
+        </>
+      )}
+    </main>
+  </body>
+</html>
+
+<script>
+  const queueCheck = document.querySelector<HTMLFormElement>('#queue-check');
+  const queueResult = document.querySelector<HTMLOutputElement>('#queue-result');
+  if (queueCheck && queueResult) {
+    queueCheck.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const elapsed = Number(new FormData(queueCheck).get('elapsed'));
+      queueResult.textContent = elapsed === 20 ? 'PASS · 20 = 8 + 12' : 'FAIL · 12 ≠ 20. Include the queue time and run the check again.';
+    });
+  }
+
+  const replyForm = document.querySelector<HTMLFormElement>('#mock-reply');
+  const reply = document.querySelector<HTMLTextAreaElement>('#reply');
+  const replyStatus = document.querySelector<HTMLOutputElement>('#reply-status');
+  if (replyForm && reply && replyStatus) {
+    const storageKey = 'maestro-design-specialist-fictional-reply';
+    try {
+      reply.value = sessionStorage.getItem(storageKey) ?? '';
+    } catch {
+      // The form still saves in the current page when storage is unavailable.
+    }
+    replyForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!reply.value.trim()) {
+        replyStatus.textContent = 'Enter a reply to save it.';
+        reply.focus();
+        return;
+      }
+      try {
+        sessionStorage.setItem(storageKey, reply.value.trim());
+        replyStatus.textContent = 'Mock reply saved in this browser tab.';
+      } catch {
+        replyStatus.textContent = 'Mock reply kept until you leave this page.';
+      }
+    });
+  }
+
+  const player = document.querySelector<HTMLAudioElement>('#player');
+  const trackHeading = document.querySelector('#selected-track');
+  const play = document.querySelector<HTMLButtonElement>('#play-track');
+  const status = document.querySelector('#playback-status');
+  if (player && trackHeading && play && status) {
+    const updatePlayer = () => {
+      play.textContent = `${player.paused ? 'Play' : 'Pause'} ${trackHeading.textContent}`;
+    };
+    const start = async () => {
+      try {
+        await player.play();
+      } catch {
+        status.textContent = 'Couldn’t start this track. Try the player or open LoftwahFM.';
+      }
+    };
+    play.addEventListener('click', () => {
+      if (player.paused) void start();
+      else player.pause();
+    });
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-track][data-src]')) {
+      button.addEventListener('click', () => {
+        if (player.src !== button.dataset.src) player.src = button.dataset.src ?? '';
+        trackHeading.textContent = button.dataset.track ?? '';
+        status.textContent = '';
+        updatePlayer();
+        void start();
+      });
+    }
+    player.addEventListener('play', updatePlayer);
+    player.addEventListener('pause', updatePlayer);
+    player.addEventListener('ended', updatePlayer);
+    player.addEventListener('playing', () => { status.textContent = `Playing ${trackHeading.textContent}`; });
+    player.addEventListener('error', () => { status.textContent = 'Track unavailable. Open the album on LoftwahFM.'; });
+  }
+
+  const cover = document.querySelector<HTMLDialogElement>('#cover');
+  const openCover = document.querySelector<HTMLButtonElement>('#open-cover');
+  if (cover && openCover) {
+    openCover.addEventListener('click', () => cover.showModal());
+    cover.addEventListener('close', () => openCover.focus());
+  }
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--background);
+    --background: #fff;
+    --ink: #171717;
+    --line: #c9c9c9;
+    --accent: #ab3000;
+  }
+  .bar, main { width: min(calc(100% - 2.5rem), 72rem); margin-inline: auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  main { padding-block: clamp(1.4rem, 5vw, 4rem); }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(2.1rem, 5.4vw, 4.4rem); letter-spacing: -.04em; line-height: 1.07; text-wrap: balance; }
+  h2 { font-size: 1.45rem; line-height: 1.18; }
+  p { margin-block: .4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--ink); }
+  :is(a, button, summary, textarea, audio):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .bar a, main a, button, summary { display: inline-flex; align-items: center; min-height: 44px; }
+  button { cursor: pointer; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); padding: .45rem .75rem; }
+  .skip { position: absolute; inset-inline-start: 1rem; inset-block-start: .5rem; transform: translateY(-200%); background: var(--background); padding: .6rem; z-index: 2; }
+  .skip:focus { transform: none; }
+  img { display: block; max-width: 100%; height: auto; }
+
+  .tour main { width: min(calc(100% - 2rem), 65rem); }
+  .tour-hero { padding-block: clamp(1rem, 5vw, 4.5rem); border-bottom: 2px solid var(--ink); }
+  .tour-hero h1 { max-width: 15ch; margin-block: 1.25rem 1.8rem; }
+  .tour-actions { display: flex; gap: .65rem; flex-wrap: wrap; }
+  .action { background: #ff5b16; color: #1a100b; padding: .55rem 1rem; font-weight: 730; border-radius: 2rem; }
+  .action.secondary { background: none; color: var(--ink); border: 1px solid var(--line); }
+  .routes { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .45rem; }
+
+  .owner { --background: #f5f5f5; }
+  .owner h1 { font-size: 2rem; margin-bottom: 1rem; }
+  .desk-nav, .desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .desk-nav a { display: flex; align-items: flex-start; flex-direction: column; color: var(--ink); border: 1px solid var(--line); background: #fff; padding: .55rem; border-radius: .5rem; font-weight: 650; }
+  .desk-nav a:hover, .desk section:target { border-color: var(--accent); }
+  .desk-nav small { font-size: .78rem; color: #585858; font-weight: 500; }
+  .desk { gap: .8rem; margin-top: 1.2rem; }
+  .desk section { background: #fff; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; scroll-margin-block: .75rem; }
+  #mock-reply { display: grid; gap: .35rem; }
+  #mock-reply textarea { resize: vertical; width: 100%; padding: .4rem; font: inherit; }
+  #mock-reply button { justify-self: start; color: #fff; background: #a33912; border-radius: .35rem; }
+  .desk-link { margin-top: .25rem; padding-inline: .65rem; border: 1px solid var(--line); border-radius: .35rem; font-weight: 650; }
+  .desk details summary { cursor: pointer; display: list-item; padding-block: .55rem; color: var(--accent); }
+
+  .fm { --background: #101010; --ink: #f4f4f4; --line: #565656; --accent: #69edfa; color-scheme: dark; }
+  .fm main { max-width: 65rem; }
+  .fm h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
+  .album-meta { color: #c8c8c8; margin-block: .5rem 1.25rem; }
+  .station { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 1rem; align-items: start; }
+  .broadcast, .cue { padding: 1rem; border: 1px solid var(--line); background: #1e1e1e; }
+  .broadcast { grid-column: 1; }
+  .cue { grid-column: 1; }
+  .sleeve { grid-column: 2; grid-row: 1 / span 2; }
+  .sleeve button { background: #1e1e1e; padding: .55rem; }
+  .play { margin: .65rem 0; background: #ff4191; color: #171117; border-color: #ff4191; font-weight: 750; }
+  .broadcast audio { display: block; width: 100%; max-width: 25rem; min-height: 54px; }
+  .broadcast p { margin-bottom: 0; }
+  .cue ol { padding-inline-start: 1.65rem; }
+  .cue li button { display: flex; justify-content: space-between; gap: .5rem; text-align: start; width: 100%; border-width: 0 0 1px; }
+  .cue li span { color: var(--accent); }
+  dialog { color: var(--ink); background: var(--background); border: 1px solid var(--line); max-width: min(92vw, 39rem); max-height: 92vh; }
+  dialog form { margin-block: .6rem; }
+  dialog::backdrop { background: #000b; }
+
+  .composition { --color-surface: #f8f8f8; --color-border: #bfbfbf; --color-muted: #505050; --color-foreground: #191919; --color-accent: #9a2e00; --color-action: #ff6a31; --color-on-action: #181818; }
+  .composition h1, .depot-lesson h1 { max-width: 20ch; }
+  .composition > p { margin-block: .75rem 1.4rem; }
+  .depot { --background: #f5f5f5; --accent: #664a00; }
+  .depot-lesson { max-width: 45rem; border-top: .35rem solid #f6c400; padding-top: 1.5rem; }
+  .depot-lesson p { margin-top: .8rem; }
+  .timings { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; border-block: 1px solid var(--line); padding: .8rem 0; }
+  .timings dt { font-size: .85rem; }
+  .timings dd { margin: 0; font-weight: 730; }
+  #queue-check fieldset { margin: 0 0 .75rem; }
+  #queue-check label { display: flex; align-items: center; min-height: 44px; gap: .5rem; }
+  #queue-check button { background: #f6c400; font-weight: 700; }
+  #queue-result { display: block; margin-block: .85rem; font: 1rem/1.5 ui-monospace, monospace; }
+  .depot-lesson nav { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+
+  @media (max-width: 42rem) {
+    .desk, .station { grid-template-columns: 1fr; }
+    .station > * { grid-area: auto; }
+    .cue { grid-row: 2; }
+  }
+</style>

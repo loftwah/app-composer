@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import BenchmarksNav from '../../components/BenchmarksNav.astro';
+import study from '../../../benchmarks/design-specialists/result.json';
+
+const directory = '/benchmarks/design-specialists/';
+const overview = 'https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review';
+const formatTime = (seconds: number | null) => seconds === null ? '—' : `${Math.round(seconds)} s`;
+---
+
+<Base title="Design specialists" description="Five project journeys compared with Juice-1." noindex>
+  <div class="study">
+    <h1>Design specialists</h1>
+    <BenchmarksNav current="compare" />
+    <nav class="jumps" aria-label="Compared surfaces">
+      {study.surfaces.map((surface) => <a href={`#${surface.id}`}>{surface.title}</a>)}
+      <a href={directory + 'results.json'} download>Download results</a>
+    </nav>
+    <dl class="study-cost" aria-label="Study totals">
+      <div><dt>Juice account debit</dt><dd>US${study.cost.juiceUsd.toFixed(2)}</dd></div>
+      <div><dt>Generated directions</dt><dd>{study.cost.generations}</dd></div>
+      <div><dt>Owner choices</dt><dd>Pending in Decisions</dd></div>
+    </dl>
+    <p class="study-note">Juice exports may contain simulated controls and unverified copy.</p>
+    {study.surfaces.map((surface) => (
+      <section class="surface" id={surface.id} aria-labelledby={`${surface.id}-title`}>
+        <h2 id={`${surface.id}-title`}>{surface.title}</h2>
+        <p>{surface.task}</p>
+        <div class="directions">
+          {surface.directions.map((direction) => (
+            <article class="direction">
+              <h3>{direction.label}</h3>
+              <p class="origin">{direction.id === surface.id ? "Existing version" : direction.seconds === null ? "BYO agent preview" : "Juice-1 export"}</p>
+              <a href={directory + direction.phone} aria-label={`Open phone capture for ${direction.label}`}>
+                <img src={directory + direction.phone} width="390" height="844" alt={direction.notes} loading="lazy" decoding="async" />
+              </a>
+              <nav class="actions" aria-label={direction.label}>
+                <a href={directory + direction.desktop}>Desktop capture</a>
+              </nav>
+              <dl class="metrics">
+                <div><dt>Browser tasks</dt><dd>{direction.tasks}</dd></div>
+                <div><dt>Axe rules flagged</dt><dd>{direction.axe}</dd></div>
+                <div><dt>Generation</dt><dd>{formatTime(direction.seconds)}</dd></div>
+              </dl>
+            </article>
+          ))}
+        </div>
+        <div class="actions">
+          <a href={surface.preview}>Open working study</a>
+          <a href={surface.live}>Open existing version</a>
+        </div>
+        <a class="review" href={`${overview}?id=design-specialist-${surface.id}`}>Review in Decisions</a>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .study { width: min(100%, 76rem); margin-inline: auto; }
+  .study h1 { margin-bottom: .6rem; }
+  .study-cost { display: flex; flex-wrap: wrap; gap: .6rem 2rem; padding-block: .6rem; border-block: 1px solid var(--color-border); }
+  .study-cost dd { margin: 0; font-weight: 650; }
+  .study-note { color: var(--color-muted); }
+  .jumps, .actions { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; }
+  .jumps a, .actions a, .review { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .surface { margin-block: clamp(2.2rem, 5vw, 5rem); scroll-margin-top: 5rem; }
+  .surface h2 { margin-bottom: .3rem; }
+  .surface > p { color: var(--color-muted); margin: 0 0 1rem; }
+  .directions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1.4rem; }
+  .direction { min-width: 0; border-top: 1px solid var(--color-border); padding-top: .65rem; }
+  .direction h3 { margin: 0 0 .25rem; }
+  .origin { margin: 0 0 .55rem; color: var(--color-muted); font-size: .875rem; }
+  .direction img { width: 100%; height: auto; display: block; border: 1px solid var(--color-border); }
+  .metrics { margin: 0 0 1rem; font-size: .875rem; }
+  .metrics div { display: flex; justify-content: space-between; gap: .75rem; padding-block: .22rem; }
+  .metrics dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+  .review { margin-top: .6rem; }
+</style>

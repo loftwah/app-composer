@@ -5,6 +5,7 @@ import { signalRoomDecisions } from "../data/signal-room-decisions.ts";
 import { tinnitusLabDecisions } from "../data/tinnitus-lab-decisions.ts";
 import { openingEvidenceFor } from "../data/decision-opening-evidence.ts";
 import briefs from "../data/portfolio-decisions.json";
+import { designSpecialistDecisions } from "../data/design-specialist-decisions.ts";
 import { shareDesignReview } from "../data/share-design-review.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
 import evidence from "../data/portfolio-decision-results.json";
@@ -99,6 +100,7 @@ const initial: Decision[] = [
   ...tinnitusLabDecisions,
   shareDesignReview,
   ...portfolioDesignReviews,
+  ...designSpecialistDecisions,
   ...feedbackFollowUps,
   ...scored,
 ];
