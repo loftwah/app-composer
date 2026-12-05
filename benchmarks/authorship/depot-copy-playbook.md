@@ -37,15 +37,13 @@ curl -fsS https://composer.loftwah.com/articles/depot-agent-feedback-loop \
   -o "$copy_review_dir/depot.html"
 python3 "$prep" "$copy_review_dir/depot.html" "$copy_review_dir/live" --maestro-article
 python3 - "$copy_review_dir/live/input.json" \
-  "$repo_root/benchmarks/authorship/depot-copy-release-20261204.json" <<'PY'
+  "$repo_root/benchmarks/authorship/depot-article-correction-20261205.json" <<'PY'
 import json
 from pathlib import Path
 import sys
 
 live = json.loads(Path(sys.argv[1]).read_text())
-receipt = json.loads(Path(sys.argv[2]).read_text())
-article = next(row for row in receipt["records"]
-               if row["path"] == "src/pages/articles/depot-agent-feedback-loop.md")
+article = json.loads(Path(sys.argv[2]).read_text())
 if live["sha256"] != article["inputSha256"]:
     raise SystemExit("The live text differs from the scored release.")
 print("Live prose matches the Pangram input:", live["sha256"])
@@ -55,6 +53,6 @@ PY
 
 For script downloads, run the same preparer in its plain-text mode. Compare the normalised input hash and the exact downloaded file hash with `inputSha256` and `sourceSha256`. For the lab pages, fetch the README and Start Here Markdown on the reviewed Git revision and use the default Markdown mode. Save the results for every destination alongside one row per scored revision. These checks reuse the recorded scans and make no new Pangram calls.
 
-The current **Choosing a check script** puts the comparison scope first. Use its [revision-specific dashboard receipt](depot-check-script-correction-20261204.json) for that download. The article and the pre-push script still use the original receipt.
+The current **Choosing a check script** puts the comparison scope first. Use its [revision-specific dashboard receipt](depot-check-script-correction-20261204.json) for that download. The current article uses the [local example correction receipt](depot-article-correction-20261205.json). The pre-push script uses the original receipt.
 
 [Live article and downloads](https://composer.loftwah.com/articles/depot-agent-feedback-loop#series-resources)

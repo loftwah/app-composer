@@ -12,7 +12,7 @@ Using Depot or something like it should be something I can turn on or off, right
 
 <span id="try-the-fixture"></span>
 
-Depot came back with twelve instead of twenty. The example gives the job eight seconds of queue time. [Put the line back](/depot-academy/#project/repair). Same commit, same test, passed. The [little example](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart)'s there if you want to run it.
+The local example came back with twelve instead of twenty. The example gives the job eight seconds of queue time. [Put the line back](/depot-academy/#project/repair). Same commit, same test, passed. The [little example](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart)'s there if you want to run it.
 
 I want to think of some way more realistic use cases and what their actual customers might be dealing with rather than just the hello world. What are the roles of the people who use Depot? What do they care about?
 
