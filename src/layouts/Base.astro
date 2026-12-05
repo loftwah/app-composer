@@ -88,6 +88,7 @@ const accountHref = Astro.url.origin === maestroPublicOrigin
 const searchMetadata = !noindex && agentSearchMetadata(Astro.url.origin);
 const focusedExperience = Astro.props.focusedExperience === true;
 const composerHeader = !printsProduct && (!focusedExperience || spinProduct);
+const promptsCurrent = Astro.url.pathname === "/prompts" ? "page" : undefined;
 const composerHome = spinProduct ? publicPageCanonical("/").href : "/";
 const composerHref = (path: string) => spinProduct ? new URL(path, composerHome).href : path;
 const artwork = siteShareArtwork(canonical.pathname);
@@ -216,6 +217,7 @@ Astro.csp?.insertScriptResource(
         </details>
       </>}
       {composerHeader && <nav class="site-navigation" aria-label="Main navigation">
+        <a class="nav-direct nav-prompts" href={composerHref("/prompts")} aria-current={promptsCurrent}>Prompts</a>
         <a class="nav-direct" href={composerHref("/learn")}>Learn</a>
         <a class="nav-direct" href={composerHref("/demo")}>Demos</a>
         <a class="nav-direct" href={composerHref("/media-studio")}>Media Studio</a>
@@ -227,6 +229,7 @@ Astro.csp?.insertScriptResource(
           </summary>
           <div class="site-menu-panel">
             <div class="site-menu-quick compact-only">
+              <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={promptsCurrent}>Prompts</a>
               <a href={composerHref("/learn")}>Learn</a>
               <a href={composerHref("/demo")}>Demos</a>
               <a href={composerHref("/media-studio")}>Media Studio</a>
