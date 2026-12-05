@@ -1,0 +1,179 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const original = '/articles/workers-ai-to-original';
+const album = 'https://fm.loftwah.com/album/who-keeps-the-map/';
+const fungi = 'https://docs.fungi.computer/ecosystem';
+const funding = 'https://fungi.computer/funding';
+const appTrial = '/articles/cloudflare-app-rehearsal';
+const bazaar = 'https://docs.fungi.computer/guides/list-and-sell-apps';
+
+const questions = [
+  {
+    question: '00:00 · Who are you?',
+    answer: 'Dean Lofts. I go by Loftwah. I served in the Royal Australian Navy, built music stores with WordPress and moved into DevOps. I make software, games and music.',
+    links: [{ label: 'Founder story', href: '/story' }],
+  },
+  {
+    question: '00:25 · Is this a one-person design studio?',
+    answer: 'Independent software and creative work. App Composer is the software project. LoftwahFM is where I put music out. Design is part of both.',
+    links: [{ label: 'LoftwahFM', href: 'https://fm.loftwah.com/' }],
+  },
+  {
+    question: '00:41 · How do you know Levi?',
+    answer: 'Our work overlaps. I used Prints on Oyster and made a separate Mac app, Prints Desktop, to compare artwork and export the original.',
+    links: [{ label: 'Prints Desktop story', href: '/prints-desktop/story' }],
+  },
+  {
+    question: '00:52 · What is Levi building?',
+    answer: 'Fungi is an open-source workspace for people and AI agents. Oyster hosts the apps. A Computer keeps your files. Shiitake is the agent.',
+    links: [{ label: 'Fungi architecture and tools', href: fungi }],
+  },
+  {
+    question: '01:02 · What can it do, and what do you call it?',
+    answer: 'I call it a workshop for people and agents. Prints makes and saves images, video and audio. Trellis connects app steps and can stop for a person to review. With Maestro I can start from a working app, use my agent and put my version in my own repo and hosting account.',
+    links: [{ label: 'Maestro and Fungi ecosystem', href: '/ecosystem' }],
+  },
+  {
+    question: '01:57 · What does Fungi do in practice? Where does $SHIIT fit?',
+    answer: 'I exported a 194,248-byte JPEG from Prints on my Mac. The hash matched the original and the read used zero inference calls. $SHIIT is the community token. Fungi documents a discretionary usage-credit perk for eligible linked holders.',
+    links: [{ label: 'Original file receipt', href: original }, { label: 'Current token terms', href: funding }],
+  },
+  {
+    question: '02:18 · What could someone start making now?',
+    answer: 'Start with a cover and a short promo for one release. Make versions in Prints, pick one in Prints Desktop and keep the original. Or open Paperwork, fill in a sample PDF and save it. An independent remix published on its owner’s account is the next test.',
+    links: [{ label: 'Paperwork and the remix', href: appTrial }],
+  },
+  {
+    question: '02:30 · What would the economics look like?',
+    answer: 'Example only: A$500 less A$30 generation, A$20 tools and four hours at A$50 leaves A$250 before other expenses. The Prints export proved file reuse. Billing and sales are separate checks.',
+    links: [{ label: 'Fungi billing', href: 'https://docs.fungi.computer/account/billing' }],
+  },
+  {
+    question: '02:37 · What did you make creatively? What about the short film?',
+    answer: 'Who Keeps the Map? has 19 tracks, an eight-page comic and two music videos. The Change the Default Rhythm Cut follows the beat. The Who Gets the Change? Encore Cut credits App Composer and Prints Desktop.',
+    links: [{ label: 'Watch both cuts and see the credits', href: album }],
+  },
+  {
+    question: '02:43 · Could somebody make a small business out of this?',
+    answer: 'Try one release pack for a musician. Charge for the finished cover and clip, and track edit time and revisions. For a product, build a specialist app for one recurring job. Bazaar supports paid listings where checkout and seller onboarding are available.',
+    links: [{ label: 'Bazaar selling guide', href: bazaar }],
+  },
+];
+
+const resources = [
+  { heading: 'Show the work', links: [
+    { label: 'Check the original file and the Mac export', href: original },
+    { label: 'Verify two published images in your browser', href: 'https://prints.loftwah.com/make#proof' },
+    { label: 'Play the album, watch the original cuts and open the comic', href: album },
+  ] },
+  { heading: 'Try the tools', links: [
+    { label: 'Fill in a sample PDF with Paperwork', href: 'https://paperwork.loftwah.com/?sample=lab' },
+    { label: 'Open Prints Desktop', href: 'https://prints.loftwah.com/' },
+    { label: 'Find your way around Fungi', href: fungi },
+    { label: 'Try the Fungi app quickstart', href: 'https://docs.fungi.computer/create-fungi-app/quickstart' },
+  ] },
+  { heading: 'Read the sources', links: [
+    { label: 'Why I built App Composer', href: '/story' },
+    { label: 'Maestro and Fungi ecosystem', href: '/ecosystem' },
+    { label: 'Change the Default production notes', href: 'https://github.com/loftwah/app-composer/issues/1356' },
+    { label: 'Fungi billing and credit', href: 'https://docs.fungi.computer/account/billing' },
+    { label: 'Fungi community funding and $SHIIT', href: funding },
+  ] },
+];
+---
+
+<Base title="Maestro and Fungi interview cheat sheet"
+  description="Dean Lofts’s interview cheat sheet and links to working examples."
+  shareImage="/articles/workers-ai-original-20261126.jpg"
+  shareAlt="Illustration of a printing press producing an artwork and a paper receipt">
+  <article class="interview">
+    <header class="interview-intro">
+      <h1>Maestro and Fungi interview cheat sheet</h1>
+      <a class="interview-share" href="#resources">Links to share</a>
+    </header>
+
+    <section id="cheat-sheet" aria-label="Interview questions and answers">
+      <table aria-label="Interview questions and answers">
+        <thead>
+          <tr><th scope="col">Question</th><th scope="col">Answer</th></tr>
+        </thead>
+        <tbody>
+          {questions.map(({ question, answer, links }) => (
+            <tr>
+              <th scope="row">{question}</th>
+              <td>{answer} {links.map(({ href, label }) => <a href={href}>{label}</a>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="resources" aria-labelledby="resources-heading">
+      <h2 id="resources-heading">Links to share</h2>
+      <div class="interview-resources">
+        {resources.map(({ heading, links }) => (
+          <div>
+            <h3>{heading}</h3>
+            <ul>
+              {links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .interview {
+    width: min(100%, 67rem);
+    margin-inline: auto;
+    padding-block: clamp(.6rem, 2.5vw, 2rem) 3rem;
+  }
+
+  .interview-intro,
+  .interview section {
+    border-block-end: 1px solid var(--color-border);
+    padding-block-end: 1.5rem;
+  }
+
+  .interview h1 {
+    max-width: 29ch;
+    font-size: clamp(1.95rem, 4vw, 3.3rem);
+    line-height: 1.02;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .interview h2 { margin: 0 0 .75rem; }
+  .interview h3 { margin: 0 0 .45rem; font-size: 1.1rem; }
+  .interview-intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding-block-end: .25rem; }
+  .interview-share { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+  .interview section { scroll-margin-top: 5rem; }
+  .interview #resources { padding-block-start: 1.5rem; }
+
+  .interview table { border-collapse: collapse; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+  .interview th,
+  .interview td {
+    border-block-end: 1px solid var(--color-border);
+    padding: .65rem .55rem;
+    text-align: start;
+    vertical-align: top;
+    line-height: 1.48;
+    overflow-wrap: anywhere;
+  }
+
+  .interview th:first-child { width: clamp(6.7rem, 32%, 19rem); padding-inline-start: 0; }
+  .interview td { padding-inline-end: 0; }
+  .interview td a { display: inline-block; margin-inline-end: .65rem; font-weight: 620; }
+  .interview-resources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+  .interview-resources ul { list-style: none; padding: 0; margin: 0; }
+  .interview-resources li { border-block-start: 1px solid var(--color-border); }
+  .interview-resources a { display: flex; align-items: center; min-height: 44px; padding-block: .3rem; }
+
+  @media (max-width: 720px) {
+    .interview-resources { grid-template-columns: 1fr; }
+  }
+</style>
