@@ -120,3 +120,8 @@ window.addEventListener('hashchange', () => {
   if (location.hash.startsWith('#ballot=')) readState(true);
 });
 readState(true);
+
+const findTeam = document.querySelector('[data-find-team]');
+findTeam.addEventListener('click', () => {
+  searchField.focus({ preventScroll: true });
+});

@@ -53,3 +53,23 @@ if (shareSheet) {
     if (event.target === shareSheet) shareSheet.close();
   });
 }
+
+const copyDraft = document.querySelector('[data-copy-team]');
+if (copyDraft) {
+  const draft = document.querySelector('#team-share-copy');
+  const feedback = document.querySelector('#team-share-feedback');
+  copyDraft.hidden = false;
+
+  copyDraft.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(draft.value);
+      feedback.textContent = 'Draft copied.';
+      copyDraft.textContent = 'Draft copied';
+    } catch {
+      draft.closest('details').open = true;
+      draft.focus();
+      draft.select();
+      feedback.textContent = 'Draft selected for copying.';
+    }
+  });
+}
