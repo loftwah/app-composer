@@ -12,51 +12,61 @@ const questions = [
   {
     question: '00:00 · Who are you?',
     answer: 'Dean Lofts. I go by Loftwah. I served in the Royal Australian Navy, built music stores with WordPress and moved into DevOps. I make software, games and music.',
+    notes: ["Royal Australian Navy, 2004–2010. Desktops, networks and systems after that. DevOps from 2019, including Rails, AWS and migrations off Heroku.", "Shake Down Records and Grind Mode Cypher needed shops for music and merch. WordPress and WooCommerce were the tools I could get working."],
     links: [{ label: 'Founder story', href: '/story' }],
   },
   {
     question: '00:25 · Is this a one-person design studio?',
     answer: 'Independent software and creative work. App Composer is the software project. LoftwahFM is where I put music out. Design is part of both.',
+    notes: ["App Composer, now Maestro, is where I work on getting from a working example to an app I can run on my own account.", "LoftwahFM is my music and publishing project. Prints Desktop is a separate open-source Mac app I built for comparing artwork and getting originals back."],
     links: [{ label: 'LoftwahFM', href: 'https://fm.loftwah.com/' }],
   },
   {
     question: '00:41 · How do you know Levi?',
     answer: 'Our work overlaps. I used Prints on Oyster and made a separate Mac app, Prints Desktop, to compare artwork and export the original.',
+    notes: ["The concrete overlap was a job I already had. I needed to save illustrations and open the ones I picked later. Levi’s tools supplied the gallery and the host.", "What I built: a Rust and Rune desktop workbench. It can compare and export work. I go to web Prints when I want to generate something."],
     links: [{ label: 'Prints Desktop story', href: '/prints-desktop/story' }],
   },
   {
     question: '00:52 · What is Levi building?',
     answer: 'Fungi is an open-source workspace for people and AI agents. Oyster hosts the apps. A Computer keeps your files. Shiitake is the agent.',
+    notes: ["Fungi Hub is the hosted team option. Oyster is the app host you can run on your own Cloudflare account. The filesystem and running processes belong to the selected Computer.", "Shed gives a caller access to processes on the Computer. Grove is the chat app. Apps and agents work within the access you grant."],
     links: [{ label: 'Fungi architecture and tools', href: fungi }],
   },
   {
     question: '01:02 · What can it do, and what do you call it?',
     answer: 'I call it a workshop for people and agents. Prints makes and saves images, video and audio. Trellis connects app steps and can stop for a person to review. With Maestro I can start from a working app, use my agent and put my version in my own repo and hosting account.',
+    notes: ["A musician can use Prints for images, video, speech or music with the configured models. Darkroom handles provider requests and save recovery. Inkcap lets you work with files.", "Trellis runs named app steps, such as producing storyboard panels and waiting for someone to approve them. The app toolkit lets you build something with both an interface and methods an agent can call.", "Maestro starts on the project side: choose a working example, bring an agent, release a version in your account and come back to change it."],
     links: [{ label: 'Maestro and Fungi ecosystem', href: '/ecosystem' }],
   },
   {
     question: '01:57 · What does Fungi do in practice? Where does $SHIIT fit?',
     answer: 'I exported a 194,248-byte JPEG from Prints on my Mac. The hash matched the original and the read used zero inference calls. $SHIIT is the community token. Fungi documents a discretionary usage-credit perk for eligible linked holders.',
+    notes: ["The 25 November trial ran three Lucid Origin requests. The selected 1,024 × 512 JPEG was read back in a later authorised session and exported through the Mac Save dialog. Matching SHA-256 checks establish the exact file.", "The browser gallery verifies two separate published WebPs. Hosted costs still depend on the account and provider. The original-file check measured no billed amount.", "The token perk is discretionary and has no cash value or ownership rights. The local tools and self-hosted Oyster are available without a wallet."],
     links: [{ label: 'Original file receipt', href: original }, { label: 'Current token terms', href: funding }],
   },
   {
     question: '02:18 · What could someone start making now?',
     answer: 'Start with a cover and a short promo for one release. Make versions in Prints, pick one in Prints Desktop and keep the original. Or open Paperwork, fill in a sample PDF and save it. An independent remix published on its owner’s account is the next test.',
-    links: [{ label: 'Paperwork and the remix', href: appTrial }],
+    notes: ["Music: make the cover, shortlist versions, retain the original and take it into an editor for a 15-second clip.", "Small business: start with one real job, such as a club that needs a reusable PDF. Open the public sample, edit a field, download it and reopen it. The fictional remix ran locally. The separate participant publish and later edit remain open."],
+    links: [{ label: 'Open the sample PDF', href: 'https://paperwork.loftwah.com/?sample=lab' }, { label: 'Paperwork and the remix', href: appTrial }],
   },
   {
     question: '02:30 · What would the economics look like?',
     answer: 'Example only: A$500 less A$30 generation, A$20 tools and four hours at A$50 leaves A$250 before other expenses. The Prints export proved file reuse. Billing and sales are separate checks.',
+    notes: ["Illustrative A$500 job: A$50 for tools and generation, A$200 for four hours of labour, A$250 before revisions, fees, acquisition and tax.", "Price the extra revision or generation before promising it. A provider invoice and a timed editing run give the cost. A customer paying the price would test demand."],
     links: [{ label: 'Fungi billing', href: 'https://docs.fungi.computer/account/billing' }],
   },
   {
     question: '02:37 · What did you make creatively? What about the short film?',
     answer: 'Who Keeps the Map? has 19 tracks, an eight-page comic and two music videos. The Change the Default Rhythm Cut follows the beat. The Who Gets the Change? Encore Cut credits App Composer and Prints Desktop.',
+    notes: ["The story: a shortcut disappears behind a toll. A mushroom cyclist and masked Levi help people reopen it and copy the map.", "Change the Default: start with the piano crossing, then look at where the beat lands on the cut. Encore Cut: go to the crowd surf and credits. Leonardo Angelini’s Madrid photo is credited under CC BY 2.0.", "One true production story is worth a list of tools. Pick a shot and describe what was already there, what you changed and why you kept that take."],
     links: [{ label: 'Watch both cuts and see the credits', href: album }],
   },
   {
     question: '02:43 · Could somebody make a small business out of this?',
     answer: 'Try one release pack for a musician. Charge for the finished cover and clip, and track edit time and revisions. For a product, build a specialist app for one recurring job. Bazaar supports paid listings where checkout and seller onboarding are available.',
+    notes: ["A service can start with a finished release pack for one musician. Scope the cover, clip, originals and one revision. Track the work before setting a repeat price.", "A product can start with the same task recurring for multiple customers. Make the app, run it, and check availability for paid Bazaar listings and seller onboarding. Sales and ongoing support are separate tests."],
     links: [{ label: 'Bazaar selling guide', href: bazaar }],
   },
 ];
@@ -99,10 +109,14 @@ const resources = [
           <tr><th scope="col">Question</th><th scope="col">Answer</th></tr>
         </thead>
         <tbody>
-          {questions.map(({ question, answer, links }) => (
+          {questions.map(({ question, answer, notes, links }) => (
             <tr>
               <th scope="row">{question}</th>
-              <td>{answer} {links.map(({ href, label }) => <a href={href}>{label}</a>)}</td>
+              <td>
+                <p class="answer">{answer}</p>
+                <ul class="answer-notes">{notes.map((note) => <li>{note}</li>)}</ul>
+                <div class="answer-links">{links.map(({ href, label }) => <a href={href}>{label}</a>)}</div>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -165,9 +179,13 @@ const resources = [
     overflow-wrap: anywhere;
   }
 
-  .interview th:first-child { width: clamp(6.7rem, 32%, 19rem); padding-inline-start: 0; }
+  .interview th:first-child { width: 30%; padding-inline-start: 0; }
   .interview td { padding-inline-end: 0; }
-  .interview td a { display: inline-block; margin-inline-end: .65rem; font-weight: 620; }
+  .answer { font-weight: 650; margin: 0; }
+  .answer-notes { padding-inline-start: 1.1em; margin-block: .45rem; }
+  .answer-notes li + li { margin-block-start: .3rem; }
+  .answer-links { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+  .answer-links a { display: inline-flex; align-items: center; min-height: 34px; font-weight: 650; }
   .interview-resources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; }
   .interview-resources ul { list-style: none; padding: 0; margin: 0; }
   .interview-resources li { border-block-start: 1px solid var(--color-border); }
