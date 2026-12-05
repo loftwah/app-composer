@@ -14,6 +14,8 @@
 <meta property="og:image" content="https://composer.loftwah.com/depot-academy/ci-practice-20261205.jpg">
 <meta property="og:image:alt" content="Depot Academy CI Practice">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="academy-source" content="loftwah/depot-educator-lab@d7ee28b21e728ea9d7e4acff7fc8d6a590f7de99">
+<meta name="academy-offline-sha256" content="948826752f9df63b18b707f21e2162fde0fa89b2f825b9a1fd80f7a1f8b599ee">
 <link rel="icon" href="data:,">
 <style>
 @font-face {
@@ -825,6 +827,413 @@ footer p {
 #recorded-timeline .timing-text {
   font-size: .72rem;
 }
+
+.missions {
+  margin-top: clamp(2.25rem, 5vw, 4rem);
+  scroll-margin-top: 1.5rem;
+}
+
+.missions-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  border-top: 1px solid var(--line);
+  padding-top: .9rem;
+  margin-bottom: .85rem;
+}
+
+.missions-heading h2 {
+  margin: 0;
+  font: 600 2rem/1.12 Barlow, system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
+
+.missions-heading p {
+  margin: 0;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-board {
+  display: grid;
+  grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.35fr);
+  gap: clamp(1rem, 3vw, 2.4rem);
+}
+
+#mission-list {
+  background: var(--rail);
+  border-radius: 12px;
+  padding: .55rem 1rem;
+  align-self: start;
+}
+
+.mission-link {
+  display: grid;
+  position: relative;
+  padding: .75rem .7rem;
+  border-bottom: 1px solid #373c5b;
+  color: #fff;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.mission-link:last-child { border-bottom-color: transparent; }
+.mission-link:hover strong { text-decoration: underline; }
+.mission-link[aria-current] { background: #33315d; border-radius: 6px; }
+.mission-link > span { font-size: .82rem; color: #c7cae8; }
+.mission-link strong { font-size: 1.08rem; }
+.mission-link .mission-cleared { color: #a4e8c8; position: absolute; top: .85rem; right: .7rem; }
+
+.mission-detail {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 1.7rem);
+  min-width: 0;
+  scroll-margin-top: 1.25rem;
+}
+
+.mission-detail h3 {
+  font: 600 1.65rem/1.15 Barlow, system-ui, sans-serif;
+  margin: 0 0 .55rem;
+}
+
+#mission-goal {
+  margin-top: 0;
+  max-width: 56ch;
+}
+
+#mission-drills {
+  padding-left: 1.35rem;
+}
+
+#mission-drills li {
+  border-bottom: 1px solid var(--line);
+  padding: .5rem 0;
+  margin-bottom: .15rem;
+}
+
+#mission-drills span {
+  display: block;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+#mission-source {
+  display: inline-block;
+  margin-top: .7rem;
+  font-size: .88rem;
+}
+
+#mission-form,
+#arcade-form {
+  margin-top: .85rem;
+}
+
+#mission-form > .primary {
+  margin-top: .7rem;
+}
+
+#mission-form fieldset,
+#arcade-form fieldset,
+#review-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+#mission-form legend,
+#arcade-form legend,
+#review-form legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: .65rem;
+}
+
+.mission-case-label {
+  margin: 1.15rem 0 .3rem;
+  color: var(--muted);
+  font-size: .86rem;
+}
+
+#mission-feedback,
+#arcade-feedback {
+  font-weight: 660;
+  margin-bottom: 0;
+}
+
+#mission-feedback:empty,
+#arcade-feedback:empty { display: none; }
+#mission-download { margin-top: .75rem; }
+#mission-handoff { max-width: 62ch; margin-bottom: .2rem; }
+
+/* The release drill uses the same ink, violet and mint as the CI project. */
+#release-desk {
+  width: min(84rem, calc(100% - 2 * clamp(1rem, 4vw, 4.25rem)));
+  margin-inline: auto;
+  padding: clamp(1.4rem, 4vw, 3rem) 0 2.25rem;
+}
+
+#release-desk:focus { outline: none; }
+
+.incident-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--project-line);
+}
+
+.incident-head h1 {
+  margin: 0 0 .4rem;
+  font: 600 clamp(2.35rem, 5vw, 4.4rem)/.98 Barlow, system-ui, sans-serif;
+  letter-spacing: -.03em;
+}
+
+.incident-head h1 span { color: var(--project-mint); }
+.incident-head p { margin: 0; max-width: 58ch; color: var(--project-muted); }
+
+.incident-state { display: grid; gap: .2rem; line-height: 1.2; padding-bottom: .12rem; }
+.incident-state strong { color: var(--project-red); }
+.incident-state[data-ready=true] strong { color: var(--project-mint); }
+.incident-state span { color: var(--project-muted); font: .8rem/1.5 var(--mono); }
+
+.incident-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem 1.25rem;
+  margin: .85rem 0;
+}
+
+#station-list, .incident-utilities {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.door-button, .incident-utilities button, .manifest-entry {
+  background: var(--project-panel);
+  border: 1px solid var(--project-line);
+  border-radius: 5px;
+  color: var(--project-text);
+  min-height: 2.75rem;
+  padding: .4rem .64rem;
+}
+
+.door-button { display: flex; align-items: baseline; gap: .75rem; }
+.door-button span { color: var(--project-muted); font: .72rem var(--mono); }
+.door-button[aria-pressed=true], .manifest-entry[aria-pressed=true] {
+  border-color: var(--project-violet);
+  background: #302948;
+}
+
+.door-button:hover, .incident-utilities button:hover, .manifest-entry:hover { border-color: var(--project-violet); }
+.incident-utilities > a { padding: .45rem; font-size: .9rem; }
+.incident-utilities button { font-size: .9rem; }
+
+.arcade { margin-top: 0; scroll-margin-top: .75rem; }
+.manifest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: .35rem;
+  margin-bottom: .8rem;
+}
+
+.manifest-entry { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; text-align: left; }
+.manifest-entry span { color: var(--project-muted); font-size: .76rem; }
+
+.incident-work {
+  display: grid;
+  grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
+  border: 1px solid var(--project-line);
+  border-radius: 10px;
+  align-items: stretch;
+}
+
+.case-evidence, .arcade-case { min-width: 0; padding: clamp(.9rem, 3vw, 1.5rem); border-radius: 9px; }
+.case-evidence { color: var(--project-text); background: var(--project-panel); }
+.arcade-case { color: var(--ink); background: var(--white); }
+.case-evidence-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem; }
+.case-evidence-head h2 { margin: 0; font: 600 .9rem/1.4 var(--mono); }
+.case-evidence-head span { color: var(--project-muted); font-size: .79rem; }
+.case-evidence pre {
+  margin: .65rem 0 0;
+  padding: .75rem;
+  min-height: 6.2rem;
+  border-radius: 5px;
+  background: #101023;
+  color: #e8e5fb;
+  font: .875rem/1.6 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.case-outcome h3 { color: var(--project-red); font-size: .9rem; margin: .95rem 0 0; }
+.case-outcome[data-pass=true] h3 { color: var(--project-mint); }
+.case-outcome pre { min-height: 0; }
+.arcade-case h2 { margin: 0; font: 600 1.9rem/1.1 Barlow, system-ui, sans-serif; }
+#case-owner { color: var(--muted); margin: 0 0 .2rem; font-size: .84rem; }
+#next-case { margin-top: .75rem; }
+.arcade-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .8rem; font-size: .88rem; }
+.arcade-links a { display: inline-flex; min-height: 2rem; align-items: center; }
+
+.incident-wheel {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0 0 .85rem;
+  padding: .75rem;
+  border: 1px solid var(--project-line);
+  border-radius: 8px;
+}
+
+.wheel {
+  position: relative;
+  width: clamp(3.5rem, 12vw, 5.5rem);
+  aspect-ratio: 1;
+  margin: .28rem 0;
+}
+
+.wheel::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -.45rem;
+  left: calc(50% - .55rem);
+  border: .55rem solid transparent;
+  border-top: .95rem solid white;
+}
+
+.wheel-rotor {
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  border: 3px solid white;
+  position: relative;
+  background: conic-gradient(#7bdfee 0 40deg, #9c83fa 40deg 80deg, #ff927e 80deg 120deg,
+      #7bdfee 120deg 160deg, #9c83fa 160deg 200deg, #ff927e 200deg 240deg,
+      #7bdfee 240deg 280deg, #9c83fa 280deg 320deg, #ff927e 320deg);
+  transition: transform .64s cubic-bezier(.12,.65,.15,1);
+}
+
+.wheel-rotor::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: var(--rail);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-rotor { transition: none; }
+}
+
+
+
+.quiz-review {
+  border-top: 1px solid #555981;
+  margin-top: 1.6rem;
+  padding-top: .8rem;
+}
+.quiz-review summary { cursor: pointer; font-weight: 700; }
+.review-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.25rem; margin-top: 1rem; }
+.review-grid section { padding: .85rem 1rem; border: 1px solid #555981; border-radius: 12px; align-self: start; }
+.review-grid h3 { margin-top: 0; }
+.review-grid label { display: block; margin-bottom: .35rem; }
+.review-grid select, .review-grid textarea { display: block; margin-bottom: .75rem; font: inherit; border-radius: 5px; background: #fff; color: var(--ink); padding: .45rem; }
+.review-grid textarea { width: 100%; resize: vertical; }
+.review-grid input { margin-right: .55rem; }
+#review-form fieldset { margin-bottom: .7rem; }
+.review-grid .quiet { margin-bottom: .45rem; }
+#review-status, #review-copy-status { margin: .35rem 0 0; }
+
+@media (max-width: 800px) {
+  .mission-board, .incident-work, .review-grid { grid-template-columns: minmax(0,1fr); }
+}
+
+@media (max-width: 600px) {
+  .top-nav .repo, .top-nav .exercise-link { display: none; }
+  .missions-heading { align-items: start; }
+  .missions-heading h2 { font-size: 1.56rem; }
+  .missions-heading p { font-size: .82rem; margin-top: .25rem; }
+  .manifest-grid { grid-template-columns: 1fr; }
+  .case-evidence pre { font-size: .78rem; }
+}
+
+.release-handoff {
+  margin-top: 1.4rem;
+  border-top: 1px solid #555981;
+  padding-top: 1rem;
+}
+.release-handoff h3 { margin: 0; }
+.release-handoff p { margin: .35rem 0 .7rem; }
+
+#release-desk .missions-heading p { color: var(--project-muted); }
+#release-desk .mission-link { color: var(--project-text); }
+#release-desk .mission-detail { color: var(--ink); }
+#release-desk .mission-detail a { color: var(--blue); }
+#release-desk .mission-detail .primary, #release-desk .arcade-case .primary {
+  color: white;
+  background: var(--blue);
+}
+#release-desk .mission-detail .primary:hover, #release-desk .arcade-case .primary:hover { background: #332ca5; }
+.release-back { margin: 1.5rem 0 0; }
+
+@media (max-width: 550px) {
+  .top {
+    display: block;
+    height: auto;
+  }
+
+  .brand {
+    min-height: 2.75rem;
+  }
+
+  .top-nav {
+    gap: clamp(.55rem, 2.5vw, 1rem);
+    font-size: .82rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .top-nav > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 355px) {
+  .top-nav {
+    flex-wrap: wrap;
+    gap: 0 .42rem;
+    font-size: .76rem;
+  }
+}
+
+.case-trace { margin-top: .9rem; }
+.trace-title { margin: 0 0 .35rem; color: var(--project-muted); font-size: .82rem; }
+.trace-row {
+  display: grid;
+  grid-template-columns: 4.4em minmax(0,1fr) 6.3em;
+  gap: .5rem;
+  align-items: center;
+  margin: .3rem 0;
+  font: .78rem/1.35 var(--mono);
+}
+.trace-row > :last-child { text-align: right; }
+.trace-track { display: block; position: relative; height: .7rem; border-radius: 2px; background: #34344d; }
+.trace-wait, .trace-work { position: absolute; inset: 0 auto 0 0; }
+.trace-wait { background: var(--project-violet); }
+.trace-work { background: var(--project-mint); }
 </style>
 <style>
 :root {
@@ -1498,12 +1907,16 @@ footer p {
 
 
 
+
+
+
+
 </head>
-<body>
+<body data-review-revision="cdafec07cd08a460c1dde9983f871c51c73233c1b2a33cbef0a2b6dbc8fc5dbd">
 <a class="skip" href="#exercise">Skip to content</a>
 <header class="top">
   <a class="brand" href="#course"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Depot Academy</a>
-  <nav class="top-nav" aria-label="Academy"><a href="#course">Start here</a><a href="#project/repair" id="project-link">Patch lab</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
+  <nav class="top-nav" aria-label="Academy"><a href="#course">Start here</a><a href="#project/repair" id="project-link">Patch lab</a><a id="mission-return" href="#release-desk">Release desk</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
 </header>
 <noscript><p class="no-js">Practice needs JavaScript. <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md">Run the first check locally.</a></p></noscript>
 <main id="course" class="course" tabindex="-1" hidden>
@@ -1692,10 +2105,116 @@ AssertionError: 12 != 20</code></pre>
           <button type="button" id="download-project" class="primary">Download project files</button>
           <a id="project-starter" class="quiet" href="data:application/zip;base64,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" download="depot-academy-starter.zip">Download replay starter</a>
         </div>
+        <p><a href="#release-desk">Run the release drill</a></p>
         <p id="project-cli">In your project folder, run <code>python3 -m unittest discover -s examples/working-tree-proof</code>.</p>
       </section>
     </section>
   </div>
+<div id="release-desk" tabindex="-1" hidden>
+  <div class="incident-head">
+    <div>
+      <h1 id="release-title">Get the fix out<span>.</span></h1>
+      <p>Practice release v2.4.1. Read the log, make a call and keep what the next person needs.</p>
+    </div>
+    <div class="incident-state" id="incident-state" role="status"></div>
+  </div>
+  <nav class="incident-tools" aria-label="Release tools">
+    <div id="station-list" aria-label="Pick a door"></div>
+    <div class="incident-utilities">
+      <button id="show-manifest" type="button" aria-controls="arcade-picker" aria-expanded="false">Top Nine</button>
+      <button id="draw-case" type="button" aria-controls="wheel-draw">Spin the wheel</button>
+      <a href="#missions">Role drills</a>
+    </div>
+  </nav>
+  <section id="arcade" class="arcade" tabindex="-1" aria-labelledby="arcade-case-title">
+    <div id="arcade-picker" hidden></div>
+    <div class="incident-wheel" id="wheel-draw" hidden><div id="wheel-face"></div><p id="wheel-result" role="status"></p></div>
+    <div class="incident-work">
+      <section class="case-evidence" aria-labelledby="case-file">
+        <div class="case-evidence-head"><h2 id="case-file"></h2><span id="case-kind"></span></div>
+        <pre id="case-lines" tabindex="0"></pre>
+        <div id="case-trace" class="case-trace" hidden></div>
+        <div id="case-outcome" class="case-outcome" hidden>
+          <h3 id="case-outcome-title">Result</h3>
+          <pre id="case-result" tabindex="0"></pre>
+        </div>
+        <div class="arcade-links" id="arcade-links" hidden><a id="arcade-lesson"></a><a id="arcade-source"></a></div>
+      </section>
+      <section class="arcade-case" aria-labelledby="arcade-case-title">
+        <p id="case-owner"></p>
+        <h2 id="arcade-case-title" tabindex="-1"></h2>
+        <form id="arcade-form">
+          <fieldset>
+            <legend id="arcade-question"></legend>
+            <div id="arcade-choices"></div>
+          </fieldset>
+          <div class="actions">
+            <button class="primary">Run this call</button>
+            <button class="quiet" type="button" id="arcade-hint" aria-controls="arcade-hint-text" aria-expanded="false">Hint</button>
+          </div>
+          <p id="arcade-hint-text" hidden></p>
+        </form>
+        <p id="arcade-feedback" role="status" aria-atomic="true"></p>
+        <button id="next-case" type="button" class="quiet" hidden>Next open job</button>
+      </section>
+    </div>
+    <section id="release-handoff" class="release-handoff" aria-labelledby="release-handoff-title" hidden>
+      <div><h3 id="release-handoff-title">Release handoff ready</h3>
+      <p>All nine checks accounted for. Keep the runs and decisions together.</p></div>
+      <button class="quiet" type="button" id="release-download">Download release handoff</button>
+    </section>
+    <details class="quiz-review" id="quiz-review">
+      <summary>Leave feedback</summary>
+      <div class="review-grid">
+        <form id="review-form">
+          <p id="review-target"></p>
+          <label for="review-vote">Would you keep it?</label>
+          <select id="review-vote"><option value="up">Keep it</option><option value="down">Needs work</option></select>
+          <fieldset><legend>What stood out?</legend><div id="review-reasons"></div></fieldset>
+          <label for="review-note">What would you keep or change?</label>
+          <textarea id="review-note" maxlength="1000" rows="3"></textarea>
+          <button type="submit" class="primary">Save feedback on this device</button>
+          <p id="review-status" role="status"></p>
+        </form>
+        <section aria-labelledby="review-download-title">
+          <h3 id="review-download-title">Take the feedback with you</h3>
+          <p>Records stay in this browser. Download the notes and quiz attempts to share them with the educator.</p>
+          <button id="review-export" type="button" class="quiet">Download review file</button>
+          <button id="review-copy" type="button" class="quiet">Copy feedback</button>
+          <p id="review-copy-status" role="status"></p>
+          <textarea id="review-copy-fallback" aria-label="Feedback to copy" rows="4" readonly hidden></textarea>
+        </section>
+      </div>
+    </details>
+  </section>
+  <section id="missions" class="missions" tabindex="-1" aria-labelledby="missions-title">
+    <div class="missions-heading">
+      <h2 id="missions-title">Pick a job on the release</h2>
+      <p id="mission-count"></p>
+    </div>
+    <div class="mission-board">
+      <nav id="mission-list" aria-label="Missions"></nav>
+      <section class="mission-detail" id="mission-detail" tabindex="-1" aria-labelledby="mission-title">
+        <h3 id="mission-title"></h3>
+        <p id="mission-goal"></p>
+        <ol id="mission-drills"></ol>
+        <form id="mission-form" hidden>
+          <p class="mission-case-label">Final check · practice scenario</p>
+          <fieldset>
+            <legend id="mission-scenario"></legend>
+            <div id="mission-choices"></div>
+          </fieldset>
+          <button class="primary">Check my call</button>
+        </form>
+        <p id="mission-feedback" role="status" aria-atomic="true"></p>
+        <button id="mission-download" type="button" class="quiet" hidden>Download my receipt</button>
+        <p id="mission-handoff" hidden></p>
+        <a id="mission-source"></a>
+      </section>
+    </div>
+  </section>
+  <p class="release-back"><a href="#course">Go to the CI project</a></p>
+</div>
   <section id="course-path" tabindex="-1" aria-labelledby="path-title">
     <h2 id="path-title">All lessons</h2>
     <div id="modules"></div>
@@ -1790,7 +2309,7 @@ AssertionError: 12 != 20</code></pre>
     </div>
   </main>
 </div>
-<footer><p>Dean Lofts’s independent lab. AI helped edit this page and make the covers.</p><p>Progress stays in this browser. <a href="https://github.com/loftwah/depot-educator-lab/issues/32">Report an issue</a></p></footer>
+<footer><p>Dean Lofts’s independent lab. AI helped write and edit the exercises and make the covers.</p><p>Progress stays in this browser. <a href="https://github.com/loftwah/depot-educator-lab/issues/32">Report an issue</a></p></footer>
 <!-- Barlow font license
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
@@ -2240,6 +2759,240 @@ function assessRunnerSize(values) {
 
 'use strict';
 
+const missions = [
+  {
+    id: 'ship', title: 'Fix the failing check', role: 'Product development',
+    goal: 'A fix is ready. The test still needs a file from the build.',
+    drills: ['parallel', 'shards'],
+    scenario: 'The build writes result.txt. Lint reads source files. A teammate wants to start everything at once. What goes in the patch?',
+    choices: [
+      ['Run lint beside the build. Run the test after the file exists.', 'Lint can overlap. The test still gets the file it needs.'],
+      ['Start the build, lint and test together.', 'The test can start before result.txt exists. Check what each step reads.'],
+      ['Remove the test from this branch and run it after merge.', 'The required check needs to pass before the patch gets through.'],
+    ],
+    answer: 0,
+    evidence: ['PostHog on build feedback', 'https://depot.dev/customers/posthog'],
+    handoff: 'Take one slow PR check. Write down what each step reads and writes. Move one independent step, then compare the outputs and total elapsed time.',
+  },
+  {
+    id: 'queue', title: 'Clear the queue', role: 'Platform and CI',
+    goal: 'The jobs run fine. They spend half the afternoon waiting to start.',
+    drills: ['planetscale', 'sizing'],
+    scenario: 'The last job waits 12 minutes, then runs for 90 seconds. The same runner has plenty of CPU headroom. What would you trial first?',
+    choices: [
+      ['Double CPU per job and use runtime as the result.', 'The observed delay is before execution. Keep runtime on the report, and measure the wait separately.'],
+      ['Run the same burst with more slots. Compare queue time, runtime and cost.', 'Keep the job fixed. Compare when the last job starts and what the full burst costs.'],
+      ['Drop the slowest jobs from the result.', 'Those are the jobs people are waiting for. Keep the whole batch in the sample.'],
+    ],
+    answer: 1,
+    evidence: ['PlanetScale on CI contention', 'https://depot.dev/customers/planetscale'],
+    handoff: 'Pick one busy workflow. Record queue time and runtime per job, the last finish, retries and cost. Give the CI owner the baseline and a rollback condition.',
+  },
+  {
+    id: 'release', title: 'Prove the Arm release', role: 'Release and maintainers',
+    goal: 'Linux is green. The release still owes people a working Arm image.',
+    drills: ['astral', 'xcode'],
+    scenario: 'An x86 build passes. The release also ships a Linux Arm image and a macOS binary. What belongs in the release evidence?',
+    choices: [
+      ['The x86 log and one green badge for the release.', 'The badge gives you one result. Look for a run and output for each release target.'],
+      ['The fastest target’s time and the total number of targets.', 'That leaves the slower targets and their outputs out of the handoff.'],
+      ['A run and output identity for each target, with timings and cache states labelled.', 'A maintainer can now inspect the Arm, x86 and macOS results separately.'],
+    ],
+    answer: 2,
+    evidence: ['Astral’s uv container workflow', 'https://github.com/astral-sh/uv/blob/main/.github/workflows/build-docker.yml'],
+    handoff: 'List every target you ship. Record the operating system, architecture, elapsed time and artifact identity for each. Pick the target that actually holds up the release.',
+  },
+  {
+    id: 'embed', title: 'Recover a customer build', role: 'Product integrations',
+    goal: 'A customer starts a build in your app. They’ll need the result after a refresh.',
+    drills: ['parallel'],
+    scenario: 'A customer refreshes while their build runs. Your app sees a delayed status response. What should it do?',
+    choices: [
+      ['Reconnect to the saved build ID and show its status and logs to the owning customer.', 'One build, one record. The customer can pick up the attempt after a refresh.'],
+      ['Start a new build on every page load so there’s always a fresh status.', 'A refresh can launch another build and make the original failure harder to find.'],
+      ['Put the build log at a public URL so support can find it.', 'Logs may contain customer information. Check access before showing the log.'],
+    ],
+    answer: 0,
+    evidence: ['Hathora on customer build logs', 'https://depot.dev/customers/hathora'],
+    handoff: 'In a local mock, submit a build, refresh mid-run and retry a status fetch. Check that the customer sees the original build and that a second account cannot see its logs.',
+  },
+  {
+    id: 'agent', title: 'Check the agent’s patch', role: 'AI-assisted development',
+    goal: 'The agent says it’s fixed. Get something you can check.',
+    drills: ['nominal', 'mcp'],
+    scenario: 'An agent changed one line and says the check passed. The only green log is from before the edit. What do you ask for?',
+    choices: [
+      ['A longer summary of why the change should fix it.', 'The summary can explain the idea. It leaves the current patch unchecked.'],
+      ['The exact patch, the failed assertion and a new result from the same check on the fix.', 'The job result now belongs to the input you are about to review.'],
+      ['A green result from a different job on the same commit.', 'A commit cannot identify a working-tree edit. Use the check that exercised the change.'],
+    ],
+    answer: 1,
+    evidence: ['Academy fail-and-fix trial receipt', 'https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json'],
+    handoff: 'Ask for the diff, failed log, passing log and the exact command. Run that command yourself if you need more confidence before pushing.',
+  },
+];
+
+'use strict';
+
+const arcadeCases = [
+  {
+    id: 'missing-file', title: 'The missing file', shelf: 'The patch',
+    question: 'Lint runs on source. Tests need result.txt. Which route do you save?',
+    options: [
+      ['Lint beside build, then test after build.', 'Lint overlaps. The test keeps its input.'],
+      ['Lint, build and test start together.', 'The test can read before the build writes the file.'],
+      ['Run lint and skip the build if lint passes.', 'Lint cannot produce result.txt.'],
+    ],
+    answer: 0, hint: 'Put the file producer before its reader.', lesson: 'parallel',
+    source: ['Observed parallel-step run', 'https://github.com/loftwah/depot-educator-lab/blob/main/evidence/parallel-steps-20261205.json'],
+  },
+  {
+    id: 'missing-eight', title: 'The missing eight seconds', shelf: 'The patch',
+    question: 'Eight seconds queued, twelve running. Which number goes under elapsed time?',
+    options: [
+      ['12 seconds', 'Twelve is the time the job ran. Add the time it waited.'],
+      ['20 seconds', 'Eight plus twelve. Keep the two readings beside the total.'],
+      ['8 seconds', 'Eight is the wait. The job still had to run.'],
+    ],
+    answer: 1, hint: 'The clock starts when the job enters the queue.', lesson: 'planetscale',
+    source: ['Observed Depot trial', 'https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json'],
+  },
+  {
+    id: 'missing-test', title: 'The missing test', shelf: 'The patch',
+    question: 'Run all six files once. Their times are 35, 24, 15, 10, 8 and 6 seconds. Which split would you save?',
+    options: [
+      ['50s + 40s, with the 8s test missing.', 'A shorter run is easy when you leave a test out.'],
+      ['58s + 48s, with the 8s test on both shards.', 'One file runs twice. Check the inventory.'],
+      ['53s + 45s, each file appears once.', 'Every file runs once. The last shard finishes at 53 seconds.'],
+    ],
+    answer: 2, hint: 'Count the files before comparing the clocks.', lesson: 'shards',
+  },
+  {
+    id: 'last-slot', title: 'The last runner slot', shelf: 'The queue',
+    question: 'Three hundred jobs hit the queue. Which reading tells you whether the extra slots helped?',
+    options: [
+      ['Average job runtime only.', 'Runtime starts after the wait. It can stay flat while the queue improves.'],
+      ['Time until the last job starts, alongside total cost.', 'The last start shows whether the burst cleared sooner. The cost shows what you paid for it.'],
+      ['The time the first job starts.', 'The first job may start at once in either trial.'],
+    ],
+    answer: 1, hint: 'Look at the job at the back of the line.', lesson: 'planetscale',
+  },
+  {
+    id: 'last-dollar', title: 'The last dollar', shelf: 'The queue',
+    question: 'The same checks must finish inside 75 seconds. Which runner gets the job?',
+    options: [
+      ['US$0.024 and 72 seconds.', 'It meets the time target and is the lowest qualifying cost here.'],
+      ['US$0.020 and 83 seconds.', 'It saves four-tenths of a cent and misses the check deadline.'],
+      ['US$0.079 and 59 seconds.', 'It meets the target. The 72-second option also fits for less.'],
+    ],
+    answer: 0, hint: 'First rule out options that miss the deadline.', lesson: 'sizing',
+  },
+  {
+    id: 'warm-cache', title: 'The warm cache', shelf: 'The queue',
+    question: 'The old runner built cold. The new one had its cache ready. Which slide would you save for the migration meeting?',
+    options: [
+      ['New runner is twice as fast.', 'The comparison changed the runner and the cache.'],
+      ['New runner halves every team’s bill.', 'Two timings cannot establish the bill.'],
+      ['One cold and one warm reading. Repeat both conditions on each runner.', 'That preserves what happened and gives the team a fair next comparison.'],
+    ],
+    answer: 2, hint: 'Which variable changed alongside the runner?', lesson: 'jane',
+  },
+  {
+    id: 'arm-release', title: 'The Arm release', shelf: 'The release',
+    question: 'x86 passed. Your release promises Arm support. Which receipt is worth saving?',
+    options: [
+      ['The x86 badge with “all platforms” in the caption.', 'The badge cannot tell you whether Arm ran.'],
+      ['The Arm job result and the identity of the Arm image it produced.', 'Now you can trace the promised image back to the run.'],
+      ['The tagged release name alone.', 'The tag identifies the release. Find the target-specific run and image as well.'],
+    ],
+    answer: 1, hint: 'Follow the promise all the way to an artifact.', lesson: 'astral',
+  },
+  {
+    id: 'lost-log', title: 'The vanished log', shelf: 'The release',
+    question: 'A customer refreshed while a build was running. Which record do you save so support can help?',
+    options: [
+      ['The original build ID and an access-controlled log link.', 'Support can find the same build. Access checks still apply to the log.'],
+      ['The browser tab title and the current time.', 'Those clues leave support searching for the actual run.'],
+      ['A replacement build ID from a build kicked off on refresh.', 'Now there are two runs, and the original failure is still missing.'],
+    ],
+    answer: 0, hint: 'Keep the identity from the first submit.', lesson: 'parallel',
+    source: ['Hathora on build history', 'https://depot.dev/customers/hathora'],
+  },
+  {
+    id: 'agent-green', title: 'The green badge', shelf: 'The release',
+    question: 'An agent changed the working tree. Which green result would you save before merging?',
+    options: [
+      ['A screenshot of a green check from before the edit.', 'The screenshot covers another input.'],
+      ['A green check from another job on the same commit.', 'Same commit can still mean a different patch or a different check.'],
+      ['The named check on the exact patch, with the failed result kept beside it.', 'You can see the failure, the repair and the check that exercised it.'],
+    ],
+    answer: 2, hint: 'Ask what input the green run actually used.', lesson: 'nominal',
+    source: ['Fail-and-fix trial receipt', 'https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json'],
+  },
+];
+
+'use strict';
+
+const stationNames = ['Patch', 'Queue', 'Release'];
+const releaseRecord = {
+  'missing-file': {
+    owner: 'PR author', kind: 'Practice log', file: 'parallel.log',
+    rows: ['00:00  lint   start', '00:00  build  start', '00:00  test   ENOENT result.txt', '00:03  build  wrote result.txt'],
+    results: ['00:03  build  wrote result.txt\n00:03  test   read result.txt\n00:04  test   PASS', '00:00  test   ENOENT result.txt', 'SKIP build\nFAIL test input absent'],
+    keep: 'Artifact dependency preserved',
+  },
+  'missing-eight': {
+    owner: 'PR author', kind: 'Recorded assertion · fixture input', file: 'proof.log',
+    rows: ['queued_at = 0', 'started_at = 8', 'finished_at = 20', 'FAIL test_elapsed_includes_queue', 'AssertionError: 12 != 20'],
+    results: ['elapsed = 12s\nqueue omitted', 'queue = 8s\nexecution = 12s\nelapsed = 20s', 'elapsed = 8s\nexecution omitted'],
+    keep: 'Queue and elapsed time recorded',
+  },
+  'missing-test': {
+    owner: 'Test maintainer', kind: 'Practice inventory', file: 'tests.tsv',
+    rows: ['api       35s', 'auth      24s', 'cache     15s', 'jobs      10s', 'ui         8s', 'docs       6s'],
+    results: ['5/6 unique files\nMissing: ui', '6/6 unique files · 7 executions\nDuplicate: ui', '6/6 unique files · 6 executions\nlast finish = 53s'],
+    keep: 'Whole test inventory accounted for',
+  },
+  'last-slot': {
+    owner: 'CI owner', kind: 'Practice queue · 90s per job', file: 'runner-queue.tsv',
+    rows: ['slots       first start     last start', '30          0s              13m 30s', '60          0s               6m 00s'],
+    results: ['run time: 90s → 90s\nQueue wait unresolved', 'last start: 13m 30s → 6m 00s\nrun time: 90s → 90s\nCost: measure in trial', 'first start: 0s → 0s\nLast start missing'],
+    keep: 'Queue comparison captures the wait',
+  },
+  'last-dollar': {
+    owner: 'Trial approver', kind: 'Practice invoice · per successful check', file: 'runner-cost.tsv',
+    rows: ['deadline: 75s', 'A     72s    US$0.024', 'B     83s    US$0.020', 'C     59s    US$0.079'],
+    results: ['A  PASS deadline\nUS$0.024 per check', 'B  MISS deadline by 8s', 'C  PASS deadline\nUS$0.055 more than A'],
+    keep: 'Runner selected within deadline and cost',
+  },
+  'warm-cache': {
+    owner: 'CI owner', kind: 'Practice comparison', file: 'bench.csv',
+    rows: ['runner,cache,elapsed', 'old,cold,80s', 'new,warm,40s', 'old,warm,?', 'new,cold,?'],
+    results: ['CONFOUNDED\nRunner and cache changed', 'No bill or repeated runs in sample', 'TRIAL PLAN\nold: cold + warm\nnew: cold + warm'],
+    keep: 'Matched comparison proposed',
+  },
+  'arm-release': {
+    owner: 'Release maintainer', kind: 'Practice release manifest', file: 'images.txt',
+    rows: ['v2.4.1', 'linux/amd64  PASS  image digest recorded', 'linux/arm64  PASS  image digest recorded', 'Draft receipt: amd64 only'],
+    results: ['amd64 ✓\narm64 receipt missing', 'amd64 ✓\narm64 ✓ · attach Arm run and image digest', 'v2.4.1\nNo per-target result'],
+    keep: 'Arm run and image identity attached',
+  },
+  'lost-log': {
+    owner: 'Product integrations', kind: 'Practice support log', file: 'build-events.log',
+    rows: ['b-0042  started for customer-a', 'page    reloaded', 'status request timed out', 'b-0042  still running'],
+    results: ['restore b-0042\ncheck log access: customer-a', 'new build started\nb-0042 still running', 'public log URL\nCustomer access boundary lost'],
+    keep: 'Original build and access check retained',
+  },
+  'agent-green': {
+    owner: 'Patch reviewer', kind: 'Practice check summary', file: 'run-inputs.txt',
+    rows: ['commit ab12  patch A  time-check  FAIL', 'commit ab12  patch B  time-check  PASS', 'commit ab12  no patch docs-check  PASS'],
+    results: ['patch under review: B\nattached check: no patch', 'named check under review: time-check\nattached: docs-check', 'A  time-check FAIL\nB  time-check PASS\nSame commit, two inputs'],
+    keep: 'Fail and fix tied to their exact inputs',
+  },
+};
+
+'use strict';
+
 const byId = id => document.getElementById(id);
 const navigation = byId('lesson-list');
 const form = byId('form');
@@ -2250,6 +3003,140 @@ let passed = new Set();
 let current;
 let editedYaml = false;
 let trialDetails;
+const projectDrills = {parallel: 'schedule', shards: 'shards'};
+const missionForm = byId('mission-form');
+let mission = missions[0];
+let handsOn = savedSet('.hands-on');
+let cleared = savedSet('.missions');
+
+function savedSet(suffix) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey + suffix));
+    return new Set(Array.isArray(stored) ? stored.filter(id => typeof id === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function remember(set, suffix, id) {
+  for (const item of savedSet(suffix)) set.add(item);
+  set.add(id);
+  try {
+    localStorage.setItem(storageKey + suffix, JSON.stringify([...set]));
+  } catch {
+    // The receipt can still be downloaded during this visit.
+  }
+}
+
+function quizChoices(options, name) {
+  return options.map((text, index) => {
+    const label = element('label', '', 'choice');
+    const radio = element('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.required = true;
+    radio.value = String(index);
+    label.append(radio, element('span', text));
+    return label;
+  });
+}
+
+function downloadText(filename, data, type = 'text/markdown') {
+  const url = URL.createObjectURL(new Blob([data], {type: type + ';charset=utf-8'}));
+  const link = element('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function missionHash(item) {
+  return '#mission-' + item.id;
+}
+
+function completedDrill(id) {
+  const checkpoint = projectDrills[id];
+  if (!checkpoint) return passed.has(id);
+  return handsOn.has(id) || projectPassed(checkpoint);
+}
+
+function renderMission() {
+  const selected = missions.find(item => missionHash(item) === location.hash);
+  if (selected) {
+    mission = selected;
+    try {
+      localStorage.setItem(storageKey + '.mission', mission.id);
+    } catch {
+      // Keep the selection for this visit.
+    }
+  }
+  byId('mission-count').textContent = missions.filter(item => cleared.has(item.id)).length + ' / ' + missions.length + ' cleared';
+  byId('mission-list').replaceChildren(...missions.map(item => {
+    const link = element('a', '', 'mission-link');
+    link.href = missionHash(item);
+    if (item === mission) link.setAttribute('aria-current', 'true');
+    link.append(element('span', item.role), element('strong', item.title));
+    if (cleared.has(item.id)) link.append(element('span', 'Cleared', 'mission-cleared'));
+    return link;
+  }));
+  byId('mission-title').textContent = mission.title;
+  byId('mission-goal').textContent = mission.goal;
+  byId('mission-drills').replaceChildren(...mission.drills.map(id => {
+    const lesson = lessons.find(item => item.id === id);
+    const li = element('li');
+    const link = element('a', lesson.title);
+    link.href = '#' + id;
+    const complete = completedDrill(id);
+    li.append(link, element('span', complete ? 'Done' : projectDrills[id] ? 'Run the hands-on check' : 'Answer the exercise'));
+    return li;
+  }));
+  const ready = mission.drills.every(completedDrill);
+  const done = cleared.has(mission.id);
+  missionForm.hidden = !ready;
+  byId('mission-scenario').textContent = mission.scenario;
+  byId('mission-choices').replaceChildren(...quizChoices(mission.choices.map(([text]) => text), 'mission-answer'));
+  byId('mission-feedback').textContent = done ? 'Mission cleared. Keep the receipt.' : ready ? '' : 'Finish the checks to open the final scenario.';
+  byId('mission-download').hidden = !done;
+  byId('mission-handoff').hidden = !done;
+  byId('mission-handoff').textContent = mission.handoff;
+  const source = byId('mission-source');
+  source.textContent = mission.evidence[0];
+  source.href = mission.evidence[1];
+}
+
+missionForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const answer = Number(new FormData(missionForm).get('mission-answer'));
+  const correct = answer === mission.answer;
+  if (correct) {
+    remember(cleared, '.missions', mission.id);
+    renderMission();
+    byId('mission-download').focus();
+  }
+  byId('mission-feedback').textContent = (correct ? 'Mission cleared. ' : 'Have another go. ') + mission.choices[answer][1];
+});
+
+byId('mission-download').addEventListener('click', () => {
+  downloadText('depot-academy-' + mission.id + '-receipt.md', [
+    '# ' + mission.title,
+    '',
+    'Depot Academy · local practice',
+    'Review revision: ' + document.body.dataset.reviewRevision,
+    '',
+    '- Checks: ' + mission.drills.map(id => lessons.find(item => item.id === id).title).join(', '),
+    '- Final scenario: ' + mission.scenario,
+    '- Decision: ' + mission.choices[mission.answer][0],
+    '- Why: ' + mission.choices[mission.answer][1],
+    '- Source: ' + mission.evidence[1],
+    '',
+    '## Take it back to your repo',
+    '',
+    mission.handoff,
+    '',
+    'This receipt records browser practice. For a real trial, keep the commit, workflow, run ID and result.',
+    '',
+  ].join('\n'));
+});
 
 function getSavedPasses(value) {
   try {
@@ -2261,6 +3148,8 @@ function getSavedPasses(value) {
 }
 
 try {
+  const lastMission = localStorage.getItem(storageKey + '.mission');
+  mission = missions.find(item => item.id === lastMission) || mission;
   passed = new Set(getSavedPasses(localStorage.getItem(storageKey)));
 } catch {
   // Storage can be disabled. The current visit remains usable.
@@ -2309,9 +3198,20 @@ function focusExercise() {
   byId('exercise').scrollIntoView({block: 'start'});
 }
 
-function selectCourse() {
+function selectCourse({ focus = false } = {}) {
   byId('course').hidden = false;
   byId('lesson-layout').hidden = true;
+  const target = location.hash.startsWith('#mission-') ? 'mission-detail' : location.hash.slice(1);
+  const linkedCase = arcadeCases.find(item => location.hash === '#case/' + item.id);
+  const desk = Boolean(linkedCase) || ['release-desk', 'missions', 'mission-detail', 'arcade'].includes(target);
+  byId('release-desk').hidden = !desk;
+  if (desk) {
+    byId('course-overview').hidden = true;
+    byId('project').hidden = true;
+    byId('course-path').hidden = true;
+    renderMission();
+  }
+  byId('mission-return').href = '#release-desk';
   byId('modules').replaceChildren(...modules.map(module => {
     const section = element('section', '', 'module');
     const count = module.ids.filter(id => passed.has(id)).length;
@@ -2329,37 +3229,38 @@ function selectCourse() {
     section.append(list);
     return section;
   }));
+  if (focus && linkedCase) {
+    openCase(linkedCase, 'nine', false);
+    focusCourse('arcade-case-title');
+  } else if (focus && desk) {
+    focusCourse(target);
+  }
 }
 
-function focusCourse(section) {
-  const target = byId(section || (byId('project').hidden ? 'course' : 'project-checkpoint'));
+function focusCourse(id) {
+  id ||= byId('release-desk').hidden
+    ? (byId('project').hidden ? 'course' : 'project-checkpoint')
+    : 'release-desk';
+  const target = byId(id);
   target.focus({preventScroll: true});
-  target.scrollIntoView({block: 'start'});
+  if (id === 'course' || id === 'release-desk') window.scrollTo(0, 0);
+  else target.scrollIntoView({block: 'start'});
 }
 
 function selectLesson({ focus = false } = {}) {
   current = lessons.find(lesson => '#' + lesson.id === location.hash);
   if (!current) {
-    selectCourse();
+    selectCourse({ focus });
     return;
   }
   byId('course').hidden = true;
   byId('lesson-layout').hidden = false;
+  byId('mission-return').href = mission.drills.includes(current.id) ? missionHash(mission) : '#release-desk';
   drawNavigation();
   byId('position').textContent = 'CI practice / ' + (courseOrder.indexOf(current) + 1) + ' of ' + lessons.length;
   byId('title').textContent = current.title;
   byId('question').textContent = current.question;
-  const inputs = current.options.map((text, index) => {
-    const label = element('label', '', 'choice');
-    const radio = element('input');
-    radio.type = 'radio';
-    radio.name = 'answer';
-    radio.required = true;
-    radio.value = String(index);
-    label.append(radio, element('span', text));
-    return label;
-  });
-  byId('choices').replaceChildren(...inputs);
+  byId('choices').replaceChildren(...quizChoices(current.options, 'answer'));
   byId('hint-line').textContent = current.hint;
   byId('hint-line').hidden = true;
   byId('hint').textContent = 'Show hint';
@@ -2449,9 +3350,10 @@ function showSavedState() {
   byId('next').textContent = current.id === 'capstone' ? 'Back to course path' : 'Next exercise';
 }
 
-function showResult(correct, feedback, output, chart) {
+function showResult(correct, feedback, output, chart, practical = false) {
   if (correct) {
     savePass();
+    if (practical && projectDrills[current.id]) remember(handsOn, '.hands-on', current.id);
     drawNavigation();
   }
   byId('badge').textContent = correct ? 'Passed' : 'Try again';
@@ -2486,7 +3388,7 @@ byId('run-yaml').addEventListener('click', () => {
     : plan.overlaps ? 'Lint and build overlap.' : 'Try overlapping lint and build.';
   const output = (plan.passes ? 'PASS · result.txt matched' : 'FAIL · ENOENT: result.txt')
     + '\n' + plan.entries.map(([task, start, end]) => task + ' ' + start + '–' + end + 's').join('\n');
-  showResult(plan.passes && plan.overlaps, feedback, output, plan.entries);
+  showResult(plan.passes && plan.overlaps, feedback, output, plan.entries, true);
 });
 byId('hint').addEventListener('click', () => {
   const hint = byId('hint-line');
@@ -2547,7 +3449,7 @@ byId('practice-form').addEventListener('submit', event => {
     return;
   }
   byId('worked-example').hidden = !current.practice.example;
-  showResult(result.pass, result.feedback, result.output);
+  showResult(result.pass, result.feedback, result.output, undefined, true);
   if (current.id === 'sizing' && !result.pass) byId('badge').textContent = 'No match';
 });
 
@@ -2574,12 +3476,7 @@ byId('save-plan').addEventListener('click', () => {
     '- Provider fixture: ' + parallelRun,
     '',
   ].join('\n');
-  const url = URL.createObjectURL(new Blob([plan], {type: 'text/markdown;charset=utf-8'}));
-  const link = element('a');
-  link.href = url;
-  link.download = 'ci-trial-plan.md';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadText('ci-trial-plan.md', plan);
 });
 byId('copy').addEventListener('click', async () => {
   try {
@@ -2626,7 +3523,331 @@ window.addEventListener('storage', event => {
   }
 });
 window.addEventListener('hashchange', () => selectLesson({focus: true}));
-selectLesson();
+
+'use strict';
+
+const arcadePicker = byId('arcade-picker');
+const arcadeForm = byId('arcade-form');
+const reviewRevision = document.body.dataset.reviewRevision;
+const reviewKey = storageKey + '.review.' + reviewRevision;
+const reviewReasons = {
+  up: ['The setup made sense', 'The answer taught me something', 'I’d try this at work'],
+  down: ['I couldn’t tell what to do', 'The answer needs more proof', 'The game got in the way'],
+};
+let mode = 'nine';
+let quiz;
+let openedAt;
+let usedHint = false;
+let rotation = 0;
+let drawTimer;
+let play = readReview() || {attempts: [], notes: {}};
+
+function readReview() {
+  try {
+    const value = JSON.parse(localStorage.getItem(reviewKey));
+    if (value && Array.isArray(value.attempts) && value.notes && typeof value.notes === 'object') return value;
+  } catch {
+    // Feedback remains usable during the current visit.
+  }
+  return null;
+}
+
+function saveReview() {
+  try {
+    localStorage.setItem(reviewKey, JSON.stringify(play));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function solved(id) {
+  return play.attempts.some(attempt => attempt.case === id && attempt.correct);
+}
+
+function casesFor(station) {
+  return arcadeCases.filter(item => item.shelf === 'The ' + station.toLowerCase());
+}
+
+function choiceButton(text, action, className) {
+  const button = element('button', text, className);
+  button.type = 'button';
+  button.addEventListener('click', action);
+  return button;
+}
+
+function drawBoard() {
+  const count = arcadeCases.filter(item => solved(item.id)).length;
+  byId('incident-state').replaceChildren(
+    element('strong', count === arcadeCases.length ? 'Handoff ready' : 'Release held'),
+    element('span', count + ' / ' + arcadeCases.length + ' checks accounted for')
+  );
+  byId('incident-state').dataset.ready = String(count === arcadeCases.length);
+  byId('release-handoff').hidden = count !== arcadeCases.length;
+  byId('station-list').replaceChildren(...stationNames.map(name => {
+    const entries = casesFor(name);
+    const open = entries.find(item => !solved(item.id)) || entries[0];
+    const button = choiceButton('', () => openCase(open, 'doors'), 'door-button');
+    button.setAttribute('aria-pressed', String(entries.includes(quiz)));
+    button.append(element('strong', name),
+      element('span', entries.filter(item => solved(item.id)).length + ' / ' + entries.length));
+    return button;
+  }));
+  const list = element('div', '', 'manifest-grid');
+  for (const item of arcadeCases) {
+    const button = choiceButton('', () => openCase(item, 'nine'), 'manifest-entry');
+    button.setAttribute('aria-pressed', String(item === quiz));
+    button.append(element('strong', item.title), element('span', solved(item.id) ? 'Kept' : 'Open'));
+    list.append(button);
+  }
+  arcadePicker.replaceChildren(list);
+}
+
+function openCase(item, format, focus = true) {
+  if (drawTimer) {
+    clearTimeout(drawTimer);
+    drawTimer = undefined;
+    drawCase.disabled = false;
+    wheelDraw.hidden = true;
+  }
+  quiz = item;
+  mode = format;
+  openedAt = performance.now();
+  usedHint = false;
+  const record = releaseRecord[item.id];
+  byId('arcade-case-title').textContent = item.title;
+  byId('case-owner').textContent = record.owner;
+  byId('case-file').textContent = record.file;
+  byId('case-kind').textContent = record.kind;
+  byId('case-lines').textContent = record.rows.join('\n');
+  renderCaseTrace(item.id);
+  byId('arcade-question').textContent = item.question;
+  byId('arcade-choices').replaceChildren(...quizChoices(item.options.map(([text]) => text), 'arcade-answer'));
+  byId('arcade-hint-text').textContent = item.hint;
+  showArcadeHint(false);
+  byId('arcade-feedback').textContent = '';
+  byId('case-outcome').hidden = true;
+  byId('next-case').hidden = true;
+  const lesson = lessons.find(row => row.id === item.lesson);
+  const lessonLink = byId('arcade-lesson');
+  lessonLink.textContent = lesson.title;
+  lessonLink.href = '#' + lesson.id;
+  const source = byId('arcade-source');
+  if (item.source) [source.textContent, source.href] = item.source;
+  source.hidden = !item.source;
+  byId('arcade-links').hidden = false;
+  drawBoard();
+  updateReviewForm();
+  if (focus) byId('arcade-case-title').focus();
+}
+
+function renderCaseTrace(id, answer) {
+  const trace = byId('case-trace');
+  trace.hidden = id !== 'missing-file' && id !== 'last-slot';
+  if (trace.hidden) return;
+  const isQueue = id === 'last-slot';
+  const plan = answer === 0 ? plans[2] : plans[1];
+  const rows = isQueue
+    ? [30, 60].map(slots => {
+        const wait = Math.floor(299 / slots) * 90;
+        return [slots + ' slots', 0, wait, wait + 90];
+      })
+    : checkPlan(plan).entries.map(([name, start, end]) =>
+        [name, start, start, end]);
+  const scale = isQueue ? 900 : 4;
+  const heading = element('p', isQueue ? 'Last job · wait + work' : 'Practice timeline', 'trace-title');
+  const bars = rows.map(([label, start, work, end]) => {
+    const row = element('div', '', 'trace-row');
+    const track = element('span', '', 'trace-track');
+    track.setAttribute('aria-hidden', 'true');
+    const wait = element('span', '', 'trace-wait');
+    wait.style.width = ((work - start) / scale * 100) + '%';
+    const bar = element('span', '', 'trace-work');
+    bar.style.left = (work / scale * 100) + '%';
+    bar.style.width = ((end - work) / scale * 100) + '%';
+    track.append(wait, bar);
+    const value = isQueue ? work + 's wait' : start + '–' + end + 's';
+    row.append(element('span', label), track, element('span', value));
+    return row;
+  });
+  trace.replaceChildren(heading, ...bars);
+  if (id === 'missing-file' && answer === 2) trace.hidden = true;
+}
+
+function showArcadeHint(show) {
+  byId('arcade-hint-text').hidden = !show;
+  byId('arcade-hint').textContent = show ? 'Hide hint' : 'Hint';
+  byId('arcade-hint').setAttribute('aria-expanded', String(show));
+  if (show) usedHint = true;
+}
+
+byId('arcade-hint').addEventListener('click', () => showArcadeHint(byId('arcade-hint-text').hidden));
+
+byId('show-manifest').addEventListener('click', event => {
+  const show = arcadePicker.hidden;
+  arcadePicker.hidden = !show;
+  event.currentTarget.setAttribute('aria-expanded', String(show));
+});
+
+const wheelDraw = byId('wheel-draw');
+const wheelFace = byId('wheel-face');
+const drawCase = byId('draw-case');
+const wheel = element('div', '', 'wheel');
+wheel.setAttribute('aria-hidden', 'true');
+const rotor = element('div', '', 'wheel-rotor');
+wheel.append(rotor);
+wheelFace.append(wheel);
+drawCase.addEventListener('click', () => {
+  const waiting = arcadeCases.filter(item => !solved(item.id));
+  const pool = waiting.length ? waiting : arcadeCases;
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  const angle = 360 - (20 + arcadeCases.indexOf(item) * 40);
+  rotation = Math.ceil(rotation / 360) * 360 + 720 + angle;
+  wheelDraw.hidden = false;
+  drawCase.disabled = true;
+  byId('wheel-result').textContent = 'Drawing a case…';
+  requestAnimationFrame(() => { rotor.style.transform = 'rotate(' + rotation + 'deg)'; });
+  drawTimer = setTimeout(() => {
+    drawTimer = undefined;
+    drawCase.disabled = false;
+    byId('wheel-result').textContent = item.title;
+    openCase(item, 'wheel');
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+});
+
+byId('next-case').addEventListener('click', () => {
+  const local = arcadeCases.find(item => item.shelf === quiz.shelf && !solved(item.id));
+  const next = local || arcadeCases.find(item => !solved(item.id));
+  if (next) openCase(next, mode);
+});
+
+arcadeForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const answer = Number(new FormData(arcadeForm).get('arcade-answer'));
+  const correct = answer === quiz.answer;
+  play = readReview() || play;
+  const wasTried = play.attempts.some(attempt => attempt.case === quiz.id);
+  if (play.attempts.length < 1000 || (correct && !solved(quiz.id))) {
+    play.attempts.push({case: quiz.id, mode, answer, correct, firstAttempt: !wasTried,
+      hintUsed: usedHint, elapsedMs: Math.round(performance.now() - openedAt)});
+    saveReview();
+  }
+  const record = releaseRecord[quiz.id];
+  byId('arcade-feedback').textContent = quiz.options[answer][1];
+  const outcome = byId('case-outcome');
+  outcome.hidden = false;
+  outcome.dataset.pass = String(correct);
+  byId('case-outcome-title').textContent = correct ? 'Kept for handoff' : 'Still held';
+  byId('case-result').textContent = record.results[answer];
+  renderCaseTrace(quiz.id, answer);
+  byId('next-case').hidden = !correct || arcadeCases.every(item => solved(item.id));
+  drawBoard();
+});
+
+byId('release-download').addEventListener('click', () => {
+  const calls = arcadeCases.flatMap(item => {
+    const [decision] = item.options[item.answer];
+    const record = releaseRecord[item.id];
+    return ['## ' + item.title, '', decision, '', 'Kept: ' + record.keep, '',
+      '```text', record.results[item.answer], '```', ''];
+  });
+  downloadText('depot-academy-release-handoff.md', [
+    '# Release handoff',
+    '',
+    'v2.4.1 · Depot Academy practice release',
+    'Review revision: ' + reviewRevision,
+    '',
+    ...calls,
+    '## For a real release',
+    '',
+    '- Commit and working-tree diff:',
+    '- Required checks and their run IDs:',
+    '- Queue, execution and end-to-end time:',
+    '- Target architectures and artifact IDs:',
+    '- Customer build ID and who can see its logs:',
+    '- Rollback trigger and owner:',
+    '',
+  ].join('\n'));
+});
+
+const reviewForm = byId('review-form');
+const reviewVote = byId('review-vote');
+const reviewNote = byId('review-note');
+
+function reviewTarget() {
+  return quiz?.id || mode;
+}
+
+function drawReasons(checked = []) {
+  byId('review-reasons').replaceChildren(...reviewReasons[reviewVote.value].map(reason => {
+    const label = element('label');
+    const input = element('input');
+    input.type = 'checkbox';
+    input.name = 'reason';
+    input.value = reason;
+    input.checked = checked.includes(reason);
+    label.append(input, element('span', reason));
+    return label;
+  }));
+}
+
+function updateReviewForm() {
+  const existing = play.notes[reviewTarget()];
+  byId('review-target').textContent = 'Reviewing ' + (quiz?.title || ({nine: 'Top Nine', doors: 'Pick a door', wheel: 'Spin the wheel'})[mode]);
+  reviewVote.value = existing?.vote || 'up';
+  reviewNote.value = existing?.note || '';
+  byId('review-status').textContent = '';
+  byId('review-copy-status').textContent = '';
+  byId('review-copy-fallback').hidden = true;
+  drawReasons(existing?.reasons);
+}
+
+reviewVote.addEventListener('change', () => drawReasons());
+reviewForm.addEventListener('submit', event => {
+  event.preventDefault();
+  play = readReview() || play;
+  play.notes[reviewTarget()] = {
+    mode,
+    vote: reviewVote.value,
+    reasons: new FormData(reviewForm).getAll('reason'),
+    note: reviewNote.value.trim(),
+    updatedAt: new Date().toISOString(),
+  };
+  byId('review-status').textContent = saveReview() ? 'Saved in this browser.' : 'Saved for this visit. Download it before closing the page.';
+});
+
+const reviewPayload = (includeAttempts) => JSON.stringify({
+  schema: 'depot-academy-release-desk.v1',
+  revision: reviewRevision,
+  notes: play.notes,
+  ...(includeAttempts ? {attempts: play.attempts} : {}),
+}, null, 2);
+
+byId('review-export').addEventListener('click', () => {
+  downloadText('depot-academy-review.json', reviewPayload(true), 'application/json');
+});
+byId('review-copy').addEventListener('click', async () => {
+  const text = reviewPayload(false);
+  try {
+    await navigator.clipboard.writeText(text);
+    byId('review-copy-status').textContent = 'Copied.';
+  } catch {
+    const fallback = byId('review-copy-fallback');
+    fallback.hidden = false;
+    fallback.value = text;
+    fallback.focus();
+    fallback.select();
+    byId('review-copy-status').textContent = 'Select the text to copy it.';
+  }
+});
+
+window.addEventListener('storage', event => {
+  if (event.key !== reviewKey) return;
+  play = readReview() || play;
+  drawBoard();
+});
+
+openCase(arcadeCases.find(item => !solved(item.id)) || arcadeCases[0], 'nine', false);
 
 /* Adapted from App Composer’s Launch Kit ZIP writer (MIT). Only writing is used.
 MIT License
@@ -2923,7 +4144,7 @@ function fillProjectEditor(spec, answer) {
 }
 
 function renderProject(triggeredByHash = false) {
-  if (byId('course').hidden) return;
+  if (byId('course').hidden || !byId('release-desk').hidden) return;
   activeProject = projectRoute();
   byId('course-overview').hidden = Boolean(activeProject);
   byId('project').hidden = !activeProject;
@@ -3099,6 +4320,7 @@ function projectDownload() {
 
 byId('download-project').addEventListener('click', projectDownload);
 window.addEventListener('hashchange', () => renderProject(true));
+selectLesson({focus: Boolean(location.hash)});
 renderProject(Boolean(location.hash));
 </script>
 </body>
