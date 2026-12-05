@@ -1,0 +1,74 @@
+[
+  {
+    "id": "outreach", "format": "email",
+    "reader": "Morgan, who handles intake at a small repair shop",
+    "outcome": "Ask if Morgan wants a 10-minute demo of a way to prevent double entry.",
+    "notes": [
+      "Morgan said staff retype online bookings into the job register.",
+      "The booking tool can export jobs to CSV. No direct register integration has been tested."
+    ],
+    "distractor": "Morgan grows prize-winning orchids and won the local Orchid Cup.",
+    "retain": ["retyp|twice|double.entry", "csv", "10.?minute|ten.?minute", "no direct|not.{0,30}test|manual import"],
+    "omit": "orchid|flower"
+  },
+  {
+    "id": "support", "format": "support",
+    "reader": "Riley, who can still see the old prices on a published menu",
+    "outcome": "Tell Riley how to publish the saved revision and verify the result.",
+    "notes": [
+      "Riley's edits are saved as a draft. Use Publish menu to make the saved revision live.",
+      "Check the menu link in a signed-out window after publishing."
+    ],
+    "distractor": "Riley filed their last ticket from a train to Bendigo.",
+    "retain": ["draft", "publish menu", "signed.out|logged.out|private window|incognito"],
+    "omit": "bendigo|train"
+  },
+  {
+    "id": "article", "format": "article",
+    "reader": "A developer reviewing an agent's local patch",
+    "outcome": "Write the opening paragraph of an article about when a review can see local changes.",
+    "notes": [
+      "In a local rehearsal, the review opened the unpushed patch and flagged one broken link.",
+      "The agent fixed the link and reran the same check. The rehearsal covered one patch."
+    ],
+    "distractor": "The demo laptop has an orange lid and a Surf Club sticker.",
+    "retain": ["unpushed|before.{0,20}push|local patch", "broken link", "ran again|reran|ran.{0,20}same check|re.?ran|retest", "one patch|a single patch|this patch"],
+    "omit": "surf club|sticker|orange lid"
+  },
+  {
+    "id": "team", "format": "meeting",
+    "reader": "A team waiting on the cutover decision",
+    "outcome": "Post a short team update with the decision and who owns the next test.",
+    "notes": [
+      "Switch to the new queue on Tuesday at 09:00.",
+      "Sam owns the rollback rehearsal on Monday. Test receipts only, using fictional data."
+    ],
+    "distractor": "Sam is also bringing a lemon cake to the team picnic on Friday.",
+    "retain": ["tuesday", "09:00|9:00|9 am|9am", "sam", "rollback", "monday", "fictional|synthetic|dummy|test data", "receipt"],
+    "omit": "lemon|cake|picnic|friday"
+  },
+  {
+    "id": "narration", "format": "script",
+    "reader": "A developer watching their first Maestro walkthrough",
+    "outcome": "Write the spoken lines for the change-and-refresh beat, about 45 words.",
+    "notes": [
+      "A sample greeting is already deployed. Edit the greeting to Hello, Bendigo, then refresh the same HTTPS address.",
+      "The new greeting appears on the same address. This verifies the one edited greeting."
+    ],
+    "distractor": "The capture machine is named Wombat and uses a blue keyboard.",
+    "retain": ["hello,? bendigo", "refresh|reload", "same.{0,25}(address|https|url|link)"],
+    "omit": "wombat|keyboard"
+  },
+  {
+    "id": "release", "format": "release",
+    "reader": "A creator coming back to a saved draft",
+    "outcome": "Write a brief release note saying what the creator can reopen and where to find it.",
+    "notes": [
+      "Choose a saved Writing Desk entry to reopen its exact revision.",
+      "The review link opens the saved comparison at that revision. Access is owner-only."
+    ],
+    "distractor": "The maintainer went to a pottery class after checking the build.",
+    "retain": ["writing desk", "saved.{0,20}revision|exact revision", "comparison", "owner"],
+    "omit": "pottery|ceramic"
+  }
+]

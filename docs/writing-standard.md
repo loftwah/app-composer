@@ -1,6 +1,6 @@
 # App Composer writing standard
 
-Version 1 · 4 December 2026
+Version 2 · 5 December 2026
 
 Whether you’re naming a button, writing a game tutorial or recording a founder video, start with the person who will see it and what they need to know or do. Name the real action, result or detail early. A release note earns its space when someone knows what changed for them and where to try it.
 
@@ -8,6 +8,7 @@ Whether you’re naming a button, writing a game tutorial or recording a founder
 
 - Choose the project, audience, destination and intended result. Use the owning project’s names and register. A game cabinet, a setup guide and a record sleeve each have a different job.
 - Open the strongest source. Work from the current screen, verified command, recorded action, approved creative reference or author’s firsthand account. Keep exact names, numbers, credits, links and limits tied to evidence.
+- Before drafting, keep the facts that help this audience act, support the point or qualify a claim. Leave unrelated details out, even when true. In outreach, use a detail about the recipient only if it gives them a reason to read or reply. Use approved voice examples for phrasing and rhythm. Their facts need independent evidence for the current piece.
 - Pick the drafting method. Use **source-led** writing for current instructions and claims. Use a **personal draft** for a piece Dean will review in his own voice. Use **author excerpts** where the words need to come directly from the author. Curating or ordering excerpts with AI is a contribution worth recording.
 - Write one question for each material gap. “What did you hand the first person who tried it?” gives the author something to answer. Check dated opinions, relationships, employment, allegations and sensitive details with the author before using them. A profile can inform style. Current facts and permission come from their own sources.
 
@@ -59,6 +60,12 @@ python3 benchmarks/authorship/writing-desk.py script \
   --evidence 'src/pages/ready.astro and the recorded walkthrough' \
   --mode source-led --public
 ```
+
+When the notes mix useful facts with background, run the same brief with `--select-evidence`.
+Give that prompt to your agent and check the note numbers it returns. Keep the order of your
+original `--evidence` options and rerun with `--draft-from 1 3` for a draft using just notes 1
+and 3. Use the whole brief again when reviewing the finished piece. The `--public` review
+instructions are in that whole brief.
 
 Use `--mode personal-draft` when the author will review a first-person draft. Use `--mode author-excerpts` with the [local Voice Engine packet](../benchmarks/authorship/voice-engine-pilot.md#assemble-and-verify-locally) when preserving the author’s exact words. For an unusual medium, use `other` and state how the recipient will experience the piece.
 
