@@ -132,3 +132,20 @@ test('bounded QUERY bodies and unsupported methods return explicit statuses', as
   assert.equal((await publicAgentSearch(route(composer, ''))).status, 400);
   assert.equal((await publicAgentSearch(new Request(url, { method: 'POST' }))).status, 405);
 });
+
+test('the public directory, its project anchors and the prompt library are searchable from Maestro', async () => {
+  const maestro = 'https://maestro.loftwah.com';
+  for (const [query, source] of [
+    ['projects', maestro + '/projects'],
+    ['play Fighter', maestro + '/projects#project-fighter'],
+    ['Protocol 11', maestro + '/projects#project-protocol-11'],
+    ['Tinnitus Lab', maestro + '/projects#project-tinnitus-lab'],
+    ['copy a prompt', composer + '/prompts'],
+  ]) {
+    const response = await publicAgentSearch(route(maestro, query));
+    const body = await response.text();
+    assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
+  }
+  const archived = await publicAgentSearch(route(maestro, 'Asset Hunter'));
+  assert.match(await archived.text(), /No matching source/);
+});

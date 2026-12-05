@@ -55,6 +55,7 @@ const printsNavigation = [
 ];
 const composerNavigation = [
   { path: "/", label: "Home" },
+  { path: "/prompts", label: "Prompts" },
   { path: "/learn", label: "Learn" },
   { path: "/demo", label: "Demos" },
   { path: "/share", label: "Share" },
@@ -88,7 +89,7 @@ const accountHref = Astro.url.origin === maestroPublicOrigin
 const searchMetadata = !noindex && agentSearchMetadata(Astro.url.origin);
 const focusedExperience = Astro.props.focusedExperience === true;
 const composerHeader = !printsProduct && (!focusedExperience || spinProduct);
-const promptsCurrent = Astro.url.pathname === "/prompts" ? "page" : undefined;
+const currentPage = (path: string) => Astro.url.pathname === path ? "page" as const : undefined;
 const composerHome = spinProduct ? publicPageCanonical("/").href : "/";
 const composerHref = (path: string) => spinProduct ? new URL(path, composerHome).href : path;
 const artwork = siteShareArtwork(canonical.pathname);
@@ -217,10 +218,10 @@ Astro.csp?.insertScriptResource(
         </details>
       </>}
       {composerHeader && <nav class="site-navigation" aria-label="Main navigation">
-        <a class="nav-direct nav-prompts" href={composerHref("/prompts")} aria-current={promptsCurrent}>Prompts</a>
-        <a class="nav-direct" href={composerHref("/learn")}>Learn</a>
-        <a class="nav-direct" href={composerHref("/demo")}>Demos</a>
-        <a class="nav-direct" href={composerHref("/media-studio")}>Media Studio</a>
+        <a class="nav-direct nav-prompts" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
+        <a class="nav-direct" href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
+        <a class="nav-direct" href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>
+        <a class="nav-direct" href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Media Studio</a>
         <details class="site-menu">
           <summary aria-label="More navigation">
             <span class="menu-word">More</span>
@@ -229,10 +230,10 @@ Astro.csp?.insertScriptResource(
           </summary>
           <div class="site-menu-panel">
             <div class="site-menu-quick compact-only">
-              <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={promptsCurrent}>Prompts</a>
-              <a href={composerHref("/learn")}>Learn</a>
-              <a href={composerHref("/demo")}>Demos</a>
-              <a href={composerHref("/media-studio")}>Media Studio</a>
+              <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
+              <a href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
+              <a href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>
+              <a href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Media Studio</a>
             </div>
             <div class="site-menu-group">
               <p class="site-menu-heading">Build &amp; manage</p>
@@ -247,7 +248,8 @@ Astro.csp?.insertScriptResource(
               <a href={composerHref("/share")}>Share</a>
               <a href={composerHref("/activity/portfolio")}>Analytics</a>
               <a href={composerHref("/benchmarks")}>Benchmarks Studio</a>
-              <a href={composerHref("/projects")}>Other projects</a>
+              <a href={composerHref("/apps")}>App library</a>
+              <a href={composerHref("/demo")}>Demos</a>
             </div>
             <div class="site-menu-resources">
               <a href={composerHref("/resources")}>Runbooks &amp; resources</a>
@@ -260,7 +262,7 @@ Astro.csp?.insertScriptResource(
         {composerHeader && !spinProduct && (
           <a class={accountClasses} href={accountHref} aria-label={accountDescription} title={accountDescription}><UserRound size={16} aria-hidden="true" /><span>{accountLabel}</span></a>
         )}
-        {composerHeader && Astro.props.launcher !== false && <AppLauncher {composerHome} />}
+        {composerHeader && Astro.props.launcher !== false && <AppLauncher {composerHome} siteSearch={!spinProduct} />}
         <button
           type="button"
           class="theme-control secondary theme-toggle shrink-0"

@@ -37,6 +37,7 @@ Send GET with the q parameter or HTTP QUERY with a plain-text body to ${searchOr
 ## Public starting points
 
 - https://maestro.loftwah.com/ — the product and its public links
+- https://maestro.loftwah.com/projects — public project records, working sites and links to app blueprints
 - https://maestro.loftwah.com/docs — task-first documentation: six starting points with canonical prompts
 - https://maestro.loftwah.com/docs/how-it-works — the complete technical reference
 - https://composer.loftwah.com/setup — one complete project setup guide

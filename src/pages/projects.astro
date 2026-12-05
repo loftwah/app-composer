@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { researchProjects } from '../lib/project-family.mjs';
-import { projectFamily, recordedDay } from '../lib/project-family.mjs';
+import { researchProjects, projectAnchor, projectFamily, recordedDay } from '../lib/project-family.mjs';
 import { reviewLabel } from '../lib/date-label.mjs';
 import { ArrowRight } from '@lucide/astro';
 
@@ -14,16 +13,15 @@ const day = (value: string | null | undefined) => {
   return date ? reviewLabel(date) ?? date : null;
 };
 ---
-<Base title="Project family" description="Explore Media Studio and the apps you can build with Maestro, then browse the wider portfolio of working software.">
+<Base title="Projects" description="Explore Media Studio and the apps you can build with Maestro, then browse the wider portfolio of working software.">
  <header class="family-intro">
   <div class="family-copy">
-   <p class="eyebrow">Maestro projects</p>
-   <h1>See what you can build.</h1>
+   <h1>Projects</h1>
    <p class="lede">Give your agent a brief and keep the app it builds. Start from a working example, then make your own version with its own source, data and release.</p>
    <div class="family-actions">
-    <a class="button" href="/ready">Get ready to build <ArrowRight size={16} aria-hidden="true"/></a>
+    <a class="button" href="/prompts#build">Build with your agent <ArrowRight size={16} aria-hidden="true"/></a>
     <a class="button secondary" href="/blueprints">Explore blueprints</a>
-    <a href="https://media.loftwah.com/tools/images">Try Image Tools <ArrowRight size={16} aria-hidden="true"/></a>
+    <a href="/apps">App library <ArrowRight size={16} aria-hidden="true"/></a>
    </div>
   </div>
   <figure class="flagship-image">
@@ -31,6 +29,13 @@ const day = (value: string | null | undefined) => {
    <figcaption>The working Media Studio library, with saved takes and an assembled cut.</figcaption>
   </figure>
  </header>
+
+ <nav class="family-jump" aria-label="On this page">
+  <a href="#flagship">Media Studio</a>
+  <a href="#prints-desktop-project">Prints Desktop</a>
+  {researchProjects.map(project => <a href={`#${projectAnchor(project.id)}`}>{project.title}</a>)}
+  <a href="#tier-showcased">From the portfolio</a>
+ </nav>
 
  <section class="family-feature" aria-labelledby="flagship">
   <div>
@@ -87,7 +92,7 @@ const day = (value: string | null | undefined) => {
  </section>
 
  {researchProjects.map((project) => (
- <section class="family-feature" aria-labelledby={project.id + "-project"}>
+ <section class="family-feature" id={projectAnchor(project.id)} tabindex="-1" aria-labelledby={project.id + "-project"}>
   <div>
    <h2 id={project.id + "-project"}>{project.title}</h2>
   </div>
@@ -109,7 +114,7 @@ const day = (value: string | null | undefined) => {
    </header>
    <ul class="project-list">
     {group.projects.map(project => (
-     <li class="project-card" data-project={project.id} data-tier={project.tier}>
+     <li class="project-card" id={projectAnchor(project.id)} tabindex="-1" data-project={project.id} data-tier={project.tier}>
       <h3>{project.name}</h3>
       <p>{project.summary}</p>
       <div class="project-links">
@@ -174,6 +179,10 @@ const day = (value: string | null | undefined) => {
  .flagship-image{margin:0}
  .flagship-image img{display:block;width:100%;height:auto;border:1px solid var(--color-border);border-radius:8px}
  .flagship-image figcaption{font-size:.86rem;color:var(--color-muted);margin-top:10px}
+ .family-jump{display:flex;flex-wrap:wrap;gap:0 22px;margin-block:0 16px;font-weight:650}
+ .family-jump a{display:inline-flex;align-items:center;min-height:44px}
+ :is(.project-card,.family-feature)[id]{scroll-margin-block-start:20px}
+ :is(.project-card,.family-feature):target{outline:2px solid var(--color-accent);outline-offset:3px}
  .family-feature{display:grid;grid-template-columns:1fr 2fr;gap:18px 36px;padding-block:28px 36px;border-block:1px solid var(--color-border)}
  .family-feature h2,.tier-heading h2{margin:0;font-size:clamp(1.75rem,3.2vw,2.55rem)}
  .family-feature .eyebrow{margin:0 0 8px}

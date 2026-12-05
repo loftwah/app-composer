@@ -1,25 +1,35 @@
 ---
-import { Grid3x3, X, ArrowRight } from '@lucide/astro';
+import { Grid3x3, Search, FolderOpen, X, ArrowRight } from '@lucide/astro';
 import { spinDiscovery, spinIcon } from '../lib/spin-site.mjs';
 import { printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
-// The Apps menu follows the shared launcher contract documented in
+import { publicProjectSearchEntries } from '../lib/project-family.mjs';
+// The launcher follows the shared launcher contract documented in
 // src/browser/launcher.ts. The shared controller supplies the registry and
 // handles entries specific to the Composer shell through its local row contract.
-interface Props { composerHome?: string }
-const { composerHome = '/' } = Astro.props;
-const appsHref = composerHome === '/' ? '/apps' : new URL('/apps', composerHome).href;
+interface Props { composerHome?: string; siteSearch?: boolean }
+const { composerHome = '/', siteSearch = false } = Astro.props;
+const href = (path: string) => composerHome === '/' ? path : new URL(path, composerHome).href;
+const appsHref = href('/apps');
+const TriggerIcon = siteSearch ? Search : Grid3x3;
+const projectEntries = siteSearch ? [
+  { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
+  ...publicProjectSearchEntries(),
+] : [];
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
-<div class="app-launcher">
- <button type="button" class="secondary apps-trigger" data-open-apps aria-label="Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K." title="Apps and shortcuts (Ctrl/Cmd+K)" aria-haspopup="dialog"><Grid3x3 size={20} aria-hidden="true"/><span>Apps</span><kbd>⌘K / Ctrl K</kbd></button>
+<div class="app-launcher" data-site-search={siteSearch || undefined}>
+ <button type="button" class="secondary apps-trigger" data-open-apps aria-label={siteSearch ? 'Search Maestro' : 'Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K.'} title={siteSearch ? 'Search Maestro (Ctrl/Cmd+K)' : 'Apps and shortcuts (Ctrl/Cmd+K)'} aria-haspopup="dialog"><TriggerIcon size={20} aria-hidden="true"/><span>{siteSearch ? 'Search' : 'Apps'}</span><kbd>⌘K / Ctrl K</kbd></button>
  <noscript><a class="apps-fallback" href={appsHref} aria-label="Browse all apps"><Grid3x3 size={20} aria-hidden="true"/><span>Browse all apps</span></a></noscript>
  <dialog data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
   <div class="dialog-heading">
-   <h2 id="app-navigation-title">Apps and shortcuts</h2>
+   <h2 id="app-navigation-title">{siteSearch ? 'Search Maestro' : 'Apps and shortcuts'}</h2>
    <button type="button" data-close-apps autofocus><X size={18} aria-hidden="true"/><span>Close</span></button>
   </div>
-  <label>Find an app, task or project<input type="search" placeholder="Create, edit, check, publish…" autocomplete="off"/></label>
-  <p class="small" role="status" aria-live="polite"></p>
+  <label>{siteSearch ? 'Search projects, apps, prompts or guides' : 'Find an app, task or project'}<input type="search" placeholder="Create, edit, check, publish…" autocomplete="off"/></label>
+  <div class="launcher-feedback">
+   <p class="small" role="status" aria-live="polite"></p>
+   {siteSearch && <p class="launcher-no-results"><a href={href('/projects')}>Browse projects</a><a href={href('/discover')}>Browse by task</a></p>}
+  </div>
   <ul>
    <li data-destination data-local-launcher-group="apps" data-keywords={printsDiscovery.keywords}>
     <a href={printsDiscovery.href}>
@@ -33,6 +43,11 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
      <span>{spinDiscovery.name}<small>Pick dinner, a game or a winner.</small></span>
     </a>
    </li>
+   {projectEntries.map(project => (
+    <li data-destination data-local-launcher-group="more" data-keywords={project.keywords} class="launcher-project">
+     <a href={href(project.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{project.title}<small>{project.description}</small></span></a>
+    </li>
+   ))}
   </ul>
   <a class="launcher-all" href={appsHref}>Browse all apps <ArrowRight size={18} aria-hidden="true"/></a>
  </dialog>
@@ -43,9 +58,35 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
     display: none;
   }
 
+  .launcher-no-results {
+    display: none;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  [data-empty="true"] .launcher-no-results { display: flex; }
+  .launcher-no-results a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+
+  .launcher-project small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
   .apps-fallback {
     gap: 8px;
     justify-content: center;
   }
 </style>
 <script is:inline src="/brand/launcher.js" defer></script>
+
+<script>
+  const launcher = document.querySelector("[data-site-search]");
+  const trigger = launcher?.querySelector("[data-open-apps]");
+  trigger?.addEventListener("click", () => {
+    if (!matchMedia("(pointer: fine)").matches) return;
+    requestAnimationFrame(() => launcher?.querySelector<HTMLInputElement>("dialog[open] input[type=search]")?.focus());
+  });
+</script>

@@ -205,9 +205,12 @@ test("app rows carry the shared device-support note before opening", () => {
   assert.match(controller, /if \(item\.device\)/, "only app rows with a note render one");
 });
 
-test("launcher shell adds only the local Prints entry and server-derived viewer state", () => {
+test("launcher shell adds the app and public project rows alongside server-derived viewer state", () => {
   const component = read("src/components/AppLauncher.astro");
-  assert.equal(component.match(/data-destination/g)?.length, 1);
+  assert.equal(component.match(/data-destination/g)?.length, 3);
+  assert.match(component, /data-local-launcher-group="apps" data-keywords=\{spinDiscovery\.keywords\}/);
+  assert.match(component, /\.\.\.publicProjectSearchEntries\(\)/);
+  assert.match(component, /projectEntries\.map\(project =>[\s\S]*?data-local-launcher-group="more"/);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{printsDiscovery\.keywords\}/);
   assert.match(component, /href=\{printsDiscovery\.href\}/);
   assert.ok(!destinations.some(item => item.path === printsDiscovery.href), "the shared registry must not duplicate the local row");

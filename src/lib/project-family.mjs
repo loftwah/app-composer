@@ -8,6 +8,24 @@ import { tinnitusLab } from "./tinnitus-lab.mjs";
 
 export const researchProjects = Object.freeze([tinnitusLab]);
 
+export function projectAnchor(id) {
+  return `project-${id}`;
+}
+
+export function publicProjectSearchEntries() {
+  const showcased = projectFamily().groups.find(group => group.id === "showcased").projects;
+  return [
+    ...researchProjects.map(project => ({
+      title: project.title, path: `/projects#${projectAnchor(project.id)}`,
+      keywords: project.id, description: project.description,
+    })),
+    ...showcased.filter(project => project.id !== "app-composer").map(project => ({
+      title: project.name, path: `/projects#${projectAnchor(project.id)}`,
+      keywords: `${project.id} ${project.discipline}`, description: project.summary,
+    })),
+  ];
+}
+
 export const inventoryPath = "docs/portfolio/woodhouse-inventory-20261116.json";
 
 // Strongest integration first. An empty tier stays visible instead of being

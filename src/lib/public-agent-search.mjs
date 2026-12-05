@@ -1,4 +1,5 @@
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
+import { publicProjectSearchEntries } from './project-family.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
 
@@ -12,6 +13,9 @@ const sites = new Map([
   [composerOrigin, [
     ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
+    ['Projects', '/projects', 'projects portfolio showcase browse project family', 'Browse public Maestro project records and open their working sites.'],
+    ['Prompts for your own agent', '/prompts', 'copy prompt prompts starter templates own agent', 'Choose a task, copy a complete prompt and paste it into your agent.'],
+    ...publicProjectSearchEntries().map(({ title, path, keywords, description }) => [title, path, keywords, description]),
     ['Reopen or download a noticeboard', '/jobs/first-app#try',
       'reopen import download offline noticeboard first app html edit file starter',
       'Edit a noticeboard in your browser and download a working HTML file. Open that file offline or reopen it in the editor to make another change.'],

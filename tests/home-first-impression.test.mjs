@@ -39,7 +39,7 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
   const nav = base.slice(start, base.indexOf('</nav>', start))
     .replace(/href=\{composerHref\("([^"]+)"\)\}/g, 'href="$1"');
   const peers = [...nav.matchAll(/class="nav-direct[^"]*" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[2]}:${m[1]}`);
-  assert.deepEqual(peers, ['Prompts:/prompts', 'Learn:/learn', 'Demos:/demo', 'Media Studio:/media-studio'], 'Prompts leads the desktop peers');
+  assert.deepEqual(peers, ['Prompts:/prompts', 'Projects:/projects', 'Learn:/learn', 'Media Studio:/media-studio'], 'Prompts leads the desktop peers');
   assert.equal([...nav.matchAll(/href="\/ready"/g)].length, 1, 'one setup link in the shared navigation');
 
   assert.match(
@@ -49,13 +49,13 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
   );
   assert.match(
     nav,
-    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts"[^>]*>Prompts<\/a>[\s\S]*?<a href="\/learn">Learn<\/a>[\s\S]*?<a href="\/demo">Demos<\/a>[\s\S]*?<\/div>/,
-    'mobile quick links include Prompts for the smallest screens and keep Learn and Demos',
+    /<div class="site-menu-quick compact-only">[\s\S]*?<a class="nav-prompts-compact" href="\/prompts"[^>]*>Prompts<\/a>[\s\S]*?<a href="\/projects"[^>]*>Projects<\/a>[\s\S]*?<a href="\/learn"[^>]*>Learn<\/a>[\s\S]*?<\/div>/,
+    'mobile quick links include Prompts for the smallest screens, Projects and Learn',
   );
 
   // Namespace, launcher and the rest of the More menu keep their existing routes.
   assert.match(base, /class="instance-brand-context"/);
-  assert.match(base, /composerHeader && Astro\.props\.launcher !== false && <AppLauncher \{composerHome\} \/>/);
-  assert.match(nav, /<p class="site-menu-heading">Explore<\/p>[\s\S]*?<a href="\/projects">Other projects<\/a>/);
+  assert.match(base, /composerHeader && Astro\.props\.launcher !== false && <AppLauncher \{composerHome\} siteSearch=\{!spinProduct\} \/>/);
+  assert.match(nav, /<p class="site-menu-heading">Explore<\/p>[\s\S]*?<a href="\/demo">Demos<\/a>/);
   assert.match(nav, /<div class="site-menu-resources">[\s\S]*?<a href="\/docs">Documentation<\/a>/);
 });
