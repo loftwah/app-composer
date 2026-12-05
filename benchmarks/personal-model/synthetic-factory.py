@@ -13,6 +13,8 @@ import re
 import sqlite3
 import time
 
+import storage_preflight as storage
+
 REGISTERS = {"A": ("x", "post", "standalone short post"),
              "B": ("x", "reply", "direct short reply")}
 DOMAINS = (
@@ -437,31 +439,106 @@ def main():
     synth.add_argument("--teacher", default="qwen2.5:3b")
     synth.add_argument("--tokens", type=int, default=1100)
     synth.add_argument("--tag", default="pilot")
+    dry = sub.add_parser("preflight", help="report storage headroom and decide without writing data")
+    add_storage_options(dry)
+    dry.add_argument("--json", action="store_true")
+    for child in (init, controlled, freeze, synth):
+        add_storage_options(child)
     args = parser.parse_args()
     os.umask(0o077)
     try:
+        if args.action == "preflight":
+            args.directory.mkdir(parents=True, exist_ok=True)
+            os.chmod(args.directory, 0o700)
+            args.directory = private_directory(args.directory)
+            decision = storage.preflight(args.directory, storage_estimate(args),
+                                         exception=args.storage_exception)
+            if args.json:
+                print(json.dumps(decision, indent=2))
+            else:
+                print(f"{decision['decision'].upper()}  free {decision['freeGiB']} GiB, "
+                      f"peak {decision['peakGiB']} GiB, after "
+                      f"{decision['headroomAfterPeakGiB']} GiB")
+                for reason in decision["reasons"]:
+                    print(f"  {reason}")
+            raise SystemExit(0 if decision["decision"] == "proceed" else 1)
         args.directory = private_directory(args.directory)
         with (args.directory / ".factory.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == "generate":
-                if not (1 <= args.batches <= 200 and 200 <= args.tokens <= 2400 and args.offset >= 0
-                        and re.fullmatch(r"[a-z0-9-]{1,50}", args.tag)):
-                    raise ValueError("Invalid batch bounds or artifact tag")
-                generate(args)
-            elif args.action == "controls":
-                if not 1 <= args.count <= 20000:
-                    raise ValueError("Invalid control count")
-                controls(args.directory, args.count)
-            elif args.action == "holdout":
-                if args.held < 1 or not re.fullmatch(r"evaluation[a-z0-9-]{0,40}", args.tag):
-                    raise ValueError("Holdout needs positive size and an evaluation tag")
-                final_holdout(args)
-            else:
-                if min(args.train, args.valid, args.held) < 1:
-                    raise ValueError("All split sizes must be positive")
-                prepare(args)
-    except (OSError, ValueError, sqlite3.Error) as error:
+            run_with_storage(args)
+    except storage.RunLocked as error:
         parser.exit(1, f"synthetic factory: {error}\n")
+    except (OSError, ValueError, sqlite3.Error, storage.InsufficientSpace) as error:
+        parser.exit(1, f"synthetic factory: {error}\n")
+
+
+def add_storage_options(parser):
+    parser.add_argument("--downloads-gib", type=float, default=0)
+    parser.add_argument("--extraction-gib", type=float, default=0)
+    parser.add_argument("--indexing-gib", type=float, default=0)
+    parser.add_argument("--checkpoints-gib", type=float, default=0)
+    parser.add_argument("--retained-gib", type=float, default=0)
+    parser.add_argument("--scratch-gib", type=float, default=2.0,
+                        help="transient scratch allowed for this run; the programme default is 2 GiB")
+    parser.add_argument("--storage-exception", default="",
+                        help="bounded plan that permits a scratch or retained overrun; never a floor breach")
+
+
+def storage_estimate(args):
+    return storage.Estimate(
+        downloads=storage.to_bytes(args.downloads_gib),
+        extraction=storage.to_bytes(args.extraction_gib),
+        indexing=storage.to_bytes(args.indexing_gib),
+        checkpoints=storage.to_bytes(args.checkpoints_gib),
+        retained=storage.to_bytes(args.retained_gib),
+        scratch=storage.to_bytes(args.scratch_gib),
+        note=args.storage_exception,
+    )
+
+
+def run_with_storage(args):
+    """Admit, lock, record and dispatch one run."""
+    decision = storage.preflight(args.directory, storage_estimate(args),
+                                 exception=args.storage_exception)
+    receipt = args.directory / f"storage-preflight-{os.getpid()}-{int(time.time())}.json"
+    with receipt.open("x", encoding="utf-8") as stream:
+        json.dump(decision, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    if decision["decision"] != "proceed":
+        raise ValueError("storage preflight deferred: " + ", ".join(decision["reasons"]))
+    with storage.HeavyRunLock(storage.PROGRAMME_ROOT, run_id=args.directory.name):
+        with storage.Recorder(args.directory, run_id=args.directory.name) as recorder:
+            with storage.Scratch(args.directory, f"factory-{os.getpid()}") as scratch:
+                previous = os.environ.get("FACTORY_SCRATCH")
+                os.environ["FACTORY_SCRATCH"] = str(scratch)
+                try:
+                    dispatch(args)
+                finally:
+                    if previous is None:
+                        os.environ.pop("FACTORY_SCRATCH", None)
+                    else:
+                        os.environ["FACTORY_SCRATCH"] = previous
+                recorder.checkpoint("after-action")
+
+
+def dispatch(args):
+    if args.action == "generate":
+        if not (1 <= args.batches <= 200 and 200 <= args.tokens <= 2400 and args.offset >= 0
+                and re.fullmatch(r"[a-z0-9-]{1,50}", args.tag)):
+            raise ValueError("Invalid batch bounds or artifact tag")
+        generate(args)
+    elif args.action == "controls":
+        if not 1 <= args.count <= 20000:
+            raise ValueError("Invalid control count")
+        controls(args.directory, args.count)
+    elif args.action == "holdout":
+        if args.held < 1 or not re.fullmatch(r"evaluation[a-z0-9-]{0,40}", args.tag):
+            raise ValueError("Holdout needs positive size and an evaluation tag")
+        final_holdout(args)
+    else:
+        if min(args.train, args.valid, args.held) < 1:
+            raise ValueError("All split sizes must be positive")
+        prepare(args)
 
 
 if __name__ == "__main__":
