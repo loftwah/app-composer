@@ -23,8 +23,6 @@ const title = artwork?.title ?? (result.status === 404 ? 'Artwork unavailable' :
 const canonical = artwork ? publicPageCanonical(`/share/artwork/${artwork.assetId}`).href : undefined;
 const filters = artworkBrowseParams(Astro.url.searchParams);
 const fromDiscovery = filters.has('from');
-const discoveryUrl = publicPageCanonical('/discover');
-discoveryUrl.hash = 'from-share';
 const browseHref = '/share' + (filters.size ? `?${filters}` : '') + (artwork ? `#artwork-${artwork.assetId}` : '');
 const feedbackRevision = artwork && Astro.locals.user?.role === 50 ? await artworkRevision(artwork) : null;
 const questionsByTag: Record<string, MaestroBrandQuestion> = {
@@ -47,7 +45,7 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
   shareWidth={null} shareHeight={null}>
   <nav class="artwork-nav" aria-label="Share">
     {fromDiscovery && !filters.has('related') ? (
-      <a href={discoveryUrl.href}><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>
+      <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>
     ) : <a href={browseHref}><ArrowLeft size={16} aria-hidden="true" /> Browse artwork</a>}
   </nav>
   {artwork ? (
