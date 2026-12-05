@@ -56,6 +56,7 @@ const options = {
   <header class="gallery-heading">
     <h1 id="artwork-heading">{liked ? 'Liked artwork' : <>Share<span>.</span></>}</h1>
     <div class="gallery-intro">
+      {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
       <slot name="intro" />
       {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
