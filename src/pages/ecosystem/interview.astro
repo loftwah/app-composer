@@ -60,7 +60,7 @@ const questions = [
   {
     question: '02:37 · What did you make creatively? What about the short film?',
     answer: 'Who Keeps the Map? has 19 tracks, an eight-page comic and two music videos. The Change the Default Rhythm Cut follows the beat. The Who Gets the Change? Encore Cut credits App Composer and Prints Desktop.',
-    notes: ["The story: a shortcut disappears behind a toll. A mushroom cyclist and masked Levi help people reopen it and copy the map.", "Change the Default: start with the piano crossing, then look at where the beat lands on the cut. Encore Cut: go to the crowd surf and credits. Leonardo Angelini’s Madrid photo is credited under CC BY 2.0.", "One true production story is worth a list of tools. Pick a shot and describe what was already there, what you changed and why you kept that take."],
+    notes: ["The story: a shortcut disappears behind a toll. A mushroom cyclist and masked Levi help people reopen it and copy the map.", "Change the Default: start with the piano crossing, then look at where the beat lands on the cut. Encore Cut: go to the crowd surf and credits. Leonardo Angelini’s Madrid photo is credited under CC BY 2.0."],
     links: [{ label: 'Watch both cuts and see the credits', href: album }],
   },
   {
@@ -94,13 +94,14 @@ const resources = [
 ---
 
 <Base title="Maestro and Fungi interview cheat sheet"
-  description="Dean Lofts’s interview cheat sheet and links to working examples."
+  description="Dean Lofts’s interview notes for Raz, with apps to try, films to watch and sources for the results discussed."
   shareImage="/articles/workers-ai-original-20261126.jpg"
   shareAlt="Illustration of a printing press producing an artwork and a paper receipt">
   <article class="interview">
     <header class="interview-intro">
       <h1>Maestro and Fungi interview cheat sheet</h1>
-      <a class="interview-share" href="#resources">Links to share</a>
+      <p class="interview-summary">These are Dean Lofts’s notes for Raz’s interview about Maestro and Fungi. The questions cover what the tools do, what Dean made with them and which results he could verify.</p>
+      <a class="interview-share" href="#resources">Try the apps and watch the films</a>
     </header>
 
     <section id="cheat-sheet" aria-label="Interview questions and answers">
@@ -124,7 +125,7 @@ const resources = [
     </section>
 
     <section id="resources" aria-labelledby="resources-heading">
-      <h2 id="resources-heading">Links to share</h2>
+      <h2 id="resources-heading">Apps, films and sources</h2>
       <div class="interview-resources">
         {resources.map(({ heading, links }) => (
           <div>
@@ -163,7 +164,8 @@ const resources = [
 
   .interview h2 { margin: 0 0 .75rem; }
   .interview h3 { margin: 0 0 .45rem; font-size: 1.1rem; }
-  .interview-intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding-block-end: .25rem; }
+  .interview-intro { padding-block-end: .75rem; }
+  .interview-summary { max-width: 60ch; margin: .65rem 0; }
   .interview-share { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
   .interview section { scroll-margin-top: 5rem; }
   .interview #resources { padding-block-start: 1.5rem; }
