@@ -154,3 +154,16 @@ export → reopen round trip.
 
 The approximately **US$0.59** queued pair remains queued. This change spends
 nothing: it reads two already-saved jobs and copies their retained artifacts.
+
+## Check a private cut or still before review
+
+Run the probe with FFmpeg and FFprobe on your PATH.
+
+```sh
+node benchmarks/media/probe.mjs --video short.mp4 --expect-seconds 30 --require-audio
+node benchmarks/media/probe.mjs --image a.png --image b.jpg --image-size 1280x720
+```
+
+The JSON records file hashes and raster size. For MP4, MOV, MKV or WebM, it decodes the full primary picture and audio tracks, counts frames and marks possible black frames, freezes and quiet sections with timestamps. Optional duration and sound checks fail the run when the file misses the brief. Duration allows up to 125 ms for encoder padding. For PNG, JPEG or WebP, the probe decodes one frame and samples transparency and near-black or near-white coverage. An optional image-size check uses the stored dimensions. Image and video inputs stay on the machine.
+
+Watch the whole cut with sound. Use the timestamps to check suspect sections, then record whether the action, continuity, edit and soundtrack serve the brief. Review images at their intended crop and display size for composition, reference fidelity, readable text and visible defects. For a blind comparison use the same brief and input, keep model and price hidden until the review, and save the evidence of each choice. A clean technical report leaves creative judgement with the reviewer.
