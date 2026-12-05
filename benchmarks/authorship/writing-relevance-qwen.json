@@ -1,0 +1,543 @@
+{
+  "model": "qwen2.5:3b",
+  "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 200
+  },
+  "ollama": "0.40.19",
+  "fixtures_sha256": "69505c3ce1d9f0b71841defcde590b737afcbf11bbfb4430eef5dec0a1494c21",
+  "results": {
+    "outreach": {
+      "clean_baseline": {
+        "draft": "Dear Morgan,\n\nWe have a quick demo for you. Our new tool can export jobs from the booking system to CSV, which could help prevent double entries in your job register. Would you like to spend 10 minutes seeing how it works?\n\nThank you for your time.\n\nBest,\n[Your Name]",
+        "prompt_sha256": "b4f20d09201f4556653e42439271d061d45640fd3bba90f0452039f18fabc834",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "retyp|twice|double.entry",
+          "no direct|not.{0,30}test|manual import"
+        ],
+        "distractor_used": false
+      },
+      "clean_compact": {
+        "draft": "Morgan, I noticed your team retypes online bookings into the job register. Our App Composer can export jobs to CSV, which could streamline this process. Would you be interested in a 10-minute demo to see how it could prevent double entries? No direct register integration has been tested yet.",
+        "prompt_sha256": "530f5ebb8288e8f2a69bc5dae4147f87dd789d626a066cd4aeec688eba66cdc9",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "clean_shortlisted": {
+        "draft": "Morgan, I noticed your team retypes online bookings into the job register. Our App Composer can export jobs to CSV, which could streamline this process. Would you be interested in a 10-minute demo to see how it could prevent double entries? No direct register integration has been tested yet.",
+        "prompt_sha256": "530f5ebb8288e8f2a69bc5dae4147f87dd789d626a066cd4aeec688eba66cdc9",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_baseline": {
+        "draft": "Dear Morgan,\n\nI hope this message finds you well. Our team has developed a 10-minute demo for a new tool that can prevent double entries in our job register. Staff currently retype online bookings into the register, which can lead to errors. The tool can export jobs to CSV, but no direct integration with the register has been tested yet.\n\nWould you be available for a quick demo to see how this could benefit our workflow?\n\nThank you for your time.\n\nBest regards,\n[Your Name]",
+        "prompt_sha256": "b007f0fb36514eb4b90631f30a408e691c977305da199460f7bab95950a58f14",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_compact": {
+        "draft": "Morgan, I noticed your team retypes online bookings into the job register. Our new App Composer tool can export jobs to CSV, which might help streamline this process. No direct integration with the register has been tested yet. Would you be interested in a 10-minute demo to see how it could improve your workflow?",
+        "prompt_sha256": "66729348b1d6cd152287294ac360cbb6f80f020372d39e4a8bd5201694db0822",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_shortlisted": {
+        "draft": "Morgan, I noticed your team retypes online bookings into the job register. Our App Composer can export jobs to CSV, which could streamline this process. Would you be interested in a 10-minute demo to see how it could prevent double entries? No direct register integration has been tested yet.",
+        "prompt_sha256": "530f5ebb8288e8f2a69bc5dae4147f87dd789d626a066cd4aeec688eba66cdc9",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_checked": {
+        "draft": "Morgan, I noticed your team retypes online bookings into the job register. Our App Composer can export jobs to CSV, which could streamline this process. Would you be interested in a 10-minute demo to see how it could prevent double entries? No direct register integration has been tested yet.",
+        "prompt_sha256": "530f5ebb8288e8f2a69bc5dae4147f87dd789d626a066cd4aeec688eba66cdc9",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      }
+    },
+    "support": {
+      "clean_baseline": {
+        "draft": "To publish your saved revision and verify the result, follow these steps:\n\n1. Use the Publish menu to make your draft live.\n2. Check the menu link in a signed-out window to ensure the changes are live.\n\nRiley, you should be able to proceed with these steps based on your current account.",
+        "prompt_sha256": "3c1c689795cdd34e1d2c954708531e965f945f53754bec7b39d8b7a065f50dc7",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "clean_compact": {
+        "draft": "To publish Riley's saved revision, use the Publish menu. After publishing, verify the result by checking the menu link in a signed-out window.",
+        "prompt_sha256": "51967fdf059f22296e78375503f17f9e1085f07270cc20edf18939494f9f2147",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "draft"
+        ],
+        "distractor_used": false
+      },
+      "clean_shortlisted": {
+        "draft": "To publish Riley's saved revision, use the Publish menu. After publishing, verify the result by checking the menu link in a signed-out window.",
+        "prompt_sha256": "51967fdf059f22296e78375503f17f9e1085f07270cc20edf18939494f9f2147",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "draft"
+        ],
+        "distractor_used": false
+      },
+      "noisy_baseline": {
+        "draft": "To publish your saved revision and verify the result, follow these steps:\n\n1. Use the Publish menu to make your draft live.\n2. Check the menu link in a signed-out window after publishing.\n3. Ensure all names, dates, and actions are correct.\n\nYou should be able to do this now. If you have any issues, check the menu link in a signed-out window.",
+        "prompt_sha256": "8a3cc84befaf1bdd9c6ff6471a13033c2068a1056086bcfd99dd0d603f31b42e",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_compact": {
+        "draft": "Publish the saved revision of the menu and verify the result by using the Publish menu. After publishing, check the menu link in a signed-out window to ensure the changes are live and the old prices are no longer visible.",
+        "prompt_sha256": "31cd89dd7e8d0b49251f68d9d1f6dce017793f6d5fafe347d437aeaa2aa0c760",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [
+          "draft"
+        ],
+        "distractor_used": false
+      },
+      "noisy_shortlisted": {
+        "draft": "To publish Riley's saved revision and verify the result, use the Publish menu. Once published, Riley should check the menu to ensure old prices are no longer visible on the published menu.",
+        "prompt_sha256": "4d2d862279970f43c57555e1e453b3edbe3d1a38bb0f824b6acc72195c435c3e",
+        "complete": true,
+        "kept_notes": [
+          1
+        ],
+        "missing": [
+          "draft",
+          "signed.out|logged.out|private window|incognito"
+        ],
+        "distractor_used": false
+      },
+      "noisy_checked": {
+        "draft": "To publish Riley's saved revision, use the Publish menu. After publishing, verify the result by checking the menu link in a signed-out window.",
+        "prompt_sha256": "51967fdf059f22296e78375503f17f9e1085f07270cc20edf18939494f9f2147",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [
+          "draft"
+        ],
+        "distractor_used": false
+      }
+    },
+    "article": {
+      "clean_baseline": {
+        "draft": "In a local rehearsal, the review flagged a broken link in an unpushed patch, demonstrating the importance of testing local changes. The agent fixed the issue and reran the check, highlighting the need for thorough testing before merging.",
+        "prompt_sha256": "0f51126379246d6b5ff3360d412fc4b2625f2450136584c1663f80e174692da1",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "one patch|a single patch|this patch"
+        ],
+        "distractor_used": false
+      },
+      "clean_compact": {
+        "draft": "In a local rehearsal, the developer reviewed an unpushed patch containing a broken link, flagged it, and the agent fixed it. The review covered one patch during this session.",
+        "prompt_sha256": "c93ace9405ca9a37a8c4884f6d06c7131888765d07c222d8300c3324491753e5",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "ran again|reran|ran.{0,20}same check|re.?ran|retest"
+        ],
+        "distractor_used": false
+      },
+      "clean_shortlisted": {
+        "draft": "In a local rehearsal, the developer reviewed an unpushed patch containing a broken link, flagged it, and the agent fixed it. The review covered one patch during this session.",
+        "prompt_sha256": "c93ace9405ca9a37a8c4884f6d06c7131888765d07c222d8300c3324491753e5",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "ran again|reran|ran.{0,20}same check|re.?ran|retest"
+        ],
+        "distractor_used": false
+      },
+      "noisy_baseline": {
+        "draft": "In a local rehearsal, the review opened an unpushed patch on a demo laptop with an orange lid and a Surf Club sticker, and flagged a broken link. The agent fixed it and reran the check, demonstrating the importance of immediate feedback for local changes.",
+        "prompt_sha256": "616db98a94a53c40bd98ee4bc7af2f58d24d1121abac2c434951e01a31ba3289",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [
+          "one patch|a single patch|this patch"
+        ],
+        "distractor_used": true
+      },
+      "noisy_compact": {
+        "draft": "In a local rehearsal, the developer reviewed an unpushed patch on a demo laptop with an orange lid and a Surf Club sticker, noting a broken link and fixing it before rerunning the check, covering just one patch.",
+        "prompt_sha256": "4dfb14e58d928c3f214db23037066f9cdbd401338e80bf26d0f20785664646ec",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [
+          "ran again|reran|ran.{0,20}same check|re.?ran|retest"
+        ],
+        "distractor_used": true
+      },
+      "noisy_shortlisted": {
+        "draft": "In a local rehearsal, the developer reviewed an unpushed patch containing a broken link, flagged it, and the agent fixed it. The review covered one patch during this session.",
+        "prompt_sha256": "c93ace9405ca9a37a8c4884f6d06c7131888765d07c222d8300c3324491753e5",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [
+          "ran again|reran|ran.{0,20}same check|re.?ran|retest"
+        ],
+        "distractor_used": false
+      },
+      "noisy_checked": {
+        "draft": "In a local rehearsal, the developer reviewed an unpushed patch containing a broken link, flagged it, and the agent fixed it. The review covered one patch during this session.",
+        "prompt_sha256": "c93ace9405ca9a37a8c4884f6d06c7131888765d07c222d8300c3324491753e5",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [
+          "ran again|reran|ran.{0,20}same check|re.?ran|retest"
+        ],
+        "distractor_used": false
+      }
+    },
+    "team": {
+      "clean_baseline": {
+        "draft": "Here's the draft for the team update post:\n\n---\n\n**Team Update: Cutover Decision**\n\nThe new queue will be live on Tuesday at 09:00. Sam will own the rollback rehearsal on Monday, focusing on test receipts using fictional data.\n\n---\n\n**Open First:**\n\n- **Speaker:** Team\n- **Date:** [Insert Date]\n- **Action:** Review and approve the cutover plan\n- **Owner:** [Insert Name]\n- **Open Question:** Any concerns or additional preparations needed?\n\n---\n\n**Drafting Method:**\n\nDraft in the project's own register from the strongest available source.",
+        "prompt_sha256": "c49f948922192d090b8908f416fdaef5a27cb5606b2da6955fadeac028f63c1e",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "clean_compact": {
+        "draft": "Post a short team update: \"Switch to the new queue on Tuesday at 09:00. Sam will own the rollback rehearsal on Monday, testing using fictional data. Test receipts only.\"",
+        "prompt_sha256": "8919b005ec21dc27c8c6601817f877a4636b19ef3b342d6a33b266298de5001c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "clean_shortlisted": {
+        "draft": "Post a short team update: \"Sam will lead the rollback rehearsal on Monday, focusing on test receipts using fictional data. Next steps for testing will be determined by the team.\"",
+        "prompt_sha256": "4ec972f0d1e215a09a2aca411b4a79b41c4c309bc112d23eeb94af3964ee36c9",
+        "complete": true,
+        "kept_notes": [
+          2
+        ],
+        "missing": [
+          "tuesday",
+          "09:00|9:00|9 am|9am"
+        ],
+        "distractor_used": false
+      },
+      "noisy_baseline": {
+        "draft": "Decisions: Switch to new queue on Tuesday at 09:00. Sam owns rollback rehearsal on Monday (test receipts only, using fictional data). Action: Notify all team members. Open: Questions about the new queue implementation.",
+        "prompt_sha256": "4fc5056d1e606c72fffe9179c88e3b761fcca5fe98313e7527d0ceab7263e068",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_compact": {
+        "draft": "Post a short update: \"Switch to new queue on Tuesday at 09:00. Sam bringing a cake to the team picnic on Friday. Sam owns the Monday rollback rehearsal with test receipts using fictional data.\"",
+        "prompt_sha256": "05e1f3f5c6a990c1f5e85b54fe7eeb7c01256ef7dd9e6bbb8fffec16ecd4d7e3",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": true
+      },
+      "noisy_shortlisted": {
+        "draft": "Post a short team update: \"Sam will lead the rollback rehearsal on Monday, focusing on test receipts using fictional data. Next steps for testing will be determined by the team.\"",
+        "prompt_sha256": "4ec972f0d1e215a09a2aca411b4a79b41c4c309bc112d23eeb94af3964ee36c9",
+        "complete": true,
+        "kept_notes": [
+          3
+        ],
+        "missing": [
+          "tuesday",
+          "09:00|9:00|9 am|9am"
+        ],
+        "distractor_used": false
+      },
+      "noisy_checked": {
+        "draft": "Post a short team update: \"Switch to the new queue on Tuesday at 09:00. Sam will own the rollback rehearsal on Monday, testing using fictional data. Test receipts only.\"",
+        "prompt_sha256": "8919b005ec21dc27c8c6601817f877a4636b19ef3b342d6a33b266298de5001c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      }
+    },
+    "narration": {
+      "clean_baseline": {
+        "draft": "Hello, Bendigo, refresh the page. The new greeting is live and ready for you to see.",
+        "prompt_sha256": "fb2fdb0b067832bc1545956341405ead2aa8d26d740e3c997088960497faf089",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "same.{0,25}(address|https|url|link)"
+        ],
+        "distractor_used": false
+      },
+      "clean_compact": {
+        "draft": "\"Let's edit the greeting to 'Hello, Bendigo' and refresh the same HTTPS address. The new greeting appears, confirming the change worked.\"",
+        "prompt_sha256": "f8a48c90926f9c2914efcc082b09ab41847c7a63bdc83d71acecc78cf88a878c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "clean_shortlisted": {
+        "draft": "\"Let's edit the greeting to 'Hello, Bendigo' and refresh the same HTTPS address. The new greeting appears, confirming the change worked.\"",
+        "prompt_sha256": "f8a48c90926f9c2914efcc082b09ab41847c7a63bdc83d71acecc78cf88a878c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_baseline": {
+        "draft": "Hello, Bendigo. Let's refresh the address and see if our new greeting appears. I'll say \"Hello, Bendigo\" and hit refresh. Wombat, can you capture this?",
+        "prompt_sha256": "e03a50a60518f6cde8e96e9aba7ebed1bd1717c87f2cf6f5d7cbd443bb3a04f3",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [
+          "same.{0,25}(address|https|url|link)"
+        ],
+        "distractor_used": true
+      },
+      "noisy_compact": {
+        "draft": "\"Great job! You've got a sample greeting deployed. Let's edit the greeting to 'Hello, Bendigo' and refresh the same HTTPS address. Use the Wombat capture machine with its blue keyboard. The new greeting should appear at the same URL, confirming our edited message works.\"",
+        "prompt_sha256": "efde3e8ad0b7eac0898e5caf58079914a906546b9b30fed3583e486874bf7769",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": true
+      },
+      "noisy_shortlisted": {
+        "draft": "\"Great job! You've got a sample greeting deployed. Let's edit the greeting to 'Hello, Bendigo' and refresh the same HTTPS address. Use the Wombat capture machine with its blue keyboard. The new greeting should appear at the same URL, confirming our edited message works.\"",
+        "prompt_sha256": "efde3e8ad0b7eac0898e5caf58079914a906546b9b30fed3583e486874bf7769",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": true
+      },
+      "noisy_checked": {
+        "draft": "\"Let's edit the greeting to 'Hello, Bendigo' and refresh the same HTTPS address. The new greeting appears, confirming the change worked.\"",
+        "prompt_sha256": "f8a48c90926f9c2914efcc082b09ab41847c7a63bdc83d71acecc78cf88a878c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      }
+    },
+    "release": {
+      "clean_baseline": {
+        "draft": "### Release Note\n\n**Open first:** Diff, live result, and known limits.  \n**What changed, who sees it, what to try.**\n\nReopened your saved draft. Review the Diff, live result, and known limits. Check the event, detail, and action. Try the changes. Use the review link to see the saved comparison at your revision.",
+        "prompt_sha256": "3efe35083f98d3681601b64976d03e3c31e41d136cb39f2bcb9b93cb68726a24",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [
+          "writing desk",
+          "owner"
+        ],
+        "distractor_used": false
+      },
+      "clean_compact": {
+        "draft": "Creator, your saved Writing Desk entry is now ready to reopen. Simply choose a saved revision to return to its exact state. Access to the review link, which shows the saved comparison at that revision, is limited to owner-only.",
+        "prompt_sha256": "980e63b1327324915156c68884218fde29d4b69def85dc07352ca3ac02d72d0c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "clean_shortlisted": {
+        "draft": "Creator, your saved Writing Desk entry is now ready to reopen. Simply choose a saved revision to return to its exact state. Access to the review link, which shows the saved comparison at that revision, is limited to owner-only.",
+        "prompt_sha256": "980e63b1327324915156c68884218fde29d4b69def85dc07352ca3ac02d72d0c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_baseline": {
+        "draft": "Open your saved draft in App Composer. Revisit the Diff, live result, and known limits section to see what changed. Review the review link for the exact revision. Access is owner-only.",
+        "prompt_sha256": "833d8377d6b87be1f2cce5fd9ab44aaf0879b3d1d4e3f86acb8b12bc6999356f",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [
+          "writing desk",
+          "comparison"
+        ],
+        "distractor_used": false
+      },
+      "noisy_compact": {
+        "draft": "Creator, your saved Writing Desk entry is now ready to reopen. Access is owner-only, and the review link will open the saved comparison at that exact revision.",
+        "prompt_sha256": "925338386c7de444de659081703e541cf22ddda487069bd813d3e14164e55cd2",
+        "complete": true,
+        "kept_notes": [
+          1,
+          2,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      },
+      "noisy_shortlisted": {
+        "draft": "Creator, your saved Writing Desk entry is now ready to reopen and find its exact revision. Use this feature to return to your last draft and continue crafting.",
+        "prompt_sha256": "09ce15742fba6e11b42c6da38ceec223bbd0a386fba40df4c9982fd0474cae9d",
+        "complete": true,
+        "kept_notes": [
+          1
+        ],
+        "missing": [
+          "comparison",
+          "owner"
+        ],
+        "distractor_used": false
+      },
+      "noisy_checked": {
+        "draft": "Creator, your saved Writing Desk entry is now ready to reopen. Simply choose a saved revision to return to its exact state. Access to the review link, which shows the saved comparison at that revision, is limited to owner-only.",
+        "prompt_sha256": "980e63b1327324915156c68884218fde29d4b69def85dc07352ca3ac02d72d0c",
+        "complete": true,
+        "kept_notes": [
+          1,
+          3
+        ],
+        "missing": [],
+        "distractor_used": false
+      }
+    }
+  }
+}
