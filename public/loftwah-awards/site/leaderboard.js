@@ -5,11 +5,22 @@ const categoryField = document.querySelector('#category');
 const ballotField = document.querySelector('#weights');
 const rankingBody = document.querySelector('#ranking');
 const result = document.querySelector('#result');
+const buildMatches = document.querySelector('#build-matches');
+const buildCards = [...document.querySelectorAll('.peer tbody tr')].map(row => ({
+  name: row.querySelector('strong').textContent,
+  card: row.querySelector('.row-link'),
+}));
 const copyButton = document.querySelector('#share-view');
 const copyStatus = document.querySelector('#share-status');
 const showBallot = document.querySelector('#show-ballot');
 const defaultRowCount = 12;
 let expanded = false;
+let sharingTeam = new URLSearchParams(location.search).get("compose") === "team";
+
+function teamLink(href) {
+  const path = href.split(/[?#]/, 1)[0];
+  return path + (sharingTeam ? '?compose=team' : '') + '#team-share';
+}
 
 const ballots = {
   main: [30, 25, 20, 15, 10],
@@ -60,7 +71,7 @@ function draw() {
     person.append(brand, element('span', entry.category, 'category'), element('p', entry.reason, 'why'));
     const actions = element('td', '', 'entry-actions');
     const card = element('a', 'Share card', 'row-link');
-    card.href = 'cards/' + entry.mark.replace(/\.png$/, '.html');
+    card.href = teamLink('cards/' + entry.mark.replace(/\.png$/, '.html'));
     card.setAttribute('aria-label', 'Share card for ' + entry.name);
     actions.append(card);
     row.append(rank, person, element('td', entry.points.toFixed(1), 'num'), actions);
@@ -70,8 +81,23 @@ function draw() {
   const shown = abbreviated ? rows.slice(0, defaultRowCount) : rows;
   rankingBody.replaceChildren(...shown);
   showBallot.hidden = !abbreviated;
+  const matchingBuildCards = query ? buildCards.filter(entry => entry.name.toLowerCase().includes(query)) : [];
+  buildCards.forEach(entry => {
+    entry.card.href = teamLink(entry.card.getAttribute('href'));
+  });
+  buildMatches.hidden = !matchingBuildCards.length;
+  buildMatches.replaceChildren();
+  if (matchingBuildCards.length) {
+    buildMatches.append('CI & build · ');
+    matchingBuildCards.forEach((entry, index) => {
+      if (index) buildMatches.append(' · ');
+      const link = element('a', entry.name + ' · Share result');
+      link.href = entry.card.href;
+      buildMatches.append(link);
+    });
+  }
   result.textContent = visible.length ? `${shown.length} of ${visible.length} shown · ${weights.join(' / ')}% weights`
-    : 'No matches. Try another name or category.';
+    : matchingBuildCards.length ? 'See the CI & build result below.' : 'No matches. Try another name or category.';
   copyStatus.textContent = '';
 }
 
@@ -123,5 +149,7 @@ readState(true);
 
 const findTeam = document.querySelector('[data-find-team]');
 findTeam.addEventListener('click', () => {
+  sharingTeam = true;
+  draw();
   searchField.focus({ preventScroll: true });
 });

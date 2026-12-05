@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="#27 of 100 in the 2026 main ballot. The instruction-set and processor-design ecosystem runs from small devices to servers.">
 <meta name="twitter:image" content="https://composer.loftwah.com/loftwah-awards/share/v2/arm.jpg">
 <link rel="stylesheet" href="../site/style.css"><link rel="icon" href="../art/awards-icon.svg">
-<script defer src="../site/share.js"></script></head>
+<script defer src="../site/share-editor.js"></script></head>
 <body class="citation-page"><a href="#citation" class="skip">Skip to the citation</a>
 <header class="masthead"><a class="signature" href="../index.html"><img src="../art/awards-icon.svg" width="24" height="24" alt=""> The Loftwah Awards</a>
 <a class="nav-return" href="../index.html#leaderboard">Full ballot</a></header>
@@ -26,36 +26,48 @@
     <div class="citation-title"><p class="mini">The Top 100 · 2026</p>
     <h1>Arm</h1><p class="lede">The instruction-set and processor-design ecosystem runs from small devices to servers.</p></div>
     <div class="citation-stat"><span class="rank-number">#27</span><span>of 100 · 2026 main ballot</span><span>82.5 / 100 points</span></div>
-    <section class="team-share" aria-labelledby="team-share-title" id="team-share">
-      <div><h2 id="team-share-title">Work at Arm?</h2>
-      <p>Share your team’s spot and ask where people would rank it.</p></div>
-      <div class="team-share-actions"><a class="cta primary" href="https://x.com/intent/tweet?text=I+work+at+Arm.+We+landed+%2327+of+100+at+the+2026+Loftwah+Awards.+Where+would+you+put+us%3F&amp;url=https%3A%2F%2Fcomposer.loftwah.com%2Floftwah-awards%2Fcards%2Farm.html%3Fv%3D2" target="_blank" rel="noopener noreferrer">Open my X draft</a>
-      <button class="cta" type="button" data-copy-team hidden>Copy draft</button></div>
-      <details class="team-draft"><summary>Preview the post</summary>
-      <label class="sr-only" for="team-share-copy">Employee draft and card link</label>
-      <textarea id="team-share-copy" readonly rows="4">I work at Arm. We landed #27 of 100 at the 2026 Loftwah Awards. Where would you put us?
-
-https://composer.loftwah.com/loftwah-awards/cards/arm.html?v=2</textarea></details>
-      <p id="team-share-feedback" class="sr-only" role="status"></p>
+    <section class="post-editor" id="team-share" aria-labelledby="editor-title">
+      <div class="post-heading"><h2 id="editor-title">Share Arm</h2><p>Make the caption yours, then open X or save the card.</p></div>
+      <div class="post-grid">
+        <div class="post-compose">
+<fieldset data-editor-controls hidden class="share-modes">
+          <legend class="sr-only">Write as</legend>
+          <input type="radio" name="share-mode" value="reader" id="share-reader" checked><label for="share-reader">Share the ranking</label>
+          <input type="radio" name="share-mode" value="team" id="share-team"><label for="share-team">I work here</label>
+        </fieldset><template id="share-team-text">That&#x27;s my team. Arm came in #27 of 100 on the Loftwah Awards ballot. Where have you got us?</template>
+          <label for="post-caption">Your caption</label>
+          <textarea id="post-caption" rows="4" spellcheck="true">Arm came in #27 of 100 on the Loftwah Awards ballot. Where would you put them?</textarea>
+          <p class="post-link-note"><a id="post-card-link" href="https://composer.loftwah.com/loftwah-awards/cards/arm.html?v=2">Card link</a> included in the X draft and copied post.</p>
+          <div class="post-actions">
+            <a class="cta primary" id="post-on-x" href="https://x.com/intent/tweet?text=Arm+came+in+%2327+of+100+on+the+Loftwah+Awards+ballot.+Where+would+you+put+them%3F&amp;url=https%3A%2F%2Fcomposer.loftwah.com%2Floftwah-awards%2Fcards%2Farm.html%3Fv%3D2">Open X composer</a>
+            <button type="button" class="cta" id="copy-post" data-editor-controls hidden>Copy post</button>
+            <button type="button" class="cta post-link-button" id="copy-post-link" data-editor-controls hidden>Copy link</button>
+          </div>
+          <div class="copy-manual" id="post-manual" hidden>
+            <label for="post-manual-text">Select and copy</label><textarea id="post-manual-text" rows="3" readonly></textarea>
+          </div>
+          <p class="editor-feedback" id="post-feedback" role="status"></p>
+          <noscript><p>Copy the caption and card link manually. The X button opens the starter caption.</p></noscript>
+        </div>
+        <div class="post-art">
+          <label for="post-format" data-editor-controls hidden>Image format</label>
+          <select id="post-format" data-editor-controls hidden><option value="../share/v2/arm.jpg" data-width="1200" data-height="630">Landscape · 1200 × 630</option><option value="../share/v2/arm-square.jpg" data-width="1080" data-height="1080">Square · 1080 × 1080</option><option value="../share/v2/arm-portrait.jpg" data-width="1080" data-height="1350">Portrait · 1080 × 1350</option><option value="../share/v2/arm-story.jpg" data-width="1080" data-height="1920">Story · 1080 × 1920</option></select>
+          <div class="post-actions">
+            <a class="cta" id="save-post-image" href="../share/v2/arm.jpg" download>Save image</a>
+            <button type="button" class="cta" id="copy-post-image" hidden>Copy image</button>
+            <button type="button" class="cta" id="native-post-image" hidden>Share image</button>
+          </div>
+          <p class="post-art-note">Add the image in X if you want it attached to the post.</p>
+          <a class="post-frame" id="full-post-image" href="../share/v2/arm.jpg" aria-label="Open full-size image"><img id="post-preview" src="../share/v2/arm.jpg" width="1200" height="630" alt="Arm Awards card preview"></a>
+          <noscript><p><a href="../share/v2/arm.jpg" download>Landscape JPG</a> · <a href="../share/v2/arm-square.jpg" download>Square JPG</a> · <a href="../share/v2/arm-portrait.jpg" download>Portrait JPG</a> · <a href="../share/v2/arm-story.jpg" download>Story JPG</a></p></noscript>
+        </div>
+      </div>
     </section>
-    <figure class="card-preview"><img src="../share/v2/arm.jpg" width="1200" height="630" alt="Arm ranked #27 of 100 in the 2026 main ballot"></figure>
     <div class="citation-actions">
-      <button class="cta primary" type="button" data-share>Share this card</button>
-      <a class="cta" href="../share/v2/arm.jpg" download>Download JPG</a>
       <a class="quiet-link" href="https://www.arm.com/company">Company source</a>
     </div>
   </div>
   <section class="citation-score" aria-labelledby="ratings-title"><div><h2 id="ratings-title">What went into the score</h2><p class="note">Editorial ratings for this edition.</p></div><dl><div class="rating"><dt>Engineering</dt><dd>9 / 10</dd></div><div class="rating"><dt>Career signal</dt><dd>8 / 10</dd></div><div class="rating"><dt>Adoption and influence</dt><dd>9 / 10</dd></div><div class="rating"><dt>Momentum</dt><dd>7 / 10</dd></div><div class="rating"><dt>Recognition</dt><dd>7 / 10</dd></div></dl></section>
   <p><a class="quiet-link" href="../index.html#ballot=main&q=Arm">See the full ranking</a></p>
 </main><footer class="wrap site-footer"><a href="../index.html">The Loftwah Awards with ChatGPT</a><nav aria-label="Loftwah projects"><a href="https://composer.loftwah.com/">App Composer</a><a href="https://maestro.loftwah.com/">Maestro</a><a href="../media-kit.html">Media kit</a></nav></footer>
-<dialog id="share-dialog" aria-labelledby="share-title"><div class="share-sheet">
-    <div class="sheet-heading"><div><h2 id="share-title">Send it around</h2></div>
-    <form method="dialog"><button class="icon-close" aria-label="Close sharing" type="submit">×</button></form></div>
-    <img class="share-preview" src="../share/v2/arm.jpg" width="1200" height="630" alt="Preview of the image attached to this link" loading="lazy">
-    <label for="share-url">Share link</label><input id="share-url" type="url" readonly>
-    <div class="sheet-actions"><button class="cta primary" id="copy-share" type="button">Copy link</button>
-    <button class="cta" id="native-share" type="button" hidden>Share via device</button>
-    <a class="cta" href="../share/v2/arm.jpg" download>Download card</a>
-    <a class="cta" id="share-x" target="_blank" rel="noopener noreferrer">Post on X</a></div>
-    <p class="share-feedback" id="share-feedback" role="status"></p></div></dialog>
 </body></html>
