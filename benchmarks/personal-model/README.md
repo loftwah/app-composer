@@ -38,3 +38,41 @@ The local replay used an exact eight-file source subset from `96c9f6ebe005bd2014
 The first implementation edit was **2026/11/28 19:11:50 AEDT / 2026/11/28 08:11:50 UTC**. The 120-second routine integration target was exceeded during source/documentation review and connector integration. The existing programme issue records the actual integration outcome and elapsed time. This source/tooling work does not change the deployed runtime.
 
 The next real inputs are a selected, outcome-verified task/data slice, a compatible accessible model runner with a bounded all-inclusive quote where paid, and clean own-voice recordings. The current A$250 authority covers bounded experiments in this programme without repeated budget approval. It does not automatically replace production defaults or publish private originals. Measured results will be appended through the existing benchmark and issue records, including failures and inconclusive results.
+
+## Local archive replay · 5 December 2026 AEDT
+
+Eight historical product decisions with public outcome references were replayed
+on the installed Qwen 2.5 3B model. One arm received the brief and options. The
+other also received manually selected earlier owner excerpts. Case group,
+outcome source, dates and a lexical overlap check keep known held-out material
+out of the context. The fixture preselects passages and the runner evaluates
+choices and proposed checks. An actual product change is outside this replay.
+
+| Measure | Brief only | With earlier excerpts |
+| --- | ---: | ---: |
+| Choice matched the historical result | 7 of 8 | 7 of 8 |
+| Choice matched and the proposed check included the expected terms | 3 of 8 | 1 of 8 |
+| Prompt tokens across all cases | 1,346 | 1,681 |
+
+The check score uses keyword groups and can miss suitable phrasing or match an
+incorrect instruction. In the CI lesson case, the earlier examples helped
+the answer name the no-account exercise. Both arms recommended a warning in
+the fidelity case, where the actual fix changed the comparison and the exit
+status. There was no measured overall improvement. The baseline and archive
+arms ran on the same local GGUF with zero provider fees. No owner acceptance,
+new product implementation or fine-tuning was measured.
+
+Use a private input JSON file and a new receipt path outside the checkout:
+
+    node benchmarks/personal-model/archive-replay.mjs /private/input.json /private/new-receipt.json
+    node --test benchmarks/personal-model/archive-replay.test.mjs
+
+The input uses `schema: "archive-replay/v1"`, an installed Ollama `model` name,
+an `evidence` list and a `cases` list. An evidence entry has `id`, `group`,
+`source`, `availableAt` and `text`. A case has `id`, `group`, `cutoff`,
+`outcomeSource`, `brief`, three `options` keyed by A, B and C, `expected`,
+`checkTerms` as required groups of alternative terms, and `evidenceIds`.
+Author the option order once and keep it identical between arms. Keep the
+historical outcome out of the brief and evidence. Review the generated checks
+before drawing conclusions. The runner uses direct loopback transport and
+rejects advertised remote models. Private inputs and receipts stay local.
