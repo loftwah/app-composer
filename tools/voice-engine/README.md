@@ -52,7 +52,7 @@ The cut-only edit was scored by Pangram 4.1 as **Human 100%, AI 0, humanizer 0**
 `fidelity.py` measures how much of a draft is exactly Dean's text, separately from whether it reads well.
 
 ```sh
-python3 fidelity.py   --draft piece.md   --dean-source dean-source.txt   --ai-source ai-source.txt   --dial 90 --check
+python3 fidelity.py   --draft piece.md   --dean-source dean-source.txt   --ai-source ai-source.txt   --dial 90 --min-quality 70 --check
 ```
 
 - **fidelity 0–100** — exact Dean words / total words. An exact sentence from an AI-assisted source scores 0.
