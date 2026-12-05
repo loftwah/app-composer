@@ -8,6 +8,7 @@ export const adminLinkGroups = [
     links: [
       { label: "Decisions", path: "composer-decisions/review" },
       { label: "Inbox", path: "composer-stacks/enquiries" },
+      { label: "Creator Desk", path: "composer-writing/creator" },
       { label: "Writing Desk", path: "composer-writing/desk" },
       { label: "Share Calendar", path: "composer-stacks/share-calendar" },
       { label: "Share artwork", path: "composer-stacks/share-artwork" },

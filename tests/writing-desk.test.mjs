@@ -21,10 +21,13 @@ function fixture() {
       records.set(key, { value, revision });
       return { applied: true, revision };
     },
-    async query({ where, cursor }) {
+    async query({ where, cursor, limit }) {
       assert.equal(cursor, undefined);
-      return { items: [...records.values()].filter(({ value }) => value.owner === where.owner && (!where.sortKey || value.sortKey < where.sortKey.lt))
-        .map(({ value }) => ({ data: value })), hasMore: false };
+      const matches = [...records.values()]
+        .map(({ value }) => value)
+        .filter((value) => value.owner === where.owner && (!where.sortKey || value.sortKey < where.sortKey.lt))
+        .sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+      return { items: matches.slice(0, limit).map((data) => ({ data })), hasMore: matches.length > limit };
     },
   };
   const db = {
@@ -84,6 +87,102 @@ test("REST and scoped MCP share one owner draft and prevent stale writes", async
     id, revision: 1, requestId: crypto.randomUUID(), brief: { ...brief, text: "Revision" },
   }, "owner", 50, true)).reviewed, false);
   await assert.rejects(call("review", { id, revision: 1 }), /latest revision/);
+});
+
+test("Creator Desk and scoped agents can resume the same private lead and advance its stage", async () => {
+  const { call, plugin } = fixture();
+  const project = "Depot Educator Lab";
+  const captured = {
+    ...brief, project, format: "script", outcome: "Can a rerun reproduce the failure?",
+    editorialStage: "lead", editorialAngle: "field-test", editorialTest: "Replay from a clean checkout.",
+    editorialRelease: {
+      placement: "Fictional channel", disclosure: "Independent fixture", callToAction: "Replay locally",
+      activation: "First successful run", handoff: "Private reviewer note", receipt: "Unpublished",
+      day7: "Private seven-day observations", day30: "Private thirty-day observations",
+    },
+  };
+  assert.ok(plugin.admin.pages.some((page) => page.path === "/creator"));
+  const lead = await call("save", { id, requestId: crypto.randomUUID(), revision: 0, brief: captured });
+  assert.deepEqual((await call("read", { id })).brief, captured);
+  const agentList = await call("agentList", { project }, "owner", 50, true);
+  assert.deepEqual(agentList, await call("list", { project }));
+  assert.equal(agentList.items[0].editorialStage, "lead");
+  assert.equal(agentList.items[0].editorialAngle, "field-test");
+  assert.equal(Object.hasOwn(agentList.items[0], "text"), false);
+  assert.equal(Object.hasOwn(agentList.items[0], "editorialRelease"), false);
+  const sharePreview = JSON.stringify(await call("share", {}));
+  for (const value of Object.values(captured.editorialRelease))
+    assert.equal(sharePreview.includes(value), false);
+  const input = {
+    id, revision: lead.revision, requestId: crypto.randomUUID(),
+    brief: { ...captured, editorialStage: "produce" },
+  };
+  const promoted = await call("agentSave", input, "owner", 50, true);
+  assert.equal(promoted.revision, 2);
+  assert.deepEqual(await call("agentSave", input, "owner", 50, true), promoted);
+  assert.deepEqual(await call("read", { id }), promoted);
+  assert.equal((await call("list", { project })).items[0].editorialStage, "produce");
+  await assert.rejects(call("save", { ...input, requestId: crypto.randomUUID() }), /changed/);
+  assert.deepEqual((await call("list", { project }, "another-owner")).items, []);
+  await assert.rejects(call("read", { id }, "another-owner"), /unavailable/);
+  await assert.rejects(call("list", { project }, "", 0), /administrator/);
+  await assert.rejects(call("agentList", { project }, "owner", 50, false), /scoped only/);
+});
+
+test("older writing clients can edit and retry without dropping private creator fields", async () => {
+  const { call } = fixture();
+  const editorial = {
+    editorialStage: "produce", editorialAngle: "field-test", editorialTest: "Recheck the cold cache",
+    editorialRelease: { placement: "Fictional stream", handoff: "Private editor", day7: "Awaiting data" },
+  };
+  await call("save", { id, requestId: crypto.randomUUID(), revision: 0, brief: { ...brief, ...editorial } });
+  const oldClient = { id, requestId: crypto.randomUUID(), revision: 1, brief: { ...brief, text: "New script" } };
+  const saved = await call("save", oldClient);
+  assert.deepEqual(saved.brief, { ...oldClient.brief, ...editorial });
+  assert.deepEqual(await call("save", oldClient), saved);
+  await assert.rejects(call("save", { ...oldClient, brief: saved.brief }), /different content/);
+  const partial = {
+    id, requestId: crypto.randomUUID(), revision: saved.revision,
+    brief: { ...oldClient.brief, editorialRelease: { day7: "Five independent replays" } },
+  };
+  const updated = await call("agentSave", partial, "owner", 50, true);
+  assert.deepEqual(updated.brief.editorialRelease, { ...editorial.editorialRelease, ...partial.brief.editorialRelease });
+  assert.equal(updated.brief.editorialTest, editorial.editorialTest);
+  assert.deepEqual(await call("agentSave", partial, "owner", 50, true), updated);
+  assert.deepEqual(await call("read", { id }), updated);
+});
+
+test("a project queue can retrieve older and legacy briefs past unrelated recent drafts", async (t) => {
+  const { call } = fixture();
+  const project = "Depot Educator Lab";
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const save = async (owner, data) => call("save", {
+    id: crypto.randomUUID(), revision: 0, requestId: crypto.randomUUID(), brief: data,
+  }, owner);
+  const legacy = await save("owner", { ...brief, project });
+  t.mock.timers.tick(1000);
+  for (let i = 0; i < 33; i++)
+    await save("owner", { ...brief, project: "Other project", outcome: `Unrelated draft ${i}` });
+  t.mock.timers.tick(1000);
+  await save("another-owner", { ...brief, project, outcome: "Another owner's lead" });
+  const fresh = await save("owner", { ...brief, project, editorialStage: "test" });
+  let cursor;
+  const seen = new Set();
+  const ids = [];
+  do {
+    const page = await call("list", { project, cursor });
+    for (const item of page.items) {
+      assert.equal(item.project, project);
+      ids.push(item.id);
+    }
+    cursor = page.cursor;
+    if (cursor) {
+      assert.equal(seen.has(cursor), false);
+      seen.add(cursor);
+    }
+  } while (cursor);
+  assert.deepEqual(ids.sort(), [fresh.id, legacy.id].sort());
+  assert.ok((await call("list", {})).items.some((item) => item.project === "Other project"));
 });
 
 test("Share returns at most two ranked excerpts from the signed-in owner's writing", async () => {
