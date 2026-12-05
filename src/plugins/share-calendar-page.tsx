@@ -1,3 +1,4 @@
+import { audiencePage } from "../lib/bluesky-audience-contract";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -2992,6 +2993,11 @@ function ShareCalendar({ search }: { search: string }) {
           ? "Draft a post from a published stack or artwork."
           : "Draft a post from a published stack."}
       </p>
+      {isOwner && snapshot && (
+        <p><a className="sc-text-link" href={`${audiencePage}?workspace=${encodeURIComponent(snapshot.workspace.id)}`}>
+          Open Audience inbox
+        </a></p>
+      )}
       <details className="sc-delivery-help">
         <summary>How delivery and dates work</summary>
         <p>
@@ -3990,6 +3996,12 @@ function ShareCalendar({ search }: { search: string }) {
                           >
                             Open Bluesky post
                           </a>
+                          {isOwner && delivery?.state === "published" && (
+                            <> · <a className="sc-text-link"
+                              href={`${audiencePage}?workspace=${encodeURIComponent(snapshot.workspace.id)}&item=${encodeURIComponent(item.id)}&approval=${delivery.approvalRevision}`}>
+                              View conversation
+                            </a></>
+                          )}
                         </span>
                       )}
                     </div>
