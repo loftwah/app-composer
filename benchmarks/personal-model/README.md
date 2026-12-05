@@ -76,3 +76,83 @@ Author the option order once and keep it identical between arms. Keep the
 historical outcome out of the brief and evidence. Review the generated checks
 before drawing conclusions. The runner uses direct loopback transport and
 rejects advertised remote models. Private inputs and receipts stay local.
+
+## Private synthetic data factory · 5 December 2026 AEDT
+
+The factory runs on an owner-only local directory outside any Git checkout. It
+reads the Voice Engine index in read-only mode and uses only local GGUF or MLX
+weights. The archive, generated content, holdouts, adapters and per-case
+results live outside this repository. The source tools use exclusive file
+creation. Use a new version directory for a repeat or a change to the inputs.
+
+| Research output | Count |
+| --- | ---: |
+| Teacher drafts that passed structural filters across ten domains | 132 |
+| Source-integrity preference pairs with executable labels | 1,280 |
+| Fictional release, CI timing and historical retrieval controls | 480 |
+| Candidate pairs independently scored by two local models | 20 |
+| Model consensus pairs retained for research | 1 |
+
+Qwen 2.5 3B generated the drafts. A pilot admitted 6 of 32 jobs. A structured
+prompt admitted 22 of 24, then 110 of 130 at the larger step. Rules checked
+length, lexical overlap, repetition and common patterns for personal claims
+or contact information. Admission is a structural check. It cannot establish
+authorship, factual accuracy, taste or suitability for publication.
+
+The SmolLM2 135M Instruct experiment trained three adapters on 120 examples
+each, with the same weights, training steps and class balance. The retrieval
+arm used the genuine adapter and retrieved one earlier example per class.
+Every arm picked the same class on all items on the first evaluation. The
+second run calibrated each arm on the earlier validation set before scoring
+120 different later posts and replies and the same 24 fictional tasks.
+
+| Arm | Fresh genuine set | Fictional tasks |
+| --- | ---: | ---: |
+| Base | 66/120 | 14/24 |
+| Genuine | 60/120 | 12/24 |
+| Retrieval-assisted | 60/120 | 12/24 |
+| Synthetic | 55/120 | 9/24 |
+| Mixed | 55/120 | 12/24 |
+
+These tasks measure public post versus reply routing. They do not measure
+similarity to the owner's voice. Neither trained adapters nor retrieval
+improved on the base in this trial. Qwen and Llama 3.2 3B agreed on one of
+20 candidate pairs. In a separate check with 24 reserved rule-labelled
+controls, Qwen chose 12 correctly and Llama chose 17 correctly. Three
+disagreements qualified for optional owner feedback. No owner labels were
+collected. Total provider fees were A$0.
+
+### Run locally
+
+Use Python 3, local Ollama with the named GGUF models installed, and an MLX LM
+environment for the optional training and scoring command. Write
+`foundation.json` in the private directory with `localModel` pointing to
+existing pinned MLX weights. Record the public model identifier and weight
+revision with that path. The run used
+`mlx-community/SmolLM2-135M-Instruct` at
+`422de227b90002f443a21a58b1087f6ee7632731`.
+
+```sh
+umask 077
+mkdir -m 700 "$PRIVATE_FACTORY_RUN"
+python3 benchmarks/personal-model/synthetic-factory.py "$PRIVATE_FACTORY_RUN" prepare \
+  --index "$PRIVATE_VOICE_INDEX" --train 640 --valid 35 --held 60
+python3 benchmarks/personal-model/synthetic-factory.py "$PRIVATE_FACTORY_RUN" controls
+python3 benchmarks/personal-model/synthetic-factory.py "$PRIVATE_FACTORY_RUN" generate \
+  --tag sample --batches 16 --teacher qwen2.5:3b
+python3 benchmarks/personal-model/synthetic-factory.py "$PRIVATE_FACTORY_RUN" holdout \
+  --index "$PRIVATE_VOICE_INDEX"
+python3 benchmarks/personal-model/factory-judge.py "$PRIVATE_FACTORY_RUN" \
+  --model qwen2.5:3b --model llama3.2:3b
+python3 benchmarks/personal-model/factory-student.py "$PRIVATE_FACTORY_RUN" train \
+  --iterations 74 --per-label 60
+python3 benchmarks/personal-model/factory-student.py "$PRIVATE_FACTORY_RUN" evaluate
+```
+
+Help for each script lists the current argument bounds. Generate before
+sealing the evaluation set. Genuine source references have timing and origin
+metadata. Synthetic material keeps source IDs, generator or rule identifiers,
+and empty owner choices. Model consensus can produce research preference
+pairs. Use Maestro Decisions for actual human choices when warranted. The
+existing Writing Desk export provides fictional Maestro and Clef fixtures for
+checking that review contract without uploading private corpus content.
