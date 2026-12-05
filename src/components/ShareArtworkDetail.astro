@@ -51,6 +51,8 @@ const primaryExtension = new URL(primary, canonical).pathname.split('.').at(-1)?
 // A reference fragment only: Studio reads the asset ID and revision to offer
 // its own Image Tools handoff. Composer never fetches or uploads anything.
 const studioToolsUrl = `https://media.loftwah.com/tools/images#${new URLSearchParams({'composer-artwork': artwork.assetId, revision})}`;
+const studioSocialSizesUrl = new URL(studioToolsUrl);
+studioSocialSizesUrl.searchParams.set('task', 'social-sizes');
 const campaign = shareCampaigns.find((entry) => entry.artworkId === artwork.assetId);
 const shareCalendarHref = shareCalendarEntry(signedIn, { assetId: artwork.assetId, revision });
 const packageData = JSON.stringify({
@@ -79,6 +81,7 @@ const packageData = JSON.stringify({
     <p class="gallery-credit">{artwork.credit}</p>
     <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
       <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
+      <a class="button secondary" href={studioSocialSizesUrl.href}>Make social sizes <ArrowUpRight size={16} aria-hidden="true" /></a>
       <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
       {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
       <button class="secondary" type="button" data-gallery-copy-image hidden><Copy size={17} aria-hidden="true" /> Copy image</button>
