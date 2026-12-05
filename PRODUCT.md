@@ -53,7 +53,7 @@ Never claim that artistic greatness is objectively provable, that all subjective
 
 ### Delivery target and roadmap
 
-**Build it. Keep it running.** The first flagship is an independent newcomer launching a useful app on their own accounts, managing it and returning for a meaningful functional change while retaining their source, data and control. The owned Astro starter is the first bounded release; the native EmDash Creator Hub proves the fuller application journey.
+**Build it. Keep it running.** The first flagship is an independent newcomer launching a useful app on their own accounts, managing it and returning for a meaningful functional change while retaining their source, data and control. [#971](https://github.com/loftwah/app-composer/issues/971) owns the first Git-connected Astro release rehearsal. [#425](https://github.com/loftwah/app-composer/issues/425) owns the full native app journey on a separate creator account. The [profile and guestbook release record](https://composer.loftwah.com/release/profile-and-guestbook) preserves the earlier Loftwah example.
 
 The [living roadmap](docs/roadmap.md) sets the ordered outcome gates, acceptance criteria, recommended decisions and pilot/adoption targets. Creators come first, agencies next, with broader games, media, reusable capabilities and bounded operations earned through working projects. Those targets are planning goals; [release evidence #11](https://github.com/loftwah/app-composer/issues/11) and the owning issues establish actual delivery.
 

@@ -20,7 +20,7 @@ The ServerPilot analogy describes the removal of operational friction. The wider
 
 **An independent newcomer launches a useful app on their own accounts, manages it, returns for a meaningful functional change, and can recover and continue without depending on our running installation.**
 
-The owned Astro website is the first bounded release. The native EmDash Creator Hub, using the existing Linkarooie and Guestbook composition, proves the fuller application promise. Static publication does not complete the Creator Hub criteria.
+The [Astro starter](https://github.com/loftwah/app-composer/issues/971) has local build and recovery evidence. Its Git-connected hosted rehearsal is still open. The [profile and guestbook release record](https://composer.loftwah.com/release/profile-and-guestbook) preserves the earlier Linkarooie and Guestbook example. The independent native ownership, management and return journey remains open in [#425](https://github.com/loftwah/app-composer/issues/425).
 
 ### Ambition with measurable horizons
 
