@@ -26,10 +26,19 @@ function failure(error: unknown) {
   return error instanceof Error ? error.message : "The request could not be completed.";
 }
 
+function countLabel(count: number | null, singular: string, plural: string) {
+  return `${count ?? "–"} ${count === 1 ? singular : plural}`;
+}
+
 function metrics(post: AudiencePost) {
   if (!post.counts) return "Public counts unavailable";
   const { replies, likes, reposts, quotes } = post.counts;
-  return `${replies ?? "–"} replies · ${likes ?? "–"} likes · ${reposts ?? "–"} reposts · ${quotes ?? "–"} quotes`;
+  return [
+    countLabel(replies, "reply", "replies"),
+    countLabel(likes, "like", "likes"),
+    countLabel(reposts, "repost", "reposts"),
+    countLabel(quotes, "quote", "quotes"),
+  ].join(" · ");
 }
 
 function needsReply(reply: AudienceReply) {
@@ -252,7 +261,9 @@ function AudienceInbox() {
     </>}
     <details className="aud-agent">
       <summary>Read with MCP</summary>
-      <p>An audience read token with <code>{audienceScope}</code> can list posts and read a selected conversation. Ask your agent to find questions worth answering and suggest replies with the original links.</p>
+      <p>With an audience read token scoped to <code>{audienceScope}</code>, an agent can find questions worth answering and suggest replies with links to the originals.</p>
+      <a href="https://github.com/loftwah/app-composer/blob/main/docs/agent-connect.md#read-the-bluesky-audience-inbox"
+        target="_blank" rel="noreferrer">Connect an agent</a>
     </details>
   </section>;
 }
