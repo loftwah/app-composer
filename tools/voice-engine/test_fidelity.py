@@ -16,6 +16,7 @@ from edit import normalize
 
 DEAN = {normalize(s) for s in sentences((FIX / "fidelity-dean.txt").read_text())}
 AI = {normalize(s) for s in sentences((FIX / "fidelity-ai.txt").read_text())}
+FORMAL = {normalize(s) for s in sentences((FIX / "fidelity-formal.txt").read_text())}
 
 
 def run(name: str, dial: float = 90) -> dict:
@@ -46,6 +47,15 @@ def main() -> None:
     assert mixed["band"] == "Co-written", mixed
     assert not mixed["dial_pass"], mixed
     print(f"PASS  mixed draft: {mixed['fidelity']}/100, dial 90 rejected")
+
+    formal = analyze((FIX / "fidelity-formal.txt").read_text(), FORMAL, set(), 90)
+    assert formal["fidelity"] == 100.0, formal
+    assert formal["register"] == "formal", formal
+    assert not formal["voice_pass"], formal
+    assert "receipt" in formal["recommendation"], formal
+    allowed = analyze((FIX / "fidelity-formal.txt").read_text(), FORMAL, set(), 90, allow_formal=True)
+    assert allowed["voice_pass"], allowed
+    print(f"PASS  formal receipt: {formal['fidelity']}/100, register {formal['register']}, not voice")
 
     generated = run("fidelity-draft-generated.md")
     assert generated["fidelity"] == 0.0, generated
