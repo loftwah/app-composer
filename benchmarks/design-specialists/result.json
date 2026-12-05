@@ -1,0 +1,1571 @@
+{
+  "schema": "composer/design-specialists/1",
+  "date": "2026-12-05",
+  "baselineMaestroSource": "413fca280a1830d50a2a0b3e682aeed52870ed92",
+  "workbenchSource": "68675eb94b844d6df2935a65c9f53e41f56d9cd5",
+  "surfaceCount": 5,
+  "cost": {
+    "currency": "USD",
+    "generations": 8,
+    "juiceUsd": 4.784084,
+    "juiceBatchesUsd": [
+      3.464655,
+      1.319429
+    ],
+    "clefRequests": 5,
+    "clefInputTokens": 6869,
+    "clefListedUsd": 0.000261022,
+    "clefActualChargeUsd": null
+  },
+  "tourRelease": {
+    "pullRequest": 1990,
+    "workerVersion": "2339bd0b-edac-4a15-a202-457478e993ac",
+    "phoneYBefore": 1192,
+    "observations": [
+      {
+        "width": 390,
+        "height": 844,
+        "linkY": 733,
+        "linkHeight": 44,
+        "destination": "https://composer.loftwah.com/demo/connected-apps#composition-workbench",
+        "anchor": 1
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "linkY": 283,
+        "linkHeight": 44,
+        "destination": "https://composer.loftwah.com/demo/connected-apps#composition-workbench",
+        "anchor": 1
+      }
+    ]
+  },
+  "judge": [
+    {
+      "surface": "tour",
+      "model": "@cf/cloudflare/clef-flash",
+      "recordedAt": "2026-12-05T06:16:35.165Z",
+      "order": {
+        "a": "tour-b",
+        "b": "tour",
+        "c": "tour-a"
+      },
+      "state": {
+        "brief": "Maestro public tour. Vivid orange and confident typography. Find the existing postcard demo and Hello in the opening.",
+        "instruction": "Images 1–3 are neutral options A–C in order. Judge visible evidence only. No preference is an eligible result. Click behaviour and audio cannot be inferred from a still."
+      },
+      "questions": {
+        "preference": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which visual direction would you prefer to use for this brief?"
+        },
+        "originality": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which uses the most distinctive, purposeful composition for the project?"
+        },
+        "task_clarity": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which makes the named first action easiest to see on a phone?"
+        },
+        "brand_fit": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which has the strongest visible fit to the brand and priorities in the brief?"
+        }
+      },
+      "imageHashes": [
+        "0f5a3740b41ab397a930fa0ba1cc2003ad225c4efd8ae64010c0e153ed570fbc",
+        "7daa35aaf760fdd84803dc58c81cb75d798ad7ca380d50873aac7e960636f3af",
+        "448ea9a594f65c6a03f67a1cca95549ea7fb26bb9e23dfaf50dd95bcbac6bbfa"
+      ],
+      "answers": {
+        "preference": {
+          "type": "choice",
+          "choice": "a",
+          "probabilities": {
+            "a": 0.4777,
+            "b": 0.2041,
+            "c": 0.1939,
+            "tie": 0.1243
+          },
+          "confidence": 0.0972
+        },
+        "originality": {
+          "type": "choice",
+          "choice": "a",
+          "probabilities": {
+            "a": 0.3089,
+            "b": 0.2726,
+            "c": 0.2822,
+            "tie": 0.1363
+          },
+          "confidence": 0.0239
+        },
+        "task_clarity": {
+          "type": "choice",
+          "choice": "a",
+          "probabilities": {
+            "a": 0.7439,
+            "b": 0.081,
+            "c": 0.0629,
+            "tie": 0.1122
+          },
+          "confidence": 0.4353
+        },
+        "brand_fit": {
+          "type": "choice",
+          "choice": "a",
+          "probabilities": {
+            "a": 0.4746,
+            "b": 0.1201,
+            "c": 0.2912,
+            "tie": 0.1141
+          },
+          "confidence": 0.1167
+        }
+      },
+      "receipt": {
+        "inputHash": "3404337c9cac1517f0e368b46a8f14429637da4923521aaddcb0410158b52301",
+        "questions": 4,
+        "usage": {
+          "input_tokens": 1534,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "surface": "owner",
+      "model": "@cf/cloudflare/clef-flash",
+      "recordedAt": "2026-12-05T06:16:35.165Z",
+      "order": {
+        "a": "owner",
+        "b": "owner-a",
+        "c": "owner-b"
+      },
+      "state": {
+        "brief": "Maestro EmDash owner home, fictional records. Find Project, Inbox, Decision and Media. Neutral surfaces.",
+        "instruction": "Images 1–3 are neutral options A–C in order. Judge visible evidence only. No preference is an eligible result. Click behaviour and audio cannot be inferred from a still."
+      },
+      "questions": {
+        "preference": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which visual direction would you prefer to use for this brief?"
+        },
+        "originality": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which uses the most distinctive, purposeful composition for the project?"
+        },
+        "task_clarity": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which makes the named first action easiest to see on a phone?"
+        },
+        "brand_fit": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which has the strongest visible fit to the brand and priorities in the brief?"
+        }
+      },
+      "imageHashes": [
+        "45565378d84507a9fe3e9bc014d184bd6f3934aa259a550e60f81487bd35140d",
+        "db6dd15c9e2134de92539a177040fe4bd240b2d5e8bbd738819e1d865b183d01",
+        "80336aac2ef5f29127e2910532598ce2b135d40a8b8ff0e9e9b53ba6857d3ae2"
+      ],
+      "answers": {
+        "preference": {
+          "type": "choice",
+          "choice": "c",
+          "probabilities": {
+            "a": 0.1229,
+            "b": 0.1582,
+            "c": 0.512,
+            "tie": 0.2069
+          },
+          "confidence": 0.1268
+        },
+        "originality": {
+          "type": "choice",
+          "choice": "c",
+          "probabilities": {
+            "a": 0.1191,
+            "b": 0.1633,
+            "c": 0.4923,
+            "tie": 0.2253
+          },
+          "confidence": 0.112
+        },
+        "task_clarity": {
+          "type": "choice",
+          "choice": "c",
+          "probabilities": {
+            "a": 0.1558,
+            "b": 0.2592,
+            "c": 0.3966,
+            "tie": 0.1884
+          },
+          "confidence": 0.0456
+        },
+        "brand_fit": {
+          "type": "choice",
+          "choice": "c",
+          "probabilities": {
+            "a": 0.1609,
+            "b": 0.206,
+            "c": 0.4178,
+            "tie": 0.2153
+          },
+          "confidence": 0.0523
+        }
+      },
+      "receipt": {
+        "inputHash": "26303f40c1a4d1860fffd6993acced32a9165c573a5342fe6d2da9593b585062",
+        "questions": 4,
+        "usage": {
+          "input_tokens": 1532,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "surface": "fm",
+      "model": "@cf/cloudflare/clef-flash",
+      "recordedAt": "2026-12-05T06:16:35.165Z",
+      "order": {
+        "a": "fm-a",
+        "b": "fm-b",
+        "c": "fm"
+      },
+      "state": {
+        "brief": "LoftwahFM Interference Pattern by Loftwah. Real cover, black stage, hot pink/cyan accent. First play and switch track.",
+        "instruction": "Images 1–3 are neutral options A–C in order. Judge visible evidence only. No preference is an eligible result. Click behaviour and audio cannot be inferred from a still."
+      },
+      "questions": {
+        "preference": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which visual direction would you prefer to use for this brief?"
+        },
+        "originality": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which uses the most distinctive, purposeful composition for the project?"
+        },
+        "task_clarity": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which makes the named first action easiest to see on a phone?"
+        },
+        "brand_fit": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "c": "Image 3",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which has the strongest visible fit to the brand and priorities in the brief?"
+        }
+      },
+      "imageHashes": [
+        "412561e21527a4694dda46d86f200b4895177cce76b74e38ebd901fc4341345a",
+        "39252cd8988b30dd653b200f9bcfa82895c9a77d860a74194e79fdecdacde7ed",
+        "45fb83b9ce393bf46477b725c10f6d417a0d31853de25341ec49bb6b9cab5054"
+      ],
+      "answers": {
+        "preference": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.0991,
+            "b": 0.443,
+            "c": 0.2693,
+            "tie": 0.1886
+          },
+          "confidence": 0.0856
+        },
+        "originality": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.1239,
+            "b": 0.3441,
+            "c": 0.3094,
+            "tie": 0.2226
+          },
+          "confidence": 0.0387
+        },
+        "task_clarity": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.1215,
+            "b": 0.6716,
+            "c": 0.0861,
+            "tie": 0.1208
+          },
+          "confidence": 0.317
+        },
+        "brand_fit": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.1322,
+            "b": 0.4153,
+            "c": 0.2619,
+            "tie": 0.1906
+          },
+          "confidence": 0.0598
+        }
+      },
+      "receipt": {
+        "inputHash": "146731c8c9a5c264a761468a939dcf20b090a0a71f7b48c3a550e8113c5c3034",
+        "questions": 4,
+        "usage": {
+          "input_tokens": 1539,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "surface": "composer",
+      "model": "@cf/cloudflare/clef-flash",
+      "recordedAt": "2026-12-05T06:21:44.954Z",
+      "order": {
+        "a": "composer-a",
+        "b": "composer"
+      },
+      "state": {
+        "brief": "App Composer connected postcard editor. Make editing and the collection update visible. Preserve vivid orange and the original fictional postcards.",
+        "instruction": "Image 1=A, image 2=B. Judge screenshots only. Choose tie when evidence is inconclusive."
+      },
+      "questions": {
+        "preference": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which visual direction would you prefer to use for this brief?"
+        },
+        "originality": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which uses the most distinctive, purposeful composition for the project?"
+        },
+        "task_clarity": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which makes the named first action easiest to see on a phone?"
+        },
+        "brand_fit": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which has the strongest visible fit to the brand and priorities in the brief?"
+        }
+      },
+      "imageHashes": [
+        "a948d6bdde5b82e453555434ea67dd057f62c7a51aa22aa7d37761d2620fd4da",
+        "eb53c8a3e16420288ab4484178c656d88c384545dc6af1dd88cdcb69c6aee2c6"
+      ],
+      "answers": {
+        "preference": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.286,
+            "b": 0.5514,
+            "tie": 0.1626
+          },
+          "confidence": 0.1184
+        },
+        "originality": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.3195,
+            "b": 0.4827,
+            "tie": 0.1978
+          },
+          "confidence": 0.0613
+        },
+        "task_clarity": {
+          "type": "choice",
+          "choice": "a",
+          "probabilities": {
+            "a": 0.3942,
+            "b": 0.3869,
+            "tie": 0.2189
+          },
+          "confidence": 0.0295
+        },
+        "brand_fit": {
+          "type": "choice",
+          "choice": "a",
+          "probabilities": {
+            "a": 0.519,
+            "b": 0.3101,
+            "tie": 0.1709
+          },
+          "confidence": 0.0921
+        }
+      },
+      "receipt": {
+        "inputHash": "3f01b63ae9e8f5c912437003b8eb89a490e9db4b6238c9a2403cd4154f96db32",
+        "questions": 4,
+        "usage": {
+          "input_tokens": 1133,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "surface": "depot",
+      "model": "@cf/cloudflare/clef-flash",
+      "recordedAt": "2026-12-05T06:21:44.954Z",
+      "order": {
+        "a": "depot",
+        "b": "depot-a"
+      },
+      "state": {
+        "brief": "Depot Academy independent education. Lead with the first attempt at the elapsed-time fixture and make the source evidence clear.",
+        "instruction": "Image 1=A, image 2=B. Judge screenshots only. Choose tie when evidence is inconclusive."
+      },
+      "questions": {
+        "preference": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which visual direction would you prefer to use for this brief?"
+        },
+        "originality": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which uses the most distinctive, purposeful composition for the project?"
+        },
+        "task_clarity": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which makes the named first action easiest to see on a phone?"
+        },
+        "brand_fit": {
+          "type": "choice",
+          "criteria": {
+            "a": "Image 1",
+            "b": "Image 2",
+            "tie": "No clear winner from these screenshots"
+          },
+          "instructions": "Which has the strongest visible fit to the brand and priorities in the brief?"
+        }
+      },
+      "imageHashes": [
+        "7ef1a035975ae60b2665cc27111f829cf79dd06c1e9f7a8cc65f747807d4603e",
+        "85668df3e2c9a31e8741db4a787a8f12e90a8d464fd033ee34b1dc52b62f9a11"
+      ],
+      "answers": {
+        "preference": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.1085,
+            "b": 0.7987,
+            "tie": 0.0928
+          },
+          "confidence": 0.4876
+        },
+        "originality": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.1915,
+            "b": 0.6422,
+            "tie": 0.1663
+          },
+          "confidence": 0.2151
+        },
+        "task_clarity": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.2414,
+            "b": 0.5229,
+            "tie": 0.2357
+          },
+          "confidence": 0.0809
+        },
+        "brand_fit": {
+          "type": "choice",
+          "choice": "b",
+          "probabilities": {
+            "a": 0.1824,
+            "b": 0.6784,
+            "tie": 0.1392
+          },
+          "confidence": 0.2692
+        }
+      },
+      "receipt": {
+        "inputHash": "38c2fcf82c3dade3dad4262a1e90c0065670817ce2dca6657df2d0e6a4ff9f00",
+        "questions": 4,
+        "usage": {
+          "input_tokens": 1131,
+          "output_tokens": 0
+        }
+      }
+    }
+  ],
+  "ownerPreference": null,
+  "surfaces": [
+    {
+      "id": "tour",
+      "title": "Maestro public tour",
+      "task": "Open the postcard demo or start with Hello.",
+      "live": "https://maestro.loftwah.com/tour",
+      "preview": "/benchmarks/design-specialists/tour",
+      "directions": [
+        {
+          "id": "tour",
+          "label": "Maestro tour before the postcard link moved",
+          "alt": "Maestro tour before the postcard link moved",
+          "tasks": "2 / 2",
+          "axe": "—",
+          "seconds": null,
+          "notes": "Current links are valid; the postcard action began below the phone viewport.",
+          "previewLabel": null,
+          "preview": null,
+          "phone": "tour-390.webp",
+          "desktop": "tour-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "3eacea4a6821c0b8a7077d5b51817d1196cdb12f49c8d81956d0a19b228d2126",
+              "webpSha256": "fa87b04e2670e27fec84dca09820dd9413591dda135e9df37ae554ae3720ad61"
+            },
+            "1440": {
+              "pngSha256": "6d2ea9b8dc10c3a18141ecaf4e59c183214e1853e02ccdf48aae1ea4ab4b3fb0",
+              "webpSha256": "081c2e9f1311a4049bcb13751b48b04a2ed4e1678b1710ec3853f3048d71c2a7"
+            }
+          }
+        },
+        {
+          "id": "tour-a",
+          "label": "Exhibition programme",
+          "alt": "Exhibition programme",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "2 / 2",
+          "checks": [
+            {
+              "name": "Postcard demo",
+              "pass": true
+            },
+            {
+              "name": "Hello",
+              "pass": true
+            }
+          ],
+          "axe": "1",
+          "axeDetails": {
+            "390": [
+              {
+                "id": "color-contrast",
+                "nodes": 8
+              }
+            ],
+            "1440": [
+              {
+                "id": "color-contrast",
+                "nodes": 7
+              }
+            ]
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [],
+          "model": "juice-1",
+          "seconds": 169.747,
+          "recordedAt": "2026-12-05T06:11:51.475Z",
+          "usage": {
+            "prompt_tokens": 11895,
+            "completion_tokens": 25890,
+            "images_generated": 0
+          },
+          "briefSha256": "fec3a6a6ccd62f7c8407d7744db5d0098228aa6e35587f7375a8bde355d86a80",
+          "rawSha256": "ea8f48827be17ad425ceada4d9906a3b6b5a4561180fc7401a1294068966801f",
+          "notes": "Large orange opener; the first postcard link sat below the phone viewport.",
+          "phone": "tour-a-390.webp",
+          "desktop": "tour-a-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "43211f0eff48c3e26912023a0220447b2317e1f63bf1b89c2c28d40dc012f935",
+              "webpSha256": "96db18ace4bc67bb263ec01306c63b2f8ffcbca9bda3025815f9fe578e4dc25d"
+            },
+            "1440": {
+              "pngSha256": "c1d9c65a8a0551bd6c993a06d0512bccb88d3dc976b7b620133563f61f6c1006",
+              "webpSha256": "ebd3e19fc0c824f974850c57102f7923796b5e1fb5c7c2feaa4e3e945932a579"
+            }
+          }
+        },
+        {
+          "id": "tour-b",
+          "label": "Workshop plan",
+          "alt": "Workshop plan",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "2 / 2",
+          "checks": [
+            {
+              "name": "Postcard demo",
+              "pass": true
+            },
+            {
+              "name": "Hello",
+              "pass": true
+            }
+          ],
+          "axe": "1",
+          "axeDetails": {
+            "390": [
+              {
+                "id": "scrollable-region-focusable",
+                "nodes": 1
+              }
+            ],
+            "1440": []
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [
+            {
+              "alt": "Maestro mark",
+              "loaded": true
+            }
+          ],
+          "model": "juice-1",
+          "seconds": 117.058,
+          "recordedAt": "2026-12-05T06:10:58.520Z",
+          "usage": {
+            "prompt_tokens": 11888,
+            "completion_tokens": 22518,
+            "images_generated": 0
+          },
+          "briefSha256": "bc080c7fd4ef68a49f3127855b23dc81ebdfdbc452966e44cc3e0cc4663b3dd6",
+          "rawSha256": "3baddf0fd246bd915784a48e5aa8620a92f551f5b2a7d0137b6734338eab32e5",
+          "notes": "The postcard and Hello actions lead; some secondary link labels point to the wrong destinations.",
+          "phone": "tour-b-390.webp",
+          "desktop": "tour-b-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "d4231945432c5e12507f73ea9afd7300178f7e760c0a02221773a340f3384b86",
+              "webpSha256": "44a4ae3e4b58b9fca1cdcef7d4d88a9431e202290430abd85889c4591906c69d"
+            },
+            "1440": {
+              "pngSha256": "632e9f0e1de640e4629859e9aeb9f87507313d65096dc1f4bb4bc4ef06967da3",
+              "webpSha256": "7922a21234dead8bc3d24b52bd77a2c1b851c0ef7d8959acb9bd323313b1094e"
+            }
+          }
+        },
+        {
+          "id": "tour-adapted",
+          "label": "Working study",
+          "alt": "Working study",
+          "tasks": "2 checks passed",
+          "axe": "0",
+          "seconds": null,
+          "notes": "First-party study with working task controls.",
+          "previewLabel": "Open preview",
+          "preview": "/benchmarks/design-specialists/tour",
+          "metrics": {
+            "checks": [
+              "Try the two-app postcard demo",
+              "Start with Hello"
+            ],
+            "viewports": {
+              "320": {
+                "scrollWidth": 320,
+                "axe": null
+              },
+              "390": {
+                "scrollWidth": 390,
+                "axe": []
+              },
+              "1440": {
+                "scrollWidth": 1440,
+                "axe": []
+              }
+            },
+            "errors": []
+          },
+          "phone": "tour-adapted-390.webp",
+          "desktop": "tour-adapted-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "b77db5c958dab01bddadaf504fd9eb2863c458a6fb25536a03d1d2ef6ff0817a",
+              "webpSha256": "7da36315629e0bd76fc29af0b205e94008df5e005f724932fe207d38cd696057"
+            },
+            "1440": {
+              "pngSha256": "d7b3b27ef258cca62af6d940fb3735df7a6ae15f1ce2b3a356122f2d6002c5cb",
+              "webpSha256": "abcabc3fe2cf3febb3ece6bc678d2ca1c2c9ae5130dd9040e4cd13deaa47bbb6"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "owner",
+      "title": "Maestro owner control panel",
+      "task": "Find project, Inbox, decision evidence and media.",
+      "live": "https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/overview",
+      "preview": "/benchmarks/design-specialists/owner",
+      "directions": [
+        {
+          "id": "owner",
+          "label": "Workspace home · fictional baseline",
+          "alt": "Workspace home · fictional baseline",
+          "tasks": "4 / 4",
+          "axe": "—",
+          "seconds": null,
+          "notes": "The existing fictional workbench supports four tasks; observed separately from real EmDash records.",
+          "previewLabel": null,
+          "preview": null,
+          "phone": "owner-390.webp",
+          "desktop": "owner-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "d938c296364ccb4007add85106ef100ef2dd907344237b2aa48aeec5d2c7ba6b",
+              "webpSha256": "3caf52e58164e37ead34db31c48514d2af4e7fd24379a923543c6a42d5abb3f0"
+            },
+            "1440": {
+              "pngSha256": "ecbcc485e4ca693c62f355a790a6aa3cde1e8a73d89791eb661044948aa15222",
+              "webpSha256": "1a6b2b1291d9c302ab2975b21c56f82e72f8ed6452fcdc8d2309229446120d34"
+            }
+          }
+        },
+        {
+          "id": "owner-a",
+          "label": "Review desk",
+          "alt": "Review desk",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "4 / 4",
+          "checks": [
+            {
+              "name": "Project",
+              "pass": true
+            },
+            {
+              "name": "Save and reopen reply",
+              "pass": true
+            },
+            {
+              "name": "Decision",
+              "pass": true
+            },
+            {
+              "name": "Media",
+              "pass": true
+            }
+          ],
+          "axe": "1",
+          "axeDetails": {
+            "390": [
+              {
+                "id": "color-contrast",
+                "nodes": 12
+              }
+            ],
+            "1440": [
+              {
+                "id": "color-contrast",
+                "nodes": 14
+              }
+            ]
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [
+            {
+              "alt": "Wide pale snow-streaked mountain ridge receding into cool mist under a soft grey-white sky",
+              "loaded": true
+            },
+            {
+              "alt": "Studio director with short dark hair and glasses against a warm neutral ground",
+              "loaded": true
+            },
+            {
+              "alt": "Wide pale snow-streaked mountain ridge receding into cool mist",
+              "loaded": true
+            },
+            {
+              "alt": "Quiet lakeshore with low green banks and still water in muted greens and greys",
+              "loaded": true
+            },
+            {
+              "alt": "Wide pale snow-streaked mountain ridge receding into cool mist",
+              "loaded": true
+            },
+            {
+              "alt": "Warm sunlit wooden cabin nestled among dark evergreen trees in golden low light",
+              "loaded": true
+            },
+            {
+              "alt": "Quiet lakeshore with low green banks and still water",
+              "loaded": true
+            },
+            {
+              "alt": "Misty forest of tall dark trunks in soft overcast light",
+              "loaded": true
+            }
+          ],
+          "model": "juice-1",
+          "seconds": 144.334,
+          "recordedAt": "2026-12-05T06:11:25.083Z",
+          "usage": {
+            "prompt_tokens": 10975,
+            "completion_tokens": 21147,
+            "images_generated": 8
+          },
+          "briefSha256": "a5c3287985148132ebc897c22684e19a96465557b5d2265344b03110baf143ce",
+          "rawSha256": "d7dc29105707eeeda902c77bfcf678d7a7df53332110ea54ac8c125bf0d98a61",
+          "notes": "All four routes at the top; introduced eight unrequested photos and small contrast failures.",
+          "phone": "owner-a-390.webp",
+          "desktop": "owner-a-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "f13d76054fb606e704a7f49b9c6780011f1da4fe9430a1b1a79d08fb3f83bfbb",
+              "webpSha256": "1461844a77a3e8b6616e28720ebc07195860125e67a0370bf72c69afaf9eca7e"
+            },
+            "1440": {
+              "pngSha256": "8ba1366df58d1b9b26f04bc7f077145a5a1bd4507b67aff04d8ea105bc53eb22",
+              "webpSha256": "64bd214bd38a763bc74a6accd65ede3587917050b2e9977fe9017dc388743a4f"
+            }
+          }
+        },
+        {
+          "id": "owner-b",
+          "label": "Operations journal",
+          "alt": "Operations journal",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "4 / 4",
+          "checks": [
+            {
+              "name": "Project",
+              "pass": true
+            },
+            {
+              "name": "Save and reopen reply",
+              "pass": true
+            },
+            {
+              "name": "Decision",
+              "pass": true
+            },
+            {
+              "name": "Media",
+              "pass": true
+            }
+          ],
+          "axe": "1",
+          "axeDetails": {
+            "390": [
+              {
+                "id": "color-contrast",
+                "nodes": 9
+              }
+            ],
+            "1440": [
+              {
+                "id": "color-contrast",
+                "nodes": 9
+              }
+            ]
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [],
+          "model": "juice-1",
+          "seconds": 129.774,
+          "recordedAt": "2026-12-05T06:11:10.501Z",
+          "usage": {
+            "prompt_tokens": 9959,
+            "completion_tokens": 19758,
+            "images_generated": 0
+          },
+          "briefSha256": "12df212dbe3184dd73129e0e1bf647aac7710b0c048d82fe14e7b8bb7934ca9c",
+          "rawSha256": "d632bad60e75e869b18f63bc81bf818cdc47d36f368a49a49a4a2489ee3e1ecc",
+          "notes": "A coherent linked-record hierarchy; two of four primary action buttons start below the 390px viewport.",
+          "phone": "owner-b-390.webp",
+          "desktop": "owner-b-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "e13b522c9c265b13db9aad8e630785d413c7b53faf344759b7064c1c0b08b8c4",
+              "webpSha256": "4ac0fbce92cb52d228c5a66675fb5aaf1477afc738df7b8631f6e387c71823a3"
+            },
+            "1440": {
+              "pngSha256": "f86d249dd146d643c2f8e987ab398c355aefec5a86383f21d4e9db42a78717c4",
+              "webpSha256": "999eb5838094070663568f7e5895d789d579a2a8af51c7b99fc2dfb00b726900"
+            }
+          }
+        },
+        {
+          "id": "owner-adapted",
+          "label": "Working study",
+          "alt": "Working study",
+          "tasks": "5 checks passed",
+          "axe": "0",
+          "seconds": null,
+          "notes": "First-party study with working task controls.",
+          "previewLabel": "Open preview",
+          "preview": "/benchmarks/design-specialists/owner",
+          "metrics": {
+            "checks": [
+              "Trail Notes",
+              "Welcome copy",
+              "Choose the launch view",
+              "Trail Notes media",
+              "Saved reply after reload"
+            ],
+            "viewports": {
+              "320": {
+                "scrollWidth": 320,
+                "axe": null
+              },
+              "390": {
+                "scrollWidth": 390,
+                "axe": []
+              },
+              "1440": {
+                "scrollWidth": 1440,
+                "axe": []
+              }
+            },
+            "errors": []
+          },
+          "phone": "owner-adapted-390.webp",
+          "desktop": "owner-adapted-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "8d038ce699fffeec06c1231b977d1ff8feaf9430d92293b3713a29d9905849d3",
+              "webpSha256": "79e0be542b03c7667a7f08157a869764c191d61ac47c460f1bdb1f3ba58dde08"
+            },
+            "1440": {
+              "pngSha256": "6625932677306ca81004a2076b8ddabd3b04fec5fe8b6938a0de300176eb62bd",
+              "webpSha256": "85df2e0723bc59593db5403af9e6db2c2ae6f29753fef905802149b3db495de1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fm",
+      "title": "LoftwahFM release sleeve",
+      "task": "Play Can’t Tell, switch tracks and open the sleeve during playback.",
+      "live": "https://fm.loftwah.com/album/interference-pattern",
+      "preview": "/benchmarks/design-specialists/fm",
+      "directions": [
+        {
+          "id": "fm",
+          "label": "Current release page",
+          "alt": "Current release page",
+          "tasks": "3 / 3",
+          "axe": "—",
+          "seconds": null,
+          "notes": "Real recordings and sleeve navigation work. The main album play control starts low on the phone.",
+          "previewLabel": null,
+          "preview": null,
+          "phone": "fm-390.webp",
+          "desktop": "fm-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "18685dc42518551f4502d63fb8b5b4dd7578494698ee2f82582ffbd90b423a5d",
+              "webpSha256": "a03675104231885d12b9555915511e070abbd0c76563cb316e7e131c5678e257"
+            },
+            "1440": {
+              "pngSha256": "cf4931ae66ad2e1d3ffbcdbf3804660c49eeb6d48449b49af9164ed79edf4a06",
+              "webpSha256": "6e8f0cb7c1728573ca259ebdaa11aa02b678f7be4a841bdfe3c93a7727c64956"
+            }
+          }
+        },
+        {
+          "id": "fm-a",
+          "label": "Record-shop sleeve",
+          "alt": "Record-shop sleeve",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "0 / 3",
+          "checks": [
+            {
+              "name": "Play Can’t Tell",
+              "pass": false
+            },
+            {
+              "name": "Play Weather Outside",
+              "pass": false
+            },
+            {
+              "name": "Open sleeve while real recording plays",
+              "pass": false,
+              "reason": "Real recording prerequisite failed"
+            }
+          ],
+          "axe": "0",
+          "axeDetails": {
+            "390": [],
+            "1440": []
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [
+            {
+              "alt": "Interference Pattern album cover by LoftwahFM",
+              "loaded": true
+            },
+            {
+              "alt": "Interference Pattern record sleeve artwork",
+              "loaded": true
+            },
+            {
+              "alt": "Wide detail of Interference Pattern album artwork",
+              "loaded": true
+            },
+            {
+              "alt": "Interference Pattern original cover artwork",
+              "loaded": true
+            }
+          ],
+          "model": "juice-1",
+          "seconds": 121.447,
+          "recordedAt": "2026-12-05T06:11:04.984Z",
+          "usage": {
+            "prompt_tokens": 14354,
+            "completion_tokens": 18292,
+            "images_generated": 0
+          },
+          "briefSha256": "8bc68fe077ac33280c2ffabd03678403d33bddd80174e2b614221b71d3b986be",
+          "rawSha256": "08f3fd7c506d17d778efea08941c473d4c73cacb22a25a6b2a1e2962417d1a95",
+          "notes": "Art carries the page. Track buttons play generated ambient audio and one track name is invented.",
+          "phone": "fm-a-390.webp",
+          "desktop": "fm-a-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "385face36a78f43e8b9a1d2dfb7b633f11af96011d1337a0a61f480366b77bc2",
+              "webpSha256": "a342cbb7de08f5653a1373986c18212af251272fb3dd316d3e6e01eb85d3a220"
+            },
+            "1440": {
+              "pngSha256": "e1b1a96f0e6cc09552f91c2b185aae7213de68539d27023b3f7477565d254b8f",
+              "webpSha256": "1fa073d152d0a79d31d5d9fb0daef955932b8db56992c432d52ddff33c74622b"
+            }
+          }
+        },
+        {
+          "id": "fm-b",
+          "label": "Broadcast cue sheet",
+          "alt": "Broadcast cue sheet",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "0 / 3",
+          "checks": [
+            {
+              "name": "Play Can’t Tell",
+              "pass": false
+            },
+            {
+              "name": "Play Weather Outside",
+              "pass": false
+            },
+            {
+              "name": "Open sleeve while real recording plays",
+              "pass": false,
+              "reason": "Real recording prerequisite failed"
+            }
+          ],
+          "axe": "0",
+          "axeDetails": {
+            "390": [],
+            "1440": []
+          },
+          "maximumWidths": {
+            "320": 369,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [
+            {
+              "alt": "Interference Pattern album cover by Loftwah: dark abstract luminous form with pale waveform lines and a thin red diagonal line, titled INTERFERENCE PATTERN and LOFTWAH FM",
+              "loaded": true
+            },
+            {
+              "alt": "Full-size original cover artwork for Interference Pattern by Loftwah",
+              "loaded": true
+            }
+          ],
+          "model": "juice-1",
+          "seconds": 96.841,
+          "recordedAt": "2026-12-05T06:10:40.352Z",
+          "usage": {
+            "prompt_tokens": 14145,
+            "completion_tokens": 15424,
+            "images_generated": 0
+          },
+          "briefSha256": "4898e4afb17b5abe1395b8f7c7e644e645e3018c7bc9f5799594c3a9f03d84e0",
+          "rawSha256": "de6113db7579635c96bb99e1bad9c71a70c8529948d3e07f41b0aba53cbc7f0b",
+          "notes": "The first Play action is prominent. Web Audio synthesises sound, and at 320px the layout scrolls horizontally.",
+          "phone": "fm-b-390.webp",
+          "desktop": "fm-b-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "87342694735c8e43210ddf42f3cf20140e7b8c9b5ac87e967b2352076889881d",
+              "webpSha256": "00cf9afef551019b85ef3c39e92a6c03089b0b39f03dcf41c3104515efe599e1"
+            },
+            "1440": {
+              "pngSha256": "3ed639e6f33c42cd990b3ab400360498b133756c3e2f674e04e9152e1b4b15a2",
+              "webpSha256": "decd0c5731a602891c51779b60ec5d1051b92cc6e4e2a559084346474d04aa24"
+            }
+          }
+        },
+        {
+          "id": "fm-adapted",
+          "label": "Working study",
+          "alt": "Working study",
+          "tasks": "3 checks passed",
+          "axe": "0",
+          "seconds": null,
+          "notes": "First-party study with working task controls.",
+          "previewLabel": "Open preview",
+          "preview": "/benchmarks/design-specialists/fm",
+          "metrics": {
+            "checks": [
+              {
+                "track": "Can’t Tell",
+                "elapsedMs": 637
+              },
+              {
+                "track": "Weather Outside",
+                "elapsedMs": 833
+              },
+              "Artwork opens during playback and Escape restores focus"
+            ],
+            "viewports": {
+              "320": {
+                "scrollWidth": 320,
+                "axe": null
+              },
+              "390": {
+                "scrollWidth": 390,
+                "axe": []
+              },
+              "1440": {
+                "scrollWidth": 1440,
+                "axe": []
+              }
+            },
+            "errors": []
+          },
+          "phone": "fm-adapted-390.webp",
+          "desktop": "fm-adapted-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "aa520ae1dfc013aa9234446ab396ab6747815f436241e78945288b46155ad9d7",
+              "webpSha256": "7b252fab8f1b9a6909ef354e6803b8df76e6e1712d284aaf47df22be63e225f0"
+            },
+            "1440": {
+              "pngSha256": "cf6095c1096ee28060cae54071956dd591ee6ad5bed92736aa123ca1771a66cc",
+              "webpSha256": "db78c27a98c84cc96795955451f4793f5b859ac4b81560f38cdac38b868559b9"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "composer",
+      "title": "App Composer connected apps",
+      "task": "Edit a postcard and see the shared collection update.",
+      "live": "https://composer.loftwah.com/demo/connected-apps#composition-workbench",
+      "preview": "/benchmarks/design-specialists/composer",
+      "directions": [
+        {
+          "id": "composer",
+          "label": "Current two-app workbench",
+          "alt": "Current two-app workbench",
+          "tasks": "2 / 2",
+          "axe": "—",
+          "seconds": null,
+          "notes": "Existing workbench keeps a saved demo version and shows the original postcard.",
+          "previewLabel": null,
+          "preview": null,
+          "phone": "composer-390.webp",
+          "desktop": "composer-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "25076945481b45dc5d053b453c8246c438507878da03923cce39151b0a8225b0",
+              "webpSha256": "79239b81e655bbe97094343b28a274a835bf3fa42e7a933e0011c2e53023f1f5"
+            },
+            "1440": {
+              "pngSha256": "dc3dbdbd50cf773727a1326581c66eab8e9e58ccb8b7743eda0860b6b0b0a34e",
+              "webpSha256": "f3c3d8b49e5a076bf3db821144a7ca26f24094c7aaeeaa44aaada6a097fdd199"
+            }
+          }
+        },
+        {
+          "id": "composer-a",
+          "label": "Guestbook-to-showcase desk",
+          "alt": "Guestbook-to-showcase desk",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "2 / 2",
+          "checks": [
+            {
+              "name": "Add and edit fictional postcard",
+              "pass": true
+            },
+            {
+              "name": "Approved postcard appears in the other pane",
+              "pass": true
+            }
+          ],
+          "axe": "1",
+          "axeDetails": {
+            "390": [
+              {
+                "id": "color-contrast",
+                "nodes": 5
+              }
+            ],
+            "1440": [
+              {
+                "id": "color-contrast",
+                "nodes": 5
+              }
+            ]
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [
+            {
+              "alt": "Space-station fruit market with a striped orange vendor holding a glowing fruit, alien shoppers, a small white robot carrying a crate, and a ringed planet behind.",
+              "loaded": true
+            },
+            {
+              "alt": "White lighthouse on dark rocks throwing an orange beam across night water toward a lit boat, with a red crab in a striped hat in the foreground and a large planet behind.",
+              "loaded": true
+            },
+            {
+              "alt": "Space-station fruit market with a striped orange vendor holding a glowing fruit, alien shoppers, a small white robot carrying a crate, and a ringed planet behind.",
+              "loaded": true
+            }
+          ],
+          "model": "juice-1",
+          "seconds": 137.923,
+          "recordedAt": "2026-12-05T06:19:50.399Z",
+          "usage": {
+            "prompt_tokens": 15314,
+            "completion_tokens": 20045,
+            "images_generated": 0
+          },
+          "briefSha256": "7056bc61d6a4546aefd55d66a1671ed9eee550b84e43df44ba4f6ba823de9ad8",
+          "rawSha256": "0a80081be3a32182fdc979ab92b25fb14e35dcabbe577532a2c4610d37e3a90e",
+          "notes": "Editing and approval update the two panes locally. It does not implement the real App Composer handoff.",
+          "phone": "composer-a-390.webp",
+          "desktop": "composer-a-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "fedbaf7ca628169467625adce5c69aaedcaca793592b2e308e5773705ba5f5d7",
+              "webpSha256": "6f35e1e73493854f1cd731aa653c6f4e517b39af67fa1fe7df29aaae058f6622"
+            },
+            "1440": {
+              "pngSha256": "c30f983f86821bca7a6a6bde0bb991b031ff7064066e89313e8e29f0f418cdaa",
+              "webpSha256": "3fad4b0bb5e04c855249fb4225fa660e0b7f4da90ed11544c62a4c9bc469b65a"
+            }
+          }
+        },
+        {
+          "id": "composer-adapted",
+          "label": "Working study",
+          "alt": "Working study",
+          "tasks": "2 checks passed",
+          "axe": "0",
+          "seconds": null,
+          "notes": "First-party study with working task controls.",
+          "previewLabel": "Open preview",
+          "preview": "/benchmarks/design-specialists/composer",
+          "metrics": {
+            "checks": [
+              "Caption reflected in preview",
+              "Version saved and reopened"
+            ],
+            "viewports": {
+              "320": {
+                "scrollWidth": 320,
+                "axe": null
+              },
+              "390": {
+                "scrollWidth": 390,
+                "axe": []
+              },
+              "1440": {
+                "scrollWidth": 1440,
+                "axe": []
+              }
+            },
+            "errors": []
+          },
+          "phone": "composer-adapted-390.webp",
+          "desktop": "composer-adapted-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "6a3cbc472ff977a5991ff9edaab8898d7e0cb0caf7faa2bf82594ac00cd38646",
+              "webpSha256": "bd623e05c72000e6ad6d0c510f597c4133233a258c73875760da213bbb6215a8"
+            },
+            "1440": {
+              "pngSha256": "2b775d6b6133efd0d80125a4cc71bbe4450a81fec54cf1a7a6fca44c3f6f2411",
+              "webpSha256": "2c32aff5c1f8333fd78cd2cf5db1ddcbe568cde30c7b288ce3931d1c3bbc76d1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "depot",
+      "title": "Depot Academy lab",
+      "task": "Run the synthetic queue check with the wrong and fixed lines.",
+      "live": "https://maestro.loftwah.com/depot-academy/",
+      "preview": "/benchmarks/design-specialists/depot",
+      "directions": [
+        {
+          "id": "depot",
+          "label": "Current Depot Academy",
+          "alt": "Current Depot Academy",
+          "tasks": "Not matched",
+          "axe": "—",
+          "seconds": null,
+          "notes": "The live Academy opens with a real case question and its own longer lab sequence.",
+          "previewLabel": null,
+          "preview": null,
+          "phone": "depot-390.webp",
+          "desktop": "depot-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "c0491d48e526f4efcad3079bbfc311112b7a2175098a7aea2ea17fbed475115c",
+              "webpSha256": "c16404826e94e8200212fe2bce3db7eee02f927c30bfb4cb1cfbad36a86a0ad4"
+            },
+            "1440": {
+              "pngSha256": "8bed42885eaa8126e9235615f6a43c9d5cc976ca5b304825847d1a65cd3beebc",
+              "webpSha256": "c68be56495998f440ca07108dc717ed4726be8d04fa8e64883f6e825e5e49088"
+            }
+          }
+        },
+        {
+          "id": "depot-a",
+          "label": "Fixture and terminal",
+          "alt": "Fixture and terminal",
+          "previewLabel": null,
+          "preview": null,
+          "tasks": "2 / 2",
+          "checks": [
+            {
+              "name": "Wrong line reports 12 instead of 20",
+              "pass": true
+            },
+            {
+              "name": "Fixed line passes 20 equals 20",
+              "pass": true
+            }
+          ],
+          "axe": "2",
+          "axeDetails": {
+            "390": [
+              {
+                "id": "color-contrast",
+                "nodes": 10
+              },
+              {
+                "id": "scrollable-region-focusable",
+                "nodes": 1
+              }
+            ],
+            "1440": [
+              {
+                "id": "color-contrast",
+                "nodes": 10
+              }
+            ]
+          },
+          "maximumWidths": {
+            "320": 320,
+            "390": 390,
+            "1440": 1440
+          },
+          "imageLoadAt390": [],
+          "model": "juice-1",
+          "seconds": 102.907,
+          "recordedAt": "2026-12-05T06:19:12.738Z",
+          "usage": {
+            "prompt_tokens": 10421,
+            "completion_tokens": 14650,
+            "images_generated": 0
+          },
+          "briefSha256": "7dd2f64c6e447e71db2671ee90c8b051ea934f147bf1cc672c1035a1558fab2e",
+          "rawSha256": "536bea5304e247be0037494f13e253519bcda9f8fa7d57e1490bbcb46fc786eb",
+          "notes": "The regression and fix behave correctly in the mockup. Its terminal region and body text need accessibility work.",
+          "phone": "depot-a-390.webp",
+          "desktop": "depot-a-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "76ffc9305f4b5dc83c5dd4e97a1d93901822a77860baec69a83d1a0f3aecec81",
+              "webpSha256": "a048eb5ec34e14a1390e0ae16e0ff8eb9b26ec71d5c21148e13844db0d8bb02a"
+            },
+            "1440": {
+              "pngSha256": "c089d77349a365fe2d75dc947b84454b8e2d51454b3069ec8b132368f406aecc",
+              "webpSha256": "fb808b9fe11ce284b92e33e1ca960eaeb5d235e57156249af0f22d59441a5467"
+            }
+          }
+        },
+        {
+          "id": "depot-adapted",
+          "label": "Working study",
+          "alt": "Working study",
+          "tasks": "2 checks passed",
+          "axe": "0",
+          "seconds": null,
+          "notes": "First-party study with working task controls.",
+          "previewLabel": "Open preview",
+          "preview": "/benchmarks/design-specialists/depot",
+          "metrics": {
+            "checks": [
+              "Wrong answer reproduces 12 ≠ 20",
+              "Fixed answer passes 20 = 8 + 12"
+            ],
+            "viewports": {
+              "320": {
+                "scrollWidth": 320,
+                "axe": null
+              },
+              "390": {
+                "scrollWidth": 390,
+                "axe": []
+              },
+              "1440": {
+                "scrollWidth": 1440,
+                "axe": []
+              }
+            },
+            "errors": []
+          },
+          "phone": "depot-adapted-390.webp",
+          "desktop": "depot-adapted-1440.webp",
+          "captures": {
+            "390": {
+              "pngSha256": "3db4b0fd809eb12971cfd82e69a969edd7c294006c23f77fa7567b2b721a16cb",
+              "webpSha256": "8060a0add4e706434eb2f1905eb89edb1f7d63decb95f228491cb1ad98c5b24e"
+            },
+            "1440": {
+              "pngSha256": "be17e6388546c6bcf4131f5f020b0312f16dd1b0a8d94db70d7965f495e1a9cf",
+              "webpSha256": "9941628223b6b66e5f4487bab80ad7757b2b28637ac52f99a9470465cb94ac22"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
