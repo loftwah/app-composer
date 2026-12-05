@@ -156,3 +156,73 @@ and empty owner choices. Model consensus can produce research preference
 pairs. Use Maestro Decisions for actual human choices when warranted. The
 existing Writing Desk export provides fictional Maestro and Clef fixtures for
 checking that review contract without uploading private corpus content.
+
+## Storage admission and restore · 5 December 2026 AEDT
+
+A small retained result can hide a large transient peak. The factory now runs
+every action behind a storage preflight, one programme-wide heavy-run lock and a
+receipt. The limits are programme admission limits; the tool has no authority to
+delete anything outside the scratch directory it created for the current run.
+
+| Limit | Default |
+| --- | ---: |
+| Free space required after the estimated peak | 40 GiB |
+| Transient scratch per ordinary run | 2 GiB |
+| New retained active outputs across the programme | 2 GiB |
+| Concurrent heavy runs | 1 |
+
+A preflight reports the real free space on `/System/Volumes/Data`, the estimate
+for downloads, extraction, indexing, checkpoint staging and retained outputs,
+the headroom after that peak, and a `proceed` or `defer` decision with named
+reasons. An unknown size always defers. A bounded `--storage-exception` can
+admit a scratch or retained overrun; it never covers an unknown size or a
+breach of the free-space floor. The runner rechecks free space after the action
+and refuses to start below the floor.
+
+```sh
+# dry run: no data written
+python3 benchmarks/personal-model/synthetic-factory.py "$PRIVATE_FACTORY_RUN" preflight \
+  --scratch-gib 2 --json
+
+# every action takes the same options
+python3 benchmarks/personal-model/synthetic-factory.py "$PRIVATE_FACTORY_RUN" controls \
+  --count 2 --scratch-gib 2
+```
+
+A run writes `storage-preflight-<pid>-<epoch>.json` before dispatch and
+`storage-receipt.json` after it. The receipt records free space before and after,
+the observed working set, cache growth, samples and the outcome. The run's
+`.scratch-<pid>` directory is removed on success and on failure. A deferred run
+writes only the preflight receipt.
+
+Measured on 5 December 2026 at 20:34 AEDT: **45.1 GiB free**, a 2.0 GiB planning
+peak, **43.1 GiB after the peak**, decision `proceed`. A 100 GiB scratch estimate
+deferred with `insufficient_headroom, scratch_over_policy` and wrote no data. A
+3 GiB request deferred without an exception and proceeded with a recorded
+exception.
+
+### Restore proof
+
+The receipts bundle was restored from the existing private bucket through
+Wrangler and verified before use.
+
+| Field | Value |
+| --- | --- |
+| Object | A receipts bundle under the existing private bucket (key withheld) |
+| Bytes | 4,333 |
+| SHA-256 | `46356e795190b6f555afd55d2d9014ee5a5aad6326efbec61817ad25cc083362` |
+| Zip members | 5, readable |
+| Scan | 4 text members, no canary, credential, contact or permission finding |
+
+```sh
+python3 benchmarks/personal-model/storage_preflight.py restore \
+  --key <private-object-key> --file /tmp/restored.zip --sha256 <hex> --bytes 4333
+python3 benchmarks/personal-model/storage_preflight.py scan --path /tmp/restored.zip
+```
+
+`restore` refuses to overwrite, sets the restored file to `0600` and verifies
+size, hash and readable content. `scan` checks permissions and redacted markers
+across a directory, a single file or the text members of a zip. A remote restore
+that fails returns the command context and a bounded error rather than a claim of
+success. This proof covers one public-safe receipts bundle; no sensitive dataset
+has been restored or retired under this tool yet.
