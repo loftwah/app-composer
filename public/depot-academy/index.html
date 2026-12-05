@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Depot CI exercises and run receipts from Dean Lofts's independent Depot Educator Lab.">
-<title>Depot Academy · Learn Depot CI</title>
+<title>Depot Academy · Why are we still waiting?</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://composer.loftwah.com/depot-academy/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Depot Academy · Learn Depot CI">
+<meta property="og:title" content="Depot Academy · Why are we still waiting?">
 <meta property="og:description" content="Depot CI exercises and run receipts from Dean Lofts's independent Depot Educator Lab.">
 <meta property="og:url" content="https://composer.loftwah.com/depot-academy/">
 <meta property="og:image" content="https://composer.loftwah.com/depot-academy/ci-practice-20261205.jpg">
@@ -860,7 +860,7 @@ footer p {
 }
 
 .project-intro h1 {
-  font-size: clamp(3rem, 6.4vw, 6rem);
+  font-size: clamp(2.65rem, 5.1vw, 5rem);
   line-height: .91;
   margin: 0 0 1.05rem;
 }
@@ -885,7 +885,7 @@ footer p {
   flex-wrap: wrap;
   align-items: center;
   gap: .85rem 1.4rem;
-  grid-column: 1 / -1;
+  margin-top: 1rem;
 }
 
 .overview-actions .primary {
@@ -906,30 +906,169 @@ footer p {
   border-top: 3px solid var(--project-violet);
 }
 
-.ci-map h2, .course-brief h2 {
+.ci-map h2, .entry-case h2, .entry-roles h2 {
   font: 600 clamp(1.35rem, 2.15vw, 1.85rem)/1.15 Barlow, system-ui, sans-serif;
   margin: 0 0 .5rem;
 }
 
-.ci-map p, .course-brief p, .course-brief ol, .proof-context p {
+.ci-map p, .entry-case p, .entry-roles p, .proof-context p {
   color: var(--project-muted);
   font-size: .96rem;
   margin: 0;
 }
 
-.course-brief, .repair-guide {
+.entry-case, .repair-guide {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.course-brief {
+.entry-case, .entry-roles {
   border-top: 1px solid var(--project-line);
   padding-block: 1.5rem;
+  scroll-margin: 1rem;
 }
 
-.course-brief ol {
-  padding-inline-start: 1.2rem;
+.entry-case {
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: clamp(1rem, 5vw, 5rem);
+}
+
+.entry-case p + p {
+  margin-top: .7rem;
+}
+
+.entry-case-work {
+  min-width: 0;
+  padding: clamp(.8rem, 2vw, 1.4rem);
+  border: 1px solid var(--project-line);
+  border-radius: 10px;
+  background: var(--project-panel);
+}
+
+.entry-run-table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: start;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-run-table caption {
+  text-align: start;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: .3rem;
+}
+
+.entry-run-table th, .entry-run-table td {
+  text-align: start;
+  padding: .2rem .25rem .2rem 0;
+}
+
+.entry-run-table thead th:nth-child(2) {
+  color: var(--project-violet);
+}
+
+.entry-run-table thead th:nth-child(3) {
+  color: var(--project-mint);
+}
+
+.entry-bar {
+  display: grid;
+  height: .55rem;
+  margin: .1rem 0 .55rem;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.entry-bar-previous {
+  grid-template-columns: 30fr 90fr 450fr;
+}
+
+.entry-bar-current {
+  grid-template-columns: 480fr 90fr;
+}
+
+.entry-bar i {
+  background: var(--project-violet);
+}
+
+.entry-bar i + i {
+  background: var(--project-mint);
+}
+
+#entry-check fieldset {
+  border: 0;
+  margin: .8rem 0;
+  padding: 0;
+}
+
+#entry-check legend {
+  font-weight: 700;
+  margin: 0 0 .3rem;
+  padding: 0;
+}
+
+#entry-check label {
+  display: flex;
+  align-items: start;
+  gap: .6rem;
+  margin: .1rem 0;
+  padding: .32rem 0;
+  cursor: pointer;
+}
+
+#entry-check input {
+  accent-color: var(--project-violet);
+  margin: .34rem 0 0;
+}
+
+#entry-check button {
+  background: var(--project-mint);
+  color: var(--project-bg);
+}
+
+#entry-result:not(:empty) {
+  margin-top: .45rem;
+}
+
+.entry-reveal {
+  border-top: 1px solid var(--project-line);
+  margin-top: .7rem;
+  padding-top: .7rem;
+}
+
+.entry-reveal summary {
+  color: var(--project-violet);
+  cursor: pointer;
+}
+
+.entry-reveal summary + p {
+  margin-top: .45rem;
+}
+
+.entry-role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 1.65rem;
+  margin-top: 1rem;
+}
+
+.entry-role-grid section {
+  border-top: 1px solid var(--project-line);
+  padding-top: .65rem;
+}
+
+.entry-role-grid h3 {
+  margin: 0 0 .35rem;
+  font-size: 1.02rem;
+}
+
+.entry-role-grid a {
+  display: block;
+  margin-top: .35rem;
+  font-size: .88rem;
 }
 
 #project {
@@ -1306,7 +1445,7 @@ footer p {
 }
 
 @media (max-width: 800px) {
-  .project-intro, .course-brief, .repair-guide {
+  .project-intro, .entry-case, .entry-role-grid, .repair-guide {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
@@ -1364,38 +1503,117 @@ footer p {
 <a class="skip" href="#exercise">Skip to content</a>
 <header class="top">
   <a class="brand" href="#course"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Depot Academy</a>
-  <nav class="top-nav" aria-label="Academy"><a href="#course">Start here</a><a href="#project/repair" id="project-link">The project</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
+  <nav class="top-nav" aria-label="Academy"><a href="#course">Start here</a><a href="#project/repair" id="project-link">Patch lab</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
 </header>
 <noscript><p class="no-js">Practice needs JavaScript. <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md">Run the first check locally.</a></p></noscript>
 <main id="course" class="course" tabindex="-1" hidden>
   <div id="course-overview">
     <section class="project-intro" aria-labelledby="course-title">
       <div>
-        <h1 id="course-title">Learn Depot CI<span>.</span></h1>
-        <p>Can I run the check I already trust on Depot, see what went wrong and fix it before I push?</p>
-        <p>This is for developers who can run a test locally and want to understand what happens when CI runs it. You can do the exercises in your browser without a Depot account.</p>
+        <h1 id="course-title">The PR is ready<span>.</span><br>Why are we still waiting?</h1>
+        <p>You’ve opened a pull request for a fix. Your team needs the checks to finish before they can merge it. Is the work slow, or is it waiting for a machine?</p>
+        <div class="overview-actions"><a class="primary" href="#start-case">Read two runs</a><a href="#by-role">Find my starting point</a></div>
       </div>
       <section class="ci-map" aria-labelledby="ci-map-title">
-        <h2 id="ci-map-title">What Depot does</h2>
-        <p>CI runs your checks automatically so you can catch a bad change before it gets merged.</p>
-        <p>Depot CI runs GitHub Actions-style YAML workflows on Depot. A workflow groups jobs, and each job runs steps such as checkout and tests. Read the job log to see what each step did.</p>
-        <p><a href="https://depot.dev/docs/ci/quickstart">Depot CI quickstart</a></p>
+        <h2 id="ci-map-title">New to Depot?</h2>
+        <p>Continuous integration (CI) runs checks when code changes. A <strong>runner</strong> is the machine that runs a job. Depot can provide that machine to GitHub Actions. Depot CI can run the workflow itself.</p>
+        <p>Start here with two runs you can read in your browser. No account, terminal or YAML needed.</p>
+        <p><a href="https://depot.dev/docs/ci/quickstart">See how Depot CI runs a workflow</a></p>
       </section>
     </section>
-    <section class="course-brief" aria-labelledby="course-brief-title">
-      <div>
-        <h2 id="course-brief-title">Why one small test?</h2>
-        <p>Before changing how CI runs the work, we wanted to see whether Depot would catch a known bad edit. We ran the same four Python tests twice from the same commit. The first <code>depot ci run</code> included a one-line change from the local checkout. For the second, we put the line back.</p>
+    <section id="start-case" class="entry-case" tabindex="-1" aria-labelledby="entry-case-title">
+      <div class="entry-case-brief">
+        <h2 id="entry-case-title">Where’d the time go?</h2>
+        <p>At PlanetScale, a single Vitess pull request could start 200–400 jobs. Depot’s case study reports builds backing up for 20–30 minutes on the old runners.</p>
+        <p><a href="https://depot.dev/customers/planetscale#the-solution">Read PlanetScale’s story</a></p>
+        <p>Try the same diagnosis on a smaller example. Compare two runs of the same check below. The timings are made up for practice.</p>
       </div>
-      <div>
-        <h2>What you’ll do</h2>
-        <ol>
-          <li>Follow a failed job from the log to the line of code.</li>
-          <li>Fix the line and rerun the same check.</li>
-          <li>Move independent steps in parallel, split the tests and download your project.</li>
-        </ol>
+      <div class="entry-case-work">
+        <table class="entry-run-table">
+          <caption>Same check, two afternoons</caption>
+          <thead><tr><th scope="col">Run</th><th scope="col">Waiting</th><th scope="col">Running</th><th scope="col">Total</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Yesterday</th><td>30s</td><td>1m 30s</td><td>2m</td></tr>
+            <tr class="entry-chart-row" aria-hidden="true"><td colspan="4"><div class="entry-bar entry-bar-previous"><i></i><i></i></div></td></tr>
+            <tr><th scope="row">Today</th><td>8m</td><td>1m 30s</td><td>9m 30s</td></tr>
+            <tr class="entry-chart-row" aria-hidden="true"><td colspan="4"><div class="entry-bar entry-bar-current"><i></i><i></i></div></td></tr>
+          </tbody>
+        </table>
+        <form id="entry-check">
+          <fieldset>
+            <legend>What would you look at first?</legend>
+            <label><input type="radio" name="first-look" value="queue" required> How many jobs are waiting for a runner</label>
+            <label><input type="radio" name="first-look" value="cpu"> Whether the runner needs more CPU</label>
+            <label><input type="radio" name="first-look" value="tests"> Which test took the longest</label>
+          </fieldset>
+          <button type="submit" class="primary">Check my call</button>
+          <p id="entry-result" role="status" aria-atomic="true"></p>
+          <a id="entry-next" href="#by-role" hidden>Take this into my work</a>
+        </form>
       </div>
-      <div class="overview-actions"><a id="start-project" class="primary" href="#project/repair">Start with one failed run</a><a href="#course-path">Browse all lessons</a></div>
+    </section>
+    <section id="by-role" class="entry-roles" tabindex="-1" aria-labelledby="entry-roles-title">
+      <h2 id="entry-roles-title">Start with the work you do</h2>
+      <div class="entry-role-grid">
+        <section aria-labelledby="role-developer">
+          <h3 id="role-developer">I ship code</h3>
+          <p>My fix is ready. I need to know whether the red check belongs to my change.</p>
+          <a href="#maestro-pr">Compare a real red PR with main</a>
+          <a href="#parallel">Move lint beside the build</a>
+        </section>
+        <section aria-labelledby="role-platform">
+          <h3 id="role-platform">I look after CI</h3>
+          <p>A burst of jobs holds up other teams. I need to tell waiting time from running time.</p>
+          <a href="#planetscale">Try giving the queue more room</a>
+        </section>
+        <section aria-labelledby="role-release">
+          <h3 id="role-release">I maintain releases</h3>
+          <p>The x86 build is green. I still need the build for customers on Arm.</p>
+          <a href="#astral">Read Astral’s timings</a>
+          <a href="https://github.com/astral-sh/uv/blob/main/.github/workflows/build-docker.yml">Open uv’s Arm and x86 build</a>
+          <a href="#xcode">Check what a macOS build can reuse</a>
+        </section>
+        <section aria-labelledby="role-integration">
+          <h3 id="role-integration">I build or support a product with builds</h3>
+          <p>A game developer refreshes during a container build. Use the original build ID to find its status. Hathora uses Depot’s build sharing links to show developer logs in its console.</p>
+          <a href="https://depot.dev/customers/hathora">See how Hathora exposes build logs</a>
+        </section>
+        <section aria-labelledby="role-agent">
+          <h3 id="role-agent">I review an agent’s change</h3>
+          <p>The agent says it passed. The green check ran before the edit. Follow the patch and run the same check on the code you’re about to ship.</p>
+          <a href="#project/repair">Compare a failed run and its fix</a>
+        </section>
+        <section aria-labelledby="role-lead">
+          <h3 id="role-lead">I decide whether we try Depot</h3>
+          <p>Whether I’m paying for CI myself or signing off a team’s bill, I need the time, cost and result of the check people wait for.</p>
+          <a href="#capstone">Write a trial plan for one check</a>
+        </section>
+        <section aria-labelledby="role-security">
+          <h3 id="role-security">I review access and dependencies</h3>
+          <p>Find out where a token goes and what it can reach. Decide which package versions your builds should be able to install.</p>
+          <a href="#mcp">Trace a Managed Agents credential</a>
+          <a href="#packages">Try delaying new dependencies</a>
+        </section>
+      </div>
+    </section>
+    <section id="maestro-pr" class="entry-case" tabindex="-1" aria-labelledby="maestro-pr-title">
+      <div class="entry-case-brief">
+        <h2 id="maestro-pr-title">Did the PR add those errors?</h2>
+        <p>We added a CI selector to Maestro. Depot ran <code>pnpm check</code> on the pull request, and TypeScript reported 33 errors. Before we dug into the patch, we ran the same command on the recorded main revision.</p>
+        <p><a href="https://github.com/loftwah/app-composer/pull/1825#issuecomment-7384629203">Open the Maestro PR and its checks</a></p>
+      </div>
+      <div class="entry-case-work">
+        <table class="entry-run-table">
+          <caption>Two runs of the same command</caption>
+          <thead><tr><th scope="col">Code checked</th><th scope="col">Where</th><th scope="col">Errors</th></tr></thead>
+          <tbody><tr><th scope="row">Pull request</th><td>Depot CI</td><td>33</td></tr><tr><th scope="row">Main revision</th><td>Local</td><td>33</td></tr></tbody>
+        </table>
+        <details class="entry-reveal">
+          <summary>Both show 33 errors. What would you check next?</summary>
+          <p>Compare file, line, column and TypeScript error code. The recorded comparison matched all 33. Both checks failed. Keep the red result and review the change with that baseline beside it.</p>
+          <p><a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/maestro-pr-diagnostic-comparison.json">Inspect the matching diagnostics</a></p>
+        </details>
+      </div>
     </section>
   </div>
   <div id="project" hidden>
@@ -2113,8 +2331,8 @@ function selectCourse() {
   }));
 }
 
-function focusCourse(focusPath = false) {
-  const target = byId(focusPath ? 'course-path' : byId('project').hidden ? 'course' : 'project-checkpoint');
+function focusCourse(section) {
+  const target = byId(section || (byId('project').hidden ? 'course' : 'project-checkpoint'));
   target.focus({preventScroll: true});
   target.scrollIntoView({block: 'start'});
 }
@@ -2377,6 +2595,17 @@ document.querySelector('.skip').addEventListener('click', event => {
   if (current) focusExercise();
   else focusCourse();
 });
+byId('entry-check').addEventListener('submit', event => {
+  event.preventDefault();
+  const answer = new FormData(event.currentTarget).get('first-look');
+  const feedback = {
+    queue: 'Start with the queue. The check ran for 90 seconds both times. Check how many runners were free and when the next job started.',
+    cpu: 'The check ran for 90 seconds both times. The extra minutes came before it started. Look at the queue first.',
+    tests: 'The check ran for 90 seconds both times. Compare when the runner picked it up.',
+  };
+  byId('entry-result').textContent = feedback[answer];
+  byId('entry-next').hidden = answer !== 'queue';
+});
 navigation.addEventListener('click', event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a');
@@ -2632,10 +2861,7 @@ function updateProjectProgress() {
   }
   const projectLink = byId('project-link');
   projectLink.href = '#project/' + next;
-  projectLink.textContent = complete ? 'Your project' : 'The project';
-  const start = byId('start-project');
-  start.href = projectLink.getAttribute('href');
-  start.textContent = complete ? 'Open your project' : next === 'repair' ? 'Start with one failed run' : 'Continue the project';
+  projectLink.textContent = complete ? 'Your project' : 'Patch lab';
 }
 
 function showProjectResult(result) {
@@ -2704,7 +2930,8 @@ function renderProject(triggeredByHash = false) {
   byId('course-path').hidden = Boolean(activeProject);
   updateProjectProgress();
   if (!activeProject) {
-    if (triggeredByHash) focusCourse(location.hash === '#course-path');
+    const section = ['#course-path', '#start-case', '#by-role', '#maestro-pr'].find(hash => hash === location.hash);
+    if (triggeredByHash) focusCourse(section?.slice(1));
     return;
   }
   const spec = projectSteps[activeProject];
@@ -2872,7 +3099,7 @@ function projectDownload() {
 
 byId('download-project').addEventListener('click', projectDownload);
 window.addEventListener('hashchange', () => renderProject(true));
-renderProject(location.hash === '#course-path');
+renderProject(Boolean(location.hash));
 </script>
 </body>
 </html>
