@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Depot CI exercises and run receipts from Dean Lofts's independent Depot Educator Lab.">
-<title>Depot Academy · Build through a red check</title>
+<title>Depot Academy · Learn Depot CI</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://composer.loftwah.com/depot-academy/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Depot Academy · Build through a red check">
+<meta property="og:title" content="Depot Academy · Learn Depot CI">
 <meta property="og:description" content="Depot CI exercises and run receipts from Dean Lofts's independent Depot Educator Lab.">
 <meta property="og:url" content="https://composer.loftwah.com/depot-academy/">
 <meta property="og:image" content="https://composer.loftwah.com/depot-academy/ci-practice-20261205.jpg">
@@ -846,7 +846,7 @@ footer p {
   color: var(--project-text);
 }
 
-#project, #course-path {
+#course-overview, #project, #course-path {
   width: min(84rem, calc(100% - 2 * clamp(1rem, 4vw, 4.25rem)));
   margin-inline: auto;
 }
@@ -854,13 +854,13 @@ footer p {
 .project-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, .65fr);
-  align-items: end;
+  align-items: center;
   gap: clamp(1.5rem, 6vw, 6rem);
   padding: clamp(2rem, 5vw, 4.35rem) 0 clamp(1.5rem, 3.4vw, 3rem);
 }
 
 .project-intro h1 {
-  font-size: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(3rem, 6.4vw, 6rem);
   line-height: .91;
   margin: 0 0 1.05rem;
 }
@@ -870,25 +870,117 @@ footer p {
 }
 
 .project-intro p {
-  max-width: 47ch;
+  max-width: 55ch;
   color: var(--project-muted);
   font-size: clamp(.98rem, 1.52vw, 1.2rem);
   margin: 0;
 }
 
-.project-intro p code {
-  color: var(--project-red);
-  white-space: nowrap;
+.project-intro p + p {
+  margin-top: .75rem;
 }
 
-.time-proof {
-  padding-bottom: .25rem;
+.overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .85rem 1.4rem;
+  grid-column: 1 / -1;
+}
+
+.overview-actions .primary {
+  background: var(--project-mint);
+  color: #131026;
+  text-decoration: none;
+}
+
+.ci-map, .proof-context {
   min-width: 0;
+  background: var(--project-panel);
+  border: 1px solid var(--project-line);
+  border-radius: 8px;
+  padding: clamp(.85rem, 2vw, 1.4rem);
 }
 
-.project-intro .time-caption {
-  margin: 0 0 .4rem;
-  font: .78rem/1.4 var(--mono);
+.ci-map {
+  border-top: 3px solid var(--project-violet);
+}
+
+.ci-map h2, .course-brief h2 {
+  font: 600 clamp(1.35rem, 2.15vw, 1.85rem)/1.15 Barlow, system-ui, sans-serif;
+  margin: 0 0 .5rem;
+}
+
+.ci-map p, .course-brief p, .course-brief ol, .proof-context p {
+  color: var(--project-muted);
+  font-size: .96rem;
+  margin: 0;
+}
+
+.course-brief, .repair-guide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.course-brief {
+  border-top: 1px solid var(--project-line);
+  padding-block: 1.5rem;
+}
+
+.course-brief ol {
+  padding-inline-start: 1.2rem;
+}
+
+#project {
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+}
+
+.repair-guide {
+  margin: 0 0 1.1rem;
+}
+
+.proof-context h2 {
+  color: var(--project-text);
+  font-size: 1.03rem;
+  margin: 0 0 .43rem;
+}
+
+.proof-context code {
+  overflow-wrap: anywhere;
+}
+
+.proof-context pre {
+  background: var(--project-bg);
+  border-radius: 5px;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: .55rem .7rem;
+  margin: .65rem 0;
+}
+
+.proof-context p + p, .proof-context .time-proof {
+  margin-top: .55rem;
+}
+
+.proof-context > a {
+  display: inline-block;
+  margin-top: .45rem;
+  font-size: .86rem;
+}
+
+.repair-replay {
+  margin-top: 1rem;
+}
+
+.repair-replay summary {
+  cursor: pointer;
+  color: var(--project-violet);
+}
+
+.repair-replay summary + p {
+  margin-top: .6rem;
 }
 
 .time-track {
@@ -920,10 +1012,6 @@ footer p {
 
 .course a:not(.primary) {
   color: var(--project-violet);
-}
-
-.time-proof a {
-  font-size: .88rem;
 }
 
 .project-stages {
@@ -991,7 +1079,7 @@ footer p {
   margin-bottom: .8rem;
 }
 
-.checkpoint-heading h2 {
+.checkpoint-heading h1 {
   font: 600 clamp(1.65rem, 2.6vw, 2.5rem)/1.15 Barlow, system-ui, sans-serif;
   margin: 0 0 .2rem;
 }
@@ -1133,7 +1221,7 @@ footer p {
   justify-content: space-between;
 }
 
-.project-output h3 {
+.project-output h2 {
   margin: 0;
   font-size: 1rem;
 }
@@ -1173,7 +1261,7 @@ footer p {
   border: 1px solid var(--project-line);
 }
 
-.project-export h3 {
+.project-export h2 {
   margin: 0 0 .2rem;
 }
 
@@ -1218,7 +1306,7 @@ footer p {
 }
 
 @media (max-width: 800px) {
-  .project-intro {
+  .project-intro, .course-brief, .repair-guide {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
@@ -1255,6 +1343,16 @@ footer p {
     gap: .35rem;
   }
 }
+
+@media (max-width: 520px) {
+  .top {
+    height: auto;
+    min-height: 3.5rem;
+    padding-block: .65rem;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+  }
+}
 </style>
 
 
@@ -1266,24 +1364,42 @@ footer p {
 <a class="skip" href="#exercise">Skip to content</a>
 <header class="top">
   <a class="brand" href="#course"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Depot Academy</a>
-  <nav class="top-nav" aria-label="Academy"><a href="#course" id="project-link">The project</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
+  <nav class="top-nav" aria-label="Academy"><a href="#course">Start here</a><a href="#project/repair" id="project-link">The project</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
 </header>
 <noscript><p class="no-js">Practice needs JavaScript. <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md">Run the first check locally.</a></p></noscript>
 <main id="course" class="course" tabindex="-1" hidden>
-  <div id="project">
-    <script type="application/json" id="project-files">{"examples/working-tree-proof/app.py": "\"\"\"Synthetic CI timeline: seconds from one arbitrary shared origin.\n\nThese are teaching inputs, never measurements of a provider.\n\"\"\"\n\n\ndef elapsed_seconds(queued_at: int, started_at: int, finished_at: int) -> int:\n    \"\"\"Return total wait + execution time, rejecting an impossible timeline.\"\"\"\n    if not 0 \u003c= queued_at \u003c= started_at \u003c= finished_at:\n        raise ValueError(\"expected 0 \u003c= queued \u003c= started \u003c= finished\")\n    return finished_at - queued_at  # total elapsed includes queue\n\n\ndef execution_seconds(queued_at: int, started_at: int, finished_at: int) -> int:\n    \"\"\"Execution excludes queue time; validate the same timeline.\"\"\"\n    elapsed_seconds(queued_at, started_at, finished_at)\n    return finished_at - started_at\n", "examples/working-tree-proof/test_app.py": "import unittest\n\nfrom app import elapsed_seconds, execution_seconds\n\n\nclass TimelineTests(unittest.TestCase):\n    def test_elapsed_includes_queue(self):\n        # Synthetic example: 8 seconds waiting and 12 seconds executing.\n        self.assertEqual(elapsed_seconds(0, 8, 20), 20)\n\n    def test_execution_excludes_queue(self):\n        self.assertEqual(execution_seconds(0, 8, 20), 12)\n\n    def test_immediate_and_empty_jobs(self):\n        self.assertEqual(elapsed_seconds(3, 3, 10), 7)\n        self.assertEqual(elapsed_seconds(3, 3, 3), 0)\n\n    def test_impossible_timeline_is_rejected(self):\n        for timeline in ((-1, 0, 1), (5, 4, 10), (0, 8, 7)):\n            with self.subTest(timeline=timeline):\n                with self.assertRaises(ValueError):\n                    elapsed_seconds(*timeline)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n", "examples/parallel-steps/fixture.mjs": "import assert from 'node:assert/strict'\nimport { createHash } from 'node:crypto'\nimport { mkdir, readFile, writeFile } from 'node:fs/promises'\nimport { resolve } from 'node:path'\nimport { setTimeout } from 'node:timers/promises'\n\nconst message = 'Good to ship.\\n'\nconst artifact = 'result.txt'\nconst work = {\n  lint: async () => assert.equal(message, message.trimEnd() + '\\n'),\n  test: async () => assert.equal(message.split(' ').length, 3),\n  build: async dir => writeFile(resolve(dir, artifact), message),\n  'test-dist': async dir => {\n    const result = await readFile(resolve(dir, artifact), 'utf8')\n    assert.equal(result, message)\n  },\n}\nconst delays = { lint: 2100, test: 2400, build: 2600, 'test-dist': 650 }\n\nfunction directory(phase) {\n  assert.ok(process.env.PARALLEL_LAB_DIR, 'Use the disposable lab directory')\n  return resolve(process.env.PARALLEL_LAB_DIR, phase)\n}\n\nasync function report() {\n  async function readPhase(phase, names) {\n    const dir = directory(phase)\n    return Promise.all(names.map(async name =>\n      JSON.parse(await readFile(resolve(dir, name + '.json'), 'utf8'))\n    ))\n  }\n\n  const independent = ['lint', 'test', 'build']\n  const serial = await readPhase('serial', independent)\n  const parallel = await readPhase('parallel', independent)\n  const mixed = await readPhase('mixed', ['lint', 'build', 'test-dist'])\n  const [lint, build, testDist] = mixed\n\n  function overlap(steps) {\n    return Math.min(...steps.map(step => step.endMs)) -\n      Math.max(...steps.map(step => step.startMs))\n  }\n\n  function elapsed(steps) {\n    return Math.max(...steps.map(step => step.endMs)) -\n      Math.min(...steps.map(step => step.startMs))\n  }\n\n  assert.ok(serial[0].endMs \u003c= serial[1].startMs && serial[1].endMs \u003c= serial[2].startMs)\n  assert.ok(overlap(parallel) > 0, 'All three parallel steps must overlap')\n  assert.ok(overlap([lint, build]) > 0, 'Lint and build must overlap')\n  assert.ok(testDist.startMs >= build.endMs, 'Test must wait for build')\n  const hashes = await Promise.all(['serial', 'parallel', 'mixed'].map(async phase =>\n    createHash('sha256').update(await readFile(resolve(directory(phase), artifact))).digest('hex')\n  ))\n  assert.equal(new Set(hashes).size, 1, 'Every build must write the same bytes')\n  console.log(JSON.stringify({\n    node: process.version,\n    stepWindows: { serial, parallel, mixed },\n    serialMs: elapsed(serial),\n    parallelMs: elapsed(parallel),\n    parallelOverlapMs: overlap(parallel),\n    lintBuildOverlapMs: overlap([lint, build]),\n    buildToTestGapMs: testDist.startMs - build.endMs,\n    artifactSha256: hashes[0],\n  }, null, 2))\n}\n\nconst [task] = process.argv.slice(2)\nif (task === 'report') {\n  await report()\n} else {\n  assert.ok(Object.hasOwn(work, task), 'Expected a lab task')\n  const phase = process.env.PHASE\n  assert.ok(['serial', 'parallel', 'mixed', 'negative'].includes(phase), 'Expected a lab phase')\n  const dir = directory(phase)\n  await mkdir(dir, { recursive: true })\n  const startMs = Date.now()\n  await work[task](dir)\n  await setTimeout(delays[task])\n  const endMs = Date.now()\n  await writeFile(resolve(dir, task + '.json'), JSON.stringify({ task, startMs, endMs }))\n}\n", "examples/parallel-steps/package.json": "{\n  \"name\": \"depot-parallel-steps-lab\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"lint\": \"node fixture.mjs lint\",\n    \"test\": \"node fixture.mjs test\",\n    \"build\": \"node fixture.mjs build\",\n    \"test:dist\": \"node fixture.mjs test-dist\"\n  }\n}\n", "examples/parallel-steps/package-lock.json": "{\n  \"name\": \"depot-parallel-steps-lab\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"depot-parallel-steps-lab\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}\n", "examples/parallel-steps/replay.sh": "#!/usr/bin/env bash\nset -euo pipefail\n\n# Called from any directory. All generated files belong to this replay.\nexample_dir=$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\nPARALLEL_LAB_DIR=$(mktemp -d \"${TMPDIR:-/tmp}/depot-parallel.XXXXXXXX\")\nexport PARALLEL_LAB_DIR\nexport npm_config_cache=\"$PARALLEL_LAB_DIR/npm-cache\"\ntrap 'rm -rf -- \"$PARALLEL_LAB_DIR\"' EXIT\ncp -- \"$example_dir\"/{package.json,package-lock.json,fixture.mjs} \"$PARALLEL_LAB_DIR/\"\ncd -- \"$PARALLEL_LAB_DIR\"\nnpm ci --offline --ignore-scripts --no-audit --fund=false --silent\n\n# Wait for all children even when one fails, so cleanup cannot race a writer.\nwait_all() {\n  local status=0\n  local pid\n  for pid in \"$@\"; do\n    wait \"$pid\" || status=$?\n  done\n  return \"$status\"\n}\n\nexport PHASE=serial\nnpm run --silent lint\nnpm test --silent\nnpm run --silent build\n\nexport PHASE=parallel\nnpm run --silent lint & lint_pid=$!\nnpm test --silent & test_pid=$!\nnpm run --silent build & build_pid=$!\nwait_all \"$lint_pid\" \"$test_pid\" \"$build_pid\"\n\nif PHASE=negative npm run --silent test:dist >early-test.log 2>&1; then\n  printf '%s\\n' 'Expected the artifact test to fail before build' >&2\n  exit 1\nfi\nif ! grep -q \"ENOENT.*result.txt\" early-test.log; then\n  cat early-test.log >&2\n  exit 1\nfi\nprintf '%s\\n' 'test:dist before build: ENOENT (expected)' >&2\n\nexport PHASE=mixed\nnpm run --silent lint & lint_pid=$!\n(npm run --silent build && npm run --silent test:dist) & ordered_pid=$!\nwait_all \"$lint_pid\" \"$ordered_pid\"\n\nnode fixture.mjs report\n"}</script>
+  <div id="course-overview">
     <section class="project-intro" aria-labelledby="course-title">
       <div>
-        <h1 id="course-title">Build through<br>a red check<span>.</span></h1>
-        <p>Depot came back with <code>12 != 20</code>. Put the line back. Same commit, same test, passed.</p>
+        <h1 id="course-title">Learn Depot CI<span>.</span></h1>
+        <p>Can I run the check I already trust on Depot, see what went wrong and fix it before I push?</p>
+        <p>This is for developers who can run a test locally and want to understand what happens when CI runs it. You can do the exercises in your browser without a Depot account.</p>
       </div>
-      <div class="time-proof">
-        <p class="time-caption">The test fixture</p>
-        <div class="time-track" role="img" aria-label="Eight seconds waiting, then twelve seconds running"><span>8s waiting</span><span>12s running</span></div>
-        <div class="time-edges" aria-hidden="true"><span>Queued</span><span>Started</span><span>Finished</span></div>
-        <a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json">Open the Depot trial receipt</a>
-      </div>
+      <section class="ci-map" aria-labelledby="ci-map-title">
+        <h2 id="ci-map-title">What Depot does</h2>
+        <p>CI runs your checks automatically so you can catch a bad change before it gets merged.</p>
+        <p>Depot CI runs GitHub Actions-style YAML workflows on Depot. A workflow groups jobs, and each job runs steps such as checkout and tests. Read the job log to see what each step did.</p>
+        <p><a href="https://depot.dev/docs/ci/quickstart">Depot CI quickstart</a></p>
+      </section>
     </section>
+    <section class="course-brief" aria-labelledby="course-brief-title">
+      <div>
+        <h2 id="course-brief-title">Why one small test?</h2>
+        <p>Before changing how CI runs the work, we wanted to see whether Depot would catch a known bad edit. We ran the same four Python tests twice from the same commit. The first <code>depot ci run</code> included a one-line change from the local checkout. For the second, we put the line back.</p>
+      </div>
+      <div>
+        <h2>What you’ll do</h2>
+        <ol>
+          <li>Follow a failed job from the log to the line of code.</li>
+          <li>Fix the line and rerun the same check.</li>
+          <li>Move independent steps in parallel, split the tests and download your project.</li>
+        </ol>
+      </div>
+      <div class="overview-actions"><a id="start-project" class="primary" href="#project/repair">Start with one failed run</a><a href="#course-path">Browse all lessons</a></div>
+    </section>
+  </div>
+  <div id="project" hidden>
+    <script type="application/json" id="project-files">{"examples/working-tree-proof/app.py": "\"\"\"Synthetic CI timeline: seconds from one arbitrary shared origin.\n\nThese are teaching inputs, never measurements of a provider.\n\"\"\"\n\n\ndef elapsed_seconds(queued_at: int, started_at: int, finished_at: int) -> int:\n    \"\"\"Return total wait + execution time, rejecting an impossible timeline.\"\"\"\n    if not 0 \u003c= queued_at \u003c= started_at \u003c= finished_at:\n        raise ValueError(\"expected 0 \u003c= queued \u003c= started \u003c= finished\")\n    return finished_at - queued_at  # total elapsed includes queue\n\n\ndef execution_seconds(queued_at: int, started_at: int, finished_at: int) -> int:\n    \"\"\"Execution excludes queue time; validate the same timeline.\"\"\"\n    elapsed_seconds(queued_at, started_at, finished_at)\n    return finished_at - started_at\n", "examples/working-tree-proof/test_app.py": "import unittest\n\nfrom app import elapsed_seconds, execution_seconds\n\n\nclass TimelineTests(unittest.TestCase):\n    def test_elapsed_includes_queue(self):\n        # Synthetic example: 8 seconds waiting and 12 seconds executing.\n        self.assertEqual(elapsed_seconds(0, 8, 20), 20)\n\n    def test_execution_excludes_queue(self):\n        self.assertEqual(execution_seconds(0, 8, 20), 12)\n\n    def test_immediate_and_empty_jobs(self):\n        self.assertEqual(elapsed_seconds(3, 3, 10), 7)\n        self.assertEqual(elapsed_seconds(3, 3, 3), 0)\n\n    def test_impossible_timeline_is_rejected(self):\n        for timeline in ((-1, 0, 1), (5, 4, 10), (0, 8, 7)):\n            with self.subTest(timeline=timeline):\n                with self.assertRaises(ValueError):\n                    elapsed_seconds(*timeline)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n", "examples/parallel-steps/fixture.mjs": "import assert from 'node:assert/strict'\nimport { createHash } from 'node:crypto'\nimport { mkdir, readFile, writeFile } from 'node:fs/promises'\nimport { resolve } from 'node:path'\nimport { setTimeout } from 'node:timers/promises'\n\nconst message = 'Good to ship.\\n'\nconst artifact = 'result.txt'\nconst work = {\n  lint: async () => assert.equal(message, message.trimEnd() + '\\n'),\n  test: async () => assert.equal(message.split(' ').length, 3),\n  build: async dir => writeFile(resolve(dir, artifact), message),\n  'test-dist': async dir => {\n    const result = await readFile(resolve(dir, artifact), 'utf8')\n    assert.equal(result, message)\n  },\n}\nconst delays = { lint: 2100, test: 2400, build: 2600, 'test-dist': 650 }\n\nfunction directory(phase) {\n  assert.ok(process.env.PARALLEL_LAB_DIR, 'Use the disposable lab directory')\n  return resolve(process.env.PARALLEL_LAB_DIR, phase)\n}\n\nasync function report() {\n  async function readPhase(phase, names) {\n    const dir = directory(phase)\n    return Promise.all(names.map(async name =>\n      JSON.parse(await readFile(resolve(dir, name + '.json'), 'utf8'))\n    ))\n  }\n\n  const independent = ['lint', 'test', 'build']\n  const serial = await readPhase('serial', independent)\n  const parallel = await readPhase('parallel', independent)\n  const mixed = await readPhase('mixed', ['lint', 'build', 'test-dist'])\n  const [lint, build, testDist] = mixed\n\n  function overlap(steps) {\n    return Math.min(...steps.map(step => step.endMs)) -\n      Math.max(...steps.map(step => step.startMs))\n  }\n\n  function elapsed(steps) {\n    return Math.max(...steps.map(step => step.endMs)) -\n      Math.min(...steps.map(step => step.startMs))\n  }\n\n  assert.ok(serial[0].endMs \u003c= serial[1].startMs && serial[1].endMs \u003c= serial[2].startMs)\n  assert.ok(overlap(parallel) > 0, 'All three parallel steps must overlap')\n  assert.ok(overlap([lint, build]) > 0, 'Lint and build must overlap')\n  assert.ok(testDist.startMs >= build.endMs, 'Test must wait for build')\n  const hashes = await Promise.all(['serial', 'parallel', 'mixed'].map(async phase =>\n    createHash('sha256').update(await readFile(resolve(directory(phase), artifact))).digest('hex')\n  ))\n  assert.equal(new Set(hashes).size, 1, 'Every build must write the same bytes')\n  console.log(JSON.stringify({\n    node: process.version,\n    stepWindows: { serial, parallel, mixed },\n    serialMs: elapsed(serial),\n    parallelMs: elapsed(parallel),\n    parallelOverlapMs: overlap(parallel),\n    lintBuildOverlapMs: overlap([lint, build]),\n    buildToTestGapMs: testDist.startMs - build.endMs,\n    artifactSha256: hashes[0],\n  }, null, 2))\n}\n\nconst [task] = process.argv.slice(2)\nif (task === 'report') {\n  await report()\n} else {\n  assert.ok(Object.hasOwn(work, task), 'Expected a lab task')\n  const phase = process.env.PHASE\n  assert.ok(['serial', 'parallel', 'mixed', 'negative'].includes(phase), 'Expected a lab phase')\n  const dir = directory(phase)\n  await mkdir(dir, { recursive: true })\n  const startMs = Date.now()\n  await work[task](dir)\n  await setTimeout(delays[task])\n  const endMs = Date.now()\n  await writeFile(resolve(dir, task + '.json'), JSON.stringify({ task, startMs, endMs }))\n}\n", "examples/parallel-steps/package.json": "{\n  \"name\": \"depot-parallel-steps-lab\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"lint\": \"node fixture.mjs lint\",\n    \"test\": \"node fixture.mjs test\",\n    \"build\": \"node fixture.mjs build\",\n    \"test:dist\": \"node fixture.mjs test-dist\"\n  }\n}\n", "examples/parallel-steps/package-lock.json": "{\n  \"name\": \"depot-parallel-steps-lab\",\n  \"version\": \"1.0.0\",\n  \"lockfileVersion\": 3,\n  \"requires\": true,\n  \"packages\": {\n    \"\": {\n      \"name\": \"depot-parallel-steps-lab\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}\n", "examples/parallel-steps/replay.sh": "#!/usr/bin/env bash\nset -euo pipefail\n\n# Called from any directory. All generated files belong to this replay.\nexample_dir=$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\nPARALLEL_LAB_DIR=$(mktemp -d \"${TMPDIR:-/tmp}/depot-parallel.XXXXXXXX\")\nexport PARALLEL_LAB_DIR\nexport npm_config_cache=\"$PARALLEL_LAB_DIR/npm-cache\"\ntrap 'rm -rf -- \"$PARALLEL_LAB_DIR\"' EXIT\ncp -- \"$example_dir\"/{package.json,package-lock.json,fixture.mjs} \"$PARALLEL_LAB_DIR/\"\ncd -- \"$PARALLEL_LAB_DIR\"\nnpm ci --offline --ignore-scripts --no-audit --fund=false --silent\n\n# Wait for all children even when one fails, so cleanup cannot race a writer.\nwait_all() {\n  local status=0\n  local pid\n  for pid in \"$@\"; do\n    wait \"$pid\" || status=$?\n  done\n  return \"$status\"\n}\n\nexport PHASE=serial\nnpm run --silent lint\nnpm test --silent\nnpm run --silent build\n\nexport PHASE=parallel\nnpm run --silent lint & lint_pid=$!\nnpm test --silent & test_pid=$!\nnpm run --silent build & build_pid=$!\nwait_all \"$lint_pid\" \"$test_pid\" \"$build_pid\"\n\nif PHASE=negative npm run --silent test:dist >early-test.log 2>&1; then\n  printf '%s\\n' 'Expected the artifact test to fail before build' >&2\n  exit 1\nfi\nif ! grep -q \"ENOENT.*result.txt\" early-test.log; then\n  cat early-test.log >&2\n  exit 1\nfi\nprintf '%s\\n' 'test:dist before build: ENOENT (expected)' >&2\n\nexport PHASE=mixed\nnpm run --silent lint & lint_pid=$!\n(npm run --silent build && npm run --silent test:dist) & ordered_pid=$!\nwait_all \"$lint_pid\" \"$ordered_pid\"\n\nnode fixture.mjs report\n"}</script>
     <nav class="project-stages" aria-label="Project checkpoints">
       <a href="#project/repair"><span>01</span><strong>Fix the check</strong><small id="checkpoint-repair">To do</small></a>
       <a href="#project/schedule"><span>02</span><strong>Move the work</strong><small id="checkpoint-schedule">To do</small></a>
@@ -1293,10 +1409,39 @@ footer p {
     <section id="project-checkpoint" aria-labelledby="checkpoint-title" class="project-checkpoint" tabindex="-1">
       <div class="checkpoint-heading">
         <div>
-          <h2 id="checkpoint-title">Fix the check</h2>
+          <h1 id="checkpoint-title">Fix the check</h1>
           <p id="checkpoint-task"></p>
         </div>
         <a id="checkpoint-source" href="#parallel">Open the lab</a>
+      </div>
+      <div id="repair-guide" class="repair-guide">
+        <section class="proof-context" aria-labelledby="proof-context-title">
+          <h2 id="proof-context-title">What changed</h2>
+          <p>The app reports how long a job took from queue to finish. We changed its elapsed-time calculation to start the clock when work began. That local edit was part of the first Depot run.</p>
+        </section>
+        <section class="proof-context" aria-labelledby="proof-log-title">
+          <h2 id="proof-log-title">Find the failure in Depot</h2>
+          <p>In <code>Educator lab working-tree proof</code>, open job <code>proof</code> and its last step, <code>Run the same assertion; propagate failure</code>. The step runs <code>python3 scripts/proof.py job</code>. Look for this test name and assertion in the output.</p>
+          <pre><code>FAIL: test_elapsed_includes_queue
+AssertionError: 12 != 20</code></pre>
+          <p>Python reports the value it got first. The app returned 12, and the test expected 20.</p>
+          <a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json">Compare both Depot runs</a>
+        </section>
+        <section class="proof-context" aria-labelledby="proof-test-title">
+          <h2 id="proof-test-title">Read the test</h2>
+          <p><a href="https://github.com/loftwah/depot-educator-lab/blob/03b5b912997c475cc98de7ca6e825584eee2f0f0/examples/working-tree-proof/test_app.py#L6-L12"><code>examples/working-tree-proof/test_app.py</code></a> calls the function with three timestamps. Zero is when the job was queued, eight is when it started and twenty is when it finished.</p>
+          <pre><code>self.assertEqual(elapsed_seconds(0, 8, 20), 20)</code></pre>
+          <div class="time-proof">
+            <div class="time-track" role="img" aria-label="Eight seconds waiting, then twelve seconds running"><span>8s waiting</span><span>12s running</span></div>
+            <div class="time-edges" aria-hidden="true"><span>Queued</span><span>Started</span><span>Finished</span></div>
+          </div>
+          <p>These numbers come from the test fixture.</p>
+        </section>
+        <section class="proof-context" aria-labelledby="proof-fix-title">
+          <h2 id="proof-fix-title">Work out where the time went</h2>
+          <p>The editor shows the changed return line from <code>examples/working-tree-proof/app.py</code>. It subtracts <code>8</code> from <code>20</code>, which leaves out the wait. Change which timestamp it subtracts. Keep the assertion at 20 and run the check again.</p>
+          <p>The browser checks the arithmetic. The replay starter runs the same Python suite Depot ran.</p>
+        </section>
       </div>
       <div class="project-workspace">
         <form id="project-form" class="project-editor">
@@ -1307,16 +1452,22 @@ footer p {
           </div>
         </form>
         <section id="project-output" class="project-output" aria-labelledby="project-result-title">
-          <div class="project-output-head"><h3 id="project-result-title">Check output</h3><span id="project-run-state"></span></div>
+          <div class="project-output-head"><h2 id="project-result-title">Check output</h2><span id="project-run-state"></span></div>
           <p id="project-feedback" role="status"></p>
           <pre id="project-console"></pre>
           <div id="project-chart" class="project-chart" aria-hidden="true" hidden></div>
           <a class="primary" id="project-next" href="#project/schedule" hidden>Next checkpoint</a>
         </section>
       </div>
+      <details id="repair-replay" class="proof-context repair-replay">
+        <summary>Replay the full test suite locally</summary>
+        <p><a href="data:application/zip;base64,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" download="depot-academy-starter.zip">Download the replay starter</a>. Open a terminal in the extracted folder with Python 3.11 or newer and Git installed.</p>
+        <pre><code>python3 scripts/proof.py run</code></pre>
+        <p>Expect pass, fail, pass. The replay starts with the original line, makes the one-line edit in a scratch repo, then restores it. Each run uses the same tests.</p>
+      </details>
       <section id="project-export" class="project-export" hidden>
         <div>
-          <h3>Your project files</h3>
+          <h2>Your project files</h2>
           <p id="project-export-status"></p>
         </div>
         <div class="export-links">
@@ -1940,7 +2091,7 @@ function focusExercise() {
   byId('exercise').scrollIntoView({block: 'start'});
 }
 
-function selectCourse(focus) {
+function selectCourse() {
   byId('course').hidden = false;
   byId('lesson-layout').hidden = true;
   byId('modules').replaceChildren(...modules.map(module => {
@@ -1960,13 +2111,10 @@ function selectCourse(focus) {
     section.append(list);
     return section;
   }));
-  if (focus && (location.hash === "#course-path" || !location.hash.startsWith("#project/"))) {
-    focusCourse(location.hash === "#course-path");
-  }
 }
 
 function focusCourse(focusPath = false) {
-  const target = byId(focusPath ? 'course-path' : 'course');
+  const target = byId(focusPath ? 'course-path' : byId('project').hidden ? 'course' : 'project-checkpoint');
   target.focus({preventScroll: true});
   target.scrollIntoView({block: 'start'});
 }
@@ -1974,7 +2122,7 @@ function focusCourse(focusPath = false) {
 function selectLesson({ focus = false } = {}) {
   current = lessons.find(lesson => '#' + lesson.id === location.hash);
   if (!current) {
-    selectCourse(focus);
+    selectCourse();
     return;
   }
   byId('course').hidden = true;
@@ -2245,7 +2393,7 @@ window.addEventListener('storage', event => {
     if (!byId('output').textContent) showSavedState();
     byId('save-plan').hidden = current.id !== 'capstone' || !passed.has('capstone');
   } else {
-    selectCourse(false);
+    selectCourse();
   }
 });
 window.addEventListener('hashchange', () => selectLesson({focus: true}));
@@ -2349,7 +2497,7 @@ const projectKey = 'depot-academy.project.v1';
 const projectSteps = {
   repair: {
     name: 'Fix the check',
-    task: 'Eight seconds went missing. Change the return line and run the same assertion.',
+    task: 'Follow the failed check from the job log to the test, then fix the return line.',
     lab: 'https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md',
     link: 'Read the local proof',
     fields: [{ label: 'app.py · return line', initial: 'return finished_at - started_at', limit: 96 }],
@@ -2405,6 +2553,11 @@ function projectRoute() {
     const id = hash.slice('#project/'.length);
     if (projectStages.includes(id) || id === 'export') return id;
   }
+  if (hash === '#project') return nextProjectStage();
+  return null;
+}
+
+function nextProjectStage() {
   return projectStages.find(id => !projectPassed(id)) || 'export';
 }
 
@@ -2428,10 +2581,12 @@ function checkRepair([line]) {
     const actual = input[left] - input[right];
     return {text: input.name + ': ' + actual + (actual === input.expected ? ' = ' : ' != ') + input.expected, pass: actual === input.expected};
   });
+  const pass = rows.every(row => row.pass);
   return {
-    pass: rows.every(row => row.pass),
+    pass,
     output: rows.map(row => row.text).join('\n'),
-    feedback: 'Elapsed time includes the wait. The browser runs a small model of the fixture.',
+    feedback: pass ? '20 = 20. Subtracting the queue timestamp includes the eight seconds of waiting.'
+      : 'Look at the queue-time case first. With these inputs, the answer should include both the wait and the run.',
   };
 }
 
@@ -2464,7 +2619,8 @@ function saveProject() {
 }
 
 function updateProjectProgress() {
-  const complete = projectStages.every(projectPassed);
+  const next = nextProjectStage();
+  const complete = next === 'export';
   for (const id of [...projectStages, 'export']) {
     const done = id === 'export' ? complete : projectPassed(id);
     const label = byId('checkpoint-' + id);
@@ -2474,7 +2630,12 @@ function updateProjectProgress() {
     if (id === activeProject) link.setAttribute('aria-current', 'step');
     else link.removeAttribute('aria-current');
   }
-  byId('project-link').textContent = complete ? 'Your project' : 'The project';
+  const projectLink = byId('project-link');
+  projectLink.href = '#project/' + next;
+  projectLink.textContent = complete ? 'Your project' : 'The project';
+  const start = byId('start-project');
+  start.href = projectLink.getAttribute('href');
+  start.textContent = complete ? 'Open your project' : next === 'repair' ? 'Start with one failed run' : 'Continue the project';
 }
 
 function showProjectResult(result) {
@@ -2538,11 +2699,20 @@ function fillProjectEditor(spec, answer) {
 function renderProject(triggeredByHash = false) {
   if (byId('course').hidden) return;
   activeProject = projectRoute();
+  byId('course-overview').hidden = Boolean(activeProject);
+  byId('project').hidden = !activeProject;
+  byId('course-path').hidden = Boolean(activeProject);
   updateProjectProgress();
+  if (!activeProject) {
+    if (triggeredByHash) focusCourse(location.hash === '#course-path');
+    return;
+  }
   const spec = projectSteps[activeProject];
   const workspace = document.querySelector('.project-workspace');
   workspace.hidden = !spec;
   byId('project-export').hidden = Boolean(spec);
+  byId('repair-guide').hidden = activeProject !== 'repair';
+  byId('repair-replay').hidden = activeProject !== 'repair';
   const source = byId('checkpoint-source');
   source.hidden = !spec;
   if (spec) {
@@ -2575,11 +2745,7 @@ function renderProject(triggeredByHash = false) {
       : canExport ? 'Your repaired Python, workflow and shard split are ready.'
         : 'From the source checkout, run python3 scripts/export_workbench.py academy.html and open academy.html.';
   }
-  if (triggeredByHash && location.hash.startsWith('#project/')) {
-    const target = byId('project-checkpoint');
-    target.focus({preventScroll: true});
-    target.scrollIntoView({block: 'start'});
-  }
+  if (triggeredByHash) focusCourse();
 }
 
 byId('project-form').addEventListener('submit', event => {
@@ -2706,7 +2872,7 @@ function projectDownload() {
 
 byId('download-project').addEventListener('click', projectDownload);
 window.addEventListener('hashchange', () => renderProject(true));
-renderProject();
+renderProject(location.hash === '#course-path');
 </script>
 </body>
 </html>
