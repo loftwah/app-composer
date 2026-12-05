@@ -671,9 +671,7 @@ export default function LaunchpadSandbox() {
             </div>
           </dl>
           <p className="lp-help">
-            <a href="/creator-hub">Open the real Creator Hub</a> ·{" "}
-            <a href="https://creator-hub-guestbook.loftwah.com">the live guestbook</a> ·{" "}
-            <a href="/demo/connected-apps">the connected-apps walkthrough</a>
+            <a href="/demo/connected-apps">Open the connected-apps walkthrough</a>
           </p>
         </section>
       </div>

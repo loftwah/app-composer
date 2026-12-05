@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import LaunchpadSandbox from '../components/LaunchpadSandbox';
-import { ArrowRight, ExternalLink, GitBranch, Layers, ShieldCheck } from '@lucide/astro';
+import { ArrowRight, GitBranch, Layers, ShieldCheck } from '@lucide/astro';
 
 const commercial = '/brand/campaign/take-it-with-you-20261118';
 ---
@@ -19,7 +19,7 @@ const commercial = '/brand/campaign/take-it-with-you-20261118';
 
  <LaunchpadSandbox client:visible />
 
- <noscript><p>The interactive preview needs JavaScript. You can still <a href="/creator-hub">open the published Creator Hub</a>, <a href="/demo/connected-apps">read the connected-apps walkthrough</a> or <a href="/init">start a project brief</a>.</p></noscript>
+ <noscript><p>The interactive preview needs JavaScript. You can still <a href="/demo/connected-apps">read the connected-apps walkthrough</a> or <a href="/init">start a project brief</a>.</p></noscript>
 
  <section class="demo-section" aria-labelledby="after-title">
   <h2 id="after-title">What happens after the preview</h2>
@@ -27,7 +27,7 @@ const commercial = '/brand/campaign/take-it-with-you-20261118';
    <li><strong>You keep the brief.</strong> The download is the same versioned specification Init uses: name, introduction, theme, layout, links and which apps you chose.</li>
    <li><strong>Your agent does the build.</strong> It works in your GitHub and Cloudflare accounts, from your own copy of the source. You approve spending, new accounts and domains.</li>
    <li><strong>Review before public.</strong> A contribution stays private until the owner approves it. Hiding one removes it from every public view that reads the source.</li>
-   <li><strong>Change it again later.</strong> A later change keeps your content, saved versions and owner data. The Creator Hub shows a real follow-up release on the same address.</li>
+   <li><strong>Change it again later.</strong> A later change keeps your content, saved versions and owner data.</li>
   </ol>
   <p class="demo-note"><ShieldCheck size={16} aria-hidden="true"/> The sandbox stores its state in this browser only. It never writes to a production database, a hosted resource or another owner's collection.</p>
  </section>
@@ -35,10 +35,8 @@ const commercial = '/brand/campaign/take-it-with-you-20261118';
  <section class="demo-section" aria-labelledby="real-title">
   <h2 id="real-title">The real version of this</h2>
   <div class="demo-links">
-   <a href="/creator-hub"><Layers size={20} aria-hidden="true"/><strong>Creator Hub</strong><span>A home for your work, built with an agent and changed after release.</span></a>
    <a href="/demo/connected-apps"><GitBranch size={20} aria-hidden="true"/><strong>Two apps, one collection</strong><span>The photo guestbook and Linkarooie, with the ownership peel and revisions.</span></a>
    <a href="/demo/workshop"><Layers size={20} aria-hidden="true"/><strong>Illustrated workshop</strong><span>Explore Paperwork, LDraw and Analytics in a playful 3D demo.</span></a>
-   <a href="https://creator-hub-guestbook.loftwah.com"><ExternalLink size={20} aria-hidden="true"/><strong>Live guestbook</strong><span>Submit a fictional note and see the moderation path on a real deployment.</span></a>
   </div>
  </section>
 
@@ -74,7 +72,7 @@ const commercial = '/brand/campaign/take-it-with-you-20261118';
  .commercial video{display:block;width:100%;height:auto}
  .demo-note{display:flex;gap:10px;align-items:flex-start;margin-top:24px;font-size:14px;color:var(--color-muted);max-width:70ch}
  .demo-note svg{flex:none;margin-top:3px;color:var(--color-accent)}
- .demo-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+ .demo-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
  .demo-links a{display:block;padding:20px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);text-decoration:none}
  .demo-links a:hover{border-color:var(--color-accent)}
  .demo-links svg{color:var(--color-accent)}

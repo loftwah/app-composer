@@ -49,7 +49,7 @@ const inventory = [
     tokens: ['/building', 'Linkarooie', 'Guestbook'],
   },
   {
-    page: 'src/pages/creator-hub.astro',
+    page: 'src/pages/release/profile-and-guestbook.astro',
     guide: 'creatorHubQuickStart',
     data: creatorHubQuickStart,
     body: '<section class="hub-section" id="brief"',

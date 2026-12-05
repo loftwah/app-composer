@@ -27,7 +27,7 @@ lesson-level requests to the shared fallback.
 | `/media-studio` | `src/pages/media-studio.astro` | `mediaStudioQuickStart` | Visible panel | The build story for an independently owned Media Studio, with source, costs, limits and evidence. |
 | `/media-studio/tutorial` | `src/pages/media-studio/tutorial.astro` | `mediaStudioQuickStart` | Visible panel | The chapter walkthrough for the same studio build. |
 | `/building` | `src/pages/building.astro` | `buildingQuickStart` | Visible panel | A walkthrough of two independent Workers, a versioned contribution contract and a reproducible local run. |
-| `/creator-hub` | `src/pages/creator-hub.astro` | `creatorHubQuickStart` | Visible panel | A two-app Creator Hub reference with an exported Init plan and a real moderation journey. |
+| `/release/profile-and-guestbook` | `src/pages/release/profile-and-guestbook.astro` | `creatorHubQuickStart` | Visible panel | The two-app release record includes the exported Init plan and the observed moderation workflow. |
 | `/paperwork` | `src/pages/paperwork.astro` | `paperworkQuickStart` | Visible panel | A browser-local PDF app with a documented Init reproduction path, pinned source and acceptance record. |
 | `/launch-kit` | `src/pages/launch-kit.astro` | `launchKitQuickStart` | Visible panel | A local card/icon/package editor, a CLI renderer and a deliberate publication path. |
 

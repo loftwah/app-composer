@@ -1,4 +1,3 @@
-import creator from '../../config/creator-hub-reference.json';
 import paperwork from '../../lib/paperwork/source.json';
 
 interface Image {
@@ -32,61 +31,6 @@ export interface ShareExample {
   lead: Image;
   items: readonly ExampleItem[];
 }
-
-export const creatorHubMedia = {
-  card: '/creator-hub/share-20261112.jpg',
-  clip: '/creator-hub/social-walkthrough-20261112-1080p.mp4',
-  poster: '/creator-hub/social-walkthrough-20261112.webp',
-};
-
-const creatorCover = {
-  src: creatorHubMedia.card, width: 1200, height: 630,
-  alt: 'Orange Creator Hub cover beside Mara Quinn’s Linkarooie profile.',
-};
-
-const creatorHubExample: ShareExample = {
-  id: 'creator-hub',
-  title: 'Creator Hub',
-  description: 'A studio profile, a moderated guestbook and the editable setup that connects them.',
-  href: '/demo/examples/creator-hub',
-  lead: creatorCover,
-  items: [
-    {
-      title: 'From example to your draft',
-      image: { src: creatorHubMedia.poster, width: 720, height: 1280, alt: 'Opening frame of the Creator Hub walkthrough.' },
-      href: '#walkthrough-film', action: 'Transcript and download',
-      description: 'See Mara’s live profile, then watch the same setup open as a draft you can adapt.',
-      source: { href: '/creator-hub', label: 'Creator Hub case study', note: 'Edited screen captures from the public fictional reference.' },
-    },
-    {
-      title: 'Creator Hub link cover',
-      image: creatorCover, href: creatorHubMedia.card, action: 'Download link cover', download: true,
-      description: 'The wide cover pairs Composer’s orange mark with the live Linkarooie profile. Use it with the X, LinkedIn or Facebook draft.',
-      source: { href: '/creator-hub', label: 'Creator Hub case study', note: 'Composer campaign image using the published profile capture.' },
-    },
-    {
-      title: 'Mara Quinn’s profile',
-      image: { src: '/creator-hub/profile-20261111.webp', width: 1440, height: 960, alt: 'The Mara Quinn studio profile with a short bio and four work links.' },
-      href: creator.apps.showcase.origin, action: 'Open live profile',
-      description: 'The fictional studio’s public home for selected work, workshop notes and commissions.',
-      source: { href: creator.apps.showcase.repository, label: 'Reference source', note: 'Public capture from 11 November 2026.' },
-    },
-    {
-      title: 'Postcards for Mara',
-      image: { src: '/creator-hub/guestbook-phone-20261111.webp', width: 390, height: 844, alt: 'The public guestbook with an orange action and illustrated postcard wall.' },
-      href: creator.apps.guestbook.origin, action: 'Open live guestbook',
-      description: 'Visitors can explore the guestbook. Contributions are reviewed before they appear publicly.',
-      source: { href: creator.apps.guestbook.repository, label: 'Reference source', note: 'Public capture from 11 November 2026.' },
-    },
-    {
-      title: 'Make the setup your own',
-      image: { src: '/creator-hub/draft-review-20261112.webp', width: 684, height: 810, alt: 'Init review shows the fictional sample and the choices to replace or keep the current draft.' },
-      href: '/init?start=creator-hub', action: 'Review the sample draft',
-      description: 'Open the two-app sample in Init. You can keep your existing draft or load the example and adapt it.',
-      source: { href: '/creator-hub', label: 'Creator Hub case study', note: 'Public Init capture from 12 November 2026.' },
-    },
-  ],
-};
 
 const launchKit = 'https://composer-launch-kit.loftwah.workers.dev';
 const nightSignal = {
@@ -302,12 +246,13 @@ const toolCallRace: ShareExample = {
   ],
 };
 
-export const shareExamples = [toolCallRace, animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop, creatorHubExample];
+export const shareExamples = [toolCallRace, animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop];
 
 
 // Old pages and their tool names still open the same public examples.
 export function legacyExampleDestination(id: string | undefined): string | null {
   if (!id) return '/demo/examples';
+  if (id === 'creator-hub') return '/release/profile-and-guestbook';
   const exampleId = id === 'paperwork' ? 'print-shop' : id === 'launch-kit' ? 'signal-and-type' : id;
   return shareExamples.find((example) => example.id === exampleId)?.href ?? null;
 }

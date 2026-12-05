@@ -46,8 +46,8 @@ test('new public proof resolves to the relevant reference with unsupported claim
     ['EmDash D1 cold restore', '/benchmarks#emdash-starter-rehearsal'],
     ['EmDash restore same entry', '/benchmarks#emdash-starter-rehearsal'],
     ['Workers AI exact original', '/articles/workers-ai-to-original'],
-    ['Creator Hub postcard moderation', '/creator-hub#journey'],
-    ['Creator Hub second revision', '/creator-hub#follow-up'],
+    ['Creator Hub postcard moderation', '/release/profile-and-guestbook#journey'],
+    ['Creator Hub second revision', '/release/profile-and-guestbook#follow-up'],
   ]) {
     const get = await publicAgentSearch(route(composer, query));
     const post = await publicAgentSearch(new Request(composer + '/.well-known/search', {

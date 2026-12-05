@@ -168,7 +168,7 @@ export const discoveryRoles: DiscoveryRole[] = [
     steps: [
       { title: 'Prepare the asset', description: 'Compose icons or a social card locally from artwork you may use.', href: '/launch-kit' },
       { title: 'Inspect before sharing', description: 'Check metadata, headings and the social image on the destination.', href: 'https://share.loftwah.com' },
-      { title: 'Use the existing Share record', description: 'See how an approved creative asset becomes a shareable, attributable page.', href: '/creator-hub' },
+      { title: 'Use the existing Share record', description: 'See how an approved creative asset becomes a shareable, attributable page.', href: '/share' },
     ],
     support: 'Maestro does not connect a social account, schedule posts or report reach. Preparation and inspection are real; publishing to a social platform remains a manual owner step. The portfolio and share examples are public.',
     share: '/media-studio/share-kit/media-studio-og-1200x630-20261114.png',

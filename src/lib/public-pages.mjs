@@ -10,8 +10,8 @@ export const publicPagePaths = Object.freeze([
   '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
   '/doom-edge', '/catalogue', '/apps', '/activity', '/activity/portfolio/room', '/review', '/privacy', '/release', '/capabilities',
   '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
-  '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/demo/examples/creator-hub', '/manage', '/building', '/effect',
-  '/creator-hub', '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
+  '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/manage', '/building', '/effect',
+  '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
   '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example',
   '/media-studio', '/media-studio/films', '/media-studio/tutorial', '/media-studio/direct', '/launcher',
   '/widgets', '/opportunities',
@@ -26,7 +26,6 @@ export const builderPagePaths = Object.freeze([
   '/catalogue', '/release', '/privacy', '/extension', '/php2shell',
   '/ready/guide', '/demo', '/demo/connected-apps', '/manage', '/studio', '/activity', '/init',
   '/init/content', '/init/launch-kit', '/ready', '/learn', '/building',
-  '/creator-hub',
   '/launch-kit', '/paperwork', '/init/paperwork',
 ]);
 export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);

@@ -18,7 +18,7 @@ const placeholder = /\b(?:TODO|TBD|FIXME|XXX)\b|lorem ipsum|\{\{[^}]*\}\}|<(?:yo
 // The routes documented in docs/tutorial-quick-starts.md as covered tutorials.
 const covered = [
   'src/pages/building.astro',
-  'src/pages/creator-hub.astro',
+  'src/pages/release/profile-and-guestbook.astro',
   'src/pages/launch-kit.astro',
   'src/pages/learn.astro',
   'src/pages/media-studio.astro',
