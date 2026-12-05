@@ -7,6 +7,9 @@ const rankingBody = document.querySelector('#ranking');
 const result = document.querySelector('#result');
 const copyButton = document.querySelector('#share-view');
 const copyStatus = document.querySelector('#share-status');
+const showBallot = document.querySelector('#show-ballot');
+const defaultRowCount = 12;
+let expanded = false;
 
 const ballots = {
   main: [30, 25, 20, 15, 10],
@@ -46,6 +49,7 @@ function draw() {
     title.append(source);
     const badge = element('span', '', 'brand-mark row');
     const logo = element('img', '');
+    logo.loading = 'lazy';
     logo.src = 'art/marks/' + entry.mark;
     logo.alt = '';
     logo.width = 72;
@@ -54,11 +58,19 @@ function draw() {
     const brand = element('span', '', 'brand-name');
     brand.append(badge, title);
     person.append(brand, element('span', entry.category, 'category'), element('p', entry.reason, 'why'));
-    row.append(rank, person, element('td', entry.points.toFixed(1), 'num'));
+    const actions = element('td', '', 'entry-actions');
+    const card = element('a', 'Share card', 'row-link');
+    card.href = 'cards/' + entry.mark.replace(/\.png$/, '.html');
+    card.setAttribute('aria-label', 'Share card for ' + entry.name);
+    actions.append(card);
+    row.append(rank, person, element('td', entry.points.toFixed(1), 'num'), actions);
     return row;
   });
-  rankingBody.replaceChildren(...rows);
-  result.textContent = visible.length ? `${visible.length} of 100 · ${weights.join(' / ')}% weights`
+  const abbreviated = !expanded && !query && !category;
+  const shown = abbreviated ? rows.slice(0, defaultRowCount) : rows;
+  rankingBody.replaceChildren(...shown);
+  showBallot.hidden = !abbreviated;
+  result.textContent = visible.length ? `${shown.length} of ${visible.length} shown · ${weights.join(' / ')}% weights`
     : 'No matches. Try another name or category.';
   copyStatus.textContent = '';
 }
@@ -67,7 +79,7 @@ function getState() {
   return new URLSearchParams({ ballot: ballotField.value, category: categoryField.value, q: searchField.value });
 }
 
-function readState() {
+function readState(scroll = false) {
   const state = new URLSearchParams(location.hash.slice(1));
   const selected = state.get('ballot') || 'main';
   ballotField.value = Object.hasOwn(ballots, selected) ? selected : 'main';
@@ -75,14 +87,16 @@ function readState() {
   categoryField.value = Array.from(categoryField.options, option => option.value).includes(category) ? category : '';
   searchField.value = state.get('q') || '';
   draw();
+  if (scroll && location.hash.startsWith('#ballot=')) document.querySelector('#leaderboard').scrollIntoView();
 }
 
 copyButton.addEventListener('click', async () => {
-  const address = new URL(location.href);
+  const address = new URL(document.querySelector('link[rel=canonical]').href);
+  address.searchParams.set('v', document.querySelector('meta[name=loftwah-share-revision]').content);
   address.hash = getState().toString();
   copyStatus.textContent = 'View code: ' + address.hash;
   try {
-    if (address.protocol === 'file:') {
+    if (location.protocol === 'file:') {
       await navigator.clipboard.writeText('Ballot view code: #' + getState().toString());
       copyStatus.textContent = 'View code copied. Paste it after the file name on another copy.';
     } else {
@@ -94,10 +108,15 @@ copyButton.addEventListener('click', async () => {
   }
 });
 
+showBallot.addEventListener('click', () => {
+  expanded = true;
+  draw();
+  rankingBody.querySelector('tr:nth-child(13) .row-link')?.focus();
+});
 searchField.addEventListener('input', draw);
 categoryField.addEventListener('change', draw);
 ballotField.addEventListener('change', draw);
 window.addEventListener('hashchange', () => {
-  if (location.hash.startsWith('#ballot=')) readState();
+  if (location.hash.startsWith('#ballot=')) readState(true);
 });
-readState();
+readState(true);
