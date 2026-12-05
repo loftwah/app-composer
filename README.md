@@ -76,6 +76,7 @@ This is a locally runnable third-party implementation with its own adapter, **no
 
 ## Find the right guide
 
+- [Maestro and Fungi ecosystem](https://composer.loftwah.com/ecosystem)
 - [Documentation index](docs/README.md): current guides, source maps and detailed commands.
 - [Agent role packs](docs/role-packs.md): six versioned job contracts, a shared fictional bundle and a local brief validator.
 - [Product](PRODUCT.md), [architecture](ARCHITECTURE.md), [design](DESIGN.md) and [interface standard](UNSLOP.md).

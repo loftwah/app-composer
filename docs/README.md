@@ -6,6 +6,7 @@ Start with the [product definition](../PRODUCT.md), [working installation](https
 
 ## Create and operate
 
+- [Maestro and Fungi ecosystem](https://composer.loftwah.com/ecosystem) · [Public build log](https://github.com/loftwah/app-composer/issues/997)
 - [Writing standard](writing-standard.md) and [portable agent handoff](writing-agent.md): project writing across copy, scripts, captions, art, audio and games.
 - [Product roadmap](roadmap.md): the target, ordered delivery gates, acceptance criteria, recommended choices and the next execution wave.
 - [Detailed operator reference](operator-reference.md): setup, Get Ready, account/target selection, Init, composition, native administration, independent packages and deployment commands.
