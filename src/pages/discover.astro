@@ -5,7 +5,7 @@ import DiscoveryArtwork from '../components/DiscoveryArtwork.astro';
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
 import { listShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
-import { discoveryLikedArtwork, relatedArtworkHref } from '../lib/share-gallery.ts';
+import { discoveryLikedArtwork, readArtworkCuration, relatedArtworkHref } from '../lib/share-gallery.ts';
 import { readArtworkLikes } from '../lib/share-feedback.ts';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { spinDiscovery } from '../lib/spin-site.mjs';
@@ -18,13 +18,19 @@ shuffleUrl.searchParams.set('sort', 'random');
 const likedUrl = new URL(shareUrl);
 likedUrl.searchParams.set('view', 'liked');
 const user = Astro.locals.user;
+const db = (env as unknown as {DB?: D1Database}).DB;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 const likes = user
-  ? await readArtworkLikes(user.id, (env as unknown as {DB?: D1Database}).DB).catch(() => null)
+  ? await readArtworkLikes(user.id, db).catch(() => null)
   : null;
-const catalogue = likes?.size ? await listShareArtwork({ timeoutMs: 2000 }) : null;
-const likedPieces = catalogue && likes ? await discoveryLikedArtwork(catalogue, likes) : [];
+const shareData = likes?.size ? await Promise.all([
+  listShareArtwork({ timeoutMs: 2000 }),
+  readArtworkCuration(db).catch(() => []),
+]) : null;
+const likedPieces = shareData?.[0] && likes
+  ? await discoveryLikedArtwork(shareData[0], likes, shareData[1])
+  : [];
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 ---
 <Base title="Find a Maestro tool or example" description={discoveryHubDescription}>
@@ -70,9 +76,11 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
       <section class="discovery-liked" aria-labelledby="discovery-liked-heading">
         <h3 id="discovery-liked-heading">Start with something you liked</h3>
         <ul>
-          {likedPieces.map((piece) => <li>
-            <a href={new URL(relatedArtworkHref(piece.assetId, true), shareUrl).href}>
-              Find artwork similar to {piece.title} <ArrowRight size={16} aria-hidden="true" />
+          {likedPieces.map(({ artwork, hasRelated }) => <li>
+            <a href={new URL(hasRelated
+              ? relatedArtworkHref(artwork.assetId, true)
+              : `/share/artwork/${artwork.assetId}?from=discovery`, shareUrl).href}>
+              {hasRelated ? 'Find artwork similar to' : 'Open'} {artwork.title} <ArrowRight size={16} aria-hidden="true" />
             </a>
           </li>)}
         </ul>

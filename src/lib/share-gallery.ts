@@ -118,15 +118,35 @@ export function artworkBrowseParams(params: URLSearchParams) {
   return filters;
 }
 
+function relatedSubjectTags(artwork: CatalogueArtwork, edit?: ArtworkCuration) {
+  const projectLabel = artworkLabel(artwork.project).toLowerCase();
+  return new Set([...artwork.subjectTags, ...(edit?.tags ?? [])]
+    .filter((tag) => artworkLabel(tag).toLowerCase() !== projectLabel));
+}
+
+function sharedSubjectTags(artwork: CatalogueArtwork, tags: ReadonlySet<string>, edit?: ArtworkCuration) {
+  const subjectTags = new Set([...artwork.subjectTags, ...(edit?.tags ?? [])]);
+  return [...subjectTags].filter((tag) => tags.has(tag));
+}
+
 export async function discoveryLikedArtwork(
   catalogue: readonly CatalogueArtwork[],
   likes: ReadonlyMap<string, string>,
+  curation: ArtworkCuration[] = [],
 ) {
   const candidates = catalogue.filter(({ assetId, hiddenFromGallery }) => !hiddenFromGallery && likes.has(assetId));
   const checked = await Promise.all(candidates.slice(0, 12).map(async (artwork) =>
     likes.get(artwork.assetId) === await artworkRevision(artwork) ? artwork : null,
   ));
-  return checked.flatMap((artwork) => artwork ? [artwork] : []).slice(0, 3);
+  const edits = new Map(curation.map((item) => [item.assetId, item]));
+  return checked.flatMap((artwork) => artwork ? [artwork] : []).slice(0, 3).map((artwork) => {
+    const tags = relatedSubjectTags(artwork, edits.get(artwork.assetId));
+    const hasRelated = tags.size > 0 && catalogue.some((candidate) =>
+      candidate.assetId !== artwork.assetId && !candidate.hiddenFromGallery &&
+      sharedSubjectTags(candidate, tags, edits.get(candidate.assetId)).length > 0,
+    );
+    return { artwork, hasRelated };
+  });
 }
 
 export function relatedArtworkHref(assetId: string, fromDiscovery = false) {
@@ -200,9 +220,7 @@ export function galleryPage(
   const related = filters.related
     ? catalogue.find((item) => item.assetId === filters.related)
     : undefined;
-  const relatedProjectLabel = related && artworkLabel(related.project).toLowerCase();
-  const relatedTags = new Set([...(related?.subjectTags ?? []), ...(edits.get(filters.related)?.tags ?? [])]
-    .filter((tag) => artworkLabel(tag).toLowerCase() !== relatedProjectLabel));
+  const relatedTags = related ? relatedSubjectTags(related, edits.get(related.assetId)) : new Set<string>();
   const relations = new Map<string, { sharedTags: string[]; sameProject: boolean; score: number }>();
   const matches = all.filter((item) => {
     if (filters.project && item.project !== filters.project) return false;
@@ -233,8 +251,7 @@ export function galleryPage(
     if (!filters.related) return true;
     if (!related || item.assetId === related.assetId) return false;
     const sameProject = item.project === related.project;
-    const subjectTags = new Set([...item.subjectTags, ...(edits.get(item.assetId)?.tags ?? [])]);
-    const sharedTags = [...subjectTags].filter((tag) => relatedTags.has(tag));
+    const sharedTags = sharedSubjectTags(item, relatedTags, edits.get(item.assetId));
     if (!sharedTags.length) return false;
     relations.set(item.assetId, {
       sharedTags,
