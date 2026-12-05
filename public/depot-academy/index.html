@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Depot CI exercises and run receipts from Dean Lofts's independent Depot Educator Lab.">
 <title>Depot Academy · CI practice</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://composer.loftwah.com/depot-academy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Depot Academy · CI practice">
+<meta property="og:description" content="Depot CI exercises and run receipts from Dean Lofts's independent Depot Educator Lab.">
+<meta property="og:url" content="https://composer.loftwah.com/depot-academy/">
+<meta property="og:image" content="https://composer.loftwah.com/depot-academy/ci-practice-20261205.jpg">
+<meta property="og:image:alt" content="Depot Academy CI Practice">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <style>
 @font-face {
@@ -785,6 +794,82 @@ footer p {
     display: none;
   }
 }
+
+.practice-lab {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  margin-top: 1rem;
+}
+
+.practice-lab p {
+  color: var(--muted);
+  margin: .45rem 0 .65rem;
+}
+
+.practice-lab form {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.practice-field {
+  display: grid;
+  gap: .3rem;
+  margin-bottom: .65rem;
+}
+
+.practice-field input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.practice-lab details {
+  margin-top: .6rem;
+}
+
+.practice-lab summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 650;
+}
+
+#recorded-run label {
+  display: block;
+  margin: .55rem 0 .23rem;
+}
+
+#recorded-run select {
+  padding: .25rem .45rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+#recorded-timeline .timeline-title,
+#recorded-timeline .scale {
+  color: var(--muted);
+}
+
+#recorded-timeline .track {
+  background: #e5e8f5;
+}
+
+#recorded-timeline .bar,
+#recorded-timeline .track-row .bar {
+  background: #5446c3;
+}
+
+#recorded-timeline .timing-text {
+  font-size: .72rem;
+}
 </style>
 
 
@@ -838,6 +923,18 @@ footer p {
             <button type="button" id="run-yaml" class="quiet">Run YAML</button>
           </details>
         </form>
+        <section id="practice-lab" class="practice-lab" hidden aria-labelledby="practice-title">
+          <h2 id="practice-title"></h2>
+          <p id="practice-brief"></p>
+          <form id="practice-form">
+            <div id="practice-fields"></div>
+            <button type="submit" class="primary" id="practice-check"></button>
+          </form>
+          <details id="worked-example" hidden>
+            <summary>Show a worked example</summary>
+            <pre id="practice-example"></pre>
+          </details>
+        </section>
         <section class="result" aria-labelledby="result-heading">
           <div class="result-head"><h2 id="result-heading">Result</h2><span id="badge"></span></div>
           <p id="feedback" role="status" aria-atomic="true"></p>
@@ -862,6 +959,16 @@ footer p {
           <summary id="next-step-title">Try it on a real job</summary>
           <p id="next-step"></p>
         </details>
+        <details id="recorded-run" class="context" data-steps='{"serial":[["lint",0.0,2.102],["test",2.176,4.579],["build",4.652,7.255]],"parallel":[["lint",0.04,2.143],["test",0.0,2.402],["build",0.026,2.628]],"mixed":[["lint",0.0,2.102],["build",0.0,2.603],["test-dist",2.736,3.387]]}' hidden>
+          <summary>Inspect the real run</summary>
+          <label for="recorded-phase">Depot run phase</label>
+          <select id="recorded-phase">
+            <option value="serial">Serial</option>
+            <option value="parallel" selected>Parallel</option>
+            <option value="mixed">Mixed</option>
+          </select>
+          <div id="recorded-timeline"></div>
+        </details>
         <div id="sources" class="sources"></div>
         <details class="context" id="context">
           <summary>Why shouldn’t I just use GitHub Actions?</summary>
@@ -875,6 +982,7 @@ footer p {
           <p id="tools"></p>
           <pre id="command" tabindex="0" aria-label="Replay command"></pre>
           <button type="button" id="copy" class="quiet">Copy command</button><span id="copy-status" role="status"></span>
+          <p><a id="starter-download" href="data:application/zip;base64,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" download="depot-academy-starter.zip">Download the lab starter</a></p>
         </details>
       </aside>
     </div>
@@ -1047,6 +1155,16 @@ const lessons = [
     proof: 'auth 50s     billing 38s\ncache 12s    health 10s\nqueue 8s     users 6s',
     sources: [['Iris’s seven-job trial', 'https://depot.dev/blog/splitting-a-real-test-suite-with-depot'], ['Split tests by timing', 'https://depot.dev/docs/ci/how-to-guides/split-tests']],
     command: choicesRun('shards'),
+    practice: {
+      title: 'Move a test file',
+      brief: 'Give each shard a comma-separated list. Run every file once and finish both shards within 70 seconds.',
+      fields: [
+        { label: 'Shard 1', value: 'auth, billing, cache' },
+        { label: 'Shard 2', value: 'health, queue, users' },
+      ],
+      action: 'Check my split',
+      example: 'Shard 1: auth, health → 60s\nShard 2: billing, cache, queue, users → 64s',
+    },
   }, {
     id: 'xcode', title: 'Xcode 26 compilation cache',
     note: "On Depot macOS GitHub Actions runners, Xcode 26 builds get compilation caching automatically when the default connection is enabled. The runner supplies XCODE_XCCONFIG_FILE. A job’s own config wins. Set DEPOT_XCODE_CACHE_ENABLED to 0 on a job or workflow to opt out.",
@@ -1113,6 +1231,16 @@ const lessons = [
     proof: '2 CPUs    150s   US$0.025\n4 CPUs     72s   US$0.024\n8 CPUs     61s   US$0.041\n16 CPUs    59s   US$0.079',
     sources: [['Runner sizing benchmarks', 'https://depot.dev/blog/how-to-choose-the-right-ci-runner-size']],
     command: choicesRun('size'),
+    practice: {
+      title: 'Set a time limit and a budget',
+      brief: 'Try 75 seconds at 3 US cents. Then shorten the deadline and see what fits.',
+      fields: [
+        { label: 'Deadline in seconds', value: 75, min: 1, max: 300 },
+        { label: 'Budget in US cents', value: 3, min: 0, max: 100, step: '.01' },
+      ],
+      action: 'Compare runners',
+      example: '75s at 3 cents → 4 CPUs\n62s at 5 cents → 8 CPUs\n60s at 5 cents → no runner',
+    },
   }, {
     id: 'jane', title: 'Jane · Cost and time',
     note: "Jane had more than 250 developers. Depot reports 55% lower GitHub Actions spend and a 20% build-time decrease from a single-line change. One is the wider bill. The other is a build measurement.",
@@ -1152,6 +1280,15 @@ const lessons = [
     proof: 'Baseline: install → lint → build → test\nSame inputs, assertions and artifact.',
     sources: [['Provider run receipt', parallelRun], ['Runner canary dataset', lab + '/blob/ff99d6c719ce07f908517912506b1429e00b721f/examples/enterprise-delivery/runner-canary.csv']],
     command: 'bash examples/parallel-steps/replay.sh',
+    practice: {
+      title: 'Write your trial',
+      brief: 'Name the workflow where you’d try this and record how much time needs to come off before the change earns its place.',
+      fields: [
+        { label: 'Workflow or required check', value: '', placeholder: 'PR verification' },
+        { label: 'Minimum seconds saved', value: 15, min: 1, max: 3600 },
+      ],
+      action: 'Include in my trial plan',
+    },
   },
 ];
 
@@ -1258,17 +1395,58 @@ function runExperiment(id, value) {
   return 'Host ' + host + ' drains first · ' + time + ' minutes';
 }
 
+const shardFiles = new Map([
+  ['auth', 50], ['billing', 38], ['cache', 12], ['health', 10], ['queue', 8], ['users', 6],
+]);
+
+function assessShards(values) {
+  const shards = values.map(value => value.split(',').map(name => name.trim()).filter(Boolean));
+  const names = shards.flat();
+  const missing = [...shardFiles.keys()].filter(name => !names.includes(name));
+  const repeated = [...new Set(names.filter((name, index) => names.indexOf(name) !== index))];
+  const unknown = [...new Set(names.filter(name => !shardFiles.has(name)))];
+  const errors = [];
+  if (missing.length) errors.push('Missing: ' + missing.join(', '));
+  if (repeated.length) errors.push('Repeated: ' + repeated.join(', '));
+  if (unknown.length) errors.push('Unknown: ' + unknown.join(', '));
+  if (errors.length) return {pass: false, feedback: 'Check the file list.', output: errors.join('\n')};
+  const seconds = shards.map(files => files.reduce((total, name) => total + shardFiles.get(name), 0));
+  const last = Math.max(...seconds);
+  return {
+    pass: last <= 70,
+    feedback: last > 70 ? 'Every file ran. Move some work off the slowest shard.' : 'Every file ran once. Both shards met the target.',
+    output: 'Shard 1: ' + seconds[0] + 's\nShard 2: ' + seconds[1] + 's\nLast finish: ' + last + 's',
+  };
+}
+
+function assessRunnerSize(values) {
+  const [deadline, budget] = values.map(Number);
+  const sizes = [[2, 150, 1], [4, 72, 2], [8, 61, 4], [16, 59, 8]];
+  const entries = sizes.map(([cpus, elapsed, centsPerMinute]) => ({
+    cpus, elapsed, cents: elapsed * centsPerMinute / 60,
+  }));
+  const fits = entries.filter(entry => entry.elapsed <= deadline && entry.cents <= budget);
+  const best = fits.reduce((cheapest, entry) => !cheapest || entry.cents < cheapest.cents ? entry : cheapest, null);
+  return {
+    pass: Boolean(best),
+    feedback: best ? 'Lowest cost that meets both limits: ' + best.cpus + ' CPUs.' : 'No runner meets both limits. Check which limit is binding.',
+    output: entries.map(entry => entry.cpus + ' CPUs · ' + entry.elapsed + 's · ' + entry.cents.toFixed(2) + ' cents').join('\n'),
+  };
+}
+
 'use strict';
 
 const byId = id => document.getElementById(id);
 const navigation = byId('lesson-list');
 const form = byId('form');
 const timeline = byId('timeline');
+const recorded = JSON.parse(byId('recorded-run').dataset.steps);
 const storageKey = 'depot-academy.practice.v1';
 let passed = new Set();
 let current;
 let lastLesson;
 let editedYaml = false;
+let trialDetails;
 
 function getSavedPasses(value) {
   try {
@@ -1418,6 +1596,10 @@ function selectLesson({ focus = false } = {}) {
   byId('command').textContent = current.command || '';
   byId('tools').textContent = current.command?.startsWith('bash') ? 'Bash, Node 22 and npm' : 'Python 3.11 or newer';
   byId('copy-status').textContent = '';
+  const run = byId('recorded-run');
+  run.hidden = !current.chart || !Object.keys(recorded).length;
+  run.open = false;
+  if (!run.hidden) drawRecorded();
   byId('context').hidden = !current.chart;
   byId('context').open = false;
   byId('editor').hidden = !current.chart;
@@ -1426,6 +1608,9 @@ function selectLesson({ focus = false } = {}) {
   editedYaml = false;
   byId('attempt').hidden = false;
   byId('save-plan').hidden = current.id !== 'capstone' || !passed.has('capstone');
+  const lab = byId('practice-lab');
+  lab.hidden = !current.practice;
+  if (current.practice) drawPractice(current.practice);
   const experiment = byId('experiment');
   experiment.hidden = !current.experiment;
   if (current.experiment) {
@@ -1438,25 +1623,33 @@ function selectLesson({ focus = false } = {}) {
   if (focus) focusExercise();
 }
 
-function drawTimeline(steps) {
-  const title = element('div', 'Practice timeline · modelled seconds', 'timeline-title');
+function drawTimeline(steps, target = timeline, plottedSeconds = 6) {
+  const measured = target !== timeline;
+  const title = element('div', measured ? 'Depot CI · recorded seconds' : 'Practice timeline · modelled seconds', 'timeline-title');
   const rows = steps.map(([name, start, end]) => {
     const row = element('div', '', 'track-row');
 
     const track = element('span', '', 'track');
     track.setAttribute('aria-hidden', 'true');
     const bar = element('span', '', 'bar');
-    bar.style.left = (start / 6 * 100) + '%';
-    bar.style.width = ((end - start) / 6 * 100) + '%';
+    bar.style.left = (start / plottedSeconds * 100) + '%';
+    bar.style.width = ((end - start) / plottedSeconds * 100) + '%';
     track.append(bar);
-    row.append(element('span', name), track, element('span', `${start}–${end}s`, 'timing-text'));
+    const elapsed = measured ? (end - start).toFixed(3) + 's' : `${start}–${end}s`;
+    row.append(element('span', name), track, element('span', elapsed, 'timing-text'));
     return row;
   });
   const scale = element('div', '', 'scale');
-  for (const time of ['0 s', '2 s', '4 s', '6 s']) scale.append(element('span', time));
-  timeline.replaceChildren(title, ...rows, scale);
-  timeline.hidden = false;
+  const ticks = measured ? ['0 s', '2 s', '4 s', '6 s', '8 s'] : ['0 s', '2 s', '4 s', '6 s'];
+  for (const time of ticks) scale.append(element('span', time));
+  target.replaceChildren(title, ...rows, scale);
+  target.hidden = false;
 }
+
+function drawRecorded() {
+  drawTimeline(recorded[byId('recorded-phase').value], byId('recorded-timeline'), 8);
+}
+byId('recorded-phase').addEventListener('change', drawRecorded);
 
 function showSavedState() {
   const completed = passed.has(current.id);
@@ -1515,15 +1708,73 @@ byId('next').addEventListener('click', () => {
   const next = courseOrder[courseOrder.indexOf(current) + 1];
   location.hash = next ? next.id : 'course';
 });
+function drawPractice(spec) {
+  byId('practice-title').textContent = spec.title;
+  byId('practice-brief').textContent = spec.brief;
+  byId('practice-check').textContent = spec.action;
+  byId('worked-example').open = false;
+  byId('worked-example').hidden = true;
+  byId('practice-example').textContent = spec.example || '';
+  byId('practice-fields').replaceChildren(...spec.fields.map(({label, value, placeholder, min, max, step}, index) => {
+    const group = element('div', '', 'practice-field');
+    const field = element('input');
+    field.id = 'practice-value-' + index;
+    field.name = field.id;
+    field.required = true;
+    field.type = min === undefined ? 'text' : 'number';
+    field.value = value;
+    if (placeholder) field.placeholder = placeholder;
+    if (min === undefined) field.maxLength = 200;
+    else {
+      field.min = min;
+      field.max = max;
+      if (step) field.step = step;
+    }
+    const name = element('label', label);
+    name.htmlFor = field.id;
+    group.append(name, field);
+    return group;
+  }));
+  if (current.id === 'capstone' && trialDetails) {
+    byId('practice-value-0').value = trialDetails.workflow;
+    byId('practice-value-1').value = trialDetails.seconds;
+  }
+}
+
+byId('practice-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const values = [...new FormData(event.currentTarget).values()].map(value => value.trim());
+  let result;
+  if (current.id === 'shards') result = assessShards(values);
+  else if (current.id === 'sizing') result = assessRunnerSize(values);
+  else if (!values[0]) {
+    byId('practice-value-0').focus();
+    return;
+  } else {
+    trialDetails = { workflow: values[0], seconds: values[1] };
+    byId('feedback').textContent = passed.has('capstone') ? 'Trial plan ready to download.' : 'Plan saved. Check your scheduling decision to unlock the download.';
+    byId('output').textContent = values[0] + ' · save at least ' + values[1] + 's';
+    return;
+  }
+  byId('worked-example').hidden = !current.practice.example;
+  showResult(result.pass, result.feedback, result.output);
+  if (current.id === 'sizing' && !result.pass) byId('badge').textContent = 'No match';
+});
+
 function showExperiment() {
   byId('experiment-output').textContent = runExperiment(current.id, Number(byId('experiment-choice').value));
 }
 byId('experiment-choice').addEventListener('change', showExperiment);
 byId('save-plan').addEventListener('click', () => {
+  const workflow = byId('practice-value-0').value.trim();
+  const seconds = byId('practice-value-1');
+  if (workflow && !seconds.reportValidity()) return;
   const plan = [
     '# CI trial plan',
     '',
     '- Repository and commit:',
+    '- Workflow or required check: ' + workflow,
+    '- Minimum seconds saved: ' + (workflow ? seconds.value : ''),
     '- Who waits for this check:',
     '- Baseline: install → lint → build → test',
     '- Candidate: keep one install; run lint beside build → test',
