@@ -49,6 +49,26 @@ def main() -> None:
     assert check["exact_source_share"] == 0.0, check
     print("PASS  corrupt draft rejected: new entity, missing fact, forbidden phrase, 0% source")
 
+    operator = gates(sentences("The result is 12 != 20."), sentences("The result is 12 == 20."), 5, [], [])
+    assert not operator["pass"], operator
+    assert operator["not_source_sentences"], operator
+    print("PASS  changed operator rejected: != became ==")
+
+    sign = gates(sentences("The delta is -5 degrees."), sentences("The delta is +5 degrees."), 5, [], [])
+    assert not sign["pass"], sign
+    assert sign["not_source_sentences"], sign
+    print("PASS  changed sign rejected: -5 became +5")
+
+    source = "The local simulation measured 8 seconds waiting and 12 executing. The expected elapsed time is 20."
+    dropped = gates(sentences(source), sentences("The expected elapsed time is 20."), 6, [], [])
+    assert not dropped["pass"], dropped
+    assert dropped["unbound_qualifiers"], dropped
+    print("PASS  dropped qualifier rejected: local simulation removed")
+
+    kept = gates(sentences(source), sentences(source), 19, [], [])
+    assert kept["pass"], kept
+    print("PASS  kept qualifier accepted")
+
 
 if __name__ == "__main__":
     main()
