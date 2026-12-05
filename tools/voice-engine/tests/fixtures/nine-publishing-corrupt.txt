@@ -1,0 +1,10 @@
+This is my submission for the technical test for Dean's Nine Publishing.
+I built this in Golang, a language I wasn't familiar with, and wrote the instructions to go with it.
+I put together a small, quick API to show I understand how an API works. I chose the language because it matches the stack I could be working with, and I chose the mux library because GraphQL would have been too much effort.
+I didn't account for error handling or testing because it wasn't in the requirements. If I had to add it, I'd use go-test-deep.
+The code uses common libraries and some code I wrote myself. It declares an Article structure with id, title, date, body and tags fields. I zoned out and built an entire CRUD API before realising I'd met the requirements.
+I had to revisit my getArticleByTagAndDate function because my assumptions didn't match the requirements. A Bash script populated a database so I could see if it worked.
+I hardcoded the data into the function and included some routes that weren't part of the requirements. The server runs on port 8000 and there is a Dockerfile.
+I assumed this is an API to demonstrate a basic CRUD application, that the user understands an operating system that can run it, and that the user knows some Go.
+It took about an hour, but I had to stop and do other things before I could finish.
+I would have built it as a GraphQL API, but I chose a language I'd never used and thought that was enough of an extra challenge. I also would attach it to a database instead of storing things in memory, and I would have included a proper directory structure.

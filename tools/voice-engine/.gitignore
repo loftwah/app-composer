@@ -1,0 +1,12 @@
+voice.sqlite3
+voice.sqlite3-*
+voice-spoken.sqlite3
+voice-spoken.sqlite3-*
+runs/
+clone/
+clone-package.zip
+profile/
+profile-package.zip
+voice-engine-*.zip
+interviews/
+worksheets/
