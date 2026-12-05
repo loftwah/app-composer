@@ -51,6 +51,40 @@ AI_CONNECTORS = (
     "elevate",
 )
 
+FORMAL_MARKERS = (
+    "please",
+    "could you",
+    "kindly",
+    "regards",
+    "apologies",
+    "ticket",
+    "invoice",
+    "refund",
+    "billing",
+    "account",
+    "confirm",
+    "requesting",
+    "thank you",
+    "i am writing",
+    "to whom it may concern",
+)
+
+CONTRACTIONS = (
+    "i'm",
+    "i've",
+    "i'd",
+    "i'll",
+    "don't",
+    "can't",
+    "won't",
+    "it's",
+    "that's",
+    "we're",
+    "you're",
+    "isn't",
+    "aren't",
+)
+
 FORMAT_DIAL = {
     "article": 90,
     "linkedin": 90,
@@ -177,6 +211,38 @@ def flesch(text: str) -> float:
     )
 
 
+def register(rows: list[dict]) -> tuple[str, float, dict]:
+    """Flag formal/business writing that is authored but not conversational voice."""
+    texts = [row["text"] for row in rows if row["words"]]
+    words = sum(row["words"] for row in rows)
+    if not words:
+        return "neutral", 50.0, {}
+    joined = " ".join(texts).lower()
+    formal = sum(joined.count(marker) for marker in FORMAL_MARKERS)
+    contractions = sum(joined.count(marker) for marker in CONTRACTIONS)
+    formal_density = formal / words * 100
+    contraction_density = contractions / words * 100
+    average = words / len(texts) if texts else 0
+    score = 50.0
+    score += min(35.0, formal_density * 8)
+    score -= min(25.0, contraction_density * 8)
+    if average > 22:
+        score += 10
+    if average < 12:
+        score -= 10
+    score = max(0.0, min(100.0, score))
+    label = "formal" if score >= 65 else "conversational" if score <= 45 else "neutral"
+    metrics = {
+        "score": round(score, 1),
+        "formal_markers": formal,
+        "formal_density": round(formal_density, 1),
+        "contractions": contractions,
+        "contraction_density": round(contraction_density, 1),
+        "average_words": round(average, 1),
+    }
+    return label, score, metrics
+
+
 def quality(rows: list[dict], require: list[str]) -> tuple[float, dict, list[str]]:
     texts = [row["text"] for row in rows if row["words"]]
     lengths = [row["words"] for row in rows if row["words"]]
@@ -251,6 +317,7 @@ def analyze(
     ai: set[str],
     dial: float,
     require: list[str] | None = None,
+    allow_formal: bool = False,
 ) -> dict:
     rows = classify(draft, dean, ai)
     total = sum(row["words"] for row in rows)
@@ -262,6 +329,7 @@ def analyze(
     ai_share = ai_words / total if total else 0.0
     generated_share = generated_words / total if total else 0.0
     quality_score, metrics, flags = quality(rows, require or [])
+    register_label, register_score, register_metrics = register(rows)
     rule = policy(dial)
     checks = {
         "dean_min": dean_share + 0.001 >= rule["dean_min"],
@@ -269,8 +337,11 @@ def analyze(
         "generated_max": generated_share <= rule["generated_max"] + 0.001,
     }
     dial_pass = all(checks.values())
+    voice_pass = dial_pass and quality_score >= 70 and (register_label != "formal" or allow_formal)
 
-    if score >= 99.5 and ai_share == 0 and generated_share == 0:
+    if score >= 85 and register_label == "formal" and not allow_formal:
+        recommendation = "Exact source, but formal register. Use as a receipt, not a Human post."
+    elif score >= 99.5 and ai_share == 0 and generated_share == 0:
         recommendation = "Publish as Human 100%."
     elif score >= 85 and ai_share == 0:
         recommendation = "Publish as Human. Read it aloud first."
@@ -294,6 +365,10 @@ def analyze(
         "quality": round(quality_score, 1),
         "quality_metrics": metrics,
         "quality_flags": flags,
+        "register": register_label,
+        "register_score": round(register_score, 1),
+        "register_metrics": register_metrics,
+        "voice_pass": voice_pass,
         "dial": dial,
         "policy": rule,
         "dial_checks": checks,
@@ -312,6 +387,7 @@ def main() -> None:
     parser.add_argument("--require", action="append", default=[])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--min-quality", type=float, default=70.0)
+    parser.add_argument("--allow-formal", action="store_true", help="Allow a formal register at a high dial")
     parser.add_argument("--check", action="store_true", help="Exit 1 when the dial or quality floor fails")
     args = parser.parse_args()
 
@@ -323,6 +399,7 @@ def main() -> None:
         load_sentences(args.ai_source),
         dial,
         args.require,
+        args.allow_formal,
     )
 
     result["quality_floor"] = args.min_quality
@@ -336,13 +413,14 @@ def main() -> None:
         print(f"AI-assisted exact: {result['ai_share']:.1%}")
         print(f"Generated: {result['generated_share']:.1%}")
         print(f"Quality proxy: {result['quality']}/100")
+        print(f"Register: {result['register']} ({result['register_score']}/100)")
         print(f"  {result['quality_metrics']}")
         print(f"  flags: {', '.join(result['quality_flags'])}")
         print(f"Dial: {dial:g} — {'pass' if result['dial_pass'] else 'FAIL'}")
         print(f"Quality floor: {args.min_quality:g} — {'pass' if result['quality_pass'] else 'FAIL'}")
         print(f"Recommendation: {result['recommendation']}")
 
-    if args.check and not (result["dial_pass"] and result["quality_pass"]):
+    if args.check and not result["voice_pass"]:
         raise SystemExit(1)
 
 

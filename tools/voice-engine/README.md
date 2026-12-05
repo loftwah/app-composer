@@ -52,14 +52,19 @@ The cut-only edit was scored by Pangram 4.1 as **Human 100%, AI 0, humanizer 0**
 `fidelity.py` measures how much of a draft is exactly Dean's text, separately from whether it reads well.
 
 ```sh
-python3 fidelity.py   --draft piece.md   --dean-source dean-source.txt   --ai-source ai-source.txt   --dial 90 --min-quality 70 --check
+python3 fidelity.py \
+  --draft piece.md \
+  --dean-source dean-source.txt \
+  --ai-source ai-source.txt \
+  --dial 90 --min-quality 70 --check
 ```
 
 - **fidelity 0–100** — exact Dean words / total words. An exact sentence from an AI-assisted source scores 0.
 - **band** — Verbatim (100), Extractive (85–99), Framed (60–84), Co-written (30–59), Generated (0–29).
 - **quality proxy 0–100** — rhythm, repetition, long sentences, stock AI connectors in non-Dean text, required terms.
+- **register** — conversational, neutral or formal. A formal email can be 100% Dean and still read AI; keep it as a receipt, not a voice post.
 
-A high fidelity score does not excuse a low quality score. A smooth AI lesson cut can score 0 fidelity and 100 quality. The dial is a policy; the quality proxy is a warning; the human read is still required.
+A high fidelity score does not excuse a low quality score or a formal register. A smooth AI lesson cut can score 0 fidelity and 100 quality. The dial is a policy; the quality proxy and register are warnings; the human read is still required. Use `--allow-formal` only when a formal register is intentional.
 
 ```sh
 python3 test_fidelity.py
