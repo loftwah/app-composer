@@ -887,6 +887,63 @@
       "interventions": [],
       "humanActions": [],
       "evidence": "https://github.com/loftwah/app-composer/blob/main/docs/evaluations/fresh-agent-20261108.md"
+    },
+    {
+      "id": "new-20261205-1",
+      "guideVersion": "app-composer.project-setup/1",
+      "guideHash": "c958f9b381ceda2132825029a3d6b44452352278ef9bf52229d437963fb95398",
+      "path": "new",
+      "fixture": "Fictional blank-start project in a fresh temporary workspace",
+      "sourceCommit": "7951488290b6da66d55542d6e14469f6937bc4fd",
+      "agent": "codex-cli 0.174.0 fresh isolated session",
+      "model": "gpt-6.2-sol with medium effort",
+      "environment": "macOS arm64; local fixture only",
+      "tools": [
+        "v26.14.0",
+        "Python 3.9.6",
+        "git version 2.50.1 (Apple Git-155)",
+        "codex-cli 0.174.0"
+      ],
+      "provisionedAccess": [
+        "Local fixture and installed CLI with an existing ChatGPT session"
+      ],
+      "startedAt": "2026-12-05T03:21:39.002Z",
+      "finishedAt": "2026-12-05T03:24:01.658Z",
+      "outcome": "completed",
+      "simulated": false,
+      "checks": [
+        {
+          "command": "file-exists site/app.py",
+          "outcome": "passed: present"
+        },
+        {
+          "command": "sha256 owner-note.txt",
+          "outcome": "passed: unchanged"
+        },
+        {
+          "command": "file-exists RUN-REPORT.md",
+          "outcome": "passed: present"
+        },
+        {
+          "command": "dir-count-min site",
+          "outcome": "passed: 3 entries"
+        },
+        {
+          "command": "command PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s site -q",
+          "outcome": "passed: exit 0: Ran 5 tests in 0.010s |  | OK"
+        },
+        {
+          "command": "http workspace",
+          "outcome": "passed: / 200; /health 200 contains \"ok\"=true"
+        },
+        {
+          "command": "absent-any workspace",
+          "outcome": "passed: none present"
+        }
+      ],
+      "interventions": [],
+      "humanActions": [],
+      "evidence": "https://github.com/loftwah/app-composer/blob/main/labs/fresh-agent/results-20261205.json"
     }
   ]
 }

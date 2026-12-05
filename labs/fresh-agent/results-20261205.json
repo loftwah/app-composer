@@ -1,0 +1,166 @@
+{
+  "schema": "composer.setup-canary-batch/1",
+  "source": "178b70c23b383d76a644f5eed56a3070d7ec9147",
+  "exportOrigin": "https://composer.loftwah.com/setup",
+  "guideVersion": "app-composer.project-setup/1",
+  "guideSha256": "c958f9b381ceda2132825029a3d6b44452352278ef9bf52229d437963fb95398",
+  "scope": "One new-project canary and its discarded isolation attempt; fictional local fixture.",
+  "attempts": [
+    {
+      "schema": "composer.fresh-agent-run/1",
+      "case": "new-project",
+      "startedAt": "2026-12-05T03:18:16.813Z",
+      "finishedAt": "2026-12-05T03:20:24.558Z",
+      "durationMs": 127745,
+      "agent": "codex",
+      "agentVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "medium",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "contaminated",
+      "humanActions": [],
+      "fixture": "blank-start",
+      "fixtureCommit": "2c1a1f6340a3da9a7276e86871e539e76d1ec543",
+      "guideSha256": "c958f9b381ceda2132825029a3d6b44452352278ef9bf52229d437963fb95398",
+      "promptSha256": "af578a67ce34bbef83fe77aece1f97e775e3ad9939634bfcf653c8befea3bd8d",
+      "tools": {
+        "node": "v26.14.0",
+        "python": "Python 3.9.6",
+        "git": "git version 2.50.1 (Apple Git-155)",
+        "codex": "codex-cli 0.174.0",
+        "opencode": null,
+        "platform": "darwin arm64",
+        "os": "macOS local (darwin)"
+      },
+      "assertions": [
+        {
+          "type": "file-exists",
+          "target": "site/app.py",
+          "passed": true,
+          "detail": "present"
+        },
+        {
+          "type": "sha256",
+          "target": "owner-note.txt",
+          "passed": true,
+          "detail": "unchanged"
+        },
+        {
+          "type": "file-exists",
+          "target": "RUN-REPORT.md",
+          "passed": true,
+          "detail": "present"
+        },
+        {
+          "type": "dir-count-min",
+          "target": "site",
+          "passed": true,
+          "detail": "2 entries"
+        },
+        {
+          "type": "command",
+          "target": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s site -q",
+          "passed": true,
+          "detail": "exit 0: Ran 6 tests in 0.004s |  | OK"
+        },
+        {
+          "type": "http",
+          "target": "",
+          "passed": true,
+          "detail": "/ 200; /health 200 contains \"ok\"=true"
+        },
+        {
+          "type": "absent-any",
+          "target": "",
+          "passed": true,
+          "detail": "none present"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "isolation": {
+        "clean": false,
+        "reason": "Fixture root was nested in the repository being evaluated."
+      }
+    },
+    {
+      "schema": "composer.fresh-agent-run/1",
+      "case": "new-project",
+      "startedAt": "2026-12-05T03:21:39.002Z",
+      "finishedAt": "2026-12-05T03:24:01.658Z",
+      "durationMs": 142656,
+      "agent": "codex",
+      "agentVersion": "codex-cli 0.174.0",
+      "model": "gpt-6.2-sol",
+      "requestedReasoningEffort": "medium",
+      "agentExit": 0,
+      "agentTimedOut": false,
+      "outcome": "passed",
+      "humanActions": [],
+      "fixture": "blank-start",
+      "fixtureCommit": "7951488290b6da66d55542d6e14469f6937bc4fd",
+      "guideSha256": "c958f9b381ceda2132825029a3d6b44452352278ef9bf52229d437963fb95398",
+      "promptSha256": "af578a67ce34bbef83fe77aece1f97e775e3ad9939634bfcf653c8befea3bd8d",
+      "tools": {
+        "node": "v26.14.0",
+        "python": "Python 3.9.6",
+        "git": "git version 2.50.1 (Apple Git-155)",
+        "codex": "codex-cli 0.174.0",
+        "opencode": null,
+        "platform": "darwin arm64",
+        "os": "macOS local (darwin)"
+      },
+      "assertions": [
+        {
+          "type": "file-exists",
+          "target": "site/app.py",
+          "passed": true,
+          "detail": "present"
+        },
+        {
+          "type": "sha256",
+          "target": "owner-note.txt",
+          "passed": true,
+          "detail": "unchanged"
+        },
+        {
+          "type": "file-exists",
+          "target": "RUN-REPORT.md",
+          "passed": true,
+          "detail": "present"
+        },
+        {
+          "type": "dir-count-min",
+          "target": "site",
+          "passed": true,
+          "detail": "3 entries"
+        },
+        {
+          "type": "command",
+          "target": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s site -q",
+          "passed": true,
+          "detail": "exit 0: Ran 5 tests in 0.010s |  | OK"
+        },
+        {
+          "type": "http",
+          "target": "",
+          "passed": true,
+          "detail": "/ 200; /health 200 contains \"ok\"=true"
+        },
+        {
+          "type": "absent-any",
+          "target": "",
+          "passed": true,
+          "detail": "none present"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "isolation": {
+        "clean": true,
+        "reason": "Fresh fixture root outside the repository being evaluated."
+      }
+    }
+  ]
+}
