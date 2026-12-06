@@ -125,6 +125,27 @@
 .room-options, .experience-actions, .experience-footer nav {
   display: flex; flex-wrap: wrap; gap: .6rem;
 }
+.experience-result-controls {
+  --control-material-solid: var(--color-background);
+  --control-material-edge: var(--color-control-border);
+  --control-material-ink: var(--color-foreground);
+  align-items: flex-start;
+  padding: .5rem;
+  border-radius: .65rem;
+}
+.tot-result-actions.experience-result-controls {
+  --control-material-solid: var(--stage);
+  --control-material-edge: var(--stage-ink);
+  --control-material-ink: var(--stage-ink);
+}
+.share-experience .experience-result-controls [data-share-material-choice] {
+  min-height: 44px;
+}
+.share-experience .experience-result-controls [data-share-material-choice][aria-pressed="true"] {
+  border-width: 2px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .door-stage button.secondary { color: var(--stage-ink); border-color: var(--stage-ink); background: transparent; }
 .experience-reset { margin-top: .75rem; }
 .tot-packs { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-top: 1rem; }

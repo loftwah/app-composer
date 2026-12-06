@@ -1,5 +1,6 @@
 ---
 import "../../styles/share-experiences.css";
+import "../../styles/control-material.css";
 import {
   developerBingo, doorChoices, doorRooms, exhibitionPrompts,
   experiencePath, experiences, thisOrThatQuestions, twentyOnePacks, twentyOneQuestions,
@@ -508,7 +509,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <h3 id="tot-compare-heading" tabindex="-1" data-tot-compare-summary></h3>
         <ul class="tot-compare-rows" aria-labelledby="tot-compare-heading" data-tot-compare-rows></ul>
       </div>
-      <div class="tot-result-actions">
+      <div class="tot-result-actions experience-result-controls composer-control-material" role="group" aria-label="Save and share your choices">
         <div class="tot-reveal-download">
           <button type="button" data-reveal-download disabled>Download PNG</button>
           <span class="tot-reveal-download-note" aria-hidden="true" data-reveal-download-note></span>
@@ -518,6 +519,7 @@ const boardHref = (board: typeof exampleBoard) =>
           <input hidden readonly aria-label="Blank starter link" data-tot-blank-manual />
           <p class="experience-note" role="status" data-tot-blank-status></p>
         </div>
+        <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
       </div>
       <ol class="tot-picks" data-reveal-picks></ol>
       <p class="experience-note" data-tot-reveal-note>Every answer is yours — there’s no score and nothing is stored. Download your result, or copy a blank starter link to invite someone to play the same five from the start.</p>
@@ -796,13 +798,14 @@ const boardHref = (board: typeof exampleBoard) =>
       <button type="button" data-nine-find-first>Find a favourite</button>
       <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
     </div>
-    <div class="nine-download-row" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>
+    <div class="nine-download-row experience-result-controls composer-control-material" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>
       <button type="button" data-download disabled>Save PNG</button>
       <button type="button" class="secondary" data-copy-png disabled>Copy image</button>
       <button type="button" class="secondary" data-copy disabled>Copy link</button>
       <button type="button" class="secondary" data-prepare-png-share hidden disabled>Prepare PNG to share</button>
       <button type="button" data-share-png hidden disabled>Share PNG</button>
       <button type="button" class="secondary" data-share hidden disabled>Share link</button>
+      <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
     </div>
     <input hidden readonly aria-label="Result link" data-manual-copy />
     <div class="nine-board-links">
@@ -1050,7 +1053,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="experience-note" id="persona-avatar-note">Optional: a small round photo of you in the corner of your card. It stays in this tab and only appears in the card you save — never in a link, caption, description, draft or result.</p>
       <p class="experience-note" role="status" data-persona-avatar-status></p>
     </div>}
-    <div class="experience-actions">
+    <div class:list={["experience-actions", { "experience-result-controls composer-control-material": isTwentyOne }]}>
       {!isNine && <button type="button" data-download disabled={isDoor || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse}>
         {isCloudflare ? "Prepare card" : isLanguage ? "Prepare card" : isTwentyOne ? "Prepare cards" : isHotTake ? "Download hot take" : isCourt ? "Download verdict card" : isTournament ? "Download winner card" : isCurse ? "Download curse card" : "Download result"}
       </button>}
@@ -1058,6 +1061,7 @@ const boardHref = (board: typeof exampleBoard) =>
       {(isNine || isThis || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse) && <button type="button" class="secondary" data-copy-alt disabled aria-describedby={isNine ? "nine-alt-note" : isThis ? "tot-alt-note" : "local-alt-note"}>Copy image description</button>}
       {!isNine && <button type="button" class="secondary" data-copy hidden={isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse} disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse}>Copy result link</button>}
       {!isNine && <button type="button" class="secondary" data-share hidden disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament}>Share result</button>}
+      {isTwentyOne && <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>}
     </div>
     {isNine && <div class="persona-caption" data-nine-caption>
       <button type="button" class="secondary" data-nine-caption-copy disabled aria-describedby="nine-caption-note">Copy caption</button>
@@ -1210,7 +1214,13 @@ const boardHref = (board: typeof exampleBoard) =>
 </article>
 
 <script>
+  import { bindControlMaterial } from "../../browser/control-material";
   import { mountShareExperience } from "../../browser/share-experiences.ts";
   const root = document.querySelector<HTMLElement>("[data-experience]");
-  if (root) mountShareExperience(root);
+  if (root) {
+    mountShareExperience(root);
+    const choice = root.querySelector<HTMLButtonElement>("[data-share-material-choice]");
+    const controls = choice?.closest<HTMLElement>(".experience-result-controls");
+    if (choice && controls) bindControlMaterial(controls, choice);
+  }
 </script>
