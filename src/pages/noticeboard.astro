@@ -9,8 +9,15 @@ const example = boardExamples.release;
 ---
 <Base title="Open a shared noticeboard" description="Use the noticeboard someone sent you, save it offline or make an editable copy." noindex={true}>
   <section class="board-reader" data-board-reader>
-    <div class="reader-sheet" data-board-sheet set:html={boardMarkup(example, true)}></div>
-    <aside class="reader-actions" aria-label="Take this noticeboard with you">
+    <div class="reader-sheet">
+      <div data-board-sheet><p role="status">Opening noticeboard…</p></div>
+      <noscript>
+        <div set:html={boardMarkup(example, true)}></div>
+        <p>Enable JavaScript to open the shared board.</p>
+        <a href={boardDownload(example, boardStyles)} download="noticeboard.html">Save example HTML for offline use</a>
+      </noscript>
+    </div>
+    <aside class="reader-actions" aria-label="Take this noticeboard with you" data-board-actions hidden>
       <h2>Make it yours</h2>
       <p>Change the title, list or colour in your own copy.</p>
       <a class="button" data-board-remix href="/jobs/first-app#try">Edit a copy <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -24,7 +31,6 @@ const example = boardExamples.release;
         <p role="status" data-board-copy-status></p>
       </div>
       <p data-board-warning hidden role="status">This link couldn’t be opened. You can try the example here.</p>
-      <noscript><p>Enable JavaScript to open the shared board. The example still works.</p></noscript>
     </aside>
   </section>
 </Base>
@@ -34,6 +40,7 @@ const example = boardExamples.release;
   import boardStyles from '../styles/noticeboard-app.css?raw';
 
   const sheet = document.querySelector<HTMLElement>('[data-board-sheet]')!;
+  const actions = document.querySelector<HTMLElement>('[data-board-actions]')!;
   const remix = document.querySelector<HTMLAnchorElement>('[data-board-remix]')!;
   const download = document.querySelector<HTMLAnchorElement>('[data-board-save]')!;
   const warning = document.querySelector<HTMLElement>('[data-board-warning]')!;
@@ -65,8 +72,9 @@ const example = boardExamples.release;
       copyStatus.textContent = 'Select and copy this link.';
     }
   });
-  copy.hidden = false;
   openBoard();
+  copy.hidden = false;
+  actions.hidden = false;
   window.addEventListener('hashchange', openBoard);
 </script>
 
@@ -92,6 +100,9 @@ const example = boardExamples.release;
   .reader-copy p { margin-top: 8px; font-size: .86rem; }
   .reader-copy p:empty { display: none; }
   .reader-copy input { width: 100%; min-width: 0; }
+  @media (scripting: none) {
+    [data-board-sheet] { display: none; }
+  }
   @media (max-width: 680px) {
     .board-reader { grid-template-columns: minmax(0, 1fr); }
   }
