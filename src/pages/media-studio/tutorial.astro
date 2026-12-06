@@ -38,6 +38,17 @@ const chapters = [
   ['technical', 'Technical reference'],
 ];
 
+const walkthrough = '/media-studio/watch/walkthrough.mp4';
+const walkthroughPlayer = 'studio-walkthrough';
+const walkthroughChapters = [
+  { start: 4, time: '00:04', title: 'Chapter 1 — the brief' },
+  { start: 16, time: '00:16', title: 'Chapter 2 — the library' },
+  { start: 27, time: '00:27', title: 'Chapter 3 — make sound' },
+  { start: 42, time: '00:42', title: 'Chapter 4 — assemble' },
+  { start: 55, time: '00:55', title: 'Chapter 5 — publish' },
+  { start: 67, time: '01:07', title: 'Chapter 6 — change the studio' },
+];
+
 const promptBrief = 'Build me a media studio for images, video and sound using my providers, with projects I can save and return to. Give it its own Cloudflare account resources, its own storage and its own release, and open it from my App Composer menu.';
 
 const promptSound = 'A slow instrumental bed for a short studio film: warm analog pad, tape hiss, a patient four-note motif, brushed low percussion, no vocals, clean ending.';
@@ -579,18 +590,19 @@ opencode mcp auth media-studio</code></pre>
          with the recorded walkthrough only when its master, captions, poster and release identity exist. Until then
          this section describes the existing film exactly and does not claim to show the new one. -->
     <p>This illustrated film uses Studio and Composer screenshots from the original build. In today’s Init, select <strong>Use this starting point</strong> before filling out the Media Studio fields. The film does not record every live interaction or provider request. The player has captions and the transcript lists the chapters.</p>
-    <video controls preload="none" poster="/media-studio/watch/walkthrough-poster.jpg" width="1440" height="900" aria-label="Play the illustrated Media Studio walkthrough">
-      <source src="/media-studio/watch/walkthrough.mp4" type="video/mp4" />
+    <video id={walkthroughPlayer} controls playsinline preload="none" poster="/media-studio/watch/walkthrough-poster.jpg" width="1440" height="900" aria-label="Play the illustrated Media Studio walkthrough">
+      <source src={walkthrough} type="video/mp4" />
       <track kind="captions" src="/media-studio/watch/walkthrough.vtt" srclang="en" label="English captions" default />
-      <a href="/media-studio/watch/walkthrough.mp4">Download the walkthrough</a>
+      <a href={walkthrough}>Download the walkthrough</a>
     </video>
-    <ul class="timestamps">
-      <li><strong>00:04</strong> Chapter 1 — the brief</li>
-      <li><strong>00:16</strong> Chapter 2 — the library</li>
-      <li><strong>00:27</strong> Chapter 3 — make sound</li>
-      <li><strong>00:42</strong> Chapter 4 — assemble</li>
-      <li><strong>00:55</strong> Chapter 5 — publish</li>
-      <li><strong>01:07</strong> Chapter 6 — change the studio</li>
+    <ul class="timestamps" role="list">
+      {walkthroughChapters.map(({ start, time, title }) => (
+        <li>
+          <a href={`${walkthrough}#t=${start}`} data-player={walkthroughPlayer} data-start={start}>
+            <strong>{time}</strong> {title}
+          </a>
+        </li>
+      ))}
     </ul>
     <p class="small">The film is an edited guide using Studio and Composer screen images. The overview film is on the <a href="/media-studio#use">build article</a>.</p>
   </section>
@@ -650,6 +662,13 @@ curl -s -o /dev/null -w '%&#123;http_code&#125;\n' https://your-studio.example/a
     </div>
   </section>
 </article>
+
+<script>
+  import { connectMediaChapterLinks } from '../../lib/media-chapter-links';
+
+  const walkthrough = document.getElementById('film');
+  if (walkthrough) connectMediaChapterLinks(walkthrough);
+</script>
 
 <style>
   /* Same token aliasing as the article: light mode needs real borders and a
@@ -711,6 +730,8 @@ curl -s -o /dev/null -w '%&#123;http_code&#125;\n' https://your-studio.example/a
   figcaption{font-size:.78rem;line-height:1.55;color:var(--muted,#b9b2a8);margin-top:10px}
   .tut video{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line,rgba(255,255,255,.16));margin:18px 0 14px}
   .timestamps{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:.9rem}
+  .timestamps li{margin:0}
+  .timestamps a{display:flex;align-items:center;gap:.6rem;min-height:44px}
   .timestamps strong{font-family:ui-monospace,monospace;color:var(--accent,#ff5a1f)}
   .faults{display:grid;gap:16px;margin:16px 0}
   .faults div{border-top:1px solid var(--line,rgba(255,255,255,.14));padding-top:12px}

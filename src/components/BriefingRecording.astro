@@ -91,6 +91,8 @@ const chapterLink = (start: number) => chapterPage ? `${chapterPage}?t=${Math.fl
 </article>
 
 <script>
+  import { connectMediaChapterLinks } from '../lib/media-chapter-links';
+
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-chapter-copy]')) {
     const chapters = button.closest('.chapters');
     const status = chapters?.querySelector<HTMLElement>('[data-chapter-status]');
@@ -118,20 +120,8 @@ const chapterLink = (start: number) => chapterPage ? `${chapterPage}?t=${Math.fl
     });
   }
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.recording a[data-player][data-start]')) {
-    link.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const player = document.getElementById(link.dataset.player ?? '');
-      const seconds = Number(link.dataset.start);
-      if (!(player instanceof HTMLMediaElement) || !Number.isFinite(seconds)) return;
-      event.preventDefault();
-      player.currentTime = seconds;
-      player.focus({ preventScroll: true });
-      player.scrollIntoView({ block: 'nearest' });
-      player.play().catch(() => {
-        // Native controls remain available if playback needs a second gesture.
-      });
-    });
+  for (const recording of document.querySelectorAll('.recording')) {
+    connectMediaChapterLinks(recording);
   }
 </script>
 
