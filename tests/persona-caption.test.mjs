@@ -74,13 +74,14 @@ test('the caption copies trusted text, is inert for a draft and has a selectable
   assert.match(persona, /captionCopy\.addEventListener\("click", async \(\) => \{\n\s+if \(!shown \|\| draft\) return;/,
     'a private remix can never copy or synthesise a caption');
   assert.match(persona, /const href = new URL\(pack\.path, location\.origin\)\.href;\s+const caption = personaCaption\(outcome, href\)/);
-  assert.match(persona, /await navigator\.clipboard\.writeText\(caption\)/);
+  assert.match(persona, /await clipboard\.write\(caption,/);
   assert.match(persona, /captionManual\.hidden = false;\n\s+captionManual\.focus\(\);\n\s+captionManual\.select\(\);/,
     'denied or absent clipboard leaves a usable select/copy field');
-  assert.match(persona, /clearCaption\(\)/);
-  assert.match(persona, /if \(shown !== id \|\| draft\) return;/, 'an old clipboard response cannot replace a newer result');
+  assert.match(persona, /const clearResultCopy = \(\) => \{\n\s+clipboard\.invalidate\(\)/);
+  assert.match(persona, /if \(shown !== null\) clearResultCopy\(\)/, 'revising retires the copy attempt even if the result ID stays the same');
   // The existing result-link action stays separate and equally draft-gated.
   assert.match(persona, /if \(!shown \|\| draft\) return;\n\s+const href = new URL\(pack\.resultPath\(shown\)/);
+  assert.match(persona, /await clipboard\.write\(href,/);
 });
 
 test('the caption block has a quiet, phone-safe style hook', () => {

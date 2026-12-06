@@ -4063,8 +4063,11 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   const captionCopy = root.querySelector<HTMLButtonElement>("[data-persona-caption-copy]")!;
   const captionManual = root.querySelector<HTMLTextAreaElement>("[data-persona-caption-manual]")!;
   const captionStatus = root.querySelector<HTMLElement>("[data-persona-caption-status]")!;
-  /** Retire any caption fallback from an earlier result or a draft. */
-  const clearCaption = () => {
+  const clipboard = currentClipboard();
+  const clearResultCopy = () => {
+    clipboard.invalidate();
+    copyStatus.textContent = "";
+    link.setSelectionRange(0, 0);
     captionStatus.textContent = "";
     captionManual.hidden = true;
     captionManual.value = "";
@@ -4119,6 +4122,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   }
 
   function showQuestion(index: number, focus = true) {
+    if (shown !== null) clearResultCopy();
     current = index;
     shown = null;
     const question = questionAt(index);
@@ -4159,8 +4163,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     linkWrap.hidden = remixActive;
     draftNote.hidden = !remixActive;
     link.value = remixActive ? "" : new URL(pack.resultPath(id), location.origin).href;
-    copyStatus.textContent = "";
-    clearCaption();
+    clearResultCopy();
     retake.hidden = shared;
     revise.hidden = shared || answers.some((answer) => answer === null);
     fresh.hidden = remixActive || !shared;
@@ -4461,38 +4464,36 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   copy.addEventListener("click", async () => {
     if (!shown || draft) return;
     const href = new URL(pack.resultPath(shown), location.origin).href;
+    clearResultCopy();
     link.value = href;
-    try {
-      await navigator.clipboard.writeText(href);
-      copyStatus.textContent = "Result link copied. It carries the result name only — never your answers.";
-    } catch {
-      copyStatus.textContent = "Clipboard access was denied. The result link is selected — copy it with your device’s copy shortcut.";
-      link.focus();
-      link.select();
-    }
+    await clipboard.write(href, {
+      copied: () => { copyStatus.textContent = "Result link copied. It carries the result name only — never your answers."; },
+      denied: () => {
+        copyStatus.textContent = "Clipboard access was denied. The result link is selected — copy it with your device’s copy shortcut.";
+        link.focus();
+        link.select();
+      },
+    });
   });
 
   // A caption uses trusted published text and links directly to the original quiz.
   captionCopy.addEventListener("click", async () => {
     if (!shown || draft) return;
-    const id = shown;
-    const outcome = pack.outcome(id);
+    const outcome = pack.outcome(shown);
     if (!outcome) return;
     const href = new URL(pack.path, location.origin).href;
     const caption = personaCaption(outcome, href);
-    clearCaption();
-    try {
-      await navigator.clipboard.writeText(caption);
-      if (shown !== id || draft) return;
-      captionStatus.textContent = "Caption copied.";
-    } catch {
-      if (shown !== id || draft) return;
-      captionStatus.textContent = "Caption selected. Use your device’s copy shortcut.";
-      captionManual.value = caption;
-      captionManual.hidden = false;
-      captionManual.focus();
-      captionManual.select();
-    }
+    clearResultCopy();
+    await clipboard.write(caption, {
+      copied: () => { captionStatus.textContent = "Caption copied."; },
+      denied: () => {
+        captionStatus.textContent = "Caption selected. Use your device’s copy shortcut.";
+        captionManual.value = caption;
+        captionManual.hidden = false;
+        captionManual.focus();
+        captionManual.select();
+      },
+    });
   });
 
   const shared = pack.outcomeFromHash(location.hash);
