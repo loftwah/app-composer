@@ -14,7 +14,7 @@ const brand = '/spin-brand/live/';
 export const spinIcon = brand + 'spin-192.png';
 export const spinBrandFiles = {
   mark: spinIcon,
-  manifest: brand + 'site-20261202.webmanifest',
+  manifest: brand + 'site-20261206.webmanifest',
   dark: brand + 'lockup-dark-20261202.png',
   light: brand + 'lockup-light-20261202.png',
   icon: brand + 'spin-512.png',

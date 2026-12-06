@@ -247,7 +247,7 @@ test('the bracket invite copies only the canonical blank route and retires stale
 
 test('the winner card draws the owned trophy crop and the exact outcome', () => {
   const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"tech-tournament": \[\["#171310", "#fbeee2", "#f07022"\]/);
+  assert.match(image, /"tech-tournament": \[\["#171310", "#ffffff", "#f07022"\]/);
   assert.match(image, /result\.game === "tech-tournament"\) return renderTechTournament/);
   assert.match(image, /const outcome = techTournamentOutcome\(result\.tournamentPicks\)/);
   assert.match(image, /drawFit\(ctx, outcome\.winner\.name/);

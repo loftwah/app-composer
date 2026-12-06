@@ -241,7 +241,8 @@ test('the stage starts every JS-only control disabled until the docket mounts', 
   assert.match(block, /\{activeCurse\.choices\.map/);
   assert.match(block, /stay in this tab/i);
   assert.match(markup, /isCurse \? \["Game show gold", "Library green", "Modem magenta"\]/);
-  assert.match(markup, /\{isCourt \|\| isTournament \|\| isCurse \? <label>Format<select data-format>/);
+  const formatGames = markup.match(/\{([^{}]+) \? <label>Format<select data-format>/);
+  assert.match(formatGames?.[1] ?? "", /\bisCurse\b/);
   assert.match(markup, /<option value="wide">Landscape · 1200 × 630<\/option>/);
   assert.match(markup, /The card prints the current curse, its exact prompt, the constraint you picked and its consequence/);
   assert.match(markup, /data-download disabled=\{isDoor[^}]*isCurse/);
@@ -252,7 +253,7 @@ test('the protected route serves only registered games and restores no result st
   const page = read('src/pages/share/experiences/[game].astro');
   assert.match(page, /const id = Astro\.params\.game \?\? "";/);
   assert.match(page, /if \(!Object\.hasOwn\(experiences, id\)\) return new Response\("Experience not found", \{ status: 404 \}\);/);
-  assert.match(page, /<ShareExperience \{game\} experience=\{experience\} art=\{experienceArt\(game\)\} \{curseIndex\} \{mustGoRound\} \/>/);
+  assert.match(page, /<ShareExperience \{game\} experience=\{experience\} art=\{experienceArt\(game\)\} \{curseIndex\} \{mustGoRound\} \{hotTakeIndex\} \/>/);
   assert.match(page, /const curseIndex = game === "cursed-choices" \? cursedChoiceFromQuery\(Astro\.url\.search\) : 0;/);
   const controller = read('src/browser/share-experiences.ts');
   const guard = controller.match(/const shared = ([^;]+)\n\s*\?\s*\{ snapshot: null[^}]*invalid: false \}\s*:\s*sharedResult\(game\)/);
@@ -263,7 +264,7 @@ test('the protected route serves only registered games and restores no result st
 
 test('the local card draws the exact prompt, chosen side and consequence', () => {
   const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"cursed-choices": \[\["#f4e6cf", "#2a1417", "#a8761f"\]/);
+  assert.match(image, /"cursed-choices": \[\["#ffffff", "#2a1417", "#a8761f"\]/);
   assert.match(image, /result\.game === "cursed-choices"\) return renderCursedChoices/);
   assert.match(image, /const card = cursedChoiceCard\(result\.cursePrompt, result\.curseChoice\)/);
   assert.match(image, /drawFit\(ctx, card\.prompt/);

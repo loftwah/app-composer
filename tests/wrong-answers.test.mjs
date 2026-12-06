@@ -252,7 +252,7 @@ test('the stage starts every JS-only control disabled until the sheet mounts', (
   assert.match(block, /accept="application\/json,\.json" data-wa-draft-file/);
   assert.match(block, /aria-describedby="wa-draft-file-note" disabled/);
   assert.match(block, /role="status" data-wa-draft-file-status/);
-  assert.match(block, /wrongAnswerDraftFileName\} contains all ten answers and the selected question/);
+  assert.match(block, /wrongAnswerDraftFileName\} contains all answers and the selected question/);
   assert.match(block, /Opening it replaces your current answers/);
   assert.match(block, /maxlength=\{wrongAnswerLimit\}/);
   assert.match(block, /aria-describedby="wa-local wa-count"/);
@@ -261,14 +261,14 @@ test('the stage starts every JS-only control disabled until the sheet mounts', (
   assert.doesNotMatch(block, /localStorage|sessionStorage|result link/i);
   assert.match(markup, /isWrong \? \["Saffron page", "Faded copy", "Night school"\]/);
   assert.match(markup, /The PNG includes the selected question, your answer and any byline/);
-  assert.match(markup, /Your answers stay in this tab\. Download an answers draft to keep all ten, or a PNG to keep the selected answer/);
+  assert.match(markup, /Your answers stay in this tab\. Download an answers draft to keep all of them, or a PNG to keep the selected answer/);
   assert.match(markup, /data-download disabled=\{isDoor[^}]*isWrong/);
   assert.match(markup, /data-copy hidden=\{isTwentyOne[^}]*isWrong/);
 });
 
 test('the shared PNG draws the question and answer on the owned textbook page', () => {
   const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"wrong-answers": \[\["#efe0bd", "#3a2412", "#8a4a08"\]/);
+  assert.match(image, /"wrong-answers": \[\["#ffffff", "#3a2412", "#8a4a08"\]/);
   assert.match(image, /result\.game === "wrong-answers"\) return renderWrongAnswers/);
   assert.match(image, /const plate = wrongAnswerPlate\(result\.prompt, result\.answer\)/);
   assert.match(image, /drawPlateCentred\(ctx, plate\.prompt/);

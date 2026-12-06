@@ -40,7 +40,7 @@ export const languageTypePersona: PersonaPack = createPersonaPack({
   docsAria: (outcome) => `Read the official ${outcome.label} documentation, opens in a new tab`,
   cardLabel: "LANGUAGE TYPE",
   cardCredit: languageTypeCardCredit,
-  skinLabels: ["Canyon dawn", "Warm paper", "Night archive"],
+  skinLabels: ["Canyon dawn", "Grey paper", "Night archive"],
   resultNotice: "A playful quiz about work preferences. Your answers stay in this tab.",
   shareNote: "The card shows your result, language, explanation and any byline. Copy result link shares the outcome alone.",
   disclaimer: `An independent App Composer quiz. Language names are used descriptively, and no language project endorses this quiz. Language notes checked against the official documentation on ${languagePersonaChecked}.`,

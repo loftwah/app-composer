@@ -153,7 +153,7 @@ test('the stage starts disabled, preselects only the challenge prompt and offers
 
 test('the PNG renderer and catalogue use the exact selected work order', () => {
   const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"hot-take-factory": \[\["#171310", "#fbeee2", "#f07022"\]/);
+  assert.match(image, /"hot-take-factory": \[\["#171310", "#ffffff", "#f07022"\]/);
   assert.match(image, /result\.game === "hot-take-factory"\) return renderHotTakeFactory/);
   assert.match(image, /hotTakeCard\(result\.hotTakePrompt, result\.answer\)/);
   assert.match(image, /drawPlateCentred\(ctx, card\.prompt/);
