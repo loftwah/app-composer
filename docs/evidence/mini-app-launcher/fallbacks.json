@@ -1,0 +1,58 @@
+[
+  {
+    "app": "guestbook",
+    "name": "chromium",
+    "source": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
+    "standalone": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
+    "conditions": {
+      "forced": true,
+      "reduced": true,
+      "searchName": "Find an app or task",
+      "overflow": false,
+      "contrastBorder": "rgb(0, 0, 0)"
+    },
+    "actual": "The public fictional postcard and its mounted image both opened."
+  },
+  {
+    "app": "showcase",
+    "name": "chromium",
+    "source": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
+    "standalone": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
+    "conditions": {
+      "forced": true,
+      "reduced": true,
+      "searchName": "Find an app or task",
+      "overflow": false,
+      "contrastBorder": "rgb(0, 0, 0)"
+    },
+    "actual": "Collection search returned 0 then 1. Solid survived reload."
+  },
+  {
+    "app": "guestbook",
+    "name": "webkit",
+    "source": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
+    "standalone": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
+    "conditions": {
+      "forced": false,
+      "reduced": true,
+      "searchName": "Find an app or task",
+      "overflow": false,
+      "contrastBorder": "rgb(103, 107, 117)"
+    },
+    "actual": "The public fictional postcard and its mounted image both opened."
+  },
+  {
+    "app": "showcase",
+    "name": "webkit",
+    "source": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
+    "standalone": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
+    "conditions": {
+      "forced": false,
+      "reduced": true,
+      "searchName": "Find an app or task",
+      "overflow": false,
+      "contrastBorder": "rgb(103, 107, 117)"
+    },
+    "actual": "Collection search returned 0 then 1. Solid survived reload."
+  }
+]
