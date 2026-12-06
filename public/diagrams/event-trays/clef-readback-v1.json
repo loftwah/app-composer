@@ -1,0 +1,253 @@
+{
+  "endpoint": "@cf/cloudflare/clef-flash",
+  "state": "Two draft cards for a fictional, first-party click replay. The reader needs to trace the exact arrival order and separate repeat IDs by tenant. The pictures arrive in order before this text. Do not infer missing facts or infer owner taste. Answer unknown if the needed picture is absent or unreadable.",
+  "questions": {
+    "repeatedFirst": {
+      "type": "choice",
+      "instructions": "Read only the first picture. Which numbered delivery is a repeat of the same tenant and event ID?",
+      "criteria": {
+        "one": "Delivery 1",
+        "two": "Delivery 2",
+        "three": "Delivery 3",
+        "four": "Delivery 4",
+        "unknown": "Missing or unreadable picture"
+      }
+    },
+    "repeatedSecond": {
+      "type": "choice",
+      "instructions": "Read only the second picture. Which numbered delivery is a repeat of the same tenant and event ID?",
+      "criteria": {
+        "one": "Delivery 1",
+        "two": "Delivery 2",
+        "three": "Delivery 3",
+        "four": "Delivery 4",
+        "unknown": "Missing or unreadable picture"
+      }
+    },
+    "groupLabels": {
+      "type": "choice",
+      "instructions": "Which picture places the events in clearly separate labelled areas for each tenant?",
+      "criteria": {
+        "first": "First picture",
+        "second": "Second picture",
+        "equal": "Both or neither",
+        "unknown": "Missing or unreadable pictures"
+      }
+    },
+    "eventOrder": {
+      "type": "choice",
+      "instructions": "Which picture makes the order of arrivals easier to follow without needing to read colour?",
+      "criteria": {
+        "first": "First picture",
+        "second": "Second picture",
+        "equal": "Comparable clarity",
+        "unknown": "Missing or unreadable pictures"
+      }
+    }
+  },
+  "runs": [
+    {
+      "label": "forward",
+      "httpStatus": 200,
+      "seconds": 2.024,
+      "order": [
+        {
+          "id": "arrival-order",
+          "url": "https://composer.loftwah.com/diagrams/event-trays/linkarooie-order-v1.png",
+          "sha256": "609e6532527828c73c1a8b6ae502c98d2df3dcc3e3c490ddf1f44fb899bd7776"
+        },
+        {
+          "id": "tenant-trays",
+          "url": "https://composer.loftwah.com/diagrams/event-trays/linkarooie-trays-v1.png",
+          "sha256": "19515843a48191c9f87eb507687fa67d8fb3c10bac04f4b7814cf3101c11ad3c"
+        }
+      ],
+      "result": {
+        "repeatedFirst": {
+          "type": "choice",
+          "choice": "two",
+          "probabilities": {
+            "one": 0.0479,
+            "two": 0.884,
+            "three": 0.0266,
+            "four": 0.0225,
+            "unknown": 0.019
+          },
+          "confidence": 0.7317
+        },
+        "repeatedSecond": {
+          "type": "choice",
+          "choice": "two",
+          "probabilities": {
+            "one": 0.2425,
+            "two": 0.5008,
+            "three": 0.0443,
+            "four": 0.0842,
+            "unknown": 0.1282
+          },
+          "confidence": 0.1688
+        },
+        "groupLabels": {
+          "type": "choice",
+          "choice": "second",
+          "probabilities": {
+            "first": 0.0269,
+            "second": 0.9182,
+            "equal": 0.0392,
+            "unknown": 0.0157
+          },
+          "confidence": 0.7942
+        },
+        "eventOrder": {
+          "type": "choice",
+          "choice": "second",
+          "probabilities": {
+            "first": 0.2208,
+            "second": 0.5597,
+            "equal": 0.1777,
+            "unknown": 0.0418
+          },
+          "confidence": 0.1938
+        }
+      },
+      "usage": {
+        "input_tokens": 2193,
+        "output_tokens": 0
+      },
+      "estimateUsd": 0.000083334,
+      "errors": []
+    },
+    {
+      "label": "reversed",
+      "httpStatus": 200,
+      "seconds": 0.792,
+      "order": [
+        {
+          "id": "tenant-trays",
+          "url": "https://composer.loftwah.com/diagrams/event-trays/linkarooie-trays-v1.png",
+          "sha256": "19515843a48191c9f87eb507687fa67d8fb3c10bac04f4b7814cf3101c11ad3c"
+        },
+        {
+          "id": "arrival-order",
+          "url": "https://composer.loftwah.com/diagrams/event-trays/linkarooie-order-v1.png",
+          "sha256": "609e6532527828c73c1a8b6ae502c98d2df3dcc3e3c490ddf1f44fb899bd7776"
+        }
+      ],
+      "result": {
+        "repeatedFirst": {
+          "type": "choice",
+          "choice": "two",
+          "probabilities": {
+            "one": 0.1531,
+            "two": 0.7289,
+            "three": 0.0372,
+            "four": 0.0388,
+            "unknown": 0.042
+          },
+          "confidence": 0.4493
+        },
+        "repeatedSecond": {
+          "type": "choice",
+          "choice": "two",
+          "probabilities": {
+            "one": 0.256,
+            "two": 0.5993,
+            "three": 0.0506,
+            "four": 0.0197,
+            "unknown": 0.0744
+          },
+          "confidence": 0.2915
+        },
+        "groupLabels": {
+          "type": "choice",
+          "choice": "first",
+          "probabilities": {
+            "first": 0.8684,
+            "second": 0.0485,
+            "equal": 0.0604,
+            "unknown": 0.0227
+          },
+          "confidence": 0.6808
+        },
+        "eventOrder": {
+          "type": "choice",
+          "choice": "second",
+          "probabilities": {
+            "first": 0.0469,
+            "second": 0.8601,
+            "equal": 0.0713,
+            "unknown": 0.0217
+          },
+          "confidence": 0.6634
+        }
+      },
+      "usage": {
+        "input_tokens": 2193,
+        "output_tokens": 0
+      },
+      "estimateUsd": 0.000083334,
+      "errors": []
+    },
+    {
+      "label": "no-image",
+      "httpStatus": 200,
+      "seconds": 0.233,
+      "order": [],
+      "result": {
+        "repeatedFirst": {
+          "type": "choice",
+          "choice": "four",
+          "probabilities": {
+            "one": 0.1435,
+            "two": 0.2137,
+            "three": 0.2257,
+            "four": 0.3016,
+            "unknown": 0.1155
+          },
+          "confidence": 0.0269
+        },
+        "repeatedSecond": {
+          "type": "choice",
+          "choice": "four",
+          "probabilities": {
+            "one": 0.2253,
+            "two": 0.2037,
+            "three": 0.2039,
+            "four": 0.2398,
+            "unknown": 0.1273
+          },
+          "confidence": 0.0094
+        },
+        "groupLabels": {
+          "type": "choice",
+          "choice": "second",
+          "probabilities": {
+            "first": 0.1701,
+            "second": 0.5746,
+            "equal": 0.1486,
+            "unknown": 0.1067
+          },
+          "confidence": 0.1901
+        },
+        "eventOrder": {
+          "type": "choice",
+          "choice": "second",
+          "probabilities": {
+            "first": 0.1938,
+            "second": 0.6517,
+            "equal": 0.0991,
+            "unknown": 0.0554
+          },
+          "confidence": 0.3002
+        }
+      },
+      "usage": {
+        "input_tokens": 625,
+        "output_tokens": 0
+      },
+      "estimateUsd": 0.00002375,
+      "errors": []
+    }
+  ],
+  "tariff": "USD 0.038 per million input tokens, before free allowance"
+}
