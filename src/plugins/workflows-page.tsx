@@ -12,6 +12,7 @@ import { workflowLead, workflowIsoTime, type WorkflowLead } from "../lib/workflo
 import { utcTime } from "../lib/admin-time";
 import { workflowCall } from "./workflows/api";
 import { workspaceSelection } from "./stacks/workspace-scope";
+import { bindControlMaterial } from "../browser/control-material.ts";
 import "./workflows-page.css";
 import { focusStoredRecord } from "./record-anchor";
 
@@ -38,9 +39,20 @@ function leadState(lead: WorkflowLead) {
 export function Workflows({ search }: { search: string }) {
   const [snapshot, setSnapshot] = useState<WorkflowSnapshot>();
   const anchorFocused = useRef(false);
+  const retryFocus = useRef<{ id: string; control: HTMLButtonElement } | null>(null);
+  const material = useRef<HTMLDivElement>(null);
+  const solid = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (material.current && solid.current) return bindControlMaterial(material.current, solid.current);
+  }, []);
   useEffect(() => {
     if (snapshot && !anchorFocused.current)
       anchorFocused.current = focusStoredRecord("workflow-run-");
+    const target = retryFocus.current;
+    if (!target) return;
+    retryFocus.current = null;
+    if (document.activeElement !== document.body && document.activeElement !== target.control) return;
+    document.getElementById(`workflow-run-${target.id}`)?.querySelector("h3")?.focus();
   }, [snapshot]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -222,15 +234,18 @@ export function Workflows({ search }: { search: string }) {
             review a failed platform request.
           </p>
         </div>
-        <button
-          type="button"
-          disabled={busy || invalidScope.current}
-          onClick={() =>
-            void run("list", {}, "Saved recipes and history refreshed.")
-          }
-        >
-          Refresh
-        </button>
+        <div className="cw-heading-controls composer-control-material" ref={material}>
+          <button
+            type="button"
+            disabled={busy || invalidScope.current}
+            onClick={() =>
+              void run("list", {}, "Saved recipes and history refreshed.")
+            }
+          >
+            Refresh
+          </button>
+          <button type="button" ref={solid} aria-label="Solid controls" aria-pressed={false} hidden>Solid</button>
+        </div>
       </div>
       {!snapshot && !error && (
         <p className="cw-status" role="status">
@@ -515,7 +530,7 @@ export function Workflows({ search }: { search: string }) {
                 className="cw-run"
               >
                 <div className="cw-run-title">
-                  <h3>
+                  <h3 tabIndex={-1}>
                     {run.result?.title ??
                       workflowRecipes.find(
                         (recipe) => recipe.id === run.recipe,
@@ -566,7 +581,7 @@ export function Workflows({ search }: { search: string }) {
                           (recipe) => recipe.id === run.recipe,
                         )?.enabled)
                     }
-                    onClick={() => void runAction(run)}
+                    onClick={(event) => void runAction(run, event.currentTarget)}
                   >
                     {run.synthetic
                       ? "Restore sample & retry"
@@ -615,11 +630,14 @@ export function Workflows({ search }: { search: string }) {
     </div>
   );
 
-  async function runAction(item: WorkflowRun) {
-    await run(
+  async function runAction(item: WorkflowRun, control: HTMLButtonElement) {
+    const target = document.activeElement === control ? { id: item.id, control } : null;
+    retryFocus.current = target;
+    const completed = await run(
       "retry",
       { run: item.id, expectedRevision: item.revision },
       "The saved source was checked again. Completed steps were not sent to an external provider.",
     );
+    if (!completed && retryFocus.current === target) retryFocus.current = null;
   }
 }
