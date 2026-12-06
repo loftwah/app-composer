@@ -138,7 +138,8 @@
   --control-material-edge: var(--stage-ink);
   --control-material-ink: var(--stage-ink);
 }
-.persona-card-controls {
+.persona-card-controls,
+.workshop-export-controls {
   inline-size: fit-content;
   max-inline-size: 100%;
 }

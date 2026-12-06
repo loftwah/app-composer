@@ -84,6 +84,7 @@ const isCurse = game === "cursed-choices";
 const activeIndex = cursedChoicePrompt(curseIndex) ? Number(curseIndex) : 0;
 const activeCurse = cursedChoices[activeIndex];
 const persona = personaFor(game);
+const useStandardExportControls = !isNine && !isThis && !persona;
 const cells = [...developerBingo.slice(0, 12), "Free space", ...developerBingo.slice(12)];
 // A text-only, unranked example board built from the current Top Nine result
 // fragment contract, so it restores through the same path as a shared result.
@@ -1054,7 +1055,9 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="experience-note" id="persona-avatar-note">Optional: a small round photo of you in the corner of your card. It stays in this tab and only appears in the card you save — never in a link, caption, description, draft or result.</p>
       <p class="experience-note" role="status" data-persona-avatar-status></p>
     </div>}
-    <div class:list={["experience-actions", { "experience-result-controls composer-control-material": isTwentyOne }]}>
+    <div class:list={["experience-actions", { "experience-result-controls workshop-export-controls composer-control-material": useStandardExportControls }]}
+      role={useStandardExportControls ? "group" : undefined}
+      aria-label={useStandardExportControls ? "Result controls" : undefined}>
       {!isNine && <button type="button" data-download disabled={isDoor || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse}>
         {isCloudflare ? "Prepare card" : isLanguage ? "Prepare card" : isTwentyOne ? "Prepare cards" : isHotTake ? "Download hot take" : isCourt ? "Download verdict card" : isTournament ? "Download winner card" : isCurse ? "Download curse card" : "Download result"}
       </button>}
@@ -1062,7 +1065,7 @@ const boardHref = (board: typeof exampleBoard) =>
       {(isNine || isThis || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse) && <button type="button" class="secondary" data-copy-alt disabled aria-describedby={isNine ? "nine-alt-note" : isThis ? "tot-alt-note" : "local-alt-note"}>Copy image description</button>}
       {!isNine && <button type="button" class="secondary" data-copy hidden={isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse} disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament || isCurse}>Copy result link</button>}
       {!isNine && <button type="button" class="secondary" data-share hidden disabled={isDoor || isNine || isThis || isTwentyOne || isCloudflare || isLanguage || isTier || isMustGo || isWrong || isHotTake || isCourt || isTournament}>Share result</button>}
-      {isTwentyOne && <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>}
+      {useStandardExportControls && <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>}
     </div>
     {isNine && <div class="persona-caption" data-nine-caption>
       <button type="button" class="secondary" data-nine-caption-copy disabled aria-describedby="nine-caption-note">Copy caption</button>
