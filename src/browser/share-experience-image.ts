@@ -470,6 +470,7 @@ async function renderWrongAnswers(result: ShareExperienceResult, format: ResultF
   await document.fonts?.ready;
   const palette = inks["wrong-answers"];
   const [paper, ink, accent] = palette[result.skin] ?? palette[0];
+  const answerPanel = paper === "#ffffff" ? "#f2f2f2" : paper === "#f2f2f2" ? "#ffffff" : "#303030";
   const wide = format === "wide";
   const square = format === "square";
   const story = format === "story";
@@ -521,11 +522,8 @@ async function renderWrongAnswers(result: ShareExperienceResult, format: ResultF
     const panelY = stampTop;
     const panelW = rightWidth;
     const panelH = contentBottom - panelY;
-    ctx.save();
-    ctx.globalAlpha = .1;
-    ctx.fillStyle = accent;
+    ctx.fillStyle = answerPanel;
     ctx.fillRect(panelX, panelY, panelW, panelH);
-    ctx.restore();
     ctx.strokeStyle = ink;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(panelX + .75, panelY + .75, panelW - 1.5, panelH - 1.5);
@@ -546,11 +544,8 @@ async function renderWrongAnswers(result: ShareExperienceResult, format: ResultF
 
     const panelY = promptY + promptHeight + 26;
     const panelH = contentBottom - panelY;
-    ctx.save();
-    ctx.globalAlpha = .1;
-    ctx.fillStyle = accent;
+    ctx.fillStyle = answerPanel;
     ctx.fillRect(margin, panelY, inner, panelH);
-    ctx.restore();
     ctx.strokeStyle = ink;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(margin + .75, panelY + .75, inner - 1.5, panelH - 1.5);
