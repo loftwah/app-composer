@@ -4,7 +4,7 @@ import ShareSections from './ShareSections.astro';
 import ShareFilmVotes from './ShareFilmVotes.astro';
 import ShareFilmFeedback from './ShareFilmFeedback.astro';
 import { appComposerTourMedia } from '../lib/app-composer-tour.mjs';
-import { doomEdge } from "../lib/doom-edge.mjs";
+import { doomEdge, doomEdgePlayback } from "../lib/doom-edge.mjs";
 import doomEdgeShare from "../lib/doom-edge-share.json";
 import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
 import { maestroAuthorship } from '../lib/maestro-authorship.mjs';
@@ -36,7 +36,7 @@ const films = [
     id: doomEdgeFilm.id,
     title: doomEdgeFilm.title,
     detail: doomEdgeFilm.detail,
-    src: doomEdge.feature,
+    src: doomEdgePlayback.feature.url,
     poster: doomEdge.cover,
     captions: doomEdge.captions,
     transcript: doomEdge.transcript,
