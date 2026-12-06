@@ -52,11 +52,12 @@ test('the caption builder stays pure: no DOM, storage, network or publish call',
   assert.doesNotMatch(lib, /document\.|window\.|localStorage|sessionStorage|navigator\.|fetch\(|\.publish\(/);
 });
 
-test('the export panel adds one Copy caption beside the preserved Copy result link', () => {
+test('Top Nine keeps one caption action and separate result link and image controls', () => {
   const stage = source('src/components/share-experiences/ShareExperience.astro');
-  const actionsStart = stage.indexOf('<div class="experience-actions">', stage.indexOf('data-export-panel'));
+  const actionsStart = stage.indexOf('data-nine-result-actions');
+  assert.ok(actionsStart > 0, 'the Top Nine save and share group exists');
   const actions = stage.slice(actionsStart, stage.indexOf('</div>', actionsStart));
-  assert.match(actions, /data-copy[^>]*>Copy result link</, 'the explicit result link action stays');
+  assert.match(actions, /data-copy[^>]*>Copy link</, 'the explicit result link action stays');
   assert.match(actions, /data-copy-png/, 'Copy PNG stays independent');
   const start = stage.indexOf('data-nine-caption');
   const end = stage.indexOf('data-tq-downloads', start);

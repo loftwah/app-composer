@@ -6092,6 +6092,37 @@ export function mountShareExperience(root: HTMLElement) {
     altManual.hidden = true;
     altManual.value = "";
   };
+  const result = (): ShareExperienceResult | null => {
+    const snapshot = controller.result();
+    return snapshot ? { ...snapshot, game, byline: entry(byline.value, 48), skin: Number(chooseSkin.value), background: root.dataset.background ?? "" } : null;
+  };
+
+  const resultLink = (snapshot: ShareExperienceResult) => {
+    const { background: _background, ...data } = snapshot;
+    const url = new URL(location.pathname, location.origin);
+    url.hash = new URLSearchParams({ result: JSON.stringify(data) }).toString();
+    return url.href;
+  };
+
+  let resultLinkAttempt = 0;
+  let activeResultLink = "";
+  const clearResultLink = () => {
+    resultLinkAttempt += 1;
+    activeResultLink = "";
+    manual.hidden = true;
+    manual.value = "";
+  };
+  const startResultLink = (href: string) => {
+    clearResultLink();
+    activeResultLink = href;
+    return resultLinkAttempt;
+  };
+  const retireObsoleteResultLink = () => {
+    if (!activeResultLink) return;
+    const snapshot = result();
+    if (!snapshot || controller.linksAllowed?.() === false || controller.exportAllowed?.() === false ||
+        resultLink(snapshot) !== activeResultLink) clearResultLink();
+  };
   const update = () => {
     // Every board update retires a prepared file, including asynchronous cover
     // changes and draft restoration. A slower render or share-sheet completion
@@ -6123,10 +6154,7 @@ export function mountShareExperience(root: HTMLElement) {
     // switched off only while it is on stage, with the download as the way out.
     // Twenty-one questions never produces one at all: answers are private.
     const links = controller.linksAllowed?.() ?? true;
-    if (!links) {
-      manual.hidden = true;
-      manual.value = "";
-    }
+    retireObsoleteResultLink();
     if (nineResultActions) {
       nineResultActions.hidden = !canShare || !exportable;
       if (nineFindFirst) nineFindFirst.hidden = canShare;
@@ -6204,7 +6232,9 @@ export function mountShareExperience(root: HTMLElement) {
   chooseSkin.addEventListener("change", () => {
     pickSkin();
     if (cardDownloads || personaPreview || preparePngShare) update();
+    else retireObsoleteResultLink();
   });
+  byline.addEventListener("input", retireObsoleteResultLink);
   if (preparePngShare) {
     format?.addEventListener("change", update);
     byline.addEventListener("input", update);
@@ -6263,18 +6293,6 @@ export function mountShareExperience(root: HTMLElement) {
   controller.resumeDraft?.(Boolean(shared.snapshot));
   update();
   controller.activate?.();
-
-  const result = (): ShareExperienceResult | null => {
-    const snapshot = controller.result();
-    return snapshot ? { ...snapshot, game, byline: entry(byline.value, 48), skin: Number(chooseSkin.value), background: root.dataset.background ?? "" } : null;
-  };
-
-  const resultLink = (snapshot: ShareExperienceResult) => {
-    const { background: _background, ...data } = snapshot;
-    const url = new URL(location.pathname, location.origin);
-    url.hash = new URLSearchParams({ result: JSON.stringify(data) }).toString();
-    return url.href;
-  };
 
   const offerManualCopy = (href: string) => {
     if (controller.linksAllowed?.() === false) return;
@@ -6812,13 +6830,13 @@ export function mountShareExperience(root: HTMLElement) {
     const snapshot = result();
     if (!snapshot || controller.linksAllowed?.() === false || controller.exportAllowed?.() === false) return;
     const href = resultLink(snapshot);
-    manual.hidden = true;
-    manual.value = "";
+    const attempt = startResultLink(href);
     clearAltFallback();
     try {
       await navigator.clipboard.writeText(href);
-      status.textContent = "Result link copied.";
+      if (attempt === resultLinkAttempt) status.textContent = "Result link copied.";
     } catch {
+      if (attempt !== resultLinkAttempt) return;
       status.textContent = "Clipboard access was denied. Copy the address from this field.";
       offerManualCopy(href);
     }
@@ -6877,8 +6895,7 @@ export function mountShareExperience(root: HTMLElement) {
           : "Make a result to describe it for alt text.";
       return;
     }
-    manual.hidden = true;
-    manual.value = "";
+    clearResultLink();
     clearAltFallback();
     const attempt = altCopyAttempt;
     try {
@@ -6911,10 +6928,9 @@ export function mountShareExperience(root: HTMLElement) {
     nativeShare.addEventListener("click", async () => {
       if (sharing) return;
       const snapshot = result();
-      if (!snapshot || controller.linksAllowed?.() === false) return;
+      if (!snapshot || controller.linksAllowed?.() === false || controller.exportAllowed?.() === false) return;
       const href = resultLink(snapshot);
-      manual.hidden = true;
-      manual.value = "";
+      const attempt = startResultLink(href);
       sharing = true;
       update();
       let outcome: string;
@@ -6926,13 +6942,13 @@ export function mountShareExperience(root: HTMLElement) {
           outcome = "Sharing cancelled.";
         } else {
           outcome = "Couldn’t open the share sheet. Copy the result link below.";
-          offerManualCopy(href);
+          if (attempt === resultLinkAttempt) offerManualCopy(href);
         }
       } finally {
         sharing = false;
         update();
       }
-      status.textContent = outcome;
+      if (attempt === resultLinkAttempt) status.textContent = outcome;
     });
   }
 }
