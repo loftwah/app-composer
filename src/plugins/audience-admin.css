@@ -1,3 +1,5 @@
+@import "../styles/control-material.css";
+
 .aud {
   --aud-line: color-mix(in srgb, currentColor 18%, transparent);
   --aud-soft: color-mix(in srgb, currentColor 6%, transparent);
@@ -21,12 +23,25 @@
 .aud-head { margin-block-end: 1.25rem; }
 .aud-head p { margin-block-start: .35rem; }
 .aud :is(.aud-muted, time, .aud-head p) { color: var(--aud-muted); font-size: .875rem; }
-.aud-folders { display: flex; flex-wrap: wrap; column-gap: .35rem; border-bottom: 1px solid var(--aud-line); }
+.aud-folder-frame {
+  --control-material-solid: var(--color-kumo-base, Canvas);
+  --control-material-ink: var(--color-kumo-default, CanvasText);
+  --control-material-edge: var(--aud-line);
+  display: flex;
+  align-items: flex-start;
+  gap: .25rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: .25rem;
+  border-radius: .65rem;
+}
+.aud-folders { display: flex; flex-wrap: wrap; gap: .25rem; min-width: 0; }
 .aud-folders button {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
   min-height: 44px;
+  min-width: 44px;
   padding-inline: .75rem;
   border-bottom: 2px solid transparent;
   color: var(--aud-muted);
@@ -34,6 +49,16 @@
 }
 .aud-folders button:hover { background: var(--aud-soft); }
 .aud-folders button[aria-pressed="true"] { border-bottom-color: currentColor; color: inherit; font-weight: 650; }
+.aud-solid {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: .55rem;
+  border-radius: .4rem;
+  font-weight: 600;
+}
+.aud-solid:hover, .aud-solid[aria-pressed="true"] { background: var(--aud-selected); }
+.aud-solid[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .18em; }
 .aud-count { background: var(--aud-selected); padding-inline: .4rem; border-radius: 1rem; font-size: .75rem; }
 .aud-body { min-height: 16rem; }
 .aud-body.aud-split { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.75fr); }
