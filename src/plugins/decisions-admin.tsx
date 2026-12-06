@@ -795,32 +795,29 @@ function DecisionForm({
           </span>
         )}
       </div>
+      <div className="decision-brief">
+        {decision.reviewCopy && decision.reviewCopy.explanation !== decision.context && (
+          <p>{decision.reviewCopy.explanation}</p>
+        )}
+        <p className="decision-full-context">{decision.context}</p>
+      </div>
+      {(contextSources.length > 0 || (decision.reviewCopy && decision.reviewCopy.title !== decision.question)) && (
+        <Explain label="Original brief and sources">
+          {decision.reviewCopy && decision.reviewCopy.title !== decision.question && <p>{decision.question}</p>}
+          {contextSources.length > 0 && (
+            <ul className="decision-context-sources" aria-label="Sources">
+              {contextSources.map(({ url, label }, index) => (
+                <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
+              ))}
+            </ul>
+          )}
+        </Explain>
+      )}
       {comparison && (
         <a className="decision-comparison-link" href={comparison.url} target="_blank" rel="noreferrer">
           {comparison.label}
         </a>
       )}
-      <Explain>
-        {decision.reviewCopy ? (
-          <p>{decision.reviewCopy.explanation}</p>
-        ) : (
-          <>
-            <p>{decision.maxSelections === 1 ? "You can pick one option." : `You can pick up to ${decision.maxSelections} options.`}</p>
-            <ul>{decision.options.map((option) => <li key={option.id}>{option.title}</li>)}</ul>
-          </>
-        )}
-      </Explain>
-      <Explain label="Full context">
-        {decision.reviewCopy && <p><strong>Original question</strong><br />{decision.question}</p>}
-        <p className="decision-full-context">{decision.context}</p>
-        {contextSources.length > 0 && (
-          <ul className="decision-context-sources" aria-label="Sources">
-            {contextSources.map(({ url, label }, index) => (
-              <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
-            ))}
-          </ul>
-        )}
-      </Explain>
       {recommendation && preferred && (
         <div className="decision-recommendation">
           <strong>Recommended · {preferred.title}</strong>
