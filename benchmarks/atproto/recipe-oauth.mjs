@@ -31,7 +31,9 @@ export function assertRecipeGrant(token, did, role) {
 export function waitForRecipeCallback(server, redirect, states, signal) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
-    signal.addEventListener("abort", () => reject(new RecipeGrantError("Browser authorization expired.")), { once: true });
+    signal.addEventListener("abort", () => reject(
+      signal.reason instanceof RecipeGrantError ? signal.reason : new RecipeGrantError("Browser authorization expired."),
+    ), { once: true });
     let received = false;
     server.on("request", (request, response) => {
       const url = URL.canParse(request.url, redirect) ? new URL(request.url, redirect) : undefined;
@@ -62,7 +64,7 @@ export async function withRecipeSession(did, role, operate, inspect) {
   const sessions = new Map();
   const cancelled = new AbortController();
   const signal = AbortSignal.any([AbortSignal.timeout(240_000), cancelled.signal]);
-  const interrupt = () => cancelled.abort();
+  const interrupt = () => cancelled.abort(new RecipeGrantError("Browser authorization cancelled."));
   const server = createServer();
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
