@@ -66,7 +66,7 @@ const sites = new Map([
       'Open two WAV files in Media Studio to hear each version at the same playhead. The files stay in your browser.'],
     ['Switch Night Signal’s playback visual', 'https://fm.loftwah.com/radio?station=night-signal',
       'loftwahfm night signal radio audio reactive visual aqua water scan reduced motion playback',
-      'Play Night Signal and choose Water or Signal scan from Visual while the same track plays. [Editable station instrument](https://github.com/loftwah/loftwahfm/blob/7a7e33df156a6e7f527b76a0843a1160dd4705b9/src/components/radio/StationInstrument.tsx).'],
+      'Play Night Signal and choose Water or Signal scan from Visual while the same track plays.'],
     ['Review a local WAV in Rune', 'https://github.com/loftwah/composer-media-studio/blob/c2a078c7fd3e09a58e5e5a4363ed6718283323d0/native/README.md#inspect-a-local-wav',
       'rune audio reactive visual silence aqua waveform rms peak envelope playhead still reduced motion recipe',
       'Open a WAV in Review a local file. Level shows RMS and peak at the playhead. Waveform marks the played portion. Still keeps the waveform fixed while playback continues.'],
