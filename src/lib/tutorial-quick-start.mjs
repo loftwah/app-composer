@@ -1,5 +1,6 @@
 import creatorHubReference from "../../config/creator-hub-reference.json" with { type: "json" };
 import mediaStudioSource from "../../config/media-studio-standalone.json" with { type: "json" };
+import paperworkSource from "../../lib/paperwork/source.json" with { type: "json" };
 
 // Tutorial content is data: copied text and the visible prompt use the same value.
 export const tutorialPromptKinds = ['reproduce', 'add', 'explain', 'next'];
@@ -307,6 +308,8 @@ ${readOnly}` },
   ],
 });
 
+const paperworkReviewedSource = `${paperworkSource.repository}/tree/${paperworkSource.commit}`;
+
 export const paperworkQuickStart = validateQuickStart({
   title: 'Quick start',
   summary: 'Reproduce Paperwork, a browser-local PDF editor, or add fill-and-sign capability to an app you already own. Documents and signatures stay in the browser; the reference deployment belongs to its operator.',
@@ -317,15 +320,14 @@ export const paperworkQuickStart = validateQuickStart({
     result: 'A served editor that opens a fictional form, fills and signs it, downloads a completed PDF with intact values and pixels, and makes no document-network request.',
   },
   links: [
-    { label: 'Open Paperwork', href: 'https://paperwork.loftwah.com' },
-    { label: 'Independent source', href: 'https://github.com/loftwah/app-composer-paperwork' },
-    { label: 'Reviewed commit', href: 'https://github.com/loftwah/app-composer-paperwork/tree/51f96278b18732bbd2991f30eae36aaba30c9b16' },
+    { label: 'Fill the Moss workshop ballot', href: `${paperworkSource.origin}/?sample=workshop` },
+    { label: 'Reviewed commit', href: paperworkReviewedSource },
     { label: 'Configure in Init', href: '/init/paperwork' },
     { label: 'Acceptance record', href: 'https://github.com/loftwah/app-composer/blob/main/docs/paperwork-acceptance.md' },
   ],
   prompts: [
     { id: 'reproduce', kind: 'reproduce', label: 'Reproduce Paperwork', text: `Goal
-Reproduce Paperwork, the browser-local PDF editor described at https://composer.loftwah.com/paperwork, from the reviewed source at https://github.com/loftwah/app-composer-paperwork/tree/51f96278b18732bbd2991f30eae36aaba30c9b16. Use the existing Init path at https://composer.loftwah.com/init/paperwork.
+Reproduce Paperwork, the browser-local PDF editor described at https://composer.loftwah.com/paperwork, from the reviewed source at ${paperworkReviewedSource}. Use the existing Init path at https://composer.loftwah.com/init/paperwork.
 
 Prerequisites
 - My own GitHub account and my own Cloudflare account for the static deployment.
@@ -336,7 +338,7 @@ Greenfield behaviour
 Create a new project in an absent directory from the pinned source. Do not modify an existing project. The generated target is deliberately unconfigured: remove the reference account and custom-domain routes, keep the app noindex until I review its own origin, and give it its own deployment boundary.
 
 Build requirements
-1. Use the documented reproduction command: clone the source, run pnpm init:paperwork with the source, destination and a configuration containing only title, introduction and theme, then install with a frozen lockfile.
+1. Check out the exact reviewed commit and follow the Init instructions to create a copy in a new directory. Initialise a Git repository on main in that directory, review and commit the files, then install with a frozen lockfile. Verify dist/build.json records the local commit.
 2. Keep processing in the browser. Documents and signatures must not be uploaded, stored in the cloud, sent to analytics or passed through a provider.
 3. Keep native form fields, text and tick additions, pen and highlighter, eraser, undo and redo, PNG signature placement, document properties, save and print.
 4. Keep the stated limits: ordinary PDFs up to 30 MB and 100 pages; refuse password-protected, XFA and already certificate-signed documents. Do not imply those refusals are redaction or a security review.
