@@ -50,6 +50,54 @@
       }
     },
     {
+      "id": "ldraw",
+      "revision": "ac8be485059684428a49c5391d1454a578d6d43a",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "The editable file and PNG export were verified in desktop Chromium. Screen reader and stylus journeys remain unchecked.",
+              "evidence": {
+                "revision": "ac8be485059684428a49c5391d1454a578d6d43a",
+                "checked": "2026-12-06",
+                "method": "browser-emulation",
+                "journey": "1440px Chromium: opened the published Event trays scene, persisted Light and Solid controls, refused a damaged file, retained all 19 elements and downloaded the verified PNG. LDraw #15."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Keyboard and pointer controls were exercised at 390px in Chromium. Physical touch and mobile file handling remain unchecked.",
+              "evidence": {
+                "revision": "ac8be485059684428a49c5391d1454a578d6d43a",
+                "checked": "2026-12-06",
+                "method": "browser-emulation",
+                "journey": "390px Chromium: opened the published Event trays scene, persisted Light and Solid controls, refused a damaged file, retained all 19 elements and downloaded the verified PNG. LDraw #15."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "paperwork",
       "revision": "130ebdd7d3c7fab2adbb27f8f93d25c4a3bd1e62",
       "support": {
