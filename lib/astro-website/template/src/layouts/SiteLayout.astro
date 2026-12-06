@@ -11,7 +11,7 @@ const { title, description } = Astro.props;
 const pageTitle = title === site.title ? site.title : `${title} · ${site.title}`;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) =>
-  href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+  href === "/" ? path === "/" : path.startsWith(href);
 ---
 
 <!doctype html>
