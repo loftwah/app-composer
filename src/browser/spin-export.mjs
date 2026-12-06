@@ -191,11 +191,19 @@ export async function renderSpinVideo(session, link, reduced, audio) {
   const chunks = [];
   const stream = output.canvas.captureStream(30);
   let recorder;
+  let silentInput;
   let frameId;
   let timer;
   try {
     const destination = audioType && audio.state === 'running' ? audio.createMediaStreamDestination() : null;
-    if (destination) stream.addTrack(destination.stream.getAudioTracks()[0]);
+    if (destination) {
+      // A silent source starts the audio timeline before the first tick or chime.
+      silentInput = audio.createConstantSource();
+      silentInput.offset.value = 0;
+      silentInput.connect(destination);
+      silentInput.start();
+      stream.addTrack(destination.stream.getAudioTracks()[0]);
+    }
     recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3_200_000 });
     const stopped = new Promise((resolve, reject) => {
       recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
@@ -264,6 +272,10 @@ export async function renderSpinVideo(session, link, reduced, audio) {
     clearTimeout(timer);
     cancelAnimationFrame(frameId);
     if (recorder?.state === 'recording') recorder.stop();
+    if (silentInput) {
+      silentInput.stop();
+      silentInput.disconnect();
+    }
     for (const track of stream.getTracks()) track.stop();
   }
 }
