@@ -430,7 +430,8 @@ test('a draft result has no link, hash, storage, network or published card', () 
 test('the shared share bar hides its export while a draft is active', () => {
   const controller = source('src/browser/share-experiences.ts');
   assert.match(controller, /const exportable = controller\.exportAllowed\?\.\(\) \?\? true;/);
-  assert.match(controller, /if \(exportPanel\) exportPanel\.hidden = !exportable;/);
+  assert.match(controller, /if \(exportPanel && game !== "top-nine"\) exportPanel\.hidden = !exportable;/);
+  assert.match(controller, /if \(personaCardActions\) personaCardActions\.hidden = !exportable \|\| !canShare;/);
   assert.match(controller, /download\.disabled = busy \|\| avatarPending \|\| !canShare \|\| !exportable;/);
   assert.match(controller, /copy\.disabled = !links \|\| !canShare \|\| !exportable;/);
   assert.match(controller, /!snapshot \|\| busy \|\| avatarPending \|\| controller\.exportAllowed\?\.\(\) === false/);
