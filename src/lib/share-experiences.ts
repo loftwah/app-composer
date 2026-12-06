@@ -97,7 +97,7 @@ export const experiences = {
   },
   "red-flag-court": {
     title: "Red Flag Court",
-    description: "Call ten small computer habits green or red, one case at a time. Your verdicts stay in this tab.",
+    description: "Call eleven small computer habits green or red, one case at a time. Your verdicts stay in this tab.",
     // The stage reuses the owned Internet Workshop “red-flag-court” tabloid
     // courtroom poster and its 47-tabs case; see
     // public/campaign/internet-workshop-20261122/provenance.json.
@@ -117,7 +117,7 @@ export const experiences = {
   },
   "cursed-choices": {
     title: "Cursed Choices",
-    description: "Ten either-or curses. Pick a side, meet its consequence, and keep the card. Choices stay in this tab.",
+    description: "Eleven either-or curses. Pick a side, meet its consequence, and keep the card. Choices stay in this tab.",
     // The stage reuses the owned Internet Workshop “cursed-choices” split
     // poster and its library-versus-modems dilemma; see
     // public/campaign/internet-workshop-20261122/provenance.json.
@@ -161,6 +161,19 @@ export const doorEndings = [
   ["The Public Patch", "Each seed grows a tool anyone can use. The packet says to keep a few seeds for the next person."],
   ["The Small Web", "The map leads to a bench where people leave links to things they actually made. There’s room for one more."],
   ["The Borrowed Spanner", "Someone takes the tool, fixes the gate and leaves it sharper than before. The garden gains a new entrance."],
+] as const;
+
+export const mossWorkshopDoorEndings = [
+  ["The Scoped Repair", "You keep the tenant name beside each event ID. Fern's repeat stays out and Moss gets its click back."],
+  ["The Dashboard Is Fine", "The light turns green. The total still says two. Moss asks you to show its tray."],
+  ["Four Entries", "The logbook shows Fern A, Fern B, Fern A and Moss A. Only the third line repeats a delivery."],
+  ["The Evidence Is Gone", "You close every tab, including the only open replay. The total survives. Its explanation doesn't."],
+  ["A Missing Click", "The last tab shows Moss A arrived fourth. The chart can tell you only that somebody lost one."],
+  ["A Receipt with Names", "The printer labels the receipts Fern and Moss. Now the two deliveries called A can sit side by side."],
+  ["The Fifth Delivery", "You wait for one more Moss delivery. The forecast says it should count if it has a new ID."],
+  ["Two Rows of Seeds", "You plant the A seeds in separate rows. Fern and Moss each get one seedling."],
+  ["The Map with Arrows", "You mark each delivery on the map in order. The missing click turns up beside the fourth arrow."],
+  ["The Spare Tray", "You leave the editable model behind. The next group adds a delivery and checks the count for itself."],
 ] as const;
 
 export const exhibitionPrompts = [

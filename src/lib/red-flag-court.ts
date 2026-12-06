@@ -1,7 +1,7 @@
 import { cleanText } from "./share-experience-draft.ts";
 
 /** One tabloid docket for the Internet Workshop, reusing the owned “Red flag or
- * green flag?” courtroom poster. Ten brief, fictional computer habits; the
+ * green flag?” courtroom poster. Eleven brief, fictional computer habits; the
  * participant calls each one green or red in this tab. No vote, public result,
  * ranking, account, provider or saved value exists. The downloaded card prints
  * only the current case and its verdict. Kept pure so the docket, the verdict
@@ -25,7 +25,7 @@ export interface RedFlagCase {
   readonly habit: string;
 }
 
-/** The poster's own 47-tab case opens the docket. The nine that follow are
+/** The poster's own 47-tab case opens the docket. The cases that follow are
  * original, short habits written for this round: no real person, employer,
  * product, ranking, surveillance or wrongdoing is described. */
 export const redFlagCourtCases = [
@@ -79,6 +79,11 @@ export const redFlagCourtCases = [
     tab: "Manual",
     habit: "The manual is opened only after the thing has stopped working.",
   },
+  {
+    id: "moss-event-ids",
+    tab: "Moss replay",
+    habit: "The replay treats every event named A as the same delivery, even across Fern and Moss.",
+  },
 ] as const satisfies readonly RedFlagCase[];
 
 export const redFlagCourtCount = redFlagCourtCases.length;
@@ -99,7 +104,7 @@ export function redFlagCourtCase(index: unknown): RedFlagCase | null {
     : null;
 }
 
-/** How many of the ten cases have a call, for the quiet progress line. */
+/** How many cases have a call, for the quiet progress line. */
 export function redFlagCourtCalled(verdicts: readonly (RedFlagVerdict | null)[]): number {
   return verdicts.slice(0, redFlagCourtCount).filter((verdict) => verdict !== null).length;
 }

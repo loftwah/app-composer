@@ -24,7 +24,7 @@ test('the registry entry reuses the owned tabloid poster without a new asset', (
   assert.equal(experience.title, 'Red Flag Court');
   assert.equal(experience.slug, 'red-flag-court');
   assert.equal(experience.theme, 'tabloid');
-  assert.match(experience.description, /ten small computer habits/i);
+  assert.match(experience.description, /eleven small computer habits/i);
   assert.match(experience.description, /stay in this tab/i);
   assert.doesNotMatch(experience.description, /vote|ranking|leaderboard|public result|score/i);
   assert.equal(experiencePath('red-flag-court'), '/share/experiences/red-flag-court');
@@ -49,8 +49,8 @@ test('the existing Court entry points at the actual route as a playable item', (
   assert.equal(queue.artworkUrl, 'https://composer.loftwah.com/share/artwork/composer-internet-20-red-flag-court');
 });
 
-test('the poster case opens a docket of ten distinct fictional habits', () => {
-  assert.equal(redFlagCourtCount, 10);
+test('the poster case opens a docket of eleven distinct fictional habits', () => {
+  assert.equal(redFlagCourtCount, 11);
   assert.equal(redFlagCourtCases.length, redFlagCourtCount);
   assert.equal(redFlagCourtCases[0].habit, 'Forty-seven browser tabs are open, and every single one is important.');
   assert.equal(redFlagCourtCases[0].tab, '47 tabs');
@@ -82,7 +82,7 @@ test('a verdict starts empty, changes per case and never leaves its case', () =>
   assert.equal(readRedFlagVerdict('maybe'), null);
   assert.equal(redFlagCourtCase(0).tab, '47 tabs');
   assert.equal(redFlagCourtCase(9).tab, 'Manual');
-  assert.equal(redFlagCourtCase(10), null);
+  assert.equal(redFlagCourtCase(11), null);
   assert.equal(redFlagCourtCase('0'), null);
 });
 
@@ -101,14 +101,14 @@ test('the printed card keeps the exact case wording and verdict', () => {
   assert.equal(green.verdictLabel, 'Green flag');
   assert.equal(redFlagCourtCard(0, null), null);
   assert.equal(redFlagCourtCard(0, 'maybe'), null);
-  assert.equal(redFlagCourtCard(10, 'red'), null);
+  assert.equal(redFlagCourtCard(11, 'red'), null);
   assert.equal(redFlagCourtCard(-1, 'red'), null);
 });
 
 test('the card description names only the current case and its call', () => {
   assert.equal(
     redFlagCourtAltText({ courtCase: 0, verdict: 'red' }),
-    'Red flag court, a tabloid verdict card. Case 1 of 10: Forty-seven browser tabs are open, and every single one is important. The verdict is a red flag.',
+    'Red flag court, a tabloid verdict card. Case 1 of 11: Forty-seven browser tabs are open, and every single one is important. The verdict is a red flag.',
   );
   assert.match(
     redFlagCourtAltText({ courtCase: 0, verdict: 'green', byline: '  Court   Clerk  ' }),
