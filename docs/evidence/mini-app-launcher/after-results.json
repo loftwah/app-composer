@@ -1,0 +1,154 @@
+[
+  {
+    "app": "guestbook",
+    "width": 390,
+    "build": {
+      "app": "guestbook",
+      "revision": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
+      "contract": 1,
+      "dataVersion": 1
+    },
+    "title": "Loftwah's guestbook",
+    "visual": {
+      "dialog": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 700,
+        "width": 366
+      },
+      "field": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 50,
+        "width": 336
+      },
+      "trigger": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(34, 37, 43)",
+        "height": 44,
+        "width": 85
+      },
+      "overflow": false
+    },
+    "openMs": 29,
+    "resultLink": "https://composer-paperwork.loftwah.workers.dev/",
+    "escapeFocus": true,
+    "actionLabel": "The tide lighthouse, slow moon · fictional demo postcard",
+    "actionTarget": "/guestbook/item/faf5889d-69f1-47d9-8e78-a51ac7218aa1",
+    "destination": "https://composer.loftwah.com/guestbook/item/faf5889d-69f1-47d9-8e78-a51ac7218aa1"
+  },
+  {
+    "app": "guestbook",
+    "width": 1440,
+    "build": {
+      "app": "guestbook",
+      "revision": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
+      "contract": 1,
+      "dataVersion": 1
+    },
+    "title": "Loftwah's guestbook",
+    "visual": {
+      "dialog": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 700,
+        "width": 600
+      },
+      "field": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 50,
+        "width": 558
+      },
+      "trigger": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(34, 37, 43)",
+        "height": 45,
+        "width": 93
+      },
+      "overflow": false
+    },
+    "openMs": 24,
+    "resultLink": "https://composer-paperwork.loftwah.workers.dev/",
+    "escapeFocus": true,
+    "actionLabel": "The tide lighthouse, slow moon · fictional demo postcard",
+    "actionTarget": "/guestbook/item/faf5889d-69f1-47d9-8e78-a51ac7218aa1",
+    "destination": "https://composer.loftwah.com/guestbook/item/faf5889d-69f1-47d9-8e78-a51ac7218aa1"
+  },
+  {
+    "app": "showcase",
+    "width": 390,
+    "build": {
+      "app": "showcase",
+      "revision": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
+      "contract": 1,
+      "dataVersion": 1
+    },
+    "title": "Loftwah",
+    "visual": {
+      "dialog": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 700,
+        "width": 366
+      },
+      "field": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 50,
+        "width": 336
+      },
+      "trigger": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(32, 36, 50)",
+        "height": 44,
+        "width": 87
+      },
+      "overflow": false
+    },
+    "openMs": 26,
+    "resultLink": "https://composer-paperwork.loftwah.workers.dev/",
+    "escapeFocus": true,
+    "actionLabel": "LoftwahFM\nMy music, releases and radio.\nfm.loftwah.com\n01",
+    "actionTarget": "https://fm.loftwah.com/",
+    "destination": "https://fm.loftwah.com/"
+  },
+  {
+    "app": "showcase",
+    "width": 1440,
+    "build": {
+      "app": "showcase",
+      "revision": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
+      "contract": 1,
+      "dataVersion": 1
+    },
+    "title": "Loftwah",
+    "visual": {
+      "dialog": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 700,
+        "width": 600
+      },
+      "field": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(37, 39, 45)",
+        "height": 50,
+        "width": 558
+      },
+      "trigger": {
+        "background": "rgb(242, 242, 242)",
+        "foreground": "rgb(32, 36, 50)",
+        "height": 45,
+        "width": 95
+      },
+      "overflow": false
+    },
+    "openMs": 25,
+    "resultLink": "https://composer-paperwork.loftwah.workers.dev/",
+    "escapeFocus": true,
+    "actionLabel": "LoftwahFM\nMy music, releases and radio.\nfm.loftwah.com\n01",
+    "actionTarget": "https://fm.loftwah.com/",
+    "destination": "https://fm.loftwah.com/"
+  }
+]
