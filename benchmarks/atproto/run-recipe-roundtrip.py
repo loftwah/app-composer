@@ -35,4 +35,9 @@ with TemporaryDirectory(prefix="maestro-atproto-") as temporary:
     if argv[1:] == ["check-oauth"]:
         copyfile(source / "recipe-oauth.test.mjs", workspace / "recipe-oauth.test.mjs")
         command = [node, "--test", "recipe-oauth.test.mjs"]
-    run(command, cwd=workspace, env=environment, timeout=360 if hosted else 45, check=True)
+    try:
+        status = run(command, cwd=workspace, env=environment, timeout=360 if hosted else 45).returncode
+    except KeyboardInterrupt:
+        status = 130
+
+raise SystemExit(status)
