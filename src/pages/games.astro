@@ -10,10 +10,25 @@ const choices = [
   { id: 'shoalshot', description: 'Dive for underwater targets and revisit specimens in your diary.', width: 1000, height: 563 },
   { id: 'protocol-11', description: 'Play the house rivals or share a device as the Protocols change.', width: 428, height: 760 },
 ];
-const games = choices.flatMap((choice) => {
-  const project = portfolioProjects.find(({ id, lifecycle }) => id === choice.id && lifecycle === 'active');
-  return project?.site && project.github ? [{ ...choice, project, art: portfolioArt(project) }] : [];
-});
+const games = [
+  ...choices.flatMap(({ id, description, width, height }) => {
+    const project = portfolioProjects.find((item) => item.id === id && item.lifecycle === 'active');
+    if (!project?.site || !project.github) return [];
+    const art = portfolioArt(project);
+    return [{
+      id, name: project.name, site: project.site, source: 'https://github.com/' + project.github,
+      description, image: art ? { src: art, width, height } : undefined,
+    }];
+  }),
+  {
+    id: 'bogan-hustler',
+    name: 'Bogan Hustler',
+    site: 'https://boganhustler.deanlofts.xyz/',
+    source: 'https://github.com/loftwah/bogan_hustler',
+    description: 'Travel to Wollongong, check the raffle tickets and hear the appeal.',
+    image: undefined,
+  },
+];
 ---
 <Base title="Game Studio" description="Play real browser games, inspect the source and write a brief for your own game with Maestro.">
   <section class="games-opening" aria-labelledby="games-title">
@@ -47,16 +62,16 @@ const games = choices.flatMap((choice) => {
           </div>
         </article>
       </li>
-      {games.map(({ project, art, description, width, height }) => (
+      {games.map(({ id, name, site, source, description, image }) => (
         <li>
-          <article aria-labelledby={project.id + '-game'}>
-            {art && <img src={art} {width} {height} alt="" loading="lazy" decoding="async" />}
+          <article aria-labelledby={id + '-game'}>
+            {image && <img {...image} alt="" loading="lazy" decoding="async" />}
             <div class="game-copy">
-              <h3 id={project.id + '-game'}>{project.name}</h3>
+              <h3 id={id + '-game'}>{name}</h3>
               <p>{description}</p>
               <div class="game-links">
-                <a href={project.site} target="_blank" rel="noopener" aria-label={'Play ' + project.name + ' (opens a new tab)'}>Play <ArrowUpRight size={16} aria-hidden="true" /></a>
-                <a href={'https://github.com/' + project.github} aria-label={project.name + ' source'}>View source</a>
+                <a href={site} target="_blank" rel="noopener" aria-label={'Play ' + name + ' (opens a new tab)'}>Play <ArrowUpRight size={16} aria-hidden="true" /></a>
+                <a href={source} aria-label={name + ' source'}>View source</a>
               </div>
             </div>
           </article>
