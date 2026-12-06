@@ -25,7 +25,7 @@ test('the registry entry reuses the owned split poster without a new asset', () 
   assert.equal(experience.title, 'Cursed Choices');
   assert.equal(experience.slug, 'cursed-choices');
   assert.equal(experience.theme, 'gameshow');
-  assert.match(experience.description, /ten either-or curses/i);
+  assert.match(experience.description, /eleven either-or curses/i);
   assert.match(experience.description, /stay in this tab/i);
   assert.doesNotMatch(experience.description, /vote|ranking|leaderboard|public result|score/i);
   assert.equal(experiencePath('cursed-choices'), '/share/experiences/cursed-choices');
@@ -57,8 +57,8 @@ test('the existing campaign record and queue point at the real playable route', 
   assert.match(guide, /X · Playable · 1200 × 630/);
 });
 
-test('the poster dilemma opens ten distinct either-or curses with consequences', () => {
-  assert.equal(cursedChoiceCount, 10);
+test('the poster dilemma opens eleven distinct either-or curses with consequences', () => {
+  assert.equal(cursedChoiceCount, 11);
   assert.equal(cursedChoices.length, cursedChoiceCount);
   assert.equal(
     cursedChoices[0].prompt,
@@ -115,7 +115,7 @@ test('a side starts empty, changes per prompt and never leaves its prompt', () =
   assert.equal(readCursedChoice(undefined), null);
   assert.equal(cursedChoicePrompt(0).tab, 'Library / modems');
   assert.equal(cursedChoicePrompt(9).tab, 'Comments');
-  assert.equal(cursedChoicePrompt(10), null);
+  assert.equal(cursedChoicePrompt(11), null);
   assert.equal(cursedChoicePrompt('0'), null);
 });
 
@@ -125,7 +125,7 @@ test('a challenge link carries only one validated ordinal and reopens that curse
   assert.equal(cursedChoiceInvitePath(1), '/share/experiences/cursed-choices?curse=2');
   assert.equal(cursedChoiceInvitePath(9), '/share/experiences/cursed-choices?curse=10');
   assert.equal(cursedChoiceInvitePath('2'), '/share/experiences/cursed-choices', 'a string is not an ordinal');
-  assert.equal(cursedChoiceInvitePath(10), '/share/experiences/cursed-choices');
+  assert.equal(cursedChoiceInvitePath(11), '/share/experiences/cursed-choices');
   assert.equal(cursedChoiceInvitePath(null), '/share/experiences/cursed-choices');
   for (let index = 0; index < cursedChoiceCount; index += 1) {
     const path = cursedChoiceInvitePath(index);
@@ -141,7 +141,7 @@ test('a challenge link carries only one validated ordinal and reopens that curse
   assert.equal(cursedChoiceFromQuery('?curse=4'), 3);
   assert.equal(cursedChoiceFromQuery('?curse=10'), 9);
   for (const bad of [
-    '', '?curse=0', '?curse=11', '?curse=-1', '?curse=01', '?curse=+4',
+    '', '?curse=0', '?curse=12', '?curse=-1', '?curse=01', '?curse=+4',
     '?curse=4.0', '?curse=%34', '?curse=4 ', '?curse=4&curse=4',
     '?curse=4&pack=food', '?pack=food&curse=4', '?other=4', '?CURSE=4', '?curse=',
   ]) {
@@ -168,20 +168,20 @@ test('the printed card keeps the exact prompt, chosen constraint and consequence
   assert.equal(cursedChoiceCard(0, null), null);
   assert.equal(cursedChoiceCard(0, 2), null);
   assert.equal(cursedChoiceCard(0, '0'), null, 'a crafted string never prints a side');
-  assert.equal(cursedChoiceCard(10, 0), null);
+  assert.equal(cursedChoiceCard(11, 0), null);
   assert.equal(cursedChoiceCard(-1, 0), null);
 });
 
 test('the card description names only the current curse and its side', () => {
   assert.equal(
     cursedChoicesAltText({ cursePrompt: 0, curseChoice: 0 }),
-    'Cursed Choices, a game-show curse card. Curse 1 of 10: Unlimited tokens without internet, or unlimited internet without AI. '
+    'Cursed Choices, a game-show curse card. Curse 1 of 11: Unlimited tokens without internet, or unlimited internet without AI. '
     + 'Your curse is Unlimited tokens, no internet. '
     + 'What it costs: The library never closes. Your best work is a margin note in a book that was due back in 1998.',
   );
   assert.match(
     cursedChoicesAltText({ cursePrompt: 0, curseChoice: 1, byline: '  Curse   Clerk  ' }),
-    /^Cursed Choices, a game-show curse card\. By Curse Clerk\. Curse 1 of 10:/,
+    /^Cursed Choices, a game-show curse card\. By Curse Clerk\. Curse 1 of 11:/,
   );
   assert.doesNotMatch(cursedChoicesAltText({ cursePrompt: 0, curseChoice: 0 }), /https?:|#result|vote|score/i);
   assert.equal(cursedChoicesAltText({ cursePrompt: 0, curseChoice: null }), '');

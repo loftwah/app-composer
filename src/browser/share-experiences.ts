@@ -1,6 +1,6 @@
 import { currentClipboard } from "../lib/current-clipboard.ts";
 import {
-  agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo, mossWorkshopBingo,
+  agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo, mossWorkshopBingo, mossWorkshopDoorEndings,
   thisOrThatPacks, twentyOnePacks, twentyOneQuestions, twentyOneResultTitle,
   type ExperienceId, type ThisOrThatPack, type TwentyOnePack,
 } from "../lib/share-experiences.ts";
@@ -267,7 +267,17 @@ function mountDoor(root: HTMLElement, update: () => void): Controller {
 
   const editor = root.querySelector<HTMLTextAreaElement>("[data-custom]")!;
   const message = root.querySelector<HTMLElement>("[data-custom-status]")!;
-  editor.value = doorEndings.map((ending) => ending.join(" | ")).join("\n");
+  const defaultEndings = doorEndings.map((ending) => ending.join(" | ")).join("\n");
+  const workshop = root.querySelector<HTMLButtonElement>("[data-door-workshop]")!;
+  editor.value = defaultEndings;
+  workshop.addEventListener("click", () => {
+    const workshopEndings = mossWorkshopDoorEndings.map((ending) => ending.join(" | ")).join("\n");
+    if (editor.value !== defaultEndings && editor.value !== workshopEndings
+      && !window.confirm("Replace the endings in this editor?")) return;
+    editor.value = workshopEndings;
+    message.textContent = "Moss endings loaded. Edit them or choose Use this version to play.";
+    editor.focus();
+  });
   editor.form?.addEventListener("submit", (event) => {
     event.preventDefault();
     const next = editor.value.split(/\r?\n/).filter((line) => line.trim()).map((line) => line.split("|"));
@@ -294,6 +304,7 @@ function mountDoor(root: HTMLElement, update: () => void): Controller {
       }
       const submit = editor.form?.querySelector<HTMLButtonElement>("[type=submit]");
       if (submit) submit.disabled = false;
+      workshop.disabled = false;
     },
     restore(snapshot) {
       const title = entry(snapshot.title, 72);

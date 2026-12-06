@@ -2,7 +2,7 @@ import { cleanText } from "./share-experience-draft.ts";
 import { experiencePath } from "./share-experiences.ts";
 
 /** One bounded “Pick your curse” game-show docket for the Internet Workshop,
- * reusing the owned split library/modems poster. Ten brief, fictional
+ * reusing the owned split library/modems poster. Eleven brief, fictional
  * either-or constraints; the participant keeps one side per prompt in this
  * tab and the stage reveals that side's own consequence. No vote, comparison,
  * score, account, provider, saved history or result link exists; the only link
@@ -34,7 +34,7 @@ export interface CursedPrompt {
   readonly consequences: readonly [string, string];
 }
 
-/** The poster's own library-versus-modems dilemma opens the docket. The nine
+/** The poster's own library-versus-modems dilemma opens the docket. The prompts
  * that follow are original, short either-ors written for this round: no real
  * person, employer, product, ranking or wrongdoing is described. */
 export const cursedChoices = [
@@ -138,6 +138,16 @@ export const cursedChoices = [
       "Your bug report becomes a beloved bit. The bug is still there, but people quote it at parties.",
     ],
   },
+  {
+    id: "moss-evidence",
+    tab: "Moss replay",
+    prompt: "You get the final count without its deliveries, or every delivery without its tenant name.",
+    choices: ["Only the final count", "Deliveries without tenant names"],
+    consequences: [
+      "The dashboard says two. It can't show which delivery disappeared, so you ask for the replay before calling the fix.",
+      "You can see A arrive again. Without Fern or Moss beside it, you can't tell a retry from another tenant's click.",
+    ],
+  },
 ] as const satisfies readonly CursedPrompt[];
 
 export const cursedChoiceCount = cursedChoices.length;
@@ -159,7 +169,7 @@ export function cursedChoicePrompt(index: unknown): CursedPrompt | null {
     : null;
 }
 
-/** How many of the ten prompts have a side, for the quiet progress line. */
+/** How many prompts have a side, for the quiet progress line. */
 export function cursedChoiceMade(picks: readonly (CursedChoice | null)[]): number {
   return picks.slice(0, cursedChoiceCount).filter((pick) => pick !== null).length;
 }
@@ -180,14 +190,14 @@ export function cursedChoiceInvitePath(index: unknown): string {
 }
 
 /** Reads the one ordinal a challenge link may carry, as a 0-based docket index.
- * Only a single canonical decimal 1–10 on its own key counts. A missing,
+ * Only a single canonical decimal ordinal on its own key counts. A missing,
  * duplicated, encoded, signed, padded, extra-key or out-of-range value opens
  * the first curse. The server route and the controller share this validator so
  * the no-JS prompt and the mounted docket always select the same curse, still
  * unplayed, with no restore state. */
 export function cursedChoiceFromQuery(search: string): number {
   const raw = search.startsWith("?") ? search.slice(1) : search;
-  const match = /^curse=([1-9]|10)$/.exec(raw);
+  const match = /^curse=([1-9][0-9]?)$/.exec(raw);
   if (!match) return 0;
   const index = Number(match[1]) - 1;
   return cursedChoicePrompt(index) ? index : 0;
