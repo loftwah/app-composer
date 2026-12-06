@@ -1,10 +1,10 @@
 /* Generated from src/lib/stack-theme.mjs by scripts/stack-share-assets.mjs. */
 .stack-view[data-stack-theme="daylight"] {
-  --stack-background: #faf9f7;
+  --stack-background: #ffffff;
   --stack-foreground: #22252b;
   --stack-muted: #5c616b;
   --stack-border: rgba(34,37,43,.16);
-  --stack-surface: #ffffff;
+  --stack-surface: #f2f2f2;
   --stack-accent: #c74400;
 }
 

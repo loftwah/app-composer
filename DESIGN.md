@@ -163,9 +163,9 @@ The PHP2Shell campaign uses a flat orange-and-white editorial surface: large Spa
 | Brand identity / primary action fill | `#fc5b05` | `#fc5b05` | Ink `#17181b` on fill: 5.61:1 |
 | Action hover | `#ff7a33` | `#ff7a33` | Ink `#17181b`: 6.83:1 |
 | Action pressed | `#e85404` | `#e85404` | Ink `#17181b`: 4.82:1 |
-| Links and text accents | `#fc5b05` | `#c74400` | `#fc5b05` on `#17181b`: 5.61:1; `#c74400` on `#faf9f7`: 4.69:1 |
-| Link hover | `#ff7a33` | `#a63a00` | 6.83:1; 6.19:1 |
-| Focus / non-text indicator | `#fc5b05` | `#fc5b05` | 5.61:1 on dark, 3.01:1 on `#faf9f7` |
+| Links and text accents | `#fc5b05` | `#c74400` | `#fc5b05` on `#17181b`: 5.61:1; `#c74400` on `#ffffff`: 4.94:1 |
+| Link hover | `#ff7a33` | `#a63a00` | 6.83:1; 6.51:1 |
+| Focus / non-text indicator | `#fc5b05` | `#fc5b05` | 5.61:1 on dark, 3.16:1 on `#ffffff` |
 | Selected surface | `#3b2b21` | `#fff0e5` | Paired with foreground, not brand text |
 
 The launcher uses `#fc5b05` on its dark paper and `#c74400` on its light paper because the same variable also labels “You’re here”. Composer-default generated sites split `--accent` (text) from `--action` (fill), so a custom owner palette can change both deliberately. Independent Here / there, Linkarooie, Link Check, Hello World and Carry / forward keep their own artwork and accent colours.

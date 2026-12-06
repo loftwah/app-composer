@@ -155,7 +155,7 @@ interface ResultSnapshot {
   questions?: string[];
   /** Wrong Answers Only: the exact question and private answer the downloaded
    * plate prints. Never serialised into a result link; the separate local draft
-   * file preserves all ten raw answers only when the maker downloads it. */
+   * file preserves all raw answers only when the maker downloads it. */
   prompt?: string;
   answer?: string;
   /** Hot Take Factory: authored 0-based prompt and the private opinion. The
@@ -4937,7 +4937,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
 
 /** Ten authored questions, one bounded answer at a time. Each prompt keeps its
  * own draft in this tab, so switching never discards typed words. An explicit
- * local JSON file can preserve all ten raw answers and the selected question.
+ * local JSON file can preserve all raw answers and the selected question.
  * There is no score, correction, link, public result or stored value. */
 function mountWrongAnswers(root: HTMLElement, update: () => void): Controller {
   const promptButtons = elements<HTMLButtonElement>(root, "[data-wa-prompt]");
@@ -5056,7 +5056,7 @@ function mountWrongAnswers(root: HTMLElement, update: () => void): Controller {
     const draftAnswers = answers.map((text, index) => index === current ? answer.value : text);
     const text = writeWrongAnswerDraftFile(draftAnswers, current);
     if (!text) {
-      draftFileStatus.textContent = "This draft could not be saved. Check that all ten answers fit the answer limit.";
+      draftFileStatus.textContent = "This draft could not be saved. Check that all answers fit the answer limit.";
       return;
     }
     let url = "";
@@ -5073,7 +5073,7 @@ function mountWrongAnswers(root: HTMLElement, update: () => void): Controller {
     } finally {
       if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-    draftFileStatus.textContent = "Answers draft ready. It contains all ten answers and the selected question.";
+    draftFileStatus.textContent = "Answers draft ready. It contains all answers and the selected question.";
   }
 
   /** Opening replaces all answers only after the entire file validates and any
@@ -5104,7 +5104,7 @@ function mountWrongAnswers(root: HTMLElement, update: () => void): Controller {
         return;
       }
       if (answers.some((text) => text !== "") && !window.confirm(
-        "Replace all ten answers with this draft? Your current answers will be cleared.",
+        "Replace all answers with this draft? Your current answers will be cleared.",
       )) {
         draftFileStatus.textContent = "Open cancelled. Your answers are unchanged.";
         return;

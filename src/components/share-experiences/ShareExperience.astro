@@ -278,7 +278,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <textarea id="wa-answer" rows="3" maxlength={wrongAnswerLimit} autocomplete="off" spellcheck="true"
         enterkeyhint="next" aria-describedby="wa-local wa-count" data-wa-answer disabled></textarea>
       <div class="wa-meta">
-        <p class="wa-local" id="wa-local">Your answers stay in this tab. Download an answers draft to keep all ten, or a PNG to keep the selected answer.</p>
+        <p class="wa-local" id="wa-local">Your answers stay in this tab. Download an answers draft to keep all of them, or a PNG to keep the selected answer.</p>
         <p class="wa-count" id="wa-count" data-wa-count>0 / {wrongAnswerLimit}</p>
       </div>
       <div class="wa-controls">
@@ -291,7 +291,7 @@ const boardHref = (board: typeof exampleBoard) =>
             aria-describedby="wa-draft-file-note" disabled />
         </label>
       </div>
-      <p class="experience-note" id="wa-draft-file-note">{wrongAnswerDraftFileName} contains all ten answers and the selected question. Opening it replaces your current answers.</p>
+      <p class="experience-note" id="wa-draft-file-note">{wrongAnswerDraftFileName} contains all answers and the selected question. Opening it replaces your current answers.</p>
       <p class="experience-note" role="status" data-wa-draft-file-status></p>
     </div>
     <p class="experience-note wa-status" role="status" aria-live="polite" data-wa-status></p>
@@ -985,7 +985,7 @@ const boardHref = (board: typeof exampleBoard) =>
           : isThis ? ["Game show", "Newsprint", "Studio cyan"]
           : isTwentyOne ? ["Amber slide", "Night archive", "Field notes"]
           : isCloudflare ? ["Midnight etching", "Aged amber", "Night archive"]
-          : isLanguage ? ["Canyon dawn", "Warm paper", "Night archive"]
+          : isLanguage ? ["Canyon dawn", "Grey paper", "Night archive"]
           : isTier ? ["Wine press", "Marble and cobalt", "Cobalt night"]
           : isMustGo ? ["Noir orange", "Stamp orange", "Paper and ink"]
           : isWrong ? ["Saffron page", "Faded copy", "Night school"]

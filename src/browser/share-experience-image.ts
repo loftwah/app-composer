@@ -105,36 +105,36 @@ export interface ResultCoverSlot {
 }
 
 const inks = {
-  "pick-a-door": [["#1c102a", "#f8e9d0", "#ffbc65"], ["#e8d9bf", "#251d14", "#8b392c"], ["#182a21", "#eaffd4", "#a7e679"]],
-  "top-nine": [["#361c60", "#fff1d5", "#ffbFA0"], ["#f3be78", "#25202a", "#692642"], ["#141f2c", "#e4f1ff", "#a4ccff"]],
-  "tech-bingo": [["#841424", "#ffeed7", "#ffd08a"], ["#164934", "#fff6db", "#fdcb63"], ["#ece3d6", "#251a19", "#982b3d"]],
-  "this-or-that": [["#10333c", "#f3faf3", "#ff6a4d"], ["#e8ddc4", "#1c2a24", "#b3372a"], ["#10161d", "#dff1ff", "#9fd4ff"]],
-  "twenty-one-questions": [["#f0e7d0", "#33202e", "#b06010"], ["#241a33", "#e9ddc6", "#d9a441"], ["#e7ecdc", "#22301f", "#5c7a3f"]],
+  "pick-a-door": [["#1c102a", "#ffffff", "#ffbc65"], ["#f2f2f2", "#251d14", "#8b392c"], ["#182a21", "#eaffd4", "#a7e679"]],
+  "top-nine": [["#361c60", "#ffffff", "#ffbFA0"], ["#f3be78", "#25202a", "#692642"], ["#141f2c", "#e4f1ff", "#a4ccff"]],
+  "tech-bingo": [["#841424", "#ffffff", "#ffd08a"], ["#164934", "#ffffff", "#fdcb63"], ["#f2f2f2", "#251a19", "#982b3d"]],
+  "this-or-that": [["#10333c", "#ffffff", "#ff6a4d"], ["#f2f2f2", "#1c2a24", "#b3372a"], ["#10161d", "#dff1ff", "#9fd4ff"]],
+  "twenty-one-questions": [["#ffffff", "#33202e", "#b06010"], ["#241a33", "#ffffff", "#d9a441"], ["#e7ecdc", "#22301f", "#5c7a3f"]],
   // The Developer Type card keeps the museum stage's three established pairs;
-  // the Language Type card brings its own warm exhibition pairs.
-  "developer-type": [["#321b59", "#fff1d6", "#ffb696"], ["#eab36b", "#211610", "#642342"], ["#131a26", "#dcedff", "#b0ceff"]],
-  "language-type": [["#17251c", "#f4f1dc", "#d8f36a"], ["#efe4cf", "#241f17", "#8d3f22"], ["#111820", "#e6f0ff", "#9fd4ff"]],
+  // the Language Type card brings its own exhibition pairs.
+  "developer-type": [["#321b59", "#ffffff", "#ffb696"], ["#eab36b", "#211610", "#642342"], ["#131a26", "#dcedff", "#b0ceff"]],
+  "language-type": [["#17251c", "#ffffff", "#d8f36a"], ["#f2f2f2", "#241f17", "#8d3f22"], ["#111820", "#e6f0ff", "#9fd4ff"]],
   // Wine letterpress, marble and cobalt, matching the owned tier-list stage.
-  "tier-list": [["#f7ead8", "#2a161b", "#8c2130"], ["#efe4d3", "#251b1d", "#345f9e"], ["#141b2b", "#e7edf8", "#9fc6ff"]],
-  // Noir orange, white relief and warm paper, matching the owned one-must-go
+  "tier-list": [["#ffffff", "#2a161b", "#8c2130"], ["#f2f2f2", "#251b1d", "#345f9e"], ["#141b2b", "#e7edf8", "#9fc6ff"]],
+  // Noir orange, white relief and grey paper, matching the owned one-must-go
   // awards stage.
-  "one-must-go": [["#171310", "#fbeee2", "#f07022"], ["#b84317", "#fff3e6", "#ffd9a8"], ["#efe2cf", "#22170f", "#a63817"]],
-  // The owned wrong-answers textbook: saffron blueprint ink on aged paper,
+  "one-must-go": [["#171310", "#ffffff", "#f07022"], ["#b84317", "#ffffff", "#ffd9a8"], ["#f2f2f2", "#22170f", "#a63817"]],
+  // The owned wrong-answers textbook: saffron blueprint ink on white paper,
   // a faded copy, and a night-school page for the dark skin.
-  "wrong-answers": [["#efe0bd", "#3a2412", "#8a4a08"], ["#f7f1e5", "#2a2319", "#7b3f10"], ["#1d1913", "#f4e6c7", "#e6ad3c"]],
+  "wrong-answers": [["#ffffff", "#3a2412", "#8a4a08"], ["#f2f2f2", "#2a2319", "#7b3f10"], ["#1d1913", "#ffffff", "#e6ad3c"]],
   // Hot Take Factory: night press, pale work ticket and blueprint plate.
-  "hot-take-factory": [["#171310", "#fbeee2", "#f07022"], ["#f4e6cf", "#2a1417", "#9b4308"], ["#152433", "#e9f4ff", "#ffb347"]],
-  // The owned tabloid courtroom: warm court paper and red ink, a late edition,
+  "hot-take-factory": [["#171310", "#ffffff", "#f07022"], ["#ffffff", "#2a1417", "#9b4308"], ["#152433", "#e9f4ff", "#ffb347"]],
+  // The owned tabloid courtroom: white court paper and red ink, a late edition,
   // and a cooler newsprint sheet. The verdict block stays red or green.
-  "red-flag-court": [["#f3e4c7", "#1c1511", "#a3151f"], ["#17120f", "#f6ead2", "#d8343f"], ["#e9e4d8", "#1d1b18", "#7a1a1f"]],
-  // The owned screenprinted cup: late-night black and sodium orange, an aged
+  "red-flag-court": [["#ffffff", "#1c1511", "#a3151f"], ["#17120f", "#ffffff", "#d8343f"], ["#f2f2f2", "#1d1b18", "#7a1a1f"]],
+  // The owned screenprinted cup: late-night black and sodium orange, a neutral
   // newsprint sheet, and a colder floodlight page. All three keep the trophy
   // crop from the same poster.
-  "tech-tournament": [["#171310", "#fbeee2", "#f07022"], ["#efe6d3", "#211b16", "#b1461c"], ["#0e1b26", "#e9f4ff", "#ffb347"]],
-  // The owned split game-show poster: cream house lights and maroon ink, a
+  "tech-tournament": [["#171310", "#ffffff", "#f07022"], ["#f2f2f2", "#211b16", "#b1461c"], ["#0e1b26", "#e9f4ff", "#ffb347"]],
+  // The owned split game-show poster: white house lights and maroon ink, a
   // library-green sheet and a modem-magenta sheet. The chosen side's own panel
   // stays deep green or deep magenta in every skin.
-  "cursed-choices": [["#f4e6cf", "#2a1417", "#a8761f"], ["#e7efdd", "#14251a", "#1f5a34"], ["#f1e0e7", "#2a1019", "#7a1f47"]],
+  "cursed-choices": [["#ffffff", "#2a1417", "#a8761f"], ["#e7efdd", "#14251a", "#1f5a34"], ["#f1e0e7", "#2a1019", "#7a1f47"]],
 } as const;
 
 function picture(path: string): Promise<HTMLImageElement> {
@@ -771,8 +771,8 @@ async function renderRedFlagCourt(result: ShareExperienceResult, format: ResultF
   const palette = inks["red-flag-court"];
   const [paper, ink, accent] = palette[result.skin] ?? palette[0];
   const verdict = card.verdict === "red"
-    ? { fill: "#a3151f", text: "#fff3df" }
-    : { fill: "#146b3a", text: "#f7ffe9" };
+    ? { fill: "#a3151f", text: "#ffffff" }
+    : { fill: "#146b3a", text: "#ffffff" };
   const wide = layout === "wide";
   const margin = Math.round(Math.min(width, height) * .06);
   const footer = height - margin - 42;
@@ -989,8 +989,8 @@ async function renderCursedChoices(result: ShareExperienceResult, format: Result
   // The poster's two halves become the two panels: a deep library green for side
   // A and deep modem magenta for side B, both carrying the same warm cream text.
   const sides = [
-    { fill: "#1f5a34", text: "#f4f0e0" },
-    { fill: "#6d1c3f", text: "#f7e9f0" },
+    { fill: "#1f5a34", text: "#ffffff" },
+    { fill: "#6d1c3f", text: "#ffffff" },
   ];
   const side = sides[card.choice] ?? sides[0];
   const wide = layout === "wide";

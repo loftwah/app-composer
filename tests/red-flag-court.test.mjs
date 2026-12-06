@@ -167,7 +167,7 @@ test('the stage starts every JS-only control disabled until the docket mounts', 
 
 test('the local verdict card draws the case and its red or green call', () => {
   const image = read('src/browser/share-experience-image.ts');
-  assert.match(image, /"red-flag-court": \[\["#f3e4c7", "#1c1511", "#a3151f"\]/);
+  assert.match(image, /"red-flag-court": \[\["#ffffff", "#1c1511", "#a3151f"\]/);
   assert.match(image, /result\.game === "red-flag-court"\) return renderRedFlagCourt/);
   assert.match(image, /const card = redFlagCourtCard\(result\.courtCase, result\.verdict\)/);
   assert.match(image, /drawFit\(ctx, card\.habit/);
