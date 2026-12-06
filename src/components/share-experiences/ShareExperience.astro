@@ -93,7 +93,27 @@ const exampleBoard = {
   title: "Example: Nine programming languages",
   items: ["Python", "JavaScript", "TypeScript", "Rust", "Go", "Java", "C++", "Ruby", "Swift"],
 };
-const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ result: JSON.stringify(exampleBoard) }).toString()}`;
+const workshopBoard = {
+  game: "top-nine",
+  byline: "",
+  skin: 0,
+  title: "Nine clues for Moss’s missing click",
+  subtitle: "Linkarooie Enterprise workshop · Event trays v1",
+  items: [
+    "Fern A twice", "Fern B once", "Moss A once",
+    "Tenant name", "Event ID", "Arrival order",
+    "Wrong counts", "Scoped repair", "Replay a new event",
+  ],
+  pages: [
+    null, null, null,
+    null, null, null,
+    "https://composer.loftwah.com/demo/examples/event-trays",
+    "https://composer.loftwah.com/diagrams/event-trays/recipe.json",
+    "https://maestro.loftwah.com/depot-academy/linkarooie.html#ci",
+  ],
+};
+const boardHref = (board: typeof exampleBoard) =>
+  `${experiencePath("top-nine")}#${new URLSearchParams({ result: JSON.stringify(board) })}`;
 ---
 
 <article class:list={["share-experience", `experience-${experience.theme}`, { "nine-workspace": isNine }]} data-experience={game}
@@ -103,7 +123,10 @@ const exampleBoardHref = `${experiencePath("top-nine")}#${new URLSearchParams({ 
   </nav>}
   {isNine ? <header class="nine-identity">
     <h1>Your Top Nine</h1>
-    <a href={exampleBoardHref} target="_blank" rel="noopener noreferrer">Example board</a>
+    <nav class="nine-starter-links" aria-label="Example boards">
+      <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
+      <a href={boardHref(workshopBoard)} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
+    </nav>
   </header> : <header class="experience-heading">
     <div>
       <h1>{isCloudflare ? "Which Cloudflare® service are you?" : isLanguage ? "Which programming language are you?" : experience.title}</h1>

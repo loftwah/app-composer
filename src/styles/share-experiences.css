@@ -565,7 +565,19 @@
   font-size: clamp(1.45rem, 4.5vw, 2.25rem);
   line-height: 1.1;
 }
-.nine-identity a { padding-block: .5rem; font-size: .88rem; text-decoration: underline; }
+.nine-starter-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0 .85rem;
+}
+.nine-identity a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .88rem;
+  text-decoration: underline;
+}
 .nine-canvas {
   min-width: 0;
   padding: clamp(.55rem, 2vw, 1.2rem);
