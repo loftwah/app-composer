@@ -145,7 +145,7 @@ mise exec node@26.14.0 -- pnpm build
 `mise` is optional: selecting the same installed Node executable in PATH is
 equivalent. The suite's two independent Guestbook consumers must point at the
 clean commit in `composition.lock.json`, currently
-`14b52c3099e15b0b0b5bbf317440b1096dbb68c5`, not a drifted owner's checkout:
+`fa26f2b4b7c9c1b7d18372c89664172d26eaa1bd`, not a drifted owner's checkout:
 
 ```sh
 COMPOSER_DEMO_GUESTBOOK=/absolute/clean/pinned/guestbook \
