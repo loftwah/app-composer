@@ -57,6 +57,23 @@ export const writingList = z.strictObject({
   project: z.string().trim().min(1).max(120).optional(),
   cursor: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z:[0-9a-f-]{36}$/i).optional(),
 });
+const postHosts = new Set(["x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"]);
+export function writingXReference(value: string) {
+  const url = URL.parse(value);
+  if (url?.protocol !== "https:" || !postHosts.has(url.hostname) || url.port || url.username || url.password)
+    return null;
+  const match = /^\/([a-z0-9_]{1,15}|i\/web)\/status\/([1-9]\d{0,19})\/?$/i.exec(url.pathname);
+  if (!match) return null;
+  const [, author, postId] = match;
+  return { postId, url: `https://x.com/${author.toLowerCase()}/status/${postId}` };
+}
+
+export const writingCapture = z.strictObject({
+  url: z.string().trim().max(512).refine((value) => writingXReference(value) !== null, "Paste the direct HTTPS link to an X post."),
+  observed: z.string().trim().min(1).max(400),
+  hypothesis: z.string().trim().max(400).optional(),
+});
+
 export const writingRead = z.strictObject({ id: z.uuid() });
 export const writingSave = z.strictObject({
   id: z.uuid(),

@@ -67,7 +67,7 @@ test("paid run plans remain manual by default and never authorize spending", () 
 
 test("REST and scoped MCP share one owner draft and prevent stale writes", async () => {
   const { call, plugin } = fixture();
-  assert.deepEqual(Object.keys(plugin.mcp.tools), ["list", "read", "save", "plan"]);
+  assert.deepEqual(Object.keys(plugin.mcp.tools), ["capture", "list", "read", "save", "plan"]);
   const input = { id, requestId: crypto.randomUUID(), revision: 0, brief };
   const first = await call("save", input);
   assert.equal(first.revision, 1);
@@ -220,4 +220,55 @@ test("draft links keep named HTTPS destinations and skip duplicate or unsafe inp
     { label: "Two versions", href: "https://media.loftwah.com/studio#/p/example/library/compare/left/right" },
     { label: "Case study", href: "https://example.com/case#results" },
   ]);
+});
+
+test("X capture reopens one private draft across URL aliases and simultaneous handoffs", async () => {
+  const { call } = fixture();
+  const first = {
+    url: "https://x.com/creator/status/1234567890123456789?s=21",
+    observed: "The same character appears before the reveal.",
+    hypothesis: "Hold on the second tray for a beat.",
+  };
+  const retry = {
+    url: "https://mobile.twitter.com/renamed/status/1234567890123456789?ref_src=tracking",
+    observed: "A separate observation",
+  };
+  const captured = await Promise.all([
+    call("capture", first),
+    call("agentCapture", retry, "owner", 50, true),
+  ]);
+  assert.equal(captured.filter(({ created }) => created).length, 1);
+  const winner = captured.find(({ created }) => created).draft;
+  assert.deepEqual(captured.map(({ draft }) => draft), [winner, winner]);
+  assert.equal((await call("agentCapture", first, "owner", 50, true)).created, false);
+  assert.doesNotMatch(winner.brief.evidence, /[?&]|tracking/);
+  assert.equal((await call("list", { project: "Depot Educator Lab" })).items.length, 1);
+  const revised = await call("save", {
+    id: winner.id, revision: 1, requestId: crypto.randomUUID(), brief: { ...winner.brief, editorialStage: "test" },
+  });
+  assert.deepEqual(await call("capture", retry), { draft: revised, created: false });
+  await assert.rejects(call("read", { id: winner.id }, "other"), /unavailable/);
+  await assert.rejects(call("agentCapture", first), /scoped only/);
+  const other = await call("capture", first, "other");
+  assert.equal(other.created, true);
+  assert.equal(other.draft.brief.outcome, first.observed);
+});
+
+test("X intake rejects outside URLs and accepts a bounded direct post", async () => {
+  const { call } = fixture();
+  for (const url of [
+    "https://x.com.evil.test/someone/status/123",
+    "https://example.com@x.com/someone/status/123",
+    "http://x.com/someone/status/123",
+    "https://x.com/someone",
+    "https://x.com/someone/status/123/admin",
+    "https://x.com:8443/someone/status/123",
+  ]) {
+    await assert.rejects(call("capture", { url, observed: "A note" }), /direct HTTPS link/);
+  }
+  const result = await call("capture", {
+    url: "https://x.com/i/web/status/123", observed: "A note",
+  });
+  assert.equal(result.draft.revision, 1);
+  assert.equal((await call("list", {})).items.length, 1);
 });
