@@ -8,6 +8,7 @@ import {
   type AudienceConversation, type AudienceInbox, type AudienceInboxReply, type AudiencePost,
   type AudienceStatus, type AudienceTarget, type AudienceWork,
 } from "../lib/bluesky-audience-contract";
+import { bindControlMaterial } from "../browser/control-material.ts";
 import "./audience-admin.css";
 
 const melbourne = new Intl.DateTimeFormat("en-AU", {
@@ -216,7 +217,7 @@ function PostedDetail({ conversation, openReply }: {
       {replies === null ? <p>Couldn't check replies. Try refreshing.</p> : !replies.length ?
         <p>No public replies yet.</p> : <ul className="aud-list">
           {replies.map((reply) => <li key={reply.uri}>
-            <button className="aud-list-row" type="button" onClick={() => openReply({ post, reply })}>
+            <button className="aud-list-row" type="button" data-audience-row={replyKey({ post, reply })} onClick={() => openReply({ post, reply })}>
               <span className="aud-list-subject">@{reply.actor.handle}</span>
               <span className="aud-list-preview" dir="auto">{reply.text || "Open reply"}</span>
             </button>
@@ -244,7 +245,13 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
   const [saving, setSaving] = useState(false);
   const detailRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
-  const focusAfterChange = useRef<"list" | "detail" | null>(null);
+  const focusAfterChange = useRef<{ pane: "list" | "detail"; row?: string } | null>(null);
+  const materialRef = useRef<HTMLDivElement>(null);
+  const solidRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (materialRef.current && solidRef.current) return bindControlMaterial(materialRef.current, solidRef.current);
+  }, []);
 
   const inbox = useAudienceResource<AudienceInbox>("inbox", JSON.stringify({ workspace }), refresh);
   const activity = useAudienceResource<AudienceConversation>("read", selectedPost ? JSON.stringify(selectedPost) : null, refresh);
@@ -263,9 +270,14 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
 
   useEffect(() => {
     const focus = focusAfterChange.current;
-    if (focus === "detail") detailRef.current?.focus();
-    if (focus === "list") listRef.current?.focus();
+    if (!focus) return;
     focusAfterChange.current = null;
+    const pane = focus.pane === "list" ? listRef.current : detailRef.current;
+    const row = focus.row && pane
+      ? Array.from(pane.querySelectorAll<HTMLButtonElement>("[data-audience-row]"))
+          .find((button) => button.dataset.audienceRow === focus.row)
+      : undefined;
+    (row ?? pane)?.focus();
   }, [folder, selectedPost, selectedReply]);
 
   function switchFolder(next: Folder) {
@@ -274,16 +286,19 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
     setSelectedPost(null);
   }
   function openPost(post: AudiencePost) {
-    focusAfterChange.current = "detail";
+    focusAfterChange.current = { pane: "detail" };
     setSelectedPost({ workspace: result?.workspace ?? workspace, item: post.item, approval: post.approval });
     setSelectedReply(undefined);
   }
   function openReply(entry: AudienceInboxReply) {
-    focusAfterChange.current = "detail";
+    focusAfterChange.current = { pane: "detail" };
     setSelectedReply(entry);
   }
   function back() {
-    focusAfterChange.current = selectedReply && selectedPost ? "detail" : "list";
+    focusAfterChange.current = {
+      pane: selectedReply && selectedPost ? "detail" : "list",
+      row: selectedReply ? replyKey(selectedReply) : selectedPost ? postKey(selectedPost) : undefined,
+    };
     if (selectedReply) setSelectedReply(undefined);
     else setSelectedPost(null);
   }
@@ -306,14 +321,17 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
         {inbox.loading || activity.loading ? "Checking Bluesky…" : "Refresh"}
       </Button>
     </header>
-    <nav className="aud-folders" aria-label="Inbox views">
-      {folders.map(({ id, label }) => {
-        const count = id === "posts" ? undefined : entries.filter(({ reply }) => audienceReplyStatus(reply) === id).length;
-        return <button key={id} type="button" aria-pressed={id === folder} onClick={() => switchFolder(id)}>
-          {label}{count ? <span className="aud-count">{count}</span> : null}
-        </button>;
-      })}
-    </nav>
+    <div className="aud-folder-frame composer-control-material" ref={materialRef}>
+      <nav className="aud-folders" aria-label="Inbox views">
+        {folders.map(({ id, label }) => {
+          const count = id === "posts" ? undefined : entries.filter(({ reply }) => audienceReplyStatus(reply) === id).length;
+          return <button key={id} type="button" aria-pressed={id === folder} onClick={() => switchFolder(id)}>
+            {label}{count ? <span className="aud-count">{count}</span> : null}
+          </button>;
+        })}
+      </nav>
+      <button ref={solidRef} type="button" className="aud-solid" aria-label="Solid controls" aria-pressed={false} hidden>Solid</button>
+    </div>
     {inbox.error && <p role="alert" className="aud-error">Couldn't refresh replies. {result ? "Showing the last check." : "Try refreshing."}</p>}
     {result && result.uncheckedPosts > 0 && <p role="status" className="aud-notice">
       Bluesky didn't return replies for {countLabel(result.uncheckedPosts, "post", "posts")}. Try refreshing.
@@ -323,7 +341,7 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
         {!result && inbox.loading && <p className="aud-placeholder" role="status">Checking for Bluesky replies…</p>}
         {folder === "posts" && posts.length > 0 && <ul className="aud-list">
           {posts.map((post) => <li key={postKey(post)}>
-            <button type="button" className="aud-list-row" onClick={() => openPost(post)}
+            <button type="button" className="aud-list-row" data-audience-row={postKey(post)} onClick={() => openPost(post)}
               aria-current={selectedPost && postKey(selectedPost) === postKey(post) ? "true" : undefined}>
               <span className="aud-list-subject" dir="auto">{post.text?.split("\n")[0] || "Published Bluesky post"}</span>
               <time dateTime={post.publishedAt}>{format(post.publishedAt, shortDate)}</time>
@@ -333,7 +351,7 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
         </ul>}
         {folder !== "posts" && shownReplies.length > 0 && <ul className="aud-list">
           {shownReplies.map((entry) => <li key={replyKey(entry)}>
-            <button type="button" className="aud-list-row" onClick={() => openReply(entry)}
+            <button type="button" className="aud-list-row" data-audience-row={replyKey(entry)} onClick={() => openReply(entry)}
               aria-current={selectedReply && replyKey(selectedReply) === replyKey(entry) ? "true" : undefined}>
               <span className="aud-list-subject">@{entry.reply.actor.handle}</span>
               <time dateTime={entry.reply.indexedAt}>{format(entry.reply.indexedAt, shortDate)}</time>
