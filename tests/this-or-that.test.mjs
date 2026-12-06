@@ -25,6 +25,7 @@ import { resultColumns } from '../src/browser/share-experience-image.ts';
 // their exact values and the written five stays outside the registry.
 const registryKeys = [
   'maker', 'food', 'games', 'film-tv', 'books-music', 'travel', 'technology', 'everyday',
+  'moss-workshop',
 ];
 
 const shippedStarters = {
@@ -238,7 +239,7 @@ test('the games starter has five complete pairs and its own result', () => {
   }
 });
 
-test('the registry keeps the three shipped starters and adds five named packs', () => {
+test('the registry retains the shipped starters and carries every named pack', () => {
   assert.deepEqual(Object.keys(thisOrThatPacks), registryKeys);
   assert.equal(Object.hasOwn(thisOrThatPacks, 'custom'), false, 'the written five is not a registry preset');
   for (const [pack, questions] of Object.entries(shippedStarters)) {
@@ -341,9 +342,9 @@ test('the reveal has one local Download PNG shortcut on the shared export path',
     new URL('../src/browser/share-experiences.ts', import.meta.url),
     'utf8',
   );
-  assert.match(controller, /const runDownload = async \(fromReveal = false, packageTopNine = false\) => \{/);
+  assert.match(controller, /const runDownload = async \(action: "download" \| "reveal"[^\n]+=> \{/);
   assert.match(controller, /download\.addEventListener\("click", \(\) => \{ void runDownload\(\); \}\);/);
-  assert.match(controller, /revealDownload\?\.addEventListener\("click", \(\) => \{ void runDownload\(true\); \}\);/);
+  assert.match(controller, /revealDownload\?\.addEventListener\("click", \(\) => \{ void runDownload\("reveal"\); \}\);/);
   assert.match(controller, /if \(revealDownload\) revealDownload\.disabled = download\.disabled;/);
   assert.match(controller, /revealNote\("Preparing PNG…"\)/);
   assert.match(controller, /revealNote\("Your image is ready\."\)/);
