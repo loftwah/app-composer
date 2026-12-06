@@ -41,7 +41,7 @@ const cells = [
             </li>;
           }))}
         </ul>
-        <p><a href={`#${cell.id}`} aria-label={`Link to ${cell.name} evidence`}>Link to this result</a></p>
+        <p><a href={`#${cell.id}`}>Link to {cell.name.toLowerCase()} evidence</a></p>
       </details>
     ))}
     <details id="clef-missing-images" data-state="uncertain">
@@ -52,7 +52,7 @@ const cells = [
         <li>Repeat in the second image: delivery 4, {percent(control.result.repeatedSecond.probabilities.four)}.</li>
         <li>Grouping and arrival order: chose a missing second image.</li>
       </ul>
-      <p><a href="#clef-missing-images" aria-label="Link to Missing images evidence">Link to this result</a></p>
+      <p><a href="#clef-missing-images">Link to missing images evidence</a></p>
     </details>
     <details id="clef-owner-preference">
       <summary><span>Owner preference</span><strong>Pending</strong></summary>
