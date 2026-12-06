@@ -131,7 +131,9 @@ $("kit-file").addEventListener("change", async () => {
           canvas.setAttribute("role", "img");
           canvas.setAttribute(
             "aria-label",
-            name.startsWith("social") ? kit.settings.alt : "Proposed app icon",
+            name.startsWith("social")
+              ? kit.settings.alt || `Proposed social image for ${kit.settings.title}`
+              : "Proposed app icon",
           );
           canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
           images.push(canvas);
