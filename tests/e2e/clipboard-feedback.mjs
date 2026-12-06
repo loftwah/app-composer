@@ -64,8 +64,34 @@ const journeys = [
   ...personaJourneys,
 ];
 
+async function replayPersonaRemix(browser, pack, viewport) {
+  const page = await browser.newPage({ viewport });
+  page.setDefaultTimeout(5000);
+  try {
+    await page.goto(new URL(workshop + pack, origin).href);
+    const prompt = page.locator('[data-persona-prompt]');
+    const original = await prompt.textContent();
+    await page.getByText('Remix this quiz', { exact: true }).click();
+    const editor = page.getByLabel('Question 1 prompt', { exact: true });
+    const revised = 'Moss’s click is missing. What do you do first?';
+    await editor.fill(revised);
+    await page.getByRole('button', { name: 'Play draft', exact: true }).click();
+    await page.getByRole('heading', { name: revised, exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Return to original', exact: true }).click();
+    await page.getByRole('heading', { name: original, exact: true }).waitFor();
+    assert.equal(await prompt.evaluate((element) => element === document.activeElement), true);
+    await page.getByText('Remix this quiz', { exact: true }).click();
+    assert.equal(await editor.inputValue(), revised);
+    console.log(`PASS ${pack} remix and return at ${viewport.width}px`);
+  } finally {
+    await page.close();
+  }
+}
+
 const browser = await chromium.launch();
 try {
+  await replayPersonaRemix(browser, 'language-type', { width: 390, height: 700 });
+  await replayPersonaRemix(browser, 'developer-type', { width: 1440, height: 900 });
   for (const [index, journey] of journeys.entries()) {
     const viewport = index % 2 ? { width: 1440, height: 900 } : { width: 390, height: 700 };
     const page = await browser.newPage({ viewport });
