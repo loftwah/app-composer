@@ -57,21 +57,39 @@ export function release(career: Career, campaign: Campaign): Career | null {
   };
 }
 
-export async function playTake(context: AudioContext, take: Take) {
-  await context.resume();
+export function playTake(context: AudioContext, take: Take, finished: () => void) {
+  const voices = new Set<OscillatorNode>();
   const start = context.currentTime + .03;
-  for (const [index, note] of takes[take].notes.entries()) {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    const at = start + index * .17;
-    oscillator.type = take === 'layered' ? 'triangle' : 'sine';
-    oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
-    gain.gain.setValueAtTime(.001, at);
-    gain.gain.exponentialRampToValueAtTime(.12, at + .025);
-    gain.gain.exponentialRampToValueAtTime(.001, at + .16);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(at);
-    oscillator.stop(at + .17);
-    oscillator.addEventListener('ended', () => { oscillator.disconnect(); gain.disconnect(); });
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    for (const voice of voices) voice.stop();
+  };
+  try {
+    for (const [index, note] of takes[take].notes.entries()) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const at = start + index * .17;
+      oscillator.type = take === 'layered' ? 'triangle' : 'sine';
+      oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
+      gain.gain.setValueAtTime(.001, at);
+      gain.gain.exponentialRampToValueAtTime(.12, at + .025);
+      gain.gain.exponentialRampToValueAtTime(.001, at + .16);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(at);
+      voices.add(oscillator);
+      oscillator.addEventListener('ended', () => {
+        voices.delete(oscillator);
+        oscillator.disconnect();
+        gain.disconnect();
+        if (!stopped && !voices.size) finished();
+      });
+      oscillator.stop(at + .17);
+    }
+  } catch (error) {
+    stop();
+    throw error;
   }
+  return stop;
 }
