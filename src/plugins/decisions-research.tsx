@@ -503,7 +503,7 @@ export function DecisionResearch({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <h3>
+              <h3 className="decision-feedback-title">
                 <a href={item.href}>{item.title}</a>
               </h3>
               {item.reaction && <p>{decisionReactionLabels[item.reaction]}</p>}
