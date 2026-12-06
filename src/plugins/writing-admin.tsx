@@ -123,6 +123,7 @@ function WritingDeskPage() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const draftText = useRef<HTMLTextAreaElement>(null);
   const writeKey = useRef<{ payload: string; requestId: string } | undefined>(undefined);
   const changed = JSON.stringify(brief) !== JSON.stringify(current?.brief ?? blank);
   const reviewLinks = current ? writingDraftLinks(`${current.brief.evidence}\n${current.brief.text}`) : [];
@@ -256,6 +257,12 @@ function WritingDeskPage() {
     setError("");
   }
 
+  function discardEdits() {
+    setBrief(current?.brief ?? blank);
+    setStatus("Unsaved edits discarded.");
+    draftText.current?.focus();
+  }
+
   return (
     <main className="wd" aria-labelledby="wd-heading">
       <header className="wd-head">
@@ -312,7 +319,7 @@ function WritingDeskPage() {
               <label>Evidence<textarea rows={2} maxLength={2000} value={brief.evidence} onChange={(e) => edit("evidence", e.target.value)} />
                 <small>Add named Markdown links for sources you want to open during review.</small>
               </label>
-              <label>Draft text<textarea rows={7} maxLength={12000} value={brief.text} onChange={(e) => edit("text", e.target.value)} /></label>
+              <label>Draft text<textarea ref={draftText} rows={7} maxLength={12000} value={brief.text} onChange={(e) => edit("text", e.target.value)} /></label>
               <details className="wd-draft-preview">
                 <summary>Read draft</summary>
                 <div className="wd-preview-paper" role="region" aria-label="Draft reading preview">
@@ -323,7 +330,7 @@ function WritingDeskPage() {
               </details>
               <div className="wd-actions">
                 <Button type="submit" variant="primary" disabled={busy || !changed}>Save draft</Button>
-                {changed && <Button type="button" variant="secondary" disabled={busy} onClick={() => setBrief(current?.brief ?? blank)}>Discard unsaved edits</Button>}
+                {changed && <Button type="button" variant="secondary" disabled={busy} onClick={discardEdits}>Discard unsaved edits</Button>}
                 {current && !current.reviewed && <Button type="button" variant="secondary" disabled={busy || changed}
                   onClick={() => void review()}>Mark revision reviewed</Button>}
               </div>
