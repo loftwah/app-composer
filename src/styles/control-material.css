@@ -1,0 +1,22 @@
+.composer-control-material {
+  background: var(--control-material-solid);
+  color: var(--control-material-ink);
+  border: 1px solid var(--control-material-edge);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    .composer-control-material:not([data-material="solid"]) {
+      background: color-mix(in srgb, var(--control-material-solid) 91%, transparent);
+      backdrop-filter: blur(10px);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .composer-control-material {
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonText;
+  }
+}

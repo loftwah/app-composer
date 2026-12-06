@@ -6,6 +6,13 @@ cover: "/articles/depot-agent-feedback-loop/cover-20261129.jpg"
 coverAlt: "Depot wordmark on purple artwork reading AI writes fast. Can CI keep up?"
 coverCaption: "Depot videos."
 published: "2026-11-29"
+chapters:
+  - label: Missing click
+    href: "#four-deliveries"
+  - label: Films
+    href: "#part-one"
+  - label: Downloads
+    href: "#series-resources"
 ---
 
 Using Depot or something like it should be something I can turn on or off, right? Same with GitHub Actions and local, or yolo mode with nothing. I want all of that seamless and well thought out and integrated.
@@ -22,9 +29,15 @@ The local example came back with twelve instead of twenty. The example gives the
 <h2 id="four-deliveries">Who stole Moss’s click?</h2>
 
 <figure>
-  <img src="/diagrams/event-trays/linkarooie-trays-v1.png" width="1175" height="696" loading="lazy" alt="Four numbered deliveries go to two tenants. Fern receives A, A and B. Moss receives A.">
-  <figcaption><a href="/depot-academy/linkarooie.html#ci">Predict the counts in the Academy exercise</a> · <a href="/demo/examples/event-trays">Compare and edit the diagrams</a></figcaption>
+  <img src="/diagrams/event-trays/linkarooie-trays-v1.png" width="1175" height="696" loading="lazy" alt="Four deliveries numbered in arrival order sit in two labelled trays.">
+  <figcaption>Fern receives A, A and B. Moss receives A.</figcaption>
 </figure>
+
+<div class="lesson-actions">
+  <a class="button" href="/depot-academy/linkarooie.html#ci">Try the Academy exercise</a>
+  <a href="/diagrams/event-trays/linkarooie-trays-v1.excalidraw" download>Download the editable diagram</a>
+  <a href="/demo/examples/event-trays">Compare both diagrams</a>
+</div>
 
 I want to think of some way more realistic use cases and what their actual customers might be dealing with rather than just the hello world. What are the roles of the people who use Depot? What do they care about?
 
@@ -34,7 +47,9 @@ I want to document how it fits in with Maestro and all of the projects inside it
 
 <details id="article-agent-prompt">
   <summary>Run it with an agent</summary>
-  <pre tabindex="0">Replay the local proof in https://github.com/loftwah/depot-educator-lab. Follow docs/P0_PROOF.md in a disposable checkout. Check that Python 3.11 or later and Git are available, then run python3 scripts/proof.py run and verify its receipt. Report the three exit codes and the assertion that failed. Confirm that the example restored the original line. Keep the replay local and do not start a Depot job.</pre>
+  <pre id="depot-agent-instructions" tabindex="0">Replay the local proof in https://github.com/loftwah/depot-educator-lab. Follow docs/P0_PROOF.md in a disposable checkout. Check that Python 3.11 or later and Git are available, then run python3 scripts/proof.py run and verify its receipt. Report the three exit codes and the assertion that failed. Confirm that the example restored the original line. Keep the replay local and do not start a Depot job.</pre>
+  <button type="button" class="secondary" data-copy-article="depot-agent-instructions" hidden>Copy instructions</button>
+  <span role="status" data-copy-article-status></span>
 </details>
 
 <h2 id="part-one">Part One</h2>

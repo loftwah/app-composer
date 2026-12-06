@@ -1,0 +1,87 @@
+---
+import "../styles/control-material.css";
+
+interface Props {
+  chapters: { label: string; href: string }[];
+}
+const { chapters } = Astro.props;
+---
+<nav aria-label="Article chapters" class="article-chapters composer-control-material">
+  <div class="article-chapters-links">
+    {chapters.map(({ label, href }) => <a href={href}>{label}</a>)}
+  </div>
+  <button class="article-material-choice" type="button" data-material-choice aria-label="Solid controls" hidden>Solid</button>
+</nav>
+
+<script>
+  import { bindControlMaterial } from "../browser/control-material";
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-material-choice]")) {
+    const surface = button.closest<HTMLElement>(".composer-control-material");
+    if (surface) bindControlMaterial(surface, button);
+  }
+  if (navigator.clipboard?.writeText) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-article]")) {
+      const text = document.getElementById(button.dataset.copyArticle ?? "");
+      const status = button.parentElement?.querySelector("[data-copy-article-status]");
+      if (!text || !status) continue;
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(text.textContent ?? "");
+          status.textContent = "Instructions copied.";
+        } catch {
+          status.textContent = "Copy unavailable. Select the instructions and copy them.";
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .article-chapters {
+    --control-material-solid: var(--color-background);
+    --control-material-edge: var(--color-control-border);
+    --control-material-ink: var(--color-foreground);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .125rem .65rem;
+    flex-wrap: wrap;
+    padding: .25rem .45rem;
+    border-radius: .85rem;
+    max-inline-size: 68ch;
+    margin: 0 auto 1.5rem;
+  }
+  .article-chapters-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 .125rem;
+  }
+  .article-chapters a, .article-chapters .article-material-choice {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: .25rem .55rem;
+    border-radius: .5rem;
+    color: inherit;
+    font: 650 .875rem/1.25 system-ui, sans-serif;
+  }
+  .article-chapters .article-material-choice {
+    border: 1px solid var(--control-material-edge);
+    background: transparent;
+  }
+  .article-chapters .article-material-choice[hidden] { display: none; }
+  .article-chapters a:hover, .article-material-choice:hover,
+  .article-material-choice[aria-pressed="true"] {
+    background: var(--color-surface);
+  }
+  @media (max-width: 21rem), (max-height: 28rem) {
+    .article-chapters { position: static; }
+  }
+  @media print {
+    .article-chapters { display: none; }
+  }
+</style>
