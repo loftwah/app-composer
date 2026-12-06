@@ -41,6 +41,13 @@ export const trivia = [
     explanation: "On 30 April 1993, CERN put three components of the World Wide Web software into the public domain.",
     source: "https://home.cern/science/computing/the-birth-of-the-web/licensing-web/",
   },
+  {
+    question: "In the Moss replay, which arrival repeats an earlier delivery?",
+    options: ["Fern's first A", "Fern's second A", "Fern's B", "Moss's A"],
+    answer: 1,
+    explanation: "Fern sends A, A, then B. Moss sends its own A. Count each event ID once per tenant.",
+    source: "https://composer.loftwah.com/diagrams/event-trays/recipe.json",
+  },
 ] as const;
 
 export const crossword = [
