@@ -1,6 +1,7 @@
 ---
 import { env } from "cloudflare:workers";
 import type { D1Database } from "@cloudflare/workers-types";
+import EventTrayClef from '../../../components/EventTrayClef.astro';
 import ShareExamples from '../../../components/ShareExamples.astro';
 import Base from '../../../layouts/Base.astro';
 import { noindexFor } from '../../../lib/indexing.mjs';
@@ -50,6 +51,7 @@ const shareCover = example?.id === 'first-app-rehearsal' || example?.id === 'age
       )}
     </Fragment>
   </ShareExamples>
+  {id === eventTrayExample.id && <EventTrayClef />}
 </Base>
 
 <style>
