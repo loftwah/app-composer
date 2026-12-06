@@ -1,0 +1,192 @@
+---
+import Base from '../../layouts/Base.astro';
+import { takes, campaigns } from '../../lib/rapper-tycoon';
+import '../../styles/control-material.css';
+---
+<Base title="Rapper Tycoon" description="Cut a track and weigh a community radio pitch against a launch set in this playable fictional music-career chapter.">
+  <section class="tycoon" aria-labelledby="tycoon-title">
+    <a class="back-link" href="/games">Game Studio</a>
+    <header class="sleeve">
+      <div><p>First release</p><h1 id="tycoon-title">Rapper Tycoon</h1></div>
+    </header>
+    <div class="career" data-career>
+      <dl class="balance">
+        <div><dt>Week</dt><dd data-week>1</dd></div>
+        <div><dt>Cash</dt><dd data-cash>$120</dd></div>
+        <div><dt>Listeners</dt><dd data-listeners>0</dd></div>
+      </dl>
+      <section data-phase="record" aria-labelledby="record-title">
+        <h2 id="record-title" tabindex="-1">Cut a track</h2>
+        <div class="takes">
+          {Object.entries(takes).map(([id, take]) => (
+            <article>
+              <h3>{take.name}</h3>
+              <p>{id === 'basement' ? 'One take. Keep more cash for the release.' : 'Extra studio time. A stronger track can reach more people.'}</p>
+              <div class="choice-actions">
+                <button type="button" data-preview={id} aria-label={'Play ' + take.name}>Play preview</button>
+                <button type="button" data-take={id}>{'Record for $' + take.cost}</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section data-phase="release" hidden aria-labelledby="release-title">
+        <h2 id="release-title" tabindex="-1">Release <span data-track></span></h2>
+        <div class="takes">
+          {Object.entries(campaigns).map(([id, plan]) => (
+            <article>
+              <h3>{plan.name}</h3>
+              <p>{id === 'radio' ? 'Spend less and keep more for the next session.' : 'Pay for the room and reach a bigger crowd.'}</p>
+              <button type="button" data-campaign={id}>{plan.name + ' · $' + plan.cost}</button>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section data-phase="result" hidden aria-labelledby="result-title">
+        <h2 id="result-title" tabindex="-1">Release results</h2>
+        <div class="release-result">
+          <p data-consequence></p>
+          <button type="button" data-next>Reinvest next week</button>
+        </div>
+      </section>
+      <p data-last hidden class="previous"></p>
+      <p data-feedback role="status"></p>
+      <div class="composer-control-material career-tools">
+        <button type="button" data-material-toggle hidden aria-label="Solid controls">Solid</button>
+        <span>Progress saves in this browser.</span>
+      </div>
+      <noscript><p>Enable JavaScript to play this chapter.</p></noscript>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { bindControlMaterial } from '../../browser/control-material';
+  import { campaigns, careerKey, playTake, readCareer, record, release, startCareer, takes } from '../../lib/rapper-tycoon';
+  import type { Campaign, Career, Take } from '../../lib/rapper-tycoon';
+
+  function mount(board: HTMLElement) {
+    const feedback = board.querySelector<HTMLElement>('[data-feedback]')!;
+    const setText = (selector: string, text: string) => { board.querySelector<HTMLElement>(selector)!.textContent = text; };
+    const cash = (amount: number) => '$' + amount.toLocaleString('en-AU');
+    let state = startCareer;
+    try {
+      const saved = localStorage.getItem(careerKey);
+      state = readCareer(saved) ?? startCareer;
+      if (saved && state === startCareer) feedback.textContent = 'The old save could not be read. Start a new release below.';
+    } catch {
+      feedback.textContent = 'This browser could not open saved progress.';
+    }
+    bindControlMaterial(board.querySelector('.career-tools')!, board.querySelector('[data-material-toggle]')!);
+
+    function show(focus = false) {
+      const phase = state.released ? 'result' : state.take ? 'release' : 'record';
+      board.querySelectorAll<HTMLElement>('[data-phase]').forEach(section => {
+        section.hidden = section.dataset.phase !== phase;
+        if (focus && !section.hidden) section.querySelector('h2')?.focus();
+      });
+      setText('[data-cash]', cash(state.cash));
+      setText('[data-week]', String(state.week));
+      setText('[data-listeners]', state.listeners.toLocaleString('en-AU'));
+      setText('[data-track]', state.take ? takes[state.take].name : '');
+      board.querySelectorAll<HTMLButtonElement>('[data-campaign]').forEach(button => {
+        button.disabled = state.cash < campaigns[button.dataset.campaign as Campaign].cost;
+      });
+      const last = state.last;
+      const line = last
+        ? takes[last.take].name + ' reached ' + last.reached + ' listeners. ' +
+          (last.net >= 0 ? 'Net gain ' : 'Net loss ') + cash(Math.abs(last.net)) + '.'
+        : '';
+      setText('[data-consequence]', line);
+      setText('[data-last]', 'Last release · ' + line);
+      board.querySelector<HTMLElement>('[data-last]')!.hidden = phase === 'result' || !last;
+    }
+
+    function save(next: Career | null) {
+      if (!next) return;
+      try {
+        localStorage.setItem(careerKey, JSON.stringify(next));
+      } catch {
+        feedback.textContent = 'Could not save your move. Free up browser storage and try again.';
+        return;
+      }
+      state = next;
+      feedback.textContent = '';
+      show(true);
+    }
+
+    let audio: AudioContext | null = null;
+    let playing = false;
+    async function preview(take: Take) {
+      if (playing) return;
+      playing = true;
+      try {
+        audio ??= new AudioContext();
+        await playTake(audio, take);
+        feedback.textContent = 'Playing ' + takes[take].name + '.';
+        window.setTimeout(() => {
+          playing = false;
+          if (feedback.textContent === 'Playing ' + takes[take].name + '.') feedback.textContent = '';
+        }, 1450);
+      } catch {
+        playing = false;
+        feedback.textContent = 'Audio preview is unavailable. You can still play the chapter.';
+      }
+    }
+
+    board.querySelectorAll<HTMLButtonElement>('[data-take]').forEach(button => {
+      button.addEventListener('click', () => save(record(state, button.dataset.take as Take)));
+    });
+    board.querySelectorAll<HTMLButtonElement>('[data-campaign]').forEach(button => {
+      button.addEventListener('click', () => save(release(state, button.dataset.campaign as Campaign)));
+    });
+    board.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach(button => {
+      button.addEventListener('click', () => { void preview(button.dataset.preview as Take); });
+    });
+    board.querySelector('[data-next]')?.addEventListener('click', () => {
+      if (state.released) save({ ...state, week: state.week + 1, take: null, released: false });
+    });
+    show();
+  }
+
+  const board = document.querySelector<HTMLElement>('[data-career]');
+  if (board) mount(board);
+</script>
+
+<style>
+  .tycoon { max-width: 68rem; margin-inline: auto; }
+  .back-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .sleeve {
+    position: relative; isolation: isolate; display: grid; align-items: end;
+    min-height: clamp(13rem, 37vw, 23rem); overflow: hidden;
+    padding: clamp(1.2rem, 4.5vw, 3.3rem); border: 1px solid #e4e4e4;
+    background: #17151c; color: white;
+  }
+  .sleeve div { z-index: 1; }
+  .sleeve::after {
+    content: ""; position: absolute; right: -5%; top: -19%; width: min(67%, 32rem); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at center, #17151c 0 4%, #fa6f46 4.5% 22%, transparent 22.3%),
+      repeating-radial-gradient(circle at center, #201d27 0 8px, #30303a 9px, #201d27 10px 19px);
+    box-shadow: -1.5rem 1.5rem 0 #0b0a0e;
+  }
+  .sleeve p { color: #ffab93; font: 700 1rem/1.2 var(--font-mono, monospace); margin: 0 0 .5rem; }
+  .sleeve h1 { color: white; margin: 0; font-size: clamp(2.75rem, 9vw, 7rem); line-height: .89; max-width: 6.5ch; }
+  .career { background: #fff; color: #17151c; border: 1px solid #d3d3d3; padding: clamp(1rem, 3vw, 2rem); }
+  .balance { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 0 0 1.5rem; padding: 0 0 1rem; border-bottom: 1px solid #d3d3d3; }
+  .balance dd { font-size: clamp(1.15rem, 4vw, 1.85rem); font-weight: 700; margin: 0; }
+  .balance dt { color: #505050; font-size: .875rem; }
+  .takes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .takes article, .release-result { background: #f3f3f3; border: 1px solid #d3d3d3; padding: 1rem; }
+  .takes h3 { margin: 0; }
+  .takes p { margin: .45rem 0 1rem; }
+  .choice-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .career button { min-height: 44px; max-width: 100%; color: #17151c; background: white; border: 1px solid #555; padding: .4rem .7rem; font: inherit; cursor: pointer; }
+  .career button:is([data-take], [data-campaign], [data-next]) { background: #fa6f46; border-color: #17151c; font-weight: 700; }
+  .career button:disabled { opacity: .55; cursor: auto; }
+  .career button:focus-visible { outline: 2px solid #17151c; outline-offset: 3px; }
+  .career-tools { --control-material-solid: #f4f4f4; --control-material-ink: #17151c; --control-material-edge: #ccc; display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; padding: .4rem; margin-top: 1rem; }
+  .career-tools button[aria-pressed="true"] { background: #17151c; color: white; }
+  .previous { color: #484848; font-size: .9rem; }
+  [data-feedback]:empty { display: none; }
+  @media (max-width: 43rem) { .takes { grid-template-columns: 1fr; } }
+</style>
