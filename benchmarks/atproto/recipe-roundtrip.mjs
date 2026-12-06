@@ -3,25 +3,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { TestNetworkNoAppView } from "@atproto/dev-env";
-import { Lexicons } from "@atproto/lexicon";
-import schemaDocument from "./recipe.lexicon.json" with { type: "json" };
+import { runHostedTrial } from "./recipe-hosted.mjs";
+import { collection, exportPublic, lexiconVersion, recipe as schema, remixRecipe, validateRecipe } from "./recipe-record.mjs";
 
 const execute = promisify(execFile);
-const collection = schemaDocument.id;
-const lexicons = new Lexicons([schemaDocument]);
-const schema = {
-  $type: collection,
-  revision: 1,
-  title: "Group a series of events",
-  technique: "Show labelled groups before the result.",
-  source: "https://composer.loftwah.com/diagrams/event-trays/recipe.json",
-};
-function exportPublic({ revision, title, technique, source, parent }) {
-  const record = { $type: collection, revision, title, technique, source };
-  if (parent) record.parent = { uri: parent.uri, cid: parent.cid };
-  lexicons.assertValidRecord(collection, record);
-  return record;
-}
 const challenge = {
   ...schema, privateCorpus: "lab-corpus-canary", ownerNote: "lab-preference-canary",
   credential: "lab-credential-canary", command: "lab-action-canary",
@@ -74,14 +59,9 @@ try {
   assert.equal(before.status, 200);
   assert.equal(before.body.cid, initial.data.cid);
   assert.deepEqual(before.body.value, schema);
-  lexicons.assertValidRecord(collection, before.body.value);
+  validateRecipe(before.body.value);
   const ref = { uri: before.body.uri, cid: before.body.cid };
-  const remix = {
-    ...before.body.value,
-    title: "Show waiting and running",
-    technique: "Scale the width of each labelled group by its duration.",
-    parent: ref,
-  };
+  const remix = remixRecipe(ref);
   const second = await write(remixer, "createRecord", {
     ...input, repo: remixer.did, rkey: "queue-trays", record: exportPublic({ ...remix, parent: { ...ref, credential: "nest-canary" } }),
   });
@@ -89,7 +69,7 @@ try {
   const remixRead = await independentRead(remixer.host, remixer.did, "queue-trays");
   assert.equal(remixRead.status, 200);
   assert.deepEqual(remixRead.body.value.parent, ref);
-  lexicons.assertValidRecord(collection, remixRead.body.value);
+  validateRecipe(remixRead.body.value);
   assert.equal(remixRead.body.cid, second.data.cid);
   const deny = await write(remixer, "putRecord", { ...input, record: schema });
   assert(!deny.ok);
@@ -114,11 +94,43 @@ try {
   const remixAfterDelete = await independentRead(remixer.host, remixer.did, "queue-trays");
   assert.deepEqual(remixAfterDelete.body.value.parent, ref);
   assert.deepEqual(before.body.value, schema);
+
+  // Reuse the same command operations against the two real disposable PDSs.
+  const actors = new Map([[publisher.did, publisher], [remixer.did, remixer]]);
+  const harness = {
+    authorize(did, role, operation) {
+      const actor = actors.get(did);
+      assert(actor);
+      assert.equal(role, did === publisher.did ? "publisher" : "remixer");
+      return operation({ did, fetchHandler: (path, init) => fetch(actor.host + path, {
+        ...init, headers: { ...init.headers, Authorization: `Bearer ${actor.token}` },
+      }) });
+    },
+    async readRecord(_resolver, did, key, cid) {
+      const current = await independentRead(actors.get(did).host, did, key, cid);
+      if (current.body.error === "RecordNotFound") return null;
+      assert.equal(current.status, 200);
+      return current.body;
+    },
+  };
+  const publicKey = "asset-hunter-fixture";
+  const published = await runHostedTrial(["publish", publisher.did, publicKey], harness);
+  const retry = await runHostedTrial(["publish", publisher.did, publicKey], harness);
+  assert.deepEqual(retry, { ...published, created: false });
+  const remixArgs = ["remix", remixer.did, publicKey, "--source-uri", published.uri, "--source-cid", published.cid];
+  await assert.rejects(runHostedTrial(["remix", publisher.did, ...remixArgs.slice(2)], harness), /separate identity/);
+  const secondRecord = await runHostedTrial(remixArgs, harness);
+  const finishArgs = ["finish", publisher.did, publicKey, ...remixArgs.slice(3), "--remix-uri", secondRecord.uri, "--remix-cid", secondRecord.cid];
+  const finished = await runHostedTrial(finishArgs, harness);
+  assert.equal(finished.deleted, true);
+  assert.deepEqual(finished.remix, { uri: secondRecord.uri, cid: secondRecord.cid });
+  assert.equal((await runHostedTrial(finishArgs, harness)).sourceAlreadyAbsent, true);
+
   console.log(JSON.stringify({
     scope: "Official disposable PDS and PLC instances tested via loopback. No network-facing publish or DNS Lexicon.",
     toolkit: "@atproto/dev-env@0.8.3",
     node: process.version,
-    lexiconVersion: schemaDocument.lexicon,
+    lexiconVersion,
     collection,
     publisher: { did: publisher.did, ...ref },
     remixer: { did: remixer.did, uri: second.data.uri, cid: second.data.cid },
@@ -129,6 +141,7 @@ try {
     issuerAfterDelete: { status: afterDelete.status, code: afterDelete.body.error },
     remixAfterSourceDelete: remixAfterDelete.status,
     privateFieldsExcluded: true,
+    hostedCommandReplay: { create: true, retry: true, sameIdentityRefused: true, remix: true, update: true, delete: true },
     independentReader: "new unauthenticated Node process per read",
     elapsedMs: Math.round(performance.now() - start),
   }, null, 2));

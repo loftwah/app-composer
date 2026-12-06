@@ -48,3 +48,26 @@ The publisher writes the recipe. A separate unauthenticated process reads it and
 The [candidate Lexicon](recipe.lexicon.json) is checked by the producer and reader in this trial. The isolated PDS accepts the custom test records without a published Lexicon. An authorised network-facing PDS and separate publisher/remixer identities are still needed for public interoperability. The code projects fixed public fields and sends no credentials, corpus, preferences or instructions in the record.
 
 [Observed loopback receipt](recipe-roundtrip.observed.json) · [Portable recipe owner](https://github.com/loftwah/app-composer/issues/1554#issuecomment-7448785436).
+
+## Run the recipe trial through browser consent
+
+Node 24 or later. `preflight` checks whether the real issuer accepts the requested scope. It closes the callback listener without opening a browser or obtaining a grant. `check-oauth` exercises the local callback and rejects broader scopes or a different identity.
+
+```sh
+python3 benchmarks/atproto/run-recipe-roundtrip.py check-oauth
+python3 benchmarks/atproto/run-recipe-roundtrip.py preflight <publisher-did> publisher
+python3 benchmarks/atproto/run-recipe-roundtrip.py preflight <remixer-did> remixer
+```
+
+After the publisher and independent remixer designate their accounts and approve the public test, each operator opens the consent link from their terminal. Give the publisher only create, update and delete within `com.loftwah.maestro.recipe`. The remixer gets create in that collection. Each command checks the returned DID and scope and revokes the session after use. The terminal prints the public AT URI and CID for the next operator.
+
+```sh
+python3 benchmarks/atproto/run-recipe-roundtrip.py publish <publisher-did> asset-hunter-trays-<test-id>
+python3 benchmarks/atproto/run-recipe-roundtrip.py remix <remixer-did> asset-hunter-queue-<test-id> \
+  --source-uri '<original-at-uri>' --source-cid '<original-cid>'
+python3 benchmarks/atproto/run-recipe-roundtrip.py finish <publisher-did> asset-hunter-trays-<test-id> \
+  --source-uri '<original-at-uri>' --source-cid '<original-cid>' \
+  --remix-uri '<remix-at-uri>' --remix-cid '<remix-cid>'
+```
+
+`finish` independently reads the exact remix before it updates and deletes the original test record. It then reads the remix again. The remix retains its original URI and CID reference. Replay a failed operation with the same test key and receipt. The command checks the current record before changing it. Public consumers may retain copies after deletion. The trial uses the candidate schema checked into this directory. Hosted interoperability remains open until the two accounts complete the test and the receipts are checked in [#1554](https://github.com/loftwah/app-composer/issues/1554).
