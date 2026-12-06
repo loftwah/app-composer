@@ -739,6 +739,12 @@ html[data-mode="dark"] .portfolio-decisions {
   margin-top: 0.4rem;
 }
 
+.decision-feedback-title > a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
 .decision-feedback-note {
   white-space: pre-wrap;
 }
