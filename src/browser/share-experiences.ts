@@ -4271,8 +4271,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     answers = pack.questions.map(() => null);
     shown = null;
     link.value = "";
-    copyStatus.textContent = "";
-    clearCaption();
+    clearResultCopy();
     draftStatus.textContent = "";
     remix.hidden = true;
     remix.open = false;
@@ -4316,8 +4315,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     draftNote.hidden = true;
     linkWrap.hidden = false;
     link.value = "";
-    copyStatus.textContent = "";
-    clearCaption();
+    clearResultCopy();
     retake.textContent = "Play again";
     replaceAddress(pack.path);
     showQuestion(0, true);
