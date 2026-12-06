@@ -14,13 +14,13 @@
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "14b52c3099e15b0b0b5bbf317440b1096dbb68c5",
+      "commit": "ddd273e415a1611c44cfea5e4c342119ffb377d5",
       "manifestDigest": "sha256:100e332442ed3acbfc90aeef3c0372a9320ef32fd21ec0ed9412079e7f84260a"
     },
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "9b43fc0404476d4781414fff2505a81716d84b16",
+      "commit": "3ea549f076e13039ed0d311a298eb2b03ca3a2fb",
       "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c"
     }
   ],
