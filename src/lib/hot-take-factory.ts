@@ -24,6 +24,7 @@ export const hotTakePrompts = [
   { tab: "Backups", prompt: "A backup you never restored is a hope." },
   { tab: "Alerts", prompt: "Most notifications can wait." },
   { tab: "Infra", prompt: "You probably do not need another service." },
+  { tab: "Moss", prompt: "Show the missing click before you show the fix." },
 ] as const satisfies readonly HotTakePrompt[];
 
 export const hotTakeCount = hotTakePrompts.length;
@@ -48,7 +49,7 @@ export function hotTakeInvitePath(index: unknown): string {
  * extra-key queries always open the first prompt with a blank sheet. */
 export function hotTakeFromQuery(search: string): number {
   const raw = search.startsWith("?") ? search.slice(1) : search;
-  const match = /^prompt=([1-9]|10)$/.exec(raw);
+  const match = /^prompt=([1-9]\d?)$/.exec(raw);
   if (!match) return 0;
   const index = Number(match[1]) - 1;
   return hotTakePrompt(index) ? index : 0;

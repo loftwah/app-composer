@@ -12,7 +12,7 @@ import {
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-// #1074 wrong-answers slice: ten authored questions, one bounded answer field,
+// #1074 wrong-answers slice: authored questions, one bounded answer field,
 // per-question drafts plus an explicit local JSON download, and one deliberate
 // PNG download. The signed-out phone/desktop journey is checked in a browser;
 // these tests cover the draft contract, printed plate and privacy wiring.
@@ -22,7 +22,7 @@ test('the registry entry reuses the owned textbook cover without a new asset', (
   assert.equal(experience.title, 'Wrong Answers Only');
   assert.equal(experience.slug, 'wrong-answers');
   assert.equal(experience.theme, 'textbook');
-  assert.match(experience.description, /ten workshop questions/i);
+  assert.match(experience.description, /a workshop question/i);
   assert.match(experience.description, /stay in this tab/i);
   assert.doesNotMatch(experience.description, /vote|ranking|leaderboard|public result|score/i);
   assert.equal(experiencePath('wrong-answers'), '/share/experiences/wrong-answers');
@@ -37,8 +37,8 @@ test('the registry entry reuses the owned textbook cover without a new asset', (
   assert.ok(existsSync(new URL(`../public${webp}`, import.meta.url)), 'the 480w stage art exists');
 });
 
-test('ten brief original questions open with the poster question', () => {
-  assert.equal(wrongAnswerCount, 10);
+test('brief original questions open with the poster question', () => {
+  assert.equal(wrongAnswerCount, 11);
   assert.equal(wrongAnswerPrompts.length, wrongAnswerCount);
   assert.equal(wrongAnswerPrompts[0].question, 'What happens inside a database?');
   assert.equal(wrongAnswerPrompts[0].tab, 'Database');
@@ -65,20 +65,20 @@ test('every question starts with an empty answer and no stored value', () => {
   }
 });
 
-test('v1 answers drafts round-trip all ten raw rows and the selected prompt', () => {
+test('current answers drafts round-trip all raw rows and the selected prompt', () => {
   const answers = Array.from({ length: wrongAnswerCount }, (_, index) =>
     `  Answer ${index + 1}\nsecond line\t🙂  `);
   answers[3] = '';
   answers[6] = ' \n\t';
   answers[9] = '🙂'.repeat(wrongAnswerLimit / 2);
 
-  for (const prompt of [0, 9]) {
+  for (const prompt of [0, 10]) {
     const text = writeWrongAnswerDraftFile(answers, prompt);
     assert.equal(typeof text, 'string');
     assert.equal(writeWrongAnswerDraftFile(answers, prompt), text, 'the same draft always writes the same bytes');
     assert.ok(Buffer.byteLength(text, 'utf8') <= wrongAnswerDraftFileLimit);
     assert.equal(wrongAnswerDraftFileLimit, 16 * 1024);
-    assert.equal(wrongAnswerDraftFileSchema, 'composer.wrong-answers-draft/1');
+    assert.equal(wrongAnswerDraftFileSchema, 'composer.wrong-answers-draft/2');
     assert.equal(wrongAnswerDraftFileName, 'wrong-answers-draft.json');
 
     const file = JSON.parse(text);
@@ -103,6 +103,15 @@ test('v1 answers drafts round-trip all ten raw rows and the selected prompt', ()
   assert.deepEqual(readWrongAnswerDraftFile(text).draft, { answers: widest, prompt: 9 });
 });
 
+test('a v1 draft retains the earlier prompts and adds one empty answer', () => {
+  const answers = Array.from({ length: 10 }, (_, index) => index === 6 ? '  old note\n' : '');
+  const draft = { schema: 'composer.wrong-answers-draft/1', answers, prompt: 6 };
+  assert.deepEqual(readWrongAnswerDraftFile(JSON.stringify(draft)), {
+    draft: { answers: [...answers, ''], prompt: 6 }, fault: null, gap: -1,
+  });
+  assert.equal(readWrongAnswerDraftFile(JSON.stringify({ ...draft, prompt: 10 })).fault, 'prompt');
+});
+
 test('malformed, oversized, foreign, wrong-shape and overlong answer drafts return no replacement', () => {
   const valid = JSON.parse(writeWrongAnswerDraftFile(wrongAnswerStart(), 0));
   const check = (value) => readWrongAnswerDraftFile(typeof value === 'string' ? value : JSON.stringify(value));
@@ -118,7 +127,7 @@ test('malformed, oversized, foreign, wrong-shape and overlong answer drafts retu
   assert.equal(check('not json').fault, 'unreadable');
   assert.equal(check([]).fault, 'unreadable');
   assert.equal(check({}).fault, 'schema');
-  assert.equal(check({ ...valid, schema: 'composer.wrong-answers-draft/2' }).fault, 'version');
+  assert.equal(check({ ...valid, schema: 'composer.wrong-answers-draft/3' }).fault, 'version');
   assert.equal(check({ ...valid, schema: 'composer.this-or-that-draft/1' }).fault, 'schema');
   assert.equal(check({ ...valid, answers: valid.answers.slice(0, 9) }).fault, 'shape');
   assert.equal(check({ ...valid, answers: [...valid.answers, ''] }).fault, 'shape');
@@ -127,7 +136,7 @@ test('malformed, oversized, foreign, wrong-shape and overlong answer drafts retu
   assert.deepEqual({ fault: check(withAnswer(8, 'x'.repeat(wrongAnswerLimit + 1))).fault,
     gap: check(withAnswer(8, 'x'.repeat(wrongAnswerLimit + 1))).gap },
   { fault: 'long', gap: 8 });
-  for (const prompt of [-1, 10, 1.5, '0', null, true]) {
+  for (const prompt of [-1, 11, 1.5, '0', null, true]) {
     assert.equal(check({ ...valid, prompt }).fault, 'prompt');
   }
   for (const field of ['result', 'byline', 'picks', 'photos', 'url', 'storage', 'request']) {
@@ -138,7 +147,7 @@ test('malformed, oversized, foreign, wrong-shape and overlong answer drafts retu
   assert.equal(writeWrongAnswerDraftFile([...valid.answers, ''], 0), null);
   assert.equal(writeWrongAnswerDraftFile(withAnswer(0, 3).answers, 0), null);
   assert.equal(writeWrongAnswerDraftFile(withAnswer(0, 'x'.repeat(wrongAnswerLimit + 1)).answers, 0), null);
-  for (const prompt of [-1, 10, 1.5]) assert.equal(writeWrongAnswerDraftFile(valid.answers, prompt), null);
+  for (const prompt of [-1, 11, 1.5]) assert.equal(writeWrongAnswerDraftFile(valid.answers, prompt), null);
 
   // Bytes, not characters, are bounded before JSON.parse.
   assert.equal(check('é'.repeat(wrongAnswerDraftFileLimit / 2 + 1)).fault, 'oversized');

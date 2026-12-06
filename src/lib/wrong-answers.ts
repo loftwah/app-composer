@@ -1,6 +1,6 @@
 import { cleanText } from "./share-experience-draft.ts";
 
-/** One #1074 “Wrong Answers Only” sheet for the Internet Workshop. Ten brief
+/** One #1074 “Wrong Answers Only” sheet for the Internet Workshop. Brief
  * authored questions, one bounded plain-text answer at a time, held in this tab
  * until an explicit draft download. A sheet never becomes a result link, vote,
  * score, ranking or request; only the local JSON draft and downloadable PNG
@@ -32,6 +32,7 @@ export const wrongAnswerPrompts = [
   { tab: "Battery", question: "Why does the battery die at three o’clock?" },
   { tab: "Cursor", question: "Where does the mouse cursor sleep?" },
   { tab: "Moon", question: "What does the moon do during an update?" },
+  { tab: "Moss", question: "Where did Moss’s missing click go?" },
 ] as const satisfies readonly WrongAnswerPrompt[];
 
 export const wrongAnswerCount = wrongAnswerPrompts.length;
@@ -41,10 +42,12 @@ export const wrongAnswerCount = wrongAnswerPrompts.length;
 export const wrongAnswerStart = (): string[] =>
   Array.from({ length: wrongAnswerCount }, () => "");
 
-/** One portable local draft: all ten raw editor answers, including blank and
+/** One portable local draft: all raw editor answers, including blank and
  * unfinished rows, plus the selected 0-based prompt. It carries no result,
  * prompt pack, byline, link, photo, score or stored state. */
-export const wrongAnswerDraftFileSchema = "composer.wrong-answers-draft/1";
+export const wrongAnswerDraftFileSchema = "composer.wrong-answers-draft/2";
+const legacyDraftSchema = "composer.wrong-answers-draft/1";
+const legacyPromptCount = 10;
 export const wrongAnswerDraftFileName = "wrong-answers-draft.json";
 /** Bytes, not characters: the same fixed bound covers writes and opens, and is
  * checked before JSON.parse. */
@@ -81,14 +84,16 @@ interface WrongAnswerDraftAnswersRead {
 /** Validate every answer without cleaning it: editable newlines, Unicode and
  * whitespace survive exactly, while a non-string or overlong row refuses the
  * whole file rather than silently truncating it. */
-function readWrongAnswerDraftAnswers(value: unknown): WrongAnswerDraftAnswersRead {
+function readWrongAnswerDraftAnswers(
+  value: unknown, count = wrongAnswerCount,
+): WrongAnswerDraftAnswersRead {
   const reject = (
     fault: WrongAnswerDraftFileFault,
     gap = -1,
   ): WrongAnswerDraftAnswersRead => ({ answers: null, fault, gap });
-  if (!Array.isArray(value) || value.length !== wrongAnswerCount) return reject("shape");
+  if (!Array.isArray(value) || value.length !== count) return reject("shape");
   const answers: string[] = [];
-  for (let index = 0; index < wrongAnswerCount; index += 1) {
+  for (let index = 0; index < count; index += 1) {
     const text = value[index];
     if (typeof text !== "string") return reject("shape", index);
     if (text.length > wrongAnswerLimit) return reject("long", index);
@@ -113,7 +118,7 @@ export function writeWrongAnswerDraftFile(
   return new TextEncoder().encode(text).length <= wrongAnswerDraftFileLimit ? text : null;
 }
 
-/** Read one owned v1 draft. Bytes are bounded before parsing, the schema and
+/** Read an owned draft. Bytes are bounded before parsing, the schema and
  * exact three-key shape before content, and every answer and the selected
  * prompt must validate before any draft is returned. */
 export function readWrongAnswerDraftFile(raw: unknown): WrongAnswerDraftFileRead {
@@ -132,17 +137,21 @@ export function readWrongAnswerDraftFile(raw: unknown): WrongAnswerDraftFileRead
   if (!value || typeof value !== "object" || Array.isArray(value)) return reject("unreadable");
   const file = value as Record<string, unknown>;
   if (typeof file.schema !== "string") return reject("schema");
-  if (file.schema !== wrongAnswerDraftFileSchema) {
+  const legacy = file.schema === legacyDraftSchema;
+  if (!legacy && file.schema !== wrongAnswerDraftFileSchema) {
     return reject(/^composer\.wrong-answers-draft\/\d+$/.test(file.schema) ? "version" : "schema");
   }
   const keys = Object.keys(file);
   if (keys.length !== 3 || !keys.includes("schema") || !keys.includes("answers") || !keys.includes("prompt")) {
     return reject("shape");
   }
-  const answers = readWrongAnswerDraftAnswers(file.answers);
+  const count = legacy ? legacyPromptCount : wrongAnswerCount;
+  const answers = readWrongAnswerDraftAnswers(file.answers, count);
   if (!answers.answers) return reject(answers.fault ?? "shape", answers.gap);
   if (typeof file.prompt !== "number" || !Number.isInteger(file.prompt)
-    || file.prompt < 0 || file.prompt >= wrongAnswerCount) return reject("prompt");
+    || file.prompt < 0 || file.prompt >= count) return reject("prompt");
+  // The list only grows at the end, so earlier answer positions keep their meaning.
+  if (legacy) answers.answers.push("");
   return { draft: { answers: answers.answers, prompt: file.prompt }, fault: null, gap: -1 };
 }
 
