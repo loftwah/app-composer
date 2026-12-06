@@ -18,6 +18,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
  const lockBytes=readFileSync(lockPath),rootConfigBytes=readFileSync(rootConfigPath);
  const lock=JSON.parse(lockBytes),rootConfig=JSON.parse(rootConfigBytes);
  if(!/^[a-f0-9]{64}$/.test(lock.id)||lock.apps?.length!==2||new Set(lock.apps.map(app=>app.id)).size!==2||lock.apps.some(app=>!['guestbook','showcase'].includes(app.id)))throw Error('Only the reviewed Guestbook/Showcase pair can be promoted.');
+ if(lock.serviceNamespace!==undefined)throw Error('A receipt for existing mounts cannot promote replacement Workers. Stage a fresh composition for source promotion.');
  validateComposition(lock.apps.map(app=>app.manifest));
  const account=rootConfig.account_id;
  if(!/^[a-f0-9]{32}$/.test(account)||env.CLOUDFLARE_ACCOUNT_ID&&env.CLOUDFLARE_ACCOUNT_ID!==account)throw Error('The selected upload account differs from Composer.');

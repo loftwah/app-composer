@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { compositionServices } from "../scripts/deployment-target.mjs";
+import { mountedCompositionManifest } from "../scripts/composition-release.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const synthetic = "emdash_enc_v1_" + Buffer.alloc(32, 13).toString("base64url");
 function fixture(t, nonempty = false, credential = "token", rollback = false, previous = "matching") {
@@ -38,6 +39,8 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
     ),
     config = JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8"));
   config.services = compositionServices(lock);
+  const legacyLock = { ...lock };
+  delete legacyLock.serviceNamespace;
   writeFileSync(join(root, "wrangler.jsonc"), JSON.stringify(config));
   const env = {
     PATH: bin + ":" + process.env.PATH,
@@ -129,12 +132,13 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  const previousId='b'.repeat(64);
  const database=new DatabaseSync(':memory:');
  database.exec('CREATE TABLE composer_releases (id TEXT PRIMARY KEY,state TEXT NOT NULL,manifest_json TEXT NOT NULL)');
- database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,JSON.stringify(lock));
- if(${previous !== "missing"})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(${previous === "mismatch"} ? {apps:[]} : lock));
+ database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,${JSON.stringify(previous === "stale deploy" ? '{"apps":[]}' : mountedCompositionManifest(lock).manifestJson)});
+ if(${previous !== "missing"})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(${previous === "mismatch"} ? {apps:[]} : ${JSON.stringify(legacyLock)}));
  let verified=false;
  globalThis.fetch=async(url,init)=>{
  if(${rollback}&&new URL(url).origin==='https://composer.loftwah.com'){
   const path=new URL(url).pathname;
+  if(path==='/api/composition.json')return Response.json({releases:database.prepare('SELECT * FROM composer_releases').all()});
   if(path==='/build.json'){
    if(!existsSync('.private/rollback-upload'))throw Error('Verified before upload');
    verified=true;
@@ -144,7 +148,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
   if(app)return Response.json({app:app.id,revision:app.commit,dataVersion:app.manifest.dataVersion});
  }
  if(String(url)!==${JSON.stringify(`https://api.cloudflare.com/client/v4/accounts/${config.account_id}/d1/database/${config.d1_databases[0].database_id}/query`)})throw Error('Unexpected provider');if(new Headers(init.headers).get('Authorization')!=='Bearer '+${JSON.stringify(expectedToken)})throw Error('The D1 call did not receive the selected credential');const {sql,params}=JSON.parse(init.body);
- if(${rollback}&&sql.includes('composer_releases')&&(sql.startsWith('SELECT')||verified)){
+ if(sql.includes('composer_releases')&&(sql.startsWith('SELECT')||(${rollback}&&verified))){
   const results=database.prepare(sql).all(...params);
   return Response.json({success:true,result:[{results}]});
  }
@@ -168,7 +172,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
   const file=args[args.indexOf('--secrets-file')+1];if((statSync(file).mode&511)!==384)throw Error('Snapshot permissions');const secrets=JSON.parse(readFileSync(file,'utf8'));writeFileSync('upload-keys.json',JSON.stringify(Object.keys(secrets).sort()));console.log(secrets.EMDASH_ENCRYPTION_KEY);console.error(secrets.EMDASH_ENCRYPTION_KEY);process.exit(2);
  }`;
   writeFileSync(join(bin, "pnpm"), tool, { mode: 0o700 });
-  if (rollback) writeFileSync(join(root, "previous-lock.json"), JSON.stringify({ ...lock, id: "b".repeat(64) }));
+  if (rollback) writeFileSync(join(root, "previous-lock.json"), JSON.stringify({ ...legacyLock, id: "b".repeat(64) }));
   const deploy = (args = ["--emdash-key"]) =>
     execFileSync(
       process.execPath,
@@ -204,6 +208,15 @@ test("a store populated during local checks refuses the actual key-bearing uploa
   assert.deepEqual(readdirSync(join(f.root, ".private")), [
     "emdash-encryption-secrets.json",
   ]);
+});
+
+test("deploy refuses the same ID with stale composition pins before any provider mutation", (t) => {
+  const f = fixture(t, false, "token", false, "stale deploy");
+  assert.throws(() => f.deploy(), (error) => {
+    assert.match(String(error.stderr), /lock does not match its release record/);
+    assert.doesNotMatch(String(error.stdout), /fixture command wrangler/);
+    return true;
+  });
 });
 test("accepted empty-store upload adds only the key, suppresses private tool failures and cleans snapshot", (t) => {
   const f = fixture(t);
@@ -274,6 +287,7 @@ test("rollback reuses either deployment credential for D1 and the exact pinned W
     const receipt = JSON.parse(readFileSync(join(f.root, ".private/rollback.json"), "utf8"));
     assert.equal(receipt.verified, true);
     assert.equal(receipt.composition, "b".repeat(64));
+    assert.match(receipt.manifestSha256, /^[a-f0-9]{64}$/);
     assert.equal(receipt.dataRolledBack, false);
     assert.deepEqual(readdirSync(join(f.root, ".private")).sort(), ["rollback-upload", "rollback.json"]);
   }
@@ -282,7 +296,7 @@ test("rollback reuses either deployment credential for D1 and the exact pinned W
 test("a missing previous release record refuses rollback before contacting the Worker", (t) => {
   const f = fixture(t, false, "oauth", true, "missing");
   assert.throws(() => f.executeRollback(), (error) => {
-    assert.match(String(error.stderr), /reviewed previous composition has no release record/);
+    assert.match(String(error.stderr), /reviewed composition has no release record/);
     return true;
   });
   assert.equal(existsSync(join(f.root, ".private")), false);
@@ -291,7 +305,7 @@ test("a missing previous release record refuses rollback before contacting the W
 test("a previous lock that differs from its D1 record refuses rollback before contacting the Worker", (t) => {
   const f = fixture(t, false, "oauth", true, "mismatch");
   assert.throws(() => f.executeRollback(), (error) => {
-    assert.match(String(error.stderr), /previous lock does not match its D1 release record/);
+    assert.match(String(error.stderr), /reviewed composition lock does not match its release record/);
     return true;
   });
   assert.equal(existsSync(join(f.root, ".private")), false);

@@ -1,6 +1,6 @@
 {
-  "id": "8428e16f61c25a4d524abb691e440b36fe07c92e21c2f3843e43962b197f1e1e",
-  "reviewed": "2026-10-24",
+  "id": "af7b083fb799f2451b6e3fe03fe6415ef2478fd9b32b2180470fb6506b4fcbc2",
+  "reviewed": "2026-12-06",
   "apps": [
     {
       "id": "guestbook",
@@ -359,5 +359,6 @@
       },
       "manifestDigest": "sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c"
     }
-  ]
+  ],
+  "serviceNamespace": "8428e16f61c25a4d"
 }

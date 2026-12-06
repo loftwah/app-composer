@@ -45,16 +45,19 @@ export function productionCredential(config, workspace, environment) {
   }
 }
 export function compositionServices(lock) {
+  const namespace = lock.serviceNamespace ?? lock.id.slice(0, 16);
+  if (!/^[a-f0-9]{16}$/.test(namespace))
+    throw new Error("Invalid reviewed composition service namespace.");
   const services = lock.apps.map((app) => ({
     binding: app.id.toUpperCase(),
-    service: "composer-" + app.id + "-" + lock.id.slice(0, 16),
+    service: "composer-" + app.id + "-" + namespace,
   }));
   if (
     lock.apps.find((app) => app.id === "guestbook")?.manifest?.memberService
   ) {
     services.push({
       binding: "GUESTBOOK_MEMBERS",
-      service: "composer-guestbook-" + lock.id.slice(0, 16),
+      service: "composer-guestbook-" + namespace,
       entrypoint: "GuestbookMemberService",
     });
   }
@@ -81,18 +84,6 @@ export function assertProductionTarget(config, generated, lock) {
     throw Error(
       "Generated deployment does not match the selected production identity.",
     );
-  for (const app of lock.apps) {
-    const expected = "composer-" + app.id + "-" + lock.id.slice(0, 16);
-    for (const value of [config, generated]) {
-      const bindings = value.services?.filter(
-        (binding) => binding.binding === app.id.toUpperCase(),
-      );
-      if (bindings?.length !== 1 || bindings[0].service !== expected)
-        throw Error(
-          "Deployment service differs from the reviewed composition.",
-        );
-    }
-  }
   const expected = compositionServices(lock);
   for (const value of [config, generated]) {
     if (
