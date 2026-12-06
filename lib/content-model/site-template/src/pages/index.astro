@@ -42,7 +42,11 @@ const paginated =
   }
 >
   <h1>{model.label}</h1>
-  {titleField(model) && <p><a href="/search">Find an entry by title</a></p>}
+  {titleField(model) && (
+    <p>
+      <a href="/search">Find an entry by title</a>
+    </p>
+  )}
   {field && (
     <form
       class="collection-filter"
