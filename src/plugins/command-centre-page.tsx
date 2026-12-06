@@ -45,8 +45,7 @@ import { Explain } from "../components/Explain";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import { mapStations, type MapStation } from "../components/ProjectMap";
 import { ProjectMapPanel } from "./project-map-panel";
-import { bindControlMaterial } from "../browser/control-material";
-import "../styles/control-material.css";
+import { bindControlMaterial } from "../browser/control-material.ts";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";

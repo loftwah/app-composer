@@ -28,8 +28,8 @@ export async function loadCommandCentrePage(t) {
       .replace('from "../components/Explain"', 'from "./explain.mjs"')
       .replace(/^import \{ mapStations, type MapStation \} from "[^"]+";$/m, 'const mapStations = ["work", "review", "live", "handoff"];')
       .replace(/^import \{ ProjectMapPanel \} from "[^"]+";$/m, "const ProjectMapPanel = () => null;")
-      .replace(/from "\.\.\/lib\/([a-z-]+)(\.ts|\.mjs)?"/g, (_, module, extension) =>
-        `from ${JSON.stringify(pathToFileURL(join(root, `src/lib/${module}${extension ?? ".ts"}`)).href)}`,
+      .replace(/from "\.\.\/(lib|browser)\/([a-z-]+)(\.ts|\.mjs)?"/g, (_, folder, module, extension) =>
+        `from ${JSON.stringify(pathToFileURL(join(root, `src/${folder}/${module}${extension ?? ".ts"}`)).href)}`,
       );
     const compiled = ts.transpileModule(source, {
       compilerOptions: {

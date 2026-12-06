@@ -1,3 +1,5 @@
+@import "../styles/control-material.css";
+
 /* Native command centre (#658). The host supplies admin tokens for both themes;
    charcoal ink, ivory surface and the existing orange accent are the fallbacks.
    Every card is fluid so 390px has no horizontal overflow. */
