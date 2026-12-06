@@ -1,0 +1,61 @@
+{
+  "version": "composer.spin/1",
+  "id": "6b153f99-e43f-49e2-93cd-6dd8a35faa04",
+  "config": {
+    "question": "Which workshop replay should we try first?",
+    "entries": [
+      "Swap arrival order",
+      "Add a Fern delivery",
+      "Add a Moss delivery"
+    ],
+    "bestOf": 3
+  },
+  "configHash": "e52055f03f7ea5db1bc35c1eaa5799c4957071704e73ba1fd29dbf80756ef143",
+  "commitment": "a49d59990aa185621617ce7cc19eeaa295abd1b12d2d3a0a2f1f7cede68c6854",
+  "status": "completed",
+  "revision": 3,
+  "rounds": [
+    {
+      "index": 0,
+      "winner": 1,
+      "eligible": [
+        0,
+        1,
+        2
+      ],
+      "tieBreak": false,
+      "at": "2026-12-06T02:48:24.678Z"
+    },
+    {
+      "index": 1,
+      "winner": 2,
+      "eligible": [
+        0,
+        1,
+        2
+      ],
+      "tieBreak": false,
+      "at": "2026-12-06T02:48:25.164Z"
+    },
+    {
+      "index": 2,
+      "winner": 1,
+      "eligible": [
+        0,
+        1,
+        2
+      ],
+      "tieBreak": false,
+      "at": "2026-12-06T02:48:25.255Z"
+    }
+  ],
+  "totals": [
+    0,
+    2,
+    1
+  ],
+  "winner": 1,
+  "tieBreak": false,
+  "expiresAt": "2027-01-05T02:48:24.601Z",
+  "seed": "cd3e63daa3957ee610607b349ef1a536d02e1e2bf2f636eb618390043e1d318b"
+}

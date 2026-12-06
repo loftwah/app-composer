@@ -5,6 +5,7 @@ export const spinExamples = Object.freeze({
   'share-draw': 'First Share film draw',
   'editor-draw': 'Choice editor demo draw',
   'game-night': 'Game night',
+  'moss-workshop': 'Moss workshop draw',
   coin: 'Heads or tails',
 });
 
@@ -15,6 +16,7 @@ const loaders = {
   'share-draw': () => import('../data/spin-examples/share-draw.json', { with: { type: 'json' } }),
   takeaway: () => import('../data/spin-examples/takeaway.json', { with: { type: 'json' } }),
   'game-night': () => import('../data/spin-examples/game-night.json', { with: { type: 'json' } }),
+  'moss-workshop': () => import('../data/spin-examples/moss-workshop.json', { with: { type: 'json' } }),
   coin: () => import('../data/spin-examples/coin.json', { with: { type: 'json' } }),
 };
 

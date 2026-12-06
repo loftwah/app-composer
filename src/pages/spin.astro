@@ -191,6 +191,11 @@ const application = JSON.stringify({
         <details class="draw-info" data-session hidden>
           <summary data-session-heading>Draw details</summary>
           <p data-full-question></p>
+          {example === 'moss-workshop' && <p class="note">
+            <a href="https://maestro.loftwah.com/depot-academy/linkarooie.html#ci">Try the winning replay in the Academy</a>
+            {' · '}
+            <a href="https://composer.loftwah.com/diagrams/event-trays/recipe.json">Event trays recipe</a>
+          </p>}
           <p class="note" data-series></p>
           <div class="result-actions button-row">
             <button type="button" data-refresh>Refresh result</button>
