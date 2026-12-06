@@ -1,16 +1,44 @@
+@import "../styles/control-material.css";
+
 .composer-activity-journal {
   --journal-rule: color-mix(in srgb, currentColor 18%, transparent);
   min-width: 0;
 }
 .composer-workspace-links {
+  --control-material-solid: var(--color-kumo-base, Canvas);
+  --control-material-ink: var(--color-kumo-contrast, CanvasText);
+  --control-material-edge: var(--color-kumo-hairline, currentColor);
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  gap: .15rem .35rem;
+  margin-block: .2rem .55rem;
+  padding: .3rem;
+  border-radius: .7rem;
 }
 .composer-workspace-links a {
   align-content: center;
   min-height: 44px;
+  padding: 0 .5rem;
   font-weight: 600;
+}
+.composer-workspace-links .workspace-solid {
+  min-height: 44px;
+  padding: 0 .55rem;
+  border: 1px solid var(--control-material-edge);
+  border-radius: .35rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.composer-workspace-links .workspace-solid[hidden] { display: none; }
+.composer-workspace-links .workspace-solid[aria-pressed="true"] { background: var(--color-kumo-elevated, Canvas); }
+.composer-activity-journal :focus-visible,
+.composer-workspace-links :focus-visible {
+  outline: 2px solid var(--color-kumo-brand, currentColor);
+  outline-offset: 2px;
 }
 .composer-activity-journal a,
 .composer-workspace-links a {
@@ -27,9 +55,16 @@
   margin: 0;
 }
 .composer-activity-journal li {
-  padding-block: 12px;
+  padding-block: .25rem .7rem;
   border-top: 1px solid var(--journal-rule);
   overflow-wrap: anywhere;
+}
+.composer-activity-journal li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
 }
 .composer-activity-journal li:last-child {
   padding-bottom: 0;

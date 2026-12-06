@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import build from "../lib/build.json";
+import { bindControlMaterial } from "../browser/control-material";
 import { adminTime } from "../lib/admin-time";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import {
@@ -17,15 +19,51 @@ const destinations = [
 ] as const;
 
 export function WorkspaceShortcuts() {
+  const navigation = useRef<HTMLElement>(null);
+  const solid = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (navigation.current && solid.current) {
+      return bindControlMaterial(navigation.current, solid.current);
+    }
+  }, []);
+
   return (
-    <nav className="composer-workspace-links" aria-label="Composer workspace">
+    <nav className="composer-workspace-links composer-control-material" aria-label="Composer workspace" ref={navigation}>
       {destinations.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
+      <button type="button" className="workspace-solid" aria-label="Solid controls" ref={solid} hidden>Solid</button>
     </nav>
   );
 }
 
+const journalReturnKey = "composer:activity-journal-return";
+
 export function ActivityJournal() {
   const { data: focus } = useComposerPriorities<ComposerPriorityStatus>(true);
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    function restoreLink() {
+      try {
+        const href = sessionStorage.getItem(journalReturnKey);
+        if (!href || !list.current) return;
+        const link = [...list.current.querySelectorAll("a")].find((anchor) => anchor.getAttribute("href") === href);
+        if (!link) return;
+        sessionStorage.removeItem(journalReturnKey);
+        if (document.activeElement === document.body) link.focus();
+      } catch {
+        // The links still navigate when the browser cannot persist focus.
+      }
+    }
+    if ((performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "back_forward") {
+      restoreLink();
+    }
+    const restoreFromCache = (event: PageTransitionEvent) => {
+      if (event.persisted) restoreLink();
+    };
+    window.addEventListener("pageshow", restoreFromCache);
+    return () => window.removeEventListener("pageshow", restoreFromCache);
+  }, [focus?.decisionUrl, focus?.savedAt]);
+
   const activity = [
     {
       href: "/build.json",
@@ -45,10 +83,22 @@ export function ActivityJournal() {
   return (
     <div className="composer-activity-journal">
       <WorkspaceShortcuts />
-      <ul role="list" aria-label="Current workspace activity">
+      <ul role="list" aria-label="Current workspace activity" ref={list}>
         {activity.map((item) => (
           <li key={item.href}>
-            <a href={item.href}>{item.title}</a>
+            <a
+              href={item.href}
+              onClick={(event) => {
+                if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                try {
+                  sessionStorage.setItem(journalReturnKey, item.href);
+                } catch {
+                  // Browser storage is optional for navigation.
+                }
+              }}
+            >
+              {item.title}
+            </a>
             {"description" in item && <p>{item.description}</p>}
             <p>{item.datePrefix}<time dateTime={item.timestamp}>{adminTime(item.timestamp)}</time></p>
           </li>
