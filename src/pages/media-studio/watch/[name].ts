@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { appComposerTourHistoricalMedia, appComposerTourMedia } from "../../../lib/app-composer-tour.mjs";
+import { doomEdgePlayback } from "../../../lib/doom-edge.mjs";
 
 type StoredMetadata = { size: number; httpEtag: string };
 type StoredObject = StoredMetadata & { body: ReadableStream | null };
@@ -10,7 +11,7 @@ type Bucket = {
 };
 
 const files: Record<string, { type: string; key: string }> = {
-  ...Object.fromEntries([...Object.values(appComposerTourMedia), ...appComposerTourHistoricalMedia].map(
+  ...Object.fromEntries([...Object.values(appComposerTourMedia), ...appComposerTourHistoricalMedia, ...Object.values(doomEdgePlayback)].map(
     ({ publicName, type, key }) => [publicName, { type, key }],
   )),
   "tool-call-race-feature-f7be2613.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/feature-f7be2613.mp4" },

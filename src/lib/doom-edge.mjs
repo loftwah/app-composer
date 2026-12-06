@@ -1,3 +1,20 @@
+const watch = "/media-studio/watch/";
+
+export const doomEdgePlayback = {
+  feature: {
+    publicName: "doom-feature-v3.mp4",
+    url: watch + "doom-feature-v3.mp4",
+    type: "video/mp4",
+    key: "articles/doom-edge/d5c40b45/doom-feature-v3.mp4",
+  },
+  gameplay: {
+    publicName: "doom-uninterrupted-d9f0afcc.webm",
+    url: watch + "doom-uninterrupted-d9f0afcc.webm",
+    type: "video/webm",
+    key: "articles/doom-edge/39f3982c/doom-uninterrupted-d9f0afcc.webm",
+  },
+};
+
 export const doomEdge = {
   title: "Can a Cloudflare Durable Object run DOOM?",
   description: "The first DOOM run delivered 387 copies of one picture. Follow the fix, watch the live Linux guest inside a Durable Object and reproduce the experiment.",

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { doomEdge as project } from '../lib/doom-edge.mjs';
+import { doomEdge as project, doomEdgePlayback } from '../lib/doom-edge.mjs';
 import evidence from '../../public/doom-edge/evidence-v1.json';
 
 const { failedGame, kernel, direct, recovery, browser } = evidence;
@@ -39,7 +39,7 @@ const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
       <section id="film" aria-labelledby="film-title" class="section">
         <h2 id="film-title">Watch the experiment</h2>
         <video controls playsinline preload="none" poster={project.cover} width={1920} height={1080} aria-label={project.title}>
-          <source src={project.feature} type="video/mp4" />
+          <source src={doomEdgePlayback.feature.url} type={doomEdgePlayback.feature.type} />
           <track kind="captions" src={project.captions} srclang="en" label="English captions" />
           <a href={project.feature}>Download video</a>
         </video>
@@ -92,7 +92,7 @@ const ms = (value: number) => Math.round(value).toLocaleString('en-AU') + ' ms';
       <section id="gameplay" aria-labelledby="gameplay-title" class="section">
         <h2 id="gameplay-title">Unedited gameplay proof</h2>
         <video controls playsinline preload="none" poster={playback} width={1280} height={720} aria-label="Unedited recording of the live Durable Object session">
-          <source src={project.gameplay} type="video/webm" />
+          <source src={doomEdgePlayback.gameplay.url} type={doomEdgePlayback.gameplay.type} />
           <a href={project.gameplay}>Download the unedited WebM</a>
         </video>
         <p>Watch the corridor move as the player turns. The same session ID, <code>{kernel.id}</code>, and Worker version, <code>{kernel.version}</code>, appear in the browser capture and Cloudflare trace. That trace records a guest first draw and evdev reads for movement, fire and use. The browser recorded {kernel.distinct} distinct pixel digests across {kernel.frames} displayed frames in {kernel.sampleSeconds.toFixed(1)} seconds.</p>

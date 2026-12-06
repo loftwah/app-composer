@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { publicFilmAsset } from '../src/lib/public-film-assets.ts';
+import { doomEdge, doomEdgePlayback } from '../src/lib/doom-edge.mjs';
 
 const root = new URL('../', import.meta.url);
 const config = await readFile(new URL('wrangler.jsonc', root), 'utf8');
@@ -49,3 +50,14 @@ for (const file of files) {
     assert.deepEqual(Buffer.from(await result.arrayBuffer()), bytes.subarray(256, 512));
   });
 }
+
+test('DOOM playback uses versioned range transport for both larger originals', async () => {
+  for (const [label, asset] of Object.entries(doomEdgePlayback)) {
+    const original = doomEdge[label];
+    assert.equal(original, '/doom-edge/' + asset.publicName);
+    assert.equal(asset.url, '/media-studio/watch/' + asset.publicName);
+    const bytes = await readFile(new URL('public' + original, root));
+    const version = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+    assert.equal(asset.key, 'articles/doom-edge/' + version + '/' + asset.publicName);
+  }
+});
