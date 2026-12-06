@@ -15,8 +15,9 @@ const directory = [{
   title: tinnitusLab.title,
   description: 'Film and fictional hearing-care demo.',
   lead: { src: tinnitusLab.cover, width: 1200, height: 630 },
-}, ...shareExamples].filter(({ title, description }) => {
-  const text = `${title} ${description}`.toLocaleLowerCase('en-AU');
+  facets: [],
+}, ...shareExamples].filter(({ title, description, facets }) => {
+  const text = `${title} ${description} ${facets?.join(' ') ?? ''}`.toLocaleLowerCase('en-AU');
   return searchTerms.every((term) => text.includes(term));
 });
 ---
@@ -79,6 +80,7 @@ const directory = [{
               <div>
                 <h2>{item.title} <ArrowUpRight size={18} aria-hidden="true" /></h2>
                 <p>{item.description}</p>
+                {item.facets?.length ? <p class="example-facets">{item.facets.join(' · ')}</p> : null}
               </div>
             </a>
           </li>
@@ -108,6 +110,7 @@ const directory = [{
   .example-list h2 { margin: 0 0 0.25rem; font-size: clamp(1.1rem, 3vw, 1.45rem); }
   .example-list h2 svg { display: inline-block; vertical-align: middle; }
   .example-list p { margin: 0; color: var(--color-muted); font-weight: 400; }
+  .example-list .example-facets { margin-top: .35rem; font-size: .88rem; }
   .example-items article { align-items: start; }
   .example-items .example-source { margin-top: 0.35rem; font-size: 0.875rem; }
   .example-action { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; font-weight: 650; }

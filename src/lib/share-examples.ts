@@ -31,6 +31,7 @@ export interface ShareExample {
   href: string;
   lead: Image;
   items: readonly ExampleItem[];
+  facets?: readonly string[];
 }
 
 const launchKit = 'https://composer-launch-kit.loftwah.workers.dev';
@@ -255,6 +256,7 @@ const eventTrays: ShareExample = {
   title: 'Four deliveries, two trays',
   description: 'Show a duplicate event, separate tenants and trace queue time with editable LDraw diagrams.',
   href: eventTrayExample.path,
+  facets: ['Linkarooie', 'Labelled diagrams', 'Local rendering', 'US$0 provider charge for the diagrams', 'Clef Flash readback'],
   lead: tenantTrays,
   items: [
     {
