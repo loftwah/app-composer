@@ -1,0 +1,55 @@
+{
+  "id": "event-trays",
+  "revision": 1,
+  "effect": "Show which repeated events belong together before revealing the repair.",
+  "reference": {
+    "url": "https://x.com/opencode/status/2129350779769348567",
+    "credit": "OpenCode",
+    "rights": "Reference link only. No footage, audio, characters, artwork or marks were used.",
+    "research": "The Studio brief describes the source as a cartoon and records the team's discussion of timing. The original X video was unavailable to the signed-out web reader.",
+    "hypothesis": "Separate subjects before revealing the outcome so a viewer can track the event that would otherwise disappear."
+  },
+  "brief": "Show Fern A, Fern A, Fern B and Moss A with the arrival number for each. Keep product facts and the learner question fixed. Use labels as well as colour. Leave the answer to the exercise.",
+  "versions": {
+    "ldraw": "97853b6b6c46dce95c0328631f42a248e8c7b688",
+    "renderer": "@excalidraw/excalidraw@0.18.1"
+  },
+  "attempts": [
+    {
+      "id": "linkarooie-order-v1",
+      "method": "Sequence of four deliveries",
+      "native": "./linkarooie-order-v1.excalidraw",
+      "preview": "./linkarooie-order-v1.png",
+      "renderSeconds": 1.32,
+      "providerCharge": 0
+    },
+    {
+      "id": "linkarooie-trays-v1",
+      "method": "Two labelled tenant trays and numbered deliveries",
+      "native": "./linkarooie-trays-v1.excalidraw",
+      "preview": "./linkarooie-trays-v1.png",
+      "renderSeconds": 1.27,
+      "providerCharge": 0,
+      "placement": "/articles/depot-agent-feedback-loop#four-deliveries"
+    },
+    {
+      "id": "depot-queue-v1",
+      "method": "Two labelled stages with widths proportional to fixture duration",
+      "native": "./depot-queue-v1.excalidraw",
+      "preview": "./depot-queue-v1.png",
+      "renderSeconds": 1.86,
+      "providerCharge": 0,
+      "placement": "/articles/depot-agent-feedback-loop#queue-time-diagram",
+      "reuse": "Replace tenant and event inputs with the fixture's waiting and running stages."
+    }
+  ],
+  "source": "https://github.com/loftwah/app-composer/blob/main/scripts/recipes/event-trays.mjs",
+  "fixture": "https://maestro.loftwah.com/depot-academy/linkarooie.html#ci",
+  "replay": "Run node scripts/recipes/event-trays.mjs. Open a generated .excalidraw file in LDraw or run pnpm render from the reviewed independent LDraw checkout.",
+  "review": "Provisional placement uses the trays to highlight scope. Owner choice and learner timing are pending.",
+  "recovery": {
+    "attempt": "Deliberately duplicated one scene element ID.",
+    "result": "LDraw rejected the file before exporting (exit 1).",
+    "recovery": "Use the untouched native source, which exported all 19 elements."
+  }
+}

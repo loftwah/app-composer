@@ -14,6 +14,18 @@ Using Depot or something like it should be something I can turn on or off, right
 
 The local example came back with twelve instead of twenty. The example gives the job eight seconds of queue time. [Put the line back](/depot-academy/#project/repair). Same commit, same test, passed. The [little example](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart)'s there if you want to run it.
 
+<figure id="queue-time-diagram">
+  <img src="/diagrams/event-trays/depot-queue-v1.png" width="1056" height="696" loading="lazy" alt="The teaching fixture adds 8 seconds waiting to 12 seconds running for 20 seconds elapsed.">
+  <figcaption><a href="/diagrams/event-trays/depot-queue-v1.excalidraw" download>Download the editable queue diagram</a></figcaption>
+</figure>
+
+<h2 id="four-deliveries">Who stole Moss’s click?</h2>
+
+<figure>
+  <img src="/diagrams/event-trays/linkarooie-trays-v1.png" width="1175" height="696" loading="lazy" alt="Four numbered deliveries go to two tenants. Fern receives A, A and B. Moss receives A.">
+  <figcaption><a href="/depot-academy/linkarooie.html#ci">Predict the counts in the Academy exercise</a> · <a href="/demo/examples/event-trays">Compare and edit the diagrams</a></figcaption>
+</figure>
+
 I want to think of some way more realistic use cases and what their actual customers might be dealing with rather than just the hello world. What are the roles of the people who use Depot? What do they care about?
 
 There's [Maestro's build in the Depot run log](https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json). Eighty-four seconds. Now here's the [little Media Studio check on the Mac](https://github.com/loftwah/depot-educator-lab/blob/main/docs/MEDIA_STUDIO_RELEASE_CHECK.md). Less than a second. Different jobs. I'd keep that one local.
