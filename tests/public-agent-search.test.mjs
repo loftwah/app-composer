@@ -95,6 +95,8 @@ test('public tool searches link to the usable example or owning site', async () 
       ['event trays', composer + '/demo/examples/event-trays#comparison'],
       ['duplicate clicks visual recipe', composer + '/demo/examples/event-trays#comparison'],
       ['asset hunter', composer + '/demo/examples/event-trays#comparison'],
+      ['liferaft recovered attachment', 'https://liferaft.loftwah.com/#recover-a-copy'],
+      ['MBOX export destination', 'https://liferaft.loftwah.com/#recover-a-copy'],
       ['fill and sign a PDF', composer + '/paperwork'],
     ]) {
       const response = await publicAgentSearch(route(origin, query));

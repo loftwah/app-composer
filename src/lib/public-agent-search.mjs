@@ -2,6 +2,7 @@ import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './publ
 import { publicProjectSearchEntries } from './project-family.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
+import { liferaftRecovery } from './liferaft-recovery.mjs';
 
 export const publicAgentSearchPath = '/.well-known/search';
 const guidePath = '/agent.md';
@@ -68,6 +69,8 @@ const sites = new Map([
     ['Compare the Event trays diagrams', '/demo/examples/event-trays#comparison',
       'asset hunter event trays diagram ldraw compare grouping timeline duplicate clicks visual recipe moss depot workshop academy deduplication',
       'Compare a timeline and grouped trays for the same four deliveries. Download the editable diagram and follow its reuse in the Depot article and Linkarooie Academy.'],
+    [liferaftRecovery.title, liferaftRecovery.href, 'recover copy original export destination save file visual recipe version',
+      liferaftRecovery.description],
     ['Find similar artwork on Share', '/share/artwork/atlas-04-composer-family', 'share related image art browse discover topic subject catalogue gallery',
       'Open this public example and choose Find similar to see artwork on related subjects. You can do the same from other public artwork pages.'],
     [spinDiscovery.name, '/articles/why-we-built-spin', spinDiscovery.keywords, spinDiscovery.description],
