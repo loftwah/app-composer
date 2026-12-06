@@ -1,5 +1,6 @@
 ---
 import site from "../site.json";
+import "../styles/control-material.css";
 
 interface Props {
   title: string;
@@ -31,11 +32,12 @@ const isCurrent = (href: string) =>
 
     <header class="site-header">
       <a class="site-title" href="/">{site.title}</a>
-      <nav aria-label="Primary">
+      <nav class="site-nav composer-control-material" data-material="solid" aria-label="Primary">
         <ul>
           <li><a href="/" aria-current={isCurrent("/") ? "page" : undefined}>Home</a></li>
           <li><a href="/about/" aria-current={isCurrent("/about/") ? "page" : undefined}>About</a></li>
           <li><a href="/posts/" aria-current={isCurrent("/posts/") ? "page" : undefined}>Posts</a></li>
+          <li><button type="button" data-site-solid aria-label="Solid controls" aria-pressed="true" hidden>Solid</button></li>
         </ul>
       </nav>
     </header>
@@ -47,6 +49,13 @@ const isCurrent = (href: string) =>
     <footer class="site-footer">
       <p>{site.title} · Made with Astro and Markdown.</p>
     </footer>
+
+    <script>
+      import { bindControlMaterial } from "../browser/control-material";
+      const surface = document.querySelector<HTMLElement>(".site-nav");
+      const button = surface?.querySelector<HTMLButtonElement>("[data-site-solid]");
+      if (surface && button) bindControlMaterial(surface, button);
+    </script>
 
     <style is:global>
       :root {
@@ -180,18 +189,50 @@ const isCurrent = (href: string) =>
         font-size: 1.15rem;
       }
 
-      .site-header nav ul {
+      .site-nav {
+        --control-material-solid: var(--bg);
+        --control-material-ink: var(--fg);
+        --control-material-edge: var(--rule);
+        max-inline-size: 100%;
+        padding: 0.25rem;
+        border-radius: 0.65rem;
+      }
+
+      .site-nav ul {
         display: flex;
         flex-wrap: wrap;
-        gap: 1.25rem;
+        gap: 0.2rem;
         margin: 0;
         padding: 0;
         list-style: none;
       }
 
-      .site-header nav a {
+      .site-nav li:has(> [hidden]) {
+        display: none;
+      }
+
+      .site-nav :is(a, button):not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 44px;
+        min-inline-size: 44px;
+        padding-inline: 0.45rem;
         color: var(--muted);
         text-decoration: none;
+      }
+
+      .site-nav button {
+        border: 0;
+        background: transparent;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .site-nav button[aria-pressed="true"] {
+        color: var(--fg);
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
       }
 
       .site-header nav a[aria-current="page"] {

@@ -127,6 +127,9 @@ test('adversarial text becomes literal text and cannot inject frontmatter or HTM
       },
     });
     const prepared = astroWebsiteFiles(data), files = prepared.files;
+    for (const name of ['src/styles/control-material.css', 'src/browser/control-material.ts']) {
+      assert.deepEqual(files[name], fs.readFileSync(name));
+    }
     assert.deepEqual(JSON.parse(files['src/site.json']), { title: data.title, description: data.description, about: data.about });
     const post = files['src/content/posts/first-post.md'].toString('utf8');
     assert.ok(post.includes(`title: ${JSON.stringify(data.firstPost.title)}\n`));
