@@ -23,6 +23,7 @@ import {
   decisionResponseRevision,
   findSavedDecisionResponse,
   isStudioComparisonSource,
+  isQueuedDecision,
   maxDecisionImageBytes,
   readDecisions,
   specialDecisionChoices,
@@ -102,7 +103,7 @@ const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
 
 async function call<T>(
-  route: "read" | "record" | "research" | "artwork" | "add",
+  route: "review-session" | "read" | "record" | "research" | "artwork" | "add",
   payload: object,
   signal?: AbortSignal,
 ) {
@@ -253,25 +254,21 @@ function matchesQuestion(entry: DecisionSummary, filters: QuestionFilters) {
   return words.every((word) => text.includes(word));
 }
 
-// Eligibility comes from the latest index. The session order is for progress
-// and revisiting answers, and can still contain answered or deferred questions.
 type ReviewQueue = {
   interview?: string;
   filters?: QuestionFilters;
-  readiness: "ready" | "unassessed";
 };
 
-function nextReview(entries: DecisionSummary[], current: string, queue: ReviewQueue, skip: boolean) {
-  const position = entries.findIndex(entry => entry.id === current);
-  const order = skip && position >= 0
-    ? [...entries.slice(position + 1), ...entries.slice(0, position)]
-    : entries;
-  return order.find(entry => {
-    if (entry.id === current || entry.archived || entry.status !== "open") return false;
+function nextReview(
+  entries: DecisionSummary[],
+  current: string,
+  queue: ReviewQueue,
+  skipped: ReadonlySet<string>,
+) {
+  return entries.find((entry) => {
+    if (entry.id === current || skipped.has(entry.id) || entry.archived || entry.status !== "open") return false;
     if (queue.interview) return entry.interview === queue.interview;
-    return !entry.interview && entry.nextActor === "owner" &&
-      entry.readiness === queue.readiness &&
-      (!queue.filters || matchesQuestion(entry, queue.filters));
+    return isQueuedDecision(entry) && (!queue.filters || matchesQuestion(entry, queue.filters));
   })?.id;
 }
 
@@ -295,7 +292,7 @@ function QuestionIndex({
   const agent = matches.filter((entry) => entry.nextActor === "agent");
   const deferred = matches.filter((entry) => entry.readiness === "deferred");
   const earlier = matches.filter((entry) => entry.readiness === "superseded");
-  const next = ready[0];
+  const next = matches.find(isQueuedDecision);
 
   function list(entries: DecisionSummary[], showNextStep = false) {
     return (
@@ -330,7 +327,7 @@ function QuestionIndex({
         <h2 id="decision-index-title" tabIndex={-1} data-decision-heading>
           Review questions
         </h2>
-        {next && !filtering && (
+        {next && (
           <button type="button" className="decision-primary" onClick={() => onGo(next.id)}>
             Start answering
           </button>
@@ -497,6 +494,7 @@ function ReviewContext({
 
 function DecisionForm({
   detail,
+  focusedReview,
   position,
   total,
   previous,
@@ -509,6 +507,7 @@ function DecisionForm({
   backToExample,
 }: {
   detail: DecisionDetail;
+  focusedReview: boolean;
   position: number;
   total: number;
   previous?: string;
@@ -584,7 +583,7 @@ function DecisionForm({
     (option) => option.id === recommendation?.choice,
   );
 
-  const prefill = !response && !decision.archived && !choiceEdited && !staleSuggestion ? preferred : undefined;
+  const prefill = !focusedReview && !response && !decision.archived && !choiceEdited && !staleSuggestion ? preferred : undefined;
   const shownChoices = prefill ? [prefill.id] : selected;
 
   useEffect(() => {
@@ -754,20 +753,22 @@ function DecisionForm({
           ? "Projects"
           : "Question list";
   const readyToSave = Boolean(prefill) || (isDirty && !empty);
-  const saveHere = hasDiagrams && readyToSave && !backToArtwork;
+  const saveHere = hasDiagrams && readyToSave && !backToArtwork && !focusedReview;
   const primaryLabel = pending
     ? "Saving…"
     : backToArtwork
       ? (readyToSave ? "Save & return to artwork" : "Return to artwork")
       : saveHere ? "Save response"
+      : focusedReview ? (next ? "Save & next" : "Save & finish")
       : readyToSave
         ? (next ? "Save & next" : "Save & return")
-        : next
+        : next || focusedReview
           ? (response ? "Next question" : "Skip for now")
           : backLabel;
 
   return (
-    <article className="decision-question" data-diagram-review={hasDiagrams || undefined}>
+    <article className="decision-question" data-diagram-review={hasDiagrams || undefined}
+      data-focused-review={focusedReview || undefined}>
       <div className="decision-review-navigation">
         <button
           type="button"
@@ -782,6 +783,10 @@ function DecisionForm({
           <span className="decision-position">Question {position} of {total}</span>
         )}
       </div>
+      {focusedReview && position > 0 && (
+        <progress className="decision-session-progress" aria-label="Question in this review"
+          value={position} max={total} />
+      )}
       <h2 tabIndex={-1} data-decision-heading>
         {decision.reviewCopy?.title ?? decision.question}
       </h2>
@@ -799,11 +804,17 @@ function DecisionForm({
         {decision.reviewCopy && decision.reviewCopy.explanation !== decision.context && (
           <p>{decision.reviewCopy.explanation}</p>
         )}
-        <p className="decision-full-context">{decision.context}</p>
+        {(!focusedReview || !decision.reviewCopy || decision.reviewCopy.explanation === decision.context) && (
+          <p className="decision-full-context">{decision.context}</p>
+        )}
       </div>
-      {(contextSources.length > 0 || (decision.reviewCopy && decision.reviewCopy.title !== decision.question)) && (
-        <Explain label="Original brief and sources">
+      {((focusedReview && decision.reviewCopy && decision.reviewCopy.explanation !== decision.context) ||
+        contextSources.length > 0 || (decision.reviewCopy && decision.reviewCopy.title !== decision.question)) && (
+        <Explain label={focusedReview ? "Full context" : "Original brief and sources"}>
           {decision.reviewCopy && decision.reviewCopy.title !== decision.question && <p>{decision.question}</p>}
+          {focusedReview && decision.reviewCopy && decision.reviewCopy.explanation !== decision.context && (
+            <p className="decision-full-context">{decision.context}</p>
+          )}
           {contextSources.length > 0 && (
             <ul className="decision-context-sources" aria-label="Sources">
               {contextSources.map(({ url, label }, index) => (
@@ -818,7 +829,7 @@ function DecisionForm({
           {comparison.label}
         </a>
       )}
-      {recommendation && preferred && (
+      {recommendation && preferred && !focusedReview && (
         <div className="decision-recommendation">
           <strong>Recommended · {preferred.title}</strong>
           <p>{recommendation.basis}</p>
@@ -899,6 +910,13 @@ function DecisionForm({
         </details>
       )}
       <form
+        onKeyDown={(event) => {
+          if (!focusedReview || !readyToSave || pending || event.repeat ||
+            event.nativeEvent.isComposing || event.key !== "Enter" ||
+            !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+          event.preventDefault();
+          event.currentTarget.requestSubmit();
+        }}
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
           event.preventDefault();
           void move(null, prefill?.id, saveHere);
@@ -975,29 +993,32 @@ function DecisionForm({
             })}
           </ol>
           {otherOptions.length > 0 && (
-            <fieldset className="decision-response-modes">
-              <legend>More ways to respond</legend>
-              <div className="decision-special-choices">
-                {otherOptions.map((option) => (
-                  <label key={option.id} className="decision-choice">
-                    <input
-                      type={single ? "radio" : "checkbox"}
-                      name={single ? `option-${decision.id}` : undefined}
-                      checked={selected.includes(option.id)}
-                      onChange={(event) =>
-                        setChoice(option.id, event.currentTarget.checked)
-                      }
-                    />
-                    <span><strong>{option.title}</strong><small>{responseEffects[option.id]}</small></span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <details className="decision-response-disclosure" open={!focusedReview || undefined}>
+              <summary>More ways to respond</summary>
+              <fieldset className="decision-response-modes">
+                <legend className="sr-only">Response types</legend>
+                <div className="decision-special-choices">
+                  {otherOptions.map((option) => (
+                    <label key={option.id} className="decision-choice">
+                      <input
+                        type={single ? "radio" : "checkbox"}
+                        name={single ? `option-${decision.id}` : undefined}
+                        checked={selected.includes(option.id)}
+                        onChange={(event) =>
+                          setChoice(option.id, event.currentTarget.checked)
+                        }
+                      />
+                      <span><strong>{option.title}</strong><small>{responseEffects[option.id]}</small></span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </details>
           )}
           {prefill && <p>Suggested answer selected. Change it or save it below.</p>}
-          {(shownChoices.length > 0 || isDirty) && (
+          {(!focusedReview && shownChoices.length > 0 || isDirty) && (
             <div className="decision-choice-tools">
-              {shownChoices.length > 0 && (
+              {shownChoices.length > 0 && (!focusedReview || !single) && (
                 <button type="button" onClick={() => { setChoiceEdited(true); setSelected([]); }}>
                   Clear choices
                 </button>
@@ -1011,8 +1032,9 @@ function DecisionForm({
           )}
           {recommendation && preferred && (
             <details className="decision-evidence decision-disclosure">
-              <summary>Why this recommendation?</summary>
+              <summary>{focusedReview ? `Recommendation · ${preferred.title}` : "Why this recommendation?"}</summary>
               <div className="decision-evidence-inner">
+                {focusedReview && <p>{recommendation.basis}</p>}
                 {recommendationReview && (
                   <p>
                     Evidence reviewed{" "}
@@ -1050,10 +1072,9 @@ function DecisionForm({
               </div>
             </details>
           )}
-          <div className="decision-note">
-            <label htmlFor="decision-note">
-              Your note <span>Optional</span>
-            </label>
+          <details className="decision-note" open={!focusedReview || Boolean(response?.note) || undefined}>
+            <summary>{response?.note ? "Your note" : "Add a note"}</summary>
+            <label className="sr-only" htmlFor="decision-note">Your note</label>
             <textarea
               id="decision-note"
               value={note}
@@ -1064,7 +1085,7 @@ function DecisionForm({
                 setError("");
               }}
             />
-          </div>
+          </details>
           <details className="decision-evidence decision-disclosure">
             <summary>
               React or attach media
@@ -1210,12 +1231,12 @@ function DecisionForm({
           {hasDiagrams && (
             <button ref={materialChoice} type="button" aria-label="Solid controls" hidden>Solid</button>
           )}
-          {prefill && next && !isDirty && (
+          {(focusedReview || prefill && next) && !isDirty && (
             <button type="button" disabled={pending} onClick={() => void move(null)}>
-              Skip for now
+              {response ? "Next question" : "Skip for now"}
             </button>
           )}
-          {previous && (
+          {previous && !focusedReview && (
             <button
               type="button"
               disabled={pending}
@@ -1228,10 +1249,12 @@ function DecisionForm({
             ref={submitResponse}
             type="submit"
             className="decision-primary"
-            disabled={pending}
+            disabled={pending || focusedReview && !readyToSave}
+            aria-keyshortcuts={focusedReview && readyToSave ? "Meta+Enter Control+Enter" : undefined}
             aria-label={position ? `${primaryLabel} from question ${position}` : primaryLabel}
           >
             {primaryLabel}
+            {focusedReview && readyToSave && !pending && <kbd aria-hidden="true">⌘ ↵</kbd>}
           </Button>
         </div>
       </form>
@@ -1313,9 +1336,10 @@ function DecisionsPage({ search }: { search: string }) {
   };
   const fromProject = commandCentreReturn(params.get("fromProject"));
   const lastReview = useRef<string | null>(null);
-  const [sessionOrder, setSessionOrder] = useState({ ready: [] as string[], unassessed: [] as string[] });
-  const reviewStarted = useRef(false);
-  const advancing = useRef<{ from: string; queue: ReviewQueue; skip: boolean; target: string; fallback: string } | null>(null);
+  const [sessionOrder, setSessionOrder] = useState<string[]>([]);
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set<string>());
+  const preload = useRef<{ id: string; detail: Promise<DecisionDetail | undefined>; abort: () => void } | null>(null);
+  const advancing = useRef<{ id: string; prepared: typeof preload.current } | null>(null);
   const [detail, setDetail] = useState<DecisionDetail>();
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -1340,7 +1364,7 @@ function DecisionsPage({ search }: { search: string }) {
 
   function go(id: string, ignoreBlocker = true) {
     const current = new URLSearchParams(window.location.search);
-    const selected = current.get("id");
+    const selected = current.get("id") ?? lastReview.current;
     if (selected) current.set("reviewAt", selected);
     focusNext.current = true;
     router.history.push(questionLocation(id, current), undefined, { ignoreBlocker });
@@ -1357,45 +1381,33 @@ function DecisionsPage({ search }: { search: string }) {
       return () => controller.abort();
     }
     async function load() {
-      const index = await call<{ decisions: DecisionSummary[] }>(
-        "read",
-        {},
-        signal,
-      );
-      if (signal.aborted) return;
-      setDecisions(index.decisions);
-      const ready = index.decisions.filter(
-        (entry) => !entry.interview && entry.readiness === "ready",
-      );
-      const unassessed = index.decisions.filter(entry => !entry.interview && entry.readiness === "unassessed");
-      const reset = !reviewStarted.current || requested === overview;
-      reviewStarted.current = true;
-      setSessionOrder(previous => {
-        const retain = (ids: string[], entries: DecisionSummary[]) =>
-          [...new Set([...(reset ? [] : ids), ...entries.map(entry => entry.id)])];
-        return { ready: retain(previous.ready, ready), unassessed: retain(previous.unassessed, unassessed) };
-      });
       const transition = advancing.current;
-      if (transition && requested === transition.target) {
-        const next = nextReview(index.decisions, transition.from, transition.queue, transition.skip) ?? transition.fallback;
-        advancing.current = null;
-        if (next !== requested) {
-          router.history.replace(questionLocation(next, new URLSearchParams(window.location.search)), undefined, { ignoreBlocker: true });
-          return;
-        }
-      }
-      const id = requested ?? ready[0]?.id;
-      if (!requested && id) {
-        router.history.replace(questionLocation(id, new URLSearchParams(window.location.search)), undefined, {
-          ignoreBlocker: true,
-        });
+      advancing.current = null;
+      if (transition && requested === transition.id) {
+        signal.addEventListener("abort", () => transition.prepared?.abort(), { once: true });
+        const prepared = await transition.prepared?.detail;
+        if (signal.aborted) return;
+        const next = prepared ?? await call<DecisionDetail>("read", { id: requested }, signal);
+        if (!signal.aborted) setDetail(next);
         return;
       }
-      const next =
-        id && id !== overview && id !== authoring
-          ? await call<DecisionDetail>("read", { id }, signal)
-          : undefined;
-      if (!signal.aborted) setDetail(next);
+      const [index, next] = requested
+        ? await Promise.all([
+            call<{ decisions: DecisionSummary[] }>("read", {}, signal),
+            requested === overview || requested === authoring
+              ? undefined
+              : call<DecisionDetail>("read", { id: requested }, signal),
+          ])
+        : await call<{ decisions: DecisionSummary[]; detail?: DecisionDetail }>("review-session", {}, signal)
+            .then((session) => [session, session.detail] as const);
+      if (signal.aborted) return;
+      setDecisions(index.decisions);
+      const order = index.decisions.filter(isQueuedDecision).map(({ id }) => id);
+      setSessionOrder((previous) => !requested || requested === overview
+        ? order
+        : [...new Set([...previous, ...order])]);
+      if (requested === overview) setSkipped(new Set());
+      setDetail(next);
     }
     void load()
       .catch((error) => {
@@ -1409,7 +1421,8 @@ function DecisionsPage({ search }: { search: string }) {
 
   useEffect(() => {
     if (loading || showingPriorities) return;
-    if (detail && detail.decision.id === requested) lastReview.current = detail.decision.id;
+    if (requested && !research && !adding && requested !== overview && requested !== detail?.decision.id) return;
+    if (detail && (!requested || detail.decision.id === requested)) lastReview.current = detail.decision.id;
     const selected = new URLSearchParams(window.location.search).get("reviewAt") ?? lastReview.current;
     if (requested === overview && selected) {
       const row = Array.from(content.current?.querySelectorAll<HTMLElement>("[data-decision-row]") ?? [])
@@ -1420,14 +1433,13 @@ function DecisionsPage({ search }: { search: string }) {
         return;
       }
     }
-    if (focusNext.current) {
+    const heading = content.current?.querySelector<HTMLElement>("[data-decision-heading]");
+    if (focusNext.current && heading) {
       focusNext.current = false;
-      content.current
-        ?.querySelector<HTMLElement>("[data-decision-heading]")
-        ?.focus({ preventScroll: true });
+      heading.focus({ preventScroll: true });
       content.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
-  }, [loading, requested, detail?.decision.id, showingPriorities]);
+  }, [loading, requested, detail?.decision.id, showingPriorities, research, adding]);
 
   const interview = detail?.decision.interview;
   const primaryQuestions = decisions.filter((entry) => !entry.interview);
@@ -1435,13 +1447,12 @@ function DecisionsPage({ search }: { search: string }) {
   const queue: ReviewQueue = {
     interview,
     filters: current && matchesQuestion(current, questionFilters) ? questionFilters : undefined,
-    readiness: detail && sessionOrder.unassessed.includes(detail.decision.id) ? "unassessed" : "ready",
   };
   const active = interview
     ? decisions.filter(
         (entry) => !entry.archived && entry.interview === interview,
       )
-    : sessionOrder[queue.readiness].flatMap(
+    : sessionOrder.flatMap(
         (id) => primaryQuestions.find(
           (entry) => entry.id === id && (!queue.filters || matchesQuestion(entry, queue.filters)),
         ) ?? [],
@@ -1456,27 +1467,49 @@ function DecisionsPage({ search }: { search: string }) {
         : interview
           ? "projects"
           : overview;
+  const next = detail ? nextReview(decisions, detail.decision.id, queue, skipped) : undefined;
+  useEffect(() => {
+    if (!next || loading || loadError) return;
+    const controller = new AbortController();
+    const prepared = {
+      id: next,
+      detail: call<DecisionDetail>("read", { id: next }, controller.signal).catch(() => undefined),
+      abort: () => controller.abort(),
+    };
+    preload.current = prepared;
+    return () => {
+      if (preload.current !== prepared) return;
+      preload.current = null;
+      controller.abort();
+    };
+  }, [next, loading, loadError]);
+
   function advance(skip: boolean) {
     if (!detail) return;
-    const from = detail.decision.id;
-    const target = nextReview(decisions, from, queue, skip) ?? backTo;
-    advancing.current = { from, queue, skip, target, fallback: backTo };
-    go(target);
+    if (skip) setSkipped((previous) => new Set([...previous, detail.decision.id]));
+    if (next) {
+      const prepared = preload.current?.id === next ? preload.current : null;
+      if (prepared) preload.current = null;
+      advancing.current = { id: next, prepared };
+    }
+    go(next ?? backTo);
   }
   const completed = active.filter((entry) => entry.status !== "open").length;
   const position = detail
     ? active.findIndex((entry) => entry.id === detail.decision.id)
     : -1;
 
-  const reviewing = Boolean(detail && !research && !adding && !showingPriorities);
+  const reviewing = Boolean(detail && (!requested || requested === detail.decision.id));
   const visualReview = reviewing &&
     detail?.decision.options.some((option) => decisionDiagram(detail.decision.id, option));
+  const focusedReview = reviewing && !interview && !visualReview && !decisionArtworkReturn(params);
   const [sectionsOpen, setSectionsOpen] = useState(false);
 
   return (
     <section
       className="portfolio-decisions"
       data-reviewing={reviewing || undefined}
+      data-focused-review={focusedReview || undefined}
       data-visual-review={visualReview || undefined}
       aria-labelledby="decisions-title"
       ref={content}
@@ -1484,7 +1517,7 @@ function DecisionsPage({ search }: { search: string }) {
       <header className="decision-progress">
         <div>
           <h1 id="decisions-title">Decisions</h1>
-          {visualReview && (
+          {(visualReview || focusedReview) && (
             <button type="button" className="decision-sections-toggle" aria-expanded={sectionsOpen}
               aria-controls="decision-sections" onClick={() => setSectionsOpen((open) => !open)}>
               Sections
@@ -1624,9 +1657,9 @@ function DecisionsPage({ search }: { search: string }) {
               }}
             />
           )}
-          {!loading && !loadError && !adding && detail && (
-            <div className="decision-review-layout" data-with-queue={active.length > 1 || undefined}>
-              {active.length > 1 && (
+          {!loading && !loadError && reviewing && detail && (
+            <div className="decision-review-layout" data-with-queue={!focusedReview && active.length > 1 || undefined}>
+              {!focusedReview && active.length > 1 && (
                 <aside className="decision-review-queue" aria-label="Questions in this review">
                   <h3>Review queue</h3>
                   <ul>
@@ -1645,10 +1678,11 @@ function DecisionsPage({ search }: { search: string }) {
               <DecisionForm
                 key={detail.decision.id}
                 detail={detail}
+                focusedReview={focusedReview}
                 position={position + 1}
                 total={active.length}
                 previous={active[position - 1]?.id}
-                next={nextReview(decisions, detail.decision.id, queue, false)}
+                next={next}
                 onAdvance={advance}
                 onGo={go}
                 backTo={backTo}
@@ -1656,6 +1690,9 @@ function DecisionsPage({ search }: { search: string }) {
                 backToExample={eventTrayReviewReturn(detail.decision.id, params)}
                 onSave={(response, announce = true) => {
                   setDetail({ ...detail, response });
+                  setDecisions((entries) => entries.map((entry) => entry.id === detail.decision.id
+                    ? { ...entry, status: response.selected.length ? "selected" : "context" }
+                    : entry));
                   if (announce) setStatus("Response saved");
                 }}
               />

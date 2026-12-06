@@ -1394,3 +1394,128 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
     display: none;
   }
 }
+
+.portfolio-decisions[data-focused-review] {
+  max-inline-size: 45rem;
+  padding-block-start: 0;
+}
+
+.portfolio-decisions[data-focused-review] .decision-progress {
+  padding-block-end: 0.25rem;
+  border: 0;
+}
+
+.portfolio-decisions[data-focused-review] .decision-progress h1 {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.portfolio-decisions[data-focused-review] .decision-sections-toggle {
+  display: inline-flex;
+}
+
+.portfolio-decisions[data-focused-review] .decision-research-nav:not([data-open]) {
+  display: none;
+}
+
+.decision-question[data-focused-review] .decision-review-navigation {
+  margin-block: 0 0.25rem;
+}
+
+.decision-session-progress {
+  display: block;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.25rem;
+  margin-block-end: 1.125rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  color: var(--review-fill);
+  background: var(--review-line);
+}
+
+.decision-session-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.decision-session-progress::-webkit-progress-value {
+  background: var(--review-fill);
+  transition: inline-size 150ms ease-out;
+}
+
+.decision-session-progress::-moz-progress-bar {
+  background: var(--review-fill);
+}
+
+.decision-question[data-focused-review] h2 {
+  max-inline-size: 30ch;
+  margin-block: 0 0.4rem;
+  font-size: clamp(1.7rem, 4.4vw, 2.5rem);
+}
+
+.decision-question[data-focused-review] .decision-brief {
+  margin-block: 0.65rem 0.25rem;
+}
+
+.decision-question[data-focused-review] form {
+  margin-block-start: 0.9rem;
+}
+
+.decision-question[data-focused-review] .decision-option[data-selected] {
+  border-color: var(--review-accent);
+}
+
+.decision-response-disclosure,
+.decision-note {
+  margin-block-start: 0.45rem;
+}
+
+.decision-response-disclosure > summary,
+.decision-note > summary {
+  align-content: center;
+  min-block-size: 2.75rem;
+  font-weight: 650;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.decision-question[data-focused-review] .decision-actions {
+  inset-block-end: 0;
+  z-index: 2;
+  margin-block-start: 0.5rem;
+  padding-block: 0.55rem max(0.55rem, env(safe-area-inset-bottom));
+  background: var(--review-panel);
+}
+
+.decision-question[data-focused-review] .decision-actions .decision-primary {
+  margin-inline-start: auto;
+  min-inline-size: 8.25rem;
+}
+
+.decision-actions kbd {
+  margin-inline-start: 0.5rem;
+  font: inherit;
+}
+
+@media (min-height: 38rem) {
+  .decision-question[data-focused-review] .decision-actions {
+    position: sticky;
+  }
+
+  .decision-question[data-focused-review] :is(input, textarea, button, a, summary):focus-visible {
+    scroll-margin-block-end: 4.75rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .decision-actions kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision-session-progress::-webkit-progress-value {
+    transition: none;
+  }
+}

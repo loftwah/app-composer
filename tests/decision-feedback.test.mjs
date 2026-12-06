@@ -224,6 +224,18 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   assert.equal(same.decision.blindReview, true);
   assert.equal(same.decision.recommendation, undefined);
   assert.equal(same.response, null);
+  // The default review must have a question when the owner only has new briefs.
+  fixtureEnv.DB = db;
+  try {
+    const session = createPlugin({ adminEntry: "fictional-admin" }).routes["review-session"];
+    const user = { id: owner, role: 50 };
+    await assert.rejects(session.handler({ user: { ...user, role: 40 } }), { code: "FORBIDDEN" });
+    assert.equal((await session.handler({ user })).detail.decision.id, opened.decision.id);
+    const other = await session.handler({ user: { ...user, id: "other-owner" } });
+    assert.equal(other.decisions.some(({ id }) => id === opened.decision.id), false);
+  } finally {
+    delete fixtureEnv.DB;
+  }
   const originalBrief = { ...focus.decision, id: "fictional-copy-review" };
   await storeDecisionBrief(db, owner, originalBrief);
   const beforeCopy = await getDecision(db, owner, originalBrief.id);
