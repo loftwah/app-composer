@@ -36,6 +36,7 @@ const templateFiles = [
   "tsconfig.browser.json",
   ".prettierignore",
   "tests/application.test.mjs",
+  "tests/title-search.browser.mjs",
   "src/worker.ts",
   "src/lib/editor-compatibility.mjs",
   "src/lib/editor-fields.tsx",
@@ -353,7 +354,7 @@ function writeContentProject({
     dependenciesInstalled: false,
     agentSkillsVerified: false,
     deployed: false,
-    next: "Review the independent source and current agent guidance. Prepare missing skills without duplicates, install the pinned lockfile, run locally and verify native editing/publication. A public deployment needs its actual project/account/domain/auth/storage/cost review.",
+    next: "Read the generated AGENTS.md and README.md. Prepare missing skills without duplicates, install the pinned lockfile, then verify local editing, publication and the affected reader actions. A public deployment needs its actual project/account/domain/auth/storage/cost review.",
   };
 }
 
