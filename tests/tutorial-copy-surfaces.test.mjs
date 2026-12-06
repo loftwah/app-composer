@@ -11,6 +11,7 @@ import {
   paperworkQuickStart,
 } from '../src/lib/tutorial-quick-start.mjs';
 import { copyTutorialPrompt } from '../src/lib/tutorial-copy.ts';
+import paperworkSource from '../lib/paperwork/source.json' with { type: 'json' };
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const placeholder = /\b(?:TODO|TBD|FIXME|XXX)\b|lorem ipsum|\{\{[^}]*\}\}|<(?:your|insert)[^>]*>|\[(?:your|insert|todo)\b/i;
@@ -34,6 +35,13 @@ const guides = {
   paperworkQuickStart,
   launchKitQuickStart,
 };
+
+test('Paperwork Quick Start and Init use the same reviewed source', () => {
+  const reviewedSource = `${paperworkSource.repository}/tree/${paperworkSource.commit}`;
+  const reproduction = paperworkQuickStart.prompts.find(({ kind }) => kind === 'reproduce');
+  assert.ok(paperworkQuickStart.links.some(({ href }) => href === reviewedSource));
+  assert.ok(reproduction.text.includes(reviewedSource));
+});
 
 test('every tutorial copy surface keeps its quick start and copies the exact visible prompt', async () => {
   // A tutorial cannot quietly gain or lose the shared quick start: the rendered
