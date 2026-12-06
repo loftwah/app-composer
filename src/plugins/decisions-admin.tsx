@@ -814,7 +814,7 @@ function DecisionForm({
         {decision.reviewCopy && <p><strong>Original question</strong><br />{decision.question}</p>}
         <p className="decision-full-context">{decision.context}</p>
         {contextSources.length > 0 && (
-          <ul aria-label="Sources">
+          <ul className="decision-context-sources" aria-label="Sources">
             {contextSources.map(({ url, label }, index) => (
               <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>
             ))}

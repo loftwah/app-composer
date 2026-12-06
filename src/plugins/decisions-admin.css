@@ -148,6 +148,14 @@ html[data-mode="dark"] .portfolio-decisions {
   white-space: pre-wrap;
 }
 
+.decision-context-sources a {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+}
+
 .decision-subject {
   margin: 0 0 1.15rem;
 }
