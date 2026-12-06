@@ -109,7 +109,20 @@ test('public tool searches link to the usable example or owning site', async () 
       const body = await response.text();
       assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
     }
-    for (const query of ['copy private issue handoff', 'aqua private owner choice']) {
+    for (const [query, source] of [
+      ['who stole moss click opening comparison', '/articles/depot-agent-feedback-loop#four-deliveries'],
+      ['depot film academy exercise', '/media-studio/films#depot-films'],
+    ]) {
+      const get = await publicAgentSearch(route(origin, query));
+      const post = await publicAgentSearch(new Request(`${origin}/.well-known/search`, {
+        method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: query,
+      }));
+      const body = await get.text();
+      assert.equal(post.status, 200, query);
+      assert.equal(await post.text(), body, query);
+      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + composer + source, query);
+    }
+    for (const query of ['copy private issue handoff', 'aqua private owner choice', 'Moss private matched cuts']) {
       const response = await publicAgentSearch(route(origin, query));
       assert.match(await response.text(), /No matching source/, query);
     }
