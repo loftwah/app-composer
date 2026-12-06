@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type SubmitEvent } from "react";
 import type { z } from "zod";
 import {
   decisionCategories,
@@ -34,6 +34,34 @@ const labels = {
 const kindChoices = { all: "All types", ...labels };
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
+
+export function rememberDecisionLink(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  window.history.replaceState({ ...window.history.state, decisionReturnFocus: event.currentTarget.href }, "");
+}
+
+export function restoreDecisionLink(section: HTMLElement, focusHeading = false) {
+  let frame = 0;
+  function restore() {
+    const href = window.history.state?.decisionReturnFocus;
+    if (!href && !focusHeading) return;
+    if (href) window.history.replaceState({ ...window.history.state, decisionReturnFocus: null }, "");
+    if (document.activeElement !== document.body) return;
+    const link = [...section.querySelectorAll<HTMLAnchorElement>("a[data-decision-return]")]
+      .find((candidate) => candidate.href === href);
+    (link ?? section.querySelector<HTMLElement>("[data-decision-heading]"))?.focus({ preventScroll: true });
+  }
+  function afterPageShown() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(restore); });
+  }
+  window.addEventListener("pageshow", afterPageShown);
+  afterPageShown();
+  return () => {
+    window.removeEventListener("pageshow", afterPageShown);
+    cancelAnimationFrame(frame);
+  };
+}
 
 export function DecisionResearch({
   view,
@@ -96,6 +124,14 @@ export function DecisionResearch({
   const [creating, setCreating] = useState("");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const section = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (view === "feedback" && !busy && (result?.view === "feedback" || error) && section.current) {
+      return restoreDecisionLink(section.current);
+    }
+  }, [view, busy, result, error]);
+
 
   useEffect(() => {
     if (view !== "share") return;
@@ -177,7 +213,7 @@ export function DecisionResearch({
   }
 
   return (
-    <section className="decision-research" aria-labelledby="research-title">
+    <section className="decision-research" aria-labelledby="research-title" ref={section}>
       <h2 id="research-title" tabIndex={-1} data-decision-heading>
         {view === "intel"
           ? "Intelligence"
@@ -504,7 +540,8 @@ export function DecisionResearch({
                   .join(" · ")}
               </p>
               <h3 className="decision-feedback-title">
-                <a href={item.href}>{item.title}</a>
+                <a href={item.href} data-decision-return={item.source === "decision" || undefined}
+                  onClick={item.source === "decision" ? rememberDecisionLink : undefined}>{item.title}</a>
               </h3>
               {item.reaction && <p>{decisionReactionLabels[item.reaction]}</p>}
               {item.choices.length > 0 && <p>{item.choices.join(" · ")}</p>}
