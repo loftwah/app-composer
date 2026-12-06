@@ -90,6 +90,8 @@ test('public tool searches link to the usable example or owning site', async () 
     for (const [query, source] of [
       ['compare two WAVs', 'https://media.loftwah.com/tools/audio-compare'],
       ['compare WAV audio', 'https://media.loftwah.com/tools/audio-compare'],
+      ['night signal water scan', 'https://fm.loftwah.com/radio?station=night-signal'],
+      ['audio reactive visual silence aqua rune', 'https://github.com/loftwah/composer-media-studio/blob/c2a078c7fd3e09a58e5e5a4363ed6718283323d0/native/README.md#inspect-a-local-wav'],
       ['download Prints for Mac', prints + '/#downloads'],
       ['find similar artwork', composer + '/share/artwork/atlas-04-composer-family'],
       ['event trays', composer + '/demo/examples/event-trays#comparison'],
@@ -106,8 +108,10 @@ test('public tool searches link to the usable example or owning site', async () 
       const body = await response.text();
       assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
     }
-    const response = await publicAgentSearch(route(origin, 'copy private issue handoff'));
-    assert.match(await response.text(), /No matching source/);
+    for (const query of ['copy private issue handoff', 'aqua private owner choice']) {
+      const response = await publicAgentSearch(route(origin, query));
+      assert.match(await response.text(), /No matching source/, query);
+    }
   }
 });
 
