@@ -115,6 +115,31 @@ test('public tool searches link to the usable example or owning site', async () 
   }
 });
 
+test('Academy BI search opens the exact public exercise from either Composer host', async () => {
+  const maestro = 'https://maestro.loftwah.com';
+  const source = `${maestro}/depot-academy/linkarooie#bi`;
+  for (const origin of [maestro, composer]) {
+    for (const query of [
+      'Reconcile the Linkarooie report stale refresh tenant visibility',
+      'Linkarooie BI report reconciliation',
+    ]) {
+      const get = await publicAgentSearch(route(origin, query));
+      const post = await publicAgentSearch(new Request(`${origin}/.well-known/search`, {
+        method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: query,
+      }));
+      const body = await get.text();
+      assert.equal(get.status, 200, query);
+      assert.equal(post.status, 200, query);
+      assert.equal(await post.text(), body, query);
+      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), `Source: ${source}`, query);
+    }
+    const privateSearch = await publicAgentSearch(route(origin, 'Linkarooie BI private learner receipt'));
+    const body = await privateSearch.text();
+    assert.match(body, /No matching source/);
+    assert.doesNotMatch(body, /^Source: /m);
+  }
+});
+
 test('unanswerable queries abstain and the documentation endpoint never opens other routes', async () => {
   const response = await publicAgentSearch(route(prints, 'Can Prints detect a lunar eclipse?'));
   assert.match(await response.text(), /No matching source/);
