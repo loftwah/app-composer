@@ -173,6 +173,21 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
   .stations ol { grid-template-columns: minmax(0, 1fr); }
   .stations a { overflow-wrap: anywhere; }
 }
+:root[data-direct-exercise] { --canvas: #f4f4f5; }
+[data-direct-exercise] .wordmark small { display: none; }
+[data-direct-exercise] .desk, #course-overview { max-width: 50rem; margin-inline: auto; }
+[data-direct-exercise] .desk { display: block; padding-top: 1rem; }
+#course-overview {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#course-overview .stations { position: static; margin-top: 1rem; }
+#course-overview .stations h2, #course-overview .hero .primary { display: none; }
+#course-overview .hero { padding-bottom: 1rem; }
+#course-overview nav[aria-label="Resources"] { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; }
 </style>
 
 
@@ -217,7 +232,7 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
       <h2 id="case-title" tabindex="-1"></h2>
       <p id="trigger"></p>
       <p id="stakes"></p>
-      <div class="role-notes">
+      <div class="role-notes" id="role-notes">
         <p><strong>At the keyboard</strong><br><span id="practitioner"></span></p>
         <p><strong>At review</strong><br><span id="reviewer"></span></p>
       </div>
@@ -264,7 +279,7 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
         <button id="export" type="button">Download my receipt</button>
       </div>
       <details class="local">
-        <summary>Run it yourself</summary>
+        <summary id="local-summary">Run it yourself</summary>
         <p id="manual"></p>
         <pre class="terminal" id="command"></pre>
         <p id="expected"></p>
@@ -285,6 +300,9 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
       </details>
     </section>
   </div>
+  <details id="course-overview" hidden>
+    <summary>From PR to release</summary>
+  </details>
 </main>
 <footer><p>Dean Lofts’s independent practice lab. AI assisted with the artwork and course production. Provider examples and decisions use labelled fixtures.</p></footer>
 <script type="application/json" id="release-data">{"source": "https://github.com/loftwah/spring-boot-microservices-lab/tree/3689a22b7286aaf15da35b099df9bcd6f7088122/services/linkarooie-analytics-worker", "transcript": "./gradlew test --rerun-tasks --console=plain  \u00b7 seeded patch, exit 1\nA,A,B \u2192 fern ids=[A, B] count=3; moss ids=[A] count=1\nfern daily logical event count: expected 2, observed 3\n\n./gradlew test --rerun-tasks --console=plain  \u00b7 repair, exit 0\nA,A,B \u2192 fern ids=[A, B] count=2; moss ids=[A] count=1\nTransfer C \u2192 fern ids=[A, B, C] count=3; moss count=1", "units": {"ci": {"manual": "Clone this source pin. Use JDK 21 and a running Docker daemon. For red, apply the seeded patch first, then reverse it before green.", "source": "https://github.com/loftwah/spring-boot-microservices-lab/tree/3689a22b7286aaf15da35b099df9bcd6f7088122/services/linkarooie-analytics-worker", "command": "git clone https://github.com/loftwah/spring-boot-microservices-lab.git\ncd spring-boot-microservices-lab\ngit checkout 3689a22b7286aaf15da35b099df9bcd6f7088122\ncd services/linkarooie-analytics-worker\n./gradlew test --rerun-tasks --console=plain"}, "provider": {"manual": "Use Node 22 or later in the Academy checkout. Run the first batch with pilot, then cold, warm and dependency-change transfer with keep. Read the separate source repo for the GitHub and AWS handoff.", "source": "https://github.com/loftwah/aws-lab-java/tree/cb736b504e31b5cfde9087474fd8026ca4cd60a9/docs/release-replay", "command": "node examples/linkarooie-academy/replay.cjs provider pilot\nnode examples/linkarooie-academy/replay.cjs provider keep transfer"}, "controls": {"command": "node examples/linkarooie-academy/replay.cjs controls hold\nnode examples/linkarooie-academy/replay.cjs controls release transfer"}, "bi": {"command": "node examples/linkarooie-academy/replay.cjs bi grain\nnode examples/linkarooie-academy/replay.cjs bi access transfer"}, "rollout": {"manual": "Use Python 3.11+ from the pinned DevOps Refresher checkout. The cloud records are synthetic.", "source": "https://github.com/loftwah/devops-refresher/tree/cc1b3bda967e0f32874a276ba01857e18e835ab5/aws-labs/workshop", "command": "python3 aws-labs/workshop/verify-release.py ecs direct\npython3 aws-labs/workshop/verify-release.py ecs rollback\npython3 aws-labs/workshop/verify-release.py eks ready"}, "hosting": {"command": "node examples/linkarooie-academy/replay.cjs hosting preview\nnode examples/linkarooie-academy/replay.cjs hosting replan transfer"}}}</script>
@@ -569,6 +587,20 @@ if (typeof module !== 'undefined') module.exports = units;
   try { progress = JSON.parse(localStorage.getItem(store)) || {}; } catch { /* private or file origin */ }
   let unit;
   let transfer = false;
+  const requestedUnit = () => units.find(item => '#' + item.id === location.hash);
+  const directExercise = Boolean(requestedUnit());
+  const overview = get('course-overview');
+  if (directExercise) {
+    document.documentElement.dataset.directExercise = '';
+    overview.hidden = false;
+    overview.append(
+      document.querySelector('.stations'),
+      document.querySelector('.hero'),
+      document.querySelector('.masthead nav'),
+    );
+    get('local-summary').after(get('role-notes'));
+    document.querySelector('.paper').append(get('diagram'));
+  }
 
   const appearanceKey = 'depot-academy:solid-controls';
   const solidControl = get('course-solid');
@@ -624,6 +656,12 @@ if (typeof module !== 'undefined') module.exports = units;
     get('task').textContent = unit.task;
     get('input').textContent = transfer ? unit.transferInput : unit.input;
     get('event-trays').hidden = unit.id !== 'ci' || transfer;
+    if (directExercise) {
+      const diagram = get('diagram');
+      diagram.hidden = unit.id !== 'ci' || transfer;
+      if (diagram.hidden) get('event-trays').before(get('input'));
+      else diagram.append(get('input'));
+    }
     get('hint-text').textContent = unit.hint;
     get('hint').open = false;
     get('choices').replaceChildren(...unit.options.map(([id, title], index) => {
@@ -679,7 +717,8 @@ if (typeof module !== 'undefined') module.exports = units;
   }
 
   function route(focus) {
-    const next = units.find(item => '#' + item.id === location.hash);
+    const next = requestedUnit();
+    if (directExercise && next) overview.open = false;
     if (next || !unit) show(next || units[0], focus);
   }
 
@@ -729,6 +768,7 @@ if (typeof module !== 'undefined') module.exports = units;
   }, null, 2) + '\n'));
   window.addEventListener('hashchange', () => route(true));
   route(false);
+  if (directExercise) get('case-title').focus({ preventScroll: true });
 })();
 
 </script>
