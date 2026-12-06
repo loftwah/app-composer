@@ -121,7 +121,10 @@ try {
   await assert.rejects(runHostedTrial(["remix", publisher.did, ...remixArgs.slice(2)], harness), /separate identity/);
   const secondRecord = await runHostedTrial(remixArgs, harness);
   const finishArgs = ["finish", publisher.did, publicKey, ...remixArgs.slice(3), "--remix-uri", secondRecord.uri, "--remix-cid", secondRecord.cid];
-  const finished = await runHostedTrial(finishArgs, harness);
+  const checkpoints = [];
+  const finished = await runHostedTrial(finishArgs, { ...harness, checkpoint: receipt => checkpoints.push(receipt) });
+  assert.deepEqual(checkpoints.map(receipt => receipt.operation), ["update", "delete", "finish"]);
+  assert.equal(checkpoints[0].cid, finished.updated.cid);
   assert.equal(finished.deleted, true);
   assert.deepEqual(finished.remix, { uri: secondRecord.uri, cid: secondRecord.cid });
   assert.equal((await runHostedTrial(finishArgs, harness)).sourceAlreadyAbsent, true);
@@ -141,7 +144,7 @@ try {
     issuerAfterDelete: { status: afterDelete.status, code: afterDelete.body.error },
     remixAfterSourceDelete: remixAfterDelete.status,
     privateFieldsExcluded: true,
-    hostedCommandReplay: { create: true, retry: true, sameIdentityRefused: true, remix: true, update: true, delete: true },
+    hostedCommandReplay: { create: true, retry: true, sameIdentityRefused: true, remix: true, update: true, delete: true, updateReceiptBeforeDelete: true },
     independentReader: "new unauthenticated Node process per read",
     elapsedMs: Math.round(performance.now() - start),
   }, null, 2));

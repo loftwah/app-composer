@@ -55,7 +55,7 @@ async function create(session, resolver, rkey, value, readRecord) {
   return { uri: record.uri, cid: record.cid, created: !existing };
 }
 
-export async function runHostedTrial(args, { authorize = withRecipeSession, readRecord = read } = {}) {
+export async function runHostedTrial(args, { authorize = withRecipeSession, readRecord = read, checkpoint = () => {} } = {}) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -82,20 +82,24 @@ export async function runHostedTrial(args, { authorize = withRecipeSession, read
     assert.equal(key, source.rkey, "Use the original recipe-test key.");
     assert.notEqual(did, remix.repo, "A separate identity must publish the remix.");
   }
+  const complete = receipt => {
+    checkpoint({ operation: mode, ...receipt });
+    return receipt;
+  };
   return await authorize(did, role, async (session, resolver) => {
-    if (mode === "publish") return create(session, resolver, key, recipe, readRecord);
+    if (mode === "publish") return complete(await create(session, resolver, key, recipe, readRecord));
     if (mode === "remix") {
       const original = await readRecord(resolver, source.repo, source.rkey, source.cid);
       assert(original, "The original CID must resolve before remixing.");
       assert.deepEqual(original.value, recipe);
       const result = await create(session, resolver, key, remixRecipe(source), readRecord);
-      return { ...result, source: { uri: source.uri, cid: source.cid } };
+      return complete({ ...result, source: { uri: source.uri, cid: source.cid } });
     }
     const linked = await readRecord(resolver, remix.repo, remix.rkey, remix.cid);
     assert(linked, "The independent remix CID must resolve before updating the original.");
     assert.deepEqual(linked.value, remixRecipe(source));
     const original = await readRecord(resolver, did, key);
-    if (!original) return { sourceAlreadyAbsent: true, remix: { uri: linked.uri, cid: linked.cid } };
+    if (!original) return complete({ sourceAlreadyAbsent: true, remix: { uri: linked.uri, cid: linked.cid } });
     const revised = exportPublic({ ...recipe, revision: 2 });
     if (original.cid === source.cid) {
       assert.deepEqual(original.value, recipe);
@@ -106,18 +110,24 @@ export async function runHostedTrial(args, { authorize = withRecipeSession, read
     const update = await readRecord(resolver, did, key);
     assert(update, "The revised test record was unavailable.");
     assert.deepEqual(update.value, revised);
+    const updated = { uri: update.uri, cid: update.cid };
+    checkpoint({ operation: "update", ...updated });
     await write(session, "deleteRecord", { rkey: key, swapRecord: update.cid });
     assert.equal(await readRecord(resolver, did, key), null, "The source record still resolves after deletion.");
+    checkpoint({ operation: "delete", uri: source.uri, deleted: true });
     const remaining = await readRecord(resolver, remix.repo, remix.rkey, remix.cid);
     assert(remaining, "The independent remix did not resolve after source deletion.");
     assert.deepEqual(remaining.value, remixRecipe(source));
-    return { updated: { uri: update.uri, cid: update.cid }, deleted: true, remix: { uri: remaining.uri, cid: remaining.cid } };
+    return complete({ updated, deleted: true, remix: { uri: remaining.uri, cid: remaining.cid } });
   });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    console.log(JSON.stringify(await runHostedTrial(process.argv.slice(2))));
+    const receipt = await runHostedTrial(process.argv.slice(2), {
+      checkpoint(value) { console.log(JSON.stringify({ checkpoint: value })); },
+    });
+    console.log(JSON.stringify(receipt));
   } catch (error) {
     // OAuth and transport errors can include callback parameters.
     const reason = (error instanceof assert.AssertionError || error instanceof RecipeGrantError) ? error.message.split("\n")[0] : error.name;
