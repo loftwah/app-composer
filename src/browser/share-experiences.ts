@@ -69,6 +69,7 @@ import {
   addTierListEntry, editTierListEntry, emptyTierListBoard, moveTierListEntry,
   moveTierListEntryWithinRow, removeTierListEntry, startTierListBoard, tierListCount, tierListDefaultTitle,
   tierListEntryLimit, tierListEntryTotal, tierListExampleTitle, tierListHasRoom,
+  tierListMossWorkshopStarter, tierListMossWorkshopTitle,
   tierListRowEntryLimit, tierListSnapshot, tierListTiers,
   type TierListBoard,
 } from "../lib/tier-list.ts";
@@ -4527,7 +4528,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
  * overwrites typed work. Nothing here is saved, published or serialised into a link. */
 function mountTierList(root: HTMLElement, update: () => void): Controller {
   const title = root.querySelector<HTMLInputElement>("[data-tier-title]")!;
-  const starter = root.querySelector<HTMLButtonElement>("[data-tier-starter]")!;
+  const starters = elements<HTMLButtonElement>(root, "[data-tier-starter]");
   const addForm = root.querySelector<HTMLFormElement>("[data-tier-add]")!;
   const addText = root.querySelector<HTMLInputElement>("[data-tier-add-text]")!;
   const addRow = root.querySelector<HTMLSelectElement>("[data-tier-add-row]")!;
@@ -4544,7 +4545,7 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
       lists[index].hidden = row.length === 0;
     });
     const full = tierListCount(board) >= tierListEntryTotal;
-    starter.disabled = tierListCount(board) > 0;
+    for (const starter of starters) starter.disabled = tierListCount(board) > 0;
     addForm.querySelector<HTMLButtonElement>("[type=submit]")!.disabled = full;
     Array.from(addRow.options).forEach((option, index) => {
       option.disabled = full || !tierListHasRoom(board, index);
@@ -4722,18 +4723,20 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
     status.textContent = `Added to ${tierListTiers[row].label}.`;
   });
 
-  starter.addEventListener("click", () => {
-    if (tierListCount(board) > 0) {
-      status.textContent = "Remove your entries first if you want the example.";
-      return;
-    }
-    board = startTierListBoard();
-    if (!title.value.trim() || title.value === tierListDefaultTitle) title.value = tierListExampleTitle;
-    render();
-    update();
-    focusEntry(0, 0);
-    status.textContent = "Example added. Edit any entry, move it to another row, or remove it.";
-  });
+  for (const starter of starters) {
+    starter.addEventListener("click", () => {
+      if (tierListCount(board) > 0) return;
+      const mossWorkshop = starter.dataset.tierStarter === "moss-workshop";
+      board = startTierListBoard(mossWorkshop ? tierListMossWorkshopStarter : undefined);
+      if (!title.value.trim() || title.value === tierListDefaultTitle) {
+        title.value = mossWorkshop ? tierListMossWorkshopTitle : tierListExampleTitle;
+      }
+      render();
+      update();
+      focusEntry(0, 0);
+      status.textContent = "Example added. Edit any entry, move it to another row, or remove it.";
+    });
+  }
 
   title.addEventListener("input", update);
   render();

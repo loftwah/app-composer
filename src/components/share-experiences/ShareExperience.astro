@@ -188,8 +188,13 @@ const boardHref = (board: typeof exampleBoard) =>
       <label class="tier-title">List title
         <input id="tier-title" type="text" maxlength={tierListTitleLimit} value={tierListDefaultTitle} data-tier-title disabled />
       </label>
-      <button type="button" class="secondary" data-tier-starter disabled>Try an example list</button>
+      <button type="button" class="secondary" data-tier-starter="general" disabled>Try an example list</button>
+      <button type="button" class="secondary" id="moss-workshop" data-tier-starter="moss-workshop" disabled>Use the Moss workshop board</button>
     </div>
+    <p class="experience-note">
+      Sort what you would hand to the next facilitator in the <a href="https://maestro.loftwah.com/depot-academy/linkarooie.html#ci">Moss workshop</a>.
+      <a href="/demo/examples/event-trays">See the editable event trays</a>.
+    </p>
     <p class="experience-note tier-local-note" id="tier-local-note">Your board stays in this tab. Download a PNG to keep a copy.</p>
     <form class="tier-add" data-tier-add autocomplete="off">
       <label>New entry

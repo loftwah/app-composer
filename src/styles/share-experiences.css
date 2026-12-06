@@ -786,6 +786,7 @@
   color: var(--stage-ink);
 }
 .tier-stage .experience-note { color: inherit; }
+.tier-stage .experience-note a { color: inherit; text-decoration: underline; }
 .tier-stage button.secondary { color: var(--stage-ink); border-color: var(--stage-ink); background: transparent; }
 .tier-tools { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: 1rem 0 .3rem; }
 .tier-title { flex: 1 1 16rem; font-weight: 700; }
