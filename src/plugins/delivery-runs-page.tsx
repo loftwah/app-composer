@@ -3,12 +3,14 @@ import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
   deliveryLabels,
   deliveryRunList,
+  deliveryRunRecord,
   runnerLabels,
   type DeliveryRun,
   type DeliveryRunList,
 } from "../lib/delivery-runs-contract";
 import { focusStoredRecord } from "./record-anchor";
 import { unconfirmedReleaseCopy } from "../lib/delivery-copy";
+import { bindControlMaterial } from "../browser/control-material.ts";
 import "./delivery-runs-page.css";
 
 const liveSchemaMessage =
@@ -242,6 +244,11 @@ export function DeliveryRunsPage() {
   const [liveCommit, setLiveCommit] = useState<string | null>(null);
   const [liveError, setLiveError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const material = useRef<HTMLDivElement>(null);
+  const solid = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (material.current && solid.current) return bindControlMaterial(material.current, solid.current);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -352,7 +359,8 @@ export function DeliveryRunsPage() {
         response,
         "That receipt could not be recorded. Nothing was approved, deployed or verified.",
       );
-      const parsed = raw as { created?: boolean };
+      const parsed = deliveryRunRecord.parse(raw);
+      chooseRun(parsed.id);
       setImportText("");
       if (fileInput.current) fileInput.current.value = "";
       setGeneration((value) => value + 1);
@@ -458,7 +466,7 @@ export function DeliveryRunsPage() {
           onChange={(event) => setImportText(event.target.value)}
           placeholder='{"schema":"app-composer.delivery-receipt/1", …}'
         />
-        <div className="dr-actions">
+        <div className="dr-actions dr-receipt-controls composer-control-material" ref={material}>
           <button onClick={() => void record()} disabled={busy}>
             {busy ? "Recording…" : "Record receipt"}
           </button>
@@ -473,6 +481,7 @@ export function DeliveryRunsPage() {
           >
             Clear
           </button>
+          <button type="button" ref={solid} aria-label="Solid controls" aria-pressed={false} hidden>Solid</button>
         </div>
         {importState && <p role="status">{importState}</p>}
       </section>

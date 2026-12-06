@@ -343,6 +343,13 @@ export const deliveryRunList = z
   })
   .strict();
 
+export const deliveryRunRecord = z.object({
+  ok: z.literal(true),
+  id: deliveryRun.shape.id,
+  created: z.boolean(),
+  runs: z.array(deliveryRun).max(maximumStoredRuns),
+}).strict();
+
 export type DeliveryRun = z.infer<typeof deliveryRun>;
 export type DeliveryRunList = z.infer<typeof deliveryRunList>;
 

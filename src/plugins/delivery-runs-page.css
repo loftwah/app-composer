@@ -1,3 +1,5 @@
+@import "../styles/control-material.css";
+
 .composer-delivery {
   --dr-ink: var(--text-color-kumo-default, #242424);
   --dr-muted: var(--text-color-kumo-subtle, #666);
@@ -250,4 +252,18 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.dr-receipt-controls {
+  --control-material-solid: var(--dr-surface);
+  --control-material-ink: var(--dr-ink);
+  --control-material-edge: var(--dr-rule);
+  width: fit-content;
+  max-width: 100%;
+  padding: .25rem;
+  border-radius: .65rem;
+}
+.dr-receipt-controls button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
