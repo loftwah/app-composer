@@ -103,6 +103,7 @@ test('public tool searches link to the usable example or owning site', async () 
       ['liferaft recovered attachment', 'https://liferaft.loftwah.com/#recover-a-copy'],
       ['MBOX export destination', 'https://liferaft.loftwah.com/#recover-a-copy'],
       ['fill and sign a PDF', composer + '/paperwork'],
+      ['link check import inspection report', composer + '/review'],
     ]) {
       const response = await publicAgentSearch(route(origin, query));
       const body = await response.text();
