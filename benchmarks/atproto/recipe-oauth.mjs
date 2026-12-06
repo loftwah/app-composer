@@ -89,7 +89,7 @@ export async function withRecipeSession(did, role, operate, inspect) {
     const token = await session.getTokenInfo(false);
     assertRecipeGrant(token, did, role);
     signal.throwIfAborted();
-    return await operate(session, client.identityResolver);
+    return await operate(session, client.identityResolver, signal);
   } finally {
     try {
       await session?.signOut();

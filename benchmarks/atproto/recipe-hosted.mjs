@@ -35,7 +35,8 @@ async function read(identityResolver, repo, rkey, cid) {
   return record;
 }
 
-async function write(session, action, input) {
+async function write(session, action, input, signal) {
+  signal?.throwIfAborted();
   const response = await session.fetchHandler(endpoint(action), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -46,9 +47,9 @@ async function write(session, action, input) {
   return action === "createRecord" ? await response.json() : await response.body?.cancel();
 }
 
-async function create(session, resolver, rkey, value, readRecord) {
+async function create(session, resolver, rkey, value, readRecord, signal) {
   const existing = await readRecord(resolver, session.did, rkey);
-  const written = existing ?? await write(session, "createRecord", { rkey, record: value, validate: false });
+  const written = existing ?? await write(session, "createRecord", { rkey, record: value, validate: false }, signal);
   const record = await readRecord(resolver, session.did, rkey, written.cid);
   assert(record, "The test record was unavailable after the write.");
   assert.deepEqual(record.value, value, "This test key already points to different content.");
@@ -86,13 +87,13 @@ export async function runHostedTrial(args, { authorize = withRecipeSession, read
     checkpoint({ operation: mode, ...receipt });
     return receipt;
   };
-  return await authorize(did, role, async (session, resolver) => {
-    if (mode === "publish") return complete(await create(session, resolver, key, recipe, readRecord));
+  return await authorize(did, role, async (session, resolver, signal) => {
+    if (mode === "publish") return complete(await create(session, resolver, key, recipe, readRecord, signal));
     if (mode === "remix") {
       const original = await readRecord(resolver, source.repo, source.rkey, source.cid);
       assert(original, "The original CID must resolve before remixing.");
       assert.deepEqual(original.value, recipe);
-      const result = await create(session, resolver, key, remixRecipe(source), readRecord);
+      const result = await create(session, resolver, key, remixRecipe(source), readRecord, signal);
       return complete({ ...result, source: { uri: source.uri, cid: source.cid } });
     }
     const linked = await readRecord(resolver, remix.repo, remix.rkey, remix.cid);
@@ -103,7 +104,7 @@ export async function runHostedTrial(args, { authorize = withRecipeSession, read
     const revised = exportPublic({ ...recipe, revision: 2 });
     if (original.cid === source.cid) {
       assert.deepEqual(original.value, recipe);
-      await write(session, "putRecord", { rkey: key, record: revised, swapRecord: source.cid, validate: false });
+      await write(session, "putRecord", { rkey: key, record: revised, swapRecord: source.cid, validate: false }, signal);
     } else {
       assert.deepEqual(original.value, revised, "The original test key changed outside this trial.");
     }
@@ -112,7 +113,7 @@ export async function runHostedTrial(args, { authorize = withRecipeSession, read
     assert.deepEqual(update.value, revised);
     const updated = { uri: update.uri, cid: update.cid };
     checkpoint({ operation: "update", ...updated });
-    await write(session, "deleteRecord", { rkey: key, swapRecord: update.cid });
+    await write(session, "deleteRecord", { rkey: key, swapRecord: update.cid }, signal);
     assert.equal(await readRecord(resolver, did, key), null, "The source record still resolves after deletion.");
     checkpoint({ operation: "delete", uri: source.uri, deleted: true });
     const remaining = await readRecord(resolver, remix.repo, remix.rkey, remix.cid);

@@ -121,6 +121,20 @@ try {
   await assert.rejects(runHostedTrial(["remix", publisher.did, ...remixArgs.slice(2)], harness), /separate identity/);
   const secondRecord = await runHostedTrial(remixArgs, harness);
   const finishArgs = ["finish", publisher.did, publicKey, ...remixArgs.slice(3), "--remix-uri", secondRecord.uri, "--remix-cid", secondRecord.cid];
+  const cancelled = new AbortController();
+  const interrupted = {
+    ...harness,
+    authorize(did, role, operate) {
+      return harness.authorize(did, role, (session, resolver) => operate(session, resolver, cancelled.signal));
+    },
+    checkpoint(receipt) {
+      assert.equal(receipt.operation, "update");
+      cancelled.abort(new Error("trial interrupted after reading the update"));
+    },
+  };
+  await assert.rejects(runHostedTrial(finishArgs, interrupted), /trial interrupted after reading the update/);
+  const retained = await harness.readRecord(undefined, publisher.did, publicKey);
+  assert.equal(retained.value.revision, 2);
   const checkpoints = [];
   const finished = await runHostedTrial(finishArgs, { ...harness, checkpoint: receipt => checkpoints.push(receipt) });
   assert.deepEqual(checkpoints.map(receipt => receipt.operation), ["update", "delete", "finish"]);
@@ -144,7 +158,7 @@ try {
     issuerAfterDelete: { status: afterDelete.status, code: afterDelete.body.error },
     remixAfterSourceDelete: remixAfterDelete.status,
     privateFieldsExcluded: true,
-    hostedCommandReplay: { create: true, retry: true, sameIdentityRefused: true, remix: true, update: true, delete: true, updateReceiptBeforeDelete: true },
+    hostedCommandReplay: { create: true, retry: true, sameIdentityRefused: true, remix: true, update: true, delete: true, updateReceiptBeforeDelete: true, interruptedDeleteRefused: true },
     independentReader: "new unauthenticated Node process per read",
     elapsedMs: Math.round(performance.now() - start),
   }, null, 2));
