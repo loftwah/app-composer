@@ -30,7 +30,10 @@ ${request}
 | Deploy to Cloudflare | Authorised project work | The existing guarded recipe and the owner's own account and release authority still apply. There is no automatic production deployment. |
 | Make changes without approval | Not supported | Assessment is read-only. Implementation needs explicit owner authorisation, and production actions keep their existing gates. |
 
-When the owner asks you to use an earlier decision, open [Saved feedback](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?view=feedback) in the signed-in EmDash workspace. For a local agent, use the [scoped Decisions tools](https://github.com/loftwah/app-composer/blob/main/docs/agent-connect.md#portfolio-decisions-in-emdash-and-mcp) with the existing Access authentication and an owner-issued Decisions grant.
+When the owner asks you to use an earlier decision:
+
+- **Browser.** Sign in through Cloudflare Access and open [Saved feedback](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?view=feedback) in your EmDash workspace. Public visitors cannot read saved responses.
+- **Local agent.** Authenticate to Cloudflare Access for \`https://composer.loftwah.com/_emdash/api/mcp\`. Then use a separate owner-issued EmDash token with scope \`mcp:tools:composer-decisions\`. After both checks pass, call \`composer-decisions__feedback\` to find the saved response. [Set up scoped Decisions tools](https://github.com/loftwah/app-composer/blob/main/docs/agent-connect.md#portfolio-decisions-in-emdash-and-mcp).
 
 ## Search public documentation
 
