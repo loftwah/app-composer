@@ -18,9 +18,9 @@
   "deployed": false,
   "files": {
     "public/index.html": "1faf36ad5569e46ee932d8ad6e992b08dc787da3fcac1dbff802eca288fa5077",
-    "public/app.css": "4a5fa15b6a73c58fff5bfd8d05a5d148ecbe6a49de38298bd2498d867dbba5cc",
+    "public/app.css": "5039c1341a3a87f4778a254c391b11215ee9600521902b4b45189257ca41f15d",
     "public/app.js": "9bb8bfdac96c09619863f11075b57bbedf25b25c2557de18f8006925cb1ba738",
-    "public/site.webmanifest": "2c8d2d1e62e830b22f12c97ad67af9d7f0e6a7598ee100b0ba2693ae411d3225",
+    "public/site.webmanifest": "8697b26bc56370f326ac7d52542fb525f3e7fbf5ee185f9a09f36e727d062444",
     "public/favicon-16.png": "8d0138833bf14d00400b9bede3e6b7d480adf032aa1e8f00f473169903cc8cb9",
     "public/favicon-32.png": "92f0c24a9575e7abc0404503639ac33eb6e87f36518b106c44b58a7a1ea9527c",
     "public/favicon-48.png": "9cb95d9a173f2e2524f171854b4a6a870287c446b374c187ef585525fbb01712",
