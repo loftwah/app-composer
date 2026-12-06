@@ -18,7 +18,7 @@ test('the playable registry entry reuses the owned factory artwork', () => {
   assert.equal(experience.title, 'Hot Take Factory');
   assert.equal(experience.slug, 'hot-takes');
   assert.equal(experience.theme, 'factory');
-  assert.match(experience.description, /ten prompts/i);
+  assert.match(experience.description, /choose a prompt/i);
   assert.match(experience.description, /stay in this tab/i);
   assert.equal(experiencePath('hot-take-factory'), '/share/experiences/hot-take-factory');
   assert.equal(hotTakeBlankPath, experiencePath('hot-take-factory'));
@@ -29,13 +29,13 @@ test('the playable registry entry reuses the owned factory artwork', () => {
   assert.ok(existsSync(new URL(`../public${experienceArt('hot-take-factory').replace('.jpg', '-480.webp')}`, import.meta.url)));
 });
 
-test('ten concise original work orders open with the poster prompt', () => {
-  assert.equal(hotTakeCount, 10);
+test('concise original work orders open with the poster prompt', () => {
+  assert.equal(hotTakeCount, 11);
   assert.equal(hotTakePrompts.length, hotTakeCount);
   assert.equal(hotTakePrompts[0].prompt, 'Some meetings should be README files.');
   assert.equal(hotTakePrompt(0), hotTakePrompts[0]);
   assert.equal(hotTakePrompt(9), hotTakePrompts[9]);
-  for (const invalid of [-1, 10, 1.5, '1', null, true]) assert.equal(hotTakePrompt(invalid), null);
+  for (const invalid of [-1, 11, 1.5, '1', null, true]) assert.equal(hotTakePrompt(invalid), null);
   assert.equal(new Set(hotTakePrompts.map((entry) => entry.prompt)).size, hotTakeCount);
   assert.equal(new Set(hotTakePrompts.map((entry) => entry.tab)).size, hotTakeCount);
   for (const entry of hotTakePrompts) {
@@ -54,12 +54,12 @@ test('challenge links carry only a canonical authored prompt', () => {
   assert.equal(hotTakeInvitePath(0), '/share/experiences/hot-take-factory');
   assert.equal(hotTakeInvitePath(1), '/share/experiences/hot-take-factory?prompt=2');
   assert.equal(hotTakeInvitePath(9), '/share/experiences/hot-take-factory?prompt=10');
-  for (const invalid of [-1, 10, 1.5, '2', null]) {
+  for (const invalid of [-1, 11, 1.5, '2', null]) {
     assert.equal(hotTakeInvitePath(invalid), hotTakeBlankPath);
   }
   for (const [query, expected] of [
     ['', 0], ['?prompt=1', 0], ['?prompt=2', 1], ['prompt=10', 9],
-    ['?prompt=0', 0], ['?prompt=11', 0], ['?prompt=02', 0], ['?prompt=2&prompt=3', 0],
+    ['?prompt=0', 0], ['?prompt=11', 10], ['?prompt=12', 0], ['?prompt=02', 0], ['?prompt=2&prompt=3', 0],
     ['?prompt=2&answer=stolen', 0], ['?answer=stolen&prompt=2', 0], ['?prompt=two', 0],
     ['?prompt=%32', 0], ['?prompt=2#result=private', 0],
   ]) {
@@ -80,7 +80,7 @@ test('a card contains only the selected authored prompt and bounded opinion', ()
     answer: 'Ship the decision, not the meeting.',
   });
   assert.equal(hotTakeCard(0, ' \n\t '), null);
-  assert.equal(hotTakeCard(10, 'A take'), null);
+  assert.equal(hotTakeCard(11, 'A take'), null);
   assert.equal(hotTakeCard('0', 'A take'), null);
   assert.equal(hotTakeCard(1, 'x'.repeat(hotTakeLimit + 20)).answer.length, hotTakeLimit);
   const other = hotTakeCard(4, 'An agent should show its work.');

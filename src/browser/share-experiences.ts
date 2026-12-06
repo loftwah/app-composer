@@ -5248,7 +5248,7 @@ function mountHotTakeFactory(root: HTMLElement, update: () => void, requested: n
       sync();
       refresh();
       heading.focus();
-      status.textContent = "Sheet reset. All ten work orders are blank.";
+      status.textContent = "Sheet reset. All work orders are blank.";
     }
   });
 

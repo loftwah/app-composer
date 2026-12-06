@@ -78,7 +78,7 @@ export const experiences = {
   },
   "wrong-answers": {
     title: "Wrong Answers Only",
-    description: "Give a deliberately wrong answer to one of ten workshop questions. Answers stay in this tab.",
+    description: "Give a deliberately wrong answer to a workshop question. Answers stay in this tab.",
     // The stage reuses the owned Internet Workshop “wrong-answers” textbook
     // cover and its saffron blueprint direction; see
     // public/campaign/internet-workshop-20261122/provenance.json.
@@ -88,7 +88,7 @@ export const experiences = {
   },
   "hot-take-factory": {
     title: "Hot Take Factory",
-    description: "Choose one of ten prompts, write your take and stamp a share card. Opinions stay in this tab.",
+    description: "Choose a prompt, write your take and stamp a share card. Opinions stay in this tab.",
     // The stage reuses the owned Internet Workshop stamping-machine poster;
     // see public/campaign/internet-workshop-20261122/provenance.json.
     slug: "hot-takes",
@@ -198,9 +198,9 @@ export const internetBingo = [
 export const mossWorkshopBingo = [
   "Open the editable diagram", "Point to Fern’s tray", "Point to Moss’s tray", "Read the arrival numbers", "Find the repeated letter",
   "Predict Moss’s count", "Run the first replay", "Record both tenant counts", "Spot the missing click", "Name the duplicate key",
-  "Keep the tenant name", "Keep the event ID", "Try the scoped repair", "Run the same four deliveries",
+  "Keep the tenant name", "Keep the event ID", "Try the scoped repair", "Replay the four events",
   "Read Moss’s new count", "Check the Fern repeat", "Add a delivery", "Predict the next count", "Run the changed replay",
-  "Compare with your prediction", "Save your changed scene", "Export a readable picture", "Read back another result", "Give someone the replay",
+  "Check the forecast", "Save your changed scene", "Export a readable picture", "Read back another result", "Give someone the replay",
 ] as const;
 
 /** This or That starter, #1064 early slice: five friendly explicit choices

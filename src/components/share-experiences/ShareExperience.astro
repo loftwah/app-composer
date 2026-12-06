@@ -139,7 +139,7 @@ const boardHref = (board: typeof exampleBoard) =>
 
   <noscript><p>Enable JavaScript to play, customise and download your result.</p></noscript>
 
-  {(isBingo || (isMustGo && mustGoActiveId === "moss-workshop")) && <p class="experience-note">
+  {(isBingo || isWrong || (isMustGo && mustGoActiveId === "moss-workshop") || (isHotTake && activeHotTake.tab === "Moss")) && <p class="experience-note">
     <a href="https://maestro.loftwah.com/depot-academy/linkarooie.html#ci">Open the Moss workshop exercise</a>
   </p>}
 
