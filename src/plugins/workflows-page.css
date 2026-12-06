@@ -1,3 +1,5 @@
+@import "../styles/control-material.css";
+
 .composer-workflows {
   --cw-ink: var(--text-color-kumo-default, #242424);
   --cw-muted: var(--text-color-kumo-subtle, #666);
@@ -43,6 +45,20 @@
 .cw-heading > div {
   min-width: 0;
 }
+.cw-heading-controls {
+  --control-material-solid: var(--cw-surface);
+  --control-material-ink: var(--cw-ink);
+  --control-material-edge: var(--cw-rule);
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .25rem;
+  border-radius: .65rem;
+}
+.cw-heading-controls button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 .cw-details summary {
   cursor: pointer;
   min-height: 32px;
@@ -80,7 +96,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.composer-workflows :is(button, a, input, textarea, summary):focus-visible {
+.composer-workflows :is(button, a, input, textarea, summary, h3[tabindex]):focus-visible {
   outline: 2px solid var(--cw-accent);
   outline-offset: 3px;
 }
