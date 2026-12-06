@@ -34,9 +34,19 @@ const games = choices.flatMap((choice) => {
   <section class="games-library" id="play" tabindex="-1" aria-labelledby="play-title">
     <header>
       <h2 id="play-title">Play the originals</h2>
-      <p>Games open in a new tab so you can return to the same list.</p>
     </header>
     <ul class="games-grid">
+      <li>
+        <article aria-labelledby="rapper-tycoon-game">
+          <div class="game-copy">
+            <h3 id="rapper-tycoon-game">Rapper Tycoon</h3>
+            <p>Record a track, choose how to launch it and see what you can afford next week.</p>
+            <div class="game-links">
+              <a href="/games/rapper-tycoon">Play the first release <ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
+          </div>
+        </article>
+      </li>
       {games.map(({ project, art, description, width, height }) => (
         <li>
           <article aria-labelledby={project.id + '-game'}>
@@ -152,6 +162,7 @@ const games = choices.flatMap((choice) => {
   }
 
   .games-grid img { width: 100%; height: auto; max-height: 9.2rem; object-fit: cover; border-radius: .4rem; display: block; }
+  .games-grid article > .game-copy:only-child { grid-column: 1 / -1; }
   .game-copy, .game-copy h3 { overflow-wrap: anywhere; }
   .game-copy p { margin: .35rem 0 .1rem; }
   .game-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
