@@ -6,7 +6,7 @@
   "scope": "/launch-kit/example/",
   "display": "standalone",
   "theme_color": "#fc5b05",
-  "background_color": "#f1ead7",
+  "background_color": "#ffffff",
   "icons": [
     {
       "src": "./icon-192.png",
