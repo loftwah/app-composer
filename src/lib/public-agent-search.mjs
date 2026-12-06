@@ -3,6 +3,7 @@ import { publicProjectSearchEntries } from './project-family.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
 import { liferaftRecovery } from './liferaft-recovery.mjs';
+import { hostileWaveform } from './hostile-waveform.mjs';
 
 export const publicAgentSearchPath = '/.well-known/search';
 const guidePath = '/agent.md';
@@ -64,6 +65,7 @@ const sites = new Map([
       'Media Studio has browser-local tools, a public gallery and signed-in production workspaces. Open the product guide for the available starting points.'],
     ['Compare two WAVs', 'https://media.loftwah.com/tools/audio-compare', 'wav audio ab a b compare switch listen same playhead files local browser before after',
       'Open two WAV files in Media Studio to hear each version at the same playhead. The files stay in your browser.'],
+    [hostileWaveform.title, hostileWaveform.href, hostileWaveform.keywords, hostileWaveform.description],
     ['Switch Night Signal’s playback visual', 'https://fm.loftwah.com/radio?station=night-signal',
       'loftwahfm night signal radio audio reactive visual aqua water scan reduced motion playback',
       'Play Night Signal and choose Water or Signal scan from Visual while the same track plays.'],

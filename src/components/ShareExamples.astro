@@ -59,6 +59,7 @@ const directory = [{
                 <p class="example-source">{item.source.note} <a href={item.source.href}>{item.source.label}</a></p>
                 <a class="example-action" href={item.href} download={item.download}>{item.action} <ArrowUpRight size={16} aria-hidden="true" /></a>
                 {item.exerciseHref && <p><a class="example-action" href={item.exerciseHref}>Try the Academy exercise</a></p>}
+                {item.related?.map((link) => <p><a class="example-action" href={link.href}>{link.label}</a></p>)}
               </div>
             </article>
           </li>
