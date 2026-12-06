@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "recipe": "composer.ldraw-discovery/2",
+  "compositor": {
+    "path": "scripts/ldraw-discovery-assets.py",
+    "sha256": "7b0a394970ca341f3bdcae0d16f3414daec4cbb1112d96f22e985c69c1e242e5",
+    "pillow": "12.3.0"
+  },
+  "capture": {
+    "sha256": "af16d7df9e7f6bfef8c240c3f70115ef5d4e37af33c6223bf99b8f83752cc0fa",
+    "pixelSha256": "a211ec151b11ccd2136d63a3cb5e5817c8a8a41ce9f0b99f72634d0f2a4d9027",
+    "pixelHashDefinition": "SHA-256 of decoded row-major RGBA8 bytes; dimensions recorded separately",
+    "width": 1440,
+    "height": 1000,
+    "format": "PNG",
+    "preservedAs": "ldraw-capture-ac8be4850596-af16d7df-r2.png",
+    "url": "https://ldraw.loftwah.com/",
+    "capturedAt": "2026-12-06T09:01:45.734Z",
+    "releasedSource": "ac8be485059684428a49c5391d1454a578d6d43a",
+    "qualificationReference": "LDraw #15 release receipt 7453282038. Fresh signed-out Chromium captured the published Event trays scene at 1440 × 1000 with Light and Solid controls, confirmed all 19 source element IDs, and waited for the native saved state. The independent 390 and 1440px replay refused a damaged file and read back the exact exported PNG."
+  },
+  "identity": {
+    "ldraw": "Plain text wordmark; the 96px discovery tile sets that name in the reviewed font on the canonical Composer orange and is not an invented LDraw logo",
+    "composerMark": {
+      "path": "public/brand/composer-icon-20261022b-512.png",
+      "sha256": "09d6f06331da034db955d96111b2de889086fc787366984ee760aacde2f63ad6",
+      "role": "App Composer return destination only"
+    },
+    "font": {
+      "path": "src/assets/fonts/SpaceGrotesk.ttf.bin",
+      "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+      "family": "Space Grotesk",
+      "license": "src/assets/fonts/OFL-Space-Grotesk.txt"
+    }
+  },
+  "evidenceBoundary": "Supplied capture and release reference are operator inputs. This compositor checks their bytes, preserves the original, and derives only resizes/framing. It performs no browser/source/deployment verification and establishes no owner approval.",
+  "assets": {
+    "ldraw-capture-ac8be4850596-af16d7df-r2.png": {
+      "sha256": "af16d7df9e7f6bfef8c240c3f70115ef5d4e37af33c6223bf99b8f83752cc0fa",
+      "pixelSha256": "a211ec151b11ccd2136d63a3cb5e5817c8a8a41ce9f0b99f72634d0f2a4d9027",
+      "width": 1440,
+      "height": 1000,
+      "format": "PNG",
+      "role": "Original supplied live editor capture",
+      "transformation": "None; original PNG bytes preserved exactly"
+    },
+    "ldraw-workspace-ac8be4850596-af16d7df-r2-960.webp": {
+      "sha256": "58fe963ce829ad656aec9e945e57edb9b675b7641740983f9297d88bdc1b33eb",
+      "pixelSha256": "33f960457e32ea3ae9cffbaa1c44677380730c8193d4ac55fa9ab4bbb71a9c9f",
+      "width": 960,
+      "height": 667,
+      "format": "WEBP",
+      "role": "Workspace screenshot preview",
+      "transformation": "Full original viewport, proportional Lanczos resize only; lossless WebP; no crop, overlay or invented UI"
+    },
+    "ldraw-workspace-ac8be4850596-af16d7df-r2-1440.webp": {
+      "sha256": "31437d22bbf9f436a88c9554867875e6164dcf5ab5d318e60bf575d7515e15bb",
+      "pixelSha256": "a211ec151b11ccd2136d63a3cb5e5817c8a8a41ce9f0b99f72634d0f2a4d9027",
+      "width": 1440,
+      "height": 1000,
+      "format": "WEBP",
+      "role": "Workspace screenshot preview",
+      "transformation": "Full original viewport, proportional Lanczos resize only; lossless WebP; no crop, overlay or invented UI"
+    },
+    "ldraw-share-ac8be4850596-af16d7df-r2.png": {
+      "sha256": "fafca3429124bd3a506c8918bbd282a721330d5d12b0db1960dc82f42cc3d14f",
+      "pixelSha256": "646375e2d1f41ea3ad01fac3179c0b61dde3f2b7e49e0b5a8cec41193858374f",
+      "width": 1200,
+      "height": 630,
+      "format": "PNG",
+      "role": "Composed discovery sharing image, not a new product capture",
+      "transformation": {
+        "capture": "ldraw-capture-ac8be4850596-af16d7df-r2.png",
+        "crop": null,
+        "resizedCaptureRectangle": [
+          390,
+          40,
+          729,
+          506
+        ],
+        "frame": "Flat Composer editorial frame; plain LDraw text title; Composer mark only labels its return destination"
+      }
+    },
+    "ldraw-tile-fa7a2ab6171c-010cfbd2-r2-96.webp": {
+      "sha256": "eeabb3049de7c9f830a9ded2e40a5014fbcd0fdb7c51373115ba45da2b15748f",
+      "pixelSha256": "9604b7e944d9f49a5161c0612d7a3e6e304ec7265cf8fe909062fe1bd8bebe9a",
+      "width": 96,
+      "height": 96,
+      "format": "WEBP",
+      "role": "Existing LDraw discovery tile retained across the shared launcher and directory",
+      "transformation": "Flat canonical-orange field with the LDraw name set in the reviewed Space Grotesk face; no symbol, no invented LDraw logo and nothing copied from the workspace capture"
+    }
+  }
+}

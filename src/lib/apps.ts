@@ -1,4 +1,5 @@
 import { mediaStudioShareArtwork } from './site-share-artwork.mjs';
+import ldrawSource from '../../lib/ldraw/source.json' with { type: 'json' };
 // Public, shipped applications only. Catalogue publishing remains owned by EmDash.
 // Each entry names the app the way its own repository and interface do, then
 // carries its selected thumbnail, versioned share card and a real screenshot
@@ -20,19 +21,17 @@ export const apps = [
   // an invented LDraw logo; the real workspace capture carries the screen.
   {id:'ldraw',name:'LDraw',category:'Drawing & diagrams',
     description:'Draw and save editable diagrams locally, then export PNG or SVG.',
-    image:'/brand/apps/ldraw-workspace-fa7a2ab6171c-010cfbd2-r2-960.webp',
+    image:'/brand/apps/ldraw-workspace-ac8be4850596-af16d7df-r2-960.webp',
     thumbnail:'/brand/apps/ldraw-tile-fa7a2ab6171c-010cfbd2-r2-96.webp',
-    thumbnailKind:'discovery-wordmark',
-    thumbnailCaption:'The tile beside the title is App Composer’s wordmark tile for LDraw, not an LDraw logo; the real workspace screenshot is below.',
-    share:'/brand/apps/ldraw-share-fa7a2ab6171c-010cfbd2-r2.png',shareType:'image/png',
-    shareAlt:'LDraw: the dark editor workspace with its Creator journey example beside its text title. The App Composer mark labels the return destination.',
-    preview:'/brand/apps/ldraw-workspace-fa7a2ab6171c-010cfbd2-r2-960.webp',
-    previewWide:'/brand/apps/ldraw-workspace-fa7a2ab6171c-010cfbd2-r2-1440.webp',
-    previewProvenance:'/brand/apps/ldraw-provenance-fa7a2ab6171c-010cfbd2-r2.json',
-    previewCaptured:'2026-10-25',previewOrigin:'https://ldraw.loftwah.com/',
-    previewAlt:'Actual deployed LDraw workspace: the default dark editor with its named block library and the Creator journey example, plus native Excalidraw controls.',
-    releasedSource:'fa7a2ab6171cf53edc53c01630fbba2d5d4888aa',href:'/ldraw',standalone:'https://ldraw.loftwah.com/',
-    source:'https://github.com/loftwah/app-composer-ldraw/tree/fa7a2ab6171cf53edc53c01630fbba2d5d4888aa'},
+    share:'/brand/apps/ldraw-share-ac8be4850596-af16d7df-r2.png',shareType:'image/png',
+    shareAlt:'LDraw with the editable Event trays diagram on a white canvas.',
+    preview:'/brand/apps/ldraw-workspace-ac8be4850596-af16d7df-r2-960.webp',
+    previewWide:'/brand/apps/ldraw-workspace-ac8be4850596-af16d7df-r2-1440.webp',
+    previewProvenance:'/brand/apps/ldraw-provenance-ac8be4850596-af16d7df-r2.json',
+    previewCaptured:'2026-12-06',previewOrigin:ldrawSource.origin + '/',
+    previewAlt:'LDraw in light mode showing four deliveries in two labelled trays, with native drawing and export controls.',
+    releasedSource:ldrawSource.commit,href:'/ldraw',standalone:ldrawSource.origin + '/',
+    source:ldrawSource.repository + '/tree/' + ldrawSource.commit},
   {id:'linkcheck',name:'Link Check',category:'Development',description:'Inspect site icons, share images and SEO, get contextual next steps and export a review report.',image:'/brand/apps/linkcheck-v4.webp',thumbnail:'/brand/apps/linkcheck-small-20261018.webp',share:'/campaign/link-check-preview-20261201/linkcheck-share-inspection-20261201.jpg',shareType:'image/jpeg',shareAlt:'Link Check. See what your links share. A magnifying glass with a lightning bolt over a page preview on cyan.',preview:'/brand/apps/previews/linkcheck-20261018-960.webp',previewWide:'/brand/apps/previews/linkcheck-20261018-1440.webp',previewCaptured:'2026-10-18',previewAlt:'Link Check as it appears at share.loftwah.com: the public page URL field, the optional robots and sitemap checks, and the explanation of what it inspects.',href:'https://share.loftwah.com',standalone:'https://share.loftwah.com',source:'https://github.com/loftwah/app-composer-linkcheck'},
   {id:'guestbook',name:'Here / there',category:'Publishing',description:'Collect photos and messages, review submissions and choose what to publish.',image:'/brand/apps/herethere-v4.webp',thumbnail:'/brand/apps/herethere-small-20261018.webp',share:'/brand/apps/herethere-share-20261018-v2.jpg',shareType:'image/jpeg',shareAlt:'Here / there: an alien visitor pins a postcard onto a station wall of contributions, on the App Composer share card.',preview:'/brand/apps/previews/herethere-20261018-960.webp',previewWide:'/brand/apps/previews/herethere-20261018-1440.webp',previewCaptured:'2026-10-18',previewAlt:'Here / there as it appears at guestbook.loftwah.com: the introduction, original collection illustration and the guest postcard entry.',href:'/guestbook/',standalone:'https://guestbook.loftwah.com',source:'https://github.com/loftwah/app-composer-guestbook'},
   {id:'showcase',name:'Linkarooie',category:'Publishing',description:'Arrange your links and approved Here / there photos into a page.',image:'/brand/apps/linkarooie-art-20261018-480.webp',thumbnail:'/brand/apps/linkarooie-small-20261018.webp',share:'/brand/apps/linkarooie-share-20261018-v2.jpg',shareType:'image/jpeg',shareAlt:'Linkarooie: a lime kangaroo selects an orange cassette in a purple workshop. Keep the good stuff together.',preview:'/brand/apps/previews/linkarooie-20261018-960.webp',previewWide:'/brand/apps/previews/linkarooie-20261018-1440.webp',previewCaptured:'2026-10-18',previewAlt:'Linkarooie as it appears at showcase.loftwah.com: the owner\'s banner and portrait, the handle and introduction, the profile links and the profile share controls.',href:'/showcase/',standalone:'https://showcase.loftwah.com',source:'https://github.com/loftwah/app-composer-showcase'},

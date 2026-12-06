@@ -131,7 +131,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
             </div>
             <figure class="app-screen">
               <img src={app.preview} srcset={app.preview !== app.previewWide ? app.preview + ' 960w, ' + app.previewWide + ' 1440w' : undefined} sizes="(max-width: 720px) 90vw, 560px" width="960" height="600" alt={app.previewAlt} loading="lazy" decoding="async" />
-              <figcaption>Captured {app.previewCaptured} at <a href={'previewOrigin' in app ? app.previewOrigin : app.standalone}>{new URL('previewOrigin' in app ? app.previewOrigin : app.standalone).host}</a>. {'thumbnailCaption' in app && app.thumbnailCaption}</figcaption>
+              <figcaption>Captured {app.previewCaptured} at <a href={'previewOrigin' in app ? app.previewOrigin : app.standalone}>{new URL('previewOrigin' in app ? app.previewOrigin : app.standalone).host}</a>.</figcaption>
             </figure>
             <ul>{details.features.map(feature => <li>{feature}</li>)}</ul>
             <p><strong>Make it yours.</strong> {details.configuration}</p>
