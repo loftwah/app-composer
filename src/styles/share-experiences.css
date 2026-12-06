@@ -702,7 +702,9 @@
   color: var(--color-muted); font-weight: 700;
 }
 .nine-editor .exhibit-grip { display: none; }
-.nine-workspace:has(.nine-reorder[open]) .exhibit-grip { display: inline-block; }
+.nine-workspace:has(.nine-reorder[open]) .nine-editor:not([data-nine-active-field]) .exhibit-grip {
+  display: inline-block;
+}
 .nine-editor .exhibit-number { font-variant-numeric: tabular-nums; }
 .nine-editor .exhibit-rank { margin-inline-end: .2rem; }
 .nine-editor .exhibit-heading:has(.exhibit-rank:not([hidden])) .exhibit-number { display: none; }
