@@ -305,7 +305,7 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
   </details>
 </main>
 <footer><p>Dean Lofts’s independent practice lab. AI assisted with the artwork and course production. Provider examples and decisions use labelled fixtures.</p></footer>
-<script type="application/json" id="release-data">{"source": "https://github.com/loftwah/spring-boot-microservices-lab/tree/3689a22b7286aaf15da35b099df9bcd6f7088122/services/linkarooie-analytics-worker", "transcript": "./gradlew test --rerun-tasks --console=plain  \u00b7 seeded patch, exit 1\nA,A,B \u2192 fern ids=[A, B] count=3; moss ids=[A] count=1\nfern daily logical event count: expected 2, observed 3\n\n./gradlew test --rerun-tasks --console=plain  \u00b7 repair, exit 0\nA,A,B \u2192 fern ids=[A, B] count=2; moss ids=[A] count=1\nTransfer C \u2192 fern ids=[A, B, C] count=3; moss count=1", "units": {"ci": {"manual": "Clone this source pin. Use JDK 21 and a running Docker daemon. For red, apply the seeded patch first, then reverse it before green.", "source": "https://github.com/loftwah/spring-boot-microservices-lab/tree/3689a22b7286aaf15da35b099df9bcd6f7088122/services/linkarooie-analytics-worker", "command": "git clone https://github.com/loftwah/spring-boot-microservices-lab.git\ncd spring-boot-microservices-lab\ngit checkout 3689a22b7286aaf15da35b099df9bcd6f7088122\ncd services/linkarooie-analytics-worker\n./gradlew test --rerun-tasks --console=plain"}, "provider": {"manual": "Use Node 22 or later in the Academy checkout. Run the first batch with pilot, then cold, warm and dependency-change transfer with keep. Read the separate source repo for the GitHub and AWS handoff.", "source": "https://github.com/loftwah/aws-lab-java/tree/cb736b504e31b5cfde9087474fd8026ca4cd60a9/docs/release-replay", "command": "node examples/linkarooie-academy/replay.cjs provider pilot\nnode examples/linkarooie-academy/replay.cjs provider keep transfer"}, "controls": {"command": "node examples/linkarooie-academy/replay.cjs controls hold\nnode examples/linkarooie-academy/replay.cjs controls release transfer"}, "bi": {"command": "node examples/linkarooie-academy/replay.cjs bi grain\nnode examples/linkarooie-academy/replay.cjs bi access transfer"}, "rollout": {"manual": "Use Python 3.11+ from the pinned DevOps Refresher checkout. The cloud records are synthetic.", "source": "https://github.com/loftwah/devops-refresher/tree/cc1b3bda967e0f32874a276ba01857e18e835ab5/aws-labs/workshop", "command": "python3 aws-labs/workshop/verify-release.py ecs direct\npython3 aws-labs/workshop/verify-release.py ecs rollback\npython3 aws-labs/workshop/verify-release.py eks ready"}, "hosting": {"command": "node examples/linkarooie-academy/replay.cjs hosting preview\nnode examples/linkarooie-academy/replay.cjs hosting replan transfer"}}}</script>
+<script type="application/json" id="release-data">{"source": "https://github.com/loftwah/spring-boot-microservices-lab/tree/3689a22b7286aaf15da35b099df9bcd6f7088122/services/linkarooie-analytics-worker", "transcript": "./gradlew test --rerun-tasks --console=plain  \u00b7 seeded patch, exit 1\nA,A,B \u2192 fern ids=[A, B] count=3; moss ids=[A] count=1\nfern daily logical event count: expected 2, observed 3\n\n./gradlew test --rerun-tasks --console=plain  \u00b7 repair, exit 0\nA,A,B \u2192 fern ids=[A, B] count=2; moss ids=[A] count=1\nTransfer C \u2192 fern ids=[A, B, C] count=3; moss count=1", "units": {"ci": {"manual": "Clone this source pin. Use JDK 21 and a running Docker daemon. For red, apply the seeded patch first, then reverse it before green.", "source": "https://github.com/loftwah/spring-boot-microservices-lab/tree/3689a22b7286aaf15da35b099df9bcd6f7088122/services/linkarooie-analytics-worker", "command": "git clone https://github.com/loftwah/spring-boot-microservices-lab.git\ncd spring-boot-microservices-lab\ngit checkout 3689a22b7286aaf15da35b099df9bcd6f7088122\ncd services/linkarooie-analytics-worker\n./gradlew test --rerun-tasks --console=plain"}, "provider": {"manual": "Use Node 22 or later in the Academy checkout. Run the first batch with pilot, then cold, warm and dependency-change transfer with keep. Read the separate source repo for the GitHub and AWS handoff.", "source": "https://github.com/loftwah/aws-lab-java/tree/cb736b504e31b5cfde9087474fd8026ca4cd60a9/docs/release-replay", "command": "node examples/linkarooie-academy/replay.cjs provider pilot\nnode examples/linkarooie-academy/replay.cjs provider keep transfer"}, "controls": {"command": "node examples/linkarooie-academy/replay.cjs controls hold\nnode examples/linkarooie-academy/replay.cjs controls release transfer"}, "bi": {"command": "node examples/linkarooie-academy/replay.cjs bi grain\nnode examples/linkarooie-academy/replay.cjs bi access transfer\nnode examples/linkarooie-academy/replay.cjs bi --verify"}, "rollout": {"manual": "Use Python 3.11+ from the pinned DevOps Refresher checkout. The cloud records are synthetic.", "source": "https://github.com/loftwah/devops-refresher/tree/cc1b3bda967e0f32874a276ba01857e18e835ab5/aws-labs/workshop", "command": "python3 aws-labs/workshop/verify-release.py ecs direct\npython3 aws-labs/workshop/verify-release.py ecs rollback\npython3 aws-labs/workshop/verify-release.py eks ready"}, "hosting": {"command": "node examples/linkarooie-academy/replay.cjs hosting preview\nnode examples/linkarooie-academy/replay.cjs hosting replan transfer"}}}</script>
 <script>
 /* The browser and the command line use the same deterministic exercise checks. */
 const academyChecks = (() => {
@@ -410,6 +410,44 @@ const academyChecks = (() => {
     return '';
   }
 
+  const biCases = {
+    'wrong-count': { counts: [3, 1] },
+    stale: { counts: [2, 1], revision: 'release-41' },
+    swapped: { counts: [1, 2], visibility: { fern: ['moss'], moss: ['fern'] } },
+    repaired: { counts: [2, 1] },
+    'transfer-leak': { counts: [3, 1], transfer: true, visibility: { fern: ['fern', 'moss'], moss: ['moss'] } },
+    transfer: { counts: [3, 1], transfer: true },
+  };
+  const tenants = ['fern', 'moss'];
+
+  function biSnapshot(name) {
+    const fixture = biCases[name];
+    return {
+      rows: deliveries.slice(0, fixture.transfer ? 5 : 4),
+      acceptedRevision: 'release-42',
+      report: {
+        revision: fixture.revision ?? 'release-42',
+        rows: tenants.map((tenant, index) => ({ tenant, count: fixture.counts[index] })),
+      },
+      visibility: fixture.visibility ?? { fern: ['fern'], moss: ['moss'] },
+    };
+  }
+
+  function biEvidence(snapshot) {
+    const expected = analytics('logical', snapshot.rows);
+    const visible = Object.fromEntries(tenants.map(tenant => [tenant,
+      snapshot.report.rows.filter(row => snapshot.visibility[tenant].includes(row.tenant))]));
+    const metricsMatch = snapshot.report.rows.length === tenants.length &&
+      tenants.every(tenant => snapshot.report.rows.some(row => row.tenant === tenant && row.count === expected[tenant]));
+    const refreshMatches = snapshot.report.revision === snapshot.acceptedRevision;
+    const accessMatches = tenants.every(tenant => visible[tenant].length === 1 && visible[tenant][0].tenant === tenant);
+    return {
+      expected, report: snapshot.report, acceptedRevision: snapshot.acceptedRevision, visible,
+      metricsMatch, refreshMatches, accessMatches,
+      decision: metricsMatch && refreshMatches && accessMatches ? 'release' : 'hold',
+    };
+  }
+
   function rollout(candidate, served) {
     if (candidate.revision !== served.revision || candidate.digest !== served.digest) return 'Hold: service answered with a different release.';
     if (!served.ready || served.status !== 200 || served.via !== 'service') return 'Hold: verify readiness and traffic through the service.';
@@ -446,10 +484,12 @@ const academyChecks = (() => {
         return { pass: choice === (reason ? 'hold' : 'release'), out: reason || 'Promote release-42 to staging. Record release-41 as the rollback.' };
       }
       case 'bi': {
-        const report = { revision: 'release-42', rows: [{ tenant: 'fern', count: 3 }] };
-        if (transfer) report.rows = [{ tenant: 'fern', count: 3 }, { tenant: 'moss', count: 1 }];
-        const reason = reconcile(deliveries.slice(0, transfer ? 5 : 4), report, 'fern', 'release-42');
-        return { pass: choice === (transfer ? 'access' : 'grain'), out: reason };
+        const snapshot = biSnapshot(transfer ? 'transfer-leak' : 'wrong-count');
+        const evidence = biEvidence(snapshot);
+        const report = { revision: evidence.report.revision, rows: evidence.visible.fern };
+        const reason = reconcile(snapshot.rows, report, 'fern', evidence.acceptedRevision);
+        const answer = evidence.decision === 'release' ? 'ship' : !evidence.accessMatches ? 'access' : 'grain';
+        return { pass: choice === answer, out: reason, evidence };
       }
       case 'rollout': {
         const served = { ...build, ready: transfer, status: 200, via: transfer ? 'service' : 'pod' };
@@ -468,7 +508,7 @@ const academyChecks = (() => {
         throw new Error('Unknown exercise: ' + unit);
     }
   }
-  return { analytics, deliveries, economics, providerRows, review, packet, reconcile, rollout, hosting, result };
+  return { analytics, deliveries, economics, providerRows, review, packet, reconcile, biCases, biSnapshot, biEvidence, rollout, hosting, result };
 })();
 if (typeof module !== 'undefined') module.exports = academyChecks;
 
@@ -729,7 +769,10 @@ if (typeof module !== 'undefined') module.exports = units;
     const key = transfer ? 'transfer' : 'practice';
     const record = progress[unit.id] ||= {};
     const note = result.pass ? `Check passed. ${result.out}` : `Try again. ${result.out} ${unit.recover}`;
-    record[key] = { choice, pass: result.pass, output: result.out, note, attempts: (record[key]?.attempts || 0) + 1 };
+    record[key] = {
+      choice, pass: result.pass, output: result.out, note, attempts: (record[key]?.attempts || 0) + 1,
+      ...(result.evidence ? { evidence: result.evidence } : {}),
+    };
     if (key === 'practice' && !result.pass) delete record.transfer;
     persist();
     get('feedback').dataset.pass = String(result.pass);
