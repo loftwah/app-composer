@@ -1,4 +1,5 @@
 import { adminDecisions } from "../lib/portfolio-decision-contract";
+import { rememberDecisionLink } from "./decision-navigation-focus";
 import {
   socialLabels,
   socialStatuses,
@@ -27,8 +28,8 @@ export function DecisionIntelligencePanel({
               dateStyle: "medium",
             })}
           </time>{" "}
-          snapshot. Clef assessed thumbnails for visual fit. Check the original,
-          permissions and final export before publishing.
+          snapshot. The links filter the current catalogue. Clef assessed thumbnails
+          for visual fit. Check the original, permissions and final export before publishing.
         </p>
         <ul
           className="decision-intel-totals"
@@ -45,7 +46,7 @@ export function DecisionIntelligencePanel({
                     : undefined
               }
             >
-              <a href={`${adminDecisions}?view=share&social=${status}`}>
+              <a href={`${adminDecisions}?view=share&social=${status}`} data-decision-return onClick={rememberDecisionLink}>
                 <strong>{snapshot.counts[status].toLocaleString()}</strong>{" "}
                 {socialLabels[status]}
               </a>

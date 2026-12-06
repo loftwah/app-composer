@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import type { z } from "zod";
 import {
   decisionCategories,
@@ -13,6 +13,7 @@ import {
   type ResearchReply,
 } from "../lib/decision-research-contract.ts";
 import { DecisionIntelligencePanel } from "./decision-intelligence-panel";
+import { rememberDecisionLink, restoreDecisionLink } from "./decision-navigation-focus";
 
 export const researchViews = [
   "intel",
@@ -34,34 +35,6 @@ const labels = {
 const kindChoices = { all: "All types", ...labels };
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
-
-export function rememberDecisionLink(event: MouseEvent<HTMLAnchorElement>) {
-  if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  window.history.replaceState({ ...window.history.state, decisionReturnFocus: event.currentTarget.href }, "");
-}
-
-export function restoreDecisionLink(section: HTMLElement, focusHeading = false) {
-  let frame = 0;
-  function restore() {
-    const href = window.history.state?.decisionReturnFocus;
-    if (!href && !focusHeading) return;
-    if (href) window.history.replaceState({ ...window.history.state, decisionReturnFocus: null }, "");
-    if (document.activeElement !== document.body) return;
-    const link = [...section.querySelectorAll<HTMLAnchorElement>("a[data-decision-return]")]
-      .find((candidate) => candidate.href === href);
-    (link ?? section.querySelector<HTMLElement>("[data-decision-heading]"))?.focus({ preventScroll: true });
-  }
-  function afterPageShown() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(restore); });
-  }
-  window.addEventListener("pageshow", afterPageShown);
-  afterPageShown();
-  return () => {
-    window.removeEventListener("pageshow", afterPageShown);
-    cancelAnimationFrame(frame);
-  };
-}
 
 export function DecisionResearch({
   view,
@@ -127,7 +100,8 @@ export function DecisionResearch({
   const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (view === "feedback" && !busy && (result?.view === "feedback" || error) && section.current) {
+    if ((view === "feedback" || view === "intel") && !busy &&
+      (result?.view === view || error) && section.current) {
       return restoreDecisionLink(section.current);
     }
   }, [view, busy, result, error]);
@@ -482,14 +456,15 @@ export function DecisionResearch({
                           </code>
                         </p>
                       </details>
-                    ) : (
-                      sort === "clef" && (
-                        <p>
-                          {item.kind === "artwork"
-                            ? "Needs a current artwork review"
-                            : "Outside the artwork ranking"}
-                        </p>
-                      )
+                    ) : item.kind === "artwork" && (social === "unreviewed" || sort === "clef") ? (
+                      <p>
+                        No matching Clef social review.
+                        {item.revision && (<> Current source revision{" "}
+                          <code title={item.revision}>{item.revision.slice(0, 12)}</code>.
+                        </>)}
+                      </p>
+                    ) : sort === "clef" && (
+                      <p>Outside the artwork ranking</p>
                     )}
                     {item.assessment && (
                       <p>
