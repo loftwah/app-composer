@@ -1,0 +1,48 @@
+{
+  "build": {
+    "app": "app-composer",
+    "commit": "d42de82b918d23e77019d395b8d8a52cfa605261",
+    "reviewed": "2026-10-13",
+    "reviewedScope": "original-build-identity-contract",
+    "sourceCommittedAt": "2026-12-06T16:53:45+11:00",
+    "contract": 1
+  },
+  "measurements": [
+    {
+      "width": 320,
+      "doc": 320,
+      "current": "Draw an editable diagram",
+      "minTarget": 73.03125,
+      "navHeight": 504.734375,
+      "navWidth": 272,
+      "summaryHeight": 44,
+      "backdrop": "none",
+      "openMs": 533,
+      "actionTarget": "https://ldraw.loftwah.com/"
+    },
+    {
+      "width": 390,
+      "doc": 390,
+      "current": "Draw an editable diagram",
+      "minTarget": 73.03125,
+      "navHeight": 392.15625,
+      "navWidth": 342,
+      "summaryHeight": 44,
+      "backdrop": "none",
+      "openMs": 389,
+      "actionTarget": "https://ldraw.loftwah.com/"
+    },
+    {
+      "width": 1440,
+      "doc": 1440,
+      "current": "Draw an editable diagram",
+      "minTarget": 58,
+      "navHeight": 208,
+      "navWidth": 1280,
+      "summaryHeight": 44,
+      "backdrop": "none",
+      "openMs": 408,
+      "actionTarget": "https://ldraw.loftwah.com/"
+    }
+  ]
+}

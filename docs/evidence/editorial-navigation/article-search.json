@@ -1,0 +1,44 @@
+{
+  "proofs": [
+    {
+      "width": 320,
+      "searchMs": 12,
+      "measure": {
+        "width": 320,
+        "documentWidth": 320,
+        "rect": 211,
+        "minControl": 44,
+        "backdrop": "blur(10px)"
+      },
+      "exactQueryRetained": true,
+      "targetsWithoutOverflow": true
+    },
+    {
+      "width": 390,
+      "searchMs": 9,
+      "measure": {
+        "width": 390,
+        "documentWidth": 390,
+        "rect": 162,
+        "minControl": 44,
+        "backdrop": "blur(10px)"
+      },
+      "exactQueryRetained": true,
+      "targetsWithoutOverflow": true
+    },
+    {
+      "width": 1440,
+      "searchMs": 10,
+      "measure": {
+        "width": 1440,
+        "documentWidth": 1440,
+        "rect": 162,
+        "minControl": 44,
+        "backdrop": "blur(10px)"
+      },
+      "exactQueryRetained": true,
+      "targetsWithoutOverflow": true
+    }
+  ],
+  "withoutJavaScript": 14
+}

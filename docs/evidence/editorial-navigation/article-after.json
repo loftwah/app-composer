@@ -1,0 +1,192 @@
+{
+  "build": {
+    "app": "app-composer",
+    "commit": "cd59ee8ffefa8fd1a673bdffcffe5eb6d8bf313c",
+    "reviewed": "2026-10-13",
+    "reviewedScope": "original-build-identity-contract",
+    "sourceCommittedAt": "2026-12-06T17:02:27+11:00",
+    "contract": 1
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "doc": 320,
+      "imageRequests": 10,
+      "imageTransferBytes": 986346,
+      "firstLoaded": true,
+      "firstMs": 252.40000000596046
+    },
+    {
+      "width": 390,
+      "doc": 390,
+      "imageRequests": 9,
+      "imageTransferBytes": 851490,
+      "firstLoaded": true,
+      "firstMs": 288.5
+    },
+    {
+      "width": 1440,
+      "doc": 1440,
+      "imageRequests": 13,
+      "imageTransferBytes": 1486891,
+      "firstLoaded": true,
+      "firstMs": 244.70000000298023
+    }
+  ],
+  "outcomes": [
+    {
+      "path": "/articles/one-call-many-reads",
+      "status": 200,
+      "title": "One call, two reads. Did the agent finish sooner?",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 1,
+      "code": 3,
+      "canonical": "https://composer.loftwah.com/articles/one-call-many-reads"
+    },
+    {
+      "path": "/articles/tinnitus-lab",
+      "status": 200,
+      "title": "Tinnitus Lab — care beyond the appointment",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 1,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/tinnitus-lab"
+    },
+    {
+      "path": "/articles/maestro-tour",
+      "status": 200,
+      "title": "Build the world you want",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 1,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/maestro-tour"
+    },
+    {
+      "path": "/doom-edge",
+      "status": 200,
+      "title": "Can a Cloudflare Durable Object run DOOM?",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 2,
+      "code": 1,
+      "canonical": "https://composer.loftwah.com/doom-edge"
+    },
+    {
+      "path": "/articles/depot-agent-feedback-loop",
+      "status": 200,
+      "title": "Before I push the patch",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 3,
+      "videos": 2,
+      "code": 1,
+      "canonical": "https://composer.loftwah.com/articles/depot-agent-feedback-loop"
+    },
+    {
+      "path": "/articles/asking-the-ai-twice",
+      "status": 200,
+      "title": "I kept asking the AI twice",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 0,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/asking-the-ai-twice"
+    },
+    {
+      "path": "/articles/rebuild-a-tiny-film",
+      "status": 200,
+      "title": "A tiny film you can rebuild",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 4,
+      "videos": 3,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/rebuild-a-tiny-film"
+    },
+    {
+      "path": "/articles/cloudflare-search-for-agents",
+      "status": 200,
+      "title": "Can AI agents find our website faster? We tested Cloudflare Search for Agents",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 2,
+      "code": 1,
+      "canonical": "https://composer.loftwah.com/articles/cloudflare-search-for-agents"
+    },
+    {
+      "path": "/articles/why-we-built-spin",
+      "status": 200,
+      "title": "Why we built Spin",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 0,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/why-we-built-spin"
+    },
+    {
+      "path": "/articles/why-databases-rewrite-data",
+      "status": 200,
+      "title": "Why databases write the same data twice",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 0,
+      "code": 1,
+      "canonical": "https://composer.loftwah.com/articles/why-databases-rewrite-data"
+    },
+    {
+      "path": "/articles/cloudflare-app-rehearsal",
+      "status": 200,
+      "title": "Two Cloudflare app trials",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 1,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/cloudflare-app-rehearsal"
+    },
+    {
+      "path": "/articles/nanochat-pufferfish",
+      "status": 200,
+      "title": "Nanochat, Pufferfish and the race below 90 minutes",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 0,
+      "code": 7,
+      "canonical": "https://composer.loftwah.com/articles/nanochat-pufferfish"
+    },
+    {
+      "path": "/articles/picking-release-art",
+      "status": 200,
+      "title": "Picking the right file for Higher Than Before",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 1,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/picking-release-art"
+    },
+    {
+      "path": "/articles/workers-ai-to-original",
+      "status": 200,
+      "title": "From Workers AI to a byte-for-byte original",
+      "overflow": 0,
+      "body": true,
+      "chapterLinks": 0,
+      "videos": 0,
+      "code": 0,
+      "canonical": "https://composer.loftwah.com/articles/workers-ai-to-original"
+    }
+  ]
+}
