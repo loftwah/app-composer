@@ -8,12 +8,17 @@ interface Props {
 }
 
 const { example } = Astro.props;
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 120);
+const searchTerms = query.toLocaleLowerCase('en-AU').split(/\s+/).filter(Boolean);
 const directory = [{
   href: `${tinnitusLab.path}/`,
   title: tinnitusLab.title,
   description: 'Film and fictional hearing-care demo.',
   lead: { src: tinnitusLab.cover, width: 1200, height: 630 },
-}, ...shareExamples];
+}, ...shareExamples].filter(({ title, description }) => {
+  const text = `${title} ${description}`.toLocaleLowerCase('en-AU');
+  return searchTerms.every((term) => text.includes(term));
+});
 ---
 
 <section class="examples" aria-labelledby="examples-heading">
@@ -56,6 +61,15 @@ const directory = [{
     <>
       <h1 id="examples-heading">Try a finished project</h1>
       <p class="lede">Open a working creator page, edit a design, or download a finished PDF.</p>
+      <form class="example-search" role="search" action="/demo/examples">
+        <label for="example-query">Search finished projects</label>
+        <div>
+          <input id="example-query" name="q" type="search" value={query} maxlength="120" />
+          <button type="submit">Search</button>
+          {query && <a href="/demo/examples">Clear search</a>}
+        </div>
+      </form>
+      {directory.length === 0 && <p>No examples match this search.</p>}
       <ul class="example-list">
         {directory.map((item) => (
           <li>
@@ -81,6 +95,9 @@ const directory = [{
   .race-film > div { flex: 1 1 18rem; }
   .race-film h2 { margin-block: 0 .5rem; }
   .all-examples { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.5rem; }
+  .example-search { margin-block: 1rem; }
+  .example-search > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .example-search input { min-width: 0; max-width: 100%; }
   .example-list { list-style: none; padding: 0; margin: 0; max-width: 56rem; }
   .example-list li { border-bottom: 1px solid var(--color-border); }
   .example-list > li > a, .example-list article { display: grid; grid-template-columns: minmax(6rem, 13rem) minmax(0, 1fr); align-items: center; gap: clamp(0.875rem, 3vw, 2rem); padding: 1rem 0; }

@@ -246,7 +246,55 @@ const toolCallRace: ShareExample = {
   ],
 };
 
-export const shareExamples = [toolCallRace, animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop];
+const eventTraysPath = '/diagrams/event-trays';
+const tenantTrays = {
+  src: eventTraysPath + '/linkarooie-trays-v1.png', width: 1175, height: 696,
+  alt: 'Fern’s tray holds A, A and B. Moss’s tray holds A. Arrival numbers run from one to four.',
+};
+const eventTrays: ShareExample = {
+  id: 'event-trays',
+  title: 'Four deliveries, two trays',
+  description: 'Show a duplicate event, separate tenants and trace queue time with editable LDraw diagrams.',
+  href: '/demo/examples/event-trays',
+  lead: tenantTrays,
+  items: [
+    {
+      title: 'Group by tenant',
+      image: tenantTrays,
+      href: eventTraysPath + '/linkarooie-trays-v1.excalidraw',
+      action: 'Download the editable trays',
+      download: true,
+      description: 'Keep each tenant’s deliveries together and show arrival order with small numbers.',
+      source: { href: '/articles/depot-agent-feedback-loop#four-deliveries', label: 'See it in the article', note: 'Original illustration of the fictional Linkarooie exercise.' },
+    },
+    {
+      title: 'Group by arrival order',
+      image: {
+        src: eventTraysPath + '/linkarooie-order-v1.png', width: 1096, height: 696,
+        alt: 'Four cards in order show Fern A, Fern A, Fern B and Moss A.',
+      },
+      href: eventTraysPath + '/linkarooie-order-v1.excalidraw',
+      action: 'Download the editable sequence',
+      download: true,
+      description: 'Read the same four deliveries from left to right.',
+      source: { href: eventTraysPath + '/recipe.json', label: 'Open the recipe', note: 'Compare both treatments with the same four events.' },
+    },
+    {
+      title: 'Show where the time goes',
+      image: {
+        src: eventTraysPath + '/depot-queue-v1.png', width: 1056, height: 696,
+        alt: '8 seconds waiting plus 12 seconds running makes 20 seconds elapsed.',
+      },
+      href: eventTraysPath + '/depot-queue-v1.excalidraw',
+      action: 'Download the editable queue diagram',
+      download: true,
+      description: 'Apply the same labelled groups to waiting and running in the Depot fixture.',
+      source: { href: '/articles/depot-agent-feedback-loop#queue-time-diagram', label: 'Try the queue fixture', note: 'Synthetic teaching inputs.' },
+    },
+  ],
+};
+
+export const shareExamples = [eventTrays, toolCallRace, animateExample, agentSearchExample, firstAppRehearsal, signalAndType, printShop];
 
 
 // Old pages and their tool names still open the same public examples.
