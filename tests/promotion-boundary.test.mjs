@@ -42,8 +42,8 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  // are derived from it, so a pin promotion must not rename those services.
  assert.equal(lock.id,'8428e16f61c25a4d524abb691e440b36fe07c92e21c2f3843e43962b197f1e1e');
  const reviewed={
-  guestbook:{commit:'fa26f2b4b7c9c1b7d18372c89664172d26eaa1bd',digest:'sha256:100e332442ed3acbfc90aeef3c0372a9320ef32fd21ec0ed9412079e7f84260a'},
-  showcase:{commit:'12fb0860f2029b0ecac1d8a5b446c7e2b2a7c2b6',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
+  guestbook:{commit:'ddd273e415a1611c44cfea5e4c342119ffb377d5',digest:'sha256:100e332442ed3acbfc90aeef3c0372a9320ef32fd21ec0ed9412079e7f84260a'},
+  showcase:{commit:'3ea549f076e13039ed0d311a298eb2b03ca3a2fb',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
  };
  assert.deepEqual(lock.apps.map(app=>app.id),['guestbook','showcase']);
  for(const app of lock.apps){
