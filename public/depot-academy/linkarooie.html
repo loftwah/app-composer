@@ -110,6 +110,7 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
 }
 @media print {
   .masthead, .skip, .actions, button, .stations, footer { display: none; }
+  .paper details:not([open]), #course-overview:not([open]) { display: none; }
   .desk, .hero { display: block; }
   .paper { border: 0; padding: 0; }
   .hero img { width: 50%; }
