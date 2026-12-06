@@ -24,18 +24,16 @@ bucket.
 
 | App | Source | Pin | Licence |
 | --- | --- | --- | --- |
-| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `14b52c3099e15b0b0b5bbf317440b1096dbb68c5` | MIT |
-| Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `9b43fc0404476d4781414fff2505a81716d84b16` | MIT |
+| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `fa26f2b4b7c9c1b7d18372c89664172d26eaa1bd` | MIT |
+| Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `12fb0860f2029b0ecac1d8a5b446c7e2b2a7c2b6` | MIT |
 
-The pins are the values in `composition.lock.json`. The live reference installs
-are **newer** than these pins: Guestbook reports
-`a8191d3442ea95a4013d481a2a50148e1f94bde3` and Linkarooie reports
-`e6780997b96f8b9f2411abc66abbbdd590dd5940`. That is evidence that the pattern
-runs in production; it is not a replay of the pinned build.
+The pins match `composition.lock.json`. On 6 December 2026 the standalone
+reference installs reported both exact revisions. Independent setup of the
+blueprint still needs a replay.
 
 ### Prerequisites
 
-- Node 22 (`>=22 <23` at both pins) and the pinned `pnpm@12.8.1` through Corepack.
+- Use Node 22.23.5 or later in the Node 22 line, Node 24.22.3 or later in the Node 24 line, or Node 26.13.1 or later in the Node 26 line. Both apps pin `pnpm@12.21.0`.
 - A Cloudflare account you control, `wrangler` authenticated to it, and a Worker
   name and HTTPS origin you control (a custom domain or `workers.dev`).
 - A D1 database for each app and one private R2 bucket for Guestbook media.
@@ -50,8 +48,8 @@ runs in production; it is not a replay of the pinned build.
    ```sh
    git clone https://github.com/<your-account>/app-composer-guestbook
    git clone https://github.com/<your-account>/app-composer-showcase
-   git -C app-composer-guestbook checkout 14b52c3099e15b0b0b5bbf317440b1096dbb68c5
-   git -C app-composer-showcase checkout 9b43fc0404476d4781414fff2505a81716d84b16
+   git -C app-composer-guestbook checkout fa26f2b4b7c9c1b7d18372c89664172d26eaa1bd
+   git -C app-composer-showcase checkout 12fb0860f2029b0ecac1d8a5b446c7e2b2a7c2b6
    ```
 
 2. Replace the first-party deployment identity in each `wrangler.jsonc`. The
