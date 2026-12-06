@@ -42,7 +42,7 @@ const lines = (
 const palette = {
   orange: "#fc5b05",
   ink: "#17181b",
-  paper: "#faf9f7",
+  paper: "#fff",
   muted: "#5c616a",
   white: "#fff",
 };
