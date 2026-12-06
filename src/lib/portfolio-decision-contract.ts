@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizeShareAssetId } from "./share-catalogue-asset.ts";
 import { artworkBrowseParams } from "./share-gallery.ts";
+import { eventTrayDiagrams } from "./event-tray-diagrams.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9-]{1,63}$/);
 const text = (limit: number) => z.string().trim().min(1).max(limit);
@@ -133,6 +134,7 @@ const option = z
     pro: text(300),
     con: text(300),
     preview: z.enum(["press", "signal", "parts"]).optional(),
+    diagram: z.enum(Object.keys(eventTrayDiagrams) as [keyof typeof eventTrayDiagrams, ...(keyof typeof eventTrayDiagrams)[]]).optional(),
     capture: designCapture.optional(),
   })
   .strict();

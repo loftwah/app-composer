@@ -20,6 +20,7 @@ import {
   readDecisions,
   saveDecision,
 } from "../lib/portfolio-decision-contract.ts";
+import { decisionDiagram } from "../lib/event-tray-diagrams.ts";
 import { decisionReviewVersion } from "../lib/decision-review.ts";
 import { socialGroupSave, socialImportBytes, socialRead, socialSave } from "../lib/private-social-review.ts";
 import { getSocialReview, importSocialSnapshot, saveSocialGroup, saveSocialReview } from "../lib/private-social-review-store.ts";
@@ -184,7 +185,7 @@ export function createPlugin(options: { adminEntry: string }) {
             artwork: detail.decision.options.flatMap((option) => {
               const path = option.capture
                 ? designCaptureUrl(option.capture.digest)
-                : option.preview && decisionPreview(option.preview);
+                : option.preview ? decisionPreview(option.preview) : decisionDiagram(detail.decision.id, option)?.src;
               return path
                 ? [{ option: option.id, url: new URL(path, request.url).href }]
                 : [];

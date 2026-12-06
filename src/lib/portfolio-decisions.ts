@@ -16,6 +16,7 @@ import {
   decisionRecommendationKey,
   decisionRecommendationLifetimeMs,
 } from "./decision-recommendation.ts";
+import { decisionDiagram } from "./event-tray-diagrams.ts";
 import { hasDesignCapture } from "./design-review-captures.ts";
 import { feedbackFollowUps, replacedDecisions } from "./decision-followups.ts";
 import { interpretDecision, reviewDecision } from "./decision-review.ts";
@@ -153,6 +154,9 @@ async function briefRevision(decision: Decision) {
     decision.id,
     decision.subject?.revision,
     decision.followUpTo,
+    ...(decision.options.some((option) => option.diagram)
+      ? [decision.options.map((option) => option.diagram)]
+      : []),
     ...(decision.baseline
       ? [decision.baseline, decision.options.map((option) => option.capture)]
       : []),
@@ -431,7 +435,7 @@ export async function listDecisions(
           : !response.selected.length
             ? "context"
             : "selected",
-        hasArtwork: options.some((option) => Boolean(option.preview || option.capture)),
+        hasArtwork: options.some((option) => Boolean(option.preview || option.capture || decisionDiagram(id, option))),
       };
     }),
   );

@@ -1226,3 +1226,149 @@ html[data-mode="dark"] .portfolio-decisions [data-level="moonshot"] { color: #cb
 .decision-saved-status[data-empty] {
   margin: 0;
 }
+
+.decision-author-combine {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 2.75rem;
+}
+
+.decision-author-combine input { width: auto; }
+
+.decision-question[data-diagram-review] {
+  min-inline-size: 0;
+}
+
+.decision-question[data-diagram-review] .decision-options {
+  gap: .85rem;
+}
+
+.decision-option[data-diagram] {
+  overflow: clip;
+}
+
+.decision-diagram-preview {
+  display: block;
+  color: inherit;
+  background: var(--review-panel);
+  text-decoration: none;
+}
+
+.decision-diagram-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
+  object-fit: contain;
+}
+
+.decision-diagram-preview span {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: .8rem;
+  border-block: 1px solid var(--review-line);
+  color: var(--review-accent);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.portfolio-decisions .decision-diagram-preview:focus-visible {
+  outline-offset: -3px;
+}
+
+.decision-diagram-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(94vw, 70rem);
+  max-block-size: 92dvh;
+  overflow: auto;
+  padding: clamp(.65rem, 2vw, 1.25rem);
+  background: var(--review-panel);
+  color: var(--review-foreground);
+  border: 1px solid var(--review-line);
+  border-radius: .85rem;
+}
+
+.decision-diagram-dialog::backdrop {
+  background: rgb(15 16 19 / 76%);
+}
+
+.decision-diagram-dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-block-size: 68dvh;
+  object-fit: contain;
+}
+
+.decision-diagram-heading,
+.decision-diagram-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem .8rem;
+}
+
+.decision-diagram-heading h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.decision-diagram-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.decision-question[data-diagram-review] .decision-actions {
+  --control-material-solid: var(--review-panel);
+  --control-material-edge: var(--review-line);
+  --control-material-ink: var(--review-foreground);
+  margin-block: 1rem;
+  padding: .45rem .6rem;
+  border-radius: .8rem;
+}
+
+.portfolio-decisions .decision-actions button[hidden] {
+  display: none;
+}
+
+@media (min-width: 47rem) {
+  .decision-question[data-diagram-review] .decision-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .decision-question[data-diagram-review] .decision-option:not([data-diagram]) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 46.99rem) and (min-height: 34rem) {
+  .decision-question[data-diagram-review] :is(input, textarea, button, a, summary):focus-visible {
+    scroll-margin-block-end: 6.5rem;
+  }
+
+  .decision-question[data-diagram-review] .decision-actions[data-draft] {
+    position: sticky;
+    inset-block-end: max(.5rem, env(safe-area-inset-bottom));
+    z-index: 2;
+  }
+}
+
+.portfolio-decisions .decision-sections-toggle {
+  display: none;
+}
+
+@media (max-width: 46.99rem) {
+  .portfolio-decisions[data-visual-review] .decision-sections-toggle {
+    display: inline-flex;
+  }
+
+  .portfolio-decisions[data-visual-review] .decision-research-nav:not([data-open]) {
+    display: none;
+  }
+}

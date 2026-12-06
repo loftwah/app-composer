@@ -3,6 +3,7 @@ import {
   decisionMediaUrl,
   newDecision,
 } from "../lib/portfolio-decision-contract";
+import { eventTrayDiagrams } from "../lib/event-tray-diagrams";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
 
 type BriefInput = ReturnType<typeof newDecision.parse>;
@@ -68,6 +69,7 @@ export function DecisionAuthor({
         outcome: value(`${id}-outcome`),
         pro: value(`${id}-pro`),
         con: value(`${id}-con`),
+        diagram: value(`${id}-diagram`) || undefined,
       }));
       if (options[0].title.toLowerCase() === options[1].title.toLowerCase()) {
         setError("Give the two options distinct titles.");
@@ -86,7 +88,8 @@ export function DecisionAuthor({
         question: value("question"),
         context: value("context"),
         reviewCopy: title ? { title, explanation } : undefined,
-        maxSelections: 1,
+        maxSelections: data.has("combine") ? 2 : 1,
+        ...(data.has("combine") && { allowAll: false }),
         sources,
         options,
         ...(choice === blindChoice
@@ -218,9 +221,21 @@ export function DecisionAuthor({
                   Trade-off{" "}
                   <input name={`${id}-con`} required maxLength={300} />
                 </label>
+                <label>
+                  Linkarooie example diagram (optional)
+                  <select name={`${id}-diagram`}>
+                    <option value="">No diagram</option>
+                    {Object.entries(eventTrayDiagrams).map(([key, diagram]) => (
+                      <option value={key} key={key}>{diagram.title}</option>
+                    ))}
+                  </select>
+                </label>
               </fieldset>
             ))}
           </div>
+          <label className="decision-author-combine">
+            <input type="checkbox" name="combine" /> Allow both options to be selected
+          </label>
           <fieldset>
             <legend>Recommendation</legend>
             <div className="decision-author-pair">

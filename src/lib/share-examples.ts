@@ -1,4 +1,5 @@
 import paperwork from '../../lib/paperwork/source.json';
+import { eventTrayDiagrams } from './event-tray-diagrams';
 
 interface Image {
   src: string;
@@ -247,10 +248,8 @@ const toolCallRace: ShareExample = {
 };
 
 const eventTraysPath = '/diagrams/event-trays';
-const tenantTrays = {
-  src: eventTraysPath + '/linkarooie-trays-v1.png', width: 1175, height: 696,
-  alt: 'Fern’s tray holds A, A and B. Moss’s tray holds A. Arrival numbers run from one to four.',
-};
+const tenantTrays = eventTrayDiagrams["tenant-trays"];
+const arrivalOrder = eventTrayDiagrams["arrival-order"];
 const eventTrays: ShareExample = {
   id: 'event-trays',
   title: 'Four deliveries, two trays',
@@ -261,7 +260,7 @@ const eventTrays: ShareExample = {
     {
       title: 'Group by tenant',
       image: tenantTrays,
-      href: eventTraysPath + '/linkarooie-trays-v1.excalidraw',
+      href: tenantTrays.editable,
       action: 'Download the editable trays',
       download: true,
       description: 'Keep each tenant’s deliveries together and show arrival order with small numbers.',
@@ -269,11 +268,8 @@ const eventTrays: ShareExample = {
     },
     {
       title: 'Group by arrival order',
-      image: {
-        src: eventTraysPath + '/linkarooie-order-v1.png', width: 1096, height: 696,
-        alt: 'Four cards in order show Fern A, Fern A, Fern B and Moss A.',
-      },
-      href: eventTraysPath + '/linkarooie-order-v1.excalidraw',
+      image: arrivalOrder,
+      href: arrivalOrder.editable,
       action: 'Download the editable sequence',
       download: true,
       description: 'Read the same four deliveries from left to right.',
