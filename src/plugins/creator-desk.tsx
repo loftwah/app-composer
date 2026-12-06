@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import {
-  creatorDeskProject, editorialAngles, editorialStages, writingDeskPage, writingDeskScope, writingDraftLinks,
+  creatorDeskProject, editorialAngles, editorialStages, writingDeskPage, writingDeskScope, writingDraftLinks, writingCapture,
   type WritingBrief, type WritingDeskList, type WritingRecord, type WritingSummary,
 } from "../lib/writing-desk";
 import { audiencePage } from "../lib/bluesky-audience-contract";
@@ -162,6 +162,37 @@ export function CreatorDeskPage() {
     }
   }
 
+  async function captureReference(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || changed) return;
+    setError("");
+    setStatus("");
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const input = writingCapture.safeParse({
+      url: data.get("url"), observed: data.get("observed"), hypothesis: data.get("hypothesis"),
+    });
+    if (!input.success) {
+      setError("Enter a direct HTTPS link to an X post and what caught your eye.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { draft, created } = await callDesk<{ draft: WritingRecord; created: boolean }>("capture", input.data);
+      setCurrent(draft);
+      setBrief(draft.brief);
+      setStories((previous) => ({ ...previous, items: upsertStory(previous?.items ?? [], draft) }));
+      pending.current = undefined;
+      setFilter(draft.brief.editorialStage === "park" ? "park" : "active");
+      setStatus(created ? "Private reference saved." : "Opened the existing reference.");
+      form.reset();
+    } catch (cause) {
+      setError(failure(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy || !changed || !stories) return;
@@ -234,6 +265,18 @@ export function CreatorDeskPage() {
         {savedLinks.length > 0 && <nav className="cd-sources" aria-label="Saved sources and receipts">
           {savedLinks.map(({ label, href }) => <a key={href} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}
         </nav>}
+        <details className="cd-release">
+          <summary>Capture an X post</summary>
+          <form onSubmit={captureReference}>
+            <fieldset disabled={busy || changed || !stories}>
+              <label>X post link<input name="url" inputMode="url" maxLength={512} required /></label>
+              <label>What caught your eye?<textarea name="observed" rows={2} maxLength={400} required /></label>
+              <label>What could you try? (optional)<textarea name="hypothesis" rows={2} maxLength={400} /></label>
+              <div className="cd-actions"><Button variant="primary" type="submit">Save X reference</Button></div>
+            </fieldset>
+            {changed && <p>Save or discard your draft edits before capturing a reference.</p>}
+          </form>
+        </details>
         <form onSubmit={save}>
           <fieldset disabled={busy || !stories || loading}>
             <label>Audience question or working headline<input ref={titleRef} required maxLength={500} value={brief.outcome}
@@ -286,7 +329,7 @@ export function CreatorDeskPage() {
     <nav className="cd-foot" aria-label="Creator resources"><a href={connections}>Channel connections</a>
       <a href={linkarooieReview}>Linkarooie review package</a>
       <a href="https://github.com/loftwah/depot-educator-lab/issues/71">Editorial programme</a>
-      <details><summary>Use your agent</summary><p>Connect with <code>{writingDeskScope}</code>. List briefs for <strong>{creatorDeskProject}</strong>,
+      <details><summary>Use your agent</summary><p>Connect with <code>{writingDeskScope}</code>. Use <code>capture</code> for a direct X post link. List briefs for <strong>{creatorDeskProject}</strong>,
         read a story by ID, then save its new stage, angle, source and next test against the current revision.</p></details>
     </nav>
   </main>;
