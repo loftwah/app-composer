@@ -343,6 +343,7 @@ function mountNine(
   const exhibitionBoard = root.querySelector<HTMLElement>("[data-exhibition-objects]")!;
   const dragHandles = elements<HTMLElement>(root, "[data-drag-slot]");
   const order = root.querySelector<HTMLSelectElement>("[data-order-index]")!;
+  const moveButtons = elements<HTMLButtonElement>(root, "[data-move]");
   const swapTarget = root.querySelector<HTMLSelectElement>("[data-swap-target]")!;
   const swapSlots = root.querySelector<HTMLButtonElement>("[data-swap-slots]")!;
   const undoMove = root.querySelector<HTMLButtonElement>("[data-undo-move]")!;
@@ -1665,7 +1666,7 @@ function mountNine(
     renderCovers();
     renderPreview();
     order.value = String(to);
-    updateSwapButton();
+    updateReorderControls();
     update();
   }
 
@@ -1679,8 +1680,17 @@ function mountNine(
     undoMove.disabled = true;
   }
 
-  function updateSwapButton() {
-    swapSlots.disabled = order.value === swapTarget.value;
+  function updateReorderControls() {
+    const selected = Number(order.value);
+    for (const button of moveButtons) {
+      const destination = selected + Number(button.dataset.move);
+      const disabled = destination < 0 || destination >= objects.length;
+      if (disabled && document.activeElement === button) order.focus({ preventScroll: true });
+      button.disabled = disabled;
+    }
+    const sameSlot = order.value === swapTarget.value;
+    if (sameSlot && document.activeElement === swapSlots) order.focus({ preventScroll: true });
+    swapSlots.disabled = sameSlot;
   }
 
   /** Every reorder — buttons, selects and the drag handle — takes this one
@@ -1692,11 +1702,12 @@ function mountNine(
     draftStatus.textContent = `Exhibit ${from + 1} moved to slot ${to + 1}. Undo last move is in the Move controls.`;
   }
 
-  elements<HTMLButtonElement>(root, "[data-move]").forEach((button) => {
+  moveButtons.forEach((button) => {
     button.addEventListener("click", () => moveExhibit(Number(order.value), Number(order.value) + Number(button.dataset.move)));
   });
-  order.addEventListener("change", updateSwapButton);
-  swapTarget.addEventListener("change", updateSwapButton);
+  order.addEventListener("change", updateReorderControls);
+  swapTarget.addEventListener("change", updateReorderControls);
+  updateReorderControls();
   swapSlots.addEventListener("click", () => moveExhibit(Number(order.value), Number(swapTarget.value)));
   undoMove.addEventListener("click", () => {
     if (!lastMove) return;
