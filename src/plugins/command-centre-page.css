@@ -1,3 +1,5 @@
+@import "../styles/control-material.css";
+
 /* Native command centre (#658). The host supplies admin tokens for both themes;
    charcoal ink, ivory surface and the existing orange accent are the fallbacks.
    Every card is fluid so 390px has no horizontal overflow. */
@@ -373,25 +375,44 @@
 .cc-foot p:last-child {
   margin-bottom: 0;
 }
-.cc-tabs {
+.cc-tab-frame {
+  --control-material-solid: var(--cc-surface);
+  --control-material-edge: var(--cc-rule);
+  --control-material-ink: var(--cc-ink);
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 4px;
   width: fit-content;
   max-width: 100%;
   margin: 22px 0 0;
   padding: 4px;
-  border: 1px solid var(--cc-rule);
   border-radius: 10px;
-  background: var(--cc-tint);
+}
+.cc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.composer-command .cc-solid-material {
+  flex: none;
+  padding-inline: 10px;
+}
+.composer-command .cc-solid-material[aria-pressed="true"] {
+  border-color: var(--cc-accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 .cc-tabs [role="tab"] {
+  min-width: 44px;
+  max-width: 100%;
   min-height: 44px;
   padding: 8px 18px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .cc-tabs [role="tab"][aria-selected="true"] {
   border-color: var(--cc-rule);
@@ -770,11 +791,7 @@
     flex-direction: column;
     align-items: start;
   }
-  .cc-tabs {
-    width: 100%;
-  }
   .cc-tabs [role="tab"] {
-    flex: 1 1 0;
     padding: 8px 6px;
   }
   .cc-observations {

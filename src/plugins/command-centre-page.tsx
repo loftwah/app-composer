@@ -45,6 +45,7 @@ import { Explain } from "../components/Explain";
 import OwnerFeedback, { ProjectEvidenceRequests } from "../components/OwnerFeedback";
 import { mapStations, type MapStation } from "../components/ProjectMap";
 import { ProjectMapPanel } from "./project-map-panel";
+import { bindControlMaterial } from "../browser/control-material.ts";
 import "./command-centre-page.css";
 
 const base = "/_emdash/api/plugins/composer-stacks/commandCentreRead";
@@ -1577,42 +1578,53 @@ function TabList({
   views: readonly (typeof projectViews)[number][];
   onChange: (next: CommandCentreView) => void;
 }) {
+  const material = useRef<HTMLDivElement>(null);
+  const solid = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (material.current && solid.current) return bindControlMaterial(material.current, solid.current);
+  }, []);
+
   return (
-    <div
-      className="cc-tabs"
-      role="tablist"
-      aria-label="Command centre views"
-    >
-      {views.map((entry) => (
-        <button
-          key={entry.id}
-          type="button"
-          role="tab"
-          id={`cc-tab-${entry.id}`}
-          aria-selected={view === entry.id}
-          aria-controls={`cc-panel-${entry.id}`}
-          tabIndex={view === entry.id ? 0 : -1}
-          onClick={() => onChange(entry.id)}
-          onKeyDown={(event) => {
-            const index = views.findIndex((candidate) => candidate.id === view);
-            let next = index;
-            if (event.key === "ArrowRight")
-              next = (index + 1) % views.length;
-            else if (event.key === "ArrowLeft")
-              next = (index - 1 + views.length) % views.length;
-            else if (event.key === "Home") next = 0;
-            else if (event.key === "End") next = views.length - 1;
-            else return;
-            event.preventDefault();
-            const target = views[next];
-            if (!target) return;
-            onChange(target.id);
-            document.getElementById(`cc-tab-${target.id}`)?.focus();
-          }}
-        >
-          {entry.label}
-        </button>
-      ))}
+    <div className="cc-tab-frame composer-control-material" ref={material}>
+      <div
+        className="cc-tabs"
+        role="tablist"
+        aria-label="Command centre views"
+      >
+        {views.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            id={`cc-tab-${entry.id}`}
+            aria-selected={view === entry.id}
+            aria-controls={`cc-panel-${entry.id}`}
+            tabIndex={view === entry.id ? 0 : -1}
+            onClick={() => onChange(entry.id)}
+            onKeyDown={(event) => {
+              const index = views.findIndex((candidate) => candidate.id === view);
+              let next = index;
+              if (event.key === "ArrowRight")
+                next = (index + 1) % views.length;
+              else if (event.key === "ArrowLeft")
+                next = (index - 1 + views.length) % views.length;
+              else if (event.key === "Home") next = 0;
+              else if (event.key === "End") next = views.length - 1;
+              else return;
+              event.preventDefault();
+              const target = views[next];
+              if (!target) return;
+              onChange(target.id);
+              document.getElementById(`cc-tab-${target.id}`)?.focus();
+            }}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      <button className="cc-solid-material" type="button" ref={solid} aria-label="Solid controls" hidden>
+        Solid
+      </button>
     </div>
   );
 }
