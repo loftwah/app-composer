@@ -39,8 +39,18 @@ function mount(root) {
   const resultDisplay = get('result-display');
   const shareResult = get('share-result');
   const wheelTap = get('wheel-tap');
-  const sharing = mountSpinShare(get('share-dialog'), shareResult, resultDisplay, () => {
-    armSound();
+  const sharing = mountSpinShare(get('share-dialog'), shareResult, resultDisplay, async () => {
+    const ready = armSound();
+    if (ready) {
+      // Resume starts in the click handler. Give WebKit time to open the audio
+      // device without making video export depend on an unresponsive device.
+      let timer;
+      try {
+        await Promise.race([ready, new Promise(resolve => { timer = setTimeout(resolve, 1000); })]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     return sound ? audio : undefined;
   }, reduced);
 
@@ -313,7 +323,7 @@ function mount(root) {
     if (!sound || !Audio) return;
     try {
       audio ??= new Audio();
-      if (audio.state === 'suspended') void audio.resume().catch(() => {});
+      if (audio.state === 'suspended') return audio.resume().catch(() => {});
     } catch {}
   }
 

@@ -266,7 +266,8 @@ ${link}`;
     button.disabled = true;
     report('Making the video. Keep this tab open…');
     try {
-      const video = await renderSpinVideo(session, link, reducedMotion.matches, getVideoAudio());
+      const audio = await getVideoAudio();
+      const video = await renderSpinVideo(session, link, reducedMotion.matches, audio);
       download(video.blob, `spin-${session.id.slice(0, 8)}-replay.${video.extension}`);
       report('Video saved.');
     } catch (error) {
