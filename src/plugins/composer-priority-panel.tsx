@@ -2,7 +2,7 @@ import { Explain } from "../components/Explain";
 import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
 import { comparePriorityOrders } from "../lib/composer-priority-agreement.mjs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { ownerFocusStatus, useComposerPriorities } from "../lib/composer-priority-client";
 import type { ComposerPriorities, ComposerPriorityStatus, InboxPriority } from "../lib/composer-priorities.ts";
@@ -104,6 +104,7 @@ function ProjectIssues({ sources, search, openDecision }: { sources: SourcePage[
     ? normalizePrioritySourceQuery(params.get("issueQuery") ?? "")
     : linkedPrioritySourceQuery(params, repository);
   const [searchText, setSearchText] = useState(query);
+  const searchInput = useRef<HTMLInputElement>(null);
   useEffect(() => setSearchText(query), [query, repository]);
 
   function update(next: { repository?: string; state?: SourceState; page: number; query?: string }) {
@@ -118,7 +119,12 @@ function ProjectIssues({ sources, search, openDecision }: { sources: SourcePage[
       else url.searchParams.delete("issueQuery");
     }
     setAttempt(0);
-    router.history.replace(url.pathname + url.search + url.hash);
+    void router.navigate({
+      href: url.pathname + url.search + url.hash,
+      replace: true,
+      resetScroll: false,
+      hashScrollIntoView: false,
+    });
   }
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data?: SourcePage; error?: string }>();
@@ -183,11 +189,12 @@ function ProjectIssues({ sources, search, openDecision }: { sources: SourcePage[
         update({ query: value, page: 1 });
       }}>
         <label>Search this project’s issues
-          <input type="search" value={searchText} maxLength={prioritySourceQueryLimit} onChange={(event) => setSearchText(event.currentTarget.value)} placeholder="Title, description or #123" />
+          <input ref={searchInput} type="search" value={searchText} maxLength={prioritySourceQueryLimit} onChange={(event) => setSearchText(event.currentTarget.value)} placeholder="Title, description or #123" />
         </label>
         <button type="submit">Search GitHub</button>
         {query && <button type="button" onClick={() => {
           setSearchText("");
+          searchInput.current?.focus();
           update({ query: "", page: 1 });
         }}>Clear search</button>}
       </form>
