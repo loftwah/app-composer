@@ -96,6 +96,21 @@ Each entry title in the collection links to `/entries/CONTENT_ID`, using the nat
 Individual titles and short descriptions supply page and Open Graph metadata. These local pages stay noindex/nofollow; no canonical origin, share artwork, indexing approval or production deployment is invented. Review those separately for the actual public site. The source recipe creates new projects only and never adds routes to an existing owner project automatically.
 
 
+## Verify title search
+
+For a change to title search, start the local site from a model with a title
+field. Run the replay with an installed Playwright Chromium. Pass the absolute
+path to Playwright’s `index.mjs` in the host's reviewed installation.
+
+```sh
+node tests/title-search.browser.mjs http://localhost:4321 /absolute/path/to/playwright/index.mjs
+```
+
+The replay follows the visitor’s search controls with JavaScript disabled.
+It checks the available actions, submits a second query, reads the empty
+result and returns to the collection. When adding a search control, include
+the corresponding browser action and assert the result the visitor sees.
+
 ## Filter a collection
 
 The first top-level select field without a display condition becomes the public filter: a workshop format, project stage or directory category. Conditional and repeating-row selects stay out of the filter. With no eligible choice field, the page keeps its ordinary collection layout. This adds no public editing or submission endpoint.
