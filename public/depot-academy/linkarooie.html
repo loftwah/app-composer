@@ -5,16 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Practice diagnosing a duplicate event and taking a release from the PR to the report.">
 <title>The extra event · Independent Depot Academy</title>
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://maestro.loftwah.com/depot-academy/linkarooie.html">
-<meta property="og:type" content="website">
-<meta property="og:title" content="The extra event · Independent Depot Academy">
-<meta property="og:url" content="https://maestro.loftwah.com/depot-academy/linkarooie.html">
-<meta property="og:image" content="https://maestro.loftwah.com/depot-academy/three-deliveries.webp">
-<meta property="og:image:alt" content="Three deliveries, two events. Illustrated A, A and B tickets.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="academy-source" content="loftwah/depot-educator-lab@5e7bea803c4369f4421ab3110fcc15eed69f17b6">
-<meta name="academy-offline-sha256" content="4fa193f53b466f4c32b914668a915360f438c85bfdb51c3e036aa6558883aa05">
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -117,6 +107,65 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
   .paper { border: 0; padding: 0; }
   .hero img { width: 50%; }
 }
+
+.course-controls {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .45rem .85rem;
+  margin-bottom: .9rem;
+}
+.course-controls h2 { margin: 0; }
+#course-solid {
+  border-color: #9a99b4;
+  color: white;
+  background: #2b2b46;
+}
+#course-solid[aria-pressed="true"] {
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.stations a { min-height: 44px; display: inline-flex; align-items: center; }
+#attempt .actions {
+  padding: .55rem;
+  border: 1px solid #888ba3;
+  border-radius: 9px;
+  background: #f3f2fb;
+}
+#choices label { min-height: 44px; }
+@media (min-width: 761px) and (min-height: 680px) {
+  .stations {
+    position: sticky;
+    top: .75rem;
+    max-height: calc(100svh - 1.5rem);
+    overflow: auto;
+  }
+}
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    :root:not([data-course-solid]) .stations {
+      background: rgb(32 33 58 / 95%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    :root:not([data-course-solid]) #attempt .actions {
+      background: rgb(243 242 251 / 94%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+  }
+}
+@media (forced-colors: active) {
+  #course-solid[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+@media print {
+  #attempt .actions { display: none; }
+}
+
+@media (max-width: 300px) {
+  .stations ol { grid-template-columns: minmax(0, 1fr); }
+  .stations a { overflow-wrap: anywhere; }
+}
 </style>
 
 
@@ -145,7 +194,10 @@ footer { color: var(--subtle); font-size: .86rem; padding-block: 1.5rem; }
   </section>
   <div class="desk">
     <nav class="stations" aria-label="Course steps">
-      <h2>From PR to release</h2>
+      <div class="course-controls">
+        <h2>From PR to release</h2>
+        <button type="button" id="course-solid" aria-pressed="false" hidden>Solid controls</button>
+      </div>
       <ol id="unit-list"></ol>
       <p id="progress"></p>
       <button type="button" id="reset" hidden>Clear my progress</button>
@@ -510,6 +562,22 @@ if (typeof module !== 'undefined') module.exports = units;
   try { progress = JSON.parse(localStorage.getItem(store)) || {}; } catch { /* private or file origin */ }
   let unit;
   let transfer = false;
+
+  const appearanceKey = 'depot-academy:solid-controls';
+  const solidControl = get('course-solid');
+  function setSolid(solid) {
+    document.documentElement.toggleAttribute('data-course-solid', solid);
+    solidControl.setAttribute('aria-pressed', String(solid));
+  }
+  try { setSolid(localStorage.getItem(appearanceKey) === 'true'); }
+  catch { setSolid(false); }
+  solidControl.hidden = false;
+  solidControl.addEventListener('click', () => {
+    const solid = solidControl.getAttribute('aria-pressed') !== 'true';
+    setSolid(solid);
+    try { localStorage.setItem(appearanceKey, String(solid)); }
+    catch { /* the active page still uses the selected appearance */ }
+  });
 
   function persist() {
     try { localStorage.setItem(store, JSON.stringify(progress)); } catch { /* keep this session usable */ }
