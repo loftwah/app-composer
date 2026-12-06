@@ -1,0 +1,23 @@
+{
+  "build": "c693cbc76ab0ef47093ad3731480566b082aae98",
+  "samples": [
+    {
+      "mode": "dark",
+      "color": "rgb(242, 243, 245)",
+      "background": "rgb(35, 37, 42)",
+      "selection": "rgb(252, 91, 5)",
+      "textContrast": 13.81,
+      "markerContrast": 4.85,
+      "priorTextContrast": 4.85
+    },
+    {
+      "mode": "light",
+      "color": "rgb(34, 37, 43)",
+      "background": "rgb(242, 242, 242)",
+      "selection": "rgb(199, 68, 0)",
+      "textContrast": 13.72,
+      "markerContrast": 4.41,
+      "priorTextContrast": 4.41
+    }
+  ]
+}
