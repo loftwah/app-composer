@@ -1,0 +1,29 @@
+{
+  "lexicon": 1,
+  "id": "com.loftwah.maestro.recipe",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["revision", "title", "technique", "source"],
+        "properties": {
+          "revision": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "maxLength": 180 },
+          "technique": { "type": "string", "maxLength": 800 },
+          "source": { "type": "string", "format": "uri" },
+          "parent": { "type": "ref", "ref": "#lineage" }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "required": ["uri", "cid"],
+      "properties": {
+        "uri": { "type": "string", "format": "at-uri" },
+        "cid": { "type": "string", "format": "cid" }
+      }
+    }
+  }
+}
