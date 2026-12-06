@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const origin = process.argv[2] ?? 'https://composer.loftwah.com';
 const workshop = '/share/experiences/';
+const personaJourneys = ['developer-type', 'language-type'].flatMap((pack) => [
+  { copy: '[data-persona-copy]', manual: '[data-persona-link]', status: '[data-persona-status]' },
+  { copy: '[data-persona-caption-copy]', manual: '[data-persona-caption-manual]', status: '[data-persona-caption-status]' },
+].map((controls) => ({
+  ...controls,
+  path: workshop + pack,
+  prepare: async (page) => {
+    for (let question = 0; question < 8; question++) await page.locator('[data-persona-choice]').first().click();
+  },
+  move: async (page) => {
+    await page.locator('[data-persona-revise]').click();
+    await page.locator('[data-persona-choice]').first().click();
+  },
+  denied: /denied|Caption selected/,
+})));
 const journeys = [
   {
     path: '/prompts',
@@ -46,6 +61,7 @@ const journeys = [
     move: async (page, change) => page.locator(change).click(),
     denied: /denied/,
   },
+  ...personaJourneys,
 ];
 
 const browser = await chromium.launch();
@@ -69,12 +85,16 @@ try {
       await button.click();
       await journey.move(page, journey.change);
       const announce = await status.textContent();
+      const manualWasVisible = await manual.isVisible();
+      const focus = await page.evaluateHandle(() => document.activeElement);
       await page.evaluate(async () => {
         window.clipboardWrites[0].reject(new Error('delayed denial for previous content'));
         await Promise.resolve();
       });
-      assert.equal(await manual.isVisible(), false, `${journey.path} showed a stale fallback`);
+      assert.equal(await manual.isVisible(), manualWasVisible, `${journey.path} showed a stale fallback`);
       assert.equal(await status.textContent(), announce, `${journey.path} announced a stale result`);
+      assert.equal(await focus.evaluate((element) => element === document.activeElement), true, `${journey.path} moved focus after a stale request`);
+      await focus.dispose();
 
       if (journey.path.endsWith('tech-tournament')) await journey.prepare(page);
       await button.click();
