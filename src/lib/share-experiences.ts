@@ -166,7 +166,7 @@ export const doorEndings = [
 export const mossWorkshopDoorEndings = [
   ["The Scoped Repair", "You keep the tenant name beside each event ID. Fern's repeat stays out and Moss gets its click back."],
   ["The Dashboard Is Fine", "The light turns green. The total still says two. Moss asks you to show its tray."],
-  ["Four Entries", "The logbook shows Fern A, Fern B, Fern A and Moss A. Only the third line repeats a delivery."],
+  ["Four Entries", "The logbook shows Fern A, Fern A, Fern B and Moss A. Only the second line repeats a delivery."],
   ["The Evidence Is Gone", "You close every tab, including the only open replay. The total survives. Its explanation doesn't."],
   ["A Missing Click", "The last tab shows Moss A arrived fourth. The chart can tell you only that somebody lost one."],
   ["A Receipt with Names", "The printer labels the receipts Fern and Moss. Now the two deliveries called A can sit side by side."],
