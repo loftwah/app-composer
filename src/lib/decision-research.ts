@@ -22,6 +22,7 @@ import {
   adminDecisions,
   decisionChoiceTitle,
   decisionReactionLabels,
+  decisionResponseUrl,
   type DecisionReaction,
   type DecisionImage,
 } from "./portfolio-decision-contract.ts";
@@ -284,7 +285,7 @@ async function feedback(
     db
       .prepare(
         `
-      SELECT decision_id AS id, note, saved_at AS updatedAt, selected, media, image_revision, image_name, reaction
+      SELECT decision_id AS id, revision, note, saved_at AS updatedAt, selected, media, image_revision, image_name, reaction
       FROM composer_decision_responses AS response
       WHERE owner_id=? AND revision=(SELECT MAX(revision) FROM composer_decision_responses
       WHERE owner_id=response.owner_id AND decision_id=response.decision_id)
@@ -293,6 +294,7 @@ async function feedback(
       .bind(owner)
       .all<{
         id: string;
+        revision: number;
         note: string;
         updatedAt: string;
         selected: string;
@@ -363,7 +365,7 @@ async function feedback(
         source: item.source,
         id: saved.id,
         title: row.question,
-        href: `${adminDecisions}?id=${saved.id}`,
+        href: decisionResponseUrl(saved.id, saved.revision),
         project: row.project,
         category: row.category,
         tags: row.tags,

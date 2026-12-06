@@ -106,14 +106,15 @@ const hooks = registerHooks({
       const source = "export default " + JSON.stringify(fictionalBuild);
       return { url: "data:text/javascript," + encodeURIComponent(source), shortCircuit: true };
     }
-    if (specifier === "../lib/decision-research.ts")
-      return {
-        url: "data:text/javascript,export const askAboutArtwork=()=>{};export const decisionResearch=()=>{};",
-        shortCircuit: true,
-      };
+    if (specifier === "./event-tray-diagrams") return next(specifier + ".ts", context);
     if (specifier === "./share-catalogue-asset.ts") {
       return {
-        url: "data:text/javascript,export const publicShareArtwork=()=>({status:404});export const artworkRevision=()=>'';export const sha256Bytes=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex')",
+        url: "data:text/javascript," + encodeURIComponent(
+          `export * from ${JSON.stringify(new URL("../src/lib/share-catalogue-asset.ts", import.meta.url).href)};
+          export const publicShareArtwork = () => ({status:404});
+          export const artworkRevision = () => '';
+          export const sha256Bytes = async b => Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');`,
+        ),
         shortCircuit: true,
       };
     }
@@ -158,8 +159,10 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   for (const filename of [
+    "0040_share_feedback.sql",
     "0047_portfolio_decisions.sql",
     "0048_decision_feedback_media.sql",
+    "0051_share_quick_like.sql",
   ]) {
     sql.exec(
       readFileSync(
@@ -316,6 +319,47 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   }
   assert.equal((await readPriorityStatus(db, "other-owner")).revision, 0);
   assert.equal((await readPriorityStatus(db, "other-owner")).status, "recommendation");
+  const saveFeedbackReview = (revision, note) => recordDecision(db, owner, saveDecision.parse({
+    id: opened.decision.id, briefRevision: same.briefRevision, revision, selected: ["option-a"], note,
+  }));
+  await saveFeedbackReview(0, "The source screenshot is available.");
+  const feedbackQuery = { query: "source screenshot is available" };
+  const shareHref = "/share/artwork/fictional-reference";
+  sql.prepare(
+    `INSERT INTO composer_share_feedback
+    (actor_id, asset_id, asset_revision, asset_title, asset_url, vote, reasons, note)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(owner, "fictional-reference", "share-v1", "Fictional artwork", shareHref, "up", "[]",
+    "The source screenshot is available.");
+  let savedFeedbackRevision;
+  fixtureEnv.DB = db;
+  try {
+    const plugin = createPlugin({ adminEntry: "fictional-admin" });
+    const user = { id: owner, role: 50 };
+    const native = await plugin.routes.research.handler({ user, input: { view: "feedback", ...feedbackQuery } });
+    const tool = plugin.mcp.tools.feedback;
+    const scoped = await plugin.routes[tool.route].handler({ user, input: tool.input.parse(feedbackQuery) });
+    assert.deepEqual(native.items, scoped.items);
+    const entry = native.items.find(({ id }) => id === opened.decision.id);
+    assert.equal(entry.href, decisionResponseUrl(opened.decision.id, 1));
+    assert.equal(entry.note, "The source screenshot is available.");
+    savedFeedbackRevision = decisionResponseRevision(new URL(entry.href, "https://composer.loftwah.com").searchParams);
+    assert.equal(native.items.find(({ source }) => source === "share").href, shareHref);
+    await assert.rejects(plugin.routes.feedback.handler({ input: feedbackQuery }), { code: "FORBIDDEN" });
+    assert.deepEqual(
+      (await plugin.routes.feedback.handler({ user: { ...user, id: "other-owner" }, input: feedbackQuery })).items,
+      [],
+    );
+  } finally {
+    delete fixtureEnv.DB;
+  }
+  await saveFeedbackReview(1, "This replaces the earlier feedback.");
+  const latest = await getDecision(db, owner, opened.decision.id);
+  assert.equal(latest.response.revision, 2);
+  const originalFeedback = await findSavedDecisionResponse(latest, savedFeedbackRevision,
+    async (beforeRevision) => (await decisionHistory(db, owner, opened.decision.id, beforeRevision)).revisions);
+  assert.equal(originalFeedback.revision, 1);
+  assert.equal(originalFeedback.note, "The source screenshot is available.");
   await recordFocus(16, [usePriorityRecommendation], "");
   const released = await readPriorityStatus(db, owner);
   assert.equal(released.status, "recommendation");
