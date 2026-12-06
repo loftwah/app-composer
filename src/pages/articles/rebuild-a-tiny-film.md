@@ -6,6 +6,15 @@ cover: "/benchmarks/animate-01/cover.jpg"
 coverAlt: "Frame from Dispatch showing the real Get Ready handoff with Cursor selected and a three-step progress rail."
 coverCaption: "Dispatch puts the existing coding agent and the handoff action at the centre of its first shot."
 published: "2026-12-01"
+chapters:
+  - label: Dispatch
+    href: "#start-with-something-the-viewer-can-verify"
+  - label: Remotion
+    href: "#the-same-brief-in-a-second-engine"
+  - label: Paperwork
+    href: "#the-same-method-on-a-real-pdf"
+  - label: Rebuild the cut
+    href: "#rebuild-or-revise-the-cut"
 ---
 
 ## Start with something the viewer can verify
@@ -13,7 +22,7 @@ published: "2026-12-01"
 Open [Get Ready](/ready?agent=cursor#agent-start), choose your coding agent, then follow the setup guide for your own environment. The film uses the maintained [public Hello reference](https://ready.loftwah.com/) and its [served build record](https://ready.loftwah.com/build.json). It shows how to check a released build against its Git source. It shows Cursor being selected in the handoff. The automated setup reference was verified with Codex on the supported Mac path.
 
 <figure>
-  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/benchmarks/animate-01/dispatch.jpg" aria-label="Dispatch cut of A live address">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/benchmarks/animate-01/dispatch.jpg" aria-label="Dispatch cut of A live address">
     <source src="/benchmarks/animate-01/dispatch.mp4" type="video/mp4">
     <track kind="captions" src="/benchmarks/animate-01/captions.vtt" srclang="en" label="English">
   </video>
@@ -39,7 +48,7 @@ We froze one locally synthesized PCM score for the original cuts. All three fini
 We rendered the same 15-second brief, source screenshots, wording, font and soundtrack in the existing Remotion 4.0.506 toolchain. Its full-width receipt puts both hashes next to one another. Dispatch remains the lead because its first shot makes the agent selection and Copy action larger.
 
 <figure>
-  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/benchmarks/animate-01/remotion.jpg" aria-label="Remotion cut of A live address">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/benchmarks/animate-01/remotion.jpg" aria-label="Remotion cut of A live address">
     <source src="/benchmarks/animate-01/remotion.mp4" type="video/mp4">
     <track kind="captions" src="/benchmarks/animate-01/captions.vtt" srclang="en" label="English">
   </video>
@@ -55,7 +64,7 @@ The first Remotion picture export contained a silent AAC stream. An automatic mu
 For the next brief, we opened [Paperwork’s public sample](https://paperwork.loftwah.com/), wrote “Count me in.” on the actual form, and downloaded the PDF. An independent PDF reader found that sentence in the chosen red ink. The browser recorded no document upload or other write request during the flow.
 
 <figure class="portrait-film">
-  <video controls playsinline preload="metadata" width="1080" height="1920" poster="/benchmarks/animate-01/count-me-in.jpg" aria-label="Count me in, a 15-second Paperwork demonstration">
+  <video controls playsinline preload="none" width="1080" height="1920" poster="/benchmarks/animate-01/count-me-in.jpg" aria-label="Count me in, a 15-second Paperwork demonstration">
     <source src="/benchmarks/animate-01/count-me-in.mp4" type="video/mp4">
     <track kind="captions" src="/benchmarks/animate-01/count-me-in.vtt" srclang="en" label="English">
   </video>
