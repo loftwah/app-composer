@@ -17,7 +17,17 @@ const { chapters } = Astro.props;
   import { bindControlMaterial } from "../browser/control-material";
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-material-choice]")) {
     const surface = button.closest<HTMLElement>(".composer-control-material");
-    if (surface) bindControlMaterial(surface, button);
+    if (!surface) continue;
+    bindControlMaterial(surface, button);
+    const article = surface.closest<HTMLElement>(".has-chapters");
+    if (!article) continue;
+    const measureChapterRail = () => {
+      article.style.setProperty("--article-chapter-height", `${surface.offsetHeight}px`);
+    };
+    measureChapterRail();
+    const resize = new ResizeObserver(measureChapterRail);
+    resize.observe(surface);
+    surface.dataset.chapterMeasured = "";
   }
   if (navigator.clipboard?.writeText) {
     for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-article]")) {
@@ -42,7 +52,7 @@ const { chapters } = Astro.props;
     --control-material-solid: var(--color-background);
     --control-material-edge: var(--color-control-border);
     --control-material-ink: var(--color-foreground);
-    position: sticky;
+    position: static;
     inset-block-start: 0;
     z-index: 3;
     display: flex;
@@ -55,6 +65,7 @@ const { chapters } = Astro.props;
     max-inline-size: 68ch;
     margin: 0 auto 1.5rem;
   }
+  .article-chapters[data-chapter-measured] { position: sticky; }
   .article-chapters-links {
     display: flex;
     flex-wrap: wrap;
@@ -79,7 +90,7 @@ const { chapters } = Astro.props;
     background: var(--color-surface);
   }
   @media (max-width: 21rem), (max-height: 28rem) {
-    .article-chapters { position: static; }
+    .article-chapters[data-chapter-measured] { position: static; }
   }
   @media print {
     .article-chapters { display: none; }

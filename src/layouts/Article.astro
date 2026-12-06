@@ -64,11 +64,11 @@ const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU"
   .cover figcaption, .prose :global(figcaption) { margin-top: .6rem; line-height: 1.45; }
   .prose { margin-block: clamp(24px,5vw,52px); font-size: 1.05rem; line-height: 1.72; }
   .has-chapters > header { padding-block-end: clamp(1rem, 3vw, 1.65rem); }
-  .has-chapters { --article-chapter-clearance: 6rem; }
+  .has-chapters { --article-chapter-clearance: max(6rem, calc(var(--article-chapter-height, 0px) + .75rem)); }
   .has-chapters :global([id]) { scroll-margin-block-start: var(--article-chapter-clearance); }
   .has-chapters :global(:focus-visible) { scroll-margin-block: var(--article-chapter-clearance) 1rem; }
-  @media (max-width: 25rem) {
-    .has-chapters { --article-chapter-clearance: 7rem; }
+  @media (max-width: 21rem), (max-height: 28rem) {
+    .has-chapters { --article-chapter-clearance: 1rem; }
   }
   .prose :global(h2) { margin: 1.6em 0 .48em; font-size: clamp(1.4rem,3vw,1.85rem); }
   .prose :global(figure) { margin: 1.65em 0; }
