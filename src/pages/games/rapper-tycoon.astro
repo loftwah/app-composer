@@ -9,7 +9,7 @@ import '../../styles/control-material.css';
     <header class="sleeve">
       <div><p>First release</p><h1 id="tycoon-title">Rapper Tycoon</h1></div>
     </header>
-    <div class="career" data-career>
+    <div class="career" data-career inert aria-busy="true">
       <dl class="balance">
         <div><dt>Week</dt><dd data-week>1</dd></div>
         <div><dt>Cash</dt><dd data-cash>$120</dd></div>
@@ -55,8 +55,8 @@ import '../../styles/control-material.css';
         <button type="button" data-material-toggle hidden aria-label="Solid controls">Solid</button>
         <span>Progress saves in this browser.</span>
       </div>
-      <noscript><p>Enable JavaScript to play this chapter.</p></noscript>
     </div>
+    <noscript><p>Enable JavaScript to play this chapter.</p></noscript>
   </section>
 </Base>
 
@@ -147,6 +147,8 @@ import '../../styles/control-material.css';
       if (state.released) save({ ...state, week: state.week + 1, take: null, released: false });
     });
     show();
+    board.inert = false;
+    board.removeAttribute('aria-busy');
   }
 
   const board = document.querySelector<HTMLElement>('[data-career]');
