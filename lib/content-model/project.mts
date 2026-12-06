@@ -463,8 +463,7 @@ export async function createLaunchKitProject(options: {
     base = options.base ?? "/",
     origin = options.origin ?? "https://example.invalid";
   const rendered = referenceFiles(settings, {
-      icons: adoption.fields.icons,
-      social: adoption.fields.social,
+      ...adoption.fields,
       base,
       origin,
     }),
