@@ -194,6 +194,15 @@ export const internetBingo = [
   "Nobody updates this wiki", "Scroll to the credits", "Make a personal site", "Somebody mirror this",
 ] as const;
 
+// Checklist for replaying event-trays revision 1 in the Linkarooie lesson.
+export const mossWorkshopBingo = [
+  "Open the editable diagram", "Point to Fern’s tray", "Point to Moss’s tray", "Read the arrival numbers", "Find the repeated letter",
+  "Predict Moss’s count", "Run the first replay", "Record both tenant counts", "Spot the missing click", "Name the duplicate key",
+  "Keep the tenant name", "Keep the event ID", "Try the scoped repair", "Run the same four deliveries",
+  "Read Moss’s new count", "Check the Fern repeat", "Add a delivery", "Predict the next count", "Run the changed replay",
+  "Compare with your prediction", "Save your changed scene", "Export a readable picture", "Read back another result", "Give someone the replay",
+] as const;
+
 /** This or That starter, #1064 early slice: five friendly explicit choices
  * sharing one motif — the habits of making things with code and craft.
  * Each entry is the question prompt, then the two choices, always in that order. */

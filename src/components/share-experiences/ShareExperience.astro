@@ -139,6 +139,10 @@ const boardHref = (board: typeof exampleBoard) =>
 
   <noscript><p>Enable JavaScript to play, customise and download your result.</p></noscript>
 
+  {(isBingo || (isMustGo && mustGoActiveId === "moss-workshop")) && <p class="experience-note">
+    <a href="https://maestro.loftwah.com/depot-academy/linkarooie.html#ci">Open the Moss workshop exercise</a>
+  </p>}
+
   {isDoor && <section data-play-panel class="door-stage" aria-label="Choose a door">
     <div class="door-run" data-root-view>
       {doorRooms.map(([title], index) => <button type="button" class="door" data-door={index} aria-label={`Open door ${index + 1}`} disabled>
@@ -167,6 +171,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <option value="dev">Developer</option>
         <option value="agents">Agent chaos</option>
         <option value="internet">Old internet</option>
+        <option value="moss-workshop">Moss workshop checklist</option>
       </select>
       <button type="button" class="secondary" data-clear>Clear marks</button>
     </div>
