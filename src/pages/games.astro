@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import { portfolioArt, portfolioProjects } from '../lib/portfolio-projects';
+import '../styles/control-material.css';
+
+const choices = [
+  { id: 'fighter', description: 'Pick a Lineup and trade charged Moves in a real-time fight.', width: 1000, height: 563 },
+  { id: 'bubbles', description: 'Bank a shot off the cabinet wall and match three before the stack rises.', width: 466, height: 760 },
+  { id: 'shoalshot', description: 'Dive for underwater targets and revisit specimens in your diary.', width: 1000, height: 563 },
+  { id: 'protocol-11', description: 'Play the house rivals or share a device as the Protocols change.', width: 428, height: 760 },
+];
+const games = choices.flatMap((choice) => {
+  const project = portfolioProjects.find(({ id, lifecycle }) => id === choice.id && lifecycle === 'active');
+  return project?.site && project.github ? [{ ...choice, project, art: portfolioArt(project) }] : [];
+});
+---
+<Base title="Game Studio" description="Play real browser games, inspect the source and write a brief for your own game with Maestro.">
+  <section class="games-opening" aria-labelledby="games-title">
+    <div>
+      <h1 id="games-title">Make a game.</h1>
+      <p class="lede">Start by playing. Then give your agent a brief for one complete game loop with its own source and play link.</p>
+      <nav class="games-controls composer-control-material" aria-label="Game Studio actions">
+        <a class="button" href="/prompts#build-game">Write a game brief <ArrowRight size={18} aria-hidden="true" /></a>
+        <a class="games-jump" href="#play">Play examples</a>
+        <button type="button" class="games-solid" aria-label="Solid controls" data-games-material hidden>Solid</button>
+      </nav>
+    </div>
+    <figure class="games-cover">
+      <img src="/brand/portfolio/fighter-20261117.jpg" width="1000" height="563" alt="Loftwah Fighter artwork" fetchpriority="high" decoding="async" />
+    </figure>
+  </section>
+
+  <section class="games-library" id="play" tabindex="-1" aria-labelledby="play-title">
+    <header>
+      <h2 id="play-title">Play the originals</h2>
+      <p>Games open in a new tab so you can return to the same list.</p>
+    </header>
+    <ul class="games-grid">
+      {games.map(({ project, art, description, width, height }) => (
+        <li>
+          <article aria-labelledby={project.id + '-game'}>
+            {art && <img src={art} {width} {height} alt="" loading="lazy" decoding="async" />}
+            <div class="game-copy">
+              <h3 id={project.id + '-game'}>{project.name}</h3>
+              <p>{description}</p>
+              <div class="game-links">
+                <a href={project.site} target="_blank" rel="noopener" aria-label={'Play ' + project.name + ' (opens a new tab)'}>Play <ArrowUpRight size={16} aria-hidden="true" /></a>
+                <a href={'https://github.com/' + project.github} aria-label={project.name + ' source'}>View source</a>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { bindControlMaterial } from '../browser/control-material';
+  const button = document.querySelector<HTMLButtonElement>('[data-games-material]');
+  const surface = button?.closest<HTMLElement>('.composer-control-material');
+  if (surface && button) bindControlMaterial(surface, button);
+</script>
+
+<style>
+  .games-opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+    align-items: center;
+    gap: clamp(1.75rem, 5vw, 5rem);
+    padding-block: clamp(1rem, 5vw, 4.5rem);
+  }
+
+  .games-opening h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 8vw, 6rem);
+    overflow-wrap: anywhere;
+  }
+
+  .games-cover {
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+    border-radius: .85rem;
+  }
+
+  .games-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .games-controls {
+    --control-material-solid: var(--color-background);
+    --control-material-edge: var(--color-control-border);
+    --control-material-ink: var(--color-foreground);
+    align-items: center;
+    width: fit-content;
+    gap: .25rem;
+    border-radius: .8rem;
+    padding: .35rem;
+    margin-top: 1.75rem;
+  }
+
+  .games-jump, .games-controls .games-solid {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    background: transparent;
+    padding: .45rem .65rem;
+  }
+
+  .games-controls .games-solid {
+    border: 1px solid var(--color-control-border);
+    font-size: .875rem;
+  }
+
+  .games-controls .games-solid[hidden] { display: none; }
+  .games-controls .games-solid:is(:hover, [aria-pressed="true"]), .games-jump:hover {
+    background: var(--color-surface);
+  }
+
+  .games-library {
+    margin-top: clamp(1.5rem, 5vw, 4rem);
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--color-border);
+    scroll-margin-block-start: 2rem;
+  }
+
+  .games-library h2, .games-library h3 { margin: 0; }
+  .games-library header p, .game-copy p { color: var(--color-muted); }
+
+  .games-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.75rem;
+  }
+
+  .games-grid article {
+    display: grid;
+    grid-template-columns: minmax(5rem, 1fr) minmax(0, 1.55fr);
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-border);
+    min-height: 100%;
+    align-items: start;
+    gap: clamp(.7rem, 2vw, 1.4rem);
+  }
+
+  .games-grid img { width: 100%; height: auto; max-height: 9.2rem; object-fit: cover; border-radius: .4rem; display: block; }
+  .game-copy, .game-copy h3 { overflow-wrap: anywhere; }
+  .game-copy p { margin: .35rem 0 .1rem; }
+  .game-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
+  .game-links a { display: inline-flex; align-items: center; min-height: 44px; gap: .3rem; text-decoration: underline; }
+
+  @media (max-width: 47rem) {
+    .games-opening, .games-grid { grid-template-columns: 1fr; }
+    .games-cover { max-width: 34rem; }
+  }
+
+  @media (max-width: 21rem) {
+    .games-grid article { grid-template-columns: 1fr; }
+    .games-controls .button { max-width: 100%; white-space: normal; text-align: left; }
+  }
+</style>
