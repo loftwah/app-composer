@@ -1,3 +1,4 @@
+import firstSignalStarter from '../../config/init-first-signal-v1.json';
 import { creatorHubEventSpec, eventHubStart } from './creator-hub-event.mjs';
 import { INIT_DRAFT_KEY as key } from './init-resume.mjs';
 import { HANDOFF_KEY } from './workbench';
@@ -393,6 +394,8 @@ if (start === 'creator-hub') {
  reviewCandidate(candidate, 'Creator Hub sample ready to review.');
 } else if (start === eventHubStart) {
  reviewCandidate(creatorHubEventSpec(), 'Load the event setup and add your own event details and links.', 'Load event setup');
+} else if (start === 'first-signal') {
+ reviewCandidate(validateSpec(firstSignalStarter), 'First signal is ready to review.', 'Load First signal');
 } else if (start === 'workbench') {
  try{
   const raw=sessionStorage.getItem(HANDOFF_KEY);
