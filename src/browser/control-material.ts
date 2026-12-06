@@ -12,7 +12,7 @@ export function bindControlMaterial(surface: HTMLElement, button: HTMLButtonElem
     apply(false);
   }
   button.hidden = false;
-  button.addEventListener("click", () => {
+  const toggle = () => {
     const solid = surface.dataset.material !== "solid";
     apply(solid);
     try {
@@ -20,5 +20,7 @@ export function bindControlMaterial(surface: HTMLElement, button: HTMLButtonElem
     } catch {
       // The control still works for the current page when storage is unavailable.
     }
-  });
+  };
+  button.addEventListener("click", toggle);
+  return () => button.removeEventListener("click", toggle);
 }

@@ -48,6 +48,10 @@ import { Explain } from "../components/Explain";
 import { DecisionAuthor } from "./decision-author";
 import { ComposerPriorityPanel } from "./composer-priority-panel";
 import { commandCentreReturn, priorityDecisionId } from "../lib/composer-priority-decision";
+import { bindControlMaterial } from "../browser/control-material";
+import { decisionDiagram } from "../lib/event-tray-diagrams";
+import { DecisionDiagram } from "./decision-diagram";
+import "../styles/control-material.css";
 import "./decisions-admin.css";
 
 class StaleDecisionResponse extends Error {}
@@ -533,16 +537,27 @@ function DecisionForm({
   const moving = useRef(false);
   const returningToArtwork = useRef(false);
   const submitResponse = useRef<HTMLButtonElement>(null);
+  const actionBar = useRef<HTMLDivElement>(null);
+  const materialChoice = useRef<HTMLButtonElement>(null);
   const { maxSelections, options, recommendation, recommendationReview } =
     decision;
   const single = maxSelections === 1;
+  const hasDiagrams = options.some((option) => decisionDiagram(decision.id, option));
+  useEffect(() => {
+    if (hasDiagrams && actionBar.current && materialChoice.current)
+      return bindControlMaterial(actionBar.current, materialChoice.current);
+  }, [hasDiagrams]);
   const special = specialDecisionChoices(decision);
   const isDirectChoice = (id: string) => id === allDecisionChoices || id === noDecisionChoice;
-  const visibleOptions: Array<Pick<Decision["options"][number], "id" | "title" | "pitch" | "preview" | "pro" | "con">> = [
+  const visibleOptions = [
     ...options,
     ...special.filter((option) => isDirectChoice(option.id)).map((option) => ({
       ...option,
       pitch: "",
+      preview: undefined,
+      diagram: undefined,
+      pro: undefined,
+      con: undefined,
     })),
   ];
   const otherOptions = special.filter((option) => !isDirectChoice(option.id));
@@ -588,7 +603,7 @@ function DecisionForm({
         )),
   });
 
-  async function move(id: string | null, suggestedChoice?: string) {
+  async function move(id: string | null, suggestedChoice?: string, stay = false) {
     if (moving.current || pending) return;
     if (!suggestedChoice && isDirty && empty) {
       setError("Choose an answer or leave feedback, or select Undo changes.");
@@ -630,8 +645,11 @@ function DecisionForm({
         });
         onSave(saved.response);
         restore(saved.response);
+        if (stay && response)
+          setHistory((earlier) => [response, ...earlier.filter(({ revision }) => revision !== response.revision)]);
         setConflict(undefined);
       }
+      if (stay) return;
       if (id === null && backToArtwork) {
         returningToArtwork.current = true;
         window.location.assign(backToArtwork);
@@ -733,10 +751,12 @@ function DecisionForm({
           ? "Projects"
           : "Question list";
   const readyToSave = Boolean(prefill) || (isDirty && !empty);
+  const saveHere = hasDiagrams && readyToSave && !backToArtwork;
   const primaryLabel = pending
     ? "Saving…"
     : backToArtwork
       ? (readyToSave ? "Save & return to artwork" : "Return to artwork")
+      : saveHere ? "Save response"
       : readyToSave
         ? (next ? "Save & next" : "Save & return")
         : next
@@ -744,7 +764,7 @@ function DecisionForm({
           : backLabel;
 
   return (
-    <article className="decision-question">
+    <article className="decision-question" data-diagram-review={hasDiagrams || undefined}>
       <div className="decision-review-navigation">
         <button
           type="button"
@@ -880,7 +900,7 @@ function DecisionForm({
       <form
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
           event.preventDefault();
-          void move(null, prefill?.id);
+          void move(null, prefill?.id, saveHere);
         }}
       >
         <fieldset disabled={pending}>
@@ -891,13 +911,18 @@ function DecisionForm({
             {visibleOptions.map((option) => {
               const checked = shownChoices.includes(option.id);
               const recommended = option.id === preferred?.id;
+              const diagram = decisionDiagram(decision.id, option);
               const descriptionId = `${decision.id}-${option.id}-description`;
               return (
                 <li
                   key={option.id}
                   className="decision-option"
                   data-selected={checked || undefined}
+                  data-diagram={Boolean(diagram) || undefined}
                 >
+                  {diagram && (
+                    <DecisionDiagram diagram={diagram} title={option.title} id={`${descriptionId}-preview`} disabled={pending} />
+                  )}
                   <label className="decision-choice">
                     <input
                       type={single ? "radio" : "checkbox"}
@@ -1176,7 +1201,14 @@ function DecisionForm({
         {staleSuggestion && (
           <p className="decision-error" role="alert">{staleSuggestion}</p>
         )}
-        <div className="decision-actions">
+        <div
+          ref={actionBar}
+          className={hasDiagrams ? "decision-actions composer-control-material" : "decision-actions"}
+          data-draft={hasDiagrams && isDirty || undefined}
+        >
+          {hasDiagrams && (
+            <button ref={materialChoice} type="button" aria-label="Solid controls" hidden>Solid</button>
+          )}
           {prefill && next && !isDirty && (
             <button type="button" disabled={pending} onClick={() => void move(null)}>
               Skip for now
@@ -1436,17 +1468,27 @@ function DecisionsPage({ search }: { search: string }) {
     : -1;
 
   const reviewing = Boolean(detail && !research && !adding && !showingPriorities);
+  const visualReview = reviewing &&
+    detail?.decision.options.some((option) => decisionDiagram(detail.decision.id, option));
+  const [sectionsOpen, setSectionsOpen] = useState(false);
 
   return (
     <section
       className="portfolio-decisions"
       data-reviewing={reviewing || undefined}
+      data-visual-review={visualReview || undefined}
       aria-labelledby="decisions-title"
       ref={content}
     >
       <header className="decision-progress">
         <div>
           <h1 id="decisions-title">Decisions</h1>
+          {visualReview && (
+            <button type="button" className="decision-sections-toggle" aria-expanded={sectionsOpen}
+              aria-controls="decision-sections" onClick={() => setSectionsOpen((open) => !open)}>
+              Sections
+            </button>
+          )}
           {!reviewing && !research && !showingPriorities && active.length > 0 && (
             <p>
               {completed} of {active.length} questions reviewed in this queue
@@ -1466,7 +1508,7 @@ function DecisionsPage({ search }: { search: string }) {
           />
         )}
       </header>
-      <nav className="decision-research-nav" aria-label="Decision sections">
+      <nav id="decision-sections" className="decision-research-nav" aria-label="Decision sections" data-open={sectionsOpen || undefined}>
           <a href={followingReview}>X following review</a>
           <button
             type="button"
