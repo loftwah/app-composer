@@ -27,7 +27,7 @@ const games = choices.flatMap((choice) => {
       </nav>
     </div>
     <figure class="games-cover">
-      <img src="/brand/portfolio/fighter-20261117.jpg" width="1000" height="563" alt="Loftwah Fighter artwork" fetchpriority="high" decoding="async" />
+      <img src="/media-studio/fighter-across-the-ring-20261114.webp" width="544" height="680" alt="Across the Ring, a Loftwah Fighter poster with Viking and Grim Reaper" fetchpriority="high" decoding="async" />
     </figure>
   </section>
 
@@ -79,6 +79,8 @@ const games = choices.flatMap((choice) => {
   }
 
   .games-cover {
+    width: min(100%, 25rem);
+    justify-self: end;
     border: 1px solid var(--color-border);
     overflow: hidden;
     border-radius: .85rem;
@@ -157,7 +159,7 @@ const games = choices.flatMap((choice) => {
 
   @media (max-width: 47rem) {
     .games-opening, .games-grid { grid-template-columns: 1fr; }
-    .games-cover { max-width: 34rem; }
+    .games-cover { justify-self: start; }
   }
 
   @media (max-width: 21rem) {
