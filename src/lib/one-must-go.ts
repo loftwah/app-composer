@@ -13,9 +13,9 @@ export const oneMustGoChoiceCount = 4;
 export const oneMustGoChoiceLimit = 40;
 /** The owned starter round named on the poster itself. */
 export const oneMustGoStarterChoices = ["Music", "Games", "Code", "The Web"] as const;
-/** Fixed, allowlisted ids for the two authored built-in rounds. The owned
+/** Fixed, allowlisted ids for the authored built-in rounds. The owned
  * poster round has no id: it is always the bare route. */
-export const oneMustGoBuiltinIds = ["weekend", "web-tools"] as const;
+export const oneMustGoBuiltinIds = ["weekend", "web-tools", "moss-workshop"] as const;
 export type OneMustGoBuiltinId = (typeof oneMustGoBuiltinIds)[number];
 
 type OneMustGoBuiltinRound = {
@@ -34,7 +34,7 @@ export const oneMustGoStarter: OneMustGoRound = {
   source: "starter",
 };
 
-/** Two friendly Workshop rounds, each exactly four distinct choices. Authored
+/** The Workshop rounds, each exactly four distinct choices. Authored
  * in full for this stage: no borrowed franchise, person or external asset. */
 export const oneMustGoBuiltinRounds: Record<OneMustGoBuiltinId, OneMustGoBuiltinRound> = {
   weekend: {
@@ -48,6 +48,12 @@ export const oneMustGoBuiltinRounds: Record<OneMustGoBuiltinId, OneMustGoBuiltin
     source: "builtin",
     id: "web-tools",
     label: "Web tools",
+  },
+  "moss-workshop": {
+    choices: ["Editable diagram", "Annotated picture", "Recorded replay", "Facilitator notes"],
+    source: "builtin",
+    id: "moss-workshop",
+    label: "Moss workshop handoff",
   },
 };
 

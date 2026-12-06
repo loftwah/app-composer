@@ -49,9 +49,9 @@ test('the starter is exactly the poster round, in order, with four distinct choi
   }
 });
 
-test('two authored built-in rounds offer friendly Workshop subjects', () => {
-  assert.deepEqual([...oneMustGoBuiltinIds], ['weekend', 'web-tools']);
-  assert.deepEqual(Object.keys(oneMustGoBuiltinRounds), ['weekend', 'web-tools']);
+test('the authored built-in rounds offer distinct Workshop subjects', () => {
+  assert.deepEqual([...oneMustGoBuiltinIds], ['weekend', 'web-tools', 'moss-workshop']);
+  assert.deepEqual(Object.keys(oneMustGoBuiltinRounds), ['weekend', 'web-tools', 'moss-workshop']);
   const labels = [];
   for (const id of oneMustGoBuiltinIds) {
     const round = oneMustGoBuiltinRounds[id];
@@ -65,7 +65,7 @@ test('two authored built-in rounds offer friendly Workshop subjects', () => {
     }
     labels.push(round.label);
   }
-  assert.deepEqual(labels, ['Weekend plans', 'Web tools']);
+  assert.deepEqual(labels, ['Weekend plans', 'Web tools', 'Moss workshop handoff']);
   assert.notDeepEqual(
     [...oneMustGoBuiltinRounds.weekend.choices],
     [...oneMustGoStarterChoices],

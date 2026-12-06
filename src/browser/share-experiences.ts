@@ -1,6 +1,6 @@
 import { currentClipboard } from "../lib/current-clipboard.ts";
 import {
-  agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo,
+  agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo, mossWorkshopBingo,
   thisOrThatPacks, twentyOnePacks, twentyOneQuestions, twentyOneResultTitle,
   type ExperienceId, type ThisOrThatPack, type TwentyOnePack,
 } from "../lib/share-experiences.ts";
@@ -5703,7 +5703,9 @@ function mountBingo(root: HTMLElement): Controller {
   const pack = root.querySelector<HTMLSelectElement>("[data-bingo-pack]")!;
   const editor = root.querySelector<HTMLTextAreaElement>("[data-custom]")!;
   const note = root.querySelector<HTMLElement>("[data-custom-status]")!;
-  const pool = { dev: developerBingo, agents: agentBingo, internet: internetBingo };
+  const pool = {
+    dev: developerBingo, agents: agentBingo, internet: internetBingo, "moss-workshop": mossWorkshopBingo,
+  };
   let items: string[] = [];
   let marked = new Set<number>([12]);
 
