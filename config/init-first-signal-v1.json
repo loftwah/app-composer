@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "preset": "hello",
+  "apps": [
+    "hello"
+  ],
+  "sources": [],
+  "appSettings": {},
+  "deviceTarget": "unknown",
+  "config": {
+    "title": "First signal",
+    "intro": "Change this greeting in Init. After deploying to your own address, compare the live greeting and build commit with the source you shipped.",
+    "theme": "daylight",
+    "layout": "grid"
+  },
+  "privacy": "review-first",
+  "cards": [],
+  "deployment": {
+    "mode": "preview",
+    "hostname": "",
+    "approval": "verification-required"
+  },
+  "delivery": {
+    "profile": "local",
+    "runner": ""
+  },
+  "updates": "validated-manual",
+  "decisions": {
+    "goal": "hello"
+  }
+}
