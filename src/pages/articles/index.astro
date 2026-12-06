@@ -48,18 +48,20 @@ const articles = [
       <p>Field notes from building and using Maestro projects.</p>
     </header>
     <form class="article-search composer-control-material" role="search" aria-label="Find an article" data-article-search hidden>
-      <label for="article-query">Find an article</label>
+      <div class="article-search-heading">
+        <label for="article-query">Find an article</label>
+        <button class="article-search-clear" type="button" data-article-material aria-label="Solid controls" hidden>Solid</button>
+      </div>
       <div class="article-search-controls">
         <input type="search" id="article-query" name="q" maxlength="80" />
         <button class="button" type="submit">Search</button>
-        <button class="article-search-clear" type="button" data-article-clear disabled>Clear</button>
-        <button class="article-search-clear" type="button" data-article-material aria-label="Solid controls" hidden>Solid</button>
+        <button class="article-search-clear" type="button" data-article-clear hidden>Clear</button>
       </div>
       <p class="article-search-status" role="status" data-article-status></p>
     </form>
     <ul>
       {articles.map(({ frontmatter: { title, description, cover }, href }, index) => (
-        <li data-article-entry>
+        <li data-article-entry={href.replaceAll(/[-/]/g, " ")}>
           <a href={href}>
             <img src={cover} width="1200" height="630" alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
             <div><h2>{title}</h2><p>{description}</p></div>
@@ -81,7 +83,7 @@ const articles = [
   if (form && input && clear && solid && status) {
     const cards = [...document.querySelectorAll<HTMLElement>("[data-article-entry]")].map((element) => ({
       element,
-      text: (element.textContent ?? "").replace(/\s+/g, " ").toLowerCase(),
+      text: `${element.textContent ?? ""} ${element.dataset.articleEntry ?? ""}`.replace(/\s+/g, " ").toLowerCase(),
     }));
     const render = (value: string) => {
       const words = value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -90,7 +92,7 @@ const articles = [
         element.hidden = !words.every((word) => text.includes(word));
         if (!element.hidden) matches += 1;
       }
-      clear.disabled = !value;
+      clear.hidden = !value;
       status.textContent = words.length === 0 ? "" : matches === 0
         ? "No articles found."
         : `${matches} ${matches === 1 ? "article" : "articles"} found.`;
@@ -133,19 +135,20 @@ const articles = [
     margin-block: 0 1.25rem;
     padding: .65rem;
   }
+  .article-search-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; margin-block-end: .35rem; }
   .article-search label {
     display: block;
-    margin: 0 0 .35rem .2rem;
+    margin: 0 0 0 .2rem;
     font-size: .875rem;
     font-weight: 650;
   }
   .article-search-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
   .article-search-controls input {
-    flex: 1 1 12rem;
-    min-inline-size: min(100%, 10rem);
+    flex: 1 1 9rem;
+    min-inline-size: min(100%, 8rem);
     min-block-size: 44px;
   }
-  .article-search-controls button {
+  .article-search button {
     min-block-size: 44px;
     max-inline-size: 100%;
     padding: .35rem .65rem;
