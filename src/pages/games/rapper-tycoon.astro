@@ -29,6 +29,7 @@ import '../../styles/control-material.css';
             </article>
           ))}
         </div>
+        <p data-preview-feedback role="status"></p>
       </section>
       <section data-phase="release" hidden aria-labelledby="release-title">
         <h2 id="release-title" tabindex="-1">Release <span data-track></span></h2>
@@ -110,27 +111,58 @@ import '../../styles/control-material.css';
         feedback.textContent = 'Could not save your move. Free up browser storage and try again.';
         return;
       }
+      if (next.take) stopPreview();
       state = next;
       feedback.textContent = '';
       show(true);
     }
 
+    const previewButtons = board.querySelectorAll<HTMLButtonElement>('[data-preview]');
+    const previewFeedback = board.querySelector<HTMLElement>('[data-preview-feedback]')!;
     let audio: AudioContext | null = null;
-    let playing = false;
+    let activeTake: Take | null = null;
+    let previewRequest = 0;
+    let cancelAudio: (() => void) | null = null;
+
+    function setPreviewTake(take: Take | null) {
+      activeTake = take;
+      previewButtons.forEach(button => {
+        const candidate = button.dataset.preview as Take;
+        const active = take === candidate;
+        const action = active ? 'Stop' : 'Play';
+        button.textContent = action + ' preview';
+        button.setAttribute('aria-label', action + ' ' + takes[candidate].name);
+      });
+    }
+
+    function stopPreview() {
+      previewRequest += 1;
+      cancelAudio?.();
+      cancelAudio = null;
+      setPreviewTake(null);
+      previewFeedback.textContent = '';
+    }
+
     async function preview(take: Take) {
-      if (playing) return;
-      playing = true;
+      const shouldStop = activeTake === take;
+      stopPreview();
+      if (shouldStop) return;
+      const request = previewRequest;
+      const title = takes[take].name;
+      setPreviewTake(take);
+      previewFeedback.textContent = 'Starting ' + title + '…';
       try {
         audio ??= new AudioContext();
-        await playTake(audio, take);
-        feedback.textContent = 'Playing ' + takes[take].name + '.';
-        window.setTimeout(() => {
-          playing = false;
-          if (feedback.textContent === 'Playing ' + takes[take].name + '.') feedback.textContent = '';
-        }, 1450);
+        await audio.resume();
+        if (request !== previewRequest) return;
+        cancelAudio = playTake(audio, take, () => {
+          if (request === previewRequest) stopPreview();
+        });
+        previewFeedback.textContent = 'Playing ' + title + '.';
       } catch {
-        playing = false;
-        feedback.textContent = 'Audio preview is unavailable. You can still play the chapter.';
+        if (request !== previewRequest) return;
+        stopPreview();
+        previewFeedback.textContent = 'Audio preview could not start. Choose Play to try again.';
       }
     }
 
@@ -140,9 +172,10 @@ import '../../styles/control-material.css';
     board.querySelectorAll<HTMLButtonElement>('[data-campaign]').forEach(button => {
       button.addEventListener('click', () => save(release(state, button.dataset.campaign as Campaign)));
     });
-    board.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach(button => {
+    previewButtons.forEach(button => {
       button.addEventListener('click', () => { void preview(button.dataset.preview as Take); });
     });
+    window.addEventListener('pagehide', stopPreview);
     board.querySelector('[data-next]')?.addEventListener('click', () => {
       if (state.released) save({ ...state, week: state.week + 1, take: null, released: false });
     });
@@ -190,5 +223,6 @@ import '../../styles/control-material.css';
   .career-tools button[aria-pressed="true"] { background: #17151c; color: white; }
   .previous { color: #484848; font-size: .9rem; }
   [data-feedback]:empty { display: none; }
+  [data-preview-feedback]:empty { margin: 0; }
   @media (max-width: 43rem) { .takes { grid-template-columns: 1fr; } }
 </style>
