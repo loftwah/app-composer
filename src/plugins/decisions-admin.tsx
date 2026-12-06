@@ -35,11 +35,10 @@ import {
 } from "../lib/portfolio-decision-contract";
 import {
   DecisionResearch,
-  rememberDecisionLink,
-  restoreDecisionLink,
   researchViews,
   type ResearchView,
 } from "./decisions-research";
+import { rememberDecisionLink, restoreDecisionLink } from "./decision-navigation-focus";
 import type {
   researchInput,
   ResearchReply,
