@@ -54,6 +54,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
           <a href="/media-studio#watch">See the full build</a>
           <a href={teaser + '.txt'}>Transcript</a>
           <a href={teaser + '.mp4'} download>Download video</a>
+          <a href="https://github.com/loftwah/media-studio-showcase-video/tree/f77dc8bd7ea8061f393ade35cddd7e36fc7e2ee4#vertical-recut">Editable Remotion source</a>
         </nav>
         {canReview && <ShareFilmVotes film={studioTeaser} />}
       </div>
