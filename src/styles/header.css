@@ -280,6 +280,22 @@
   }
 }
 
+@media (max-width: 319px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .site-header .header-utilities {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .site-menu-panel {
+    top: 116px;
+  }
+}
+
 .site-header .site-account {
   display: inline-flex;
   min-height: 44px;
