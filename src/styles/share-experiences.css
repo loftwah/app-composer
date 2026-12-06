@@ -731,9 +731,9 @@
 .nine-board-links .nine-options-jump {
   min-height: 44px; padding: 0;
   background: transparent; border-color: transparent;
-  color: var(--color-accent); font: inherit; font-weight: 700;
+  color: var(--color-foreground); font: inherit; font-weight: 700;
 }
-.nine-board-links .nine-options-jump:hover { color: var(--color-accent-hover); }
+.nine-board-links .nine-options-jump:hover { text-decoration: underline; }
 .nine-image-options {
   margin: .8rem 0 0; padding-top: .8rem; scroll-margin-top: 1rem;
   color: inherit; font-size: 1rem;
