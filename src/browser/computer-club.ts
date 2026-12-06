@@ -5,6 +5,7 @@ function resultCopy(status: HTMLElement, fallback: HTMLTextAreaElement) {
   let revision = 0;
   function clear() {
     revision += 1;
+    status.textContent = "";
     fallback.hidden = true;
     fallback.value = "";
   }
@@ -41,7 +42,10 @@ function mountTrivia(root: HTMLElement) {
   const source = root.querySelector<HTMLAnchorElement>("[data-quiz-source]")!;
   const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
   const share = root.querySelector<HTMLButtonElement>("[data-share-score]")!;
-  const sharing = resultCopy(feedback, root.querySelector<HTMLTextAreaElement>("[data-trivia-fallback]")!);
+  const sharing = resultCopy(
+    root.querySelector<HTMLElement>("[data-trivia-copy-status]")!,
+    root.querySelector<HTMLTextAreaElement>("[data-trivia-fallback]")!,
+  );
   let index = 0;
   let score = 0;
 
@@ -103,7 +107,10 @@ function mountCrossword(root: HTMLElement) {
   const cells = [...form.querySelectorAll<HTMLInputElement>(".club-squares input")];
   const status = root.querySelector<HTMLElement>("[data-grid-status]")!;
   const share = root.querySelector<HTMLButtonElement>("[data-share-grid]")!;
-  const sharing = resultCopy(status, root.querySelector<HTMLTextAreaElement>("[data-grid-fallback]")!);
+  const sharing = resultCopy(
+    root.querySelector<HTMLElement>("[data-grid-copy-status]")!,
+    root.querySelector<HTMLTextAreaElement>("[data-grid-fallback]")!,
+  );
   for (const cell of cells) {
     cell.addEventListener("input", () => {
       share.hidden = true;
@@ -123,6 +130,7 @@ function mountCrossword(root: HTMLElement) {
   }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    sharing.clear();
     const solved = cells.every(input =>
       input.value.toUpperCase() === crossword[Number(input.dataset.row)][Number(input.dataset.col)]);
     share.hidden = !solved;
@@ -138,7 +146,10 @@ function mountFusebox(root: HTMLElement) {
   const status = root.querySelector<HTMLElement>("[data-fuse-status]")!;
   const next = root.querySelector<HTMLButtonElement>("[data-next-word]")!;
   const share = root.querySelector<HTMLButtonElement>("[data-share-fuses]")!;
-  const sharing = resultCopy(status, root.querySelector<HTMLTextAreaElement>("[data-fuse-fallback]")!);
+  const sharing = resultCopy(
+    root.querySelector<HTMLElement>("[data-fuse-copy-status]")!,
+    root.querySelector<HTMLTextAreaElement>("[data-fuse-fallback]")!,
+  );
   let index = 0;
   let misses = 0;
   let guessed = new Set<string>();

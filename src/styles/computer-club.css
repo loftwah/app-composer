@@ -16,7 +16,8 @@
   padding-block: clamp(1.3rem, 4vw, 2.2rem);
 }
 .club-section h2 { margin: 0 0 1rem; font-size: clamp(1.65rem, 4vw, 2.6rem); }
-.club-section [role="status"]:empty { display: none; }
+.club-section [role="status"]:empty:not(.club-copy-status) { display: none; }
+.club-copy-status:empty { position: absolute; }
 .club-progress { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .club-answers {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
