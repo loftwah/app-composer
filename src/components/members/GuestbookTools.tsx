@@ -41,7 +41,7 @@ function drawPostcard(
 ) {
   const context = canvas.getContext("2d");
   if (!context) throw Error("This browser cannot prepare a postcard.");
-  context.fillStyle = "#faf9f7";
+  context.fillStyle = "#ffffff";
   context.fillRect(0, 0, 1200, 900);
   context.fillStyle = "#17181b";
   context.font = "600 52px sans-serif";
