@@ -1146,7 +1146,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <select id="exhibit-order" data-order-index>{Array.from({length: 9}, (_, index) =>
           <option value={index}>{index + 1}</option>
         )}</select>
-        <button class="secondary" type="button" data-move="-1">Move earlier</button>
+        <button class="secondary" type="button" data-move="-1" disabled>Move earlier</button>
         <button class="secondary" type="button" data-move="1">Move later</button>
         <label for="exhibit-swap-target">Swap selected exhibit with slot</label>
         <select id="exhibit-swap-target" data-swap-target>{Array.from({length: 9}, (_, index) =>
