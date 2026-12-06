@@ -265,12 +265,12 @@ export async function manageDeliveryRuns(ctx: Context, runtime: Runtime) {
         503,
       );
     }
-    return Response.json({
+    return {
       ok: true,
       id: recorded.id,
       created: recorded.created,
       runs: await listRuns(runtime.DB),
-    });
+    };
   }
   if (ctx.input && Object.keys(ctx.input as object).length)
     return reject(
@@ -279,7 +279,7 @@ export async function manageDeliveryRuns(ctx: Context, runtime: Runtime) {
       400,
     );
   const runs = await listRuns(runtime.DB);
-  return Response.json({
+  return {
     ok: true,
     site: origin,
     environment: "production",
@@ -287,5 +287,5 @@ export async function manageDeliveryRuns(ctx: Context, runtime: Runtime) {
     runs,
     retention: { stored: runs.length, maximum: maximumStoredRuns },
     limits,
-  });
+  };
 }

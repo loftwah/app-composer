@@ -13,6 +13,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { manageDeliveryRuns } from "../src/lib/delivery-runs.ts";
+import { deliveryRunList, deliveryRunRecord } from "../src/lib/delivery-runs-contract.ts";
+import { parseApiResponse } from "emdash/plugin-utils";
 import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import { runDeliveryJourney } from "../scripts/delivery-journey.mjs";
 
@@ -192,7 +194,7 @@ test("a real candidate receipt is recorded once and listed as evidence", async (
     context({ method: "POST", body: { action: "record", receipt } }),
     runtime(db),
   );
-  const body = await recorded.json();
+  const body = deliveryRunRecord.parse(recorded);
   assert.equal(body.ok, true);
   assert.equal(body.created, true);
   assert.equal(body.runs.length, 1);
@@ -211,7 +213,7 @@ test("a real candidate receipt is recorded once and listed as evidence", async (
     context({ method: "POST", body: { action: "record", receipt } }),
     runtime(db),
   );
-  const repeated = await again.json();
+  const repeated = deliveryRunRecord.parse(again);
   assert.equal(repeated.created, false);
   assert.equal(repeated.runs.length, 1);
   assert.equal(
@@ -221,7 +223,7 @@ test("a real candidate receipt is recorded once and listed as evidence", async (
   );
 
   const listed = await manageDeliveryRuns(context(), runtime(db));
-  const list = await listed.json();
+  const list = deliveryRunList.parse(listed);
   assert.equal(list.runs.length, 1);
   assert.equal(list.retention.stored, 1);
   assert.deepEqual(list.retention.maximum, 20);
@@ -239,7 +241,7 @@ test("a receipt recorded before the approval-binding slice remains readable", as
     context({ method: "POST", body: { action: "record", receipt: legacy } }),
     runtime(db),
   );
-  const body = await recorded.json();
+  const body = deliveryRunRecord.parse(recorded);
   assert.equal(body.ok, true);
   assert.equal(body.runs.length, 1);
   assert.equal(body.runs[0].receipt.approval.binding, undefined);
@@ -297,7 +299,7 @@ test("bounded retention keeps only the newest receipts", async (t) => {
     .get().count;
   assert.equal(count, 20);
   const listed = await manageDeliveryRuns(context(), runtime(db));
-  const list = await listed.json();
+  const list = deliveryRunList.parse(listed);
   assert.equal(list.runs.length, 20);
   assert.ok(list.runs[0].generatedAt > list.runs.at(-1).generatedAt);
 });
@@ -318,11 +320,7 @@ test("the EmDash policy dispatcher admits only an administrator to the delivery 
           ? Object.fromEntries(new URL(request.url).searchParams)
           : await request.json();
       const data = await definition.routes[path.slice(1)].handler({ request, input, user });
-      // These handlers answer with a Response; keep its status and body explicit
-      // so the assertion sees exactly what the route produced.
-      return data instanceof Response
-        ? { success: true, data: { status: data.status, body: await data.json() } }
-        : { success: true, data };
+      return { success: true, data };
     },
   };
   const dispatch = (user, path, input = null) => {
@@ -347,13 +345,11 @@ test("the EmDash policy dispatcher admits only an administrator to the delivery 
   }
   const read = await dispatch({ ...admin, role: 50 }, "/deliveryRead");
   assert.equal(read.status, 200);
-  const readBody = await read.json();
-  assert.equal(readBody.data.status, 200);
-  assert.deepEqual(readBody.data.body.runs, []);
+  const readBody = deliveryRunList.parse(await parseApiResponse(read));
+  assert.deepEqual(readBody.runs, []);
   const write = await dispatch({ ...admin, role: 50 }, "/deliveryWrite", { action: "record", receipt });
   assert.equal(write.status, 200);
-  const written = await write.json();
-  assert.equal(written.data.body.ok, true);
-  assert.equal(written.data.body.created, true);
-  assert.equal(written.data.body.runs.length, 1);
+  const written = deliveryRunRecord.parse(await parseApiResponse(write));
+  assert.equal(written.created, true);
+  assert.equal(written.runs.length, 1);
 });
