@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://composer.loftwah.com/depot-academy/ci-practice-20261205.jpg">
 <meta property="og:image:alt" content="Depot Academy CI Practice">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="academy-source" content="loftwah/depot-educator-lab@e38d0fed3d8cd23e7bc6beb5347bca62e69be5f9">
-<meta name="academy-offline-sha256" content="d9322747eff68c499fe999f54dfa1f14bbc5fcc4f1cc7b210dcbdd1441a9b7be">
+<meta name="academy-source" content="loftwah/depot-educator-lab@d1d3e7bd0f374388446bea285f3daab3dab1b486">
+<meta name="academy-offline-sha256" content="d6f716675bd822100df6651850ffb1ad922216e1e895a7402e304cc7a6e57e38">
 <link rel="icon" href="data:,">
 <style>
 @font-face {
@@ -99,13 +99,21 @@ button:disabled {
 }
 
 .top {
-  height: 4.25rem;
+  min-height: 4.25rem;
   background: var(--white);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(1rem,3vw,3rem);
+  gap: 1rem;
+  padding: .25rem clamp(1rem,3vw,3rem);
+}
+
+.top-identity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
 }
 
 .brand {
@@ -561,7 +569,7 @@ footer p {
     grid-template-columns: minmax(0,1fr);
   }
   .top {
-    height: 3.5rem;
+    min-height: 3.5rem;
   }
   footer {
     display: block;
@@ -644,6 +652,53 @@ footer p {
   gap: clamp(.6rem, 2vw, 1.65rem);
   font-weight: 640;
   font-size: .88rem;
+}
+
+.top-nav > a, #workbench-solid {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+#workbench-solid {
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid #696e85;
+  border-radius: .45rem;
+  padding: 0 .65rem;
+  white-space: nowrap;
+}
+
+#workbench-solid[aria-pressed="true"] {
+  background: var(--blue-light);
+  border-color: var(--blue);
+}
+
+@media (min-width: 960px) and (min-height: 650px) {
+  :root { scroll-padding-top: 4.75rem; }
+  .top {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+}
+
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  @media (min-width: 960px) and (min-height: 650px) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    :root:not([data-course-solid]) .top {
+      background: rgb(255 255 255 / 94%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  #workbench-solid[aria-pressed="true"] { border-color: Highlight; }
+}
+
+@media print {
+  #workbench-solid { display: none; }
 }
 
 .course {
@@ -1187,10 +1242,9 @@ footer p {
 #release-desk .mission-detail .primary:hover, #release-desk .arcade-case .primary:hover { background: #332ca5; }
 .release-back { margin: 1.5rem 0 0; }
 
-@media (max-width: 550px) {
+@media (max-width: 959px) {
   .top {
     display: block;
-    height: auto;
   }
 
   .brand {
@@ -1198,24 +1252,32 @@ footer p {
   }
 
   .top-nav {
-    gap: clamp(.55rem, 2.5vw, 1rem);
+    flex-wrap: wrap;
+    gap: .125rem clamp(.55rem, 2.5vw, 1rem);
     font-size: .82rem;
     border-top: 1px solid var(--line);
   }
 
   .top-nav > a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
     white-space: nowrap;
   }
 }
 
-@media (max-width: 355px) {
+@media (max-width: 600px) {
+  .top-identity .brand {
+    gap: .5rem;
+    font-size: 1rem;
+  }
+
   .top-nav {
-    flex-wrap: wrap;
-    gap: 0 .42rem;
-    font-size: .76rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 .5rem;
+  }
+
+  .top-nav > a {
+    white-space: normal;
+    line-height: 1.25;
   }
 }
 
@@ -1981,11 +2043,21 @@ footer p {
 
 
 </head>
-<body data-review-revision="0948b083d108d8a1e173cae97799b3aea24701b6d06270f763f8bf52686be543">
+<body data-review-revision="163cecbc0d3634097fa9a1537f49558105cdb136243b89e0ff2f9e0ad9c7b210">
 <a class="skip" href="#exercise">Skip to content</a>
 <header class="top">
-  <a class="brand" href="#course"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Depot Academy</a>
-  <nav class="top-nav" aria-label="Academy"><a href="#course">Start here</a><a href="#project/repair" id="project-link">Patch lab</a><a id="mission-return" href="#release-desk">Release desk</a><a href="https://maestro.loftwah.com/depot-academy/linkarooie.html">Linkarooie course</a><a href="#course-path">All lessons</a><a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a></nav>
+  <div class="top-identity">
+    <a class="brand" href="#course"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Depot Academy</a>
+    <button id="workbench-solid" type="button" aria-pressed="false" hidden>Solid controls</button>
+  </div>
+  <nav class="top-nav" aria-label="Academy">
+    <a href="#course">Start here</a>
+    <a href="#project/repair" id="project-link">Patch lab</a>
+    <a id="mission-return" href="#release-desk">Release desk</a>
+    <a href="https://maestro.loftwah.com/depot-academy/linkarooie.html">Linkarooie course</a>
+    <a href="#course-path">All lessons</a>
+    <a class="repo" href="https://github.com/loftwah/depot-educator-lab">Source lab</a>
+  </nav>
 </header>
 <noscript><p class="no-js">Practice needs JavaScript. <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md">Run the first check locally.</a></p></noscript>
 <main id="course" class="course" tabindex="-1" hidden>
@@ -3072,6 +3144,24 @@ const form = byId('form');
 const timeline = byId('timeline');
 const recorded = JSON.parse(byId('recorded-run').dataset.steps);
 const storageKey = 'depot-academy.practice.v1';
+const appearanceKey = 'depot-academy:solid-controls';
+const solidControl = byId('workbench-solid');
+
+function setSolidControls(solid) {
+  document.documentElement.toggleAttribute('data-course-solid', solid);
+  solidControl.setAttribute('aria-pressed', String(solid));
+}
+
+try { setSolidControls(localStorage.getItem(appearanceKey) === 'true'); }
+catch { setSolidControls(false); }
+solidControl.hidden = false;
+solidControl.addEventListener('click', () => {
+  const solid = solidControl.getAttribute('aria-pressed') !== 'true';
+  setSolidControls(solid);
+  try { localStorage.setItem(appearanceKey, String(solid)); }
+  catch { /* Keep the selected appearance for this visit. */ }
+});
+
 let passed = new Set();
 let current;
 let editedYaml = false;
