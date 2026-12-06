@@ -1,13 +1,32 @@
 ---
+import { env } from "cloudflare:workers";
+import type { D1Database } from "@cloudflare/workers-types";
 import ShareExamples from '../../../components/ShareExamples.astro';
 import Base from '../../../layouts/Base.astro';
 import { noindexFor } from '../../../lib/indexing.mjs';
 import { shareExamples } from '../../../lib/share-examples';
+import { eventTrayExample } from '../../../lib/event-tray-diagrams';
+import { adminDecisions } from '../../../lib/portfolio-decision-contract';
+import { getBrief } from '../../../lib/portfolio-decisions';
 
 const id = Astro.params.example;
 if (id === 'creator-hub') return Astro.redirect('/release/profile-and-guestbook', 308);
 const example = shareExamples.find((item) => item.id === id);
 if (id && !example) return new Response(null, { status: 404 });
+
+let reviewHref: string | undefined;
+if (id === eventTrayExample.id) {
+  Astro.response.headers.set("Vary", "Cookie");
+  const user = Astro.locals.user;
+  const db = (env as unknown as { DB?: D1Database }).DB;
+  if (user?.role === 50 && db) {
+    const review = await getBrief(db, user.id, eventTrayExample.decisionId).catch(() => null);
+    if (review) {
+      const params = new URLSearchParams({ id: review.id, fromExample: eventTrayExample.id });
+      reviewHref = `${adminDecisions}?${params}`;
+    }
+  }
+}
 
 const shareCover = example?.id === 'first-app-rehearsal' || example?.id === 'agent-search-01' || example?.id === 'animate-01' || example?.id === 'tool-call-race'
   ? example.lead
@@ -22,5 +41,19 @@ const shareCover = example?.id === 'first-app-rehearsal' || example?.id === 'age
   shareWidth={shareCover?.width}
   shareHeight={shareCover?.height}>
   <a href="/demo">← Demos</a>
-  <ShareExamples example={example} />
+  <ShareExamples example={example}>
+    <Fragment slot="private-review">
+      {reviewHref && (
+        <div class="example-review">
+          <a class="button" href={reviewHref}>Review these diagrams privately</a>
+        </div>
+      )}
+    </Fragment>
+  </ShareExamples>
 </Base>
+
+<style>
+  .example-review {
+    margin-block: 1rem 1.5rem;
+  }
+</style>

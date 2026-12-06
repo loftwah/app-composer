@@ -27,6 +27,7 @@ const directory = [{
       <a class="all-examples" href="/demo/examples">All examples</a>
       <h1 id="examples-heading">{example.title}</h1>
       <p class="lede">{example.description}</p>
+      <slot name="private-review" />
       {example.id === 'tool-call-race' && (
         <section id="short-film" class="race-film" aria-labelledby="short-title">
           <video controls playsinline preload="none" width="720" height="1280" poster="/articles/tool-call-race/portrait-poster.jpg" aria-labelledby="short-title">
@@ -41,7 +42,7 @@ const directory = [{
           </div>
         </section>
       )}
-      <ul class="example-list example-items">
+      <ul id="comparison" class="example-list example-items">
         {example.items.map((item) => (
           <li>
             <article>
@@ -99,6 +100,7 @@ const directory = [{
   .example-search > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   .example-search input { min-width: 0; max-width: 100%; }
   .example-list { list-style: none; padding: 0; margin: 0; max-width: 56rem; }
+  #comparison { scroll-margin-block-start: 1rem; }
   .example-list li { border-bottom: 1px solid var(--color-border); }
   .example-list > li > a, .example-list article { display: grid; grid-template-columns: minmax(6rem, 13rem) minmax(0, 1fr); align-items: center; gap: clamp(0.875rem, 3vw, 2rem); padding: 1rem 0; }
   .example-list > li > a:hover h2 { color: var(--color-accent); }
