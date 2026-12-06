@@ -4,6 +4,7 @@ import { discoveryJobs, discoveryRoles, type DiscoveryJob } from '../lib/role-di
 import DeviceSupport from './DeviceSupport.astro';
 import DiscoveryModes from './DiscoveryModes.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
+import '../styles/control-material.css';
 interface Props { job: DiscoveryJob }
 const { job } = Astro.props;
 const relatedRoles = job.relatedRoles.map((id) => discoveryRoles.find((role) => role.id === id)!).filter(Boolean);
@@ -31,8 +32,16 @@ const opensMiniAppDirectly = ['branding', 'diagram', 'pdf', 'inspect'].includes(
       <figcaption><strong><a href={job.example.href}>{job.example.title}<ArrowUpRight size={15} aria-hidden="true" /></a></strong><p>{job.example.description}</p><small>Actual capture · {job.example.captured} · <a href={job.example.origin}>{job.example.originLabel ?? new URL(job.example.origin).host}</a></small></figcaption>
     </figure>
   </section>
-  <nav class="job-navigation" aria-label="Choose another job">
-    {discoveryJobs.map((entry) => <a href={'/jobs/' + entry.id} aria-current={entry.id === job.id ? 'page' : undefined}>{entry.label}<ArrowRight size={16} aria-hidden="true" /></a>)}
+  <nav class="job-navigation composer-control-material" aria-label="Choose another job">
+    <div class="job-navigation-heading">
+      <span>Choose another job</span>
+      <button class="job-solid" type="button" aria-label="Solid controls" data-job-material hidden>Solid</button>
+    </div>
+    <ul class="job-navigation-list">
+      {discoveryJobs.map((entry) => (
+        <li><a href={'/jobs/' + entry.id} aria-current={entry.id === job.id ? 'page' : undefined}>{entry.label}</a></li>
+      ))}
+    </ul>
   </nav>
   <nav class="job-return" aria-label="Keep exploring">
     <a href="/discover">All roles and jobs</a>
@@ -41,13 +50,86 @@ const opensMiniAppDirectly = ['branding', 'diagram', 'pdf', 'inspect'].includes(
     <a href="/setup">Set up your project</a>
   </nav>
 </div>
+<script>
+  import { bindControlMaterial } from '../browser/control-material';
+  const button = document.querySelector<HTMLButtonElement>('[data-job-material]');
+  const navigation = button?.closest<HTMLElement>('.job-navigation');
+  if (navigation && button) bindControlMaterial(navigation, button);
+</script>
 <style>
-  .job-navigation { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid var(--color-border); margin-top:32px; }
-  .job-navigation>a { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:17px 16px; min-height:58px; color:var(--color-foreground); font-weight:500; font-size:.91rem; }
-  .job-navigation>a:first-child { padding-left:0; }
-  .job-navigation>a[aria-current] { box-shadow:inset 0 -3px var(--color-brand); color:var(--color-accent); }
-  .job-navigation>a:hover { color:var(--color-accent); }
-  .job-navigation svg { flex-shrink:0; }
+  .job-navigation {
+    --control-material-solid: var(--color-background);
+    --control-material-edge: var(--color-control-border);
+    --control-material-ink: var(--color-foreground);
+    display: block;
+    margin-block-start: 2rem;
+    border-radius: .8rem;
+    padding: .35rem;
+  }
+  .job-navigation-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    min-block-size: 3rem;
+    padding: .125rem .5rem .25rem;
+    font-size: .875rem;
+    font-weight: 650;
+  }
+  .job-solid {
+    min-block-size: 44px;
+    padding: .35rem .65rem;
+    border: 1px solid var(--color-control-border);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .job-solid[hidden] { display: none; }
+  .job-navigation-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .job-navigation-list a {
+    display: flex;
+    align-items: center;
+    block-size: 100%;
+    min-block-size: 48px;
+    padding: .3rem .55rem;
+    border-radius: .35rem;
+    color: inherit;
+    font-size: .875rem;
+    font-weight: 520;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .job-navigation-list a[aria-current] {
+    box-shadow: inset 0 -3px var(--color-brand);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .job-navigation-list a:hover,
+  .job-navigation-list a[aria-current],
+  .job-solid:is(:hover, [aria-pressed="true"]) {
+    background: var(--color-surface);
+  }
+  @media (forced-colors: active) {
+    .job-navigation-list a[aria-current] { border: 1px solid LinkText; }
+  }
+  @media (max-width: 950px) {
+    .job-navigation-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .job-navigation { margin-block-start: 1.5rem; }
+    .job-navigation-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 275px) {
+    .job-navigation-list { grid-template-columns: 1fr; }
+  }
   .job-result { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr); gap:48px; padding-top:32px; align-items:start; }
   .job-story { min-width:0; }
   .job-kicker { margin:0 0 10px; font-size:.78rem; letter-spacing:.09em; text-transform:uppercase; color:var(--color-muted); }
@@ -67,6 +149,6 @@ const opensMiniAppDirectly = ['branding', 'diagram', 'pdf', 'inspect'].includes(
   figcaption small { display:block; font-size:.73rem; color:var(--color-muted); overflow-wrap:anywhere; }
   .job-return { display:flex; flex-wrap:wrap; gap:4px 28px; margin-top:28px; border-top:1px solid var(--color-border); padding-top:12px; }
   .job-return a { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:.88rem; }
-  @media(max-width:950px) { .job-navigation { grid-template-columns:repeat(3,minmax(0,1fr)); }.job-result { gap:28px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.job-story h2 { font-size:2.3rem; }.job-example>a { height:340px; }.job-navigation>a { padding-inline:10px; font-size:.82rem; } }
-  @media(max-width:720px) { .job-navigation { grid-template-columns:1fr 1fr; margin-top:24px; }.job-navigation>a { min-height:52px; font-size:.88rem; padding:14px 8px; }.job-navigation>a:nth-child(2n+1) { padding-left:0; }.job-navigation>a:nth-child(-n+2) { border-bottom:1px solid var(--color-border); }.job-result { grid-template-columns:1fr; gap:24px; padding-top:24px; }.job-story h2 { font-size:2.15rem; max-width:22ch; }.job-outcome { font-size:.97rem; max-width:65ch; }.job-example>a { height:auto; aspect-ratio:1.6; }.job-return { margin-top:22px; } }
+  @media(max-width:950px) { .job-result { gap:28px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.job-story h2 { font-size:2.3rem; }.job-example>a { height:340px; } }
+  @media(max-width:720px) { .job-result { grid-template-columns:1fr; gap:24px; padding-top:24px; }.job-story h2 { font-size:2.15rem; max-width:22ch; }.job-outcome { font-size:.97rem; max-width:65ch; }.job-example>a { height:auto; aspect-ratio:1.6; }.job-return { margin-top:22px; } }
 </style>
