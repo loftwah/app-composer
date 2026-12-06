@@ -2,6 +2,7 @@
 import { ArrowUpRight } from '@lucide/astro';
 import { shareExamples, type ShareExample } from '../lib/share-examples';
 import { tinnitusLab } from '../lib/tinnitus-lab.mjs';
+import { liferaftRecovery } from '../lib/liferaft-recovery.mjs';
 
 interface Props {
   example?: ShareExample;
@@ -16,7 +17,11 @@ const directory = [{
   description: 'Film and fictional hearing-care demo.',
   lead: { src: tinnitusLab.cover, width: 1200, height: 630 },
   facets: [],
-}, ...shareExamples].filter(({ title, description, facets }) => {
+}, ...shareExamples, {
+  ...liferaftRecovery,
+  lead: { src: '/brand/portfolio/liferaft-20261117.jpg', width: 507, height: 760 },
+  facets: [],
+}].filter(({ title, description, facets }) => {
   const text = `${title} ${description} ${facets?.join(' ') ?? ''}`.toLocaleLowerCase('en-AU');
   return searchTerms.every((term) => text.includes(term));
 });
