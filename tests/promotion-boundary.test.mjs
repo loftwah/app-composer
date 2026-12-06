@@ -6,7 +6,10 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync,linkS
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {DatabaseSync} from 'node:sqlite';
 import {promoteComposition} from '../scripts/promotion-boundary.mjs';
+import {activateCompositionRelease,mountedCompositionManifest,readCompositionRelease} from '../scripts/composition-release.mjs';
+import {assertProductionTarget} from '../scripts/deployment-target.mjs';
 
 function fixture({auditFailure=false,snapshotEdit=false,artifactEdit=false,extraAsset=false,customBuild=false,members=false}={}){
  const root=mkdtempSync(join(tmpdir(),'composer-promotion-test-')),workspace=join(root,'composer'),bin=join(root,'bin'),log=join(root,'calls.jsonl'),sources={};
@@ -38,9 +41,10 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  const root=fileURLToPath(new URL('..',import.meta.url));
  const lock=JSON.parse(readFileSync(join(root,'composition.lock.json'),'utf8'));
  const sources=JSON.parse(readFileSync(join(root,'src/vendor/workbench/sources.json'),'utf8'));
- // Keep the reviewed composition id: the mounted service names and bindings
- // are derived from it, so a pin promotion must not rename those services.
- assert.equal(lock.id,'8428e16f61c25a4d524abb691e440b36fe07c92e21c2f3843e43962b197f1e1e');
+ assert.equal(lock.serviceNamespace,'8428e16f61c25a4d');
+ assert.equal(lock.id,mountedCompositionManifest(lock).id);
+ const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
+ assertProductionTarget(config,config,lock);
  const reviewed={
   guestbook:{commit:'ddd273e415a1611c44cfea5e4c342119ffb377d5',digest:'sha256:100e332442ed3acbfc90aeef3c0372a9320ef32fd21ec0ed9412079e7f84260a'},
   showcase:{commit:'3ea549f076e13039ed0d311a298eb2b03ca3a2fb',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
@@ -71,6 +75,31 @@ test('promotion compiles both verified snapshots without credentials before sele
   for(const c of calls){assert.equal(c.unrelated,false);if(c.kind==='audit'){assert.equal(c.credential,false);continue;}assert.equal(c.nodeControl,false);assert.equal(c.apiOverride,false);assert.equal(c.ciOverride,false);assert.equal(c.dotenvDisabled,true);assert.equal(c.ignoredFiles,false);assert.equal(c.credential,['build','validate'].includes(c.kind)?null:'synthetic-selected-upload');if(c.kind==='upload')assert.equal(c.noBundle,true);if(c.kind==='secret')assert.equal(c.selectedOwner,c.app.includes('guestbook')?'synthetic-owner-guestbook':'synthetic-owner-showcase');}
   const config=JSON.parse(readFileSync(join(f.workspace,'wrangler.jsonc')));assert.equal(config.services.length,4);
  }finally{f.cleanup();}
+});
+
+test('composition activation preserves the active row on a changed receipt and can recover on a fresh read', async (t) => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec('CREATE TABLE composer_releases(id TEXT PRIMARY KEY,state TEXT,manifest_json TEXT)');
+  const insert = db.prepare('INSERT INTO composer_releases VALUES(?,?,?)');
+  const priorManifest = '{"apps":[{"commit":"prior"}]}';
+  const updatedManifest = '{"apps":[{"commit":"reconciled"}]}';
+  const next = { id: 'next', apps: [{ commit: 'reviewed' }] };
+  insert.run('prior', 'active', priorManifest);
+  insert.run('next', 'staged', JSON.stringify({ apps: next.apps }));
+  const query = async (sql, params) => [{ results: db.prepare(sql).all(...params) }];
+  const getActive = () => db.prepare("SELECT id FROM composer_releases WHERE state='active'").all().map((row) => row.id);
+
+  const observed = await readCompositionRelease(query, next);
+  db.prepare('UPDATE composer_releases SET manifest_json=? WHERE id=?').run(updatedManifest, 'prior');
+  await assert.rejects(activateCompositionRelease(query, observed), /records changed/);
+  assert.deepEqual(getActive(), ['prior']);
+
+  await activateCompositionRelease(query, await readCompositionRelease(query, next));
+  assert.deepEqual(getActive(), ['next']);
+  const prior = db.prepare('SELECT state,manifest_json FROM composer_releases WHERE id=?').get('prior');
+  assert.equal(prior.state, 'superseded');
+  assert.equal(prior.manifest_json, updatedManifest);
 });
 
 test('dry run never supplies a credential, reads an owner token or changes root bindings',()=>{

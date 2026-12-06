@@ -11,6 +11,12 @@ import { auditPublication } from "./audit-publication.mjs";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { query } from "./records.mjs";
+import {
+  activateCompositionRelease,
+  compositionManifestDigest,
+  readCompositionRelease,
+  verifyActiveCompositionRecord,
+} from "./composition-release.mjs";
 import { assertReceiptCounterSchema } from "../lib/usage/schema.mjs";
 import { execFileSync } from "node:child_process";
 import { isSupportedNode, wranglerEnvironment } from "../lib/get-ready/local-checks.mjs";
@@ -154,6 +160,9 @@ const runReleaseWrangler = (args, stdio = "inherit") => {
   });
 };
 const releaseQuery = (sql, params) => query(sql, params, credential);
+const compositionRelease = await stage("exact composition release record", () =>
+  readCompositionRelease(releaseQuery, lock),
+);
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
 );
@@ -269,14 +278,11 @@ await stage("anonymous administration boundary", async () => {
   }
 });
 await stage("release record", async () => {
-  await releaseQuery(
-    "UPDATE composer_releases SET state='superseded' WHERE state='active' AND id!=?",
-    [lock.id],
-  );
-  await releaseQuery("UPDATE composer_releases SET state='active' WHERE id=?", [
-    lock.id,
-  ]);
+  await activateCompositionRelease(releaseQuery, compositionRelease);
+  await verifyActiveCompositionRecord(cfg.vars.PUBLIC_ORIGIN, compositionRelease.target);
 });
+console.log("Verified active composition " + lock.id + " with manifest " +
+  compositionManifestDigest(compositionRelease.target.manifest_json));
 console.log("Verified exact live Composer source " + sha);
 const receipt = await releaseRun.finish({
   status: "passed",

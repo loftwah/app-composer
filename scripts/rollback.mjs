@@ -1,7 +1,12 @@
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { isDeepStrictEqual } from "node:util";
 import { runWorkspaceWrangler } from "../lib/get-ready/local-checks.mjs";
+import {
+  activateCompositionRelease,
+  compositionManifestDigest,
+  readCompositionRelease,
+  verifyActiveCompositionRecord,
+} from "./composition-release.mjs";
 import { validateComposition } from "./contracts.mjs";
 import {
   assertProductionEnvironment,
@@ -26,19 +31,9 @@ const previous = JSON.parse(readFileSync(lockFile, "utf8"));
 validateComposition(previous.apps.map((app) => app.manifest));
 const credential = productionCredential(config, workspace, process.env);
 const releaseQuery = (sql, params) => query(sql, params, credential);
-const releaseRows = await releaseQuery(
-  "SELECT id,state,manifest_json FROM composer_releases WHERE state='active' OR id=?", [previous.id],
-);
-const recorded = releaseRows[0]?.results ?? [];
-const active = recorded.filter((release) => release.state === "active");
-if (active.length !== 1) throw new Error("A single actual active release is required");
-const priorRelease = recorded.find((release) => release.id === previous.id);
-if (!priorRelease)
-  throw new Error("The reviewed previous composition has no release record. No Worker rollback was started.");
-if (!isDeepStrictEqual(JSON.parse(priorRelease.manifest_json).apps, previous.apps))
-  throw new Error("The previous lock does not match its D1 release record. No Worker rollback was started.");
-
-const current = JSON.parse(active[0].manifest_json);
+const release = await readCompositionRelease(releaseQuery, previous);
+if (!release.current) throw new Error("A single actual active release is required");
+const current = JSON.parse(release.current.manifest_json);
 const origin = config.vars.PUBLIC_ORIGIN;
 const proofHeaders = { "User-Agent": "Mozilla/5.0 (AppComposer verification)" };
 for (const app of current.apps) {
@@ -73,23 +68,14 @@ try {
     throw new Error("Wrangler did not confirm the rollback. Check the active Worker version before retrying.");
   }
   await verifyLive(source, previous, origin);
-  const activated = await releaseQuery(`WITH eligible AS MATERIALIZED (
-    SELECT id FROM composer_releases WHERE id=? AND manifest_json=?
-      AND (SELECT count(*) FROM composer_releases WHERE state='active')=1
-      AND EXISTS (SELECT 1 FROM composer_releases WHERE id=? AND state='active' AND manifest_json=?)
-  )
-  UPDATE composer_releases SET state=CASE WHEN id=? THEN 'active' ELSE 'superseded' END
-    WHERE id IN (?,?) AND EXISTS (SELECT 1 FROM eligible)
-    RETURNING id,state`, [
-    previous.id, priorRelease.manifest_json, active[0].id, active[0].manifest_json,
-    previous.id, previous.id, active[0].id,
-  ]);
-  if (!activated[0]?.results?.some((release) => release.id === previous.id && release.state === "active"))
-    throw new Error("The Worker rollback was verified, but the release record changed. Reconcile the active record before any retry.");
+  await activateCompositionRelease(releaseQuery, release);
+  await verifyActiveCompositionRecord(origin, release.target);
   const stagedReceipt = resolve(staging, "rollback.json");
   try {
     writeFileSync(stagedReceipt, JSON.stringify({
-      version, source, composition: previous.id, verified: true, dataRolledBack: false, reviewed: "2026-10-13",
+      version, source, composition: previous.id,
+      manifestSha256: compositionManifestDigest(release.target.manifest_json),
+      verified: true, dataRolledBack: false, reviewed: "2026-10-13",
     }, null, 2), { flag: "wx", mode: 0o600 });
     renameSync(stagedReceipt, receiptPath);
   } catch {

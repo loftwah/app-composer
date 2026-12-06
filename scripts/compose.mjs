@@ -4,6 +4,7 @@ import {query} from './records.mjs';
 import {configurationPlan,applyConfiguration,verifyConfigurationTarget} from './app-configuration.mjs';
 import {appConfigurationPatch} from '../src/lib/app-settings.mjs';
 import {parseArgs} from 'node:util';
+import {stageMountedComposition} from './stage-mounted-composition.mjs';
 // One reviewed date for this pin authoring run, recorded on both the sources and the lock.
 const REVIEWED='2026-10-24';
 const {values: options, tokens} = parseArgs({
@@ -16,11 +17,17 @@ const {values: options, tokens} = parseArgs({
   apply: {type: 'boolean'},
   'apply-settings': {type: 'boolean'},
   'plan-only': {type: 'boolean'},
+  'stage-mounted-record': {type: 'boolean'},
  },
  strict: true,
  allowPositionals: false,
  tokens: true,
 });
+if (options['stage-mounted-record']) {
+ if (tokens.length !== 1) throw new Error('--stage-mounted-record runs separately from source and settings changes.');
+ await stageMountedComposition();
+ process.exit(0);
+}
 for (const name of ['spec', 'candidate']) {
  if (tokens.filter(token => token.kind === 'option' && token.name === name).length > 1) {
   throw new Error(`Pass --${name} once.`);
