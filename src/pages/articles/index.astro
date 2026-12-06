@@ -59,7 +59,7 @@ const articles = [
     </form>
     <ul>
       {articles.map(({ frontmatter: { title, description, cover }, href }, index) => (
-        <li data-article-entry>
+        <li data-article-entry={href.replaceAll(/[-/]/g, " ")}>
           <a href={href}>
             <img src={cover} width="1200" height="630" alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
             <div><h2>{title}</h2><p>{description}</p></div>
@@ -81,7 +81,7 @@ const articles = [
   if (form && input && clear && solid && status) {
     const cards = [...document.querySelectorAll<HTMLElement>("[data-article-entry]")].map((element) => ({
       element,
-      text: (element.textContent ?? "").replace(/\s+/g, " ").toLowerCase(),
+      text: `${element.textContent ?? ""} ${element.dataset.articleEntry ?? ""}`.replace(/\s+/g, " ").toLowerCase(),
     }));
     const render = (value: string) => {
       const words = value.toLowerCase().split(/\s+/).filter(Boolean);
