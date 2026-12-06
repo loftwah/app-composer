@@ -10,11 +10,11 @@ const titleOf = (id: string) => eventTrayDiagrams[id as keyof typeof eventTrayDi
 const linkTo = (id: string) => eventTrayDiagrams[id as keyof typeof eventTrayDiagrams].src;
 const repeatQuestions = ['repeatedFirst', 'repeatedSecond'] as const;
 const cells = [
-  { name: 'Repeated delivery', headline: '4 of 4 correct', state: 'consistent',
+  { id: 'clef-repeated-delivery', name: 'Repeated delivery', headline: '4 of 4 correct', state: 'consistent',
     description: 'Clef found delivery 2 in each image in both presentation orders.', questions: repeatQuestions },
-  { name: 'Tenant grouping', headline: '2 of 2 chose the trays', state: 'consistent',
+  { id: 'clef-tenant-grouping', name: 'Tenant grouping', headline: '2 of 2 chose the trays', state: 'consistent',
     description: 'Both runs identified the labelled tenant trays, including when they appeared first.', questions: ['groupLabels'] as const },
-  { name: 'Arrival order', headline: 'Sensitive to position', state: 'uncertain',
+  { id: 'clef-arrival-order', name: 'Arrival order', headline: 'Sensitive to position', state: 'uncertain',
     description: 'Both runs chose the second image. Reversing the order changed the preferred layout.', questions: ['eventOrder'] as const },
 ];
 ---
@@ -24,7 +24,7 @@ const cells = [
   <p>Two image orders and one no-image check. The diagrams use the same four arrivals. Open a result to see the evidence.</p>
   <div class="clef-cells">
     {cells.map((cell) => (
-      <details data-state={cell.state}>
+      <details id={cell.id} data-state={cell.state}>
         <summary><span>{cell.name}</span><strong>{cell.headline}</strong></summary>
         <p>{cell.description}</p>
         <ul>
@@ -41,9 +41,10 @@ const cells = [
             </li>;
           }))}
         </ul>
+        <p><a href={`#${cell.id}`} aria-label={`Link to ${cell.name} evidence`}>Link to this result</a></p>
       </details>
     ))}
-    <details data-state="uncertain">
+    <details id="clef-missing-images" data-state="uncertain">
       <summary><span>Missing images</span><strong>4 unsupported answers</strong></summary>
       <p>Clef answered all four questions without either image. These answers were excluded.</p>
       <ul>
@@ -51,12 +52,13 @@ const cells = [
         <li>Repeat in the second image: delivery 4, {percent(control.result.repeatedSecond.probabilities.four)}.</li>
         <li>Grouping and arrival order: chose a missing second image.</li>
       </ul>
+      <p><a href="#clef-missing-images" aria-label="Link to Missing images evidence">Link to this result</a></p>
     </details>
-    <details>
+    <details id="clef-owner-preference">
       <summary><span>Owner preference</span><strong>Pending</strong></summary>
       <p>The layout choice belongs to the existing private review.</p>
     </details>
-    <details>
+    <details id="clef-learner-comprehension">
       <summary><span>Learner comprehension</span><strong>Not run</strong></summary>
       <p>Two model readings are available. A learner timing or comprehension trial has yet to be recorded.</p>
     </details>
@@ -65,10 +67,22 @@ const cells = [
   <p><a href="/diagrams/event-trays/clef-readback-v1.json">Open the complete run receipt</a> · <a href="https://github.com/loftwah/app-composer/blob/main/scripts/recipes/event-trays-clef.mjs">Open the replay source</a></p>
 </section>
 
+<script>
+  function openLinkedEvidence() {
+    const linked = document.getElementById(window.location.hash.slice(1));
+    if (linked instanceof HTMLDetailsElement && linked.closest('#model-readback')) {
+      linked.open = true;
+    }
+  }
+
+  openLinkedEvidence();
+  window.addEventListener('hashchange', openLinkedEvidence);
+</script>
+
 <style>
   .clef-readback { max-width: 56rem; margin-block: 2.5rem; scroll-margin-top: 1rem; }
   .clef-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; align-items: start; }
-  details { min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding-inline: .85rem; }
+  details { min-width: 0; scroll-margin-top: 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding-inline: .85rem; }
   details[data-state="consistent"] { border-inline-start: 4px solid var(--color-success); }
   details[data-state="uncertain"] { border-inline-start: 4px solid var(--color-accent); }
   summary { cursor: pointer; padding-block: .65rem; min-height: 44px; font-weight: 650; }
