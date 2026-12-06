@@ -57,14 +57,18 @@ const store = map => ({
   async del(key) { map.delete(key); },
 });
 
-export async function withRecipeSession(did, role, operate) {
+export async function withRecipeSession(did, role, operate, inspect) {
   const states = new Map();
   const sessions = new Map();
-  const signal = AbortSignal.timeout(240_000);
+  const cancelled = new AbortController();
+  const signal = AbortSignal.any([AbortSignal.timeout(240_000), cancelled.signal]);
+  const interrupt = () => cancelled.abort();
   const server = createServer();
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const redirect = new URL(`http://127.0.0.1:${server.address().port}/callback`);
+  process.once("SIGINT", interrupt);
+  process.once("SIGTERM", interrupt);
   let session;
   try {
     const scope = recipeScope(role);
@@ -75,17 +79,25 @@ export async function withRecipeSession(did, role, operate) {
       requestLock: requestLocalLock,
     });
     const consent = await client.authorize(did, { scope, signal });
-    if (!operate) return { accepted: true, issuer: consent.origin, scope };
+    if (!operate) {
+      const publicRead = await inspect?.(client.identityResolver);
+      return { accepted: true, issuer: consent.origin, scope, publicRead };
+    }
     const callback = waitForRecipeCallback(server, redirect, states, signal);
     console.error(`Open this link in the browser for ${did}.\n${consent.href}`);
     ({ session } = await client.callback(await callback));
     const token = await session.getTokenInfo(false);
     assertRecipeGrant(token, did, role);
+    signal.throwIfAborted();
     return await operate(session, client.identityResolver);
   } finally {
     try {
       await session?.signOut();
+    } catch {
+      throw new RecipeGrantError("Session revocation could not be confirmed. Check the account’s connected apps.");
     } finally {
+      process.off("SIGINT", interrupt);
+      process.off("SIGTERM", interrupt);
       sessions.clear();
       states.clear();
       server.closeAllConnections();

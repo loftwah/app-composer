@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
+import { extractPdsUrl } from "@atproto/oauth-client-node";
 import { collection, exportPublic, recipe, remixRecipe } from "./recipe-record.mjs";
 import { RecipeGrantError, withRecipeSession } from "./recipe-oauth.mjs";
 
@@ -20,7 +21,8 @@ function fromUri(uri, cid) {
 
 async function read(identityResolver, repo, rkey, cid) {
   const identity = await identityResolver.resolve(repo, { signal: AbortSignal.timeout(8_000) });
-  const pds = new URL(identity.pds);
+  assert.equal(identity.did, repo, "The resolved identity did not match the receipt.");
+  const pds = new URL(extractPdsUrl(identity.didDoc));
   assert(pds.protocol === "https:" && !pds.username && !pds.password, "The identity must resolve to an HTTPS PDS.");
   const url = new URL(endpoint("getRecord"), pds);
   url.search = new URLSearchParams({ repo, collection, rkey, ...(cid && { cid }) });
@@ -65,7 +67,10 @@ export async function runHostedTrial(args, { authorize = withRecipeSession, read
   const [mode, did, key] = positionals;
   assert.equal(positionals.length, 3, "Use preflight DID publisher|remixer, or publish|remix|finish DID asset-hunter-KEY.");
   assert(didPattern.test(did), "Provide the approved public DID.");
-  if (mode === "preflight") return authorize(did, key);
+  if (mode === "preflight") {
+    return authorize(did, key, undefined, async resolver =>
+      await readRecord(resolver, did, "asset-hunter-preflight") === null ? "RecordNotFound" : "Found");
+  }
   const role = Object.hasOwn(operations, mode) && operations[mode];
   assert(role, "Choose publish, remix, finish or preflight.");
   assert(keyPattern.test(key), "Use a dedicated asset-hunter- test key.");
