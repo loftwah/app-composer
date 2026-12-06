@@ -607,7 +607,7 @@ const units = [
     next: 'Hand the report owner the counts, refresh revision and viewer-role decision.',
     practitioner: 'Compare SELECT COUNT(DISTINCT event_id) grouped by tenant with the report revision and viewer rows.',
     reviewer: 'Hold on a stale refresh or an unexpected tenant row. Ask the model owner to rerun the viewer check.',
-    prompt: 'Using only the supplied event rows and report record, reconcile counts by tenant and event ID. Check refresh revision and viewer rows separately. Return the smallest evidence table that explains the hold.',
+    prompt: 'Using only the supplied event rows and report record, reconcile counts by tenant and event ID. Check refresh revision and viewer rows separately. Return the smallest evidence table. Give the report owner a two-sentence release/hold decision with the evidence needed to reverse it.',
   },
   {
     id: 'rollout', title: 'Find what is serving', role: 'On-call platform engineer',
@@ -743,9 +743,15 @@ if (typeof module !== 'undefined') module.exports = units;
     const record = progress[unit.id] || {};
     const report = biCase.value;
     const previous = report ? record.reports?.[report] : transfer ? record.transfer : record.practice;
+    const evidence = report ? biInput(report) : transfer ? unit.transferInput : unit.input;
     get('task').textContent = unit.task;
     get('bi-report').hidden = unit.id !== 'bi' || transfer;
-    get('input').textContent = report ? biInput(report) : transfer ? unit.transferInput : unit.input;
+    get('input').textContent = evidence;
+    copyRevision += 1;
+    const prompt = get('prompt');
+    prompt.value = unit.id === 'bi' ? `${unit.prompt}\n\n${evidence}` : unit.prompt;
+    prompt.setSelectionRange(0, 0);
+    get('copy-status').textContent = '';
     get('event-trays').hidden = unit.id !== 'ci' || transfer;
     if (directExercise) {
       const diagram = get('diagram');
@@ -784,14 +790,12 @@ if (typeof module !== 'undefined') module.exports = units;
   }
 
   function show(next, focus = false) {
-    copyRevision += 1;
     unit = next;
     const evidence = data.units?.[unit.id] || {};
     transfer = false;
     biCase.value = '';
-    for (const id of ['role', 'trigger', 'stakes', 'practitioner', 'reviewer', 'prompt', 'next']) {
-      if (id === 'prompt') get(id).value = unit[id];
-      else get(id).textContent = unit[id];
+    for (const id of ['role', 'trigger', 'stakes', 'practitioner', 'reviewer', 'next']) {
+      get(id).textContent = unit[id];
     }
     get('case-title').textContent = unit.title;
     get('diagram').hidden = unit.id !== 'ci';
@@ -803,7 +807,6 @@ if (typeof module !== 'undefined') module.exports = units;
     get('expected').textContent = unit.expect;
     get('recovery').textContent = unit.recover;
     get('source').href = evidence.source || 'https://github.com/loftwah/depot-educator-lab/tree/main/examples/linkarooie-academy';
-    get('copy-status').textContent = '';
     draw();
     if (focus) get('case-title').focus();
   }
