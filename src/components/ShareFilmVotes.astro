@@ -29,7 +29,7 @@ const { film, signIn } = Astro.props;
   .film-votes button[data-film-vote] {
     --vote-fill: #fc5b05;
     --vote-ink: #17181b;
-    --vote-paper: #fff8ef;
+    --vote-cuff-fill: #fff8ef;
     display: grid;
     place-items: center;
     width: 48px;
@@ -37,12 +37,12 @@ const { film, signIn } = Astro.props;
     padding: 0;
     border: 1px solid var(--color-border);
     border-radius: 10px;
-    background: var(--vote-paper);
+    background: #fff;
     color: var(--vote-ink);
   }
   .film-votes button[data-film-vote="down"] {
     --vote-fill: #bba3ff;
-    --vote-paper: #f3eeff;
+    --vote-cuff-fill: #f3eeff;
   }
   .film-votes button[data-film-vote]:not(:disabled):hover {
     border-color: var(--color-accent);
@@ -78,7 +78,7 @@ const { film, signIn } = Astro.props;
     stroke-linejoin: round;
   }
   .vote-hand { fill: var(--vote-fill); }
-  .vote-cuff { fill: var(--vote-paper); }
+  .vote-cuff { fill: var(--vote-cuff-fill); }
   .vote-cuff-line, .vote-spark { fill: none; }
   @media (forced-colors: active) {
     .film-votes button[aria-pressed="true"] { border: 2px solid Highlight; }
