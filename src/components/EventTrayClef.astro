@@ -5,7 +5,7 @@ import { eventTrayDiagrams } from '../lib/event-tray-diagrams';
 const [forward, reversed, control] = receipt.runs;
 const trials = [forward, reversed];
 const totalTokens = receipt.runs.reduce((total, run) => total + run.usage.input_tokens, 0);
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+const modelProbability = (value: number) => `${(value * 100).toFixed(1)}% model probability`;
 const titleOf = (id: string) => eventTrayDiagrams[id as keyof typeof eventTrayDiagrams].title;
 const linkTo = (id: string) => eventTrayDiagrams[id as keyof typeof eventTrayDiagrams].src;
 const repeatQuestions = ['repeatedFirst', 'repeatedSecond'] as const;
@@ -37,7 +37,7 @@ const cells = [
               {run.label === 'forward' ? 'Arrival timeline first' : 'Tenant trays first'}.{' '}
               <a href={linkTo(diagram.id)}>{titleOf(diagram.id)}</a>
               {question.startsWith('repeated') ? ', delivery 2' : ''}
-              {probability === undefined ? '' : `, ${percent(probability)}`}.
+              {probability === undefined ? '' : `, ${modelProbability(probability)}`}.
             </li>;
           }))}
         </ul>
@@ -48,8 +48,8 @@ const cells = [
       <summary><span>Missing images</span><strong>4 unsupported answers</strong></summary>
       <p>Clef answered all four questions without either image. These answers were excluded.</p>
       <ul>
-        <li>Repeat in the first image: delivery 4, {percent(control.result.repeatedFirst.probabilities.four)}.</li>
-        <li>Repeat in the second image: delivery 4, {percent(control.result.repeatedSecond.probabilities.four)}.</li>
+        <li>Repeat in the first image: delivery 4, {modelProbability(control.result.repeatedFirst.probabilities.four)}.</li>
+        <li>Repeat in the second image: delivery 4, {modelProbability(control.result.repeatedSecond.probabilities.four)}.</li>
         <li>Grouping and arrival order: chose a missing second image.</li>
       </ul>
       <p><a href="#clef-missing-images">Link to missing images evidence</a></p>
