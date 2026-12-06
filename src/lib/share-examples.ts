@@ -296,7 +296,7 @@ const eventTrays: ShareExample = {
   ],
 };
 
-const hostileSource = 'https://github.com/loftwah/loftwahfm/blob/9b8be53e40b927f7a95f531143ce89500952b362/native/signals';
+const hostileSource = '/recipes/hostile-waveform';
 const loftwahfmCover = {
   src: '/brand/portfolio/loftwahfm-20261117.jpg', width: 760, height: 760,
   alt: 'LoftwahFM illustration of a record below a coloured waveform.',
@@ -311,14 +311,15 @@ const hostileSignal: ShareExample = {
       image: loftwahfmCover,
       description: 'The script measures RMS and peak in 200 ms windows. Both read 0% at 0:00. At 0:05, RMS is 11% and peak is 43%.',
       href: hostileSource + '/measure.py',
-      action: 'Open the measurement script',
+      action: 'Download the measurement script',
+      download: true,
       source: {
-        href: 'https://github.com/loftwah/loftwahfm/issues/425#issuecomment-7463876372',
-        label: 'Read the Mac verification',
+        href: hostileSource + '/hostile-v1.json',
+        label: 'Open the measured data',
         note: 'The waveform follows playback in the locally installed Apple silicon build. Still mode keeps the shape fixed.',
       },
       related: [
-        { href: hostileSource + '/hostile-v1.json', label: 'Open the measured data' },
+        { href: 'https://github.com/loftwah/loftwahfm/issues/425#issuecomment-7463876372', label: 'Mac verification (LoftwahFM members)' },
         { href: 'https://fm.loftwah.com/radio?station=night-signal', label: 'Listen to Night Signal on the web' },
       ],
     },
