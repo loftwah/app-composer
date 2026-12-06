@@ -16,6 +16,7 @@ import {
   decisionPriorityFactors,
   decisionPreview,
   designCaptureUrl,
+  isQueuedDecision,
   newDecision,
   readDecisions,
   saveDecision,
@@ -154,6 +155,17 @@ export function createPlugin(options: { adminEntry: string }) {
         handler: async ({ input, user }) => {
           database(user);
           return readPortfolioPriorityPage(env as unknown as { GITHUB_TOKEN?: unknown; WOODHOUSE_GITHUB_TOKEN?: unknown }, sourcePageRead.parse(input));
+        },
+      },
+      "review-session": {
+        methods: ["POST"],
+        permission: "plugins:manage",
+        request: { body: "json", maxBytes: 1024 },
+        handler: async ({ user }) => {
+          const { db, owner } = database(user);
+          const decisions = await listDecisions(db, owner);
+          const first = decisions.find(isQueuedDecision);
+          return { decisions, detail: first ? await getDecision(db, owner, first.id) : undefined };
         },
       },
       read: {

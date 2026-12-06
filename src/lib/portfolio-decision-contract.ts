@@ -372,6 +372,12 @@ export type DecisionSummary = Pick<
     optionTitles: string[];
   };
 
+export function isQueuedDecision(entry: DecisionSummary) {
+  return !entry.archived && !entry.interview && entry.status === "open" &&
+    entry.nextActor === "owner" &&
+    (entry.readiness === "ready" || entry.readiness === "unassessed");
+}
+
 export type LinkedDecision = Pick<Decision, "id" | "question" | "reviewCopy"> & {
   url: string;
 };
