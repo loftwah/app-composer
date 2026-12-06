@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import {
   beginContribution,
@@ -41,26 +41,28 @@ function drawPostcard(
 ) {
   const context = canvas.getContext("2d");
   if (!context) throw Error("This browser cannot prepare a postcard.");
+  context.font = "600 52px sans-serif";
+  const lines = message.split(/\r\n?|\n/).flatMap((paragraph) => {
+    const wrapped: string[] = [];
+    let line = "";
+    for (const word of paragraph.split(/\s+/)) {
+      const next = line ? line + " " + word : word;
+      if (context.measureText(next).width > 960 && line) {
+        wrapped.push(line);
+        line = word;
+      } else line = next;
+    }
+    wrapped.push(line);
+    return wrapped;
+  });
+  if (lines.length > 8) return false;
+
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, 1200, 900);
   context.fillStyle = "#17181b";
-  context.font = "600 52px sans-serif";
-  const words = message.split(/\s+/),
-    lines: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const next = line ? line + " " + word : word;
-    if (context.measureText(next).width > 960 && line) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  lines.push(line);
-  lines
-    .slice(0, 8)
-    .forEach((text, index) =>
-      context.fillText(text, 100, 180 + index * 72, 1000),
-    );
+  lines.forEach((text, index) =>
+    context.fillText(text, 100, 180 + index * 72, 1000),
+  );
   context.font = "32px sans-serif";
   context.fillText(alias || "A visitor", 100, 800, 1000);
   context.strokeStyle = "#fc5b05";
@@ -69,6 +71,7 @@ function drawPostcard(
   context.moveTo(100, 90);
   context.lineTo(1100, 90);
   context.stroke();
+  return true;
 }
 export default function GuestbookTools({
   grants,
@@ -86,6 +89,8 @@ export default function GuestbookTools({
   const resources = [...new Set(grants.map((g) => g.resource))];
   const [selected, setSelected] = useState(resources[0] ?? "");
   const [message, setMessage] = useState("");
+  const [fitsPostcard, setFitsPostcard] = useState(true);
+  const messageErrorId = useId();
   const [alias, setAlias] = useState((account.actor.name ?? "").slice(0, 60));
   const [consent, setConsent] = useState(false);
   const [list, setList] = useState<Review>();
@@ -102,6 +107,7 @@ export default function GuestbookTools({
     generation = useRef(0);
   const allowed = (action: string) =>
     grants.some((g) => g.resource === selected && g.action === action);
+  const canContribute = allowed("contribute");
   const membersOnly = grants.some(
     (g) => g.resource === selected && g.contributions === "members",
   );
@@ -139,8 +145,9 @@ export default function GuestbookTools({
     };
   }, []);
   useEffect(() => {
-    if (canvas.current) drawPostcard(canvas.current, message, alias);
-  }, [message, alias]);
+    if (canvas.current)
+      setFitsPostcard(drawPostcard(canvas.current, message, alias));
+  }, [message, alias, canContribute]);
   const call = async (
     capability: "contribute" | "moderate" | "contribution-status",
     input: Record<string, unknown>,
@@ -253,7 +260,7 @@ export default function GuestbookTools({
       <p role="status" aria-live="polite">
         {status}
       </p>
-      {allowed("contribute") && (
+      {canContribute && (
         <details open>
           <summary>
             {membersOnly
@@ -273,6 +280,10 @@ export default function GuestbookTools({
               e.preventDefault();
               void run(async () => {
                 if (!canvas.current || !consent || uncertain) return;
+                if (!drawPostcard(canvas.current, message, alias)) {
+                  setFitsPostcard(false);
+                  return;
+                }
                 const png = canvas.current.toDataURL("image/png").split(",")[1];
                 const input = {
                   caption: message,
@@ -313,11 +324,18 @@ export default function GuestbookTools({
               <textarea
                 required
                 maxLength={160}
+                aria-invalid={!fitsPostcard}
+                aria-describedby={fitsPostcard ? undefined : messageErrorId}
                 disabled={busy || uncertain}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
             </label>
+            {!fitsPostcard && (
+              <p className="member-error" id={messageErrorId} role="alert">
+                Remove a line break or shorten your message to fit the postcard.
+              </p>
+            )}
             <label>
               Public alias
               <input
@@ -328,7 +346,7 @@ export default function GuestbookTools({
                 onChange={(e) => setAlias(e.target.value)}
               />
             </label>
-            <figure className="member-preview">
+            <figure className="member-preview" hidden={!fitsPostcard}>
               <canvas
                 ref={canvas}
                 width="1200"
@@ -350,7 +368,10 @@ export default function GuestbookTools({
               />
               I agree to publish this message and alias if approved.
             </label>
-            <button type="submit" disabled={busy || !consent || uncertain}>
+            <button
+              type="submit"
+              disabled={busy || !consent || uncertain || !fitsPostcard}
+            >
               Submit for review
             </button>
             {uncertain && (
