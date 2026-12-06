@@ -35,6 +35,8 @@ import {
 } from "../lib/portfolio-decision-contract";
 import {
   DecisionResearch,
+  rememberDecisionLink,
+  restoreDecisionLink,
   researchViews,
   type ResearchView,
 } from "./decisions-research";
@@ -1716,6 +1718,11 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
   const [result, setResult] = useState<{ decision: Decision; response: DecisionResponse | null }>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const section = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (section.current) return restoreDecisionLink(section.current, true);
+  }, []);
 
   useEffect(() => {
     if (!id || revision === null) return;
@@ -1738,9 +1745,9 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
   }, [id, revision, attempt]);
 
   return (
-    <section className="portfolio-decisions" aria-labelledby="saved-decision-heading">
+    <section className="portfolio-decisions" aria-labelledby="saved-decision-heading" ref={section}>
       <article className="decision-question">
-        <h1 id="saved-decision-heading">Saved response{revision !== null && ` · revision ${revision}`}</h1>
+        <h1 id="saved-decision-heading" tabIndex={-1} data-decision-heading>Saved response{revision !== null && ` · revision ${revision}`}</h1>
         {!id || revision === null ? (
           <p>This saved response link is invalid.</p>
         ) : error ? (
@@ -1760,11 +1767,16 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
               <>
                 <p>Saved <time dateTime={result.response.savedAt}>{new Date(result.response.savedAt).toLocaleString("en-AU")}</time></p>
                 <DecisionResponseContent decision={result.decision} response={result.response} />
+                {(result.decision.blindReview || result.decision.recommendation) && (
+                  <p>Recommendation run unavailable for this saved response.</p>
+                )}
               </>
             ) : <p>This saved revision is unavailable.</p>}
           </>
         )}
-        <a href={questionLocation(id ?? overview)}>{id ? "Open the current question" : "Review questions"}</a>
+        <a href={questionLocation(id ?? overview)} data-decision-return onClick={rememberDecisionLink}>
+          {id ? "Open the current question" : "Review questions"}
+        </a>
       </article>
     </section>
   );
