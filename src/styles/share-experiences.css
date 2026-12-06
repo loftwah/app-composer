@@ -138,6 +138,10 @@
   --control-material-edge: var(--stage-ink);
   --control-material-ink: var(--stage-ink);
 }
+.persona-card-controls {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
 .share-experience .experience-result-controls [data-share-material-choice] {
   min-height: 44px;
 }

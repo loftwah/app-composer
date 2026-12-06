@@ -295,5 +295,5 @@ test('the original Cloudflare service quiz keeps its exact playable parity', () 
   assert.equal(developerTypePersona.cardLabel, 'DEVELOPER TYPE');
   assert.equal(developerTypePersona.cardCredit, developerTypeCardCredit);
   assert.deepEqual(developerTypePersona.skinLabels, ['Midnight etching', 'Aged amber', 'Night archive']);
-  assert.deepEqual(languageTypePersona.skinLabels, ['Canyon dawn', 'Warm paper', 'Night archive']);
+  assert.deepEqual(languageTypePersona.skinLabels, ['Canyon dawn', 'Grey paper', 'Night archive']);
 });
