@@ -29,6 +29,27 @@ const { chapters } = Astro.props;
     resize.observe(surface);
     surface.dataset.chapterMeasured = "";
   }
+  const returnLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-article-return][id]")];
+  if (returnLinks.length > 0) {
+    for (const link of returnLinks) {
+      link.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        history.replaceState({ ...history.state, articleReturnFocus: link.id }, "");
+      });
+    }
+    const restoreArticleLink = () => {
+      const link = returnLinks.find((candidate) => candidate.id === history.state?.articleReturnFocus);
+      if (!link) return;
+      history.replaceState({ ...history.state, articleReturnFocus: null }, "");
+      if (document.activeElement === document.body) link.focus({ preventScroll: true });
+    };
+    if ((performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "back_forward") {
+      restoreArticleLink();
+    }
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) restoreArticleLink();
+    });
+  }
   if (navigator.clipboard?.writeText) {
     for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-article]")) {
       const text = document.getElementById(button.dataset.copyArticle ?? "");
