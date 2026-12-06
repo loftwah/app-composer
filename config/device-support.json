@@ -128,6 +128,38 @@
           }
         }
       }
+    },
+    {
+      "id": "paperwork",
+      "revision": "97fb396c9057cfd6d0c7f96c1a8738ab12ff9318",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Verified in signed-out Chromium. Assistive technology and physical printing remain unchecked.",
+              "evidence": {
+                "revision": "97fb396c9057cfd6d0c7f96c1a8738ab12ff9318",
+                "checked": "2026-12-06",
+                "method": "browser-emulation",
+                "journey": "Paperwork #83 verified signature placement and resize, Escape and focus return, Save, Print and reopening the four-page signed PDF."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Verified in Chromium touch emulation. Physical mobile, stylus and assistive technology remain unchecked.",
+              "evidence": {
+                "revision": "97fb396c9057cfd6d0c7f96c1a8738ab12ff9318",
+                "checked": "2026-12-06",
+                "method": "browser-emulation",
+                "journey": "Paperwork #83 verified signature controls and toolbar clearance at 320 × 568, 390 × 844 and 667 × 375."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
