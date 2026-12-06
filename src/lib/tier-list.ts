@@ -23,7 +23,7 @@ export const tierListRowEntryLimit = 6;
 export const tierListDefaultTitle = "My tier list";
 export const tierListExampleTitle = "Things that help me make things";
 
-/** One optional useful starter, written for this board. Nothing here is
+/** The general starter. Nothing here is
  * filled in automatically; the person asks for it on an empty board. */
 export const tierListStarter = [
   { row: 0, text: "The pen that is always in my bag" },
@@ -31,6 +31,16 @@ export const tierListStarter = [
   { row: 1, text: "A second screen, after a month of doubt" },
   { row: 2, text: "A weekly review I keep restarting" },
   { row: 3, text: "Every notification, on every device" },
+] as const;
+
+export const tierListMossWorkshopTitle = "What belongs in the Moss handoff?";
+export const tierListMossWorkshopStarter = [
+  { row: 0, text: "Four deliveries in their original order" },
+  { row: 0, text: "The editable trays and the two counts" },
+  { row: 1, text: "A short replay showing the missing click" },
+  { row: 1, text: "A fifth delivery for the next group" },
+  { row: 2, text: "A one-page handout for the facilitator" },
+  { row: 3, text: "A screenshot without the event order" },
 ] as const;
 
 export type TierListBoard = string[][];
@@ -129,9 +139,9 @@ export function removeTierListEntry(
 }
 
 /** The starter fills an empty board only; it never replaces typed entries. */
-export function startTierListBoard(): TierListBoard {
+export function startTierListBoard(starter: readonly { row: number; text: string }[] = tierListStarter): TierListBoard {
   let board = emptyTierListBoard();
-  for (const entry of tierListStarter) {
+  for (const entry of starter) {
     board = addTierListEntry(board, entry.row, entry.text) ?? board;
   }
   return board;
