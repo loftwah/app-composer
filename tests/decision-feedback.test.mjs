@@ -9,6 +9,7 @@ import publicIssueRepeat from "../docs/evaluations/clef-public-issues-repeat-202
 import publicIssueOutcomes from "../docs/evaluations/clef-public-issues-outcomes-20261203.json" with { type: "json" };
 import laterPublicIssueOutcomes from "../docs/evaluations/clef-public-issues-later-outcomes-20261203.json" with { type: "json" };
 import { averageRankOutcomeComparison, comparePublicIssueRepeats, nonBenchmarkReceiptWindow, summarizePriorityReceiptCoverage } from "../src/lib/composer-priority-agreement.mjs";
+import { eventTrayExample, eventTrayReviewReturn } from "../src/lib/event-tray-diagrams.ts";
 import { decisionArtworkReturn, decisionResponseUrl, decisionResponseRevision, findSavedDecisionResponse, isStudioComparisonSource, newDecision, saveDecision } from "../src/lib/portfolio-decision-contract.ts";
 
 test("public issue repeatability requires the exact saved requests", () => {
@@ -1035,4 +1036,13 @@ test("only an exact Studio comparison with two distinct assets is featured", () 
     comparison.replace("https://", "https://name@"), comparison.replace("/library/compare/", "/library/")]) {
     assert.equal(isStudioComparisonSource(other), false, other);
   }
+});
+
+test("a diagram review returns only to its own published example", () => {
+  const fromExample = new URLSearchParams({ fromExample: eventTrayExample.id });
+  assert.equal(eventTrayReviewReturn(eventTrayExample.decisionId, fromExample), eventTrayExample.path + "#comparison");
+  assert.equal(eventTrayReviewReturn("another-decision", fromExample), null);
+  fromExample.append("fromExample", "https://different.example/");
+  assert.equal(eventTrayReviewReturn(eventTrayExample.decisionId, fromExample), null);
+  assert.equal(eventTrayReviewReturn(eventTrayExample.decisionId, new URLSearchParams("fromExample=//different.example/")), null);
 });

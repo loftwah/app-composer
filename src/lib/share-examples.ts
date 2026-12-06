@@ -1,5 +1,5 @@
 import paperwork from '../../lib/paperwork/source.json';
-import { eventTrayDiagrams } from './event-tray-diagrams';
+import { eventTrayDiagrams, eventTrayExample } from './event-tray-diagrams';
 
 interface Image {
   src: string;
@@ -251,10 +251,10 @@ const eventTraysPath = '/diagrams/event-trays';
 const tenantTrays = eventTrayDiagrams["tenant-trays"];
 const arrivalOrder = eventTrayDiagrams["arrival-order"];
 const eventTrays: ShareExample = {
-  id: 'event-trays',
+  id: eventTrayExample.id,
   title: 'Four deliveries, two trays',
   description: 'Show a duplicate event, separate tenants and trace queue time with editable LDraw diagrams.',
-  href: '/demo/examples/event-trays',
+  href: eventTrayExample.path,
   lead: tenantTrays,
   items: [
     {

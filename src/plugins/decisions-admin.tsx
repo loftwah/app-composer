@@ -49,7 +49,7 @@ import { DecisionAuthor } from "./decision-author";
 import { ComposerPriorityPanel } from "./composer-priority-panel";
 import { commandCentreReturn, priorityDecisionId } from "../lib/composer-priority-decision";
 import { bindControlMaterial } from "../browser/control-material";
-import { decisionDiagram } from "../lib/event-tray-diagrams";
+import { decisionDiagram, eventTrayExample, eventTrayReviewReturn } from "../lib/event-tray-diagrams";
 import { DecisionDiagram } from "./decision-diagram";
 import "../styles/control-material.css";
 import "./decisions-admin.css";
@@ -87,6 +87,7 @@ function questionLocation(id: string, current?: URLSearchParams) {
     const value = current?.get(key);
     if (value) query.set(key, value);
   }
+  if (current && eventTrayReviewReturn(id, current)) query.set("fromExample", eventTrayExample.id);
   const fromProject = commandCentreReturn(current?.get("fromProject") ?? null);
   if (fromProject) query.set("fromProject", fromProject);
   const anchor = id === priorities && query.has("repo") ? "#priorities-project-issues" : "";
@@ -505,6 +506,7 @@ function DecisionForm({
   onGo,
   backTo,
   backToArtwork,
+  backToExample,
 }: {
   detail: DecisionDetail;
   position: number;
@@ -516,6 +518,7 @@ function DecisionForm({
   onGo: (id: string) => void;
   backTo: string;
   backToArtwork: string | null;
+  backToExample: string | null;
 }) {
   const { decision, response } = detail;
   const comparison = decision.sources.find(({ url }) => isStudioComparisonSource(url));
@@ -774,6 +777,7 @@ function DecisionForm({
           {backLabel}
         </button>
         {backToArtwork && <a href={backToArtwork}>Return to artwork</a>}
+        {backToExample && <a href={backToExample}>Return to diagrams</a>}
         {position > 0 && (
           <span className="decision-position">Question {position} of {total}</span>
         )}
@@ -1652,6 +1656,7 @@ function DecisionsPage({ search }: { search: string }) {
                 onGo={go}
                 backTo={backTo}
                 backToArtwork={decisionArtworkReturn(params)}
+                backToExample={eventTrayReviewReturn(detail.decision.id, params)}
                 onSave={(response, announce = true) => {
                   setDetail({ ...detail, response });
                   if (announce) setStatus("Response saved");

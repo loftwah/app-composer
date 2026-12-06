@@ -1,5 +1,18 @@
 const root = "/diagrams/event-trays";
 
+export const eventTrayExample = {
+  id: "event-trays",
+  path: "/demo/examples/event-trays",
+  decisionId: "brief-0023ae05-2a98-466c-b7ac-b629f117d379",
+} as const;
+
+export function eventTrayReviewReturn(id: string, params: URLSearchParams) {
+  const from = params.getAll("fromExample");
+  return id === eventTrayExample.decisionId && from.length === 1 && from[0] === eventTrayExample.id
+    ? eventTrayExample.path + "#comparison"
+    : null;
+}
+
 export const eventTrayDiagrams = {
   "tenant-trays": {
     title: "Tenant trays",
@@ -29,7 +42,7 @@ export function decisionDiagram(
     return eventTrayDiagrams[option.diagram];
 
   // These two published PNGs were the original sources of this saved question.
-  if (decisionId === "brief-0023ae05-2a98-466c-b7ac-b629f117d379") {
+  if (decisionId === eventTrayExample.decisionId) {
     if (option.id === "option-a") return eventTrayDiagrams["tenant-trays"];
     if (option.id === "option-b") return eventTrayDiagrams["arrival-order"];
   }
