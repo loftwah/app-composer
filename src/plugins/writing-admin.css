@@ -61,7 +61,31 @@
   border-radius: .45rem;
   font: inherit;
 }
+.wd :is(input, select):not([type="checkbox"]),
+.wd-actions > button {
+  min-block-size: 44px;
+}
 .wd textarea { resize: vertical; }
+.wd-draft-preview {
+  border-block: 1px solid var(--wd-line);
+}
+.wd-draft-preview > summary {
+  min-block-size: 44px;
+  align-content: center;
+}
+.wd-preview-paper {
+  background: var(--color-kumo-base, Canvas);
+  color: var(--color-kumo-contrast, CanvasText);
+  border: 1px solid var(--wd-line);
+  border-radius: .45rem;
+  padding: clamp(.75rem, 3vi, 1.5rem);
+  margin-block-end: .75rem;
+}
+.wd-preview-text {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
 .wd label.wd-check { display: flex; align-items: center; padding-block: .35rem; gap: .5rem; }
 .wd :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .wd-plan { border-inline-start: 1px solid var(--wd-line); padding-inline-start: 1.15rem; }

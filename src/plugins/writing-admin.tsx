@@ -313,6 +313,14 @@ function WritingDeskPage() {
                 <small>Add named Markdown links for sources you want to open during review.</small>
               </label>
               <label>Draft text<textarea rows={7} maxLength={12000} value={brief.text} onChange={(e) => edit("text", e.target.value)} /></label>
+              <details className="wd-draft-preview">
+                <summary>Read draft</summary>
+                <div className="wd-preview-paper" role="region" aria-label="Draft reading preview">
+                  {brief.text.trim()
+                    ? <p className="wd-preview-text">{brief.text}</p>
+                    : <p>Draft text is empty.</p>}
+                </div>
+              </details>
               <div className="wd-actions">
                 <Button type="submit" variant="primary" disabled={busy || !changed}>Save draft</Button>
                 {changed && <Button type="button" variant="secondary" disabled={busy} onClick={() => setBrief(current?.brief ?? blank)}>Discard unsaved edits</Button>}
