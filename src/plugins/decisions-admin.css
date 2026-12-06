@@ -144,6 +144,20 @@ html[data-mode="dark"] .portfolio-decisions {
   max-width: 67ch;
 }
 
+.decision-brief {
+  margin-block: 1rem;
+  max-inline-size: 67ch;
+  overflow-wrap: anywhere;
+}
+
+.decision-brief p {
+  margin: 0;
+}
+
+.decision-brief p + p {
+  margin-block-start: 0.6rem;
+}
+
 .decision-full-context {
   white-space: pre-wrap;
 }
