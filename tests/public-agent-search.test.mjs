@@ -92,6 +92,9 @@ test('public tool searches link to the usable example or owning site', async () 
       ['compare WAV audio', 'https://media.loftwah.com/tools/audio-compare'],
       ['download Prints for Mac', prints + '/#downloads'],
       ['find similar artwork', composer + '/share/artwork/atlas-04-composer-family'],
+      ['event trays', composer + '/demo/examples/event-trays#comparison'],
+      ['duplicate clicks visual recipe', composer + '/demo/examples/event-trays#comparison'],
+      ['asset hunter', composer + '/demo/examples/event-trays#comparison'],
       ['fill and sign a PDF', composer + '/paperwork'],
     ]) {
       const response = await publicAgentSearch(route(origin, query));
@@ -146,6 +149,6 @@ test('the public directory, its project anchors and the prompt library are searc
     const body = await response.text();
     assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
   }
-  const archived = await publicAgentSearch(route(maestro, 'Asset Hunter'));
+  const archived = await publicAgentSearch(route(maestro, 'original archived Asset Hunter'));
   assert.match(await archived.text(), /No matching source/);
 });
