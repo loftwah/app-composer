@@ -18,7 +18,7 @@ export const twentyOneAnswerLimit = 80;
 export const twentyOneBlankPath = experiencePath("twenty-one-questions");
 export const twentyOneDefaultPack: TwentyOnePack = "internet";
 
-/** Only the two authored starters can be selected. Unknown values keep the
+/** Only the authored starters can be selected. Unknown values keep the
  * original internet specimen, including a custom run with no built-in identity. */
 export function restoreTwentyOnePack(value: unknown): TwentyOnePack {
   return typeof value === "string" && Object.hasOwn(twentyOnePacks, value)
@@ -35,8 +35,8 @@ export function twentyOnePackFromHash(hash: string): TwentyOnePack {
 }
 
 /** A built-in invite names the starter actually being played. The default and
- * any custom run keep the established bare URL; Creative life adds only its
- * exact fragment, never prompt or answer text. */
+ * any custom run keep the established bare URL. Other built-in starters add
+ * only their exact pack fragment. */
 export function twentyOneBlankLink(pack: TwentyOnePack | null): string {
   const selected = pack === null ? twentyOneDefaultPack : restoreTwentyOnePack(pack);
   return selected === twentyOneDefaultPack

@@ -280,6 +280,15 @@ export const everydayQuestions = [
 ] as const;
 export const everydayResultTitle = "Your ordinary week";
 
+// Companion to the original event-trays revision 1 and the live Academy replay.
+const mossWorkshopChoices = [
+  ["What helps you spot Moss’s click?", "Two tenant trays", "One arrival timeline"],
+  ["What would you mark first?", "Colour the tenants", "Write the tenant names"],
+  ["Where would you show the failed count?", "On the drawing", "Beside the actual output"],
+  ["What should a facilitator hand over first?", "Editable scene", "Annotated picture"],
+  ["What would you change in a fresh replay?", "Add a delivery", "Swap two arrival positions"],
+] as const;
+
 /** All starters share one controller. The pack key travels in a result link
  * so a shared result reopens the exact starter; an absent or unknown key keeps
  * the original maker rhythm, unchanged. */
@@ -323,6 +332,11 @@ export const thisOrThatPacks = {
     questions: everydayQuestions,
     title: everydayResultTitle,
     description: "Five ordinary moments, and the small call you make in each one.",
+  },
+  "moss-workshop": {
+    questions: mossWorkshopChoices,
+    title: "Your Moss workshop choices",
+    description: "Choose how you’d make the missing click easier to spot and explain.",
   },
 } as const;
 export type ThisOrThatPack = keyof typeof thisOrThatPacks;
@@ -383,8 +397,33 @@ export const creativeLifeQuestions = [
   "Finish it: my best work begins with…",
 ] as const;
 
-/** Both 21 Questions starters share one controller and one private answer
- * contract. The original internet specimen remains the bare-route default. */
+// The original grouped diagram becomes a three-part reflection in 21 Questions.
+const mossWorkshopPrompts = [
+  "Which delivery did you notice first?",
+  "What helped you keep Fern and Moss separate?",
+  "What did the arrival numbers tell you?",
+  "When did the repeated letter become important?",
+  "What did you expect Moss’s count to be?",
+  "What did the first replay actually show?",
+  "Which detail would you point to on the drawing?",
+  "Why did the two A deliveries look alike to the cache?",
+  "Which field told Fern’s A and Moss’s A apart?",
+  "How did you tell a repeat from a separate delivery?",
+  "What did you change before replaying?",
+  "Which count changed after that edit?",
+  "Which count stayed the same?",
+  "How would you explain the repair in one sentence?",
+  "What extra delivery would you try next?",
+  "What result would you predict before running it?",
+  "How could someone else check your result?",
+  "Which drawing would you put in a workshop handout?",
+  "What would you label differently in that drawing?",
+  "What would you keep in the editable handoff?",
+  "Where else would separating repeated events help?",
+] as const;
+
+/** The starters share one private answer contract. The original internet
+ * specimen remains the bare-route default. */
 export const twentyOnePacks = {
   internet: {
     name: "Life online",
@@ -397,6 +436,12 @@ export const twentyOnePacks = {
     questions: creativeLifeQuestions,
     title: "Your creative life",
     description: "Twenty-one original prompts about the tools, habits, detours and small victories behind making things.",
+  },
+  "moss-workshop": {
+    name: "Moss workshop",
+    questions: mossWorkshopPrompts,
+    title: "Your Moss workshop notes",
+    description: "Walk through the deliveries, the repair and what you would try next. Answers stay in this tab.",
   },
 } as const;
 export type TwentyOnePack = keyof typeof twentyOnePacks;

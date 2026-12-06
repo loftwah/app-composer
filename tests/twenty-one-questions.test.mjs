@@ -39,7 +39,7 @@ test('the registry entry reuses the owned specimen artwork without new assets', 
 test('each built-in starter is twenty-one authored prompts usable on a card', () => {
   assert.equal(twentyOneQuestions.length, 21);
   assert.equal(twentyOneCount, 21);
-  assert.deepEqual(Object.keys(twentyOnePacks), ['internet', 'creative-life']);
+  assert.deepEqual(Object.keys(twentyOnePacks), ['internet', 'creative-life', 'moss-workshop']);
   for (const [id, pack] of Object.entries(twentyOnePacks)) {
     assert.equal(pack.questions.length, 21, `${id} has twenty-one prompts`);
     assert.equal(new Set(pack.questions).size, 21, `${id} repeats no question`);
