@@ -32,3 +32,19 @@ node benchmarks/atproto/public-read.mjs --standard-site-reference
 The probe follows the article's document link and the website's publication verification URL. It reads the publisher's public DID and asks the announced PDS for those two records. It checks that the document points to the publication, then resolves the publication URL and document path back to the same article. Five bounded public GETs completed this round trip on 3 December 2026 AEDT. [Reference article](https://standard.site/docs/verification) · [Publication verification](https://standard.site/.well-known/site.standard.publication)
 
 The report contains the PDS-returned identifiers and the checked URLs. Signature verification, aggregator indexing, and update or deletion behavior remain open. The separate Composer fixture still uses synthetic addresses. [Local Composer article mapping](standard-site-article.md)
+
+## Replay a recipe and its remix with two local PDSs
+
+The [event-trays recipe](https://composer.loftwah.com/diagrams/event-trays/recipe.json) supplies a public-safe creative technique. This replay publishes a minimal version through two disposable PDSs and a local PLC. It tests attribution and edit history without sending the owner's data to a network service.
+
+Run with Node 24 or later. Install the pinned tool in a temporary directory so it stays outside the application and its lockfile.
+
+```sh
+python3 benchmarks/atproto/run-recipe-roundtrip.py
+```
+
+The publisher writes the recipe. A separate unauthenticated process reads it and a second identity on another PDS saves a changed technique with the publisher's exact URI and CID. The stale update and cross-PDS write controls fail. After update, the original record CID is no longer retrievable from this PDS. After delete, a fresh read returns RecordNotFound and the remix still has its original reference. Neither update nor delete can retract a copy that a consumer already downloaded.
+
+The [candidate Lexicon](recipe.lexicon.json) is checked by the producer and reader in this trial. The isolated PDS accepts the custom test records without a published Lexicon. An authorised network-facing PDS and separate publisher/remixer identities are still needed for public interoperability. The code projects fixed public fields and sends no credentials, corpus, preferences or instructions in the record.
+
+[Observed loopback receipt](recipe-roundtrip.observed.json) · [Portable recipe owner](https://github.com/loftwah/app-composer/issues/1554#issuecomment-7448785436).

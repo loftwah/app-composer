@@ -1,0 +1,39 @@
+{
+  "scope": "Official disposable PDS and PLC instances tested via loopback. No network-facing publish or DNS Lexicon.",
+  "toolkit": "@atproto/dev-env@0.8.3",
+  "node": "v24.22.1",
+  "lexiconVersion": 1,
+  "collection": "com.loftwah.maestro.recipe",
+  "publisher": {
+    "did": "did:plc:pv3bsqy6s4hiiwcwqtzisbys",
+    "uri": "at://did:plc:pv3bsqy6s4hiiwcwqtzisbys/com.loftwah.maestro.recipe/event-trays",
+    "cid": "bafyreifm6ypfezz6oywramvcbktok5ne5p6rwugw7ee25h6rw2lqaafvmq"
+  },
+  "remixer": {
+    "did": "did:plc:oovfzmfhdircrlbt4zvqs4ih",
+    "uri": "at://did:plc:oovfzmfhdircrlbt4zvqs4ih/com.loftwah.maestro.recipe/queue-trays",
+    "cid": "bafyreidejuhc7ryau2xeubw6d5aqucytuwdw27lejbeajmfjngeecu75gy"
+  },
+  "rawRead": 200,
+  "updateCid": "bafyreieddsadpnmzj4e46jm7tsmh6j2ttttcnzqtt5io7zfnmb6fltsbmq",
+  "crossIdentityWrite": {
+    "status": 403,
+    "code": "AccountNotFound"
+  },
+  "staleUpdate": {
+    "status": 400,
+    "code": "InvalidSwap"
+  },
+  "oldCidAfterUpdate": {
+    "status": 400,
+    "code": "RecordNotFound"
+  },
+  "issuerAfterDelete": {
+    "status": 400,
+    "code": "RecordNotFound"
+  },
+  "remixAfterSourceDelete": 200,
+  "privateFieldsExcluded": true,
+  "independentReader": "new unauthenticated Node process per read",
+  "elapsedMs": 681
+}
