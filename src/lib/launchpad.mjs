@@ -50,13 +50,13 @@ export const palettes = {
   ember: {
     name: "Ember",
     daylight: {
-      bg: "#fbf7f2",
+      bg: "#ffffff",
       surface: "#ffffff",
-      ink: "#1c1a17",
-      muted: "#5e574e",
-      border: "#ded5c8",
+      ink: "#242424",
+      muted: "#5c5c5c",
+      border: "#d9d9d9",
       accent: "#c2470a",
-      onAccent: "#fffaf5",
+      onAccent: "#ffffff",
     },
     midnight: {
       bg: "#191512",

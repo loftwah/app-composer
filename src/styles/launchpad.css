@@ -547,7 +547,7 @@
 
 /* Palette values are static per theme and accent so the live preview needs no
    inline style attribute, which the page's Content Security Policy blocks. */
-.lp-app[data-lp-theme="daylight"][data-lp-accent="ember"]{--lp-bg:#fbf7f2;--lp-surface:#fff;--lp-ink:#1c1a17;--lp-muted:#5e574e;--lp-border:#ded5c8;--lp-accent:#c2470a;--lp-on-accent:#fffaf5;color-scheme:light}
+.lp-app[data-lp-theme="daylight"][data-lp-accent="ember"]{--lp-bg:#ffffff;--lp-surface:#fff;--lp-ink:#242424;--lp-muted:#5c5c5c;--lp-border:#d9d9d9;--lp-accent:#c2470a;--lp-on-accent:#ffffff;color-scheme:light}
 .lp-app[data-lp-theme="midnight"][data-lp-accent="ember"]{--lp-bg:#191512;--lp-surface:#241e19;--lp-ink:#f7efe7;--lp-muted:#bda997;--lp-border:#453a31;--lp-accent:#fc8a4d;--lp-on-accent:#231409;color-scheme:dark}
 .lp-app[data-lp-theme="daylight"][data-lp-accent="sea"]{--lp-bg:#f4f9fb;--lp-surface:#fff;--lp-ink:#111d24;--lp-muted:#4d606b;--lp-border:#cadde5;--lp-accent:#1c6274;--lp-on-accent:#f6fcfd;color-scheme:light}
 .lp-app[data-lp-theme="midnight"][data-lp-accent="sea"]{--lp-bg:#0d181d;--lp-surface:#152730;--lp-ink:#eaf5f9;--lp-muted:#9db7c2;--lp-border:#2c4551;--lp-accent:#63cbe4;--lp-on-accent:#08222a;color-scheme:dark}
