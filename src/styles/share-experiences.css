@@ -1577,6 +1577,11 @@
   .omg-custom form { grid-template-columns: 1fr; }
 }
 @media (max-width: 450px) {
+  .share-experience .workshop-export-controls button {
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    padding-inline: .65rem;
+  }
   .experience-heading { grid-template-columns: minmax(0, 1fr) minmax(5rem, .45fr); min-height: 0; align-items: center; }
   .experience-heading h1 { font-size: clamp(1.85rem, 8vw, 2.5rem); }
   .exhibition-heading { grid-template-columns: 1fr; }
