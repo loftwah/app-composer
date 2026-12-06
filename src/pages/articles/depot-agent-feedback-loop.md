@@ -34,7 +34,7 @@ The local example came back with twelve instead of twenty. The example gives the
 </figure>
 
 <div class="lesson-actions">
-  <a class="button" href="/depot-academy/linkarooie.html#ci">Try the Academy exercise</a>
+  <a class="button" id="academy-exercise" data-article-return href="/depot-academy/linkarooie.html#ci">Try the Academy exercise</a>
   <a href="/diagrams/event-trays/linkarooie-trays-v1.excalidraw" download>Download the editable diagram</a>
   <a href="/demo/examples/event-trays">Compare both diagrams</a>
 </div>
