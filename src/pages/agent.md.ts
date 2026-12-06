@@ -3,7 +3,7 @@ import { agentSearchFrontmatter, publicAgentContentSignal } from '../lib/public-
 import { composerOrigin, maestroPublicOrigin } from '../lib/public-pages.mjs';
 import { renderPrompt } from '../lib/prompt-library.ts';
 
-export const agentRequestVersion = '2026-12-03';
+export const agentRequestVersion = '2026-12-07';
 
 function markdown(searchOrigin: string) {
   const request = renderPrompt('assess').text;
@@ -29,6 +29,8 @@ ${request}
 | Connect a local agent to an owner workspace | Bounded | Requires an owner-issued, expiring grant. The connection can read its scope and submit a proposal. It cannot approve, deploy, merge, spend or read secrets. |
 | Deploy to Cloudflare | Authorised project work | The existing guarded recipe and the owner's own account and release authority still apply. There is no automatic production deployment. |
 | Make changes without approval | Not supported | Assessment is read-only. Implementation needs explicit owner authorisation, and production actions keep their existing gates. |
+
+When the owner asks you to use an earlier decision, open [Saved feedback](https://composer.loftwah.com/_emdash/admin/plugins/composer-decisions/review?view=feedback) in the signed-in EmDash workspace. For a local agent, use the [scoped Decisions tools](https://github.com/loftwah/app-composer/blob/main/docs/agent-connect.md#portfolio-decisions-in-emdash-and-mcp) with the existing Access authentication and an owner-issued Decisions grant.
 
 ## Search public documentation
 
