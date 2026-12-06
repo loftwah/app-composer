@@ -1,0 +1,308 @@
+[
+  {
+    "id": "pick-a-door",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "55438451a93a5855d8f0248db1235060e2a4282f2362e1b9cbb6bc1e35ebf596",
+    "bytes": 409547,
+    "downloadMs": 182
+  },
+  {
+    "id": "pick-a-door",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "55438451a93a5855d8f0248db1235060e2a4282f2362e1b9cbb6bc1e35ebf596",
+    "bytes": 409547,
+    "downloadMs": 170
+  },
+  {
+    "id": "tech-bingo",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "5a42086c8ebe3c08453a5330339224b7c538ef0e6a9543b4d7773168837e04f8",
+    "bytes": 180929,
+    "downloadMs": 21
+  },
+  {
+    "id": "tech-bingo",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "5a42086c8ebe3c08453a5330339224b7c538ef0e6a9543b4d7773168837e04f8",
+    "bytes": 180929,
+    "downloadMs": 47
+  },
+  {
+    "id": "tier-list",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "bda7867f1d44c4622318e5a1abd2933157658b60ca80d3398d6b7f8b97aa91db",
+    "bytes": 156220,
+    "downloadMs": 24
+  },
+  {
+    "id": "tier-list",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "bda7867f1d44c4622318e5a1abd2933157658b60ca80d3398d6b7f8b97aa91db",
+    "bytes": 156220,
+    "downloadMs": 51
+  },
+  {
+    "id": "one-must-go",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "4362be2cfe0cd1cd99ceec0ab86502e515bfa0882559aa05892d4a21f9f686e1",
+    "bytes": 88760,
+    "downloadMs": 22
+  },
+  {
+    "id": "one-must-go",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "4362be2cfe0cd1cd99ceec0ab86502e515bfa0882559aa05892d4a21f9f686e1",
+    "bytes": 88760,
+    "downloadMs": 49
+  },
+  {
+    "id": "wrong-answers",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "650e24dedd84598de8327a4009886a7894bee582f742a929f84965ec85fd0350",
+    "bytes": 114151,
+    "downloadMs": 22
+  },
+  {
+    "id": "wrong-answers",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "650e24dedd84598de8327a4009886a7894bee582f742a929f84965ec85fd0350",
+    "bytes": 114151,
+    "downloadMs": 46
+  },
+  {
+    "id": "hot-take-factory",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "2438397111c3328a4def2c962e7e8c1f26171844bc153e29ee7f1f748545df58",
+    "bytes": 114943,
+    "downloadMs": 22
+  },
+  {
+    "id": "hot-take-factory",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "2438397111c3328a4def2c962e7e8c1f26171844bc153e29ee7f1f748545df58",
+    "bytes": 114943,
+    "downloadMs": 23
+  },
+  {
+    "id": "red-flag-court",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "792a753b63d88996f106d412f54f57a17a2c562988a122120bff38b1cfc4b421",
+    "bytes": 136372,
+    "downloadMs": 24
+  },
+  {
+    "id": "red-flag-court",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "792a753b63d88996f106d412f54f57a17a2c562988a122120bff38b1cfc4b421",
+    "bytes": 136372,
+    "downloadMs": 29
+  },
+  {
+    "id": "tech-tournament",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "dc78546b4df51cfd10cf7e682dffd4a3ebd5e95f2e9db7eab3125803e81641ae",
+    "bytes": 691894,
+    "downloadMs": 159
+  },
+  {
+    "id": "tech-tournament",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "dc78546b4df51cfd10cf7e682dffd4a3ebd5e95f2e9db7eab3125803e81641ae",
+    "bytes": 691894,
+    "downloadMs": 157
+  },
+  {
+    "id": "cursed-choices",
+    "width": 390,
+    "area": {
+      "filter": "none",
+      "width": 313,
+      "height": 110,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "23dab48d5d4d177e0c017b216dff3c3fab8f1ca8042684ce5b49e5d4a533c316",
+    "bytes": 141971,
+    "downloadMs": 35
+  },
+  {
+    "id": "cursed-choices",
+    "width": 1440,
+    "area": {
+      "filter": "none",
+      "width": 964,
+      "height": 50,
+      "overflow": 0
+    },
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "digest": "23dab48d5d4d177e0c017b216dff3c3fab8f1ca8042684ce5b49e5d4a533c316",
+    "bytes": 141971,
+    "downloadMs": 24
+  }
+]
