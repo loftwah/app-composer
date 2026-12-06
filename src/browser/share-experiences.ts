@@ -1843,12 +1843,16 @@ function mountNine(
     previewHeading.focus({ preventScroll: true });
     previewHeading.scrollIntoView({ behavior: "instant", block: "start" });
   });
-  const allFields = root.querySelector<HTMLButtonElement>("[data-nine-all-fields]");
-  allFields?.addEventListener("click", () => {
-    const expanded = allFields.getAttribute("aria-expanded") !== "true";
+  const allFields = root.querySelector<HTMLButtonElement>("[data-nine-all-fields]")!;
+  const reorderPanel = root.querySelector<HTMLDetailsElement>("[data-reorder-panel]")!;
+  function showAllTitles(expanded: boolean) {
     allFields.setAttribute("aria-expanded", String(expanded));
     allFields.textContent = expanded ? "Show selected title" : "Show all titles";
     allFields.closest(".nine-editor")?.toggleAttribute("data-nine-active-field", !expanded);
+  }
+  allFields.addEventListener("click", () => showAllTitles(allFields.getAttribute("aria-expanded") !== "true"));
+  reorderPanel.addEventListener("toggle", () => {
+    if (reorderPanel.open) showAllTitles(true);
   });
   const fieldActions = root.querySelector<HTMLElement>("[data-nine-field-actions]");
   const tiles = elements<HTMLButtonElement>(root, "[data-nine-edit-slot]");
