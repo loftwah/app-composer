@@ -16,6 +16,12 @@ rounded: {native-field: "6px", native-button: "8px"}
 # Design
 Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
+## Borders and horizontal rules
+
+Use spacing and alignment to group content. Use a surface colour when a group
+needs more separation. Give a visible edge a specific job, such as making a
+field, keyboard focus, selection or a drag handle easier to see.
+
 ## Public creative · 4 December 2026
 
 Use the [cartoon direction](docs/visual-direction.md#cartoon-direction-for-public-creative)
