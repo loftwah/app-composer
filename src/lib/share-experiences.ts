@@ -107,7 +107,7 @@ export const experiences = {
   },
   "tech-tournament": {
     title: "Internet World Cup",
-    description: "Eight familiar computer tools, seven quick head-to-head picks, one local champion. Play the bracket and keep your winner card.",
+    description: "Pick winners across seven matches and download your champion card.",
     // The stage reuses the owned Internet Workshop “tech-tournament” poster and
     // its Terminal versus GUI opening match; see
     // public/campaign/internet-workshop-20261122/provenance.json.
