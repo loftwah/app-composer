@@ -164,13 +164,13 @@ const original = (id: string) => `${collection}/${id}.jpg`;
   .intro p { max-width: 28ch; margin: 0; font-size: clamp(1rem, 1.65vw, 1.2rem); line-height: 1.45; }
   .wall-links { grid-area: links; align-content: start; align-self: start; gap: 5px 16px; padding-bottom: clamp(25px, 9vw, 114px); }
   .wall-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .88rem; }
-  .wall-links .get { background: var(--ink); color: #fff5e9; border-radius: 7px; padding: 0 11px; }
+  .wall-links .get { background: var(--ink); color: #fff; border-radius: 7px; padding: 0 11px; }
   .wall-links .get:hover { background: #49303c; }
   .darkroom { grid-area: gallery; min-width: 0; }
   .mounted {
     margin: 0;
     padding: clamp(8px, 1.3vw, 17px);
-    background: #fff4e5;
+    background: #fff;
     color: var(--ink);
     box-shadow: 0 13px 27px #35233040;
   }
@@ -206,7 +206,7 @@ const original = (id: string) => `${collection}/${id}.jpg`;
   .print-actions button[hidden] { display: none; }
   .print-actions :is(a, button):hover { background: #f3dec6; border-radius: 5px; }
   .print-actions button { background: #f3dec6; border-radius: 5px; padding-inline: 9px; }
-  .print-actions button[aria-pressed="true"], .print-actions button[aria-pressed="true"]:hover { background: var(--ink); color: #fff5e9; }
+  .print-actions button[aria-pressed="true"], .print-actions button[aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
   .sheet {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
