@@ -6,6 +6,8 @@ Owner direction, 18–22 October 2026. This supplements DESIGN.md and the source
 
 Owner direction, 28 November 2026 AEDT. App Composer carries this direction for the active portfolio and each project applies it in its own context. Track adoption and practical improvements in [#1422](https://github.com/loftwah/app-composer/issues/1422).
 
+Use the [interface audit guide](interface-audit.md) when reviewing a working screen. It covers copy, status, hierarchy and visual choices, with a finding template and a prompt for agents.
+
 **Start far enough out that the owner may want to pull it back.** The owner has described the existing portfolio as okay and lukewarm. Treat earlier releases as evidence of implemented behaviour and identity. Set the quality bar by studying several proven outside products in the same use case. Look at their actual work and interactions. Name the specific decisions that make them good and translate those decisions into the current product.
 
 For visual work the direction is **sharp, modern, bright, fun and neon**. Commit to clear colour choices. Cloudflare is a reference for confident flat colour, with each product bringing its own palette and identity. Use Composer's canonical vivid orange, dark ink and exact interlocking mark. Default mixed palettes, beige retro equipment and generic clip-art imagery have already failed this brief.
