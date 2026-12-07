@@ -1,13 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { ArrowDown, ArrowUpRight, ChevronDown } from '@lucide/astro';
-import { depotDocs, depotFieldGuide } from '../../lib/depot-field-guide.mjs';
+import { depotChooser, depotChooserOptions, depotDocs, depotFieldGuide } from '../../lib/depot-field-guide.mjs';
 import workflow from '../../../public/depot-field-guide/clef-workflow.json';
 import fit from '../../../public/depot-field-guide/depot-fit.json';
 import claims from '../../../public/depot-field-guide/depot-claims.json';
 import evidence from '../../../public/depot-field-guide/observations.json';
 
 const path = '/depot-field-guide/';
+const initialChoice = depotChooser(Astro.url.searchParams);
 const { maestroBuild, parallelSteps, dockerCache } = evidence.observations;
 const labels: Record<string, string> = {
   'llama-two-turn': 'Llama in two calls',
@@ -42,47 +43,47 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
 
     <section id="pick" aria-labelledby="pick-title">
       <h2 id="pick-title">Where did the time go?</h2>
-      <form class="fit-form" data-depot-chooser>
+      <form class="fit-form" action={depotFieldGuide.path + "#depot-result"} method="get" data-depot-chooser>
         <div>
           <label for="depot-delay">Slow step</label>
           <select id="depot-delay" name="symptom">
-            <option value="none">I haven’t timed it yet</option>
-            <option value="runners">Runner queue or job execution</option>
-            <option value="container">Docker layers or Arm emulation</option>
-            <option value="orchestration">Serial steps or Linux CI debugging</option>
-            <option value="external">Deploy, approval or downstream service</option>
+            {Object.entries(depotChooserOptions.symptom).map(([value, label]) => (
+              <option value={value} selected={initialChoice.choices.symptom === value}>{label}</option>
+            ))}
           </select>
         </div>
         <div>
           <label for="depot-owner">GitHub repository owner</label>
           <select id="depot-owner" name="owner">
-            <option value="personal">Personal account</option>
-            <option value="organisation">Organisation</option>
+            {Object.entries(depotChooserOptions.owner).map(([value, label]) => (
+              <option value={value} selected={initialChoice.choices.owner === value}>{label}</option>
+            ))}
           </select>
         </div>
         <div>
           <label for="depot-scheduler">Workflow scheduler</label>
           <select id="depot-scheduler" name="scheduler">
-            <option value="github">Keep GitHub Actions</option>
-            <option value="pilot">Try an isolated Depot CI job</option>
+            {Object.entries(depotChooserOptions.scheduler).map(([value, label]) => (
+              <option value={value} selected={initialChoice.choices.scheduler === value}>{label}</option>
+            ))}
           </select>
         </div>
         <div>
           <label for="depot-os">Job platform</label>
           <select id="depot-os" name="os">
-            <option value="linux">Linux</option>
-            <option value="macos">macOS</option>
-            <option value="windows">Windows</option>
+            {Object.entries(depotChooserOptions.os).map(([value, label]) => (
+              <option value={value} selected={initialChoice.choices.os === value}>{label}</option>
+            ))}
           </select>
         </div>
         <div class="fit-action">
           <button class="button" type="submit">Show my next test</button>
         </div>
       </form>
-      <div class="fit-result" data-depot-result aria-live="polite">
-        <h3 data-depot-title>Time one run</h3>
-        <p data-depot-measure>Queue, setup, build, test, upload and deploy</p>
-        <a data-depot-link href="/depot-academy/linkarooie#ci">Try the queue-time exercise</a>
+      <div class="fit-result" id="depot-result" data-depot-result aria-live="polite">
+        <h3 data-depot-title>{initialChoice.heading}</h3>
+        <p data-depot-measure>{initialChoice.hint}</p>
+        <a data-depot-link href={initialChoice.href}>{initialChoice.label}</a>
       </div>
       <p class="links reference-links">
         <a href={depotDocs.runners}>GitHub Actions runners</a>
@@ -167,16 +168,8 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
 </Base>
 
 <script>
-  import { depotFit } from '../../../benchmarks/depot-fit/policy.mjs';
-  import { depotDocs } from '../../lib/depot-field-guide.mjs';
+  import { depotChooser } from '../../lib/depot-field-guide.mjs';
 
-  const recommendations: Record<string, [string, string, string, string]> = {
-    measure: ['Time one run', 'Queue, setup, build, test, upload and deploy', '/depot-academy/linkarooie#ci', 'Try the queue-time exercise'],
-    keep: ['Keep your current runner', 'Time the slow step and check the existing compute bill', depotDocs.github, 'GitHub Actions billing'],
-    'github-runners': ['Try one Depot GitHub Actions runner', 'Same commit · Queue time · Job time', depotDocs.runners, 'Depot runner setup'],
-    'depot-ci': ['Try one Linux job in Depot CI', 'Build or test · Compare with your current run', depotDocs.ci, 'Depot CI quickstart'],
-    'container-builds': ['Try Depot Container Builds', 'Same Dockerfile · Cold build · Warm build · Source-only edit', depotDocs.containers, 'Container Builds setup'],
-  };
   const form = document.querySelector<HTMLFormElement>('[data-depot-chooser]');
   const result = document.querySelector<HTMLElement>('[data-depot-result]');
   const title = result?.querySelector<HTMLHeadingElement>('[data-depot-title]');
@@ -185,22 +178,15 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
   if (form && title && measure && link) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const input = new FormData(form);
-      const symptom = String(input.get('symptom') ?? 'none');
-      const facts = {
-        measured: symptom !== 'none',
-        containerWorkload: symptom === 'container',
-        owner: input.get('owner'),
-        keepGitHub: input.get('scheduler') !== 'pilot',
-        os: input.get('os'),
-      };
-      const route = depotFit(facts, symptom);
-      const [heading, hint, href, label] = recommendations[route] ?? recommendations.measure;
-      const personalRunner = route === 'keep' && symptom === 'runners' && facts.owner === 'personal' && facts.keepGitHub;
-      title.textContent = heading;
-      measure.textContent = personalRunner ? 'Depot runners require a GitHub organisation' : hint;
-      link.href = href;
-      link.textContent = label;
+      const choice = depotChooser(new FormData(form));
+      title.textContent = choice.heading;
+      measure.textContent = choice.hint;
+      link.href = choice.href;
+      link.textContent = choice.label;
+
+      const address = new URL(form.action);
+      address.search = new URLSearchParams(choice.choices).toString();
+      history.replaceState(history.state, '', address);
     });
   }
 </script>
