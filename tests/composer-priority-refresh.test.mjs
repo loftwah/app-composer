@@ -190,7 +190,7 @@ async function setup(
           viewer: {
             accounts: [
               {
-                aiInferenceAdaptiveGroups: [
+                aiInferenceAdaptiveGroups: neurons === null ? [] : [
                   { count: 1, sum: { totalNeurons: neurons } },
                 ],
               },
@@ -252,6 +252,10 @@ test("the current-rubric public cohort produces a separate receipt without openi
     ["allocation", "model", "allocation", "model"]);
   assert.equal(await readFile(fixture.path, "utf8"), fixture.original);
   assert.deepEqual(await readdir(fixture.directory), ["receipt.json"]);
+
+  const unusedDay = await setup(t, { publicOnly: true, neurons: null });
+  await refresh(["--run-public-free"], { ...unusedDay, env: publicEnv });
+  assert.equal(unusedDay.calls.filter(call => call === "model").length, 2);
 
   const blocked = await setup(t, { publicOnly: true, neurons: 9_100 });
   await assert.rejects(refresh(["--run-public-free"], { ...blocked, env: publicEnv }), /free allocation/);
