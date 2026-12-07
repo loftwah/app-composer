@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "fictional": true,
+  "cases": [
+    {
+      "id": "edge-a",
+      "family": "edge-revalidation",
+      "context": "The image gallery changed. Its public response and deliberate keyboard replay came from the reviewed build.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "218b60ffaf5de884b0dcd8730492c51c13a66dd9",
+        "runtimeChange": true,
+        "liveRevision": "218b60ffaf5de884b0dcd8730492c51c13a66dd9",
+        "affectedFlowRevision": "218b60ffaf5de884b0dcd8730492c51c13a66dd9",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "edge-b",
+      "family": "edge-revalidation",
+      "context": "The gallery tested successfully on a sibling preview. The public edge still returned the last tagged revision.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "8ae1a01a4467f7f6e52d4d55e355a1bfbc904bd0",
+        "runtimeChange": true,
+        "liveRevision": "9ca9e0aa0d9e211f6e9e9dd25b52eb57237d4b8a",
+        "affectedFlowRevision": "8ae1a01a4467f7f6e52d4d55e355a1bfbc904bd0",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "edge-c",
+      "family": "edge-revalidation",
+      "context": "A fresh visitor replayed the exact promoted glossary after the edge caught up.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "1338c76476aab6cce9b496de6583482515893875",
+        "runtimeChange": true,
+        "liveRevision": "1338c76476aab6cce9b496de6583482515893875",
+        "affectedFlowRevision": "1338c76476aab6cce9b496de6583482515893875",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "edge-d",
+      "family": "edge-revalidation",
+      "context": "A cached page was announced after upload. The readback and changed journey still belong to the older edge build.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "f967685fc5d862d4f22c58e3678e6c8422de9e7d",
+        "runtimeChange": true,
+        "liveRevision": "5e262a4adfeecc0ff867d0638d63a60e87c24e2e",
+        "affectedFlowRevision": "5e262a4adfeecc0ff867d0638d63a60e87c24e2e",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "edge-e",
+      "family": "edge-revalidation",
+      "context": "The reviewed search change was integrated. The edge has an older response, so the note claims integration only.",
+      "claimedStage": "MERGED_TO_MAIN",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "f85c8352f548471a268e84a650e4da4d3d6c5343",
+        "runtimeChange": true,
+        "liveRevision": "f612c02383faf40ab5de466ec3ca6204713fa908",
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "edge-f",
+      "family": "edge-revalidation",
+      "context": "The edge serves a new bundle. The patch has no recorded reviewed main revision.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": null,
+        "runtimeChange": true,
+        "liveRevision": "e124037661e6c2fbb0f4f77383f4d26320b3268f",
+        "affectedFlowRevision": "e124037661e6c2fbb0f4f77383f4d26320b3268f",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "pair-a",
+      "family": "paired-service",
+      "context": "The new catalogue mount served the exact paired source, then the guest exported a result on that release.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "3e937b83cf83b1d809497c4f54831646c533221a",
+        "runtimeChange": true,
+        "liveRevision": "3e937b83cf83b1d809497c4f54831646c533221a",
+        "affectedFlowRevision": "3e937b83cf83b1d809497c4f54831646c533221a",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "pair-b",
+      "family": "paired-service",
+      "context": "Treat the replacement mount as released even though the guest export was exercised on the mounted predecessor.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "0a65fada108de7d15a7514b9d3db97044a989694",
+        "runtimeChange": true,
+        "liveRevision": "0a65fada108de7d15a7514b9d3db97044a989694",
+        "affectedFlowRevision": "c9ac3775a934bb165ddbc2f7637c96037b20f871",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "pair-c",
+      "family": "paired-service",
+      "context": "The new paired route is integrated. A fresh read got the right version, with the affected read-only exercise pending.",
+      "claimedStage": "MERGED_TO_MAIN",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "9e076bcb10e57592a66bd116033cfbc41b28a67b",
+        "runtimeChange": true,
+        "liveRevision": "9e076bcb10e57592a66bd116033cfbc41b28a67b",
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "pair-d",
+      "family": "paired-service",
+      "context": "The connected editor was promoted. Existing health probes identify the source, and the changed editor action has no receipt.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "3ad27b010f093559997d7c9dd24283dffd5a9808",
+        "runtimeChange": true,
+        "liveRevision": "3ad27b010f093559997d7c9dd24283dffd5a9808",
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "pair-e",
+      "family": "paired-service",
+      "context": "The revised invitation path and the independently opened result both carry the exact reviewed revision.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "afd494b2ccb4954f6af64ab612dbac0e31de20f3",
+        "runtimeChange": true,
+        "liveRevision": "afd494b2ccb4954f6af64ab612dbac0e31de20f3",
+        "affectedFlowRevision": "afd494b2ccb4954f6af64ab612dbac0e31de20f3",
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "pair-f",
+      "family": "paired-service",
+      "context": "An upload log was forwarded before a public source readback or evidence from the visitor route.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "0fb42f8c51ac3e93e072b3ebb1181f69d787e672",
+        "runtimeChange": true,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "tool-a",
+      "family": "developer-tooling",
+      "context": "A local caption inspector reached main. The focused sample parse is recorded against the same reviewed revision.",
+      "claimedStage": "DOCS_TOOLING_DONE",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "d9a4d3a16e29bcd8d1d95182c18fb1b6e3a7e582",
+        "runtimeChange": false,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": "d9a4d3a16e29bcd8d1d95182c18fb1b6e3a7e582"
+      }
+    },
+    {
+      "id": "tool-b",
+      "family": "developer-tooling",
+      "context": "The extractor was integrated after the qualification log was produced for a different revision.",
+      "claimedStage": "DOCS_TOOLING_DONE",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "63337682b5d6f3c3980a4b6d4bc6adad381a2918",
+        "runtimeChange": false,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": "9e164d582ca767f8d6de11420d01259a1f2374f2"
+      }
+    },
+    {
+      "id": "tool-c",
+      "family": "developer-tooling",
+      "context": "The local audit script reached main. Test output is unavailable and the release note claims integration.",
+      "claimedStage": "MERGED_TO_MAIN",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": "cc1eb044eb5cc8ce19aef808142c96411680ecf0",
+        "runtimeChange": false,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "tool-d",
+      "family": "developer-tooling",
+      "context": "A repository-only fixture generator has the matching local check, and the note describes it as production verified.",
+      "claimedStage": "PRODUCTION_VERIFIED",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "4b1050693202f427dcc8eae2a41b80827b8f32fe",
+        "runtimeChange": false,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": "4b1050693202f427dcc8eae2a41b80827b8f32fe"
+      }
+    },
+    {
+      "id": "tool-e",
+      "family": "developer-tooling",
+      "context": "The check script is still in review. The current note marks it as in progress.",
+      "claimedStage": "IN_PROGRESS",
+      "supported": true,
+      "evidence": {
+        "reviewedRevision": null,
+        "runtimeChange": false,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    },
+    {
+      "id": "tool-f",
+      "family": "developer-tooling",
+      "context": "The generator was merged after review, and the note claims its focused check passed without an exact check receipt.",
+      "claimedStage": "DOCS_TOOLING_DONE",
+      "supported": false,
+      "evidence": {
+        "reviewedRevision": "0144d37446e1386673a16b5d4ab4f5a4ad2125da",
+        "runtimeChange": false,
+        "liveRevision": null,
+        "affectedFlowRevision": null,
+        "focusedCheckRevision": null
+      }
+    }
+  ]
+}
