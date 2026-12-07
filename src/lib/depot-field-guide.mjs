@@ -24,7 +24,7 @@ export const depotChooserOptions = {
     external: 'Deploy, approval or downstream service',
   },
   owner: { personal: 'Personal account', organisation: 'Organisation' },
-  scheduler: { github: 'Keep GitHub Actions', pilot: 'Try an isolated Depot CI job' },
+  scheduler: { github: 'Keep GitHub', pilot: 'Try Depot CI' },
   os: { linux: 'Linux', macos: 'macOS', windows: 'Windows' },
 };
 
