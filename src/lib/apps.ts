@@ -15,14 +15,12 @@ export const apps = [
   {id:'paperwork',name:'Paperwork',category:'Productivity',description:'Fill PDF fields, draw, add your signature and save or print the completed document. Files stay in your browser.',image:'/paperwork/icon.svg',thumbnail:'/paperwork/icon.svg',share:'/brand/campaign/paperwork-sign-a-pdf-20261128.png',shareType:'image/png',shareAlt:'Paperwork. Fill and sign a PDF in your browser. A real sample PDF on signature orange.',preview:'/paperwork/editor-20261024-compact.webp',previewWide:'/paperwork/editor-20261024-compact.webp',previewCaptured:'2026-10-24',previewOrigin:'https://paperwork.loftwah.com',previewAlt:'Actual deployed Paperwork PDF editor with native fields and added text, ink, highlight and transparent fictional signature.',href:'/paperwork',standalone:'https://composer-paperwork.loftwah.workers.dev',source:'https://github.com/loftwah/app-composer-paperwork'},
 
   {id:'launch-kit',name:'Launch Kit',category:'Development',description:'Prepare icons, PWA assets and social images from local artwork, inspect the files and export a portable package.',image:'/brand/apps/launch-kit-20261023-480.webp',thumbnail:'/brand/apps/launch-kit-20261023-32.png',share:'/launch-kit/example/social-1200x630.png',shareType:'image/png',shareAlt:'Night Signal, the fictional radio identity prepared with Launch Kit.',preview:'/brand/apps/previews/launch-kit-20261023-960.webp',previewWide:'/brand/apps/previews/launch-kit-20261023-1440.webp',previewCaptured:'2026-10-23',previewAlt:'Actual deployed Launch Kit editor with local artwork controls and decoded icon, maskable and social previews.',href:'/launch-kit',standalone:'https://composer-launch-kit.loftwah.workers.dev',source:'https://github.com/loftwah/app-composer-launch-kit'},
-  // Source-bound pixels come from the independently qualified live editor.
-  // LDraw has no approved identity mark, so the 96px launcher/library tile is
-  // Composer's typographic discovery tile using the app's own name. It is not
-  // an invented LDraw logo; the real workspace capture carries the screen.
+  // The mark comes from LDraw's own released editor. The workspace captures
+  // retain their separate source and review receipt.
   {id:'ldraw',name:'LDraw',category:'Drawing & diagrams',
     description:'Draw and save editable diagrams locally, then export PNG or SVG.',
     image:'/brand/apps/ldraw-workspace-ac8be4850596-af16d7df-r2-960.webp',
-    thumbnail:'/brand/apps/ldraw-tile-fa7a2ab6171c-010cfbd2-r2-96.webp',
+    thumbnail:'/brand/apps/ldraw-mark-03fbc34fa9f7.svg',
     share:'/brand/apps/ldraw-share-ac8be4850596-af16d7df-r2.png',shareType:'image/png',
     shareAlt:'LDraw with the editable Event trays diagram on a white canvas.',
     preview:'/brand/apps/ldraw-workspace-ac8be4850596-af16d7df-r2-960.webp',

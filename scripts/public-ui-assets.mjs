@@ -23,6 +23,7 @@ export const publicUiFiles = Object.freeze([
   'apps/paperwork-icon-20261024.svg',
   'apps/media-studio-launcher-20261118.webp',
   'apps/ldraw-tile-fa7a2ab6171c-010cfbd2-r2-96.webp',
+  'apps/ldraw-mark-03fbc34fa9f7.svg',
   'composer-icon-20261022b-96.png',
 ]);
 
@@ -39,6 +40,7 @@ const versionedAssets = new Map([
   ['apps/paperwork-icon-20261024.svg', '75b36c679c60e04f61bc92f39cff04aa9d55a18ac6372d3c5b5c397a252b1d70'],
   ['apps/media-studio-launcher-20261118.webp', '6f30ff2d370164018e00e77fb9b0c80f51756fc8bd0411332e1c552a7621f48c'],
   ['apps/ldraw-tile-fa7a2ab6171c-010cfbd2-r2-96.webp', 'eeabb3049de7c9f830a9ded2e40a5014fbcd0fdb7c51373115ba45da2b15748f'],
+  ['apps/ldraw-mark-03fbc34fa9f7.svg', 'd1cc04890d2801bd06231c3eaa788d29f20d97b0bd84b2972ca01653fa7e249d'],
   ['composer-icon-20261022b-96.png', 'ecbadefaf28866750a7db31e848a50f2023ecac1d6cb6db4a598a04b60cc5992'],
 ]);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
