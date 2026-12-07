@@ -1,0 +1,31 @@
+[
+  {
+    "id": "bogan-hustler-game-cover",
+    "title": "Bogan Hustler · Game cover",
+    "project": "bogan-hustler",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "Bogan Hustler · Loftwah",
+    "kind": "published product artwork",
+    "alt": "Bogan Hustler, with an illustrated crew gathered by a train.",
+    "description": "Bogan Hustler’s original illustrated cover from the independent game and its Game Studio listing.",
+    "tags": ["bogan-hustler", "illustrated cover", "game-studio"],
+    "use": "social",
+    "stage": "share poster",
+    "reviewedAt": "2026-12-07",
+    "projectUrl": "https://boganhustler.deanlofts.xyz/",
+    "sourceUrl": "https://composer.loftwah.com/campaign/bogan-hustler/sources.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/bogan-hustler/game-cover-20261207.jpg",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/bogan-hustler/game-cover-480-20261207.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 270,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/bogan-hustler/game-cover-20261207.jpg",
+      "label": "Game cover · 1280 × 720",
+      "width": 1280,
+      "height": 720,
+      "sha256": "79984874ca268558fa7dbffb3263c7a63d4189b3d8ef8e2cb83dfc36039ac6e5",
+      "version": "20261207"
+    }
+  }
+]

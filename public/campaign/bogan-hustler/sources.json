@@ -1,0 +1,13 @@
+{
+  "title": "Bogan Hustler · Game cover",
+  "credit": "Bogan Hustler · Loftwah",
+  "version": "20261207",
+  "source": "https://github.com/loftwah/bogan_hustler/blob/56ffeadf6d6c56a34d7edf9416bf7c8b43144d63/public/ogimage.jpg",
+  "original": "https://boganhustler.deanlofts.xyz/ogimage.jpg",
+  "sha256": "79984874ca268558fa7dbffb3263c7a63d4189b3d8ef8e2cb83dfc36039ac6e5",
+  "placements": [
+    "https://composer.loftwah.com/games#bogan-hustler-game",
+    "https://boganhustler.deanlofts.xyz/"
+  ],
+  "reuse": "unconfirmed"
+}

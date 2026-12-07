@@ -15,6 +15,7 @@ import itKeptWorking from "./it-kept-working-share.json" with { type: "json" };
 import keepTheMap from "./who-keeps-the-map-share.json" with { type: "json" };
 import operationWorldDomination from "./operation-world-domination-share.json" with { type: "json" };
 import rapperTycoon from "./rapper-tycoon-share.json" with { type: "json" };
+import boganHustler from "./bogan-hustler-share.json" with { type: "json" };
 import {
   catalogueAssetSchema,
   catalogueIdentity,
@@ -50,6 +51,7 @@ const nativeCollections = new Map<string, readonly ComposerShareRecord[]>([
   ["link-check-preview", linkCheckPreview],
   ["doom-edge", doomEdgeShare],
   ["rapper-tycoon", rapperTycoon],
+  ["bogan-hustler", boganHustler],
   ["who-keeps-the-map", keepTheMap],
   ...Object.entries(shareResources),
 ]);
