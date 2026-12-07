@@ -110,6 +110,8 @@ test('public tool searches link to the usable example or owning site', async () 
       assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
     }
     for (const [query, source] of [
+      ['moss workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
+      ['paperwork workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['who stole moss click opening comparison', '/articles/depot-agent-feedback-loop#four-deliveries'],
       ['depot film academy exercise', '/media-studio/films#depot-films'],
       ['rapper tycoon record sleeve', '/games#rapper-tycoon-game'],
@@ -125,7 +127,7 @@ test('public tool searches link to the usable example or owning site', async () 
       const body = await get.text();
       assert.equal(post.status, 200, query);
       assert.equal(await post.text(), body, query);
-      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + composer + source, query);
+      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + new URL(source, composer).href, query);
     }
     for (const query of ['copy private issue handoff', 'aqua private owner choice', 'Moss private matched cuts', 'carry forward private memory records']) {
       const response = await publicAgentSearch(route(origin, query));
