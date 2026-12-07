@@ -78,6 +78,21 @@
   max-height: 18rem;
   object-fit: contain;
 }
+.experience-heading.experience-heading--compact {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(4rem, 7rem);
+  align-items: center;
+  padding: clamp(.875rem, 2.5vw, 1.6rem);
+  gap: clamp(.65rem, 2vw, 1.5rem);
+}
+.experience-heading.experience-heading--compact h1 {
+  font-size: clamp(1.625rem, 5.2vw, 3.25rem);
+  line-height: 1.03;
+  margin-block-end: .6rem;
+}
+.experience-heading--compact picture {
+  width: 100%;
+}
 .experience-gig .experience-heading { border-bottom: 6px double var(--stage-ink); }
 .experience-tabloid .experience-heading { border-bottom: 10px double var(--stage-ink); }
 .experience-tabloid .experience-heading img { border: 6px solid var(--stage-ink); box-shadow: 9px 9px 0 var(--accent); }
@@ -1615,6 +1630,9 @@
   }
   .experience-heading { grid-template-columns: minmax(0, 1fr) minmax(5rem, .45fr); min-height: 0; align-items: center; }
   .experience-heading h1 { font-size: clamp(1.85rem, 8vw, 2.5rem); }
+  .experience-heading.experience-heading--compact {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+  }
   .exhibition-heading { grid-template-columns: 1fr; }
   .exhibition-objects input, .tq-answer { font-size: 16px; padding-inline: .3rem; }
   .exhibit-list textarea { font-size: 16px; }
