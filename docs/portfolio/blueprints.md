@@ -24,7 +24,7 @@ bucket.
 
 | App | Source | Pin | Licence |
 | --- | --- | --- | --- |
-| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `ddd273e415a1611c44cfea5e4c342119ffb377d5` | MIT |
+| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `cb26cbb52e1f20431ed1660c8032e4826ead1cc9` | MIT |
 | Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `f8c3f98733139a2b0405253fa71ea17c806b06af` | MIT |
 
 The pins match `composition.lock.json`. On 6 December 2026 the standalone
@@ -48,7 +48,7 @@ blueprint still needs a replay.
    ```sh
    git clone https://github.com/<your-account>/app-composer-guestbook
    git clone https://github.com/<your-account>/app-composer-showcase
-   git -C app-composer-guestbook checkout ddd273e415a1611c44cfea5e4c342119ffb377d5
+   git -C app-composer-guestbook checkout cb26cbb52e1f20431ed1660c8032e4826ead1cc9
    git -C app-composer-showcase checkout f8c3f98733139a2b0405253fa71ea17c806b06af
    ```
 
