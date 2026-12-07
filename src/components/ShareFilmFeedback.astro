@@ -36,11 +36,24 @@ const { film } = Astro.props;
 
   const groups = [...document.querySelectorAll<HTMLElement>("[data-feedback-film]")];
   const pageUrl = new URL(location.href);
+  function feedbackPlayer(film: Element, variant: string | null = null) {
+    const variants = [...film.querySelectorAll<HTMLVideoElement>("video[data-feedback-player]")];
+    if (variant !== null) return variants.find(video => video.dataset.feedbackPlayer === variant);
+    return variants.length
+      ? variants.find(video => video.getClientRects().length > 0)
+      : film.querySelector("video");
+  }
+
   const returnTime = pageUrl.searchParams.get("at");
-  if (returnTime && /^\d{1,5}(?:\.\d)?$/.test(returnTime)) {
+  const returnPlayer = pageUrl.searchParams.get("player");
+  const validTime = returnTime !== null && /^\d{1,5}(?:\.\d)?$/.test(returnTime);
+  if (validTime || (returnTime === null && returnPlayer)) {
     const film = document.getElementById(pageUrl.hash.slice(1));
-    const video = film?.querySelector("video");
-    if (film?.hasAttribute("data-share-film") && video) {
+    const video = film?.hasAttribute("data-share-film") ? feedbackPlayer(film, returnPlayer) : null;
+    if (film && video?.dataset.feedbackPlayer) {
+      film.dataset.feedbackReturnPlayer = video.dataset.feedbackPlayer;
+    }
+    if (video && validTime) {
       const seek = () => {
         if (Number.isFinite(video.duration)) {
           video.currentTime = Math.min(Number(returnTime), video.duration);
@@ -59,9 +72,11 @@ const { film } = Astro.props;
   function signInAtFilmPosition(group: HTMLElement, signIn: string) {
     const film = group.closest("[data-share-film]");
     if (!film?.id) return signIn;
-    const video = film.querySelector("video");
+    const video = feedbackPlayer(film);
     const seconds = Math.round((video?.currentTime ?? 0) * 10) / 10;
-    if (!Number.isFinite(seconds) || seconds <= 0) return signIn;
+    const validPosition = Number.isFinite(seconds) && seconds > 0;
+    const variant = video?.dataset.feedbackPlayer;
+    if (!validPosition && !variant) return signIn;
     const login = new URL(signIn, location.origin);
     const redirect = login.searchParams.get("redirect");
     if (login.origin !== location.origin || !redirect) return signIn;
@@ -69,7 +84,8 @@ const { film } = Astro.props;
     if (target.origin !== location.origin || target.pathname !== pageUrl.pathname ||
         target.searchParams.get("view") !== pageUrl.searchParams.get("view") ||
         target.hash !== "#" + film.id) return signIn;
-    target.searchParams.set("at", String(seconds));
+    if (validPosition) target.searchParams.set("at", String(seconds));
+    if (variant) target.searchParams.set("player", variant);
     login.searchParams.set("redirect", target.pathname + target.search + target.hash);
     return login.pathname + login.search;
   }
