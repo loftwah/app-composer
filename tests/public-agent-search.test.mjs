@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { mossTopNinePath } from '../src/lib/moss-top-nine.mjs';
 import { agentSearchFrontmatter, publicAgentSearch } from '../src/lib/public-agent-search.mjs';
 
 const composer = 'https://composer.loftwah.com';
@@ -116,6 +117,8 @@ test('public tool searches link to the usable example or owning site', async () 
       assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + source, query);
     }
     for (const [query, source] of [
+      ['Moss workshop board', mossTopNinePath],
+      ['nine clues for Moss missing click', mossTopNinePath],
       ['moss workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['paperwork workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['who stole moss click opening comparison', '/articles/depot-agent-feedback-loop#four-deliveries'],
@@ -135,7 +138,7 @@ test('public tool searches link to the usable example or owning site', async () 
       assert.equal(await post.text(), body, query);
       assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), 'Source: ' + new URL(source, composer).href, query);
     }
-    for (const query of ['copy private issue handoff', 'aqua private owner choice', 'Moss private matched cuts', 'carry forward private memory records']) {
+    for (const query of ['copy private issue handoff', 'aqua private owner choice', 'Moss private matched cuts', 'Moss private learner board', 'carry forward private memory records']) {
       const response = await publicAgentSearch(route(origin, query));
       assert.match(await response.text(), /No matching source/, query);
     }
