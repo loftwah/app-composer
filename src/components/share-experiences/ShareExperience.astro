@@ -114,7 +114,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
       <a href={mossTopNinePath} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
     </nav>
-  </header> : <header class:list={["experience-heading", { "experience-heading--compact": isThis || isTwentyOne }]}>
+  </header> : <header class:list={["experience-heading", { "experience-heading--compact": isThis || isTwentyOne || Boolean(persona) }]}>
     <div>
       <h1>{isCloudflare ? "Which Cloudflare® service are you?" : isLanguage ? "Which programming language are you?" : experience.title}</h1>
       <p data-tot-description>{experience.description}</p>
