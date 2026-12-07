@@ -1142,6 +1142,17 @@
 .omg-custom .experience-note { grid-column: 1 / -1; margin: 0; }
 .omg-stage button.secondary { color: var(--stage-ink); border-color: var(--stage-ink); background: transparent; }
 .omg-rounds button[aria-pressed="true"] { color: var(--stage); background: var(--stage-ink); }
+@media (max-width: 450px) {
+  .omg-rounds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .omg-rounds button {
+    min-block-size: 44px;
+    padding: .4rem .35rem;
+    line-height: 1.2;
+  }
+}
 .omg-invite input { inline-size: 100%; margin-block-start: .6rem; color: #211a1b; background: #ffffff; }
 /* The persona quiz reuses the shared stage colours and the museum theme. Its
    four answers are large, plainly labelled targets; the result is a collectible
