@@ -105,13 +105,11 @@ const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU"
   .prose :global(.article-steps li) {
     margin: 0;
     padding-block: .75rem;
-    border-block-start: 1px solid var(--color-border);
   }
   .prose :global(.article-steps li::marker) { color: var(--color-muted); font-variant-numeric: tabular-nums; }
   .prose :global(.article-steps span) { display: block; }
   .prose :global(.article-example) {
     padding: clamp(1rem, 4vw, 1.65rem);
-    border: 1px solid var(--color-border);
     background: var(--color-surface);
   }
   .prose :global(.article-example figcaption) { margin: 0; }
@@ -129,22 +127,21 @@ const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU"
     min-height: 44px;
     font-weight: 650;
   }
-  .prose :global(.article-audiences) { border-block: 1px solid var(--color-border); margin-block: 1.5rem 2.1rem; padding-block: 1.05rem .1rem; }
+  .prose :global(.article-audiences) { margin-block: 1.5rem 2.1rem; padding-block: 1.05rem .1rem; }
   .prose :global(.article-audiences h2) { margin: 0 0 .45rem; }
   .prose :global(.article-audiences dl) { margin: 0; }
-  .prose :global(.article-audiences dl > div) { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.45fr); gap: .5rem 1.15rem; padding-block: .7rem; border-top: 1px solid var(--color-border); }
+  .prose :global(.article-audiences dl > div) { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.45fr); gap: .5rem 1.15rem; padding-block: .7rem; }
   .prose :global(.article-audiences dt) { font-weight: 700; }
   .prose :global(.article-audiences dd) { margin: 0; }
   .prose :global(.article-audiences dd a) { text-decoration: underline; text-underline-offset: .21em; }
   @media (max-width: 680px) { .prose :global(.article-audiences dl > div) { grid-template-columns: 1fr; gap: .2rem; } }
-  .prose :global(.article-demo-link) { padding-block: .3rem .8rem; border-block: 1px solid var(--color-border); }
+  .prose :global(.article-demo-link) { padding-block: .3rem .8rem; }
   .prose :global(.article-demo-link > span) { display: block; }
   .prose :global(.article-capabilities > div) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .35rem 1.75rem;
     padding-block: 1rem;
-    border-block-start: 1px solid var(--color-border);
   }
   .prose :global(.article-capabilities dt) { grid-column: 1 / -1; font-weight: 700; }
   .prose :global(.article-capabilities dd) { margin: 0; font-size: 1rem; }
