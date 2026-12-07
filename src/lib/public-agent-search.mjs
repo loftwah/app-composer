@@ -11,6 +11,12 @@ const guidePath = '/agent.md';
 const limit = 1024;
 const instructions = 'Search this site’s public product documentation with a few topic keywords. Results are Markdown excerpts with source links.';
 export const publicAgentContentSignal = 'search=yes, ai-input=yes, ai-train=no';
+const afterlightTitle = 'Choose and download an Afterlight original';
+const afterlightCopy = [
+  'afterlight contact sheet prints desktop relay station original print jpeg download select hang local',
+  'Open the Afterlight contact sheet, choose a print such as Relay Station and select Original to download the JPEG. Hang it keeps a choice on this device.',
+];
+
 
 const sites = new Map([
   [composerOrigin, [
@@ -79,6 +85,7 @@ const sites = new Map([
     ['Review a local WAV in Rune', 'https://github.com/loftwah/composer-media-studio/blob/c2a078c7fd3e09a58e5e5a4363ed6718283323d0/native/README.md#inspect-a-local-wav',
       'rune audio reactive visual silence aqua waveform rms peak envelope playhead still reduced motion recipe',
       'Open a WAV in Review a local file. Level shows RMS and peak at the playhead. Waveform marks the played portion. Still keeps the waveform fixed while playback continues.'],
+    [afterlightTitle, '/prints-desktop#afterlight', ...afterlightCopy],
     ['Download Prints for Mac', `${printsOrigin}/#downloads`, 'install desktop apple silicon macos arm64 zip archive checksum release',
       `Download Prints Desktop v${printsPreviewVersion} for Apple Silicon macOS 14 or later. The download section lists the package and SHA-256 checksum.`],
     ['Compare the Event trays diagrams', '/demo/examples/event-trays#comparison',
@@ -130,6 +137,7 @@ const sites = new Map([
       'EmDash provides Composer’s administration interface. The architecture guide explains how Composer pins reviewed app releases and how each independent app keeps its own source, configuration and data.'],
   ]],
   [printsOrigin, [
+    [afterlightTitle, '/#afterlight', ...afterlightCopy],
     ['Install Prints Desktop', '/guide#install', 'prints desktop install download mac macos apple silicon linux windows arm64 x64 checksum sha verification compatible requirements',
       `Prints Desktop v${printsPreviewVersion} has preview packages for Apple Silicon macOS 14+, Linux x64 and ARM64, and Windows x64. Download the matching archive and compare its SHA-256 checksum before opening it. The guide explains signing and platform verification limits.`],
     ['Compare artwork and export an original offline', '/guide#offline', 'prints desktop offline local native archive compare formats favourites favorite keep artwork art image export original save',

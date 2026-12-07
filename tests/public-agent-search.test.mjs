@@ -24,9 +24,11 @@ test('product questions return canonical Markdown sources for the requested host
     [composer, 'rehearse a failed website build', '/benchmarks#astro-starter-rehearsal'],
     [composer, 'emdash native editing draft revision', '/benchmarks#emdash-starter-rehearsal'],
     [composer, 'browser local PDF forms', '/paperwork'],
+    [composer, 'Afterlight contact sheet', '/prints-desktop#afterlight'],
     [composer, 'search agent', '/articles/cloudflare-search-for-agents'],
     [prints, 'How do I install Prints Desktop on an Apple Silicon Mac?', '/guide#install'],
     [prints, 'How can I export an original offline?', '/guide#offline'],
+    [prints, 'Relay Station original print', '/#afterlight'],
     [prints, 'How do I connect Oyster and generate in web Prints?', '/guide#connect'],
     [prints, 'verify both published files', '/make#proof'],
   ]) {
