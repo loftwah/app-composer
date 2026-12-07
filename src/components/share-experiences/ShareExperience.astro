@@ -85,6 +85,7 @@ const isCurse = game === "cursed-choices";
 const activeIndex = cursedChoicePrompt(curseIndex) ? Number(curseIndex) : 0;
 const activeCurse = cursedChoices[activeIndex];
 const persona = personaFor(game);
+const compactHeading = isThis || isTwentyOne || isHotTake || isWrong || isTier || Boolean(persona);
 const useStandardExportControls = !isNine && !isThis && !persona;
 const cells = [...developerBingo.slice(0, 12), "Free space", ...developerBingo.slice(12)];
 // A text-only, unranked example board built from the current Top Nine result
@@ -114,7 +115,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
       <a href={mossTopNinePath} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
     </nav>
-  </header> : <header class:list={["experience-heading", { "experience-heading--compact": isThis || isTwentyOne || isHotTake || isWrong || Boolean(persona) }]}>
+  </header> : <header class:list={["experience-heading", { "experience-heading--compact": compactHeading }]}>
     <div>
       <h1>{isCloudflare ? "Which Cloudflare® service are you?" : isLanguage ? "Which programming language are you?" : experience.title}</h1>
       <p data-tot-description>{experience.description}</p>
