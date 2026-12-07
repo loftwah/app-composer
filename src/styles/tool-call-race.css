@@ -3,7 +3,7 @@
   margin: 0 auto 4rem;
   --race-outline: #444e52;
   --race-paper: #172126;
-  --race-white: #f7f4e8;
+  --race-white: #ffffff;
   --race-faint: #bbcacb;
   --direct: #ffad76;
   --native: #85d4e7;
@@ -272,8 +272,8 @@
 .race-controls button[data-play] {
   min-width: 5.5rem;
   color: #1b211e;
-  background: #f7e7cd;
-  border-color: #f7e7cd;
+  background: var(--race-white);
+  border-color: var(--race-white);
 }
 .race-controls button[data-play][data-playing="true"] svg {
   display: none;
