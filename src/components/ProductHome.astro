@@ -72,18 +72,7 @@ const siteSchema = {
               <button class="secondary" type="button" data-home-starter-copy hidden>Copy starter prompt</button>
             </div>
             <p class="home-starter-status" role="status"></p>
-            <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
-              <a class="home-text-link" href="/prompts#build">Build an app</a>
-              <a class="home-text-link" href="/prompts#change">Change an app</a>
-              <a class="home-text-link" href="/games">Make a game</a>
-              <a class="home-text-link" href="/agent">Agent guide</a>
-            </nav>
           </div>
-          <nav class="home-opening-actions" aria-label="Start exploring">
-            <a class="home-text-link" href="/jobs/first-app#try">Try the noticeboard <ArrowRight size={17} aria-hidden="true" /></a>
-            <a class="home-text-link" href="/tour">Take the tour <ArrowRight size={17} aria-hidden="true" /></a>
-            <a class="home-text-link" href="/guide">CMS and hosting <ArrowRight size={17} aria-hidden="true" /></a>
-          </nav>
         </div>
         <figure class="campaign-print">
           <img src="/brand/campaign/build-it-keep-it-running-864-maestro.webp"
@@ -91,6 +80,19 @@ const siteSchema = {
             sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
             fetchpriority="high" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch. maestro.loftwah.com." />
         </figure>
+        <div class="campaign-links">
+          <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
+            <a class="home-text-link" href="/prompts#build">Build an app</a>
+            <a class="home-text-link" href="/prompts#change">Change an app</a>
+            <a class="home-text-link" href="/games">Make a game</a>
+            <a class="home-text-link" href="/agent">Agent guide</a>
+          </nav>
+          <nav class="home-opening-actions" aria-label="Start exploring">
+            <a class="home-text-link" href="/jobs/first-app#try">Try the noticeboard <ArrowRight size={17} aria-hidden="true" /></a>
+            <a class="home-text-link" href="/tour">Take the tour <ArrowRight size={17} aria-hidden="true" /></a>
+            <a class="home-text-link" href="/guide">CMS and hosting <ArrowRight size={17} aria-hidden="true" /></a>
+          </nav>
+        </div>
       </div>
       {Astro.locals.user?.role === 50 && <div class="home-container"><MaestroReviewPrompt question="layout" seeStudies /></div>}
       <nav class="campaign-destinations home-container" aria-label="Open Maestro tools">

@@ -10,8 +10,6 @@
   z-index: 30;
 }
 .home-shell {
-  /* The opening is a theme surface, not a fixed dark slab: dark ink in dark
-     mode, warm paper in light mode. The orange plane and app sheets stay. */
   --home-hero-bg: #17181b;
   --home-hero-fg: #ffffff;
   --home-hero-muted: #c0c1c2;
@@ -295,11 +293,16 @@
 .campaign-frame {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    "copy print"
+    "links print";
   align-items: center;
-  gap: clamp(28px, 5vw, 70px);
+  gap: 0 clamp(28px, 5vw, 70px);
   padding-block: clamp(32px, 6vw, 90px) clamp(26px, 4vw, 56px);
 }
-.campaign-copy { min-width: 0; }
+.campaign-copy { grid-area: copy; align-self: end; min-width: 0; }
+.campaign-links { grid-area: links; align-self: start; min-width: 0; }
+.campaign-print { grid-area: print; }
 .campaign-opening h1 {
   max-width: none;
   font-size: clamp(2.6rem, 5.8vw, 5.7rem);
@@ -344,7 +347,7 @@
 }
 .home-prompt-jobs { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .home-prompt-jobs a { font-size: .9rem; text-decoration: underline; text-underline-offset: .25em; }
-.campaign-copy .home-opening-actions {
+.campaign-links .home-opening-actions {
   border-block-start: 1px solid var(--home-hero-rule);
   margin-block-start: .3rem;
 }
@@ -392,7 +395,11 @@
   text-underline-offset: .22em;
 }
 @media (max-width: 760px) {
-  .campaign-frame { grid-template-columns: 1fr; gap: 24px; }
+  .campaign-frame {
+    grid-template-columns: 1fr;
+    grid-template-areas: "copy" "print" "links";
+    gap: 24px;
+  }
   .campaign-opening h1 { font-size: clamp(2.6rem, 10vw, 4.4rem); }
   .campaign-copy > p { margin-block-start: .85rem; }
   .campaign-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
