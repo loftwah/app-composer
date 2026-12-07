@@ -111,6 +111,22 @@ IDs available strictly before the cutoff can pass. The check excludes held-out
 groups and sources. Check text similarity and disclosure scope when assembling
 a real evidence pack.
 
+Use `--kind attribution` on a local JSON receipt with a `claim`, a reviewed
+`source` record and its `sourceSha256`. The source record has `id`, `revision`,
+`speaker`, `spokenAt`, `text`, `start`, `end` and `qualifier`. Use Unicode
+character offsets for the exact evidence span and an ISO timestamp with a
+timezone for the source event. Record an exact qualifier from the span, or
+`null` when the reviewed span has none. Pin the source after direct inspection.
+`source_digest` hashes the UTF-8 bytes of Python's sorted compact JSON with
+ASCII escapes. The operator establishes provenance before pinning that digest.
+
+The claim uses `kind: "exact-quote"`, `sourceId`, `revision`, `speaker`,
+`spokenAt`, `start`, `end`, `quote` and `qualifier`. The checker returns the
+names of mismatched fields without repeating the evidence. It abstains when
+the cited source cannot be checked or the claim requires interpretation. Use
+the recorded identity and role, such as a release account or verified speaker.
+Keep private claim receipts and evidence local.
+
 The release-evidence holdout reserves three fictional families of six cases.
 Each family has three supported claims and three unsupported claims. The
 fixture check compares those contexts with the 480 original controls using
