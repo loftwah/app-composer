@@ -18,13 +18,13 @@
 }
 
 :root[data-product="prints"][data-theme="light"] {
-  --color-background: #faf6ef;
-  --color-foreground: #211b15;
-  --color-muted: #605347;
-  --color-surface: #f1e9dc;
-  --color-field: #fffdf9;
-  --color-border: #d9cbb9;
-  --color-control-border: #8a7662;
+  --color-background: #ffffff;
+  --color-foreground: #22252b;
+  --color-muted: #5c616a;
+  --color-surface: #f2f2f2;
+  --color-field: #ffffff;
+  --color-border: #b9bec5;
+  --color-control-border: #747a85;
   --color-accent: #9b3d05;
   --color-accent-hover: #793000;
   --color-focus: #9b3d05;
