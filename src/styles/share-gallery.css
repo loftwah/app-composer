@@ -1,7 +1,6 @@
 .share-gallery {
   --gallery-column-gap: clamp(0.75rem, 1.7vw, 1.75rem);
   --gallery-row-gap: clamp(1.35rem, 2.7vw, 3rem);
-  --gallery-rule: color-mix(in srgb, var(--color-foreground) 22%, transparent);
   max-width: 104rem;
   margin-inline: auto;
 }
@@ -74,7 +73,6 @@
   gap: 0.55rem;
   margin: 0;
   padding-block-start: 1rem;
-  border-block-start: 1px solid var(--gallery-rule);
 }
 
 .gallery-search,
@@ -226,7 +224,6 @@
   border-radius: 8px;
   background: var(--color-background);
 }
-.gallery-more .gallery-related a + a { border-top: 1px solid var(--gallery-rule); }
 
 .gallery-results p {
   margin: 0;
@@ -359,7 +356,6 @@
   gap: 0.5rem;
   margin-block-start: 0.7rem;
   padding-block-end: 0.65rem;
-  border-block-end: 1px solid var(--gallery-rule);
 }
 
 .gallery-caption h2 {
@@ -408,7 +404,6 @@
 }
 .gallery-empty {
   padding-block: 2rem 3rem;
-  border-block-start: 1px solid var(--gallery-rule);
 }
 .gallery-empty h2 {
   max-width: none;
@@ -456,7 +451,6 @@ html:has(.gallery-lightbox[open]) {
   z-index: 1;
   gap: 0.5rem;
   padding: 0.65rem clamp(0.75rem, 2vw, 1.5rem);
-  border-bottom: 1px solid var(--color-border);
   background: var(--color-background);
 }
 .gallery-lightbox-arrows {
@@ -638,7 +632,6 @@ html:has(.gallery-lightbox[open]) {
   font-size: 0.78rem;
 }
 .gallery-piece-section {
-  border-top: 1px solid var(--color-border);
   margin-block: 0.7rem 0;
   font-size: 0.9rem;
 }

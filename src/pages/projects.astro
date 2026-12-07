@@ -184,7 +184,7 @@ const day = (value: string | null | undefined) => {
  .family-jump a{display:inline-flex;align-items:center;min-height:44px}
  :is(.project-card,.family-feature)[id]{scroll-margin-block-start:20px}
  :is(.project-card,.family-feature):target{outline:2px solid var(--color-accent);outline-offset:3px}
- .family-feature{display:grid;grid-template-columns:1fr 2fr;gap:18px 36px;padding-block:28px 36px;border-block:1px solid var(--color-border)}
+ .family-feature{display:grid;grid-template-columns:1fr 2fr;gap:18px 36px;padding-block:28px 36px;}
  .family-feature h2,.tier-heading h2{margin:0;font-size:clamp(1.75rem,3.2vw,2.55rem)}
  .family-feature .eyebrow{margin:0 0 8px}
  .family-feature p{max-width:65ch}
@@ -200,18 +200,18 @@ const day = (value: string | null | undefined) => {
  .tier-group{padding-block:42px 15px}
  .tier-heading p{max-width:65ch;color:var(--color-muted)}
  .project-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:22px 0 0;padding:0;max-width:none}
- .project-card{min-width:0;display:flex;flex-direction:column;padding:20px;border:1px solid var(--color-border);border-radius:8px}
+ .project-card{min-width:0;display:flex;flex-direction:column;padding:20px;background:var(--color-surface);border-radius:8px}
  .project-card h3{font-size:1.3rem;margin:0 0 10px}
  .project-card p{color:var(--color-muted);margin:0 0 10px}
  .project-links{margin-top:auto;font-size:.92rem}
- .project-details{border-top:1px solid var(--color-border);margin-top:7px}
+ .project-details{margin-top:7px}
  .project-details summary,.family-method summary{cursor:pointer;min-height:44px;padding-block:12px;font-weight:600}
  .project-details dl{font-size:.9rem;margin:0}
  .project-details dt,.family-method dt{font-weight:650;margin-top:12px}
  .project-details dd,.family-method dd{margin:4px 0;color:var(--color-muted);overflow-wrap:anywhere}
  .project-details dd span{display:block}
  .not-recorded{color:var(--color-muted)}
- .family-method{border-top:1px solid var(--color-border);margin-top:32px;padding-block:12px 24px;max-width:78ch}
+ .family-method{margin-top:32px;padding-block:12px 24px;max-width:78ch}
  @media(max-width:930px){.project-list{grid-template-columns:repeat(2,minmax(0,1fr))}.family-intro{gap:24px}}
  @media(max-width:660px){.family-intro,.family-feature,.project-list{grid-template-columns:1fr}.family-intro{padding-block:16px 30px}.project-card{padding:16px}.tier-group{padding-block:28px 10px}}
 </style>
