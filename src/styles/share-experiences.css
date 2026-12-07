@@ -86,6 +86,7 @@
   gap: clamp(.65rem, 2vw, 1.5rem);
 }
 .experience-heading.experience-heading--compact h1 {
+  max-width: none;
   font-size: clamp(1.625rem, 5.2vw, 3.25rem);
   line-height: 1.03;
   margin-block-end: .6rem;
@@ -1232,6 +1233,13 @@
    result card, and each label states the built-in mapping it keeps. */
 .persona-remix { margin-block: 1rem 0; }
 .persona-remix summary { color: inherit; font-weight: 700; }
+.persona-remix:not([open]) {
+  padding-block: 0;
+}
+.persona-remix:not([open]) summary {
+  min-block-size: 44px;
+  padding-block: .55rem;
+}
 .persona-remix label { color: inherit; margin-block: .45rem 0; font-size: .92rem; font-weight: 700; }
 .persona-remix input {
   margin-block: .25rem .35rem; color: #211a1b; background: #ffffff;
