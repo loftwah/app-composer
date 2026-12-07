@@ -1,5 +1,8 @@
 ---
 import { Grid3x3, Search, FolderOpen, X, ArrowRight } from '@lucide/astro';
+import { apps } from '../lib/apps';
+import { appDeviceSupport } from '../lib/app-device-support';
+import { deviceSummary } from '../lib/device-support.mjs';
 import { spinDiscovery, spinIcon } from '../lib/spin-site.mjs';
 import { printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { publicProjectSearchEntries } from '../lib/project-family.mjs';
@@ -10,6 +13,9 @@ interface Props { composerHome?: string; siteSearch?: boolean }
 const { composerHome = '/', siteSearch = false } = Astro.props;
 const href = (path: string) => composerHome === '/' ? path : new URL(path, composerHome).href;
 const appsHref = href('/apps');
+const deviceNotes = Object.fromEntries(apps.map(({ id }) => [
+  `data-launcher-device-${id}`, deviceSummary(appDeviceSupport(id)),
+]));
 const TriggerIcon = siteSearch ? Search : Grid3x3;
 const projectEntries = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
@@ -20,7 +26,7 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
 <div class="app-launcher" data-site-search={siteSearch || undefined}>
  <button type="button" class="secondary apps-trigger" data-open-apps aria-label={siteSearch ? 'Search Maestro' : 'Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K.'} title={siteSearch ? 'Search Maestro (Ctrl/Cmd+K)' : 'Apps and shortcuts (Ctrl/Cmd+K)'} aria-haspopup="dialog"><TriggerIcon size={20} aria-hidden="true"/><span>{siteSearch ? 'Search' : 'Apps'}</span><kbd>⌘K / Ctrl K</kbd></button>
  <noscript><a class="apps-fallback" href={appsHref} aria-label="Browse all apps"><Grid3x3 size={20} aria-hidden="true"/><span>Browse all apps</span></a></noscript>
- <dialog data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
+ <dialog {...deviceNotes} data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
   <div class="dialog-heading">
    <h2 id="app-navigation-title">{siteSearch ? 'Search Maestro' : 'Apps and shortcuts'}</h2>
    <button type="button" data-close-apps autofocus><X size={18} aria-hidden="true"/><span>Close</span></button>
