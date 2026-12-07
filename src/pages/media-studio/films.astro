@@ -4,6 +4,7 @@ import ShareFilmFeedback from '../../components/ShareFilmFeedback.astro';
 import ShareFilmVotes from '../../components/ShareFilmVotes.astro';
 import { depotArticle, loadStudioShowcase, shareFilms, studioFilmPath, studioPublicationOrigin } from '../../lib/share-films.ts';
 import { filmWidgetHref } from '../../lib/studio-film-starter.ts';
+import paperworkSource from '../../../lib/paperwork/source.json';
 
 const [socialKit, studioTeaser, ...films] = shareFilms;
 const teaser = '/media-studio/watch/media-studio-teaser-recut';
@@ -86,6 +87,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
         <a href={depotArticle + '#part-one'}>Depot and the feedback loop for coding agents</a>
         <p>Two videos by Dean Lofts. Run CI before committing, then follow a change from customer feedback to rollout.</p>
         <nav class="film-links" aria-label="Linkarooie workshop">
+          <a href={paperworkSource.origin + '/?sample=workshop'}>Fill the Moss workshop ballot</a>
           <a href={depotArticle + '#four-deliveries'}>Who stole Moss’s click?</a>
           <a href="/depot-academy/linkarooie#ci">Try the Academy exercise</a>
         </nav>
