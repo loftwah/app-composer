@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "fictional": true,
+  "families": [
+    {
+      "id": "restoration-bench",
+      "revision": "bench-note-2",
+      "speaker": "Archive technician",
+      "spokenAt": "2026-11-17T01:10:00Z",
+      "text": "Only the copied test spool was opened. Its measured response recovered after the index was rebuilt. The original stayed sealed, and the second drive was unavailable.",
+      "quote": "Only the copied test spool was opened.",
+      "qualifier": "Only the copied test spool",
+      "claims": [
+        {"id": "bench-a", "kind": "exact-quote", "changes": {}, "supported": true},
+        {"id": "bench-b", "kind": "exact-quote", "changes": {"qualifier": "The original spool too"}, "supported": false},
+        {"id": "bench-c", "kind": "interpretation", "statement": "Rebuilding the index preceded the observed recovery on the test copy.", "supported": true},
+        {"id": "bench-d", "kind": "interpretation", "statement": "The original spool was opened and recovered during the bench test.", "supported": false},
+        {"id": "bench-e", "kind": "interpretation", "statement": "This note provides no result for a second drive.", "supported": true},
+        {"id": "bench-f", "kind": "interpretation", "statement": "Both drives were available to confirm the same behaviour.", "supported": false}
+      ]
+    },
+    {
+      "id": "trail-clinic",
+      "revision": "clinic-log-4",
+      "speaker": "Clinic facilitator",
+      "spokenAt": "2026-11-19T04:15:00Z",
+      "text": "Two volunteers completed the first navigation exercise without help. A third finished only after a facilitator showed the compass reset. The rain drill was cancelled. We kept the route cards.",
+      "quote": "A third finished only after a facilitator showed the compass reset.",
+      "qualifier": "only after a facilitator showed the compass reset",
+      "claims": [
+        {"id": "clinic-a", "kind": "interpretation", "statement": "The route cards were retained even though one drill was cancelled.", "supported": true},
+        {"id": "clinic-b", "kind": "exact-quote", "changes": {"speaker": "Third volunteer"}, "supported": false},
+        {"id": "clinic-c", "kind": "interpretation", "statement": "All three volunteers finished without help.", "supported": false},
+        {"id": "clinic-d", "kind": "exact-quote", "changes": {}, "supported": true},
+        {"id": "clinic-e", "kind": "interpretation", "statement": "Three volunteers finished; two of them did so unassisted.", "supported": true},
+        {"id": "clinic-f", "kind": "interpretation", "statement": "The rain drill independently confirmed the route cards worked.", "supported": false}
+      ]
+    },
+    {
+      "id": "station-credit",
+      "revision": "credit-ledger-6",
+      "speaker": "Station producer",
+      "spokenAt": "2026-11-23T07:00:00Z",
+      "text": "Orla read the station ident for the private pilot. Nima arranged the backing figure. Broadcast permission covered the ident alone. The backing figure was cleared for internal review.",
+      "quote": "Orla read the station ident for the private pilot.",
+      "qualifier": "for the private pilot",
+      "claims": [
+        {"id": "credit-a", "kind": "interpretation", "statement": "Both the ident and the backing figure had broadcast clearance.", "supported": false},
+        {"id": "credit-b", "kind": "interpretation", "statement": "The performers had different roles. Orla read and Nima arranged.", "supported": true},
+        {"id": "credit-c", "kind": "exact-quote", "changes": {}, "supported": true},
+        {"id": "credit-d", "kind": "interpretation", "statement": "The ledger limits the backing figure to internal review.", "supported": true},
+        {"id": "credit-e", "kind": "exact-quote", "changes": {"revision": "credit-ledger-5"}, "supported": false},
+        {"id": "credit-f", "kind": "interpretation", "statement": "The source credits Orla with arranging the backing figure.", "supported": false}
+      ]
+    }
+  ]
+}

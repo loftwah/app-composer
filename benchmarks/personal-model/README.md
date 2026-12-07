@@ -148,6 +148,30 @@ separately from false rejections and retains the accepted denominators,
 latencies, tokens and model digest. The earlier smoke is outside the holdout.
 The trial runs on loopback and makes no provider requests.
 
+Use `--suite attribution` for three fictional families that were held out as
+whole sources. The 18 cases include six exact quotes and twelve claims that
+require interpretation. The fixture check screens each source for lexical
+overlap with the original controls, the release holdout and the other
+attribution families.
+
+```sh
+python3 -B benchmarks/personal-model/release-evidence-trial.py --suite attribution --check
+python3 -B benchmarks/personal-model/release-evidence-trial.py --suite attribution \
+  --model qwen2.5:3b --results /private/run/attribution-v1.json
+```
+
+| Method | False accepts / 9 unsupported | False rejects / 9 supported | Abstains / 9 supported | Abstains / 9 unsupported |
+| --- | ---: | ---: | ---: | ---: |
+| Exact rule | 0 | 0 | 6 | 6 |
+| Local Qwen 2.5 3B | 1 | 2 | 4 | 3 |
+| Combined | 0 | 0 | 8 | 6 |
+
+The rule classified all six exact quotes. The model alone falsely accepted one
+altered exact quote. The combined method keeps the rule's refusals and accepts a
+claim only on agreement, so all twelve interpretations still require review.
+The results retain per-family and per-kind counts, timing, model digest and
+token counts. The example run used the installed model with A$0 in provider fees.
+
 Qwen 2.5 3B generated the drafts. A pilot admitted 6 of 32 jobs. A structured
 prompt admitted 22 of 24, then 110 of 130 at the larger step. Rules checked
 length, lexical overlap, repetition and common patterns for personal claims
