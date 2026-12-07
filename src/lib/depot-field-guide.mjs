@@ -30,11 +30,11 @@ export const depotChooserOptions = {
 
 const defaults = { symptom: 'none', owner: 'personal', scheduler: 'github', os: 'linux' };
 const recommendations = {
-  measure: ['Time one run', 'Queue, setup, build, test, upload and deploy', '/depot-academy/#project/repair', 'Try the queue-time exercise'],
-  keep: ['Keep your current runner', 'Time the slow step and check the existing compute bill', depotDocs.github, 'GitHub Actions billing'],
-  'github-runners': ['Try one Depot GitHub Actions runner', 'Same commit · Queue time · Job time', depotDocs.runners, 'Depot runner setup'],
-  'depot-ci': ['Try one Linux job in Depot CI', 'Build or test · Compare with your current run', depotDocs.ci, 'Depot CI quickstart'],
-  'container-builds': ['Try Depot Container Builds', 'Same Dockerfile · Cold build · Warm build · Source-only edit', depotDocs.containers, 'Container Builds setup'],
+  measure: ['Time one run', 'Write down how long the job queued, then time each step.', '/depot-academy/#project/repair', 'Try the queue-time exercise'],
+  keep: ['Keep your current runner', 'Time the step you’re waiting on before changing runners.', depotDocs.github, 'GitHub Actions billing'],
+  'github-runners': ['Try one Depot GitHub Actions runner', 'Run the same commit on both runners. Compare wait time and job time.', depotDocs.runners, 'Depot runner setup'],
+  'depot-ci': ['Try one Linux job in Depot CI', 'Time the same build or test in Depot CI and in your current setup.', depotDocs.ci, 'Depot CI quickstart'],
+  'container-builds': ['Try Depot Container Builds', 'Time the first build and a repeat. Then change one source file and time it again.', depotDocs.containers, 'Container Builds setup'],
 };
 
 function readChooser(params) {
