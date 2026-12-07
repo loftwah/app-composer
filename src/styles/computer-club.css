@@ -6,9 +6,19 @@
   display: inline-flex; align-items: center; min-height: 44px; gap: .5rem;
 }
 .computer-club h1 {
-  margin-block: 1.15rem 1.8rem;
-  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-block: .85rem 1.25rem;
+  font-size: clamp(1.75rem, 6vw, 4rem);
   letter-spacing: -.035em;
+}
+.computer-club h1::before {
+  content: "";
+  flex: 0 0 3rem;
+  block-size: 2.5rem;
+  border-radius: .4rem;
+  background: url("/campaign/computer-club-20261122/computer-mini-480.webp") 19% 39% / 210% auto no-repeat;
 }
 .computer-club [hidden] { display: none; }
 .club-section {
