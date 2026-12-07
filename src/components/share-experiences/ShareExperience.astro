@@ -86,7 +86,7 @@ const activeIndex = cursedChoicePrompt(curseIndex) ? Number(curseIndex) : 0;
 const activeCurse = cursedChoices[activeIndex];
 const persona = personaFor(game);
 const compactHeading = isThis || isTwentyOne || isHotTake || isWrong || isTier
-  || isBingo || isMustGo || Boolean(persona);
+  || isBingo || isMustGo || isDoor || isCourt || isTournament || isCurse || Boolean(persona);
 const useStandardExportControls = !isNine && !isThis && !persona;
 const cells = [...developerBingo.slice(0, 12), "Free space", ...developerBingo.slice(12)];
 // A text-only, unranked example board built from the current Top Nine result
@@ -366,7 +366,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <h2 class="tt-title">Name your champion.</h2>
       <p class="tt-progress" role="status" data-tt-progress>Quarter-final 1 of {techTournamentPickCount} · 0 picks</p>
     </div>
-    <p class="experience-note tt-local-note" id="tt-local-note">Seven local picks. No account, vote, score or stored result — the bracket stays in this tab, and the winner card is yours to download.</p>
+    <p class="experience-note tt-local-note" id="tt-local-note">Your picks stay in this tab.</p>
     <div class="tt-bracket" data-tt-bracket aria-label="Seven-match bracket">
       {(["quarter-final", "semi-final", "final"] as const).map((round) => (
         <div class:list={["tt-column", `tt-round-${round}`]} data-tt-round={round}>
