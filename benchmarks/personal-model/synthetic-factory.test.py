@@ -78,6 +78,71 @@ class FactoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.eligible_history({**facts, "cutoff": "2026-12-07T00:00:00"})
 
+    def test_attribution_checks_one_changed_field_at_a_time(self):
+        qualifier = "in the rehearsal"
+        quote = "The recorder started at zero in the rehearsal."
+        before = "Archive note · "
+        source_record = {
+            "id": "fictional-sound-check", "revision": "cut-2",
+            "speaker": "Test engineer", "spokenAt": "2026-12-01T00:00:00Z",
+            "text": before + quote + " The public release was checked separately.",
+            "start": len(before), "end": len(before + quote), "qualifier": qualifier,
+        }
+        claim = {
+            "kind": "exact-quote", "sourceId": source_record["id"],
+            **{field: source_record[field] for field in
+               ("revision", "speaker", "spokenAt", "start", "end", "qualifier")},
+            "quote": quote,
+        }
+        data = {"claim": claim, "source": source_record,
+                "sourceSha256": release.source_digest(source_record)}
+        self.assertEqual(release.exact_attribution(data), {"verdict": "supported", "mismatches": []})
+        equivalent_date = {**claim, "spokenAt": "2026-12-01T11:00:00+11:00"}
+        self.assertEqual(release.exact_attribution({**data, "claim": equivalent_date})["verdict"],
+                         "supported")
+        changes = (
+            ("speaker", "Owner", "speaker"),
+            ("spokenAt", "2026-12-02T00:00:00Z", "spokenAt"),
+            ("spokenAt", "2026-12-01T00:00:00", "spokenAt"),
+            ("revision", "cut-1", "revision"),
+            ("qualifier", None, "qualifier"),
+            ("end", claim["end"] - 1, "span"),
+            ("quote", quote.removesuffix("."), "quote"),
+        )
+        for field, value, mismatch in changes:
+            with self.subTest(field=field, value=value):
+                verdict = release.exact_attribution({**data, "claim": {**claim, field: value}})
+                self.assertEqual(verdict, {"verdict": "unsupported", "mismatches": [mismatch]})
+
+    def test_attribution_abstains_on_interpretation_or_unavailable_evidence(self):
+        quote = "The fictional rehearsal passed on the spare laptop."
+        source_record = {
+            "id": "fictional-note", "revision": "v2", "text": quote, "start": 0, "end": len(quote),
+            "speaker": "Observer", "spokenAt": "2026-12-02T01:00:00Z",
+            "qualifier": "on the spare laptop",
+        }
+        claim = {"kind": "exact-quote", "sourceId": source_record["id"]}
+        digest = release.source_digest(source_record)
+        data = {"claim": claim, "source": source_record, "sourceSha256": digest}
+        unavailable = (
+            ({"claim": {**claim, "kind": "paraphrase"}}, "requires-interpretation"),
+            ({}, "source-unavailable"),
+            ({**data, "claim": {**claim, "sourceId": "different-source"}}, "source-unavailable"),
+            ({**data, "source": {**source_record, "speaker": "Someone else"}}, "source-digest-mismatch"),
+        )
+        for obj, reason in unavailable:
+            receipt = obj or {"claim": claim}
+            self.assertEqual(release.exact_attribution(receipt), {"verdict": "abstain", "reason": reason})
+        for field, value, reason in (
+            ("speaker", "", "source-provenance-incomplete"),
+            ("start", True, "source-span-unavailable"),
+            ("qualifier", "in production", "source-qualifier-unavailable"),
+            ("spokenAt", "yesterday", "source-time-unavailable"),
+        ):
+            source_variant = {**source_record, field: value}
+            receipt = {**data, "source": source_variant, "sourceSha256": release.source_digest(source_variant)}
+            self.assertEqual(release.exact_attribution(receipt), {"verdict": "abstain", "reason": reason})
+
     def test_refuses_exact_and_lightly_modified_holdout_examples(self):
         example = "The test had to open the original record and retain the date before the user took the file home."
         index = factory.Overlap()
