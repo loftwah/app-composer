@@ -7,6 +7,7 @@ import {pathToFileURL} from "node:url";
 import {apps} from "../src/lib/apps.ts";
 import {printsDiscovery} from "../src/lib/prints-site.mjs";
 import {appDeviceSupport} from "../src/lib/app-device-support.ts";
+import {ldrawDestination} from "../src/lib/ldraw-entry.mjs";
 import {deviceSummary} from "../src/lib/device-support.mjs";
 
 const source = readFileSync(new URL("../src/browser/launcher.ts", import.meta.url), "utf8");
@@ -219,4 +220,22 @@ test("launcher shell adds the app and public project rows alongside server-deriv
   assert.match(component, /data-launcher-recents=\{member \? '\/api\/launcher\/recents' : undefined\}/);
   assert.doesNotMatch(component, /user\.id|user\.email|\$\{member\}/, "no owner identity in the launcher markup");
   assert.match(read("public/brand/launcher.js"), /launcher-registry:start/, "the generated controller carries the registry");
+});
+
+test("the Depot article opens the public Event trays scene through the LDraw shortcut", () => {
+  const article = read("src/pages/articles/depot-agent-feedback-loop.md");
+  const href = article.match(/href="([^"]+)">Edit in LDraw<\/a>/)?.[1];
+  assert.equal(href, "/ldraw?scene=linkarooie-trays-v1");
+  const entry = new URL(href, "https://composer.loftwah.com");
+  entry.searchParams.set("analytics", "off");
+  entry.searchParams.set("qa", "workshop-check");
+  assert.equal(ldrawDestination(entry).href, "https://ldraw.loftwah.com/?scene=linkarooie-trays-v1&analytics=off&qa=workshop-check");
+});
+
+test("the LDraw shortcut ignores unknown, private or ambiguous drawing parameters", () => {
+  const entry = "https://composer.loftwah.com/ldraw";
+  assert.equal(ldrawDestination(entry).href, "https://ldraw.loftwah.com/");
+  const query = "?scene=linkarooie-trays-v1&scene=unknown&drawing=private&account=private&url=https://example.com";
+  assert.equal(ldrawDestination(entry + query).href, "https://ldraw.loftwah.com/");
+  assert.equal(ldrawDestination(entry + "?scene=https://example.com").href, "https://ldraw.loftwah.com/");
 });
