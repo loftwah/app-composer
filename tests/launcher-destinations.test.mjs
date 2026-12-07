@@ -204,7 +204,8 @@ test("launcher shell adds the app and public project rows alongside server-deriv
   assert.equal(component.match(/data-destination/g)?.length, 3);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{spinDiscovery\.keywords\}/);
   assert.match(component, /\.\.\.publicProjectSearchEntries\(\)/);
-  assert.match(component, /projectEntries\.map\(project =>[\s\S]*?data-local-launcher-group="more"/);
+  assert.match(component, /\.\.\.mossWorkshopSearchEntries\.map/);
+  assert.match(component, /searchEntries\.map\(entry =>[\s\S]*?data-local-launcher-group="more"/);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{printsDiscovery\.keywords\}/);
   assert.match(component, /href=\{printsDiscovery\.href\}/);
   assert.ok(!destinations.some(item => item.path === printsDiscovery.href), "the shared registry must not duplicate the local row");

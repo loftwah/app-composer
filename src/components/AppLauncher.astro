@@ -6,6 +6,7 @@ import { deviceSummary } from '../lib/device-support.mjs';
 import { spinDiscovery, spinIcon } from '../lib/spin-site.mjs';
 import { printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { publicProjectSearchEntries } from '../lib/project-family.mjs';
+import { mossWorkshopSearchEntries } from '../lib/moss-workshop-search.mjs';
 // The launcher follows the shared launcher contract documented in
 // src/browser/launcher.ts. The shared controller supplies the registry and
 // handles entries specific to the Composer shell through its local row contract.
@@ -17,9 +18,10 @@ const deviceNotes = Object.fromEntries(apps.map(({ id }) => [
   `data-launcher-device-${id}`, deviceSummary(appDeviceSupport(id)),
 ]));
 const TriggerIcon = siteSearch ? Search : Grid3x3;
-const projectEntries = siteSearch ? [
+const searchEntries = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
   ...publicProjectSearchEntries(),
+  ...mossWorkshopSearchEntries.map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
 ] : [];
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
@@ -49,9 +51,9 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
      <span>{spinDiscovery.name}<small>Pick dinner, a game or a winner.</small></span>
     </a>
    </li>
-   {projectEntries.map(project => (
-    <li data-destination data-local-launcher-group="more" data-keywords={project.keywords} class="launcher-project">
-     <a href={href(project.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{project.title}<small>{project.description}</small></span></a>
+   {searchEntries.map(entry => (
+    <li data-destination data-local-launcher-group="more" data-keywords={entry.keywords} class="launcher-project">
+     <a href={href(entry.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{entry.title}<small>{entry.description}</small></span></a>
     </li>
    ))}
   </ul>
