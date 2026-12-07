@@ -21,6 +21,10 @@ const rapperTycoon = {
   path: '/brand/campaign/rapper-tycoon-first-release-20261207.png',
   alt: 'Rapper Tycoon. First release. White lettering beside a vinyl record with an orange label.',
 };
+const carryForward = {
+  path: 'https://ai.loftwah.com/brand/carryforward-share-20261018.jpg',
+  alt: 'Carry / forward: try portable assistant memory with fictional profiles. A courier carries a glowing capsule between a mainframe and a handheld.',
+};
 
 export const mediaStudioShareArtwork = {
   path: '/brand/campaign/media-studio-next-cut-20261128.png',
@@ -48,6 +52,7 @@ const cards = new Map([
   ['/share', shareGalleryArtwork],
   ['/diagrams', diagrams],
   ['/games/rapper-tycoon', rapperTycoon],
+  ['/state', carryForward],
   ['/media-studio', mediaStudioShareArtwork],
   ['/media-studio/films', mediaStudioShareArtwork],
   ['/media-studio/direct', mediaStudioShareArtwork],
