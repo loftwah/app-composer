@@ -1,4 +1,5 @@
 import paperwork from '../../lib/paperwork/source.json';
+import freeFirstRehearsal from '../../benchmarks/cloudflare-composition/cases/free-first-01-20261127.json';
 import { eventTrayDiagrams, eventTrayExample } from './event-tray-diagrams';
 import { hostileWaveform } from './hostile-waveform.mjs';
 
@@ -151,7 +152,7 @@ const firstAppRehearsal: ShareExample = {
       image: { src: '/articles/club-forms-followup-20261127.webp', width: 1440, height: 900, alt: 'The local Club Forms opening screen tells members to save the completed PDF and bring it to the workshop.' },
       href: '/init/paperwork', action: 'Configure a copy in Init',
       description: 'Reuse the configured editor and tell club members what to do with the finished PDF.',
-      source: { href: paperwork.repository + '/tree/' + paperwork.commit, label: 'Reviewed Paperwork source', note: 'Capture of the separate local remix.' },
+      source: { href: paperwork.repository + '/tree/' + freeFirstRehearsal.static.source, label: 'Rehearsal source', note: 'Capture of the separate local remix.' },
     },
     {
       title: 'The retained Prints illustration',
