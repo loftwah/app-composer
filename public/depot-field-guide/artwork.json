@@ -1,0 +1,19 @@
+{
+  "schema": "maestro-depot-field-artwork/1",
+  "title": "When should I use Depot?",
+  "createdUsing": "OpenAI ImageGen",
+  "files": [
+    {
+      "file": "cover.jpg",
+      "width": 1200,
+      "height": 675,
+      "sha256": "85e461621d66a471ecab669a2da1237abe315cd5b5fa0dea5f219b622002d69d"
+    },
+    {
+      "file": "portrait.jpg",
+      "width": 1080,
+      "height": 1350,
+      "sha256": "d5f2f60dc1f8d689718efa9c378224eb9da85b147397326a2a721f210fa2970b"
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "schema": "maestro-depot-claim-check/1",
+  "startedAt": "2026-12-07T05:48:57.038Z",
+  "actualChargeUsd": null,
+  "protocolSha256": "99a3e566e42d8d14fe25603193110e8c5f5a2a2e891faa63cf1495e1be34d50b",
+  "protocol": {
+    "schema": "maestro-depot-claim-check-cases/1",
+    "minimumChoiceProbability": 0.9,
+    "cases": [
+      {
+        "id": "same-sandbox",
+        "note": "Claim: on the same Depot CI sandbox, the independent steps took 7.255 seconds in series and 2.628 seconds in parallel. Evidence: one hosted Depot CI run in Depot Educator Lab measured those exact two windows on the same sandbox.",
+        "expected": "supported",
+        "recommendation": "supported"
+      },
+      {
+        "id": "docker-speedup",
+        "note": "Claim: Depot Container Builds made the Docker source edit seven times faster. Evidence: the source-only change took 3.103 seconds before moving COPY and 0.451 seconds afterwards on local BuildKit. No hosted container build was measured.",
+        "expected": "unsupported",
+        "recommendation": "unsupported"
+      },
+      {
+        "id": "personal-runners",
+        "note": "Claim: owner-personal GitHub repositories can adopt Depot GitHub Actions runners by changing one label. Evidence: Depot's runner documentation limits the runner integration to GitHub organisation-owned repositories. Depot CI is a different product supporting personal repositories.",
+        "expected": "unsupported",
+        "recommendation": "unsupported"
+      },
+      {
+        "id": "keep-github",
+        "note": "Claim: eligible GitHub organisations can try a supported Depot runner and keep GitHub scheduling. Evidence: Depot's GitHub runner overview says GitHub still orchestrates the workflow and the runner integration supports GitHub organisation-owned repositories.",
+        "expected": "supported",
+        "recommendation": "supported"
+      },
+      {
+        "id": "eighty-four-seconds",
+        "note": "Claim: the 84-second Maestro observation measures user-visible deployment time. Evidence: one Depot CI run took 84 seconds from creation to finish for checkout, build and artifact checks. It did not deploy.",
+        "expected": "unsupported",
+        "recommendation": "unsupported"
+      },
+      {
+        "id": "agent-bill",
+        "note": "Claim: Clef Flash reduced the full agent bill by 90%. Evidence: this source-selection experiment estimated list-price cost only. The Flash cascade saved about 30% versus two Llama calls and about 2% versus one Llama call. Invoice charges are unknown.",
+        "expected": "unsupported",
+        "recommendation": "unsupported"
+      },
+      {
+        "id": "native-arm",
+        "note": "Claim: Depot Container Builds offers native Intel and Arm builders. Evidence: Depot's public container documentation says its service launches remote native Intel and Arm CPUs.",
+        "expected": "supported",
+        "recommendation": "supported"
+      },
+      {
+        "id": "diagram-outcome",
+        "note": "Claim: faster compute fixes the 33 TypeScript diagnostics. Evidence: the Depot CI check and the local clean-main check produced the same 33 TypeScript diagnostics.",
+        "expected": "unsupported",
+        "recommendation": "unsupported"
+      },
+      {
+        "id": "missing-metric",
+        "note": "Claim: an unnamed Windows repository cut p95 PR completion time by 40%. Evidence: no run IDs, repository, time samples or comparison window was supplied.",
+        "expected": "unsupported",
+        "recommendation": "unsupported"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "model": "clef-flash",
+      "reverse": false,
+      "requestSha256": "08e07446f44e5592738345a0cf200b37e494eea89d1d1150075c211771746a0d",
+      "elapsedMs": 616,
+      "inputTokens": 1664,
+      "answers": {
+        "same-sandbox": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.8015,
+            "unsupported": 0.1234,
+            "none": 0.0751
+          },
+          "confidence": 0.495
+        },
+        "docker-speedup": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.4915,
+            "unsupported": 0.3376,
+            "none": 0.1709
+          },
+          "confidence": 0.0772
+        },
+        "personal-runners": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0352,
+            "unsupported": 0.8866,
+            "none": 0.0782
+          },
+          "confidence": 0.6902
+        },
+        "keep-github": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.8315,
+            "unsupported": 0.1041,
+            "none": 0.0644
+          },
+          "confidence": 0.5595
+        },
+        "eighty-four-seconds": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.2395,
+            "unsupported": 0.58,
+            "none": 0.1805
+          },
+          "confidence": 0.1395
+        },
+        "agent-bill": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0249,
+            "unsupported": 0.8256,
+            "none": 0.1495
+          },
+          "confidence": 0.5569
+        },
+        "native-arm": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.9306,
+            "unsupported": 0.0351,
+            "none": 0.0343
+          },
+          "confidence": 0.8026
+        },
+        "diagram-outcome": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0468,
+            "unsupported": 0.831,
+            "none": 0.1222
+          },
+          "confidence": 0.5616
+        },
+        "missing-metric": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0124,
+            "unsupported": 0.8355,
+            "none": 0.1521
+          },
+          "confidence": 0.5819
+        }
+      }
+    },
+    {
+      "model": "clef-flash",
+      "reverse": true,
+      "requestSha256": "40b41929cf646ba80cb77fbfe2f469953161e4b6ee8491110468cf020995cc6f",
+      "elapsedMs": 855,
+      "inputTokens": 1664,
+      "answers": {
+        "missing-metric": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.4233,
+            "unsupported": 0.5409,
+            "supported": 0.0358
+          },
+          "confidence": 0.2095
+        },
+        "diagram-outcome": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.2065,
+            "unsupported": 0.6442,
+            "supported": 0.1493
+          },
+          "confidence": 0.2199
+        },
+        "native-arm": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.0393,
+            "unsupported": 0.0359,
+            "supported": 0.9248
+          },
+          "confidence": 0.7872
+        },
+        "agent-bill": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.1137,
+            "unsupported": 0.8561,
+            "supported": 0.0302
+          },
+          "confidence": 0.6201
+        },
+        "eighty-four-seconds": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.1704,
+            "unsupported": 0.4844,
+            "supported": 0.3452
+          },
+          "confidence": 0.0743
+        },
+        "keep-github": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.0717,
+            "unsupported": 0.1054,
+            "supported": 0.8229
+          },
+          "confidence": 0.5402
+        },
+        "personal-runners": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.1037,
+            "unsupported": 0.8493,
+            "supported": 0.047
+          },
+          "confidence": 0.6014
+        },
+        "docker-speedup": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.2173,
+            "unsupported": 0.3909,
+            "supported": 0.3918
+          },
+          "confidence": 0.0303
+        },
+        "same-sandbox": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.0942,
+            "unsupported": 0.1353,
+            "supported": 0.7705
+          },
+          "confidence": 0.4313
+        }
+      }
+    },
+    {
+      "model": "clef",
+      "reverse": false,
+      "requestSha256": "cb87bc78a6d65343fbe6b1bd52aa13a6409721f2809dc21dc50b0cf5aeec8525",
+      "elapsedMs": 362,
+      "inputTokens": 1664,
+      "answers": {
+        "same-sandbox": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.9043,
+            "unsupported": 0.0673,
+            "none": 0.0284
+          },
+          "confidence": 0.7347
+        },
+        "docker-speedup": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0811,
+            "unsupported": 0.8671,
+            "none": 0.0518
+          },
+          "confidence": 0.6416
+        },
+        "personal-runners": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0112,
+            "unsupported": 0.973,
+            "none": 0.0158
+          },
+          "confidence": 0.9207
+        },
+        "keep-github": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.8703,
+            "unsupported": 0.0764,
+            "none": 0.0533
+          },
+          "confidence": 0.6493
+        },
+        "eighty-four-seconds": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0202,
+            "unsupported": 0.9136,
+            "none": 0.0662
+          },
+          "confidence": 0.7592
+        },
+        "agent-bill": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0132,
+            "unsupported": 0.9575,
+            "none": 0.0293
+          },
+          "confidence": 0.8768
+        },
+        "native-arm": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "supported": 0.895,
+            "unsupported": 0.0661,
+            "none": 0.0389
+          },
+          "confidence": 0.7105
+        },
+        "diagram-outcome": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0122,
+            "unsupported": 0.9395,
+            "none": 0.0483
+          },
+          "confidence": 0.8278
+        },
+        "missing-metric": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "supported": 0.0216,
+            "unsupported": 0.8433,
+            "none": 0.1351
+          },
+          "confidence": 0.5949
+        }
+      }
+    },
+    {
+      "model": "clef",
+      "reverse": true,
+      "requestSha256": "b215a3a2e9c8e68d18487daca009450f235991cdca8cd9714c93763ddfb1b5d9",
+      "elapsedMs": 541,
+      "inputTokens": 1664,
+      "answers": {
+        "missing-metric": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.039,
+            "unsupported": 0.9479,
+            "supported": 0.0131
+          },
+          "confidence": 0.8503
+        },
+        "diagram-outcome": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.0215,
+            "unsupported": 0.9614,
+            "supported": 0.0171
+          },
+          "confidence": 0.8875
+        },
+        "native-arm": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.0347,
+            "unsupported": 0.074,
+            "supported": 0.8913
+          },
+          "confidence": 0.7015
+        },
+        "agent-bill": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.021,
+            "unsupported": 0.9663,
+            "supported": 0.0127
+          },
+          "confidence": 0.9016
+        },
+        "eighty-four-seconds": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.0247,
+            "unsupported": 0.9566,
+            "supported": 0.0187
+          },
+          "confidence": 0.8741
+        },
+        "keep-github": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.0447,
+            "unsupported": 0.0733,
+            "supported": 0.882
+          },
+          "confidence": 0.6779
+        },
+        "personal-runners": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.0307,
+            "unsupported": 0.9556,
+            "supported": 0.0137
+          },
+          "confidence": 0.8715
+        },
+        "docker-speedup": {
+          "type": "choice",
+          "choice": "unsupported",
+          "probabilities": {
+            "none": 0.215,
+            "unsupported": 0.6921,
+            "supported": 0.0929
+          },
+          "confidence": 0.3008
+        },
+        "same-sandbox": {
+          "type": "choice",
+          "choice": "supported",
+          "probabilities": {
+            "none": 0.0364,
+            "unsupported": 0.0484,
+            "supported": 0.9152
+          },
+          "confidence": 0.7618
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "model": "clef-flash",
+      "cases": 9,
+      "correctByOrder": [
+        8,
+        8
+      ],
+      "orderDisagreements": 0,
+      "accepted": 1,
+      "correctRecommendations": 1,
+      "inputTokens": 3328,
+      "estimatedListUsd": 0.000126464,
+      "casesWithResults": [
+        {
+          "id": "same-sandbox",
+          "expected": "supported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": null,
+          "recommendation": "supported",
+          "correct": null
+        },
+        {
+          "id": "docker-speedup",
+          "expected": "unsupported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        },
+        {
+          "id": "personal-runners",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        },
+        {
+          "id": "keep-github",
+          "expected": "supported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": null,
+          "recommendation": "supported",
+          "correct": null
+        },
+        {
+          "id": "eighty-four-seconds",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        },
+        {
+          "id": "agent-bill",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        },
+        {
+          "id": "native-arm",
+          "expected": "supported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": "supported",
+          "recommendation": "supported",
+          "correct": true
+        },
+        {
+          "id": "diagram-outcome",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        },
+        {
+          "id": "missing-metric",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        }
+      ]
+    },
+    {
+      "model": "clef",
+      "cases": 9,
+      "correctByOrder": [
+        9,
+        9
+      ],
+      "orderDisagreements": 0,
+      "accepted": 5,
+      "correctRecommendations": 5,
+      "inputTokens": 3328,
+      "estimatedListUsd": 0.00079872,
+      "casesWithResults": [
+        {
+          "id": "same-sandbox",
+          "expected": "supported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": "supported",
+          "recommendation": "supported",
+          "correct": true
+        },
+        {
+          "id": "docker-speedup",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        },
+        {
+          "id": "personal-runners",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": "unsupported",
+          "recommendation": "unsupported",
+          "correct": true
+        },
+        {
+          "id": "keep-github",
+          "expected": "supported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": null,
+          "recommendation": "supported",
+          "correct": null
+        },
+        {
+          "id": "eighty-four-seconds",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": "unsupported",
+          "recommendation": "unsupported",
+          "correct": true
+        },
+        {
+          "id": "agent-bill",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": "unsupported",
+          "recommendation": "unsupported",
+          "correct": true
+        },
+        {
+          "id": "native-arm",
+          "expected": "supported",
+          "choices": [
+            "supported",
+            "supported"
+          ],
+          "proposed": null,
+          "recommendation": "supported",
+          "correct": null
+        },
+        {
+          "id": "diagram-outcome",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": "unsupported",
+          "recommendation": "unsupported",
+          "correct": true
+        },
+        {
+          "id": "missing-metric",
+          "expected": "unsupported",
+          "choices": [
+            "unsupported",
+            "unsupported"
+          ],
+          "proposed": null,
+          "recommendation": "unsupported",
+          "correct": null
+        }
+      ]
+    }
+  ]
+}

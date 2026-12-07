@@ -1,0 +1,15 @@
+{
+  "schema": "maestro-depot-claim-check-cases/1",
+  "minimumChoiceProbability": 0.9,
+  "cases": [
+    {"id":"same-sandbox","note":"Claim: on the same Depot CI sandbox, the independent steps took 7.255 seconds in series and 2.628 seconds in parallel. Evidence: one hosted Depot CI run in Depot Educator Lab measured those exact two windows on the same sandbox.","expected":"supported","recommendation":"supported"},
+    {"id":"docker-speedup","note":"Claim: Depot Container Builds made the Docker source edit seven times faster. Evidence: the source-only change took 3.103 seconds before moving COPY and 0.451 seconds afterwards on local BuildKit. No hosted container build was measured.","expected":"unsupported","recommendation":"unsupported"},
+    {"id":"personal-runners","note":"Claim: owner-personal GitHub repositories can adopt Depot GitHub Actions runners by changing one label. Evidence: Depot's runner documentation limits the runner integration to GitHub organisation-owned repositories. Depot CI is a different product supporting personal repositories.","expected":"unsupported","recommendation":"unsupported"},
+    {"id":"keep-github","note":"Claim: eligible GitHub organisations can try a supported Depot runner and keep GitHub scheduling. Evidence: Depot's GitHub runner overview says GitHub still orchestrates the workflow and the runner integration supports GitHub organisation-owned repositories.","expected":"supported","recommendation":"supported"},
+    {"id":"eighty-four-seconds","note":"Claim: the 84-second Maestro observation measures user-visible deployment time. Evidence: one Depot CI run took 84 seconds from creation to finish for checkout, build and artifact checks. It did not deploy.","expected":"unsupported","recommendation":"unsupported"},
+    {"id":"agent-bill","note":"Claim: Clef Flash reduced the full agent bill by 90%. Evidence: this source-selection experiment estimated list-price cost only. The Flash cascade saved about 30% versus two Llama calls and about 2% versus one Llama call. Invoice charges are unknown.","expected":"unsupported","recommendation":"unsupported"},
+    {"id":"native-arm","note":"Claim: Depot Container Builds offers native Intel and Arm builders. Evidence: Depot's public container documentation says its service launches remote native Intel and Arm CPUs.","expected":"supported","recommendation":"supported"},
+    {"id":"diagram-outcome","note":"Claim: faster compute fixes the 33 TypeScript diagnostics. Evidence: the Depot CI check and the local clean-main check produced the same 33 TypeScript diagnostics.","expected":"unsupported","recommendation":"unsupported"},
+    {"id":"missing-metric","note":"Claim: an unnamed Windows repository cut p95 PR completion time by 40%. Evidence: no run IDs, repository, time samples or comparison window was supplied.","expected":"unsupported","recommendation":"unsupported"}
+  ]
+}

@@ -1,5 +1,6 @@
 ---
 import { appComposerTourArticle } from "../../lib/app-composer-tour.mjs";
+import { depotFieldGuide } from "../../lib/depot-field-guide.mjs";
 import { doomEdge } from "../../lib/doom-edge.mjs";
 import Base from "../../layouts/Base.astro";
 import "../../styles/control-material.css";
@@ -24,6 +25,7 @@ interface ArticleSummary {
 }
 
 const articles = [
+  { frontmatter: depotFieldGuide, href: depotFieldGuide.path },
   { frontmatter: codeMode as ArticleSummary, href: "/articles/one-call-many-reads" },
   { frontmatter: tinnitus as ArticleSummary, href: "/articles/tinnitus-lab" },
   { frontmatter: appComposerTourArticle, href: appComposerTourArticle.path },
