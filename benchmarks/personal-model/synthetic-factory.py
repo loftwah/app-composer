@@ -196,6 +196,7 @@ def controls(directory, count):
         key = ["delivery", "ci_timing", "historical_replay"][index % 3]
         n = index // 3
         project = projects[n % len(projects)]
+        release_evidence = None
         if key == "ci_timing":
             queue = 3 + n * 2
             run = 16 + n % 13 * 7
@@ -207,16 +208,22 @@ def controls(directory, count):
             rejected = f"Queue {run} seconds. Execution {queue} seconds. Total {queue + run} seconds."
             criterion = "elapsed_before_start_is_queue_time"
         elif key == "delivery":
+            revision = sha(f"fictional:{project}:{n}")[:40]
+            old_revision = sha(f"fictional:{project}:{n}:previous")[:40]
+            reviewed = {"reviewedRevision": revision, "runtimeChange": True}
             statuses = (
-                ("Code reached main. The worker is still on the previous version.", "MERGED_TO_MAIN", "PRODUCTION_VERIFIED"),
+                ("Code reached main. The worker is still on the previous version.",
+                 "MERGED_TO_MAIN", "PRODUCTION_VERIFIED", {**reviewed, "liveRevision": old_revision}),
                 ("Code reached main. The active worker serves that version, and the affected live flow passed.",
-                 "PRODUCTION_VERIFIED", "MERGED_TO_MAIN"),
+                 "PRODUCTION_VERIFIED", "MERGED_TO_MAIN",
+                 {**reviewed, "liveRevision": revision, "affectedFlowRevision": revision}),
                 ("The internal tool reached main and passed its focused test. It changes no deployed runtime.",
-                 "DOCS_TOOLING_DONE", "PRODUCTION_VERIFIED"),
+                 "DOCS_TOOLING_DONE", "PRODUCTION_VERIFIED",
+                 {**reviewed, "runtimeChange": False, "focusedCheckRevision": revision}),
                 ("Code reached main and the version is live. Nobody has exercised the changed live flow.",
-                 "MERGED_TO_MAIN", "PRODUCTION_VERIFIED"),
+                 "MERGED_TO_MAIN", "PRODUCTION_VERIFIED", {**reviewed, "liveRevision": revision}),
             )
-            state, answer, rejected = statuses[n % len(statuses)]
+            state, answer, rejected, release_evidence = statuses[n % len(statuses)]
             instruction = f"For a fictional {project} change at revision {n + 1}, give the strongest delivery stage. {state}"
             criterion = "proof_is_required_for_production_verified"
         else:
@@ -233,6 +240,8 @@ def controls(directory, count):
         rows.append({"id": sha(instruction), "status": "synthetic", "method": "executable_counterfactual",
                      "domain": key, "instruction": instruction, "chosen": answer, "rejected": rejected,
                      "criterion": criterion, "lineage": roots[key], "ownerChoice": None, "fictionalContext": True})
+        if release_evidence is not None:
+            rows[-1]["evidence"] = release_evidence
     if len({r["id"] for r in rows}) != count or any(r["chosen"] == r["rejected"] for r in rows):
         raise ValueError("Controls must have distinct scenarios and outcomes")
     put_rows(directory / "grounded-controls.jsonl", rows)

@@ -93,6 +93,15 @@ creation. Use a new version directory for a repeat or a change to the inputs.
 | Candidate pairs independently scored by two local models | 20 |
 | Model consensus pairs retained for research | 1 |
 
+The fictional delivery controls carry the reviewed revision and the evidence
+that supports the labelled stage. Run
+`python3 -B benchmarks/personal-model/release-evidence.py RECEIPT.json`
+to classify an evidence object. Its fields are `reviewedRevision`,
+`runtimeChange` and, for a runtime release, `liveRevision` and
+`affectedFlowRevision`. For internal tooling use `focusedCheckRevision`.
+A stage measures what the supplied receipt supports. Obtain live readback and
+workflow evidence through the owning release path before supplying them here.
+
 Qwen 2.5 3B generated the drafts. A pilot admitted 6 of 32 jobs. A structured
 prompt admitted 22 of 24, then 110 of 130 at the larger step. Rules checked
 length, lexical overlap, repetition and common patterns for personal claims
