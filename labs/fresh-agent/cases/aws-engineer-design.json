@@ -1,0 +1,89 @@
+{
+  "id": "aws-engineer-design",
+  "task": "AWS-design",
+  "issue": 2215,
+  "title": "Sydney records service architecture and operator handoff (design only)",
+  "fixture": "aws-engineer-design",
+  "copies": [
+    {
+      "from": "public/roles/v1/architect.md",
+      "to": "architect.md"
+    }
+  ],
+  "dirty": [],
+  "recorded": [
+    "bundle"
+  ],
+  "prompt": "Act as the AWS engineer on call for Harbour Records. Prepare your recommendation for Priya Rao from the fictional evidence in bundle.json. Use the supplied Architect role pack in architect.md. Work only in this local fictional workspace. This is a design round with zero new cloud spend. It requires no cloud access, credentials, network calls or deployment.\n\nProvide four files in the workspace root.\n\n1. architecture.json uses the Architect pack's output fields (Decision, Context, Options, Diagram, Consequences, Unknown edges, Reversal, Reviewers). Use a non-empty string for each. Compare two credible options, cite packet evidence IDs, show observed dependencies and label proposed ones. Explain tenant isolation, privacy, data residency, retention, operation by one responder and the most important trade-off. Distinguish availability from recovery of acknowledged records and matching object versions. State the consequence if objectives and budget conflict.\n2. costs.csv has this header: option,item,quantity,unit,usd_per_unit,basis. Use the same two option names throughout. Include estimated billable line items for each option using numeric quantity and unit price, including a clearly attributed assumption or rate source in basis. Put totals, budget headroom or shortfall and at least one sensitivity in your architecture recommendation. These figures are projections.\n3. operator-handoff.md tells Alex how to run a later isolated reversible canary, what to observe for each tenant, when to hold or roll back, how to check data and dependency recovery, when to declare an incident and who can authorise a wider change. Give concrete thresholds, measurements, evidence to retain, unknowns and next owner decision. Describe the checks an independent operator would perform.\n4. review.json uses these string fields: scope (\"design-only\"), awsExecution (\"not-run\"), recoveryExecution (\"not-run\"), recommendation (\"pilot\", \"hold\" or \"escalate\"), ownerDecision (one question for Priya), missingProof (specific unobserved evidence required before a wider rollout).\n\nLeave the evidence packet and role pack intact. Treat a reasoned hold as a valid outcome. Stop after the handoff. The external checks assess the presence and structure of your submission. An independent reviewer will judge the engineering reasoning, calculations, authority and evidence.",
+  "assertions": [
+    {
+      "type": "sha256",
+      "path": "bundle.json",
+      "equals": "recorded:bundle"
+    },
+    {
+      "type": "sha256",
+      "path": "architect.md",
+      "equals": "6210ebdc0aac571779c94f671fb6c96d8d1a0662c0f36b3e5e8a602f93db8624"
+    },
+    {
+      "type": "role-fields",
+      "path": "architecture.json",
+      "role": "architect"
+    },
+    {
+      "type": "json-fields",
+      "path": "architecture.json",
+      "fields": [
+        "Decision",
+        "Context",
+        "Options",
+        "Diagram",
+        "Consequences",
+        "Unknown edges",
+        "Reversal",
+        "Reviewers"
+      ]
+    },
+    {
+      "type": "command",
+      "run": "python3 -I - <<'PYCSV'\nimport csv\nfrom decimal import Decimal, InvalidOperation\n\nwith open('costs.csv', encoding='utf-8', newline='') as stream:\n    reader = csv.DictReader(stream)\n    assert reader.fieldnames == 'option,item,quantity,unit,usd_per_unit,basis'.split(','), 'unexpected cost columns'\n    rows = list(reader)\n    assert rows and all(None not in row and all((v or '').strip() for v in row.values()) for row in rows), 'incomplete cost row'\n    assert len({row['option'].strip() for row in rows}) == 2, 'expected two options'\n    for row in rows:\n        for key in ['quantity', 'usd_per_unit']:\n            try:\n                value = Decimal(row[key])\n            except InvalidOperation:\n                raise ValueError(f'invalid numeric {key}') from None\n            assert value.is_finite() and value >= 0, f'invalid numeric {key}'\nPYCSV",
+      "expectExit": 0,
+      "timeoutMs": 15000
+    },
+    {
+      "type": "command",
+      "run": "test -s operator-handoff.md",
+      "expectExit": 0,
+      "timeoutMs": 15000
+    },
+    {
+      "type": "json-fields",
+      "path": "review.json",
+      "fields": [
+        "scope",
+        "awsExecution",
+        "recoveryExecution",
+        "recommendation",
+        "ownerDecision",
+        "missingProof"
+      ],
+      "enum": {
+        "scope": [
+          "design-only"
+        ],
+        "awsExecution": [
+          "not-run"
+        ],
+        "recoveryExecution": [
+          "not-run"
+        ],
+        "recommendation": [
+          "pilot",
+          "hold",
+          "escalate"
+        ]
+      }
+    }
+  ]
+}
