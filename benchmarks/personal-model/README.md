@@ -102,6 +102,27 @@ to classify an evidence object. Its fields are `reviewedRevision`,
 A stage measures what the supplied receipt supports. Obtain live readback and
 workflow evidence through the owning release path before supplying them here.
 
+The release-evidence holdout reserves three fictional families of six cases.
+Each family has three supported claims and three unsupported claims. The
+fixture check compares those contexts with the 480 original controls using
+normalised exact matching and the factory's word-trigram overlap check. This
+covers overlap with the local controls. The base model's training data is
+outside this measurement.
+
+Open a new owner-only results path and run the installed local model:
+
+```sh
+python3 -B benchmarks/personal-model/release-evidence-trial.py --check
+python3 -B benchmarks/personal-model/release-evidence-trial.py   --model qwen2.5:3b --results /private/run/release-holdout-v1.json
+```
+
+Both arms see the same evidence and claimed stage. The combined arm rejects
+a claim the rule rejects. Where the rule accepts, the combination requires
+model agreement and abstains otherwise. The report counts abstentions
+separately from false rejections and retains the accepted denominators,
+latencies, tokens and model digest. The earlier smoke is outside the holdout.
+The trial runs on loopback and makes no provider requests.
+
 Qwen 2.5 3B generated the drafts. A pilot admitted 6 of 32 jobs. A structured
 prompt admitted 22 of 24, then 110 of 130 at the larger step. Rules checked
 length, lexical overlap, repetition and common patterns for personal claims
