@@ -61,10 +61,10 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
           </select>
         </div>
         <div>
-          <label for="depot-scheduler">Workflow scheduler</label>
+          <label for="depot-scheduler">Who schedules it?</label>
           <select id="depot-scheduler" name="scheduler">
-            <option value="github">Keep GitHub Actions</option>
-            <option value="pilot">Try an isolated Depot CI job</option>
+            <option value="github">Keep GitHub</option>
+            <option value="pilot">Try Depot CI</option>
           </select>
         </div>
         <div>
@@ -250,7 +250,7 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
   @container (max-width: 40rem) {
     .guide-header, .observations > div { grid-template-columns: 1fr; }
     .guide-header { gap: 1.25rem; }
-    .fit-form { grid-template-columns: 1fr 1fr; }
+    .fit-form { grid-template-columns: 1fr 1fr; align-items: end; }
     .fit-form > div:first-child { grid-column: 1 / -1; }
     .observations > div { gap: .55rem; }
     th, td { padding-inline: .45rem; }
