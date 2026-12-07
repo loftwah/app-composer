@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { portfolioArt, portfolioProjects } from '../lib/portfolio-projects';
+import { rapperTycoonShareArtwork } from '../lib/site-share-artwork.mjs';
 import '../styles/control-material.css';
 
 const choices = [
@@ -53,6 +54,9 @@ const games = [
     <ul class="games-grid">
       <li>
         <article aria-labelledby="rapper-tycoon-game">
+          <div class="record-sleeve">
+            <img src={rapperTycoonShareArtwork.path} width="1200" height="630" alt="" loading="lazy" decoding="async" />
+          </div>
           <div class="game-copy">
             <h3 id="rapper-tycoon-game">Rapper Tycoon</h3>
             <p>Record a track, choose how to launch it and see what you can afford next week.</p>
@@ -86,6 +90,13 @@ const games = [
   const button = document.querySelector<HTMLButtonElement>('[data-games-material]');
   const surface = button?.closest<HTMLElement>('.composer-control-material');
   if (surface && button) bindControlMaterial(surface, button);
+
+  const sleeve = document.querySelector<HTMLImageElement>('.record-sleeve img');
+  if (sleeve) {
+    const hideBrokenImage = () => { sleeve.hidden = true; };
+    if (sleeve.complete && sleeve.naturalWidth === 0) hideBrokenImage();
+    else sleeve.addEventListener('error', hideBrokenImage, {once:true});
+  }
 </script>
 
 <style>
@@ -177,6 +188,13 @@ const games = [
   }
 
   .games-grid img { width: 100%; height: auto; max-height: 9.2rem; object-fit: cover; border-radius: .4rem; display: block; }
+  .games-grid .record-sleeve {
+    aspect-ratio: 40 / 21;
+    background: var(--color-surface);
+    border-radius: .4rem;
+  }
+  .games-grid .record-sleeve img { max-height: none; }
+  .games-grid .record-sleeve img[hidden] { display: none; }
   .games-grid article > .game-copy:only-child { grid-column: 1 / -1; }
   .game-copy, .game-copy h3 { overflow-wrap: anywhere; }
   .game-copy p { margin: .35rem 0 .1rem; }
