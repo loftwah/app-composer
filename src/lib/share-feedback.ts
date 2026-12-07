@@ -1,7 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { artworkRevision, publicShareArtwork } from "./share-catalogue-asset.ts";
-import { feedbackFilms, filmFeedbackReasons } from "./share-films.ts";
+import { audioFeedbackReasons, briefingAudioFeedback, feedbackFilms, filmFeedbackReasons } from "./share-films.ts";
 
 const key = {
   assetId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,127}$/),
@@ -116,9 +116,14 @@ export async function handleShareFeedback(request: Request, actorId: string | un
         .bind(actorId, input.assetId, input.revision).run();
       return reply({ item: null });
     }
+    const audio = briefingAudioFeedback.find((item) => item.id === input.assetId);
     const film = feedbackFilms.find((film) => film.id === input.assetId && film.revision === input.revision);
     let asset: {title: string; href: string};
-    if (film) {
+    if (audio) {
+      if (audio.revision !== input.revision)
+        return reply({ error: "That recording version changed. Reload to review the current audio." }, 409);
+      asset = audio;
+    } else if (film) {
       asset = film;
     } else {
       // Existing film bookmarks retain their version check. Artwork must still
@@ -149,7 +154,7 @@ export async function handleShareFeedback(request: Request, actorId: string | un
       }
       return reply({ liked: input.liked });
     }
-    const suggested: readonly string[] = (film ? filmFeedbackReasons : artworkReasons)[input.vote];
+    const suggested: readonly string[] = (audio ? audioFeedbackReasons : film ? filmFeedbackReasons : artworkReasons)[input.vote];
     const reasons = input.action === "save" ? input.reasons : [];
     const note = input.action === "save" ? input.note : "";
     if (reasons.some((reason) => !suggested.includes(reason)))

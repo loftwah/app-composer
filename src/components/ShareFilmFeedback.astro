@@ -1,10 +1,10 @@
 ---
-interface Props { film?: { id: string; revision: string } }
-const { film } = Astro.props;
+interface Props { film?: { id: string; revision: string }; kind?: "film" | "audio" }
+const { film, kind = "film" } = Astro.props;
 ---
 
-<section class="film-feedback" aria-labelledby="my-feedback" data-feedback-asset-id={film?.id} data-feedback-asset-revision={film?.revision}>
-  <h3 id="my-feedback">Your film feedback</h3>
+<section class="film-feedback" aria-labelledby="my-feedback" data-feedback-kind={kind} data-feedback-asset-id={film?.id} data-feedback-asset-revision={film?.revision}>
+  <h3 id="my-feedback">Your {kind} feedback</h3>
   <p>Your votes and notes are private. Copy a saved review to bring it into a conversation with your agent.</p>
   <p data-feedback-status role="status">Loading your feedback…</p>
   <button type="button" class="secondary" data-feedback-retry hidden>Reload feedback</button>
@@ -12,7 +12,7 @@ const { film } = Astro.props;
   <textarea data-feedback-copy-fallback aria-label="Feedback to copy" rows="5" readonly hidden></textarea>
   <dialog data-feedback-dialog aria-labelledby="feedback-dialog-heading">
     <form data-feedback-form>
-      <h3 id="feedback-dialog-heading">Film feedback</h3>
+      <h3 id="feedback-dialog-heading">{kind === "audio" ? "Audio feedback" : "Film feedback"}</h3>
       <p data-feedback-asset></p>
       <fieldset>
         <legend>What stood out? <span class="small">(optional)</span></legend>
@@ -31,12 +31,14 @@ const { film } = Astro.props;
   </dialog>
 </section>
 <script>
-  import { filmFeedbackReasons } from "../lib/share-films.ts";
+  import { audioFeedbackReasons, briefingAudioFeedback, filmFeedbackReasons } from "../lib/share-films.ts";
   import type { ShareFeedback } from "../lib/share-feedback.ts";
 
   const groups = [...document.querySelectorAll<HTMLElement>("[data-feedback-film]")];
   const pageUrl = new URL(location.href);
+  const feedbackMediaSelector = "[data-share-film], [data-share-audio]";
   function feedbackPlayer(film: Element, variant: string | null = null) {
+    if (film.hasAttribute("data-share-audio")) return variant === null ? film.querySelector("audio") : undefined;
     const variants = [...film.querySelectorAll<HTMLVideoElement>("video[data-feedback-player]")];
     if (variant !== null) return variants.find(video => video.dataset.feedbackPlayer === variant);
     return variants.length
@@ -49,7 +51,7 @@ const { film } = Astro.props;
   const validTime = returnTime !== null && /^\d{1,5}(?:\.\d)?$/.test(returnTime);
   if (validTime || (returnTime === null && returnPlayer)) {
     const film = document.getElementById(pageUrl.hash.slice(1));
-    const video = film?.hasAttribute("data-share-film") ? feedbackPlayer(film, returnPlayer) : null;
+    const video = film?.matches(feedbackMediaSelector) ? feedbackPlayer(film, returnPlayer) : null;
     if (film && video?.dataset.feedbackPlayer) {
       film.dataset.feedbackReturnPlayer = video.dataset.feedbackPlayer;
     }
@@ -69,8 +71,8 @@ const { film } = Astro.props;
     }
   }
 
-  function signInAtFilmPosition(group: HTMLElement, signIn: string) {
-    const film = group.closest("[data-share-film]");
+  function signInAtMediaPosition(group: HTMLElement, signIn: string) {
+    const film = group.closest(feedbackMediaSelector);
     if (!film?.id) return signIn;
     const video = feedbackPlayer(film);
     const seconds = Math.round((video?.currentTime ?? 0) * 10) / 10;
@@ -105,7 +107,13 @@ const { film } = Astro.props;
     const remove = form.querySelector<HTMLButtonElement>("[data-feedback-remove]")!;
     const close = form.querySelector<HTMLButtonElement>("[data-feedback-close]")!;
     const save = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
-    const { feedbackAssetId: assetScope, feedbackAssetRevision: revisionScope } = section.dataset;
+    const { feedbackAssetId: assetScope, feedbackAssetRevision: revisionScope, feedbackKind } = section.dataset;
+    const audio = feedbackKind === "audio";
+    const feedbackReasons = audio ? audioFeedbackReasons : filmFeedbackReasons;
+    const emptyFeedback = audio
+      ? "Choose a thumb beside a recording to leave feedback."
+      : "Choose a thumb on a film to leave feedback.";
+    const audioIds = new Set(briefingAudioFeedback.map(({ id }) => id));
     const scope = assetScope && revisionScope
       ? new URLSearchParams({ assetId: assetScope, revision: revisionScope })
       : undefined;
@@ -136,7 +144,7 @@ const { film } = Astro.props;
     async function copyFeedback(item: ShareFeedback) {
       const content = [
         "Review this private creative feedback for a possible revision.",
-        `Film: ${item.title}`, `Source: ${new URL(item.href, location.origin).href}`,
+        `${audio ? "Audio" : "Film"}: ${item.title}`, `Source: ${new URL(item.href, location.origin).href}`,
         `Asset version (SHA-256): ${item.revision}`,
         `Vote: ${item.vote === "up" ? "Thumbs up" : "Thumbs down"}`,
         item.reasons.length ? `Reasons: ${item.reasons.join(", ")}` : "",
@@ -160,7 +168,7 @@ const { film } = Astro.props;
     }
 
     function render(message?: string) {
-      status.textContent = message ?? (items.length ? "" : "Choose a thumb on a film to leave feedback.");
+      status.textContent = message ?? (items.length ? "" : emptyFeedback);
       list.hidden = !items.length;
       list.replaceChildren(...items.map((item) => {
         const row = document.createElement("li");
@@ -200,7 +208,7 @@ const { film } = Astro.props;
       status.textContent = "Loading your feedback…";
       try {
         const result = await feedbackRequest();
-        items = scope ? (result.item ? [result.item] : []) : result.items;
+        items = scope ? (result.item ? [result.item] : []) : result.items.filter((item: ShareFeedback) => audioIds.has(item.assetId) === audio);
         signedOut = false;
         render();
       } catch (error) {
@@ -219,7 +227,7 @@ const { film } = Astro.props;
       selected = {assetId, revision, vote};
       note.value = existing?.note ?? "";
       asset.textContent = `${title} · ${vote === "up" ? "Thumbs up" : "Thumbs down"}`;
-      reasons.replaceChildren(...filmFeedbackReasons[vote].map((reason) => {
+      reasons.replaceChildren(...feedbackReasons[vote].map((reason) => {
         const label = document.createElement("label");
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -251,9 +259,9 @@ const { film } = Astro.props;
         items = items.filter((item) => item.assetId !== assetId || item.revision !== revision);
         if (result.item) items.unshift(result.item);
         render();
-        filmStatus.textContent = removing ? "Removed your film feedback." : `Saved thumbs ${vote}.`;
+        filmStatus.textContent = removing ? "Feedback removed." : `Saved thumbs ${vote}.`;
       } catch (error) {
-        const failure = removing ? "Could not remove your film feedback." : "Could not save your film feedback.";
+        const failure = removing ? "Could not remove your feedback." : "Could not save your feedback.";
         filmStatus.textContent = error instanceof Error && error.message ? error.message : failure;
       } finally {
         pending.delete(key);
@@ -279,7 +287,7 @@ const { film } = Astro.props;
           const signIn = group.dataset.filmSignIn;
           if (signIn) {
             const link = document.createElement("a");
-            link.href = signInAtFilmPosition(group, signIn);
+            link.href = signInAtMediaPosition(group, signIn);
             link.textContent = "Sign in to continue";
             filmStatus.replaceChildren(link);
             link.focus();

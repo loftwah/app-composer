@@ -2,6 +2,8 @@
 import { ArrowDownToLine, ArrowRight } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import BriefingRecording from '../../components/BriefingRecording.astro';
+import ShareFilmFeedback from '../../components/ShareFilmFeedback.astro';
+import { briefingAudioFeedback } from '../../lib/share-films.ts';
 import recordings from '../../editorial/notebooklm/recordings.json';
 
 const [video, ...audio] = recordings;
@@ -50,7 +52,8 @@ const slides = [
 
     <section class="briefing-section" id="listen" aria-labelledby="listen-heading">
       <h2 id="listen-heading">Listen</h2>
-      {audio.map((recording) => <BriefingRecording recording={recording} />)}
+      {audio.map((recording) => <BriefingRecording recording={recording} feedback={briefingAudioFeedback.find(({ id }) => id === recording.id)} />)}
+      <ShareFilmFeedback kind="audio" />
     </section>
 
     <section class="briefing-section" id="slides" aria-labelledby="slides-heading">

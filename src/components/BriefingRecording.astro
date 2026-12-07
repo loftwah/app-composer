@@ -1,8 +1,11 @@
 ---
 import { ArrowDownToLine, Copy } from '@lucide/astro';
+import ShareFilmVotes from './ShareFilmVotes.astro';
+import type { briefingAudioFeedback } from '../lib/share-films.ts';
 
 interface Props {
   startAt?: number;
+  feedback?: (typeof briefingAudioFeedback)[number];
   titleIsPageHeading?: boolean;
   chapterPage?: string;
   recording: {
@@ -15,7 +18,7 @@ interface Props {
   };
 }
 
-const { recording, startAt, titleIsPageHeading = false, chapterPage } = Astro.props;
+const { recording, startAt, titleIsPageHeading = false, chapterPage, feedback } = Astro.props;
 const { id, title, description, length, extension, chapters } = recording;
 const video = extension === 'mp4';
 const Heading = video ? 'h2' : 'h3';
@@ -26,7 +29,7 @@ const videoSource = startAt === undefined ? media : `${media}#t=${startAt}`;
 const chapterLink = (start: number) => chapterPage ? `${chapterPage}?t=${Math.floor(start)}` : `${media}#t=${start}`;
 ---
 
-<article class="recording" id={id} aria-labelledby={`${id}-title`}>
+<article class="recording" id={id} data-share-audio={feedback ? "" : undefined} aria-labelledby={`${id}-title`}>
   <div class="recording-heading">
     {!titleIsPageHeading && <Heading id={`${id}-title`}>{title}</Heading>}
     <p>{description} <span class="runtime">{length}</span></p>
@@ -45,6 +48,7 @@ const chapterLink = (start: number) => chapterPage ? `${chapterPage}?t=${Math.fl
           <a href={media}>Open the audio file</a>
         </audio>
       )}
+      {feedback && <ShareFilmVotes film={feedback} signIn={"/_emdash/admin/login?redirect=" + encodeURIComponent(feedback.href)} />}
       <div class="files">
         <a href={media} download={`${id}.${extension}`}><ArrowDownToLine size={16} aria-hidden="true" /> Download {video ? 'MP4' : 'M4A'}</a>
         <a href={`${assets}/${id}.txt`} download aria-label={`Download the transcript for ${title}`}>Transcript TXT</a>
