@@ -27,9 +27,7 @@ bucket.
 | Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `cb26cbb52e1f20431ed1660c8032e4826ead1cc9` | MIT |
 | Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `f8c3f98733139a2b0405253fa71ea17c806b06af` | MIT |
 
-The pins match `composition.lock.json`. On 6 December 2026 the standalone
-reference installs reported both exact revisions. Independent setup of the
-blueprint still needs a replay.
+The pins match `composition.lock.json`. Each standalone reference can release independently. Independent setup of the blueprint still needs a replay.
 
 ### Prerequisites
 
