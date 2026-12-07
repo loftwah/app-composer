@@ -44,8 +44,7 @@ const {
 const printsProduct = Astro.props.printsProduct === true;
 const spinProduct = Astro.props.spinProduct === true;
 const themeKey = spinProduct ? "spin-theme" : printsProduct ? "prints-theme" : "composer-theme";
-const themeColors = printsProduct ? { light: "#faf6ef", dark: "#191613" }
-  : { light: "#ffffff", dark: "#17181b" };
+const themeColors = { light: "#ffffff", dark: printsProduct ? "#191613" : "#17181b" };
 const initialTheme = printsProduct || spinProduct ? "light" : "dark";
 const printsNavigation = [
   { href: "/#paths", label: "Try it" },
