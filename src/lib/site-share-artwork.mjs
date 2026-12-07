@@ -17,6 +17,10 @@ export const shareGalleryArtwork = {
   alt: 'Maestro Share. Find artwork you can use. Search, open the source and download.',
 };
 const diagrams = campaignCard('diagrams', 'LDraw. Draw the plan. Keep it editable. A brass pen traces an Excalidraw-style diagram on a dark drawing board.', '20261117-v2');
+const rapperTycoon = {
+  path: '/brand/campaign/rapper-tycoon-first-release-20261207.png',
+  alt: 'Rapper Tycoon. First release. White lettering beside a vinyl record with an orange label.',
+};
 
 export const mediaStudioShareArtwork = {
   path: '/brand/campaign/media-studio-next-cut-20261128.png',
@@ -43,6 +47,7 @@ const cards = new Map([
   ['/learn', firstApp],
   ['/share', shareGalleryArtwork],
   ['/diagrams', diagrams],
+  ['/games/rapper-tycoon', rapperTycoon],
   ['/media-studio', mediaStudioShareArtwork],
   ['/media-studio/films', mediaStudioShareArtwork],
   ['/media-studio/direct', mediaStudioShareArtwork],

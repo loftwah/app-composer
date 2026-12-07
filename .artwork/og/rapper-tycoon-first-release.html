@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapper Tycoon</title>
+<style>
+  @font-face {
+    font-family: Space;
+    src: url("../../public/brand/space-latin-20261018.woff2") format("woff2");
+    font-weight: 300 700;
+  }
+
+  body { margin: 0; background: #17151c; }
+
+  .sleeve {
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    width: 1200px;
+    height: 630px;
+    padding: 72px;
+    overflow: hidden;
+    background: #17151c;
+    color: #fff;
+  }
+
+  .sleeve::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -104px;
+    right: -72px;
+    width: 750px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #17151c 0 4%, #fa6f46 4.5% 22%, transparent 22.3%),
+      repeating-radial-gradient(circle, #201d27 0 12px, #30303a 13px, #201d27 14px 27px);
+    box-shadow: -30px 34px 0 #0b0a0e;
+  }
+
+  h1 {
+    margin: 0;
+    font: 600 134px/.89 Space, sans-serif;
+    letter-spacing: -.035em;
+  }
+
+  p {
+    margin: 0 0 20px;
+    color: #ffab93;
+    font: 700 28px/1.2 monospace;
+  }
+</style>
+<!-- Wide export of the playable chapter's sleeve in src/pages/games/rapper-tycoon.astro. -->
+<main class="sleeve">
+  <div>
+    <p>First release</p>
+    <h1>Rapper<br>Tycoon</h1>
+  </div>
+</main>
+</html>
