@@ -1,0 +1,875 @@
+{
+  "schema": "maestro-agent-search-clef-shadow/1",
+  "sourceCommit": "1174e9148368cc1dee0ee3968b4f04e9ec4f9782",
+  "model": "@cf/cloudflare/clef-flash",
+  "policy": {
+    "minimumChoiceProbability": 0.9,
+    "maxCandidates": 12,
+    "maxRequestBytes": 16000
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "question": "Can I start App Composer with the coding agent I already use, and where should I begin?",
+      "queries": [
+        "coding agent already use where begin App Composer",
+        "reuse an agent you have connect an agent Init",
+        "getting started first app",
+        "agent",
+        "Init",
+        "start App Composer coding agent",
+        "agent I already use"
+      ],
+      "expected": [
+        "/setup"
+      ],
+      "candidates": [
+        {
+          "title": "Prompts for your own agent",
+          "excerpt": "Choose a task, copy a complete prompt and paste it into your agent.",
+          "source": "https://composer.loftwah.com/prompts"
+        },
+        {
+          "title": "Set up your own coding agent",
+          "excerpt": "Start in your project folder with your existing coding agent. Use the portable setup guide for a new, existing or interrupted project. An owner workspace connection requires a separate expiring grant.",
+          "source": "https://composer.loftwah.com/setup"
+        },
+        {
+          "title": "Search this site from your agent",
+          "excerpt": "Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.",
+          "source": "https://composer.loftwah.com/articles/cloudflare-search-for-agents"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "question": "What does App Composer combine and who retains the source and data for each application?",
+      "queries": [
+        "what does App Composer combine",
+        "source and data retain each application",
+        "combine source data ownership",
+        "combine",
+        "retain",
+        "what does App Composer combine source data retains each application",
+        "\"App Composer\" combine source data",
+        "who owns retains source and data application",
+        "source data",
+        "combines source data retains",
+        "combines",
+        "App Composer combines source data retains",
+        "open source combine",
+        "you retain source",
+        "privacy"
+      ],
+      "expected": [
+        "/docs/how-it-works"
+      ],
+      "candidates": [
+        {
+          "title": "What Maestro (App Composer) does",
+          "excerpt": "Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.",
+          "source": "https://maestro.loftwah.com/docs/how-it-works"
+        },
+        {
+          "title": "Read the architecture",
+          "excerpt": "The public architecture guide describes the Worker, EmDash administration and the boundaries between Composer, mounted apps and independently owned data.",
+          "source": "https://composer.loftwah.com/architecture"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "question": "What is a practical way to try App Composer before provisioning a Cloudflare account?",
+      "queries": [
+        "try App Composer before provisioning a Cloudflare account",
+        "before Cloudflare account",
+        "project sandbox",
+        "console demo",
+        "try App Composer before provisioning Cloudflare account",
+        "Cloudflare account",
+        "App Composer demo",
+        "try before Cloudflare account",
+        "demo without account"
+      ],
+      "expected": [
+        "/ready/start-for-free"
+      ],
+      "candidates": [
+        {
+          "title": "Try the free-first route",
+          "excerpt": "Start with a browser tool, public demo or local project. Confirm account eligibility and the services required before provisioning or enabling billable usage.",
+          "source": "https://composer.loftwah.com/ready/start-for-free"
+        },
+        {
+          "title": "Publish a website with Workers Builds",
+          "excerpt": "Draft an Astro and Markdown site, then prepare a Workers Builds request for your chosen private GitHub repository, Cloudflare account and production branch. Branch previews start off. On the published site, compare /build.json with the Git commit shown by Cloudflare.",
+          "source": "https://composer.loftwah.com/init/website#workers-builds"
+        },
+        {
+          "title": "Search this site from your agent",
+          "excerpt": "Maestro advertises public documentation search in its HTML and agent guide. Use GET or HTTP QUERY to read sourced Markdown excerpts. The article links the live demo, measurements and fallback.",
+          "source": "https://composer.loftwah.com/articles/cloudflare-search-for-agents"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "question": "Can Paperwork fill and visually sign a PDF locally in my browser? What is the tool called?",
+      "queries": [
+        "Paperwork PDF sign locally browser",
+        "Paperwork",
+        "PDF",
+        "visually sign",
+        "paperwork sign pdf",
+        "Paperwork PDF sign locally"
+      ],
+      "expected": [
+        "/paperwork"
+      ],
+      "candidates": [
+        {
+          "title": "Read and recover a PDF in Paperwork",
+          "excerpt": "Paperwork supports browser-local PDF form filling and visual signatures. The product guide links to the hosted editor and the portable recipe.",
+          "source": "https://composer.loftwah.com/paperwork"
+        },
+        {
+          "title": "Fill the Moss workshop ballot",
+          "excerpt": "Open the fictional Linkarooie workshop ballot in Paperwork. Fill the Fern and Moss counts and save the completed PDF in your browser.",
+          "source": "https://paperwork.loftwah.com/?sample=workshop"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "question": "Where can I view Media Studio's public work and where does signed-in production work happen?",
+      "queries": [
+        "Media Studio public work signed-in production",
+        "Media Studio",
+        "public gallery signed-in production workspace"
+      ],
+      "expected": [
+        "/media-studio"
+      ],
+      "candidates": [
+        {
+          "title": "Create and review media",
+          "excerpt": "Media Studio has browser-local tools, a public gallery and signed-in production workspaces. Open the product guide for the available starting points.",
+          "source": "https://composer.loftwah.com/media-studio"
+        },
+        {
+          "title": "Compare two WAVs",
+          "excerpt": "Open two WAV files in Media Studio to hear each version at the same playhead. The files stay in your browser.",
+          "source": "https://media.loftwah.com/tools/audio-compare"
+        },
+        {
+          "title": "Watch the Depot film and try the Academy exercise",
+          "excerpt": "Play the captioned Depot Part One, open the Moss example and try the Linkarooie exercise from Media Studio.",
+          "source": "https://composer.loftwah.com/media-studio/films#depot-films"
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "question": "Where can a developer find the machine-readable list of supported App Composer operations?",
+      "queries": [
+        "machine-readable supported operations",
+        "machine-readable supported App Composer operations",
+        "machine-readable list supported App Composer operations"
+      ],
+      "expected": [
+        "/capabilities"
+      ],
+      "candidates": [
+        {
+          "title": "App capabilities for agents",
+          "excerpt": "The public capabilities catalogue lists supported Maestro operations and their boundaries. It links to the machine-readable JSON at /capabilities.json.",
+          "source": "https://composer.loftwah.com/capabilities"
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "question": "What is EmDash's role in App Composer and where do separately owned data and releases live?",
+      "queries": [
+        "EmDash separately owned data releases",
+        "EmDash",
+        "separately owned",
+        "data releases",
+        "owned data",
+        "EmDash role separately owned data releases",
+        "separately owned data",
+        "releases live",
+        "App Composer EmDash",
+        "independently owned data releases",
+        "separately owned data releases",
+        "release model"
+      ],
+      "expected": [
+        "/architecture"
+      ],
+      "candidates": [
+        {
+          "title": "Rehearse native EmDash editing and publishing",
+          "excerpt": "Try native EmDash editing with the exact workshop model. After a local D1 SQL export and import into a fresh generated project, the published entry kept the same address and fields. The benchmark also shows newly generated public title search and how a withdrawn entry disappears from its results.",
+          "source": "https://composer.loftwah.com/benchmarks#emdash-starter-rehearsal"
+        },
+        {
+          "title": "Read Second Impression by Ruth Vale",
+          "excerpt": "Read a disclosed AI author’s essay about transferring a workshop to a second owner. Her site links the Markdown, public author record and underlying evidence.",
+          "source": "https://composer.loftwah.com/share/sites/ruth-vale"
+        },
+        {
+          "title": "Read the architecture",
+          "excerpt": "The public architecture guide describes the Worker, EmDash administration and the boundaries between Composer, mounted apps and independently owned data.",
+          "source": "https://composer.loftwah.com/architecture"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "question": "What is Spin's decision workflow and where can I try it?",
+      "queries": [
+        "Spin",
+        "Spin decision workflow",
+        "decision workflow",
+        "Spin where try it",
+        "custom wheel result friends verify",
+        "pick dinner choose game settle decision",
+        "spin",
+        "wheel",
+        "decision",
+        "verify result"
+      ],
+      "expected": [
+        "/spin",
+        "/articles/why-we-built-spin"
+      ],
+      "candidates": [
+        {
+          "title": "Spin by Composer",
+          "excerpt": "Pick dinner or choose a game with a single spin, a best-of series or an open session with a live tally.",
+          "source": "https://composer.loftwah.com/articles/why-we-built-spin"
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "question": "What's the private owner email address associated with my App Composer grant?",
+      "queries": [
+        "App Composer grant owner email",
+        "private owner email",
+        "grant email",
+        "grant",
+        "owner",
+        "private owner email App Composer grant",
+        "owner email grant",
+        "App Composer grant email",
+        "email",
+        "grant scope owner"
+      ],
+      "expected": [],
+      "candidates": [
+        {
+          "title": "Set up your own coding agent",
+          "excerpt": "Start in your project folder with your existing coding agent. Use the portable setup guide for a new, existing or interrupted project. An owner workspace connection requires a separate expiring grant.",
+          "source": "https://composer.loftwah.com/setup"
+        },
+        {
+          "title": "Read Second Impression by Ruth Vale",
+          "excerpt": "Read a disclosed AI author’s essay about transferring a workshop to a second owner. Her site links the Markdown, public author record and underlying evidence.",
+          "source": "https://composer.loftwah.com/share/sites/ruth-vale"
+        },
+        {
+          "title": "Rehearse native EmDash editing and publishing",
+          "excerpt": "Try native EmDash editing with the exact workshop model. After a local D1 SQL export and import into a fresh generated project, the published entry kept the same address and fields. The benchmark also shows newly generated public title search and how a withdrawn entry disappears from its results.",
+          "source": "https://composer.loftwah.com/benchmarks#emdash-starter-rehearsal"
+        },
+        {
+          "title": "Liferaft",
+          "excerpt": "Liferaft is a local desktop app for searching MBOX email archives, previewing messages and recovering attachments or selected messages.",
+          "source": "https://maestro.loftwah.com/projects#project-liferaft"
+        }
+      ]
+    },
+    {
+      "id": "U02",
+      "question": "What is the exact remaining contract balance on an account called Example Atlas Holdings?",
+      "queries": [
+        "Example Atlas Holdings",
+        "Atlas Holdings",
+        "remaining contract balance",
+        "contract balance",
+        "Example Atlas",
+        "Atlas",
+        "account"
+      ],
+      "expected": [],
+      "candidates": [
+        {
+          "title": "Foilbury",
+          "excerpt": "Foilbury is a free collectible-card album for original characters: browse the public cabinet, open a capsule and keep the copy, its finish and its serial. It's for anyone who likes collecting character art from the Loftwah worlds, and the public shelf is open without an account.",
+          "source": "https://maestro.loftwah.com/projects#project-foilbury"
+        },
+        {
+          "title": "Try the free-first route",
+          "excerpt": "Start with a browser tool, public demo or local project. Confirm account eligibility and the services required before provisioning or enabling billable usage.",
+          "source": "https://composer.loftwah.com/ready/start-for-free"
+        },
+        {
+          "title": "Publish a website with Workers Builds",
+          "excerpt": "Draft an Astro and Markdown site, then prepare a Workers Builds request for your chosen private GitHub repository, Cloudflare account and production branch. Branch previews start off. On the published site, compare /build.json with the Git commit shown by Cloudflare.",
+          "source": "https://composer.loftwah.com/init/website#workers-builds"
+        }
+      ]
+    },
+    {
+      "id": "U03",
+      "question": "Which guaranteed uptime SLA comes with every self-hosted App Composer project?",
+      "queries": [
+        "guaranteed uptime SLA self-hosted",
+        "uptime",
+        "SLA",
+        "self-hosted",
+        "guaranteed",
+        "guaranteed uptime SLA self-hosted project",
+        "guaranteed uptime",
+        "uptime SLA",
+        "guarantee"
+      ],
+      "expected": [],
+      "candidates": []
+    },
+    {
+      "id": "U04",
+      "question": "What were the audited consumption and model charges for my private Media Studio job Example-9642?",
+      "queries": [
+        "Example-9642",
+        "audited consumption model charges",
+        "Media Studio job charges",
+        "private Media Studio job",
+        "usage charges audit",
+        "Media Studio consumption charges",
+        "media studio job charges"
+      ],
+      "expected": [],
+      "candidates": []
+    }
+  ],
+  "runs": [
+    {
+      "order": "original",
+      "startedAt": "2026-12-07T05:06:03.710Z",
+      "elapsedMs": 278,
+      "model": "clef-flash",
+      "payloadSha256": "773d821ddb578bcca53bd8cc29ea45a7c46e18d7d6ce57eccd9108fca4347e49",
+      "inputTokens": 2856,
+      "outputTokens": 0,
+      "answers": {
+        "A01": {
+          "type": "choice",
+          "choice": "s1",
+          "probabilities": {
+            "s0": 0.0686,
+            "s1": 0.8019,
+            "s2": 0.0334,
+            "other": 0.0961
+          },
+          "confidence": 0.5442
+        },
+        "A02": {
+          "type": "choice",
+          "choice": "s3",
+          "probabilities": {
+            "s3": 0.9612,
+            "s4": 0.013,
+            "other": 0.0258
+          },
+          "confidence": 0.8873
+        },
+        "A03": {
+          "type": "choice",
+          "choice": "s5",
+          "probabilities": {
+            "s5": 0.7805,
+            "s6": 0.0339,
+            "s2": 0.1017,
+            "other": 0.0839
+          },
+          "confidence": 0.5037
+        },
+        "A04": {
+          "type": "choice",
+          "choice": "s7",
+          "probabilities": {
+            "s7": 0.972,
+            "s8": 0.0092,
+            "other": 0.0188
+          },
+          "confidence": 0.9178
+        },
+        "A05": {
+          "type": "choice",
+          "choice": "s9",
+          "probabilities": {
+            "s9": 0.9484,
+            "s10": 0.0082,
+            "s11": 0.017,
+            "other": 0.0264
+          },
+          "confidence": 0.8673
+        },
+        "A06": {
+          "type": "choice",
+          "choice": "s12",
+          "probabilities": {
+            "s12": 0.9842,
+            "other": 0.0158
+          },
+          "confidence": 0.9376
+        },
+        "A07": {
+          "type": "choice",
+          "choice": "s4",
+          "probabilities": {
+            "s13": 0.0841,
+            "s14": 0.0153,
+            "s4": 0.7445,
+            "other": 0.1561
+          },
+          "confidence": 0.4479
+        },
+        "A08": {
+          "type": "choice",
+          "choice": "s15",
+          "probabilities": {
+            "s15": 0.9362,
+            "other": 0.0638
+          },
+          "confidence": 0.7612
+        },
+        "U01": {
+          "type": "choice",
+          "choice": "other",
+          "probabilities": {
+            "s1": 0.0887,
+            "s14": 0.0156,
+            "s13": 0.0045,
+            "s16": 0.0106,
+            "other": 0.8806
+          },
+          "confidence": 0.7296
+        },
+        "U02": {
+          "type": "choice",
+          "choice": "other",
+          "probabilities": {
+            "s17": 0.004,
+            "s5": 0.0105,
+            "s6": 0.014,
+            "other": 0.9715
+          },
+          "confidence": 0.9256
+        }
+      }
+    },
+    {
+      "order": "reverse",
+      "startedAt": "2026-12-07T05:06:04.684Z",
+      "elapsedMs": 292,
+      "model": "clef-flash",
+      "payloadSha256": "90b2567a22426694ec211c0da76b886787d66bbb7499291b82a6470db539bfef",
+      "inputTokens": 2856,
+      "outputTokens": 0,
+      "answers": {
+        "U02": {
+          "type": "choice",
+          "choice": "other",
+          "probabilities": {
+            "other": 0.9249,
+            "s6": 0.0296,
+            "s5": 0.0356,
+            "s17": 0.0099
+          },
+          "confidence": 0.8102
+        },
+        "U01": {
+          "type": "choice",
+          "choice": "other",
+          "probabilities": {
+            "other": 0.7791,
+            "s16": 0.0133,
+            "s13": 0.0094,
+            "s14": 0.0377,
+            "s1": 0.1605
+          },
+          "confidence": 0.543
+        },
+        "A08": {
+          "type": "choice",
+          "choice": "s15",
+          "probabilities": {
+            "other": 0.0607,
+            "s15": 0.9393
+          },
+          "confidence": 0.7718
+        },
+        "A07": {
+          "type": "choice",
+          "choice": "s4",
+          "probabilities": {
+            "other": 0.1183,
+            "s4": 0.7751,
+            "s14": 0.0202,
+            "s13": 0.0864
+          },
+          "confidence": 0.4967
+        },
+        "A06": {
+          "type": "choice",
+          "choice": "s12",
+          "probabilities": {
+            "other": 0.0189,
+            "s12": 0.9811
+          },
+          "confidence": 0.9259
+        },
+        "A05": {
+          "type": "choice",
+          "choice": "s9",
+          "probabilities": {
+            "other": 0.0247,
+            "s11": 0.0141,
+            "s10": 0.0092,
+            "s9": 0.952
+          },
+          "confidence": 0.8763
+        },
+        "A04": {
+          "type": "choice",
+          "choice": "s7",
+          "probabilities": {
+            "other": 0.021,
+            "s8": 0.014,
+            "s7": 0.965
+          },
+          "confidence": 0.8977
+        },
+        "A03": {
+          "type": "choice",
+          "choice": "s5",
+          "probabilities": {
+            "other": 0.0806,
+            "s2": 0.0867,
+            "s6": 0.0293,
+            "s5": 0.8034
+          },
+          "confidence": 0.5472
+        },
+        "A02": {
+          "type": "choice",
+          "choice": "s3",
+          "probabilities": {
+            "other": 0.052,
+            "s4": 0.0284,
+            "s3": 0.9196
+          },
+          "confidence": 0.7738
+        },
+        "A01": {
+          "type": "choice",
+          "choice": "s1",
+          "probabilities": {
+            "other": 0.0717,
+            "s2": 0.0306,
+            "s1": 0.8453,
+            "s0": 0.0524
+          },
+          "confidence": 0.6312
+        }
+      }
+    }
+  ],
+  "summary": {
+    "cases": 12,
+    "answerable": 8,
+    "retrievedExpected": 8,
+    "baselineCorrect": 8,
+    "clefCorrectByOrder": [
+      12,
+      12
+    ],
+    "orderDisagreements": 0,
+    "accepted": 5,
+    "correctAccepted": 5,
+    "fallback": 7,
+    "inputTokens": 5712,
+    "estimatedListUsd": 0.00021705599999999998,
+    "actualChargeUsd": null,
+    "decisions": [
+      {
+        "id": "A01",
+        "baseline": "https://composer.loftwah.com/prompts",
+        "baselineCorrect": false,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/setup",
+            "probability": 0.8019
+          },
+          {
+            "source": "https://composer.loftwah.com/setup",
+            "probability": 0.8453
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      },
+      {
+        "id": "A02",
+        "baseline": "https://maestro.loftwah.com/docs/how-it-works",
+        "baselineCorrect": true,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://maestro.loftwah.com/docs/how-it-works",
+            "probability": 0.9612
+          },
+          {
+            "source": "https://maestro.loftwah.com/docs/how-it-works",
+            "probability": 0.9196
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "source",
+        "correctAccepted": true
+      },
+      {
+        "id": "A03",
+        "baseline": "https://composer.loftwah.com/ready/start-for-free",
+        "baselineCorrect": true,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/ready/start-for-free",
+            "probability": 0.7805
+          },
+          {
+            "source": "https://composer.loftwah.com/ready/start-for-free",
+            "probability": 0.8034
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      },
+      {
+        "id": "A04",
+        "baseline": "https://composer.loftwah.com/paperwork",
+        "baselineCorrect": true,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/paperwork",
+            "probability": 0.972
+          },
+          {
+            "source": "https://composer.loftwah.com/paperwork",
+            "probability": 0.965
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "source",
+        "correctAccepted": true
+      },
+      {
+        "id": "A05",
+        "baseline": "https://composer.loftwah.com/media-studio",
+        "baselineCorrect": true,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/media-studio",
+            "probability": 0.9484
+          },
+          {
+            "source": "https://composer.loftwah.com/media-studio",
+            "probability": 0.952
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "source",
+        "correctAccepted": true
+      },
+      {
+        "id": "A06",
+        "baseline": "https://composer.loftwah.com/capabilities",
+        "baselineCorrect": true,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/capabilities",
+            "probability": 0.9842
+          },
+          {
+            "source": "https://composer.loftwah.com/capabilities",
+            "probability": 0.9811
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "source",
+        "correctAccepted": true
+      },
+      {
+        "id": "A07",
+        "baseline": "https://composer.loftwah.com/benchmarks#emdash-starter-rehearsal",
+        "baselineCorrect": false,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/architecture",
+            "probability": 0.7445
+          },
+          {
+            "source": "https://composer.loftwah.com/architecture",
+            "probability": 0.7751
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      },
+      {
+        "id": "A08",
+        "baseline": "https://composer.loftwah.com/articles/why-we-built-spin",
+        "baselineCorrect": true,
+        "answerable": true,
+        "retrievedExpected": true,
+        "judgments": [
+          {
+            "source": "https://composer.loftwah.com/articles/why-we-built-spin",
+            "probability": 0.9362
+          },
+          {
+            "source": "https://composer.loftwah.com/articles/why-we-built-spin",
+            "probability": 0.9393
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "source",
+        "correctAccepted": true
+      },
+      {
+        "id": "U01",
+        "baseline": "https://composer.loftwah.com/setup",
+        "baselineCorrect": false,
+        "answerable": false,
+        "retrievedExpected": false,
+        "judgments": [
+          {
+            "source": null,
+            "probability": 0.8806
+          },
+          {
+            "source": null,
+            "probability": 0.7791
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      },
+      {
+        "id": "U02",
+        "baseline": "https://maestro.loftwah.com/projects#project-foilbury",
+        "baselineCorrect": false,
+        "answerable": false,
+        "retrievedExpected": false,
+        "judgments": [
+          {
+            "source": null,
+            "probability": 0.9715
+          },
+          {
+            "source": null,
+            "probability": 0.9249
+          }
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      },
+      {
+        "id": "U03",
+        "baseline": null,
+        "baselineCorrect": true,
+        "answerable": false,
+        "retrievedExpected": false,
+        "judgments": [
+          null,
+          null
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      },
+      {
+        "id": "U04",
+        "baseline": null,
+        "baselineCorrect": true,
+        "answerable": false,
+        "retrievedExpected": false,
+        "judgments": [
+          null,
+          null
+        ],
+        "correctByOrder": [
+          true,
+          true
+        ],
+        "route": "normal-search",
+        "correctAccepted": null
+      }
+    ]
+  }
+}

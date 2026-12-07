@@ -466,11 +466,14 @@ async function checkFreeAllowance(
     }),
     label,
   );
-  const reported =
-    result.data?.viewer?.accounts?.[0]?.aiInferenceAdaptiveGroups?.[0]?.sum
-      ?.totalNeurons;
+  const accounts = result.data?.viewer?.accounts;
+  const groups = accounts?.[0]?.aiInferenceAdaptiveGroups;
+  // An account with no recorded inference for the UTC day has no group.
+  const reported = groups?.length === 0 ? 0 : groups?.[0]?.sum?.totalNeurons;
   if (
     result.errors?.length ||
+    !Array.isArray(accounts) || accounts.length !== 1 ||
+    !Array.isArray(groups) || groups.length > 1 ||
     !Number.isFinite(reported) ||
     reported < 0 ||
     reported + usedThisRun + maximumTwoRequestsNeurons >
@@ -481,12 +484,18 @@ async function checkFreeAllowance(
     );
 }
 
-async function evaluate(fetcher, env, candidates, clock) {
+export async function runFreeClefPair({
+  fetcher = fetch,
+  env = process.env,
+  clock = () => new Date().toISOString(),
+  makeRequest,
+  readResult,
+}) {
   const credentials = await readWorkersAccount(env);
   const runs = [];
   let reserved = 0;
   for (const order of ["original", "reverse"]) {
-    const payload = makePayload(candidates, order);
+    const payload = makeRequest(order);
     const label = "Workers AI Clef-flash";
     const startedAt = clock();
     await checkFreeAllowance(fetcher, credentials, startedAt, reserved);
@@ -507,18 +516,26 @@ async function evaluate(fetcher, env, candidates, clock) {
     );
     if (!reply.success)
       throw Error("Workers AI did not return a successful Clef result.");
-    const run = scoreRun(
-      candidates,
-      order,
-      payload,
-      reply.result,
-      startedAt,
-      Math.round(performance.now() - started),
-    );
-    reserved += Math.ceil((run.inputTokens * neuronsPerMillion) / 1_000_000);
+    const inputTokens = reply.result?.usage?.input_tokens;
+    if (!Number.isSafeInteger(inputTokens) || inputTokens < 1 || inputTokens > contextLimit)
+      throw Error("Workers AI returned invalid Clef input usage.");
+    const elapsedMs = Math.round(performance.now() - started);
+    const run = readResult({ order, payload, result: reply.result, startedAt, elapsedMs });
+    reserved += Math.ceil((inputTokens * neuronsPerMillion) / 1_000_000);
     runs.push(run);
   }
   return runs;
+}
+
+function evaluate(fetcher, env, candidates, clock) {
+  return runFreeClefPair({
+    fetcher,
+    env,
+    clock,
+    makeRequest: (order) => makePayload(candidates, order),
+    readResult: ({ order, payload, result, startedAt, elapsedMs }) =>
+      scoreRun(candidates, order, payload, result, startedAt, elapsedMs),
+  });
 }
 
 async function withReceiptLock(path, work) {
