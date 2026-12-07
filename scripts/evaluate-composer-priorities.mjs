@@ -421,7 +421,7 @@ function pinMatches(previous) {
     );
 }
 
-async function readWorkersAccount(env) {
+export async function readWorkersAccount(env) {
   const account = env.CLOUDFLARE_ACCOUNT_ID;
   const email = env.CLOUDFLARE_API_EMAIL;
   const key = env.CLOUDFLARE_API_KEY;
@@ -448,11 +448,12 @@ async function readWorkersAccount(env) {
   };
 }
 
-async function checkFreeAllowance(
+export async function checkFreeAllowance(
   fetcher,
   { account, headers },
   date,
   usedThisRun,
+  maxNextNeurons = maximumTwoRequestsNeurons,
 ) {
   const label = "Workers AI allocation";
   const day = date.slice(0, 10);
@@ -476,7 +477,7 @@ async function checkFreeAllowance(
     !Array.isArray(groups) || groups.length > 1 ||
     !Number.isFinite(reported) ||
     reported < 0 ||
-    reported + usedThisRun + maximumTwoRequestsNeurons >
+    reported + usedThisRun + maxNextNeurons >
       freeAllocation - reserveNeurons
   )
     throw Error(

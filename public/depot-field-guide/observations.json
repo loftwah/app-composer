@@ -1,0 +1,44 @@
+{
+  "schema": "maestro-depot-field-observations/1",
+  "sourceRevision": "aeeaef6f661e0cb50d18f36f3cd3e81b24168cbf",
+  "hostedReadBackDate": "2026-12-07",
+  "observations": {
+    "maestroBuild": {
+      "source": "https://github.com/loftwah/depot-educator-lab/blob/aeeaef6f661e0cb50d18f36f3cd3e81b24168cbf/evidence/depot-trial-20261204.json",
+      "runId": "bhc3jd82t3",
+      "commit": "f59f89b0f442184ad00fb5dc2ae99e48fa4ccf1a",
+      "runner": "depot-ubuntu-24.04-arm-4",
+      "elapsedSeconds": 84,
+      "queueSeconds": 1,
+      "executionSeconds": 83,
+      "installSeconds": 5.98,
+      "buildSeconds": 35.82,
+      "outputCheckSeconds": 12.41,
+      "testsPassed": 5,
+      "runtimeDeployed": false,
+      "matchedGitHubRun": null,
+      "actualChargeUsd": null
+    },
+    "parallelSteps": {
+      "source": "https://github.com/loftwah/depot-educator-lab/blob/aeeaef6f661e0cb50d18f36f3cd3e81b24168cbf/evidence/parallel-steps-20261205.json",
+      "runId": "f603t6w52h",
+      "commit": "76f33497cc4291fd4662599490bd7cf77df3ba93",
+      "runner": "depot-ubuntu-24.04",
+      "elapsedSeconds": 21,
+      "serialStepWindowMs": 7255,
+      "parallelStepWindowMs": 2628,
+      "matchedGitHubRun": null,
+      "actualChargeUsd": null
+    },
+    "dockerCache": {
+      "source": "https://github.com/loftwah/depot-educator-lab/blob/aeeaef6f661e0cb50d18f36f3cd3e81b24168cbf/evidence/docker-cache-replay-20261206.json",
+      "commit": "3b6aa9757e218dd6b4f3f949e63bb4d0f2dd23f5",
+      "environment": "Local BuildKit",
+      "beforeSeconds": 3.103,
+      "beforeRepeatSeconds": 3.138,
+      "afterSeconds": 0.451,
+      "afterRepeatSeconds": 0.480,
+      "hostedComparison": null
+    }
+  }
+}

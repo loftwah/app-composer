@@ -17,6 +17,8 @@ chapters:
 
 Using Depot or something like it should be something I can turn on or off, right? Same with GitHub Actions and local, or yolo mode with nothing. I want all of that seamless and well thought out and integrated.
 
+[When should I use Depot?](/articles/depot-field-guide)
+
 <span id="try-the-fixture"></span>
 
 The local example came back with twelve instead of twenty. The example gives the job eight seconds of queue time. [Put the line back](/depot-academy/#project/repair). Same commit, same test, passed. The [little example](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart)'s there if you want to run it.
