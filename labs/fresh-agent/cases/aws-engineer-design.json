@@ -6,7 +6,7 @@
   "fixture": "aws-engineer-design",
   "copies": [
     {
-      "from": "public/roles/v1/architect.md",
+      "from": "public/roles/v1/prompts/architect.txt",
       "to": "architect.md"
     }
   ],
@@ -24,7 +24,7 @@
     {
       "type": "sha256",
       "path": "architect.md",
-      "equals": "6210ebdc0aac571779c94f671fb6c96d8d1a0662c0f36b3e5e8a602f93db8624"
+      "equals": "a9bcaea5431bf9baf8c41e172b74e77a08654fdda336494c1fe5a6e1ad644e14"
     },
     {
       "type": "role-fields",
