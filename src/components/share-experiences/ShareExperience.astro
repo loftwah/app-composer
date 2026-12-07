@@ -106,7 +106,10 @@ const boardHref = (board: typeof exampleBoard) =>
     <a href="/share?tag=internet-workshop">← Maestro Share</a>
   </nav>}
   {isNine ? <header class="nine-identity">
-    <h1>Your Top Nine</h1>
+    <h1>
+      <span class="nine-identity-art"><img src={art.replace(".jpg", "-480.webp")} width="384" height="480" alt="" /></span>
+      <span>Your Top Nine</span>
+    </h1>
     <nav class="nine-starter-links" aria-label="Example boards">
       <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
       <a href={mossTopNinePath} target="_blank" rel="noopener noreferrer">Moss workshop board</a>

@@ -582,14 +582,32 @@
 }
 .nine-identity {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: .65rem;
 }
 .nine-identity h1 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
   margin: 0;
   font-size: clamp(1.45rem, 4.5vw, 2.25rem);
   line-height: 1.1;
+}
+.nine-identity-art {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: .3rem;
+}
+.nine-identity-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform: scale(1.5);
 }
 .nine-starter-links {
   display: flex;
@@ -603,6 +621,17 @@
   min-height: 44px;
   font-size: .88rem;
   text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .nine-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .15rem;
+  }
+  .nine-starter-links {
+    justify-content: flex-start;
+    column-gap: .6rem;
+  }
 }
 .nine-canvas {
   min-width: 0;
