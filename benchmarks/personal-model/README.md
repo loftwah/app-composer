@@ -102,6 +102,15 @@ to classify an evidence object. Its fields are `reviewedRevision`,
 A stage measures what the supplied receipt supports. Obtain live readback and
 workflow evidence through the owning release path before supplying them here.
 
+The same command accepts `--kind ci-timing` with nonnegative integer
+second timestamps `queuedAt`, `startedAt` and `finishedAt`. It reports queue,
+execution and total seconds. Use `--kind historical-replay` with an ISO
+timestamp `cutoff`, `heldOutGroups`, `heldOutSources` and candidate records
+containing `id`, `group`, `source` and `availableAt`. Only distinct candidate
+IDs available strictly before the cutoff can pass. The check excludes held-out
+groups and sources. Check text similarity and disclosure scope when assembling
+a real evidence pack.
+
 The release-evidence holdout reserves three fictional families of six cases.
 Each family has three supported claims and three unsupported claims. The
 fixture check compares those contexts with the 480 original controls using
