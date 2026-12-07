@@ -297,7 +297,7 @@
     "copy print"
     "links print";
   align-items: center;
-  column-gap: clamp(28px, 5vw, 70px);
+  gap: 0 clamp(28px, 5vw, 70px);
   padding-block: clamp(32px, 6vw, 90px) clamp(26px, 4vw, 56px);
 }
 .campaign-copy { grid-area: copy; align-self: end; min-width: 0; }
