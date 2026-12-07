@@ -1,0 +1,19 @@
+{
+  "title": "Rapper Tycoon · First release",
+  "credit": "Rapper Tycoon · Loftwah",
+  "version": "20261207",
+  "editableHtml": "https://github.com/loftwah/app-composer/blob/021212a7a95b09bb3a68cbd66f4f3f4a476791e1/.artwork/og/rapper-tycoon-first-release.html",
+  "original": "https://composer.loftwah.com/brand/campaign/rapper-tycoon-first-release-20261207.png",
+  "sha256": "8421d9de12feaa64cc0285bf0170a18741a344f1b49ba3a6c84c50812afd9598",
+  "export": {
+    "width": 1200,
+    "height": 630,
+    "deviceScale": 1,
+    "method": "Open the editable HTML in Chromium, wait for the local Space typeface and capture the full viewport as PNG."
+  },
+  "placements": [
+    "https://composer.loftwah.com/games#rapper-tycoon-game",
+    "https://composer.loftwah.com/games/rapper-tycoon"
+  ],
+  "reuse": "unconfirmed"
+}

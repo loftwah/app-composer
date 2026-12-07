@@ -1,0 +1,31 @@
+[
+  {
+    "id": "rapper-tycoon-first-release-sleeve",
+    "title": "Rapper Tycoon · First release",
+    "project": "rapper-tycoon",
+    "visibility": "public",
+    "reuse": "unconfirmed",
+    "credit": "Rapper Tycoon · Loftwah",
+    "kind": "published product artwork",
+    "alt": "Rapper Tycoon. First release. White lettering beside a vinyl record with an orange label.",
+    "description": "The record sleeve for Rapper Tycoon’s playable First release chapter. The source record links to the editable HTML master.",
+    "tags": ["rapper-tycoon", "record sleeve", "game-studio"],
+    "use": "social",
+    "stage": "share poster",
+    "reviewedAt": "2026-12-07",
+    "projectUrl": "https://composer.loftwah.com/games/rapper-tycoon",
+    "sourceUrl": "https://composer.loftwah.com/campaign/rapper-tycoon/sources.json",
+    "previewUrl": "https://composer.loftwah.com/campaign/rapper-tycoon/first-release-20261207.png",
+    "thumbnailUrl": "https://composer.loftwah.com/campaign/rapper-tycoon/first-release-480-20261207.webp",
+    "thumbnailWidth": 480,
+    "thumbnailHeight": 252,
+    "original": {
+      "url": "https://composer.loftwah.com/campaign/rapper-tycoon/first-release-20261207.png",
+      "label": "Record sleeve · 1200 × 630",
+      "width": 1200,
+      "height": 630,
+      "sha256": "8421d9de12feaa64cc0285bf0170a18741a344f1b49ba3a6c84c50812afd9598",
+      "version": "20261207"
+    }
+  }
+]
