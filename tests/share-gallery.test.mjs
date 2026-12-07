@@ -179,6 +179,18 @@ test("Share search and direct resolution return the same Rapper Tycoon sleeve", 
   assert.deepEqual(await publicShareArtwork(artwork.assetId), { status: 200, artwork: collection[0] });
 });
 
+test("the Game Studio cover results link to each other by subject", () => {
+  const [rapper] = composerShareCollection("rapper-tycoon");
+  const [bogan] = composerShareCollection("bogan-hustler");
+  const artwork = [rapper, bogan];
+  const search = galleryPage(artwork, [], artworkFilters(new URLSearchParams({ art: "Bogan Hustler" })));
+  assert.deepEqual(search.items.map(item => item.assetId), [bogan.assetId]);
+  for (const [subject, other] of [[rapper, bogan], [bogan, rapper]]) {
+    const related = galleryPage(artwork, [], artworkFilters(new URLSearchParams({ related: subject.assetId })));
+    assert.deepEqual(related.items.map(item => item.assetId), [other.assetId]);
+  }
+});
+
 test("similar artwork preserves the Discovery return only while browsing a source", () => {
   const link = new URL(relatedArtworkHref("maestro-brand-avatar-ember", true), "https://example.test");
   const filters = artworkFilters(link.searchParams);

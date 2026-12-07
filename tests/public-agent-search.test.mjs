@@ -114,6 +114,8 @@ test('public tool searches link to the usable example or owning site', async () 
       ['depot film academy exercise', '/media-studio/films#depot-films'],
       ['rapper tycoon record sleeve', '/games#rapper-tycoon-game'],
       ['bogan hustler illustrated cover', '/games#bogan-hustler-game'],
+      ['rapper tycoon record sleeve share gallery', '/games#rapper-tycoon-game'],
+      ['bogan hustler illustrated cover share gallery', '/games#bogan-hustler-game'],
       ['carry forward fictional vault', '/state'],
     ]) {
       const get = await publicAgentSearch(route(origin, query));
