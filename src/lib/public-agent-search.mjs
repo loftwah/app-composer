@@ -94,6 +94,18 @@ const sites = new Map([
     ['Moss workshop board in Top Nine', mossTopNinePath,
       'nine clues moss missing click linkarooie workshop board top nine event trays fern duplicate tenant',
       'Open the nine workshop clues in Top Nine. The board links the diagram comparison, the editable Event trays recipe and the Academy exercise.'],
+    ['Edit the Moss handoff in Tier List', '/share/experiences/tier-list#moss-workshop',
+      'moss workshop handoff tier list editable board rank facilitator event trays',
+      'Load the Moss workshop board, move entries between rows and download the result as a PNG. The board links the editable Event trays diagram and the Academy exercise.'],
+    ['Open the Moss work order in Hot Take Factory', '/share/experiences/hot-take-factory?prompt=11',
+      'moss workshop debrief work order hot take factory show missing click before fix',
+      'Start on “Show the missing click before you show the fix.” Write a take, save a card, or copy a challenge that opens with an empty answer field.'],
+    ['Find Moss’s question in Wrong Answers Only', '/share/experiences/wrong-answers',
+      'moss workshop debrief missing click wrong answers only question editable draft',
+      'Choose “Where did Moss’s missing click go?” to write an answer, then save a PNG or an editable answers draft.'],
+    ['Play the Moss replay in Computer Club trivia', '/share/experiences/computer-club#trivia',
+      'moss workshop replay computer club trivia fern event trays duplicate deliveries',
+      'Work through the seven trivia questions to the Moss replay. After choosing an answer, follow the source to the editable recipe for the four deliveries.'],
     ['Who stole Moss’s click?', '/articles/depot-agent-feedback-loop#four-deliveries',
       'who stole moss click opening comparison duplicate delivery event trays linkarooie enterprise depot academy workshop facilitator',
       'The Depot article shows four deliveries, links both diagram layouts and offers the editable Event trays scene. Try Catch the duplicate in the Academy to see why Moss’s click disappears.'],
@@ -180,6 +192,7 @@ function sourceUrl(path, origin) {
   const url = new URL(path, origin);
   if (origin !== composerOrigin || url.origin !== origin) return url.href;
   const canonical = publicPageCanonical(url.pathname);
+  canonical.search = url.search;
   canonical.hash = url.hash;
   return canonical.href;
 }
