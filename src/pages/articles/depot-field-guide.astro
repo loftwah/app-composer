@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { ArrowDown, ArrowUpRight, ChevronDown } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, ChevronDown } from '@lucide/astro';
 import { depotChooser, depotChooserOptions, depotDocs, depotFieldGuide } from '../../lib/depot-field-guide.mjs';
 import workflow from '../../../public/depot-field-guide/clef-workflow.json';
 import fit from '../../../public/depot-field-guide/depot-fit.json';
@@ -9,6 +9,22 @@ import evidence from '../../../public/depot-field-guide/observations.json';
 
 const path = '/depot-field-guide/';
 const initialChoice = depotChooser(Astro.url.searchParams);
+const choices = initialChoice.choices;
+const selected = Astro.url.searchParams.getAll('symptom').length === 1 &&
+  Astro.url.searchParams.get('symptom') === choices.symptom;
+const askOwner = choices.symptom === 'runners' && choices.scheduler === 'github' &&
+  !Astro.url.searchParams.has('owner');
+const selectionLink = (symptom: string, options: Record<string, string> = {}) =>
+  depotFieldGuide.path + '?' + new URLSearchParams({ symptom, ...options }) + '#depot-result';
+const startingPoints = [
+  { id: 'runners', label: 'Waiting for a runner or for tests to finish', href: selectionLink('runners') },
+  { id: 'container', label: 'Waiting for a Docker image to build', href: selectionLink('container') },
+  { id: 'orchestration', label: 'Linux steps that run one at a time', href: selectionLink('orchestration', { scheduler: 'pilot' }) },
+  { id: 'external', label: 'Waiting for a deploy or approval', href: selectionLink('external') },
+];
+const personalRunner = choices.symptom === 'runners' && choices.owner === 'personal' &&
+  choices.scheduler === 'github';
+
 const { maestroBuild, parallelSteps, dockerCache } = evidence.observations;
 const labels: Record<string, string> = {
   'llama-two-turn': 'Llama in two calls',
@@ -30,132 +46,145 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
   shareAlt="When should I use Depot? A stopwatch on stacked steel trays." ogType="article">
   <article class="depot-guide">
     <header class="guide-header">
-      <div>
-        <h1>{depotFieldGuide.title}</h1>
-        <p>Start with one slow job.</p>
-        <nav class="guide-links" aria-label="On this page">
-          <a href="#pick" class="button">Find my bottleneck <ArrowDown size={16} aria-hidden="true" /></a>
-          <a href="#runs">See the real runs</a>
-        </nav>
-      </div>
-      <img src={depotFieldGuide.cover} alt="Stopwatch on stacked steel trays" width="1200" height="675" fetchpriority="high" />
+      <h1>{depotFieldGuide.title}</h1>
+      <p>Pick the slow part of your build or release.</p>
     </header>
 
-    <section id="pick" aria-labelledby="pick-title">
-      <h2 id="pick-title">Where did the time go?</h2>
-      <form class="fit-form" action={depotFieldGuide.path + "#depot-result"} method="get" data-depot-chooser>
-        <div>
-          <label for="depot-delay">Slow step</label>
-          <select id="depot-delay" name="symptom">
-            {Object.entries(depotChooserOptions.symptom).map(([value, label]) => (
-              <option value={value} selected={initialChoice.choices.symptom === value}>{label}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label for="depot-owner">GitHub repository owner</label>
-          <select id="depot-owner" name="owner">
-            {Object.entries(depotChooserOptions.owner).map(([value, label]) => (
-              <option value={value} selected={initialChoice.choices.owner === value}>{label}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label for="depot-scheduler">Who schedules it?</label>
-          <select id="depot-scheduler" name="scheduler">
-            {Object.entries(depotChooserOptions.scheduler).map(([value, label]) => (
-              <option value={value} selected={initialChoice.choices.scheduler === value}>{label}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label for="depot-os">Job platform</label>
-          <select id="depot-os" name="os">
-            {Object.entries(depotChooserOptions.os).map(([value, label]) => (
-              <option value={value} selected={initialChoice.choices.os === value}>{label}</option>
-            ))}
-          </select>
-        </div>
-        <div class="fit-action">
-          <button class="button" type="submit">Show my next test</button>
-        </div>
-      </form>
-      <div class="fit-result" id="depot-result" data-depot-result aria-live="polite">
-        <h3 data-depot-title>{initialChoice.heading}</h3>
-        <p data-depot-measure>{initialChoice.hint}</p>
-        <a data-depot-link href={initialChoice.href}>{initialChoice.label}</a>
-      </div>
-      <p class="links reference-links">
-        <a href={depotDocs.runners}>GitHub Actions runners</a>
-        <a href={depotDocs.ci}>Depot CI</a>
-        <a href={depotDocs.containers}>Container Builds</a>
-        <a href={depotDocs.pricing}>Depot pricing</a>
-        <a href={depotDocs.github}>GitHub Actions billing</a>
-      </p>
+    <section id="pick" aria-labelledby="pick-title" class="start">
+      <h2 id="pick-title">What are you waiting on?</h2>
+      <ul class="start-links">
+        {startingPoints.map(({ id, label, href }) => (
+          <li>
+            <a href={href} aria-current={selected && choices.symptom === id ? 'true' : undefined}>
+              {label}<ArrowRight size={18} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p><a href={selectionLink('none')}>I haven’t timed a run yet</a></p>
     </section>
 
-    <section id="runs" aria-labelledby="runs-title">
-      <h2 id="runs-title">What we actually timed</h2>
-      <dl class="observations">
-        <div id="maestro-build">
-          <dt>{maestroBuild.elapsedSeconds} s <span>Maestro build on Depot CI</span></dt>
-          <dd>Queue {maestroBuild.queueSeconds} s · Run {maestroBuild.executionSeconds} s · Build and artifact checks <a href={maestroBuild.source}>Run and commit</a></dd>
-        </div>
-        <div id="parallel">
-          <dt>{ms(parallelSteps.serialStepWindowMs)} to {ms(parallelSteps.parallelStepWindowMs)} <span>Independent steps in one Depot CI job</span></dt>
-          <dd>Same sandbox · Lint, test and build · Dependent test waited <a href={parallelSteps.source}>Step timings</a></dd>
-        </div>
-        <div id="build-cache">
-          <dt>{dockerCache.beforeSeconds.toFixed(2)} s to {dockerCache.afterSeconds.toFixed(2)} s <span>Docker source edit on local BuildKit</span></dt>
-          <dd>Same BuildKit · Dockerfile COPY order changed · Lockfile edits rebuilt the layer <a href={dockerCache.source}>Cache replay</a></dd>
-        </div>
-      </dl>
-      <p class="source-note">GitHub runner comparison pending. <a href={path + 'observations.json'} download>Download run receipts</a></p>
-    </section>
+    {selected && (
+      <section class="fit-result" id="depot-result" tabindex="-1" aria-labelledby="depot-result-title">
+        {askOwner ? (
+          <>
+            <h2 id="depot-result-title">Who owns the GitHub repository?</h2>
+            <ul class="start-links owner-links">
+              <li><a href={selectionLink('runners', { owner: 'personal' })}>My personal account <ArrowRight size={18} aria-hidden="true" /></a></li>
+              <li><a href={selectionLink('runners', { owner: 'organisation' })}>A GitHub organisation <ArrowRight size={18} aria-hidden="true" /></a></li>
+            </ul>
+          </>
+        ) : (
+          <>
+            <h2 id="depot-result-title">{initialChoice.heading}</h2>
+            <p>{initialChoice.hint}</p>
+            <p class="links recommendation-links">
+              <a href={initialChoice.href}>{initialChoice.label}</a>
+              {personalRunner && <a href={selectionLink('runners', { owner: 'personal', scheduler: 'pilot' })}>Try a separate Linux job</a>}
+              {initialChoice.href === depotDocs.ci && <a href="#maestro-build">See Maestro’s Depot CI run</a>}
+              {choices.symptom === 'container' && <a href="#build-cache">See the local Docker example</a>}
+            </p>
+            <details class="job-settings">
+              <summary>Change job settings <ChevronDown size={18} aria-hidden="true" /></summary>
+              <form class="fit-form" action={depotFieldGuide.path + '#depot-result'} method="get">
+                <input type="hidden" name="symptom" value={choices.symptom} />
+                {Object.entries({
+                  owner: 'GitHub repository owner',
+                  scheduler: 'Where to run the job',
+                  os: 'Job platform',
+                } as const).map(([key, label]) => {
+                  const name = key as 'owner' | 'scheduler' | 'os';
+                  return (
+                    <div>
+                      <label for={'depot-' + name}>{label}</label>
+                      <select id={'depot-' + name} name={name}>
+                        {Object.entries(depotChooserOptions[name]).map(([value, label]) => (
+                          <option value={value} selected={choices[name] === value}>{label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
+                <div class="fit-action"><button type="submit" class="button secondary">Update recommendation</button></div>
+              </form>
+            </details>
+          </>
+        )}
+        <p class="restart"><a href={depotFieldGuide.path + '#pick'}>Pick a different problem</a></p>
+      </section>
+    )}
 
-    <section id="clef" aria-labelledby="clef-title">
-      <h2 id="clef-title">Can Clef help pick what to try?</h2>
-      <dl class="observations model-notes">
-        <div>
-          <dt>{fit.summary[1].correctByOrder[0]}/{fit.summary[1].cases} <span>Clef on CI notes</span></dt>
-          <dd>Flash {fit.summary[0].correctByOrder[0]}/{fit.summary[0].cases} · Three replays, eleven fixtures · 5 vs 4 over threshold</dd>
-        </div>
-        <div>
-          <dt>{claims.summary[1].correctByOrder[0]}/{claims.summary[1].cases} <span>Clef on feature claims</span></dt>
-          <dd>Flash {claims.summary[0].correctByOrder[0]}/{claims.summary[0].cases} · 5 vs 1 over threshold · Local Docker claim held</dd>
-        </div>
-        <div>
-          <dt>{saving}% less <span>Flash vs two Llama calls</span></dt>
-          <dd>{oneCallGap}% less vs one Llama call · {flash.correct}/{flash.tasks} with expected facts and citation</dd>
-        </div>
-      </dl>
-      <details class="run-details">
-        <summary>See all five search paths <ChevronDown size={18} aria-hidden="true" /></summary>
-        <div class="result-table" tabindex="0" role="region" aria-label="Search and answer comparison">
-          <table>
-            <thead><tr><th scope="col">Path</th><th scope="col">Correct</th><th scope="col">Calls</th><th scope="col">Median</th><th scope="col">List price</th></tr></thead>
-            <tbody>{workflow.summary.map((row) => (
-              <tr><th scope="row">{labels[row.arm]}</th><td>{row.correct}/{row.tasks}</td><td>{row.requests}</td><td>{ms(row.p50Ms)}</td><td>{usd(row.estimatedListUsd)}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-        <dl class="run-limits">
-          <div><dt>Clean abstentions (no answer or citation)</dt><dd>1 of 4 for each path</dd></div>
-          <div><dt>One-call Llama error</dt><dd>Claimed a remote restore from a local rehearsal</dd></div>
-          <div><dt>Budget comparison</dt><dd>Workers AI list price · Invoice unavailable</dd></div>
+    <details class="supporting">
+      <summary>See what we timed <ChevronDown size={18} aria-hidden="true" /></summary>
+      <section id="runs" aria-labelledby="runs-title">
+        <h2 id="runs-title">Build and test timings</h2>
+        <dl class="observations">
+          <div id="maestro-build">
+            <dt>{maestroBuild.elapsedSeconds} s <span>Maestro build on Depot CI</span></dt>
+            <dd>Queue {maestroBuild.queueSeconds} s · Run {maestroBuild.executionSeconds} s · Build and artifact checks <a href={maestroBuild.source}>Run and commit</a></dd>
+          </div>
+          <div id="parallel">
+            <dt>{ms(parallelSteps.serialStepWindowMs)} to {ms(parallelSteps.parallelStepWindowMs)} <span>Independent steps in one Depot CI job</span></dt>
+            <dd>Same sandbox · Lint, test and build · Dependent test waited <a href={parallelSteps.source}>Step timings</a></dd>
+          </div>
+          <div id="build-cache">
+            <dt>{dockerCache.beforeSeconds.toFixed(2)} s to {dockerCache.afterSeconds.toFixed(2)} s <span>Docker source edit on local BuildKit</span></dt>
+            <dd>Same BuildKit · Dockerfile COPY order changed · Lockfile edits rebuilt the layer <a href={dockerCache.source}>Cache replay</a></dd>
+          </div>
         </dl>
-      </details>
-      <div class="links downloads">
-        <a href={path + 'depot-fit.json'} download>CI notes JSON</a>
-        <a href={path + 'depot-claims.json'} download>Feature claims JSON</a>
-        <a href={path + 'clef-workflow.json'} download>Search replay JSON</a>
-        <a href={path + 'clef-workflow.csv'} download>Search replay CSV</a>
-        <a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/depot-fit">Repeat the checks <ArrowUpRight size={14} aria-hidden="true" /></a>
-      </div>
-    </section>
+        <p class="source-note">A matched GitHub runner comparison is still open.</p>
+        <p class="links"><a href={path + 'observations.json'} download>Download run receipts</a><a href={depotDocs.pricing}>Depot pricing</a></p>
+      </section>
 
-    <footer class="guide-footer">
-      <h2>Try it on one job</h2>
+    </details>
+
+    <details class="supporting">
+      <summary>See the Clef experiments <ChevronDown size={18} aria-hidden="true" /></summary>
+      <section id="clef" aria-labelledby="clef-title">
+        <h2 id="clef-title">Testing Clef on CI notes, claims and search</h2>
+        <dl class="observations model-notes">
+          <div>
+            <dt>{fit.summary[1].correctByOrder[0]}/{fit.summary[1].cases} <span>Clef on CI notes</span></dt>
+            <dd>Flash {fit.summary[0].correctByOrder[0]}/{fit.summary[0].cases} · Three replays, eleven fixtures · 5 vs 4 over threshold</dd>
+          </div>
+          <div>
+            <dt>{claims.summary[1].correctByOrder[0]}/{claims.summary[1].cases} <span>Clef on feature claims</span></dt>
+            <dd>Flash {claims.summary[0].correctByOrder[0]}/{claims.summary[0].cases} · 5 vs 1 over threshold · Local Docker claim held</dd>
+          </div>
+          <div>
+            <dt>{saving}% less <span>Flash vs two Llama calls</span></dt>
+            <dd>{oneCallGap}% less vs one Llama call · {flash.correct}/{flash.tasks} with expected facts and citation</dd>
+          </div>
+        </dl>
+        <details class="run-details">
+          <summary>See all five search paths <ChevronDown size={18} aria-hidden="true" /></summary>
+          <div class="result-table" tabindex="0" role="region" aria-label="Search and answer comparison">
+            <table>
+              <thead><tr><th scope="col">Path</th><th scope="col">Correct</th><th scope="col">Calls</th><th scope="col">Median</th><th scope="col">List price</th></tr></thead>
+              <tbody>{workflow.summary.map((row) => (
+                <tr><th scope="row">{labels[row.arm]}</th><td>{row.correct}/{row.tasks}</td><td>{row.requests}</td><td>{ms(row.p50Ms)}</td><td>{usd(row.estimatedListUsd)}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+          <dl class="run-limits">
+            <div><dt>Clean abstentions (no answer or citation)</dt><dd>1 of 4 for each path</dd></div>
+            <div><dt>One-call Llama error</dt><dd>Claimed a remote restore from a local rehearsal</dd></div>
+            <div><dt>Budget comparison</dt><dd>Workers AI list price · Invoice unavailable</dd></div>
+          </dl>
+        </details>
+        <div class="links downloads">
+          <a href={path + 'depot-fit.json'} download>CI notes JSON</a>
+          <a href={path + 'depot-claims.json'} download>Feature claims JSON</a>
+          <a href={path + 'clef-workflow.json'} download>Search replay JSON</a>
+          <a href={path + 'clef-workflow.csv'} download>Search replay CSV</a>
+          <a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/depot-fit">Repeat the checks <ArrowUpRight size={14} aria-hidden="true" /></a>
+        </div>
+      </section>
+
+    </details>
+
+    <details class="supporting sharing">
+      <summary>Watch or share <ChevronDown size={18} aria-hidden="true" /></summary>
       <div class="links">
         <a href="/depot-academy/linkarooie#ci">Open the Academy exercise</a>
         <a href="/articles/depot-agent-feedback-loop">Watch Depot in the feedback loop</a>
@@ -163,82 +192,66 @@ const oneCallGap = Math.round((1 - flash.estimatedListUsd! / oneCall.estimatedLi
         <a href={path + 'portrait.jpg'} download>Portrait cover art</a>
       </div>
       <p class="source-note">Independent Maestro project · AI-assisted evaluation and artwork</p>
-    </footer>
+    </details>
   </article>
 </Base>
 
-<script>
-  import { depotChooser } from '../../lib/depot-field-guide.mjs';
-
-  const form = document.querySelector<HTMLFormElement>('[data-depot-chooser]');
-  const result = document.querySelector<HTMLElement>('[data-depot-result]');
-  const title = result?.querySelector<HTMLHeadingElement>('[data-depot-title]');
-  const measure = result?.querySelector<HTMLElement>('[data-depot-measure]');
-  const link = result?.querySelector<HTMLAnchorElement>('[data-depot-link]');
-  if (form && title && measure && link) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const choice = depotChooser(new FormData(form));
-      title.textContent = choice.heading;
-      measure.textContent = choice.hint;
-      link.href = choice.href;
-      link.textContent = choice.label;
-
-      const address = new URL(form.action);
-      address.search = new URLSearchParams(choice.choices).toString();
-      history.replaceState(history.state, '', address);
-    });
-  }
-</script>
-
 <style>
-  .depot-guide { max-inline-size: 68rem; margin-inline: auto; container-type: inline-size; }
-  .guide-header { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(1.4rem, 4vw, 3.5rem); align-items: center; padding-block: clamp(1rem, 4vw, 3rem); }
-  h1 { margin: 0; font-size: clamp(2.5rem, 5.7vw, 4.75rem); line-height: .98; text-wrap: balance; }
-  h2 { margin: 0 0 1rem; font-size: clamp(1.65rem, 3.5vw, 2.65rem); line-height: 1.1; }
-  h3 { margin: 0 0 .5rem; font-size: 1.2rem; }
-  p { max-inline-size: 66ch; margin-block: .65rem; }
-  .guide-header p { margin-block: 1rem; font-size: 1.12rem; }
-  .guide-header img { inline-size: 100%; block-size: auto; display: block; border-radius: 12px; }
-  .guide-links, .links { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.15rem; }
-  .guide-links a, .links a { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 44px; }
-  .depot-guide section, .guide-footer { margin-block: clamp(2rem, 5vw, 4.25rem); scroll-margin-block-start: 6rem; }
-  .depot-guide details { border-block-end: 1px solid var(--color-border); }
-  .run-details { border-block-start: 1px solid var(--color-border); }
-  .fit-form { display: grid; grid-template-columns: 1.4fr 1fr 1.15fr .7fr; gap: 1rem; }
-  .fit-form label { display: block; font-weight: 650; margin-block-end: .35rem; }
+  .depot-guide { max-inline-size: 49rem; margin-inline: auto; }
+  .guide-header { margin-block: clamp(1.15rem, 4vw, 3rem) 2.4rem; }
+  h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4.1rem); line-height: 1.04; text-wrap: balance; }
+  h2 { margin: 0 0 .8rem; font-size: clamp(1.45rem, 3.5vw, 2.15rem); line-height: 1.15; }
+  p { max-inline-size: 66ch; margin-block: .55rem; }
+  .guide-header p { margin-block-start: .85rem; font-size: 1.06rem; }
+  #pick, #depot-result, #runs, #clef { scroll-margin-block-start: 5.5rem; }
+  .start { margin-block-end: 2rem; }
+  .start-links { padding: 0; margin: 0; list-style: none; border-block-start: 1px solid var(--color-border); }
+  .start-links li { border-block-end: 1px solid var(--color-border); }
+  .start-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 54px;
+    padding: .65rem .65rem .65rem .1rem; color: var(--color-foreground); font-weight: 650; }
+  .start-links a:hover, .start-links a[aria-current] { color: var(--color-accent); }
+  .start-links svg { flex: none; }
+  .start > p a, .restart a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  .fit-result { border: 1px solid var(--color-border); padding: clamp(1rem, 3vw, 1.6rem);
+    margin-block: 1rem 2.25rem; border-radius: 12px; background: var(--color-surface); }
+  .owner-links { margin-block-start: .8rem; }
+  .restart { margin-block-end: 0; }
+  .job-settings { margin-block-start: .7rem; border-block-start: 1px solid var(--color-border); }
+  .links { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem 1.1rem; }
+  .links a { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 44px; }
+  details summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 48px;
+    padding: .65rem .15rem; font-weight: 650; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] > summary svg { transform: rotate(180deg); }
+  .supporting { border-block-start: 1px solid var(--color-border); }
+  .supporting > section { margin-block: .75rem 1.5rem; }
+  .sharing { padding-block-end: 1rem; }
+  .fit-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; padding-block: .25rem .7rem; align-items: end; }
+  .fit-form label { display: block; font-weight: 600; margin-block-end: .3rem; }
   .fit-form > div { min-inline-size: 0; }
-  .fit-form select { inline-size: 100%; min-block-size: 44px; padding: .4rem .55rem; color: var(--color-foreground);
+  .fit-form select { inline-size: 100%; min-block-size: 44px; padding: .4rem .5rem; color: var(--color-foreground);
     background: var(--color-surface); border: 1px solid var(--color-control-border); border-radius: 6px; font: inherit; }
   .fit-action { grid-column: 1 / -1; }
-  .fit-result { border-block: 1px solid var(--color-border); margin-block: 1.15rem .6rem; padding-block: 1rem; }
-  .fit-result a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  .run-details { margin-block-start: .8rem; border-block-start: 1px solid var(--color-border); }
   .run-limits > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; padding-block: .4rem; }
   .run-limits dd { margin: 0; }
-  .depot-guide summary { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-block-size: 52px; padding: .65rem .15rem; font-weight: 650; cursor: pointer; }
-  summary::-webkit-details-marker { display: none; }
-  .depot-guide details[open] > summary svg { transform: rotate(180deg); }
   .observations { display: grid; margin: 0; }
-  .observations > div { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.25fr); align-items: center;
-    gap: 1rem 2rem; padding-block: 1rem; border-block-start: 1px solid var(--color-border); scroll-margin-block-start: 6rem; }
+  .observations > div { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.25fr); align-items: center;
+    gap: 1rem 1.6rem; padding-block: .9rem; border-block-start: 1px solid var(--color-border); scroll-margin-block-start: 5.5rem; }
   .observations > div:last-child { border-block-end: 1px solid var(--color-border); }
-  .observations dt { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .observations dt span { display: block; margin-block-start: .4rem; font-size: .95rem; }
+  .observations dt { font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.12; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .observations dt span { display: block; margin-block-start: .4rem; font-size: .92rem; }
   .observations dd { margin: 0; }
   .source-note { color: var(--color-muted); font-size: .9rem; }
-  .model-notes { margin-block-end: 1.25rem; }
   .result-table { max-inline-size: 100%; overflow-x: auto; }
   table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: .55rem .65rem; border-block-end: 1px solid var(--color-border); text-align: end; }
+  th, td { padding: .5rem .6rem; border-block-end: 1px solid var(--color-border); text-align: end; }
   th:first-child { text-align: start; }
-  .downloads { margin-block-start: .7rem; }
-  .guide-footer { padding-block-start: 1.25rem; border-block-start: 1px solid var(--color-border); }
-  @container (max-width: 40rem) {
-    .guide-header, .observations > div { grid-template-columns: 1fr; }
-    .guide-header { gap: 1.25rem; }
-    .fit-form { grid-template-columns: 1fr 1fr; align-items: end; }
-    .fit-form > div:first-child { grid-column: 1 / -1; }
-    .observations > div { gap: .55rem; }
+  .downloads { margin-block-start: .6rem; }
+  @media (max-width: 37rem) {
+    .guide-header { margin-block-end: 1.65rem; }
+    .observations > div, .fit-form { grid-template-columns: 1fr; }
+    .observations > div { gap: .45rem; }
     th, td { padding-inline: .45rem; }
   }
 </style>
