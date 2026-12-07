@@ -14,6 +14,7 @@ const musicVideo = 'https://fm.loftwah.com/media/who-keeps-the-map/change-the-de
 Astro.csp?.insertDirective(`media-src 'self' ${studioPublicationOrigin} ${musicVideo}.mp4`);
 Astro.csp?.insertDirective(`img-src ${studioPublicationOrigin}/films/ ${musicVideo}-poster.jpg`);
 const canReview = Boolean(Astro.locals.user);
+const signInAt = (anchor: string) => '/_emdash/admin/login?redirect=' + encodeURIComponent('/media-studio/films#' + anchor);
 Astro.response.headers.set('Vary', 'Cookie');
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 const studioShowcase = await loadStudioShowcase();
@@ -41,7 +42,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
   </article>
 
   <div class="featured">
-    <article id="studio-teaser" class="feature" aria-labelledby="teaser-title">
+    <article id={studioTeaser.id} class="feature" data-share-film aria-labelledby="teaser-title">
       <video controls playsinline preload="none" poster="/media-studio/teaser-poster-20261117.jpg" width="1080" height="1920" aria-labelledby="teaser-title">
         <source src={teaser + '.mp4'} type="video/mp4" />
         <track kind="captions" src={teaser + '.vtt'} srclang="en" label="English captions" />
@@ -57,10 +58,10 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
           <a href={teaser + '.mp4'} download>Download video</a>
           <a href="https://github.com/loftwah/media-studio-showcase-video/tree/f77dc8bd7ea8061f393ade35cddd7e36fc7e2ee4#vertical-recut">Editable Remotion source</a>
         </nav>
-        {canReview && <ShareFilmVotes film={studioTeaser} />}
+        <ShareFilmVotes film={studioTeaser} signIn={signInAt(studioTeaser.id)} />
       </div>
     </article>
-    <article id="studio-social-kit" class="feature" aria-labelledby="social-kit-title">
+    <article id={socialKit.id} class="feature" data-share-film aria-labelledby="social-kit-title">
       <video controls playsinline preload="none" poster={studioFilmPath + '.jpg'} width="1080" height="1920" aria-labelledby="social-kit-title">
         <source src={studioFilmPath + '.mp4'} type="video/mp4" />
         <track kind="captions" src={studioFilmPath + '.vtt'} srclang="en" label="English captions" />
@@ -75,7 +76,7 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
           <a href={`${studioPublicationOrigin}/p/PbvQYtyGG-YlF0Dh`}>Try it with a video poster</a>
           <a href={studioFilmPath + '.mp4'} download>Download video</a>
         </nav>
-        {canReview && <ShareFilmVotes film={socialKit} />}
+        <ShareFilmVotes film={socialKit} signIn={signInAt(socialKit.id)} />
       </div>
     </article>
   </div>
@@ -103,7 +104,8 @@ const featuredHrefs = new Set<string>(shareFilms.map(({ href }) => href));
       ))}
     </ul>
     <p><a href={`${studioPublicationOrigin}/gallery`}>Browse the Media Studio gallery</a></p>
-    {canReview ? <ShareFilmFeedback /> : <p>Private feedback is for invited collaborators. <a href="/_emdash/admin/login?redirect=/media-studio/films">Invited sign-in</a></p>}
+    <ShareFilmFeedback />
+    {!canReview && <p>Private feedback is for invited collaborators. <a href="/_emdash/admin/login?redirect=/media-studio/films">Invited sign-in</a></p>}
   </section>
 
   <section class="film-library" id="studio-showcase-films" aria-labelledby="showcase-films-title">
