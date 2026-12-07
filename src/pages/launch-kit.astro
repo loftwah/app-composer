@@ -6,7 +6,7 @@ const editor = 'https://composer-launch-kit.loftwah.workers.dev';
 ---
 <Base title="Launch Kit" description="Make a profile card, app icons or a complete launch package locally. Inspect the actual output, then deliberately apply and publish it.">
   <div class="kit-intro">
-    <h1>Your identity.<br/>{' '}Ready to share.</h1>
+    <h1><img src="/brand/apps/launch-kit-20261023-32.png" width="32" height="32" alt="" />Launch Kit</h1>
     <div><p class="lede">Make a profile card with your exact words and your own artwork. Or start with type alone. Inspect the PNG you’ll actually use.</p>
     <div class="actions"><a class="button" href={editor+'/profile.html'}>Make a profile card</a><a class="button secondary" href="#choose-output">Make icons or a package</a><a href="/demo/examples/signal-and-type">Try example covers</a></div>
     <p class="small">Your artwork stays on your device. Processing happens locally and you don’t need an account.</p></div>
@@ -29,7 +29,7 @@ const editor = 'https://composer-launch-kit.loftwah.workers.dev';
 </Base>
 <style>
   .kit-intro{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;padding-block:32px 48px;border-bottom:1px solid var(--color-border)}
-  .kit-intro h1{font-size:clamp(3rem,6.5vw,5.5rem);line-height:1.02;letter-spacing:-.035em;margin:0}.kit-intro .lede{margin-top:0}.kit-intro .small{margin-bottom:0}
+  .kit-intro h1{display:flex;align-items:center;gap:.3em;font-size:clamp(3rem,6.5vw,5.5rem);line-height:1.02;letter-spacing:-.035em;margin:0}.kit-intro h1 img{flex:none}.kit-intro .lede{margin-top:0}.kit-intro .small{margin-bottom:0}
   section{margin-top:48px;padding-top:28px;border-top:1px solid var(--color-border)}
   .kit-outputs dl{margin:0}.kit-outputs dl>div{display:grid;grid-template-columns:1fr 2fr;gap:24px;padding-block:24px;border-bottom:1px solid var(--color-border)}.kit-outputs dt{font-size:1.25rem;font-weight:650}.kit-outputs dd{margin:0;max-width:65ch}
   .kit-publication{display:grid;grid-template-columns:1fr 1fr;gap:48px}.kit-publication h2{font-size:2rem;line-height:1.15}.kit-publication ol{margin-top:0;padding-left:24px}.kit-publication li{padding-left:8px;margin-bottom:20px}.kit-agent pre{padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--color-surface);border:1px solid var(--color-border)}details summary{cursor:pointer;min-height:44px;display:list-item;padding-block:10px}
