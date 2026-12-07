@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { migration, sqliteD1 } from "./helpers/stacks-sqlite.mjs";
 import { handleShareFeedback } from "../src/lib/share-feedback.ts";
-import { shareFilms } from "../src/lib/share-films.ts";
+import { briefingAudioFeedback, shareFilms } from "../src/lib/share-films.ts";
 
 const origin = "https://composer.test";
 const first = shareFilms[0];
@@ -50,5 +50,27 @@ test("film feedback is private, optionally reasoned, editable and scoped to the 
     assert.equal((await call(remove)).status, 200);
     const remaining = (await (await call()).json()).items;
     assert.deepEqual(remaining.map(item=>item.assetId), [second.id]);
+  } finally { db.cleanup(); }
+});
+
+test("briefing audio feedback uses the matching recording and private actor", async () => {
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql")].join("\n") });
+  const [first, second] = briefingAudioFeedback;
+  const audio = { action: "save", assetId: first.id, revision: first.revision,
+    vote: "down", reasons: ["Hard to follow"], note: "Clarify the transition." };
+  const call = (payload, actor = "listener-a") => handleShareFeedback(make(payload), actor, db);
+  try {
+    assert.equal((await call(audio, "")).status, 401);
+    assert.equal((await call({ ...audio, revision: second.revision })).status, 409);
+    assert.equal((await call({ ...audio, reasons: ["Needs more real product footage"] })).status, 400);
+    const receipt = await call(audio);
+    assert.equal(receipt.status, 200);
+    const { item } = await receipt.json();
+    assert.deepEqual([item.href, item.assetId, item.revision], [first.href, first.id, first.revision]);
+    const vote = { action: "film-vote", assetId: second.id, revision: second.revision, vote: "up" };
+    assert.equal((await call(vote)).status, 200);
+    assert.deepEqual((await (await call(undefined, "listener-b")).json()).items, []);
+    const saved = (await (await call()).json()).items;
+    assert.deepEqual(new Set(saved.map(item => item.assetId)), new Set([first.id, second.id]));
   } finally { db.cleanup(); }
 });

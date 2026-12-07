@@ -1,4 +1,5 @@
 import { z } from "zod";
+import recordings from "../editorial/notebooklm/recordings.json" with { type: "json" };
 import { appComposerTour } from "./app-composer-tour.mjs";
 import { doomEdge } from "./doom-edge.mjs";
 import { maestroAuthorship } from "./maestro-authorship.mjs";
@@ -70,10 +71,24 @@ export const shareFilms = [
 
 export const feedbackFilms = [...shareFilms, ...depotFilms] as const;
 
+const briefingAudioRevisions: Readonly<Record<string, string>> = {
+  "prompts-to-production": "c236362b817e123d1c7f1e8df4cd854de4abcef132716108430336f85b3118e4",
+  "replacing-wordpress": "f19c4d200ee35da5ee1e4f7b7e415021fc062e572967245e92da59f5c4f808b5",
+};
+export const briefingAudioFeedback = recordings.flatMap(({ id, title }) => {
+  const revision = briefingAudioRevisions[id];
+  return revision ? [{ id, title, href: `/pitch/briefing#${id}`, revision }] : [];
+});
+
 // Reasons are suggestions, not scores. A note can disagree with its vote.
 export const filmFeedbackReasons = {
   up: ["Strong opening", "Shows the real workflow", "Easy to follow", "Good pace", "Good sound"],
   down: ["Slow opening", "Hard to read on a phone", "Needs more real product footage", "Unclear next step", "Sound needs work"],
+} as const;
+
+export const audioFeedbackReasons = {
+  up: ["Clear explanation", "Good pace", "Good sound"],
+  down: ["Hard to follow", "Slow pace", "Sound needs work"],
 } as const;
 
 export const studioPublicationOrigin = "https://media.loftwah.com";
