@@ -18,6 +18,7 @@ import {
 } from "../../lib/persona-quiz.ts";
 import { twentyOneAnswerLimit, twentyOnePromptLimit } from "../../lib/twenty-one-questions.ts";
 import { nineItemLimit, nineSubtitleLimit } from "../../lib/share-experience-draft.ts";
+import { mossTopNinePath } from "../../lib/moss-top-nine.mjs";
 import { nineListLimit } from "../../lib/top-nine-list.ts";
 import { profileUrlLimit } from "../../lib/top-nine-profile.ts";
 import { topNineDateMax, topNineDateMin } from "../../lib/top-nine-date.ts";
@@ -95,25 +96,6 @@ const exampleBoard = {
   title: "Example: Nine programming languages",
   items: ["Python", "JavaScript", "TypeScript", "Rust", "Go", "Java", "C++", "Ruby", "Swift"],
 };
-const workshopBoard = {
-  game: "top-nine",
-  byline: "",
-  skin: 0,
-  title: "Nine clues for Moss’s missing click",
-  subtitle: "Linkarooie Enterprise workshop · Event trays v1",
-  items: [
-    "Fern A twice", "Fern B once", "Moss A once",
-    "Tenant name", "Event ID", "Arrival order",
-    "Wrong counts", "Scoped repair", "Replay a new event",
-  ],
-  pages: [
-    null, null, null,
-    null, null, null,
-    "https://composer.loftwah.com/demo/examples/event-trays",
-    "https://composer.loftwah.com/diagrams/event-trays/recipe.json",
-    "https://maestro.loftwah.com/depot-academy/linkarooie.html#ci",
-  ],
-};
 const boardHref = (board: typeof exampleBoard) =>
   `${experiencePath("top-nine")}#${new URLSearchParams({ result: JSON.stringify(board) })}`;
 ---
@@ -127,7 +109,7 @@ const boardHref = (board: typeof exampleBoard) =>
     <h1>Your Top Nine</h1>
     <nav class="nine-starter-links" aria-label="Example boards">
       <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
-      <a href={boardHref(workshopBoard)} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
+      <a href={mossTopNinePath} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
     </nav>
   </header> : <header class="experience-heading">
     <div>

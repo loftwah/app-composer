@@ -1,4 +1,5 @@
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
+import { mossTopNinePath } from './moss-top-nine.mjs';
 import { publicProjectSearchEntries } from './project-family.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
@@ -83,6 +84,9 @@ const sites = new Map([
     ['Compare the Event trays diagrams', '/demo/examples/event-trays#comparison',
       'asset hunter event trays diagram ldraw compare grouping timeline duplicate clicks visual recipe moss depot workshop academy deduplication',
       'Compare a timeline and grouped trays for the same four deliveries. Download the editable diagram and follow its reuse in the Depot article and Linkarooie Academy.'],
+    ['Moss workshop board in Top Nine', mossTopNinePath,
+      'nine clues moss missing click linkarooie workshop board top nine event trays fern duplicate tenant',
+      'Open the nine workshop clues in Top Nine. The board links the diagram comparison, the editable Event trays recipe and the Academy exercise.'],
     ['Who stole Moss’s click?', '/articles/depot-agent-feedback-loop#four-deliveries',
       'who stole moss click opening comparison duplicate delivery event trays linkarooie enterprise depot academy workshop facilitator',
       'The Depot article shows four deliveries, links both diagram layouts and offers the editable Event trays scene. Try Catch the duplicate in the Academy to see why Moss’s click disappears.'],
