@@ -7,9 +7,36 @@ source = pathlib.Path(__file__).with_name("synthetic-factory.py")
 spec = importlib.util.spec_from_file_location("synthetic_factory", source)
 factory = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(factory)
+release_spec = importlib.util.spec_from_file_location(
+    "release_evidence", source.with_name("release-evidence.py"))
+release = importlib.util.module_from_spec(release_spec)
+release_spec.loader.exec_module(release)
 
 
 class FactoryTests(unittest.TestCase):
+    def test_release_controls_match_their_independent_labels(self):
+        with tempfile.TemporaryDirectory() as root:
+            factory.controls(pathlib.Path(root), 480)
+            rows = factory.read_rows(pathlib.Path(root) / "grounded-controls.jsonl")
+        delivered = [row for row in rows if row["domain"] == "delivery"]
+        self.assertEqual(len(delivered), 160)
+        for row in delivered:
+            stage = release.release_stage(row["evidence"])
+            self.assertEqual(stage, row["chosen"], row["id"])
+            self.assertNotEqual(stage, row["rejected"], row["id"])
+
+    def test_release_readback_and_affected_flow_must_match_the_reviewed_revision(self):
+        current, previous = "a" * 40, "b" * 40
+        passed = {"reviewedRevision": current, "runtimeChange": True,
+                  "liveRevision": current, "affectedFlowRevision": current}
+        self.assertEqual(release.release_stage(passed), "PRODUCTION_VERIFIED")
+        for field in ("liveRevision", "affectedFlowRevision"):
+            self.assertEqual(release.release_stage({**passed, field: previous}), "MERGED_TO_MAIN")
+            self.assertEqual(release.release_stage({**passed, field: None}), "MERGED_TO_MAIN")
+        self.assertEqual(release.release_stage({**passed, "reviewedRevision": None}), "IN_PROGRESS")
+        self.assertEqual(release.release_stage({"reviewedRevision": current, "runtimeChange": False,
+                                               "focusedCheckRevision": previous}), "MERGED_TO_MAIN")
+
     def test_refuses_exact_and_lightly_modified_holdout_examples(self):
         example = "The test had to open the original record and retain the date before the user took the file home."
         index = factory.Overlap()
