@@ -14,11 +14,11 @@
   font: 1rem/1.5 system-ui, sans-serif;
 }
 .screening-print[data-treatment="matinee"] {
-  --paper: #fff0d2;
-  --ink: #342319;
-  --muted: #654e3b;
+  --paper: #ffffff;
+  --ink: #242424;
+  --muted: #595959;
   --accent: #904019;
-  --rule: #aa8e6e;
+  --rule: #b9bec5;
   color-scheme: light;
 }
 .screening-print .programme {padding: clamp(18px, 3vw, 40px);}
@@ -29,7 +29,7 @@
 .screening-print .screen-note:empty {display: none;}
 .screening-print .credit, .screening-print details {font: .85rem/1.5 system-ui, sans-serif; color: var(--muted);}
 .screening-print .credit {margin: 0; padding-top: 12px; border-top: 1px solid var(--rule);}
-.screening-print a, .screening-print summary {color: var(--accent); text-decoration: underline; text-underline-offset: .2em;}
+.screening-print .credit a, .screening-print summary {color: var(--accent); text-decoration: underline; text-underline-offset: .2em;}
 .screening-print details {margin-top: .75rem;}
 .screening-print summary {cursor: pointer; width: fit-content;}
 
