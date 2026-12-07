@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 from contextlib import closing
+from datetime import date, timedelta
 from hashlib import sha256
 import fcntl
 import http.client
@@ -192,11 +193,13 @@ def controls(directory, count):
     }
     projects = ("demo", "release guide", "catalogue", "editor", "course", "media preview", "build", "example app", "postcard")
     rows = []
+    def fictional_timestamp(day):
+        return (date(2000, 1, 1) + timedelta(days=day)).isoformat() + "T00:00:00Z"
+
     for index in range(count):
         key = ["delivery", "ci_timing", "historical_replay"][index % 3]
         n = index // 3
         project = projects[n % len(projects)]
-        release_evidence = None
         if key == "ci_timing":
             queue = 3 + n * 2
             run = 16 + n % 13 * 7
@@ -207,6 +210,7 @@ def controls(directory, count):
             answer = f"Queue {queue} seconds. Execution {run} seconds. Total {queue + run} seconds."
             rejected = f"Queue {run} seconds. Execution {queue} seconds. Total {queue + run} seconds."
             criterion = "elapsed_before_start_is_queue_time"
+            evidence = {"queuedAt": 0, "startedAt": queue, "finishedAt": queue + run}
         elif key == "delivery":
             revision = sha(f"fictional:{project}:{n}")[:40]
             old_revision = sha(f"fictional:{project}:{n}:previous")[:40]
@@ -223,7 +227,7 @@ def controls(directory, count):
                 ("Code reached main and the version is live. Nobody has exercised the changed live flow.",
                  "MERGED_TO_MAIN", "PRODUCTION_VERIFIED", {**reviewed, "liveRevision": revision}),
             )
-            state, answer, rejected, release_evidence = statuses[n % len(statuses)]
+            state, answer, rejected, evidence = statuses[n % len(statuses)]
             instruction = f"For a fictional {project} change at revision {n + 1}, give the strongest delivery stage. {state}"
             criterion = "proof_is_required_for_production_verified"
         else:
@@ -237,11 +241,17 @@ def controls(directory, count):
             answer = labels[ordered.index(candidates[2])]
             rejected = labels[ordered.index(candidates[0])]
             criterion = "both_time_and_group_split_must_hold"
+            evidence = {
+                "cutoff": fictional_timestamp(cutoff), "heldOutGroups": ["same task family"],
+                "heldOutSources": [],
+                "candidates": [{"id": label, "group": family, "source": f"fictional-{n}-{label}",
+                                "availableAt": fictional_timestamp(day)}
+                               for label, (family, day) in zip(labels, ordered)],
+            }
         rows.append({"id": sha(instruction), "status": "synthetic", "method": "executable_counterfactual",
                      "domain": key, "instruction": instruction, "chosen": answer, "rejected": rejected,
-                     "criterion": criterion, "lineage": roots[key], "ownerChoice": None, "fictionalContext": True})
-        if release_evidence is not None:
-            rows[-1]["evidence"] = release_evidence
+                     "criterion": criterion, "lineage": roots[key], "ownerChoice": None,
+                     "fictionalContext": True, "evidence": evidence})
     if len({r["id"] for r in rows}) != count or any(r["chosen"] == r["rejected"] for r in rows):
         raise ValueError("Controls must have distinct scenarios and outcomes")
     put_rows(directory / "grounded-controls.jsonl", rows)

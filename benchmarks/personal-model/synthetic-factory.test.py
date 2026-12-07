@@ -37,6 +37,47 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(release.release_stage({"reviewedRevision": current, "runtimeChange": False,
                                                "focusedCheckRevision": previous}), "MERGED_TO_MAIN")
 
+    def test_timing_and_cutoff_controls_match_their_frozen_labels(self):
+        with tempfile.TemporaryDirectory() as root:
+            factory.controls(pathlib.Path(root), 480)
+            rows = factory.read_rows(pathlib.Path(root) / "grounded-controls.jsonl")
+        counts = {"ci_timing": 0, "historical_replay": 0}
+        for row in rows:
+            if row["domain"] == "ci_timing":
+                phases = release.ci_timing(row["evidence"])
+                result = (f"Queue {phases['queueSeconds']} seconds. "
+                          f"Execution {phases['executionSeconds']} seconds. Total {phases['totalSeconds']} seconds.")
+            elif row["domain"] == "historical_replay":
+                result, = release.eligible_history(row["evidence"])["eligibleIds"]
+            else:
+                continue
+            counts[row["domain"]] += 1
+            self.assertEqual(result, row["chosen"], row["id"])
+            self.assertNotEqual(result, row["rejected"], row["id"])
+        self.assertEqual(counts, {"ci_timing": 160, "historical_replay": 160})
+
+    def test_timing_requires_monotonic_order_and_preserves_zero_length_phases(self):
+        self.assertEqual(release.ci_timing({"queuedAt": 4, "startedAt": 4, "finishedAt": 4}),
+                         {"queueSeconds": 0, "executionSeconds": 0, "totalSeconds": 0})
+        for queued, started, finished in [(8, 4, 20), (4, 20, 8), (False, 8, 20)]:
+            with self.assertRaises(ValueError):
+                release.ci_timing({"queuedAt": queued, "startedAt": started, "finishedAt": finished})
+
+    def test_historical_cutoff_excludes_equal_instants_and_held_out_sources(self):
+        candidates = [
+            {"id": "earlier", "group": "prior", "source": "published",
+             "availableAt": "2026-12-06T23:59:59Z"},
+            {"id": "equal", "group": "prior", "source": "published",
+             "availableAt": "2026-12-07T11:00:00+11:00"},
+            {"id": "same-source", "group": "prior", "source": "held",
+             "availableAt": "2026-12-06T23:59:59Z"},
+        ]
+        facts = {"cutoff": "2026-12-07T00:00:00Z", "heldOutGroups": ["test"], "heldOutSources": ["held"],
+                 "candidates": candidates}
+        self.assertEqual(release.eligible_history(facts), {"eligibleIds": ["earlier"]})
+        with self.assertRaises(ValueError):
+            release.eligible_history({**facts, "cutoff": "2026-12-07T00:00:00"})
+
     def test_refuses_exact_and_lightly_modified_holdout_examples(self):
         example = "The test had to open the original record and retain the date before the user took the file home."
         index = factory.Overlap()
