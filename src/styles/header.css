@@ -252,7 +252,8 @@
   }
 }
 
-@media (max-width: 389px) {
+/* Keep the wordmark clear of the direct link when all utilities are present. */
+@media (width < 410px) {
   .site-navigation .nav-prompts { display: none; }
   .site-navigation .nav-prompts-compact { display: inline-flex; }
 }
