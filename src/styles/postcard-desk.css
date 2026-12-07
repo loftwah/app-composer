@@ -23,8 +23,8 @@
 .post-field {display: block; margin: .55rem 0 0;}
 .post-field input {display: block; width: 100%; max-width: 45ch; margin: .18rem 0 0; padding: .44rem .65rem; min-height: 40px; font: 400 1rem/1.35 system-ui,sans-serif; background: transparent; color: var(--home-hero-fg); border: 1px solid color-mix(in srgb,var(--home-hero-fg) 48%,transparent); border-radius: 3px;}
 .post-controls .home-opening-actions {margin-top: 1rem;}
-.post-print {margin: 0; min-width: 0; padding: clamp(12px, 1.5vw, 24px); background: #fff1d7; color: #282622; box-shadow: 3px 5px 0 #38271755;}
-.post-print-head {display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #827561; padding-bottom: 7px;}
+.post-print {margin: 0; min-width: 0; padding: clamp(12px, 1.5vw, 24px); background: #fff; color: #282622; box-shadow: 3px 5px 0 #0004;}
+.post-print-head {display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #808080; padding-bottom: 7px;}
 .post-imprint {display: inline-flex; align-items: center; gap: 7px; font: 650 .85rem/1.2 Space,system-ui,sans-serif;}
 .post-imprint img {display: block; width: 24px; height: 24px;}
 .post-folio, .post-print figcaption small {font: 600 .7rem/1.2 ui-monospace,monospace; letter-spacing: .05em;}
