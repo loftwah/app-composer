@@ -55,7 +55,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
 </script>
 <style>
   .prompt-library { min-width: 0; }
-  .prompt-intro { display: flex; justify-content: space-between; gap: 32px; align-items: end; padding-bottom: 32px; border-bottom: 1px solid var(--color-border); }
+  .prompt-intro { display: flex; justify-content: space-between; gap: 32px; align-items: end; padding-bottom: 32px; }
   .prompt-intro h1 { font-size: clamp(2.7rem, 5.2vw, 4.8rem); margin: 0 0 16px; max-width: none; }
   .prompt-intro p { margin: 0; color: var(--color-muted); font-size: 1.1rem; }
   .prompt-intro-links { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; max-width: 30ch; }
@@ -74,18 +74,18 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-tasks a:hover { background: var(--color-surface); }
   .prompt-tasks a[aria-current="true"] { background: var(--color-selected); color: var(--color-accent); }
   .prompt-workspace { min-width: 0; }
-  .prompt-draft-controls { font-size: .85rem; color: var(--color-muted); padding-bottom: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--color-border); }
+  .prompt-draft-controls { font-size: .85rem; color: var(--color-muted); padding-bottom: 24px; margin-bottom: 28px; }
   .prompt-draft-controls p { margin: 0 0 12px; }
   .prompt-draft-controls p[role="status"]:empty { display: none; }
   .prompt-draft-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .prompt-draft-actions button { font-size: .8rem; padding: 8px 12px; min-height: 44px; }
-  .prompt-job { scroll-margin-top: 24px; border-bottom: 1px solid var(--color-border); padding: 0 0 40px; margin-bottom: 40px; min-width: 0; }
+  .prompt-job { scroll-margin-top: 24px; padding: 0 0 40px; margin-bottom: 40px; min-width: 0; }
   .prompt-job-heading { display: flex; justify-content: space-between; gap: 20px; align-items: start; }
   .prompt-job-heading h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0; max-width: 20ch; }
   .prompt-job-heading h2:focus { outline-offset: 8px; }
   .prompt-support { color: var(--color-muted); font-size: .8rem; padding-top: 8px; white-space: nowrap; }
   .prompt-description { margin: 16px 0 24px; color: var(--color-muted); }
-  .prompt-prerequisites { padding: 18px 0; border-block: 1px solid var(--color-border); font-size: .9rem; }
+  .prompt-prerequisites { padding: 18px 0; font-size: .9rem; }
   .prompt-job h3 { font-family: system-ui, sans-serif; font-weight: 650; font-size: 1rem; letter-spacing: 0; margin: 0 0 12px; }
   .prompt-prerequisites ul { padding-left: 22px; margin: 0; }
   .prompt-prerequisites li { margin: 8px 0; }
@@ -105,7 +105,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-copy-actions button { font-size: .9rem; }
   .prompt-copy-actions a { font-size: .85rem; padding: 10px 0; min-height: 44px; }
   .prompt-copy-status { min-height: 1.6em; font-size: .9rem; color: var(--color-accent); margin: 12px 0 0; }
-  .prompt-result { border-top: 1px solid var(--color-border); padding-top: 24px; margin-top: 24px; }
+  .prompt-result { padding-top: 24px; margin-top: 24px; }
   .prompt-result p { font-size: .95rem; margin: 0 0 16px; }
   .prompt-result-links { display: flex; gap: 16px 28px; flex-wrap: wrap; font-size: .9rem; }
   .prompt-result-links a { padding: 8px 0; }
@@ -115,6 +115,6 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   [hidden] { display: none !important; }
   @media (min-width: 901px) { .prompt-library[data-enhanced="true"] .prompt-index { position: sticky; top: 24px; max-height: calc(100svh - 48px); overflow: auto; padding-right: 8px; } }
   @media (max-width: 1100px) { .prompt-desk { gap: 28px; grid-template-columns: 240px minmax(0, 1fr); } .prompt-intro { align-items: start; flex-direction: column; gap: 12px; } .prompt-intro-links { max-width: none; } }
-  @media (max-width: 900px) { .prompt-desk { grid-template-columns: minmax(0, 1fr); padding-top: 24px; gap: 24px; } .prompt-index { border-bottom: 1px solid var(--color-border); padding-bottom: 24px; } .prompt-library[data-enhanced="true"] .prompt-tasks { max-height: 220px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--color-border); border-radius: 6px; padding: 0 8px 12px; } .prompt-tasks h2 { margin-top: 16px; } }
+  @media (max-width: 900px) { .prompt-desk { grid-template-columns: minmax(0, 1fr); padding-top: 24px; gap: 24px; } .prompt-index { padding-bottom: 24px; } .prompt-library[data-enhanced="true"] .prompt-tasks { max-height: 220px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--color-border); border-radius: 6px; padding: 0 8px 12px; } .prompt-tasks h2 { margin-top: 16px; } }
   @media (max-width: 480px) { .prompt-job-heading { flex-direction: column; gap: 8px; } .prompt-support { padding-top: 0; } .prompt-preview { padding: 18px; } .prompt-preview-heading { flex-direction: column; gap: 0; margin-bottom: 12px; } .prompt-copy-actions { gap: 10px; } .prompt-copy-actions button { width: 100%; } }
 </style>
