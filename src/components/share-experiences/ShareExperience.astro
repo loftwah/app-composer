@@ -85,7 +85,8 @@ const isCurse = game === "cursed-choices";
 const activeIndex = cursedChoicePrompt(curseIndex) ? Number(curseIndex) : 0;
 const activeCurse = cursedChoices[activeIndex];
 const persona = personaFor(game);
-const compactHeading = isThis || isTwentyOne || isHotTake || isWrong || isTier || Boolean(persona);
+const compactHeading = isThis || isTwentyOne || isHotTake || isWrong || isTier
+  || isBingo || isMustGo || Boolean(persona);
 const useStandardExportControls = !isNine && !isThis && !persona;
 const cells = [...developerBingo.slice(0, 12), "Free space", ...developerBingo.slice(12)];
 // A text-only, unranked example board built from the current Top Nine result
