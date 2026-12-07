@@ -26,5 +26,6 @@ test('invalid and ambiguous choice links start from measurement', () => {
     const choice = depotChooser(new URLSearchParams(query));
     assert.equal(choice.heading, 'Time one run');
     assert.equal(choice.choices.symptom, 'none');
+    assert.equal(choice.href, '/depot-academy/#project/repair');
   }
 });
