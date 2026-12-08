@@ -264,7 +264,7 @@ async function feedback(
     db
       .prepare(
         `SELECT asset_id AS id, asset_revision AS revision, asset_title AS title, asset_url AS href,
-      vote, reasons, note, discovery_signal AS discoverySignal, updated_at AS updatedAt FROM composer_share_feedback
+      vote, reasons, note, quality, discovery_signal AS discoverySignal, updated_at AS updatedAt FROM composer_share_feedback
       WHERE actor_id=? AND (quick_only=0 OR quick_like=1 OR discovery_signal='less')
         AND (discovery_signal IS NULL OR discovery_signal='less')
       ORDER BY updated_at DESC, asset_id, asset_revision`,
@@ -278,6 +278,7 @@ async function feedback(
         vote: "up" | "down";
         reasons: string;
         note: string;
+        quality: number | null;
         discoverySignal: "less" | null;
         updatedAt: string;
       }>(),
@@ -351,6 +352,7 @@ async function feedback(
           category: "Creative review",
           choices: [
             item.discoverySignal === "less" ? "Not for me" : item.vote === "up" ? "Liked" : "Disliked",
+            ...(item.quality ? [`Craft ${item.quality}/5`] : []),
             ...(JSON.parse(item.reasons) as string[]),
           ],
         };
