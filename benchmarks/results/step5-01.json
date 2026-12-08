@@ -1,20 +1,20 @@
 {
-  "source": "245bef5bd3e9f4bf69501e398a9594f430f389dc",
-  "generatedAt": "2026-12-08T01:34:14.894Z",
+  "source": "54b94130581801a773d9ec66bbc96b7003f83e4d",
+  "generatedAt": "2026-12-08T02:03:34.592Z",
   "node": "v26.14.0",
   "platform": "darwin arm64",
   "totals": {
-    "pass": 2,
+    "pass": 3,
     "fail": 0,
     "blocked": 0,
-    "checks": 2
+    "checks": 3
   },
   "suites": [
     {
       "id": "STEP5-01",
       "name": "Maestro continuous discovery delivery",
       "status": "pass",
-      "durationMs": 7,
+      "durationMs": 9,
       "checks": [
         {
           "id": "experiment-manifest",
@@ -29,6 +29,13 @@
           "status": "pass",
           "detail": "Rapper Tycoon moved from rank 8 to 2; reason: Because you liked Bogan Hustler · Game cover.",
           "module": "step5-01"
+        },
+        {
+          "id": "decision-taste-adapts",
+          "name": "A saved Decision changes taste without becoming a like",
+          "status": "pass",
+          "detail": "The first pick changed from bogan-hustler-game-cover to link-check-preview after the saved pass Decision; liked remains a separate feedback state.",
+          "module": "step5-01"
         }
       ]
     }
@@ -38,8 +45,10 @@
     "schema": "benchmark-suite/v1",
     "providerFree": true,
     "evidence": {
-      "status": "not-run",
-      "note": "The experiment is registered at the pinned baseline. Product checks will be recorded after the first implementation unit is delivered."
+      "status": "recorded",
+      "file": "benchmarks/results/step5-01.json",
+      "source": "245bef5bd3e9f4bf69501e398a9594f430f389dc",
+      "recordedAt": "2026-12-08T01:34:14.894Z"
     }
   }
 }

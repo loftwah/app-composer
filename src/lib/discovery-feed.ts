@@ -1,7 +1,10 @@
 import type { CatalogueArtwork } from "./share-catalogue-asset.ts";
 import { artworkRevision } from "./share-catalogue-asset.ts";
 import type { DiscoveryFeedbackSignal } from "./share-feedback.ts";
+import type { DecisionTasteSignal } from "./discovery-taste.ts";
 import { artworkLabel, type ArtworkCuration } from "./share-gallery.ts";
+
+export type DiscoverySignal = DiscoveryFeedbackSignal | DecisionTasteSignal;
 
 export interface DiscoveryPick {
   artwork: CatalogueArtwork;
@@ -18,6 +21,7 @@ export interface DiscoveryFeed {
   positiveCount: number;
   negativeCount: number;
   skippedCount: number;
+  decisionCount: number;
 }
 
 const pickCount = 8;
@@ -48,7 +52,7 @@ function differentDirection(left: CatalogueArtwork, right: CatalogueArtwork, edi
 
 export async function currentDiscoverySignals(
   catalogue: readonly CatalogueArtwork[],
-  signals: readonly DiscoveryFeedbackSignal[],
+  signals: readonly DiscoverySignal[],
 ) {
   const byId = new Map(catalogue.map((artwork) => [artwork.assetId, artwork]));
   const checked = await Promise.all(signals.map(async (signal) => {
@@ -61,23 +65,33 @@ export async function currentDiscoverySignals(
 export function rankDiscovery(
   catalogue: readonly CatalogueArtwork[],
   curation: ArtworkCuration[],
-  signals: readonly DiscoveryFeedbackSignal[],
+  signals: readonly DiscoverySignal[],
   seed = "maestro",
 ): DiscoveryFeed {
   const edits = new Map(curation.map((item) => [item.assetId, item]));
   const byId = new Map(catalogue.map((artwork) => [artwork.assetId, artwork]));
   const visible = catalogue.filter((artwork) => !artwork.hiddenFromGallery);
-  const positive = signals.filter((signal) => signal.liked || (signal.vote === "up" && !signal.quickOnly));
-  const negative = signals.filter((signal) => signal.discoverySignal === "less" || (signal.vote === "down" && !signal.quickOnly));
-  const skipped = new Set(signals.filter((signal) => signal.discoverySignal === "skip").map((signal) => signal.assetId));
-  const positiveArtwork = positive.flatMap((signal) => {
+  const feedbackSignals = signals.filter((signal): signal is DiscoveryFeedbackSignal => "liked" in signal);
+  const decisionSignals = signals.filter((signal): signal is DecisionTasteSignal => "source" in signal);
+  const positive = signals.filter((signal) =>
+    "source" in signal ? signal.preference === "positive" :
+      signal.liked || (signal.vote === "up" && !signal.quickOnly),
+  );
+  const negative = signals.filter((signal) =>
+    "source" in signal ? signal.preference === "negative" :
+      signal.discoverySignal === "less" || (signal.vote === "down" && !signal.quickOnly),
+  );
+  const skipped = new Set(feedbackSignals.filter((signal) => signal.discoverySignal === "skip").map((signal) => signal.assetId));
+  const positiveSources = positive.flatMap((signal) => {
     const artwork = byId.get(signal.assetId);
-    return artwork ? [artwork] : [];
+    return artwork ? [{ artwork, signal }] : [];
   });
-  const negativeArtwork = negative.flatMap((signal) => {
+  const negativeSources = negative.flatMap((signal) => {
     const artwork = byId.get(signal.assetId);
-    return artwork ? [artwork] : [];
+    return artwork ? [{ artwork, signal }] : [];
   });
+  const positiveArtwork = positiveSources.map(({ artwork }) => artwork);
+  const negativeArtwork = negativeSources.map(({ artwork }) => artwork);
   const positiveProjects = new Set(positiveArtwork.map((artwork) => artwork.project));
   const positiveCategories = new Set(positiveArtwork.map((artwork) => artwork.category));
   const positiveTags = new Set(positiveArtwork.flatMap((artwork) => [...subjectTags(artwork, edits.get(artwork.assetId))]));
@@ -100,11 +114,14 @@ export function rankDiscovery(
 
   function reason(artwork: CatalogueArtwork) {
     const { positiveTagMatches } = affinity(artwork);
-    const source = positiveArtwork.find((candidate) =>
+    const source = positiveSources.find(({ artwork: candidate }) =>
       candidate.project === artwork.project || sharedTags(candidate, artwork, edits).length > 0,
     );
     if (source) {
-      const evidence = [`Because you liked ${source.title}`];
+      const evidence = ["source" in source.signal
+        ? `Because your saved Decision on ${source.artwork.title} supports this direction`
+        : `Because you liked ${source.artwork.title}`];
+      if ("source" in source.signal) evidence.push(`Decision choice: ${source.signal.choice}`);
       if (positiveTagMatches.length) evidence.push(`Shared ${positiveTagMatches.map(artworkLabel).join(", ")}`);
       return { reason: evidence[0], evidence };
     }
@@ -166,7 +183,7 @@ export function rankDiscovery(
   )).map((item) => item.artwork), 1);
   take(ranked.map((item) => item.artwork), pickCount);
 
-  const signalByAsset = new Map(signals.map((signal) => [signal.assetId, signal]));
+  const signalByAsset = new Map(feedbackSignals.map((signal) => [signal.assetId, signal]));
   return {
     picks: chosen.map((artwork) => {
       const signal = signalByAsset.get(artwork.assetId);
@@ -182,5 +199,6 @@ export function rankDiscovery(
     positiveCount: positive.length,
     negativeCount: negative.length,
     skippedCount: skipped.size,
+    decisionCount: decisionSignals.length,
   };
 }

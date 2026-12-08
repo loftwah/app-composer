@@ -89,5 +89,43 @@ export async function run() {
       detail: error instanceof Error ? error.message : String(error),
     });
   }
+
+  try {
+    const bogan = composerShareCollection("bogan-hustler")[0];
+    const catalogue = [
+      ...composerShareCollection("bogan-hustler"),
+      ...composerShareCollection("rapper-tycoon"),
+      ...composerShareCollection("maestro-brand"),
+      ...composerShareCollection("link-check-preview"),
+      ...composerShareCollection("who-keeps-the-map"),
+      ...composerShareCollection("operation-world-domination"),
+    ];
+    const baseline = rankDiscovery(catalogue, [], [], "2026-12-08");
+    const adapted = rankDiscovery(catalogue, [], [{
+      source: "decision",
+      assetId: bogan.assetId,
+      revision: await artworkRevision(bogan),
+      preference: "negative",
+      decisionId: "brief-step5-decision",
+      responseRevision: 1,
+      choice: "pass",
+      updatedAt: "2026-12-08T00:00:00.000Z",
+    }], "2026-12-08");
+    const before = baseline.picks[0]?.artwork.assetId;
+    const after = adapted.picks[0]?.artwork.assetId;
+    checks.push({
+      id: "decision-taste-adapts",
+      name: "A saved Decision changes taste without becoming a like",
+      status: adapted.decisionCount === 1 && before !== after ? "pass" : "fail",
+      detail: `The first pick changed from ${before} to ${after} after the saved pass Decision; liked remains a separate feedback state.`,
+    });
+  } catch (error) {
+    checks.push({
+      id: "decision-taste-adapts",
+      name: "A saved Decision changes taste without becoming a like",
+      status: "blocked",
+      detail: error instanceof Error ? error.message : String(error),
+    });
+  }
   return checks;
 }
