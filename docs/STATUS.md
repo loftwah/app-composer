@@ -483,6 +483,8 @@ is the first complete public proof.
   pack. The remaining maintained rows stay queued or justified exceptions in
   the [public rollout ledger](/create#rollout).
 
+Evidence: [shared creation workflow, 8 December 2026](evidence/creation-workflow-20261208/README.md).
+
 Limits: the social copy is prepared, not posted; the visual comparison records
 agent inspection only; Media Studio native project import is not claimed; and
 the queued support, native-help and game placements still need their own
