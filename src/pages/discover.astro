@@ -1,93 +1,76 @@
 ---
 import Base from '../layouts/Base.astro';
 import DiscoverWork from '../components/DiscoverWork.astro';
-import DiscoveryArtwork from '../components/DiscoveryArtwork.astro';
+import DiscoveryFeed from '../components/DiscoveryFeed.astro';
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
-import { listShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
-import { discoveryLikedArtwork, readArtworkCuration, relatedArtworkHref } from '../lib/share-gallery.ts';
-import { readArtworkLikes } from '../lib/share-feedback.ts';
+import { artworkRevision, listShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
+import { readArtworkCuration } from '../lib/share-gallery.ts';
+import { readDiscoverySignals } from '../lib/share-feedback.ts';
+import { currentDiscoverySignals, rankDiscovery } from '../lib/discovery-feed.ts';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { ArrowRight } from '@lucide/astro';
 import { discoveryHubDescription, discoveryJobs, discoveryRoles } from '../lib/role-discovery';
 
 const shareUrl = publicPageCanonical('/share');
-const shuffleUrl = new URL(shareUrl);
-shuffleUrl.searchParams.set('sort', 'random');
-const likedUrl = new URL(shareUrl);
-likedUrl.searchParams.set('view', 'liked');
 const user = Astro.locals.user;
 const db = (env as unknown as {DB?: D1Database}).DB;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
-const likes = user
-  ? await readArtworkLikes(user.id, db).catch(() => null)
-  : null;
-const shareData = likes?.size ? await Promise.all([
-  listShareArtwork({ timeoutMs: 2000 }),
+const [catalogue, curation, signals] = await Promise.all([
+  listShareArtwork({ timeoutMs: 6000 }),
   readArtworkCuration(db).catch(() => []),
-]) : null;
-const likedPieces = shareData?.[0] && likes
-  ? await discoveryLikedArtwork(shareData[0], likes, shareData[1])
-  : [];
-Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+  user ? readDiscoverySignals(user.id, db).catch(() => []) : Promise.resolve([]),
+]);
+const currentSignals = catalogue ? await currentDiscoverySignals(catalogue, signals) : [];
+const feed = catalogue ? rankDiscovery(catalogue, curation, currentSignals, new Date().toISOString().slice(0, 10)) : { picks: [], positiveCount: 0, negativeCount: 0, skippedCount: 0 };
+const revisions = new Map(await Promise.all(feed.picks.map(async (pick) => [pick.artwork.assetId, await artworkRevision(pick.artwork)] as const)));
+const accountLabel = user?.role === 50 ? 'Administrator' : user?.name ?? 'your account';
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://composer.loftwah.com/campaign/`);
 ---
-<Base title="Find a Maestro tool or example" description={discoveryHubDescription}>
+<Base title="Find your next obsession" description={discoveryHubDescription}>
   <header class="discovery-heading">
     <div>
-      <h1>What would you like to make?</h1>
-      <p>Pick a task below. Each guide links to something you can open, from a sample guestbook to a PDF you can fill in.</p>
+      <p class="discovery-kicker">Discover · Share · Learn</p>
+      <h1>Find your next obsession.</h1>
+      <p>Real work from across the studio. React as you browse and the next round changes.</p>
     </div>
     <nav aria-label="Find a starting point">
+      <a href="#discovery-feed-heading">For you <ArrowRight size={16} aria-hidden="true" /></a>
       <a href="#jobs">Browse by task <ArrowRight size={16} aria-hidden="true" /></a>
       <a href="#roles">Browse by role <ArrowRight size={16} aria-hidden="true" /></a>
-      <a href="#from-share">See artwork <ArrowRight size={16} aria-hidden="true" /></a>
-      <a href="/release#recent-releases">See recent releases <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href={shareUrl.href}>Open Share <ArrowRight size={16} aria-hidden="true" /></a>
     </nav>
   </header>
-  <div class="discovery-groups">
-    <section id="jobs" class="discovery-group" aria-labelledby="jobs-heading">
-      <div class="group-heading"><h2 id="jobs-heading">Tasks</h2></div>
-      <nav class="choice-list" aria-label="Choose a job">
-        {discoveryJobs.map((job) => <a href={'/jobs/' + job.id}><span class="choice-copy"><strong>{job.label}</strong><small>{job.headline}</small></span><ArrowRight size={17} aria-hidden="true" /></a>)}
-        <a href="https://media.loftwah.com/tools/audio-compare">
-          <span class="choice-copy"><strong>Compare two WAVs</strong><small>Switch between two recordings at the same point. Both files stay on this device.</small></span>
-          <ArrowRight size={17} aria-hidden="true" />
-        </a>
-      </nav>
-      <a class="discovery-return" href={spinDiscovery.href}>Make a decision with Spin <ArrowRight size={17} aria-hidden="true" /></a>
-    </section>
-    <section id="roles" class="discovery-group" aria-labelledby="roles-heading">
-      <div class="group-heading"><h2 id="roles-heading">Guides by role</h2><p>Explore paths for {discoveryRoles.length} roles.</p></div>
-      <nav class="choice-list" aria-label="Choose a role">
-        {discoveryRoles.map((role) => <a href={'/for/' + role.id}><span class="choice-copy"><strong>{role.label}</strong><small>{role.headline}</small></span><ArrowRight size={17} aria-hidden="true" /></a>)}
-      </nav>
-    </section>
-  </div>
-  <section id="from-share" class="discovery-group discovery-artwork" aria-labelledby="from-share-heading">
-    <h2 id="from-share-heading">From Share</h2>
-    <nav class="discovery-return" aria-label="Browse Share artwork">
-      <a href={shareUrl.href}>Browse all artwork <ArrowRight size={16} aria-hidden="true" /></a>
-      <a href={shuffleUrl.href}>Shuffle artwork <ArrowRight size={16} aria-hidden="true" /></a>
-      {user && <a href={likedUrl.href}>Your liked artwork <ArrowRight size={16} aria-hidden="true" /></a>}
-    </nav>
-    {likedPieces.length > 0 && (
-      <section class="discovery-liked" aria-labelledby="discovery-liked-heading">
-        <h3 id="discovery-liked-heading">Start with something you liked</h3>
-        <ul>
-          {likedPieces.map(({ artwork, hasRelated }) => <li>
-            <a href={new URL(hasRelated
-              ? relatedArtworkHref(artwork.assetId, true)
-              : `/share/artwork/${artwork.assetId}?from=discovery`, shareUrl).href}>
-              {hasRelated ? 'Find artwork similar to' : 'Open'} {artwork.title} <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          </li>)}
-        </ul>
+  <p class="discovery-account-state">
+    {user ? <>Signed in as {accountLabel}. Your reactions are private and shape this feed.</> : <>Signed out. <a href={'/_emdash/admin/login?' + new URLSearchParams({ redirect: '/discover' })}>Sign in to make it yours.</a></>}
+  </p>
+
+  <DiscoveryFeed feed={feed} revisions={revisions} signedIn={Boolean(user)} />
+
+  <details class="discovery-directory" open>
+    <summary>Start with a task or role</summary>
+    <div class="discovery-groups">
+      <section id="jobs" class="discovery-group" aria-labelledby="jobs-heading">
+        <div class="group-heading"><h2 id="jobs-heading">Tasks</h2></div>
+        <nav class="choice-list" aria-label="Choose a job">
+          {discoveryJobs.map((job) => <a href={'/jobs/' + job.id}><span class="choice-copy"><strong>{job.label}</strong><small>{job.headline}</small></span><ArrowRight size={17} aria-hidden="true" /></a>)}
+          <a href="https://media.loftwah.com/tools/audio-compare">
+            <span class="choice-copy"><strong>Compare two WAVs</strong><small>Switch between two recordings at the same point. Both files stay on this device.</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </nav>
+        <a class="discovery-return" href={spinDiscovery.href}>Make a decision with Spin <ArrowRight size={17} aria-hidden="true" /></a>
       </section>
-    )}
-    <DiscoveryArtwork server:defer />
-  </section>
+      <section id="roles" class="discovery-group" aria-labelledby="roles-heading">
+        <div class="group-heading"><h2 id="roles-heading">Guides by role</h2><p>Explore paths for {discoveryRoles.length} roles.</p></div>
+        <nav class="choice-list" aria-label="Choose a role">
+          {discoveryRoles.map((role) => <a href={'/for/' + role.id}><span class="choice-copy"><strong>{role.label}</strong><small>{role.headline}</small></span><ArrowRight size={17} aria-hidden="true" /></a>)}
+        </nav>
+      </section>
+    </div>
+  </details>
   <details class="more-tools"><summary>More working tools and walkthroughs</summary><DiscoverWork /></details>
   <p class="discovery-return"><a href="/incident-replay">Try the labelled incident review replay</a><a href="/plugin-trust">Review plugin evidence</a><a href="/ecosystem">Explore the Maestro and Fungi ecosystem</a></p>
   <p class="discovery-return"><a href="/apps">All apps</a><a href="/projects">Browse projects</a><a href="/setup">Set up your project</a><a href="/prompts">TLDR just give me the prompts</a></p>
@@ -98,39 +81,49 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
     justify-content: space-between;
     align-items: end;
     flex-wrap: wrap;
-    gap: 10px 2rem;
-    margin-bottom: clamp(1.5rem, 4vw, 3rem);
-    padding: clamp(1rem, 3.5vw, 3rem);
-    background: var(--color-surface);
+    gap: 1.25rem 2rem;
+    margin-block-end: 1rem;
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    border: 1px solid var(--color-control-border);
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 32rem),
+      var(--color-surface);
   }
-  .discovery-heading h1 { font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.02; max-width: 17ch; margin: 0; text-wrap: balance; }
-  .discovery-heading p { margin: .75rem 0 0; color: var(--color-muted); }
-  .discovery-heading nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .discovery-kicker { margin: 0 0 .65rem; color: var(--color-accent); font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+  .discovery-heading h1 { max-width: 13ch; margin: 0; font-size: clamp(2.7rem, 6.5vw, 6rem); line-height: .94; letter-spacing: -.055em; text-wrap: balance; }
+  .discovery-heading p:not(.discovery-kicker) { max-width: 52ch; margin: .9rem 0 0; color: var(--color-muted); font-size: clamp(.95rem, 1.4vw, 1.1rem); }
+  .discovery-heading nav { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
   .discovery-heading nav a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-weight: 650; }
   .discovery-heading nav a:hover { color: var(--color-accent); }
-  .discovery-groups { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px 48px; align-items:start; }
-  .discovery-group { min-width:0; scroll-margin-top:80px; }
-  .group-heading h2 { font-size:1.55rem; margin:0 0 12px; }
-  .group-heading p { margin: -4px 0 12px; color: var(--color-muted); }
-  .choice-list>a { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:74px; padding:12px 4px; }
-  .choice-list>a:hover { color:var(--color-accent); }
-  .choice-copy { display:block; min-width:0; }
-  .choice-copy strong { display:block; font-size:.98rem; line-height:1.35; }
-  .choice-copy small { display:block; margin-top:3px; font-size:.82rem; line-height:1.45; color:var(--color-muted); font-weight:400; }
-  .choice-list svg { flex-shrink:0; }
-  .discovery-artwork { margin-top: 2rem; padding-top: 1.25rem; }
-  .discovery-artwork h2 { font-size: 1.55rem; margin: 0; }
-  .discovery-liked { padding-block: .75rem; }
-  .discovery-liked h3 { margin: 0; font-size: 1rem; }
-  .discovery-liked ul { display:flex; flex-wrap:wrap; gap: 0 1rem; list-style:none; margin: 0; padding: 0; }
-  .discovery-liked a { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-size:.9rem; }
-  .discovery-liked a svg { flex: 0 0 auto; }
-  .discovery-artwork .discovery-return { margin-top: .25rem; }
-  .discovery-artwork .discovery-return a { display: inline-flex; align-items: center; gap: .35rem; }
-  .more-tools { margin-top:32px; padding-top:16px; }
-  .more-tools>summary { min-height:44px; cursor:pointer; font-weight:500; }
-  .discovery-return { display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:22px; }
-  .discovery-return a { min-height:44px; display:inline-flex; align-items:center; font-size:.9rem; }
-  @media(max-width:900px) { .discovery-groups { grid-template-columns:minmax(0,1fr); gap:32px; } }
-  @media(max-width:720px) { .choice-list>a { min-height:66px; padding-block:10px; }.choice-copy strong { font-size:.94rem; }.choice-copy small { font-size:.8rem; } }
+  .discovery-account-state { margin: 0 0 1.25rem; color: var(--color-muted); font-size: .86rem; }
+  .discovery-account-state a { color: var(--color-accent); font-weight: 650; }
+  .discovery-directory { margin-block-start: 2rem; padding-block-start: 1rem; border-top: 1px solid var(--color-control-border); }
+  .discovery-directory > summary { min-height: 44px; cursor: pointer; font-size: 1.1rem; font-weight: 700; }
+  .discovery-groups { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2rem 3rem; align-items: start; padding-block-start: 1rem; }
+  .discovery-group { min-width: 0; scroll-margin-top: 80px; }
+  .group-heading h2 { margin: 0 0 .75rem; font-size: 1.55rem; }
+  .group-heading p { margin: -.4rem 0 .75rem; color: var(--color-muted); }
+  .choice-list > a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 74px; padding: .75rem .25rem; border-bottom: 1px solid var(--color-control-border); }
+  .choice-list > a:hover { color: var(--color-accent); }
+  .choice-copy { display: block; min-width: 0; }
+  .choice-copy strong { display: block; font-size: .98rem; line-height: 1.35; }
+  .choice-copy small { display: block; margin-block-start: .2rem; color: var(--color-muted); font-size: .82rem; line-height: 1.45; font-weight: 400; }
+  .choice-list svg { flex-shrink: 0; }
+  .discovery-return { display: flex; flex-wrap: wrap; gap: .35rem 1.75rem; margin-block-start: 1.25rem; }
+  .discovery-return a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .9rem; }
+  .more-tools { margin-block-start: 2rem; padding-block-start: 1rem; border-top: 1px solid var(--color-control-border); }
+  .more-tools > summary { min-height: 44px; cursor: pointer; font-weight: 650; }
+  @media (max-width: 56rem) { .discovery-groups { grid-template-columns: minmax(0,1fr); } }
+  @media (max-width: 40rem) {
+    .discovery-heading { gap: .75rem; padding: 1rem; border-radius: 14px; }
+    .discovery-heading h1 { max-width: 10ch; font-size: clamp(2.25rem, 11vw, 3rem); }
+    .discovery-heading p:not(.discovery-kicker) { margin-top: .6rem; font-size: .9rem; }
+    .discovery-kicker { margin-bottom: .45rem; }
+    .discovery-heading nav { width: 100%; gap: .1rem .7rem; font-size: .82rem; }
+    .choice-list > a { min-height: 66px; }
+  }
+  @media (forced-colors: active) {
+    .discovery-heading { border-color: CanvasText; background: Canvas; }
+  }
 </style>

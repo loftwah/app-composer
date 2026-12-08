@@ -1,4 +1,4 @@
-import projectData from "../data/decision-interview-projects.json";
+import projectData from "../data/decision-interview-projects.json" with { type: "json" };
 import type { Decision } from "./portfolio-decision-contract.ts";
 
 export const decisionRecommendationLifetimeMs = 14 * 24 * 60 * 60 * 1000;

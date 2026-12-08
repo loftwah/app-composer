@@ -1,27 +1,41 @@
 ---
-import { Heart } from "@lucide/astro";
+import { Heart, ThumbsDown } from "@lucide/astro";
 
 interface Props {
   id: string;
   revision?: string;
   liked?: boolean;
+  less?: boolean;
   signIn: string;
+  signInLess?: string;
   title: string;
   anchor?: string;
 }
 
-const { id, revision, liked = false, signIn, title, anchor } = Astro.props;
+const { id, revision, liked = false, less = false, signIn, signInLess = signIn, title, anchor } = Astro.props;
 ---
 <div class="share-quick-reaction" id={anchor}>
   {revision ? (
-    <button type="button" data-share-quick-like data-like-id={id} data-like-revision={revision}
-      data-like-sign-in={signIn} aria-pressed={liked} aria-label={`Like ${title}`}>
-      <Heart size={16} aria-hidden="true" /> <span data-like-label>{liked ? "Liked" : "Like"}</span>
-    </button>
+    <>
+      <button type="button" data-share-quick-like data-like-id={id} data-like-revision={revision}
+        data-like-sign-in={signIn} aria-pressed={liked} aria-label={`Like ${title}`}>
+        <Heart size={16} aria-hidden="true" /> <span data-like-label>{liked ? "Liked" : "Like"}</span>
+      </button>
+      <button type="button" data-share-less data-less-id={id} data-less-revision={revision}
+        data-less-sign-in={signInLess} aria-pressed={less} aria-label={`Show less work like ${title}`}>
+        <ThumbsDown size={16} aria-hidden="true" /> <span data-less-label>{less ? "Not for me" : "Not for me"}</span>
+      </button>
+    </>
   ) : (
-    <a href={signIn} aria-label={`Sign in to like ${title}`}>
-      <Heart size={16} aria-hidden="true" /> Sign in to like
-    </a>
+    <>
+      <a href={signIn} aria-label={`Sign in to like ${title}`}>
+        <Heart size={16} aria-hidden="true" /> Sign in to like
+      </a>
+      <a href={signInLess} aria-label={`Sign in to show less work like ${title}`}>
+        <ThumbsDown size={16} aria-hidden="true" /> Not for me
+      </a>
+    </>
   )}
   <span role="status" data-like-status></span>
+  <span role="status" data-less-status></span>
 </div>

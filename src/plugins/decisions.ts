@@ -11,7 +11,8 @@ import {
   feedbackInput,
   researchInput,
 } from "../lib/decision-research-contract.ts";
-import { askAboutArtwork, decisionResearch } from "../lib/decision-research.ts";
+import { decisionResearch } from "../lib/decision-research.ts";
+import { askAboutArtwork } from "../lib/artwork-decisions.ts";
 import {
   decisionPriorityFactors,
   decisionPreview,
@@ -235,8 +236,8 @@ export function createPlugin(options: { adminEntry: string }) {
         input: artworkBriefInput,
         handler: async ({ input, user, request }) => {
           const { db, owner } = database(user);
-          const { assetId, revision } = artworkBriefInput.parse(input);
-          const result = await askAboutArtwork(db, owner, assetId, revision);
+          const { assetId, revision, intent } = artworkBriefInput.parse(input);
+          const result = await askAboutArtwork(db, owner, assetId, revision, intent);
           return { ...result, url: new URL(result.url, request.url).href };
         },
       },

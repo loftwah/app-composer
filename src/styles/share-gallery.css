@@ -40,6 +40,12 @@
   margin-block: 0.75rem 1.1rem;
 }
 
+.gallery-account-state {
+  margin: .35rem 0 0;
+  color: var(--color-muted);
+  font-size: .8rem;
+}
+
 .button.gallery-shuffle {
   grid-area: shuffle;
   align-self: end;
@@ -844,6 +850,12 @@ p.gallery-piece-section a {
   align-items: start;
   gap: .25rem 1rem;
   flex-wrap: wrap;
+}
+.share-quick-reaction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .15rem .8rem;
 }
 .share-quick-reaction :is(button, a) {
   display: inline-flex;

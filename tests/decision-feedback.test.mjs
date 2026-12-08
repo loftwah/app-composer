@@ -163,6 +163,7 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
     "0047_portfolio_decisions.sql",
     "0048_decision_feedback_media.sql",
     "0051_share_quick_like.sql",
+    "0056_discovery_signals.sql",
   ]) {
     sql.exec(
       readFileSync(

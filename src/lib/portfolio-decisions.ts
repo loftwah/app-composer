@@ -4,14 +4,14 @@ import { maestroBrandDecisionBriefs } from "../data/maestro-brand-decisions.ts";
 import { signalRoomDecisions } from "../data/signal-room-decisions.ts";
 import { tinnitusLabDecisions } from "../data/tinnitus-lab-decisions.ts";
 import { openingEvidenceFor } from "../data/decision-opening-evidence.ts";
-import briefs from "../data/portfolio-decisions.json";
+import briefs from "../data/portfolio-decisions.json" with { type: "json" };
 import { designSpecialistDecisions } from "../data/design-specialist-decisions.ts";
 import { shareDesignReview } from "../data/share-design-review.ts";
 import { portfolioDesignReviews } from "../data/portfolio-design-reviews.ts";
-import evidence from "../data/portfolio-decision-results.json";
-import followups from "../data/portfolio-decision-followups.json";
-import followupEvidence from "../data/portfolio-decision-followup-results.json";
-import recommendationRun from "../data/decision-recommendations.json";
+import evidence from "../data/portfolio-decision-results.json" with { type: "json" };
+import followups from "../data/portfolio-decision-followups.json" with { type: "json" };
+import followupEvidence from "../data/portfolio-decision-followup-results.json" with { type: "json" };
+import recommendationRun from "../data/decision-recommendations.json" with { type: "json" };
 import {
   decisionRecommendationKey,
   decisionRecommendationLifetimeMs,
