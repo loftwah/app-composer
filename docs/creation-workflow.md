@@ -64,8 +64,8 @@ Use `preview`, `verified`, `blocked`, `queued` and `exception` as different stat
 
 | Destination | What is there | State |
 | --- | --- | --- |
-| [Maestro tutorial](/create) | Playable stronger/weaker cuts, still, original cue and sting, captions, copy drafts, matched tool comparison, editable reveal and production recipe. | Verified at release `5c5fdd2`. |
-| [Depot Academy](https://composer.loftwah.com/depot-academy/linkarooie#dispatch) | Two matched eight-second openings, transcript, dispatch-versus-capacity exercise and vertical CTA asset. | Verified signed-out at desktop and 390px; both cases completed at release `5c5fdd2`. |
+| [Maestro tutorial](/create) | Playable stronger/weaker cuts, still, original cue and sting, captions, copy drafts, matched tool comparison, editable reveal and production recipe. | Verified at Composer `9a541a9`. |
+| [Depot Academy](https://composer.loftwah.com/depot-academy/linkarooie#dispatch) | Two matched eight-second openings, transcript, dispatch-versus-capacity exercise and vertical CTA asset. | Academy source `5279f02`, served from Composer `9a541a9`; signed-out desktop and 390px runs completed both cases. |
 | [LDraw](https://ldraw.loftwah.com/) | Portfolio → Blocks → App Composer → **Where a creator’s source stops**. Editable native block from the synthetic Mara Quinn workspace. | Verified at release `93943b8`. |
 | [LoftwahFM Radio](https://fm.loftwah.com/radio#perfect-uptime) | **Perfect Uptime** twelve-second station ident, cover and liner note. | Verified at release `47194f8`; audio returns 200 `audio/mp4`. |
 

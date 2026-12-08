@@ -148,7 +148,7 @@
         "href": "https://composer.loftwah.com/create#forbidden-lollipop",
         "state": "verified",
         "owner": "App Composer",
-        "note": "Live at release 5c5fdd2. The page, both cuts, still, cue, captions, recipe and pack returned 200 from production.",
+        "note": "Live at Composer 9a541a9 (first verified at 5c5fdd2). The page, both cuts, still, cue, captions, recipe and pack returned 200 from production.",
         "verifiedAt": "2026-12-08T04:09:00Z"
       }
     ],

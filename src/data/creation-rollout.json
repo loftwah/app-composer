@@ -5,7 +5,7 @@
     "deliverable": "Shared source-led creation record, portable brief, owner-scoped MCP tools and this tutorial",
     "state": "verified",
     "evidence": "https://composer.loftwah.com/create",
-    "note": "Live at release 5c5fdd2; both cuts, still, cue, recipe, pack and the public creation brief returned 200. The owner-scoped MCP tools are in the same release."
+    "note": "Live at Composer 9a541a9; both cuts, still, cue, recipe, pack and the public creation brief returned 200. The owner-scoped MCP tools are in the same release."
   },
   {
     "destination": "Depot Academy",
@@ -13,7 +13,7 @@
     "deliverable": "Two faceless 8s openings, transcript, dispatch-versus-capacity exercise and social CTA",
     "state": "verified",
     "evidence": "https://composer.loftwah.com/depot-academy/linkarooie#dispatch",
-    "note": "Signed-out desktop and 390px runs followed the CTA, played the 8s clip, completed the dispatch case and completed the runner-capacity transfer. Release 5c5fdd2."
+    "note": "Academy source 5279f02, served from Composer 9a541a9. Signed-out desktop and 390px runs followed the CTA, played the 8s clip, completed the dispatch case and completed the runner-capacity transfer."
   },
   {
     "destination": "LDraw",
