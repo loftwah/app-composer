@@ -211,6 +211,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
   const form = review.querySelector<HTMLFormElement>("form")!;
   const note = form.querySelector<HTMLTextAreaElement>("textarea")!;
   const vote = form.querySelector<HTMLFieldSetElement>("fieldset")!;
+  const quality = form.querySelector<HTMLFieldSetElement>(".gallery-quality")!;
   const status = form.querySelector<HTMLElement>("[data-review-status]")!;
   const save = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
   const remove = form.querySelector<HTMLButtonElement>("[data-review-remove]")!;
@@ -227,6 +228,8 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     existing = item;
     for (const radio of vote.querySelectorAll<HTMLInputElement>("input"))
       radio.checked = radio.value === item?.vote;
+    for (const radio of quality.querySelectorAll<HTMLInputElement>("input"))
+      radio.checked = radio.value === String(item?.quality ?? "");
     note.value = item?.note ?? "";
     remove.hidden = !item;
   }
@@ -235,7 +238,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     if (busy) return;
     const input = new FormData(form);
     busy = retry.disabled = remove.disabled = true;
-    vote.disabled = note.disabled = save.disabled = true;
+    vote.disabled = quality.disabled = note.disabled = save.disabled = true;
     status.textContent = action
       ? action === "save"
         ? "Saving…"
@@ -258,6 +261,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
                     vote: input.get("vote"),
                     reasons: [],
                     note: input.get("note"),
+                    quality: input.get("quality") ? Number(input.get("quality")) : null,
                   }
                 : { ...identity, action },
             ),
@@ -288,7 +292,7 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
       retry.hidden = loaded;
     } finally {
       busy = retry.disabled = remove.disabled = false;
-      vote.disabled = note.disabled = save.disabled = !loaded;
+      vote.disabled = quality.disabled = note.disabled = save.disabled = !loaded;
     }
   }
 

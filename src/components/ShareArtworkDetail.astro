@@ -120,6 +120,14 @@ const packageData = JSON.stringify({
             <label><input type="radio" name="vote" value="up" required /> <span>Thumbs up</span></label>
             <label><input type="radio" name="vote" value="down" /> <span>Thumbs down</span></label>
           </fieldset>
+          <fieldset class="gallery-quality" disabled>
+            <legend>Optional craft rating</legend>
+            <p>How strong is the craft? This is separate from your like.</p>
+            <div>
+              {[1, 2, 3, 4, 5].map((rating) => <label><input type="radio" name="quality" value={rating} /> <span>{rating}</span></label>)}
+              <label><input type="radio" name="quality" value="" /> <span>No rating</span></label>
+            </div>
+          </fieldset>
           <label for={`note-${artwork.assetId}`}>Note <span>(optional)</span></label>
           <textarea id={`note-${artwork.assetId}`} name="note" maxlength="1000" rows="3" disabled></textarea>
           <div class="gallery-piece-actions">

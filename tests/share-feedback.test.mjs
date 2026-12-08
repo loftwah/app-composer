@@ -17,7 +17,7 @@ const make = (payload, requestOrigin = origin) => new Request(origin + "/api/sha
 } : undefined);
 
 test("film feedback is private, optionally reasoned, editable and scoped to the asset revision", async () => {
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql"), migration("0057_share_quality.sql")].join("\n") });
   const owner = "owner-a";
   const call = (payload, auth = owner, site = origin) => handleShareFeedback(make(payload, site), auth, db);
   try {
@@ -55,7 +55,7 @@ test("film feedback is private, optionally reasoned, editable and scoped to the 
 });
 
 test("briefing audio feedback uses the matching recording and private actor", async () => {
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql"), migration("0057_share_quality.sql")].join("\n") });
   const [first, second] = briefingAudioFeedback;
   const audio = { action: "save", assetId: first.id, revision: first.revision,
     vote: "down", reasons: ["Hard to follow"], note: "Clarify the transition." };
@@ -80,7 +80,7 @@ test("Discovery less and skip signals reuse private feedback without overwriting
   const resolved = await publicShareArtwork("bogan-hustler-game-cover");
   assert.equal(resolved.status, 200);
   const revision = await artworkRevision(resolved.artwork);
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql"), migration("0057_share_quality.sql")].join("\n") });
   const call = (actor, payload) => handleShareFeedback(make(payload), actor, db);
   const key = { assetId: resolved.artwork.assetId, revision };
   try {
@@ -110,5 +110,31 @@ test("Discovery less and skip signals reuse private feedback without overwriting
     assert.equal(detailed.item.note, "Keep the crew together.");
     assert.equal(detailed.liked, true);
     assert.equal(detailed.signal, null);
+  } finally { db.cleanup(); }
+});
+
+test("optional craft rating stays separate from likes and survives unrelated edits", async () => {
+  const resolved = await publicShareArtwork("bogan-hustler-game-cover");
+  assert.equal(resolved.status, 200);
+  const revision = await artworkRevision(resolved.artwork);
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql"), migration("0057_share_quality.sql")].join("\n") });
+  const call = (payload) => handleShareFeedback(make(payload), "alice", db);
+  const read = () => handleShareFeedback(new Request(origin + "/api/share-feedback?" + new URLSearchParams({assetId:resolved.artwork.assetId,revision})), "alice", db);
+  const key = { assetId: resolved.artwork.assetId, revision };
+  const save = { ...key, action: "save", vote: "up", reasons: [], note: "Strong cover." };
+  try {
+    assert.equal((await call({...save, quality:0})).status, 400);
+    assert.equal((await call({...save, quality:6})).status, 400);
+    assert.equal((await call({...save, quality:4})).status, 200);
+    assert.equal((await (await read()).json()).item.quality, 4);
+    assert.equal((await (await read()).json()).liked, true);
+
+    await call({...save, note:"Strong cover, clearer title."});
+    assert.equal((await (await read()).json()).item.quality, 4);
+    await call({...key, action:"quick-like", liked:false});
+    assert.equal((await (await read()).json()).liked, false);
+    assert.equal((await (await read()).json()).item.quality, 4);
+    await call({...save, quality:null});
+    assert.equal((await (await read()).json()).item.quality, null);
   } finally { db.cleanup(); }
 });

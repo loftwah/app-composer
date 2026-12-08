@@ -335,7 +335,7 @@ test("artwork feedback stores the current public revision privately without ente
   const resolved = await resolve(record.id);
   assert.equal(resolved.status, 200);
   const revision = await artworkRevision(resolved.artwork);
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql"), migration("0057_share_quality.sql")].join("\n") });
   const call = (actor, url, payload) =>
     handleShareFeedback(
       new Request(
@@ -429,7 +429,7 @@ test("editing artwork feedback preserves an explicit quick like or unlike beside
   const resolved = await resolve(record.id);
   assert.equal(resolved.status, 200);
   const revision = await artworkRevision(resolved.artwork);
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql"), migration("0057_share_quality.sql")].join("\n") });
   const call = (actor, url, payload) =>
     handleShareFeedback(
       new Request(
