@@ -24,12 +24,15 @@ const signIn = (assetId: string) => '/_emdash/admin/login?' + new URLSearchParam
       <p>
         {signedIn
           ? feed.positiveCount + feed.negativeCount > 0
-            ? `Shaped by your ${feed.positiveCount + feed.negativeCount} saved reactions, with room left for surprises.`
+            ? `Shaped by your ${feed.positiveCount + feed.negativeCount} saved reactions${feed.decisionCount ? ` and ${feed.decisionCount} Decision${feed.decisionCount === 1 ? '' : 's'}` : ''}, with room left for surprises.`
             : 'React to a few pieces and this round will learn what to bring back.'
           : 'Sign in to react. Your private taste stays separate from public artwork and ratings.'}
       </p>
     </div>
-    <a class="discovery-feed-all" href="/share">Explore all {feed.picks.length ? <ArrowUpRight size={16} aria-hidden="true" /> : null}</a>
+    <div class="discovery-feed-links">
+      {signedIn && <a class="discovery-taste-link" href="/_emdash/admin/plugins/composer-decisions/review?view=feedback">Review taste</a>}
+      <a class="discovery-feed-all" href="/share">Explore all {feed.picks.length ? <ArrowUpRight size={16} aria-hidden="true" /> : null}</a>
+    </div>
   </header>
 
   {feed.picks.length > 0 ? (
@@ -144,13 +147,21 @@ const signIn = (assetId: string) => '/_emdash/admin/login?' + new URLSearchParam
     letter-spacing: .08em;
     text-transform: uppercase;
   }
-  .discovery-feed-all, .discovery-empty a {
+  .discovery-feed-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: .25rem 1rem;
+  }
+  .discovery-feed-all, .discovery-taste-link, .discovery-empty a {
     display: inline-flex;
     align-items: center;
     gap: .35rem;
     min-height: 44px;
     font-weight: 650;
   }
+  .discovery-taste-link { color: var(--color-muted); font-size: .84rem; }
   .discovery-picks {
     display: grid;
     gap: clamp(1rem, 2.5vw, 2rem);
@@ -303,7 +314,8 @@ const signIn = (assetId: string) => '/_emdash/admin/login?' + new URLSearchParam
     .discovery-feed-heading > div { min-width: 0; }
     .discovery-feed-heading p:not(.discovery-eyebrow) { display: none; }
     .discovery-feed-heading h2 { font-size: 2rem; }
-    .discovery-feed-all { grid-column: 2; grid-row: 1; }
+    .discovery-feed-links { grid-column: 2; grid-row: 1; justify-content: end; }
+    .discovery-taste-link { display: none; }
   }
   @media (max-width: 30rem) {
     .discovery-pick { border-radius: 12px; }

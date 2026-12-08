@@ -8,6 +8,7 @@ import { artworkRevision, listShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../li
 import { readArtworkCuration } from '../lib/share-gallery.ts';
 import { readDiscoverySignals } from '../lib/share-feedback.ts';
 import { currentDiscoverySignals, rankDiscovery } from '../lib/discovery-feed.ts';
+import { readDecisionTasteSignals } from '../lib/discovery-taste.ts';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { ArrowRight } from '@lucide/astro';
@@ -18,13 +19,14 @@ const user = Astro.locals.user;
 const db = (env as unknown as {DB?: D1Database}).DB;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Cookie');
-const [catalogue, curation, signals] = await Promise.all([
+const [catalogue, curation, signals, decisionSignals] = await Promise.all([
   listShareArtwork({ timeoutMs: 6000 }),
   readArtworkCuration(db).catch(() => []),
   user ? readDiscoverySignals(user.id, db).catch(() => []) : Promise.resolve([]),
+  user && db ? readDecisionTasteSignals(db, user.id).catch(() => []) : Promise.resolve([]),
 ]);
-const currentSignals = catalogue ? await currentDiscoverySignals(catalogue, signals) : [];
-const feed = catalogue ? rankDiscovery(catalogue, curation, currentSignals, new Date().toISOString().slice(0, 10)) : { picks: [], positiveCount: 0, negativeCount: 0, skippedCount: 0 };
+const currentSignals = catalogue ? await currentDiscoverySignals(catalogue, [...signals, ...decisionSignals]) : [];
+const feed = catalogue ? rankDiscovery(catalogue, curation, currentSignals, new Date().toISOString().slice(0, 10)) : { picks: [], positiveCount: 0, negativeCount: 0, skippedCount: 0, decisionCount: 0 };
 const revisions = new Map(await Promise.all(feed.picks.map(async (pick) => [pick.artwork.assetId, await artworkRevision(pick.artwork)] as const)));
 const accountLabel = user?.role === 50 ? 'Administrator' : user?.name ?? 'your account';
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://composer.loftwah.com/campaign/`);
@@ -44,7 +46,7 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://
     </nav>
   </header>
   <p class="discovery-account-state">
-    {user ? <>Signed in as {accountLabel}. Your reactions are private and shape this feed.</> : <>Signed out. <a href={'/_emdash/admin/login?' + new URLSearchParams({ redirect: '/discover' })}>Sign in to make it yours.</a></>}
+    {user ? <>Signed in as {accountLabel}. Your reactions are private and shape this feed. <a href="/_emdash/admin/plugins/composer-decisions/review?view=feedback">Review taste</a></> : <>Signed out. <a href={'/_emdash/admin/login?' + new URLSearchParams({ redirect: '/discover' })}>Sign in to make it yours.</a></>}
   </p>
 
   <DiscoveryFeed feed={feed} revisions={revisions} signedIn={Boolean(user)} />
