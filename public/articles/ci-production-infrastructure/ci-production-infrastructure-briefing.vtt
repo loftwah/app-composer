@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Your pull request is ready. The tests are green.
+
+00:00:04.000 --> 00:00:07.500
+Then nobody can dispatch the job.
+
+00:00:07.500 --> 00:00:15.500
+GitHub's public record shows 28 Actions status incidents in 90 days.
+
+00:00:15.500 --> 00:00:22.500
+Those windows are not universal downtime, and they are not an SLA.
+
+00:00:22.500 --> 00:00:28.500
+They show that a shared control plane is part of your release path.
+
+00:00:28.500 --> 00:00:34.500
+A faster runner cannot repair dispatch.
+
+00:00:34.500 --> 00:00:42.500
+Depot's Actions runners still wait for GitHub dispatch. Depot CI uses its own orchestration, with residual dependencies.
+
+00:00:42.500 --> 00:00:49.000
+Test the path that still works. Keep revision, artifact digest, run receipt and deployment proof together.
+
+00:00:49.000 --> 00:00:55.890
+I don't care how fast your runner is if nobody can dispatch a job to it.

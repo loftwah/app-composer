@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title desc">
+  <title id="title">Depot Academy Atlas mark</title>
+  <desc id="desc">A route bends through three evidence stations, forming an A.</desc>
+  <rect width="48" height="48" rx="12" fill="#111827"/>
+  <path d="M10 36 22 12h4l12 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 28h16" fill="none" stroke="#ff5a1f" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="10" cy="36" r="3.5" fill="#34d399"/>
+  <circle cx="24" cy="12" r="3.5" fill="#60a5fa"/>
+  <circle cx="38" cy="36" r="3.5" fill="#ff5a1f"/>
+</svg>

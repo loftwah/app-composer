@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Two CI control-plane paths</title>
+  <desc id="desc">GitHub Actions runners still depend on GitHub dispatch. Independent CI orchestration removes that dispatch dependency, while GitHub-backed events and checks can still fail.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
+    <style>
+      .ink{fill:#111827}.muted{fill:#475467}.line{fill:none;stroke:#98a2b3;stroke-width:2}.route{fill:none;stroke:#2563eb;stroke-width:4;marker-end:url(#arrow)}.route.alt{stroke:#ff5a1f}.station{fill:#fff;stroke:#d0d5dd;stroke-width:2}.station.alt{stroke:#ff5a1f}.label{font:600 18px 'Source Sans 3',Arial,sans-serif;fill:#111827}.small{font:400 15px 'Source Sans 3',Arial,sans-serif;fill:#475467}.mono{font:500 14px 'IBM Plex Mono',monospace;fill:#475467}.lane{font:700 16px 'IBM Plex Mono',monospace;letter-spacing:.08em;fill:#475467}.broken{stroke:#d92d20;stroke-width:4;fill:none}.badge{fill:#fee4e2}.badge-text{font:700 14px 'IBM Plex Mono',monospace;fill:#b42318}.good{fill:#d1fadf}.good-text{font:700 14px 'IBM Plex Mono',monospace;fill:#027a48}
+    </style>
+  </defs>
+  <rect width="1200" height="720" rx="20" fill="#f8fafc"/>
+  <text x="48" y="54" class="lane">PATH A · GITHUB ACTIONS RUNNERS</text>
+  <text x="48" y="92" class="label">Fast execution cannot repair a dispatch outage.</text>
+  <path class="route" d="M210 190H310"/>
+  <path class="route" d="M470 190H570"/>
+  <path class="route" d="M730 190H830"/>
+  <path class="route" d="M990 190H1090"/>
+  <rect class="station" x="48" y="142" width="162" height="96" rx="12"/>
+  <text x="129" y="182" text-anchor="middle" class="label">GitHub event</text>
+  <text x="129" y="208" text-anchor="middle" class="small">push · PR · schedule</text>
+  <rect class="station" x="310" y="142" width="160" height="96" rx="12"/>
+  <text x="390" y="182" text-anchor="middle" class="label">Actions dispatch</text>
+  <text x="390" y="208" text-anchor="middle" class="small">shared control plane</text>
+  <rect class="station" x="570" y="142" width="160" height="96" rx="12"/>
+  <text x="650" y="182" text-anchor="middle" class="label">Depot runner</text>
+  <text x="650" y="208" text-anchor="middle" class="small">execution only</text>
+  <rect class="station" x="830" y="142" width="160" height="96" rx="12"/>
+  <text x="910" y="182" text-anchor="middle" class="label">Checks</text>
+  <text x="910" y="208" text-anchor="middle" class="small">test · scan · build</text>
+  <rect class="station" x="1090" y="142" width="110" height="96" rx="12"/>
+  <text x="1145" y="182" text-anchor="middle" class="label">GitHub</text>
+  <text x="1145" y="208" text-anchor="middle" class="small">check result</text>
+  <path class="broken" d="m438 128 24 24m0-24-24 24"/>
+  <rect class="badge" x="350" y="258" width="210" height="34" rx="17"/>
+  <text x="455" y="280" text-anchor="middle" class="badge-text">DISPATCH UNAVAILABLE</text>
+  <text x="48" y="366" class="lane">PATH B · INDEPENDENT CI ORCHESTRATION</text>
+  <text x="48" y="404" class="label">A separate control plane can accept work without GitHub dispatch.</text>
+  <path class="route alt" d="M210 500H310"/>
+  <path class="route alt" d="M470 500H570"/>
+  <path class="route alt" d="M730 500H830"/>
+  <path class="route alt" d="M990 500H1090"/>
+  <rect class="station alt" x="48" y="452" width="162" height="96" rx="12"/>
+  <text x="129" y="492" text-anchor="middle" class="label">Approved trigger</text>
+  <text x="129" y="518" text-anchor="middle" class="small">API · schedule · UI</text>
+  <rect class="station alt" x="310" y="452" width="160" height="96" rx="12"/>
+  <text x="390" y="492" text-anchor="middle" class="label">CI control plane</text>
+  <text x="390" y="518" text-anchor="middle" class="small">independent queue</text>
+  <rect class="station alt" x="570" y="452" width="160" height="96" rx="12"/>
+  <text x="650" y="492" text-anchor="middle" class="label">Runner</text>
+  <text x="650" y="518" text-anchor="middle" class="small">bounded compute</text>
+  <rect class="station alt" x="830" y="452" width="160" height="96" rx="12"/>
+  <text x="910" y="492" text-anchor="middle" class="label">Evidence</text>
+  <text x="910" y="518" text-anchor="middle" class="small">logs · digest · tests</text>
+  <rect class="station alt" x="1090" y="452" width="110" height="96" rx="12"/>
+  <text x="1145" y="492" text-anchor="middle" class="label">Release</text>
+  <text x="1145" y="518" text-anchor="middle" class="small">approval</text>
+  <rect class="good" x="48" y="590" width="520" height="70" rx="12"/>
+  <text x="68" y="620" class="good-text">REMOVED DEPENDENCY</text>
+  <text x="68" y="644" class="small">The job no longer waits for GitHub Actions dispatch.</text>
+  <rect x="592" y="590" width="560" height="70" rx="12" fill="#fff" stroke="#d0d5dd" stroke-width="2"/>
+  <text x="612" y="620" class="mono">STILL DEPENDENT ON GITHUB</text>
+  <text x="612" y="644" class="small">Source, GitHub-backed events, checks, packages and approvals can still fail.</text>
+</svg>

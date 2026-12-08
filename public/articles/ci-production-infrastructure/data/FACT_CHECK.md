@@ -1,0 +1,72 @@
+# Editorial fact-check ledger
+
+Fixed end: **2026-12-08T00:00:00Z**. This ledger records what the retained primary sources support, what they contradict, and what remains unknown. It is agent-produced source checking, not independent human verification or publication approval.
+
+Statuses: **Verified**, **Verified with caveat**, **Contradiction**, **Missing**, **Not supported**.
+
+## December seed records
+
+| ID | Check | Raw evidence | Finding | Editorial disposition |
+| --- | --- | --- | --- | --- |
+| F01 | 2026-12-07 incident ID, severity and components | [`raw/github/incidents/53t083fsgv4t.json`](raw/github/incidents/53t083fsgv4t.json): `impact = critical`; components `br0l2tvcx85d` Actions and `vg70hn9s2tyj` Pages | **Verified.** | Name the ID and both components. Do not call it Actions-only. |
+| F02 | 2026-12-07 exact timestamps | `created_at = 2026-12-07T19:29:21.279Z`; `monitoring_at = 19:56:00.543Z`; `resolved_at = 20:09:21.968Z` | **Verified.** Status duration 2400.689 seconds / 40.011483 minutes. | Use exact timestamps in evidence; “40-minute status incident” is safe rounded prose. |
+| F03 | “Forty minutes between status updates” | Updates occur at 19:29:21.373Z, 19:32:19.251Z, 19:33:27.822Z, 19:42:18.438Z, 19:56:00.543Z, 19:58:12.343Z and 20:09:21.968Z | **Contradiction.** Forty minutes is the created-to-resolved window, not a gap between updates. The longest visible gap is about 13m42s. | Correct to “40-minute status incident window.” Never present it as each job's observed outage. |
+| F04 | Mitigation versus backlog on 2026-12-07 | 19:42:18.438Z: mitigations applied, users may still see delays while the remaining backlog is processed. 19:56:00.543Z: monitoring. 19:58:12.343Z: services returned to normal, monitoring stability. | **Verified with caveat.** Mitigation, operational recovery and final status resolution are distinct. | Say “GitHub reported mitigation at 19:56 UTC and resolved the record at 20:09 UTC; it had already warned that backlog delays could remain.” |
+| F05 | 2026-12-04 ID, severity and components | [`raw/github/incidents/v78mpshn6902.json`](raw/github/incidents/v78mpshn6902.json): `impact = minor`; only component `br0l2tvcx85d` | **Verified.** | Actions-only by component assignment. |
+| F06 | 2026-12-04 exact timestamps and reported impact | `created_at = 2026-12-04T01:00:28.085Z`; `monitoring_at = 01:37:23.514Z`; `resolved_at = 02:30:11.506Z`. Update at 01:06:24.139Z reports delays starting about 2% of Actions runs. Update at 01:37:57.062Z reports stale logs while backlog is processed. | **Verified with caveat.** Duration 5383.421 seconds / 89.723683 minutes. The 2% is a point-in-time reported observation. | Use “about 2% of runs at that reported observation,” not “2% of all runs throughout the incident.” |
+| F07 | 2026-12-02 exact ID and timestamps | [`raw/github/incidents/121bhnw0ptrb.json`](raw/github/incidents/121bhnw0ptrb.json): created 16:26:01.677Z; first update 16:26:01.795Z; explicit Webhooks/Actions delay update 16:29:48.809Z; resolved 20:51:24.527Z | **Verified with caveat.** The issue's 16:29 time is the explicit delay update, not record creation. | Use `121bhnw0ptrb`; distinguish creation, first explicit Webhooks/Actions update and final resolution. |
+| F08 | 2026-12-02 cause and cascading failure | 17:02:06.183Z identifies a database-related cause; 18:23:31.912Z identifies a cascading failure across Actions, Notifications, webhooks, Issues, Projects, pull requests and Slack integration | **Verified.** | Attribute the cause description to GitHub's status updates. |
+| F09 | Actions recovery versus broader resolution on 2026-12-02 | 19:12:37.677Z monitoring; 19:25:31.594Z says most affected services, including Actions, have recovered; 19:52:27.156Z says Actions has fully recovered; 20:51:24.527Z resolves the broader incident | **Verified.** | Do not use 20:51 as the Actions recovery time. Report both stages. |
+| F10 | Workflow-triggering events needed repeating | 19:25:31.594Z says some push/pull request events were not processed and cannot be replayed automatically; 19:52:27.156Z and 20:31:19.586Z say some events may need to be repeated | **Verified.** | This is a concrete release-resilience lesson: a recovered service does not prove every triggering event was processed. |
+| F11 | December root causes | All three resolved updates say a detailed RCA will be shared when available | **Missing.** No later RCA was present in the retained records. | Say “root cause not yet published in the captured record.” Do not infer one. |
+
+## Census and metric checks
+
+| ID | Check | Raw evidence | Finding | Editorial disposition |
+| --- | --- | --- | --- | --- |
+| F12 | 90-day count and affected days | [`data/summary.json`](data/summary.json) → `windows.90d`; [`data/incidents_90d.csv`](data/incidents_90d.csv) | **Verified.** 28 incidents; 23 unique affected UTC days. | Counts are public status records with Actions component ID, not customer incidents. |
+| F13 | 365-day count and affected days | `windows.365d`; [`data/incidents_365d.csv`](data/incidents_365d.csv) | **Verified.** 83 incidents; 71 unique affected UTC days. | State the fixed window. |
+| F14 | Overlapping interval union | [`data/timeline_intervals.csv`](data/timeline_intervals.csv); `status_incident_duration` in summary | **Verified.** 60.579047 h (90 days), 175.469786 h (365 days). No included intervals overlapped, so overlap removed is zero. | Never shorten this label to “downtime.” |
+| F15 | Mitigation versus final resolution | `created_to_first_monitoring` and `first_monitoring_to_final_resolution` in summary | **Verified with caveat.** 90-day window: 23 records have monitoring time, five do not. 365-day window: 48 have it, 35 do not. | `monitoring_at` is a proxy for the public monitoring transition, not universal recovery. |
+| F16 | Severity and component scope | `severity_counts`, `scope_counts`, `affected_components` in summary | **Verified.** 90 days: 12 critical / 5 major / 11 minor; 7 Actions-only / 21 broader. 365 days: 25 / 21 / 37; 31 / 52. | Severity is GitHub's label. Broader means multiple components on the record. |
+| F17 | Recent feed pagination | Three retained GitHub feed responses | **Verified.** Same 50 records and SHA-256 `76e57f20a1f6bea6d0bd1de87a2b419efe5f01c28d24bc70b0ccad8edee9758f`. | Do not describe `page=2` as a successful second page. |
+| F18 | History pagination and completeness | Five filtered and five unfiltered history pages; 90 individual records | **Verified for the captured public endpoint.** No missing or extra individual records; no invalid intervals; all 83 included incidents resolved. | This is completeness against the captured GitHub.com endpoint, not a guarantee about unpublished/GHES incidents. |
+| F19 | Reliability score, availability percentage or SLA | No run/customer/job-attempt denominator and no SLA document in the pack | **Not supported.** | Do not calculate or imply a score, percentage, breach or vendor ranking. |
+| F20 | Universal customer downtime | Status records describe incident lifecycles and sometimes partial impact | **Not supported.** | Use “status incident window” or “public status record.” |
+
+## RCA checks and contradictions
+
+| ID | Source | Finding | Editorial disposition |
+| --- | --- | --- | --- |
+| F21 | [July 2026 availability report](https://blog.github.com/news-insights/company-news/github-availability-report-july-2026/), [`raw/html/github-availability-july-2026.html`](raw/html/github-availability-july-2026.html) | **Verified with caveat.** The report says eight July incidents. The captured public GitHub.com history has 26 July records, 10 with the Actions component. The scopes are not one-to-one. | Use the RCA for cause/remediation detail, not as the census denominator. |
+| F22 | July report, 2026-07-08 Enterprise Cloud section | **Missing from GitHub.com history.** The RCA describes a broad data-resident Enterprise Cloud outage including Actions, but no 2026-07-08 record appears in the captured GitHub.com history pages. | Do not add it to the GitHub.com component-ID census. Mention it only as a separately scoped RCA example. |
+| F23 | July report, 2026-07-09 section; status `cstx3v63mklm` | **Contradiction.** RCA heading says 9h18 and body says 03:29–13:39 UTC (10h10). Status record is 04:34:24.871–13:52:16.870 UTC (9h17m52s). | Preserve both. Prefer raw status timestamps for the census and label RCA times separately. |
+| F24 | July report, 2026-07-19 certificate section; status `8vfyvq16hzh9` | **Contradiction.** RCA heading says 5h10; body says 23:05–03:55 UTC (4h50). Status record is 23:34:03.457–04:44:03.085 UTC (5h09m59.628s). | Use the status record for the window; use the RCA for the certificate-lifecycle cause. |
+| F25 | July report, 2026-07-25 section; status `s65j9gslmfm8`, `pz7g535gbs6p` | **Verified with caveat.** The RCA describes two degradation periods and different peak impacts. The status page has two separate records. | Keep the periods separate; do not average their peak percentages. |
+| F26 | [August 2026 availability report](https://blog.github.com/news-insights/company-news/github-availability-report-august-2026/), [`raw/html/github-availability-august-2026.html`](raw/html/github-availability-august-2026.html) | **Verified with caveat.** The 2026-08-06 RCA says approximately 9 hours' impact and at least 74 organisations; status `qcvjkzcs7j74` is 15:22:49.029Z–02:04:44.460Z next day (10.698731 h). | Attribute the RCA's impact statement to GitHub; use status timestamps for the public record window. |
+| F27 | [October 2026 availability report](https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/), [`raw/html/github-availability-october-2026.html`](raw/html/github-availability-october-2026.html) | **Verified with caveat.** The report says eight October incidents. The captured public history has 25 October records, 12 with Actions. | Do not treat the monthly report as a complete status-page census. |
+| F28 | October 5 section; status `3q1yb5m7ltvb` | **Contradiction.** Heading says 3h38; body duration says approximately 3h45; status record is 19:11:58.382–22:49:42.660 UTC (3h37m44.278s). | Use the raw status window; retain the RCA's approximate duration as vendor text. |
+| F29 | October 19 section; status `8tzbpcnl75jp` | **Contradiction.** Heading says 1h7; body duration says approximately 1h28; status record is 15:49:25.828–16:56:58.390 UTC (1h7m32.562s). | Do not publish 1h28 as the status incident duration. |
+| F30 | October 21 section; status `nms1dpzmh9d9` | **Verified with caveat.** Heading says 4h30 and status record is 14:52:49.979–19:22:52.633 UTC (4h30m2.654s), but the RCA says audit-log catch-up took about 6h46. | Distinguish feature recovery from longest backlog clearance. |
+| F31 | October 30 section | **Unresolved mapping.** RCA heading is 14:31 UTC and describes API/merge/Git/SSH impact. The captured Actions record `pwxsjgnvrk6b` starts at 17:50:54.677Z and resolves at 19:23:40.177Z. No exact one-to-one match was established. | Do not merge these records or claim they are the same incident without further evidence. |
+| F32 | [March availability acknowledgement](https://blog.github.com/news-insights/company-news/addressing-githubs-recent-availability-issues-2/), [`raw/html/github-addressing-availability-march-2026.html`](raw/html/github-addressing-availability-march-2026.html) | **Verified.** The direct public URL was reachable in this capture, although the issue note reported an earlier failed fetch. GitHub names architectural coupling, isolation and load-shedding gaps. | Cite the retained canonical page and fetch time. |
+
+## Depot comparison checks
+
+| ID | Source | Finding | Editorial disposition |
+| --- | --- | --- | --- |
+| F33 | [Depot CI vs. Depot GitHub Actions runners](https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners), [`raw/html/depot-ci-vs-github-actions-runners.html`](raw/html/depot-ci-vs-github-actions-runners.html) | **Verified as vendor documentation.** GitHub still handles triggers, dependencies, secrets and Actions UI for Depot runners; GitHub dispatches every job. Depot CI uses its own orchestration, but GitHub repositories can still require GitHub events/API/releases. | Present as an architectural distinction, not proof of better availability. |
+| F34 | [GitHub outage guide](https://depot.dev/resources/guides/github-is-down-what-can-i-use-instead), [`raw/html/github-is-down-what-can-i-use-instead.html`](raw/html/github-is-down-what-can-i-use-instead.html) | **Verified as vendor documentation.** Moving CI does not move pull requests, required checks, branch protections or GitHub-issued OIDC. Creating a mirror needs GitHub for initial import. | Include these residual dependencies in any resilience recommendation. |
+| F35 | [`raw/depot/incidents.json`](raw/depot/incidents.json), [`raw/depot/incidents-page2-probe.json`](raw/depot/incidents-page2-probe.json) | **Verified with caveat.** 25 records; default and page-2 responses are byte-identical (SHA-256 `3776bd25c27452c56517e210fe50fb134234fa28a410e0198c3615053b331faf`). Oldest created timestamp is 2026-05-28T23:04:51Z; newest is 2026-12-03T23:40:32Z. | No matched 90/365-day Depot rate or vendor ranking. |
+| F36 | [`raw/depot/summary.json`](raw/depot/summary.json) versus [`raw/depot/incidents.json`](raw/depot/incidents.json) | **Contradiction.** Summary page metadata says `updated_at = 2026-09-01T18:14:15Z`, but the feed contains a 2026-12-03 incident. | Treat the summary timestamp as stale metadata; do not use it as the feed's freshness claim. |
+| F37 | Current Depot status | Summary says “All Systems Operational” at fetch time | **Verified with caveat.** Current status does not establish historical customer success during GitHub incidents. | Never claim Depot customers were unaffected without incident-specific evidence. |
+
+## Publication guardrails
+
+- Attribute vendor RCA claims to the vendor.
+- Keep status windows, reported impact windows, mitigation, recovery and backlog clearance separate.
+- Do not convert incident counts into rates without denominators.
+- Do not call the 365-day union “downtime.”
+- Do not claim Depot superiority, universal Depot success or official endorsement.
+- Do not claim independent human verification, a production run or publication from this pack.
+- Recheck the live source before publication if the article will make a claim about the current status or a later RCA.

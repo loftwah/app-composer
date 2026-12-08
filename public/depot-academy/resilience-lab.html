@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A no-account Depot Academy lab: choose the CI continuity path during a GitHub Actions dispatch outage and export a dependency receipt.">
+  <title>CI resilience lab · Depot Academy</title>
+  <link rel="canonical" href="https://maestro.loftwah.com/depot-academy/resilience-lab">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CI resilience lab · Depot Academy">
+  <meta property="og:description" content="GitHub dispatch is unavailable. A critical fix is ready. Choose the path that still works.">
+  <meta property="og:url" content="https://maestro.loftwah.com/depot-academy/resilience-lab">
+  <meta property="og:image" content="https://maestro.loftwah.com/depot-academy/assets/ci-control-plane.svg">
+  <link rel="icon" href="assets/atlas-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/academy.css">
+  <script defer src="assets/academy.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <header class="masthead"><div class="container masthead-inner">
+    <a class="brand" href="/depot-academy/"><img src="assets/atlas-mark.svg" alt="" width="42" height="42"><span>Depot Academy<small>Independent learning lab</small></span></a>
+    <nav class="nav" aria-label="Primary"><a href="/depot-academy/paths">Learn</a><a href="/depot-academy/library">Library</a><a href="/depot-academy/workshops">Workshops</a><a href="/depot-academy/resilience-lab" aria-current="page">Resilience lab</a><a href="https://github.com/loftwah/depot-educator-lab">Source</a></nav>
+    <details class="nav-menu"><summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#route"></use></svg>Menu</summary><nav aria-label="Mobile primary"><a href="/depot-academy/paths">Learn</a><a href="/depot-academy/library">Library</a><a href="/depot-academy/workshops">Workshops</a><a href="/depot-academy/resilience-lab">Resilience lab</a><a href="https://github.com/loftwah/depot-educator-lab">Source</a></nav></details>
+  </div></header>
+
+  <main id="main">
+    <header class="page-head"><div class="container">
+      <div class="breadcrumb"><a href="/depot-academy/">Academy</a> / <a href="/depot-academy/paths#reliability">Production reliability</a> / Lab</div>
+      <h1>GitHub is down again. Can you still deploy?</h1>
+      <p>A shared control-plane incident is in progress. The fix is reviewed, the artifact is built and the release authority is available. Decide which path can still accept the work—and what still needs proof.</p>
+    </div></header>
+
+    <section class="section"><div class="container lab-layout" data-resilience-lab>
+      <div>
+        <div class="console" aria-label="Synthetic incident console">
+          <div class="console-bar"><span>incident-console · synthetic exercise</span><span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+          <pre><span class="bad">[19:29:21 UTC]</span> GitHub Status: Actions component reports a major outage.
+<span class="warn">[19:34:08 UTC]</span> Workflow dispatch requests are not being accepted.
+<span class="dim">[19:35:02 UTC]</span> Candidate release-43 is reviewed and signed.
+<span class="dim">[19:35:19 UTC]</span> Artifact digest: sha256:43c7…9a21
+<span class="dim">[19:35:27 UTC]</span> Independent CI control plane: available
+<span class="dim">[19:35:28 UTC]</span> Deployment authority: available
+<span class="warn">[19:36:10 UTC]</span> GitHub-backed source event and check publication remain outside this path.
+
+<span class="ok">$</span> choose the continuity action</pre>
+        </div>
+        <div class="callout"><p><strong>Important boundary.</strong> The console is a labelled synthetic scenario. The incident window comes from GitHub’s public record; the candidate, digest and available independent path are exercise inputs.</p></div>
+
+        <section class="exercise" aria-labelledby="decision-title">
+          <h2 id="decision-title">What do you do next?</h2>
+          <form>
+            <fieldset>
+              <legend>Choose one action.</legend>
+              <label class="choice"><input type="radio" name="decision" value="retry" required><span>Keep retrying workflow dispatch until GitHub accepts the job.</span></label>
+              <label class="choice"><input type="radio" name="decision" value="independent"><span>Submit the reviewed revision to the pre-authorised independent CI control plane, then verify the artifact digest and deployment.</span></label>
+              <label class="choice"><input type="radio" name="decision" value="runners"><span>Assume Depot runners bypass GitHub Actions dispatch and start the same GitHub workflow.</span></label>
+              <label class="choice"><input type="radio" name="decision" value="last-good"><span>Deploy the last-known-good artifact without checking whether it contains the fix.</span></label>
+            </fieldset>
+            <button class="button primary" type="submit">Run the decision check<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></button>
+          </form>
+          <p class="feedback" data-lab-feedback role="status" aria-atomic="true"></p>
+          <button class="button dark" type="button" data-lab-receipt disabled><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg>Download my receipt</button>
+        </section>
+      </div>
+
+      <aside>
+        <section class="exercise" aria-labelledby="expected-title">
+          <h2 id="expected-title">Expected outcome</h2>
+          <p>The critical fix reaches production through a path that does not wait for GitHub Actions dispatch, while the release record preserves the exact revision, artifact digest, independent run evidence and deployment verification.</p>
+          <h3>Acceptance criteria</h3>
+          <ul class="acceptance">
+            <li data-acceptance><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg><span>Name the removed dependency: GitHub Actions dispatch.</span></li>
+            <li data-acceptance><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg><span>Name what remains: GitHub-backed source events, check publication and approval authority.</span></li>
+            <li data-acceptance hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg><span>Keep the accepted revision, artifact digest, run receipt and deployment check together.</span></li>
+          </ul>
+        </section>
+
+        <section class="exercise" aria-labelledby="sources-title">
+          <h2 id="sources-title">Primary sources</h2>
+          <div class="table-wrap"><table class="source-table">
+            <thead><tr><th scope="col">Record</th><th scope="col">What it establishes</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://www.githubstatus.com/incidents/53t083fsgv4t">53t083fsgv4t</a></td><td>7 December Actions incident window and reported mitigation.</td></tr>
+              <tr><td><a href="https://www.githubstatus.com/incidents/v78mpshn6902">v78mpshn6902</a></td><td>4 December delayed starts and stale logs.</td></tr>
+              <tr><td><a href="https://www.githubstatus.com/incidents/121bhnw0ptrb">121bhnw0ptrb</a></td><td>2 December webhooks and Actions; Actions recovery preceded broader resolution.</td></tr>
+              <tr><td><a href="https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners">Depot CI vs runners</a></td><td>Execution infrastructure and CI orchestration are different layers.</td></tr>
+              <tr><td><a href="https://depot.dev/resources/guides/github-is-down-what-can-i-use-instead">Outage guide</a></td><td>Provider-published continuity options and their limits.</td></tr>
+            </tbody>
+          </table></div>
+          <p><a href="https://github.com/loftwah/depot-educator-lab/tree/main/evidence/github-actions-reliability-20261208">Inspect the full evidence pack<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></p>
+        </section>
+
+        <section class="exercise" aria-labelledby="proof-title">
+          <h2 id="proof-title">What the receipt proves</h2>
+          <p>The JSON records the scenario, your choice, the pass state and the dependency map. It does not prove a hosted job ran, a provider was available or a production deployment succeeded.</p>
+          <p><a class="button" href="https://composer.loftwah.com/articles/ci-production-infrastructure">Read the full investigation<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></p>
+        </section>
+      </aside>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-grid"><p><strong>Depot Academy</strong> is independent. This lab uses a synthetic candidate and a public incident record. It teaches dependency reasoning, not a guarantee about any vendor’s availability.</p><div class="footer-links"><a href="/depot-academy/">Home</a><a href="/depot-academy/paths#reliability">Reliability path</a><a href="/depot-academy/library">Library</a><a href="/depot-academy/workshops#continuity">Tabletop kit</a></div></div></footer>
+</div>
+</body>
+</html>

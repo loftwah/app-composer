@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title desc">
+<title id="title">Ninety-day GitHub Actions status-incident timeline</title>
+<desc id="desc">Twenty-eight public status intervals containing the Actions component between 9 September and 8 December 2026 UTC. Bars are status-record windows, not universal customer downtime.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#17202a">
+<text x="36" y="38" font-size="24" font-weight="700">Ninety-day GitHub Actions status-incident timeline</text>
+<text x="36" y="66" font-size="14" fill="#475569">2026-09-09T00:00:00Z to 2026-12-08T00:00:00Z · 28 records · 23 affected UTC days</text>
+<line x1="137.33" y1="96" x2="137.33" y2="692" stroke="#cbd5e1"/>
+<text x="137.33" y="86" text-anchor="middle" font-size="12" fill="#475569">2026-09-01</text>
+<line x1="447.33" y1="96" x2="447.33" y2="692" stroke="#cbd5e1"/>
+<text x="447.33" y="86" text-anchor="middle" font-size="12" fill="#475569">2026-10-01</text>
+<line x1="767.67" y1="96" x2="767.67" y2="692" stroke="#cbd5e1"/>
+<text x="767.67" y="86" text-anchor="middle" font-size="12" fill="#475569">2026-11-01</text>
+<line x1="1077.67" y1="96" x2="1077.67" y2="692" stroke="#cbd5e1"/>
+<text x="1077.67" y="86" text-anchor="middle" font-size="12" fill="#475569">2026-12-01</text>
+<line x1="1150.00" y1="96" x2="1150.00" y2="692" stroke="#cbd5e1"/>
+<text x="1150.00" y="86" text-anchor="middle" font-size="12" fill="#475569">2026-12-08</text>
+<text x="204" y="118" text-anchor="end" font-size="11" fill="#334155">0rn90wk115q9</text>
+<line x1="220" y1="114" x2="1150" y2="114" stroke="#f1f5f9"/>
+<rect x="265.32" y="108" width="3.00" height="12" rx="2" fill="#dc2626"><title>0rn90wk115q9 · Incident with several GitHub Services · critical</title></rect>
+<text x="204" y="139" text-anchor="end" font-size="11" fill="#334155">2dpbcq5j165n</text>
+<line x1="220" y1="135" x2="1150" y2="135" stroke="#f1f5f9"/>
+<rect x="453.70" y="129" width="3.00" height="12" rx="2" fill="#64748b"><title>2dpbcq5j165n · Actions Job Delays · minor</title></rect>
+<text x="204" y="160" text-anchor="end" font-size="11" fill="#334155">3q1yb5m7ltvb</text>
+<line x1="220" y1="156" x2="1150" y2="156" stroke="#f1f5f9"/>
+<rect x="496.93" y="150" width="3.00" height="12" rx="2" fill="#dc2626"><title>3q1yb5m7ltvb · Incident with Actions · critical</title></rect>
+<text x="204" y="181" text-anchor="end" font-size="11" fill="#334155">djlmxz2zd0j7</text>
+<line x1="220" y1="177" x2="1150" y2="177" stroke="#f1f5f9"/>
+<rect x="515.90" y="171" width="3.00" height="12" rx="2" fill="#dc2626"><title>djlmxz2zd0j7 · Incident with Git Operations, Pull Requests and Actions · critical</title></rect>
+<text x="204" y="202" text-anchor="end" font-size="11" fill="#334155">qpfv5p86dmrl</text>
+<line x1="220" y1="198" x2="1150" y2="198" stroke="#f1f5f9"/>
+<rect x="516.78" y="192" width="3.00" height="12" rx="2" fill="#dc2626"><title>qpfv5p86dmrl · Incident with Git Operations, Issues, Actions and Pull Requests · critical</title></rect>
+<text x="204" y="223" text-anchor="end" font-size="11" fill="#334155">93njd414rpbx</text>
+<line x1="220" y1="219" x2="1150" y2="219" stroke="#f1f5f9"/>
+<rect x="566.32" y="213" width="3.40" height="12" rx="2" fill="#64748b"><title>93njd414rpbx · Incident with Actions, Pull Requests and Issues · minor</title></rect>
+<text x="204" y="244" text-anchor="end" font-size="11" fill="#334155">8tzbpcnl75jp</text>
+<line x1="220" y1="240" x2="1150" y2="240" stroke="#f1f5f9"/>
+<rect x="640.15" y="234" width="3.00" height="12" rx="2" fill="#dc2626"><title>8tzbpcnl75jp · Degraded availability for GitHub Actions, GitHub Pages and Webhooks · critical</title></rect>
+<text x="204" y="265" text-anchor="end" font-size="11" fill="#334155">nms1dpzmh9d9</text>
+<line x1="220" y1="261" x2="1150" y2="261" stroke="#f1f5f9"/>
+<rect x="660.41" y="255" width="3.00" height="12" rx="2" fill="#dc2626"><title>nms1dpzmh9d9 · Delays for Pull Requests and Webhook deliveries · critical</title></rect>
+<text x="204" y="286" text-anchor="end" font-size="11" fill="#334155">q29p76qtnkyk</text>
+<line x1="220" y1="282" x2="1150" y2="282" stroke="#f1f5f9"/>
+<rect x="670.49" y="276" width="3.00" height="12" rx="2" fill="#64748b"><title>q29p76qtnkyk · Incident with Actions · minor</title></rect>
+<text x="204" y="307" text-anchor="end" font-size="11" fill="#334155">wq8305lppdc2</text>
+<line x1="220" y1="303" x2="1150" y2="303" stroke="#f1f5f9"/>
+<rect x="670.99" y="297" width="4.75" height="12" rx="2" fill="#64748b"><title>wq8305lppdc2 · Project updates delayed · minor</title></rect>
+<text x="204" y="328" text-anchor="end" font-size="11" fill="#334155">ntrfd2jqldn6</text>
+<line x1="220" y1="324" x2="1150" y2="324" stroke="#f1f5f9"/>
+<rect x="677.89" y="318" width="3.00" height="12" rx="2" fill="#64748b"><title>ntrfd2jqldn6 · Delayed Actions status check results · minor</title></rect>
+<text x="204" y="349" text-anchor="end" font-size="11" fill="#334155">f1vvv30224wd</text>
+<line x1="220" y1="345" x2="1150" y2="345" stroke="#f1f5f9"/>
+<rect x="713.76" y="339" width="3.00" height="12" rx="2" fill="#64748b"><title>f1vvv30224wd · Incident with Actions, Issues, API Requests and Pull Requests · minor</title></rect>
+<text x="204" y="370" text-anchor="end" font-size="11" fill="#334155">pwxsjgnvrk6b</text>
+<line x1="220" y1="366" x2="1150" y2="366" stroke="#f1f5f9"/>
+<rect x="754.68" y="360" width="3.00" height="12" rx="2" fill="#d97706"><title>pwxsjgnvrk6b · Incident with Actions, Pages, and Webhooks · major</title></rect>
+<text x="204" y="391" text-anchor="end" font-size="11" fill="#334155">smtdswd1h2w4</text>
+<line x1="220" y1="387" x2="1150" y2="387" stroke="#f1f5f9"/>
+<rect x="802.90" y="381" width="3.00" height="12" rx="2" fill="#d97706"><title>smtdswd1h2w4 · Incident with Pull Requests, Git Operations and Issues · major</title></rect>
+<text x="204" y="412" text-anchor="end" font-size="11" fill="#334155">xr3myzj7ms51</text>
+<line x1="220" y1="408" x2="1150" y2="408" stroke="#f1f5f9"/>
+<rect x="805.60" y="402" width="3.00" height="12" rx="2" fill="#d97706"><title>xr3myzj7ms51 · Incident with Actions and Pages · major</title></rect>
+<text x="204" y="433" text-anchor="end" font-size="11" fill="#334155">h02n9572mx9y</text>
+<line x1="220" y1="429" x2="1150" y2="429" stroke="#f1f5f9"/>
+<rect x="806.28" y="423" width="3.00" height="12" rx="2" fill="#d97706"><title>h02n9572mx9y · Incident with Actions · major</title></rect>
+<text x="204" y="454" text-anchor="end" font-size="11" fill="#334155">t89g2q1800fr</text>
+<line x1="220" y1="450" x2="1150" y2="450" stroke="#f1f5f9"/>
+<rect x="816.25" y="444" width="3.00" height="12" rx="2" fill="#64748b"><title>t89g2q1800fr · Incident with Actions · minor</title></rect>
+<text x="204" y="475" text-anchor="end" font-size="11" fill="#334155">pfbmpxxfq1cy</text>
+<line x1="220" y1="471" x2="1150" y2="471" stroke="#f1f5f9"/>
+<rect x="819.16" y="465" width="3.00" height="12" rx="2" fill="#64748b"><title>pfbmpxxfq1cy · Degraded performance for multiple GitHub services · minor</title></rect>
+<text x="204" y="496" text-anchor="end" font-size="11" fill="#334155">xxb3l2bm76dr</text>
+<line x1="220" y1="492" x2="1150" y2="492" stroke="#f1f5f9"/>
+<rect x="854.64" y="486" width="3.00" height="12" rx="2" fill="#d97706"><title>xxb3l2bm76dr · Incident with Webhooks and Actions · major</title></rect>
+<text x="204" y="517" text-anchor="end" font-size="11" fill="#334155">tp8cghg7tlc4</text>
+<line x1="220" y1="513" x2="1150" y2="513" stroke="#f1f5f9"/>
+<rect x="858.17" y="507" width="3.00" height="12" rx="2" fill="#dc2626"><title>tp8cghg7tlc4 · Incident with Actions and Checks API · critical</title></rect>
+<text x="204" y="538" text-anchor="end" font-size="11" fill="#334155">hnf21m9jkl3c</text>
+<line x1="220" y1="534" x2="1150" y2="534" stroke="#f1f5f9"/>
+<rect x="867.63" y="528" width="3.00" height="12" rx="2" fill="#dc2626"><title>hnf21m9jkl3c · Incident with Git Operations and Pull Requests · critical</title></rect>
+<text x="204" y="559" text-anchor="end" font-size="11" fill="#334155">dvy0t3mvh1lg</text>
+<line x1="220" y1="555" x2="1150" y2="555" stroke="#f1f5f9"/>
+<rect x="879.96" y="549" width="3.00" height="12" rx="2" fill="#dc2626"><title>dvy0t3mvh1lg · Impact across multiple GitHub products including Actions, Pages, and Copilot products. · critical</title></rect>
+<text x="204" y="580" text-anchor="end" font-size="11" fill="#334155">2zfqmghmg3s3</text>
+<line x1="220" y1="576" x2="1150" y2="576" stroke="#f1f5f9"/>
+<rect x="927.83" y="570" width="3.00" height="12" rx="2" fill="#64748b"><title>2zfqmghmg3s3 · Incident with Pull Requests · minor</title></rect>
+<text x="204" y="601" text-anchor="end" font-size="11" fill="#334155">qn8mfv6q5hlx</text>
+<line x1="220" y1="597" x2="1150" y2="597" stroke="#f1f5f9"/>
+<rect x="1022.52" y="591" width="3.00" height="12" rx="2" fill="#dc2626"><title>qn8mfv6q5hlx · Investigating degraded experiences across GitHub products · critical</title></rect>
+<text x="204" y="622" text-anchor="end" font-size="11" fill="#334155">0fj57jwq889s</text>
+<line x1="220" y1="618" x2="1150" y2="618" stroke="#f1f5f9"/>
+<rect x="1058.45" y="612" width="3.00" height="12" rx="2" fill="#64748b"><title>0fj57jwq889s · Incident with Actions · minor</title></rect>
+<text x="204" y="643" text-anchor="end" font-size="11" fill="#334155">121bhnw0ptrb</text>
+<line x1="220" y1="639" x2="1150" y2="639" stroke="#f1f5f9"/>
+<rect x="1095.08" y="633" width="3.00" height="12" rx="2" fill="#dc2626"><title>121bhnw0ptrb · Incident with Webhooks and Actions · critical</title></rect>
+<text x="204" y="664" text-anchor="end" font-size="11" fill="#334155">v78mpshn6902</text>
+<line x1="220" y1="660" x2="1150" y2="660" stroke="#f1f5f9"/>
+<rect x="1109.10" y="654" width="3.00" height="12" rx="2" fill="#64748b"><title>v78mpshn6902 · Incident with Actions · minor</title></rect>
+<text x="204" y="685" text-anchor="end" font-size="11" fill="#334155">53t083fsgv4t</text>
+<line x1="220" y1="681" x2="1150" y2="681" stroke="#f1f5f9"/>
+<rect x="1148.06" y="675" width="3.00" height="12" rx="2" fill="#dc2626"><title>53t083fsgv4t · Disruption with GitHub Actions · critical</title></rect>
+<rect x="220" y="714" width="18" height="12" rx="2" fill="#dc2626"/>
+<text x="246" y="725" font-size="12" fill="#334155">critical</text>
+<rect x="370" y="714" width="18" height="12" rx="2" fill="#d97706"/>
+<text x="396" y="725" font-size="12" fill="#334155">major</text>
+<rect x="520" y="714" width="18" height="12" rx="2" fill="#64748b"/>
+<text x="546" y="725" font-size="12" fill="#334155">minor</text>
+<text x="36" y="764" font-size="13" fill="#334155">Source: official GitHub Status individual incident snapshots in this pack.</text>
+<text x="36" y="786" font-size="13" fill="#334155">Bars are created_at to resolved_at. They are not uniform customer downtime, workflow failure rates or SLA measurements.</text>
+<text x="36" y="808" font-size="12" fill="#64748b">Chart data: data/incidents_90d.csv and data/timeline_intervals.csv</text>
+</g></svg>

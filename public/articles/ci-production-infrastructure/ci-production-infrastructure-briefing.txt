@@ -1,0 +1,15 @@
+# Your CI pipeline is part of your production infrastructure — briefing transcript
+
+Your pull request is ready. The tests are green. Then nobody can dispatch the job.
+
+GitHub's public record shows twenty-eight Actions status incidents in ninety days. Those windows are not universal downtime, and they are not an SLA. They are enough to show that a shared control plane is part of your release path.
+
+A faster runner cannot repair dispatch. Depot's own documentation says its GitHub Actions runners still wait for GitHub to dispatch a job. Depot CI uses its own orchestration, but GitHub-backed events, checks and approvals can still fail.
+
+So the question is not whether GitHub is perfect. It is whether you have tested the path that still works when it is not.
+
+Name the dependency. Name what is left. Keep the revision, artifact digest, run receipt and deployment proof together. Then try it before an incident makes the decision for you.
+
+I don't care how fast your runner is if nobody can dispatch a job to it.
+
+Narration: macOS Daniel voice, local synthesis, 55.9 seconds. This is not an ElevenLabs performance; the deployed Studio narrator required an owner session that was not available in this run.
