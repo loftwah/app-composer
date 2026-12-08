@@ -4,7 +4,7 @@
   "title": "Make Maestro addictive",
   "status": "in-progress",
   "startedAt": "2026-12-08T01:05:00Z",
-  "updatedAt": "2026-12-08T01:41:15Z",
+  "updatedAt": "2026-12-08T01:54:37Z",
   "baseline": {
     "commit": "1cb6c5fc2046fde1be35500c45f82b19edf97ffa",
     "branch": "main",
@@ -45,6 +45,17 @@
       "releaseSeconds": 83.3,
       "status": "production-verified",
       "evidence": "docs/evidence/step5-01-discovery-share/README.md"
+    },
+    {
+      "id": "STEP5-01-U2",
+      "title": "Separate craft rating and feedback simplification",
+      "pr": 2265,
+      "commit": "3468e7e47ce21afd61cc676748ed85577753d4de",
+      "worker": "e397a7ad-a110-4fd3-8297-14ed4ece35ee",
+      "releasedAt": "2026-12-08T01:52:47.521Z",
+      "releaseSeconds": 66.5,
+      "status": "production-verified",
+      "evidence": "docs/evidence/step5-01-craft-rating/README.md"
     }
   ],
   "attempts": [
@@ -67,12 +78,27 @@
       "id": "U1-retained-suite",
       "outcome": "pre-existing-fail",
       "detail": "Three retained release-suite failures were reproduced unchanged on baseline 41ab1c3c."
+    },
+    {
+      "id": "U2-local",
+      "outcome": "pass",
+      "detail": "39 focused tests, 18 benchmark tests, lint, build/publication guard and live rating-form inspection passed."
+    },
+    {
+      "id": "U2-release",
+      "outcome": "pass",
+      "detail": "Guarded deployment and exact live source/affected-flow verification passed in 66.5 seconds."
+    },
+    {
+      "id": "U2-simplification",
+      "outcome": "partial",
+      "detail": "Maximum feedback-handler complexity fell from 36 to 14 (61.1%). Authored LOC rose from 236 to 268 because the rating feature is new; no LOC reduction is claimed."
     }
   ],
   "remaining": [
     "Complete the creative and engineering feedback-to-revision loop with real evidence.",
     "Broaden Discovery beyond artwork using existing authorised project, resource, experiment and opportunity sources.",
     "Continue immersive Share presentation and explicit owner acceptance under #1459.",
-    "Deliver a measured radical-simplicity reduction in a maintained hotspot."
+    "Continue radical simplicity toward the LOC/branch target; the first hotspot’s maximum complexity fell 61.1%."
   ]
 }
