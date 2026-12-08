@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
 import { readArtworkLikes, readDiscoverySignals } from '../lib/share-feedback.ts';
 import ShareQuickLike from './ShareQuickLike.astro';
-import { ArrowUpRight, Copy, Download, Maximize2, Package, Search, Share2 } from '@lucide/astro';
+import { ArrowUpRight, Copy, Download, Maximize2, Package, Search, Share2, X } from '@lucide/astro';
 import { currentShareURL } from '../../public/brand/page-share-url.mjs';
 import { composerPageTitle } from '../lib/site-share-artwork.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
@@ -101,6 +101,7 @@ const packageData = JSON.stringify({
     <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
       <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
       <a class="button secondary" href={studioSocialSizesUrl.href}>Make social sizes <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <button class="secondary" type="button" data-gallery-focus-open hidden><Maximize2 size={16} aria-hidden="true" /> Focus mode</button>
       <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
       {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
       <button class="secondary" type="button" data-gallery-copy-image hidden><Copy size={17} aria-hidden="true" /> Copy image</button>
@@ -250,4 +251,26 @@ const packageData = JSON.stringify({
     </details>
 
   </div>
+  <dialog class="gallery-focus-dialog" data-gallery-focus aria-label={`Focus mode: ${artwork.title}`}>
+    <header class="gallery-focus-bar">
+      <div>
+        <p>{artworkLabel(artwork.project)} <span aria-hidden="true">·</span> {artwork.credit}</p>
+        <h2>{artwork.title}</h2>
+      </div>
+      <div class="gallery-focus-controls">
+        <button type="button" data-focus-zoom aria-pressed="false">Zoom</button>
+        <button type="button" data-focus-close autofocus>Close <X size={18} aria-hidden="true" /></button>
+      </div>
+    </header>
+    <div class="gallery-focus-stage" data-focus-stage>
+      <img src={artwork.previewUrl} alt={artwork.alt} decoding="async" referrerpolicy="no-referrer" />
+    </div>
+    <footer class="gallery-focus-footer">
+      <ShareQuickLike id={artwork.assetId} title={artwork.title} revision={signedIn ? revision : undefined}
+        liked={likes?.get(artwork.assetId) === revision} less={signal?.discoverySignal === 'less'}
+        signIn={signInAt("artwork-quick-like")} signInLess={signInAt("artwork-quick-like")} />
+      <a class="button gallery-file-action" href={download(0)} download><Download size={16} aria-hidden="true" /> {primaryDownloadLabel}</a>
+      {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
+    </footer>
+  </dialog>
 </article>
