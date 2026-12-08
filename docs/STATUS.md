@@ -441,6 +441,55 @@ second “latest” value: read those two. The dated sections below are historic
 release notes. A “production is …” sentence inside one describes that entry's
 release, not the current production commit.
 
+## Shared creation workflow and first placements — 8 December 2026
+
+Composer production is `a590c41b05be42a278b011dfb476f16828e53bf7`, Worker
+`b9713215-6f76-40d5-a55a-a7f41688c7af`, verified by the clean pushed-main
+guard in 75.7s. The first creation release was `5c5fdd2`; the follow-up
+recorded the verified placement states and the compact Academy WebM export. The new [creation tutorial](https://composer.loftwah.com/create)
+is the first complete public proof.
+
+- **Shared record and ordinary agent path.** `src/lib/creation-workflow.ts`
+  labels each source by workspace, author role, exact text or reviewed
+  distillation, allowed use and publication visibility. The existing
+  `composer-writing` plugin now exposes owner-scoped list, read, brief, save and
+  retime operations over REST and MCP. A second workspace is refused if it
+  attaches a source from the first.
+- **Maestro pilot.** The exact public line “mmmmm forbidden lollipop” lands at
+  4.20s after the grille has time to register. The weaker 1.15s cut, original
+  boom-bap cue, 1.75s sting, still, square crop, captions, copy drafts and
+  production recipe are public. A genuine first model attempt failed the
+  “recognise the microphone before the caption” question and is kept beside the
+  deterministic illustration that passed it. No owner or viewer verdict is
+  invented.
+- **Second discovery.** An older private ChatGPT exchange changed from one
+  `Perfect Uptime` song into an album-world idea after a follow-up. The public
+  result is a new 12-second station ident, cover and liner note on
+  [LoftwahFM Radio](https://fm.loftwah.com/radio#perfect-uptime), release
+  `47194f8`; the audio returns `200 audio/mp4`. Only a reviewed distillation is
+  public.
+- **Independent workspace.** The synthetic Mara Quinn release note and
+  correction become an editable LDraw block,
+  [Where a creator’s source stops](https://ldraw.loftwah.com/), release
+  `93943b8`. Academy reuses the same boundary idea with its own fixture.
+- **Academy.** [The dispatch exercise](https://composer.loftwah.com/depot-academy/linkarooie#dispatch)
+  has two matched eight-second faceless openings over the same technical frame,
+  captions, a substitution record and two different diagnoses. Signed-out
+  desktop and 390px runs followed the CTA, played the clip, completed the
+  dispatch case and completed the runner-capacity transfer. The workbench also
+  uses the synthetic correction as a second surface.
+- **Rollout.** Four destinations are verified: Maestro, Academy, LDraw and
+  LoftwahFM. Media Studio and Share are working previews through the recipe and
+  pack. The remaining maintained rows stay queued or justified exceptions in
+  the [public rollout ledger](/create#rollout).
+
+Evidence: [shared creation workflow, 8 December 2026](evidence/creation-workflow-20261208/README.md).
+
+Limits: the social copy is prepared, not posted; the visual comparison records
+agent inspection only; Media Studio native project import is not claimed; and
+the queued support, native-help and game placements still need their own
+release checks.
+
 ## Current creation direction
 
 The [17 November product direction](../PRODUCT.md#product-purpose) records the

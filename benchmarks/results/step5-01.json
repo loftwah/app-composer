@@ -1,26 +1,26 @@
 {
-  "source": "245bef5bd3e9f4bf69501e398a9594f430f389dc",
-  "generatedAt": "2026-12-08T01:34:14.894Z",
+  "source": "e306e05e8c4f7fc9f340299c5864c6f2fb20ac65",
+  "generatedAt": "2026-12-08T03:41:10.031Z",
   "node": "v26.14.0",
   "platform": "darwin arm64",
   "totals": {
-    "pass": 2,
+    "pass": 3,
     "fail": 0,
     "blocked": 0,
-    "checks": 2
+    "checks": 3
   },
   "suites": [
     {
       "id": "STEP5-01",
       "name": "Maestro continuous discovery delivery",
       "status": "pass",
-      "durationMs": 7,
+      "durationMs": 9,
       "checks": [
         {
           "id": "experiment-manifest",
-          "name": "Experiment identity and telemetry provenance are explicit",
+          "name": "Experiment identity, model substitution and telemetry provenance are explicit",
           "status": "pass",
-          "detail": "Registered STEP5-01 at 1cb6c5fc2046fde1be35500c45f82b19edf97ffa with Step 5 / opencode-go / OpenCode and truthful telemetry states.",
+          "detail": "Recorded the requested Step 5 and the actual DeepSeek V4.1 Flash 1017 substitution with observed OpenCode telemetry.",
           "module": "step5-01"
         },
         {
@@ -28,6 +28,13 @@
           "name": "A real creative reaction changes the next recommendation",
           "status": "pass",
           "detail": "Rapper Tycoon moved from rank 8 to 2; reason: Because you liked Bogan Hustler · Game cover.",
+          "module": "step5-01"
+        },
+        {
+          "id": "decision-taste-adapts",
+          "name": "A saved Decision changes taste without becoming a like",
+          "status": "pass",
+          "detail": "The first pick changed from bogan-hustler-game-cover to link-check-preview after the saved pass Decision; liked remains a separate feedback state.",
           "module": "step5-01"
         }
       ]
@@ -38,8 +45,10 @@
     "schema": "benchmark-suite/v1",
     "providerFree": true,
     "evidence": {
-      "status": "not-run",
-      "note": "The experiment is registered at the pinned baseline. Product checks will be recorded after the first implementation unit is delivered."
+      "status": "recorded",
+      "file": "benchmarks/results/step5-01.json",
+      "source": "c77b0d29ba30d5e972a06e07ef5725390fd38ba4",
+      "recordedAt": "2026-12-08T03:35:50.368Z"
     }
   }
 }

@@ -1,0 +1,70 @@
+{
+  "schema": "composer.creation-evidence/1",
+  "recordedAt": "2026-12-08T04:20:00Z",
+  "tutorial": "https://composer.loftwah.com/create",
+  "releases": {
+    "composer": {
+      "source": "a590c41b05be42a278b011dfb476f16828e53bf7",
+      "worker": "b9713215-6f76-40d5-a55a-a7f41688c7af",
+      "elapsedSeconds": 75.7,
+      "liveSourceVerified": true
+    },
+    "academy": {
+      "source": "5279f02",
+      "servedFrom": "a590c41b05be42a278b011dfb476f16828e53bf7",
+      "openings": ["dispatch-a-v1.webm", "dispatch-b-v1.webm"],
+      "socialCut": "dispatch-cta-9x16-v1.webm"
+    },
+    "ldraw": {
+      "source": "93943b8b971c34d624351875caa9103615d4f6cf",
+      "worker": "749ee91b-e26a-47d9-84a2-386a8ba2656e",
+      "elapsedSeconds": 30.1,
+      "exactLiveSource": true,
+      "block": "composer-creator-source-boundary"
+    },
+    "loftwahfm": {
+      "source": "47194f8e3a73d0a9014824c4ca9c62918c554ad5",
+      "worker": "076433dc-a114-4acb-8576-57b7b7f1c41e",
+      "elapsedSeconds": 28.9,
+      "audio": "https://fm.loftwah.com/radio/idents/perfect-uptime-ident-v1.m4a",
+      "audioStatus": 200,
+      "audioType": "audio/mp4",
+      "durationSeconds": 12
+    }
+  },
+  "tests": {
+    "composerFocused": {"passed": 16, "failed": 0},
+    "academyFocused": {"passed": 9, "failed": 0},
+    "academyMakeCheck": {"passed": 25, "failed": 0},
+    "ldrawCheck": {"passed": 110, "failed": 0, "skipped": 1},
+    "loftwahfmProductionSmoke": {"passed": 3, "failed": 0}
+  },
+  "browser": {
+    "desktop": "1440x1000",
+    "phone": "390x844",
+    "signedOut": true,
+    "composerOverflow": false,
+    "composerConsoleErrors": 0,
+    "academyClip": {"durationSeconds": 8, "width": 1280, "height": 720, "captionTracks": 1},
+    "academyDispatchPassed": true,
+    "academyCapacityTransferPassed": true,
+    "ldrawBlockInserted": true,
+    "loftwahfmPlayedSeconds": 0.64
+  },
+  "imageComparison": {
+    "question": "Can I recognise the microphone before the caption explains the joke?",
+    "routeA": {"tool": "fal-ai/flux/dev", "seed": 2268, "result": "failed-first-question"},
+    "routeB": {"tool": "deterministic Pillow illustration", "result": "passed-first-question"},
+    "decision": "routeB for this task",
+    "judgement": "agent visual inspection",
+    "ownerOrViewerVerdict": null,
+    "cost": {"currency": "USD", "routeA": 0.025, "state": "list-price-not-reconciled", "routeB": 0}
+  },
+  "limits": [
+    "Social copy is prepared, not posted.",
+    "No owner preference or viewer comprehension study.",
+    "No native Media Studio project import.",
+    "No physical-device check.",
+    "The portfolio rollout remains open for nine queued destinations."
+  ]
+}
