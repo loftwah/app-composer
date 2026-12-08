@@ -1,0 +1,92 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { discoveryJobs } from '../lib/role-discovery.ts';
+import { indexedProjects } from '../lib/decision-interviews.ts';
+import { shareExamples } from '../lib/share-examples.ts';
+
+const jobs = ['diagram', 'produce', 'operate'].flatMap((id) => {
+  const job = discoveryJobs.find((item) => item.id === id);
+  return job ? [job] : [];
+});
+const projects = ['bubbles', 'liferaft', 'loftwahfm'].flatMap((id) => {
+  const project = indexedProjects.find((item) => item.id === id && item.lifecycle === 'active');
+  return project ? [project] : [];
+});
+const experiments = shareExamples.slice(0, 3);
+---
+
+<section class="discovery-lanes" aria-labelledby="discovery-lanes-heading">
+  <header>
+    <div>
+      <p class="discovery-lanes-kicker">Beyond the artwork wall</p>
+      <h2 id="discovery-lanes-heading">Follow a real thread.</h2>
+    </div>
+    <p>Projects, working tools and recorded experiments from the same studio. Open one, inspect the source, then bring what you learn back to your feed.</p>
+  </header>
+  <div class="discovery-lane-grid">
+    <section class="discovery-lane" aria-labelledby="discovery-make-heading">
+      <h3 id="discovery-make-heading">Make something</h3>
+      <ol>
+        {jobs.map((job, index) => <li>
+          <a href={`/jobs/${job.id}`}>
+            <span class="discovery-lane-index">{String(index + 1).padStart(2, '0')}</span>
+            <span><strong>{job.label}</strong><small>{job.headline}</small></span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </li>)}
+      </ol>
+      <a class="discovery-lane-all" href="/jobs">All working tools <ArrowUpRight size={15} aria-hidden="true" /></a>
+    </section>
+    <section class="discovery-lane" aria-labelledby="discovery-projects-heading">
+      <h3 id="discovery-projects-heading">Study a project</h3>
+      <ol>
+        {projects.map((project, index) => <li>
+          <a href={project.url}>
+            <span class="discovery-lane-index">{String(index + 1).padStart(2, '0')}</span>
+            <span><strong>{project.name}</strong><small>{project.job}</small></span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </li>)}
+      </ol>
+      <a class="discovery-lane-all" href="/projects">All projects <ArrowUpRight size={15} aria-hidden="true" /></a>
+    </section>
+    <section class="discovery-lane" aria-labelledby="discovery-experiments-heading">
+      <h3 id="discovery-experiments-heading">Replay an experiment</h3>
+      <ol>
+        {experiments.map((example) => <li>
+          <a href={example.href}>
+            <img src={example.lead.src} alt={example.lead.alt} width={example.lead.width} height={example.lead.height} loading="lazy" decoding="async" />
+            <span><strong>{example.title}</strong><small>{example.description}</small></span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </li>)}
+      </ol>
+      <a class="discovery-lane-all" href="/benchmarks">Benchmarks Studio <ArrowUpRight size={15} aria-hidden="true" /></a>
+    </section>
+  </div>
+</section>
+
+<style>
+  .discovery-lanes { margin-block: clamp(2rem, 5vw, 4rem); padding-block-start: clamp(1.25rem, 3vw, 2rem); border-top: 1px solid var(--color-control-border); }
+  .discovery-lanes > header { display: grid; grid-template-columns: minmax(0,1fr) minmax(16rem, .7fr); align-items: end; gap: 1rem 2rem; margin-block-end: 1.25rem; }
+  .discovery-lanes-kicker { margin: 0; color: var(--color-accent); font-size: .76rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+  .discovery-lanes h2 { margin: .3rem 0 0; font-size: clamp(1.8rem, 3.5vw, 3rem); line-height: 1; letter-spacing: -.035em; }
+  .discovery-lanes > header > p { margin: 0; color: var(--color-muted); line-height: 1.5; }
+  .discovery-lane-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem, 2.5vw, 2rem); }
+  .discovery-lane { min-width: 0; }
+  .discovery-lane h3 { margin: 0 0 .5rem; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+  .discovery-lane ol { margin: 0; padding: 0; list-style: none; }
+  .discovery-lane li { border-top: 1px solid var(--color-control-border); }
+  .discovery-lane li a { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: .65rem; min-height: 74px; padding-block: .85rem; }
+  .discovery-lane li a:hover strong { color: var(--color-accent); }
+  .discovery-lane-index { color: var(--color-muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
+  .discovery-lane strong { display: block; font-size: .94rem; line-height: 1.3; }
+  .discovery-lane small { display: block; margin-block-start: .2rem; color: var(--color-muted); font-size: .8rem; line-height: 1.4; }
+  .discovery-lane li svg { margin-block-start: .15rem; color: var(--color-muted); }
+  .discovery-lane li img { grid-row: span 2; width: 4.5rem; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; background: var(--color-surface); }
+  .discovery-lane li:has(img) a { grid-template-columns: auto minmax(0,1fr) auto; }
+  .discovery-lane-all { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--color-accent); font-size: .84rem; font-weight: 650; }
+  @media (max-width: 56rem) { .discovery-lanes > header { grid-template-columns: minmax(0,1fr); } .discovery-lane-grid { grid-template-columns: minmax(0,1fr); gap: 1.5rem; } }
+  @media (max-width: 30rem) { .discovery-lane li img { width: 3.75rem; } }
+  @media (forced-colors: active) { .discovery-lane li { border-color: CanvasText; } }
+</style>

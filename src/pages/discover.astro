@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import DiscoverWork from '../components/DiscoverWork.astro';
 import DiscoveryFeed from '../components/DiscoveryFeed.astro';
+import DiscoveryLanes from '../components/DiscoveryLanes.astro';
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
 import { artworkRevision, listShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset.ts';
@@ -50,6 +51,7 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://
   </p>
 
   <DiscoveryFeed feed={feed} revisions={revisions} signedIn={Boolean(user)} />
+  <DiscoveryLanes />
 
   <details class="discovery-directory" open>
     <summary>Start with a task or role</summary>
