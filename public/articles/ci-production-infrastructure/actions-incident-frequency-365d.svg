@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">GitHub Actions-component incident starts by month</title>
+<desc id="desc">Monthly public status incident counts from December 2025 through December 2026. December months are partial. Counts are not downtime or reliability scores.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#17202a">
+<text x="36" y="38" font-size="24" font-weight="700">GitHub Actions-component incident starts by month</text>
+<text x="36" y="66" font-size="14" fill="#475569">2025-12-08 to 2026-12-08 UTC · public status records · partial December months shaded lighter</text>
+<line x1="72" y1="426.00" x2="1052" y2="426.00" stroke="#e2e8f0"/>
+<text x="58" y="431.00" text-anchor="end" font-size="12" fill="#64748b">0</text>
+<line x1="72" y1="371.00" x2="1052" y2="371.00" stroke="#e2e8f0"/>
+<text x="58" y="376.00" text-anchor="end" font-size="12" fill="#64748b">2</text>
+<line x1="72" y1="316.00" x2="1052" y2="316.00" stroke="#e2e8f0"/>
+<text x="58" y="321.00" text-anchor="end" font-size="12" fill="#64748b">4</text>
+<line x1="72" y1="261.00" x2="1052" y2="261.00" stroke="#e2e8f0"/>
+<text x="58" y="266.00" text-anchor="end" font-size="12" fill="#64748b">6</text>
+<line x1="72" y1="206.00" x2="1052" y2="206.00" stroke="#e2e8f0"/>
+<text x="58" y="211.00" text-anchor="end" font-size="12" fill="#64748b">8</text>
+<line x1="72" y1="151.00" x2="1052" y2="151.00" stroke="#e2e8f0"/>
+<text x="58" y="156.00" text-anchor="end" font-size="12" fill="#64748b">10</text>
+<line x1="72" y1="96.00" x2="1052" y2="96.00" stroke="#e2e8f0"/>
+<text x="58" y="101.00" text-anchor="end" font-size="12" fill="#64748b">12</text>
+<rect x="86.32" y="316.00" width="46.74" height="110.00" rx="3" fill="#2563eb"/>
+<text x="109.69" y="308.00" text-anchor="middle" font-size="13" font-weight="600">4</text>
+<text x="109.69" y="450" text-anchor="end" transform="rotate(-35 109.69 450)" font-size="11" fill="#475569">25-12</text>
+<rect x="161.71" y="206.00" width="46.74" height="220.00" rx="3" fill="#2563eb"/>
+<text x="185.08" y="198.00" text-anchor="middle" font-size="13" font-weight="600">8</text>
+<text x="185.08" y="450" text-anchor="end" transform="rotate(-35 185.08 450)" font-size="11" fill="#475569">26-01</text>
+<rect x="237.09" y="206.00" width="46.74" height="220.00" rx="3" fill="#2563eb"/>
+<text x="260.46" y="198.00" text-anchor="middle" font-size="13" font-weight="600">8</text>
+<text x="260.46" y="450" text-anchor="end" transform="rotate(-35 260.46 450)" font-size="11" fill="#475569">26-02</text>
+<rect x="312.48" y="233.50" width="46.74" height="192.50" rx="3" fill="#2563eb"/>
+<text x="335.85" y="225.50" text-anchor="middle" font-size="13" font-weight="600">7</text>
+<text x="335.85" y="450" text-anchor="end" transform="rotate(-35 335.85 450)" font-size="11" fill="#475569">26-03</text>
+<rect x="387.86" y="316.00" width="46.74" height="110.00" rx="3" fill="#2563eb"/>
+<text x="411.23" y="308.00" text-anchor="middle" font-size="13" font-weight="600">4</text>
+<text x="411.23" y="450" text-anchor="end" transform="rotate(-35 411.23 450)" font-size="11" fill="#475569">26-04</text>
+<rect x="463.25" y="233.50" width="46.74" height="192.50" rx="3" fill="#2563eb"/>
+<text x="486.62" y="225.50" text-anchor="middle" font-size="13" font-weight="600">7</text>
+<text x="486.62" y="450" text-anchor="end" transform="rotate(-35 486.62 450)" font-size="11" fill="#475569">26-05</text>
+<rect x="538.63" y="371.00" width="46.74" height="55.00" rx="3" fill="#2563eb"/>
+<text x="562.00" y="363.00" text-anchor="middle" font-size="13" font-weight="600">2</text>
+<text x="562.00" y="450" text-anchor="end" transform="rotate(-35 562.00 450)" font-size="11" fill="#475569">26-06</text>
+<rect x="614.02" y="151.00" width="46.74" height="275.00" rx="3" fill="#2563eb"/>
+<text x="637.38" y="143.00" text-anchor="middle" font-size="13" font-weight="600">10</text>
+<text x="637.38" y="450" text-anchor="end" transform="rotate(-35 637.38 450)" font-size="11" fill="#475569">26-07</text>
+<rect x="689.40" y="288.50" width="46.74" height="137.50" rx="3" fill="#2563eb"/>
+<text x="712.77" y="280.50" text-anchor="middle" font-size="13" font-weight="600">5</text>
+<text x="712.77" y="450" text-anchor="end" transform="rotate(-35 712.77 450)" font-size="11" fill="#475569">26-08</text>
+<rect x="764.78" y="398.50" width="46.74" height="27.50" rx="3" fill="#2563eb"/>
+<text x="788.15" y="390.50" text-anchor="middle" font-size="13" font-weight="600">1</text>
+<text x="788.15" y="450" text-anchor="end" transform="rotate(-35 788.15 450)" font-size="11" fill="#475569">26-09</text>
+<rect x="840.17" y="96.00" width="46.74" height="330.00" rx="3" fill="#2563eb"/>
+<text x="863.54" y="88.00" text-anchor="middle" font-size="13" font-weight="600">12</text>
+<text x="863.54" y="450" text-anchor="end" transform="rotate(-35 863.54 450)" font-size="11" fill="#475569">26-10</text>
+<rect x="915.55" y="96.00" width="46.74" height="330.00" rx="3" fill="#2563eb"/>
+<text x="938.92" y="88.00" text-anchor="middle" font-size="13" font-weight="600">12</text>
+<text x="938.92" y="450" text-anchor="end" transform="rotate(-35 938.92 450)" font-size="11" fill="#475569">26-11</text>
+<rect x="990.94" y="343.50" width="46.74" height="82.50" rx="3" fill="#2563eb"/>
+<text x="1014.31" y="335.50" text-anchor="middle" font-size="13" font-weight="600">3</text>
+<text x="1014.31" y="450" text-anchor="end" transform="rotate(-35 1014.31 450)" font-size="11" fill="#475569">26-12</text>
+<text x="36" y="500" font-size="13" fill="#334155">Source: official GitHub Status history and individual incident snapshots in this pack.</text>
+<text x="36" y="522" font-size="13" fill="#334155">Counts use exact Actions component ID br0l2tvcx85d. No workflow-run or customer denominator is available.</text>
+<text x="36" y="544" font-size="12" fill="#64748b">Chart data: data/frequency_by_month.csv · Fixed end 2026-12-08T00:00:00Z</text>
+</g></svg>

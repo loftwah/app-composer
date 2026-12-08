@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">CI release failure domains</title>
+<desc id="desc">Original conceptual diagram showing GitHub source and dispatch dependencies, Depot GitHub Actions runners, Depot CI orchestration, and external dependencies.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#17202a">
+<text x="36" y="40" font-size="24" font-weight="700">Where a release can be blocked</text>
+<text x="36" y="68" font-size="14" fill="#475569">Original conceptual diagram · architecture boundaries, not a reliability ranking</text>
+<rect x="55" y="120" width="270" height="120" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="80" y="158" font-size="18" font-weight="700">GitHub source and events</text>
+<text x="80" y="188" font-size="14">push · pull request · schedule</text>
+<text x="80" y="212" font-size="14">repository/API availability</text>
+<rect x="430" y="105" width="300" height="125" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="455" y="143" font-size="18" font-weight="700">GitHub Actions control plane</text>
+<text x="455" y="173" font-size="14">dispatch · dependencies · checks</text>
+<text x="455" y="197" font-size="14">logs · workflow triggers</text>
+<rect x="430" y="300" width="300" height="125" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="455" y="338" font-size="18" font-weight="700">Depot CI control plane</text>
+<text x="455" y="368" font-size="14">own orchestration for eligible</text>
+<text x="455" y="392" font-size="14">Depot-hosted workflows</text>
+<rect x="855" y="105" width="290" height="125" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="880" y="143" font-size="18" font-weight="700">Depot Actions runners</text>
+<text x="880" y="173" font-size="14">compute for GitHub Actions jobs</text>
+<text x="880" y="197" font-size="14">still waits for GitHub dispatch</text>
+<rect x="855" y="300" width="290" height="125" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="880" y="338" font-size="18" font-weight="700">Depot CI execution</text>
+<text x="880" y="368" font-size="14">jobs can run independently of</text>
+<text x="880" y="392" font-size="14">GitHub Actions orchestration</text>
+<line x1="325" y1="165" x2="420" y2="165" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="730" y1="165" x2="845" y2="165" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="325" y1="205" x2="350" y2="205" stroke="#475569" stroke-width="2"/>
+<line x1="350" y1="205" x2="350" y2="360" stroke="#475569" stroke-width="2"/>
+<line x1="350" y1="360" x2="420" y2="360" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="730" y1="360" x2="845" y2="360" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="55" y="485" width="1090" height="80" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+<text x="80" y="518" font-size="17" font-weight="700">External dependencies remain</text>
+<text x="80" y="545" font-size="14">package/CDN downloads · container registry · identity and secrets · deploy target · required checks and approvals</text>
+<line x1="580" y1="425" x2="580" y2="475" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1000" y1="425" x2="1000" y2="475" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="36" y="602" font-size="13" fill="#334155">Sources: Depot CI vs. Depot GitHub Actions runners; How to use Depot as an alternative to GitHub; GitHub October 2026 availability report.</text>
+<text x="36" y="624" font-size="12" fill="#64748b">Depot documentation is vendor-published architecture guidance, not independent outage or customer-impact evidence.</text>
+</g></svg>

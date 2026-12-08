@@ -1,0 +1,2071 @@
+{
+  "analysis_end_melbourne": "2026-12-08T11:00:00.000+11:00",
+  "analysis_end_utc": "2026-12-08T00:00:00.000Z",
+  "claims_not_supported": [
+    "Universal customer downtime equal to status incident duration",
+    "Workflow failure rate or availability percentage",
+    "SLA breach or compliance determination",
+    "Depot customer impact or lack of impact during GitHub incidents",
+    "Vendor reliability superiority or a reliability score"
+  ],
+  "depot_status_scope": {
+    "newest_created_at_utc": "2026-12-03T23:40:32.000Z",
+    "oldest_created_at_utc": "2026-05-28T23:04:51.000Z",
+    "page2_probe_sha256": "3776bd25c27452c56517e210fe50fb134234fa28a410e0198c3615053b331faf",
+    "pagination_probe_identical": true,
+    "raw_path": "depot/incidents.json",
+    "raw_sha256": "3776bd25c27452c56517e210fe50fb134234fa28a410e0198c3615053b331faf",
+    "record_count": 25,
+    "scope_limit": "Only the 25 records exposed by the public legacy feed; pagination was ignored. No matched uptime, incident-rate or vendor-superiority comparison is made.",
+    "source_url": "https://status.depot.dev/api/v2/incidents.json"
+  },
+  "known_limitations": [
+    "A Statuspage incident window is the public record lifecycle, not uniform downtime for every customer or workflow.",
+    "monitoring_at is the first official monitoring transition. It is not proof that every job recovered; backlogs and stale logs can remain.",
+    "Counts and status hours have no denominator of workflow runs, job attempts, customers or organisations. They are not a reliability score or SLA.",
+    "The recent GitHub incidents feed returns 50 records and ignored page/per_page probes; the three-month history.json pages supply the longer census.",
+    "The census covers publicly accessible GitHub.com status records. GHES/data-resident incidents are included only if GitHub also published them on this status page.",
+    "Component-ID filtering excludes text-only Actions effects that GitHub did not assign to component br0l2tvcx85d.",
+    "Monthly RCA counts and times do not always match public status records; discrepancies are retained in FACT_CHECK.md rather than silently reconciled.",
+    "Depot's public legacy API returned 25 records from 2026-05-28T23:04:51Z to 2026-12-03T23:40:32Z and ignored pagination, so it is not a matched 90/365-day comparison.",
+    "Snapshots were fetched after the fixed analysis end. Records are filtered to the fixed half-open windows; later page edits may be present in the retained bytes.",
+    "This pack is agent-produced source analysis, not independent human verification or production publication."
+  ],
+  "method": {
+    "actions_selection": "Exact component ID br0l2tvcx85d in each individual official incident record; never name matching alone.",
+    "affected_day": "A UTC calendar date touched by a clipped status interval, using an exclusive end.",
+    "denominators": "No run/customer/job-attempt denominators are available, so no rate, score, availability percentage or SLA is calculated.",
+    "duration": "created_at to resolved_at, or to the fixed analysis end while unresolved. monitoring_at is reported separately.",
+    "frequency": "Monthly incident starts and overlapping counts are both supplied; daily counts use interval overlap.",
+    "timezones": "UTC is canonical. Melbourne local timestamps use Australia/Melbourne: AEDT (UTC+11) in December and AEST (UTC+10) outside daylight saving; the offset is explicit in every value.",
+    "union": "Overlapping or touching status intervals are merged before summing time.",
+    "windows": "Half-open UTC intervals [start, end); an incident is included when its status interval overlaps the window."
+  },
+  "schema_version": 1,
+  "script_sha256": "f3b4ab461ddcd49561bba65a3036b1b2aed56153e5404624dae97d21d74b5a2a",
+  "script_version": "1.0.0",
+  "seed_verification": [
+    {
+      "backlog_reported_update": {
+        "body": "We have applied mitigations for the GitHub Actions and GitHub Pages disruption on GitHub.com and are observing recovery. Users may still see delays while we work through the remaining backlog. We will share another update as recovery progresses.",
+        "created_at_melbourne": "2026-12-08T06:42:18.438+11:00",
+        "created_at_utc": "2026-12-07T19:42:18.438Z",
+        "status": "investigating"
+      },
+      "components": [
+        {
+          "id": "br0l2tvcx85d",
+          "name": "Actions"
+        },
+        {
+          "id": "vg70hn9s2tyj",
+          "name": "Pages"
+        }
+      ],
+      "created_at_melbourne": "2026-12-08T06:29:21.279+11:00",
+      "created_at_utc": "2026-12-07T19:29:21.279Z",
+      "created_to_monitoring_seconds": 1599.264,
+      "first_monitoring_at_melbourne": "2026-12-08T06:56:00.543+11:00",
+      "first_monitoring_at_utc": "2026-12-07T19:56:00.543Z",
+      "incident_id": "53t083fsgv4t",
+      "monitoring_to_resolution_seconds": 801.425,
+      "name": "Disruption with GitHub Actions",
+      "raw_path": "github/incidents/53t083fsgv4t.json",
+      "raw_sha256": "b437ca0bbd88ff23ab0aa99780c1d3fe51d46d369833937057b41a8b394b892d",
+      "resolved_at_melbourne": "2026-12-08T07:09:21.968+11:00",
+      "resolved_at_utc": "2026-12-07T20:09:21.968Z",
+      "scope": "multi_component_github",
+      "severity": "critical",
+      "shortlink": "https://stspg.io/cnznxb68y8n8",
+      "source_url": "https://www.githubstatus.com/incidents/53t083fsgv4t",
+      "status_duration_minutes": 40.011483,
+      "status_duration_seconds": 2400.689
+    },
+    {
+      "components": [
+        {
+          "id": "br0l2tvcx85d",
+          "name": "Actions"
+        }
+      ],
+      "created_at_melbourne": "2026-12-04T12:00:28.085+11:00",
+      "created_at_utc": "2026-12-04T01:00:28.085Z",
+      "created_to_monitoring_seconds": 2215.429,
+      "first_monitoring_at_melbourne": "2026-12-04T12:37:23.514+11:00",
+      "first_monitoring_at_utc": "2026-12-04T01:37:23.514Z",
+      "incident_id": "v78mpshn6902",
+      "monitoring_to_resolution_seconds": 3167.992,
+      "name": "Incident with Actions",
+      "raw_path": "github/incidents/v78mpshn6902.json",
+      "raw_sha256": "eba08d5e3192d10401f9f29f323d3860f9de9eb2a9e97cb75abc237b46e96f58",
+      "resolved_at_melbourne": "2026-12-04T13:30:11.506+11:00",
+      "resolved_at_utc": "2026-12-04T02:30:11.506Z",
+      "scope": "actions_only",
+      "severity": "minor",
+      "shortlink": "https://stspg.io/ty2lj8g7ps5q",
+      "source_url": "https://www.githubstatus.com/incidents/v78mpshn6902",
+      "stale_logs_update": {
+        "body": "All service have recovered and are operational. Users may observe stale Actions logs while the system processes a backlog.",
+        "created_at_melbourne": "2026-12-04T12:37:57.062+11:00",
+        "created_at_utc": "2026-12-04T01:37:57.062Z",
+        "status": "monitoring"
+      },
+      "status_duration_minutes": 89.723683,
+      "status_duration_seconds": 5383.421,
+      "two_percent_delayed_starts_update": {
+        "body": "We are observing sporadic errors and timeouts accessing some GitHub services. We are also observing delays starting about 2% of Actions runs. We are investigating.",
+        "created_at_melbourne": "2026-12-04T12:06:24.139+11:00",
+        "created_at_utc": "2026-12-04T01:06:24.139Z",
+        "status": "investigating"
+      }
+    },
+    {
+      "actions_fully_recovered_update": {
+        "body": "GitHub Actions has fully recovered, and most other affected services are recovering. Notifications are still delayed, and we are gradually restoring notification processing. Some workflow-triggering events from earlier in the incident were not processed and may need to be repeated by pushing a new commit, updating the pull request, or re-running the workflow. We will provide another update within 30 minutes.",
+        "created_at_melbourne": "2026-12-03T06:52:27.156+11:00",
+        "created_at_utc": "2026-12-02T19:52:27.156Z",
+        "status": "investigating"
+      },
+      "actions_recovery_reported_update": {
+        "body": "Most affected services have recovered, including GitHub Actions, webhooks, code scanning, Issues, Projects, pull requests and dashboards. Notifications are still impacted and we are actively working on recovery. Some workflow-triggering events, including push and pull request events, were not processed during the incident and cannot be replayed automatically. Customers may need to repeat the triggering action by pushing a new commit, updating the pull request, or manually re-running the workflow where applicable. We will provide another update within 30 minutes.",
+        "created_at_melbourne": "2026-12-03T06:25:31.594+11:00",
+        "created_at_utc": "2026-12-02T19:25:31.594Z",
+        "status": "investigating"
+      },
+      "components": [
+        {
+          "id": "4230lsnqdsld",
+          "name": "Webhooks"
+        },
+        {
+          "id": "kr09ddfgbfsf",
+          "name": "Issues"
+        },
+        {
+          "id": "hhtssxt0f5v2",
+          "name": "Pull Requests"
+        },
+        {
+          "id": "br0l2tvcx85d",
+          "name": "Actions"
+        }
+      ],
+      "created_at_melbourne": "2026-12-03T03:26:01.677+11:00",
+      "created_at_utc": "2026-12-02T16:26:01.677Z",
+      "created_to_monitoring_seconds": 9996.0,
+      "first_monitoring_at_melbourne": "2026-12-03T06:12:37.677+11:00",
+      "first_monitoring_at_utc": "2026-12-02T19:12:37.677Z",
+      "incident_id": "121bhnw0ptrb",
+      "monitoring_to_resolution_seconds": 5926.85,
+      "name": "Incident with Webhooks and Actions",
+      "raw_path": "github/incidents/121bhnw0ptrb.json",
+      "raw_sha256": "98a2d09f2c4b03395a30bd53840619b9e5c5be60698709a8f59be4bd2b9bd7af",
+      "resolved_at_melbourne": "2026-12-03T07:51:24.527+11:00",
+      "resolved_at_utc": "2026-12-02T20:51:24.527Z",
+      "scope": "multi_component_github",
+      "severity": "critical",
+      "shortlink": "https://stspg.io/1vhl5mtky7g3",
+      "source_url": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
+      "status_duration_minutes": 265.380833,
+      "status_duration_seconds": 15922.85,
+      "workflow_events_repeat_update": {
+        "body": "GitHub Actions has fully recovered, and most other affected services are recovering. Notifications are still delayed, and we are gradually restoring notification processing. Some workflow-triggering events from earlier in the incident were not processed and may need to be repeated by pushing a new commit, updating the pull request, or re-running the workflow. We will provide another update within 30 minutes.",
+        "created_at_melbourne": "2026-12-03T06:52:27.156+11:00",
+        "created_at_utc": "2026-12-02T19:52:27.156Z",
+        "status": "investigating"
+      }
+    }
+  ],
+  "source_coverage": {
+    "covers_365d_window": true,
+    "covers_90d_window": true,
+    "excluded_without_actions_component": [],
+    "extra_individual_records": [],
+    "history_candidate_count": 90,
+    "history_coverage_end_utc": "2026-12-31T23:59:59.000Z",
+    "history_coverage_start_utc": "2025-10-01T00:00:00.000Z",
+    "history_pages": [
+      {
+        "actions_candidate_count": 27,
+        "end_time": "2026-12-31T23:59:59Z",
+        "page": 1,
+        "sha256": "34b9106e8429e3bd8363ae2ea5f9b204921418039d80aa1e15b4334e5e4d1d4b",
+        "source_url": "https://www.githubstatus.com/history.json?filter=br0l2tvcx85d&page=1",
+        "start_time": "2026-10-01T00:00:00Z"
+      },
+      {
+        "actions_candidate_count": 16,
+        "end_time": "2026-09-30T23:59:59Z",
+        "page": 2,
+        "sha256": "1a21b0d2555f91e34fe2f3b7712791ed8b2fc0691522d660625b28053c82ea73",
+        "source_url": "https://www.githubstatus.com/history.json?filter=br0l2tvcx85d&page=2",
+        "start_time": "2026-07-01T00:00:00Z"
+      },
+      {
+        "actions_candidate_count": 13,
+        "end_time": "2026-06-30T23:59:59Z",
+        "page": 3,
+        "sha256": "9ff04f8e6b43f2c2361677aee2a2c44a36961c746d77c2b2780f6760a4923243",
+        "source_url": "https://www.githubstatus.com/history.json?filter=br0l2tvcx85d&page=3",
+        "start_time": "2026-04-01T00:00:00Z"
+      },
+      {
+        "actions_candidate_count": 23,
+        "end_time": "2026-03-31T23:59:59Z",
+        "page": 4,
+        "sha256": "891f68602d4d0ede3024cfbc47af1b715e0fb42d70c5992936e5d7d26a8a7d51",
+        "source_url": "https://www.githubstatus.com/history.json?filter=br0l2tvcx85d&page=4",
+        "start_time": "2026-01-01T00:00:00Z"
+      },
+      {
+        "actions_candidate_count": 11,
+        "end_time": "2025-12-31T23:59:59Z",
+        "page": 5,
+        "sha256": "9d76e3a1a9bf19f664817910875a6aa5601d2ffef7d06d0ed9c53a3480dc3a55",
+        "source_url": "https://www.githubstatus.com/history.json?filter=br0l2tvcx85d&page=5",
+        "start_time": "2025-10-01T00:00:00Z"
+      }
+    ],
+    "individual_record_count": 90,
+    "invalid_intervals": [],
+    "manifest_entry_count": 116,
+    "missing_individual_records": [],
+    "official_html_snapshots": [
+      {
+        "canonical_url": "https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners",
+        "fetched_at_melbourne": "2026-12-08T13:21:30.288+11:00",
+        "fetched_at_utc": "2026-12-08T02:21:30.288Z",
+        "final_url": "https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners",
+        "path": "html/depot-ci-vs-github-actions-runners.html",
+        "published_at_utc": null,
+        "sha256": "698d601e74effe6df7fb6353ad339cf4c2174b54657176024c5661d4e439859a",
+        "source_url": "https://depot.dev/resources/guides/depot-ci-vs-github-actions-runners",
+        "title": "Depot CI vs. Depot GitHub Actions runners | Depot"
+      },
+      {
+        "canonical_url": "https://blog.github.com/news-insights/company-news/addressing-githubs-recent-availability-issues-2/",
+        "fetched_at_melbourne": "2026-12-08T13:21:30.283+11:00",
+        "fetched_at_utc": "2026-12-08T02:21:30.283Z",
+        "final_url": "https://blog.github.com/news-insights/addressing-githubs-recent-availability-issues-2/",
+        "path": "html/github-addressing-availability-march-2026.html",
+        "published_at_utc": "2026-03-11T21:41:51.000Z",
+        "sha256": "b9aa15a07ceac6860a096c4143e66bbdfbd25c2a202bb05449e0f95ec448a6f5",
+        "source_url": "https://github.blog/news-insights/addressing-githubs-recent-availability-issues-2/",
+        "title": "Addressing GitHub\u2019s recent availability issues - The GitHub Blog"
+      },
+      {
+        "canonical_url": "https://blog.github.com/news-insights/company-news/github-availability-report-august-2026/",
+        "fetched_at_melbourne": "2026-12-08T13:21:30.042+11:00",
+        "fetched_at_utc": "2026-12-08T02:21:30.042Z",
+        "final_url": "https://blog.github.com/news-insights/company-news/github-availability-report-august-2026/",
+        "path": "html/github-availability-august-2026.html",
+        "published_at_utc": "2026-09-10T02:05:17.000Z",
+        "sha256": "663c37335663f5e93d6da0f92ce536657bef0c10955ef4690df3d980591b7117",
+        "source_url": "https://github.blog/news-insights/company-news/github-availability-report-august-2026/",
+        "title": "GitHub availability report: August 2026 - The GitHub Blog"
+      },
+      {
+        "canonical_url": "https://blog.github.com/news-insights/company-news/github-availability-report-july-2026/",
+        "fetched_at_melbourne": "2026-12-08T13:21:29.926+11:00",
+        "fetched_at_utc": "2026-12-08T02:21:29.926Z",
+        "final_url": "https://blog.github.com/news-insights/company-news/github-availability-report-july-2026/",
+        "path": "html/github-availability-july-2026.html",
+        "published_at_utc": "2026-08-12T22:17:32.000Z",
+        "sha256": "356d46845b26985a5e24d2a8c12f50bbc7878e8f6c9d0203fde27005c784cc13",
+        "source_url": "https://github.blog/news-insights/company-news/github-availability-report-july-2026/",
+        "title": "GitHub availability report: July 2026 - The GitHub Blog"
+      },
+      {
+        "canonical_url": "https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/",
+        "fetched_at_melbourne": "2026-12-08T13:21:30.211+11:00",
+        "fetched_at_utc": "2026-12-08T02:21:30.211Z",
+        "final_url": "https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/",
+        "path": "html/github-availability-october-2026.html",
+        "published_at_utc": "2026-11-13T00:20:16.000Z",
+        "sha256": "e14c716c4e78fffa626761edf0054557a899a61a76d8ea7e325b9e1c6aaa3d93",
+        "source_url": "https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/",
+        "title": "GitHub availability report: October 2026 - The GitHub Blog"
+      },
+      {
+        "canonical_url": "https://depot.dev/resources/guides/github-is-down-what-can-i-use-instead",
+        "fetched_at_melbourne": "2026-12-08T13:21:30.293+11:00",
+        "fetched_at_utc": "2026-12-08T02:21:30.293Z",
+        "final_url": "https://depot.dev/resources/guides/github-is-down-what-can-i-use-instead",
+        "path": "html/github-is-down-what-can-i-use-instead.html",
+        "published_at_utc": null,
+        "sha256": "35944ff574eac88ed27c7dec2b2a7657d819dc70238b054926510c436c0e8e67",
+        "source_url": "https://depot.dev/resources/guides/github-is-down-what-can-i-use-instead",
+        "title": "How to use Depot as an alternative to GitHub | Depot"
+      }
+    ],
+    "raw_byte_count": 3315459,
+    "recent_feed": {
+      "newest_created_at_utc": "2026-12-07T19:29:21.279Z",
+      "oldest_created_at_utc": "2026-10-23T07:29:03.081Z",
+      "page2_probe_identical": true,
+      "per_page_100_probe_identical": true,
+      "record_count": 50,
+      "sha256": "76e57f20a1f6bea6d0bd1de87a2b419efe5f01c28d24bc70b0ccad8edee9758f",
+      "source_url": "https://www.githubstatus.com/api/v2/incidents.json"
+    },
+    "unresolved_incident_ids": []
+  },
+  "source_manifest_created_at_melbourne": "2026-12-08T13:21:41.102+11:00",
+  "source_manifest_created_at_utc": "2026-12-08T02:21:41.102Z",
+  "windows": {
+    "365d": {
+      "affected_components": [
+        {
+          "component_id": "br0l2tvcx85d",
+          "component_name": "Actions",
+          "incident_count": 83
+        },
+        {
+          "component_id": "hhtssxt0f5v2",
+          "component_name": "Pull Requests",
+          "incident_count": 28
+        },
+        {
+          "component_id": "kr09ddfgbfsf",
+          "component_name": "Issues",
+          "incident_count": 26
+        },
+        {
+          "component_id": "vg70hn9s2tyj",
+          "component_name": "Pages",
+          "incident_count": 24
+        },
+        {
+          "component_id": "4230lsnqdsld",
+          "component_name": "Webhooks",
+          "incident_count": 23
+        },
+        {
+          "component_id": "8l4ygp009s5s",
+          "component_name": "Git Operations",
+          "incident_count": 13
+        },
+        {
+          "component_id": "brv1bkgrwx7q",
+          "component_name": "API Requests",
+          "incident_count": 11
+        },
+        {
+          "component_id": "pjmpxvq2cmr2",
+          "component_name": "Copilot",
+          "incident_count": 8
+        },
+        {
+          "component_id": "st3j38cctv9l",
+          "component_name": "Packages",
+          "incident_count": 8
+        },
+        {
+          "component_id": "h2ftsgbw7kmk",
+          "component_name": "Codespaces",
+          "incident_count": 6
+        }
+      ],
+      "calendar_days": 365,
+      "created_to_first_monitoring": {
+        "count": 48,
+        "max_seconds": 34034.049,
+        "mean_seconds": 5743.823333,
+        "median_seconds": 2494.825,
+        "min_seconds": 36.428,
+        "missing_monitoring_at_count": 35,
+        "overlapping_interval_union_hours": 76.584311,
+        "overlapping_interval_union_seconds": 275703.52,
+        "sum_seconds": 275703.52,
+        "union_segment_count": 48
+      },
+      "end_melbourne_exclusive": "2026-12-08T11:00:00.000+11:00",
+      "end_utc_exclusive": "2026-12-08T00:00:00.000Z",
+      "first_monitoring_to_final_resolution": {
+        "count": 48,
+        "max_seconds": 11349.796,
+        "mean_seconds": 1907.109708,
+        "median_seconds": 862.305,
+        "min_seconds": 2.044,
+        "sum_seconds": 91541.266
+      },
+      "incident_count": 83,
+      "incident_ids": [
+        "znmz4zmsg1rv",
+        "17lxd87h22fj",
+        "xntfc1fz5rfb",
+        "x696x0g4t85l",
+        "266hgcx77zqw",
+        "zcxwznlbgzr7",
+        "5ccghcfrkv39",
+        "q987xpbqjbpl",
+        "m4xfyzd8mn2n",
+        "fw294tth5m8y",
+        "22zx8fw9qt4t",
+        "szwg1z6zjsvx",
+        "xwn6hjps36ty",
+        "f314nlctbfs5",
+        "ffz2k716tlhx",
+        "tkz0ptx49rl0",
+        "smf24rvl67v9",
+        "lcw3tg2f6zsd",
+        "xs6xtcv196g7",
+        "59rjsk76t3rf",
+        "n07yy1bk6kc4",
+        "g5gnt5l5hf56",
+        "g9j4tmfqdd09",
+        "02z04m335tvv",
+        "xsxcyn25nfmq",
+        "kp06czybl7dw",
+        "c3ctbhdcvcc8",
+        "3f30ycplyr7l",
+        "myrbk7jvvs6p",
+        "ql942tw29yl6",
+        "dbypmw7h77l5",
+        "72q3n8yxthcy",
+        "1j40g94rn22j",
+        "1qzncbrxcsy4",
+        "z3jhyg3l0dvx",
+        "ctf7nxpq5jzn",
+        "g6ffrm0rfvz9",
+        "gnftqj9htp0g",
+        "m7n7sm0sr1pz",
+        "9ndxtnrwjf37",
+        "fz9sdc2q008p",
+        "cstx3v63mklm",
+        "q27ttsnp0x4g",
+        "8vfyvq16hzh9",
+        "20frdtvv3yg6",
+        "zq3c1jst2vkq",
+        "yjysg0xrl67m",
+        "s65j9gslmfm8",
+        "pz7g535gbs6p",
+        "75g5xmzptjqb",
+        "qcvjkzcs7j74",
+        "zkxwbgr0cnmx",
+        "lyppgxbq1nyk",
+        "y1t7p9fzrlj2",
+        "kfspvrz14xr0",
+        "0rn90wk115q9",
+        "2dpbcq5j165n",
+        "3q1yb5m7ltvb",
+        "djlmxz2zd0j7",
+        "qpfv5p86dmrl",
+        "93njd414rpbx",
+        "8tzbpcnl75jp",
+        "nms1dpzmh9d9",
+        "q29p76qtnkyk",
+        "wq8305lppdc2",
+        "ntrfd2jqldn6",
+        "f1vvv30224wd",
+        "pwxsjgnvrk6b",
+        "smtdswd1h2w4",
+        "xr3myzj7ms51",
+        "h02n9572mx9y",
+        "t89g2q1800fr",
+        "pfbmpxxfq1cy",
+        "xxb3l2bm76dr",
+        "tp8cghg7tlc4",
+        "hnf21m9jkl3c",
+        "dvy0t3mvh1lg",
+        "2zfqmghmg3s3",
+        "qn8mfv6q5hlx",
+        "0fj57jwq889s",
+        "121bhnw0ptrb",
+        "v78mpshn6902",
+        "53t083fsgv4t"
+      ],
+      "interpretation": "Status-record intervals only; not universal customer downtime, workflow failure rate, availability percentage or SLA.",
+      "resolved_incident_count": 83,
+      "scope_counts": {
+        "actions_only": 31,
+        "multi_component_github": 52,
+        "unknown": 0
+      },
+      "severity_counts": {
+        "critical": 25,
+        "major": 21,
+        "minor": 37,
+        "none": 0,
+        "unknown": 0
+      },
+      "start_melbourne_inclusive": "2025-12-08T11:00:00.000+11:00",
+      "start_utc_inclusive": "2025-12-08T00:00:00.000Z",
+      "status_incident_duration": {
+        "overlap_removed_seconds": 0.0,
+        "overlapping_interval_union_hours": 175.469786,
+        "overlapping_interval_union_seconds": 631691.231,
+        "sum_incident_seconds_clipped": 631691.231,
+        "sum_incident_seconds_unclipped": 631691.231,
+        "union_segment_count": 83,
+        "union_segments": [
+          {
+            "duration_hours": 1.904994,
+            "duration_seconds": 6857.977,
+            "end_melbourne": "2025-12-10T22:05:35.482+11:00",
+            "end_utc": "2025-12-10T11:05:35.482Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "znmz4zmsg1rv"
+            ],
+            "start_melbourne": "2025-12-10T20:11:17.505+11:00",
+            "start_utc": "2025-12-10T09:11:17.505Z"
+          },
+          {
+            "duration_hours": 1.298944,
+            "duration_seconds": 4676.2,
+            "end_melbourne": "2025-12-11T01:52:42.618+11:00",
+            "end_utc": "2025-12-10T14:52:42.618Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "17lxd87h22fj"
+            ],
+            "start_melbourne": "2025-12-11T00:34:46.418+11:00",
+            "start_utc": "2025-12-10T13:34:46.418Z"
+          },
+          {
+            "duration_hours": 2.096054,
+            "duration_seconds": 7545.794,
+            "end_melbourne": "2025-12-12T04:53:22.711+11:00",
+            "end_utc": "2025-12-11T17:53:22.711Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xntfc1fz5rfb"
+            ],
+            "start_melbourne": "2025-12-12T02:47:36.917+11:00",
+            "start_utc": "2025-12-11T15:47:36.917Z"
+          },
+          {
+            "duration_hours": 1.129027,
+            "duration_seconds": 4064.496,
+            "end_melbourne": "2025-12-19T04:41:41.496+11:00",
+            "end_utc": "2025-12-18T17:41:41.496Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "x696x0g4t85l"
+            ],
+            "start_melbourne": "2025-12-19T03:33:57.000+11:00",
+            "start_utc": "2025-12-18T16:33:57.000Z"
+          },
+          {
+            "duration_hours": 0.409191,
+            "duration_seconds": 1473.087,
+            "end_melbourne": "2026-01-07T04:06:11.428+11:00",
+            "end_utc": "2026-01-06T17:06:11.428Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "266hgcx77zqw"
+            ],
+            "start_melbourne": "2026-01-07T03:41:38.341+11:00",
+            "start_utc": "2026-01-06T16:41:38.341Z"
+          },
+          {
+            "duration_hours": 0.250402,
+            "duration_seconds": 901.448,
+            "end_melbourne": "2026-01-12T21:17:26.388+11:00",
+            "end_utc": "2026-01-12T10:17:26.388Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "zcxwznlbgzr7"
+            ],
+            "start_melbourne": "2026-01-12T21:02:24.940+11:00",
+            "start_utc": "2026-01-12T10:02:24.940Z"
+          },
+          {
+            "duration_hours": 1.034995,
+            "duration_seconds": 3725.983,
+            "end_melbourne": "2026-01-16T02:26:28.983+11:00",
+            "end_utc": "2026-01-15T15:26:28.983Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "5ccghcfrkv39"
+            ],
+            "start_melbourne": "2026-01-16T01:24:23.000+11:00",
+            "start_utc": "2026-01-15T14:24:23.000Z"
+          },
+          {
+            "duration_hours": 1.956457,
+            "duration_seconds": 7043.245,
+            "end_melbourne": "2026-01-16T05:54:08.000+11:00",
+            "end_utc": "2026-01-15T18:54:08.000Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "q987xpbqjbpl"
+            ],
+            "start_melbourne": "2026-01-16T03:56:44.755+11:00",
+            "start_utc": "2026-01-15T16:56:44.755Z"
+          },
+          {
+            "duration_hours": 0.336321,
+            "duration_seconds": 1210.755,
+            "end_melbourne": "2026-01-21T03:23:09.238+11:00",
+            "end_utc": "2026-01-20T16:23:09.238Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "m4xfyzd8mn2n"
+            ],
+            "start_melbourne": "2026-01-21T03:02:58.483+11:00",
+            "start_utc": "2026-01-20T16:02:58.483Z"
+          },
+          {
+            "duration_hours": 0.354015,
+            "duration_seconds": 1274.453,
+            "end_melbourne": "2026-01-21T07:10:54.079+11:00",
+            "end_utc": "2026-01-20T20:10:54.079Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "fw294tth5m8y"
+            ],
+            "start_melbourne": "2026-01-21T06:49:39.626+11:00",
+            "start_utc": "2026-01-20T19:49:39.626Z"
+          },
+          {
+            "duration_hours": 0.689646,
+            "duration_seconds": 2482.726,
+            "end_melbourne": "2026-01-29T02:54:04.612+11:00",
+            "end_utc": "2026-01-28T15:54:04.612Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "22zx8fw9qt4t"
+            ],
+            "start_melbourne": "2026-01-29T02:12:41.886+11:00",
+            "start_utc": "2026-01-28T15:12:41.886Z"
+          },
+          {
+            "duration_hours": 0.375527,
+            "duration_seconds": 1351.897,
+            "end_melbourne": "2026-01-31T08:22:23.126+11:00",
+            "end_utc": "2026-01-30T21:22:23.126Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "szwg1z6zjsvx"
+            ],
+            "start_melbourne": "2026-01-31T07:59:51.229+11:00",
+            "start_utc": "2026-01-30T20:59:51.229Z"
+          },
+          {
+            "duration_hours": 5.880754,
+            "duration_seconds": 21170.713,
+            "end_melbourne": "2026-02-03T11:56:04.931+11:00",
+            "end_utc": "2026-02-03T00:56:04.931Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xwn6hjps36ty"
+            ],
+            "start_melbourne": "2026-02-03T06:03:14.218+11:00",
+            "start_utc": "2026-02-02T19:03:14.218Z"
+          },
+          {
+            "duration_hours": 3.303567,
+            "duration_seconds": 11892.842,
+            "end_melbourne": "2026-02-04T06:28:45.236+11:00",
+            "end_utc": "2026-02-03T19:28:45.236Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "f314nlctbfs5"
+            ],
+            "start_melbourne": "2026-02-04T03:10:32.394+11:00",
+            "start_utc": "2026-02-03T16:10:32.394Z"
+          },
+          {
+            "duration_hours": 3.183467,
+            "duration_seconds": 11460.483,
+            "end_melbourne": "2026-02-09T22:26:33.525+11:00",
+            "end_utc": "2026-02-09T11:26:33.525Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "ffz2k716tlhx"
+            ],
+            "start_melbourne": "2026-02-09T19:15:33.042+11:00",
+            "start_utc": "2026-02-09T08:15:33.042Z"
+          },
+          {
+            "duration_hours": 1.493874,
+            "duration_seconds": 5377.946,
+            "end_melbourne": "2026-02-10T02:46:39.997+11:00",
+            "end_utc": "2026-02-09T15:46:39.997Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "tkz0ptx49rl0"
+            ],
+            "start_melbourne": "2026-02-10T01:17:02.051+11:00",
+            "start_utc": "2026-02-09T14:17:02.051Z"
+          },
+          {
+            "duration_hours": 1.359657,
+            "duration_seconds": 4894.767,
+            "end_melbourne": "2026-02-10T04:40:57.000+11:00",
+            "end_utc": "2026-02-09T17:40:57.000Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "smf24rvl67v9"
+            ],
+            "start_melbourne": "2026-02-10T03:19:22.233+11:00",
+            "start_utc": "2026-02-09T16:19:22.233Z"
+          },
+          {
+            "duration_hours": 1.133039,
+            "duration_seconds": 4078.94,
+            "end_melbourne": "2026-02-10T07:09:32.000+11:00",
+            "end_utc": "2026-02-09T20:09:32.000Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "lcw3tg2f6zsd"
+            ],
+            "start_melbourne": "2026-02-10T06:01:33.060+11:00",
+            "start_utc": "2026-02-09T19:01:33.060Z"
+          },
+          {
+            "duration_hours": 1.336581,
+            "duration_seconds": 4811.692,
+            "end_melbourne": "2026-02-18T06:06:24.554+11:00",
+            "end_utc": "2026-02-17T19:06:24.554Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xs6xtcv196g7"
+            ],
+            "start_melbourne": "2026-02-18T04:46:12.862+11:00",
+            "start_utc": "2026-02-17T17:46:12.862Z"
+          },
+          {
+            "duration_hours": 0.772607,
+            "duration_seconds": 2781.385,
+            "end_melbourne": "2026-02-24T04:03:56.515+11:00",
+            "end_utc": "2026-02-23T17:03:56.515Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "59rjsk76t3rf"
+            ],
+            "start_melbourne": "2026-02-24T03:17:35.130+11:00",
+            "start_utc": "2026-02-23T16:17:35.130Z"
+          },
+          {
+            "duration_hours": 1.157618,
+            "duration_seconds": 4167.424,
+            "end_melbourne": "2026-03-04T07:09:16.863+11:00",
+            "end_utc": "2026-03-03T20:09:16.863Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "n07yy1bk6kc4"
+            ],
+            "start_melbourne": "2026-03-04T05:59:49.439+11:00",
+            "start_utc": "2026-03-03T18:59:49.439Z"
+          },
+          {
+            "duration_hours": 2.922909,
+            "duration_seconds": 10522.472,
+            "end_melbourne": "2026-03-06T06:30:54.893+11:00",
+            "end_utc": "2026-03-05T19:30:54.893Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "g5gnt5l5hf56"
+            ],
+            "start_melbourne": "2026-03-06T03:35:32.421+11:00",
+            "start_utc": "2026-03-05T16:35:32.421Z"
+          },
+          {
+            "duration_hours": 1.02701,
+            "duration_seconds": 3697.237,
+            "end_melbourne": "2026-03-06T10:55:20.066+11:00",
+            "end_utc": "2026-03-05T23:55:20.066Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "g9j4tmfqdd09"
+            ],
+            "start_melbourne": "2026-03-06T09:53:42.829+11:00",
+            "start_utc": "2026-03-05T22:53:42.829Z"
+          },
+          {
+            "duration_hours": 1.2631,
+            "duration_seconds": 4547.159,
+            "end_melbourne": "2026-03-12T17:02:07.228+11:00",
+            "end_utc": "2026-03-12T06:02:07.228Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "02z04m335tvv"
+            ],
+            "start_melbourne": "2026-03-12T15:46:20.069+11:00",
+            "start_utc": "2026-03-12T04:46:20.069Z"
+          },
+          {
+            "duration_hours": 1.045971,
+            "duration_seconds": 3765.497,
+            "end_melbourne": "2026-03-14T03:15:33.784+11:00",
+            "end_utc": "2026-03-13T16:15:33.784Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xsxcyn25nfmq"
+            ],
+            "start_melbourne": "2026-03-14T02:12:48.287+11:00",
+            "start_utc": "2026-03-13T15:12:48.287Z"
+          },
+          {
+            "duration_hours": 0.632889,
+            "duration_seconds": 2278.4,
+            "end_melbourne": "2026-03-25T07:56:05.273+11:00",
+            "end_utc": "2026-03-24T20:56:05.273Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "kp06czybl7dw"
+            ],
+            "start_melbourne": "2026-03-25T07:18:06.873+11:00",
+            "start_utc": "2026-03-24T20:18:06.873Z"
+          },
+          {
+            "duration_hours": 0.386232,
+            "duration_seconds": 1390.435,
+            "end_melbourne": "2026-03-31T00:25:38.683+11:00",
+            "end_utc": "2026-03-30T13:25:38.683Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "c3ctbhdcvcc8"
+            ],
+            "start_melbourne": "2026-03-31T00:02:28.248+11:00",
+            "start_utc": "2026-03-30T13:02:28.248Z"
+          },
+          {
+            "duration_hours": 0.639829,
+            "duration_seconds": 2303.386,
+            "end_melbourne": "2026-04-24T01:18:41.367+10:00",
+            "end_utc": "2026-04-23T15:18:41.367Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "3f30ycplyr7l"
+            ],
+            "start_melbourne": "2026-04-24T00:40:17.981+10:00",
+            "start_utc": "2026-04-23T14:40:17.981Z"
+          },
+          {
+            "duration_hours": 1.300548,
+            "duration_seconds": 4681.972,
+            "end_melbourne": "2026-04-24T03:30:49.716+10:00",
+            "end_utc": "2026-04-23T17:30:49.716Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "myrbk7jvvs6p"
+            ],
+            "start_melbourne": "2026-04-24T02:12:47.744+10:00",
+            "start_utc": "2026-04-23T16:12:47.744Z"
+          },
+          {
+            "duration_hours": 6.259745,
+            "duration_seconds": 22535.081,
+            "end_melbourne": "2026-04-28T08:46:42.326+10:00",
+            "end_utc": "2026-04-27T22:46:42.326Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "ql942tw29yl6"
+            ],
+            "start_melbourne": "2026-04-28T02:31:07.245+10:00",
+            "start_utc": "2026-04-27T16:31:07.245Z"
+          },
+          {
+            "duration_hours": 3.16284,
+            "duration_seconds": 11386.224,
+            "end_melbourne": "2026-04-29T03:09:02.449+10:00",
+            "end_utc": "2026-04-28T17:09:02.449Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "dbypmw7h77l5"
+            ],
+            "start_melbourne": "2026-04-28T23:59:16.225+10:00",
+            "start_utc": "2026-04-28T13:59:16.225Z"
+          },
+          {
+            "duration_hours": 0.908409,
+            "duration_seconds": 3270.272,
+            "end_melbourne": "2026-05-05T02:40:05.231+10:00",
+            "end_utc": "2026-05-04T16:40:05.231Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "72q3n8yxthcy"
+            ],
+            "start_melbourne": "2026-05-05T01:45:34.959+10:00",
+            "start_utc": "2026-05-04T15:45:34.959Z"
+          },
+          {
+            "duration_hours": 3.814956,
+            "duration_seconds": 13733.842,
+            "end_melbourne": "2026-05-06T03:26:52.164+10:00",
+            "end_utc": "2026-05-05T17:26:52.164Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "1j40g94rn22j"
+            ],
+            "start_melbourne": "2026-05-05T23:37:58.322+10:00",
+            "start_utc": "2026-05-05T13:37:58.322Z"
+          },
+          {
+            "duration_hours": 2.421762,
+            "duration_seconds": 8718.342,
+            "end_melbourne": "2026-05-06T19:44:26.204+10:00",
+            "end_utc": "2026-05-06T09:44:26.204Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "1qzncbrxcsy4"
+            ],
+            "start_melbourne": "2026-05-06T17:19:07.862+10:00",
+            "start_utc": "2026-05-06T07:19:07.862Z"
+          },
+          {
+            "duration_hours": 3.088601,
+            "duration_seconds": 11118.963,
+            "end_melbourne": "2026-05-13T03:43:32.963+10:00",
+            "end_utc": "2026-05-12T17:43:32.963Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "z3jhyg3l0dvx"
+            ],
+            "start_melbourne": "2026-05-13T00:38:14.000+10:00",
+            "start_utc": "2026-05-12T14:38:14.000Z"
+          },
+          {
+            "duration_hours": 0.57929,
+            "duration_seconds": 2085.445,
+            "end_melbourne": "2026-05-15T18:48:30.015+10:00",
+            "end_utc": "2026-05-15T08:48:30.015Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "ctf7nxpq5jzn"
+            ],
+            "start_melbourne": "2026-05-15T18:13:44.570+10:00",
+            "start_utc": "2026-05-15T08:13:44.570Z"
+          },
+          {
+            "duration_hours": 3.256754,
+            "duration_seconds": 11724.315,
+            "end_melbourne": "2026-05-21T06:14:16.596+10:00",
+            "end_utc": "2026-05-20T20:14:16.596Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "g6ffrm0rfvz9"
+            ],
+            "start_melbourne": "2026-05-21T02:58:52.281+10:00",
+            "start_utc": "2026-05-20T16:58:52.281Z"
+          },
+          {
+            "duration_hours": 2.359487,
+            "duration_seconds": 8494.152,
+            "end_melbourne": "2026-05-26T23:18:48.000+10:00",
+            "end_utc": "2026-05-26T13:18:48.000Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "gnftqj9htp0g"
+            ],
+            "start_melbourne": "2026-05-26T20:57:13.848+10:00",
+            "start_utc": "2026-05-26T10:57:13.848Z"
+          },
+          {
+            "duration_hours": 1.412508,
+            "duration_seconds": 5085.028,
+            "end_melbourne": "2026-06-08T18:36:22.611+10:00",
+            "end_utc": "2026-06-08T08:36:22.611Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "m7n7sm0sr1pz"
+            ],
+            "start_melbourne": "2026-06-08T17:11:37.583+10:00",
+            "start_utc": "2026-06-08T07:11:37.583Z"
+          },
+          {
+            "duration_hours": 0.625796,
+            "duration_seconds": 2252.867,
+            "end_melbourne": "2026-06-26T04:27:52.177+10:00",
+            "end_utc": "2026-06-25T18:27:52.177Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "9ndxtnrwjf37"
+            ],
+            "start_melbourne": "2026-06-26T03:50:19.310+10:00",
+            "start_utc": "2026-06-25T17:50:19.310Z"
+          },
+          {
+            "duration_hours": 2.043611,
+            "duration_seconds": 7356.999,
+            "end_melbourne": "2026-07-08T02:17:16.965+10:00",
+            "end_utc": "2026-07-07T16:17:16.965Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "fz9sdc2q008p"
+            ],
+            "start_melbourne": "2026-07-08T00:14:39.966+10:00",
+            "start_utc": "2026-07-07T14:14:39.966Z"
+          },
+          {
+            "duration_hours": 9.297778,
+            "duration_seconds": 33471.999,
+            "end_melbourne": "2026-07-09T23:52:16.870+10:00",
+            "end_utc": "2026-07-09T13:52:16.870Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "cstx3v63mklm"
+            ],
+            "start_melbourne": "2026-07-09T14:34:24.871+10:00",
+            "start_utc": "2026-07-09T04:34:24.871Z"
+          },
+          {
+            "duration_hours": 0.359679,
+            "duration_seconds": 1294.844,
+            "end_melbourne": "2026-07-13T23:53:57.036+10:00",
+            "end_utc": "2026-07-13T13:53:57.036Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "q27ttsnp0x4g"
+            ],
+            "start_melbourne": "2026-07-13T23:32:22.192+10:00",
+            "start_utc": "2026-07-13T13:32:22.192Z"
+          },
+          {
+            "duration_hours": 5.166563,
+            "duration_seconds": 18599.628,
+            "end_melbourne": "2026-07-20T14:44:03.085+10:00",
+            "end_utc": "2026-07-20T04:44:03.085Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "8vfyvq16hzh9"
+            ],
+            "start_melbourne": "2026-07-20T09:34:03.457+10:00",
+            "start_utc": "2026-07-19T23:34:03.457Z"
+          },
+          {
+            "duration_hours": 1.428656,
+            "duration_seconds": 5143.16,
+            "end_melbourne": "2026-07-23T08:09:26.957+10:00",
+            "end_utc": "2026-07-22T22:09:26.957Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "20frdtvv3yg6"
+            ],
+            "start_melbourne": "2026-07-23T06:43:43.797+10:00",
+            "start_utc": "2026-07-22T20:43:43.797Z"
+          },
+          {
+            "duration_hours": 1.755611,
+            "duration_seconds": 6320.2,
+            "end_melbourne": "2026-07-23T19:39:19.558+10:00",
+            "end_utc": "2026-07-23T09:39:19.558Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "zq3c1jst2vkq"
+            ],
+            "start_melbourne": "2026-07-23T17:53:59.358+10:00",
+            "start_utc": "2026-07-23T07:53:59.358Z"
+          },
+          {
+            "duration_hours": 1.322082,
+            "duration_seconds": 4759.494,
+            "end_melbourne": "2026-07-25T03:36:50.993+10:00",
+            "end_utc": "2026-07-24T17:36:50.993Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "yjysg0xrl67m"
+            ],
+            "start_melbourne": "2026-07-25T02:17:31.499+10:00",
+            "start_utc": "2026-07-24T16:17:31.499Z"
+          },
+          {
+            "duration_hours": 0.431542,
+            "duration_seconds": 1553.55,
+            "end_melbourne": "2026-07-25T19:25:30.607+10:00",
+            "end_utc": "2026-07-25T09:25:30.607Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "s65j9gslmfm8"
+            ],
+            "start_melbourne": "2026-07-25T18:59:37.057+10:00",
+            "start_utc": "2026-07-25T08:59:37.057Z"
+          },
+          {
+            "duration_hours": 0.691818,
+            "duration_seconds": 2490.544,
+            "end_melbourne": "2026-07-25T23:13:21.503+10:00",
+            "end_utc": "2026-07-25T13:13:21.503Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "pz7g535gbs6p"
+            ],
+            "start_melbourne": "2026-07-25T22:31:50.959+10:00",
+            "start_utc": "2026-07-25T12:31:50.959Z"
+          },
+          {
+            "duration_hours": 0.574893,
+            "duration_seconds": 2069.614,
+            "end_melbourne": "2026-07-30T02:00:54.006+10:00",
+            "end_utc": "2026-07-29T16:00:54.006Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "75g5xmzptjqb"
+            ],
+            "start_melbourne": "2026-07-30T01:26:24.392+10:00",
+            "start_utc": "2026-07-29T15:26:24.392Z"
+          },
+          {
+            "duration_hours": 10.698731,
+            "duration_seconds": 38515.431,
+            "end_melbourne": "2026-08-07T12:04:44.460+10:00",
+            "end_utc": "2026-08-07T02:04:44.460Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "qcvjkzcs7j74"
+            ],
+            "start_melbourne": "2026-08-07T01:22:49.029+10:00",
+            "start_utc": "2026-08-06T15:22:49.029Z"
+          },
+          {
+            "duration_hours": 7.595276,
+            "duration_seconds": 27342.994,
+            "end_melbourne": "2026-08-18T07:15:46.623+10:00",
+            "end_utc": "2026-08-17T21:15:46.623Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "zkxwbgr0cnmx"
+            ],
+            "start_melbourne": "2026-08-17T23:40:03.629+10:00",
+            "start_utc": "2026-08-17T13:40:03.629Z"
+          },
+          {
+            "duration_hours": 0.629855,
+            "duration_seconds": 2267.479,
+            "end_melbourne": "2026-08-25T00:34:42.451+10:00",
+            "end_utc": "2026-08-24T14:34:42.451Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "lyppgxbq1nyk"
+            ],
+            "start_melbourne": "2026-08-24T23:56:54.972+10:00",
+            "start_utc": "2026-08-24T13:56:54.972Z"
+          },
+          {
+            "duration_hours": 2.82567,
+            "duration_seconds": 10172.411,
+            "end_melbourne": "2026-08-27T04:01:30.665+10:00",
+            "end_utc": "2026-08-26T18:01:30.665Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "y1t7p9fzrlj2"
+            ],
+            "start_melbourne": "2026-08-27T01:11:58.254+10:00",
+            "start_utc": "2026-08-26T15:11:58.254Z"
+          },
+          {
+            "duration_hours": 1.503603,
+            "duration_seconds": 5412.972,
+            "end_melbourne": "2026-08-27T10:26:44.772+10:00",
+            "end_utc": "2026-08-27T00:26:44.772Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "kfspvrz14xr0"
+            ],
+            "start_melbourne": "2026-08-27T08:56:31.800+10:00",
+            "start_utc": "2026-08-26T22:56:31.800Z"
+          },
+          {
+            "duration_hours": 1.47876,
+            "duration_seconds": 5323.536,
+            "end_melbourne": "2026-09-13T20:44:55.016+10:00",
+            "end_utc": "2026-09-13T10:44:55.016Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "0rn90wk115q9"
+            ],
+            "start_melbourne": "2026-09-13T19:16:11.480+10:00",
+            "start_utc": "2026-09-13T09:16:11.480Z"
+          },
+          {
+            "duration_hours": 3.151701,
+            "duration_seconds": 11346.122,
+            "end_melbourne": "2026-10-02T03:56:54.260+10:00",
+            "end_utc": "2026-10-01T17:56:54.260Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "2dpbcq5j165n"
+            ],
+            "start_melbourne": "2026-10-02T00:47:48.138+10:00",
+            "start_utc": "2026-10-01T14:47:48.138Z"
+          },
+          {
+            "duration_hours": 3.628966,
+            "duration_seconds": 13064.278,
+            "end_melbourne": "2026-10-06T09:49:42.660+11:00",
+            "end_utc": "2026-10-05T22:49:42.660Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "3q1yb5m7ltvb"
+            ],
+            "start_melbourne": "2026-10-06T06:11:58.382+11:00",
+            "start_utc": "2026-10-05T19:11:58.382Z"
+          },
+          {
+            "duration_hours": 1.174552,
+            "duration_seconds": 4228.386,
+            "end_melbourne": "2026-10-08T03:25:14.000+11:00",
+            "end_utc": "2026-10-07T16:25:14.000Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "djlmxz2zd0j7"
+            ],
+            "start_melbourne": "2026-10-08T02:14:45.614+11:00",
+            "start_utc": "2026-10-07T15:14:45.614Z"
+          },
+          {
+            "duration_hours": 0.795462,
+            "duration_seconds": 2863.665,
+            "end_melbourne": "2026-10-08T05:04:49.441+11:00",
+            "end_utc": "2026-10-07T18:04:49.441Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "qpfv5p86dmrl"
+            ],
+            "start_melbourne": "2026-10-08T04:17:05.776+11:00",
+            "start_utc": "2026-10-07T17:17:05.776Z"
+          },
+          {
+            "duration_hours": 7.90541,
+            "duration_seconds": 28459.475,
+            "end_melbourne": "2026-10-13T07:16:07.447+11:00",
+            "end_utc": "2026-10-12T20:16:07.447Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "93njd414rpbx"
+            ],
+            "start_melbourne": "2026-10-12T23:21:47.972+11:00",
+            "start_utc": "2026-10-12T12:21:47.972Z"
+          },
+          {
+            "duration_hours": 1.125712,
+            "duration_seconds": 4052.562,
+            "end_melbourne": "2026-10-20T03:56:58.390+11:00",
+            "end_utc": "2026-10-19T16:56:58.390Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "8tzbpcnl75jp"
+            ],
+            "start_melbourne": "2026-10-20T02:49:25.828+11:00",
+            "start_utc": "2026-10-19T15:49:25.828Z"
+          },
+          {
+            "duration_hours": 4.500737,
+            "duration_seconds": 16202.654,
+            "end_melbourne": "2026-10-22T06:22:52.633+11:00",
+            "end_utc": "2026-10-21T19:22:52.633Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "nms1dpzmh9d9"
+            ],
+            "start_melbourne": "2026-10-22T01:52:49.979+11:00",
+            "start_utc": "2026-10-21T14:52:49.979Z"
+          },
+          {
+            "duration_hours": 1.008489,
+            "duration_seconds": 3630.561,
+            "end_melbourne": "2026-10-23T02:18:46.284+11:00",
+            "end_utc": "2026-10-22T15:18:46.284Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "q29p76qtnkyk"
+            ],
+            "start_melbourne": "2026-10-23T01:18:15.723+11:00",
+            "start_utc": "2026-10-22T14:18:15.723Z"
+          },
+          {
+            "duration_hours": 11.039232,
+            "duration_seconds": 39741.235,
+            "end_melbourne": "2026-10-23T13:30:25.221+11:00",
+            "end_utc": "2026-10-23T02:30:25.221Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "wq8305lppdc2"
+            ],
+            "start_melbourne": "2026-10-23T02:28:03.986+11:00",
+            "start_utc": "2026-10-22T15:28:03.986Z"
+          },
+          {
+            "duration_hours": 0.606743,
+            "duration_seconds": 2184.273,
+            "end_melbourne": "2026-10-23T19:05:27.354+11:00",
+            "end_utc": "2026-10-23T08:05:27.354Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "ntrfd2jqldn6"
+            ],
+            "start_melbourne": "2026-10-23T18:29:03.081+11:00",
+            "start_utc": "2026-10-23T07:29:03.081Z"
+          },
+          {
+            "duration_hours": 0.14909,
+            "duration_seconds": 536.723,
+            "end_melbourne": "2026-10-27T05:57:22.958+11:00",
+            "end_utc": "2026-10-26T18:57:22.958Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "f1vvv30224wd"
+            ],
+            "start_melbourne": "2026-10-27T05:48:26.235+11:00",
+            "start_utc": "2026-10-26T18:48:26.235Z"
+          },
+          {
+            "duration_hours": 1.545972,
+            "duration_seconds": 5565.5,
+            "end_melbourne": "2026-10-31T06:23:40.177+11:00",
+            "end_utc": "2026-10-30T19:23:40.177Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "pwxsjgnvrk6b"
+            ],
+            "start_melbourne": "2026-10-31T04:50:54.677+11:00",
+            "start_utc": "2026-10-30T17:50:54.677Z"
+          },
+          {
+            "duration_hours": 2.002983,
+            "duration_seconds": 7210.739,
+            "end_melbourne": "2026-11-04T22:50:06.424+11:00",
+            "end_utc": "2026-11-04T11:50:06.424Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "smtdswd1h2w4"
+            ],
+            "start_melbourne": "2026-11-04T20:49:55.685+11:00",
+            "start_utc": "2026-11-04T09:49:55.685Z"
+          },
+          {
+            "duration_hours": 0.927756,
+            "duration_seconds": 3339.923,
+            "end_melbourne": "2026-11-05T04:01:11.503+11:00",
+            "end_utc": "2026-11-04T17:01:11.503Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xr3myzj7ms51"
+            ],
+            "start_melbourne": "2026-11-05T03:05:31.580+11:00",
+            "start_utc": "2026-11-04T16:05:31.580Z"
+          },
+          {
+            "duration_hours": 0.592968,
+            "duration_seconds": 2134.686,
+            "end_melbourne": "2026-11-05T05:16:08.361+11:00",
+            "end_utc": "2026-11-04T18:16:08.361Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "h02n9572mx9y"
+            ],
+            "start_melbourne": "2026-11-05T04:40:33.675+11:00",
+            "start_utc": "2026-11-04T17:40:33.675Z"
+          },
+          {
+            "duration_hours": 0.873428,
+            "duration_seconds": 3144.339,
+            "end_melbourne": "2026-11-06T04:42:35.425+11:00",
+            "end_utc": "2026-11-05T17:42:35.425Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "t89g2q1800fr"
+            ],
+            "start_melbourne": "2026-11-06T03:50:11.086+11:00",
+            "start_utc": "2026-11-05T16:50:11.086Z"
+          },
+          {
+            "duration_hours": 0.745317,
+            "duration_seconds": 2683.14,
+            "end_melbourne": "2026-11-06T11:20:49.344+11:00",
+            "end_utc": "2026-11-06T00:20:49.344Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "pfbmpxxfq1cy"
+            ],
+            "start_melbourne": "2026-11-06T10:36:06.204+11:00",
+            "start_utc": "2026-11-05T23:36:06.204Z"
+          },
+          {
+            "duration_hours": 1.833484,
+            "duration_seconds": 6600.542,
+            "end_melbourne": "2026-11-09T22:50:35.774+11:00",
+            "end_utc": "2026-11-09T11:50:35.774Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xxb3l2bm76dr"
+            ],
+            "start_melbourne": "2026-11-09T21:00:35.232+11:00",
+            "start_utc": "2026-11-09T10:00:35.232Z"
+          },
+          {
+            "duration_hours": 0.782034,
+            "duration_seconds": 2815.323,
+            "end_melbourne": "2026-11-10T05:59:32.565+11:00",
+            "end_utc": "2026-11-09T18:59:32.565Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "tp8cghg7tlc4"
+            ],
+            "start_melbourne": "2026-11-10T05:12:37.242+11:00",
+            "start_utc": "2026-11-09T18:12:37.242Z"
+          },
+          {
+            "duration_hours": 1.736494,
+            "duration_seconds": 6251.378,
+            "end_melbourne": "2026-11-11T04:55:03.552+11:00",
+            "end_utc": "2026-11-10T17:55:03.552Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "hnf21m9jkl3c"
+            ],
+            "start_melbourne": "2026-11-11T03:10:52.174+11:00",
+            "start_utc": "2026-11-10T16:10:52.174Z"
+          },
+          {
+            "duration_hours": 0.557558,
+            "duration_seconds": 2007.208,
+            "end_melbourne": "2026-11-12T08:21:39.473+11:00",
+            "end_utc": "2026-11-11T21:21:39.473Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "dvy0t3mvh1lg"
+            ],
+            "start_melbourne": "2026-11-12T07:48:12.265+11:00",
+            "start_utc": "2026-11-11T20:48:12.265Z"
+          },
+          {
+            "duration_hours": 4.446076,
+            "duration_seconds": 16005.875,
+            "end_melbourne": "2026-11-17T03:26:26.775+11:00",
+            "end_utc": "2026-11-16T16:26:26.775Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "2zfqmghmg3s3"
+            ],
+            "start_melbourne": "2026-11-16T22:59:40.900+11:00",
+            "start_utc": "2026-11-16T11:59:40.900Z"
+          },
+          {
+            "duration_hours": 0.949077,
+            "duration_seconds": 3416.678,
+            "end_melbourne": "2026-11-26T03:52:16.287+11:00",
+            "end_utc": "2026-11-25T16:52:16.287Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "qn8mfv6q5hlx"
+            ],
+            "start_melbourne": "2026-11-26T02:55:19.609+11:00",
+            "start_utc": "2026-11-25T15:55:19.609Z"
+          },
+          {
+            "duration_hours": 0.43578,
+            "duration_seconds": 1568.809,
+            "end_melbourne": "2026-11-29T14:48:17.022+11:00",
+            "end_utc": "2026-11-29T03:48:17.022Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "0fj57jwq889s"
+            ],
+            "start_melbourne": "2026-11-29T14:22:08.213+11:00",
+            "start_utc": "2026-11-29T03:22:08.213Z"
+          },
+          {
+            "duration_hours": 4.423014,
+            "duration_seconds": 15922.85,
+            "end_melbourne": "2026-12-03T07:51:24.527+11:00",
+            "end_utc": "2026-12-02T20:51:24.527Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "121bhnw0ptrb"
+            ],
+            "start_melbourne": "2026-12-03T03:26:01.677+11:00",
+            "start_utc": "2026-12-02T16:26:01.677Z"
+          },
+          {
+            "duration_hours": 1.495395,
+            "duration_seconds": 5383.421,
+            "end_melbourne": "2026-12-04T13:30:11.506+11:00",
+            "end_utc": "2026-12-04T02:30:11.506Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "v78mpshn6902"
+            ],
+            "start_melbourne": "2026-12-04T12:00:28.085+11:00",
+            "start_utc": "2026-12-04T01:00:28.085Z"
+          },
+          {
+            "duration_hours": 0.666858,
+            "duration_seconds": 2400.689,
+            "end_melbourne": "2026-12-08T07:09:21.968+11:00",
+            "end_utc": "2026-12-07T20:09:21.968Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "53t083fsgv4t"
+            ],
+            "start_melbourne": "2026-12-08T06:29:21.279+11:00",
+            "start_utc": "2026-12-07T19:29:21.279Z"
+          }
+        ]
+      },
+      "unique_affected_utc_dates": [
+        "2025-12-10",
+        "2025-12-11",
+        "2025-12-18",
+        "2026-01-06",
+        "2026-01-12",
+        "2026-01-15",
+        "2026-01-20",
+        "2026-01-28",
+        "2026-01-30",
+        "2026-02-02",
+        "2026-02-03",
+        "2026-02-09",
+        "2026-02-17",
+        "2026-02-23",
+        "2026-03-03",
+        "2026-03-05",
+        "2026-03-12",
+        "2026-03-13",
+        "2026-03-24",
+        "2026-03-30",
+        "2026-04-23",
+        "2026-04-27",
+        "2026-04-28",
+        "2026-05-04",
+        "2026-05-05",
+        "2026-05-06",
+        "2026-05-12",
+        "2026-05-15",
+        "2026-05-20",
+        "2026-05-26",
+        "2026-06-08",
+        "2026-06-25",
+        "2026-07-07",
+        "2026-07-09",
+        "2026-07-13",
+        "2026-07-19",
+        "2026-07-20",
+        "2026-07-22",
+        "2026-07-23",
+        "2026-07-24",
+        "2026-07-25",
+        "2026-07-29",
+        "2026-08-06",
+        "2026-08-07",
+        "2026-08-17",
+        "2026-08-24",
+        "2026-08-26",
+        "2026-08-27",
+        "2026-09-13",
+        "2026-10-01",
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-12",
+        "2026-10-19",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-26",
+        "2026-10-30",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-16",
+        "2026-11-25",
+        "2026-11-29",
+        "2026-12-02",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "unique_affected_utc_days_count": 71,
+      "unresolved_incident_count": 0,
+      "window": "365d"
+    },
+    "90d": {
+      "affected_components": [
+        {
+          "component_id": "br0l2tvcx85d",
+          "component_name": "Actions",
+          "incident_count": 28
+        },
+        {
+          "component_id": "hhtssxt0f5v2",
+          "component_name": "Pull Requests",
+          "incident_count": 12
+        },
+        {
+          "component_id": "4230lsnqdsld",
+          "component_name": "Webhooks",
+          "incident_count": 10
+        },
+        {
+          "component_id": "kr09ddfgbfsf",
+          "component_name": "Issues",
+          "incident_count": 10
+        },
+        {
+          "component_id": "vg70hn9s2tyj",
+          "component_name": "Pages",
+          "incident_count": 10
+        },
+        {
+          "component_id": "8l4ygp009s5s",
+          "component_name": "Git Operations",
+          "incident_count": 5
+        },
+        {
+          "component_id": "brv1bkgrwx7q",
+          "component_name": "API Requests",
+          "incident_count": 5
+        },
+        {
+          "component_id": "st3j38cctv9l",
+          "component_name": "Packages",
+          "incident_count": 2
+        },
+        {
+          "component_id": "pjmpxvq2cmr2",
+          "component_name": "Copilot",
+          "incident_count": 1
+        }
+      ],
+      "calendar_days": 90,
+      "created_to_first_monitoring": {
+        "count": 23,
+        "max_seconds": 34034.049,
+        "mean_seconds": 4574.73487,
+        "median_seconds": 2111.647,
+        "min_seconds": 152.049,
+        "missing_monitoring_at_count": 5,
+        "overlapping_interval_union_hours": 29.227473,
+        "overlapping_interval_union_seconds": 105218.902,
+        "sum_seconds": 105218.902,
+        "union_segment_count": 23
+      },
+      "end_melbourne_exclusive": "2026-12-08T11:00:00.000+11:00",
+      "end_utc_exclusive": "2026-12-08T00:00:00.000Z",
+      "first_monitoring_to_final_resolution": {
+        "count": 23,
+        "max_seconds": 9962.033,
+        "mean_seconds": 1894.102043,
+        "median_seconds": 877.569,
+        "min_seconds": 3.643,
+        "sum_seconds": 43564.347
+      },
+      "incident_count": 28,
+      "incident_ids": [
+        "0rn90wk115q9",
+        "2dpbcq5j165n",
+        "3q1yb5m7ltvb",
+        "djlmxz2zd0j7",
+        "qpfv5p86dmrl",
+        "93njd414rpbx",
+        "8tzbpcnl75jp",
+        "nms1dpzmh9d9",
+        "q29p76qtnkyk",
+        "wq8305lppdc2",
+        "ntrfd2jqldn6",
+        "f1vvv30224wd",
+        "pwxsjgnvrk6b",
+        "smtdswd1h2w4",
+        "xr3myzj7ms51",
+        "h02n9572mx9y",
+        "t89g2q1800fr",
+        "pfbmpxxfq1cy",
+        "xxb3l2bm76dr",
+        "tp8cghg7tlc4",
+        "hnf21m9jkl3c",
+        "dvy0t3mvh1lg",
+        "2zfqmghmg3s3",
+        "qn8mfv6q5hlx",
+        "0fj57jwq889s",
+        "121bhnw0ptrb",
+        "v78mpshn6902",
+        "53t083fsgv4t"
+      ],
+      "interpretation": "Status-record intervals only; not universal customer downtime, workflow failure rate, availability percentage or SLA.",
+      "resolved_incident_count": 28,
+      "scope_counts": {
+        "actions_only": 7,
+        "multi_component_github": 21,
+        "unknown": 0
+      },
+      "severity_counts": {
+        "critical": 12,
+        "major": 5,
+        "minor": 11,
+        "none": 0,
+        "unknown": 0
+      },
+      "start_melbourne_inclusive": "2026-09-09T10:00:00.000+10:00",
+      "start_utc_inclusive": "2026-09-09T00:00:00.000Z",
+      "status_incident_duration": {
+        "overlap_removed_seconds": 0.0,
+        "overlapping_interval_union_hours": 60.579047,
+        "overlapping_interval_union_seconds": 218084.57,
+        "sum_incident_seconds_clipped": 218084.57,
+        "sum_incident_seconds_unclipped": 218084.57,
+        "union_segment_count": 28,
+        "union_segments": [
+          {
+            "duration_hours": 1.47876,
+            "duration_seconds": 5323.536,
+            "end_melbourne": "2026-09-13T20:44:55.016+10:00",
+            "end_utc": "2026-09-13T10:44:55.016Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "0rn90wk115q9"
+            ],
+            "start_melbourne": "2026-09-13T19:16:11.480+10:00",
+            "start_utc": "2026-09-13T09:16:11.480Z"
+          },
+          {
+            "duration_hours": 3.151701,
+            "duration_seconds": 11346.122,
+            "end_melbourne": "2026-10-02T03:56:54.260+10:00",
+            "end_utc": "2026-10-01T17:56:54.260Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "2dpbcq5j165n"
+            ],
+            "start_melbourne": "2026-10-02T00:47:48.138+10:00",
+            "start_utc": "2026-10-01T14:47:48.138Z"
+          },
+          {
+            "duration_hours": 3.628966,
+            "duration_seconds": 13064.278,
+            "end_melbourne": "2026-10-06T09:49:42.660+11:00",
+            "end_utc": "2026-10-05T22:49:42.660Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "3q1yb5m7ltvb"
+            ],
+            "start_melbourne": "2026-10-06T06:11:58.382+11:00",
+            "start_utc": "2026-10-05T19:11:58.382Z"
+          },
+          {
+            "duration_hours": 1.174552,
+            "duration_seconds": 4228.386,
+            "end_melbourne": "2026-10-08T03:25:14.000+11:00",
+            "end_utc": "2026-10-07T16:25:14.000Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "djlmxz2zd0j7"
+            ],
+            "start_melbourne": "2026-10-08T02:14:45.614+11:00",
+            "start_utc": "2026-10-07T15:14:45.614Z"
+          },
+          {
+            "duration_hours": 0.795462,
+            "duration_seconds": 2863.665,
+            "end_melbourne": "2026-10-08T05:04:49.441+11:00",
+            "end_utc": "2026-10-07T18:04:49.441Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "qpfv5p86dmrl"
+            ],
+            "start_melbourne": "2026-10-08T04:17:05.776+11:00",
+            "start_utc": "2026-10-07T17:17:05.776Z"
+          },
+          {
+            "duration_hours": 7.90541,
+            "duration_seconds": 28459.475,
+            "end_melbourne": "2026-10-13T07:16:07.447+11:00",
+            "end_utc": "2026-10-12T20:16:07.447Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "93njd414rpbx"
+            ],
+            "start_melbourne": "2026-10-12T23:21:47.972+11:00",
+            "start_utc": "2026-10-12T12:21:47.972Z"
+          },
+          {
+            "duration_hours": 1.125712,
+            "duration_seconds": 4052.562,
+            "end_melbourne": "2026-10-20T03:56:58.390+11:00",
+            "end_utc": "2026-10-19T16:56:58.390Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "8tzbpcnl75jp"
+            ],
+            "start_melbourne": "2026-10-20T02:49:25.828+11:00",
+            "start_utc": "2026-10-19T15:49:25.828Z"
+          },
+          {
+            "duration_hours": 4.500737,
+            "duration_seconds": 16202.654,
+            "end_melbourne": "2026-10-22T06:22:52.633+11:00",
+            "end_utc": "2026-10-21T19:22:52.633Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "nms1dpzmh9d9"
+            ],
+            "start_melbourne": "2026-10-22T01:52:49.979+11:00",
+            "start_utc": "2026-10-21T14:52:49.979Z"
+          },
+          {
+            "duration_hours": 1.008489,
+            "duration_seconds": 3630.561,
+            "end_melbourne": "2026-10-23T02:18:46.284+11:00",
+            "end_utc": "2026-10-22T15:18:46.284Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "q29p76qtnkyk"
+            ],
+            "start_melbourne": "2026-10-23T01:18:15.723+11:00",
+            "start_utc": "2026-10-22T14:18:15.723Z"
+          },
+          {
+            "duration_hours": 11.039232,
+            "duration_seconds": 39741.235,
+            "end_melbourne": "2026-10-23T13:30:25.221+11:00",
+            "end_utc": "2026-10-23T02:30:25.221Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "wq8305lppdc2"
+            ],
+            "start_melbourne": "2026-10-23T02:28:03.986+11:00",
+            "start_utc": "2026-10-22T15:28:03.986Z"
+          },
+          {
+            "duration_hours": 0.606743,
+            "duration_seconds": 2184.273,
+            "end_melbourne": "2026-10-23T19:05:27.354+11:00",
+            "end_utc": "2026-10-23T08:05:27.354Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "ntrfd2jqldn6"
+            ],
+            "start_melbourne": "2026-10-23T18:29:03.081+11:00",
+            "start_utc": "2026-10-23T07:29:03.081Z"
+          },
+          {
+            "duration_hours": 0.14909,
+            "duration_seconds": 536.723,
+            "end_melbourne": "2026-10-27T05:57:22.958+11:00",
+            "end_utc": "2026-10-26T18:57:22.958Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "f1vvv30224wd"
+            ],
+            "start_melbourne": "2026-10-27T05:48:26.235+11:00",
+            "start_utc": "2026-10-26T18:48:26.235Z"
+          },
+          {
+            "duration_hours": 1.545972,
+            "duration_seconds": 5565.5,
+            "end_melbourne": "2026-10-31T06:23:40.177+11:00",
+            "end_utc": "2026-10-30T19:23:40.177Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "pwxsjgnvrk6b"
+            ],
+            "start_melbourne": "2026-10-31T04:50:54.677+11:00",
+            "start_utc": "2026-10-30T17:50:54.677Z"
+          },
+          {
+            "duration_hours": 2.002983,
+            "duration_seconds": 7210.739,
+            "end_melbourne": "2026-11-04T22:50:06.424+11:00",
+            "end_utc": "2026-11-04T11:50:06.424Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "smtdswd1h2w4"
+            ],
+            "start_melbourne": "2026-11-04T20:49:55.685+11:00",
+            "start_utc": "2026-11-04T09:49:55.685Z"
+          },
+          {
+            "duration_hours": 0.927756,
+            "duration_seconds": 3339.923,
+            "end_melbourne": "2026-11-05T04:01:11.503+11:00",
+            "end_utc": "2026-11-04T17:01:11.503Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xr3myzj7ms51"
+            ],
+            "start_melbourne": "2026-11-05T03:05:31.580+11:00",
+            "start_utc": "2026-11-04T16:05:31.580Z"
+          },
+          {
+            "duration_hours": 0.592968,
+            "duration_seconds": 2134.686,
+            "end_melbourne": "2026-11-05T05:16:08.361+11:00",
+            "end_utc": "2026-11-04T18:16:08.361Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "h02n9572mx9y"
+            ],
+            "start_melbourne": "2026-11-05T04:40:33.675+11:00",
+            "start_utc": "2026-11-04T17:40:33.675Z"
+          },
+          {
+            "duration_hours": 0.873428,
+            "duration_seconds": 3144.339,
+            "end_melbourne": "2026-11-06T04:42:35.425+11:00",
+            "end_utc": "2026-11-05T17:42:35.425Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "t89g2q1800fr"
+            ],
+            "start_melbourne": "2026-11-06T03:50:11.086+11:00",
+            "start_utc": "2026-11-05T16:50:11.086Z"
+          },
+          {
+            "duration_hours": 0.745317,
+            "duration_seconds": 2683.14,
+            "end_melbourne": "2026-11-06T11:20:49.344+11:00",
+            "end_utc": "2026-11-06T00:20:49.344Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "pfbmpxxfq1cy"
+            ],
+            "start_melbourne": "2026-11-06T10:36:06.204+11:00",
+            "start_utc": "2026-11-05T23:36:06.204Z"
+          },
+          {
+            "duration_hours": 1.833484,
+            "duration_seconds": 6600.542,
+            "end_melbourne": "2026-11-09T22:50:35.774+11:00",
+            "end_utc": "2026-11-09T11:50:35.774Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "xxb3l2bm76dr"
+            ],
+            "start_melbourne": "2026-11-09T21:00:35.232+11:00",
+            "start_utc": "2026-11-09T10:00:35.232Z"
+          },
+          {
+            "duration_hours": 0.782034,
+            "duration_seconds": 2815.323,
+            "end_melbourne": "2026-11-10T05:59:32.565+11:00",
+            "end_utc": "2026-11-09T18:59:32.565Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "tp8cghg7tlc4"
+            ],
+            "start_melbourne": "2026-11-10T05:12:37.242+11:00",
+            "start_utc": "2026-11-09T18:12:37.242Z"
+          },
+          {
+            "duration_hours": 1.736494,
+            "duration_seconds": 6251.378,
+            "end_melbourne": "2026-11-11T04:55:03.552+11:00",
+            "end_utc": "2026-11-10T17:55:03.552Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "hnf21m9jkl3c"
+            ],
+            "start_melbourne": "2026-11-11T03:10:52.174+11:00",
+            "start_utc": "2026-11-10T16:10:52.174Z"
+          },
+          {
+            "duration_hours": 0.557558,
+            "duration_seconds": 2007.208,
+            "end_melbourne": "2026-11-12T08:21:39.473+11:00",
+            "end_utc": "2026-11-11T21:21:39.473Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "dvy0t3mvh1lg"
+            ],
+            "start_melbourne": "2026-11-12T07:48:12.265+11:00",
+            "start_utc": "2026-11-11T20:48:12.265Z"
+          },
+          {
+            "duration_hours": 4.446076,
+            "duration_seconds": 16005.875,
+            "end_melbourne": "2026-11-17T03:26:26.775+11:00",
+            "end_utc": "2026-11-16T16:26:26.775Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "2zfqmghmg3s3"
+            ],
+            "start_melbourne": "2026-11-16T22:59:40.900+11:00",
+            "start_utc": "2026-11-16T11:59:40.900Z"
+          },
+          {
+            "duration_hours": 0.949077,
+            "duration_seconds": 3416.678,
+            "end_melbourne": "2026-11-26T03:52:16.287+11:00",
+            "end_utc": "2026-11-25T16:52:16.287Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "qn8mfv6q5hlx"
+            ],
+            "start_melbourne": "2026-11-26T02:55:19.609+11:00",
+            "start_utc": "2026-11-25T15:55:19.609Z"
+          },
+          {
+            "duration_hours": 0.43578,
+            "duration_seconds": 1568.809,
+            "end_melbourne": "2026-11-29T14:48:17.022+11:00",
+            "end_utc": "2026-11-29T03:48:17.022Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "0fj57jwq889s"
+            ],
+            "start_melbourne": "2026-11-29T14:22:08.213+11:00",
+            "start_utc": "2026-11-29T03:22:08.213Z"
+          },
+          {
+            "duration_hours": 4.423014,
+            "duration_seconds": 15922.85,
+            "end_melbourne": "2026-12-03T07:51:24.527+11:00",
+            "end_utc": "2026-12-02T20:51:24.527Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "121bhnw0ptrb"
+            ],
+            "start_melbourne": "2026-12-03T03:26:01.677+11:00",
+            "start_utc": "2026-12-02T16:26:01.677Z"
+          },
+          {
+            "duration_hours": 1.495395,
+            "duration_seconds": 5383.421,
+            "end_melbourne": "2026-12-04T13:30:11.506+11:00",
+            "end_utc": "2026-12-04T02:30:11.506Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "v78mpshn6902"
+            ],
+            "start_melbourne": "2026-12-04T12:00:28.085+11:00",
+            "start_utc": "2026-12-04T01:00:28.085Z"
+          },
+          {
+            "duration_hours": 0.666858,
+            "duration_seconds": 2400.689,
+            "end_melbourne": "2026-12-08T07:09:21.968+11:00",
+            "end_utc": "2026-12-07T20:09:21.968Z",
+            "incident_count": 1,
+            "incident_ids": [
+              "53t083fsgv4t"
+            ],
+            "start_melbourne": "2026-12-08T06:29:21.279+11:00",
+            "start_utc": "2026-12-07T19:29:21.279Z"
+          }
+        ]
+      },
+      "unique_affected_utc_dates": [
+        "2026-09-13",
+        "2026-10-01",
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-12",
+        "2026-10-19",
+        "2026-10-21",
+        "2026-10-22",
+        "2026-10-23",
+        "2026-10-26",
+        "2026-10-30",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-16",
+        "2026-11-25",
+        "2026-11-29",
+        "2026-12-02",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "unique_affected_utc_days_count": 23,
+      "unresolved_incident_count": 0,
+      "window": "90d"
+    }
+  }
+}

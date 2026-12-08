@@ -1,0 +1,35 @@
+{
+  "surface": "article",
+  "title": "Your CI pipeline is part of your production infrastructure",
+  "canonical": "https://composer.loftwah.com/articles/ci-production-infrastructure",
+  "prepared_at_utc": "2026-12-08T04:24:00Z",
+  "reader_prose": {
+    "words": 1697,
+    "sha256": "3eab3e1329c0862c4c88b9b4c96ca71a6e6a8d8e05e5c0d22504a82e66104ffe"
+  },
+  "transport": {
+    "format": "rtf",
+    "bytes": 10506,
+    "sha256": "cc83dcbe0a3f4e938b543069d9b47df3f1266c67bdee51b384db04dab42227ed"
+  },
+  "scan": {
+    "provider": "Pangram",
+    "model": "4.1",
+    "native_verdict": "Mixed",
+    "words_scanned": 1746,
+    "combined_ai_share": 0.2,
+    "human_share": 0.8,
+    "generated_share": null,
+    "assisted_share": null,
+    "share_note": "Pangram returned a combined AI share and Human share for this input; it did not return separate generated and assisted fractions.",
+    "summary": "We believe that this text is a mix of AI and human-written content. 20% of this text is AI. 80% is Human-written. AI-generated content appears at the start and end."
+  },
+  "editorial_decision": "Publish. The combined AI share is 20%, at the owner limit. The reader-facing text is mostly direct excerpts from Dean's 2020-2022 client and work writing and a 2026 recorded interview, with new AI-assisted evidence framing, captions and editing. The article discloses AI assistance.",
+  "limit": 0.2,
+  "passes_limit": true,
+  "limitations": [
+    "Detector classification is not authorship evidence or independent human verification.",
+    "The scan covers the prepared reader prose, not the visual charts, tables, alt text, code or interactive lab.",
+    "The author should review the final published revision at its destination before sharing it as a personal voice piece."
+  ]
+}

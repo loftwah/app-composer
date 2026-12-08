@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Problem-led Depot Academy learning paths for CI foundations, production reliability, enterprise releases, builds and cost decisions.">
+  <title>Learning paths · Depot Academy</title>
+  <link rel="canonical" href="https://maestro.loftwah.com/depot-academy/paths">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Learning paths · Depot Academy">
+  <meta property="og:description" content="Start with a production problem. Finish with a decision and evidence.">
+  <meta property="og:url" content="https://maestro.loftwah.com/depot-academy/paths">
+  <link rel="icon" href="assets/atlas-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/academy.css">
+  <script defer src="assets/academy.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <header class="masthead"><div class="container masthead-inner">
+    <a class="brand" href="/depot-academy/"><img src="assets/atlas-mark.svg" alt="" width="42" height="42"><span>Depot Academy<small>Independent learning lab</small></span></a>
+    <nav class="nav" aria-label="Primary"><a href="/depot-academy/paths" aria-current="page">Learn</a><a href="/depot-academy/library">Library</a><a href="/depot-academy/workshops">Workshops</a><a href="/depot-academy/resilience-lab">Resilience lab</a><a href="https://github.com/loftwah/depot-educator-lab">Source</a></nav>
+    <details class="nav-menu"><summary><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#route"></use></svg>Menu</summary><nav aria-label="Mobile primary"><a href="/depot-academy/paths">Learn</a><a href="/depot-academy/library">Library</a><a href="/depot-academy/workshops">Workshops</a><a href="/depot-academy/resilience-lab">Resilience lab</a><a href="https://github.com/loftwah/depot-educator-lab">Source</a></nav></details>
+  </div></header>
+
+  <main id="main">
+    <header class="page-head"><div class="container">
+      <div class="breadcrumb"><a href="/depot-academy/">Academy</a> / Learning paths</div>
+      <h1>Choose the problem you need to solve.</h1>
+      <p>Paths follow engineering responsibility, not product features. Each checkpoint gives you a scenario, an expected result, acceptance criteria and a receipt or source you can inspect.</p>
+    </div></header>
+
+    <section class="section"><div class="container path-grid">
+      <div>
+        <article class="path-block" id="ci-foundations">
+          <div class="tag-row"><span class="tag available">Available now</span><span class="tag">Beginner</span><span class="tag">2–3 hours</span></div>
+          <h2>Keep a green build honest</h2>
+          <p>For the developer or CI owner who needs to know whether a check is slow, stale, mis-scoped or simply wrong.</p>
+          <ol class="steps">
+            <li><h3>Repair the actual calculation</h3><p>Reproduce 12 ≠ 20, change the return line and keep the assertion fixed.</p><a href="/depot-academy/workbench#project/repair">Open the patch lab<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Separate queue from execution</h3><p>Read two synthetic runs and decide which interval deserves attention first.</p><a href="/depot-academy/workbench">Open the workbench<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Catch the duplicate event</h3><p>Repair Linkarooie’s daily count without merging two tenants into one key.</p><a href="/depot-academy/linkarooie#ci">Open the CI checkpoint<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Decide whether a runner trial earned a pilot</h3><p>Use matched timing and cost evidence. A keep decision is a valid result.</p><a href="/depot-academy/linkarooie#provider">Open the provider checkpoint<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+          </ol>
+        </article>
+
+        <article class="path-block" id="reliability">
+          <div class="tag-row"><span class="tag available">Available now</span><span class="tag">Intermediate</span><span class="tag">75 minutes</span></div>
+          <h2>Deploy when the control plane is down</h2>
+          <p>For the engineering lead or on-call engineer who needs a continuity plan before the next shared-service incident.</p>
+          <ol class="steps">
+            <li><h3>Trace the dependency</h3><p>Compare GitHub Actions runners with independent CI orchestration. Name what each path removes and what remains.</p><a href="/depot-academy/resilience-lab">Start the resilience lab<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Inspect the incident record</h3><p>Read official IDs, timestamps, component scope and the limits of status-page duration.</p><a href="https://github.com/loftwah/depot-educator-lab/tree/main/evidence/github-actions-reliability-20261208">Open the evidence pack<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></li>
+            <li><h3>Verify what is actually serving</h3><p>Reject a direct pod 200 when readiness and the service boundary disagree.</p><a href="/depot-academy/linkarooie#rollout">Open the rollout checkpoint<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Check the preview handoff</h3><p>Catch a stale route and a promotion plan built for the wrong environment.</p><a href="/depot-academy/linkarooie#hosting">Open the hosting checkpoint<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+          </ol>
+        </article>
+
+        <article class="path-block" id="linkarooie">
+          <div class="tag-row"><span class="tag available">Available now</span><span class="tag">Intermediate</span><span class="tag">3 hours</span></div>
+          <h2>Take Linkarooie from PR to report</h2>
+          <p>A synthetic enterprise release with six connected decisions: correctness, economics, authorisation, analytics, rollout and hosting.</p>
+          <ol class="steps">
+            <li><h3>Catch the duplicate</h3><p>Tenant + event ID is the metric grain.</p><a href="/depot-academy/linkarooie#ci">Start the course<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Keep or trial the runner</h3><p>Matched evidence can support a bounded pilot or a keep decision.</p><a href="/depot-academy/linkarooie#provider">Continue<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Read the change approval</h3><p>A green build does not authorise a different digest.</p><a href="/depot-academy/linkarooie#controls">Continue<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Reconcile the report</h3><p>Totals and tenant visibility are separate acceptance checks.</p><a href="/depot-academy/linkarooie#bi">Continue<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Find what is serving</h3><p>Prove readiness through the service, not directly to the pod.</p><a href="/depot-academy/linkarooie#rollout">Continue<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Check the preview handoff</h3><p>Match the route, revision, artifact and target environment.</p><a href="/depot-academy/linkarooie#hosting">Finish the route<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+          </ol>
+        </article>
+
+        <article class="path-block" id="builds">
+          <div class="tag-row"><span class="tag available">Available now</span><span class="tag">Intermediate</span><span class="tag">90 minutes</span></div>
+          <h2>Make the build faster without lying</h2>
+          <p>For the build owner who needs to explain where the time went and whether a cache change survived a dependency edit.</p>
+          <ol class="steps">
+            <li><h3>Read the slow layer</h3><p>Use the field guide to separate runner wait, container build, orchestration and external approval.</p><a href="https://composer.loftwah.com/depot-field-guide">Open the field guide<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></li>
+            <li><h3>Replay the Docker cache case</h3><p>Inspect cold, warm and dependency-change receipts from the same BuildKit host.</p><a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/docker-cache-replay-20261206.json">Open the receipt<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></li>
+            <li><h3>Keep the acceptance criteria fixed</h3><p>Use the provider checkpoint to compare cost per verified change, not the fastest successful attempt.</p><a href="/depot-academy/linkarooie#provider">Open the decision<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+          </ol>
+        </article>
+
+        <article class="path-block" id="enterprise">
+          <div class="tag-row"><span class="tag available">Available now</span><span class="tag">Intermediate</span><span class="tag">2 hours</span></div>
+          <h2>Hold the release for the right reason</h2>
+          <p>For the reviewer, security partner or release manager who must separate a passing build from an authorised production change.</p>
+          <ol class="steps">
+            <li><h3>Bind approval to the candidate</h3><p>Reject the mismatched digest; accept the independently approved transfer.</p><a href="/depot-academy/linkarooie#controls">Open the approval checkpoint<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Reconcile the metric and the viewer</h3><p>Do not let a correct total hide a cross-tenant row.</p><a href="/depot-academy/linkarooie#bi">Open the BI checkpoint<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+            <li><h3>Run the release desk</h3><p>Use the facilitator kit to make the same decision as a team and capture the handover.</p><a href="/depot-academy/workshops">Open the workshop kit<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></li>
+          </ol>
+        </article>
+      </div>
+
+      <aside class="aside-panel" aria-labelledby="how-title">
+        <h2 id="how-title">How a route works</h2>
+        <dl>
+          <dt>Scenario</dt><dd>A real responsibility and a credible failure.</dd>
+          <dt>Action</dt><dd>One decision or repair you can perform now.</dd>
+          <dt>Expected result</dt><dd>The observable state that should change.</dd>
+          <dt>Acceptance</dt><dd>A check that catches the appealing false green.</dd>
+          <dt>Proof</dt><dd>A receipt, transcript or primary source tied to the revision.</dd>
+        </dl>
+        <p><a class="button primary" href="/depot-academy/library">Browse every resource<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a></p>
+      </aside>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-grid"><p><strong>Depot Academy</strong> is an independent learning lab. Browser fixtures are synthetic and labelled. Hosted runs, cloud exercises and human replay keep separate evidence states.</p><div class="footer-links"><a href="/depot-academy/">Home</a><a href="/depot-academy/library">Library</a><a href="/depot-academy/workshops">Workshops</a><a href="https://github.com/loftwah/depot-educator-lab/issues/49">Curriculum</a></div></div></footer>
+</div>
+</body>
+</html>

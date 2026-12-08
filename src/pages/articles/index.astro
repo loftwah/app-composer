@@ -25,6 +25,14 @@ interface ArticleSummary {
 }
 
 const articles = [
+  {
+    frontmatter: {
+      title: "Your CI pipeline is part of your production infrastructure",
+      description: "GitHub has published the outages. Your release plan still assumes they did not happen.",
+      cover: "/articles/ci-production-infrastructure/cover-20261208.jpg",
+    },
+    href: "/articles/ci-production-infrastructure",
+  },
   { frontmatter: depotFieldGuide, href: depotFieldGuide.path },
   { frontmatter: codeMode as ArticleSummary, href: "/articles/one-call-many-reads" },
   { frontmatter: tinnitus as ArticleSummary, href: "/articles/tinnitus-lab" },

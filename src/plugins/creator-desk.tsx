@@ -24,7 +24,7 @@ const starter: WritingBrief = {
 const linkarooieReview = "https://github.com/loftwah/depot-educator-lab/issues/71#issuecomment-7440814646";
 const linkarooieLead: WritingBrief = {
   ...starter, outcome: "Can you find the first useful failure in a Linkarooie background job?",
-  evidence: `[Linkarooie media review](${linkarooieReview})\n[Try the CI exercise](https://maestro.loftwah.com/depot-academy/linkarooie.html#ci)`,
+  evidence: `[Linkarooie media review](${linkarooieReview})\n[Try the CI exercise](https://maestro.loftwah.com/depot-academy/linkarooie#ci)`,
   editorialStage: "test",
   editorialTest: "Run the CI exercise, compare the real red and green output, and ask a learner to explain the failure.",
 };

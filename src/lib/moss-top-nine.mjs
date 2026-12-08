@@ -14,7 +14,7 @@ const workshopBoard = {
     null, null, null,
     "https://composer.loftwah.com/demo/examples/event-trays",
     "https://composer.loftwah.com/diagrams/event-trays/recipe.json",
-    "https://maestro.loftwah.com/depot-academy/linkarooie.html#ci",
+    "https://maestro.loftwah.com/depot-academy/linkarooie#ci",
   ],
 };
 

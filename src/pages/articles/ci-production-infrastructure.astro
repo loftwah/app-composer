@@ -1,0 +1,180 @@
+---
+import Article from "../../layouts/Article.astro";
+
+const frontmatter = {
+  title: "Your CI pipeline is part of your production infrastructure",
+  description: "GitHub has published the outages. Your release plan still assumes they did not happen.",
+  cover: "/articles/ci-production-infrastructure/cover-20261208.jpg",
+  coverAlt: "Depot Academy field note showing two CI paths, with 28 Actions status incidents in 90 days and a 40-minute incident window.",
+  coverCaption: "Original Academy artwork built from the retained status records and the CI failure-domain diagram. Evidence pack fixed at 2026-12-08T00:00:00Z.",
+  published: "2026-12-08",
+  chapters: [
+    { label: "The question", href: "#question" },
+    { label: "The record", href: "#record" },
+    { label: "The control plane", href: "#control-plane" },
+    { label: "Try it", href: "#try-it" },
+    { label: "Limits", href: "#limits" },
+  ],
+};
+---
+
+<Article frontmatter={frontmatter}>
+  <p class="standfirst">G’day, there is something seriously up with that instance of WordPress.</p>
+
+  <blockquote class="author-quote">
+    <p>I've spent another night on it, just trying to deploy and keep running into the same problem. I could update all the way on my infrastructure, and get it all working properly. The current state of the live site is the best I can get it to, everything is working as it should be and people can't select the incorrect dates, but the whole codebase is very messy after all this time.</p>
+    <p>I ended up having to back up from Plesk, and when I restored it didn't quite restore properly. I think what has happened is that it leaves a bunch of entries, and files in places that it shouldn't and it is very much interfering with everything else. I'd be looking at running a diff on my set up and theirs to see what the differences are, because the way it was done, it should have really ended up being the same. It would explain why everything is very sluggish in their live environment too (mine was fast, and like brand new).</p>
+    <footer>Dean Lofts, deployment recovery email · 23 March 2021</footer>
+  </blockquote>
+
+  <h2 id="question">I’ve been asking this since 2020</h2>
+
+  <blockquote class="author-quote">
+    <p>I've been moving towards a CI/CD workflow with my local dev environment running on Docker. I've spent quite a bit of money buying up lifetime licenses for WordPress plugins just in case I need to lean on them for anything. My strategy is to have 3 options for almost every scenario, with one being a SaaS product I have a lifetime license for, the second being a WordPress plugin I own licenses for and the third being something I've made myself. I tend to end up in situations where I have to support something that I don't always have time for so building and maintaining my own software/plugins is less preferred to something that is commercial off the shelf.</p>
+    <footer>Dean Lofts, client email · 11 August 2020</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>What would be the next step in getting this approved and integrated into the production system? I haven't updated the BAM Git repo at this stage just in case there are hooks and things working behind the scenes I'm not aware of.</p>
+    <footer>Dean Lofts, client email · 22 September 2020</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>What is DevOps? DevOps is the process of creating a software development process that is centered around the development of software that is used to automate the deployment and management of software.</p>
+    <p>What are the key benefits of DevOps? What can it do for you? Collaboration. Improved delivery. Security. Speed. Scale. Reliability.</p>
+    <p>How would you describe a successful DevOps engineer or a team? A team of people who are passionate about DevOps. A team of people who are passionate about DevOps and have a good understanding of the DevOps process.</p>
+    <p>What are the anti-patterns of DevOps? Having one person in charge of a specific task, say for example being the only person allowed to merge a pull request. Treating production differently from any other environment, someone should to be able to push to production at any time.</p>
+    <p>One of your team members suggests to set a goal of "deploying at least 20 times a day" in regards to CD. What is your take on that? To answer this, you could go through: Why is this an important goal? Does it impact the business, one of the KPIs? The kind of requirement could introduce the risk of losing quality in favor of speed. You could compromise and agree to the requirement of being able to deploy whenever the team needs to be able to deploy.</p>
+    <p>What do you take into consideration when choosing a tool/technology? Is the tool/technology mature and stable? Or is it cutting edge and is it still in development? Is there an active community in case I run into problems? Or am I on my own if something goes wrong? What is the architecture of the tool we are using? Does it fit in with our current architecture? Is it easy to use? How long does it take for people to learn to use it? Will our current engineers already know how to use it?</p>
+    <p>A team member of yours, suggests to replace the current CI/CD platform used by the organization with a new one. How would you reply? What we gain from doing so? Are there new features in the new platform? Does the new platform deal with some of the limitations presented in the current platform? What this suggestion is based on? In other words, did he/she try out the new platform? Was there extensive technical research? What does the switch from one platform to another require from the organization? For example, training users who use the platform? How much time the team has to invest in such move?</p>
+    <footer>Dean Lofts, technical interview notes · 21 June 2022</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>Some companies will have a specific release where they're really strict about what gets in and there's a release process and there's a person who manages the release and there'll be a release branch potentially and that'll go out to different environments and you'll have to then make sure it's all good, testing and QA might get involved. But it could be simple and quick too. Sometimes it's automatically just deployed to production and you kind of just yolo it a bit. I've worked in both environments.</p>
+    <footer>Dean Lofts, recorded interview · 5 December 2026</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>I designed and developed a completely hands-off, drop-ship based e-commerce system based on WordPress. I can scale it almost infinitely, I get a commission on the sales, it is heavily customized with incredible performance that costs almost nothing to run. I have proven my concept and the solution is running in production for multiple clients.</p>
+    <p>I participated in a Covid hackathon heavily backed by slack where our team built a real-time video chat application somewhat similar to Zoom, with the ability to interact together on a shared, synchronized screen to simulate sharing a TV or a game console from the couch. We didn't win anything but we did quite well in the competition.</p>
+    <p>I have been trying to come up with a way to put more of a professional face on my side projects, which I like to do for a challenge and to keep up with the latest in the industry. WPShark allows me to act as a small web development agency and also gives me a platform to build some software I had an idea for, which is all built on top of WordPress in the form of plugins.</p>
+    <p>Since I finished up with Lions Eye I've worked on the following projects, it can be hard to explain because there is such a wide range of things I've worked with.</p>
+    <p>I made and released a song for Trouble Gaming, I like to work with clients with these sort of requirements when I can.</p>
+    <p>I also made a video presentation to demonstrate what I've built without technical jargon that confuses everyone.</p>
+    <p>I filled in as a recording engineer at Shake Down Studio, which is also one of my web clients.</p>
+    <p>This is all on top of the typical tech stuff, I hope it isn't too much.</p>
+    <footer>Dean Lofts, work summary · 3 November 2020</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>Do you have any project management software that you guys use (JIRA, Trello type stuff)? I host my own version of almost everything that I am happy to share for this work too.</p>
+    <footer>Dean Lofts, client email · 11 August 2020</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>Hi Guys, I've covered all of the requirements for this work. I spent most of the time trying to work out what the custom changes were and what they were doing.</p>
+    <footer>Dean Lofts, client email · 22 September 2020</footer>
+  </blockquote>
+
+  <blockquote class="author-quote">
+    <p>Let me know what you think the best move from here is, I wouldn't be pushing WordPress too much further in its current form, we've got a combination of loads of plugins, a child theme that depends on things that possibly aren't present anymore and WordPress phasing out jQuery faster than anyone imagined.</p>
+    <footer>Dean Lofts, deployment recovery email · 23 March 2021</footer>
+  </blockquote>
+
+  <h2 id="record">What the record showed</h2>
+
+  <p>Fixed end: <time datetime="2026-12-08T00:00:00Z">8 December 2026, 00:00 UTC</time>. Exact Actions component ID, not a name match.</p>
+
+  <p>28 in 90 days. 83 in a year.</p>
+
+  <figure>
+    <img src="/articles/ci-production-infrastructure/actions-incident-timeline-90d.svg" width="1200" height="840" loading="lazy" alt="Timeline of 28 GitHub Actions status incidents in the 90 days to 8 December 2026, coded by critical, major and minor severity.">
+    <figcaption><a href="/articles/ci-production-infrastructure/data/incidents_90d.csv">Download the 90-day CSV</a></figcaption>
+  </figure>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Incident</th><th scope="col">Public status window</th><th scope="col">What GitHub reported</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.githubstatus.com/incidents/53t083fsgv4t">53t083fsgv4t</a></td><td>7 Dec · 40 min</td><td>Critical. Actions and Pages. Backlog delays after mitigation.</td></tr>
+        <tr><td><a href="https://www.githubstatus.com/incidents/v78mpshn6902">v78mpshn6902</a></td><td>4 Dec · 89.7 min</td><td>Minor. Delayed starts and stale logs.</td></tr>
+        <tr><td><a href="https://www.githubstatus.com/incidents/121bhnw0ptrb">121bhnw0ptrb</a></td><td>2 Dec · 265.4 min</td><td>Critical. Actions recovered before the broader incident.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote>
+    <p>GitHub Actions has fully recovered, and most other affected services are recovering. Notifications are still delayed, and we are gradually restoring notification processing. Some workflow-triggering events from earlier in the incident were not processed and may need to be repeated by pushing a new commit, updating the pull request, or re-running the workflow.</p>
+    <footer>GitHub Status incident <a href="https://www.githubstatus.com/incidents/121bhnw0ptrb">121bhnw0ptrb</a>, 2 December 2026</footer>
+  </blockquote>
+
+  <h2 id="control-plane">The bit I kept forgetting to draw</h2>
+
+  <figure>
+    <img src="/articles/ci-production-infrastructure/ci-failure-domains.svg" width="1200" height="650" loading="eager" alt="A conceptual diagram of release failure domains: GitHub source and events feed the GitHub Actions control plane, which dispatches Depot Actions runners or can be bypassed by Depot CI orchestration; external dependencies remain.">
+    <figcaption>Where a release can be blocked. Original diagram from the evidence pack. Architecture boundaries, not a reliability ranking. <a href="/articles/ci-production-infrastructure/ci-failure-domains.svg">Open the full diagram</a>.</figcaption>
+  </figure>
+
+  <figure class="briefing-film">
+    <video controls playsinline preload="metadata" width="1920" height="1080" poster="/articles/ci-production-infrastructure/briefing-poster-20261208.jpg" aria-label="Your CI pipeline is part of your production infrastructure. A 56-second captioned briefing by Dean Lofts.">
+      <source src="/articles/ci-production-infrastructure/ci-production-infrastructure-briefing.mp4" type="video/mp4">
+      <track kind="captions" src="/articles/ci-production-infrastructure/ci-production-infrastructure-briefing.vtt" srclang="en" label="English" default>
+      <a href="/articles/ci-production-infrastructure/ci-production-infrastructure-briefing.mp4">Watch the briefing</a>
+    </video>
+    <figcaption>56-second captioned briefing. Local synthetic narration, not an ElevenLabs performance. <a href="/articles/ci-production-infrastructure/ci-production-infrastructure-briefing.txt">Read the transcript</a>.</figcaption>
+  </figure>
+
+  <p>The runner still waits for dispatch. Depot CI has its own orchestration, but GitHub-backed events and checks can still fail.</p>
+
+  <h2 id="try-it">Try the failure before you need it</h2>
+
+  <div class="lesson-actions">
+    <a class="button" href="https://maestro.loftwah.com/depot-academy/resilience-lab">Open the resilience lab</a>
+    <a href="https://maestro.loftwah.com/depot-academy/linkarooie#ci">Try the Linkarooie release</a>
+    <a href="https://maestro.loftwah.com/depot-academy">Explore Depot Academy</a>
+  </div>
+
+  <h2 id="limits">What I’m not saying</h2>
+
+  <p>Not downtime. Not an SLA. Not proof Depot never fails. The public record shows repeated disruption of a shared control plane.</p>
+
+  <p class="closing-line">I don’t care how fast your runner is if nobody can dispatch a job to it.</p>
+
+  <p class="byline">By Dean Lofts. AI assisted with research and editing.</p>
+
+  <div class="downloads-block">
+    <h2>Download and verify</h2>
+    <ul>
+      <li><a href="/articles/ci-production-infrastructure/data/incidents_90d.csv">90-day Actions incident CSV</a></li>
+      <li><a href="/articles/ci-production-infrastructure/data/incidents_365d.csv">365-day Actions incident CSV</a></li>
+      <li><a href="/articles/ci-production-infrastructure/data/frequency_by_month.csv">Monthly frequency CSV</a></li>
+      <li><a href="/articles/ci-production-infrastructure/data/summary.json">Full summary JSON</a></li>
+      <li><a href="/articles/ci-production-infrastructure/data/SOURCE_TO_CLAIM.md">Source-to-claim map</a></li>
+      <li><a href="/articles/ci-production-infrastructure/data/FACT_CHECK.md">Editorial fact-check ledger</a></li>
+      <li><a href="https://github.com/loftwah/depot-educator-lab/tree/main/evidence/github-actions-reliability-20261208">Full evidence pack, raw snapshots and replay script</a></li>
+    </ul>
+  </div>
+</Article>
+
+<style>
+  .standfirst { font-size: clamp(1.25rem, 2.8vw, 1.65rem); line-height: 1.4; color: var(--color-foreground); font-weight: 650; }
+  .author-quote { margin: 1.8rem 0; padding: 1.1rem 1.25rem; border-inline-start: 4px solid var(--color-accent); background: var(--color-surface); }
+  .author-quote p { margin: 0 0 .7rem; }
+  .author-quote p:last-of-type { margin-bottom: 0; }
+  .author-quote footer { margin-top: .7rem; color: var(--color-muted); font-size: .82rem; }
+  .data-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--color-border); margin: 2rem 0; }
+  .data-strip div { padding: 1.1rem 1rem; border-inline-end: 1px solid var(--color-border); }
+  .data-strip div:last-child { border-inline-end: 0; }
+  .data-strip strong { display: block; font-size: clamp(2rem, 4vw, 3rem); line-height: .9; letter-spacing: -.04em; }
+  .data-strip span { display: block; margin-top: .45rem; color: var(--color-muted); font-size: .82rem; line-height: 1.35; }
+  .callout { margin: 1.8rem 0; padding: 1.1rem 1.25rem; border-inline-start: 4px solid var(--color-accent); background: var(--color-surface); }
+  .callout p { margin: 0; }
+  .closing-line { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.2; font-weight: 750; }
+  .byline { color: var(--color-muted); font-size: .9rem; }
+  .downloads-block { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .downloads-block ul { padding-inline-start: 1.2rem; }
+  .downloads-block li { margin-block: .4rem; }
+  @media (max-width: 720px) { .data-strip { grid-template-columns: 1fr 1fr; } .data-strip div:nth-child(2) { border-inline-end: 0; } .data-strip div:nth-child(-n+2) { border-block-end: 1px solid var(--color-border); } }
+  @media (max-width: 420px) { .data-strip { grid-template-columns: 1fr; } .data-strip div { border-inline-end: 0; border-block-end: 1px solid var(--color-border); } .data-strip div:last-child { border-block-end: 0; } }
+</style>
