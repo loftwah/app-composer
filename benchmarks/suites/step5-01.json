@@ -1,0 +1,27 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "STEP5-01",
+  "name": "Maestro continuous discovery delivery",
+  "description": "Deterministic checks for the real Discovery, Share and Decisions delivery experiment recorded in benchmarks/step5-01/manifest.json.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "step5-01",
+      "id": "experiment-manifest"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "The experiment is registered at the pinned baseline. Product checks will be recorded after the first implementation unit is delivered."
+  },
+  "limits": [
+    "The suite records deterministic product contracts; it does not replace real browser journeys or production verification.",
+    "Model token usage, actual cost, aesthetic judgement and owner acceptance remain separate from machine checks."
+  ]
+}

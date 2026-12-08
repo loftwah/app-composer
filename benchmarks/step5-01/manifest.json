@@ -1,0 +1,39 @@
+{
+  "schema": "app-composer/delivery-experiment/v1",
+  "id": "STEP5-01",
+  "title": "Make Maestro addictive",
+  "status": "in-progress",
+  "startedAt": "2026-12-08T01:05:00Z",
+  "baseline": {
+    "commit": "1cb6c5fc2046fde1be35500c45f82b19edf97ffa",
+    "branch": "main",
+    "worktree": "/Users/deanlofts/gits/app-composer-step5-01"
+  },
+  "implementation": {
+    "model": "Step 5",
+    "provider": "opencode-go",
+    "modelId": "step-5",
+    "harness": "OpenCode",
+    "additionalModelInvolvement": [],
+    "note": "Two read-only Step 5 explore subagents mapped the current Discovery/Share/Decisions and Benchmarks/release surfaces. No other implementation model was used."
+  },
+  "economics": {
+    "tokenUsage": "unknown",
+    "actualCost": "unknown",
+    "toolCalls": "unknown",
+    "note": "The harness did not expose authoritative aggregate token, cost or tool-call telemetry at registration. Unknown values are not estimates."
+  },
+  "brief": "benchmarks/step5-01/brief.md",
+  "suite": "benchmarks/suites/step5-01.json",
+  "governingIssues": [1777, 1459, 1020, 1432, 2028, 2257, 2259, 601, 117, 367, 477, 970, 1125, 426, 11],
+  "acceptance": {
+    "implementation": "not-run",
+    "browserJourneys": "not-run",
+    "productionVerification": "not-run",
+    "aestheticJudgement": "not-run",
+    "ownerAcceptance": "not-reviewed"
+  },
+  "units": [],
+  "attempts": [],
+  "remaining": []
+}
