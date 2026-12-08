@@ -443,9 +443,9 @@ release, not the current production commit.
 
 ## Shared creation workflow and first placements — 8 December 2026
 
-Composer production is `f637316d71601470072660b5ebc0f2010b7bf53c`, Worker
-`be81085f-ae76-457f-bcdb-82877360a4ef`, verified by the clean pushed-main
-guard in 71.0s. The first creation release was `5c5fdd2`; the follow-up
+Composer production is `a590c41b05be42a278b011dfb476f16828e53bf7`, Worker
+`b9713215-6f76-40d5-a55a-a7f41688c7af`, verified by the clean pushed-main
+guard in 75.7s. The first creation release was `5c5fdd2`; the follow-up
 recorded the verified placement states and the compact Academy WebM export. The new [creation tutorial](https://composer.loftwah.com/create)
 is the first complete public proof.
 
