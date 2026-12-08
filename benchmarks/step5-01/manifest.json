@@ -4,6 +4,7 @@
   "title": "Make Maestro addictive",
   "status": "in-progress",
   "startedAt": "2026-12-08T01:05:00Z",
+  "updatedAt": "2026-12-08T01:41:15Z",
   "baseline": {
     "commit": "1cb6c5fc2046fde1be35500c45f82b19edf97ffa",
     "branch": "main",
@@ -27,13 +28,51 @@
   "suite": "benchmarks/suites/step5-01.json",
   "governingIssues": [1777, 1459, 1020, 1432, 2028, 2257, 2259, 601, 117, 367, 477, 970, 1125, 426, 11],
   "acceptance": {
-    "implementation": "not-run",
-    "browserJourneys": "not-run",
-    "productionVerification": "not-run",
-    "aestheticJudgement": "not-run",
+    "implementation": "machine-pass",
+    "browserJourneys": "machine-pass",
+    "productionVerification": "pass",
+    "aestheticJudgement": "agent-reviewed-owner-not-reviewed",
     "ownerAcceptance": "not-reviewed"
   },
-  "units": [],
-  "attempts": [],
-  "remaining": []
+  "units": [
+    {
+      "id": "STEP5-01-U1",
+      "title": "Adaptive Discovery and immediate Share feedback",
+      "pr": 2263,
+      "commit": "82438f164973f3d80ba7c37d8c2933c327818ea4",
+      "worker": "d31da97d-42fb-48be-9d6f-514b921d369f",
+      "releasedAt": "2026-12-08T01:37:40.921Z",
+      "releaseSeconds": 83.3,
+      "status": "production-verified",
+      "evidence": "docs/evidence/step5-01-discovery-share/README.md"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "U1-local",
+      "outcome": "pass",
+      "detail": "38 focused tests, 18 benchmark tests, build/publication guard and local 390/1440 Chromium inspection passed."
+    },
+    {
+      "id": "U1-release",
+      "outcome": "pass",
+      "detail": "Guarded deployment and exact live source/affected-flow verification passed in 83.3 seconds."
+    },
+    {
+      "id": "U1-typecheck",
+      "outcome": "pre-existing-fail",
+      "detail": "Astro check reports 56 errors outside touched files. Touched files were clean after correction."
+    },
+    {
+      "id": "U1-retained-suite",
+      "outcome": "pre-existing-fail",
+      "detail": "Three retained release-suite failures were reproduced unchanged on baseline 41ab1c3c."
+    }
+  ],
+  "remaining": [
+    "Complete the creative and engineering feedback-to-revision loop with real evidence.",
+    "Broaden Discovery beyond artwork using existing authorised project, resource, experiment and opportunity sources.",
+    "Continue immersive Share presentation and explicit owner acceptance under #1459.",
+    "Deliver a measured radical-simplicity reduction in a maintained hotspot."
+  ]
 }
