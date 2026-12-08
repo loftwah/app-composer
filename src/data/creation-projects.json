@@ -1,0 +1,295 @@
+[
+  {
+    "id": "forbidden-lollipop",
+    "workspace": "loftwah",
+    "title": "Forbidden lollipop",
+    "request": "Make something from my recent replies. The joke is mine; the microphone belongs to the person I answered.",
+    "audience": "Developers and creative technologists who know the microphone anecdote",
+    "destination": "Maestro tutorial and Share pack",
+    "format": "Eight-second vertical sketch with still, cue and copy",
+    "sources": [
+      {
+        "id": "prime-mic-anecdote",
+        "workspace": "loftwah",
+        "title": "The microphone anecdote",
+        "author": "ThePrimeagen",
+        "role": "other",
+        "origin": "x",
+        "capturedAt": "2026-12-08T00:00:00Z",
+        "url": "https://x.com/ThePrimeagen/status/2130055113171755463",
+        "text": "i just put my microphone in my mouth and now i regret it",
+        "context": "The parent post. Public exact wording, not Dean's line and not a licence to use the author's identity or voice.",
+        "use": "exact",
+        "visibility": "public"
+      },
+      {
+        "id": "dean-lollipop-reply",
+        "workspace": "loftwah",
+        "title": "The reply",
+        "author": "Dean Lofts",
+        "role": "creator",
+        "origin": "x",
+        "capturedAt": "2026-12-08T00:00:00Z",
+        "url": "https://x.com/loftwah/status/2130066448538358212",
+        "text": "mmmmm forbidden lollipop",
+        "context": "Dean's public reply to the microphone anecdote. Exact wording is the punchline and stays unchanged.",
+        "use": "exact",
+        "visibility": "public"
+      },
+      {
+        "id": "model-brief",
+        "workspace": "loftwah",
+        "title": "Matched visual brief",
+        "author": "App Composer agent",
+        "role": "assistant",
+        "origin": "project",
+        "capturedAt": "2026-12-08T03:00:00Z",
+        "distillation": "A vintage broadcast microphone treated like an expensive glossy lollipop, held hesitantly, recognisable before the caption, no text in the image.",
+        "context": "New production brief written for this piece. It is not a quotation from either public post.",
+        "use": "adapt",
+        "visibility": "public"
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "parent": null,
+        "createdAt": "2026-12-08T03:25:00Z",
+        "treatment": "Open on the glossy object, reveal the exact line at 1.15s, keep the full groove. The first cut assumes the joke arrives before the viewer recognises the grille.",
+        "format": "9:16 video",
+        "sourceIds": ["prime-mic-anecdote", "dean-lollipop-reply", "model-brief"],
+        "revealAt": 1.15,
+        "cueAt": 2,
+        "changeNote": "First assembled cut. No producer judgement recorded.",
+        "judgement": "none",
+        "outputs": [
+          {
+            "kind": "video",
+            "href": "/creation/forbidden-lollipop/forbidden-lollipop-weak-v1.mp4",
+            "label": "Weaker cut",
+            "version": "weak-v1"
+          }
+        ]
+      },
+      {
+        "revision": 2,
+        "parent": 1,
+        "createdAt": "2026-12-08T03:45:00Z",
+        "treatment": "Hold the object for four seconds. The drums leave at 2.00s while the hand hesitates, the grille gets a clean beat to register, then the exact line lands at 4.20s. Everything else stays fixed.",
+        "format": "9:16 video",
+        "sourceIds": ["prime-mic-anecdote", "dean-lollipop-reply", "model-brief"],
+        "revealAt": 4.2,
+        "cueAt": 2,
+        "changeNote": "Retimed the reveal from 1.15s to 4.20s and matched the drum drop to the hesitation. The visual, source words, cue and end card are unchanged.",
+        "judgement": "agent",
+        "outputs": [
+          {
+            "kind": "video",
+            "href": "/creation/forbidden-lollipop/forbidden-lollipop-strong-v1.mp4",
+            "label": "Stronger cut",
+            "version": "strong-v1"
+          },
+          {
+            "kind": "video",
+            "href": "/creation/forbidden-lollipop/forbidden-lollipop-base-v1.mp4",
+            "label": "Base cut for retiming",
+            "version": "base-v1"
+          },
+          {
+            "kind": "still",
+            "href": "/creation/forbidden-lollipop/mic-still-local-v1.jpg",
+            "label": "Full-size illustrated still",
+            "version": "local-v1"
+          },
+          {
+            "kind": "still",
+            "href": "/creation/forbidden-lollipop/mic-social-square-v1.jpg",
+            "label": "Square social still",
+            "version": "local-v1"
+          },
+          {
+            "kind": "audio",
+            "href": "/creation/forbidden-lollipop/forbidden-lollipop-jingle-v1.mp3",
+            "label": "Original boom-bap jingle",
+            "version": "jingle-v1"
+          },
+          {
+            "kind": "audio",
+            "href": "/creation/forbidden-lollipop/forbidden-lollipop-sting-v1.mp3",
+            "label": "Reusable candy-hit sting",
+            "version": "sting-v1"
+          },
+          {
+            "kind": "captions",
+            "href": "/creation/forbidden-lollipop/forbidden-lollipop-strong-v1.vtt",
+            "label": "English captions",
+            "version": "strong-v1"
+          },
+          {
+            "kind": "prompt",
+            "href": "/creation/forbidden-lollipop/recipe.json",
+            "label": "Editable recipe, prompts and comparison",
+            "version": "1"
+          }
+        ]
+      }
+    ],
+    "placements": [
+      {
+        "destination": "Maestro tutorial",
+        "href": "/create#forbidden-lollipop",
+        "state": "preview",
+        "owner": "App Composer",
+        "note": "The public tutorial, playable cuts, still, cue, captions and comparison are on this route. Production verification follows the release."
+      }
+    ],
+    "createdAt": "2026-12-08T03:00:00Z",
+    "updatedAt": "2026-12-08T03:45:00Z"
+  },
+  {
+    "id": "perfect-uptime",
+    "workspace": "loftwah",
+    "title": "Perfect Uptime",
+    "request": "Find an older exchange where the follow-up changed the idea, then finish the piece without me supplying the new brief.",
+    "audience": "People making music and software about automation, compliance and managerial horror",
+    "destination": "LoftwahFM",
+    "format": "Original station ident and public-safe liner note",
+    "sources": [
+      {
+        "id": "chatgpt-perfect-uptime",
+        "workspace": "loftwah",
+        "title": "First Perfect Uptime brief",
+        "author": "Dean Lofts with assistant text mixed in",
+        "role": "mixed",
+        "origin": "chatgpt",
+        "capturedAt": "2026-01-03T06:53:30Z",
+        "distillation": "The first direction was a single song called Perfect Uptime, built from a restrained vocal, future-garage and drum-and-bass pressure, and the line 'I learned to fit the space I'm given'.",
+        "context": "Private exchange. The exact prompt mixes Dean's direction with possible assistant text, so the public piece uses this reviewed distillation only.",
+        "use": "context",
+        "visibility": "private"
+      },
+      {
+        "id": "chatgpt-perfect-uptime-revision",
+        "workspace": "loftwah",
+        "title": "The follow-up that changed the idea",
+        "author": "Dean Lofts with assistant text mixed in",
+        "role": "mixed",
+        "origin": "chatgpt",
+        "capturedAt": "2026-01-03T08:40:29Z",
+        "correctionOf": "chatgpt-perfect-uptime",
+        "distillation": "The later direction stopped treating Perfect Uptime as one track and turned it into a concept album about managerial horror: a system that keeps working without a villain, an uprising or a switch to pull.",
+        "context": "Private exchange. This follow-up is the reason the finished piece is an album-world station ident and liner note, not a single-song reread.",
+        "use": "context",
+        "visibility": "private"
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "parent": null,
+        "createdAt": "2026-12-08T04:10:00Z",
+        "treatment": "Read the first idea as a song. Reject that treatment because the follow-up already replaced the single with an album world. Write a short liner note about the system that needs no villain and cut an original future-garage station ident that can sit beside the catalogue.",
+        "format": "Audio ident and liner note",
+        "sourceIds": ["chatgpt-perfect-uptime", "chatgpt-perfect-uptime-revision"],
+        "cueAt": 0.4,
+        "changeNote": "The private follow-up changes the deliverable from one song to a reusable station identity. The public copy uses the distillation, not the raw exchange.",
+        "judgement": "agent",
+        "outputs": [
+          {
+            "kind": "audio",
+            "href": "/creation/perfect-uptime/perfect-uptime-ident-v1.mp3",
+            "label": "Perfect Uptime station ident",
+            "version": "ident-v1"
+          },
+          {
+            "kind": "still",
+            "href": "/creation/perfect-uptime/perfect-uptime-cover-v1.jpg",
+            "label": "Station ident cover",
+            "version": "cover-v1"
+          },
+          {
+            "kind": "copy",
+            "href": "/creation/perfect-uptime/liner-note.md",
+            "label": "Public-safe liner note",
+            "version": "note-v1"
+          }
+        ]
+      }
+    ],
+    "placements": [
+      {
+        "destination": "LoftwahFM Radio",
+        "href": "https://fm.loftwah.com/radio#perfect-uptime",
+        "state": "verified",
+        "owner": "LoftwahFM",
+        "note": "The 12-second ident, cover and liner note are live in the Radio collection. Release 47194f8; audio returned 200 audio/mp4.",
+        "verifiedAt": "2026-12-08T03:57:00Z"
+      }
+    ],
+    "createdAt": "2026-12-08T04:00:00Z",
+    "updatedAt": "2026-12-08T04:10:00Z"
+  },
+  {
+    "id": "mara-boundary",
+    "workspace": "mara-quinn",
+    "title": "Name the boundary",
+    "request": "Turn the release-note correction into a short onboarding exercise. The learner should not reflexively blame the runner.",
+    "audience": "Maintainers joining a small release team",
+    "destination": "LDraw public example",
+    "format": "Editable diagram and one-question exercise",
+    "sources": [
+      {
+        "id": "mara-release-note",
+        "workspace": "mara-quinn",
+        "title": "Release note draft",
+        "author": "Mara Quinn",
+        "role": "creator",
+        "origin": "synthetic",
+        "capturedAt": "2026-12-08T05:00:00Z",
+        "text": "The build was green. The deploy never started. We replaced the runner before checking whether the job had been dispatched.",
+        "context": "Fictional creator corpus written for the held-out portability proof. It is not Dean's material.",
+        "use": "exact",
+        "visibility": "public"
+      },
+      {
+        "id": "mara-correction",
+        "workspace": "mara-quinn",
+        "title": "The correction",
+        "author": "Mara Quinn",
+        "role": "creator",
+        "origin": "synthetic",
+        "capturedAt": "2026-12-08T05:10:00Z",
+        "correctionOf": "mara-release-note",
+        "text": "The runner was fine. The job never reached it. Next time, name the failed boundary before changing capacity.",
+        "context": "Fictional follow-up. This correction is the learning outcome, not a claim about a real company or outage.",
+        "use": "exact",
+        "visibility": "public"
+      }
+    ],
+    "revisions": [
+      {
+        "revision": 1,
+        "parent": null,
+        "createdAt": "2026-12-08T05:20:00Z",
+        "treatment": "Draw three boundaries — event accepted, job dispatched, runner capacity — and ask which boundary the correction proves. Do not use Dean's outage line, voice, feedback or assets.",
+        "format": "Editable diagram with one exercise",
+        "sourceIds": ["mara-release-note", "mara-correction"],
+        "changeNote": "A second workspace uses its own source and correction. The shared workflow has no Dean-specific branch.",
+        "judgement": "agent",
+        "outputs": []
+      }
+    ],
+    "placements": [
+      {
+        "destination": "LDraw Portfolio library",
+        "href": "https://ldraw.loftwah.com/",
+        "state": "verified",
+        "owner": "LDraw",
+        "note": "Open Portfolio → Blocks → App Composer → Where a creator’s source stops. Release 93943b8, exact live source verified.",
+        "verifiedAt": "2026-12-08T03:58:00Z"
+      }
+    ],
+    "createdAt": "2026-12-08T05:15:00Z",
+    "updatedAt": "2026-12-08T05:20:00Z"
+  }
+]

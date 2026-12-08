@@ -1,0 +1,146 @@
+[
+  {
+    "destination": "App Composer / Maestro",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2268",
+    "deliverable": "Shared source-led creation record, portable brief, owner-scoped MCP tools and this tutorial",
+    "state": "preview",
+    "evidence": "/create#workflow",
+    "note": "Source, tests and assets are in the Composer release. Production verification is recorded after deploy."
+  },
+  {
+    "destination": "Depot Academy",
+    "ownerIssue": "https://github.com/loftwah/depot-educator-lab/issues/115",
+    "deliverable": "Two faceless 8s openings, transcript, dispatch-versus-capacity exercise and social CTA",
+    "state": "queued",
+    "evidence": "/depot-academy/linkarooie#dispatch",
+    "note": "The Academy checkout has the exercise and clips; the Composer-hosted edition is updated in the same release."
+  },
+  {
+    "destination": "LDraw",
+    "ownerIssue": "https://github.com/loftwah/app-composer-ldraw/issues/1",
+    "deliverable": "Editable three-boundary diagram and one-question held-out exercise",
+    "state": "verified",
+    "evidence": "https://ldraw.loftwah.com/",
+    "note": "Live in Portfolio → Blocks → App Composer → Where a creator’s source stops. Release 93943b8; exact live source verified. Uses the unrelated Mara Quinn workspace."
+  },
+  {
+    "destination": "LoftwahFM",
+    "ownerIssue": "https://github.com/loftwah/loftwahfm/issues/425",
+    "deliverable": "Perfect Uptime station ident, cover and public-safe liner note",
+    "state": "verified",
+    "evidence": "https://fm.loftwah.com/radio#perfect-uptime",
+    "note": "Live in Radio with audio and cover. Release 47194f8; audio returns 200 audio/mp4. The private exchange is represented only by a reviewed distillation."
+  },
+  {
+    "destination": "Media Studio",
+    "ownerIssue": "https://github.com/loftwah/composer-media-studio/issues/760",
+    "deliverable": "Editable stills, cue, cuts and recipe handoff",
+    "state": "preview",
+    "evidence": "/creation/forbidden-lollipop/recipe.json",
+    "note": "The recipe is portable now. Native Studio project import remains a later integration, not a claim."
+  },
+  {
+    "destination": "Share",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/477",
+    "deliverable": "Public still, square social still, captions, copy drafts and recipe pack",
+    "state": "preview",
+    "evidence": "/create#downloads",
+    "note": "Copy drafts stay in the approval flow; nothing is posted or scheduled."
+  },
+  {
+    "destination": "Prints Desktop",
+    "ownerIssue": "https://github.com/loftwah/prints-desktop/issues/4",
+    "deliverable": "A source-led native help example and editable archive recipe",
+    "state": "queued",
+    "evidence": "https://composer.loftwah.com/prints-desktop",
+    "note": "No native build changed in this wave."
+  },
+  {
+    "destination": "Liferaft",
+    "ownerIssue": "https://github.com/loftwah/liferaft/issues/20",
+    "deliverable": "A synthetic archive-recovery inspection example",
+    "state": "queued",
+    "evidence": "https://liferaft.loftwah.com/",
+    "note": "Needs a native build and a fictional MBOX fixture; no private mail."
+  },
+  {
+    "destination": "Games · Bubbles, Fighter, SHOALSHOT, Protocol 11, MAX",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/659",
+    "deliverable": "One playable cue, question or in-game line per game where the mechanic fits",
+    "state": "queued",
+    "evidence": "https://composer.loftwah.com/games",
+    "note": "Shared workflow and ids exist. Each game needs its own playable acceptance and release."
+  },
+  {
+    "destination": "Game Studio / Bogan Hustler",
+    "ownerIssue": "https://github.com/loftwah/bogan_hustler/issues/24",
+    "deliverable": "An original encounter line or consequence from a separate synthetic corpus",
+    "state": "queued",
+    "evidence": "https://boganhustler.deanlofts.xyz",
+    "note": "No gameplay rule change until a human play-through is recorded."
+  },
+  {
+    "destination": "Rapper Tycoon",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2025",
+    "deliverable": "A music-career decision beat and receipt",
+    "state": "queued",
+    "evidence": "https://composer.loftwah.com/games/rapper-tycoon",
+    "note": "Keep the autobiographical source separate from player-facing copy."
+  },
+  {
+    "destination": "Foilbury",
+    "ownerIssue": "https://github.com/loftwah/card-collector-bot/issues/92",
+    "deliverable": "A collectible-card caption or character beat with provenance",
+    "state": "queued",
+    "evidence": "https://foilbury.loftwah.com/",
+    "note": "Existing design and card canon stay authoritative."
+  },
+  {
+    "destination": "Protocol 11",
+    "ownerIssue": "https://github.com/loftwah/protocol-11/issues/495",
+    "deliverable": "An in-game line or explanatory cue from a cleared source",
+    "state": "queued",
+    "evidence": "https://protocol11.loftwah.com/",
+    "note": "No gameplay or season claim changes in this wave."
+  },
+  {
+    "destination": "Fastfingaz / ThinkType",
+    "ownerIssue": "https://github.com/loftwah/fastfingaz/issues/1",
+    "deliverable": "A short practice prompt or progress line",
+    "state": "queued",
+    "evidence": "https://fastfingaz.loftwah.com/",
+    "note": "Owner route and current build need confirmation before a placement."
+  },
+  {
+    "destination": "Woodhouse portfolio",
+    "ownerIssue": "https://github.com/loftwah/woodhouse-new/issues/142",
+    "deliverable": "A public-safe case-study slot for verified placements",
+    "state": "queued",
+    "evidence": "https://woodhouse.loftwah.com/",
+    "note": "Do not duplicate Share's source assets; link the verified placement."
+  },
+  {
+    "destination": "Pirates",
+    "ownerIssue": "https://github.com/loftwah/pirates",
+    "deliverable": "None while the project is paused",
+    "state": "exception",
+    "evidence": "https://woodhouse.loftwah.com/projects/pirates/",
+    "note": "Owner hold. Keep the historical record; do not restart for portfolio coverage."
+  },
+  {
+    "destination": "Plans With You",
+    "ownerIssue": "https://github.com/loftwah/club",
+    "deliverable": "Retrospective only if the retired product returns",
+    "state": "exception",
+    "evidence": "https://woodhouse.loftwah.com/projects/social-club/",
+    "note": "Retired. No new surface or input should be added."
+  },
+  {
+    "destination": "Asset Hunter",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2024",
+    "deliverable": "Provenance and retrieval ideas retained in the shared workflow",
+    "state": "exception",
+    "evidence": "https://github.com/loftwah/asset-hunter",
+    "note": "Retired as a product. Its catalogue idea continues in Composer and Media Studio, not a relaunch."
+  }
+]

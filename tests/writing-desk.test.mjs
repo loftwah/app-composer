@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { writingPlugin } from "../src/plugins/writing.ts";
 import { prepareWritingRun, writingDraftLinks, writingDeskScope } from "../src/lib/writing-desk.ts";
@@ -44,7 +45,7 @@ function fixture() {
       input, user: { id: owner, role },
       request: new Request("https://example.test/", { headers: bearer
         ? { Authorization: "Bearer ec_pat_synthetic_writing_scope_test" } : {} }),
-      storage: { briefs: collection },
+      storage: { briefs: collection, creations: collection },
     });
   return { call, plugin };
 }
@@ -67,7 +68,10 @@ test("paid run plans remain manual by default and never authorize spending", () 
 
 test("REST and scoped MCP share one owner draft and prevent stale writes", async () => {
   const { call, plugin } = fixture();
-  assert.deepEqual(Object.keys(plugin.mcp.tools), ["capture", "list", "read", "save", "plan"]);
+  assert.deepEqual(Object.keys(plugin.mcp.tools), [
+    "capture", "list", "read", "save", "plan",
+    "creationList", "creationRead", "creationBrief", "creationSave", "creationRetime",
+  ]);
   const input = { id, requestId: crypto.randomUUID(), revision: 0, brief };
   const first = await call("save", input);
   assert.equal(first.revision, 1);
@@ -252,6 +256,31 @@ test("X capture reopens one private draft across URL aliases and simultaneous ha
   const other = await call("capture", first, "other");
   assert.equal(other.created, true);
   assert.equal(other.draft.brief.outcome, first.observed);
+});
+
+test("creation records keep owner isolation, labelled sources and retime lineage", async () => {
+  const { call } = fixture();
+  const project = JSON.parse(readFileSync(new URL("../src/data/creation-projects.json", import.meta.url), "utf8"))[0];
+  const input = { id: project.id, requestId: crypto.randomUUID(), revision: 0, project };
+  const saved = await call("creationSave", input);
+  assert.equal(saved.project.revisions.at(-1).revision, 2);
+  assert.deepEqual(await call("creationSave", input), saved);
+  assert.equal((await call("creationList", {})).items[0].revision, 2);
+  const brief = await call("creationBrief", { id: project.id, revision: 2 });
+  assert.match(brief.prompt, /CREATOR · EXACT/);
+  assert.match(brief.prompt, /OTHER AUTHOR/);
+  assert.match(brief.prompt, /Exact source text: “mmmmm forbidden lollipop”/);
+  const retimed = await call("creationRetime", {
+    id: project.id, requestId: crypto.randomUUID(), revision: 2, revealAt: 3.8,
+  });
+  assert.equal(retimed.project.revisions.at(-1).revision, 3);
+  assert.equal(retimed.project.revisions.at(-1).parent, 2);
+  assert.equal(retimed.project.revisions.at(-1).revealAt, 3.8);
+  assert.match(retimed.project.revisions.at(-1).changeNote, /4\.2s to 3\.8s/);
+  await assert.rejects(call("creationRead", { id: project.id }, "other"), /unavailable/);
+  assert.deepEqual((await call("creationList", {}, "other")).items, []);
+  await assert.rejects(call("agentCreationBrief", { id: project.id }, "owner", 50, false), /scoped only/);
+  assert.match((await call("agentCreationBrief", { id: project.id }, "owner", 50, true)).prompt, /Exact source text/);
 });
 
 test("X intake rejects outside URLs and accepts a bounded direct post", async () => {

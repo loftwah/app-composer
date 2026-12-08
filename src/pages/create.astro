@@ -1,0 +1,484 @@
+---
+import { ArrowUpRight, Check, Download, Play, Scissors, Volume2, X } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import projects from '../data/creation-projects.json';
+import rollout from '../data/creation-rollout.json';
+import { buildCreationBrief, type CreationProject } from '../lib/creation-workflow';
+
+const all = projects as unknown as CreationProject[];
+const pilot = all.find((project) => project.id === 'forbidden-lollipop')!;
+const heldOut = all.find((project) => project.id === 'mara-boundary')!;
+const heldOutBrief = buildCreationBrief(heldOut);
+const assets = '/creation/forbidden-lollipop';
+const secondAssets = '/creation/perfect-uptime';
+const counts = rollout.reduce((total, item) => {
+  total[item.state] = (total[item.state] ?? 0) + 1;
+  return total;
+}, {} as Record<string, number>);
+const stateLabel = {
+  verified: 'Verified placement',
+  preview: 'Working preview',
+  queued: 'Queued with owner',
+  blocked: 'Blocked',
+  exception: 'Justified exception',
+} as const;
+---
+
+<Base
+  title="Make something from what you already have"
+  description="A working tutorial for turning an authorised post, note or conversation into finished work. Play the eight-second sketch, compare two real tools, retime the reveal and follow the same workflow into Depot Academy and another creator's workspace."
+  shareImage={`${assets}/mic-social-square-v1.jpg`}
+  shareAlt="A stylised broadcast microphone wrapped in a glossy amber candy shell, with the metal grille clearly visible."
+  shareWidth={1080}
+  shareHeight={1080}
+  ogType="article"
+>
+  <article class="create">
+    <header class="create-head">
+      <p class="kicker">Creation workflow · tutorial</p>
+      <h1>Make something from<br />what you already have.</h1>
+      <p class="deck">Give your agent the brief in ordinary language. It finds the material, recovers what you meant, chooses the treatment and puts the finished result where you work. The source, the other people’s words and the new writing stay distinguishable.</p>
+      <div class="actions">
+        <a class="button" href="#forbidden-lollipop"><Play size={17} aria-hidden="true" /> Play the eight-second cut</a>
+        <a class="button secondary" href="#workflow">See the workflow</a>
+        <a class="button secondary" href="/depot-academy/linkarooie#dispatch">Open the Academy exercise</a>
+      </div>
+      <div class="head-grid">
+        <figure class="hero-still">
+          <img src={`${assets}/mic-still-local-v1.jpg`} width="1080" height="1920" alt="A stylised broadcast microphone with a visible metal grille, wrapped in a glossy amber candy shell and held on a wooden stick." />
+          <figcaption>Original still. The grille has to read before the line does.</figcaption>
+        </figure>
+        <div class="head-notes">
+          <div><span>Source</span><strong>Two public posts</strong><p>The microphone anecdote belongs to ThePrimeagen. The reply belongs to Dean.</p></div>
+          <div><span>Deliverable</span><strong>8.5 seconds</strong><p>Vertical cut, still, original cue, reusable sting, captions, copy and recipe.</p></div>
+          <div><span>Edit</span><strong>1.15s → 4.20s</strong><p>The first reveal beat arrived before the object did. The second gave the grille time.</p></div>
+          <div><span>Proof</span><strong>One failure kept</strong><p>The model image failed the first recognition question. The actual failed output is below.</p></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="workflow" class="section" aria-labelledby="workflow-title">
+      <p class="kicker">The ordinary request</p>
+      <h2 id="workflow-title">One request, five decisions.</h2>
+      <p class="lead">The receiving product does not need a special “Dean mode” or a fixed menu. It needs the current workspace, the allowed sources, the destination and the provider grant. Everything else comes from the brief and what the destination can accept.</p>
+      <pre class="request"><code>Make something from my recent posts.</code></pre>
+      <ol class="workflow">
+        <li><b>Find the material.</b><span>Search the authorised corpus, resolve original posts and keep the parent context. A cross-post is deduplicated by its platform ID, not by the text alone.</span></li>
+        <li><b>Recover what it meant.</b><span>Separate the creator’s exact spans, another author’s setup, assistant text and later corrections. A private conversation can explain a public joke without entering the public prompt.</span></li>
+        <li><b>Choose the treatment.</b><span>The material, audience and destination choose the form. Here it is an eight-second vertical sketch with a cue, not an article about microphones.</span></li>
+        <li><b>Make the piece.</b><span>Use the existing renderer, editor, provider or local tool. Record prompts, settings, versions, attempts, elapsed time, known cost and whose judgement is recorded.</span></li>
+        <li><b>Place it and keep the lineage.</b><span>Put the result in the destination’s normal flow. A preview, a recipe and a verified placement are different states; the ledger at the bottom keeps them apart.</span></li>
+      </ol>
+      <div class="callout"><Check size={19} aria-hidden="true" /><p><strong>The shared code is generic.</strong> The owner-scoped <code>composer-writing</code> MCP now exposes list, read, brief, save and retime operations for creation records. It has no branch for Dean, a joke, a provider or a format. <a href="#workspace">The Mara Quinn workspace below</a> uses the same code with a different source.</p></div>
+    </section>
+
+    <section id="forbidden-lollipop" class="section" aria-labelledby="pilot-title">
+      <div class="section-head">
+        <p class="kicker">Commission one</p>
+        <h2 id="pilot-title">Forbidden lollipop.</h2>
+        <p class="lead">The exact line is Dean’s. The microphone anecdote and the person who wrote it stay credited. The image, music and edit are new work.</p>
+      </div>
+      <div class="pilot-grid">
+        <figure class="player-card">
+          <video id="strong-cut" controls playsinline preload="metadata" poster={`${assets}/mic-still-local-v1.jpg`} width="1080" height="1920">
+            <source src={`${assets}/forbidden-lollipop-strong-v1.mp4`} type="video/mp4" />
+            <track kind="captions" srclang="en" label="English" src={`${assets}/forbidden-lollipop-strong-v1.vtt`} default />
+            <a href={`${assets}/forbidden-lollipop-strong-v1.mp4`}>Open the stronger cut</a>
+          </video>
+          <figcaption><strong>Stronger cut · 8.5s.</strong> The drums leave at 2.00s. The exact line lands at 4.20s.</figcaption>
+        </figure>
+        <div class="source-ledger" aria-label="Source ledger for the pilot">
+          <div class="source-row other"><span>Other author · exact</span><blockquote>“i just put my microphone in my mouth and now i regret it”</blockquote><a href="https://x.com/ThePrimeagen/status/2130055113171755463">ThePrimeagen on X <ArrowUpRight size={15} aria-hidden="true" /></a></div>
+          <div class="source-row creator"><span>Dean · exact</span><blockquote>“mmmmm forbidden lollipop”</blockquote><a href="https://x.com/loftwah/status/2130066448538358212">The reply on X <ArrowUpRight size={15} aria-hidden="true" /></a></div>
+          <div class="source-row new"><span>New treatment · not a quote</span><p>A studio microphone shot like an expensive sweet: glossy amber shell, visible metal grille, a hand that hesitates, drums out, then the exact line.</p></div>
+          <p class="small">The assistant treatment is labelled separately in the production brief. It cannot become Dean’s words by appearing next to them.</p>
+        </div>
+      </div>
+
+      <div class="edit-block">
+        <div class="section-head compact">
+          <p class="kicker">What changed after the edit</p>
+          <h3>The line was fine. The timing wasn’t.</h3>
+          <p>The weaker cut arrives at 1.15s. The stronger cut holds the object for four seconds and takes the drums out while the hand hesitates. Both use the same still, cue, source line and end frame.</p>
+        </div>
+        <div class="cut-pair">
+          <figure>
+            <video class="cut" controls playsinline preload="metadata" poster={`${assets}/mic-still-local-v1.jpg`}>
+              <source src={`${assets}/forbidden-lollipop-weak-v1.mp4`} type="video/mp4" />
+              <track kind="captions" srclang="en" label="English" src={`${assets}/forbidden-lollipop-weak-v1.vtt`} />
+            </video>
+            <figcaption><X size={16} aria-hidden="true" /> <b>Weaker · reveal 1.15s</b><span>The caption explains the joke before the object becomes the joke.</span></figcaption>
+          </figure>
+          <figure>
+            <video class="cut" controls playsinline preload="metadata" poster={`${assets}/mic-still-local-v1.jpg`}>
+              <source src={`${assets}/forbidden-lollipop-strong-v1.mp4`} type="video/mp4" />
+              <track kind="captions" srclang="en" label="English" src={`${assets}/forbidden-lollipop-strong-v1.vtt`} />
+            </video>
+            <figcaption><Check size={16} aria-hidden="true" /> <b>Stronger · reveal 4.20s</b><span>Recognition first, then the line. This is the version I would show.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="retime" id="retime">
+        <div class="retime-copy">
+          <p class="kicker">Change it yourself</p>
+          <h3>Move the reveal.</h3>
+          <p>The base video has no burned-in line. Move the slider, play from the top and watch the caption wait for your cue. This is a browser edit bench, not a claim that the server regenerated the file.</p>
+          <label for="reveal">Reveal at <output id="reveal-output" for="reveal">4.2 seconds</output></label>
+          <input id="reveal" type="range" min="0.6" max="6.4" step="0.1" value="4.2" />
+          <div class="row">
+            <button class="button" type="button" id="retime-play"><Play size={16} aria-hidden="true" /> Play this edit</button>
+            <button class="button secondary" type="button" id="retime-reset">Use 4.2s</button>
+          </div>
+          <p class="small" id="retime-status" aria-live="polite">Caption appears when playback reaches 4.2 seconds.</p>
+          <p class="small">The saved revision path uses the same named field. A retime appends a child revision and leaves the earlier cuts intact.</p>
+        </div>
+        <div class="retime-stage">
+          <video id="retime-player" controls playsinline preload="metadata" poster={`${assets}/mic-still-local-v1.jpg`} width="1080" height="1920">
+            <source src={`${assets}/forbidden-lollipop-base-v1.mp4`} type="video/mp4" />
+          </video>
+          <p class="live-caption" id="live-caption" hidden>mmmmm forbidden lollipop</p>
+        </div>
+      </div>
+
+      <div class="asset-row">
+        <figure><img src={`${assets}/mic-social-square-v1.jpg`} width="1080" height="1080" alt="Square crop of the amber microphone still." loading="lazy" /><figcaption>Square social still</figcaption></figure>
+        <div class="audio-card">
+          <p class="kicker">Original cue</p>
+          <h3>Eight bars, no samples.</h3>
+          <audio controls preload="metadata" src={`${assets}/forbidden-lollipop-jingle-v1.mp3`}>Your browser cannot play the cue. <a href={`${assets}/forbidden-lollipop-jingle-v1.mp3`}>Download it</a>.</audio>
+          <a href={`${assets}/forbidden-lollipop-sting-v1.mp3`} download><Volume2 size={16} aria-hidden="true" /> Download the 1.75s sting</a>
+          <p>The drums leave at 2.00s. The same hit returns at 4.20s under the line. The generator and WAV are in the recipe pack.</p>
+        </div>
+        <div class="copy-card">
+          <p class="kicker">Copy draft · not posted</p>
+          <p>Everyone else saw a microphone.<br />I saw an expensive lollipop.</p>
+          <p>mmmmm forbidden lollipop</p>
+          <p class="small">The exact reply, the weaker cut and the four-second reveal that made it work: <a href="https://composer.loftwah.com/create#forbidden-lollipop">composer.loftwah.com/create#forbidden-lollipop</a></p>
+          <a href={`${assets}/social-copy.md`} download>Open the X and LinkedIn drafts</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison" class="section" aria-labelledby="comparison-title">
+      <p class="kicker">Matched tool comparison</p>
+      <h2 id="comparison-title">The first image failed the first question.</h2>
+      <p class="lead">Same visual brief, same aspect, same exact line, same edit budget. The question was not “which image is prettier?” It was: <strong>can I recognise the microphone before the caption explains the joke?</strong></p>
+      <div class="compare-grid">
+        <figure class="route failed">
+          <span class="state failed"><X size={15} aria-hidden="true" /> Failed first question</span>
+          <img src={`${assets}/mic-still-v1.jpg`} width="576" height="1024" alt="Generated lollipop held by a hand. The object reads as candy; no microphone grille is visible." loading="lazy" />
+          <figcaption><b>Route A · fal-ai/flux/dev</b><span>Seed 2268, 28 steps, 576 × 1024. A convincing lollipop, but no readable microphone grille. One attempt.</span></figcaption>
+        </figure>
+        <figure class="route passed">
+          <span class="state passed"><Check size={15} aria-hidden="true" /> Passed first question</span>
+          <img src={`${assets}/mic-still-local-v1.jpg`} width="1080" height="1920" alt="Deterministic illustration with a visible metal microphone grille inside an amber candy shell." loading="lazy" />
+          <figcaption><b>Route B · local illustration</b><span>Pillow and SVG-shaped drawing, 1080 × 1920. The grille, mesh and chrome ring are explicit. Less photographic; more legible for this joke.</span></figcaption>
+        </figure>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Both actual outputs and settings are in <a href={`${assets}/recipe.json`}>the production recipe</a>.</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Route A · model</th><th scope="col">Route B · local</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Microphone before caption</th><td>No. The candy wins.</td><td>Yes. The grille and mesh are visible.</td></tr>
+            <tr><th scope="row">Hand and hesitation</th><td>Natural, photographic.</td><td>Stylised, less anatomical.</td></tr>
+            <tr><th scope="row">Known cost</th><td>US$0.025 list price, not reconciled to the bill.</td><td>Local compute. No provider charge.</td></tr>
+            <tr><th scope="row">Elapsed time</th><td>Not captured; completed inside the 180s timeout.</td><td>Not captured on the first build. Rebuild command is retained.</td></tr>
+            <tr><th scope="row">Judgement recorded</th><td>Agent visual inspection.</td><td>Agent visual inspection.</td></tr>
+            <tr><th scope="row">Decision</th><td colspan="2"><strong>Route B for this task.</strong> Not an owner preference, viewer test or universal model ranking.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="prompt-details">
+        <summary>Open the actual failed prompt and retained failures</summary>
+        <p><strong>Route A prompt.</strong> “Vertical 9:16 cinematic product photograph, a vintage broadcast microphone styled like an expensive glossy lollipop: round chrome grille wrapped in a translucent amber sugar shell on a dark wooden stick, held by a hand that hesitates just before the mouth. Deep charcoal studio background, warm cream rim light, one hard orange key, visible grille texture, luxury confectionery advertising, shallow depth of field, subtle film grain, no text, no logos, no watermark. The microphone must be recognisable before any caption.”</p>
+        <p><strong>Retained failures.</strong> The OpenCode image tool failed with an invalid API key before producing an image. An early local SVG draft lost its gradients in the installed rasteriser and rendered almost black; it was discarded. The model route produced one usable failed attempt. None of these are counted as a second success.</p>
+      </details>
+    </section>
+
+    <section id="perfect-uptime" class="section" aria-labelledby="second-title">
+      <div class="section-head">
+        <p class="kicker">Commission two · no new seed supplied</p>
+        <h2 id="second-title">The follow-up changed the piece.</h2>
+        <p class="lead">A fresh pass found an older exchange about <em>Perfect Uptime</em>. The first idea was one song. A later direction turned it into an album world about managerial horror. The finished public piece is a twelve-second station ident and liner note, not a reread of the first prompt.</p>
+      </div>
+      <div class="second-grid">
+        <figure class="second-cover"><img src={`${secondAssets}/perfect-uptime-cover-v1.jpg`} width="1200" height="1200" alt="Perfect Uptime cover. Cream type on a dark red field above seven abstract server lights." loading="lazy" /><figcaption>Original cover for the station ident.</figcaption></figure>
+        <div>
+          <p class="release-kicker">Perfect Uptime · LoftwahFM studio note</p>
+          <h3>A system that no longer needs a villain.</h3>
+          <audio controls preload="metadata" src={`${secondAssets}/perfect-uptime-ident-v1.mp3`}>Your browser cannot play the station ident. <a href={`${secondAssets}/perfect-uptime-ident-v1.mp3`}>Download it</a>.</audio>
+          <p>I cut a twelve-second station ident from that world: half-time drums, cold low end, a bell that sounds like a clean deploy, then enough silence to notice the machines still running.</p>
+          <p>This is a studio note, not a claim that a record exists. The private conversation stays private; the follow-up is represented by a reviewed distillation, never a quotation.</p>
+          <div class="row"><a href={`${secondAssets}/liner-note.md`} download>Read the full liner note</a><a href="https://fm.loftwah.com/" class="with-icon">Open LoftwahFM <ArrowUpRight size={15} aria-hidden="true" /></a></div>
+          <p class="small"><strong>Lineage:</strong> private ChatGPT exchange, 2026/01/03 → reviewed distillation → album-world treatment → original ident and public note. Outputs and the exact source policy are in the recipe and the rollout ledger.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workspace" class="section" aria-labelledby="workspace-title">
+      <p class="kicker">Independent workspace proof</p>
+      <h2 id="workspace-title">A different creator. A different source. The same code.</h2>
+      <p class="lead">The held-out case uses <strong>Mara Quinn</strong>, a fictional maintainer. Her workspace has its own release note and a later correction. The brief below is generated by the same function as the pilot; it contains none of Dean’s posts, private text, feedback or cached affordances.</p>
+      <div class="workspace-grid">
+        <div class="workspace-card">
+          <span class="label">Mara’s source · exact</span>
+          <blockquote>“The build was green. The deploy never started. We replaced the runner before checking whether the job had been dispatched.”</blockquote>
+          <span class="label">Mara’s correction · exact</span>
+          <blockquote>“The runner was fine. The job never reached it. Next time, name the failed boundary before changing capacity.”</blockquote>
+          <p class="small">Synthetic corpus. No real person, company, customer or incident.</p>
+        </div>
+        <div class="brief-card">
+          <span class="label">Generated portable brief · excerpt</span>
+          <pre><code>{heldOutBrief.prompt.split('\n').slice(0, 18).join('\n')}</code></pre>
+          <p><a href="https://ldraw.loftwah.com/">Open the LDraw exercise <ArrowUpRight size={15} aria-hidden="true" /></a></p>
+          <p class="small">The exercise asks which boundary the correction proves. The answer is dispatch, not runner capacity. The full diagram is in the LDraw placement and the rollout ledger.</p>
+        </div>
+      </div>
+      <div class="callout"><Check size={19} aria-hidden="true" /><p><strong>Isolation check.</strong> The creation schema refuses a source from another workspace. The MCP route scopes every read, save and retime to the authenticated owner. A second workspace receives its own sources, voice and feedback, and cannot retrieve Dean’s private record through the public brief.</p></div>
+    </section>
+
+    <section id="rollout" class="section" aria-labelledby="rollout-title">
+      <p class="kicker">Portfolio rollout</p>
+      <h2 id="rollout-title">Where it landed, and where it hasn’t.</h2>
+      <p class="lead">This table is the honest state after this delivery, not a list of intentions. A working preview, a merged source change, a queued owner issue and a verified placement stay separate.</p>
+      <div class="rollout-summary" aria-label="Rollout state counts">
+        {Object.entries(counts).map(([state, count]) => <span class={`state ${state}`}>{stateLabel[state as keyof typeof stateLabel]} · {count}</span>)}
+      </div>
+      <div class="table-wrap">
+        <table class="rollout-table">
+          <caption>{rollout.length} destinations reconciled against the current portfolio inventory and owner issues.</caption>
+          <thead><tr><th scope="col">Destination</th><th scope="col">Deliverable</th><th scope="col">State</th><th scope="col">Evidence / owner</th></tr></thead>
+          <tbody>
+            {rollout.map((item) => (
+              <tr>
+                <th scope="row">{item.destination}</th>
+                <td>{item.deliverable}<span class="row-note">{item.note}</span></td>
+                <td><span class={`state ${item.state}`}>{stateLabel[item.state as keyof typeof stateLabel]}</span></td>
+                <td><a href={item.evidence}>{item.evidence.startsWith('/') ? 'Open placement' : 'Open destination'}</a><a href={item.ownerIssue}>Owning issue</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small">The two first-wave placements beyond Maestro and Academy are LDraw and LoftwahFM. They are queued here until their own live checks pass; this page does not call a queued preview a completed placement.</p>
+    </section>
+
+    <section id="downloads" class="section" aria-labelledby="downloads-title">
+      <p class="kicker">Editable pieces</p>
+      <h2 id="downloads-title">Take the recipe, not just the output.</h2>
+      <div class="downloads">
+        <a href={`${assets}/recipe.json`} download><b>Production recipe</b><span>Sources, prompts, settings, failed attempts, costs, versions and hashes.</span></a>
+        <a href={`${assets}/forbidden-lollipop-pack.zip`} download><b>Pilot pack</b><span>Strong and weak cuts, stills, cue, sting, captions, copy and recipe.</span></a>
+        <a href={`${assets}/forbidden-lollipop-strong-v1.vtt`} download><b>English captions</b><span>The exact line and the edit cues in WebVTT.</span></a>
+        <a href={`${assets}/social-copy.md`} download><b>Copy drafts</b><span>X and LinkedIn drafts plus alt text. Nothing is posted.</span></a>
+        <a href={`${secondAssets}/liner-note.md`} download><b>Perfect Uptime note</b><span>The second piece, its public-safe provenance and disclosure.</span></a>
+        <a href="https://github.com/loftwah/app-composer/blob/main/src/lib/creation-workflow.ts"><b>Shared workflow source</b><span>The typed record, public brief, workspace isolation and revision helpers.</span></a>
+      </div>
+    </section>
+
+    <section id="limits" class="section limits" aria-labelledby="limits-title">
+      <p class="kicker">What this proves</p>
+      <h2 id="limits-title">Useful, bounded, still moving.</h2>
+      <div class="limits-grid">
+        <div><Check size={18} aria-hidden="true" /><h3>Working now</h3><p>Two real cuts, an original cue, captions, a failed model attempt, a local alternative, a retime control, a second discovered piece and a synthetic second workspace. The source labels survive the portable brief.</p></div>
+        <div><X size={18} aria-hidden="true" /><h3>Not claimed</h3><p>No owner preference or viewer comprehension study. No live social post. No native Media Studio project import. No physical-device check. No claim that every portfolio destination is delivered.</p></div>
+        <div><Scissors size={18} aria-hidden="true" /><h3>Next honest edit</h3><p>Take the LDraw and LoftwahFM placements through their own release lanes, then continue the queued game, support and native-help rows. Keep the preview and verified states separate.</p></div>
+      </div>
+      <p class="closing">The point isn’t that an agent can make an eight-second joke. It’s that the source can be found, the other person’s words stay theirs, the failed take stays visible, and the next person can change the reveal without starting over.</p>
+      <div class="row"><a class="button" href="#forbidden-lollipop"><Play size={16} aria-hidden="true" /> Play it again</a><a class="button secondary" href="/share"><Download size={16} aria-hidden="true" /> Explore Share</a></div>
+    </section>
+  </article>
+</Base>
+
+<script>
+  const players = [...document.querySelectorAll<HTMLVideoElement>('video.cut')];
+  for (const player of players) player.addEventListener('play', () => {
+    for (const other of players) if (other !== player) other.pause();
+  });
+
+  const retime = document.querySelector<HTMLInputElement>('#reveal');
+  const retimePlayer = document.querySelector<HTMLVideoElement>('#retime-player');
+  const caption = document.querySelector<HTMLElement>('#live-caption');
+  const output = document.querySelector<HTMLOutputElement>('#reveal-output');
+  const status = document.querySelector<HTMLElement>('#retime-status');
+  const play = document.querySelector<HTMLButtonElement>('#retime-play');
+  const reset = document.querySelector<HTMLButtonElement>('#retime-reset');
+
+  function revealAt() {
+    return Number(retime?.value ?? 4.2);
+  }
+
+  function paintCaption() {
+    if (!retimePlayer || !caption) return;
+    const at = revealAt();
+    const reachesCue = retimePlayer.currentTime >= at;
+    caption.hidden = !reachesCue;
+    if (output) output.textContent = `${at.toFixed(1)} seconds`;
+    if (status) status.textContent = `Caption appears when playback reaches ${at.toFixed(1)} seconds.`;
+  }
+
+  retime?.addEventListener('input', () => {
+    if (retimePlayer) {
+      retimePlayer.pause();
+      retimePlayer.currentTime = Math.max(0, revealAt() - 0.6);
+    }
+    paintCaption();
+  });
+  retimePlayer?.addEventListener('timeupdate', paintCaption);
+  retimePlayer?.addEventListener('play', paintCaption);
+  retimePlayer?.addEventListener('pause', paintCaption);
+  play?.addEventListener('click', () => {
+    if (!retimePlayer) return;
+    retimePlayer.currentTime = 0;
+    void retimePlayer.play();
+  });
+  reset?.addEventListener('click', () => {
+    if (!retime) return;
+    retime.value = '4.2';
+    retime.dispatchEvent(new Event('input'));
+  });
+  paintCaption();
+</script>
+
+<style>
+  .create { max-width: 1240px; margin-inline: auto; }
+  .create-head { display: grid; gap: 28px; margin-bottom: 48px; }
+  .create-head h1 { max-width: 15ch; margin: 0; font-size: clamp(3rem, 7.2vw, 6.5rem); line-height: .92; letter-spacing: -.045em; }
+  .create-head .deck { max-width: 64ch; font-size: clamp(1.05rem, 1.7vw, 1.35rem); color: var(--color-muted); }
+  .kicker { margin: 0 0 12px; color: var(--color-accent); font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+  .actions, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .head-grid { display: grid; grid-template-columns: minmax(240px, .72fr) minmax(0, 1.28fr); gap: 32px 48px; align-items: start; margin-top: 8px; }
+  .hero-still { margin: 0; }
+  .hero-still img { display: block; width: 100%; max-width: 430px; height: auto; border: 1px solid var(--color-border); background: #111; }
+  figcaption { color: var(--color-muted); font-size: .86rem; line-height: 1.5; }
+  .hero-still figcaption { margin-top: 10px; max-width: 36ch; }
+  .head-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); }
+  .head-notes > div { background: var(--color-surface); padding: 19px 21px; min-height: 150px; }
+  .head-notes span, .label { display: block; color: var(--color-muted); font-size: .71rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+  .head-notes strong { display: block; margin: 7px 0 5px; font-size: 1.15rem; }
+  .head-notes p { margin: 0; color: var(--color-muted); font-size: .9rem; line-height: 1.5; }
+  .section { border-top: 1px solid var(--color-border); padding-top: 46px; margin-top: 58px; scroll-margin-top: 92px; }
+  .section h2 { max-width: 22ch; margin: 0 0 14px; font-size: clamp(2.1rem, 4.4vw, 3.8rem); line-height: 1.02; letter-spacing: -.03em; }
+  .section h3 { margin: 0 0 10px; font-size: clamp(1.45rem, 3vw, 2.35rem); line-height: 1.1; }
+  .lead { max-width: 70ch; color: var(--color-muted); font-size: 1.04rem; line-height: 1.65; }
+  .request { margin: 24px 0 6px; padding: 20px 22px; border-left: 3px solid var(--color-accent); background: var(--color-surface); font-size: 1.05rem; overflow: auto; }
+  .request code { background: none; padding: 0; }
+  .workflow { list-style: none; padding: 0; margin: 34px 0; display: grid; gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); counter-reset: workflow; }
+  .workflow li { display: grid; grid-template-columns: 34px minmax(0, 1.1fr) minmax(0, 2fr); gap: 18px; align-items: baseline; background: var(--color-surface); padding: 18px 20px; counter-increment: workflow; }
+  .workflow li::before { content: counter(workflow, decimal-leading-zero); color: var(--color-accent); font-size: .8rem; font-weight: 800; letter-spacing: .08em; }
+  .workflow b { font-size: 1rem; }
+  .workflow span { color: var(--color-muted); line-height: 1.55; }
+  .callout { display: flex; gap: 14px; border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)); padding: 18px 20px; margin-top: 28px; }
+  .callout svg { flex: none; color: var(--color-accent); margin-top: 3px; }
+  .callout p { margin: 0; max-width: 84ch; }
+  .section-head { max-width: 78ch; }
+  .section-head.compact { max-width: 70ch; }
+  .pilot-grid { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); gap: 32px 46px; align-items: start; margin-top: 30px; }
+  .player-card { margin: 0; position: sticky; top: 90px; }
+  .player-card video { display: block; width: 100%; max-height: 78vh; aspect-ratio: 9/16; object-fit: contain; background: #0d0b0b; border: 1px solid var(--color-border); }
+  .player-card figcaption { margin-top: 11px; max-width: 44ch; }
+  .source-ledger { display: grid; gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); }
+  .source-row { background: var(--color-surface); padding: 20px 22px; }
+  .source-row > span { display: block; color: var(--color-muted); font-size: .71rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+  .source-row.other { border-left: 3px solid #7f8c9a; }
+  .source-row.creator { border-left: 3px solid var(--color-accent); }
+  .source-row.new { border-left: 3px solid #5c8f6d; }
+  .source-row blockquote { margin: 9px 0 8px; font-size: 1.16rem; line-height: 1.45; }
+  .source-row p { margin: 9px 0 0; }
+  .source-row a { display: inline-flex; align-items: center; gap: 5px; font-size: .88rem; }
+  .source-ledger > .small { background: var(--color-surface); padding: 15px 22px; margin: 0; }
+  .edit-block { margin-top: 52px; }
+  .cut-pair, .compare-grid, .second-grid, .workspace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+  .cut-pair figure, .compare-grid figure, .second-grid figure { margin: 0; }
+  .cut-pair video { display: block; width: 100%; max-height: 560px; aspect-ratio: 9/16; object-fit: contain; background: #0d0b0b; border: 1px solid var(--color-border); }
+  .cut-pair figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 10px; }
+  .cut-pair figcaption svg { color: var(--color-muted); }
+  .cut-pair figcaption span { flex-basis: 100%; }
+  .retime { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .72fr); gap: 34px 46px; align-items: start; margin-top: 48px; padding: 28px; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .retime-copy { max-width: 62ch; }
+  .retime label { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; font-weight: 650; }
+  .retime output { color: var(--color-accent); font-variant-numeric: tabular-nums; }
+  .retime input[type="range"] { width: 100%; margin: 12px 0 18px; accent-color: var(--color-accent); }
+  .retime-stage { position: relative; background: #0d0b0b; border: 1px solid var(--color-border); }
+  .retime-stage video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: contain; }
+  .live-caption { position: absolute; inset: auto 7% 8% 7%; margin: 0; text-align: center; color: #fff4df; background: rgb(17 14 12 / .82); padding: .35em .55em; font-size: clamp(1.05rem, 2.3vw, 1.55rem); font-weight: 800; line-height: 1.18; text-shadow: 0 1px 0 #000; }
+  .asset-row { display: grid; grid-template-columns: minmax(200px, .72fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 32px; }
+  .asset-row figure { margin: 0; }
+  .asset-row img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); }
+  .audio-card, .copy-card { border: 1px solid var(--color-border); background: var(--color-surface); padding: 20px; }
+  .audio-card audio { width: 100%; margin: 12px 0 16px; }
+  .audio-card a[download] { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .audio-card p, .copy-card p { color: var(--color-muted); line-height: 1.55; }
+  .copy-card > p:nth-of-type(1) { color: var(--color-foreground); font-size: 1.1rem; font-weight: 700; line-height: 1.45; }
+  .compare-grid { align-items: start; }
+  .route { border: 1px solid var(--color-border); background: var(--color-surface); padding: 1px; }
+  .route img { display: block; width: 100%; height: auto; aspect-ratio: 9/16; object-fit: cover; }
+  .route figcaption { padding: 14px 16px 17px; }
+  .route figcaption b { display: block; margin-bottom: 5px; color: var(--color-foreground); }
+  .route figcaption span { display: block; }
+  .state { display: inline-flex; align-items: center; gap: 5px; width: fit-content; border-radius: 999px; padding: 5px 9px; font-size: .72rem; font-weight: 750; line-height: 1.1; }
+  .route .state { margin: 14px; }
+  .state.failed, .state.exception { background: #5d1e1e; color: #ffd8d3; }
+  .state.passed, .state.verified { background: #184c34; color: #d8ffe8; }
+  .state.preview { background: #6a3c13; color: #ffe8ce; }
+  .state.queued { background: #26384d; color: #d6e9ff; }
+  .state.blocked { background: #4b2382; color: #f0e1ff; }
+  .table-wrap { overflow-x: auto; margin-top: 28px; border: 1px solid var(--color-border); }
+  .table-wrap table { width: 100%; border-collapse: collapse; font-size: .91rem; }
+  .table-wrap caption { text-align: left; padding: 14px 16px; color: var(--color-muted); border-bottom: 1px solid var(--color-border); }
+  .table-wrap th, .table-wrap td { padding: 13px 15px; border-bottom: 1px solid var(--color-border); vertical-align: top; text-align: left; }
+  .table-wrap thead th { background: var(--color-surface); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--color-muted); }
+  .table-wrap tbody tr:last-child th, .table-wrap tbody tr:last-child td { border-bottom: 0; }
+  .prompt-details { margin-top: 22px; border: 1px solid var(--color-border); padding: 17px 19px; background: var(--color-surface); }
+  .prompt-details summary { cursor: pointer; font-weight: 700; min-height: 30px; }
+  .second-grid { align-items: center; }
+  .second-cover { margin: 0; }
+  .second-cover img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); }
+  .release-kicker { margin: 0 0 8px; color: var(--color-accent); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .second-grid audio { width: 100%; margin: 18px 0 16px; }
+  .with-icon { display: inline-flex; align-items: center; gap: 5px; }
+  .workspace-grid { align-items: start; }
+  .workspace-card, .brief-card { border: 1px solid var(--color-border); background: var(--color-surface); padding: 22px; min-width: 0; }
+  .workspace-card blockquote { margin: 9px 0 22px; font-size: 1.02rem; line-height: 1.56; }
+  .workspace-card .label:not(:first-child) { margin-top: 6px; }
+  .workspace-card .small { margin-bottom: 0; }
+  .brief-card pre { margin: 12px 0 18px; max-height: 360px; overflow: auto; background: var(--color-background); border: 1px solid var(--color-border); padding: 14px; font-size: .76rem; line-height: 1.55; white-space: pre-wrap; }
+  .rollout-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+  .rollout-table th[scope="row"] { min-width: 180px; }
+  .rollout-table .state { white-space: nowrap; }
+  .row-note { display: block; margin-top: 5px; color: var(--color-muted); font-size: .82rem; line-height: 1.45; }
+  .rollout-table td a { display: block; margin-bottom: 5px; }
+  .downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); margin-top: 25px; }
+  .downloads a { display: block; background: var(--color-surface); padding: 20px 22px; min-height: 120px; }
+  .downloads b { display: block; margin-bottom: 6px; }
+  .downloads span { display: block; color: var(--color-muted); font-size: .88rem; line-height: 1.5; }
+  .limits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 27px; }
+  .limits-grid > div { border-top: 2px solid var(--color-accent); padding-top: 17px; }
+  .limits-grid svg { color: var(--color-accent); }
+  .limits-grid h3 { margin: 9px 0 7px; font-size: 1.1rem; }
+  .limits-grid p { margin: 0; color: var(--color-muted); line-height: 1.58; }
+  .closing { max-width: 66ch; margin: 42px 0 24px; font-size: 1.2rem; line-height: 1.55; }
+  .small { color: var(--color-muted); font-size: .86rem; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  @media (max-width: 900px) {
+    .head-grid, .pilot-grid, .retime, .second-grid, .workspace-grid { grid-template-columns: 1fr; }
+    .head-notes { grid-template-columns: 1fr 1fr; }
+    .player-card { position: static; }
+    .asset-row { grid-template-columns: 1fr 1fr; }
+    .asset-row figure { grid-column: 1 / -1; max-width: 380px; }
+    .limits-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .create-head h1 { font-size: clamp(2.7rem, 15vw, 4.2rem); }
+    .head-notes, .cut-pair, .compare-grid, .downloads, .asset-row { grid-template-columns: 1fr; }
+    .workflow li { grid-template-columns: 26px 1fr; }
+    .workflow span { grid-column: 2; }
+    .retime { padding: 18px; }
+    .route img { aspect-ratio: auto; }
+    .table-wrap { border-left: 0; border-right: 0; }
+    .table-wrap th, .table-wrap td { padding: 11px 12px; }
+    .section { margin-top: 44px; padding-top: 34px; }
+  }
+</style>
