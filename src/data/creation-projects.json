@@ -57,7 +57,11 @@
         "createdAt": "2026-12-08T03:25:00Z",
         "treatment": "Open on the glossy object, reveal the exact line at 1.15s, keep the full groove. The first cut assumes the joke arrives before the viewer recognises the grille.",
         "format": "9:16 video",
-        "sourceIds": ["prime-mic-anecdote", "dean-lollipop-reply", "model-brief"],
+        "sourceIds": [
+          "prime-mic-anecdote",
+          "dean-lollipop-reply",
+          "model-brief"
+        ],
         "revealAt": 1.15,
         "cueAt": 2,
         "changeNote": "First assembled cut. No producer judgement recorded.",
@@ -77,7 +81,11 @@
         "createdAt": "2026-12-08T03:45:00Z",
         "treatment": "Hold the object for four seconds. The drums leave at 2.00s while the hand hesitates, the grille gets a clean beat to register, then the exact line lands at 4.20s. Everything else stays fixed.",
         "format": "9:16 video",
-        "sourceIds": ["prime-mic-anecdote", "dean-lollipop-reply", "model-brief"],
+        "sourceIds": [
+          "prime-mic-anecdote",
+          "dean-lollipop-reply",
+          "model-brief"
+        ],
         "revealAt": 4.2,
         "cueAt": 2,
         "changeNote": "Retimed the reveal from 1.15s to 4.20s and matched the drum drop to the hesitation. The visual, source words, cue and end card are unchanged.",
@@ -137,10 +145,11 @@
     "placements": [
       {
         "destination": "Maestro tutorial",
-        "href": "/create#forbidden-lollipop",
-        "state": "preview",
+        "href": "https://composer.loftwah.com/create#forbidden-lollipop",
+        "state": "verified",
         "owner": "App Composer",
-        "note": "The public tutorial, playable cuts, still, cue, captions and comparison are on this route. Production verification follows the release."
+        "note": "Live at release 5c5fdd2. The page, both cuts, still, cue, captions, recipe and pack returned 200 from production.",
+        "verifiedAt": "2026-12-08T04:09:00Z"
       }
     ],
     "createdAt": "2026-12-08T03:00:00Z",
@@ -190,7 +199,10 @@
         "createdAt": "2026-12-08T04:10:00Z",
         "treatment": "Read the first idea as a song. Reject that treatment because the follow-up already replaced the single with an album world. Write a short liner note about the system that needs no villain and cut an original future-garage station ident that can sit beside the catalogue.",
         "format": "Audio ident and liner note",
-        "sourceIds": ["chatgpt-perfect-uptime", "chatgpt-perfect-uptime-revision"],
+        "sourceIds": [
+          "chatgpt-perfect-uptime",
+          "chatgpt-perfect-uptime-revision"
+        ],
         "cueAt": 0.4,
         "changeNote": "The private follow-up changes the deliverable from one song to a reusable station identity. The public copy uses the distillation, not the raw exchange.",
         "judgement": "agent",
@@ -273,7 +285,10 @@
         "createdAt": "2026-12-08T05:20:00Z",
         "treatment": "Draw three boundaries — event accepted, job dispatched, runner capacity — and ask which boundary the correction proves. Do not use Dean's outage line, voice, feedback or assets.",
         "format": "Editable diagram with one exercise",
-        "sourceIds": ["mara-release-note", "mara-correction"],
+        "sourceIds": [
+          "mara-release-note",
+          "mara-correction"
+        ],
         "changeNote": "A second workspace uses its own source and correction. The shared workflow has no Dean-specific branch.",
         "judgement": "agent",
         "outputs": []

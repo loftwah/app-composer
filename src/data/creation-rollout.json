@@ -3,17 +3,17 @@
     "destination": "App Composer / Maestro",
     "ownerIssue": "https://github.com/loftwah/app-composer/issues/2268",
     "deliverable": "Shared source-led creation record, portable brief, owner-scoped MCP tools and this tutorial",
-    "state": "preview",
-    "evidence": "/create#workflow",
-    "note": "Source, tests and assets are in the Composer release. Production verification is recorded after deploy."
+    "state": "verified",
+    "evidence": "https://composer.loftwah.com/create",
+    "note": "Live at release 5c5fdd2; both cuts, still, cue, recipe, pack and the public creation brief returned 200. The owner-scoped MCP tools are in the same release."
   },
   {
     "destination": "Depot Academy",
     "ownerIssue": "https://github.com/loftwah/depot-educator-lab/issues/115",
     "deliverable": "Two faceless 8s openings, transcript, dispatch-versus-capacity exercise and social CTA",
-    "state": "queued",
-    "evidence": "/depot-academy/linkarooie#dispatch",
-    "note": "The Academy checkout has the exercise and clips; the Composer-hosted edition is updated in the same release."
+    "state": "verified",
+    "evidence": "https://composer.loftwah.com/depot-academy/linkarooie#dispatch",
+    "note": "Signed-out desktop and 390px runs followed the CTA, played the 8s clip, completed the dispatch case and completed the runner-capacity transfer. Release 5c5fdd2."
   },
   {
     "destination": "LDraw",
