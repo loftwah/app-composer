@@ -64,7 +64,7 @@
     "note": "Needs a native build and a fictional MBOX fixture; no private mail."
   },
   {
-    "destination": "Games · Bubbles, Fighter, SHOALSHOT, Protocol 11, MAX",
+    "destination": "Games · Bubbles, Fighter, SHOALSHOT, MAX",
     "ownerIssue": "https://github.com/loftwah/app-composer/issues/659",
     "deliverable": "One playable cue, question or in-game line per game where the mechanic fits",
     "state": "queued",
