@@ -21,8 +21,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "The experiment is registered at the pinned baseline. Product checks will be recorded after the first implementation unit is delivered."
+    "status": "recorded",
+    "file": "benchmarks/results/step5-01.json",
+    "source": "245bef5bd3e9f4bf69501e398a9594f430f389dc",
+    "recordedAt": "2026-12-08T01:34:14.894Z"
   },
   "limits": [
     "The suite records deterministic product contracts; it does not replace real browser journeys or production verification.",

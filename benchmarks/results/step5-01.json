@@ -1,0 +1,45 @@
+{
+  "source": "245bef5bd3e9f4bf69501e398a9594f430f389dc",
+  "generatedAt": "2026-12-08T01:34:14.894Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 2,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 2
+  },
+  "suites": [
+    {
+      "id": "STEP5-01",
+      "name": "Maestro continuous discovery delivery",
+      "status": "pass",
+      "durationMs": 7,
+      "checks": [
+        {
+          "id": "experiment-manifest",
+          "name": "Experiment identity and telemetry provenance are explicit",
+          "status": "pass",
+          "detail": "Registered STEP5-01 at 1cb6c5fc2046fde1be35500c45f82b19edf97ffa with Step 5 / opencode-go / OpenCode and truthful telemetry states.",
+          "module": "step5-01"
+        },
+        {
+          "id": "creative-feedback-adapts",
+          "name": "A real creative reaction changes the next recommendation",
+          "status": "pass",
+          "detail": "Rapper Tycoon moved from rank 8 to 2; reason: Because you liked Bogan Hustler · Game cover.",
+          "module": "step5-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "STEP5-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "The experiment is registered at the pinned baseline. Product checks will be recorded after the first implementation unit is delivered."
+    }
+  }
+}
