@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { armNames, score } from './clef-workflow-scoring.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtemp, open, readFile, rm } from 'node:fs/promises';
@@ -35,7 +36,6 @@ const none = 'none';
 const origin = 'https://composer.loftwah.com';
 const maxNeurons = 5_000;
 const maxOutput = 96;
-const armNames = ['llama-two-turn', 'clef-flash', 'clef', 'first-result', 'llama-one-turn'];
 const generator = 'llama-3.3-70b';
 const models = {
   [generator]: {
@@ -231,12 +231,6 @@ async function runArm(arm, fixture, infer) {
   }
   const source = candidates.find(({ id }) => id === choice)?.url ?? null;
   return { id: fixture.id, arm, searchMs, elapsedMs: roundMs(performance.now() - start), route, fallback, failed, source, answer, steps };
-}
-
-function score(row, fixture) {
-  const citation = row.source === fixture.source;
-  const facts = fixture.source ? fixture.facts.every((pattern) => new RegExp(pattern, 'i').test(row.answer)) : row.answer === '';
-  return { citation, facts, correct: !row.failed && citation && facts };
 }
 
 function cost(steps) {

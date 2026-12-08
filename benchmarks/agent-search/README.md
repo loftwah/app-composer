@@ -2,6 +2,8 @@
 
 This pack reuses the Benchmarks Studio comparison runner. It covers public site browsing with Codex and OpenCode. The signed-in Cloudflare managed specimen and protocol checks are distinct from the 72 Composer sessions. [Public evidence](https://composer.loftwah.com/benchmarks#agent-search-01) · [Experiment issue](https://github.com/loftwah/app-composer/issues/1389).
 
+To learn how to test the grader itself, use the [offline agent evaluation lab](grader-lab.md). Compare archived outcomes, grade six examples and design an eval for a creator-owned app.
+
 ## Repeat the live probes
 
 ```sh
