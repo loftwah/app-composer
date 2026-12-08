@@ -4,7 +4,9 @@
   "title": "Make Maestro addictive",
   "status": "in-progress",
   "startedAt": "2026-12-08T01:05:00Z",
-  "updatedAt": "2026-12-08T01:54:37Z",
+  "updatedAt": "2026-12-08T03:34:48Z",
+  "finalCommit": "c77b0d29ba30d5e972a06e07ef5725390fd38ba4",
+  "elapsed": "PT2H29M48S",
   "baseline": {
     "commit": "1cb6c5fc2046fde1be35500c45f82b19edf97ffa",
     "branch": "main",
@@ -56,6 +58,39 @@
       "releaseSeconds": 66.5,
       "status": "production-verified",
       "evidence": "docs/evidence/step5-01-craft-rating/README.md"
+    },
+    {
+      "id": "STEP5-01-U3",
+      "title": "Saved Decisions feed Discovery taste",
+      "pr": 2266,
+      "commit": "8b2adf6a997eed587c73651da8e84de3144607f4",
+      "worker": "09b824b3-8466-4fbe-8752-1756a76c52a8",
+      "releasedAt": "2026-12-08T02:06:01.612Z",
+      "releaseSeconds": 76.1,
+      "status": "production-verified",
+      "evidence": "benchmarks/suites/step5-01.json"
+    },
+    {
+      "id": "STEP5-01-U4",
+      "title": "Immersive Share Focus mode",
+      "pr": 2267,
+      "commit": "8cb86555d8dbe1585989d8220fc874d7cc4be638",
+      "worker": "9d88f965-3698-49df-ab09-6e8ffc97a87b",
+      "releasedAt": "2026-12-08T02:20:57.083Z",
+      "releaseSeconds": 60.5,
+      "status": "production-verified-after-retry",
+      "evidence": "docs/evidence/step5-01-share-focus/README.md"
+    },
+    {
+      "id": "STEP5-01-U5",
+      "title": "Real project, task and experiment lanes",
+      "pr": 2270,
+      "commit": "c77b0d29ba30d5e972a06e07ef5725390fd38ba4",
+      "worker": "ef9c3272-4b9f-4101-b140-6af996da6d0a",
+      "releasedAt": "2026-12-08T02:31:45.476Z",
+      "releaseSeconds": 77.4,
+      "status": "production-verified",
+      "evidence": "docs/evidence/step5-01-discovery-lanes/README.md"
     }
   ],
   "attempts": [
@@ -93,12 +128,48 @@
       "id": "U2-simplification",
       "outcome": "partial",
       "detail": "Maximum feedback-handler complexity fell from 36 to 14 (61.1%). Authored LOC rose from 236 to 268 because the rating feature is new; no LOC reduction is claimed."
+    },
+    {
+      "id": "U3-local",
+      "outcome": "pass",
+      "detail": "58 focused tests and 18 benchmark tests passed; build, publication guard and lint passed."
+    },
+    {
+      "id": "U3-release",
+      "outcome": "pass",
+      "detail": "Guarded deployment and exact live source verification passed in 76.1 seconds."
+    },
+    {
+      "id": "U4-local",
+      "outcome": "pass",
+      "detail": "Local 390/1440 Chromium opened, zoomed and dismissed Focus mode; focus returned to the trigger."
+    },
+    {
+      "id": "U4-first-release",
+      "outcome": "failed-before-mutation",
+      "detail": "The harness stopped the first deploy at its 120-second command limit during asset upload. Live source and Worker were unchanged; the same guarded release passed on retry."
+    },
+    {
+      "id": "U4-release",
+      "outcome": "pass",
+      "detail": "Retry passed in 60.5 seconds; live phone Focus mode opened, zoomed and closed with focus return."
+    },
+    {
+      "id": "U5-local",
+      "outcome": "pass",
+      "detail": "Local 390/1440 Chromium showed all three real-source lanes with no overflow; build and lint passed."
+    },
+    {
+      "id": "U5-release",
+      "outcome": "pass",
+      "detail": "Guarded deployment and exact live source verification passed in 77.4 seconds; live lanes checked at 390/1440."
     }
   ],
   "remaining": [
-    "Complete the creative and engineering feedback-to-revision loop with real evidence.",
-    "Broaden Discovery beyond artwork using existing authorised project, resource, experiment and opportunity sources.",
-    "Continue immersive Share presentation and explicit owner acceptance under #1459.",
-    "Continue radical simplicity toward the LOC/branch target; the first hotspot’s maximum complexity fell 61.1%."
+    "Owner acceptance is not established; #1459 and #1777 remain open.",
+    "No live owner feedback or Decision response was written; the write path is fixture-proven.",
+    "The full creative revision-and-review outcome, beyond changed ranking, remains open.",
+    "Continue radical simplicity toward the LOC/branch target; the first hotspot’s maximum complexity fell 61.1%.",
+    "Physical-device, screen-reader and social-cache acceptance remain unverified."
   ]
 }
