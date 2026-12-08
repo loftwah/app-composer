@@ -3,6 +3,7 @@ import type { ShareFeedback } from "../lib/share-feedback.ts";
 import { buildArtworkPackage, readArtworkPackageBytes, type ArtworkPackageInput } from "../lib/share-artwork-package.ts";
 
 import { mountArtworkImageActions } from "./share-artwork-image.ts";
+import { mountShareFocus } from "./share-focus.ts";
 
 import { mountShareQuickLike, renderQuickLike } from "./share-quick-like.ts";
 
@@ -13,6 +14,7 @@ type PackageData = Omit<ArtworkPackageInput, "bytes"> & { download: string };
 export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
   mountArtworkImageActions(piece, signal);
   mountShareQuickLike(piece, signal);
+  mountShareFocus(piece, signal);
   if (location.hash === "#artwork-feedback") {
     const feedback = piece.querySelector<HTMLDetailsElement>("details[data-artwork-review]");
     if (feedback) feedback.open = true;
