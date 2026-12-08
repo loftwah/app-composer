@@ -16,7 +16,7 @@
 
 | Surface | Source | Runtime | Release |
 | --- | --- | --- | --- |
-| Composer | `f637316d71601470072660b5ebc0f2010b7bf53c` | Worker `be81085f-ae76-457f-bcdb-82877360a4ef` | Guarded release, 71.0s. Exact live source read back. |
+| Composer | `a590c41b05be42a278b011dfb476f16828e53bf7` | Worker `b9713215-6f76-40d5-a55a-a7f41688c7af` | Guarded release, 75.7s. Exact live source read back. |
 | Depot Academy | `5279f02` | Static export carried in the Composer release | 8-second WebM openings, captions and dispatch fixtures. |
 | LDraw | `93943b8` | Worker `749ee91b-e26a-47d9-84a2-386a8ba2656e` | 30.1s guarded release; exact live source verified. |
 | LoftwahFM | `47194f8` | Worker `076433dc-a114-4acb-8576-57b7b7f1c41e` | 28.9s guarded release; all production smoke checks passed. |

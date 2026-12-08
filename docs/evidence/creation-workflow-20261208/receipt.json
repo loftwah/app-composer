@@ -4,14 +4,14 @@
   "tutorial": "https://composer.loftwah.com/create",
   "releases": {
     "composer": {
-      "source": "f637316d71601470072660b5ebc0f2010b7bf53c",
-      "worker": "be81085f-ae76-457f-bcdb-82877360a4ef",
-      "elapsedSeconds": 71.0,
+      "source": "a590c41b05be42a278b011dfb476f16828e53bf7",
+      "worker": "b9713215-6f76-40d5-a55a-a7f41688c7af",
+      "elapsedSeconds": 75.7,
       "liveSourceVerified": true
     },
     "academy": {
       "source": "5279f02",
-      "servedFrom": "f637316d71601470072660b5ebc0f2010b7bf53c",
+      "servedFrom": "a590c41b05be42a278b011dfb476f16828e53bf7",
       "openings": ["dispatch-a-v1.webm", "dispatch-b-v1.webm"],
       "socialCut": "dispatch-cta-9x16-v1.webm"
     },
