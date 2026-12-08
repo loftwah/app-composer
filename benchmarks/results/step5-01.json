@@ -1,6 +1,6 @@
 {
-  "source": "c77b0d29ba30d5e972a06e07ef5725390fd38ba4",
-  "generatedAt": "2026-12-08T03:35:50.368Z",
+  "source": "e306e05e8c4f7fc9f340299c5864c6f2fb20ac65",
+  "generatedAt": "2026-12-08T03:41:10.031Z",
   "node": "v26.14.0",
   "platform": "darwin arm64",
   "totals": {
@@ -18,9 +18,9 @@
       "checks": [
         {
           "id": "experiment-manifest",
-          "name": "Experiment identity and telemetry provenance are explicit",
+          "name": "Experiment identity, model substitution and telemetry provenance are explicit",
           "status": "pass",
-          "detail": "Registered STEP5-01 at 1cb6c5fc2046fde1be35500c45f82b19edf97ffa with Step 5 / opencode-go / OpenCode and truthful telemetry states.",
+          "detail": "Recorded the requested Step 5 and the actual DeepSeek V4.1 Flash 1017 substitution with observed OpenCode telemetry.",
           "module": "step5-01"
         },
         {
@@ -47,8 +47,8 @@
     "evidence": {
       "status": "recorded",
       "file": "benchmarks/results/step5-01.json",
-      "source": "54b94130581801a773d9ec66bbc96b7003f83e4d",
-      "recordedAt": "2026-12-08T02:03:34.592Z"
+      "source": "c77b0d29ba30d5e972a06e07ef5725390fd38ba4",
+      "recordedAt": "2026-12-08T03:35:50.368Z"
     }
   }
 }

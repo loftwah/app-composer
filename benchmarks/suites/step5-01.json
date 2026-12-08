@@ -27,8 +27,8 @@
   "evidence": {
     "status": "recorded",
     "file": "benchmarks/results/step5-01.json",
-    "source": "c77b0d29ba30d5e972a06e07ef5725390fd38ba4",
-    "recordedAt": "2026-12-08T03:35:50.368Z"
+    "source": "e306e05e8c4f7fc9f340299c5864c6f2fb20ac65",
+    "recordedAt": "2026-12-08T03:41:10.031Z"
   },
   "limits": [
     "The suite records deterministic product contracts; it does not replace real browser journeys or production verification.",

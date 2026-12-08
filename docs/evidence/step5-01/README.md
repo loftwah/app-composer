@@ -1,6 +1,8 @@
 # STEP5-01 — Make Maestro addictive
 
-Final production source `c77b0d29ba30d5e972a06e07ef5725390fd38ba4`, Worker `ef9c3272-4b9f-4101-b140-6af996da6d0a`. Baseline `1cb6c5fc2046fde1be35500c45f82b19edf97ffa`. Model **Step 5**, provider `opencode-go`, harness **OpenCode**.
+Final production source `c77b0d29ba30d5e972a06e07ef5725390fd38ba4`, Worker `ef9c3272-4b9f-4101-b140-6af996da6d0a`. Baseline `1cb6c5fc2046fde1be35500c45f82b19edf97ffa`.
+
+**Model-attribution correction:** the assignment requested Step 5, but the bound runtime was actually **DeepSeek V4.1 Flash 1017** (`opencode-go`, variant `max`) on **OpenCode 2.4.5**. This is recorded as an unavoidable substitution. The product work and verification remain real; the attempt cannot be attributed to Step 5.
 
 [Discovery](https://composer.loftwah.com/discover) · [Share](https://composer.loftwah.com/share) · [Bogan Hustler](https://composer.loftwah.com/share/artwork/bogan-hustler-game-cover) · [Benchmarks Studio](https://composer.loftwah.com/benchmarks/suites) · [Experiment manifest](../../../benchmarks/step5-01/manifest.json)
 
@@ -36,6 +38,6 @@ Final production source `c77b0d29ba30d5e972a06e07ef5725390fd38ba4`, Worker `ef9c
 - Astro check reports 56 errors outside touched files; touched files are clean.
 - The retained release suite has three failures reproduced unchanged on baseline `41ab1c3c`.
 - The first Focus mode deployment attempt was terminated by the harness’s 120-second command limit during asset upload, before the Worker changed. The guarded retry passed in 60.5 seconds.
-- Token usage, actual cost and tool-call count were not exposed by the harness and remain **unknown**, not estimated.
+- Observed harness telemetry: 7,019,635 input tokens, 105,720 output tokens, 46,362 reasoning tokens, 187,335,488 cache-read tokens, 1,879 cache-write tokens, 532 tool calls and session cost `0.0 USD`. The zero is the subscription-session record, not an invoice.
 - Owner acceptance and aesthetic judgement are not established. #1459 and #1777 remain open.
 - Physical-device, screen-reader and social-cache acceptance remain unverified.
