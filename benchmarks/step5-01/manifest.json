@@ -13,18 +13,38 @@
     "worktree": "/Users/deanlofts/gits/app-composer-step5-01"
   },
   "implementation": {
-    "model": "Step 5",
+    "requestedModel": "Step 5",
+    "model": "DeepSeek V4.1 Flash 1017",
     "provider": "opencode-go",
-    "modelId": "step-5",
-    "harness": "OpenCode",
-    "additionalModelInvolvement": [],
-    "note": "Two read-only Step 5 explore subagents mapped the current Discovery/Share/Decisions and Benchmarks/release surfaces. No other implementation model was used."
+    "modelId": "deepseek-v4.1-flash",
+    "variant": "max",
+    "harness": "OpenCode 2.4.5",
+    "additionalModelInvolvement": [
+      "Two read-only explore subagents mapped the current Discovery/Share/Decisions and Benchmarks/release surfaces. They ran on the same bound runtime."
+    ],
+    "note": "The assignment requested Step 5. The bound runtime exposed DeepSeek V4.1 Flash 1017 instead. This is an unavoidable model substitution, is recorded explicitly and invalidates attribution of this attempt to Step 5; the product delivery remains real."
   },
   "economics": {
-    "tokenUsage": "unknown",
-    "actualCost": "unknown",
-    "toolCalls": "unknown",
-    "note": "The harness did not expose authoritative aggregate token, cost or tool-call telemetry at registration. Unknown values are not estimates."
+    "tokenUsage": {
+      "value": {
+        "input": 7019635,
+        "output": 105720,
+        "reasoning": 46362,
+        "cacheRead": 187335488,
+        "cacheWrite": 1879
+      },
+      "provenance": "OpenCode session database session_v2 row ses_dacd1605fffeCsTQLw8Rr1LmB8, read 2026-12-08."
+    },
+    "actualCost": {
+      "value": 0,
+      "currency": "USD",
+      "provenance": "OpenCode session_v2.cost recorded 0.0. This is the harness record for a subscription-billed session, not an invoice or provider charge."
+    },
+    "toolCalls": {
+      "value": 532,
+      "provenance": "OpenCode session_part rows with type=tool for session ses_dacd1605fffeCsTQLw8Rr1LmB8."
+    },
+    "note": "Token, cost and tool-call values are observed harness telemetry. They are not estimates and do not establish provider invoice economics."
   },
   "brief": "benchmarks/step5-01/brief.md",
   "suite": "benchmarks/suites/step5-01.json",

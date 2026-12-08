@@ -27,20 +27,23 @@ export async function run() {
     const economics = record.economics ?? {};
     const valid =
       record.id === "STEP5-01" &&
-      record.implementation?.model === "Step 5" &&
+      record.implementation?.requestedModel === "Step 5" &&
+      record.implementation?.model === "DeepSeek V4.1 Flash 1017" &&
       record.implementation?.provider === "opencode-go" &&
-      record.implementation?.harness === "OpenCode" &&
+      record.implementation?.modelId === "deepseek-v4.1-flash" &&
+      record.implementation?.harness === "OpenCode 2.4.5" &&
+      /substitution/.test(record.implementation?.note ?? "") &&
       /^[0-9a-f]{40}$/.test(record.baseline?.commit ?? "") &&
       record.brief === "benchmarks/step5-01/brief.md" &&
       record.suite === "benchmarks/suites/step5-01.json" &&
       ["tokenUsage", "actualCost", "toolCalls"].every((key) => observedOrUnknown(economics[key]));
     checks.push({
       id: "experiment-manifest",
-      name: "Experiment identity and telemetry provenance are explicit",
+      name: "Experiment identity, model substitution and telemetry provenance are explicit",
       status: valid ? "pass" : "fail",
       detail: valid
-        ? `Registered ${record.id} at ${record.baseline.commit} with Step 5 / opencode-go / OpenCode and truthful telemetry states.`
-        : "The STEP5-01 manifest no longer matches the registered model, baseline or telemetry provenance contract.",
+        ? `Recorded the requested Step 5 and the actual DeepSeek V4.1 Flash 1017 substitution with observed OpenCode telemetry.`
+        : "The STEP5-01 manifest no longer records the requested model, actual substitution, baseline or telemetry provenance correctly.",
     });
   } catch (error) {
     checks.push({
