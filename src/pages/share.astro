@@ -9,7 +9,7 @@ import { composerShareCollection, listShareArtwork, SHARE_CATALOGUE_ORIGIN } fro
 import { experiencePath, experiences, type ExperienceId } from "../lib/share-experiences.ts";
 import { artworkFilters, galleryPage, readArtworkCuration } from '../lib/share-gallery.ts';
 import { artworkSocialReview } from '../lib/decision-intelligence.ts';
-import { readArtworkLikes } from '../lib/share-feedback.ts';
+import { readArtworkLikes, readDiscoverySignals } from '../lib/share-feedback.ts';
 import { spinDiscovery } from '../lib/spin-site.mjs';
 import { noindexFor } from '../lib/indexing.mjs';
 import { publicPageCanonical } from '../lib/public-pages.mjs';
@@ -44,9 +44,12 @@ const shareData = filmsView || !canBrowse ? null : await Promise.all([
   (filters.related ? null : composerShareCollection(filters.tag)) ?? listShareArtwork(),
   readArtworkCuration(db).catch(() => []),
   user ? readArtworkLikes(user.id, db).catch(() => null) : undefined,
+  user ? readDiscoverySignals(user.id, db).catch(() => []) : Promise.resolve([]),
 ]);
 const artwork = shareData?.[0] ?? null;
 const likes = shareData?.[2];
+const signals = new Map(shareData?.[3]?.map((signal) => [signal.assetId, signal]) ?? []);
+const accountLabel = user?.role === 50 ? 'Administrator' : user?.name ?? 'your account';
 const likedIds = filters.liked ? likes && new Set(likes.keys()) : undefined;
 const ranked = filters.sort === 'clef' || filters.sort === 'clef-variety';
 const reviews = ranked && artwork ? new Map(await Promise.all(
@@ -86,8 +89,8 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>
       )}
-      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} likes={likes ?? undefined}
-        showDrafts={user?.role === 50 && params.size === 0}>
+      <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} accountLabel={accountLabel}
+        likes={likes ?? undefined} signals={signals} showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
           {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}
         </Fragment>

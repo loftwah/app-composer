@@ -65,7 +65,11 @@ export const feedbackInput = researchInput.pick({
 });
 
 export const artworkBriefInput = z
-  .object({ assetId: reference, revision: z.string().regex(/^[a-f0-9]{64}$/) })
+  .object({
+    assetId: reference,
+    revision: z.string().regex(/^[a-f0-9]{64}$/),
+    intent: z.enum(["investigate", "implement"]).optional(),
+  })
   .strict();
 
 export const editorialRoles: Record<string, string> = {

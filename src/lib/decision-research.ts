@@ -2,7 +2,7 @@ import { compareArtworkScores } from "./share-gallery.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import type { z } from "zod";
-import clef from "../data/decision-research-clef.json";
+import clef from "../data/decision-research-clef.json" with { type: "json" };
 import {
   artworkSocialReview,
   filmOpeningReview,
@@ -15,22 +15,18 @@ import {
 import { indexedProjects, preferencesId } from "./decision-interviews.ts";
 import {
   listDecisions,
-  storeDecisionBrief,
   getBrief,
 } from "./portfolio-decisions.ts";
 import {
-  adminDecisions,
   decisionChoiceTitle,
   decisionReactionLabels,
   decisionResponseUrl,
   type DecisionReaction,
   type DecisionImage,
 } from "./portfolio-decision-contract.ts";
-import type { Decision } from "./portfolio-decision-contract.ts";
 import {
   artworkRevision,
   listShareArtwork,
-  publicShareArtwork,
 } from "./share-catalogue-asset.ts";
 import {
   experiencePath,
@@ -268,8 +264,10 @@ async function feedback(
     db
       .prepare(
         `SELECT asset_id AS id, asset_revision AS revision, asset_title AS title, asset_url AS href,
-      vote, reasons, note, updated_at AS updatedAt FROM composer_share_feedback
-      WHERE actor_id=? AND (quick_only=0 OR quick_like=1) ORDER BY updated_at DESC, asset_id, asset_revision`,
+      vote, reasons, note, discovery_signal AS discoverySignal, updated_at AS updatedAt FROM composer_share_feedback
+      WHERE actor_id=? AND (quick_only=0 OR quick_like=1 OR discovery_signal='less')
+        AND (discovery_signal IS NULL OR discovery_signal='less')
+      ORDER BY updated_at DESC, asset_id, asset_revision`,
       )
       .bind(owner)
       .all<{
@@ -280,6 +278,7 @@ async function feedback(
         vote: "up" | "down";
         reasons: string;
         note: string;
+        discoverySignal: "less" | null;
         updatedAt: string;
       }>(),
     db
@@ -351,7 +350,7 @@ async function feedback(
           project: "Share",
           category: "Creative review",
           choices: [
-            item.vote === "up" ? "Liked" : "Disliked",
+            item.discoverySignal === "less" ? "Not for me" : item.vote === "up" ? "Liked" : "Disliked",
             ...(JSON.parse(item.reasons) as string[]),
           ],
         };
@@ -407,72 +406,4 @@ export async function decisionResearch(
   return feedback(db, owner, input, page);
 }
 
-export async function askAboutArtwork(
-  db: D1Database,
-  owner: string,
-  id: string,
-  expected: string,
-) {
-  const result = await publicShareArtwork(id);
-  if (result.status !== 200)
-    throw new PluginRouteError(
-      result.status === 404 ? "NOT_FOUND" : "CATALOGUE_UNAVAILABLE",
-      "This artwork could not be opened from the live Share catalogue.",
-      result.status === 404 ? 404 : 503,
-    );
-  const { artwork } = result;
-  const revision = await artworkRevision(artwork);
-  if (revision !== expected)
-    throw new PluginRouteError(
-      "ARTWORK_CHANGED",
-      "This piece changed. Refresh the Share index before reviewing it.",
-      409,
-    );
-  const brief: Decision = {
-    id: `art-${revision.slice(0, 48)}`,
-    interview: "artwork",
-    category: "Creative review",
-    tags: ["artwork"],
-    project: "Share artwork",
-    subject: {
-      assetId: artwork.assetId,
-      revision,
-      thumbnailUrl: artwork.thumbnailUrl,
-    },
-    question: `What should we do with “${artwork.title.slice(0, 137)}”?`,
-    context:
-      "Open the original piece before answering. Use the note to name a campaign or say what specifically works, fails or needs another attempt.",
-    maxSelections: 1,
-    sources: [
-      {
-        label: "Open the original artwork preview",
-        url: artwork.previewUrl,
-      },
-      {
-        label: "Open Share for current source and credits",
-        url: `${origin}/share/artwork/${artwork.assetId}`,
-      },
-    ],
-    options: [
-      ["feature", "Consider it for a specific campaign"],
-      ["keep", "Keep it findable as it is"],
-      ["revise", "Revise it before featuring it"],
-      ["reference", "Keep it as a reference only"],
-      ["pass", "Show me less work like this"],
-    ].map(([id, title]) => ({
-      id,
-      title,
-      pitch: "",
-      outcome: "",
-      pro: "",
-      con: "",
-    })),
-  };
-  const saved = await storeDecisionBrief(db, owner, brief);
-  return {
-    ...saved,
-    url: `${adminDecisions}?id=${brief.id}`,
-    assetId: artwork.assetId,
-    revision,
-  };
-}
+export { askAboutArtwork } from "./artwork-decisions.ts";

@@ -1,7 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
-import { readArtworkLikes } from '../lib/share-feedback.ts';
+import { readArtworkLikes, readDiscoverySignals } from '../lib/share-feedback.ts';
 import ShareQuickLike from './ShareQuickLike.astro';
 import { ArrowUpRight, Copy, Download, Maximize2, Package, Search, Share2 } from '@lucide/astro';
 import { currentShareURL } from '../../public/brand/page-share-url.mjs';
@@ -31,10 +31,13 @@ const [revision, shareUrl] = await Promise.all([
 ]);
 const db = (env as unknown as {DB?: D1Database}).DB;
 const person = Astro.locals.user;
-const [assessment, likes] = await Promise.all([
+const [assessment, likes, signals] = await Promise.all([
   socialReview(artwork.assetId, revision, artwork.thumbnailUrl, artwork),
   person ? readArtworkLikes(person.id, db).catch(() => null) : null,
+  person ? readDiscoverySignals(person.id, db).catch(() => []) : Promise.resolve([]),
 ]);
+const signal = signals.find((item) => item.assetId === artwork.assetId && item.revision === revision);
+const accountLabel = person?.role === 50 ? 'Administrator' : person?.name ?? 'your account';
 const blueskyDraft = artworkBlueskyDraft(artwork);
 const postText = artworkPostText(artwork, canonical);
 const files = artworkFiles(artwork);
@@ -79,6 +82,22 @@ const packageData = JSON.stringify({
     <p class="gallery-piece-category"><a href={`/share?project=${artwork.project}`}>{artworkLabel(artwork.project)}</a> · <a href={`/share?category=${artwork.category}`}>{artworkCategories[artwork.category]}</a></p>
     <h1>{artwork.title}</h1>
     <p class="gallery-credit">{artwork.credit}</p>
+    <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
+    <div class="gallery-piece-reactions" aria-label="Artwork feedback" role="group">
+      <ShareQuickLike id={artwork.assetId} title={artwork.title} revision={signedIn ? revision : undefined}
+        liked={likes?.get(artwork.assetId) === revision} less={signal?.discoverySignal === 'less'}
+        anchor="artwork-quick-like" signIn={signInAt("artwork-quick-like")} signInLess={signInAt("artwork-quick-like")} />
+      {person?.role === 50 && (
+        <a class="gallery-preview-owner-feedback"
+          href={path + (browseQuery ? '?' + browseQuery : '') + '#owner-artwork-feedback'}
+          target="_blank" rel="noreferrer">
+          Open owner feedback <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
+      {Astro.slots.has('owner-feedback') && <div id="owner-artwork-feedback" data-full-page-owner-feedback>
+        <slot name="owner-feedback" />
+      </div>}
+    </div>
     <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
       <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
       <a class="button secondary" href={studioSocialSizesUrl.href}>Make social sizes <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -91,43 +110,29 @@ const packageData = JSON.stringify({
     <div class="gallery-image-status" role="status" data-gallery-copy-status></div>
     <div class="gallery-image-status" role="status" data-gallery-image-status></div>
     <input data-gallery-copy-fallback aria-label="Artwork link" readonly hidden />
-    <div class="gallery-piece-reactions" aria-label="Artwork feedback" role="group">
-      <ShareQuickLike id={artwork.assetId} title={artwork.title} revision={signedIn ? revision : undefined}
-        liked={likes?.get(artwork.assetId) === revision} anchor="artwork-quick-like" signIn={signInAt("artwork-quick-like")} />
-      {signedIn ? (
-        <details id="artwork-feedback" class="gallery-piece-section gallery-feedback" data-artwork-review>
-          <summary>Private feedback</summary>
-          <form data-review-form data-asset-id={artwork.assetId} data-revision={revision}>
-            <p>Only you can see your vote and note. Thumbs-up adds this piece to Liked artwork.</p>
-            <fieldset disabled>
-              <legend>Your vote</legend>
-              <label><input type="radio" name="vote" value="up" required /> <span>Thumbs up</span></label>
-              <label><input type="radio" name="vote" value="down" /> <span>Thumbs down</span></label>
-            </fieldset>
-            <label for={`note-${artwork.assetId}`}>Note <span>(optional)</span></label>
-            <textarea id={`note-${artwork.assetId}`} name="note" maxlength="1000" rows="3" disabled></textarea>
-            <div class="gallery-piece-actions">
-              <button type="submit" disabled>Save feedback</button>
-              <button type="button" class="secondary" data-review-remove hidden>Remove</button>
-              <button type="button" class="secondary" data-review-retry hidden>Try again</button>
-            </div>
-            <p data-review-status role="status"></p>
-          </form>
-        </details>
-      ) : (
-        <div id="artwork-feedback" class="gallery-account gallery-feedback"><a href={feedbackSignIn}>Sign in to leave a private note</a></div>
-      )}
-      {person?.role === 50 && (
-        <a class="gallery-preview-owner-feedback"
-          href={path + (browseQuery ? '?' + browseQuery : '') + '#owner-artwork-feedback'}
-          target="_blank" rel="noreferrer">
-          Open owner feedback <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-      )}
-      {Astro.slots.has('owner-feedback') && <div id="owner-artwork-feedback" data-full-page-owner-feedback>
-        <slot name="owner-feedback" />
-      </div>}
-    </div>
+    {signedIn ? (
+      <details id="artwork-feedback" class="gallery-piece-section gallery-feedback" data-artwork-review>
+        <summary>Private feedback</summary>
+        <form data-review-form data-asset-id={artwork.assetId} data-revision={revision}>
+          <p>Only you can see your vote and note. Thumbs-up adds this piece to Liked artwork.</p>
+          <fieldset disabled>
+            <legend>Your vote</legend>
+            <label><input type="radio" name="vote" value="up" required /> <span>Thumbs up</span></label>
+            <label><input type="radio" name="vote" value="down" /> <span>Thumbs down</span></label>
+          </fieldset>
+          <label for={`note-${artwork.assetId}`}>Note <span>(optional)</span></label>
+          <textarea id={`note-${artwork.assetId}`} name="note" maxlength="1000" rows="3" disabled></textarea>
+          <div class="gallery-piece-actions">
+            <button type="submit" disabled>Save feedback</button>
+            <button type="button" class="secondary" data-review-remove hidden>Remove</button>
+            <button type="button" class="secondary" data-review-retry hidden>Try again</button>
+          </div>
+          <p data-review-status role="status"></p>
+        </form>
+      </details>
+    ) : (
+      <div id="artwork-feedback" class="gallery-account gallery-feedback"><a href={feedbackSignIn}>Sign in to leave a private note</a></div>
+    )}
     {artwork.description && <p class="gallery-description">{artwork.description}</p>}
     {artwork.projectUrl && artwork.sourceUrl && (
       <div class="gallery-piece-actions">

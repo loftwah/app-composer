@@ -19,7 +19,13 @@ const save = z.strictObject({
 const remove = z.strictObject({ ...key, action: z.literal("remove") });
 const quick = z.strictObject({ ...key, action: z.literal("quick-like"), liked: z.boolean() });
 const filmVote = z.strictObject({ ...key, action: z.literal("film-vote"), vote: z.enum(["up", "down"]) });
-const mutation = z.discriminatedUnion("action", [save, remove, quick, filmVote]);
+const discoverySignal = z.strictObject({
+  ...key,
+  action: z.literal("discovery-signal"),
+  signal: z.enum(["less", "skip"]),
+  active: z.boolean(),
+});
+const mutation = z.discriminatedUnion("action", [save, remove, quick, filmVote, discoverySignal]);
 const maxBody = 8192;
 
 async function readMutation(request: Request) {
@@ -56,10 +62,12 @@ export interface ShareFeedback {
   note: string;
   updatedAt: string;
   liked: boolean;
+  discoverySignal: "less" | "skip" | null;
 }
 type StoredFeedback = Omit<ShareFeedback, "reasons" | "liked"> & { reasons: string; liked: number; quickOnly: number };
 const fields = `asset_id AS assetId, asset_revision AS revision, asset_title AS title,
-  asset_url AS href, vote, reasons, note, updated_at AS updatedAt, COALESCE(quick_like,vote='up') AS liked, quick_only AS quickOnly`;
+  asset_url AS href, vote, reasons, note, updated_at AS updatedAt, COALESCE(quick_like,vote='up') AS liked,
+  quick_only AS quickOnly, discovery_signal AS discoverySignal`;
 const decode = ({ quickOnly: _quickOnly, ...row }: StoredFeedback): ShareFeedback => ({
   ...row, liked: Boolean(row.liked), reasons: JSON.parse(row.reasons) as string[],
 });
@@ -82,6 +90,37 @@ export async function readLikedArtworkIds(actorId: string, db?: D1Database) {
   return new Set((await readArtworkLikes(actorId, db)).keys());
 }
 
+export interface DiscoveryFeedbackSignal {
+  assetId: string;
+  revision: string;
+  vote: "up" | "down";
+  liked: boolean;
+  quickOnly: boolean;
+  discoverySignal: "less" | "skip" | null;
+  updatedAt: string;
+}
+
+export async function readDiscoverySignals(actorId: string, db?: D1Database) {
+  if (!db) throw new Error("Feedback unavailable");
+  const { results } = await db.prepare(`SELECT asset_id AS assetId, asset_revision AS revision,
+    vote, COALESCE(quick_like,vote='up') AS liked, quick_only AS quickOnly,
+    discovery_signal AS discoverySignal, updated_at AS updatedAt FROM (
+      SELECT asset_id, asset_revision, vote, quick_like, quick_only, discovery_signal, updated_at,
+        ROW_NUMBER() OVER (PARTITION BY asset_id ORDER BY julianday(updated_at) DESC, asset_revision DESC) AS latest
+      FROM composer_share_feedback
+      WHERE actor_id=? AND asset_url LIKE '/share/artwork/%'
+    ) WHERE latest=1 ORDER BY updated_at DESC, assetId LIMIT 500`)
+    .bind(actorId).all<{
+      assetId: string; revision: string; vote: "up" | "down"; liked: number;
+      quickOnly: number; discoverySignal: "less" | "skip" | null; updatedAt: string;
+    }>();
+  return results.map((row): DiscoveryFeedbackSignal => ({
+    ...row,
+    liked: Boolean(row.liked),
+    quickOnly: Boolean(row.quickOnly),
+  }));
+}
+
 export async function handleShareFeedback(request: Request, actorId: string | undefined, db: D1Database | undefined, resolveArtwork = publicShareArtwork) {
   if (!actorId) return reply({ error: "Sign in to give feedback." }, 401);
   if (!db) return reply({ error: "Feedback is unavailable. Try again shortly." }, 503);
@@ -94,10 +133,16 @@ export async function handleShareFeedback(request: Request, actorId: string | un
         const row = await db.prepare(`SELECT ${fields} FROM composer_share_feedback
           WHERE actor_id=? AND asset_id=? AND asset_revision=?`)
           .bind(actorId, input.data.assetId, input.data.revision).first<StoredFeedback>();
-        return reply({ item: row && !row.quickOnly ? decode(row) : null, liked: Boolean(row?.liked) });
+        return reply({
+          item: row && !row.quickOnly ? decode(row) : null,
+          liked: Boolean(row?.liked),
+          signal: row?.discoverySignal ?? null,
+        });
       }
       const { results } = await db.prepare(`SELECT ${fields} FROM composer_share_feedback
-        WHERE actor_id=? AND quick_only=0 AND asset_url NOT LIKE '/share/artwork/%' ORDER BY updated_at DESC, asset_id, asset_revision LIMIT 100`).bind(actorId).all<StoredFeedback>();
+        WHERE actor_id=? AND quick_only=0 AND asset_url NOT LIKE '/share/artwork/%'
+          AND (discovery_signal IS NULL OR discovery_signal='less')
+        ORDER BY updated_at DESC, asset_id, asset_revision LIMIT 100`).bind(actorId).all<StoredFeedback>();
       return reply({ items: results.map(decode) });
     } catch {
       return reply({ error: "Your feedback could not be loaded. Try again." }, 503);
@@ -153,6 +198,26 @@ export async function handleShareFeedback(request: Request, actorId: string | un
           .bind(actorId, input.assetId, input.revision, asset.title, asset.href).run();
       }
       return reply({ liked: input.liked });
+    }
+    if (input.action === "discovery-signal") {
+      if (input.active) {
+        await db.prepare(`INSERT INTO composer_share_feedback
+          (actor_id,asset_id,asset_revision,asset_title,asset_url,vote,reasons,note,quick_like,quick_only,discovery_signal,updated_at)
+          VALUES (?,?,?,?,?,'down','[]','',0,1,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+          ON CONFLICT(actor_id,asset_id,asset_revision) DO UPDATE SET
+          discovery_signal=excluded.discovery_signal,updated_at=excluded.updated_at`)
+          .bind(actorId, input.assetId, input.revision, asset.title, asset.href, input.signal).run();
+      } else {
+        await db.prepare(`UPDATE composer_share_feedback SET discovery_signal=NULL,
+          updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+          WHERE actor_id=? AND asset_id=? AND asset_revision=?`)
+          .bind(actorId, input.assetId, input.revision).run();
+        await db.prepare(`DELETE FROM composer_share_feedback
+          WHERE actor_id=? AND asset_id=? AND asset_revision=? AND quick_only=1
+            AND quick_like=0 AND note='' AND reasons='[]' AND discovery_signal IS NULL`)
+          .bind(actorId, input.assetId, input.revision).run();
+      }
+      return reply({ signal: input.active ? input.signal : null });
     }
     const suggested: readonly string[] = (audio ? audioFeedbackReasons : film ? filmFeedbackReasons : artworkReasons)[input.vote];
     const reasons = input.action === "save" ? input.reasons : [];

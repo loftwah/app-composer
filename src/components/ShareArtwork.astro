@@ -7,16 +7,19 @@ import { shareCalendarEntry } from '../lib/share-calendar-entry';
 import ShareSections from './ShareSections.astro';
 import ShareCollectionLinks from './ShareCollectionLinks.astro';
 import ShareQuickLike from './ShareQuickLike.astro';
+import type { DiscoveryFeedbackSignal } from '../lib/share-feedback.ts';
 import '../styles/share-gallery.css';
 
 interface Props {
   catalogue: ReturnType<typeof galleryPage> | null;
   filters: ArtworkFilters;
   signedIn: boolean;
+  accountLabel: string;
   showDrafts?: boolean;
   likes?: Map<string, string>;
+  signals?: Map<string, DiscoveryFeedbackSignal>;
 }
-const { catalogue, filters, signedIn, likes, showDrafts } = Astro.props;
+const { catalogue, filters, signedIn, accountLabel, likes, signals, showDrafts } = Astro.props;
 const revisions = signedIn && catalogue ? new Map(await Promise.all(catalogue.items.map(async (item) =>
   [item.assetId, await artworkRevision(item)] as const,
 ))) : new Map<string, string>();
@@ -59,6 +62,7 @@ const options = {
       {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
       <slot name="intro" />
       {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
+      <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
     </div>
     {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle artwork</a> : null}
@@ -180,15 +184,17 @@ const options = {
               <Maximize2 size={15} aria-hidden="true" />
             </div>}
           </a>
-          {(!artworkFirst || signedIn) && <div class="gallery-tile-reactions">
+          <div class="gallery-tile-reactions">
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
-            signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
+            less={signals?.get(item.assetId)?.revision === revisions.get(item.assetId) && signals?.get(item.assetId)?.discoverySignal === 'less'}
+            signIn={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })}
+            signInLess={'/_emdash/admin/login?' + new URLSearchParams({ redirect: `/share/artwork/${item.assetId}${browse}#artwork-quick-like` })} />
           {signedIn && !item.hiddenFromGallery && <a class="gallery-tile-action" data-like-similar
             hidden={likes?.get(item.assetId) !== revisions.get(item.assetId)}
             href={relatedArtworkHref(item.assetId)} aria-label={`Find artwork similar to ${item.title}`}><Search size={16} aria-hidden="true" /> Find similar</a>}
           <a class="gallery-tile-action" data-artwork-feedback href={`/share/artwork/${item.assetId}${browse}#artwork-feedback`} aria-label={`Give feedback on ${item.title}`}><MessageSquare size={16} aria-hidden="true" /> Feedback</a>
-          </div>}
+          </div>
         </article>
       ))}
     </div>

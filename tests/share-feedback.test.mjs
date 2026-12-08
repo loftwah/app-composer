@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { migration, sqliteD1 } from "./helpers/stacks-sqlite.mjs";
-import { handleShareFeedback } from "../src/lib/share-feedback.ts";
+import { handleShareFeedback, readDiscoverySignals } from "../src/lib/share-feedback.ts";
+import { artworkRevision, publicShareArtwork } from "../src/lib/share-catalogue-asset.ts";
 import { briefingAudioFeedback, shareFilms } from "../src/lib/share-films.ts";
 
 const origin = "https://composer.test";
@@ -16,7 +17,7 @@ const make = (payload, requestOrigin = origin) => new Request(origin + "/api/sha
 } : undefined);
 
 test("film feedback is private, optionally reasoned, editable and scoped to the asset revision", async () => {
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
   const owner = "owner-a";
   const call = (payload, auth = owner, site = origin) => handleShareFeedback(make(payload, site), auth, db);
   try {
@@ -54,7 +55,7 @@ test("film feedback is private, optionally reasoned, editable and scoped to the 
 });
 
 test("briefing audio feedback uses the matching recording and private actor", async () => {
-  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql")].join("\n") });
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
   const [first, second] = briefingAudioFeedback;
   const audio = { action: "save", assetId: first.id, revision: first.revision,
     vote: "down", reasons: ["Hard to follow"], note: "Clarify the transition." };
@@ -72,5 +73,42 @@ test("briefing audio feedback uses the matching recording and private actor", as
     assert.deepEqual((await (await call(undefined, "listener-b")).json()).items, []);
     const saved = (await (await call()).json()).items;
     assert.deepEqual(new Set(saved.map(item => item.assetId)), new Set([first.id, second.id]));
+  } finally { db.cleanup(); }
+});
+
+test("Discovery less and skip signals reuse private feedback without overwriting notes or likes", async () => {
+  const resolved = await publicShareArtwork("bogan-hustler-game-cover");
+  assert.equal(resolved.status, 200);
+  const revision = await artworkRevision(resolved.artwork);
+  const db = sqliteD1({ schema: [migration("0040_share_feedback.sql"), migration("0051_share_quick_like.sql"), migration("0056_discovery_signals.sql")].join("\n") });
+  const call = (actor, payload) => handleShareFeedback(make(payload), actor, db);
+  const key = { assetId: resolved.artwork.assetId, revision };
+  try {
+    assert.equal((await call("", { ...key, action: "discovery-signal", signal: "less", active: true })).status, 401);
+    assert.equal((await call("alice", { ...key, action: "discovery-signal", signal: "less", active: true })).status, 200);
+    assert.deepEqual((await readDiscoverySignals("alice", db)).map((item) => [item.assetId, item.discoverySignal]), [[key.assetId, "less"]]);
+    assert.deepEqual(await readDiscoverySignals("bob", db), []);
+
+    await call("alice", { ...key, action: "quick-like", liked: true });
+    await call("alice", { ...key, action: "discovery-signal", signal: "skip", active: true });
+    const read = () => handleShareFeedback(new Request(origin + "/api/share-feedback?" + new URLSearchParams(key)), "alice", db);
+    const skipped = await (await read()).json();
+    assert.equal(skipped.signal, "skip");
+    assert.equal(skipped.item, null);
+    assert.equal(skipped.liked, true);
+
+    await call("alice", { ...key, action: "discovery-signal", signal: "skip", active: false });
+    const restored = await (await read()).json();
+    assert.equal(restored.signal, null);
+    assert.equal(restored.liked, true);
+    assert.equal(restored.item, null);
+
+    await call("alice", { ...key, action: "save", vote: "up", reasons: [], note: "Keep the crew together." });
+    await call("alice", { ...key, action: "discovery-signal", signal: "less", active: true });
+    await call("alice", { ...key, action: "discovery-signal", signal: "less", active: false });
+    const detailed = await (await read()).json();
+    assert.equal(detailed.item.note, "Keep the crew together.");
+    assert.equal(detailed.liked, true);
+    assert.equal(detailed.signal, null);
   } finally { db.cleanup(); }
 });

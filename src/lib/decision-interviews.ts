@@ -1,5 +1,5 @@
-import projects from "../data/decision-interview-projects.json";
-import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json";
+import projects from "../data/decision-interview-projects.json" with { type: "json" };
+import inventory from "../../docs/portfolio/woodhouse-inventory-20261116.json" with { type: "json" };
 import type { Decision } from "./portfolio-decision-contract.ts";
 
 export const preferencesId = "your-preferences";

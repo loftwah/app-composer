@@ -1,0 +1,329 @@
+---
+import { ArrowUpRight, Forward, Heart, MessageSquare, Search, Sparkles, ThumbsDown, Undo2 } from '@lucide/astro';
+import { artworkCategories, artworkLabel, relatedArtworkHref } from '../lib/share-gallery.ts';
+import { publicPageCanonical } from '../lib/public-pages.mjs';
+import type { DiscoveryFeed as DiscoveryFeedData } from '../lib/discovery-feed.ts';
+
+interface Props {
+  feed: DiscoveryFeedData;
+  revisions: Map<string, string>;
+  signedIn: boolean;
+}
+
+const { feed, revisions, signedIn } = Astro.props;
+const signIn = (assetId: string) => '/_emdash/admin/login?' + new URLSearchParams({
+  redirect: `/discover#discovery-${assetId}`,
+});
+---
+
+<section class="discovery-feed" aria-labelledby="discovery-feed-heading" data-discovery-feed>
+  <header class="discovery-feed-heading">
+    <div>
+      <p class="discovery-eyebrow"><Sparkles size={15} aria-hidden="true" /> Live from Share</p>
+      <h2 id="discovery-feed-heading">For you, next</h2>
+      <p>
+        {signedIn
+          ? feed.positiveCount + feed.negativeCount > 0
+            ? `Shaped by your ${feed.positiveCount + feed.negativeCount} saved reactions, with room left for surprises.`
+            : 'React to a few pieces and this round will learn what to bring back.'
+          : 'Sign in to react. Your private taste stays separate from public artwork and ratings.'}
+      </p>
+    </div>
+    <a class="discovery-feed-all" href="/share">Explore all {feed.picks.length ? <ArrowUpRight size={16} aria-hidden="true" /> : null}</a>
+  </header>
+
+  {feed.picks.length > 0 ? (
+    <div class="discovery-picks">
+      {feed.picks.map((pick, index) => {
+        const artwork = pick.artwork;
+        const revision = revisions.get(artwork.assetId);
+        const href = publicPageCanonical(`/share/artwork/${artwork.assetId}`).href + '?from=discovery';
+        const contrastHref = pick.contrast
+          ? publicPageCanonical(`/share/artwork/${pick.contrast.assetId}`).href + '?from=discovery'
+          : null;
+        return (
+          <article
+            class="discovery-pick"
+            id={`discovery-${artwork.assetId}`}
+            data-discovery-pick
+            data-asset-id={artwork.assetId}
+            data-revision={revision}
+            data-sign-in={signIn(artwork.assetId)}
+            data-skipped={pick.skipped || undefined}
+          >
+            <a class="discovery-pick-media" href={href} aria-label={`Open ${artwork.title}`}>
+              <img src={artwork.previewUrl} alt={artwork.alt} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer" />
+              <span class="discovery-pick-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            </a>
+            <div class="discovery-pick-copy">
+              <p class="discovery-pick-meta">{artworkLabel(artwork.project)} <span aria-hidden="true">·</span> {artworkCategories[artwork.category] ?? artwork.category}</p>
+              <h3><a href={href}>{artwork.title}</a></h3>
+              <p class="discovery-pick-description">{artwork.description || artwork.credit}</p>
+              <details class="discovery-why">
+                <summary>Why this pick?</summary>
+                <p>{pick.reason}</p>
+                <ul>{pick.evidence.map((item) => <li>{item}</li>)}</ul>
+              </details>
+              <div class="discovery-pick-actions" role="group" aria-label={`React to ${artwork.title}`}>
+                {signedIn && revision ? (
+                  <>
+                    <button type="button" data-discovery-like aria-pressed={pick.liked}>
+                      <Heart size={17} aria-hidden="true" /> <span>{pick.liked ? 'Liked' : 'Like'}</span>
+                    </button>
+                    <button type="button" data-discovery-less aria-pressed={pick.less}>
+                      <ThumbsDown size={17} aria-hidden="true" /> <span>{pick.less ? 'Not for me' : 'Not for me'}</span>
+                    </button>
+                    <button type="button" data-discovery-skip aria-pressed={pick.skipped}>
+                      <Forward size={17} aria-hidden="true" /> Skip for now
+                    </button>
+                  </>
+                ) : (
+                  <a class="discovery-sign-in" href={signIn(artwork.assetId)}><Heart size={17} aria-hidden="true" /> Sign in to react</a>
+                )}
+                <a class="discovery-pick-open" href={href}>Open <ArrowUpRight size={16} aria-hidden="true" /></a>
+                <a href={relatedArtworkHref(artwork.assetId, true)}><Search size={16} aria-hidden="true" /> Find similar</a>
+                {contrastHref && <a href={contrastHref}>Try a different direction <ArrowUpRight size={15} aria-hidden="true" /></a>}
+                {signedIn ? (
+                  <>
+                    <button type="button" data-discovery-decision="investigate"><MessageSquare size={16} aria-hidden="true" /> Ask about this</button>
+                    <button type="button" data-discovery-decision="implement">Request a change <ArrowUpRight size={15} aria-hidden="true" /></button>
+                  </>
+                ) : (
+                  <a href={signIn(artwork.assetId)}>Ask about this <ArrowUpRight size={15} aria-hidden="true" /></a>
+                )}
+                <a href={`${href}#artwork-feedback`}>Add a note</a>
+              </div>
+              <div class="discovery-pick-status">
+                <p role="status" data-discovery-status></p>
+                <button type="button" data-discovery-undo hidden><Undo2 size={15} aria-hidden="true" /> Undo</button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  ) : (
+    <div class="discovery-empty">
+      <h3>No public work is available right now.</h3>
+      <p>The Share catalogue may be temporarily unavailable. Your reactions have not been changed.</p>
+      <a href="/discover">Try again</a>
+    </div>
+  )}
+</section>
+
+<style>
+  .discovery-feed {
+    margin-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 5vw, 4rem);
+  }
+  .discovery-feed-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.25rem;
+  }
+  .discovery-feed-heading h2 {
+    margin: .25rem 0 0;
+    font-size: clamp(2rem, 4vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+  .discovery-feed-heading p:not(.discovery-eyebrow) {
+    max-width: 58ch;
+    margin: .65rem 0 0;
+    color: var(--color-muted);
+  }
+  .discovery-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    color: var(--color-accent);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .discovery-feed-all, .discovery-empty a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 44px;
+    font-weight: 650;
+  }
+  .discovery-picks {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+  .discovery-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, .75fr);
+    overflow: clip;
+    border: 1px solid var(--color-control-border);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--color-surface) 88%, var(--color-background));
+    box-shadow: 0 18px 50px rgb(0 0 0 / 10%);
+  }
+  .discovery-pick[data-skipped] {
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .discovery-pick[data-skipped] .discovery-pick-media, .discovery-pick[data-skipped] .discovery-pick-copy > :not(.discovery-pick-actions):not(.discovery-pick-status) {
+    opacity: .48;
+  }
+  .discovery-pick-media {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 22rem;
+    place-items: center;
+    padding: clamp(.75rem, 2.5vw, 2rem);
+    background: color-mix(in srgb, var(--color-background) 72%, var(--color-surface));
+  }
+  .discovery-pick-media img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(62dvh, 42rem);
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .discovery-pick-number {
+    position: absolute;
+    inset: .85rem auto auto .85rem;
+    color: var(--color-muted);
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .discovery-pick-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: clamp(1rem, 3vw, 2.4rem);
+  }
+  .discovery-pick-meta {
+    margin: 0;
+    color: var(--color-accent);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .discovery-pick-copy h3 {
+    margin: .55rem 0 .7rem;
+    font-size: clamp(1.65rem, 3vw, 2.8rem);
+    line-height: 1.03;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .discovery-pick-description {
+    margin: 0;
+    color: var(--color-muted);
+    line-height: 1.55;
+  }
+  .discovery-why {
+    margin-block: .9rem;
+    font-size: .88rem;
+  }
+  .discovery-why summary {
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .discovery-why p { margin: .25rem 0; }
+  .discovery-why ul { margin: .4rem 0 0; padding-inline-start: 1.1rem; color: var(--color-muted); }
+  .discovery-pick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    margin-block-start: auto;
+  }
+  .discovery-pick-actions :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .38rem;
+    min-height: 44px;
+    padding: .45rem .7rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .discovery-pick-actions :is(button, a):hover { border-color: var(--color-accent); color: var(--color-accent); }
+  .discovery-pick-actions [aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-selected); color: var(--color-accent); }
+  .discovery-pick-actions .discovery-pick-open { border-color: transparent; background: var(--color-action); color: var(--color-on-action); }
+  .discovery-pick-actions .discovery-pick-open:hover { background: var(--color-action-hover); color: var(--color-on-action); }
+  .discovery-pick-actions .discovery-sign-in { border-color: transparent; background: transparent; color: var(--color-accent); }
+  .discovery-pick-status {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.75rem;
+  }
+  .discovery-pick-status p { margin: 0; color: var(--color-muted); font-size: .82rem; }
+  .discovery-pick-status p:empty { display: none; }
+  .discovery-pick-status button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .discovery-empty {
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px dashed var(--color-control-border);
+    border-radius: 16px;
+  }
+  .discovery-empty h3 { margin: 0; font-size: 1.4rem; }
+  .discovery-empty p { color: var(--color-muted); }
+  @media (max-width: 52rem) {
+    .discovery-feed-heading { align-items: start; flex-direction: column; }
+    .discovery-pick { grid-template-columns: minmax(0, 1fr); }
+    .discovery-pick-media { min-height: 12rem; }
+    .discovery-pick-media img { max-height: 48dvh; }
+  }
+  @media (max-width: 40rem) {
+    .discovery-feed-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: .25rem .75rem; }
+    .discovery-feed-heading > div { min-width: 0; }
+    .discovery-feed-heading p:not(.discovery-eyebrow) { display: none; }
+    .discovery-feed-heading h2 { font-size: 2rem; }
+    .discovery-feed-all { grid-column: 2; grid-row: 1; }
+  }
+  @media (max-width: 30rem) {
+    .discovery-pick { border-radius: 12px; }
+    .discovery-pick-actions { gap: .35rem; }
+    .discovery-pick-actions :is(button, a) { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .discovery-pick { animation: discovery-arrive 420ms cubic-bezier(.16,1,.3,1) both; }
+    .discovery-pick:nth-child(2) { animation-delay: 45ms; }
+    .discovery-pick:nth-child(3) { animation-delay: 90ms; }
+    @keyframes discovery-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
+  @media (forced-colors: active) {
+    .discovery-pick, .discovery-pick-actions :is(button, a) { border-color: CanvasText; }
+    .discovery-pick-actions [aria-pressed="true"] { outline: 2px solid Highlight; }
+  }
+</style>
+
+<script>
+  import { mountDiscoveryFeed } from '../browser/discovery-feed.ts';
+  const feed = document.querySelector<HTMLElement>('[data-discovery-feed]');
+  if (feed) mountDiscoveryFeed(feed);
+</script>
