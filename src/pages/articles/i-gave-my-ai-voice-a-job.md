@@ -60,7 +60,7 @@ Finally, test the handoff. Can someone copy the brief, open the source and conti
 
 The current prototype discusses projects and drafts text. It cannot submit applications, book meetings or make commitments for Dean. It is a hosted browser demonstration, not a telephone integration. A Twilio entry would need its own working telephone path and checks against that competition’s current rules.
 
-The next implementation should keep the same small loop: a question, the relevant evidence, a brief and a visible next action. A live source lookup would make opportunity questions more useful. Saving a brief would require a clear destination and an explicit action. Each addition needs to show what succeeded and what the caller can do after a failure.
+The next implementation should keep the same small loop: a question, the relevant evidence, a brief and a visible next action. Checking organiser pages directly would make opportunity answers fresher. Saving a brief would require a clear destination and an explicit action. Each addition needs to show what succeeded and what the caller can do after a failure.
 
 For a video, record one complete attempt. Show the question, the answer, an interruption and the brief you actually received. Leave a mistake in if it explains the next change. Use the voice as part of the demonstration and keep the output on screen long enough to read.
 
