@@ -89,4 +89,3 @@ Twilio submission deadline: **2027/01/26 12:00 AEDT (Australia/Melbourne, UTC+11
 “Built the first AI Loftwah prototype. Give it an app idea and it helps shape a small experiment: what to build, what to test, and what to do next. It can also read Maestro's public opportunities directory. The source and behaviour checks are linked; real microphone tests and the phone version are still open.”
 
 Add the actual hosted demo URL and the first-party article only when that article is deployed. A GitHub draft PR is a review artefact, not a published Maestro article. No social post, organiser contact or hackathon application has been sent as part of preparing this brief.
-
