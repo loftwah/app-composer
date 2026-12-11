@@ -1,0 +1,56 @@
+{
+  "status": "HOSTED_PROTOTYPE_CONFIGURED_BEHAVIOUR_VERIFIED_FIRST_PARTY_RELEASE_BLOCKED",
+  "agent_id": "agent_4201m9hm28yceca8e51fp0z4me0b",
+  "version_id": "agtvrsn_7301m9hmk9mxe14atg418rv0cskd",
+  "hosted_demo": "https://elevenlabs.io/app/talk-to?agent_id=agent_4201m9hm28yceca8e51fp0z4me0b",
+  "snapshot_date": {
+    "melbourne": "2026/12/11 Australia/Melbourne (AEDT, UTC+11)",
+    "utc": "2026/12/11 UTC"
+  },
+  "issue": "https://github.com/loftwah/app-composer/issues/2304",
+  "behaviour_results": {
+    "scenarios_passed": 5,
+    "method": "Provider multi-turn text simulation; four passed in the final suite and the fifth passed in a targeted rerun after an evaluator-rubric clarification.",
+    "source": "simulation-results.json",
+    "provider_suite_ids": [
+      "suite_7901m9hmd7vjfx8s72q0z4k9w6x0",
+      "suite_6501m9hmkf10fqjb1j9s2kwq99h2"
+    ],
+    "baseline_suite_id": "suite_9701m9hm8knkfr09kgqhe7d6pf1x",
+    "total_provider_credits": 3742
+  },
+  "verified": [
+    "Agent and bounded operating settings read back from ElevenLabs.",
+    "Hosted public page accessible signed-out with correct description, text-mode switch and start controls.",
+    "Real read-only opportunity feed returned eight records during an unmocked tool call inside a provider simulation.",
+    "Outage simulation explicitly labelled as a mock returned a 503; agent did not invent a fresh result.",
+    "Public-data boundary, no commitment/submission claims, useful experiment brief and truthful transcript retention behaviour evaluated.",
+    "Original evaluator failure retained alongside manual review and equivalent clarified-rubric rerun."
+  ],
+  "not_yet_verified": [
+    "Human microphone input, audible reply, interruption handling, recognisability or end-to-end audio latency.",
+    "Provider consent accepted and a live browser conversation completed.",
+    "Twilio telephone integration, entry eligibility, submission or judging availability.",
+    "First-party Maestro page/article deployed; draft PR remains reviewable work.",
+    "A new recording, film, social post, customer result or application outcome."
+  ],
+  "blockers": [
+    {
+      "area": "Hosted browser conversation",
+      "detail": "The provider's ElevenAgents Terms consent modal was not accepted on the user's behalf. No browser conversation was started."
+    },
+    {
+      "area": "First-party production deployment",
+      "detail": "Existing productionCredential check: Wrangler cannot authenticate to the Composer Cloudflare account. Restore the existing Wrangler sign-in or use the authorised deployment token."
+    },
+    {
+      "area": "Public article review",
+      "detail": "Existing loftwah-editorial-review skill requires a Pangram receipt; no authorised credential available in this executor."
+    },
+    {
+      "area": "Local rendered preview",
+      "detail": "Server/client compilation completed; Cloudflare prerender step failed in the executor with uv_interface_addresses system error. No visual pass claimed."
+    }
+  ],
+  "claim_boundary": "Simulation and source/config checks are not live voice-call, production deployment or publication evidence."
+}

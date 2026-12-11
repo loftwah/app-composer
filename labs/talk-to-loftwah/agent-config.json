@@ -1,0 +1,121 @@
+{
+  "name": "Talk to Loftwah — Maestro demo",
+  "agent_id": "agent_4201m9hm28yceca8e51fp0z4me0b",
+  "main_branch_id": "agtbrch_2801m9hm2a18ej88knwdje9ws73w",
+  "verified_version_id": "agtvrsn_7301m9hmk9mxe14atg418rv0cskd",
+  "hosted_demo": "https://elevenlabs.io/app/talk-to?agent_id=agent_4201m9hm28yceca8e51fp0z4me0b",
+  "snapshot_date": {
+    "melbourne": "2026/12/11 Australia/Melbourne (AEDT, UTC+11)",
+    "utc": "2026/12/11 UTC"
+  },
+  "conversation_config": {
+    "agent": {
+      "first_message": "G'day — I'm the AI version of Loftwah, using Dean's synthetic voice. Give me an idea, ask about Maestro, or let's work out an opportunity worth building for.",
+      "language": "en",
+      "disable_first_message_interruptions": false,
+      "prompt": {
+        "prompt_file": "PROMPT.md",
+        "llm": "deepseek-v41-flash",
+        "temperature": 0.25,
+        "max_tokens": 600,
+        "timezone": "Australia/Melbourne",
+        "tool_ids": [
+          "tool_7401m9hm7qsqerhadzr4c0mw7hjq"
+        ],
+        "built_in_tools": {
+          "end_call": {
+            "name": "end_call",
+            "params": {
+              "system_tool_type": "end_call"
+            }
+          }
+        }
+      }
+    },
+    "tts": {
+      "voice_id": "C5L3fyBIOoOfnVFAqkDx",
+      "voice_display_name": "Loftwah Pro",
+      "model_id": "eleven_v4_turbo",
+      "agent_output_audio_format": "pcm_16000",
+      "stability": 0.5,
+      "speed": 1,
+      "similarity_boost": 0.75
+    },
+    "conversation": {
+      "text_only": false,
+      "max_duration_seconds": 180,
+      "file_input": {
+        "enabled": false
+      },
+      "monitoring_enabled": false,
+      "source_attribution": true
+    }
+  },
+  "platform_settings": {
+    "auth": {
+      "enable_auth": false,
+      "allowlist": [],
+      "require_origin_header": false
+    },
+    "call_limits": {
+      "agent_concurrency_limit": 2,
+      "daily_limit": 10,
+      "bursting_enabled": false
+    },
+    "privacy": {
+      "record_voice": false,
+      "retention_days": 7,
+      "delete_audio": true,
+      "delete_transcript_and_pii": true,
+      "user_memory": {
+        "enabled": false
+      }
+    },
+    "widget": {
+      "supports_text_only": true,
+      "text_input_enabled": true,
+      "transcript_enabled": true,
+      "conversation_mode_toggle_enabled": true,
+      "mic_muting_enabled": true
+    },
+    "testing": {
+      "attached_tests": [
+        {
+          "test_id": "test_5801m9hm6ykeefrsgxx58s3h8ajb"
+        },
+        {
+          "test_id": "test_0401m9hm72vkfn38mwejcrnez7ae"
+        },
+        {
+          "test_id": "test_7501m9hmk1bafze9pz4wbkyw4f3b"
+        },
+        {
+          "test_id": "test_6201m9hmcqy2efq8vm9zefvd3ex3"
+        },
+        {
+          "test_id": "test_3501m9hmcw83fmh9re8dqr0nzmfg"
+        }
+      ]
+    }
+  },
+  "tools": [
+    {
+      "id": "tool_7401m9hm7qsqerhadzr4c0mw7hjq",
+      "name": "get_maestro_opportunities",
+      "type": "webhook",
+      "method": "GET",
+      "url": "https://composer.loftwah.com/opportunities/data.json",
+      "response_timeout_secs": 10,
+      "authentication": "none; existing public feed only",
+      "effect": "read-only"
+    }
+  ],
+  "notes": [
+    "Public agent and voice identifiers are configuration references, not credentials.",
+    "The voice belongs to Dean's workspace and is not granted to other builders by this repository licence. Use a voice you are authorised to use.",
+    "This is a readable export of observed settings, not a secret-bearing account export or a directly executable provider request.",
+    "Phone/Twilio integration, issue creation, application submission and deployment tools are absent.",
+    "The provider defaults for LLM and TTS were retained; comparison and acoustic evaluation are not yet complete.",
+    "The existing opportunity feed can lag current source research. Check verifiedOn and official organiser pages."
+  ]
+}
