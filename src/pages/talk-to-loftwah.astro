@@ -1,0 +1,128 @@
+---
+import Base from "../layouts/Base.astro";
+import { loftwahAgent, loftwahStarters } from "../lib/talk-to-loftwah";
+---
+
+<Base title="Talk to Loftwah" description="Try an AI voice agent using Loftwah’s authorised voice. Explore Maestro, shape an experiment and prepare for an opportunity.">
+  <article class="voice-demo">
+    <header class="voice-front">
+      <div>
+        <p class="eyebrow">Maestro experiments · Voice agent</p>
+        <h1>Talk to <span>Loftwah.</span></h1>
+        <p class="lead">Bring an idea. Ask about a project. Leave with something you can try.</p>
+        <p>This is an AI agent using Dean Lofts’s authorised synthetic voice, <strong>{loftwahAgent.voice}</strong>. It explains public Maestro work and helps you shape a small experiment.</p>
+        <div class="actions">
+          {loftwahAgent.demoUrl && <a class="button" href={loftwahAgent.demoUrl} target="_blank" rel="noopener noreferrer">Open the voice demo <span aria-hidden="true">↗</span></a>}
+          <a href="#try">Choose a starting question</a>
+        </div>
+        <p class="provider-note">The demo opens on ElevenLabs. Review its terms before sharing anything personal. This page does not start your microphone or load a voice session.</p>
+      </div>
+      <aside class="conversation-card" aria-labelledby="conversation-title">
+        <p class="eyebrow" id="conversation-title">Try asking</p>
+        <blockquote>“I have an idea. What would we need to prove?”</blockquote>
+        <div class="conversation-footer"><span>AI Loftwah</span><span>Public prototype</span></div>
+      </aside>
+    </header>
+
+    <section id="try" aria-labelledby="try-title" class="section">
+      <div class="section-heading"><p class="eyebrow">01 / Have a conversation</p><h2 id="try-title">Give the voice a job.</h2></div>
+      <ol class="starters">
+        {loftwahStarters.map((starter, index) => (
+          <li>
+            <span class="starter-number" aria-hidden="true">0{index + 1}</span>
+            <div>
+              <h3><label for={`prompt-${starter.id}`}>{starter.title}</label></h3>
+              <textarea id={`prompt-${starter.id}`} readonly rows="3">{starter.prompt}</textarea>
+              <div class="starter-actions"><button type="button" class="copy" data-copy-prompt={starter.id} hidden>Copy question</button><p>{starter.outcome}</p></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p role="status" class="copy-status" data-copy-status></p>
+    </section>
+
+    <section aria-labelledby="scope-title" class="section scope">
+      <div class="section-heading"><p class="eyebrow">02 / Know what you are testing</p><h2 id="scope-title">A voice, a brief and a few useful sources.</h2></div>
+      <dl>
+        <div><dt>Identity</dt><dd>An AI representation of Loftwah. Dean is not speaking live through this agent.</dd></div>
+        <div><dt>Session</dt><dd>Up to three minutes. Audio recording is disabled. Conversation text may be retained for up to seven days and reviewed to improve the demo. The prototype has a daily call limit.</dd></div>
+        <div><dt>Knowledge</dt><dd>A selected public project briefing and read-only access to Maestro’s public opportunity feed. Ask for the source and check its date.</dd></div>
+        <div><dt>Actions</dt><dd>The prototype can discuss an idea and draft a brief. It cannot submit an application, book a meeting or commit Dean to work.</dd></div>
+        <div><dt>Freshness</dt><dd>It has no live web search. Check current deadlines and eligibility on the organiser’s own page.</dd></div>
+        <div><dt>Behaviour checks</dt><dd>Five scenarios passed across recorded text-simulation runs. The final suite passed four of five; the remaining scenario passed a targeted rerun after its evaluation wording was clarified. <a href={loftwahAgent.resultsUrl}>Inspect every recorded run.</a></dd></div>
+        <div><dt>Still to measure</dt><dd>Live audio quality, interruptions, latency and whether people leave with a useful next step. A configured voice is not a listening-test result.</dd></div>
+      </dl>
+      <p class="snapshot">Configuration snapshot: {loftwahAgent.checkedLabel}.</p>
+    </section>
+
+    <section aria-labelledby="next-title" class="section next">
+      <div class="section-heading"><p class="eyebrow">03 / Follow the evidence</p><h2 id="next-title">Keep going after the conversation.</h2></div>
+      <nav aria-label="Continue the voice experiment">
+        <a href={loftwahAgent.articlePath}><strong>I gave my AI voice a job</strong><span>The design, what this version proves and how to evaluate it.</span></a>
+        <a href="/opportunities"><strong>Find an opportunity</strong><span>Browse the existing Australian directory and check the primary source.</span></a>
+        <a href={loftwahAgent.sourceUrl}><strong>Inspect the source packet</strong><span>Prompt, configuration, scenarios and the remaining delivery work.</span></a>
+      </nav>
+      <p>Want a finished example first? Try <a href="/doom-edge">DOOM in a Durable Object</a> or watch the <a href="/share/authorship-research">authorship experiment</a>.</p>
+    </section>
+  </article>
+</Base>
+
+<script>
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-prompt]")) {
+    const input = document.querySelector<HTMLTextAreaElement>(`#prompt-${button.dataset.copyPrompt}`);
+    if (!input) continue;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(input.value);
+        if (status) status.textContent = "Question copied. Open the voice demo and ask it there.";
+      } catch {
+        input.focus();
+        input.select();
+        if (status) status.textContent = "Select Copy to copy the highlighted question, then open the voice demo.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .voice-demo { max-width: 1120px; margin-inline: auto; }
+  .voice-front { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,.8fr); gap: clamp(1.5rem,5vw,4.5rem); align-items: center; padding-block: 2.5rem 3.5rem; }
+  .eyebrow { font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+  h1 { margin: .6rem 0 1.1rem; font-size: clamp(3.25rem,8vw,6.5rem); line-height: .96; letter-spacing: -.065em; }
+  h1 span { display: block; color: var(--color-accent); }
+  .lead { font-size: clamp(1.2rem,2.5vw,1.6rem); line-height: 1.4; max-width: 28ch; }
+  .voice-front p { max-width: 53ch; }
+  .actions, .starter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.2rem; }
+  .actions { margin-block: 1.5rem 1rem; }
+  .actions a { min-height: 44px; display: inline-flex; align-items: center; gap: .65rem; font-weight: 650; }
+  .provider-note, .snapshot { font-size: .86rem; color: var(--color-muted); line-height: 1.6; }
+  .conversation-card { background: var(--color-action); color: var(--color-on-action); border-radius: 4px; padding: clamp(1.5rem,4vw,2.5rem); }
+  .conversation-card .eyebrow { color: inherit; }
+  blockquote { margin: 2rem 0 3rem; font-size: clamp(1.6rem,3vw,2.6rem); line-height: 1.2; font-weight: 700; letter-spacing: -.03em; }
+  .conversation-footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid currentColor; padding-top: 1rem; font-size: .8rem; }
+  .section { padding-block: 2.25rem; border-top: 1px solid var(--color-border); }
+  .section-heading { max-width: 43rem; margin-bottom: 1.5rem; }
+  h2 { font-size: clamp(1.7rem,3.5vw,2.6rem); line-height: 1.15; letter-spacing: -.035em; margin: .6rem 0; }
+  .starters { list-style: none; margin: 0; padding: 0; }
+  .starters li { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); gap: 1rem; padding-block: 1.6rem; border-top: 1px solid var(--color-border); }
+  .starter-number { padding-top: .2rem; font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--color-accent); font-weight: 700; }
+  h3 { font-size: 1.15rem; margin: 0 0 .7rem; }
+  textarea { width: 100%; resize: vertical; min-height: 5.75rem; max-width: 100%; background: var(--color-surface); color: var(--color-foreground); border: 1px solid var(--color-border); border-radius: 6px; padding: .85rem; font: inherit; line-height: 1.5; }
+  .starter-actions { margin-top: .6rem; }
+  .starter-actions p { margin: 0; font-size: .9rem; color: var(--color-muted); }
+  .copy { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-foreground); font: inherit; cursor: pointer; }
+  .copy[hidden] { display: none; }
+  .copy:hover { border-color: var(--color-accent); }
+  .copy-status { min-height: 1.5rem; font-size: .9rem; }
+  dl { margin: 0; }
+  dl > div { display: grid; grid-template-columns: 11rem minmax(0,1fr); gap: 1.5rem; padding-block: .9rem; border-top: 1px solid var(--color-border); }
+  dt { font-weight: 700; }
+  dd { margin: 0; line-height: 1.65; max-width: 67ch; }
+  .next nav { display: grid; gap: 0; }
+  .next nav a { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1fr); gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--color-border); }
+  .next nav span { color: var(--color-muted); font-size: .95rem; }
+  :is(a,button,textarea):focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+  @media (max-width: 700px) { .voice-front { grid-template-columns: 1fr; padding-top: 1rem; } .conversation-card { max-width: 33rem; } blockquote { margin-bottom: 2rem; } dl > div, .next nav a { grid-template-columns: 1fr; gap: .35rem; } .starters li { grid-template-columns: 2rem minmax(0,1fr); gap: .65rem; } }
+</style>
