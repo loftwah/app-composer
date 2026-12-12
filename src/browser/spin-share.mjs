@@ -129,18 +129,18 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
     current = data;
     const { session, link, question, isDraft } = data;
     const completed = session?.status === 'completed';
-    get('share-title').textContent = completed ? 'Share the result' : isDraft ? 'Share wheel' : 'Share draw';
+    get('share-title').textContent = completed ? 'Share the result' : isDraft ? 'Share a copy' : 'Share draw';
     const description = get('share-description');
     description.hidden = completed;
     description.textContent = isDraft
-      ? 'Send a copy of your wheel that friends can edit.'
+      ? 'Friends can edit their own wheel and spin it as often as they like.'
       : 'Send this link now. Friends can come back to the same link to see where the wheel lands.';
     get('share-draft').hidden = !isDraft;
     get('share-social').hidden = !completed;
-    get('link-field').hidden = completed;
+    get('link-field').hidden = true;
     get('share-more').hidden = !completed;
     get('share-more').open = false;
-    get('copy-link-label').textContent = completed ? 'Copy result link' : 'Copy link';
+    get('copy-link-label').textContent = completed ? 'Copy result link' : isDraft ? 'Copy wheel link' : 'Copy draw link';
     get('receipt-actions').hidden = session?.status !== 'abandoned';
     get('native-share').hidden = typeof navigator.share !== 'function';
     get('replay-video').hidden = !completed || !replayVideoType();

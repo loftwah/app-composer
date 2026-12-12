@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import SpinShareDialog from '../components/SpinShareDialog.astro';
-import { Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
+import { Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -76,10 +76,10 @@ const application = JSON.stringify({
               </button>
 
             {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> Edit wheel</button>}
-            {!replay && <a data-edit-copy hidden><Pencil size={15} aria-hidden="true" /> Edit copy</a>}
-            <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings spin-presets">Options <ChevronDown size={15} aria-hidden="true" /></button>
+            <a data-edit-copy hidden><Pencil size={15} aria-hidden="true" /> Edit copy</a>
+            <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Options <ChevronDown size={15} aria-hidden="true" /></button>
             <div class="wheel-settings" id="spin-settings">
-              <button type="button" data-clear-wheel aria-label="Clear choices">Clear</button>
+              <button type="button" data-clear-wheel aria-label="Clear choices">Clear all</button>
               <button type="button" data-reset-wheel aria-label="Reset wheel">Reset</button>
               <button type="button" data-undo-wheel hidden>Undo</button>
             </div>
@@ -89,9 +89,9 @@ const application = JSON.stringify({
           </div>
           <div class="stage-mode" id="spin-mode">
             <label class="mode-picker">
-              <span>Play mode</span>
+              <span>Rounds</span>
               <span class="mode-select"><select name="bestOf" form="spin-setup" aria-describedby="spin-mode-help" required disabled={replay}>
-                <option value="1">Single spin · Rounds off</option>
+                <option value="1">One spin</option>
                 <option value="3">Best of 3</option>
                 <option value="5">Best of 5</option>
                 <option value="7">Best of 7</option>
@@ -152,7 +152,7 @@ const application = JSON.stringify({
               </div>)}
             </div>
             <canvas class="sky" data-sky aria-hidden="true"></canvas>
-            <button type="button" class="button expand" data-mute aria-label="Wheel sound" aria-pressed="true"><Volume2 size={20} data-loud /><VolumeX size={20} data-quiet hidden /></button>
+            <button type="button" class="button expand" data-mute aria-label="Wheel sound" aria-pressed="true"><Volume2 size={20} data-loud /><span data-quiet hidden><VolumeX size={20} /></span></button>
             <button type="button" class="button expand" data-collapse aria-label="Exit full screen"><Minimize size={22} /></button>
             <h2 id="arena-question" data-arena-question></h2>
             <div class="wheel-display" data-arena-stage></div>
@@ -169,6 +169,7 @@ const application = JSON.stringify({
         </div>
       </div>
       <div class="preset-quick" id="spin-presets" role="group" aria-label="Wheel presets" data-spin-presets>
+        <button type="button" data-new-wheel><ListPlus size={19} aria-hidden="true" /> New wheel</button>
         <button type="button" data-quick-chains aria-pressed="false"><Utensils size={16} aria-hidden="true" /> Fast food</button>
         <button type="button" data-quick-preset="game" aria-pressed="false"><Gamepad2 size={16} aria-hidden="true" /> Game night</button>
         <button type="button" data-quick-preset="weekend" aria-pressed="false"><CalendarDays size={16} aria-hidden="true" /> Weekend</button>
@@ -185,15 +186,13 @@ const application = JSON.stringify({
       </div>
       <div class="controls">
         <p class="note verification-warning" data-verification-warning role="alert"></p>
-        <section class="wheel-editor" id="spin-wheel-editor" data-wheel-editor hidden>
+        <dialog class="wheel-editor" id="spin-wheel-editor" data-wheel-editor aria-labelledby="spin-choices">
+          <div class="editor-bar">
+            <h2 id="spin-choices" tabindex="-1" autofocus>Edit wheel</h2>
+            <button type="button" class="button" data-editor-done><Check size={18} aria-hidden="true" /> Done</button>
+          </div>
           <form id="spin-setup" novalidate data-setup hidden={replay}>
-            <div class="choice-heading">
-              <h2 id="spin-choices" tabindex="-1">Build your wheel</h2>
-              <div class="button-row editor-shortcuts">
-                <button type="button" data-resume-draft hidden>Resume draft</button>
-                <button type="button" data-food-ideas aria-controls="spin-ideas"><Utensils size={16} aria-hidden="true" /> Food ideas</button>
-              </div>
-            </div>
+            <button type="button" data-resume-draft hidden>Resume draft</button>
             <label class="question-field">Question <input name="question" required maxlength="100" value={defaultWheel.question} /></label>
             <div class="choice-heading choice-caption">
               <h3>Choices</h3>
@@ -206,7 +205,7 @@ const application = JSON.stringify({
             </div>
             <p class="note" data-editor-message role="status"></p>
             <details class="saved-wheels">
-              <summary>Saved wheels</summary>
+              <summary><Bookmark size={18} aria-hidden="true" /> Saved wheels</summary>
               <div class="button-row">
                 <button type="button" data-favourite aria-pressed="false">Favourite preset</button>
                 <button type="button" data-reset>Reset to preset</button>
@@ -220,27 +219,31 @@ const application = JSON.stringify({
               <label>Favourites <select data-favourites></select></label>
               <label>Recent presets <select data-recent-wheels></select></label>
             </details>
-            <SpinTasteCloud />
+
             <details class="choice-editor">
-              <summary>Paste or manage choices</summary>
+              <summary><ListOrdered size={18} aria-hidden="true" /> Paste or reorder choices</summary>
               <label class="order-toggle"><input type="checkbox" data-show-order /> Show reorder controls</label>
               <label>Find a choice <input type="search" data-choice-search autocomplete="off" /></label>
               <div class="button-row">
-                <button type="button" data-enable="all">Enable all</button>
-                <button type="button" data-enable="none">Disable all</button>
+                <button type="button" data-enable="all">Select all</button>
+                <button type="button" data-enable="none">Deselect all</button>
               </div>
               <label>Paste choices <textarea name="paste" rows="2" placeholder="One choice per line"></textarea></label>
               <button type="button" data-paste-choices>Add pasted choices</button>
               <p class="note">The wheel uses 2–{spinChoiceLimit} enabled choices. The numbers match the wheel on longer lists.</p>
             </details>
             <p class="screen-reader" id="spin-link-privacy">Anyone with the link to a spin can see the question and choices for {spinLifetimeDays} days.</p>
-            <details>
-              <summary>Find takeaway near you</summary>
+            <details data-food-ideas>
+              <summary><Utensils size={18} aria-hidden="true" /> Food ideas</summary>
+              <SpinTasteCloud />
+            </details>
+            <details data-area>
+              <summary><MapPin size={18} aria-hidden="true" /> Find takeaway nearby</summary>
               <label>Suburb, town or postcode <input name="suburb" maxlength="80" placeholder="e.g. Sunbury VIC 3429" autocomplete="off" /></label>
               <p class="note">Your area stays on this device. On a takeaway result, open Maps to look for the winning choice near you. Check store details there.</p>
             </details>
           </form>
-        </section>
+        </dialog>
         <details class="draw-info" data-session hidden>
           <summary data-session-heading>Draw details</summary>
           <p data-full-question></p>
@@ -371,8 +374,8 @@ const application = JSON.stringify({
   }
   .result-display p { margin: 0; padding: 13px; text-align: center; }
   .controls { min-width: 0; }
-  .wheel-editor, .draw-info { margin: 0; border-top: 1px solid var(--color-border); }
-  .wheel-editor { padding-block: 15px 0; }
+  .draw-info { margin: 0; border-top: 1px solid var(--color-border); }
+
   .draw-info > summary {
     min-height: 44px; padding: 11px 0; width: fit-content; font-weight: 700;
   }
@@ -603,7 +606,7 @@ const application = JSON.stringify({
     .spin [data-wheel-options] { display: inline-flex; gap: 6px; border-color: var(--color-control-border); }
     [data-wheel-options][aria-expanded='true'] svg { transform: rotate(180deg); }
     .wheel-settings { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 4px; order: 1; }
-    .play:not([data-options-open]) :is(.stage-mode, .wheel-settings, .preset-quick) { display: none; }
+    .play:not([data-options-open]) :is(.stage-mode, .wheel-settings) { display: none; }
     .spin .wheel-tools button:not(.button), .wheel-tools a {
       min-width: 44px; padding-inline: 7px; font-size: .81rem;
     }
@@ -664,7 +667,7 @@ const application = JSON.stringify({
   .wheel-readout .readout-label { color: #6effed; font-weight: 700; }
   .wheel-panel .wheel-readout .wheel-status { color: white; max-height: 45px; line-height: 1.03; font-size: clamp(1.16rem, 2.1vw, 1.7rem); }
   .wheel-panel .wheel-readout .wheel-status[data-long-result] { font-size: 1rem; }
-  .levels { position: absolute; inset: 0; display: flex; gap: 3px; align-items: end; z-index: -1; }
+  .levels { position: absolute; inset: 0; mask-image: linear-gradient(to top, black, transparent 38%); display: flex; gap: 3px; align-items: end; z-index: -1; }
   .levels i { flex: 1; height: var(--level); transform: scaleY(.45); transform-origin: bottom;
     background: linear-gradient(#ff4ecf, #7634ff 50%, #15fadd); opacity: .45;
     mask-image: repeating-linear-gradient(to top, black 0 4px, transparent 4px 6px);
@@ -696,5 +699,105 @@ const application = JSON.stringify({
     .wheel-panel .wheel-tools :is([data-edit-choices], [data-edit-copy]) { width: 100px; }
     .wheel-actions { margin-bottom: 4px; }
     .spin .wheel-actions > button { padding-inline: 3px; font-size: .86rem; }
+  }
+  :global(.spin-experience .site-header) {
+    max-width: 1124px; margin: auto; padding: 8px 12px; min-height: 64px; gap: 10px;
+    grid-template-columns: auto minmax(0,1fr) auto;
+  }
+  :global(.spin-experience .site-header .brand) { font: 700 1.65rem/1 Space, sans-serif; letter-spacing: -.04em; gap: 8px; }
+  :global(.spin-experience .site-header .nav-direct), :global(.spin-experience .site-menu .menu-bars) { display: none; }
+  :global(.spin-experience .site-menu-panel) { display: block; width: min(285px,calc(100vw - 24px)); padding: 8px; left: auto; }
+  :global(.spin-experience .spin-menu-links a) { min-height: 44px; display: flex; align-items: center; padding: 8px 12px; }
+  :global(.spin-experience .spin-menu-links a:last-child) { border-top: 1px solid var(--color-border); }
+  :global(.spin-experience .site-menu > summary) { display: flex; width: auto; padding: 0 6px; align-items: center; gap: 4px; }
+  :global(.spin-experience .site-menu .menu-word), :global(.spin-experience .site-menu .menu-chevron) { display: inline; }
+  :global(.spin-experience .site-header [data-open-apps]) { background: transparent; border-color: transparent; }
+  :global(.spin-experience .site-header [data-open-apps]:hover) { background: var(--color-field); }
+  :global(.spin-experience:has(dialog[open])) { overflow: hidden; }
+  .play { padding-top: 4px; gap: 20px; }
+  .spin .preset-quick { max-width: none; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
+  .spin .preset-quick button, .preset-picker select { min-height: 48px; border-radius: 12px; justify-content: center; font-weight: 650; }
+  .preset-picker svg { top: 17px; }
+  .preset-picker select { padding-left: 14px; }
+  .spin .preset-quick [data-new-wheel] { background: var(--color-foreground); color: var(--color-background); border-color: transparent; }
+  .spin .preset-quick [data-new-wheel]:hover { background: #5424ba; color: white; }
+  .spin .wheel-panel .wheel-tools :is(button:not(.button),a) { background: #ffffff0d; border: 1px solid #ffffff40; border-radius: 10px; }
+  .wheel-panel .wheel-tools { gap: 7px; }
+  .spin .wheel-tools button[data-sound][aria-pressed=true] { background: #ffffff0d; border-color: #ffffff40; }
+  .spin .wheel-panel .wheel-tools :is(button:not(.button),a):hover { background: #51288d; border-color: #ccaaff; }
+  .wheel-panel :focus-visible { outline: 3px solid #76ffec; outline-offset: 2px; }
+  .spin .wheel-panel .stage-mode select { border: 1px solid #ffffff55; background: #251548; color: white; border-radius: 10px; }
+  .mode-select svg { color: white; }
+  .wheel-editor {
+    width: min(510px,100%); max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto;
+    border: 0; padding: 0; background: var(--spin-stage); color: var(--color-foreground);
+    box-shadow: -12px 0 56px #0d032842; overscroll-behavior: contain; scroll-padding-top: 80px;
+  }
+  .wheel-editor::backdrop { background: rgb(13 6 31 / .52); }
+  .editor-bar { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 2; padding: 14px 24px; background: var(--spin-stage); border-bottom: 1px solid var(--color-border); }
+  .editor-bar h2 { font-size: 1.55rem; margin: 0; outline: none; }
+  .editor-bar button { min-height: 44px; padding: 0 18px; border-radius: 12px; gap: 6px; }
+  .wheel-editor form { padding: 14px 24px max(24px, env(safe-area-inset-bottom)); gap: 12px; }
+  .wheel-editor :is(input:not([type=checkbox]),textarea,select) { font-size: 1rem; min-width: 0; }
+  .wheel-editor :is(input,textarea) { caret-color: var(--spin-accent); }
+  .wheel-editor .question-field { margin: 0; gap: 5px; }
+  .wheel-editor .question-field input { margin: 0; border-radius: 10px; font-weight: 500; }
+  .wheel-editor .choice-caption { border: none; padding-top: 4px; }
+  .wheel-editor .choice-list { border-block: 1px solid var(--color-border); max-height: min(38dvh, 320px); }
+  .choice-list:empty { display: none; }
+  .choice-list :global(li:last-child) { border-bottom: none; }
+  .choice-list :global(li:focus-within) { background: var(--color-field); }
+  .choice-list :global(li) { grid-template-columns: 44px minmax(0,1fr) 44px; padding: 2px 0; }
+  .choice-list :global(label) { justify-content: center; }
+  .choice-list :global(button) { min-height: 44px; color: var(--color-muted); }
+  .spin .add-entry button { background: var(--color-foreground); color: var(--color-background); border-color: transparent; padding-inline: 16px; border-radius: 10px; }
+  .spin .add-entry button:hover { color: white; background: #5424ba; }
+  .wheel-editor details { margin: 0; }
+  .wheel-editor details + details { margin-top: -12px; }
+  .wheel-editor details + .screen-reader + details { margin-top: -12px; }
+  .wheel-editor summary, .spin-guide summary, .draw-info > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; font-weight: 650; list-style: none; width: 100%; }
+  .spin summary::-webkit-details-marker { display: none; }
+  .wheel-editor summary::after, .spin-guide summary::after, .draw-info > summary::after { content: ''; width: 8px; height: 8px; margin: 0 8px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .wheel-editor details[open] summary::after, .spin-guide[open] summary::after, .draw-info[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+  .wheel-editor details[open] { padding-bottom: 14px; }
+  .wheel-editor .saved-wheels [data-remove-wheel] { color: var(--spin-accent); border-color: transparent; }
+  .wheel-editor [data-editor-message]:not(:empty) { position: sticky; top: 73px; background: var(--color-selected); color: var(--color-foreground); border-radius: 10px; padding: 10px 12px; z-index: 1; }
+  .wheel-editor [data-resume-draft] { justify-self: start; }
+  .spin-guide { margin-top: 18px; }
+  .controls:not(:has(.draw-info:not([hidden]),.verification-warning:not(:empty))) { display: contents; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wheel-editor[open] { animation: enter-editor .24s cubic-bezier(.18,.85,.23,1); }
+    @keyframes enter-editor { from { transform: translateX(10%); opacity: .5; } }
+    .preset-quick button, .wheel-tools button { transition: background-color .15s ease, border-color .15s ease; }
+  }
+  @media (max-width: 760px) {
+    .play { gap: 16px; }
+    .wheel-panel .wheel-tools { justify-content: center; }
+    .spin .preset-quick { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
+    .preset-quick > * { grid-column: span 2; }
+    .spin .preset-quick [data-new-wheel], .preset-picker { grid-column: span 3; order: -1; }
+    .spin .preset-quick button { font-size: .83rem; padding-inline: 3px; }
+    .spin .preset-quick button, .preset-picker select { min-height: 44px; border-radius: 10px; }
+    .preset-picker svg { top: 14px; }
+    .wheel-editor { width: 100%; height: 92dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+    .editor-bar { padding: 12px 16px; }
+    .wheel-editor form { padding-inline: 16px; }
+    .editor-bar h2 { font-size: 1.35rem; }
+    .wheel-editor [data-editor-message]:not(:empty) { top: 69px; }
+    @keyframes enter-editor { from { transform: translateY(12%); opacity: .6; } }
+  }
+  @media (max-width: 374px) {
+    .spin .preset-quick button:not([data-new-wheel]) svg { display: none; }
+    :global(.spin-experience .site-header) { padding-inline: 6px; gap: 2px; }
+  }
+  .wheel-panel[data-result-image] :is(.wheel-readout,.wheel-tools,.stage-mode,.stage-heading) { display: none; }
+  .wheel-panel[data-result-image] .stage-controls { padding-top: 0; }
+  .wheel-panel[data-result-image] [data-home-stage] { background: #26114b; }
+  .wheel-panel[data-result-image] .result-display { inset: 0; }
+  .wheel-panel[data-result-image] .result-display :global(img) { border-radius: 6px; }
+  .wheel-panel[data-result-image] [data-share-result] { padding: 16px; }
+  @media (max-width: 760px) {
+    .wheel-panel[data-result-image] [data-home-stage] { height: clamp(180px,36dvh,360px); width: 100%; }
+    .wheel-panel[data-result-image] [data-share-result] { padding: 12px; }
   }
 </style>

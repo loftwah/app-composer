@@ -200,10 +200,21 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
       context.fillText(String(index + 1), 0, 0);
     } else {
       const maxWidth = count < 5 ? 158 : count <= 6 ? 126 : 111;
-      const breakAt = label.lastIndexOf(' ');
-      if (count < 5 && breakAt > 0 && context.measureText(label).width > maxWidth) {
-        context.fillText(shortLabel(context, label.slice(0, breakAt), maxWidth), 0, -labelSize * .52);
-        context.fillText(shortLabel(context, label.slice(breakAt + 1), maxWidth), 0, labelSize * .52);
+      if (count < 5 && context.measureText(label).width > maxWidth) {
+        const words = label.split(/\s+/);
+        let lines = [label];
+        let widest = context.measureText(label).width;
+        for (let i = 1; i < words.length; i++) {
+          const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+          const width = Math.max(...pair.map(line => context.measureText(line).width));
+          if (width < widest) {
+            widest = width;
+            lines = pair;
+          }
+        }
+        const size = Math.max(21, Math.floor(labelSize * Math.min(1, maxWidth / widest)));
+        context.font = `750 ${size}px system-ui, sans-serif`;
+        lines.forEach((line, i) => context.fillText(shortLabel(context, line, maxWidth), 0, (i - (lines.length - 1) / 2) * size * 1.08));
       } else {
         context.fillText(shortLabel(context, label, maxWidth), 0, 0);
       }

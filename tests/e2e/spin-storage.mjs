@@ -25,7 +25,7 @@ try {
   async function act(page, action, expected) {
     const button = page.locator('[data-' + action + '-wheel]');
     await button.click();
-    await page.locator('[data-' + action + '-wheel]:enabled').waitFor();
+    await page.locator('[data-' + action + '-wheel]:enabled').waitFor({ state: 'attached' });
     assert.match(await page.textContent('[data-editor-message]'), expected);
   }
   await a.evaluate(() => {
