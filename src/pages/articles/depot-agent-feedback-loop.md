@@ -21,7 +21,7 @@ Using Depot or something like it should be something I can turn on or off, right
 
 <span id="try-the-fixture"></span>
 
-The local example came back with twelve instead of twenty. The example gives the job eight seconds of queue time. [Put the line back](/depot-academy/#project/repair). Same commit, same test, passed. The [little example](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart)'s there if you want to run it.
+The local example came back with twelve instead of twenty. The example gives the job eight seconds of queue time. [Archived patch lab source](https://github.com/loftwah/depot-educator-lab/tree/2ad96bb/academy/workbench). Same commit, same test, passed. The [little example](https://github.com/loftwah/depot-educator-lab/blob/main/docs/P0_PROOF.md#non-agent-quickstart)'s there if you want to run it.
 
 <figure id="queue-time-diagram">
   <img src="/diagrams/event-trays/depot-queue-v1.png" width="1056" height="696" loading="lazy" alt="The teaching fixture adds 8 seconds waiting to 12 seconds running for 20 seconds elapsed.">
@@ -36,7 +36,7 @@ The local example came back with twelve instead of twenty. The example gives the
 </figure>
 
 <div class="lesson-actions">
-  <a class="button" id="academy-exercise" data-article-return href="/depot-academy/linkarooie#ci">Try the Academy exercise</a>
+  <a class="button" href="https://github.com/loftwah/depot-educator-lab/tree/2ad96bb/academy/linkarooie">Archived Linkarooie exercise source</a>
   <a href="/ldraw?scene=linkarooie-trays-v1">Edit in LDraw</a>
   <a href="/diagrams/event-trays/linkarooie-trays-v1.excalidraw" download>Download the editable diagram</a>
   <a href="/demo/examples/event-trays">Compare both diagrams</a>

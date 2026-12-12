@@ -21,6 +21,7 @@ const deviceNotes = Object.fromEntries(apps.map(({ id }) => [
 const TriggerIcon = siteSearch ? Search : Grid3x3;
 const searchEntries = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
+  { title: 'Maestro Academy', path: 'https://maestro.loftwah.com/maestro-academy/', keywords: 'education learning academy', description: '' },
   ...publicProjectSearchEntries(),
   ...[...mossWorkshopSearchEntries, ...creationSearchEntries].map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
 ] : [];

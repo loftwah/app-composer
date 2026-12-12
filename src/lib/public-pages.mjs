@@ -14,7 +14,7 @@ export const publicPagePaths = Object.freeze([
   '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
   '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example',
   '/media-studio', '/media-studio/films', '/media-studio/tutorial', '/media-studio/direct', '/launcher',
-  '/widgets', '/opportunities',
+  '/widgets', '/opportunities', '/maestro-academy/',
 ]);
 
 // The named-edition return handoff is deliberately narrower than the indexable
@@ -32,7 +32,7 @@ export const builderStaticPaths = Object.freeze(['/launch-kit/example/']);
 
 export const composerOrigin = 'https://composer.loftwah.com';
 export const maestroPublicOrigin = 'https://maestro.loftwah.com';
-const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/projects', '/docs', '/docs/how-it-works']);
+const maestroFrontDoor = new Set(['/', '/tour', '/discover', '/projects', '/docs', '/docs/how-it-works', '/maestro-academy/']);
 const paths = new Set([...publicPagePaths, "/share/experiences/top-nine"]);
 
 const renamedPages = new Map([
@@ -63,6 +63,18 @@ export function maestroFrontDoorRedirect(request, signedIn, productionOrigin) {
       !['GET', 'HEAD'].includes(request.method) || !maestroFrontDoor.has(url.pathname)) return null;
   url.hostname = new URL(maestroPublicOrigin).hostname;
   return new Response(null, {status: 302, headers: {Location: url.href, 'Cache-Control': 'no-store'}});
+}
+
+const archivedAcademyPath = /^\/(?:depot-academy|loftwah-academy)(?:\/(?:index|paths|library|workshops|resilience-lab|linkarooie|workbench)(?:\.html)?)?\/?$/;
+
+export function academyRedirect(request) {
+  const url = new URL(request.url);
+  if (![composerOrigin, maestroPublicOrigin].includes(url.origin) ||
+      !['GET', 'HEAD'].includes(request.method) || !archivedAcademyPath.test(url.pathname)) return null;
+  return new Response(null, {
+    status: 308,
+    headers: { Location: maestroPublicOrigin + '/maestro-academy/#', 'Cache-Control': 'no-store' },
+  });
 }
 
 export function publicPageRedirect(request) {
