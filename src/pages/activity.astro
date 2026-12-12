@@ -1,5 +1,9 @@
 ---
 import { builderHref } from "../lib/builder-context.mjs";
+import { ActivityExplorer } from "../components/ActivityExplorer";
+import { explore } from "../lib/activity-explorer";
+import { recentPeriod, parsePortfolioPeriod } from "../lib/portfolio-report";
+import { dayAt } from "../lib/explorer-math";
 import Base from "../layouts/Base.astro";
 import AnalyticsTrend from "../components/AnalyticsTrend.astro";
 import { apps } from "../lib/apps";
@@ -30,10 +34,21 @@ const runtime = env as unknown as { DB: D1Database; PUBLIC_ORIGIN: string };
 const now = new Date();
 const surface = selected.surface as InsightSurface;
 const scopeQuery = new URLSearchParams({ days: String(selected.days), surface });
-const history = await portfolioSummary(runtime.DB, selected.days, now, build.commit, surface)
+const params = Astro.url.searchParams;
+const overview = !["surface","days","metric","day"].some(key => params.has(key));
+const range = params.get("range") === "7" ? 7 : 30;
+const until = params.get("until") ?? "";
+const period = /^20\d\d-\d\d-\d\d$/.test(until)
+  ? Number.isFinite(Date.parse(until)) && until >= "2026-10-01" && parsePortfolioPeriod(new URLSearchParams({from:dayAt(until,1-range),to:until})) : null;
+const dashboard = overview ? await explore(period || recentPeriod(range),runtime.DB,build.commit,(env as unknown as {WOODHOUSE_GITHUB_TOKEN?:string}).WOODHOUSE_GITHUB_TOKEN) : null;
+const chartQuery = new URLSearchParams();
+for (const key of ["series","lo","hi","at","plot","scale","prior","tab","music"]) {
+  if (params.has(key)) chartQuery.set(key,(params.get(key) ?? "").slice(0,320));
+}
+const history = overview ? undefined : await portfolioSummary(runtime.DB, selected.days, now, build.commit, surface)
   .then((result) => result as unknown as PublicHistory)
   .catch(() => undefined);
-if (!history) Astro.response.status = 503;
+if (!overview && !history) Astro.response.status = 503;
 
 const rows = (history?.apps ?? []).flatMap((row) => {
   const definition = apps.find((app) => app.id === row.app);
@@ -112,12 +127,13 @@ const colors: Record<string,string> = {showcase:"#ff6900",guestbook:"#00d5bd",he
 
 ---
 <Base
-  title="App activity"
-  description="Explore recorded public app opens, completed actions, guest postcards and coverage by UTC day. Bounded counts, never visitor profiles."
+  title={overview ? "Project analytics" : "App activity"}
+  description={overview ? "Compare music, game and app activity across projects. Zoom into daily charts, explore track and country rankings and export your view." : "Inspect daily opens, completed inspections and guest postcards."}
 >
+  {dashboard ? <ActivityExplorer data={dashboard} initial={chartQuery.toString()} client:load/> : <>
   <header class="analytics-hero activity-hero">
     <h1>App activity</h1>
-    <a class="button secondary" href="/activity/portfolio">Portfolio analytics <ArrowUpRight size={17} aria-hidden="true"/></a>
+    <a class="button secondary" href="/activity">Project analytics <ArrowUpRight size={17} aria-hidden="true"/></a>
   </header>
 
   <section class="activity-scope" aria-label="Filter activity">
@@ -262,6 +278,7 @@ const colors: Record<string,string> = {showcase:"#ff6900",guestbook:"#00d5bd",he
       <a href="/apps">Browse the apps</a>
     </section>
   )}
+  </>}
 </Base>
 
 <script>

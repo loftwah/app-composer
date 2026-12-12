@@ -2,6 +2,7 @@ export function playActivity(
   button: HTMLButtonElement,
   counts: (number | null)[],
   select: (index: number) => void,
+  signal?: AbortSignal,
 ) {
   const peak = Math.max(1, ...counts.map(value => value ?? 0));
   const notes = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
@@ -54,10 +55,10 @@ export function playActivity(
       button.textContent = "Audio unavailable";
       button.disabled = true;
     }
-  });
-  window.addEventListener("pagehide", stop);
+  }, {signal});
+  window.addEventListener("pagehide", stop, {signal});
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
-  });
+  }, {signal});
   return stop;
 }

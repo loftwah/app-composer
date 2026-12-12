@@ -13,23 +13,27 @@ export type PortfolioProject = {
   lifecycle?: string;
 };
 
+const audience = ["visits", "engaged_sessions", "browsers", "returning_browsers"];
+const games = ["game_completions", "game_starts", "game_replays", "active_seconds", ...audience];
+const modes = ["classic", "journey", "private_room", "public_matchmaking"];
+
 const settings: Record<string, Omit<PortfolioProject, "id" | "name" | "site" | "lifecycle">> = {
   loftwahfm: { category: "Music", tone: "violet", art: "loftwahfm", github: "loftwah/loftwahfm",
     endpoint: "https://fm.loftwah.com/api/portfolio-analytics",
     measures: ["listening_starts", "listening_seconds", "game_listening_starts", "game_listening_seconds"] },
   fighter: { category: "Games", tone: "red", art: "fighter", github: "loftwah/fighter",
     endpoint: "https://fighter.loftwah.com/api/portfolio-analytics",
-    measures: ["game_completions", "game_starts", "game_replays", "active_seconds"] },
+    measures: games },
   shoalshot: { category: "Games", tone: "blue", art: "shoalshot", github: "loftwah/shoalshot",
     endpoint: "https://woodhouse.loftwah.com/api/portfolio-analytics?project=shoalshot",
-    measures: ["game_completions", "game_starts", "game_replays", "active_seconds"] },
+    measures: games },
   "protocol-11": { category: "Games", tone: "green", art: "protocol-11", github: "loftwah/protocol-11",
     endpoint: "https://woodhouse.loftwah.com/api/portfolio-analytics?project=protocol-11",
-    measures: ["game_completions", "game_starts", "game_replays", "game_completions_classic",
-      "game_completions_journey", "game_completions_private_room", "game_completions_public_matchmaking", "active_seconds"] },
+    measures: [...games, "challenge_attempts", "challenge_finishes",
+      ...modes.flatMap(mode => games.slice(0, 4).map(key => key + "_" + mode))] },
   bubbles: { category: "Games", tone: "pink", art: "bubbles", github: "loftwah/bubbles",
     endpoint: "https://api.bubbles.loftwah.com/api/portfolio-analytics",
-    measures: ["game_completions", "game_starts", "game_replays", "active_seconds"] },
+    measures: games },
   foilbury: { category: "Collecting", tone: "green", art: "foilbury", github: "loftwah/card-collector-bot",
     endpoint: "https://foilbury.loftwah.com/api/portfolio-analytics", measures: ["cabinet_views"] },
   max: { category: "Simulation", tone: "blue", github: "loftwah/max",
@@ -53,7 +57,8 @@ export const portfolioProjects: PortfolioProject[] = [
     .flatMap((id) => known.filter((project) => project.id === id)),
   { id: "woodhouse", name: "Woodhouse", site: "https://woodhouse.loftwah.com/", github: "loftwah/woodhouse-new",
     category: "Publishing", tone: "amber", endpoint: "https://woodhouse.loftwah.com/api/portfolio-analytics?project=woodhouse",
-    measures: ["project_opens", "engaged_sessions", "active_seconds"] },
+    measures: ["project_opens", ...audience, "active_seconds",
+      ...Object.keys(settings).map(id => "referral_" + id)] },
   { id: "media-studio", name: "Media Studio", site: "https://media.loftwah.com/", github: "loftwah/composer-media-studio",
     category: "Creative", art: "media-studio", tone: "red", measures: [] },
   ...known.filter((project) => !settings[project.id]),
