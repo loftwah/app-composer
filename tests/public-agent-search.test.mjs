@@ -122,6 +122,7 @@ test('public tool searches link to the usable example or owning site', async () 
       ['Moss workshop board', mossTopNinePath],
       ['nine clues for Moss missing click', mossTopNinePath],
       ['Moss handoff Tier List editable', '/share/experiences/tier-list#moss-workshop'],
+      ['Forbidden lollipop retime', '/create#retime'],
       ['Where did Moss missing click go Wrong Answers', '/share/experiences/wrong-answers'],
       ['Moss Work Order show the missing click before the fix', '/share/experiences/hot-take-factory?prompt=11'],
       ['Moss computer trivia replay', '/share/experiences/computer-club#trivia'],

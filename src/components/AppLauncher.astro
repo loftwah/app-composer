@@ -7,6 +7,7 @@ import { spinDiscovery, spinIcon } from '../lib/spin-site.mjs';
 import { printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { publicProjectSearchEntries } from '../lib/project-family.mjs';
 import { mossWorkshopSearchEntries } from '../lib/moss-workshop-search.mjs';
+import { creationSearchEntries } from '../lib/creation-search.mjs';
 // The launcher follows the shared launcher contract documented in
 // src/browser/launcher.ts. The shared controller supplies the registry and
 // handles entries specific to the Composer shell through its local row contract.
@@ -21,7 +22,7 @@ const TriggerIcon = siteSearch ? Search : Grid3x3;
 const searchEntries = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
   ...publicProjectSearchEntries(),
-  ...mossWorkshopSearchEntries.map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
+  ...[...mossWorkshopSearchEntries, ...creationSearchEntries].map(([title, path, keywords, description]) => ({ title, path, keywords, description })),
 ] : [];
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
