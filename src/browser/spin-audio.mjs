@@ -25,3 +25,19 @@ export function spinChime(context, destination = context.destination) {
   tone(context, destination, 1174.66, .10, .30, .228);
   tone(context, destination, 293.66, .07, .27, .228);
 }
+
+export function spinLaunch(context, power) {
+  const start = context.currentTime;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.frequency.setValueAtTime(155, start);
+  oscillator.frequency.exponentialRampToValueAtTime(46, start + .11);
+  oscillator.frequency.exponentialRampToValueAtTime(310 + power * 220, start + .72);
+  gain.gain.setValueAtTime(.001, start);
+  gain.gain.exponentialRampToValueAtTime(.17, start + .012);
+  gain.gain.exponentialRampToValueAtTime(.045, start + .2);
+  gain.gain.exponentialRampToValueAtTime(.001, start + .76);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start();
+  oscillator.stop(start + .8);
+}

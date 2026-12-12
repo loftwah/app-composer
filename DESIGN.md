@@ -407,18 +407,18 @@ through setup, spinning, finishing and replay. Preset changes in the editor
 keep the selected mode. Best-of and Open tally explain their rules beside the
 control, then show progress in the stage. Edit wheel opens the editor below the play area. Saved wheels and food ideas live there.
 
-The play stage looks and sounds like a small mechanical dial. Dragging turns
+The wheel sits on a purple comic-book stage. Full screen keeps the same draw in play. A harder flick adds turns without changing the winner. Dragging turns
 the face under the pointer and releasing plays the committed spin in the same
 direction. The pointer reacts as each visible peg passes. The recorded result
 determines where the wheel ends. The selected slice lights up and the winner
 fills the readout. Reduced Motion goes straight to the recorded result.
-The centre arrow performs the same action as the main button. Clear empties
+The centre lightning bolt performs the same action as the main button. Clear empties
 the choices, Reset brings back the fast-food wheel, and either draft action
 can be undone. The replay and exports use the same dial artwork.
 
 
 Share wheel sends an editable copy or lets the host lock a draw before spinning.
-A completed spin shows the post in the same space as the wheel. Copy image
+The wheel stays visible when it stops. Show image opens the post in its place on desktop. Copy image
 is beside the winner. Show wheel brings the stopped wheel back into view. The card leads with the winner and question. The stopped wheel and
 QR to the draw recompose for the chosen aspect ratio. Story keeps those elements clear of the top and
 bottom edges. All four sizes list their pixel dimensions and Copy image is the primary action. Save PNG and the device share

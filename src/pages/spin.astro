@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import SpinShareDialog from '../components/SpinShareDialog.astro';
-import { ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
+import { Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -103,12 +103,35 @@ const application = JSON.stringify({
           <p role="alert" data-error></p>
           {replay && <p data-start-over hidden><a href={spinDiscovery.href}>Open Spin</a></p>}
         </div>
-        <div class="wheel-display">
+        <div class="wheel-display" data-home-stage>
+          <button type="button" class="button expand" data-expand aria-label="Full screen"><Maximize size={20} /></button>
           <div class="wheel-frame" data-wheel-tap>
-            <canvas width="560" height="560" aria-hidden="true" data-wheel></canvas>
+            <svg class="electric" viewBox="0 0 560 560" aria-hidden="true">
+              <defs>
+                <path id="flash" d="M-5 12 112 79 65 81 155 161 7 65 55 62Z" />
+                <path id="spark" d="M0 -25Q3 -3 19 0Q3 3 0 25Q-3 3 -19 0Q-3 -3 0 -25" />
+              </defs>
+              <g fill="#ffda19" stroke="#160e31" stroke-width="5" stroke-linejoin="round">
+                <use href="#flash"/><use href="#flash" transform="rotate(180 280 280)"/>
+                <use href="#flash" transform="rotate(90 280 280)" fill="#ff53a6"/>
+                <use href="#flash" transform="rotate(270 280 280)" fill="#26fff1"/>
+              </g>
+              {Array.from({length: 4}, (_, i) => <g transform={`rotate(${i * 90} 280 280)`} fill="white">
+                <use href="#spark" transform="translate(32 133)"/><use href="#spark" transform="translate(60 109) scale(.45)"/>
+                <use href="#spark" transform="translate(413 24) scale(.6)"/>
+              </g>)}
+            </svg>
+            <canvas width="1120" height="1120" aria-hidden="true" data-wheel></canvas>
             <button type="button" class="spin-hub" data-spin-hub aria-label="Spin the wheel" disabled></button>
-            <div class="wheel-applause" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <canvas class="fireworks" width="920" height="920" aria-hidden="true" data-fireworks></canvas>
           </div>
+          <dialog data-arena aria-labelledby="arena-question">
+            <button type="button" class="button expand" data-collapse aria-label="Exit full screen"><Minimize size={22} /></button>
+            <h2 id="arena-question" data-arena-question></h2>
+            <div class="wheel-display" data-arena-stage></div>
+            <output data-arena-result></output>
+            <button type="button" class="button wheel-primary" data-arena-spin>Spin</button>
+          </dialog>
           <div class="result-display" data-result-display hidden>
             <a data-preview-link target="_blank" rel="noopener" aria-label="Open full-size result image in a new tab" hidden></a>
             <p data-image-status role="status">Preparing image…</p>
@@ -356,25 +379,53 @@ const application = JSON.stringify({
   .wheel-panel[data-state='completed'] .wheel-status:not([data-long-result]) {
     font-size: clamp(1.55rem, 4vw, 2.23rem); line-height: .99; letter-spacing: -.035em;
   }
-  .wheel-applause { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .wheel-applause i {
-    --dx: 110px; --dy: -125px; --tune: var(--spin-orange); --turn: 40deg;
-    position: absolute; top: 50%; left: 50%; width: 8px; height: 19px;
-    border-radius: 2px; background: var(--tune); opacity: 0;
+  .wheel-display:has(> .wheel-frame:not([inert])), [data-arena] {
+    background:
+      radial-gradient(circle, #ffffff26 1.1px, transparent 1.5px) center / 8px 8px,
+      repeating-conic-gradient(from 3deg, transparent 0deg 7deg, #18053940 7deg 12deg),
+      radial-gradient(circle, #ff48ab 32%, #8837ff 59%, #331180 88%);
+    border: 0;
   }
-  .wheel-applause i:nth-child(2) { --dx: -117px; --dy: -93px; --turn: -80deg; --tune: var(--spin-pink); }
-  .wheel-applause i:nth-child(3) { --dx: -101px; --dy: 104px; --turn: 135deg; --tune: var(--spin-accent); }
-  .wheel-applause i:nth-child(4) { --dx: 107px; --dy: 117px; --turn: -120deg; --tune: var(--spin-pink); }
-  .wheel-applause i:nth-child(5) { --dx: -56px; --dy: -121px; --turn: 70deg; --tune: var(--spin-orange); }
-  .wheel-applause i:nth-child(6) { --dx: 126px; --dy: -26px; --turn: 220deg; --tune: var(--spin-accent); }
+  .wheel-display[data-home-stage] { border-radius: 24px; }
+  .electric, .fireworks { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+  [data-wheel] { position: relative; }
+  .spin button.expand {
+    position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px;
+    padding: 0; border: 2px solid white; border-radius: 50%; background: #1a103a; color: white;
+  }
+  .spin button.expand:hover { background: #6231ce; }
+  [data-result-image] [data-expand] { display: none; }
+  [data-arena] {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 10px; color: white; text-align: center;
+  }
+  [data-arena][open] { display: grid; place-items: center; align-content: center; gap: 8px; }
+  :global(body:has([data-arena][open])) { overflow: hidden; }
+  [data-arena] .wheel-display { order: 0; grid-area: auto; width: min(96vw, 68dvh); background: none; overflow: visible; }
+  [data-arena] .wheel-frame { width: 100%; }
+  [data-arena] :is(h2, output) {
+    margin: 0; font: 700 clamp(20px, 4dvh, 56px)/1 Space,sans-serif;
+    text-shadow: 0 3px 0 #160b35, 0 2px 8px #160b35; overflow-wrap: anywhere;
+    width: min(94vw, 24em); max-height: 2lh; overflow: auto; min-height: 1lh;
+  }
+  [data-arena] h2 { width: min(72vw, 24em); }
+  [data-celebrate] [data-arena] output {
+    width: fit-content; max-width: 90vw; padding: .12em .65em .18em; max-height: calc(2lh + .3em);
+    color: #190f34; background: #ffda19; text-shadow: none;
+    border: 3px solid #190f34; box-shadow: 0 4px #190f34; rotate: -2deg;
+  }
+  @media (max-height: 560px) {
+    [data-arena] .wheel-display { width: min(90vw, 51dvh); }
+    [data-arena][open] { gap: 4px; }
+  }
+  [data-arena] .wheel-primary { width: min(70vw, 310px); }
   @media (prefers-reduced-motion: no-preference) {
-    .wheel-panel[data-celebrate] .wheel-applause i { animation: fly-out 680ms cubic-bezier(.17,.84,.39,1) both; }
-  }
-  @keyframes fly-out {
-    0% { opacity: 0; transform: rotate(0); }
-    24% { opacity: 1; }
-    62% { opacity: 1; }
-    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); }
+    [data-state="pending"] [data-wheel] { animation: windup .42s ease-out both; }
+    [data-state="spinning"] .electric { animation: surge .65s ease-out both; }
+    [data-celebrate] [data-wheel], [data-celebrate] .wheel-status { animation: impact .48s ease-out both; }
+    @keyframes windup { to { transform: scale(.935); } }
+    @keyframes surge { from { transform: scale(.8); } 45% { transform: scale(1.16); } }
+    @keyframes impact { 30% { transform: scale(1.045); } 60% { transform: scale(.985); } }
   }
   .wheel-actions { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr); gap: 8px; width: min(100%, 400px); }
   .primary-slot { display: grid; min-width: 0; min-height: 50px; }
@@ -500,5 +551,13 @@ const application = JSON.stringify({
     .mode-picker > span:first-child {
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
+  }
+  .spin .wheel-primary {
+    font-size: 1.24rem; font-weight: 700; border: 2px solid #1a103a; border-radius: 12px;
+    box-shadow: inset 0 3px #ffffff69, 0 4px #1a103a; min-height: 54px;
+  }
+  .spin .wheel-primary:active:enabled { translate: 0 3px; box-shadow: 0 1px #1a103a; }
+  .wheel-panel[data-state="completed"] .wheel-readout {
+    border-inline-start: 6px solid var(--spin-orange); padding-inline-start: 12px;
   }
 </style>

@@ -4,7 +4,7 @@ export const turn = 2 * Math.PI;
 export const winnerAngle = (winner, count) => -winner * turn / count;
 export const spinDuration = 1510;
 
-const ink = '#1d1c25';
+const ink = '#190f34';
 const paper = '#fff';
 const orange = '#fc5b05';
 export const spinSectorColours = ['#ffca00', '#00d7a7', '#a982ff', '#4bb9ff', '#ff78b5', '#ff8b46'];
@@ -47,7 +47,7 @@ function shortLabel(context, label, width) {
 
 function paintPointer(context, bend) {
   context.save();
-  context.translate(0, -266);
+  context.translate(0, -270);
   context.rotate(bend);
   context.lineJoin = 'round';
   context.beginPath();
@@ -62,7 +62,8 @@ function paintPointer(context, bend) {
   context.strokeStyle = ink;
   context.lineWidth = 6;
   context.stroke();
-  disc(context, 0, 10, 5, ink);
+  disc(context, 0, 12, 8, paper, ink, 3);
+  disc(context, 0, 12, 3, ink);
   context.restore();
 }
 
@@ -79,13 +80,25 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
   context.scale(scale, scale);
   context.translate(280, 280);
 
-  disc(context, 0, 7, 247, '#171620');
-  disc(context, 0, 0, 247, ink);
-  disc(context, 0, 0, 239, null, '#41404f', 2);
+  disc(context, 0, 9, 254, '#100827');
+  disc(context, 0, 0, 253, '#653de0', ink, 5);
+  disc(context, 0, 0, 249, ink, '#d6caff', 3);
+  disc(context, 0, 0, 225, paper);
   for (let index = 0; index < pegs; index++) {
     const bearing = angle - Math.PI / 2 + index * turn / pegs;
-    const major = index % 3 === 0;
-    disc(context, Math.cos(bearing) * 234, Math.sin(bearing) * 234, major ? 4.4 : 2.6, major ? paper : '#868492');
+    const x = Math.cos(bearing) * 236;
+    const y = Math.sin(bearing) * 236;
+    const light = Math.cos(bearing * 3 + angle) > -.25;
+    const size = Math.min(7, 590 / pegs);
+    disc(context, x, y, size + 2, light ? '#ff993c' : '#583fa0');
+    disc(context, x, y, size, light ? paper : '#ad87ff');
+    if (pegs < 45) {
+      context.save();
+      context.rotate(bearing + Math.PI / pegs);
+      context.fillStyle = '#7761b9';
+      context.fillRect(234, -6, 4, 12);
+      context.restore();
+    }
   }
 
   const labelSize = count < 5 ? 31 : count < 13 ? 23 : count < 29 ? 18 : 13;
@@ -100,10 +113,19 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     context.closePath();
     context.fillStyle = surface;
     context.fill();
+    context.save();
+    context.clip();
+    disc(context, 0, 0, radius, null, '#ffffff65', 19);
+    disc(context, 0, 0, 87, '#17063915');
+    context.restore();
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.arc(0, 0, radius, first, last);
+    context.closePath();
     const icon = count <= 6 ? spinChoiceIcon(label) : null;
     if (icon) {
-      const artSize = count <= 3 ? 86 : 52;
-      const artRadius = count <= 3 ? 152 : 157;
+      const artSize = count <= 3 ? 78 : 52;
+      const artRadius = count <= 3 ? 144 : 151;
       const x = Math.cos(bearing) * artRadius;
       const y = Math.sin(bearing) * artRadius;
       context.save();
@@ -149,6 +171,9 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
       if (context.roundRect) context.roundRect(-pill / 2, -16, pill, 32, 7);
       else context.rect(-pill / 2, -16, pill, 32);
       context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = ink;
+      context.stroke();
       context.fillStyle = ink;
       context.fillText(short, 0, 0);
       context.restore();
@@ -169,20 +194,25 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     context.restore();
   }
 
-  disc(context, 0, 5, 56, '#272634');
-  disc(context, 0, 0, 53, paper, ink, 4);
+  disc(context, 0, 6, 60, ink);
+  disc(context, 0, 0, 59, paper, ink, 5);
+  disc(context, 0, 0, 48, '#be3600', ink, 4);
+  disc(context, 0, -5, 44, orange);
   context.save();
   context.rotate(angle);
-  context.fillStyle = ink;
   context.beginPath();
-  context.moveTo(-24, -8);
-  context.lineTo(4, -8);
-  context.lineTo(4, -18);
-  context.lineTo(25, 0);
-  context.lineTo(4, 18);
-  context.lineTo(4, 8);
-  context.lineTo(-24, 8);
+  context.moveTo(10, -35);
+  context.lineTo(-24, 4);
+  context.lineTo(-4, 4);
+  context.lineTo(-12, 30);
+  context.lineTo(25, -12);
+  context.lineTo(5, -12);
   context.closePath();
+  context.lineJoin = 'round';
+  context.strokeStyle = ink;
+  context.lineWidth = 6;
+  context.stroke();
+  context.fillStyle = paper;
   context.fill();
   context.restore();
   paintPointer(context, bend);

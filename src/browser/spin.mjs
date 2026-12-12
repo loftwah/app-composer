@@ -2,7 +2,8 @@ import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, turn, winnerAngle } from './spin-wheel.mjs';
 import { loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.mjs';
 import { mountSpinShare } from './spin-share.mjs';
-import { spinClick, spinChime } from './spin-audio.mjs';
+import { spinShow } from './spin-show.mjs';
+import { spinClick, spinChime, spinLaunch } from './spin-audio.mjs';
 import { readSpinExample } from '../lib/spin-examples.mjs';
 import { spinOrigin } from '../lib/spin-site.mjs';
 import { spinDefaultPreset, spinPresetById } from '../lib/spin-presets.mjs';
@@ -39,6 +40,22 @@ function mount(root) {
   const resultDisplay = get('result-display');
   const shareResult = get('share-result');
   const wheelTap = get('wheel-tap');
+  const show = spinShow(get('fireworks'), reduced);
+  const arena = get('arena');
+  const arenaSpin = get('arena-spin');
+  let power = 0;
+  get('expand').addEventListener('click', () => {
+    get('arena-stage').append(wheelTap);
+    syncHub();
+    arena.showModal();
+    if (!arenaSpin.disabled) arenaSpin.focus();
+  });
+  get('collapse').addEventListener('click', () => arena.close());
+  arena.addEventListener('close', () => {
+    get('home-stage').insertBefore(wheelTap, arena);
+    get('expand').focus({ preventScroll: true });
+  });
+  arenaSpin.addEventListener('click', activateWheel);
   const sharing = mountSpinShare(get('share-dialog'), shareResult, resultDisplay, async () => {
     const ready = armSound();
     if (ready) {
@@ -54,12 +71,16 @@ function mount(root) {
     return sound ? audio : undefined;
   }, reduced);
 
-  const showError = message => { get('error').textContent = message; };
+  const showError = message => {
+    get('error').textContent = message;
+    if (message && arena.open) arena.close();
+  };
   const showResult = message => {
+    get('arena-result').textContent = message;
     const status = get('result');
     if (status.textContent !== message) status.textContent = message;
   };
-  const focusAction = name => requestAnimationFrame(() => get(name).focus({ preventScroll: true }));
+  const focusAction = name => requestAnimationFrame(() => (arena.open ? arenaSpin : get(name)).focus({ preventScroll: true }));
   const rules = config => config.bestOf === openSpinMode ? 'Each spin counts. Finish whenever you like.' :
     config.bestOf === 1 ? '' :
       config.entries.length === 2 ? `First to ${Math.floor(config.bestOf / 2) + 1} wins the series.` :
@@ -71,6 +92,9 @@ function mount(root) {
   function syncHub() {
     const control = spinControl();
     hub.disabled = playing || !control || control.disabled;
+    arenaSpin.disabled = hub.disabled;
+    arenaSpin.textContent = control?.textContent.trim() || 'Spin';
+    get('arena-question').textContent = get('spin-heading').textContent;
     hub.setAttribute('aria-label', control === get('stage-replay') ? 'Watch the spin again' :
       control === get('spin-again') ? 'Spin this wheel again' : 'Spin the wheel');
   }
@@ -239,7 +263,7 @@ function mount(root) {
         last ? next.config.entries[last.winner] : 'Ready to spin');
     if (completed) sharing.present({ session: next, link: shareUrl(next.id), question: next.config.question });
     else sharing.hideResult();
-    showImage(completed && !phoneLayout.matches);
+    showImage(completed && !phoneLayout.matches && !arena.open && firstRender && !keepAngle);
     const result = get('result');
     result.toggleAttribute('data-long-result', result.textContent.length > 18);
     syncHub();
@@ -274,6 +298,7 @@ function mount(root) {
     if (playing) return;
     playing = true;
     showError('');
+    show.clear();
     panel.removeAttribute('data-celebrate');
     get('share').disabled = true;
     syncHub();
@@ -305,6 +330,7 @@ function mount(root) {
     }
     finally {
       playing = false;
+      power = 0;
       presetBar.inert = false;
       shareResult.inert = false;
       get('finish').disabled = !session?.rounds.length;
@@ -338,6 +364,8 @@ function mount(root) {
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, audio.destination, strength); };
   const celebrate = () => {
     panel.setAttribute('data-celebrate', '');
+    showImage(false);
+    show.burst();
     chime();
   };
   const chime = () => { if (sound && audio?.state === 'running') spinChime(audio); };
@@ -352,7 +380,10 @@ function mount(root) {
       return Promise.resolve();
     }
     const start = angle;
-    const distance = spinDistance(start, target, spinDirection);
+    const boost = Math.round(power * 4);
+    const distance = spinDistance(start, target, spinDirection) + spinDirection * boost * turn;
+    const duration = automatic || next.config.bestOf !== 1 ? spinDuration : 2480 + boost * 160;
+    if (sound && audio?.state === 'running') spinLaunch(audio, power);
     const at = performance.now();
     let lastTooth = spinDetent(start, choices.length);
     let lastClick = at - 80;
@@ -362,7 +393,7 @@ function mount(root) {
     showResult('Round and round…');
     return new Promise(resolve => {
       function frame(now) {
-        const fraction = Math.min((now - at) / spinDuration, 1);
+        const fraction = reduced.matches ? 1 : Math.max(0, Math.min((now - at) / duration, 1));
         const rotation = spinAngleAt(start, distance, fraction);
         const tooth = spinDetent(rotation, choices.length);
         if (tooth !== lastTooth) {
@@ -374,6 +405,7 @@ function mount(root) {
           }
         }
         const bend = -spinDirection * .23 * Math.max(0, 1 - (now - lastKnock) / 76);
+        show.rush(rotation, (1 + power) * (1 - fraction) ** 2);
         paintSpinWheel(ctx, choices, rotation, { bend });
         if (fraction < 1) requestAnimationFrame(frame);
         else {
@@ -455,7 +487,7 @@ function mount(root) {
     const control = spinControl();
     if (event.target === hub || !event.isPrimary || event.button !== 0 || !control || control.disabled || control === get('stage-replay') || reduced.matches) return;
     const rect = wheelTap.getBoundingClientRect();
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, angle, delta: 0, bearing: bearingAt(event, rect), rect, moved: false };
+    gesture = { gestureStart: event.timeStamp, id: event.pointerId, x: event.clientX, y: event.clientY, angle, delta: 0, bearing: bearingAt(event, rect), rect, moved: false };
     wheelTap.setPointerCapture(event.pointerId);
   });
   wheelTap.addEventListener('pointermove', event => {
@@ -481,7 +513,7 @@ function mount(root) {
   }
   wheelTap.addEventListener('pointerup', event => {
     if (gesture?.id !== event.pointerId) return;
-    const { moved, delta, angle: start } = gesture;
+    const { gestureStart, moved, delta, angle: start } = gesture;
     gesture = undefined;
     if (!moved) return;
     suppressPointerClick = true;
@@ -490,6 +522,7 @@ function mount(root) {
       paintSpinWheel(ctx, wheelLabels, angle);
       return;
     }
+    power = Math.min(1, Math.abs(delta) / Math.PI + Math.abs(delta) * 75 / Math.max(35, event.timeStamp - gestureStart));
     direction = delta < 0 ? -1 : 1;
     activateWheel();
   });
