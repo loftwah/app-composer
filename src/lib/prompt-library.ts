@@ -224,7 +224,9 @@ export function readPromptDraft(raw: string | null): Record<string, PromptValues
       const record = value as Record<string, unknown>;
       const fields: PromptValues = {};
       for (const [key, entry] of Object.entries(record)) {
-        if (!item.fields.some(field => field.key === key) || typeof entry !== 'string' || entry.length > 8000) return null;
+        if (typeof entry !== 'string' || entry.length > 8000) return null;
+        if (id === 'public-site-search' && key === 'project') continue;
+        if (!item.fields.some(field => field.key === key)) return null;
         fields[key] = safeValue(entry);
       }
       result[id] = fields;
