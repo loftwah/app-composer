@@ -89,11 +89,11 @@
   },
   {
     "destination": "Foilbury",
-    "ownerIssue": "https://github.com/loftwah/card-collector-bot/issues/92",
-    "deliverable": "A collectible-card caption or character beat with provenance",
-    "state": "queued",
-    "evidence": "https://foilbury.loftwah.com/",
-    "note": "Existing design and card canon stay authoritative."
+    "ownerIssue": "https://github.com/loftwah/card-collector-bot/issues/92#issuecomment-7645320315",
+    "deliverable": "Pippa’s readable card-back note",
+    "state": "verified",
+    "evidence": "https://foilbury.loftwah.com/tour?step=4",
+    "note": "Turn over the Plain print to read the public catalogue description. The tour links to the card’s other prints in the Cabinet."
   },
   {
     "destination": "Protocol 11",
