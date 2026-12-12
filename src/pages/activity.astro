@@ -1,5 +1,5 @@
 ---
-import BuilderFields from "../components/BuilderFields.astro";
+import { builderHref } from "../lib/builder-context.mjs";
 import Base from "../layouts/Base.astro";
 import AnalyticsTrend from "../components/AnalyticsTrend.astro";
 import { apps } from "../lib/apps";
@@ -14,6 +14,8 @@ import {
   count,
   dateLabel,
   daySelection,
+  dayIndex,
+  dayValueLabel,
   signalLabels,
   type SignalKey,
   signalView,
@@ -40,13 +42,13 @@ const rows = (history?.apps ?? []).flatMap((row) => {
 const unavailable = rows.filter((row) => row.connected === false);
 const top = Math.max(1, ...rows.map((row) => row.opens));
 const metricOrder: SignalKey[] = [
+  "app_opens",
   "inspection_completed",
   "guest_postcards_received",
-  "app_opens",
   "photo_opens",
 ];
 const requested = Astro.url.searchParams.get("metric");
-const defaultMetric = surface === "composed" ? "guest_postcards_received" : "inspection_completed";
+const defaultMetric = "app_opens";
 const views = history
   ? metricOrder
       .filter((key) => key !== "inspection_completed" || surface !== "composed")
@@ -91,6 +93,23 @@ const resultLabel = (outcome: NonNullable<ReturnType<typeof outcomeFor>>) => {
   return `${count(outcome.value)}${cap} ${label}`;
 };
 
+const scopeHref = (days: number, route: string) => builderHref(Astro.url,
+  `/activity?days=${days}&surface=${route}&metric=${route === "composed" && metric === "inspection_completed" ? "app_opens" : metric}${day ? "&day=" + day : ""}`);
+const selectedIndex = dayIndex(view?.days ?? [], day);
+const peak = view?.days.filter(d => !d.partial && !d.current && d.value && !d.capped)
+  .sort((a,b) => Number(b.value) - Number(a.value))[0];
+const fullTotal = view?.days.reduce((total,d) => total + (d.partial || d.current ? 0 : d.value ?? 0), 0) ?? 0;
+const mix = metric === "app_opens" ? rows.filter(row => row.connected).map(row => ({
+  ...row,
+  points: (view?.days ?? []).map(d => {
+    const point = row.signals.app_open?.find(p => p.date === d.date);
+    return { ...d, value: point?.value ?? null, capped: !!point?.capped };
+  }),
+})) : [];
+const routes = history?.routeTotals;
+const activeDays = view?.days.filter(d => d.value).length ?? 0;
+const colors: Record<string,string> = {showcase:"#ff6900",guestbook:"#00d5bd",hello:"#a98aff",state:"#ff5997",linkcheck:"#47afff"};
+
 ---
 <Base
   title="App activity"
@@ -98,29 +117,17 @@ const resultLabel = (outcome: NonNullable<ReturnType<typeof outcomeFor>>) => {
 >
   <header class="analytics-hero activity-hero">
     <h1>App activity</h1>
-    <a class="button secondary" href="/activity/portfolio">Explore portfolio analytics <ArrowUpRight size={17} aria-hidden="true"/></a>
+    <a class="button secondary" href="/activity/portfolio">Portfolio analytics <ArrowUpRight size={17} aria-hidden="true"/></a>
   </header>
 
   <section class="activity-scope" aria-label="Filter activity">
-    <form method="get" class="activity-scope-form">
-      <BuilderFields/>
-      {requested && <input type="hidden" name="metric" value={metric} />}
-      {day && <input type="hidden" name="day" value={day} />}
-      <label for="scope-days">Time window
-        <select name="days" id="scope-days">
-          <option value="7" selected={selected.days === 7}>Last 7 days</option>
-          <option value="30" selected={selected.days === 30}>Last 30 days</option>
-        </select>
-      </label>
-      <label for="scope-surface">App route
-        <select name="surface" id="scope-surface">
-          <option value="all" selected={selected.surface === "all"}>All routes</option>
-          <option value="standalone" selected={selected.surface === "standalone"}>Standalone</option>
-          <option value="composed" selected={selected.surface === "composed"}>Inside Composer</option>
-        </select>
-      </label>
-      <button type="submit">Apply</button>
-    </form>
+    <nav aria-label="Time window">
+      {[7,30].map(days => <a href={scopeHref(days,surface)} aria-current={days === selected.days ? "page" : undefined}>{days} days</a>)}
+    </nav>
+    <nav aria-label="App route">
+      {Object.entries({all:"All routes",standalone:"Standalone",composed:"Inside Composer"}).map(([route,label]) =>
+        <a href={scopeHref(selected.days,route)} aria-current={route === surface ? "page" : undefined}>{label}</a>)}
+    </nav>
     <p class="activity-period">{scopeNote}</p>
   </section>
 
@@ -141,6 +148,7 @@ const resultLabel = (outcome: NonNullable<ReturnType<typeof outcomeFor>>) => {
         <div class="analytics-chart-head">
           <h2 id="chart-title">{signalLabels[view.key]} by day</h2>
           <div class="activity-chart-links">
+            {view.value !== null && view.value > 0 && <button type="button" class="secondary" hidden data-listen>Play chart</button>}
             {metricApp && <a href={metricApp.href}>
               Open {metricApp.name} <ArrowUpRight size={16} aria-hidden="true"/>
             </a>}
@@ -149,7 +157,13 @@ const resultLabel = (outcome: NonNullable<ReturnType<typeof outcomeFor>>) => {
             </a>}
           </div>
         </div>
+        {peak?.value && !view.capped && !view.missing && fullTotal > 0 && <p class="mix-finding">
+          <a href={`?${scopeQuery}&metric=${metric}&day=${peak.date}`} data-peak={peak.date}>{dateLabel(peak.date)}</a>
+          {" "}accounted for <strong>{count(peak.value)} of {count(fullTotal)}</strong> {unitFor(metric)} across full days.
+        </p>}
+        <div class="daily-mix">
         <AnalyticsTrend
+          segments={mix.map(row => ({color: colors[row.app], points: row.points}))}
           metric={view.key}
           label={signalLabels[view.key]}
           definition={view.definition}
@@ -165,6 +179,28 @@ const resultLabel = (outcome: NonNullable<ReturnType<typeof outcomeFor>>) => {
           showTotal={false}
           caption={`${view.available} of ${selected.days} days available`}
         />
+        <aside class="mix-detail">
+          {mix.length > 0 && <>
+            <h3>Opens on <span data-mix-date>{dateLabel(view.days[selectedIndex].date)}</span></h3>
+            {mix.map(row => <a href={appHref(row.app)} data-preserve-day class="mix-row">
+              <svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill={colors[row.app]}/></svg>
+              {row.definition.name}
+              <strong data-mix-count={JSON.stringify(row.points.map(dayValueLabel))}>{dayValueLabel(row.points[selectedIndex])}</strong>
+            </a>)}
+          </>}
+          {view.available > 0 && <>
+            <h3>{selected.days} days in view</h3>
+            <div class="mix-row">Days with activity <strong>{activeDays} of {view.available}</strong></div>
+            {metric === "app_opens" && routes && <>
+              <a class="mix-row" href={`?days=${selected.days}&surface=standalone&metric=app_opens`}>Standalone ↗ <strong>{count(routes.standalone)}</strong></a>
+              <a class="mix-row" href={`?days=${selected.days}&surface=composed&metric=app_opens`}>Inside Composer ↗ <strong>{count(routes.composed)}</strong></a>
+            </>}
+          </>}
+          {view.value !== null && view.value > 0 && <p>Play the chart to hear one beat per day. Higher notes mean more activity. A click marks zero. Gaps stay silent.</p>}
+          <p>{view.definition}</p>
+          <p>Counts can include repeats and bots. Daily limits can drop events.</p>
+        </aside>
+        </div>
       </section>
 
       <section class="analytics-section" aria-labelledby="apps-title">
