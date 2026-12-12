@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Bookmark, ChevronDown, Copy, Search, Download } from '@lucide/astro';
+import { ChevronDown, Copy, Search, Download, RotateCcw, Save, Trash, X } from '@lucide/astro';
 import { promptModules, renderPrompt } from '../lib/prompt-library';
 // One selected module, local input and complete portable exports.
 const categories = [...new Set(promptModules.map(item => item.category))];
@@ -33,23 +33,23 @@ const categories = [...new Set(promptModules.map(item => item.category))];
         <nav class="prompt-tasks" id="prompt-jobs" aria-label="Prompt jobs">
           {categories.map(category => <div data-category><h2>{category}</h2><ul>{promptModules.filter(item => item.category === category).map(item => <li data-task-row={item.id}><a href={`#${item.id}`} data-prompt-link={item.id}>{item.title}</a></li>)}</ul></div>)}
         </nav>
-        <div class="prompt-empty" data-empty hidden><p>No matching jobs. Try “build”, or clear the search to see every job.</p><button class="secondary" type="button" data-clear-search>Clear search</button></div>
+        <div class="prompt-empty" data-empty hidden><p>No matching jobs. Try “build”, or clear the search to see every job.</p><button class="secondary" type="button" data-clear-search><X size={16} aria-hidden="true" /> Clear search</button></div>
       </aside>
       <div class="prompt-workspace">
         <details class="prompt-draft-controls" data-enhanced hidden>
-          <summary><Bookmark size={17} aria-hidden="true" /> Saved details <ChevronDown size={16} aria-hidden="true" /></summary>
+          <summary>Saved details <ChevronDown size={16} aria-hidden="true" /></summary>
           <p>Save the details for all jobs in this browser. Restoring them replaces the details in this tab.</p>
           <div class="prompt-draft-actions">
-            <button class="secondary" type="button" data-save>Save on this device</button>
-            <button class="secondary" type="button" data-restore>Restore saved details</button>
-            <button class="secondary" type="button" data-reset>Clear all details</button>
+            <button class="secondary" type="button" data-save><Save size={16} aria-hidden="true" /> Save on this device</button>
+            <button class="secondary" type="button" data-restore><RotateCcw size={16} aria-hidden="true" /> Restore saved details</button>
+            <button class="secondary" type="button" data-reset><Trash size={16} aria-hidden="true" /> Clear all details</button>
           </div>
           <p role="status" data-draft-status></p>
         </details>
         <dialog data-clear-dialog aria-labelledby="clear-title">
           <h2 id="clear-title">Clear details for all jobs?</h2>
           <p>This removes your entries in this tab and the saved copy on this device.</p>
-          <form method="dialog"><button class="secondary" value="cancel" autofocus>Cancel</button><button value="clear">Clear all details</button></form>
+          <form method="dialog"><button class="secondary" value="cancel" autofocus><X size={16} aria-hidden="true" /> Cancel</button><button value="clear"><Trash size={16} aria-hidden="true" /> Clear all details</button></form>
         </dialog>
         {promptModules.map(item => <article id={item.id} class="prompt-job" data-prompt-job={item.id}>
           <div class="prompt-job-heading"><h2 tabindex="-1">{item.title}</h2><span class="prompt-support">{item.support}</span></div>
@@ -59,7 +59,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
           <form data-prompt-fields={item.id} data-enhanced hidden>
             <fieldset><legend>Prompt details</legend><p class="privacy-note">Details stay in this tab unless saved. Leave out passwords, keys and customer records.</p>{item.fields.map(field => <label for={`${item.id}-${field.key}`}><span>{field.label}{field.required ? <strong> — required</strong> : field.key === 'project' ? ' (optional)' : ''}</span><textarea id={`${item.id}-${field.key}`} name={field.key} rows={field.key === 'project' ? 2 : 3} maxlength="8000" placeholder={field.example} aria-required={field.required ? 'true' : undefined} /><small>{field.key === 'project' ? 'Use a safe folder, app or repository reference. Leave blank to inspect the selected workspace.' : field.required ? 'Describe the result in your own words. You can keep technical choices with the agent.' : 'Leave blank to omit this detail from the prompt.'}</small></label>)}</fieldset>
           </form>
-          <div class="prompt-copy-actions" data-enhanced hidden><button type="button" data-copy-completed={item.id}><Copy size={17} aria-hidden="true" /> Copy completed prompt</button><button type="button" class="secondary" data-copy-template={item.id}>Copy template</button><button type="button" class="secondary" data-download={item.id}><Download size={17} aria-hidden="true" /> Download Markdown</button><a href={`#${item.id}`} data-module-link={item.id}>Link to this job</a></div>
+          <div class="prompt-copy-actions" data-enhanced hidden><button type="button" data-copy-completed={item.id}><Copy size={17} aria-hidden="true" /> Copy completed prompt</button><button type="button" class="secondary" data-copy-template={item.id}><Copy size={16} aria-hidden="true" /> Copy template</button><button type="button" class="secondary" data-download={item.id}><Download size={17} aria-hidden="true" /> Download Markdown</button><a href={`#${item.id}`} data-module-link={item.id}>Link to this job</a></div>
           <p role="status" class="prompt-copy-status" data-copy-status={item.id}></p>
           <div data-manual={item.id} hidden><label for={`manual-${item.id}`}>Manual copy — select the prompt and copy it<textarea id={`manual-${item.id}`} readonly rows="10" /></label></div>
           <div class="prompt-preview-heading"><h3>The prompt</h3><span data-preview-mode>Template · replace bracketed details</span></div>

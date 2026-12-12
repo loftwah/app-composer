@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { defaultSetupDetails, renderProjectSetupGuide, setupModes, setupGuideVersion } from '../lib/project-setup';
 import ledger from '../../labs/setup-evaluation/runs.json';
 import { validateSetupEvaluation, summariseSetupEvaluations } from '../lib/setup-evaluation';
-import { ArrowRight, Copy, Download } from '@lucide/astro';
+import { ArrowRight, Copy, Download, ChevronDown, RotateCcw } from '@lucide/astro';
 const initial = renderProjectSetupGuide(defaultSetupDetails);
 const evaluation = summariseSetupEvaluations(validateSetupEvaluation(ledger), setupGuideVersion);
 const corePaths = evaluation.filter((entry) => entry.path === 'new' || entry.path === 'existing');
@@ -39,13 +39,13 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
         <option value="composer-hello">Composer Hello · maintained Mac recipe</option>
       </select>
       <details class="setup-options">
-        <summary>Constraints and publishing</summary>
+        <summary>Constraints and publishing <ChevronDown size={16} aria-hidden="true" /></summary>
         <label for="setup-constraints">Anything the agent should preserve or work around?</label>
         <textarea id="setup-constraints" name="constraints" rows="3" maxlength="2400" placeholder="For example: keep Python, use existing accounts, local development only" />
         <label class="setup-check"><input type="checkbox" name="deploy" /><span>Include publishing to my authorised destination</span></label>
         <p class="field-help">The guide keeps existing release rules. New spending, accounts and consequential permissions still need your input.</p>
       </details>
-      <div class="setup-local"><p>Details and guide edits save in this browser only. Use project references, never passwords or keys. Share links contain the template path, not these details.</p><button type="button" class="setup-reset" data-setup-reset>Reset this guide on this device</button></div>
+      <div class="setup-local"><p>Details and guide edits save in this browser only. Use project references, never passwords or keys. Share links contain the template path, not these details.</p><button type="button" class="setup-reset" data-setup-reset><RotateCcw size={16} aria-hidden="true" /> Reset this guide on this device</button></div>
     </form>
     <section class="setup-guide" aria-labelledby="setup-guide-heading">
       <div class="guide-title"><h2 id="setup-guide-heading">Your complete guide</h2><a href="/setup/template.md">Read the template</a></div>

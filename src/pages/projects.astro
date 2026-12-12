@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { researchProjects, projectAnchor, projectFamily, recordedDay } from '../lib/project-family.mjs';
 import { reviewLabel } from '../lib/date-label.mjs';
-import { ArrowRight } from '@lucide/astro';
+import { ArrowRight, ChevronRight } from '@lucide/astro';
 
 const family = projectFamily();
 const asOf = reviewLabel(family.asOf) ?? family.asOf;
@@ -19,8 +19,8 @@ const day = (value: string | null | undefined) => {
    <h1>Projects<span>.</span></h1>
    <p class="lede">See what people make with Maestro. Pick a working app, then give your agent a brief for your own version.</p>
    <div class="family-actions">
-    <a class="button" href="/prompts#build">Build with your agent <ArrowRight size={16} aria-hidden="true"/></a>
-    <a class="button secondary" href="/blueprints">Explore blueprints</a>
+    <a class="button" href="/prompts#build">Build with your agent <ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="button secondary" href="/blueprints">Explore blueprints <ChevronRight size={16} aria-hidden="true" /></a>
     <a href="/apps">App library <ArrowRight size={16} aria-hidden="true"/></a>
     <a href="/games">Game Studio <ArrowRight size={16} aria-hidden="true"/></a>
    </div>

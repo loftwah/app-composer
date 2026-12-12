@@ -63,7 +63,7 @@ function refresh(){
  recheck.dataset.readyRecheckTask=followup;
  recheck.href=readyTaskHref(followup,selectedAgent());
  recheck.classList.toggle('secondary',inspection.ready);
- recheck.textContent=inspection.ready?'Check again with your agent'
+ recheck.querySelector('span')!.textContent=inspection.ready?'Check again with your agent'
   :!inactiveAgent&&human?.recovery==='human-authentication'?'Continue after sign-in'
   :recoverRelease?'Get the read-only recheck'
   :readyTasks.resume.label;

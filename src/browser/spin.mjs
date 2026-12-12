@@ -23,6 +23,7 @@ function mount(root) {
   const { question, bestOf } = setup.elements;
   const currentId = new URL(location.href).searchParams.get('session');
   let example = root.dataset.spinExample;
+  root.toggleAttribute("data-session-links", Boolean(currentId || example));
   const key = id => 'composer-spin-owner:' + id;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let session;
@@ -165,6 +166,7 @@ function mount(root) {
   function render(next, keepAngle = false) {
     const firstRender = !session || session.id !== next.id;
     session = next;
+    root.setAttribute("data-session-links", "");
     get('spin-heading').textContent = next.config.question;
     get('spin-heading').title = next.config.question;
     get('full-question').textContent = next.config.question;
@@ -177,7 +179,6 @@ function mount(root) {
     const count = next.rounds.length;
     const canSpin = isOpen && Boolean(owner);
     get('share-label').textContent = 'Share draw';
-    get('share-icon').toggleAttribute('hidden', completed);
     bestOf.value = String(next.config.bestOf);
     bestOf.disabled = true;
     get('rules').textContent = rules(next.config);

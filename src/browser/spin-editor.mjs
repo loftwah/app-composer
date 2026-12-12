@@ -315,7 +315,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     find('reset').hidden = draft.preset === 'custom';
     const starred = prefs.favourites.includes(draft.preset);
     find('favourite').setAttribute('aria-pressed', String(starred));
-    find('favourite').textContent = starred ? 'Remove favourite' : 'Favourite preset';
+    find('favourite').querySelector('span').textContent = starred ? 'Remove favourite' : 'Favourite preset';
   }
 
   function showDraft(next, resumed = false) {

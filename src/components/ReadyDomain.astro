@@ -1,11 +1,11 @@
 ---
-import {Globe, Copy, FileText, ChevronDown} from '@lucide/astro';
+import {Globe, Copy, FileText, ChevronDown, Eraser, FlaskConical } from '@lucide/astro';
 ---
 <details class="ready-domain" id="domain-check" data-domain-viewer>
  <summary><Globe size={20} aria-hidden="true"/><span>Check a domain or nameserver change</span><ChevronDown class="domain-chevron" size={18} aria-hidden="true"/></summary>
  <div class="domain-content">
   <h2>Your address, explained.</h2><p>Your agent can check the exact domain in your Cloudflare account, compare assigned and observed nameservers, and inspect DNSSEC records. It changes nothing.</p>
-  <div class="actions"><button type="button" data-domain-copy disabled><Copy size={17} aria-hidden="true"/>Ask your agent to check</button><button type="button" class="secondary" data-domain-example disabled>Try a fictional example</button></div>
+  <div class="actions"><button type="button" data-domain-copy disabled><Copy size={17} aria-hidden="true"/>Ask your agent to check</button><button type="button" class="secondary" data-domain-example disabled><FlaskConical size={16} aria-hidden="true" /> Try a fictional example</button></div>
   <textarea data-domain-request readonly hidden aria-label="Domain check request for manual copy"></textarea>
   <label class="domain-file"><FileText size={18} aria-hidden="true"/>Open the domain report your agent returns<input type="file" accept="application/json,.json" data-domain-file disabled aria-describedby="domain-file-help"/></label>
   <p class="small" id="domain-file-help">Read on this device; never uploaded or saved. Use the domain report, not a private workspace receipt.</p>
@@ -18,7 +18,7 @@ import {Globe, Copy, FileText, ChevronDown} from '@lucide/astro';
    <div data-domain-next></div>
    <details class="domain-ds"><summary>DNSSEC record details</summary><p class="small">A DS record connects your registrar’s security settings to your DNS provider. The agent must review migration order and get approval before changing it.</p><h4>Expected Cloudflare DS</h4><pre data-domain-expected></pre><h4>Observed DS records</h4><pre data-domain-published></pre></details>
    <p class="small">A dated observation through Cloudflare’s public resolver. Cached answers do not prove worldwide propagation or the current registrar setting. This report grants no access; a working HTTPS app still needs its own deployment proof.</p>
-   <button type="button" class="secondary" data-domain-clear>Clear domain report</button>
+   <button type="button" class="secondary" data-domain-clear><Eraser size={16} aria-hidden="true" /> Clear domain report</button>
   </div>
   <noscript><p>Ask your agent to use the <a href="/docs/how-it-works#domain-diagnosis">read-only domain diagnosis</a>. Viewing a report here needs JavaScript.</p></noscript>
   <p class="small"><a href="/docs/how-it-works#domain-diagnosis">Library, CLI and MCP instructions</a> · <a href="/ready/guide#nameserver-help">Nameserver help</a></p>

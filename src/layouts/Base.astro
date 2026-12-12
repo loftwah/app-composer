@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import "../styles/header.css";
 import "../styles/prints-theme.css";
-import { UserRound } from "@lucide/astro";
+import { UserRound, ChevronDown, ChevronRight, Copy } from "@lucide/astro";
 import instance from "../../config/instance.json";
 import AppLauncher from "../components/AppLauncher.astro";
 import OwnerFeedback from "../components/OwnerFeedback.tsx";
@@ -275,7 +275,7 @@ Astro.csp?.insertScriptResource(
       </nav>}
       <div class="header-utilities">
         {composerHeader && !spinProduct && (
-          <a class={accountClasses} href={accountHref} aria-label={accountDescription} title={accountDescription}><UserRound size={16} aria-hidden="true" /><span>{accountLabel}</span></a>
+          <a class={accountClasses} href={accountHref} aria-label={accountDescription} title={accountDescription}><UserRound size={16} aria-hidden="true" /><span>{accountLabel}</span><ChevronRight size={16} aria-hidden="true" /></a>
         )}
         {composerHeader && Astro.props.launcher !== false && <AppLauncher {composerHome} siteSearch={!spinProduct} />}
         <button
@@ -343,12 +343,8 @@ Astro.csp?.insertScriptResource(
     </footer> : <footer>
       {!noindex && !Astro.slots.has("page-share") && (
         <div class="public-page-share" data-page-share hidden>
-          <button type="button" class="secondary" data-page-native hidden>
-            Share page
-          </button>
-          <button type="button" class="secondary" data-page-copy hidden>
-            Copy page link
-          </button>
+          <button type="button" class="secondary" data-page-native hidden>Share page <ChevronDown size={16} aria-hidden="true" /></button>
+          <button type="button" class="secondary" data-page-copy hidden><Copy size={16} aria-hidden="true" /> Copy page link</button>
           <p role="status" aria-live="polite" data-share-status></p>
           <label data-share-fallback hidden>
             Published page URL

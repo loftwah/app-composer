@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ArrowRight, Check, CircleSlash, Database, Inbox, Settings2, ShieldCheck, Users } from '@lucide/astro';
+import { ArrowRight, Check, CircleSlash, Database, Inbox, Settings2, ShieldCheck, Users, ChevronRight } from '@lucide/astro';
 ---
 <Base
  title="Your app, your admin"
@@ -14,8 +14,8 @@ import { ArrowRight, Check, CircleSlash, Database, Inbox, Settings2, ShieldCheck
    <h1>Describe the app.<br/>{' '}Get the tools to run it.</h1>
    <p class="manage-lede">Owners need a place to publish, approve, configure, measure and keep their app current. App Composer connects those tools to the application without adding another dashboard to maintain.</p>
    <div class="manage-actions">
-    <a class="button" href="#journey">Follow the owner journey <ArrowRight size={18} aria-hidden="true"/></a>
-    <a class="button secondary" href="/studio">Open Creator stacks</a>
+    <a class="button" href="#journey">Follow the owner journey <ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="button secondary" href="/studio">Open Creator stacks <ChevronRight size={16} aria-hidden="true" /></a>
    </div>
    <p class="small">Native tools: <a href="/_emdash/admin/plugins/composer-stacks/overview">Needs attention</a> · <a href="/_emdash/admin/plugins/composer-stacks/workflows">Workflows</a> · <a href="/_emdash/admin/plugins/composer-stacks/orders">Orders fixture lab</a></p><p class="manage-boundary"><ShieldCheck size={17} aria-hidden="true"/> Owner surfaces sit behind the existing Cloudflare Access policy and EmDash roles. Public visitors cannot reach them.</p>
   </div>
@@ -304,8 +304,8 @@ import { ArrowRight, Check, CircleSlash, Database, Inbox, Settings2, ShieldCheck
    <p>Start with Get Ready if the environment is not ready. Use Init when the app and its owner work are clear. Continue into Creator stacks when the pieces should become one published result.</p>
   </div>
   <div class="manage-actions">
-   <a class="button" href="/ready">Start with Get Ready <ArrowRight size={18} aria-hidden="true"/></a>
-   <a class="button secondary" href="/init">Scope the app</a>
+   <a class="button" href="/ready">Start with Get Ready <ChevronRight size={16} aria-hidden="true" /></a>
+   <a class="button secondary" href="/init">Scope the app <ChevronRight size={16} aria-hidden="true" /></a>
   </div>
  </section>
 </article>

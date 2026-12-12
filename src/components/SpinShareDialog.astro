@@ -1,5 +1,5 @@
 ---
-import { Video, ArrowUpRight, Copy, Download, Link2, Share2, X } from '@lucide/astro';
+import { Video, ChevronRight, Copy, Download, Link2, Lock, ChevronDown, X } from '@lucide/astro';
 import { spinLifetimeDays } from '../lib/spin-protocol.mjs';
 import { spinImageFormats } from '../lib/spin-site.mjs';
 ---
@@ -18,8 +18,8 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
       <div class="actions image-actions">
         <button class="button" type="button" data-copy-image disabled><Copy size={18} aria-hidden="true" /> Copy image</button>
         <button class="button secondary" type="button" data-save-image disabled><Download size={18} aria-hidden="true" /> Save PNG</button>
-        <button type="button" class="secondary" data-native-image hidden><Share2 size={17} aria-hidden="true" /> Send image</button>
-        <a class="button secondary" data-open-image target="_blank" rel="noopener" hidden>Open full-size PNG <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <button type="button" class="secondary" data-native-image hidden>Send image <ChevronDown size={17} aria-hidden="true" /></button>
+        <a class="button secondary" data-open-image target="_blank" rel="noopener" hidden>Open full-size PNG <ChevronRight size={16} aria-hidden="true" /></a>
       </div>
       <p class="feedback" data-image-feedback role="status"></p>
       <fieldset data-share-formats>
@@ -41,23 +41,23 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
       <div class="actions link-actions">
         <button class="button secondary" type="button" data-copy-link><Link2 size={17} aria-hidden="true" /> <span data-copy-link-label>Copy link</span></button>
         <button type="button" class="secondary" data-replay-video hidden><Video size={18} aria-hidden="true" /> Save video</button>
-        <button type="button" class="secondary" data-native-share hidden><Share2 size={17} aria-hidden="true" /> Send link</button>
+        <button type="button" class="secondary" data-native-share hidden>Send link <ChevronDown size={17} aria-hidden="true" /></button>
       </div>
       <div data-share-draft hidden>
-        <button type="submit" form="spin-setup" class="secondary" data-lock-wheel>Lock choices and get a draw link</button>
+        <button type="submit" form="spin-setup" class="secondary" data-lock-wheel><Lock size={16} aria-hidden="true" /> Lock choices and get a draw link</button>
         <p class="note">Lock these choices before you spin. Everyone with the link can see the same draw for {spinLifetimeDays} days.</p>
       </div>
       <details data-share-more hidden>
         <summary>Caption, alt text and draw record</summary>
         <label>Caption <textarea data-share-caption rows="3" readonly spellcheck="false"></textarea></label>
         <div class="actions">
-          <button type="button" class="secondary" data-copy-caption>Copy caption</button>
-          <button type="button" class="secondary" data-copy-alt>Copy alt text</button>
-          <button type="button" class="secondary" data-receipt>Download draw record</button>
+          <button type="button" class="secondary" data-copy-caption><Copy size={16} aria-hidden="true" /> Copy caption</button>
+          <button type="button" class="secondary" data-copy-alt><Copy size={16} aria-hidden="true" /> Copy alt text</button>
+          <button type="button" class="secondary" data-receipt><Download size={16} aria-hidden="true" /> Download draw record</button>
         </div>
       </details>
       <div class="actions" data-receipt-actions hidden>
-        <button type="button" class="secondary" data-abandoned-receipt>Download draw record</button>
+        <button type="button" class="secondary" data-abandoned-receipt><Download size={16} aria-hidden="true" /> Download draw record</button>
       </div>
       <p class="feedback" data-share-feedback role="status"></p>
     </div>

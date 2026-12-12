@@ -1,3 +1,23 @@
+import {
+  CalendarRange as CalendarRangeIcon,
+  ChartColumn as ChartColumnIcon,
+  ChartLine as ChartLineIcon,
+  ChevronDown as ChevronDownIcon,
+  Compass as CompassIcon,
+  Copy as CopyIcon,
+  Download as DownloadIcon,
+  Film as FilmIcon,
+  Gamepad2 as Gamepad2Icon,
+  Goal as GoalIcon,
+  Grid3X3 as Grid3X3Icon,
+  Headphones as HeadphonesIcon,
+  LayoutGrid as LayoutGridIcon,
+  Play as PlayIcon,
+  RotateCcw as RotateCcwIcon,
+  Scale as ScaleIcon,
+  Sparkles as SparklesIcon,
+  Square as SquareIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ExplorerData } from "../lib/activity-explorer";
 import {
@@ -14,6 +34,24 @@ import { ExplorerPlot, inks, type PlotStyle } from "./ExplorerPlot";
 import { Library, Music, Sources } from "./ExplorerLibrary";
 import { StudioActivity } from "./StudioActivity";
 import "./activity-explorer.css";
+
+const chartIcons: Record<string, typeof ChartLineIcon> = {
+  Highlights: SparklesIcon,
+  Apps: LayoutGridIcon,
+  Listening: HeadphonesIcon,
+  Games: Gamepad2Icon,
+  Films: FilmIcon,
+  Discovery: CompassIcon,
+  Outcomes: GoalIcon,
+  Lines: ChartLineIcon,
+  Bars: ChartColumnIcon,
+  Heatmap: Grid3X3Icon,
+};
+
+function ChartIcon({ name }: { name: string }) {
+  const Icon = chartIcons[name];
+  return Icon ? <Icon size={16} aria-hidden="true" /> : null;
+}
 
 const sections = [
   "Measures",
@@ -219,9 +257,9 @@ export function ActivityExplorer({
       <header>
         <h1>Project analytics</h1>
         <div className="ex-actions">
-          <button onClick={() => openSection("Music")}>Music detail ↓</button>
-          <button onClick={() => openSection("Studio")}>Studio detail ↓</button>
-          <button onClick={() => openSection("Coverage")}>Coverage ↓</button>
+          <button onClick={() => openSection("Music")}>Music detail <ChevronDownIcon size={16} aria-hidden="true" /></button>
+          <button onClick={() => openSection("Studio")}>Studio detail <ChevronDownIcon size={16} aria-hidden="true" /></button>
+          <button onClick={() => openSection("Coverage")}>Coverage <ChevronDownIcon size={16} aria-hidden="true" /></button>
           <a href="/activity?days=7">App activity ↗</a>
           <a href="/activity/portfolio">Reports ↗</a>
           <a href="/activity/portfolio/room">Signal Room ↗</a>
@@ -297,7 +335,7 @@ export function ActivityExplorer({
               )
             }
           >
-            CSV
+            <DownloadIcon size={16} aria-hidden="true" /> CSV
           </button>
           <button
             disabled={!primary}
@@ -317,7 +355,7 @@ export function ActivityExplorer({
               }
             }}
           >
-            Save chart
+            <DownloadIcon size={16} aria-hidden="true" /> Save chart
           </button>
           <button
             className="ex-copy"
@@ -333,7 +371,7 @@ export function ActivityExplorer({
               setTimeout(() => setMessage(""), 3500);
             }}
           >
-            Copy view
+            <CopyIcon size={16} aria-hidden="true" /> Copy view
           </button>
           {message && <span role="status">{message}</span>}
         </div>
@@ -367,7 +405,7 @@ export function ActivityExplorer({
                   if (name === "Films") setTab("Studio");
                 }}
               >
-                {name}
+                <ChartIcon name={name} /> {name}
               </button>
             ))}
           </div>
@@ -381,7 +419,7 @@ export function ActivityExplorer({
                       aria-pressed={s === style}
                       onClick={() => setStyle(s)}
                     >
-                      {s}
+                      <ChartIcon name={s} /> {s}
                     </button>
                   ))}
                 </div>
@@ -391,7 +429,7 @@ export function ActivityExplorer({
                     disabled={mixed}
                     onClick={() => setRelative(!relative)}
                   >
-                    Relative
+                    <ScaleIcon size={16} aria-hidden="true" /> Relative
                   </button>
                   {!anyPrior && period.days === 30 ? (
                     <a
@@ -408,7 +446,7 @@ export function ActivityExplorer({
                       aria-pressed={compare}
                       onClick={() => setPrevious(!previous)}
                     >
-                      Prior period
+                      <CalendarRangeIcon size={16} aria-hidden="true" /> Prior period
                     </button>
                   )}
                 </div>
@@ -435,7 +473,7 @@ export function ActivityExplorer({
               />
               <div className="ex-player">
                 <button type="button" ref={audio} hidden>
-                  Play chart
+                  <PlayIcon size={16} aria-hidden="true" /><SquareIcon size={16} aria-hidden="true" /> <span>Play chart</span>
                 </button>
                 <input
                   type="range"
@@ -527,11 +565,11 @@ export function ActivityExplorer({
               <div className="ex-note">
                 {dates}{" "}
                 {partial && (
-                  <button onClick={() => zoom(0, last)}>Reset zoom</button>
+                  <button onClick={() => zoom(0, last)}><RotateCcwIcon size={16} aria-hidden="true" /> Reset zoom</button>
                 )}
               </div>
               <details>
-                <summary>Adjust date range</summary>
+                <summary>Adjust date range <ChevronDownIcon size={16} aria-hidden="true" /></summary>
                 <label>
                   From
                   <select

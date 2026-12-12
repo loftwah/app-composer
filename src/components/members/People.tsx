@@ -1,3 +1,9 @@
+import {
+  Ban as BanIcon,
+  ChevronRight as ChevronRightIcon,
+  KeyRound as KeyRoundIcon,
+  RefreshCw as RefreshCwIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { z } from "zod";
 import {
@@ -198,7 +204,7 @@ export default function People() {
       {!account && (
         <p>
           <a className="button" href="/_emdash/admin/login?redirect=/people">
-            Sign in with EmDash
+            Sign in with EmDash <ChevronRightIcon size={16} aria-hidden="true" />
           </a>
         </p>
       )}
@@ -207,7 +213,7 @@ export default function People() {
         disabled={busy}
         onClick={() => void run(() => load())}
       >
-        Refresh access
+        <RefreshCwIcon size={16} aria-hidden="true" /> Refresh access
       </button>
       {owners.length > 0 && (
         <label className="member-scope">
@@ -284,7 +290,7 @@ export default function People() {
                         })
                       }
                     >
-                      Revoke invitation
+                      <BanIcon size={16} aria-hidden="true" /> Revoke invitation
                     </button>
                   )}
                 </li>
@@ -415,7 +421,7 @@ export default function People() {
                 </select>
               </label>
               <button type="submit" disabled={busy || !member}>
-                Grant selected action
+                <KeyRoundIcon size={16} aria-hidden="true" /> Grant selected action
               </button>
             </form>
           </section>
@@ -476,7 +482,7 @@ export default function People() {
                           })
                         }
                       >
-                        Revoke {g.action}
+                        <BanIcon size={16} aria-hidden="true" /> Revoke {g.action}
                       </button>
                     )}
                   </li>

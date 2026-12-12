@@ -85,3 +85,8 @@
     scroll-behavior: auto;
   }
 }
+
+:where([data-composer-public]) :is(button, .button, summary) > svg.lucide {
+  flex: none;
+  vertical-align: -0.16em;
+}

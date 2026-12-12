@@ -1,3 +1,21 @@
+import {
+  Archive as ArchiveIcon,
+  ArrowDown as ArrowDownIcon,
+  ArrowUp as ArrowUpIcon,
+  Check as CheckIcon,
+  ChevronRight as ChevronRightIcon,
+  Copy as CopyIcon,
+  CopyPlus as CopyPlusIcon,
+  Download as DownloadIcon,
+  EyeOff as EyeOffIcon,
+  History as HistoryIcon,
+  ListChecks as ListChecksIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+  Save as SaveIcon,
+  Trash2 as Trash2Icon,
+  Upload as UploadIcon,
+} from "lucide-react";
 import { PlatformPage } from "./platform-page";
 import { EditorSession } from "./stacks/editor-session";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
@@ -979,7 +997,7 @@ function WorkspaceStudio({ search }: { search: string }) {
               )
             }
           >
-            Refresh workspace
+            <RefreshCwIcon size={16} aria-hidden="true" /> Refresh workspace
           </button>
         )}
       </div>
@@ -1043,7 +1061,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     )
                   }
                 >
-                  Reload the saved version
+                  <RefreshCwIcon size={16} aria-hidden="true" /> Reload the saved version
                 </button>
                 <button
                   type="button"
@@ -1060,7 +1078,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     })
                   }
                 >
-                  Save mine on top
+                  <SaveIcon size={16} aria-hidden="true" /> Save mine on top
                 </button>
               </>
             )}
@@ -1069,7 +1087,7 @@ function WorkspaceStudio({ search }: { search: string }) {
               disabled={busy}
               onClick={() => setConflict(undefined)}
             >
-              Keep editing
+              <CheckIcon size={16} aria-hidden="true" /> Keep editing
             </button>
           </div>
         </div>
@@ -1123,7 +1141,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                   disabled={busy || !newName.trim()}
                   onClick={() => void create()}
                 >
-                  Create stack
+                  <PlusIcon size={16} aria-hidden="true" /> Create stack
                 </button>
               </>
             )}
@@ -1159,7 +1177,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                 disabled={busy || !lead.canSave}
                 onClick={() => void save()}
               >
-                Save draft
+                <SaveIcon size={16} aria-hidden="true" /> Save draft
               </button>
             )}
             {lead.kind === "draft" && lead.canPublish && (
@@ -1172,7 +1190,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                 }
                 onClick={() => void publish()}
               >
-                Publish
+                <UploadIcon size={16} aria-hidden="true" /> Publish
               </button>
             )}
             {lead.kind === "published" && (
@@ -1260,7 +1278,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                 disabled={busy || !newName.trim()}
                 onClick={() => void create()}
               >
-                Create stack
+                <PlusIcon size={16} aria-hidden="true" /> Create stack
               </button>
             </div>
           )}
@@ -1302,7 +1320,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     disabled={busy}
                     onClick={() => void loadSidecars(current.id)}
                   >
-                    Retry stack details
+                    <RefreshCwIcon size={16} aria-hidden="true" /> Retry stack details
                   </button>
                 </div>
               )}
@@ -1646,7 +1664,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                               setRetainedSettings((entries) => entries.filter((entry) => entry.instance !== instance.id));
                             }}
                           >
-                            Keep edited settings in a new instance
+                            <CheckIcon size={16} aria-hidden="true" /> Keep edited settings in a new instance
                           </button>
                         </section>
                       )}
@@ -1749,7 +1767,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                               })
                             }
                           >
-                            Duplicate settings into a new instance
+                            <CopyPlusIcon size={16} aria-hidden="true" /> Duplicate settings into a new instance
                           </button>
                         )}
                         <button
@@ -1757,7 +1775,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           disabled={busy || index === 0}
                           onClick={() => move(index, -1)}
                         >
-                          Move up
+                          <ArrowUpIcon size={16} aria-hidden="true" /> Move up
                         </button>
                         <button
                           type="button"
@@ -1766,7 +1784,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           }
                           onClick={() => move(index, 1)}
                         >
-                          Move down
+                          <ArrowDownIcon size={16} aria-hidden="true" /> Move down
                         </button>
                         <button
                           type="button"
@@ -1818,7 +1836,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         })
                       }
                     >
-                      Add {app.name}
+                      <PlusIcon size={16} aria-hidden="true" /> Add {app.name}
                     </button>
                   ))}
                 </div>
@@ -1849,7 +1867,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         disabled={busy || !resourcesReady || needsReconciliation}
                         onClick={() => void resourceAction("applyResources")}
                       >
-                        Save and apply app settings
+                        <SaveIcon size={16} aria-hidden="true" /> Save and apply app settings
                       </button>
                       <button
                         type="button"
@@ -1858,7 +1876,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           void resourceAction("reconcileResources")
                         }
                       >
-                        Check app operation
+                        <ListChecksIcon size={16} aria-hidden="true" /> Check app operation
                       </button>
                     </div>
                   )}
@@ -1871,7 +1889,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     disabled={busy || !dirty}
                     onClick={() => void save()}
                   >
-                    Save draft
+                    <SaveIcon size={16} aria-hidden="true" /> Save draft
                   </button>
                 )}
                 {lifecycleCan("publish") && (
@@ -1882,7 +1900,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                     }
                     onClick={() => void publish()}
                   >
-                    Publish
+                    <UploadIcon size={16} aria-hidden="true" /> Publish
                   </button>
                 )}
                 {current.status === "published" && lifecycleCan("unpublish") && (
@@ -1896,7 +1914,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                       "Unpublish this stack? The public address stops serving it immediately. The draft and its publication history are kept.",
                     )}
                   >
-                    Unpublish
+                    <EyeOffIcon size={16} aria-hidden="true" /> Unpublish
                   </button>
                 )}
                 {lifecycleCan("duplicate") && (
@@ -1909,7 +1927,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         `Duplicated as ${data.stack?.name}. It is a separate draft with new instance identities, and the same shared-versus-independent structure.`,
                     )}
                   >
-                    Duplicate
+                    <CopyPlusIcon size={16} aria-hidden="true" /> Duplicate
                   </button>
                 )}
                 <button
@@ -1917,7 +1935,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                   disabled={busy}
                   onClick={() => void exportDocument()}
                 >
-                  Export JSON
+                  <DownloadIcon size={16} aria-hidden="true" /> Export JSON
                 </button>
                 {lifecycleCan("create") && (
                   <label className="ca-stack-import">
@@ -1946,7 +1964,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                         "Archive this stack? Its public address stops serving, and the draft is locked until you restore it.",
                       )}
                     >
-                      Archive
+                      <ArchiveIcon size={16} aria-hidden="true" /> Archive
                     </button>
                   ) : (
                     <button
@@ -1958,7 +1976,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                           "Restored as a draft. Publish again when you want it public.",
                       )}
                     >
-                      Restore
+                      <HistoryIcon size={16} aria-hidden="true" /> Restore
                     </button>
                   ))}
                 {lifecycleCan("delete") && (
@@ -1972,7 +1990,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                       "Delete this stack permanently, including any unsaved edits in this editor? Its configuration and publication history are removed. The apps keep their own records, media and settings.",
                     )}
                   >
-                    Delete stack
+                    <Trash2Icon size={16} aria-hidden="true" /> Delete stack
                   </button>
                 )}
               </div>
@@ -2024,7 +2042,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                                 )
                               }
                             >
-                              Publish this revision
+                              <UploadIcon size={16} aria-hidden="true" /> Publish this revision
                             </button>
                             <button
                               type="button"
@@ -2037,7 +2055,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                                 )
                               }
                             >
-                              Restore into draft
+                              <HistoryIcon size={16} aria-hidden="true" /> Restore into draft
                             </button>
                           </span>
                         )}
@@ -2098,14 +2116,14 @@ function WorkspaceStudio({ search }: { search: string }) {
                 disabled={busy}
                 onClick={() => void copyShare()}
               >
-                Copy share link
+                <CopyIcon size={16} aria-hidden="true" /> Copy share link
               </button>
               <p>
                 <a
                   className="button secondary"
                   href={`/_emdash/admin/plugins/composer-stacks/outcomes?workspace=${workspace?.id ?? ""}&stack=${current.id}`}
                 >
-                  Open analytics for this stack
+                  Open analytics for this stack <ChevronRightIcon size={16} aria-hidden="true" />
                 </a>
               </p>
               <p>
@@ -2113,7 +2131,7 @@ function WorkspaceStudio({ search }: { search: string }) {
                   className="button secondary"
                   href={`/_emdash/admin/plugins/composer-stacks/share-calendar?workspace=${workspace?.id ?? ""}&stack=${current.id}`}
                 >
-                  Open share calendar
+                  Open share calendar <ChevronRightIcon size={16} aria-hidden="true" />
                 </a>
               </p>
               {fallback && (

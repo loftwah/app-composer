@@ -1,3 +1,17 @@
+import {
+  ChevronDown, ChevronRight, ChevronUp, Search, ScanEye, Send, UserSearch, Undo2, CalendarPlus, ClipboardPaste,
+  Check as CheckIcon,
+  Clock as ClockIcon,
+  Copy as CopyIcon,
+  Download as DownloadIcon,
+  Eraser as EraserIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+  Save as SaveIcon,
+  Trash2 as Trash2Icon,
+  Upload as UploadIcon,
+  X as XIcon,
+} from "lucide-react";
 import { audiencePage } from "../lib/bluesky-audience-contract";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -384,7 +398,7 @@ function QueuePresets({
             void write({ action: "queuePresetSave", category, weekday, time })
           }
         >
-          {existing ? "Update preset" : "Save preset"}
+          <SaveIcon size={16} aria-hidden="true" /> {existing ? "Update preset" : "Save preset"}
         </button>
       </div>
       {existing && (
@@ -393,7 +407,7 @@ function QueuePresets({
           disabled={disabled || saving}
           onClick={() => void write({ action: "queuePresetDelete", category })}
         >
-          Remove preset
+          <Trash2Icon size={16} aria-hidden="true" /> Remove preset
         </button>
       )}
       {presets?.length === SHARE_QUEUE_PRESET_MAX && !existing && (
@@ -405,7 +419,7 @@ function QueuePresets({
           <p>{error}</p>
           {!presets && (
             <button type="button" onClick={() => setRead((value) => value + 1)}>
-              Try again
+              <RefreshCwIcon size={16} aria-hidden="true" /> Try again
             </button>
           )}
         </div>
@@ -824,7 +838,7 @@ function ArtworkXExport({
               disabled={checking || !draft}
               onClick={() => void copy(draft, "X draft")}
             >
-              Copy X draft
+              <CopyIcon size={16} aria-hidden="true" /> Copy X draft
             </button>
             {draft && !checking && (
               <a
@@ -841,21 +855,21 @@ function ArtworkXExport({
               disabled={checking}
               onClick={() => void copy(asset.alt, "Image alt text")}
             >
-              Copy image alt text
+              <CopyIcon size={16} aria-hidden="true" /> Copy image alt text
             </button>
             <button
               type="button"
               disabled={checking || !draft}
               onClick={downloadHandoff}
             >
-              Download X handoff
+              <DownloadIcon size={16} aria-hidden="true" /> Download X handoff
             </button>
             <button
               type="button"
               disabled={checking || saving || busy || !draft || text.trim() === savedCaption}
               onClick={() => void save()}
             >
-              {saving ? "Saving X draft…" : "Save X draft"}
+              <SaveIcon size={16} aria-hidden="true" /> {saving ? "Saving X draft…" : "Save X draft"}
             </button>
           </div>
         </>
@@ -1076,17 +1090,17 @@ function ApprovalPackageView({
       <p className="sc-package-posting">{value.posting.statement}</p>
       <div className="sc-actions">
         <button type="button" onClick={onCopy} disabled={busy}>
-          Copy package
+          <CopyIcon size={16} aria-hidden="true" /> Copy package
         </button>
         <button
           type="button"
           onClick={() => onDownload("json")}
           disabled={busy}
         >
-          Download JSON
+          <DownloadIcon size={16} aria-hidden="true" /> Download JSON
         </button>
         <button type="button" onClick={() => onDownload("md")} disabled={busy}>
-          Download Markdown
+          <DownloadIcon size={16} aria-hidden="true" /> Download Markdown
         </button>
       </div>
     </section>
@@ -1274,7 +1288,7 @@ function BlueskyPanel({
           onClick={onCheck}
           disabled={busy || checking || !handle.trim()}
         >
-          {checking ? "Checking public profile…" : "Resolve public identity"}
+          <UserSearch size={16} aria-hidden="true" /> {checking ? "Checking public profile…" : "Resolve public identity"}
         </button>
         <p className="sc-hint">
           {handle.trim()
@@ -1343,7 +1357,7 @@ function BlueskyPanel({
           )}
           {connection.state !== "configured" && (
             <button type="button" onClick={onCopyPackage} disabled={busy}>
-              Copy approval package
+              <CopyIcon size={16} aria-hidden="true" /> Copy approval package
             </button>
           )}
         </div>
@@ -1414,7 +1428,7 @@ function BlueskyPanel({
               disabled={busy}
               className="sc-bluesky-recheck"
             >
-              Revalidate time
+              <ClockIcon size={16} aria-hidden="true" /> Revalidate time
             </button>
             <p className="sc-hint">{content.source.rightsNote}</p>
             {!published && content.problems.length > 0 && (
@@ -1473,14 +1487,14 @@ function BlueskyPanel({
                     disabled={busy || !canWrite || !status.canApprove}
                     onClick={onApprove}
                   >
-                    Approve this exact revision
+                    <CheckIcon size={16} aria-hidden="true" /> Approve this exact revision
                   </button>
                   <button
                     type="button"
                     disabled={busy || !canWrite || !status.canCancel}
                     onClick={onCancel}
                   >
-                    Cancel approval
+                    <XIcon size={16} aria-hidden="true" /> Cancel approval
                   </button>
                 </div>
               )}
@@ -1568,14 +1582,14 @@ function BlueskyPanel({
                           onClick={onReconcile}
                           disabled={busy || sending}
                         >
-                          {sending ? "Reconciling…" : "Reconcile receipt"}
+                          <RefreshCwIcon size={16} aria-hidden="true" /> {sending ? "Reconciling…" : "Reconcile receipt"}
                         </button>
                         <button
                           type="button"
                           onClick={onCopyPackage}
                           disabled={busy}
                         >
-                          Copy approval package
+                          <CopyIcon size={16} aria-hidden="true" /> Copy approval package
                         </button>
                       </div>
                       <p className="sc-hint">
@@ -1619,14 +1633,14 @@ function BlueskyPanel({
                           onClick={onSend}
                           disabled={!canSend}
                         >
-                          {sending ? "Sending…" : "Send approved post"}
+                          <Send size={16} aria-hidden="true" /> {sending ? "Sending…" : "Send approved post"}
                         </button>
                         <button
                           type="button"
                           onClick={onCopyPackage}
                           disabled={busy}
                         >
-                          Copy approval package
+                          <CopyIcon size={16} aria-hidden="true" /> Copy approval package
                         </button>
                       </div>
                     </>
@@ -1676,7 +1690,7 @@ function BlueskyPanel({
                               onClick={onSchedule}
                               disabled={!canSchedule}
                             >
-                              Publish automatically at this time
+                              <UploadIcon size={16} aria-hidden="true" /> Publish automatically at this time
                             </button>
                           )}
                         <button
@@ -1685,7 +1699,7 @@ function BlueskyPanel({
                           onClick={onSend}
                           disabled={!canSend}
                         >
-                          {sending ? "Sending…" : "Send approved post"}
+                          <Send size={16} aria-hidden="true" /> {sending ? "Sending…" : "Send approved post"}
                         </button>
                         {connection.state !== "configured" && (
                           <button
@@ -1693,7 +1707,7 @@ function BlueskyPanel({
                             onClick={onCopyPackage}
                             disabled={busy}
                           >
-                            Copy approval package
+                            <CopyIcon size={16} aria-hidden="true" /> Copy approval package
                           </button>
                         )}
                       </div>
@@ -3123,7 +3137,7 @@ function ShareCalendar({ search }: { search: string }) {
                         !assetQuery.trim()
                       }
                     >
-                      {assetSearching ? "Searching…" : "Search catalogue"}
+                      <Search size={16} aria-hidden="true" /> {assetSearching ? "Searching…" : "Search catalogue"}
                     </button>
                     <p className="sc-hint" role="status">
                       {assetSearching
@@ -3423,7 +3437,7 @@ function ShareCalendar({ search }: { search: string }) {
                     onClick={useArtworkText}
                     disabled={busy || !canWrite}
                   >
-                    Use artwork text
+                    <ClipboardPaste size={16} aria-hidden="true" /> Use artwork text
                   </button>
                 </div>
               )}
@@ -3530,7 +3544,7 @@ function ShareCalendar({ search }: { search: string }) {
                             )
                           }
                         >
-                          Remove draft
+                          <Trash2Icon size={16} aria-hidden="true" /> Remove draft
                         </button>
                       </div>
                       <label className="sc-field">
@@ -3601,7 +3615,7 @@ function ShareCalendar({ search }: { search: string }) {
                     )
                   }
                 >
-                  Add channel draft
+                  <PlusIcon size={16} aria-hidden="true" /> Add channel draft
                 </button>
                 <p className="sc-hint">
                   Additional drafts are saved one at a time after the main
@@ -3651,7 +3665,7 @@ function ShareCalendar({ search }: { search: string }) {
                       : !sourceId)
                   }
                 >
-                  {scheduledLocal
+                  <SaveIcon size={16} aria-hidden="true" /> {scheduledLocal
                     ? editing
                       ? "Save changes and date"
                       : "Save share with date"
@@ -3676,7 +3690,7 @@ function ShareCalendar({ search }: { search: string }) {
                       }
                     }}
                   >
-                    Cancel edit
+                    <XIcon size={16} aria-hidden="true" /> Cancel edit
                   </button>
                 )}
               </div>
@@ -3754,7 +3768,7 @@ function ShareCalendar({ search }: { search: string }) {
                         calendarSearchRef.current?.focus();
                       }}
                     >
-                      Clear search
+                      <EraserIcon size={16} aria-hidden="true" /> Clear search
                     </button>
                   )}
                   <p role="status" className="sc-hint">
@@ -3769,7 +3783,7 @@ function ShareCalendar({ search }: { search: string }) {
                 onClick={() => downloadCalendar()}
                 disabled={busy || !scheduled.length}
               >
-                Download .ics
+                <DownloadIcon size={16} aria-hidden="true" /> Download .ics
               </button>
             </div>
             {isOwner && queueAccount && (
@@ -3816,7 +3830,7 @@ function ShareCalendar({ search }: { search: string }) {
                     disabled={!queueTime || busy}
                     onClick={() => void previewQueueNext()}
                   >
-                    {queueChecking ? "Previewing…" : "Preview next slot"}
+                    <ScanEye size={16} aria-hidden="true" /> {queueChecking ? "Previewing…" : "Preview next slot"}
                   </button>
                 </div>
                 <div role="status">
@@ -3834,7 +3848,7 @@ function ShareCalendar({ search }: { search: string }) {
                 </div>
                 {canApplyQueuePreview && (
                   <button type="button" onClick={applyQueuePreview}>
-                    Use this time in the new Bluesky draft
+                    <CalendarPlus size={16} aria-hidden="true" /> Use this time in the new Bluesky draft
                   </button>
                 )}
                 <QueuePresets
@@ -3936,7 +3950,7 @@ function ShareCalendar({ search }: { search: string }) {
                                 setCalendarView("list");
                               }}
                             >
-                              Open in list
+                              Open in list <ChevronRight size={16} aria-hidden="true" />
                             </button>
                           </li>
                         );
@@ -4136,7 +4150,7 @@ function ShareCalendar({ search }: { search: string }) {
                         type="button"
                         onClick={() => void copyItemLink(item)}
                       >
-                        Copy item link
+                        <CopyIcon size={16} aria-hidden="true" /> Copy item link
                       </button>
                       {manualItemLink?.item === item.id && (
                         <a className="sc-text-link" href={manualItemLink.href} target="_blank" rel="noopener noreferrer">
@@ -4145,7 +4159,7 @@ function ShareCalendar({ search }: { search: string }) {
                       )}
                       {exportEvent && (
                         <button type="button" onClick={() => downloadCalendar(exportEvent)}>
-                          Download this event (.ics)
+                          <DownloadIcon size={16} aria-hidden="true" /> Download this event (.ics)
                         </button>
                       )}
                       <button
@@ -4158,6 +4172,7 @@ function ShareCalendar({ search }: { search: string }) {
                         {packageFor === item.id
                           ? "Hide approval package"
                           : "Prepare approval package"}
+                        {packageFor === item.id ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                       </button>
                       {!portfolio && (
                         <button
@@ -4165,7 +4180,7 @@ function ShareCalendar({ search }: { search: string }) {
                           disabled={busy || !item.sourceCurrent}
                           onClick={() => void copyItem(item)}
                         >
-                          Copy main caption + link
+                          <CopyIcon size={16} aria-hidden="true" /> Copy main caption + link
                         </button>
                       )}
                       {!portfolio &&
@@ -4205,7 +4220,7 @@ function ShareCalendar({ search }: { search: string }) {
                             )
                           }
                         >
-                          Refresh source
+                          <RefreshCwIcon size={16} aria-hidden="true" /> Refresh source
                         </button>
                       )}
                       {!portfolio && item.state === "shared" && canWrite && (
@@ -4223,7 +4238,7 @@ function ShareCalendar({ search }: { search: string }) {
                             )
                           }
                         >
-                          Reopen
+                          <Undo2 size={16} aria-hidden="true" /> Reopen
                         </button>
                       )}
                       {canWrite &&
@@ -4252,7 +4267,7 @@ function ShareCalendar({ search }: { search: string }) {
                                 ?.scrollIntoView({ block: "start" });
                             }}
                           >
-                            Edit
+                            Edit <ChevronRight size={16} aria-hidden="true" />
                           </button>
                         )}
                       {canWrite && (
@@ -4276,7 +4291,7 @@ function ShareCalendar({ search }: { search: string }) {
                               );
                           }}
                         >
-                          Delete
+                          <Trash2Icon size={16} aria-hidden="true" /> Delete
                         </button>
                       )}
                     </div>
@@ -4387,7 +4402,7 @@ function ShareCalendar({ search }: { search: string }) {
                 onClick={() => downloadCalendar()}
                 disabled={busy || !scheduled.length}
               >
-                Download calendar (.ics)
+                <DownloadIcon size={16} aria-hidden="true" /> Download calendar (.ics)
               </button>
             </div>
           </div>

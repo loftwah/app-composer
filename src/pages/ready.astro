@@ -14,7 +14,7 @@ import ReadyPlatform from '../components/ReadyPlatform';
 import DiagramFigure from '../components/DiagramFigure.astro';
 import { diagramByName } from '../lib/diagram-atlas';
 import build from '../lib/build.json';
-import { ArrowRight, Bot, GitBranch, Cloud, Globe, ShieldCheck } from '@lucide/astro';
+import { Bot, GitBranch, Cloud, Globe, ShieldCheck, ChevronRight } from '@lucide/astro';
 const stages=[{icon:Bot,title:'Agent & tools',detail:'A working folder and the tools to build.'},{icon:GitBranch,title:'Your GitHub source',detail:'A private starter you own and can update.'},{icon:Cloud,title:'Your Cloudflare account',detail:'The intended account and deployment access.'},{icon:Globe,title:'A live HTTPS app',detail:'The exact source, deployed and verified.'}];
 const profiles = Astro.url.searchParams.getAll('profile');
 const platformSelected = profiles.length === 1 && profiles[0] === 'platform';
@@ -40,10 +40,10 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
    <p class="lede">{platformSelected ? 'Prepare the workspace and standing rules once, then give teams an approved way to request applications. Start with the current installation; no application idea is needed here.' : 'Your coding agent checks your tools, then helps put a Hello page on your Cloudflare account. Keep GitHub and Cloudflare handy for sign-in.'}</p>
   </div>
   {platformSelected ? (
-   <a class="button" href="#platform-check-heading"><ArrowRight size={18} aria-hidden="true"/>Open team setup</a>
+   <a class="button" href="#platform-check-heading">Open team setup <ChevronRight size={16} aria-hidden="true" /></a>
   ) : (
    <div class="agent-entry">
-    <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ArrowRight size={18} aria-hidden="true"/></a>
+    <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ChevronRight size={16} aria-hidden="true" /></a>
     <a href="#agent-start">{browserTask ? 'I have an agent. Show the browser check' : 'I already have an agent'}</a>
     <a href={initHref} data-ready-agent-link data-ready-open-init>Configure an app<span data-ready-init-tab hidden> (opens in a new tab)</span></a>
     <a href={'/ready/start-for-free' + guideQuery} data-ready-agent-link data-ready-setup-guide>Read the free-first cheat sheet<span data-ready-guide-tab hidden> (opens in a new tab)</span></a>
@@ -74,7 +74,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
     <p>The current path uses an app-owned visitor book resource in the independently deployed Guestbook Worker and its existing database. “Preview” labels the synthetic application request; it does not create an isolated preview Worker or database.</p>
     <p>Knowledge applications, production promotion and strict Australian-only processing/storage are unsupported by this automatic path. Do not enter internal or sensitive records. The request policy records unsupported or denied requirements instead of weakening them.</p>
     <p class="small">Reviewed Guestbook source <code>{source.commit}</code>. Source qualification, current adapter connection and a verified application are separate evidence.</p>
-    <div class="actions"><a class="button secondary" href="/platform#lifecycle">Explore the supported lifecycle <ArrowRight size={18} aria-hidden="true"/></a><a href="/platform#permissions">Review the permission domains</a></div>
+    <div class="actions"><a class="button secondary" href="/platform#lifecycle">Explore the supported lifecycle <ChevronRight size={16} aria-hidden="true" /></a><a href="/platform#permissions">Review the permission domains</a></div>
    </section>
    <details class="platform-new-host"><summary>Preparing a separate installation?</summary><p>Use the <a href="/ready">independent environment setup</a> for the supported tools, source and first HTTPS application, then follow the <a href="/docs/how-it-works">operator documentation</a> for the intended host. That setup report is an observation; it does not configure platform admission, server credentials or standing policy automatically.</p></details>
   </div>
@@ -96,7 +96,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   <p>Get Ready prepares the environment. Init supplies structure. EmDash runs editable content. The application lifecycle begins after release and stays the owner’s responsibility.</p>
   <DiagramFigure {...diagramByName('get-ready-lifecycle')} />
  </section>
- <section class="readiness-outcome"><div><h2>Keep what you build.</h2><p>Your first app is a small, configurable Hello page with its own source. You can keep it, change the greeting or use the verified environment for a larger project.</p><div class="actions"><a class="button secondary" href="https://ready.loftwah.com">Open the launch reference <ArrowRight size={18} aria-hidden="true"/></a><a href="/apps">Explore the building blocks</a></div><p class="small">The launch reference belongs to this operator. Opening it does not verify your environment.</p></div><ol class="readiness-map" aria-label="What your agent verifies">{stages.map(({icon:Icon,title,detail})=><li><Icon size={22} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol></section>
+ <section class="readiness-outcome"><div><h2>Keep what you build.</h2><p>Your first app is a small, configurable Hello page with its own source. You can keep it, change the greeting or use the verified environment for a larger project.</p><div class="actions"><a class="button secondary" href="https://ready.loftwah.com">Open the launch reference <ChevronRight size={16} aria-hidden="true" /></a><a href="/apps">Explore the building blocks</a></div><p class="small">The launch reference belongs to this operator. Opening it does not verify your environment.</p></div><ol class="readiness-map" aria-label="What your agent verifies">{stages.map(({icon:Icon,title,detail})=><li><Icon size={22} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol></section>
  <noscript><p>Saved address choices, progress reports and copied handoffs require JavaScript. You can still read the request, use the guide and explore all public apps.</p></noscript>
  </>)}
 </Base>

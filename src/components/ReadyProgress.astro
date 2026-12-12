@@ -1,4 +1,5 @@
 ---
+import { ChevronRight, FileInput, Eraser } from '@lucide/astro';
 import {progressChecks} from '../../lib/get-ready/report.mjs';
 import {handoffAgentFromParams, handoffQuery, readyTaskHref} from '../lib/ready-handoff';
 const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
@@ -8,7 +9,7 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  <p data-ready-summary class="ready-summary" tabindex="-1">Waiting for your agent’s report</p>
  <p data-ready-next class="small">Let your agent check the environment. Its report will identify the next action and who needs to take it.</p>
  <div class="actions progress-recheck" data-progress-actions hidden>
-  <a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}>Check again with your agent</a>
+  <a class="button secondary" data-ready-agent-link data-ready-recheck-task href={readyTaskHref('check', selectedAgent)}><span>Check again with your agent</span> <ChevronRight size={16} aria-hidden="true" /></a>
  </div>
  <p class="small">Open the report your agent gives you. Each result comes from the same checks used to prepare and deploy the app.</p>
  <label>Open your agent’s report<input data-progress-file type="file" disabled accept="application/json,.json" aria-describedby="progress-privacy"/></label>
@@ -16,7 +17,7 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
   <summary>Paste the report from your agent</summary>
   <label for="progress-json">Redacted Get Ready JSON</label>
   <textarea id="progress-json" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="progress-privacy"></textarea>
-  <button type="button" class="secondary" data-open-progress-paste>Open pasted report</button>
+  <button type="button" class="secondary" data-open-progress-paste><FileInput size={16} aria-hidden="true" /> Open pasted report</button>
  </details>
  <p id="progress-privacy" class="small">Read on this device; never uploaded. Use the report your agent exports, not its private <code>readiness.json</code> file.</p>
  <noscript><p class="small">This progress viewer needs JavaScript. Your agent can read the report and give you the results directly.</p></noscript>
@@ -28,8 +29,8 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  <div data-progress-operations hidden></div>
  <p data-progress-disclaimer hidden class="small">This is a dated agent report, not a live check. Recheck after changing your environment. This report grants no access or permission to build or deploy.</p>
  <div data-progress-footer>
-  <a class="button ready-init-link" data-ready-init data-ready-agent-link data-ready-open-init href={'/init'+handoffQuery(undefined, selectedAgent)}><span><span data-ready-init-label>Explore app settings</span><span data-ready-init-tab hidden> (opens in a new tab)</span></span></a>
-  <div class="actions" data-progress-clear hidden><button class="secondary" data-clear-progress type="button">Clear report</button></div>
+  <a class="button ready-init-link" data-ready-init data-ready-agent-link data-ready-open-init href={'/init'+handoffQuery(undefined, selectedAgent)}><span><span data-ready-init-label>Explore app settings</span><span data-ready-init-tab hidden> (opens in a new tab)</span></span> <ChevronRight size={16} aria-hidden="true" /></a>
+  <div class="actions" data-progress-clear hidden><button class="secondary" data-clear-progress type="button"><Eraser size={16} aria-hidden="true" /> Clear report</button></div>
  </div>
 </section>
 <style>

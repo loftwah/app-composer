@@ -5,7 +5,7 @@ import ReadyProgress from '../components/ReadyProgress.astro';
 import TutorialQuickStart from '../components/TutorialQuickStart.astro';
 import { firstAppQuickStart } from '../lib/tutorial-quick-start.mjs';
 import { handoffAgentFromParams, readyTaskHref } from '../lib/ready-handoff';
-import { ArrowRight, ArrowLeft, Check, BookOpen, Copy, ChevronDown } from '@lucide/astro';
+import { Check, BookOpen, Copy, ChevronDown, ChevronLeft, ChevronRight, Trash, X } from '@lucide/astro';
 const lessons = [
  {id:'workspace', title:'Meet your agent', result:'A folder your agent can actually inspect'},
  {id:'ready', title:'Prepare & prove', result:'Your own starter, running over HTTPS'},
@@ -50,7 +50,7 @@ const questions = [
 <Base title="Learn Maestro, one working step at a time" description="An interactive, plain-language Maestro tutorial. Follow your agent from first setup to a changed live app, explore composition and forms, and check the result at every stage.">
  <div class="learn-heading">
   <div><h1>Put your first app online</h1><p class="lede">Start with a Hello page. Get it running on your Cloudflare account, change the greeting, then open your own link and check the change.</p></div>
-  <div class="learn-start"><a class="button" href="#workspace" data-start>Start the tutorial <ArrowRight size={18} aria-hidden="true"/></a><p class="small">No app idea needed. Browse any lesson before setting up.</p><p class="small"><a href="/ready/start-for-free">Find the free-first guide</a></p><p class="small" data-init-resume hidden><a href="/init" data-init-resume-link>Continue your saved brief <span data-init-resume-title></span></a></p></div>
+  <div class="learn-start"><a class="button" href="#workspace" data-start>Start the tutorial <ChevronRight size={16} aria-hidden="true" /></a><p class="small">No app idea needed. Browse any lesson before setting up.</p><p class="small"><a href="/ready/start-for-free">Find the free-first guide</a></p><p class="small" data-init-resume hidden><a href="/init" data-init-resume-link>Continue your saved brief <span data-init-resume-title></span></a></p></div>
  </div>
  <p class="learn-purpose">Use Get Ready to check your setup and Init to write a brief your agent can open. If you already have a project, skip to the lesson you need. The tutorial also shows where a CMS or a second app might help.</p>
  <TutorialQuickStart guide={firstAppQuickStart} />
@@ -61,14 +61,14 @@ const questions = [
   <aside class="lesson-index">
    <h2>Your route</h2>
    <nav aria-label="Tutorial lessons"><ol>{lessons.map((lesson,index)=><li><a href={'#'+lesson.id} data-lesson-link={lesson.id}><span class="lesson-stop" aria-hidden="true">{index+1}</span><span>{lesson.title}<small data-lesson-state={lesson.id} hidden></small></span></a></li>)}</ol></nav>
-   <details class="learning-progress"><summary>Learning notes <span data-notes-count>0/16</span><ChevronDown size={16} aria-hidden="true"/></summary><p data-progress-count>0 of 16 observations noted</p><progress value="0" max="16" aria-label="Self-reported tutorial observations"></progress><p class="small">Your learning notes, saved on this device. These are separate from verified setup results.</p><p class="small" data-storage-status role="status"></p><button class="secondary" data-clear-progress hidden>Clear my learning notes</button><div data-clear-confirm hidden><p>Remove only this tutorial’s saved observations and return to lesson 1?</p><button data-confirm-clear>Clear notes</button><button class="secondary" data-cancel-clear>Keep notes</button></div></details>
+   <details class="learning-progress"><summary>Learning notes <span data-notes-count>0/16</span><ChevronDown size={16} aria-hidden="true"/></summary><p data-progress-count>0 of 16 observations noted</p><progress value="0" max="16" aria-label="Self-reported tutorial observations"></progress><p class="small">Your learning notes, saved on this device. These are separate from verified setup results.</p><p class="small" data-storage-status role="status"></p><button class="secondary" data-clear-progress hidden><Trash size={16} aria-hidden="true" /> Clear my learning notes</button><div data-clear-confirm hidden><p>Remove only this tutorial’s saved observations and return to lesson 1?</p><button data-confirm-clear><Trash size={16} aria-hidden="true" /> Clear notes</button><button class="secondary" data-cancel-clear><X size={16} aria-hidden="true" /> Keep notes</button></div></details>
   </aside>
   <div class="lesson-content">
    <div class="lesson-toolbar" data-lesson-toolbar>
     <p class="lesson-context" data-lesson-context>Follow along at your own pace · reviewed 14 October 2026</p>
     <select data-lesson-picker aria-label="Choose a lesson" disabled hidden>{lessons.map((lesson,index)=><option value={lesson.id}>{index+1}. {lesson.title}</option>)}</select>
-    <a class="button secondary" data-lesson-previous href="#workspace" hidden><ArrowLeft size={18} aria-hidden="true"/><span>Previous</span></a>
-    <a class="button secondary" data-lesson-next href="#ready" hidden><span>Next</span><ArrowRight size={18} aria-hidden="true"/></a>
+    <a class="button secondary" data-lesson-previous href="#workspace" hidden><span>Previous</span> <ChevronLeft size={16} aria-hidden="true" /></a>
+    <a class="button secondary" data-lesson-next href="#ready" hidden><span>Next</span> <ChevronRight size={16} aria-hidden="true" /></a>
    </div>
    {lessons.map((lesson,index)=><article id={lesson.id} class="lesson" data-lesson={lesson.id} aria-labelledby={lesson.id+'-title'}>
     <div class="lesson-heading"><span class="lesson-number" aria-hidden="true">{index+1}</span><div><h2 id={lesson.id+'-title'} tabindex="-1">{lesson.title}</h2><p>{lesson.result}</p></div></div>
@@ -171,7 +171,7 @@ const questions = [
 
     <section class="lesson-observations" aria-labelledby={lesson.id+'-observations'}><h3 id={lesson.id+'-observations'}><Check size={20} aria-hidden="true"/>What did you observe?</h3><p class="small">Optional personal notes. Tick only what you saw; move on or revisit any lesson.</p>{checks[lesson.id as keyof typeof checks].map((text,checkIndex)=><label><input type="checkbox" data-observation={`${lesson.id}-${checkIndex}`} disabled/><span>{text}</span></label>)}</section>
     <details class="lesson-question"><summary>Check your understanding</summary><fieldset><legend>{questions[index].question}</legend>{questions[index].answers.map((answer,answerIndex)=><label><input type="radio" name={'question-'+lesson.id} value={answerIndex} data-answer data-correct={questions[index].correct} data-explanation={questions[index].why} disabled/><span>{answer}</span></label>)}<p data-answer-feedback role="status" hidden></p></fieldset><noscript><p>{questions[index].answers[questions[index].correct]} {questions[index].why}</p></noscript></details>
-    <div class="lesson-navigation">{index>0?<a class="button secondary" href={'#'+lessons[index-1].id}><ArrowLeft size={16} aria-hidden="true"/>Previous lesson</a>:<a href="/ready/guide" class="setup-link"><BookOpen size={16} aria-hidden="true"/>Detailed setup help</a>}{index<lessons.length-1?<a class="button" href={'#'+lessons[index+1].id}>Next: {lessons[index+1].title}<ArrowRight size={16} aria-hidden="true"/></a>:<a class="button" href="/init">Choose your next app <ArrowRight size={16} aria-hidden="true"/></a>}</div>
+    <div class="lesson-navigation">{index>0?<a class="button secondary" href={'#'+lessons[index-1].id}>Previous lesson <ChevronLeft size={16} aria-hidden="true" /></a>:<a href="/ready/guide" class="setup-link"><BookOpen size={16} aria-hidden="true"/>Detailed setup help</a>}{index<lessons.length-1?<a class="button" href={'#'+lessons[index+1].id}>Next: {lessons[index+1].title} <ChevronRight size={16} aria-hidden="true" /></a>:<a class="button" href="/init">Choose your next app <ChevronRight size={16} aria-hidden="true" /></a>}</div>
    </article>)}
    <noscript><p>All lessons are readable without JavaScript. Personal progress, answer feedback and copy buttons need JavaScript; select the request text to copy it manually.</p></noscript>
   </div>
