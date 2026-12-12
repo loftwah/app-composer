@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import SpinShareDialog from '../components/SpinShareDialog.astro';
-import { Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
+import { Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -54,7 +54,7 @@ const application = JSON.stringify({
           <div class="wheel-actions">
             <div class="primary-slot" data-spin-primary>
               <button type="submit" class="button wheel-primary" form="spin-setup" data-spin-now
-                aria-describedby="spin-link-privacy" hidden={replay} disabled>Spin</button>
+                aria-describedby="spin-link-privacy" hidden={replay} disabled><Zap size={23} fill="currentColor" /> Spin</button>
               <button type="button" class="button wheel-primary" data-draw hidden>Spin</button>
               <button type="button" class="button wheel-primary" data-spin-again hidden><RotateCw size={17} aria-hidden="true" /> Spin again</button>
               <button type="button" class="button wheel-primary" data-stage-replay hidden><RotateCw size={17} aria-hidden="true" /> Replay spin</button>
@@ -63,22 +63,25 @@ const application = JSON.stringify({
             <button type="button" data-share disabled={replay}><Share2 size={17} aria-hidden="true" data-share-icon /> <span data-share-label>Share wheel</span></button>
           </div>
           <div class="wheel-readout" role="status">
+            <div class="levels" aria-hidden="true">{Array.from({length: 26}, (_, i) => <i style={`--level:${20 + Math.round(60 * Math.abs(Math.sin(i * 3.87)))}%;--delay:${-i * 47}ms`}></i>)}</div>
             <p class="readout-label" data-result-label>{replay ? 'Shared draw' : 'Tap or flick the wheel'}</p>
+            <span class="passing" aria-hidden="true" data-passing></span>
             <p class="wheel-status" data-result>{replay ? 'Opening replay…' : 'Loading wheel…'}</p>
           </div>
-          <section data-share-result aria-label="Share result" hidden></section>
           <div class="wheel-tools">
-            {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> Edit wheel</button>}
-            <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings spin-presets">Options <ChevronDown size={15} aria-hidden="true" /></button>
-            <div class="wheel-settings" id="spin-settings">
-              <button type="button" data-clear-wheel aria-label="Clear choices">Clear</button>
-              <button type="button" data-reset-wheel aria-label="Reset wheel">Reset</button>
-              <button type="button" data-undo-wheel hidden>Undo</button>
               <button type="button" data-sound aria-pressed="true" aria-label="Wheel sound">
                 <span data-sound-on aria-hidden="true"><Volume2 size={18} /></span>
                 <span data-sound-off aria-hidden="true" hidden><VolumeX size={18} /></span>
                 <span data-sound-label>Sound on</span>
               </button>
+
+            {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> Edit wheel</button>}
+            {!replay && <a data-edit-copy hidden><Pencil size={15} aria-hidden="true" /> Edit copy</a>}
+            <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings spin-presets">Options <ChevronDown size={15} aria-hidden="true" /></button>
+            <div class="wheel-settings" id="spin-settings">
+              <button type="button" data-clear-wheel aria-label="Clear choices">Clear</button>
+              <button type="button" data-reset-wheel aria-label="Reset wheel">Reset</button>
+              <button type="button" data-undo-wheel hidden>Undo</button>
             </div>
             <button type="button" data-auto hidden>Run series</button>
             <button class="finish-session" type="button" data-finish aria-label="Finish session" hidden>Finish</button>
@@ -100,6 +103,7 @@ const application = JSON.stringify({
             </label>
             <p id="spin-mode-help" data-rules></p>
           </div>
+          <section data-share-result aria-label="Share result" hidden></section>
           <p role="alert" data-error></p>
           {replay && <p data-start-over hidden><a href={spinDiscovery.href}>Open Spin</a></p>}
         </div>
@@ -126,10 +130,36 @@ const application = JSON.stringify({
             <canvas class="fireworks" width="920" height="920" aria-hidden="true" data-fireworks></canvas>
           </div>
           <dialog data-arena aria-labelledby="arena-question">
+            <div class="rig" aria-hidden="true">
+              {['left', 'right'].map(side => <div class:list={['tower', side]}>
+                <div class="lasers"></div>
+                <svg viewBox="0 0 220 480">
+                  <path d="M12 28 206 7 214 465 4 446Z" fill="#110729" stroke="#09051c" stroke-width="10"/>
+                  <path d="M13 29 205 8 213 463 5 446Z" fill="none" stroke="#9c73ff" stroke-width="5"/>
+                  <path d="M26 44 193 26 194 42 26 58Z M24 418 196 430 197 441 24 429Z" fill="#34fff7"/>
+                  {[115, 294].map((y, i) => <g transform={`translate(109 ${y}) scale(${i ? 1 : .55})`}>
+                    <g class="woofer">
+                      <circle r="96" fill="#09041b" stroke="#6c47ad" stroke-width="5"/>
+                      <circle r="87" fill="#291151" stroke="#ff55bc" stroke-width="8" stroke-dasharray="19 4"/>
+                      <circle r="74" fill="#130932" stroke="#9b51ff" stroke-width="5"/>
+                      <path d="M-69 0A69 69 0 0 1 69 0L26 -2H-26Z" fill="#44267c"/>
+                      <circle r="42" fill="#8438ee" stroke="#080418" stroke-width="10"/>
+                      <circle r="35" fill="#1c0b43" stroke="#31ffec" stroke-width="4"/>
+                      <path d="M9 -27 -17 4H-2L-8 26 18 -7H3Z" fill="#ffe522"/>
+                    </g>
+                  </g>)}
+                </svg>
+              </div>)}
+            </div>
+            <canvas class="sky" data-sky aria-hidden="true"></canvas>
+            <button type="button" class="button expand" data-mute aria-label="Wheel sound" aria-pressed="true"><Volume2 size={20} data-loud /><VolumeX size={20} data-quiet hidden /></button>
             <button type="button" class="button expand" data-collapse aria-label="Exit full screen"><Minimize size={22} /></button>
             <h2 id="arena-question" data-arena-question></h2>
             <div class="wheel-display" data-arena-stage></div>
-            <output data-arena-result></output>
+            <div class="arena-readout">
+              <span class="passing" aria-hidden="true" data-arena-passing></span>
+              <output data-arena-result></output>
+            </div>
             <button type="button" class="button wheel-primary" data-arena-spin>Spin</button>
           </dialog>
           <div class="result-display" data-result-display hidden>
@@ -375,10 +405,6 @@ const application = JSON.stringify({
     max-block-size: 3lh; overflow: auto; margin: 0; overflow-wrap: anywhere;
     font: 700 clamp(1rem, 2.4vw, 1.38rem)/1.1 Space, sans-serif;
   }
-  .wheel-panel[data-state='completed'] .wheel-status { color: var(--spin-win); }
-  .wheel-panel[data-state='completed'] .wheel-status:not([data-long-result]) {
-    font-size: clamp(1.55rem, 4vw, 2.23rem); line-height: .99; letter-spacing: -.035em;
-  }
   .wheel-display:has(> .wheel-frame:not([inert])), [data-arena] {
     background:
       radial-gradient(circle, #ffffff26 1.1px, transparent 1.5px) center / 8px 8px,
@@ -393,39 +419,81 @@ const application = JSON.stringify({
     position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px;
     padding: 0; border: 2px solid white; border-radius: 50%; background: #1a103a; color: white;
   }
+  .sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .spin button[data-mute] { left: 8px; right: auto; }
+  .spin button[data-mute] :global([hidden]) { display: none; }
   .spin button.expand:hover { background: #6231ce; }
   [data-result-image] [data-expand] { display: none; }
   [data-arena] {
     position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
     margin: 0; padding: 10px; color: white; text-align: center;
   }
-  [data-arena][open] { display: grid; place-items: center; align-content: center; gap: 8px; }
+  [data-arena][open] {
+    --disc: min(94vw, max(160px, 100svh - 258px), 72svh);
+    display: grid; place-items: center; align-content: center; grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 76px var(--disc) 78px 60px; gap: 6px; isolation: isolate;
+  }
   :global(body:has([data-arena][open])) { overflow: hidden; }
-  [data-arena] .wheel-display { order: 0; grid-area: auto; width: min(96vw, 68dvh); background: none; overflow: visible; }
+  [data-arena] .wheel-display { order: 0; grid-area: auto; width: var(--disc); background: none; overflow: visible; }
   [data-arena] .wheel-frame { width: 100%; }
   [data-arena] :is(h2, output) {
-    margin: 0; font: 700 clamp(20px, 4dvh, 56px)/1 Space,sans-serif;
+    margin: 0; font: 700 clamp(20px, 4svh, 36px)/1 Space,sans-serif;
     text-shadow: 0 3px 0 #160b35, 0 2px 8px #160b35; overflow-wrap: anywhere;
-    width: min(94vw, 24em); max-height: 2lh; overflow: auto; min-height: 1lh;
+    width: min(72vw, 22em); height: 100%; overflow: auto; display: grid; align-content: safe center;
   }
-  [data-arena] h2 { width: min(72vw, 24em); }
-  [data-celebrate] [data-arena] output {
-    width: fit-content; max-width: 90vw; padding: .12em .65em .18em; max-height: calc(2lh + .3em);
-    color: #190f34; background: #ffda19; text-shadow: none;
-    border: 3px solid #190f34; box-shadow: 0 4px #190f34; rotate: -2deg;
+  .arena-readout { width: min(92vw, 620px); position: relative; }
+  [data-arena] output {
+    width: 100%; height: 72px; padding: 2px 10px; font-size: clamp(20px, 3.5svh, 31px);
+    background: #140931; box-shadow: inset 0 0 0 3px #be95ff; border-radius: 15px;
   }
-  @media (max-height: 560px) {
-    [data-arena] .wheel-display { width: min(90vw, 51dvh); }
-    [data-arena][open] { gap: 4px; }
+  [data-arena] .wheel-primary { width: min(80vw, 310px); }
+  [data-arena] h2 { padding-bottom: 4px; font-size: clamp(20px,4svh,34px); }
+  [data-arena][open] { overflow-x: hidden; }
+  .passing { display: none; }
+  [data-tracking] .passing {
+    display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font: 700 clamp(1.2rem, 2.25vw, 1.85rem)/1.3 Space,sans-serif; color: white;
   }
-  [data-arena] .wheel-primary { width: min(70vw, 310px); }
+  [data-tracking] .arena-readout .passing {
+    position: absolute; inset: 0; line-height: 72px; padding-inline: 12px;
+    font-size: clamp(1.4rem, 3.5svh, 2rem);
+  }
+  [data-tracking] .wheel-status { position: absolute; clip-path: inset(50%); }
+  [data-tracking] [data-arena] output { color: transparent; text-shadow: none; }
+  .rig { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+  .tower { position: absolute; top: 49%; left: 3%; width: min(20vw, 29svh, (100vw - var(--disc)) / 2.4); transform: translateY(-50%) rotate(-7deg); }
+  .tower.right { left: auto; right: 3%; transform: translateY(-50%) scaleX(-1) rotate(-7deg); }
+  .tower svg { width: 100%; position: relative; filter: drop-shadow(0 12px 0 #1b083fcc); }
+  .woofer { transform-box: fill-box; transform-origin: center; }
+  .lasers {
+    position: absolute; inset: -85vh -80vw -4vh -5vw; transform-origin: 14% 86%; opacity: .5;
+    background: repeating-conic-gradient(from 0deg at 14% 86%, #70fff7 0 1deg, transparent 1.2deg 13deg, #ff77d6 13deg 16deg, transparent 16.2deg 29deg);
+    mask-image: linear-gradient(to top, black, transparent 85%);
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .tower svg { display: none; }
+    .tower { top: 76%; }
+  }
+  @media (max-width: 360px) {
+    [data-arena] h2 { font-size: 19px; }
+  }
+  @media (max-height: 495px) and (orientation: landscape) {
+    [data-arena][open] {
+      --disc: min(50vw, 94svh); grid-template-columns: minmax(0,53fr) minmax(0,47fr); grid-template-rows: 26svh 24svh 60px;
+    }
+    [data-arena] .wheel-display { grid-area: 1 / 1 / 4; }
+    [data-arena] .electric { animation: none; }
+    [data-arena] :is(h2, .arena-readout, .wheel-primary) { width: 90%; }
+    .tower svg { display: none; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    [data-state="pending"] [data-wheel] { animation: windup .42s ease-out both; }
-    [data-state="spinning"] .electric { animation: surge .65s ease-out both; }
-    [data-celebrate] [data-wheel], [data-celebrate] .wheel-status { animation: impact .48s ease-out both; }
-    @keyframes windup { to { transform: scale(.935); } }
-    @keyframes surge { from { transform: scale(.8); } 45% { transform: scale(1.16); } }
-    @keyframes impact { 30% { transform: scale(1.045); } 60% { transform: scale(.985); } }
+    [data-state="spinning"] .electric { animation: surge 850ms ease-out both; }
+    [data-state="spinning"] .woofer, [data-celebrate] .woofer { animation: thump 430ms ease-out 6; }
+    [data-state="spinning"] .lasers { animation: sweep 1.7s ease-in-out alternate infinite; }
+    [data-celebrate] .lasers { animation: sweep 1s ease-out alternate 2; }
+    @keyframes surge { from { transform: scale(.83); } 45% { transform: scale(1.18); } }
+    @keyframes thump { 16% { transform: scale(1.12); } 65% { transform: scale(.97); } }
+    @keyframes sweep { from { rotate: -11deg; } to { rotate: 18deg; } }
   }
   .wheel-actions { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr); gap: 8px; width: min(100%, 400px); }
   .primary-slot { display: grid; min-width: 0; min-height: 50px; }
@@ -529,8 +597,8 @@ const application = JSON.stringify({
     .wheel-frame { width: 100%; }
     .wheel-actions { width: 100%; }
     .wheel-readout { order: -1; min-block-size: 0; }
-    .wheel-readout:has([data-result-label]:empty):has([data-result]:empty) { display: none; }
-    .wheel-panel:not([data-result-image]) [data-share-result] { display: none; }
+
+
     .wheel-tools { gap: 4px; max-width: 100%; }
     .spin [data-wheel-options] { display: inline-flex; gap: 6px; border-color: var(--color-control-border); }
     [data-wheel-options][aria-expanded='true'] svg { transform: rotate(180deg); }
@@ -552,12 +620,81 @@ const application = JSON.stringify({
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
   }
-  .spin .wheel-primary {
-    font-size: 1.24rem; font-weight: 700; border: 2px solid #1a103a; border-radius: 12px;
-    box-shadow: inset 0 3px #ffffff69, 0 4px #1a103a; min-height: 54px;
+  :global(html[data-product="spin"]) { scrollbar-gutter: stable; }
+  .wheel-panel {
+    align-items: start; border-radius: 28px; padding: clamp(14px, 2.2vw, 32px);
+    gap: clamp(16px, 3vw, 42px); color: white; background:
+      radial-gradient(ellipse at 23% 45%, #743cff 0, transparent 58%),
+      radial-gradient(circle, #ffffff11 1px, transparent 1.5px) 0 0/7px 7px, #160c34;
+    box-shadow: inset 0 0 0 3px #472582, 0 6px 0 #0c0620;
+    --spin-stage-text: white; --spin-stage-hover: #ffffff1c;
   }
-  .spin .wheel-primary:active:enabled { translate: 0 3px; box-shadow: 0 1px #1a103a; }
-  .wheel-panel[data-state="completed"] .wheel-readout {
-    border-inline-start: 6px solid var(--spin-orange); padding-inline-start: 12px;
+  .stage-controls { align-content: start; padding-block-start: clamp(0px, 2vw, 30px); gap: 15px; }
+  .wheel-panel .wheel-question {
+    color: white; text-shadow: 0 3px 0 #7024c5; line-height: 1.04; padding-bottom: 0; text-wrap: balance;
+    font-size: clamp(2.3rem, 4.4vw, 4rem);
+  }
+  .choice-preview, .stage-mode p { color: #e8ddff; }
+  .wheel-panel .choice-preview :global(img) { background: white; border-radius: 6px; padding: 2px; }
+  .wheel-panel .wheel-tools :is(button:not(.button), a), .wheel-panel .mode-picker { color: white; }
+  .wheel-panel .wheel-tools :is(button:not(.button), a):hover { background: #49258d; }
+  .wheel-panel .wheel-tools :is([data-edit-choices], [data-edit-copy]) {
+    white-space: nowrap; min-height: 44px; width: 114px; justify-content: center; margin: 0; font-weight: 700; border: 1px solid #947bc8; border-radius: 7px;
+  }
+  .wheel-panel .wheel-tools { align-items: start; }
+  .wheel-panel .wheel-tools button:not(.button), .wheel-panel .wheel-tools a { height: 44px; }
+  .wheel-panel .wheel-tools [data-sound] { width: 44px; padding: 0; color: white; }
+  .wheel-tools [data-sound-label] { display: none; }
+  .wheel-panel [data-error], [data-start-over] a { color: white; }
+  .wheel-actions, .stage-mode { width: 100%; }
+  .wheel-panel .wheel-actions > button { padding-inline: 4px; border-radius: 12px; color: white; background: #3e207b; border: 2px solid #9976ef; }
+  .wheel-panel .wheel-actions > button:hover:enabled { background: #553499; border-color: white; }
+  .spin .wheel-primary {
+    border: 2px solid; border-radius: 12px; height: 56px; background: linear-gradient(115deg, transparent 68%, #ffffff26 68% 74%, transparent 74% 77%, #ffffff26 77% 80%, transparent 80%), #ff6a12;
+    color: #160928; box-shadow: inset 0 4px #ffffff69, 0 5px #ad2c00; border-color: #ffac4a;
+    font-size: clamp(1rem,2vw,1.4rem); letter-spacing: -.025em;
+  }
+  .spin .wheel-primary:active:enabled { box-shadow: inset 0 4px #bc3e00, 0 5px #ad2c00; }
+  .spin .wheel-primary:disabled { opacity: .86; }
+  .wheel-panel .wheel-readout {
+    position: relative; isolation: isolate; height: 86px; padding: 7px 14px; text-align: center;
+    border-radius: 12px; border: 2px solid #946bee; background: #0b061e; overflow: hidden;
+    grid-template-columns: minmax(0,1fr); grid-template-rows: 19px 1fr; align-items: center;
+  }
+  .wheel-readout .readout-label { color: #6effed; font-weight: 700; }
+  .wheel-panel .wheel-readout .wheel-status { color: white; max-height: 45px; line-height: 1.03; font-size: clamp(1.16rem, 2.1vw, 1.7rem); }
+  .wheel-panel .wheel-readout .wheel-status[data-long-result] { font-size: 1rem; }
+  .levels { position: absolute; inset: 0; display: flex; gap: 3px; align-items: end; z-index: -1; }
+  .levels i { flex: 1; height: var(--level); transform: scaleY(.45); transform-origin: bottom;
+    background: linear-gradient(#ff4ecf, #7634ff 50%, #15fadd); opacity: .45;
+    mask-image: repeating-linear-gradient(to top, black 0 4px, transparent 4px 6px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is([data-state="spinning"], [data-state="pending"]) .levels i { animation: pumping .32s var(--delay) ease-in-out infinite alternate; }
+    @keyframes pumping { from { transform: scaleY(.2); } to { transform: scaleY(1.4); } }
+  }
+  .wheel-panel[data-celebrate] :is(.wheel-readout, [data-arena] output) {
+    background: linear-gradient(105deg,#ffac06,#ffec43 38% 62%,#ffac06); border-color: #fff494;
+    box-shadow: inset 0 0 0 3px #fff494, 0 4px #d96b06; color: #180d34; text-shadow: none;
+  }
+  [data-celebrate] .wheel-readout :is(.wheel-status, .readout-label) { color: #180d34; }
+  [data-celebrate] .levels { opacity: .3; }
+  .wheel-panel[data-celebrate] .wheel-readout .wheel-status:not([data-long-result]) {
+    font-size: clamp(1.56rem, 2.6vw, 2.18rem); letter-spacing: -.03em;
+  }
+  .wheel-panel .wheel-readout .wheel-status { scrollbar-width: thin; }
+  .wheel-panel:not([data-result-image]) [data-share-result] { display: none; }
+  [data-share-result] { background: var(--spin-stage); color: var(--color-foreground); padding: 12px; border-radius: 12px; }
+  @media (max-width: 760px) {
+    .wheel-panel { align-items: stretch; margin-inline: -8px; padding: 12px 8px; gap: 10px; border-radius: 20px; }
+    .wheel-panel .wheel-question { text-align: center; font-size: clamp(1.6rem, 7.2vw, 2.4rem); }
+    .wheel-panel [data-home-stage] { width: min(100%, clamp(240px, 54svh, 480px)); border-radius: 15px; }
+    .wheel-panel .wheel-readout { height: 68px; padding: 2px 8px; }
+    .wheel-panel[data-celebrate] .wheel-readout .wheel-status:not([data-long-result]) { font-size: clamp(1.2rem, 5.7vw, 1.6rem); }
+    .wheel-panel .wheel-readout .wheel-status { max-height: 39px; }
+    .wheel-tools { gap: 3px; }
+    .wheel-panel .wheel-tools :is([data-edit-choices], [data-edit-copy]) { width: 100px; }
+    .wheel-actions { margin-bottom: 4px; }
+    .spin .wheel-actions > button { padding-inline: 3px; font-size: .86rem; }
   }
 </style>

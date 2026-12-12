@@ -101,6 +101,11 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     }
   }
 
+  const sheen = context.createRadialGradient(0, 0, 60, 0, 0, radius);
+  sheen.addColorStop(0, '#23004744');
+  sheen.addColorStop(.4, '#ffffff00');
+  sheen.addColorStop(.86, '#ffffff16');
+  sheen.addColorStop(1, '#27064636');
   const labelSize = count < 5 ? 31 : count < 13 ? 23 : count < 29 ? 18 : 13;
   for (const [index, label] of choices.entries()) {
     const bearing = angle - Math.PI / 2 + index * spacing;
@@ -113,10 +118,22 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     context.closePath();
     context.fillStyle = surface;
     context.fill();
+    context.fillStyle = sheen;
+    context.fill();
     context.save();
     context.clip();
     disc(context, 0, 0, radius, null, '#ffffff65', 19);
     disc(context, 0, 0, 87, '#17063915');
+    context.save();
+    context.rotate(bearing);
+    context.fillStyle = '#ffffff26';
+    context.beginPath();
+    context.moveTo(61, 0);
+    context.lineTo(radius, -29);
+    context.lineTo(radius, -14);
+    context.closePath();
+    context.fill();
+    context.restore();
     context.restore();
     context.beginPath();
     context.moveTo(0, 0);
@@ -195,7 +212,7 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
   }
 
   disc(context, 0, 6, 60, ink);
-  disc(context, 0, 0, 59, paper, ink, 5);
+  disc(context, 0, 0, 59, winner >= 0 ? '#ffdc10' : paper, ink, 5);
   disc(context, 0, 0, 48, '#be3600', ink, 4);
   disc(context, 0, -5, 44, orange);
   context.save();

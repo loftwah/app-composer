@@ -407,7 +407,7 @@ through setup, spinning, finishing and replay. Preset changes in the editor
 keep the selected mode. Best-of and Open tally explain their rules beside the
 control, then show progress in the stage. Edit wheel opens the editor below the play area. Saved wheels and food ideas live there.
 
-The wheel sits on a purple comic-book stage. Full screen keeps the same draw in play. A harder flick adds turns without changing the winner. Dragging turns
+The wheel sits on a purple comic-book stage. Keep the wheel, readout and spin button the same size and in the same place from the first tap through the result. The lights, speakers and fireworks carry the motion. The readout follows the pointer as the wheel slows. Full screen keeps the same draw and sound setting in play. A harder flick adds turns without changing the winner. Dragging turns
 the face under the pointer and releasing plays the committed spin in the same
 direction. The pointer reacts as each visible peg passes. The recorded result
 determines where the wheel ends. The selected slice lights up and the winner
