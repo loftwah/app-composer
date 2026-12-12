@@ -64,12 +64,36 @@
     "note": "Download the practice archive and recover its PDF in Liferaft. Verified in v0.3.7 on Apple silicon, including a retry with a new filename."
   },
   {
-    "destination": "Games · Bubbles, Fighter, SHOALSHOT, MAX",
-    "ownerIssue": "https://github.com/loftwah/app-composer/issues/659",
-    "deliverable": "One playable cue, question or in-game line per game where the mechanic fits",
-    "state": "queued",
-    "evidence": "https://composer.loftwah.com/games",
-    "note": "Shared workflow and ids exist. Each game needs its own playable acceptance and release."
+    "destination": "Bubbles Classic",
+    "ownerIssue": "https://github.com/loftwah/bubbles/issues/1707#issuecomment-7645902620",
+    "deliverable": "Share a completed Classic round",
+    "state": "verified",
+    "evidence": "https://bubbles.loftwah.com/play?seed=728316&opening=1.0.0",
+    "note": "Finish the seeded round and open Share this result. The PNG, caption and challenge link were replayed."
+  },
+  {
+    "destination": "Fighter",
+    "ownerIssue": "https://github.com/loftwah/fighter/issues/382#issuecomment-7645689750",
+    "deliverable": "Hot Start and Battle Boast’s Charge cost",
+    "state": "verified",
+    "evidence": "https://fighter.loftwah.com/",
+    "note": "Choose Quick Fight, then Hot Start. Battle Boast announces 18 Charge once. The Pause and Resume controls were checked."
+  },
+  {
+    "destination": "SHOALSHOT",
+    "ownerIssue": "https://github.com/loftwah/shoalshot/issues/781#issuecomment-7645828188",
+    "deliverable": "Glimmerfin’s first Field Diary note",
+    "state": "verified",
+    "evidence": "https://shoalshot.loftwah.com/?seed=42",
+    "note": "Dive into Tide Pool, catch a Glimmerfin and open Field Diary. The earned note reopened after reload."
+  },
+  {
+    "destination": "MAX virtual demo",
+    "ownerIssue": "https://github.com/loftwah/max/issues/153#issuecomment-7452859182",
+    "deliverable": "FIND and STOP in the public simulation",
+    "state": "verified",
+    "evidence": "https://max.loftwah.com/demo",
+    "note": "Try the locator or cancel the simulated voice response. Physical hardware is covered separately."
   },
   {
     "destination": "Game Studio / Bogan Hustler",
@@ -81,11 +105,11 @@
   },
   {
     "destination": "Rapper Tycoon",
-    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2025",
-    "deliverable": "A music-career decision beat and receipt",
-    "state": "queued",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2025#issuecomment-7451552172",
+    "deliverable": "First release chapter",
+    "state": "verified",
     "evidence": "https://composer.loftwah.com/games/rapper-tycoon",
-    "note": "Keep the autobiographical source separate from player-facing copy."
+    "note": "Record a take, choose how to launch it and reinvest the result. The second chapter is in private review."
   },
   {
     "destination": "Foilbury",
