@@ -73,11 +73,11 @@
   },
   {
     "destination": "Game Studio / Bogan Hustler",
-    "ownerIssue": "https://github.com/loftwah/bogan_hustler/issues/24",
-    "deliverable": "An original encounter line or consequence from a separate synthetic corpus",
-    "state": "queued",
-    "evidence": "https://boganhustler.deanlofts.xyz",
-    "note": "No gameplay rule change until a human play-through is recorded."
+    "ownerIssue": "https://github.com/loftwah/bogan_hustler/issues/24#issuecomment-7644914010",
+    "deliverable": "The playable Wollongong raffle appeal",
+    "state": "verified",
+    "evidence": "https://boganhustler.deanlofts.xyz/",
+    "note": "Travel to Wollongong, read the ticket stubs and choose Hear the appeal. The rival’s challenge and your response lead to two different outcomes."
   },
   {
     "destination": "Rapper Tycoon",
