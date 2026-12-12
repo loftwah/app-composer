@@ -86,3 +86,43 @@ test("Registered producers include engagement, mode and discovery data", () => {
     assert(portfolioProjects.find((p) => p.id === id).measures.includes(key));
   }
 });
+
+import { auditTracks } from "../src/lib/explorer-math.ts";
+import { parseProjectReport } from "../src/lib/portfolio-report.ts";
+test("Reconciliation separates zeros, missing days, distinct totals and mismatches", () => {
+  assert.deepEqual(
+    auditTracks([
+      { ...track, total: 0, values: [0, 0] },
+      { ...track, total: null },
+      { ...track, values: [1, null] },
+      { ...track, key: "browsers" },
+      { ...track, total: 1, label: "Wrong total" },
+    ]),
+    {
+      checked: 1,
+      missing: 1,
+      unavailable: 1,
+      distinctTotals: 1,
+      issues: ["Wrong total"],
+    },
+  );
+});
+test("Only aggregate counts from the Studio producer reach the gallery", () => {
+  const project = portfolioProjects.find((p) => p.id === "media-studio");
+  const raw = {
+    project: project.id,
+    schema: "woodhouse.portfolio-analytics/1",
+    timezone: "UTC",
+    period: { ...period, complete: true },
+    coverage: {},
+    metrics: [],
+    gallery: { video: 26, image: 6, audio: 0, secret: "private" },
+  };
+  assert.deepEqual(parseProjectReport(raw, project, period).gallery, {
+    video: 26,
+    image: 6,
+    audio: 0,
+  });
+  raw.gallery.video = -1;
+  assert.equal(parseProjectReport(raw, project, period).gallery, undefined);
+});

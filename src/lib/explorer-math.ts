@@ -86,3 +86,25 @@ export function exportSeries(
     }
   return rows.join("\r\n") + "\r\n";
 }
+
+export function auditTracks(tracks: Track[]) {
+  const issues: string[] = [];
+  let checked = 0;
+  let missing = 0;
+  let unavailable = 0;
+  let distinctTotals = 0;
+  for (const t of tracks) {
+    if (t.total === null) unavailable++;
+    else if (distinct(t)) distinctTotals++;
+    else if (t.values.includes(null)) missing++;
+    else {
+      const sum = t.values.reduce<number>(
+        (total, value) => total + (value ?? 0),
+        0,
+      );
+      if (sum === t.total) checked++;
+      else issues.push(t.label);
+    }
+  }
+  return { checked, missing, unavailable, distinctTotals, issues };
+}

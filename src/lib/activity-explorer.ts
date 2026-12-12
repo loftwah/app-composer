@@ -226,6 +226,7 @@ export async function explore(
               : project.lifecycle === "paused"
                 ? "Paused"
                 : "No public feed",
+      gallery: current?.gallery,
       notes: current?.limitations ?? [],
       revision: current?.revision,
     };

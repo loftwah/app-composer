@@ -60,7 +60,8 @@ export const portfolioProjects: PortfolioProject[] = [
     measures: ["project_opens", ...audience, "active_seconds",
       ...Object.keys(settings).map(id => "referral_" + id)] },
   { id: "media-studio", name: "Media Studio", site: "https://media.loftwah.com/", github: "loftwah/composer-media-studio",
-    category: "Creative", art: "media-studio", tone: "red", measures: [] },
+    category: "Creative", art: "media-studio", tone: "red",
+    endpoint: "https://media.loftwah.com/api/portfolio-analytics", measures: ["listed_films"] },
   ...known.filter((project) => !settings[project.id]),
 ];
 
