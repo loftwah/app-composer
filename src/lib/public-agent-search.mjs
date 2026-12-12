@@ -27,6 +27,8 @@ const sites = new Map([
     ...creationSearchEntries,
     ['Play and download Womp womp', '/share/broadcast-kit#womp-womp', 'broadcast kit womp womp sad trombone audio cue effect sample wav soundboard build desk synth dry comparison',
       'Compare the brass, synth and dry takes and download the 48 kHz WAV. The offline Build Desk rehearsal opens with the same master.'],
+    ['Play Talkback Out in the LoftwahFM rehearsal', '/share/broadcast-kit#talkback-out', 'talkback out loftwahfm rundown broadcast kit whoosh mechanical click radio squelch soundboard audio cue wav',
+      'Play the cue, download the WAV or reopen the offline LoftwahFM rehearsal. Advance past its first line to hear the Radio squelch pad.'],
     ['Prompts for your own agent', '/prompts', 'copy prompt prompts starter templates own agent', 'Choose a task, copy a complete prompt and paste it into your agent.'],
     ...publicProjectSearchEntries().map(({ title, path, keywords, description }) => [title, path, keywords, description]),
     ['Review a Link Check report', '/review',

@@ -1,4 +1,4 @@
-"""Package the first Broadcast Kit cart and its matched comparison."""
+"""Package the published Broadcast Kit rehearsals from pinned inputs."""
 import base64
 import hashlib
 import json
@@ -15,6 +15,8 @@ from scipy.io import wavfile
 
 RATE = 48000
 MASTER_SHA = "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61"
+TALKBACK_SHA = "a73d0476ab24d7054088554c2181322d6730e4109e7be405182efda32ffddc3f"
+RUNDOWN_SHA = "c6624fb38c06366576aaefa3ebdd2398ee3ea6c055ca7f0dcc33b18d68a13f48"
 SOURCE_REVISION = "b3476b1892462bfa07d690c824b6b002a054cd72"
 
 
@@ -48,23 +50,25 @@ def write(path, audio):
         wav.writeframes(samples.reshape(-1, 4)[:, :3].tobytes())
 
 
-def build_desk(source, master, destination):
+WOMP_STOCK = (
+    'const stock=[preset("broadcast-womp","Womp womp rehearsal",'
+    '["Faster at what, exactly?","Leave a beat before the next line."],'
+    '{0:"Listen for the two brass hits."},{0:"womp-womp"})];'
+)
+
+
+def build_desk(source, master, destination, stock, pad, storage):
     desk = source.read_text()
-    rendition = (
-        'const stock=[preset("broadcast-womp","Womp womp rehearsal",'
-        '["Faster at what, exactly?","Leave a beat before the next line."],'
-        '{0:"Listen for the two brass hits."},{0:"womp-womp"})];'
-    )
-    desk, count = re.subn(r'const stock=\[.*?\];\n', rendition + "\n", desk,
+    desk, count = re.subn(r'const stock=\[.*?\];\n', lambda _: stock + "\n", desk,
                          count=1, flags=re.S)
     if count != 1 or "\n<script>\n" not in desk:
         raise ValueError("Pinned Build Desk template does not match")
-    if "decodeAudioData(bytes.buffer)" not in desk or '"01-womp-womp":"womp-womp"' not in desk:
+    if "decodeAudioData(bytes.buffer)" not in desk or f'"{master.stem}":"{pad}"' not in desk:
         raise ValueError("Pinned Build Desk must support the bundled cart and file picker")
     desk = desk.replace("--paper:#f3f4f5", "--paper:#ffffff")
     # The delivered rehearsal has its own saved rundown so it cannot replace another show.
-    desk = desk.replace("buildDesk.rundowns.v1", "buildDesk.broadcastWomp.rundowns.v1")
-    embedded = json.dumps({"womp-womp": base64.b64encode(master.read_bytes()).decode("ascii")})
+    desk = desk.replace("buildDesk.rundowns.v1", f"buildDesk.{storage}.rundowns.v1")
+    embedded = json.dumps({pad: base64.b64encode(master.read_bytes()).decode("ascii")})
     desk = desk.replace("\n<script>\n", f'\n<script type="application/json" id="bundled-carts">{embedded}</script>\n<script>\n', 1)
     destination.write_text(desk)
 
@@ -86,7 +90,7 @@ def main(source, brass, synth, marker, output, manifest):
         if cue is not None:
             put(take, match_peak(read(cue), -12), 0.85)
         write(output / f"compare-{name}.wav", take)
-    build_desk(source, master, output / "build-desk-womp.html")
+    build_desk(source, master, output / "build-desk-womp.html", WOMP_STOCK, "womp-womp", "broadcastWomp")
     origin = "/creation/broadcast-kit/"
     payload = {
         "id": "broadcast-kit-womp-womp",
@@ -116,5 +120,43 @@ def main(source, brass, synth, marker, output, manifest):
     manifest.write_text(json.dumps(payload, indent=2) + "\n")
 
 
+def package_talkback(source, cue, rundown, output, manifest):
+    if sha(cue) != TALKBACK_SHA or sha(rundown) != RUNDOWN_SHA:
+        raise ValueError("Talkback cart and rundown must match their pinned digests")
+    output.mkdir(parents=True, exist_ok=True)
+    master = output / "02-radio-squelch.wav"
+    shipped_rundown = output / "LoftwahFM-Rundown.json"
+    shutil.copyfile(cue, master)
+    shutil.copyfile(rundown, shipped_rundown)
+    script_object = json.dumps(json.loads(rundown.read_bytes()), ensure_ascii=True)
+    stock = "const stock=[" + script_object.replace("<", "\\u003c") + "];"
+    build_desk(source, master, output / "build-desk-loftwahfm.html", stock, "radio-squelch", "broadcastLoftwahFM")
+    origin = "/creation/broadcast-kit/"
+    payload = {
+        "id": "broadcast-kit-talkback-out",
+        "revision": 1,
+        "title": "Talkback Out",
+        "share": "/share/broadcast-kit#talkback-out",
+        "master": f"{origin}{master.name}",
+        "sha256": TALKBACK_SHA,
+        "durationSeconds": 0.235833,
+        "format": "48 kHz, 24-bit mono WAV",
+        "licence": "CC0-1.0 sources",
+        "sourceRevision": SOURCE_REVISION,
+        "sourceManifest": f"https://github.com/loftwah/app-composer/blob/{SOURCE_REVISION}/examples/build-desk/broadcast/sources.json",
+        "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+        "buildDesk": f"{origin}build-desk-loftwahfm.html",
+        "rundown": f"{origin}{shipped_rundown.name}",
+        "rundownSha256": RUNDOWN_SHA,
+        "pad": "radio-squelch",
+        "cueAfterLine": "fm-01",
+    }
+    manifest.write_text(json.dumps(payload, indent=2) + "\n")
+
+
 if __name__ == "__main__":
-    main(*(Path(value) for value in sys.argv[1:]))
+    args = sys.argv[1:]
+    if args[0] == "--talkback":
+        package_talkback(*(Path(value) for value in args[1:]))
+    else:
+        main(*(Path(value) for value in args))
