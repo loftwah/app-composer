@@ -20,3 +20,22 @@ test('the portable appearance example works with the current schema and compiler
   assert.ok(results.length);
   assert.deepEqual(results.filter(result => result.status !== 'pass'), []);
 });
+
+import {readFileSync} from 'node:fs';
+import {renderRolePack, renderRolePrompt, rolePacks} from '../src/lib/role-packs.ts';
+import {validateAnnouncement} from '../scripts/delivery-channel.mjs';
+
+test('published agent briefs and prompts match their typed source', () => {
+  const read = file => readFileSync(new URL('../public/roles/v1/' + file, import.meta.url), 'utf8');
+  for (const {id} of rolePacks) {
+    assert.equal(read(id + '.md'), renderRolePack(id), id);
+    assert.equal(read('prompts/' + id + '.txt'), renderRolePrompt(id), id);
+  }
+});
+
+test('the documented delivery example passes the live validator', () => {
+  const guide = readFileSync(new URL('../docs/delivery-channel.md', import.meta.url), 'utf8');
+  const example = guide.match(/^```json\s+([\s\S]+?)^```/m);
+  assert.ok(example);
+  assert.equal(validateAnnouncement(JSON.parse(example[1])).stage, 'DOCS_TOOLING_DONE');
+});
