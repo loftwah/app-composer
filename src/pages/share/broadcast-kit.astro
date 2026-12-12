@@ -3,9 +3,10 @@ import Base from '../../layouts/Base.astro';
 import ShareSections from '../../components/ShareSections.astro';
 import asset from '../../data/broadcast-kit-womp.json';
 import talkback from '../../data/broadcast-kit-talkback.json';
+import backCue from '../../data/broadcast-kit-back-cue.json';
 import { noindexFor } from '../../lib/indexing.mjs';
 ---
-<Base title="Broadcast Kit" description="Play Womp womp and Talkback Out, compare cues and download the rehearsals for Build Desk." noindex={noindexFor(Astro.url.hostname)}>
+<Base title="Broadcast Kit" description="Play Womp womp, Talkback Out and Back Cue, compare cues and download the rehearsals for Build Desk." noindex={noindexFor(Astro.url.hostname)}>
   <div class="broadcast">
     <header>
       <h1>Broadcast Kit</h1>
@@ -13,6 +14,7 @@ import { noindexFor } from '../../lib/indexing.mjs';
       <nav class="actions" aria-label="Broadcast cues">
         <a href="#womp-womp">Womp womp</a>
         <a href="#talkback-out">Talkback Out</a>
+        <a href="#back-cue">Back Cue</a>
       </nav>
     </header>
 
@@ -68,6 +70,35 @@ import { noindexFor } from '../../lib/indexing.mjs';
           <a href={talkback.sourceManifest}>Source manifest</a>
           <a href={talkback.renderRecipe}>Editable packaging recipe</a>
           <a href="/creation/broadcast-kit/talkback-out.json">Asset ID, digests and cue line</a>
+        </div>
+      </details>
+    </section>
+    <section id="back-cue" aria-labelledby="back-cue-title">
+      <h2 id="back-cue-title">{backCue.title}</h2>
+      <p>A short platter stop for the pause after a question.</p>
+      <audio controls preload="metadata" src={backCue.master} aria-label="Back Cue master"></audio>
+      <div class="actions">
+        <a class="button" href={backCue.master} download>Download Back Cue WAV</a>
+        <a class="button secondary" href={backCue.buildDesk} download>Download Back Cue rehearsal</a>
+      </div>
+      <p class="format">{backCue.format} · {backCue.durationSeconds.toFixed(2)} seconds</p>
+      <h3>Compare the scratch stop with a dry pause</h3>
+      <div class="takes">
+        {backCue.compare.map(({ label, path }) => (
+          <div>
+            <p>{label}</p>
+            <audio controls preload="none" src={path} aria-label={`Back Cue ${label} comparison`}></audio>
+          </div>
+        ))}
+      </div>
+      <details>
+        <summary>Back Cue source and replay</summary>
+        <p>The platter stop uses Wagna’s <code>pauseStart.wav</code>. Kenney’s confirmation sound marks both ends of the comparison. Both sources carry CC0 receipts.</p>
+        <p>Enable sound in the downloaded desk and advance past the first question. To replace the cue, load <code>06-scratch-stop.wav</code> through <strong>Load cart WAVs</strong>.</p>
+        <div class="actions">
+          <a href={backCue.sourceManifest}>Source manifest</a>
+          <a href={backCue.renderRecipe}>Editable render recipe</a>
+          <a href="/creation/broadcast-kit/back-cue.json">Asset ID, digests and cue times</a>
         </div>
       </details>
     </section>
