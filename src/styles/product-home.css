@@ -281,12 +281,12 @@
 }
 .campaign-frame {
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
   grid-template-areas:
     "copy print"
     "copy links";
   align-items: center;
-  gap: 0 clamp(28px, 5vw, 70px);
+  gap: 0 clamp(24px, 3.6vw, 54px);
   padding-block: clamp(26px, 4vw, 60px) clamp(24px, 3.5vw, 48px);
 }
 .campaign-copy { grid-area: copy; align-self: center; min-width: 0; }
@@ -364,6 +364,9 @@
   .home-prompt-jobs { grid-template-columns: 1fr; }
 }
 .campaign-print img { display: block; width: 100%; height: auto; }
+@media (max-width: 540px) {
+  .campaign-frame .campaign-print { margin-inline: calc(50% - 50vw); }
+}
 .campaign-apps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -409,10 +412,11 @@
 @media (max-width: 760px) {
   .campaign-frame {
     grid-template-columns: minmax(0,1fr);
-    grid-template-areas: "copy" "print" "links";
-    gap: 24px;
+    grid-template-areas: "print" "copy" "links";
+    padding-top: 8px;
+    gap: 20px;
   }
-  .campaign-opening h1 { font-size: clamp(2.6rem, 10vw, 4.4rem); }
+  .campaign-opening h1 { font-size: clamp(2.5rem, 12vw, 4.4rem); }
   .campaign-copy > p { margin-block-start: .85rem; }
   .campaign-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .composer-home .campaign-apps a { font-size: .88rem; }

@@ -98,8 +98,8 @@ const costs = [
 <article class="art">
   <header class="art-hero">
     <div class="art-hero-copy">
-      <p class="kicker">Build log · Media Studio</p>
-      <h1>Building an open-source AI media studio with App Composer</h1>
+      <p class="kicker">App Composer build log</p>
+      <h1>Inside Media Studio</h1>
       <p class="deck">I wanted a place to make images, video and sound, and keep the work in an app I own. So I described it in App Composer and built Media Studio with an agent. Here’s what we made with it, how it came together and what it cost to try. <a href="/media-studio/tutorial">Follow the tutorial</a> to build your own.</p>
       <div class="row">
         <a class="button" href="https://media.loftwah.com/tools/images">Try Image Tools</a>
@@ -676,7 +676,9 @@ url.searchParams.set("s", signature);`}</code></pre>
   .inline-cta{font-weight:600;font-size:.92rem}
   .art :is(a,button,summary,video):focus-visible{outline:2px solid var(--accent,#ff5a1f);outline-offset:3px}
   @media (max-width:900px){
-    .art-hero{grid-template-columns:minmax(0,1fr);gap:24px}
+    .art-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:0}
+    .art-hero .art-hero-figure{grid-row:1;padding:0;background:none;color:inherit}
+    .art-hero-figure .hero-art-note{margin:0;padding-top:6px}
     .art-hero-copy,.art-hero-figure{width:100%;margin-inline:auto}
     .figure.pair,.films{grid-template-columns:1fr}
     .node .leaves{grid-template-columns:1fr}

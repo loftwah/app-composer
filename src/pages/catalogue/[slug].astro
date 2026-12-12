@@ -36,14 +36,30 @@ const reviewed=entry?reviewLabel(entry.data.reviewed):null;
  </>
 ) : (
  <>
-  <a href="/catalogue">All mini-apps</a>
-  <h1 class:list={{ 'catalogue-app-title': shipped?.id === 'ldraw' }}>
-    {shipped?.id === 'ldraw' && <img src={shipped.thumbnail} width="64" height="64" alt="" />}
-    {entry.data.title}
-  </h1>
-  <p class="lede">{entry.data.description}</p><p class="small">{reviewed?'Contract reviewed '+reviewed+'.':'Contract review date not recorded.'} The same name appears in the app’s own repository and interface.</p><DeviceSupport support={appDeviceSupport(shipped?.id ?? entry.data.slug ?? Astro.params.slug!)}/><div class="actions"><a class="button" href={entry.data.href}>Open app</a><a class="button secondary" href={entry.data.source}>View GitHub source</a></div>
+  <a class="back" href="/catalogue">← All mini-apps</a>
+  <header class:list={['app-intro', { illustrated: shipped }]}>
+   <div>
+    <h1 class="catalogue-app-title">{entry.data.title}</h1>
+    <p class="lede">{shipped?.description ?? entry.data.description}</p>
+    <div class="actions">
+     <a class="button" href={entry.data.href}>Open {entry.data.title}</a>
+     <a href={entry.data.source}>GitHub source ↗</a>
+    </div>
+    <DeviceSupport support={appDeviceSupport(shipped?.id ?? entry.data.slug ?? Astro.params.slug!)}/>
+   </div>
+   {shipped && <a class="poster" href={entry.data.href} aria-label={'Open '+entry.data.title}>
+    <img src={shipped.share} alt={shipped.shareAlt} width="1200" height="630" fetchpriority="high" />
+   </a>}
+  </header>
+  <div class="app-notes">
+   <div>
+    <h2>How it works</h2>
+    {shipped && <p>{entry.data.description}</p>}
+    <p class="small">{reviewed?'Contract reviewed '+reviewed+'.':'Contract review date not recorded.'}</p>
+   </div>
   {shipped&&<figure class="app-screen"><a href={entry.data.href}><picture><source type="image/webp" srcset={`${shipped.preview} 960w, ${shipped.previewWide} 1440w`} sizes="(max-width: 800px) calc(100vw - 64px), 720px"/><img src={shipped.preview} width="960" height="600" alt={shipped.previewAlt} loading="lazy" decoding="async"/></picture></a><figcaption>Real screenshot of <a href={('previewOrigin' in shipped?shipped.previewOrigin:shipped.standalone)}>{entry.data.title} at {new URL(('previewOrigin' in shipped?shipped.previewOrigin:shipped.standalone)).host}</a>, captured {new Date(shipped.previewCaptured+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}.</figcaption></figure>}
-  {shipped&&<section class="section"><h2>What this app does.</h2><p>{appDetails[shipped.id].example}</p><ul>{appDetails[shipped.id].features.map(feature=><li>{feature}</li>)}</ul><p><strong>Make it yours.</strong> {appDetails[shipped.id].configuration}</p><p><strong>Works with.</strong> {appDetails[shipped.id].connection}</p></section>}
+  </div>
+  {shipped&&<section class="section"><h2>Try it yourself</h2><p>{appDetails[shipped.id].example}</p><ul>{appDetails[shipped.id].features.map(feature=><li>{feature}</li>)}</ul><p><strong>Make it yours.</strong> {appDetails[shipped.id].configuration}</p><p><strong>Works with.</strong> {appDetails[shipped.id].connection}</p></section>}
   <section class="section"><h2>Build with this app</h2>
    {shipped?.id==='ldraw' ? (
     <>
@@ -56,13 +72,26 @@ const reviewed=entry?reviewLabel(entry.data.reviewed):null;
      <a href={shipped?.id==='paperwork'?'/init/paperwork':'/init'}>Configure your app</a>
     </>
    )}
-   {shipped&&<> · <a href="/apps">Compare it with the shipped app library</a></>}
+   {shipped&&<> · <a href="/apps">Browse the app library</a></>}
   </section>
  </>
 )}
 </Base>
 
 <style>
-  .catalogue-app-title { display: flex; align-items: center; gap: .3em; }
-  .catalogue-app-title img { flex: none; width: clamp(44px, 9vw, 64px); height: auto; }
+ .back { display:inline-flex;align-items:center;min-height:44px;color:var(--color-muted) }
+ .app-intro,.app-notes { display:grid;align-items:center;gap:clamp(20px,4vw,64px);padding:24px 0 40px;border-bottom:1px solid var(--color-border) }
+ .illustrated,.app-notes:has(figure) { grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr) }
+ .catalogue-app-title { font-size:clamp(2.6rem,5.4vw,5.2rem);margin:0;font-weight:650;overflow-wrap:anywhere }
+ .app-intro .lede { font-size:clamp(1.08rem,1.55vw,1.3rem);margin:12px 0 }
+ .app-intro .actions { gap:8px 20px;margin:20px 0 14px }
+ .actions a { display:inline-flex;align-items:center;min-height:44px }
+ .poster img { display:block;width:100%;height:auto;border-radius:10px }
+ .app-notes h2 { font-size:clamp(1.6rem,3vw,2.6rem) }
+ .app-notes .app-screen { margin:0;max-width:none }
+ @media(max-width:800px) {
+  .illustrated,.app-notes:has(figure) { grid-template-columns:minmax(0,1fr) }
+  .poster { grid-row:1 }
+  .app-intro { padding:10px 0 20px }
+ }
 </style>
