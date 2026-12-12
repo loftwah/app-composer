@@ -36,7 +36,8 @@ The local example came back with twelve instead of twenty. The example gives the
 </figure>
 
 <div class="lesson-actions">
-  <a class="button" href="https://github.com/loftwah/depot-educator-lab/tree/2ad96bb/academy/linkarooie">Archived Linkarooie exercise source</a>
+  <a class="button" href="https://github.com/loftwah/depot-educator-lab/releases/download/academy-release-20261208/linkarooie-academy-20261208.html#ci">Download the archived exercise</a>
+  <a href="https://github.com/loftwah/depot-educator-lab/tree/2ad96bb/academy/linkarooie">Archived Linkarooie exercise source</a>
   <a href="/ldraw?scene=linkarooie-trays-v1">Edit in LDraw</a>
   <a href="/diagrams/event-trays/linkarooie-trays-v1.excalidraw" download>Download the editable diagram</a>
   <a href="/demo/examples/event-trays">Compare both diagrams</a>
