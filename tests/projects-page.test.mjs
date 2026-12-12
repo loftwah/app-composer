@@ -51,9 +51,10 @@ test("no project claims an integration the inventory cannot back", () => {
 });
 
 test("the page renders every project from the inventory, never a typed list", () => {
-  assert.match(page, /import \{ projectFamily, recordedDay \} from '\.\.\/lib\/project-family\.mjs'/);
+  assert.match(page, /import \{ researchProjects, projectAnchor, projectFamily, recordedDay \} from '\.\.\/lib\/project-family\.mjs'/);
   assert.match(page, /const family = projectFamily\(\)/);
-  assert.match(page, /family\.groups\.map\(group =>/);
+  assert.match(page, /const groups = \[\.\.\.family\.groups\]\.sort/);
+  assert.match(page, /groups\.filter\(group => group\.projects\.length > 0\)\.map\(group =>/);
   assert.match(page, /group\.projects\.map\(project =>/);
   assert.match(page, /data-project=\{project\.id\} data-tier=\{project\.tier\}/);
   assert.match(page, /<h3>\{project\.name\}<\/h3>/);
@@ -85,7 +86,7 @@ test("the page reads build-time data and never fetches a project at request time
   assert.doesNotMatch(page, /getEmDashCollection/);
   assert.doesNotMatch(page, /Astro\.response/);
   assert.doesNotMatch(page, /<script/);
-  assert.ok(page.includes("<Base title=\"Project family\""));
+  assert.ok(page.includes("<Base title=\"Projects\""));
 });
 
 test("every emitted project link resolves to a recorded, https location", () => {
@@ -108,7 +109,8 @@ test("every emitted project link resolves to a recorded, https location", () => 
 test("the project family is a maintained public page and the real navigation links it", () => {
   assert.ok(publicPagePaths.includes("/projects"));
   assert.ok(publicPagePaths.includes("/blueprints"));
-  assert.match(layout, /<a href="\/projects">Other projects<\/a>/, "the Explore menu carries it on small screens");
+  assert.match(layout, /class="nav-direct" href=\{composerHref\("\/projects"\)\}[^>]*>Projects<\/a>/);
+  assert.match(layout, /class="site-menu-quick compact-only">[\s\S]*?href=\{composerHref\("\/projects"\)\}[^>]*>Projects<\/a>/);
   assert.match(layout, /<details class="site-menu">/, "the small-screen menu needs no JavaScript");
   assert.match(blueprintsPage, /href="\/projects"/, "the blueprint catalogue links to the family");
 });
