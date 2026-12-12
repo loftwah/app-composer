@@ -82,6 +82,19 @@ const packageData = JSON.stringify({
     <p class="gallery-piece-category"><a href={`/share?project=${artwork.project}`}>{artworkLabel(artwork.project)}</a> · <a href={`/share?category=${artwork.category}`}>{artworkCategories[artwork.category]}</a></p>
     <h1>{artwork.title}</h1>
     <p class="gallery-credit">{artwork.credit}</p>
+    <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
+      <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
+      <a class="button secondary" href={studioSocialSizesUrl.href}>Make social sizes <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <button class="secondary" type="button" data-gallery-focus-open hidden><Maximize2 size={16} aria-hidden="true" /> Focus mode</button>
+      <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
+      {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
+      <button class="secondary" type="button" data-gallery-copy-image hidden><Copy size={17} aria-hidden="true" /> Copy image</button>
+      <button class="secondary" type="button" data-gallery-share-image hidden><Share2 size={17} aria-hidden="true" /> Share image</button>
+      <button class="secondary" type="button" data-gallery-native={shareUrl} hidden><Share2 size={16} aria-hidden="true" /> Share link</button>
+    </div>
+    <div class="gallery-image-status" role="status" data-gallery-copy-status></div>
+    <div class="gallery-image-status" role="status" data-gallery-image-status></div>
+    <input data-gallery-copy-fallback aria-label="Artwork link" readonly hidden />
     <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
     <div class="gallery-piece-reactions" aria-label="Artwork feedback" role="group">
       <ShareQuickLike id={artwork.assetId} title={artwork.title} revision={signedIn ? revision : undefined}
@@ -98,19 +111,6 @@ const packageData = JSON.stringify({
         <slot name="owner-feedback" />
       </div>}
     </div>
-    <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
-      <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
-      <a class="button secondary" href={studioSocialSizesUrl.href}>Make social sizes <ArrowUpRight size={16} aria-hidden="true" /></a>
-      <button class="secondary" type="button" data-gallery-focus-open hidden><Maximize2 size={16} aria-hidden="true" /> Focus mode</button>
-      <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
-      {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
-      <button class="secondary" type="button" data-gallery-copy-image hidden><Copy size={17} aria-hidden="true" /> Copy image</button>
-      <button class="secondary" type="button" data-gallery-share-image hidden><Share2 size={17} aria-hidden="true" /> Share image</button>
-      <button class="secondary" type="button" data-gallery-native={shareUrl} hidden><Share2 size={16} aria-hidden="true" /> Share link</button>
-    </div>
-    <div class="gallery-image-status" role="status" data-gallery-copy-status></div>
-    <div class="gallery-image-status" role="status" data-gallery-image-status></div>
-    <input data-gallery-copy-fallback aria-label="Artwork link" readonly hidden />
     {signedIn ? (
       <details id="artwork-feedback" class="gallery-piece-section gallery-feedback" data-artwork-review>
         <summary>Private feedback</summary>

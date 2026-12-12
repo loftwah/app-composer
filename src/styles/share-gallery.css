@@ -48,7 +48,7 @@
 
 .button.gallery-shuffle {
   grid-area: shuffle;
-  align-self: end;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -78,7 +78,7 @@
   align-items: stretch;
   gap: 0.55rem;
   margin: 0;
-  padding-block-start: 1rem;
+  padding-block-start: .25rem;
 }
 
 .gallery-search,
@@ -210,6 +210,7 @@
 }
 
 .gallery-more {
+  margin: 0;
   position: relative;
   font-size: .8rem;
 }
@@ -283,6 +284,7 @@
 }
 
 .gallery-tile {
+  container-type: inline-size;
   min-width: 0;
   scroll-margin-block-start: 1.25rem;
 }
@@ -295,14 +297,19 @@
   font-size: clamp(2.65rem, 5vw, 4.5rem);
 }
 
-.gallery-artwork-first .button.gallery-shuffle {
-  border-color: var(--color-control-border);
-  background: var(--color-background);
-  color: var(--color-foreground);
+.gallery-artwork-first .gallery-heading {
+  align-items: center;
 }
-
-.gallery-artwork-first .button.gallery-shuffle:hover {
-  background: var(--color-surface);
+@media (min-width: 64rem) {
+  .gallery-artwork-first .gallery-heading {
+    grid-template-areas: "title description shuffle";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: clamp(1.5rem, 3vw, 3.5rem);
+  }
+  .gallery-artwork-first .button.gallery-shuffle {
+    font-size: 1rem;
+    min-height: 54px;
+  }
 }
 
 .gallery-tile > a {
@@ -588,6 +595,7 @@ html:has(.gallery-lightbox[open]) {
   display: none;
 }
 .gallery-image-actions {
+  margin-block-end: 1rem;
   gap: 0.5rem;
 }
 .gallery-image-actions > :is(.button, button):not([hidden]) {
@@ -849,6 +857,7 @@ html:has(.gallery-focus-dialog[open]) { overflow: hidden; }
 }
 
 @media (min-width: 65rem) {
+  .gallery-grid:not([data-masonry]) > [data-lead]:first-child { grid-column: span 2; }
   .gallery-grid {
     --gallery-columns: 4;
   }
@@ -1011,8 +1020,34 @@ html:has(.gallery-focus-dialog[open]) { overflow: hidden; }
 .share-quick-reaction [data-like-status]:not(:empty) { display: block; font-size: .78rem; overflow-wrap: anywhere; }
 
 
+/* Per-piece actions keep their accessible names even on narrow prints. */
+.gallery-tile .gallery-tile-reactions :is(a, button):not([hidden]) {
+  color: var(--color-muted);
+}
+.gallery-tile .gallery-tile-reactions :is(a, button):is(:hover, :focus-visible, [aria-pressed="true"]):not([hidden]) {
+  color: var(--color-accent);
+}
+.gallery-tile-reactions [role="status"]:empty { display: none; }
+@container (max-width: 21rem) {
+  .gallery-tile-reactions { gap: 0; justify-content: space-around; }
+  .gallery-tile-reactions .share-quick-reaction { display: contents; }
+  .gallery-tile .gallery-tile-reactions :is(a, button):not([hidden]) {
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+    min-width: 44px;
+  }
+  .gallery-tile-reactions svg { width: 19px; height: 19px; }
+  .gallery-tile-reactions [role="status"] { order: 1; flex-basis: 100%; font-size: .85rem; }
+}
+.gallery-image-actions .gallery-file-action {
+  width: 100%;
+  justify-content: center;
+  font-size: 1.05rem;
+  padding-block: .85rem;
+}
 .gallery-piece-reactions {
-  margin-block: 0.85rem 1rem;
+  margin-block: .25rem 1rem;
 }
 
 .gallery-preview-owner-feedback {
@@ -1059,4 +1094,11 @@ html:has(.gallery-focus-dialog[open]) { overflow: hidden; }
   overflow: hidden;
   white-space: pre-line;
   line-height: 1.4;
+}
+
+@media (max-width: 23rem) {
+  .gallery-heading {
+    grid-template-areas: "title" "description" "shuffle";
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

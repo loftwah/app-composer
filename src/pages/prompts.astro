@@ -100,7 +100,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-tasks ul { padding: 0; margin: 0; list-style: none; }
   .prompt-tasks a { display: block; min-height: 44px; padding: 10px 12px; font-weight: 500; border-radius: 6px; }
   .prompt-tasks a:hover { background: var(--color-surface); }
-  .prompt-tasks a[aria-current="true"] { background: var(--color-selected); color: var(--color-accent); }
+  .prompt-tasks a[aria-current="true"] { background: var(--color-action); color: var(--color-on-action); }
   .prompt-workspace { min-width: 0; }
   .prompt-draft-controls { font-size: .9rem; margin: 0 0 14px; }
   .prompt-draft-controls summary { width: fit-content; }
@@ -183,6 +183,9 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-job .privacy-note { margin: 0 0 15px; }
   .prompt-job fieldset { margin-top: 4px; }
   .prompt-job textarea { border-radius: 10px; }
+  .prompt-job label:focus-within > span { color: var(--color-accent); }
+  .prompt-job textarea:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .prompt-job .prompt-copy-actions [data-copy-completed] { min-height: 50px; font-size: 1rem; }
   .prompt-library .prompt-search button, .prompt-copy-actions button { border-radius: 10px; }
   .prompt-library .prompt-search button[aria-expanded="true"] { background: var(--color-selected); color: var(--color-foreground); }
   .prompt-search button[aria-expanded="true"] svg { transform: rotate(180deg); }

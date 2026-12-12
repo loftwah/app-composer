@@ -35,9 +35,9 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://
 <Base title="Find your next obsession" description={discoveryHubDescription}>
   <header class="discovery-heading">
     <div>
-      <p class="discovery-kicker">Discover · Share · Learn</p>
       <h1>Find your next obsession.</h1>
       <p>Real work from across the studio. React as you browse and the next round changes.</p>
+      <p class="discovery-kicker">Discover · Share · Learn</p>
     </div>
     <nav aria-label="Find a starting point">
       <a href="#discovery-feed-heading">For you <ArrowRight size={16} aria-hidden="true" /></a>
@@ -81,25 +81,22 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://
 </Base>
 <style>
   .discovery-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: 1.25rem 2rem;
-    margin-block-end: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 24%);
+    align-items: center;
+    gap: 1.5rem;
+    margin-block-end: .8rem;
     padding: clamp(1.25rem, 3vw, 2.75rem);
-    border: 1px solid var(--color-control-border);
-    border-radius: 20px;
-    background:
-      radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 32rem),
-      var(--color-surface);
+    background: var(--color-action);
+    color: var(--color-on-action);
   }
-  .discovery-kicker { margin: 0 0 .65rem; color: var(--color-accent); font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
-  .discovery-heading h1 { max-width: 13ch; margin: 0; font-size: clamp(2.7rem, 6.5vw, 6rem); line-height: .94; letter-spacing: -.055em; text-wrap: balance; }
-  .discovery-heading p:not(.discovery-kicker) { max-width: 52ch; margin: .9rem 0 0; color: var(--color-muted); font-size: clamp(.95rem, 1.4vw, 1.1rem); }
-  .discovery-heading nav { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
-  .discovery-heading nav a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-weight: 650; }
-  .discovery-heading nav a:hover { color: var(--color-accent); }
+  .discovery-kicker { margin: .65rem 0 0; font-size: .8rem; font-weight: 700; }
+  .discovery-heading h1 { max-width: 14ch; margin: 0; font-size: clamp(2.7rem, 6.5vw, 6rem); line-height: .96; letter-spacing: -.04em; text-wrap: balance; color: inherit; }
+  .discovery-heading p:not(.discovery-kicker) { max-width: 52ch; margin: .9rem 0 0; font-size: clamp(.95rem, 1.4vw, 1.1rem); }
+  .discovery-heading nav { display: grid; gap: .25rem; }
+  .discovery-heading nav a { display: flex; justify-content: space-between; align-items: center; padding-inline: .85rem; gap: .35rem; min-height: 48px; font-weight: 650; color: inherit; }
+  .discovery-heading nav a:is(:first-child,:hover) { background: #17181b; color: white; border-radius: 8px; }
+  .discovery-heading nav a:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
   .discovery-account-state { margin: 0 0 1.25rem; color: var(--color-muted); font-size: .86rem; }
   .discovery-account-state a { color: var(--color-accent); font-weight: 650; }
   .discovery-directory { margin-block-start: 2rem; padding-block-start: 1rem; border-top: 1px solid var(--color-control-border); }
@@ -120,11 +117,12 @@ Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/ https://
   .more-tools > summary { min-height: 44px; cursor: pointer; font-weight: 650; }
   @media (max-width: 56rem) { .discovery-groups { grid-template-columns: minmax(0,1fr); } }
   @media (max-width: 40rem) {
-    .discovery-heading { gap: .75rem; padding: 1rem; border-radius: 14px; }
-    .discovery-heading h1 { max-width: 10ch; font-size: clamp(2.25rem, 11vw, 3rem); }
+    .discovery-heading { grid-template-columns: 1fr; gap: .75rem; padding: 1rem; }
+    .discovery-heading h1 { max-width: 14ch; font-size: clamp(2rem, 10vw, 3rem); }
     .discovery-heading p:not(.discovery-kicker) { margin-top: .6rem; font-size: .9rem; }
     .discovery-kicker { margin-bottom: .45rem; }
-    .discovery-heading nav { width: 100%; gap: .1rem .7rem; font-size: .82rem; }
+    .discovery-heading nav { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: .875rem; }
+    .discovery-heading nav a { padding-inline: .4rem; }
     .choice-list > a { min-height: 66px; }
   }
   @media (forced-colors: active) {
