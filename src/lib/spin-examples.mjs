@@ -22,5 +22,9 @@ const loaders = {
 
 export async function readSpinExample(key) {
   if (!Object.hasOwn(loaders, key)) return null;
+  if (import.meta.env?.DEV) {
+    const examples = import.meta.glob('../data/spin-examples/*.json', { import: 'default' });
+    return examples['../data/spin-examples/' + key + '.json']();
+  }
   return (await loaders[key]()).default;
 }

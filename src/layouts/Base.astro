@@ -173,7 +173,12 @@ Astro.csp?.insertScriptResource(
       Skip to content
     </a>
     <header class="site-header">
-      {printsProduct ? (
+      {spinProduct ? (
+        <a class="brand select-none" href={Astro.url.origin === spinOrigin ? '/' : '/spin'}>
+          <img src={spinBrandFiles.mark} width="36" height="36" alt="" />
+          <span>Spin</span>
+        </a>
+      ) : printsProduct ? (
         <a class="brand select-none" href="/">
           <img src={printsIcon} width="32" height="32" alt="" />
           <span>Prints Desktop</span>
@@ -223,12 +228,21 @@ Astro.csp?.insertScriptResource(
         <a class="nav-direct" href={composerHref("/learn")} aria-current={currentPage("/learn")}>Learn</a>
         <a class="nav-direct" href={composerHref("/media-studio")} aria-current={currentPage("/media-studio")}>Media Studio</a>
         <details class="site-menu">
-          <summary aria-label="More navigation">
-            <span class="menu-word">More</span>
+          <summary aria-label={spinProduct ? "Maestro navigation" : "More navigation"}>
+            <span class="menu-word">{spinProduct ? 'Maestro' : 'More'}</span>
             <svg class="menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             <svg class="menu-bars" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
           </summary>
           <div class="site-menu-panel">
+            {spinProduct ? <div class="spin-menu-links">
+              <a href={composerHome}>Maestro home</a>
+              <a href={composerHref("/apps")}>App library</a>
+              <a href={composerHref("/prompts")}>Prompts</a>
+              <a href={composerHref("/projects")}>Projects</a>
+              <a href={composerHref("/learn")}>Learn</a>
+              <a href={composerHref("/media-studio")}>Media Studio</a>
+              <a href={composerHref("/articles/why-we-built-spin")}>How Spin checks a result</a>
+            </div> : <>
             <div class="site-menu-quick compact-only">
               <a class="nav-prompts-compact" href={composerHref("/prompts")} aria-current={currentPage("/prompts")}>Prompts</a>
               <a href={composerHref("/projects")} aria-current={currentPage("/projects")}>Projects</a>
@@ -255,6 +269,7 @@ Astro.csp?.insertScriptResource(
               <a href={composerHref("/resources")}>Runbooks &amp; resources</a>
               <a href={composerHref("/docs")}>Documentation</a>
             </div>
+            </>}
           </div>
         </details>
       </nav>}

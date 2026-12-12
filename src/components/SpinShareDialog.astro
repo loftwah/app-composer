@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Copy, Download, Link2, Share2, X } from '@lucide/astro';
+import { Video, ArrowUpRight, Copy, Download, Link2, Share2, X } from '@lucide/astro';
 import { spinLifetimeDays } from '../lib/spin-protocol.mjs';
 import { spinImageFormats } from '../lib/spin-site.mjs';
 ---
@@ -40,19 +40,19 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
       <label data-link-field>Link <input type="text" data-share-url readonly spellcheck="false" /></label>
       <div class="actions link-actions">
         <button class="button secondary" type="button" data-copy-link><Link2 size={17} aria-hidden="true" /> <span data-copy-link-label>Copy link</span></button>
+        <button type="button" class="secondary" data-replay-video hidden><Video size={18} aria-hidden="true" /> Save video</button>
         <button type="button" class="secondary" data-native-share hidden><Share2 size={17} aria-hidden="true" /> Send link</button>
       </div>
       <div data-share-draft hidden>
-        <button type="submit" form="spin-setup" class="secondary" data-lock-wheel>Get a link before spinning</button>
-        <p class="note">Anyone with the link can see the question and choices for {spinLifetimeDays} days.</p>
+        <button type="submit" form="spin-setup" class="secondary" data-lock-wheel>Lock choices and get a draw link</button>
+        <p class="note">Lock these choices before you spin. Everyone with the link can see the same draw for {spinLifetimeDays} days.</p>
       </div>
       <details data-share-more hidden>
-        <summary>Caption and more</summary>
+        <summary>Caption, alt text and draw record</summary>
         <label>Caption <textarea data-share-caption rows="3" readonly spellcheck="false"></textarea></label>
         <div class="actions">
           <button type="button" class="secondary" data-copy-caption>Copy caption</button>
           <button type="button" class="secondary" data-copy-alt>Copy alt text</button>
-          <button type="button" class="secondary" data-replay-video hidden>Save video</button>
           <button type="button" class="secondary" data-receipt>Download draw record</button>
         </div>
       </details>
@@ -66,7 +66,7 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
 
 <style>
   dialog {
-    width: min(804px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0;
+    width: min(490px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0;
     border: 1px solid var(--color-border); border-radius: 14px;
     background: var(--color-surface); color: var(--color-foreground);
   }
@@ -117,7 +117,17 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
   }
   textarea { resize: vertical; font-weight: 500; }
   details { margin: 0; }
-  summary { cursor: pointer; padding-block: 5px; }
+  summary { cursor: pointer; padding-block: 12px; min-height: 44px; }
+  dialog [data-share-draft] { border-top: 1px solid var(--color-border); margin-top: 8px; padding-top: 16px; }
+  dialog [data-share-draft] button { width: 100%; }
+  dialog .link-actions [data-copy-link] { flex: 1; background: var(--color-action); color: var(--color-on-action); border-color: transparent; }
+  dialog .link-actions [data-copy-link]:hover { background: var(--color-action-hover); }
+  .link-actions button { gap: 6px; }
+  .share-inner :is(input[type=text],textarea) { font-size: 1rem; font-weight: 450; }
+  .share-inner button { border-radius: 10px; }
+  @media (min-width: 1000px) {
+    :global([data-share-result]) .formats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
   details .actions { margin-top: 8px; }
   .feedback { color: var(--color-foreground); font-size: .88rem; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
   [data-image-feedback]:empty, [data-share-feedback]:empty { display: none; }

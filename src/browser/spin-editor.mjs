@@ -153,6 +153,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     const foodIdeas = foodPresets.has(draft.preset) || draft.preset === 'custom';
     find('taste-cloud').hidden = !foodIdeas;
     find('food-ideas').hidden = !foodIdeas;
+    find('area').hidden = !foodIdeas;
     const problem = brokenLink ? 'Edit wheel or pick a preset.' :
       !question.value.trim() ? 'Add a question.' :
       count < 2 ? 'Add at least two choices.' :
@@ -205,12 +206,6 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       (next ?? tasteButtons.find(button => pickedTastes.has(button.dataset.taste)))?.focus({preventScroll: true});
     }
   }
-
-  find('food-ideas').addEventListener('click', () => {
-    const heading = form.querySelector('#spin-taste-heading');
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start' });
-  });
 
   for (const button of tasteButtons) button.addEventListener('click', () => {
     const key = button.dataset.taste;
@@ -306,6 +301,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     const renderOptions = (target, items, placeholder) => {
       target.replaceChildren(new Option(placeholder, ''), ...items);
       target.disabled = items.length === 0;
+      target.closest('label').hidden = target.disabled;
     };
     renderOptions(find('saved-wheels'), prefs.wheels.map(wheel => new Option(wheel.title, wheel.id)), 'Open a saved wheel');
     renderOptions(find('favourites'), prefs.favourites.map(id => new Option(spinPresetById[id].label, id)), 'Open a favourite');
@@ -314,6 +310,9 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     for (const button of quickPresets) {
       button.setAttribute('aria-pressed', String(draft.preset === button.dataset.quickPreset));
     }
+    find('remove-wheel').hidden = !draft.savedId || !prefs.wheels.some(wheel => wheel.id === draft.savedId);
+    find('favourite').hidden = draft.preset === 'custom';
+    find('reset').hidden = draft.preset === 'custom';
     const starred = prefs.favourites.includes(draft.preset);
     find('favourite').setAttribute('aria-pressed', String(starred));
     find('favourite').textContent = starred ? 'Remove favourite' : 'Favourite preset';
@@ -361,6 +360,9 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     message.textContent = status;
   }
 
+  play.querySelector('[data-new-wheel]').addEventListener('click', event => {
+    quickEdit(fromPreset('custom'), '', event.currentTarget);
+  });
   play.querySelector('[data-clear-wheel]').addEventListener('click', event => {
     quickEdit({ ...fromPreset('custom'), question: question.value, bestOf: bestOf.value }, 'Choices cleared.', event.currentTarget);
   });
@@ -478,6 +480,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
         original.savedId = next.savedId;
         original.revision = next.revision;
       }
+      renderCollection();
       message.textContent = remove ? 'Saved copy removed. Your current draft is still open.' :
         duplicate ? 'Copy saved on this device.' : 'Wheel saved on this device.';
     } catch {

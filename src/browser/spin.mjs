@@ -25,7 +25,6 @@ function mount(root) {
   let example = root.dataset.spinExample;
   const key = id => 'composer-spin-owner:' + id;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const phoneLayout = matchMedia('(max-width: 760px)');
   let session;
   let owner = '';
   let playing = false;
@@ -110,7 +109,7 @@ function mount(root) {
     wheelTap.inert = visible;
     panel.toggleAttribute('data-result-image', visible);
     if (session?.status === 'completed') {
-      get('share-label').textContent = visible ? 'Show wheel' : phoneLayout.matches ? 'Share result' : 'Show image';
+      get('share-label').textContent = visible ? 'Show wheel' : 'Share result';
     }
   }
 
@@ -195,13 +194,13 @@ function mount(root) {
       get('session').open = isOpen && next.config.bestOf !== 1;
     }
     setup.hidden = true;
-    get('wheel-editor').hidden = true;
+    get('wheel-editor').close();
     const editChoices = get('edit-choices');
-    if (editChoices) {
-      editChoices.hidden = true;
+    if (editChoices) editChoices.hidden = true;
+    if (get('edit-copy')) {
       get('edit-copy').hidden = false;
       get('edit-copy').href = templateLink(next.config) + '&edit=1';
-      editChoices.setAttribute('aria-expanded', 'false');
+      editChoices?.setAttribute('aria-expanded', 'false');
     }
     for (const button of presetBar.querySelectorAll('[aria-pressed]')) button.removeAttribute('aria-pressed');
     get('spin-now').hidden = true;
@@ -252,7 +251,7 @@ function mount(root) {
     const takeaway = next.status === 'completed' && spinPresetById.takeaway.entries.includes(winner);
     get('nearby').hidden = !takeaway;
     if (takeaway) get('nearby').href = nearbySearch(winner);
-    get('remix').href = templateLink(next.config);
+    get('remix').href = get('edit-copy').href;
     const last = next.rounds.at(-1);
     const settledWinner = next.status === 'completed' && next.winner >= 0 ? next.winner : last?.winner;
     if (settledWinner !== undefined) angle = winnerAngle(settledWinner, next.config.entries.length);
@@ -266,7 +265,7 @@ function mount(root) {
         last ? next.config.entries[last.winner] : 'Ready to spin');
     if (completed) sharing.present({ session: next, link: shareUrl(next.id), question: next.config.question });
     else sharing.hideResult();
-    showImage(completed && !phoneLayout.matches && !arena.open && firstRender && !keepAngle);
+    showImage(false);
     const result = get('result');
     result.toggleAttribute('data-long-result', result.textContent.length > 18);
     syncHub();
@@ -470,6 +469,8 @@ function mount(root) {
   function openShare() {
     if (session?.status === 'completed') {
       showImage(resultDisplay.hidden);
+      if (resultDisplay.hidden) panel.scrollIntoView({ block: 'nearest' });
+      else panel.scrollIntoView({ block: 'start' });
       return;
     }
     const config = session?.config ?? draftConfig();
@@ -632,20 +633,42 @@ function mount(root) {
       else tick();
     }
   });
-  get('edit-choices')?.addEventListener('click', event => {
-    const editor = get('wheel-editor');
-    const open = editor.hidden;
-    editor.hidden = !open;
-    event.currentTarget.setAttribute('aria-expanded', String(open));
-    if (open) {
-      const heading = root.querySelector('#spin-choices');
-      heading.focus({ preventScroll: true });
-      heading.scrollIntoView({ block: 'start' });
+  const editor = get('wheel-editor');
+  const editButton = get('edit-choices');
+  function openEditor() {
+    editor.showModal();
+    editor.scrollTop = 0;
+    editButton?.setAttribute('aria-expanded', 'true');
+  }
+  editButton?.addEventListener('click', openEditor);
+  get('editor-done').addEventListener('click', () => {
+    if (setup.elements.entry.value.trim()) {
+      get('add-choice').click();
+      if (setup.elements.entry.value.trim()) return;
     }
+    editor.close();
+  });
+  editor.addEventListener('close', () => {
+    editButton?.setAttribute('aria-expanded', 'false');
+    if (document.activeElement === document.body && !session) editButton?.focus({ preventScroll: true });
+  });
+  editor.addEventListener('click', event => {
+    if (event.target !== editor) return;
+    const box = editor.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) editor.close();
+  });
+  get('new-wheel').addEventListener('click', () => {
+    if (session || currentId || example) {
+      location.assign(root.dataset.spinPath + '?preset=custom#edit=1');
+      return;
+    }
+    openEditor();
+    question.focus();
+    question.select();
   });
 
   if (!session && !currentId && !example && new URLSearchParams(location.hash.slice(1)).get('edit') === '1') {
-    get('edit-choices')?.click();
+    openEditor();
   }
 
   function openPreset(id) {
