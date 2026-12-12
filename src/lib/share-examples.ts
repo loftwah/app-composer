@@ -270,7 +270,6 @@ const eventTrays: ShareExample = {
       action: 'Download the editable trays',
       download: true,
       description: 'Keep each tenant’s deliveries together and show arrival order with small numbers.',
-      exerciseHref: '/depot-academy/linkarooie#ci',
       source: { href: '/articles/depot-agent-feedback-loop#four-deliveries', label: 'See it in the article', note: 'Original illustration of the fictional Linkarooie exercise.' },
     },
     {

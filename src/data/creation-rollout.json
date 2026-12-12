@@ -8,12 +8,12 @@
     "note": "Live at Composer 9a541a9; both cuts, still, cue, recipe, pack and the public creation brief returned 200. The owner-scoped MCP tools are in the same release."
   },
   {
-    "destination": "Depot Academy",
+    "destination": "Archived Depot Academy release",
     "ownerIssue": "https://github.com/loftwah/depot-educator-lab/issues/115",
     "deliverable": "Two faceless 8s openings, transcript, dispatch-versus-capacity exercise and social CTA",
-    "state": "verified",
-    "evidence": "https://composer.loftwah.com/depot-academy/linkarooie#dispatch",
-    "note": "Academy source 5279f02, served from Composer 9a541a9. Signed-out desktop and 390px runs followed the CTA, played the 8s clip, completed the dispatch case and completed the runner-capacity transfer."
+    "state": "exception",
+    "evidence": "https://github.com/loftwah/depot-educator-lab/releases/tag/academy-release-20261208",
+    "note": "The recorded run completed the dispatch exercise. Its source remains in the archived release. The current Maestro Academy opens with an empty catalogue."
   },
   {
     "destination": "LDraw",

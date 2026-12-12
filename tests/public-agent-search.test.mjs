@@ -129,7 +129,7 @@ test('public tool searches link to the usable example or owning site', async () 
       ['moss workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['paperwork workshop ballot', 'https://paperwork.loftwah.com/?sample=workshop'],
       ['who stole moss click opening comparison', '/articles/depot-agent-feedback-loop#four-deliveries'],
-      ['depot film academy exercise', '/media-studio/films#depot-films'],
+      ['depot film captioned', '/media-studio/films#depot-films'],
       ['rapper tycoon record sleeve', '/games#rapper-tycoon-game'],
       ['bogan hustler illustrated cover', '/games#bogan-hustler-game'],
       ['rapper tycoon record sleeve share gallery', '/games#rapper-tycoon-game'],
@@ -152,28 +152,23 @@ test('public tool searches link to the usable example or owning site', async () 
   }
 });
 
-test('Academy BI search opens the exact public exercise from either Composer host', async () => {
+test('Search opens Maestro Academy and omits retired Academy exercises', async () => {
   const maestro = 'https://maestro.loftwah.com';
-  const source = `${maestro}/depot-academy/linkarooie#bi`;
   for (const origin of [maestro, composer]) {
-    for (const query of [
-      'Reconcile the Linkarooie report stale refresh tenant visibility',
-      'Linkarooie BI report reconciliation',
-    ]) {
-      const get = await publicAgentSearch(route(origin, query));
-      const post = await publicAgentSearch(new Request(`${origin}/.well-known/search`, {
-        method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: query,
-      }));
-      const body = await get.text();
-      assert.equal(get.status, 200, query);
-      assert.equal(post.status, 200, query);
-      assert.equal(await post.text(), body, query);
-      assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), `Source: ${source}`, query);
+    const query = 'Maestro Academy';
+    const get = await publicAgentSearch(route(origin, query));
+    const post = await publicAgentSearch(new Request(`${origin}/.well-known/search`, {
+      method: 'QUERY', headers: { 'Content-Type': 'text/plain' }, body: query,
+    }));
+    const body = await get.text();
+    assert.equal(get.status, 200);
+    assert.equal(post.status, 200);
+    assert.equal(await post.text(), body);
+    assert.equal(body.split('\n').find(line => line.startsWith('Source: ')), `Source: ${maestro}/maestro-academy/`);
+    for (const archived of ['Reconcile the Linkarooie report stale refresh tenant visibility', 'Linkarooie BI report reconciliation']) {
+      const result = await publicAgentSearch(route(origin, archived));
+      assert.doesNotMatch(await result.text(), /\/(?:depot-academy|loftwah-academy)\//);
     }
-    const privateSearch = await publicAgentSearch(route(origin, 'Linkarooie BI private learner receipt'));
-    const body = await privateSearch.text();
-    assert.match(body, /No matching source/);
-    assert.doesNotMatch(body, /^Source: /m);
   }
 });
 

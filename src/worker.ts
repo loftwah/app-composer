@@ -16,7 +16,7 @@ import {publicAgentSearch} from './lib/public-agent-search.mjs';
 import {printsDomainRequest} from './lib/prints-site.mjs';
 import {spinDomainRequest} from './lib/spin-site.mjs';
 import {printsFieldKitAsset} from './lib/prints-downloads.mjs';
-import {publicPageRedirect} from './lib/public-pages.mjs';
+import {academyRedirect,publicPageRedirect} from './lib/public-pages.mjs';
 import {maestroHostnameRequest} from './lib/maestro-hostname.mjs';
 import {runScheduledBlueskyObservations} from './lib/bluesky-observations.ts';
 import {collectProjectChecks,purgeProjectChecks} from './lib/project-monitors.ts';
@@ -32,6 +32,7 @@ const mountedAppRoute=new RegExp(`^/(${composedApps.join('|')})(?:/|$)`);
 const usageRoute=new RegExp(`^/api/usage/(${Object.keys(events).join('|')})$`);
 export { PluginBridge };
 const guardedFetch=async(request:Request,runtime:Runtime,context:ExecutionContext):Promise<Response>=>{
+ const retiredAcademy=academyRedirect(request);if(retiredAcademy)return retiredAcademy;
  const maestroRequest=await maestroHostnameRequest(request,runtime.PUBLIC_ORIGIN);
  if(maestroRequest instanceof Response)return maestroRequest;
  if(maestroRequest instanceof Request)return handler.fetch!(maestroRequest as unknown as typeof request,runtime,context);
