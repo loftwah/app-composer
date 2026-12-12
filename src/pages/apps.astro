@@ -5,10 +5,10 @@ import paperworkSource from '../../lib/paperwork/source.json';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceFilterTokens } from '../lib/device-support.mjs';
 import { apps, appDetails } from '../lib/apps';
-import { spinDiscovery as spin, spinIcon } from '../lib/spin-site.mjs';
-import { printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
+import { spinArtwork, spinDiscovery as spin, spinIcon } from '../lib/spin-site.mjs';
+import { printsShare, printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { filmTitle, filmWidgetHref } from '../lib/studio-film-starter';
-import { ArrowRight, Search, SlidersHorizontal } from '@lucide/astro';
+import { ArrowRight, Search, SlidersHorizontal, Grid3x3, ChartNoAxesCombined, AudioLines } from '@lucide/astro';
 
 const share = {
   id: 'composer-share', name: 'Maestro Share', category: 'Creative',
@@ -35,9 +35,11 @@ const topNine = {
 } as const;
 const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscovery, ...apps.filter(app => app.id === 'showcase'), topNine, spin, share, benchmarks,
   ...apps.filter(app => app.id !== 'media-studio' && app.id !== 'showcase'), widgets];
-const features = {
-  'media-studio': { image: '/brand/campaign/media-studio-next-cut-20261128.png', title: 'Edit images, video and audio', label: 'Media Studio editing tools', href: 'https://media.loftwah.com/' },
-  'composer-share': { image: '/brand/campaign/share-find-artwork-20261203.png', title: 'Find artwork by project', label: 'Maestro Share', href: '/share' },
+const covers: Partial<Record<(typeof entries)[number]['id'], string>> = {
+  'media-studio': '/media-studio/low-tide-teaser-art-20261128.webp',
+  'composer-share': '/brand/campaign/composer-family-atlas.webp',
+  'prints-desktop': printsShare,
+  spin: spinArtwork,
 };
 const actions: Record<string, string> = {
   paperwork: 'Open PDF editor', 'launch-kit': 'Make a profile card', ldraw: 'Open drawing board',
@@ -61,7 +63,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   <header class="directory-intro">
     <div>
       <h1>App library<span>.</span></h1>
-      <p>Make images, video and sound in Media Studio, explore a Linkarooie profile, or choose a tool below.</p>
+      <p>Find a tool for the job, from signing a PDF to cutting a film.</p>
     </div>
     <a href="/demo/connected-apps">Try two apps together <ArrowRight size={17} aria-hidden="true" /></a>
   </header>
@@ -86,26 +88,32 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       const isStudio = app.id === 'media-studio';
       const isPrints = app.id === printsDiscovery.id;
       const isWidgets = app.id === 'composer-widgets';
-      const feature = isShare || isStudio ? features[app.id] : null;
+      const cover = covers[app.id] ?? ('share' in app ? app.share : null);
       const support = appDeviceSupport(app.id);
       const deviceTokens = deviceFilterTokens(support);
       const href = isStudio ? '/media-studio/studio' : app.id === 'launch-kit' ? app.standalone + '/profile.html' : app.id === 'paperwork' ? paperworkSource.origin : app.href;
       const label = isStudio ? 'Open Media Studio' : isShare ? 'Browse artwork' : isPrints ? 'Explore Prints Desktop' : actions[app.id];
       const details = 'preview' in app ? appDetails[app.id] : null;
+      const CoverIcon = isWidgets ? AudioLines : app.id === 'top-nine' ? Grid3x3 : ChartNoAxesCombined;
       const thumbnail = app.id === spin.id ? spinIcon : isPrints ? printsIcon : 'thumbnail' in app ? app.thumbnail : null;
       return (
-        <article id={app.id} class:list={['directory-entry', { featured: feature }]} data-app
+        <article id={app.id} class="directory-entry" data-app
           data-category={app.category} data-devices={deviceTokens}
-          data-search={[app.name, app.description, app.category, label, feature?.title, taskSearch[app.id]].join(' ').toLowerCase()}>
+          data-search={[app.name, app.description, app.category, label, isStudio ? "edit images video audio sound" : "", taskSearch[app.id]].join(' ').toLowerCase()}>
+          <a class="entry-cover" href={href} aria-label={label}>
+            {cover ?
+            <img src={cover} width="1200" height="630" alt="" loading={isStudio || isPrints ? 'eager' : 'lazy'} /> :
+              <span class="app-symbol"><CoverIcon size={108} stroke-width={1.8} aria-hidden="true" /></span>}
+          </a>
           <div class="entry-body">
             <div class="entry-title">
-              {!feature && thumbnail && <img src={thumbnail} width="52" height="52" alt="" loading="lazy" />}
+              {!cover && thumbnail && <img src={thumbnail} width="52" height="52" alt="" loading="lazy" />}
               <h2><a href={href}>{app.name}</a></h2>
             </div>
             <p>{isStudio ? 'Create stills, edit clips and mix sound in your own project.' : app.description}</p>
             {details && <DeviceSupport support={support} compact />}
             <div class="entry-actions">
-              <a class:list={['entry-open', {button: feature}]} href={href}>{label} <ArrowRight size={16} aria-hidden="true" /></a>
+              <a class="entry-open button" href={href}>{label} <ArrowRight size={16} aria-hidden="true" /></a>
               {isPrints && <a href="/prints-desktop/guide">Follow the tutorial</a>}
               {isWidgets && <a href="/widgets#bubbles-listening-card">Bubbles listening card</a>}
               {isWidgets && <a href="/widgets#top-tracks-share-card">Top Tracks share card</a>}
@@ -117,10 +125,6 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               {isShare && <a href="/activity/portfolio">Portfolio report kits</a>}
             </div>
           </div>
-          {feature && <figure>
-            <a href={feature.href} aria-label={feature.title}><img src={feature.image} width="190" height="190" alt="" /></a>
-            <figcaption><strong>{feature.title}</strong><span>{feature.label}</span></figcaption>
-          </figure>}
           {'preview' in app && details && <details class="entry-details">
             <summary>About {app.name}</summary>
             <p>{details.example}</p>
@@ -194,38 +198,41 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   .directory-intro p { margin:.45rem 0 0; max-width:60ch; color:var(--color-muted); }
   .directory-intro>a,.entry-actions>a,.entry-resources a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; }
   .directory-tools { display:flex; flex-wrap:wrap; align-items:start; gap:.5rem 1rem; margin-bottom:1.4rem; }
-  .directory-search { display:flex; align-items:center; position:relative; flex:1 1 15rem; max-width:34rem; }
+  .directory-search { display:flex; align-items:center; margin:0; position:relative; flex:1 1 15rem; max-width:34rem; }
   .directory-search svg { position:absolute; left:.8rem; pointer-events:none; }
   .directory-search input { width:100%; margin:0; padding-left:2.5rem; }
+  .directory-filters { margin:0; }
   .directory-filters summary,.directory-tools>span { display:flex; gap:.4rem; align-items:center; min-height:44px; }
   .directory-filters summary,.entry-details summary { cursor:pointer; }
   .directory-filters>div { display:flex; flex-wrap:wrap; gap:.7rem; margin:.5rem 0; }
   .directory-filters label { min-width:0; }
   .directory-tools>span { margin-left:auto; font-size:.9rem; color:var(--color-muted); }
-  .directory { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2rem; align-items:start; }
-  .directory-entry { display:grid; grid-template-columns:minmax(0,1fr); border-top:1px solid var(--color-border); padding:1.25rem 0 .65rem; min-width:0; }
-  .directory-entry.featured { grid-template-columns:minmax(0,1fr) minmax(6rem,34%); column-gap:1rem; border-top:3px solid var(--color-accent); }
+  .directory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem 2rem; align-items:start; }
+  .directory-entry { display:grid; grid-template-columns:minmax(0,1fr); padding:0 0 .65rem; min-width:0; }
+  .entry-cover { display:block;margin-bottom:1rem; }
+  .entry-cover img { display:block;width:100%;aspect-ratio:1200/630;height:auto;object-fit:contain;border-radius:8px;background:#101114; }
+  .app-symbol { display:grid;place-items:center;aspect-ratio:1200/630;border-radius:8px;background:#b59aff;color:#16171a; }
+  #top-nine .app-symbol { background:#fe664d; }
+  #composer-widgets .app-symbol { background:#43e1ba; }
+  .entry-cover:hover :is(img,.app-symbol) { outline:3px solid var(--color-action);outline-offset:3px; }
+  .entry-details>summary { color:var(--color-muted); }
+  .entry-actions { margin-top:.8rem; }
   .entry-title { display:flex; gap:.8rem; align-items:center; }
   .entry-title img { width:3.25rem; height:3.25rem; object-fit:contain; border-radius:.4rem; }
   .entry-title h2 { margin:0; font-size:clamp(1.45rem,3vw,2.2rem); overflow-wrap:anywhere; }
   .entry-body>p { max-width:52ch; margin:.6rem 0; }
   .entry-actions,.entry-resources { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem 1rem; }
-  .featured>figure { margin:0; }
-  .featured>figure img { width:100%; aspect-ratio:1; object-fit:cover; object-position:center 35%; border-radius:.45rem; }
-  .featured figcaption strong,.featured figcaption span { display:block; }
-  .featured>figure figcaption { padding:.4rem 0; font-size:.86rem; line-height:1.4; }
-  .featured figcaption span,.entry-details>summary { color:var(--color-muted); }
   .entry-details { grid-column:1/-1; margin:.2rem 0 0; overflow-wrap:anywhere; }
   .entry-details>summary { min-height:44px; padding:.6rem 0; }
   .entry-details ul { padding-left:1.25rem; }
   .directory-footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--color-border); }
   [hidden] { display:none!important; }
-  @media(max-width:800px) { .directory { grid-template-columns:minmax(0,1fr); } }
+  @media(max-width:1100px) { .directory { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:720px) { .directory { grid-template-columns:minmax(0,1fr); } }
   @media(max-width:540px) {
     .directory-intro { margin-bottom:.75rem; }
-    .directory-tools { gap:.25rem .8rem; }
+    .directory-tools { gap:.25rem .8rem;margin-bottom:.6rem }
     .directory-search { flex-basis:100%; max-width:none; }
-    .directory-entry.featured { grid-template-columns:minmax(0,1fr) minmax(4.6rem,27%); }
     .directory-filters[open] { width:100%; }
     .directory-filters label { flex:1 1 9rem; }
     .entry-actions { gap:0 .75rem; }

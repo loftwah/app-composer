@@ -26,3 +26,5 @@ export const buildingQuickStart: TutorialQuickStart;
 export const creatorHubQuickStart: TutorialQuickStart;
 export const paperworkQuickStart: TutorialQuickStart;
 export const launchKitQuickStart: TutorialQuickStart;
+export const pippaClipExample: Readonly<{ editor: string; published: string }>;
+export const afterHoursTrimExample: Readonly<{ editor: string; published: string }>;

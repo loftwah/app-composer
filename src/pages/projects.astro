@@ -16,8 +16,8 @@ const day = (value: string | null | undefined) => {
 <Base title="Projects" description="Explore Media Studio and the apps you can build with Maestro, then browse the wider portfolio of working software.">
  <header class="family-intro">
   <div class="family-copy">
-   <h1>Projects</h1>
-   <p class="lede">Give your agent a brief and keep the app it builds. Start from a working example, then make your own version with its own source, data and release.</p>
+   <h1>Projects<span>.</span></h1>
+   <p class="lede">See what people make with Maestro. Pick a working app, then give your agent a brief for your own version.</p>
    <div class="family-actions">
     <a class="button" href="/prompts#build">Build with your agent <ArrowRight size={16} aria-hidden="true"/></a>
     <a class="button secondary" href="/blueprints">Explore blueprints</a>
@@ -25,10 +25,20 @@ const day = (value: string | null | undefined) => {
     <a href="/games">Game Studio <ArrowRight size={16} aria-hidden="true"/></a>
    </div>
   </div>
-  <figure class="flagship-image">
-   <a href="/media-studio"><img src="/media-studio/studio-library-20261114.jpg" width="1600" height="1000" alt="Open the Media Studio build story" fetchpriority="high" decoding="async"/></a>
-   <figcaption>The working Media Studio library, with saved takes and an assembled cut.</figcaption>
-  </figure>
+  <div class="project-reel" role="group" aria-label="Preview a project">
+   {[
+    { name: 'Media Studio', link: '/media-studio/films#studio-teaser', image: '/media-studio/low-tide-teaser-art-20261128.webp', action: 'Watch Low Tide in the Studio reel' },
+    { name: 'Prints', link: '/prints-desktop', image: '/prints-desktop/workshop-share-home-20261125/wide.jpg', action: 'Make a poster with Prints Desktop' },
+    { name: 'Linkarooie', link: '/showcase/', image: '/brand/apps/linkarooie-share-20261018-v2.jpg', action: 'Visit Loftwah’s Linkarooie profile' },
+   ].map(({name,link,image,action},i) => (
+    <input type="radio" name="preview" id={'preview-'+i} checked={i===0} />
+    <label for={'preview-'+i}>{name}</label>
+    <figure class="flagship-image">
+     <a href={link}><img src={image} width="1200" height="630" alt="" fetchpriority={i===0?'high':'low'} />
+      <span>{action} <ArrowRight size={18} aria-hidden="true"/></span></a>
+    </figure>
+   ))}
+  </div>
  </header>
 
  <nav class="family-jump" aria-label="On this page">
@@ -179,7 +189,18 @@ const day = (value: string | null | undefined) => {
  .family-actions a,.project-links a{display:inline-flex;gap:7px;align-items:center;min-height:44px}
  .flagship-image{margin:0}
  .flagship-image img{display:block;width:100%;height:auto;border:1px solid var(--color-border);border-radius:8px}
- .flagship-image figcaption{font-size:.86rem;color:var(--color-muted);margin-top:10px}
+ .family-copy h1 span{color:var(--color-accent)}
+ .flagship-image img{aspect-ratio:1.9;object-fit:contain;background:#111}
+ .flagship-image span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:3.8em;line-height:1.35}
+ .flagship-image svg{flex:none;color:var(--color-accent)}
+ .project-reel{position:relative;display:grid;grid-template-columns:auto auto auto;justify-content:start;column-gap:clamp(10px,2vw,28px);min-width:0}
+ .project-reel input{position:absolute;bottom:0;width:1px;height:1px;clip-path:inset(50%)}
+ .project-reel label{grid-row:2;display:flex;align-items:center;margin:0;min-height:48px;cursor:pointer;font-size:clamp(.8rem,2vw,.96rem);font-weight:600;color:var(--color-muted)}
+ .project-reel input:checked + label,.project-reel label:hover{color:var(--color-foreground);box-shadow:inset 0 3px var(--color-action)}
+ .project-reel input:focus-visible + label{outline:3px solid var(--color-focus);outline-offset:2px}
+ .project-reel figure{grid-area:1/1/2/-1;min-width:0;border-bottom:1px solid var(--color-border)}
+ .project-reel input:not(:checked) + label + figure{visibility:hidden}
+ @media(max-width:660px){.project-reel{grid-row:1}.family-copy h1{margin:0}.family-copy .lede{font-size:1.1rem}}
  .family-jump{display:flex;flex-wrap:wrap;gap:0 22px;margin-block:0 16px;font-weight:650}
  .family-jump a{display:inline-flex;align-items:center;min-height:44px}
  :is(.project-card,.family-feature)[id]{scroll-margin-block-start:20px}

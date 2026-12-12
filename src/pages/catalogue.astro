@@ -3,6 +3,7 @@ import DeviceSupport from '../components/DeviceSupport.astro';
 import {appDeviceSupport} from '../lib/app-device-support';
 import {deviceFilterTokens} from '../lib/device-support.mjs';
 import {reviewLabel} from '../lib/date-label.mjs';
+import {apps} from '../lib/apps';
 import Base from '../layouts/Base.astro';
 import {getEmDashCollection} from 'emdash';
 
@@ -23,7 +24,7 @@ const {entries,error}=await getEmDashCollection('catalogue',{limit:20});
 const reviewed=new Map((entries??[]).map(entry=>[entry.id,reviewLabel(entry.data?.reviewed)]));
 const catalogueEntries=(entries??[]).map(entry=>{
   const support=appDeviceSupport(entry.data.slug ?? entry.id);
-  return {entry,support};
+  return {entry,support,app:apps.find(app=>app.id===(entry.data.slug ?? entry.id))};
 });
 const visibleEntries=deviceFilter
   ? catalogueEntries.filter(({support})=>deviceFilterTokens(support).split(' ').includes(deviceFilter))
@@ -40,8 +41,8 @@ if(error)Astro.response.status=503;
     </>
   ) : (
     <>
-      <h1>Choose your mini-apps.</h1>
-      <p class="lede">Collect photos, review contributions and curate a showcase. Each app has its own source and deployment.</p>
+      <h1>Mini-apps<span>.</span></h1>
+      <p class="lede">Open an app or explore its code. Each one runs independently.</p>
       <form class="catalogue-filter" method="get" action="/catalogue">
         <label for="catalogue-device">Device support</label>
         <select id="catalogue-device" name="device">
@@ -50,15 +51,17 @@ if(error)Astro.response.status=503;
         <button type="submit" class="button secondary">Apply filter</button>
         {deviceFilter && <a href="/catalogue">Clear device filter</a>}
       </form>
-      {visibleEntries.map(({entry,support})=>(
+      {visibleEntries.map(({entry,support,app})=>(
         <section class="route-row">
-          <h2><a href={'/catalogue/'+entry.id}>{entry.data.title}</a></h2>
+          <h2><a href={'/catalogue/'+entry.id}>
+           {app && <img src={app.share} width="1200" height="630" alt="" />}
+           {entry.data.title} →</a></h2>
           <div>
-            <p>{entry.data.description}</p>
+            <p>{app?.description ?? entry.data.description}</p>
             <p class="small">{reviewed.get(entry.id)?'Reviewed '+reviewed.get(entry.id):'Review date not recorded'}</p>
             <a href={entry.data.source}>Independent GitHub source</a>
           </div>
-          <div><DeviceSupport support={support} compact/><a class="button" href={entry.data.href}>Open app</a></div>
+          <div><DeviceSupport support={support} compact/><a class="button" href={entry.data.href}>Open {entry.data.title}</a></div>
         </section>
       ))}
       {deviceFilter && visibleEntries.length === 0 && (
@@ -71,6 +74,18 @@ if(error)Astro.response.status=503;
 </Base>
 
 <style>
+  h1 { margin:0;font-weight:650;font-size:clamp(2.7rem,6vw,5rem) }
+  h1 span { color:var(--color-accent) }
+  .lede { font-size:1.15rem;max-width:60ch;margin:10px 0 }
+  section.route-row { grid-template-columns:minmax(0, 32%) 1fr minmax(180px,24%);align-items:center }
+  .route-row h2 img { width:100%;height:auto;display:block;border-radius:8px;margin-bottom:12px }
+  .route-row .small { margin-top:12px }
+  .route-row .button { margin-top:8px }
+  @media(max-width:800px) {
+   section.route-row { grid-template-columns:1fr;padding:20px 0;gap:8px }
+   .catalogue-filter label { margin:0 }
+   .catalogue-filter select { flex-basis:50%;margin:0 }
+  }
   .catalogue-filter { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin:1.5rem 0; }
   .catalogue-filter select { flex:1 1 12rem; max-width:20rem; }
   .catalogue-empty { border-top:1px solid var(--color-border); padding:1rem 0; }
