@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
-import { ArrowRight, ArrowUpRight } from "@lucide/astro";
+import { ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench } from "@lucide/astro";
 import { apps } from "../lib/apps";
 import { maestroPublicOrigin, publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
@@ -68,10 +68,14 @@ const siteSchema = {
           <div class="home-agent-start" data-home-agent-start>
             <a class="home-button" href="/prompts">TLDR just give me the prompts <ArrowRight size={17} aria-hidden="true" /></a>
             <div class="home-starter">
-              <p tabindex="-1" data-home-starter-text>{starterPrompt}</p>
-              <button class="secondary" type="button" data-home-starter-copy hidden>Copy starter prompt</button>
+              <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Make this prompt yours</label>
+              <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>
+              <div class="starter-tools">
+                <button class="secondary" type="button" data-home-starter-copy hidden><Copy size={16} aria-hidden="true" /> Copy starter prompt</button>
+                <button class="secondary" type="button" data-home-starter-reset hidden><RotateCcw size={16} aria-hidden="true" /> <span>Reset</span></button>
+              </div>
             </div>
-            <p class="home-starter-status" role="status"></p>
+            <p id="starter-status" class="home-starter-status" role="status"></p>
           </div>
         </div>
         <figure class="campaign-print">
@@ -82,10 +86,10 @@ const siteSchema = {
         </figure>
         <div class="campaign-links">
           <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
-            <a class="home-text-link" href="/prompts#build">Build an app</a>
-            <a class="home-text-link" href="/prompts#change">Change an app</a>
-            <a class="home-text-link" href="/games">Make a game</a>
-            <a class="home-text-link" href="/agent">Agent guide</a>
+            <a class="home-text-link" href="/prompts#build"><Plus size={17} aria-hidden="true" /> Build an app</a>
+            <a class="home-text-link" href="/prompts#change"><Wrench size={17} aria-hidden="true" /> Change an app</a>
+            <a class="home-text-link" href="/games"><Gamepad2 size={17} aria-hidden="true" /> Make a game</a>
+            <a class="home-text-link" href="/agent"><BookOpen size={17} aria-hidden="true" /> Agent guide</a>
           </nav>
           <nav class="home-opening-actions" aria-label="Start exploring">
             <a class="home-text-link" href="/jobs/first-app#try">Try the noticeboard <ArrowRight size={17} aria-hidden="true" /></a>
@@ -165,7 +169,10 @@ const siteSchema = {
     </section>
 
     <nav class="home-resource-index home-container" aria-label="Maestro guides and tools">
-      {resources.map(group => <section><h2>{group.title}</h2>{group.links.map(([label, href]) => <a href={href}>{label}</a>)}</section>)}
+      {resources.map(group => <details open>
+        <summary>{group.title}<ChevronDown size={19} aria-hidden="true" /></summary>
+        {group.links.map(([label, href]) => <a href={href}>{label}</a>)}
+      </details>)}
     </nav>
     <section class="home-other home-container" aria-label="Portfolio projects"><h2><a href="/projects">Other projects →</a></h2>
       <nav aria-label="Open a portfolio project">{projects.map(project => <a href={project.site}>{project.name}</a>)}<a href="/projects">Full project directory</a></nav>
@@ -185,26 +192,56 @@ const siteSchema = {
 <script>
   import { copyTutorialPrompt } from "../lib/tutorial-copy";
 
+  if (matchMedia("(max-width: 760px)").matches) {
+    document.querySelectorAll<HTMLDetailsElement>(".home-resource-index details").forEach(group => {
+      group.open = false;
+    });
+  }
+
   const starter = document.querySelector("[data-home-agent-start]");
-  const prompt = starter?.querySelector<HTMLElement>("[data-home-starter-text]");
+  const prompt = starter?.querySelector<HTMLTextAreaElement>("[data-home-starter-text]");
   const copy = starter?.querySelector<HTMLButtonElement>("[data-home-starter-copy]");
+  const reset = starter?.querySelector<HTMLButtonElement>("[data-home-starter-reset]");
   const status = starter?.querySelector('[role="status"]');
-  if (prompt && copy && status) {
+  if (prompt && copy && reset && status) {
+    let revision = 0;
+    let previous: string | undefined;
+    const resetLabel = reset.querySelector("span")!;
+    const refresh = () => {
+      revision++;
+      status.textContent = "";
+      reset.hidden = previous === undefined && prompt.value === prompt.defaultValue;
+      resetLabel.textContent = previous === undefined ? "Reset" : "Undo";
+      copy.disabled = !prompt.value.trim();
+    };
     copy.hidden = false;
+    refresh();
+    prompt.addEventListener("input", () => {
+      previous = undefined;
+      refresh();
+    });
+    reset.addEventListener("click", () => {
+      if (previous === undefined) {
+        previous = prompt.value;
+        prompt.value = prompt.defaultValue;
+      } else {
+        prompt.value = previous;
+        previous = undefined;
+      }
+      refresh();
+      prompt.focus();
+    });
     copy.addEventListener("click", async () => {
-      const result = await copyTutorialPrompt(prompt.textContent ?? "", navigator.clipboard?.writeText.bind(navigator.clipboard));
+      const requested = ++revision;
+      const result = await copyTutorialPrompt(prompt.value, navigator.clipboard?.writeText?.bind(navigator.clipboard));
+      if (requested !== revision) return;
       if (result === "copied") {
         status.textContent = "Copied. Paste it into your agent.";
         return;
       }
-
       prompt.focus();
-      const range = document.createRange();
-      range.selectNodeContents(prompt);
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      status.textContent = "Select and copy the prompt text.";
+      prompt.select();
+      status.textContent = "Prompt selected. Use Copy on your device.";
     });
   }
 
