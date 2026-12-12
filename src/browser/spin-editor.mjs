@@ -5,12 +5,30 @@ import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin
 const storageKey = 'composer-spin-wheels-v1';
 const foodPresets = new Set(spinPresetGroups.find(group => group.id === 'food').presets.map(preset => preset.id));
 
+const emptyPreferences = () => ({ draft: null, wheels: [], favourites: [], recent: [], suburb: '' });
+
+function loadPreferences() {
+  const raw = localStorage.getItem(storageKey);
+  if (raw === null) return emptyPreferences();
+  const saved = JSON.parse(raw);
+  if (!Array.isArray(saved?.wheels) || !Array.isArray(saved.favourites) || !Array.isArray(saved.recent)) {
+    throw new Error('Unreadable wheel collection');
+  }
+  return saved;
+}
+
 function readPreferences() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && Array.isArray(saved.wheels) && Array.isArray(saved.favourites) && Array.isArray(saved.recent)) return saved;
-  } catch {}
-  return { draft: null, wheels: [], favourites: [], recent: [], suburb: '' };
+  try { return loadPreferences(); } catch { return emptyPreferences(); }
+}
+
+async function writePreferences(change) {
+  const write = () => {
+    const latest = loadPreferences();
+    const error = change(latest);
+    if (!error) localStorage.setItem(storageKey, JSON.stringify(latest));
+    return { latest, error };
+  };
+  return navigator.locks ? navigator.locks.request(storageKey, write) : write();
 }
 
 const fromPreset = id => ({
@@ -76,9 +94,13 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       if (template && location.hash) history.replaceState(null, '', location.pathname + location.search);
     }
     resume.hidden = usingDraft || !prefs.draft || JSON.stringify(prefs.draft) === JSON.stringify(draft);
-    prefs.suburb = suburb.value.trim();
-    prefs.tastes = [...pickedTastes];
-    try { localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch {}
+    if (remember === true) storeField('draft', prefs.draft);
+  };
+
+  const storeField = (field, value) => {
+    void writePreferences(latest => { latest[field] = value; }).catch(() => {
+      message.textContent = 'Changes only apply in this tab. Check your browser storage and try again.';
+    });
   };
 
   function discardUndo() {
@@ -158,7 +180,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     const key = button.dataset.taste;
     if (pickedTastes.has(key)) pickedTastes.delete(key);
     else pickedTastes.add(key);
-    persist();
+    storeField('tastes', [...pickedTastes]);
     renderTasteSuggestions();
   });
   tasteAddAll.addEventListener('click', () => {
@@ -278,6 +300,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   function pick(id) {
     if (form.hidden || form.inert || !Object.hasOwn(spinPresetById, id)) return;
     prefs.recent = [id, ...prefs.recent.filter(item => item !== id)].slice(0, 8);
+    storeField('recent', prefs.recent);
     showDraft({ ...fromPreset(id), bestOf: bestOf.value });
     message.textContent = spinPresetById[id].label + ' loaded.';
   }
@@ -323,48 +346,94 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     prefs.favourites = prefs.favourites.includes(id) ?
       prefs.favourites.filter(item => item !== id) : [...prefs.favourites, id];
     renderCollection();
-    persist();
+    storeField('favourites', prefs.favourites);
   });
   find('saved-wheels').addEventListener('change', event => {
     const wheel = prefs.wheels.find(item => item.id === event.target.value);
     if (wheel) showDraft(structuredClone(wheel.draft));
   });
 
-  function save(duplicate) {
-    const title = question.value.trim();
-    if (!title || active().length < 2) {
-      message.textContent = 'Give the wheel a question and two choices before saving it.';
-      return;
-    }
-    const saved = prefs.wheels.find(wheel => wheel.id === draft.savedId);
-    if (duplicate || !saved) {
-      if (prefs.wheels.length >= 24) {
-        message.textContent = 'You have 24 saved wheels. Open one and remove it to save another.';
-        return;
-      }
-      draft.savedId = crypto.randomUUID();
-      prefs.wheels.unshift({ id: draft.savedId, title: duplicate ? title + ' (copy)' : title, draft: structuredClone(draft) });
-    } else {
-      saved.title = title;
-      saved.draft = structuredClone(draft);
-    }
+  function refreshWheels(wheels) {
+    prefs.wheels = wheels;
     renderCollection();
-    persist(usingDraft);
-    message.textContent = duplicate ? 'Copy saved on this device.' : 'Wheel saved on this device.';
   }
-  find('save-wheel').addEventListener('click', () => save(false));
-  find('duplicate-wheel').addEventListener('click', () => save(true));
-  find('remove-wheel').addEventListener('click', () => {
-    if (!draft.savedId) {
+
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) {
+      const { wheels } = readPreferences();
+      if (JSON.stringify(wheels) !== JSON.stringify(prefs.wheels)) refreshWheels(wheels);
+    }
+  });
+
+  const wheelActions = ['save', 'duplicate', 'remove'].map(action => {
+    const button = find(action + '-wheel');
+    button.addEventListener('click', () => void changeWheel(action));
+    return button;
+  });
+
+  async function changeWheel(action) {
+    const remove = action === 'remove';
+    const duplicate = action === 'duplicate';
+    const title = question.value.trim();
+    if (remove && !draft.savedId) {
       message.textContent = 'Open a saved wheel to remove that copy.';
       return;
     }
-    prefs.wheels = prefs.wheels.filter(wheel => wheel.id !== draft.savedId);
-    delete draft.savedId;
-    renderCollection();
-    persist(usingDraft);
-    message.textContent = 'Saved copy removed. Your current draft is still open.';
-  });
+    if (!remove && (!title || active().length < 2)) {
+      message.textContent = 'Give the wheel a question and two choices before saving it.';
+      return;
+    }
+    for (const button of wheelActions) button.disabled = true;
+    message.textContent = '';
+    const original = draft;
+    const next = structuredClone(draft);
+    const remember = usingDraft;
+    try {
+      const { latest, error } = await writePreferences(collection => {
+        const wheels = collection.wheels;
+        const index = wheels.findIndex(wheel => wheel.id === next.savedId);
+        if (!duplicate && next.savedId && (index < 0 || wheels[index].draft.revision !== next.revision)) {
+          return 'This wheel changed or was removed in another tab. Reopen it or save a copy.';
+        }
+        if (remove) {
+          wheels.splice(index, 1);
+          delete next.savedId;
+          delete next.revision;
+        } else {
+          const create = duplicate || !next.savedId;
+          if (create && wheels.length >= 24) {
+            return 'You have 24 saved wheels. Open one and remove it to save another.';
+          }
+          if (create) next.savedId = crypto.randomUUID();
+          next.revision = crypto.randomUUID();
+          const wheel = { id: next.savedId, title: duplicate ? title + ' (copy)' : title, draft: next };
+          if (create) wheels.unshift(wheel);
+          else wheels[index] = wheel;
+        }
+        if (remember) collection.draft = next;
+      });
+      refreshWheels(latest.wheels);
+      if (error) {
+        message.textContent = error;
+        return;
+      }
+      if (remember) prefs.draft = next;
+      if (remove) {
+        delete original.savedId;
+        delete original.revision;
+      } else {
+        original.savedId = next.savedId;
+        original.revision = next.revision;
+      }
+      message.textContent = remove ? 'Saved copy removed. Your current draft is still open.' :
+        duplicate ? 'Copy saved on this device.' : 'Wheel saved on this device.';
+    } catch {
+      message.textContent = remove ? 'Couldn’t remove this wheel. Check your browser storage and try again.' :
+        'Couldn’t save this wheel. Check your browser storage and try again.';
+    } finally {
+      for (const button of wheelActions) button.disabled = false;
+    }
+  }
 
   for (const button of form.querySelectorAll('[data-enable]')) button.addEventListener('click', () => {
     for (const item of draft.choices) item.enabled = button.dataset.enable === 'all';
@@ -423,7 +492,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     update(usingDraft);
   });
   suburb.value = prefs.suburb;
-  suburb.addEventListener('input', persist);
+  suburb.addEventListener('input', () => storeField('suburb', suburb.value.trim()));
   showDraft(draft);
   return active;
 }
