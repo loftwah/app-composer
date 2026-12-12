@@ -61,10 +61,13 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   }
   let usingDraft = false;
   const template = new URLSearchParams(location.hash.slice(1)).get('wheel');
-  if (template) {
+  let brokenLink = template !== null;
+  if (brokenLink) {
+    draft = fromPreset('custom');
     try {
       const config = validateSpinConfig(JSON.parse(template));
       if (config) {
+        brokenLink = false;
         draft = {
           preset: 'custom', question: config.question, bestOf: config.bestOf,
           choices: config.entries.map(label => ({ label, enabled: true })),
@@ -85,13 +88,18 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   const presetPickers = [...presets.querySelectorAll('[data-preset-picker]')];
 
   const active = () => draft.choices.filter(item => item.enabled && item.label.trim()).map(item => item.label.trim());
+  function leaveTemplate() {
+    brokenLink = false;
+    if (template !== null && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+
   const persist = (remember = false) => {
     draft.question = question.value;
     draft.bestOf = bestOf.value;
     if (remember === true) {
       prefs.draft = structuredClone(draft);
       usingDraft = true;
-      if (template && location.hash) history.replaceState(null, '', location.pathname + location.search);
+      leaveTemplate();
     }
     resume.hidden = usingDraft || !prefs.draft || JSON.stringify(prefs.draft) === JSON.stringify(draft);
     if (remember === true) storeField('draft', prefs.draft);
@@ -117,12 +125,18 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     const odds = count < 2 ? 'Enable at least two choices.' :
       `${new Intl.NumberFormat('en-AU', { style: 'percent', maximumFractionDigits: 2 }).format(1 / count)} each`;
     find('choice-odds').textContent = distinct ? odds : 'Use different names for each choice.';
-    spinButton.disabled = count < 2 || !distinct;
+    const valid = validateSpinConfig({ question: question.value, entries, bestOf: Number(bestOf.value) });
+    spinButton.disabled = !valid;
     persist(remember !== false);
     const foodIdeas = foodPresets.has(draft.preset) || draft.preset === 'custom';
     find('taste-cloud').hidden = !foodIdeas;
     find('food-ideas').hidden = !foodIdeas;
-    onPreview(entries);
+    const problem = brokenLink ? 'Edit wheel or pick a preset.' :
+      !question.value.trim() ? 'Add a question.' :
+      count < 2 ? 'Add at least two choices.' :
+      !distinct ? 'Use different names.' :
+      !valid ? 'Check the question and choices.' : '';
+    onPreview(entries, problem, brokenLink);
     renderTasteSuggestions();
   }
 
@@ -285,6 +299,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
 
   function showDraft(next, resumed = false) {
     discardUndo();
+    if (next !== draft || resumed) leaveTemplate();
     draft = next;
     usingDraft = resumed;
     question.value = draft.question || 'What should we pick?';

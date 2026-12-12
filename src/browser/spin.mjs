@@ -146,7 +146,7 @@ function mount(root) {
     });
   }
 
-  function updatePreview(labels) {
+  function updatePreview(labels, problem = '', brokenLink = false) {
     const best = Number(bestOf.value);
     get('rules').textContent = rules({ entries: labels, bestOf: best });
     if (!session) {
@@ -156,8 +156,8 @@ function mount(root) {
       showChoices(labels);
       warmWheelIcons(labels);
       paintSpinWheel(ctx, labels, angle);
-      get('result-label').textContent = labels.length >= 2 ? 'Ready to spin' : 'Edit wheel';
-      showResult(labels.length >= 2 ? 'Tap or flick the wheel' : 'Add at least two choices.');
+      get('result-label').textContent = brokenLink ? 'Couldn’t open this link' : problem ? 'Edit wheel' : 'Ready to spin';
+      showResult(problem || 'Tap or flick the wheel');
       get('share').disabled = playing || get('spin-now').disabled;
     }
     syncHub();
