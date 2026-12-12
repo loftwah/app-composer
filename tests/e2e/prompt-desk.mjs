@@ -5,7 +5,7 @@ const browser = await engines[process.argv[3] ?? 'chromium'].launch();
 const url = process.argv[2] ?? 'https://maestro.loftwah.com/prompts';
 try {
   const plain = await browser.newPage({ javaScriptEnabled: false });
-  await plain.goto(url, { waitUntil: 'domcontentloaded' });
+  await plain.goto(url, { waitUntil: 'load' });
   const count = await plain.locator('[data-prompt-preview]:visible').count();
   assert(count > 0);
   assert.equal(await plain.locator('[data-task-row]').count(), count);
