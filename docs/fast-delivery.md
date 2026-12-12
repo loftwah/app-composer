@@ -1,8 +1,7 @@
 # Two-minute routine delivery
 
-[AGENTS.md](../AGENTS.md) sets the two-minute maximum from first relevant edit
-through verified production. The [copyable prompt](https://composer.loftwah.com/prompts#delivery)
-uses the same budget.
+The [deployment command](../scripts/deploy.mjs) uses the Composer limit from
+the [release clock](../lib/delivery/release-timing.mjs).
 
 Choose one observable result and the smallest check for its risk. For targeted
 tests use `pnpm check:fast -- tests/<area>.test.mjs`. After integrating to main,

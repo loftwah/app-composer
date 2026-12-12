@@ -11,9 +11,9 @@ from inventory import batch_blobs, git, included, scope
 BASE = json.loads(Path(__file__).with_name("december.json").read_text())["tasks"]["periods"]["base"]
 MECHANICAL = re.compile(
     r"\b(?:rejects?|accepts?|requires?|validates?|fails?|ensures?|allows?|returns?|refuses?|"
-    r"throws?|denies|must|only|never|always|cannot|exactly|no more than|at least|no fewer|"
-    r"asserts?|checks?|bounded|redact\w*|forbid\w*|unique|verify|before|after|without|"
-    r"do not|non[- ]empty|invalid|missing|duplicate|default[s]?|maximum|minimum|schema|"
+    r"throws?|denies|must|never|always|cannot|exactly|no more than|at least|no fewer|"
+    r"asserts?|checks?|bounded|redact\w*|forbid\w*|unique|verify|"
+    r"non[- ]empty|invalid|missing|duplicate|default[s]?|maximum|minimum|schema|"
     r"[0-9]+\s*(?:px|ms|kb|minutes|seconds|bytes))\b", re.I)
 HUMAN = re.compile(
     r"\b(?:owner approval|authori[sz]ation|discretion|taste|appeal|reader|audience|"
@@ -22,6 +22,11 @@ SPLIT = re.compile(r"(?<=[.!?;])\s+(?=[A-Z0-9`*\[])|\s+\|\s+(?=.{20})")
 CODE = re.compile(r"^`{3,}|^~{3,}|^(?:pnpm|node|npm|git|python3)\s")
 HEADERS = re.compile(r"^#{1,6}\s+")
 REFERENCES = {
+    "docs/agent-proposals.md": "tests/agent-proposals.test.mjs",
+    "docs/agent-connect.md": "tests/agent-grants.test.mjs",
+    "docs/workspace-access.md": "tests/workspace-access.test.mjs",
+    "docs/engineering-baseline.md": "config/dependency-policy.json",
+    "docs/source-maintenance.md": "scripts/creator-source.mjs",
     "docs/commit-identity.md": "scripts/commit-identity.mjs",
     "docs/appearance-skin-contract.md": "src/lib/appearance-skin.ts",
     "docs/node-runtime.md": "tests/node-runtime-policy.test.mjs",
@@ -52,8 +57,7 @@ def statements(source):
         if not t or re.fullmatch(r"[ |:-]+", t):
             continue
         if HEADERS.match(t):
-            if re.search(r"[.!?]$", t):
-                yield n, n, t
+            yield n, n, t
             continue
         if not block:
             start = n
@@ -63,7 +67,25 @@ def statements(source):
         yield start, n, " ".join(block)
 
 
-def classify(text, paths, scripts):
+def classify(text, paths, scripts, path):
+    if path == "AGENTS.md" or path.startswith(".agents/"):
+        if path.endswith("reporting.md"):
+            if text.startswith(("The scope keys", "Each row", "It checks", "Its CTR", "The JSON command",
+                                "The output", "A partially", "Run the pack")):
+                return "restates", "comparison implementation"
+            if text.startswith(("Use non-overlapping","Confirm currency","Convert Ads","Supply the earlier",
+                                "Use one total","Use JSON","Pull two","Track qualified","A published link","```sh")):
+                return "enforceable", "input or receipt invariant"
+        if text.startswith(("Follow [the code comment", "For runtime work", "Repository-only work", "Keep exact release",
+                            "Aim for three", "Give each verification", "Record the version", "For each variant",
+                            "Record provider", "Save each private", "Apply Dean", "Verify the published",
+                            "Scan the complete", "Record version", "Reopen the campaign", "Label scripted",
+                            "Compare providers", "Verify actual keyboard", "Replay the changed", "For sharing",
+                            "When moving a live", "Delegate only", "Recheck the account", "Confirm the model",
+                            "Keep a private campaign", "Save a row", "For each reference", "Use source-unknown")):
+            return "enforceable", "workflow, receipt or regression case"
+        return "judgment", "authority, editorial, product or operational decision"
+
     refs = re.findall(r"`([^`\n]+)`", text)
     existing = [ref for ref in refs if ref in paths and not included(ref)]
     commands = [ref for ref in refs if ref.startswith("pnpm ") and ref.split()[1:2] and ref.split()[1] in scripts]
@@ -101,10 +123,10 @@ def index(repo, revision, output):
             tally = Counter()
             if included(path):
                 for first, last, text in statements(data.decode()):
-                    category, basis = classify(text, paths, scripts)
+                    category, basis = classify(text, paths, scripts, path)
                     detail.writerow([path,first,last,category,basis,REFERENCES.get(path,""),text])
                     tally[category] += 1
-            table.writerow([path,size,scope(path) if included(path) else "executable",tally["restates"],
+            table.writerow([path,size,("design brief" if path.startswith(".impeccable/") else scope(path)) if included(path) else "executable",tally["restates"],
                             tally["enforceable"],tally["judgment"],oid])
             counts.update(tally)
     print(revision, len(blobs), sum(row[2] for row in blobs), counts)

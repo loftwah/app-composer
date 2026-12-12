@@ -328,18 +328,8 @@ checks that informed the new design questions.
 
 ## Refusals
 
-| Case                                             | Result                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------ |
-| No credential issued for the grant               | `CONNECTION_NOT_ISSUED`                                      |
-| Wrong credential, or the value was rotated       | `CONNECTION_INVALID`                                         |
-| Grant revoked                                    | `GRANT_REVOKED` (the endpoint refuses to start)              |
-| Grant expired, or the credential is past expiry  | `GRANT_EXPIRED`                                              |
-| Grant belongs to another workspace               | `GRANT_NOT_FOUND`                                            |
-| Proposal for another app/environment/role/agent  | `SCOPE_MISMATCH` / `INVALID`                                 |
-| Agent tries to review or hand off                | No such tool; the review action also refuses `SELF_APPROVAL` |
-| Non-owner, viewer or outsider tries to authorise | `FORBIDDEN`                                                  |
-| Production environment                           | `INVALID` with “Production proposals are not supported”      |
-| Fallback is not a current owner/editor           | `MEMBER_NOT_FOUND` / `INVALID`                               |
+Use [grant tests](../tests/agent-grants.test.mjs) to reproduce connection,
+role and revocation errors. Run `pnpm test:agents` with the local fixtures.
 
 ## What was exercised
 
@@ -351,13 +341,7 @@ listed the proposal, accepted the exact digest and recorded
 refused to start with `GRANT_REVOKED`. The transcript is
 [here](evidence/agent-connect-20261025/transcript.md).
 
-A **model-driven** Codex turn was not possible on this machine: Codex CLI 0.145.0
-reports the account usage limit is reached until 2026-10-31, the environment's
-`OPENAI_API_KEY` is rejected by the API, and the only local Ollama model declares
-no thinking support and overflows Codex's request against its 32k context. The
-smallest operator step is either to restore Codex usage or supply a valid API key,
-then run the `codex exec` command above unchanged. No client is claimed to work
-until that turn is run.
+The October exercise checked the protocol. It did not establish model-driven completion.
 
 ## Remaining gaps
 

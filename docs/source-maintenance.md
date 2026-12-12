@@ -2,24 +2,9 @@
 
 Author source for review: normal indentation, readable statements and explicit component boundaries. Build tools handle minification. Keep structural cleanup separate from changes to product behaviour, data contracts or storage.
 
-The [engineering baseline](engineering-baseline.md) records the current checked
-content-model and generated-project slice. `lib/content-model/*.mts` and the
-recipe's application `.mts` modules own their emitted `.mjs`/`.d.mts` files.
-Run `pnpm source:write` after edits; `dev`, `check:types` and `build` reject stale
-outputs. Generated sites carry their own source/checker/lockfile and run their
-own `source:write`, `check` and `build` commands. Preparation does not update an
-existing owner project or establish its deployment.
-
-The Creator domain's maintained authors are `src/lib/app-settings.mts`,
-`stacks.mts`, `stack-activation.mts`, `app-configuration.mts`, `miniapp-admin.mts`,
-the profile/tag/achievement validator authors and `stacks-admin.mts`.
-`scripts/creator-source.mjs` enumerates this closed source set, checks strict
-Worker globals and D1 types, and emits the same-path readable `.mjs` and `.d.mts`
-in memory. Edit the author, run `pnpm format` and `pnpm source:write`, then check.
-Normal development, types and build commands refuse stale runtime/declarations.
-The Node operator's `scripts/app-configuration.mjs` retains the validated
-specification plan and re-exports the checked configuration transport; its
-independent command never requires a Composer server.
+Edit the TypeScript authors listed by the [content](../scripts/content-source.mjs)
+and [Creator](../scripts/creator-source.mjs) compilers. Run `pnpm source:write`
+to update the distributions. Existing customer projects own their updates.
 
 External documents, persisted snapshots and remote response JSON must be
 validated before typed use. Preserve the stack store's actual SQL, actor/CAS
@@ -33,24 +18,10 @@ and Get Ready are not represented as fully converted.
 
 ## Native mini-app editor
 
-`src/plugins/miniapps-admin.tsx` registers the EmDash page and assembles the editor. The modules in `src/plugins/miniapps/` have distinct responsibilities:
-
-| Module | Owns |
-| --- | --- |
-| `use-miniapps.ts` | Drafts across app switches, current snapshots, request generations, mutation exclusion and recovery. |
-| `api.ts` | Existing EmDash read/write transport and error handling. |
-| `settings.tsx` | App appearance and profile fields. |
-| `share-card.tsx` | Profile snapshot handoff, reviewed image adoption/rollback and explicit served-result verification. |
-| `link-editor.tsx` | Manual link edits, conflicts, preview and card presentation. |
-| `photo-preview.tsx` | Private photo decoding and canvas lifecycle. |
-| `guestbook-workspace.tsx` | Submission and moderation controls. |
-| `showcase-workspace.tsx` | Collection, tags, achievements, retained edits and eligible photos. |
-| `types.ts` | The existing editor's shared types. |
-| `collection-sources.tsx` / `collection-api.ts` | Explicit saved visitor-book selection, strict collection receipts and retained uncertain-reference checks across app switches. |
-
-State stays above the two workspaces so switching apps retains unsaved work. A single `?app=showcase` selects Linkarooie on entry; absent, unknown or duplicated app parameters select Guestbook. This selects a view only and grants no permission. Keep component identities stable; do not define components inside the page or hook. Mutations and profile-file operations share one exclusion reference. Snapshot generation checks prevent an older refresh from replacing a newer response. The server bridge author `src/lib/miniapp-admin.mts` owns authorization, validation and app service calls; its `.mjs` and declarations are checked distributions. Extracting components grants no additional authority. [Exact runtime coverage](runtime-source-coverage.md) lists the remaining JavaScript exceptions.
-
-The scoped collection bridge is `src/lib/miniapp-collection.ts`, with shared strict schemas in `miniapp-collection-contract.ts`. It is called only after the existing global administrator, origin and method checks in `miniapp-admin.mjs`. See [scoped collection authority and recovery](scoped-collection.md). Source selection does not change a saved draft or publication.
+The [editor](../src/plugins/miniapps-admin.tsx) shares [draft state](../src/plugins/miniapps/use-miniapps.ts)
+across workspaces so switching apps preserves unsaved edits. Keep that state above
+the workspace views. The [server bridge](../src/lib/miniapp-admin.mts) owns permissions.
+See [scoped collection authority and recovery](scoped-collection.md).
 
 ## Public sharing, theme and launcher assets
 
