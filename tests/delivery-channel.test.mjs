@@ -111,5 +111,7 @@ test("explicit delivery stages require matching evidence before transport", asyn
     assert.match(messageBody({ ...announcement, stage, evidence }).body, new RegExp(stage));
   }
   assert.throws(() => messageBody({ ...announcement, stage: "BLOCKED", next: "" }), /next action/);
-  assert.throws(() => messageBody({ ...announcement, stage: "DOCS_TOOLING_DONE", checks: [] }), /focused check/);
+  for (const checks of [[], [false, null, {}], ["   "]]) {
+    assert.throws(() => messageBody({ ...announcement, stage: "DOCS_TOOLING_DONE", checks }), /focused check/);
+  }
 });

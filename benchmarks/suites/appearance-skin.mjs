@@ -38,34 +38,18 @@ export function run({ root = process.cwd() } = {}) {
   const freshRecipePath =
     "docs/evidence/appearance-skin-20261115/fresh-agent-recipe.json";
   return [
-    check("contract-discoverable", "The contract is written and linked for agents", () => {
+    check("contract-discoverable", "The public example validates and compiles", () => {
       const contract = read("docs/appearance-skin-contract.md");
-      for (const field of [
-        "schema",
-        "id",
-        "name",
-        "description",
-        "plate",
-        "edge",
-        "radius",
-        "field",
-        "action",
-        "focus",
-        "pressure",
-      ])
-        assert.match(contract, new RegExp(`\\b${field}\\b`), `documents ${field}`);
-      for (const page of [
-        "AGENTS.md",
-        "DESIGN.md",
-        "docs/brand-studio.md",
-        ".impeccable/surfaces/src-plugins-brand-studio-page-tsx.md",
-      ])
-        assert.match(
-          read(page),
-          /appearance-skin-contract\.md/,
-          `${page} points at the contract`,
-        );
-      return "The recipe, pressure and storage rules are documented and linked from agent and design guidance.";
+      const example = contract.match(/^```json\s+([\s\S]+?)^```/m);
+      assert.ok(example, "Missing JSON example");
+      const recipe = normaliseAppearanceSkin(JSON.parse(example[1]));
+      for (let pressure = 1; pressure <= 4; pressure++) {
+        assert.ok(compileAppearanceSkin(recipe, pressure).tokens.includes(`--composer-skin-press:${pressure}px`));
+      }
+      for (const page of ["src/pages/appearance.astro", "DESIGN.md", "docs/brand-studio.md"]) {
+        assert.match(read(page), /appearance-skin-contract\.md/, page);
+      }
+      return "The public sample and both design references link to a working recipe.";
     }),
     check("recipes-compile", "Every shipped recipe compiles at 1–4", () => {
       for (const recipe of [workshopPress, contactSheet])
