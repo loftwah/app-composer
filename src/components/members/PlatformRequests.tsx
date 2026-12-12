@@ -1,3 +1,7 @@
+import {
+  RefreshCw as RefreshCwIcon,
+  X as XIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
@@ -134,7 +138,7 @@ export default function PlatformRequests({
         </p>
       )}
       <button disabled={busy} onClick={() => void act(read)}>
-        Refresh saved requests
+        <RefreshCwIcon size={16} aria-hidden="true" /> Refresh saved requests
       </button>
       {snapshot && (
         <>
@@ -241,7 +245,7 @@ export default function PlatformRequests({
                   setContributions("closed");
                 }}
               >
-                Cancel revision
+                <XIcon size={16} aria-hidden="true" /> Cancel revision
               </button>
             )}
           </form>
@@ -333,7 +337,7 @@ export default function PlatformRequests({
                           )
                         }
                       >
-                        Recheck saved operation
+                        <RefreshCwIcon size={16} aria-hidden="true" /> Recheck saved operation
                       </button>
                     )}
                   </div>

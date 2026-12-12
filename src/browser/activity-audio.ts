@@ -8,12 +8,16 @@ export function playActivity(
   const notes = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
   let context: AudioContext | undefined;
   let timer: number | undefined;
+  function showPlayback(label: string, playing: boolean) {
+    button.querySelector("span")!.textContent = label;
+    button.toggleAttribute("data-playing", playing);
+  }
   const stop = () => {
     if (!context) return;
     window.clearTimeout(timer);
     void context.close();
     context = undefined;
-    button.textContent = "Play chart";
+    showPlayback("Play chart", false);
   };
   button.hidden = false;
   button.title = "One beat per day. Higher notes mean more activity. Zero is a click. Missing days are silent.";
@@ -22,7 +26,7 @@ export function playActivity(
     try {
       const audio = new AudioContext();
       context = audio;
-      button.textContent = "Stop chart";
+      showPlayback("Stop chart", true);
       await audio.resume();
       let index = 0;
       const tick = () => {
@@ -52,7 +56,7 @@ export function playActivity(
       tick();
     } catch {
       stop();
-      button.textContent = "Audio unavailable";
+      showPlayback("Audio unavailable", false);
       button.disabled = true;
     }
   }, {signal});

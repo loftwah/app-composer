@@ -8,7 +8,7 @@ import { apps, appDetails } from '../lib/apps';
 import { spinArtwork, spinDiscovery as spin, spinIcon } from '../lib/spin-site.mjs';
 import { printsShare, printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { filmTitle, filmWidgetHref } from '../lib/studio-film-starter';
-import { ArrowRight, Search, SlidersHorizontal, Grid3x3, ChartNoAxesCombined, AudioLines } from '@lucide/astro';
+import { ArrowRight, Search, Grid3x3, ChartNoAxesCombined, AudioLines, ChevronDown, ChevronRight } from '@lucide/astro';
 
 const share = {
   id: 'composer-share', name: 'Maestro Share', category: 'Creative',
@@ -73,7 +73,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       <input type="search" id="app-search" aria-label="Find an app" placeholder="Find an app by name or purpose" />
     </label>
     <details class="directory-filters">
-      <summary><SlidersHorizontal size={16} aria-hidden="true" /> Filters<span id="filter-count"></span></summary>
+      <summary>Filters<span id="filter-count"></span> <ChevronDown size={16} aria-hidden="true" /></summary>
       <div>
         <label>Category<select id="app-category"><option value="">All categories</option>{[...new Set(entries.map(app => app.category))].map(category => <option>{category}</option>)}</select></label>
         <label>Device support<select id="app-device"><option value="">All assessments</option><option value="desktop">Desktop supported</option><option value="phone">Phone supported</option><option value="tablet">Tablet supported</option><option value="limited">Limited support</option><option value="unknown">Not checked yet</option></select></label>
@@ -113,7 +113,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
             <p>{isStudio ? 'Create stills, edit clips and mix sound in your own project.' : app.description}</p>
             {details && <DeviceSupport support={support} compact />}
             <div class="entry-actions">
-              <a class="entry-open button" href={href}>{label} <ArrowRight size={16} aria-hidden="true" /></a>
+              <a class="entry-open button" href={href}>{label} <ChevronRight size={16} aria-hidden="true" /></a>
               {isPrints && <a href="/prints-desktop/guide">Follow the tutorial</a>}
               {isWidgets && <a href="/widgets#bubbles-listening-card">Bubbles listening card</a>}
               {isWidgets && <a href="/widgets#top-tracks-share-card">Top Tracks share card</a>}

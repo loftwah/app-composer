@@ -1,0 +1,12 @@
+/* Keep the glyph beside its label when a long action wraps. */
+:is(.ca-stacks, .composer-share-calendar, .portfolio-decisions, .member-workbench)
+  :is(button, a.button):has(> svg.lucide):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+:is(.ca-stacks, .composer-share-calendar, .portfolio-decisions, .member-workbench)
+  :is(button, a.button) > svg.lucide {
+  flex: none;
+}

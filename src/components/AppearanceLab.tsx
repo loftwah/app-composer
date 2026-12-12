@@ -1,3 +1,6 @@
+import {
+  RotateCcw as RotateCcwIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   appearanceSkinChoices,
@@ -191,7 +194,7 @@ export function AppearanceLab() {
         </label>
         <div className="appearance-lab-actions">
           <button type="button" onClick={reset}>
-            Reset to Composer default
+            <RotateCcwIcon size={16} aria-hidden="true" /> Reset to Composer default
           </button>
           <p role="status" className="appearance-lab-status">
             {storageNote ||

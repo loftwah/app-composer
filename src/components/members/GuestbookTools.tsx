@@ -1,3 +1,7 @@
+import {
+  ListChecks as ListChecksIcon,
+  RefreshCw as RefreshCwIcon,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import {
@@ -423,7 +427,7 @@ export default function GuestbookTools({
                         })
                       }
                     >
-                      Check original receipt
+                      <ListChecksIcon size={16} aria-hidden="true" /> Check original receipt
                     </button>
                     {recovery && (
                       <button
@@ -530,7 +534,7 @@ export default function GuestbookTools({
         </details>
       )}
       <button disabled={busy} onClick={() => void run(refreshAccess)}>
-        Refresh app permissions
+        <RefreshCwIcon size={16} aria-hidden="true" /> Refresh app permissions
       </button>
     </section>
   );

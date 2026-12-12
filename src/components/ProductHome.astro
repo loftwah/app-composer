@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
-import { ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench } from "@lucide/astro";
+import { ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench, ChevronRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
 import { maestroPublicOrigin, publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
@@ -66,7 +66,7 @@ const siteSchema = {
             <span>you own.</span></h1>
           <p>Give your AI agent a Maestro example. Make it yours and run it on your Cloudflare account.</p>
           <div class="home-agent-start" data-home-agent-start>
-            <a class="home-button" href="/prompts">TLDR just give me the prompts <ArrowRight size={17} aria-hidden="true" /></a>
+            <a class="home-button" href="/prompts">TLDR just give me the prompts <ChevronRight size={16} aria-hidden="true" /></a>
             <div class="home-starter">
               <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Or edit this starter</label>
               <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>

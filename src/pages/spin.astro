@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import SpinShareDialog from '../components/SpinShareDialog.astro';
-import { Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Share2, Utensils, Volume2, VolumeX } from '@lucide/astro';
+import { Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Utensils, Volume2, VolumeX, ChevronRight, Copy, ListChecks, ListRestart, ListX, RefreshCw, RotateCcw, Save, Star, Trash, Undo2, X } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -55,12 +55,12 @@ const application = JSON.stringify({
             <div class="primary-slot" data-spin-primary>
               <button type="submit" class="button wheel-primary" form="spin-setup" data-spin-now
                 aria-describedby="spin-link-privacy" hidden={replay} disabled><Zap size={23} fill="currentColor" /> Spin</button>
-              <button type="button" class="button wheel-primary" data-draw hidden>Spin</button>
+              <button type="button" class="button wheel-primary" data-draw hidden><Zap size={16} aria-hidden="true" /> Spin</button>
               <button type="button" class="button wheel-primary" data-spin-again hidden><RotateCw size={17} aria-hidden="true" /> Spin again</button>
               <button type="button" class="button wheel-primary" data-stage-replay hidden><RotateCw size={17} aria-hidden="true" /> Replay spin</button>
               <button type="button" class="button wheel-primary" disabled data-waiting hidden>Waiting for host</button>
             </div>
-            <button type="button" data-share disabled={replay}><Share2 size={17} aria-hidden="true" data-share-icon /> <span data-share-label>Share wheel</span></button>
+            <button type="button" data-share disabled={replay}><span data-share-label>Share wheel</span> <ChevronDown size={17} aria-hidden="true" data-share-icon /></button>
           </div>
           <div class="wheel-readout" role="status">
             <div class="levels" aria-hidden="true">{Array.from({length: 26}, (_, i) => <i style={`--level:${20 + Math.round(60 * Math.abs(Math.sin(i * 3.87)))}%;--delay:${-i * 47}ms`}></i>)}</div>
@@ -76,15 +76,15 @@ const application = JSON.stringify({
               </button>
 
             {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> Edit wheel</button>}
-            <a data-edit-copy hidden><Pencil size={15} aria-hidden="true" /> Edit copy</a>
+            <a data-edit-copy hidden>Edit copy <ChevronRight size={16} aria-hidden="true" /></a>
             <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Options <ChevronDown size={15} aria-hidden="true" /></button>
             <div class="wheel-settings" id="spin-settings">
-              <button type="button" data-clear-wheel aria-label="Clear choices">Clear all</button>
-              <button type="button" data-reset-wheel aria-label="Reset wheel">Reset</button>
-              <button type="button" data-undo-wheel hidden>Undo</button>
+              <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
+              <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
+              <button type="button" data-undo-wheel hidden><Undo2 size={16} aria-hidden="true" /> Undo</button>
             </div>
-            <button type="button" data-auto hidden>Run series</button>
-            <button class="finish-session" type="button" data-finish aria-label="Finish session" hidden>Finish</button>
+            <button type="button" data-auto hidden><ListRestart size={16} aria-hidden="true" /> Run series</button>
+            <button class="finish-session" type="button" data-finish aria-label="Finish session" hidden><Check size={16} aria-hidden="true" /> Finish</button>
             <a data-nearby target="_blank" rel="noopener noreferrer" hidden>Nearby <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
           <div class="stage-mode" id="spin-mode">
@@ -160,7 +160,7 @@ const application = JSON.stringify({
               <span class="passing" aria-hidden="true" data-arena-passing></span>
               <output data-arena-result></output>
             </div>
-            <button type="button" class="button wheel-primary" data-arena-spin>Spin</button>
+            <button type="button" class="button wheel-primary" data-arena-spin><Zap size={16} aria-hidden="true" /> Spin</button>
           </dialog>
           <div class="result-display" data-result-display hidden>
             <a data-preview-link target="_blank" rel="noopener" aria-label="Open full-size result image in a new tab" hidden></a>
@@ -192,7 +192,7 @@ const application = JSON.stringify({
             <button type="button" class="button" data-editor-done><Check size={18} aria-hidden="true" /> Done</button>
           </div>
           <form id="spin-setup" novalidate data-setup hidden={replay}>
-            <button type="button" data-resume-draft hidden>Resume draft</button>
+            <button type="button" data-resume-draft hidden><RotateCcw size={16} aria-hidden="true" /> Resume draft</button>
             <label class="question-field">Question <input name="question" required maxlength="100" value={defaultWheel.question} /></label>
             <div class="choice-heading choice-caption">
               <h3>Choices</h3>
@@ -207,13 +207,13 @@ const application = JSON.stringify({
             <details class="saved-wheels">
               <summary><Bookmark size={18} aria-hidden="true" /> Saved wheels</summary>
               <div class="button-row">
-                <button type="button" data-favourite aria-pressed="false">Favourite preset</button>
-                <button type="button" data-reset>Reset to preset</button>
+                <button type="button" data-favourite aria-pressed="false"><Star size={16} aria-hidden="true" /> <span>Favourite preset</span></button>
+                <button type="button" data-reset><RotateCcw size={16} aria-hidden="true" /> Reset to preset</button>
               </div>
               <div class="button-row">
-                <button type="button" data-save-wheel>Save this wheel</button>
-                <button type="button" data-duplicate-wheel>Save a copy</button>
-                <button type="button" data-remove-wheel>Remove saved copy</button>
+                <button type="button" data-save-wheel><Save size={16} aria-hidden="true" /> Save this wheel</button>
+                <button type="button" data-duplicate-wheel><Copy size={16} aria-hidden="true" /> Save a copy</button>
+                <button type="button" data-remove-wheel><Trash size={16} aria-hidden="true" /> Remove saved copy</button>
               </div>
               <label>Saved wheels <select data-saved-wheels></select></label>
               <label>Favourites <select data-favourites></select></label>
@@ -225,11 +225,11 @@ const application = JSON.stringify({
               <label class="order-toggle"><input type="checkbox" data-show-order /> Show reorder controls</label>
               <label>Find a choice <input type="search" data-choice-search autocomplete="off" /></label>
               <div class="button-row">
-                <button type="button" data-enable="all">Select all</button>
-                <button type="button" data-enable="none">Deselect all</button>
+                <button type="button" data-enable="all"><ListChecks size={16} aria-hidden="true" /> Select all</button>
+                <button type="button" data-enable="none"><ListX size={16} aria-hidden="true" /> Deselect all</button>
               </div>
               <label>Paste choices <textarea name="paste" rows="2" placeholder="One choice per line"></textarea></label>
-              <button type="button" data-paste-choices>Add pasted choices</button>
+              <button type="button" data-paste-choices><Plus size={16} aria-hidden="true" /> Add pasted choices</button>
               <p class="note">The wheel uses 2–{spinChoiceLimit} enabled choices. The numbers match the wheel on longer lists.</p>
             </details>
             <p class="screen-reader" id="spin-link-privacy">Anyone with the link to a spin can see the question and choices for {spinLifetimeDays} days.</p>
@@ -254,12 +254,12 @@ const application = JSON.stringify({
           </p>}
           <p class="note" data-series></p>
           <div class="result-actions button-row">
-            <button type="button" data-refresh>Refresh result</button>
+            <button type="button" data-refresh><RefreshCw size={16} aria-hidden="true" /> Refresh result</button>
           </div>
           <div class="result-actions button-row" data-playback hidden>
-            <button type="button" data-replay-last>Replay last spin</button>
-            <button type="button" data-replay-series>Replay the series</button>
-            <a class="button" data-create-own href={spinDiscovery.href}>Make your own wheel <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <button type="button" data-replay-last><RotateCw size={16} aria-hidden="true" /> Replay last spin</button>
+            <button type="button" data-replay-series><RotateCw size={16} aria-hidden="true" /> Replay the series</button>
+            <a class="button" data-create-own href={spinDiscovery.href}>Make your own wheel <ChevronRight size={16} aria-hidden="true" /></a>
           </div>
           <details data-score-details>
             <summary data-score-heading>Series score</summary>
@@ -279,7 +279,7 @@ const application = JSON.stringify({
             </details>
           </details>
           <div class="button-row secondary-actions">
-            <button type="button" data-abandon hidden>Abandon session</button>
+            <button type="button" data-abandon hidden><X size={16} aria-hidden="true" /> Abandon session</button>
             <a data-remix>Edit a copy of this wheel</a>
           </div>
         </details>
@@ -787,7 +787,7 @@ const application = JSON.stringify({
     @keyframes enter-editor { from { transform: translateY(12%); opacity: .6; } }
   }
   @media (max-width: 374px) {
-    .spin .preset-quick button:not([data-new-wheel]) svg { display: none; }
+    .spin .preset-quick button:not([data-new-wheel]) { gap: 4px; padding-inline: 3px; flex-wrap: wrap; }
     :global(.spin-experience .site-header) { padding-inline: 6px; gap: 2px; }
   }
   .wheel-panel[data-result-image] :is(.wheel-readout,.wheel-tools,.stage-mode,.stage-heading) { display: none; }
@@ -799,5 +799,11 @@ const application = JSON.stringify({
   @media (max-width: 760px) {
     .wheel-panel[data-result-image] [data-home-stage] { height: clamp(180px,36dvh,360px); width: 100%; }
     .wheel-panel[data-result-image] [data-share-result] { padding: 12px; }
+  }
+  [data-result-image] [data-share-icon] { transform: rotate(180deg); }
+  .spin[data-session-links] :is(.preset-quick button, [data-clear-wheel], [data-reset-wheel]) :global(svg) { display: none; }
+  .spin[data-session-links] :is(.preset-quick button, [data-clear-wheel], [data-reset-wheel])::after {
+    content: ""; display: inline-block; flex: none; width: .45em; height: .45em;
+    border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg);
   }
 </style>

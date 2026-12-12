@@ -556,3 +556,8 @@
 .ex .ex-sections {
   scroll-margin-top: 20px;
 }
+
+.ex .ex-player button:not([data-playing]) .lucide-square,
+.ex .ex-player button[data-playing] .lucide-play {
+  display: none;
+}

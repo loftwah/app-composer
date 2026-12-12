@@ -1,3 +1,5 @@
+@import "../styles/action-icons.css";
+
 /* Native Share calendar. Host tokens supply both admin themes; every token has
    a currentColor fallback. The page leads with the source, then the saved list. */
 .composer-share-calendar {

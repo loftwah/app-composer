@@ -1,4 +1,5 @@
 ---
+import { ChevronRight } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
 import { mediaStudioShareArtwork } from '../lib/site-share-artwork.mjs';
@@ -102,8 +103,8 @@ const costs = [
       <h1>Inside Media Studio</h1>
       <p class="deck">I wanted a place to make images, video and sound, and keep the work in an app I own. So I described it in App Composer and built Media Studio with an agent. Here’s what we made with it, how it came together and what it cost to try. <a href="/media-studio/tutorial">Follow the tutorial</a> to build your own.</p>
       <div class="row">
-        <a class="button" href="https://media.loftwah.com/tools/images">Try Image Tools</a>
-        <a class="button secondary" href="/init?start=media-studio">Build your own studio</a>
+        <a class="button" href="https://media.loftwah.com/tools/images">Try Image Tools <ChevronRight size={16} aria-hidden="true" /></a>
+        <a class="button secondary" href="/init?start=media-studio">Build your own studio <ChevronRight size={16} aria-hidden="true" /></a>
       </div>
       <nav class="hero-links" aria-label="More about Media Studio">
         <a href="#watch">Watch the 82-second build</a>
@@ -556,8 +557,8 @@ url.searchParams.set("s", signature);`}</code></pre>
     <p>The <a href="/media-studio/tutorial">illustrated tutorial</a> carries the same recipe chapter by chapter, with what you do, what the agent does, what you should see, and how to recover. The <a href="/media-studio/media-studio-brief-20261114.json" download>portable brief used here</a> is a real exported example, not a sketch. The <a href="/media-studio/share-kit/README.txt">share kit</a> carries the public-safe text, alt text and derivatives from the brand project.</p>
     <p class="small">Source: <a href="https://github.com/loftwah/composer-media-studio">loftwah/composer-media-studio</a> (MIT) · <a href="https://github.com/loftwah/app-composer">loftwah/app-composer</a>. Oyster, Prints and Darkroom are Levi's MIT-licensed Fungi projects. The studio keeps their attribution and licence notices.</p>
     <div class="row end">
-      <a class="button" href="/init?start=media-studio">Start your own</a>
-      <a class="button secondary" href="/media-studio/tutorial">Read the tutorial</a>
+      <a class="button" href="/init?start=media-studio">Start your own <ChevronRight size={16} aria-hidden="true" /></a>
+      <a class="button secondary" href="/media-studio/tutorial">Read the tutorial <ChevronRight size={16} aria-hidden="true" /></a>
     </div>
   </section>
 </article>

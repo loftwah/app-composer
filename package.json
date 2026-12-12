@@ -85,6 +85,7 @@
     "astro": "7.4.14",
     "emdash": "1.7.0",
     "jose": "6.2.19",
+    "lucide-react": "1.86.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.187.0"

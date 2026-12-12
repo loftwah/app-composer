@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, SlidersHorizontal, X } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, X, ChevronRight } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { writingDeskPage } from '../lib/writing-desk.ts';
@@ -65,7 +65,7 @@ const options = {
       <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
     </div>
-    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle artwork</a> : null}
+    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}>Shuffle artwork <ChevronRight size={16} aria-hidden="true" /></a> : null}
   </header>
 
   {catalogue && <form class="gallery-controls" method="get" action="/share" role="search" aria-label="Browse artwork">
@@ -81,7 +81,7 @@ const options = {
       </select>
     </div>
     <details class="gallery-filter-menu">
-      <summary><SlidersHorizontal size={16} aria-hidden="true" /> Filters{facetCount > 0 && ` (${facetCount})`} <ChevronDown size={14} aria-hidden="true" /></summary>
+      <summary>Filters{facetCount > 0 && ` (${facetCount})`} <ChevronDown size={14} aria-hidden="true" /></summary>
       <div class="gallery-filters">
         <div>
           <label for="gallery-sort">Sort</label>
@@ -109,10 +109,10 @@ const options = {
             {options.tags.map(value => <option value={value} selected={value === tag}>{artworkLabel(value)}</option>)}
           </select>
         </div>
-        <button type="submit">Apply filters</button>
+        <button type="submit">Apply filters <ChevronRight size={16} aria-hidden="true" /></button>
       </div>
     </details>
-    <button class="secondary gallery-apply" type="submit">Apply <span class="gallery-visually-hidden">search, project and sort</span></button>
+    <button class="secondary gallery-apply" type="submit">Apply <span class="gallery-visually-hidden">search, project and sort</span> <ChevronRight size={16} aria-hidden="true" /></button>
     {liked && <input type="hidden" name="view" value="liked" />}
     {related && <input type="hidden" name="related" value={related} />}
     {filters.fromDiscovery && <input type="hidden" name="from" value="discovery" />}

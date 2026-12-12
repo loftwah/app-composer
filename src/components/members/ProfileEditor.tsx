@@ -1,3 +1,16 @@
+import {
+  ArrowUp as ArrowUpIcon,
+  Check as CheckIcon,
+  Download as DownloadIcon,
+  Eye as EyeIcon,
+  Plus as PlusIcon,
+  EyeOff as EyeOffIcon,
+  History as HistoryIcon,
+  ListChecks as ListChecksIcon,
+  Save as SaveIcon,
+  Trash2 as Trash2Icon,
+  Upload as UploadIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Tags, tagUnsaved, type TagDraft } from "../../plugins/tags-admin";
 import {
@@ -188,14 +201,14 @@ export default function ProfileEditor({
                   disabled={busy}
                   onClick={identity.useSaved}
                 >
-                  Use saved identity
+                  <HistoryIcon size={16} aria-hidden="true" /> Use saved identity
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={identity.keepEdits}
                 >
-                  Keep my identity edits
+                  <CheckIcon size={16} aria-hidden="true" /> Keep my identity edits
                 </button>
               </div>
             </div>
@@ -210,21 +223,21 @@ export default function ProfileEditor({
               type="submit"
               disabled={busy || !configDirty || !!identity.conflicts.length}
             >
-              Save profile draft
+              <SaveIcon size={16} aria-hidden="true" /> Save profile draft
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => setPreview(!preview)}
             >
-              {preview ? "Close preview" : "Preview my edits"}
+              <EyeIcon size={16} aria-hidden="true" /> {preview ? "Close preview" : "Preview my edits"}
             </button>
             <button
               type="button"
               disabled={busy || !configDirty}
               onClick={identity.useSaved}
             >
-              Use saved identity
+              <HistoryIcon size={16} aria-hidden="true" /> Use saved identity
             </button>
           </div>
           <details
@@ -465,14 +478,14 @@ export default function ProfileEditor({
               })
             }
           >
-            Publish saved profile
+            <UploadIcon size={16} aria-hidden="true" /> Publish saved profile
           </button>
           {snapshot.visibility === "published" && (
             <button
               disabled={busy || !canPublish}
               onClick={() => void act("hide")}
             >
-              Hide public profile
+              <EyeOffIcon size={16} aria-hidden="true" /> Hide public profile
             </button>
           )}
         </div>
@@ -531,7 +544,7 @@ export default function ProfileEditor({
               })()
             }
           >
-            Download configuration
+            <DownloadIcon size={16} aria-hidden="true" /> Download configuration
           </button>
         </details>
       )}
@@ -654,7 +667,7 @@ function LinkForm({
                 })()
               }
             >
-              Check saved links
+              <ListChecksIcon size={16} aria-hidden="true" /> Check saved links
             </button>
           </div>
         )}
@@ -681,10 +694,10 @@ function LinkForm({
                 dirtyChanged(false);
               }}
             >
-              Use saved link
+              <HistoryIcon size={16} aria-hidden="true" /> Use saved link
             </button>
             <button type="button" disabled={busy} onClick={fields.keepEdits}>
-              Keep my link edits
+              <CheckIcon size={16} aria-hidden="true" /> Keep my link edits
             </button>
           </div>
         )}
@@ -736,7 +749,7 @@ function LinkForm({
             disabled={busy || !dirty || !!fields.conflicts.length || uncertain}
             type="submit"
           >
-            {item ? "Save link draft" : "Add draft link"}
+            {item ? <><SaveIcon size={16} aria-hidden="true" /> Save link draft</> : <><PlusIcon size={16} aria-hidden="true" /> Add draft link</>}
           </button>
           <button
             type="button"
@@ -747,7 +760,7 @@ function LinkForm({
               dirtyChanged(false);
             }}
           >
-            Discard link edits
+            <Trash2Icon size={16} aria-hidden="true" /> Discard link edits
           </button>
         </div>
       </form>
@@ -826,7 +839,7 @@ function CardEditor({
             copy. Discard the retained edit when you have checked it.
           </p>
           <button disabled={pending} onClick={discardRemoved}>
-            Discard retained removed-link edits
+            <Trash2Icon size={16} aria-hidden="true" /> Discard retained removed-link edits
           </button>
         </div>
       )}
@@ -863,10 +876,10 @@ function CardEditor({
             {initial.pinned ? "Featured" : "Ordinary link"}
           </p>
           <button disabled={busy} onClick={styling.useSaved}>
-            Use saved presentation
+            <HistoryIcon size={16} aria-hidden="true" /> Use saved presentation
           </button>
           <button disabled={busy} onClick={styling.keepEdits}>
-            Keep my presentation edits
+            <CheckIcon size={16} aria-hidden="true" /> Keep my presentation edits
           </button>
         </div>
       )}
@@ -927,7 +940,7 @@ function CardEditor({
             })()
           }
         >
-          Save group & feature
+          <SaveIcon size={16} aria-hidden="true" /> Save group & feature
         </button>
         <button
           disabled={busy}
@@ -952,14 +965,14 @@ function CardEditor({
               void act("cards", { action: "reorder", ids });
             }}
           >
-            Move up
+            <ArrowUpIcon size={16} aria-hidden="true" /> Move up
           </button>
         )}
         <button
           disabled={busy || linkDirty || styleDirty}
           onClick={() => void act("cards", { action: "delete", id: item.id })}
         >
-          Remove saved link
+          <Trash2Icon size={16} aria-hidden="true" /> Remove saved link
         </button>
       </div>
     </details>

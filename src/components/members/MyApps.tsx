@@ -1,3 +1,9 @@
+import {
+  Check as CheckIcon,
+  ChevronRight as ChevronRightIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   memberCall,
@@ -388,14 +394,14 @@ export default function MyApps() {
           </p>
           <p>
             <a className="button" href="/_emdash/admin/login?redirect=/me">
-              Invited sign-in with EmDash
+              Invited sign-in with EmDash <ChevronRightIcon size={16} aria-hidden="true" />
             </a>
           </p>
         </div>
       )}
       <div className="member-actions">
         <button disabled={busy} onClick={() => void execute(() => load())}>
-          Refresh my access
+          <RefreshCwIcon size={16} aria-hidden="true" /> Refresh my access
         </button>
         {account?.operator && (
           <a href="/_emdash/admin">Operator administration</a>
@@ -456,7 +462,7 @@ export default function MyApps() {
                 });
               }}
             >
-              Accept workspace invitation
+              <CheckIcon size={16} aria-hidden="true" /> Accept workspace invitation
             </button>
           </section>
         ))}
@@ -548,7 +554,7 @@ export default function MyApps() {
               disabled={busy}
               onClick={() => void execute(() => load(selected, true))}
             >
-              Try loading the profile again
+              <RefreshCwIcon size={16} aria-hidden="true" /> Try loading the profile again
             </button>
           </section>
         ) : (
@@ -566,7 +572,7 @@ export default function MyApps() {
                   g.action === "create",
               ) ? (
                 <button disabled={busy} onClick={() => void act("create")}>
-                  Create my profile
+                  <PlusIcon size={16} aria-hidden="true" /> Create my profile
                 </button>
               ) : (
                 <p>

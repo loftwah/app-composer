@@ -341,3 +341,17 @@
   .site-menu-panel .site-menu-quick { grid-template-columns: 1fr 1fr; }
   .site-menu-panel { padding: 10px; gap: 10px 4px; }
 }
+
+/* Keep the identifying symbol when the compact header hides its label. */
+@media (width > 480px) {
+  .site-header .site-account > svg:first-child { display: none; }
+}
+@media (width <= 480px) {
+  .site-header .site-account > svg:last-child { display: none; }
+}
+@media (width > 860px) {
+  .site-header .apps-trigger > svg:first-child { display: none; }
+}
+@media (width <= 860px) {
+  .site-header .apps-trigger > svg:last-child { display: none; }
+}

@@ -1,3 +1,11 @@
+import {
+  Eraser as EraserIcon,
+  History as HistoryIcon,
+  Plus as PlusIcon,
+  RefreshCw as RefreshCwIcon,
+  Trash2 as Trash2Icon,
+  Undo2 as Undo2Icon,
+} from "lucide-react";
 import { FollowingReviewPage } from "./following-review";
 import { followingReview } from "../lib/private-social-review";
 import { Button } from "@cloudflare/kumo";
@@ -359,7 +367,7 @@ function QuestionIndex({
           </select>
         </label>
         {filtering && (
-          <button type="button" onClick={() => setFilters(emptyQuestionFilters)}>Clear filters</button>
+          <button type="button" onClick={() => setFilters(emptyQuestionFilters)}><EraserIcon size={16} aria-hidden="true" /> Clear filters</button>
         )}
       </div>
       {filtering && (
@@ -1023,12 +1031,12 @@ function DecisionForm({
             <div className="decision-choice-tools">
               {shownChoices.length > 0 && (!focusedReview || !single) && (
                 <button type="button" onClick={() => { setChoiceEdited(true); setSelected([]); }}>
-                  Clear choices
+                  <EraserIcon size={16} aria-hidden="true" /> Clear choices
                 </button>
               )}
               {isDirty && (
                 <button type="button" onClick={() => restore(response)}>
-                  Undo changes
+                  <Undo2Icon size={16} aria-hidden="true" /> Undo changes
                 </button>
               )}
             </div>
@@ -1164,7 +1172,7 @@ function DecisionForm({
                     type="button"
                     onClick={() => setImage(response?.image ? null : undefined)}
                   >
-                    Remove from this response
+                    <Trash2Icon size={16} aria-hidden="true" /> Remove from this response
                   </button>
                 </p>
               )}
@@ -1194,13 +1202,13 @@ function DecisionForm({
                       setMedia(media.filter((_, offset) => index !== offset))
                     }
                   >
-                    Remove
+                    <Trash2Icon size={16} aria-hidden="true" /> Remove
                   </button>
                 </div>
               ))}
               {media.length < 4 && (
                 <button type="button" onClick={() => setMedia([...media, ""])}>
-                  Add a media link
+                  <PlusIcon size={16} aria-hidden="true" /> Add a media link
                 </button>
               )}
             </div>
@@ -1214,7 +1222,7 @@ function DecisionForm({
             </p>
             <DecisionResponseContent decision={decision} response={conflict} />
             <button type="button" onClick={() => restore(conflict)}>
-              Use saved response
+              <HistoryIcon size={16} aria-hidden="true" /> Use saved response
             </button>
           </div>
         )}
@@ -1633,7 +1641,7 @@ function DecisionsPage({ search }: { search: string }) {
                 type="button"
                 onClick={() => setAttempt((value) => value + 1)}
               >
-                Retry
+                <RefreshCwIcon size={16} aria-hidden="true" /> Retry
               </button>
               <button type="button" onClick={() => void go(overview)}>
                 Review questions
@@ -1757,7 +1765,7 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
             <button type="button" onClick={() => {
               setError("");
               setAttempt((value) => value + 1);
-            }}>Retry</button>
+            }}><RefreshCwIcon size={16} aria-hidden="true" /> Retry</button>
           </div>
         ) : !result ? (
           <p role="status">Loading saved response…</p>

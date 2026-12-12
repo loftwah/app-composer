@@ -1,5 +1,5 @@
 ---
-import { Grid3x3, Search, FolderOpen, X, ArrowRight } from '@lucide/astro';
+import { Grid3x3, Search, FolderOpen, X, ChevronDown, ChevronRight } from '@lucide/astro';
 import { apps } from '../lib/apps';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceSummary } from '../lib/device-support.mjs';
@@ -28,7 +28,7 @@ const searchEntries = siteSearch ? [
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
 <div class="app-launcher" data-site-search={siteSearch || undefined}>
- <button type="button" class="secondary apps-trigger" data-open-apps aria-label={siteSearch ? 'Search Maestro' : 'Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K.'} title={siteSearch ? 'Search Maestro (Ctrl/Cmd+K)' : 'Apps and shortcuts (Ctrl/Cmd+K)'} aria-haspopup="dialog"><TriggerIcon size={20} aria-hidden="true"/><span>{siteSearch ? 'Search' : 'Apps'}</span><kbd>⌘K / Ctrl K</kbd></button>
+ <button type="button" class="secondary apps-trigger" data-open-apps aria-label={siteSearch ? 'Search Maestro' : 'Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K.'} title={siteSearch ? 'Search Maestro (Ctrl/Cmd+K)' : 'Apps and shortcuts (Ctrl/Cmd+K)'} aria-haspopup="dialog"><TriggerIcon size={20} aria-hidden="true"/><span>{siteSearch ? 'Search' : 'Apps'}</span><kbd>⌘K / Ctrl K</kbd><ChevronDown size={16} aria-hidden="true" /></button>
  <noscript><a class="apps-fallback" href={appsHref} aria-label="Browse all apps"><Grid3x3 size={20} aria-hidden="true"/><span>Browse all apps</span></a></noscript>
  <dialog {...deviceNotes} data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
   <div class="dialog-heading">
@@ -59,7 +59,7 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
     </li>
    ))}
   </ul>
-  <a class="launcher-all" href={appsHref}>Browse all apps <ArrowRight size={18} aria-hidden="true"/></a>
+  <a class="launcher-all" href={appsHref}>Browse all apps <ChevronRight size={18} aria-hidden="true"/></a>
  </dialog>
 </div>
 <style>
