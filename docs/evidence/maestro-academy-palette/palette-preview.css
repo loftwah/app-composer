@@ -1,0 +1,21 @@
+:root[data-palette-preview] .discovery-heading {
+  background: var(--palette-paper);
+}
+:root[data-palette-preview] header[role="banner"] :focus-visible,
+:root[data-palette-preview] header :focus-visible {
+  outline-color: var(--palette-accent);
+}
+:root[data-palette-preview] nav .palette-academy-return {
+  color: var(--palette-accent);
+  text-decoration-thickness: .075em;
+}
+:root[data-palette-preview] nav .palette-academy-return:hover {
+  color: var(--palette-hover);
+}
+:root[data-palette-preview] nav .palette-academy-return:active {
+  color: var(--palette-pressed);
+}
+:root[data-palette-preview] nav .palette-academy-return:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 3px;
+}
