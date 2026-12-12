@@ -312,6 +312,10 @@ html[data-mode="dark"] .portfolio-decisions {
   gap: 0.9rem;
 }
 
+.decision-comparison[data-paired] .decision-comparison-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .decision-comparison-pair figure {
   display: grid;
   grid-template-rows: subgrid;

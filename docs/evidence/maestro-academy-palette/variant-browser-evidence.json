@@ -1,0 +1,330 @@
+[
+  {
+    "theme": "light",
+    "width": 390,
+    "variant": "oxblood-red",
+    "maestro": {
+      "rectangle": {
+        "width": 44,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(163, 45, 67)",
+      "foreground": "rgb(34, 37, 43)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 6.97
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(163, 45, 67)",
+      "foreground": "rgb(163, 45, 67)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 6.97
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(242, 242, 242)",
+      "reduced": true
+    },
+    "hoverContrast": 7.83,
+    "pressedContrast": 9.4,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "variant": "ink-blue",
+    "maestro": {
+      "rectangle": {
+        "width": 44,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(34, 82, 122)",
+      "foreground": "rgb(34, 37, 43)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 8.22
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(34, 82, 122)",
+      "foreground": "rgb(34, 82, 122)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 8.22
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(242, 242, 242)",
+      "reduced": true
+    },
+    "hoverContrast": 9.05,
+    "pressedContrast": 11.22,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "variant": "oxblood-red",
+    "maestro": {
+      "rectangle": {
+        "width": 44,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(255, 137, 153)",
+      "foreground": "rgb(242, 243, 245)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 7.85
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(255, 137, 153)",
+      "foreground": "rgb(255, 137, 153)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 7.85
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(37, 39, 45)",
+      "reduced": true
+    },
+    "hoverContrast": 7.74,
+    "pressedContrast": 5.65,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "variant": "ink-blue",
+    "maestro": {
+      "rectangle": {
+        "width": 44,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(133, 185, 226)",
+      "foreground": "rgb(242, 243, 245)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 8.48
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(133, 185, 226)",
+      "foreground": "rgb(133, 185, 226)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 390,
+      "horizontalOverflow": false,
+      "focusContrast": 8.48
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(37, 39, 45)",
+      "reduced": true
+    },
+    "hoverContrast": 8.44,
+    "pressedContrast": 6.02,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "variant": "oxblood-red",
+    "maestro": {
+      "rectangle": {
+        "width": 146.71875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(163, 45, 67)",
+      "foreground": "rgb(34, 37, 43)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 6.97
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(163, 45, 67)",
+      "foreground": "rgb(163, 45, 67)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 6.97
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(242, 242, 242)",
+      "reduced": true
+    },
+    "hoverContrast": 7.83,
+    "pressedContrast": 9.4,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "variant": "ink-blue",
+    "maestro": {
+      "rectangle": {
+        "width": 146.71875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(34, 82, 122)",
+      "foreground": "rgb(34, 37, 43)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 8.22
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(34, 82, 122)",
+      "foreground": "rgb(34, 82, 122)",
+      "focusStyle": "solid",
+      "paper": "rgb(255, 255, 255)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 8.22
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(242, 242, 242)",
+      "reduced": true
+    },
+    "hoverContrast": 9.05,
+    "pressedContrast": 11.22,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "variant": "oxblood-red",
+    "maestro": {
+      "rectangle": {
+        "width": 146.71875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(255, 137, 153)",
+      "foreground": "rgb(242, 243, 245)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 7.85
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(255, 137, 153)",
+      "foreground": "rgb(255, 137, 153)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 7.85
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(37, 39, 45)",
+      "reduced": true
+    },
+    "hoverContrast": 7.74,
+    "pressedContrast": 5.65,
+    "launcherToAcademyToMaestro": true
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "variant": "ink-blue",
+    "maestro": {
+      "rectangle": {
+        "width": 146.71875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(133, 185, 226)",
+      "foreground": "rgb(242, 243, 245)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 8.48
+    },
+    "academy": {
+      "rectangle": {
+        "width": 94.921875,
+        "height": 44
+      },
+      "focusVisible": true,
+      "outline": "rgb(133, 185, 226)",
+      "foreground": "rgb(133, 185, 226)",
+      "focusStyle": "solid",
+      "paper": "rgb(23, 24, 27)",
+      "viewport": 1440,
+      "horizontalOverflow": false,
+      "focusContrast": 8.48
+    },
+    "nav": {
+      "blur": "none",
+      "background": "rgb(37, 39, 45)",
+      "reduced": true
+    },
+    "hoverContrast": 8.44,
+    "pressedContrast": 6.02,
+    "launcherToAcademyToMaestro": true
+  }
+]

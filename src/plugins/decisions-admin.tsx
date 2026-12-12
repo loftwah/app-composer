@@ -161,14 +161,16 @@ function DesignComparison({ decision, selected, choose, pending }: {
   );
   const candidate = alternatives.find((option) => option.id === candidateId);
   if (!baseline?.capture || !candidate?.capture) return null;
+  const paired = alternatives.length === 1;
 
   return (
     <section
       className="decision-comparison"
+      data-paired={paired || undefined}
       aria-labelledby="decision-comparison-title"
     >
       <h3 id="decision-comparison-title">Compare designs</h3>
-      <label className="decision-comparison-picker">
+      {!paired && <label className="decision-comparison-picker">
         Alternative
         <select
           value={candidateId}
@@ -180,7 +182,7 @@ function DesignComparison({ decision, selected, choose, pending }: {
             </option>
           ))}
         </select>
-      </label>
+      </label>}
       <div className="decision-comparison-pair">
         {[baseline, candidate].map((option) => {
           if (!option.capture) return null;
@@ -203,7 +205,7 @@ function DesignComparison({ decision, selected, choose, pending }: {
           );
         })}
       </div>
-      {decision.maxSelections === 1 && (
+      {!paired && decision.maxSelections === 1 && (
         <button
           type="button"
           className="decision-capture-choice"
