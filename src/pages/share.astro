@@ -31,6 +31,7 @@ const filters = artworkFilters(params);
 const broadcastMatch = !filmsView && /\b(?:womp|trombone|broadcast kit)\b/i.test(filters.query);
 const talkbackMatch = !filmsView && /\b(?:talkback|radio squelch|loftwahfm rundown)\b/i.test(filters.query);
 const backCueMatch = !filmsView && /\b(?:back cue|scratch stop|platter stop)\b/i.test(filters.query);
+const lockToFrameMatch = !filmsView && /\b(?:lock to frame|relay click)\b/i.test(filters.query);
 const editSpliceMatch = !filmsView && /\b(?:edit splice|stinger|obs transition)\b/i.test(filters.query);
 const brandStudies = !filmsView && filters.tag === "maestro-brand";
 const dominationFilm = !filmsView && filters.tag === "operation-world-domination";
@@ -96,6 +97,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} accountLabel={accountLabel}
         likes={likes ?? undefined} signals={signals} showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
+          {lockToFrameMatch && <p><a href="/share/broadcast-kit#lock-to-frame">Play Lock to Frame from Broadcast Kit</a></p>}
           {editSpliceMatch && <p><a href="/share/broadcast-kit#edit-splice">Watch Edit Splice from Broadcast Kit</a></p>}
           {backCueMatch && <p><a href="/share/broadcast-kit#back-cue">Play Back Cue from Broadcast Kit</a></p>}
           {talkbackMatch && <p><a href="/share/broadcast-kit#talkback-out">Play Talkback Out from Broadcast Kit</a></p>}

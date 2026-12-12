@@ -31,6 +31,8 @@ const sites = new Map([
       'Play the cue, download the WAV or reopen the offline LoftwahFM rehearsal. Advance past its first line to hear the Radio squelch pad.'],
     ['Play Back Cue and compare the scratch stop', '/share/broadcast-kit#back-cue', 'back cue scratch stop platter stop broadcast kit soundboard audio cue wav build desk dry pause replay',
       'Compare the scratch stop with the same dry pause, download the master or reopen the offline Build Desk rehearsal.'],
+    ['Play Lock to Frame', '/share/broadcast-kit#lock-to-frame', 'lock to frame relay click broadcast kit soundboard audio cue wav build desk',
+      'Play the Relay click, download its WAV or advance to the corrected count in the offline Build Desk rehearsal.'],
     ['Preview and download Edit Splice', '/share/broadcast-kit#edit-splice', 'edit splice stinger obs transition video vp9 webm alpha transparent sound silent 400 ms',
       'Watch the composed preview or download the sound and silent transparent WebM masters. Cut at 400 ms.'],
     ['Prompts for your own agent', '/prompts', 'copy prompt prompts starter templates own agent', 'Choose a task, copy a complete prompt and paste it into your agent.'],
