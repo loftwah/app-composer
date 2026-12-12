@@ -15,11 +15,8 @@ environment, and the report is safe to share only after checking its content.
 
 ## Stage and evidence
 
-- `MERGED_TO_MAIN` records the integrated source and evidence.
-- `DOCS_TOOLING_DONE` adds the focused check completed on main.
-- `PRODUCTION_VERIFIED` requires the actual live source, production identity and
-  a completed check of the affected behaviour.
-- `BLOCKED` and `RELEASE_FAILED` state the observed problem and executable next action.
+[Announcement validation](../scripts/delivery-channel.mjs) and [stage examples](../tests/delivery-channel.test.mjs)
+define the required fields. Check that the evidence supports the claim before sending.
 
 ```json
 {

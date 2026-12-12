@@ -134,46 +134,15 @@ execution path.
 
 ## Digest and source rules
 
-The canonical digest is SHA-256 over canonical JSON containing:
-
-- contract version, briefing id and briefing digest;
-- role pack and version;
-- workspace, app, environment (id, kind, account);
-- proposer identity;
-- source identity: repo + commit, or local path + content hash;
-- cited evidence, sorted by id;
-- risk;
-- the exact diff or structured actions.
-
-It excludes database ids, review timestamps and submission timestamps, so the
-same reviewable content is idempotent. It also excludes the local source
-`checkedAt`; that is a freshness observation, not reviewable content. A later
-identical submission therefore reuses the same proposal instead of creating a
-row.
-
-Any change to scope, source, evidence, risk or proposed change changes the
-digest. Accepting an older digest after a revision is refused. Mutating stored
-content without updating the digest is detected by recomputing it at review,
-handoff and verify time.
+Review the exact source and proposed change. Request a revision if either
+has moved. The [contract](../src/lib/agent-proposal-contract.ts) defines the
+digest inputs. The [store](../src/lib/agent-proposals.ts) checks the grant,
+reviewer, version and source freshness.
 
 ## Review rules
 
-| Rule                                                        | Result                            |
-| ----------------------------------------------------------- | --------------------------------- |
-| Reviewer is the proposer                                    | `SELF_APPROVAL`                   |
-| Reviewer is an agent identity                               | `SELF_APPROVAL`                   |
-| Reviewer is not the named owner or fallback                 | `REVIEWER_NOT_AUTHORISED`         |
-| Expected version or digest differs from the stored proposal | `CONFLICT`                        |
-| Stored content no longer matches the digest                 | `DIGEST_MISMATCH`                 |
-| Source moved or is missing at acceptance                    | `SOURCE_STALE` / `SOURCE_MISSING` |
-| Grant revoked or expired                                    | `GRANT_REVOKED` / `GRANT_EXPIRED` |
-| Proposal already accepted or rejected                       | `ALREADY_ACCEPTED` / `TERMINAL`   |
-| Same version reviewed twice                                 | `ALREADY_REVIEWED`                |
-
-A local source is considered freshly checked for 10 minutes in the native route.
-After that, acceptance is refused with `SOURCE_UNVERIFIED` until the local CLI
-rechecks it. The CLI always rechecks before accepting. A repo + commit is treated
-as pinned in the native route; a supplied checkout is rechecked by the CLI.
+Run `pnpm test:agents` for [review and refusal cases](../tests/agent-proposals.test.mjs).
+An accepted digest still needs a separate authorised handoff.
 
 ## Native admin page
 
@@ -199,52 +168,15 @@ local owner CLI action in this slice.
 
 ## Persistence
 
-Migration `0016_agent_proposals.sql` adds:
-
-- `creator_agent_grants` — scoped, expiring, proposal-only grants with owner,
-  fallback and revocation fields;
-- `creator_agent_briefings` — exact briefing content and digest;
-- `creator_agent_proposals` — current version, state and accepted digest;
-- `creator_agent_proposal_versions` — one immutable row per version with source,
-  evidence, risk and change;
-- `creator_agent_proposal_reviews` — human decisions with digest and reason;
-- `creator_agent_proposal_handoffs` — prepared artifacts pinned to the accepted
-  digest, always `execution = not-performed`.
-
-Migration `0018_agent_grant_connections.sql` then adds the hashed connection
-credential (`connection_hash`, `connection_prefix`, `connection_issued_at`,
-`connection_last_used_at`) to `creator_agent_grants`. It changes no EmDash
-session, Access policy, Cloudflare token or Git credential.
-
-Both migrations are forward-only. Migration `0018` is applied by the guarded
-25 October release; local SQLite remains the reproducible fixture for tests and
-the connected-client exercise. Exact production application evidence is in #11.
+[Proposals](../migrations/0016_agent_proposals.sql) and
+[grant connections](../migrations/0018_agent_grant_connections.sql) use forward-only migrations.
+See [#11](https://github.com/loftwah/app-composer/issues/11) for production evidence.
 
 ## Negative cases
 
-Each case has a real test in `tests/agent-proposals.test.mjs`.
-
-| Case                            | Test                                        | Observed refusal                                                                              |
-| ------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Wrong workspace                 | wrong workspace or environment              | `GRANT_NOT_FOUND`                                                                             |
-| Wrong environment               | wrong workspace or environment              | `SCOPE_MISMATCH`; briefing evidence from another environment is `WRONG_ENVIRONMENT`           |
-| Revoked grant                   | revoked and expired grants                  | `GRANT_REVOKED`                                                                               |
-| Expired grant                   | revoked and expired grants                  | `GRANT_EXPIRED`                                                                               |
-| Stale proposed source           | source that moved                           | `SOURCE_STALE`; verify reports `ok: false`                                                    |
-| Duplicate proposal              | duplicate submission                        | same proposal and digest; one proposal row, one version row                                   |
-| Interrupted submission          | interrupted or partial submission           | `INVALID` before a row; a partial row is `INCOMPLETE`/`CORRUPT_RECORD` and cannot be accepted |
-| Changed approval digest         | content mutated after review                | `DIGEST_MISMATCH`; state stays `changes-requested`                                            |
-| Hidden secret material          | secret-like material                        | `SECRET_MATERIAL`; no row and the value is absent from the database dump                      |
-| Self-approval                   | proposer and agent identity                 | `SELF_APPROVAL`; no review row                                                                |
-| Production scope                | production scope and missing accountability | `INVALID` with “Production proposals are not supported”                                       |
-| Evidence outside the briefing   | evidence outside the briefing               | `UNPERMITTED_EVIDENCE`                                                                        |
-| Native route viewer/editor/CSRF | native admin route                          | `FORBIDDEN`; owner acceptance records `execution: not-performed`                              |
-| CLI execute/self-approve        | CLI journey                                 | exit `2`, `NOT_SUPPORTED` / `SELF_APPROVAL`, no state change                                  |
-
-Secret scanning refuses bearer tokens, provider-style keys, GitHub/Slack tokens,
-PEM private keys, labelled secrets, environment-style values, credential URLs and
-JWTs. Errors name the field and label, never the value. Source files with
-secret-like filenames or content are not hashed into a proposal.
+[Proposal tests](../tests/agent-proposals.test.mjs) cover stale sources,
+self-approval, duplicate submissions, interrupted writes and sensitive data.
+[Grant tests](../tests/agent-grants.test.mjs) exercise the connected endpoint.
 
 ## Ownership and provisioning boundary
 

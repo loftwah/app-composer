@@ -1,11 +1,7 @@
 # Commit identity
 
-Agents commit as **`Worker <worker@minimax.local>`**. The owner commits as
-`Dean Lofts <dean@deanlofts.xyz>`. Both are approved in
-`scripts/commit-identity.mjs`.
-
-Lane, worker and model names belong in the branch, PR and work record. They are
-not identities, and they must never be turned into a GitHub address.
+Check the [configured author](../scripts/commit-identity.mjs) with `pnpm identity:check`.
+Keep lane and model names in the work record.
 
 ## Why this exists
 
@@ -15,36 +11,12 @@ real, unrelated `@LAne-E` account. That is a provenance collision, not evidence
 of third-party write access. History was left intact; no signature or past
 credit was changed.
 
-## The rule
+## Check a branch
 
-Blocked:
-
-- `name@users.noreply.github.com` without a numeric account prefix. The real
-  form is `12345678+login@users.noreply.github.com`; anything else is a claim
-  about an account the author does not own.
-- A lane or agent local part (`lane-e@`, `agent.1@`, `bot-3@`) on any domain
-  except the approved worker address.
-- An empty author email.
-
-Warned, not blocked: a placeholder domain (`example.com`, `localhost`) and an
-empty author name. Ordinary addresses pass.
-
-## Commands
-
-```sh
-node scripts/commit-identity.mjs --check-config        # the identity this clone will use
-node scripts/commit-identity.mjs --range origin/main..HEAD
-node scripts/commit-identity.mjs --message .git/COMMIT_EDITMSG
-node scripts/commit-identity.mjs --install             # core.hooksPath=.githooks
-```
-
-`--install` is opt-in per clone; it points `core.hooksPath` at the tracked
-`.githooks/commit-msg`, which rejects a fabricated author or authorship trailer
-before the commit exists. Nothing forces it on an existing clone, and no
-published commit is rewritten.
-
-`pnpm identity:check` checks the configured name and email. During a commit,
-the hook checks the author Git selected, including an explicit author override.
+Run `node scripts/commit-identity.mjs --range origin/main..HEAD` to inspect
+new commits. To check future commits in this clone, `pnpm identity:install`
+selects the tracked hooks directory. Review any existing hooks first.
+[Identity and trailer cases](../tests/commit-identity.test.mjs)
 
 ## Portfolio
 

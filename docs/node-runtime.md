@@ -1,31 +1,12 @@
 # Node runtime decision
 
-## Current default — 2 December 2026
+The [dependency policy](../config/dependency-policy.json) owns the supported
+Node releases, default runtime and package manager. [Runtime tests](../tests/node-runtime-policy.test.mjs)
+compare the local gate with the root, Get Ready and MCP manifests and development pins.
+The downloadable tools and generated site have independent qualifications.
+Cloudflare compatibility dates belong to the deployed Worker.
 
-Updated for [#321](https://github.com/loftwah/app-composer/issues/321) / #175.
-The default `.node-version` is **Node 26.14.0**, the current Lithium LTS
-release. The supported floors remain the security-patched versions on each
-retained LTS line. [Node.js 26.14.0 release](https://nodejs.org/en/blog/release/v26.14.0)
-
-```
->=22.23.5 <23 || >=24.22.3 <25 || >=26.13.1 <27
-```
-
-Node 22.23.5, 24.22.3 and 26.13.1 are the official 10–11 November 2026
-security releases. The prior floors (22.23.4, 24.22.1, 26.13.0) remain
-compatible majors but are no longer the recommended security floor; the shared
-runtime predicate, root/core/MCP manifests, dependency policy, fixtures,
-launch documentation and Jenkins fixture move together. Node 27 is still a
-prerelease alpha and is not a default.
-
-Composer pins **pnpm 12.25.1** at the root. The separately downloaded workspace tool
-pair in Get Ready remains pnpm 12.9.1 with GitHub CLI 2.98.0: it is a bounded,
-hash-verified archive whose replacement needs its own qualification. The
-generated content-site recipe keeps its independent lockfile and declaration.
-[pnpm 12.25.1 release](https://github.com/pnpm/pnpm/releases/tag/v12.25.1)
-
-Cloudflare workerd runs the deployed Worker; this local toolchain change does
-not alter compatibility dates, bindings or cloud topology.
+[December qualification and upstream releases](https://github.com/loftwah/app-composer/blob/6b4d149184c3a5f4b7baa4f6fadecc12cd4b5e7c/docs/node-runtime.md)
 
 The sections below record the earlier 25 October and 6 November qualifications.
 Their version numbers and "default remains 22.23.4" statements are historical

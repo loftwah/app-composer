@@ -16,6 +16,13 @@ function isCalendarDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+function identifier(value, field) {
+  if (typeof value !== 'string' || !value.trim() || value !== value.trim()) {
+    throw new Error(`Invalid ${field}`);
+  }
+  return value;
+}
+
 function readPeriod(path) {
   const { start, end, scope, rows } = JSON.parse(readFileSync(path, 'utf8'));
   if (!isCalendarDate(start) || !isCalendarDate(end) || start > end) {
@@ -26,6 +33,16 @@ function readPeriod(path) {
   }
   if (!Array.isArray(rows) || !rows.length) {
     throw new Error(`${path}: supply at least one row`);
+  }
+  const campaign = Object.hasOwn(scope, 'accountId') || rows.some(row => row && Object.hasOwn(row, 'campaignId'));
+  const account = campaign ? identifier(scope.accountId, 'accountId') : null;
+  if (campaign) {
+    const seen = new Set();
+    for (const row of rows) {
+      const id = identifier(row?.campaignId, 'campaignId');
+      if (seen.has(id)) throw new Error('Duplicate campaignId in period');
+      seen.add(id);
+    }
   }
   const totals = {};
   for (const key of countKeys) {
@@ -38,6 +55,8 @@ function readPeriod(path) {
   const { spend, impressions, linkClicks, conversions } = totals;
   const divide = (n, d) => n === null || !d ? null : n / d;
   return {
+    account,
+    duration: Date.parse(end) - Date.parse(start),
     window: { start, end },
     scope: Object.fromEntries(scopeKeys.map(key => [key, scope[key]])),
     metrics: {
@@ -56,6 +75,8 @@ try {
   if (before.window.end >= after.window.start) {
     throw new Error('The second period must start after the first period ends');
   }
+  if (before.account !== after.account) throw new Error('Period accounts differ');
+  if (before.account !== null && before.duration !== after.duration) throw new Error('Period lengths differ');
   const mismatch = scopeKeys.find(key => before.scope[key] !== after.scope[key]);
   if (mismatch) throw new Error(`Period scope differs for ${mismatch}`);
   const change = Object.fromEntries(Object.entries(after.metrics).map(([key, value]) => {

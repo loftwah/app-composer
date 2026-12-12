@@ -1,13 +1,7 @@
 # Engineering baseline
 
-Updated 2 December 2026 for #175, #316 and #321. The supported local Node
-lines are 22.23.5+ (22.x), 24.22.3+ (24.x) and 26.13.1+ (26.x), with pinned
-pnpm 12.25.1. `.node-version` selects Node 26.14.0 by default. These floors are
-the 10–11 November 2026 security patches, not merely the previous compatibility
-minimum.
-Cloudflare workerd runs deployed Workers; changing local Node does not change
-Workers compatibility dates or bindings. The plain Worker references continue to use their own pinned pnpm. The independent content-site recipe retains its
-own Astro 7.3.5, EmDash 1.2.0 and separately exercised pnpm 12.9.1 lockfile.
+Use the [runtime policy](../config/dependency-policy.json) for local development.
+Generated sites and independently released Workers own their package pins.
 
 Node 24 support now includes the actual reviewed GitHub CLI/pnpm archive
 preparation and the exact maintained Hello reference-tool install, with repeat
@@ -38,14 +32,8 @@ Measured on this host on 13 November 2026 for the routine release path:
 | Worker upload | 20–83s |
 | Post-upload source/sharing/privacy/archive gates | ~20s |
 
-A single routine change therefore spends about 90–140s in the release gate,
-leaving the rest of the 3–5 minute budget for the edit and one affected-route
-check. Use `pnpm check:fast -- tests/<area>.test.mjs` while iterating, run the
-full gate once through `pnpm deploy`, and verify only the changed journey.
-Repeated full checks, worktrees and unrelated fixes are separate work, not
-extra release ceremony. `scripts/deploy.mjs` fails in under a second when the
-launcher selected an unsupported Node line, instead of spending 46s in checks
-before reporting it.
+These timings describe the November run. The [release clock](../lib/delivery/release-timing.mjs)
+and [deployment command](../scripts/deploy.mjs) define the current budget.
 
 ## Cloudflare Oxlint pilot, 22 November 2026
 
