@@ -49,11 +49,11 @@
   },
   {
     "destination": "Prints Desktop",
-    "ownerIssue": "https://github.com/loftwah/prints-desktop/issues/4",
-    "deliverable": "A source-led native help example and editable archive recipe",
-    "state": "queued",
-    "evidence": "https://composer.loftwah.com/prints-desktop",
-    "note": "No native build changed in this wave."
+    "ownerIssue": "https://github.com/loftwah/prints-desktop/issues/4#issuecomment-7644560653",
+    "deliverable": "Editable album cover and release poster comparison",
+    "state": "verified",
+    "evidence": "https://prints.loftwah.com/guide#saved-comparison",
+    "note": "Reopen the saved pair, change the selection and export the original. Verified in v0.6.6 on Apple silicon."
   },
   {
     "destination": "Liferaft",
@@ -105,11 +105,11 @@
   },
   {
     "destination": "Fastfingaz / ThinkType",
-    "ownerIssue": "https://github.com/loftwah/fastfingaz/issues/1",
-    "deliverable": "A short practice prompt or progress line",
-    "state": "queued",
-    "evidence": "https://fastfingaz.loftwah.com/",
-    "note": "Owner route and current build need confirmation before a placement."
+    "ownerIssue": "https://github.com/loftwah/fastfingaz/issues/1#issuecomment-7644479164",
+    "deliverable": "The original practice prompt beside its three receipt cards",
+    "state": "verified",
+    "evidence": "https://fastfingaz.loftwah.com/#practice-receipt",
+    "note": "Type the same fictional tray prompt to make a receipt. The site preserves the exact capture recipe and all three original downloads."
   },
   {
     "destination": "Woodhouse portfolio",
