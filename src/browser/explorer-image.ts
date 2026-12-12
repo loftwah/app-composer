@@ -40,15 +40,37 @@ export async function exportPlot(
   label("Maestro   /   Project analytics", 64, 76, 42, "#ff792c");
   label(dates, 64, 134, 32);
   label(scale + "    ·    Selected " + day, 64, 180, 24, "#c4c9d0");
-  const svg = plot.cloneNode(true) as SVGSVGElement;
-  svg.setAttribute("width", "1460");
-  svg.setAttribute("height", "410");
-  const image = new Image();
-  image.src =
-    "data:image/svg+xml;charset=utf-8," +
-    encodeURIComponent(new XMLSerializer().serializeToString(svg));
-  await image.decode();
-  ctx.drawImage(image, 94, 216, 1430, 410);
+  ctx.save();
+  ctx.translate(94, 216);
+  ctx.scale(1430 / plot.viewBox.baseVal.width, 410 / plot.viewBox.baseVal.height);
+  for (const el of plot.querySelectorAll("path,rect,line,circle")) {
+    const attr = (name: string) => Number(el.getAttribute(name));
+    const path = new Path2D(el.getAttribute("d") ?? "");
+    if (el.localName === "rect") {
+      path.roundRect(attr("x"), attr("y"), attr("width"), attr("height"), attr("rx"));
+    } else if (el.localName === "line") {
+      path.moveTo(attr("x1"), attr("y1"));
+      path.lineTo(attr("x2"), attr("y2"));
+    } else if (el.localName === "circle") {
+      path.arc(attr("cx"), attr("cy"), attr("r"), 0, 2 * Math.PI);
+    }
+    const fill = el.getAttribute("fill");
+    const stroke = el.getAttribute("stroke");
+    const dash = el.getAttribute("stroke-dasharray");
+    ctx.globalAlpha = Number(el.getAttribute("opacity") ?? 1);
+    if (fill && fill !== "none") {
+      ctx.fillStyle = fill;
+      ctx.fill(path);
+    }
+    if (stroke) {
+      ctx.setLineDash(dash ? dash.split(" ").map(Number) : []);
+      ctx.lineWidth = attr("stroke-width") || 1;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = stroke;
+      ctx.stroke(path);
+    }
+  }
+  ctx.restore();
   const peak = Math.max(
     1,
     ...tracks.flatMap((t) =>
@@ -93,7 +115,7 @@ export async function exportPlot(
     20,
     "#c4c9d0",
   );
-  canvas.toBlob((blob) => {
-    if (blob) download("maestro-" + day + ".png", blob);
-  });
+  const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+  if (!png) throw new Error("Could not encode the chart");
+  download("maestro-" + day + ".png", png);
 }
