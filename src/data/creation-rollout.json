@@ -97,11 +97,11 @@
   },
   {
     "destination": "Protocol 11",
-    "ownerIssue": "https://github.com/loftwah/protocol-11/issues/495",
-    "deliverable": "An in-game line or explanatory cue from a cleared source",
-    "state": "queued",
+    "ownerIssue": "https://github.com/loftwah/protocol-11/issues/495#issuecomment-7645186470",
+    "deliverable": "A recovery cue for the guided hand",
+    "state": "verified",
     "evidence": "https://protocol11.loftwah.com/",
-    "note": "No gameplay or season claim changes in this wave."
+    "note": "Open How to Play and choose Play guided hand. If a set is mixed, the table names the set to fix before you lay it down."
   },
   {
     "destination": "Fastfingaz / ThinkType",
