@@ -4,9 +4,10 @@ import ShareSections from '../../components/ShareSections.astro';
 import asset from '../../data/broadcast-kit-womp.json';
 import talkback from '../../data/broadcast-kit-talkback.json';
 import backCue from '../../data/broadcast-kit-back-cue.json';
+import editSplice from '../../data/broadcast-kit-edit-splice.json';
 import { noindexFor } from '../../lib/indexing.mjs';
 ---
-<Base title="Broadcast Kit" description="Play Womp womp, Talkback Out and Back Cue, compare cues and download the rehearsals for Build Desk." noindex={noindexFor(Astro.url.hostname)}>
+<Base title="Broadcast Kit" description="Play the Broadcast Kit cues, preview Edit Splice and download the original masters." noindex={noindexFor(Astro.url.hostname)}>
   <div class="broadcast">
     <header>
       <h1>Broadcast Kit</h1>
@@ -15,6 +16,7 @@ import { noindexFor } from '../../lib/indexing.mjs';
         <a href="#womp-womp">Womp womp</a>
         <a href="#talkback-out">Talkback Out</a>
         <a href="#back-cue">Back Cue</a>
+        <a href="#edit-splice">Edit Splice</a>
       </nav>
     </header>
 
@@ -102,10 +104,33 @@ import { noindexFor } from '../../lib/indexing.mjs';
         </div>
       </details>
     </section>
+    <section id="edit-splice" aria-labelledby="edit-splice-title">
+      <h2 id="edit-splice-title">{editSplice.title}</h2>
+      <p>See the scene change in the preview, then download the transparent master for your edit.</p>
+      <video controls playsinline preload="none" src={editSplice.preview.path} poster={editSplice.preview.poster} aria-label="Edit Splice preview"></video>
+      <div class="actions">
+        {editSplice.masters.map(({ label, path }, index) => (
+          <a class:list={["button", {secondary: index > 0}]} href={path} download>{label}</a>
+        ))}
+      </div>
+      <p class="format">1920 × 1080 · 30 fps · cut at 400 ms · both WebM masters include transparency</p>
+      <details>
+        <summary>Edit Splice source and timing</summary>
+        <p>The transition covers the picture at 400 ms, on frame 12. Set the cut point to 400 ms. The preview shows a cut from the Perfect Uptime cover to Event Trays.</p>
+        <p>Sound uses the MeanRaccoon whoosh and Mediasaur click. Both source recordings carry CC0 receipts.</p>
+        <div class="actions">
+          <a href={editSplice.sourceManifest}>Source manifest</a>
+          <a href={editSplice.masterRecipe}>Editable master render</a>
+          <a href={editSplice.previewRecipe}>Editable preview render</a>
+          <a href="https://obsproject.com/kb/track-matte-stinger-transitions">OBS stinger setup</a>
+          <a href="/creation/broadcast-kit/edit-splice.json">Asset ID, digests and cut point</a>
+        </div>
+      </details>
+    </section>
   </div>
 </Base>
 <script>
-  const players = document.querySelectorAll<HTMLAudioElement>('.broadcast audio');
+  const players = document.querySelectorAll<HTMLMediaElement>('.broadcast audio, .broadcast video');
   for (const player of players) {
     player.addEventListener('play', () => {
       for (const other of players) if (other !== player) other.pause();
@@ -123,6 +148,7 @@ import { noindexFor } from '../../lib/indexing.mjs';
   .format { color: var(--color-muted); font-size: .875rem; }
   .actions { display: flex; align-items: center; gap: .65rem 1.15rem; flex-wrap: wrap; margin-block: .8rem; }
   audio { display: block; width: 100%; max-width: 27rem; min-height: 44px; }
+  video { display: block; width: 100%; max-width: 46rem; aspect-ratio: 16/9; background: var(--color-surface); }
   .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
   .takes > div { min-width: 0; }
   summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }

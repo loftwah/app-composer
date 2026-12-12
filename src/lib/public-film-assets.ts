@@ -2,6 +2,7 @@
 // run in the Worker before this helper; ordinary static/admin routing is intact.
 import { demoFilms, reviewedDemoFilms } from "./platform-demo.ts";
 import mapCampaign from "../../public/campaign/who-keeps-the-map/production-notes.json" with { type: "json" };
+import editSplice from "../data/broadcast-kit-edit-splice.json" with { type: "json" };
 import paperEdit from "../../public/campaign/who-keeps-the-map/keep-a-copy-paper-v1.json" with { type: "json" };
 
 const origin = "https://composer.loftwah.com";
@@ -69,6 +70,11 @@ for (const [href, bytes, sha256] of [
 ] as const) {
   films.set(href, { href, bytes, sha256 });
 }
+films.set(editSplice.preview.path, {
+  href: editSplice.preview.path,
+  bytes: editSplice.preview.bytes,
+  sha256: editSplice.preview.sha256,
+});
 interface Assets {
   fetch(request: Request): Promise<Response>;
 }
