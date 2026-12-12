@@ -30,6 +30,7 @@ if (!filmsView && (params.get('view') === 'stacks' || hasShareWallFilters(shareW
 const filters = artworkFilters(params);
 const broadcastMatch = !filmsView && /\b(?:womp|trombone|broadcast kit)\b/i.test(filters.query);
 const talkbackMatch = !filmsView && /\b(?:talkback|radio squelch|loftwahfm rundown)\b/i.test(filters.query);
+const backCueMatch = !filmsView && /\b(?:back cue|scratch stop|platter stop)\b/i.test(filters.query);
 const brandStudies = !filmsView && filters.tag === "maestro-brand";
 const dominationFilm = !filmsView && filters.tag === "operation-world-domination";
 const albumArtwork = !filmsView && filters.tag === "who-keeps-the-map";
@@ -94,6 +95,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} accountLabel={accountLabel}
         likes={likes ?? undefined} signals={signals} showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
+          {backCueMatch && <p><a href="/share/broadcast-kit#back-cue">Play Back Cue from Broadcast Kit</a></p>}
           {talkbackMatch && <p><a href="/share/broadcast-kit#talkback-out">Play Talkback Out from Broadcast Kit</a></p>}
           {broadcastMatch && <p><a href="/share/broadcast-kit#womp-womp">Play Womp womp from Broadcast Kit</a></p>}
           {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}

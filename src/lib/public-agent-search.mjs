@@ -29,6 +29,8 @@ const sites = new Map([
       'Compare the brass, synth and dry takes and download the 48 kHz WAV. The offline Build Desk rehearsal opens with the same master.'],
     ['Play Talkback Out in the LoftwahFM rehearsal', '/share/broadcast-kit#talkback-out', 'talkback out loftwahfm rundown broadcast kit whoosh mechanical click radio squelch soundboard audio cue wav',
       'Play the cue, download the WAV or reopen the offline LoftwahFM rehearsal. Advance past its first line to hear the Radio squelch pad.'],
+    ['Play Back Cue and compare the scratch stop', '/share/broadcast-kit#back-cue', 'back cue scratch stop platter stop broadcast kit soundboard audio cue wav build desk dry pause replay',
+      'Compare the scratch stop with the same dry pause, download the master or reopen the offline Build Desk rehearsal.'],
     ['Prompts for your own agent', '/prompts', 'copy prompt prompts starter templates own agent', 'Choose a task, copy a complete prompt and paste it into your agent.'],
     ...publicProjectSearchEntries().map(({ title, path, keywords, description }) => [title, path, keywords, description]),
     ['Review a Link Check report', '/review',

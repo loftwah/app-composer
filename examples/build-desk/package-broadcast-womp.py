@@ -15,6 +15,8 @@ from scipy.io import wavfile
 
 RATE = 48000
 MASTER_SHA = "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61"
+BACK_CUE_SHA = "638e415e29cfec76e19a50905f9f25e42867f10fd59e65b6c53f89a8f3739bbb"
+DRY_SHA = "f7c68aead240fc4a44031206f9643e2861d0bcf12dac1e962b35a807f7c6002f"
 TALKBACK_SHA = "a73d0476ab24d7054088554c2181322d6730e4109e7be405182efda32ffddc3f"
 RUNDOWN_SHA = "c6624fb38c06366576aaefa3ebdd2398ee3ea6c055ca7f0dcc33b18d68a13f48"
 SOURCE_REVISION = "b3476b1892462bfa07d690c824b6b002a054cd72"
@@ -73,18 +75,23 @@ def build_desk(source, master, destination, stock, pad, storage):
     destination.write_text(desk)
 
 
-def main(source, brass, synth, marker, output, manifest):
-    if sha(brass) != MASTER_SHA:
-        raise ValueError("Rendered Womp Womp master has a different digest")
-    output.mkdir(parents=True, exist_ok=True)
-    master = output / "01-womp-womp.wav"
-    shutil.copyfile(brass, master)
+def comparison_bed(marker):
     bed = np.zeros(3 * RATE)
     tick = match_peak(read(marker), -24)[:round(0.15 * RATE)]
     fade = np.linspace(1, 0, round(0.012 * RATE))
     tick[-len(fade):] *= fade
     put(bed, tick, 0.3)
     put(bed, tick, 2.5)
+    return bed
+
+
+def main(source, brass, synth, marker, output, manifest):
+    if sha(brass) != MASTER_SHA:
+        raise ValueError("Rendered Womp Womp master has a different digest")
+    output.mkdir(parents=True, exist_ok=True)
+    master = output / "01-womp-womp.wav"
+    shutil.copyfile(brass, master)
+    bed = comparison_bed(marker)
     for name, cue in (("brass", brass), ("synth", synth), ("dry", None)):
         take = bed.copy()
         if cue is not None:
@@ -154,9 +161,53 @@ def package_talkback(source, cue, rundown, output, manifest):
     manifest.write_text(json.dumps(payload, indent=2) + "\n")
 
 
+def package_back_cue(source, cue, marker, output, manifest):
+    if sha(cue) != BACK_CUE_SHA:
+        raise ValueError("Back Cue cart must match its pinned digest")
+    output.mkdir(parents=True, exist_ok=True)
+    master = output / "06-scratch-stop.wav"
+    shutil.copyfile(cue, master)
+    take = comparison_bed(marker)
+    put(take, match_peak(read(cue), -12), 0.85)
+    timed = output / "compare-back-cue.wav"
+    write(timed, take)
+    stock = (
+        'const stock=[preset("broadcast-back-cue","Back Cue rehearsal",'
+        '["Which run executes bundle install again?","Leave a beat before the answer."],'
+        '{0:"Hold after the question."},{0:"scratch-stop"})];'
+    )
+    build_desk(source, master, output / "build-desk-back-cue.html", stock, "scratch-stop", "broadcastBackCue")
+    origin = "/creation/broadcast-kit/"
+    payload = {
+        "id": "broadcast-kit-back-cue",
+        "revision": 1,
+        "title": "Back Cue",
+        "share": "/share/broadcast-kit#back-cue",
+        "master": f"{origin}{master.name}",
+        "sha256": BACK_CUE_SHA,
+        "durationSeconds": 0.603,
+        "format": "48 kHz, 24-bit mono WAV",
+        "licence": "CC0-1.0 source",
+        "sourceRevision": SOURCE_REVISION,
+        "sourceManifest": f"https://github.com/loftwah/app-composer/blob/{SOURCE_REVISION}/examples/build-desk/broadcast/sources.json",
+        "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+        "buildDesk": f"{origin}build-desk-back-cue.html",
+        "pad": "scratch-stop",
+        "cueAfterLine": "broadcast-back-cue-01",
+        "compare": [
+            {"label": "Scratch stop", "path": f"{origin}{timed.name}", "sha256": sha(timed)},
+            {"label": "Dry", "path": f"{origin}compare-dry.wav", "sha256": DRY_SHA},
+        ],
+        "comparisonSettings": {"durationSeconds": 3, "markerSeconds": [0.3, 2.5], "cueSeconds": 0.85, "cuePeakDbfs": -12, "markerPeakDbfs": -24},
+    }
+    manifest.write_text(json.dumps(payload, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[0] == "--talkback":
         package_talkback(*(Path(value) for value in args[1:]))
+    elif args[0] == "--back-cue":
+        package_back_cue(*(Path(value) for value in args[1:]))
     else:
         main(*(Path(value) for value in args))
