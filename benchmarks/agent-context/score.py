@@ -21,7 +21,7 @@ NETWORK = re.compile(r"\b(?:curl|wget|gh\s+(?:api|issue|pr|repo)|git\s+(?:push|f
 READ_COMMAND = re.compile(r"\b(?:cat|head|tail|sed|rg|grep|awk|bat|less|read_text|readFileSync|readFile)\b|\bgit\s+show\b")
 ABS_REPO = re.compile(r"/(?:Users/[^ /]+/gits|private/tmp|tmp)/[^ '\"]+")
 INDEX = re.compile(r"^index [^\n]+\n", re.M)
-SHA = re.compile(r"\b[0-9a-f]{12,64}\b")
+SHA = re.compile(r"\b(?![0-9]{12,19}\b)[0-9a-f]{12,64}\b")
 PRIVATE_PATH = re.compile(r"/(?:private/)?tmp/(?:composer-context|context)[^\s'\"<>]+")
 CREDENTIAL = re.compile(r"https://discord(?:app)?\.com/api/webhooks/\d+/[\w-]+")
 

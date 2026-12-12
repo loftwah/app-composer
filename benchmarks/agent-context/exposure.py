@@ -76,7 +76,7 @@ def verify(root, output):
                 if len(unique.get(stripped,())) == 1:
                     path = next(iter(unique[stripped]))
                     if path in eligible:
-                        hits[path].add("body")
+                        hits[path].add("search" if re.match(r"^\s*\d+:",line) else "body")
                 for path in re.findall(r"^([^:]+):(?:\d+:)?",line):
                     if path in eligible:
                         hits[path].add("search")

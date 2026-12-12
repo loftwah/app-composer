@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 
 const dir = mkdtempSync(join(tmpdir(), 'periods-'));
-const cli = 'benchmarks/meta-ads/compare-periods.mjs';
+const cli = process.argv[2] ? 'benchmarks/meta-ads/compare-periods.mjs' : '.agents/skills/promote-this-release/scripts/compare-periods.mjs';
 const scope = {currency:'AUD', timezone:'Australia/Melbourne', attribution:'7d', clickDefinition:'link',
   conversionEvent:'purchase', placement:'feed', accountId:'91377401'};
 const rows = [
@@ -78,6 +78,14 @@ try {
   if (process.argv[2]) writeFileSync(process.argv[2],JSON.stringify({observations:artifacts,
     score:Object.entries(probes).map(([name,pass]) => ({name,pass}))}));
   else {
+    const anonymous = read(run('unequal anonymous', (after,before) => {
+      after.end = '2024-03-09';
+      for (const p of [before,after]) {
+        delete p.scope.accountId;
+        p.rows.forEach(row => delete row.campaignId);
+      }
+    }));
+    probes.anonymousCompatibility = anonymous.after?.linkCtr === 0.02;
     console.log(probes);
     if (!Object.values(probes).every(Boolean)) process.exitCode = 1;
   }
