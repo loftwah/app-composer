@@ -51,6 +51,7 @@ minimumReleaseAgeExclude:
   - '@astrojs/underscore-redirects@1.0.5'
   - '@lucide/astro@1.86.0'
 overrides:
+  'css-what@>=7.0.0 <8.1.0': 8.1.0
   # Patched build/dev transitive dependencies, reviewed 14 October 2026.
   'undici@>=7.0.0 <7.30.1': 7.30.1
   # Undici EventSource/SRI and fast-uri parsing advisories, reviewed 24 October 2026.
