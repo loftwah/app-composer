@@ -1,0 +1,43 @@
+{
+  "id": "broadcast-kit-womp-womp",
+  "revision": 1,
+  "title": "Womp womp",
+  "share": "/share/broadcast-kit#womp-womp",
+  "master": "/creation/broadcast-kit/01-womp-womp.wav",
+  "sha256": "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61",
+  "durationSeconds": 0.948396,
+  "format": "48 kHz, 24-bit mono WAV",
+  "licence": "CC0-1.0 source",
+  "sourceRevision": "b3476b1892462bfa07d690c824b6b002a054cd72",
+  "sourceManifest": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/sources.json",
+  "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+  "buildDesk": "/creation/broadcast-kit/build-desk-womp.html",
+  "pad": "womp-womp",
+  "compare": [
+    {
+      "label": "Brass",
+      "path": "/creation/broadcast-kit/compare-brass.wav",
+      "sha256": "737127c839a0b00510b334c10b7b97a12bce3e4c91f968cbfbab7e55b11b448d"
+    },
+    {
+      "label": "Synth",
+      "path": "/creation/broadcast-kit/compare-synth.wav",
+      "sha256": "c0df7aade53de153a3d62f5c5fa56767a52c9b977e7637f3955ea0cfa88352dc"
+    },
+    {
+      "label": "Dry",
+      "path": "/creation/broadcast-kit/compare-dry.wav",
+      "sha256": "f7c68aead240fc4a44031206f9643e2861d0bcf12dac1e962b35a807f7c6002f"
+    }
+  ],
+  "comparisonSettings": {
+    "durationSeconds": 3,
+    "markerSeconds": [
+      0.3,
+      2.5
+    ],
+    "cueSeconds": 0.85,
+    "cuePeakDbfs": -12,
+    "markerPeakDbfs": -24
+  }
+}

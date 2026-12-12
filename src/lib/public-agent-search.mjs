@@ -25,6 +25,8 @@ const sites = new Map([
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
     ['Projects', '/projects', 'projects portfolio showcase browse project family', 'Browse public Maestro project records and open their working sites.'],
     ...creationSearchEntries,
+    ['Play and download Womp womp', '/share/broadcast-kit#womp-womp', 'broadcast kit womp womp sad trombone audio cue effect sample wav soundboard build desk synth dry comparison',
+      'Compare the brass, synth and dry takes and download the 48 kHz WAV. The offline Build Desk rehearsal opens with the same master.'],
     ['Prompts for your own agent', '/prompts', 'copy prompt prompts starter templates own agent', 'Choose a task, copy a complete prompt and paste it into your agent.'],
     ...publicProjectSearchEntries().map(({ title, path, keywords, description }) => [title, path, keywords, description]),
     ['Review a Link Check report', '/review',

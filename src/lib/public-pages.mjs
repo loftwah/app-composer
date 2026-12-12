@@ -9,7 +9,7 @@ export const publicPagePaths = Object.freeze([
   '/tinnitus-lab/', '/tinnitus-lab/care/', '/tinnitus-lab/demo/', '/tinnitus-lab/clinic/', '/tinnitus-lab/night/', '/tinnitus-lab/hearing-replay/',
   '/tinnitus-lab/answers/', '/tinnitus-lab/practice/', '/tinnitus-lab/studio/', '/tinnitus-lab/watch/', '/articles/tinnitus-lab',
   '/doom-edge', '/catalogue', '/apps', '/activity', '/activity/portfolio/room', '/review', '/privacy', '/release', '/capabilities',
-  '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/who-keeps-the-map/replay',
+  '/extension', '/state', '/php2shell', '/studio', '/studio/published', '/share', '/share/authorship-research', '/share/maestro-tour', '/share/workflow-replay', '/share/project-map', '/share/spin', '/share/who-keeps-the-map', '/share/broadcast-kit', '/share/who-keeps-the-map/replay',
   '/share/sites', '/share/sites/ruth-vale', '/share/sites/ruth-vale/the-thursday-edit', '/share/experiences/pick-a-door', '/top-nine', '/share/experiences/tech-bingo', '/share/experiences/computer-club', '/demo/examples', '/demo/examples/animate-01', '/demo/examples/tool-call-race', '/demo/examples/signal-and-type', '/demo/examples/print-shop', '/manage', '/building', '/effect',
   '/cloudflare', '/pitch', '/pitch/vision', '/pitch/briefing', '/pitch/briefing/film',
   '/launch-kit', '/paperwork', '/init/paperwork', '/platform', '/platform/demo', '/plugin-trust', '/incident-replay', '/migration-example',

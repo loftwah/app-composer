@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShareSections from '../../components/ShareSections.astro';
+import asset from '../../data/broadcast-kit-womp.json';
+import { noindexFor } from '../../lib/indexing.mjs';
+---
+<Base title="Broadcast Kit" description="Play Womp womp, compare the brass and synth cues, and download the WAV for Build Desk." noindex={noindexFor(Astro.url.hostname)}>
+  <div class="broadcast">
+    <header>
+      <h1>Broadcast Kit</h1>
+      <ShareSections current="audio" showCollections={false} />
+    </header>
+
+    <section id="womp-womp" aria-labelledby="womp-title">
+      <h2 id="womp-title">{asset.title}</h2>
+      <p>Two trombone hits for the pause after a line.</p>
+      <audio controls preload="metadata" src={asset.master} aria-label="Womp womp master"></audio>
+      <div class="actions">
+        <a class="button" href={asset.master} download>Download WAV</a>
+        <a class="button secondary" href={asset.buildDesk} download>Download Build Desk rehearsal</a>
+      </div>
+      <p class="format">{asset.format} · {asset.durationSeconds.toFixed(2)} seconds</p>
+    </section>
+
+    <section aria-labelledby="compare">
+      <h2 id="compare">Compare the cues</h2>
+      <p>Each clip has the same start and end markers. The dry clip leaves the cue out.</p>
+      <div class="takes">
+        {asset.compare.map(({ label, path }) => (
+          <div>
+            <h3>{label}</h3>
+            <audio controls preload="none" src={path} aria-label={`${label} comparison`}></audio>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <details>
+      <summary>Source and replay</summary>
+      <p>Brass source from Versilian Studios’ VSCO 2 Community Edition. Timing markers use Kenney’s confirmation sound. Both source entries carry CC0 receipts. The synth comparison uses the existing Build Desk pad.</p>
+      <p>Open the downloaded rehearsal and press <strong>Womp womp</strong>. To load the master yourself, choose <strong>Load cart WAVs</strong> and select <code>01-womp-womp.wav</code>.</p>
+      <div class="actions">
+        <a href={asset.sourceManifest}>Source manifest</a>
+        <a href={asset.renderRecipe}>Editable render recipe</a>
+        <a href="/creation/broadcast-kit/womp-womp.json">Asset ID, digests and cue times</a>
+      </div>
+    </details>
+  </div>
+</Base>
+<script>
+  const players = document.querySelectorAll<HTMLAudioElement>('.broadcast audio');
+  for (const player of players) {
+    player.addEventListener('play', () => {
+      for (const other of players) if (other !== player) other.pause();
+    });
+  }
+</script>
+<style>
+  .broadcast { max-width: 52rem; margin-inline: auto; }
+  header { padding-block-end: 1.15rem; }
+  h1 { margin: 0 0 .75rem; }
+  h2 { margin: 0; }
+  h3 { margin: 0 0 .35rem; font-size: 1rem; }
+  section, details { border-top: 1px solid var(--color-border); padding-block: 1.4rem; }
+  section p { margin: .35rem 0 .85rem; }
+  .format { color: var(--color-muted); font-size: .875rem; }
+  .actions { display: flex; align-items: center; gap: .65rem 1.15rem; flex-wrap: wrap; margin-block: .8rem; }
+  audio { display: block; width: 100%; max-width: 27rem; min-height: 44px; }
+  .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+  .takes > div { min-width: 0; }
+  summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }
+  details .actions a { text-decoration: underline; text-underline-offset: .18em; }
+</style>
