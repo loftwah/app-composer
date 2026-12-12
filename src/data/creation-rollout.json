@@ -40,12 +40,20 @@
     "note": "The recipe is portable now. Native Studio project import remains a later integration, not a claim."
   },
   {
-    "destination": "Share",
+    "destination": "Share tutorial pack",
     "ownerIssue": "https://github.com/loftwah/app-composer/issues/477",
     "deliverable": "Public still, square social still, captions, copy drafts and recipe pack",
     "state": "preview",
     "evidence": "/create#downloads",
     "note": "Copy drafts stay in the approval flow; nothing is posted or scheduled."
+  },
+  {
+    "destination": "Share / Broadcast Kit",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2271",
+    "deliverable": "Playable cues, a scene transition and editable offline rehearsals",
+    "state": "verified",
+    "evidence": "/share/broadcast-kit#lock-to-frame",
+    "note": "Play Lock to Frame and download the offline rehearsal. Advance to the corrected Event Trays count to hear the Relay click."
   },
   {
     "destination": "Prints Desktop",
@@ -136,12 +144,12 @@
     "note": "Type the same fictional tray prompt to make a receipt. The site preserves the exact capture recipe and all three original downloads."
   },
   {
-    "destination": "Woodhouse portfolio",
-    "ownerIssue": "https://github.com/loftwah/woodhouse-new/issues/142",
-    "deliverable": "A public-safe case-study slot for verified placements",
-    "state": "queued",
+    "destination": "Woodhouse",
+    "ownerIssue": "https://github.com/loftwah/app-composer/issues/2269",
+    "deliverable": "Historical predecessor with an existing link to Maestro",
+    "state": "exception",
     "evidence": "https://woodhouse.loftwah.com/",
-    "note": "Do not duplicate Share's source assets; link the verified placement."
+    "note": "Open the preserved Woodhouse site and follow Try the Maestro tour. App Composer owns current portfolio work."
   },
   {
     "destination": "Pirates",
