@@ -1,5 +1,5 @@
 import {setTimeout as delay} from 'node:timers/promises';
-export async function verifyLive(source, lock, origin = 'https://composer.loftwah.com', publicAlias) {
+export async function verifyLive(source, lock, origin = 'https://composer.loftwah.com', publicAlias, pause = delay) {
   let reason = 'Deployment has not propagated';
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
@@ -43,7 +43,7 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
       return;
     } catch (error) {
       reason = error.message;
-      if (attempt < 19) await delay(1500);
+      if (attempt < 19) await pause(1500);
     }
   }
   throw Error('Live source verification failed after bounded propagation checks: ' + reason);

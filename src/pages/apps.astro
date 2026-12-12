@@ -102,7 +102,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
           data-search={[app.name, app.description, app.category, label, isStudio ? "edit images video audio sound" : "", taskSearch[app.id]].join(' ').toLowerCase()}>
           <a class="entry-cover" href={href} aria-label={label}>
             {cover ?
-            <img src={cover} width="1200" height="630" alt="" loading={isStudio || isPrints ? 'eager' : 'lazy'} /> :
+            <img src={cover} srcset={isStudio || isShare ? `/brand/cards-v1/${app.id}.webp` : `/brand/cards-v1/${app.id}.webp 720w, ${cover} 1200w`} sizes="(max-width: 760px) 95vw, (max-width: 1100px) 47vw, 420px" width="1200" height="630" alt="" loading={isStudio || isPrints ? 'eager' : 'lazy'} /> :
               <span class="app-symbol"><CoverIcon size={108} stroke-width={1.8} aria-hidden="true" /></span>}
           </a>
           <div class="entry-body">

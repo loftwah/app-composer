@@ -115,9 +115,9 @@ const siteSchema = {
     <section class="home-miniapps home-container" aria-labelledby="work-heading">
       <div class="home-section-head"><h2 id="work-heading">Apps &amp; creative tools</h2><a class="home-text-link" href="/apps">Browse the library <ArrowRight size={18} aria-hidden="true" /></a></div>
       <div class="home-features">
-        <article><a href="/media-studio/films#studio-teaser"><img src="/media-studio/low-tide-teaser-art-20261128.webp" width="442" height="252" alt="Low Tide by LoftwahFM, in white lettering over a violet and pink coastline." loading="lazy" /><h3>Watch the Media Studio teaser</h3></a><p>See Low Tide and other finished work in the Studio reel.</p><a href="/media-studio">Explore Media Studio →</a></article>
-        <article><a href="/showcase/"><img src="/brand/apps/linkarooie-share-20261018-v2.jpg" width="1200" height="630" alt="Linkarooie’s workshop curator" loading="lazy" /><h3>Linkarooie</h3></a><p>Open Loftwah’s published profile for music, games, writing and the projects behind them.</p><a href="/showcase/">Explore the profile →</a></article>
-        <article><a href="/share/artwork/atlas-04-composer-family/palette"><img src="/brand/campaign/composer-family-atlas.webp" width="640" height="429" alt="The Maestro family artwork shows a workshop opening onto an orange mountain landscape." loading="lazy" /><h3>Take a colour from the artwork</h3></a><p>Sample the Maestro family illustration and export the colours you pick.</p><a href="/share">Browse Share →</a></article>
+        <article><a href="/media-studio/films#studio-teaser"><img src="/brand/cards-v1/media-studio.webp" width="442" height="252" alt="Low Tide by LoftwahFM, in white lettering over a violet and pink coastline." loading="lazy" /><h3>Watch the Media Studio teaser</h3></a><p>See Low Tide and other finished work in the Studio reel.</p><a href="/media-studio">Explore Media Studio →</a></article>
+        <article><a href="/showcase/"><img src="/brand/apps/linkarooie-share-20261018-v2.jpg" srcset="/brand/cards-v1/showcase.webp 720w, /brand/apps/linkarooie-share-20261018-v2.jpg 1200w" sizes="(max-width: 760px) 95vw, 440px" width="1200" height="630" alt="Linkarooie’s workshop curator" loading="lazy" /><h3>Linkarooie</h3></a><p>Open Loftwah’s published profile for music, games, writing and the projects behind them.</p><a href="/showcase/">Explore the profile →</a></article>
+        <article><a href="/share/artwork/atlas-04-composer-family/palette"><img src="/brand/cards-v1/composer-share.webp" width="640" height="429" alt="The Maestro family artwork shows a workshop opening onto an orange mountain landscape." loading="lazy" /><h3>Take a colour from the artwork</h3></a><p>Sample the Maestro family illustration and export the colours you pick.</p><a href="/share">Browse Share →</a></article>
       </div>
       <ul class="home-tools">{miniApps.map(app => <li><a href={app.href}><img src={app.thumbnail} alt="" width="32" height="32" loading="lazy" />{app.name}<ArrowUpRight size={15} aria-hidden="true" /></a></li>)}</ul>
       <div class="home-widget-trail">
@@ -151,7 +151,7 @@ const siteSchema = {
           <aside class="home-examples" id="example" aria-label="Examples you can try">
             <figure>
               <a href="/articles/picking-release-art">
-                <img src="/articles/prints-creator-workflow-050.jpg" width="1280" height="800" alt="Prints Desktop compares an album cover and release poster side by side" loading="lazy" />
+                <img src="/articles/prints-creator-workflow-050.jpg" srcset="/brand/cards-v1/workflow.webp 720w, /articles/prints-creator-workflow-050.jpg 1280w" sizes="(max-width: 760px) 95vw, 440px" width="1280" height="800" alt="Prints Desktop compares an album cover and release poster side by side" loading="lazy" />
                 <span>Follow the Prints Desktop workflow <ArrowUpRight size={16} aria-hidden="true" /></span>
               </a>
               <figcaption>Prints Desktop · a working artwork tool</figcaption>

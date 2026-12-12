@@ -69,7 +69,7 @@
     "plugin-trust:observe": "node scripts/plugin-trust-observe.mjs",
     "diagrams:manifest": "node scripts/diagram-manifest.mjs --write",
     "diagrams:check": "node scripts/diagram-manifest.mjs",
-    "source:check": "node scripts/workbench-source.mjs --check && node scripts/content-source.mjs --check && node scripts/portfolio-inventory.mjs --check && node scripts/enquiry-assets.mjs --check && node scripts/creator-source.mjs --check && node scripts/studio-capabilities.mjs --check && node scripts/launcher-assets.mjs --check && node scripts/stack-share-assets.mjs --check && node scripts/identity.mjs && node scripts/stack-status.mjs && node scripts/package-downloads.mjs && node scripts/appearance-skins.mjs --check",
+    "source:check": "node scripts/portfolio-inventory.mjs --check && node scripts/source-check.mjs",
     "test:all": "node --test tests/*.test.mjs"
   },
   "dependencies": {

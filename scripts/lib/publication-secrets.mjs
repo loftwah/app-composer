@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, posix } from "node:path";
-import { gunzipSync, inflateRawSync } from "node:zlib";
+import { crc32, gunzipSync, inflateRawSync } from "node:zlib";
 
 const patterns = [
   ["AWS access key", /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
@@ -91,14 +91,6 @@ function safeMember(name) {
 // Read the exact compressed bytes we publish, not merely an archive listing or
 // its uncompressed source inputs. Never extract into a filesystem. Unsupported,
 // malformed, linked, encrypted or oversized members fail closed.
-function crc32(bytes) {
-  let crc = 0xffffffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
 export function archiveMembers(name, bytes) {
   if (/\.(?:tgz|tar\.gz)$/i.test(name)) {
     const tar = gunzipSync(bytes, { maxOutputLength: maxExpandedBytes });
