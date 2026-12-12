@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ExplorerData, Track } from "../lib/activity-explorer";
-import { display } from "../lib/explorer-math";
+import { auditTracks, display } from "../lib/explorer-math";
 import { Spark } from "./ExplorerPlot";
 
 type MusicKey = ExplorerData["music"][number]["key"];
@@ -277,6 +277,9 @@ export function Library({
 }
 
 export function Sources({ data }: { data: ExplorerData }) {
+  const audit = auditTracks(data.tracks);
+  const failed = data.sources.filter((s) => s.status === "Feed unavailable");
+  const quiet = data.sources.filter((s) => s.status === "No observations");
   return (
     <section>
       <h2>Project coverage</h2>
@@ -284,8 +287,29 @@ export function Sources({ data }: { data: ExplorerData }) {
         Read on {data.generated.slice(0, 16).replace("T", " ")} UTC. A zero is a
         reported count. A dash means there’s no value for that measure.
       </p>
+      <p>
+        <strong>{audit.checked} daily series match their totals.</strong>{" "}
+        {audit.unavailable} measures have no value, {audit.missing} have missing
+        days and {audit.distinctTotals} use distinct counts that can’t be added
+        across days.
+      </p>
+      {audit.issues.length > 0 && (
+        <p role="alert">Totals differ for {audit.issues.join(", ")}.</p>
+      )}
+      {failed.length > 0 && (
+        <p role="alert">
+          Couldn’t read {failed.map((s) => s.name).join(", ")}.{" "}
+          <a href="">Retry these dates</a>
+        </p>
+      )}
+      {quiet.length > 0 && (
+        <p>
+          Connected with no observations · {quiet.map((s) => s.name).join(", ")}
+        </p>
+      )}
       {data.sources.map((s) => {
         const own = data.tracks.filter((t) => t.project === s.id);
+        const check = auditTracks(own);
         return (
           <details key={s.id}>
             <summary>
@@ -293,6 +317,19 @@ export function Sources({ data }: { data: ExplorerData }) {
               {own.length > 0 &&
                 `· ${own.filter((t) => t.total !== null).length} of ${own.length} measures returned values`}
             </summary>
+            {own.length > 0 && (
+              <p>
+                {check.checked} daily series reconcile.{" "}
+                {own.filter((t) => t.total === 0).length} reported zero.{" "}
+                {check.unavailable} have no value.
+              </p>
+            )}
+            {s.id === "bubbles" && (
+              <p>
+                Gameplay reporting is opt-in. Zero recorded starts doesn’t
+                establish that nobody played.
+              </p>
+            )}
             {s.notes.map((note, i) => (
               <p key={i}>{note}</p>
             ))}

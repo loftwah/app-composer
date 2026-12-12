@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ExplorerData } from "../lib/activity-explorer";
 import {
+  auditTracks,
   dayAt,
   display,
   exportSeries,
@@ -11,9 +12,16 @@ import { download, exportPlot } from "../browser/explorer-image";
 import { playActivity } from "../browser/activity-audio";
 import { ExplorerPlot, inks, type PlotStyle } from "./ExplorerPlot";
 import { Library, Music, Sources } from "./ExplorerLibrary";
+import { StudioActivity } from "./StudioActivity";
 import "./activity-explorer.css";
 
-const sections = ["Measures", "Daily data", "Music", "Coverage"] as const;
+const sections = [
+  "Measures",
+  "Daily data",
+  "Music",
+  "Studio",
+  "Coverage",
+] as const;
 const styles: PlotStyle[] = ["Lines", "Bars", "Heatmap"];
 const presets = {
   Highlights: [
@@ -36,6 +44,7 @@ const presets = {
   Games: ["fighter", "protocol-11", "shoalshot", "bubbles"].map(
     (id) => id + ".game_starts",
   ),
+  Films: ["media-studio.listed_films"],
   Discovery: [
     "woodhouse.visits",
     "woodhouse.engaged_sessions",
@@ -83,6 +92,7 @@ export function ActivityExplorer({
         : tracks.slice(0, 1).map((t) => t.id),
   );
   const selected = ids.map((id) => tracks.find((t) => t.id === id)!);
+  const mismatch = auditTracks(selected).issues;
   const [start, setStart] = useState(numberIn(query, "lo", 0, last - 2, 0));
   const [end, setEnd] = useState(numberIn(query, "hi", start + 2, last, last));
   const [cursor, setCursor] = useState(numberIn(query, "at", start, end, end));
@@ -210,6 +220,7 @@ export function ActivityExplorer({
         <h1>Project analytics</h1>
         <div className="ex-actions">
           <button onClick={() => openSection("Music")}>Music detail ↓</button>
+          <button onClick={() => openSection("Studio")}>Studio detail ↓</button>
           <button onClick={() => openSection("Coverage")}>Coverage ↓</button>
           <a href="/activity?days=7">App activity ↗</a>
           <a href="/activity/portfolio">Reports ↗</a>
@@ -327,6 +338,22 @@ export function ActivityExplorer({
           {message && <span role="status">{message}</span>}
         </div>
       </div>
+      {query.has("series") &&
+        query
+          .get("series")!
+          .split(",")
+          .some((id) => !tracks.some((t) => t.id === id)) && (
+          <p role="status">
+            Some requested measures weren’t returned for these dates. Check
+            coverage before using the chart.
+          </p>
+        )}
+      {mismatch.length > 0 && (
+        <p role="alert">
+          Daily counts differ from the source total for {mismatch.join(", ")}.
+          Check the source report before sharing.
+        </p>
+      )}
       {primary ? (
         <div ref={stage} className="ex-stage">
           <div className="ex-actions ex-presets">
@@ -335,7 +362,10 @@ export function ActivityExplorer({
                 key={name}
                 disabled={!available(keys).length}
                 aria-pressed={chartTitle === name}
-                onClick={() => select(available(keys))}
+                onClick={() => {
+                  select(available(keys));
+                  if (name === "Films") setTab("Studio");
+                }}
               >
                 {name}
               </button>
@@ -566,6 +596,24 @@ export function ActivityExplorer({
               </p>
             )}
             <p>{primary.definition}</p>
+            {selected.some((t) => t.project === "bubbles") && (
+              <p>
+                Bubbles records gameplay only when players opt in. A zero can
+                mean no eligible reports.
+              </p>
+            )}
+            {primary.project === "foilbury" && primary.total === null && (
+              <p>
+                Foilbury starts counting after an eligible interaction with the
+                public cabinet. No visit is available for this window.
+              </p>
+            )}
+            {primary.project === "media-studio" && (
+              <p>
+                Only currently listed films count. Unlisting a film can change
+                earlier totals.
+              </p>
+            )}
             {focus.prior !== null && (
               <p>
                 Compared with {date(start - period.days)} –{" "}
@@ -669,6 +717,15 @@ export function ActivityExplorer({
       )}
       {tab === "Music" && (
         <Music data={data} section={music} setSection={setMusic} />
+      )}
+      {tab === "Studio" && (
+        <StudioActivity
+          data={data}
+          chart={() => {
+            zoom(0, last);
+            select(["media-studio.listed_films"], true);
+          }}
+        />
       )}
       {tab === "Coverage" && <Sources data={data} />}
       {tab === "Daily data" && (
