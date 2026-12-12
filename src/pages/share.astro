@@ -28,6 +28,7 @@ if (!filmsView && (params.get('view') === 'stacks' || hasShareWallFilters(shareW
   return Astro.redirect(filters.size ? `/studio/published?${filters}` : '/studio/published', 308);
 }
 const filters = artworkFilters(params);
+const broadcastMatch = !filmsView && /\b(?:womp|trombone|broadcast kit)\b/i.test(filters.query);
 const brandStudies = !filmsView && filters.tag === "maestro-brand";
 const dominationFilm = !filmsView && filters.tag === "operation-world-domination";
 const albumArtwork = !filmsView && filters.tag === "who-keeps-the-map";
@@ -92,6 +93,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} accountLabel={accountLabel}
         likes={likes ?? undefined} signals={signals} showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
+          {broadcastMatch && <p><a href="/share/broadcast-kit#womp-womp">Play Womp womp from Broadcast Kit</a></p>}
           {brandStudies && <p><a href="/campaign/maestro-brand-20261203/maestro-social-pack.zip" download>Download the Maestro social pack</a></p>}
         </Fragment>
       </ShareArtwork>

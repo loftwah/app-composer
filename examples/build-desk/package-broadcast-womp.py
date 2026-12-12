@@ -1,0 +1,120 @@
+"""Package the first Broadcast Kit cart and its matched comparison."""
+import base64
+import hashlib
+import json
+from math import gcd
+from pathlib import Path
+import re
+import shutil
+import sys
+import wave
+
+import numpy as np
+from scipy import signal
+from scipy.io import wavfile
+
+RATE = 48000
+MASTER_SHA = "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61"
+SOURCE_REVISION = "b3476b1892462bfa07d690c824b6b002a054cd72"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    rate, audio = wavfile.read(path)
+    if audio.dtype.kind == "i":
+        audio = audio.astype(np.float64) / -np.iinfo(audio.dtype).min
+    if audio.ndim == 2:
+        audio = audio.mean(axis=1)
+    divisor = gcd(rate, RATE)
+    return signal.resample_poly(audio, RATE // divisor, rate // divisor)
+
+
+def match_peak(audio, decibels):
+    return audio * ((10 ** (decibels / 20)) / np.max(np.abs(audio)))
+
+
+def put(track, audio, seconds):
+    offset = round(seconds * RATE)
+    track[offset:offset + len(audio)] += audio
+
+
+def write(path, audio):
+    samples = np.rint(audio * 8388607).astype("<i4").view(np.uint8)
+    with wave.open(str(path), "wb") as wav:
+        wav.setparams((1, 3, RATE, 0, "NONE", "not compressed"))
+        wav.writeframes(samples.reshape(-1, 4)[:, :3].tobytes())
+
+
+def build_desk(source, master, destination):
+    desk = source.read_text()
+    rendition = (
+        'const stock=[preset("broadcast-womp","Womp womp rehearsal",'
+        '["Faster at what, exactly?","Leave a beat before the next line."],'
+        '{0:"Listen for the two brass hits."},{0:"womp-womp"})];'
+    )
+    desk, count = re.subn(r'const stock=\[.*?\];\n', rendition + "\n", desk,
+                         count=1, flags=re.S)
+    if count != 1 or "\n<script>\n" not in desk:
+        raise ValueError("Pinned Build Desk template does not match")
+    if "decodeAudioData(bytes.buffer)" not in desk or '"01-womp-womp":"womp-womp"' not in desk:
+        raise ValueError("Pinned Build Desk must support the bundled cart and file picker")
+    desk = desk.replace("--paper:#f3f4f5", "--paper:#ffffff")
+    # The delivered rehearsal has its own saved rundown so it cannot replace another show.
+    desk = desk.replace("buildDesk.rundowns.v1", "buildDesk.broadcastWomp.rundowns.v1")
+    embedded = json.dumps({"womp-womp": base64.b64encode(master.read_bytes()).decode("ascii")})
+    desk = desk.replace("\n<script>\n", f'\n<script type="application/json" id="bundled-carts">{embedded}</script>\n<script>\n', 1)
+    destination.write_text(desk)
+
+
+def main(source, brass, synth, marker, output, manifest):
+    if sha(brass) != MASTER_SHA:
+        raise ValueError("Rendered Womp Womp master has a different digest")
+    output.mkdir(parents=True, exist_ok=True)
+    master = output / "01-womp-womp.wav"
+    shutil.copyfile(brass, master)
+    bed = np.zeros(3 * RATE)
+    tick = match_peak(read(marker), -24)[:round(0.15 * RATE)]
+    fade = np.linspace(1, 0, round(0.012 * RATE))
+    tick[-len(fade):] *= fade
+    put(bed, tick, 0.3)
+    put(bed, tick, 2.5)
+    for name, cue in (("brass", brass), ("synth", synth), ("dry", None)):
+        take = bed.copy()
+        if cue is not None:
+            put(take, match_peak(read(cue), -12), 0.85)
+        write(output / f"compare-{name}.wav", take)
+    build_desk(source, master, output / "build-desk-womp.html")
+    origin = "/creation/broadcast-kit/"
+    payload = {
+        "id": "broadcast-kit-womp-womp",
+        "revision": 1,
+        "title": "Womp womp",
+        "share": "/share/broadcast-kit#womp-womp",
+        "master": f"{origin}{master.name}",
+        "sha256": MASTER_SHA,
+        "durationSeconds": 0.948396,
+        "format": "48 kHz, 24-bit mono WAV",
+        "licence": "CC0-1.0 source",
+        "sourceRevision": SOURCE_REVISION,
+        "sourceManifest": f"https://github.com/loftwah/app-composer/blob/{SOURCE_REVISION}/examples/build-desk/broadcast/sources.json",
+        "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+        "buildDesk": f"{origin}build-desk-womp.html",
+        "pad": "womp-womp",
+        "compare": [
+            {"label": "Brass", "path": f"{origin}compare-brass.wav"},
+            {"label": "Synth", "path": f"{origin}compare-synth.wav"},
+            {"label": "Dry", "path": f"{origin}compare-dry.wav"},
+        ],
+        "comparisonSettings": {"durationSeconds": 3, "markerSeconds": [0.3, 2.5], "cueSeconds": 0.85, "cuePeakDbfs": -12, "markerPeakDbfs": -24},
+    }
+    for name in ("Brass", "Synth", "Dry"):
+        path = output / f"compare-{name.lower()}.wav"
+        next(take for take in payload["compare"] if take["label"] == name)["sha256"] = sha(path)
+    manifest.write_text(json.dumps(payload, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main(*(Path(value) for value in sys.argv[1:]))
