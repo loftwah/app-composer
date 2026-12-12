@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, X, ChevronRight } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { writingDeskPage } from '../lib/writing-desk.ts';
@@ -65,7 +65,7 @@ const options = {
       <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
     </div>
-    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}>Shuffle artwork <ChevronRight size={16} aria-hidden="true" /></a> : null}
+    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle artwork</a> : null}
   </header>
 
   {catalogue && <form class="gallery-controls" method="get" action="/share" role="search" aria-label="Browse artwork">
@@ -164,7 +164,11 @@ const options = {
   ) : catalogue.items.length ? (
     <div class="gallery-grid" data-artwork-grid>
       {catalogue.items.map((item, index) => (
-        <article class="gallery-tile" id={`artwork-${item.assetId}`} data-artwork-id={item.assetId}>
+        <article class="gallery-tile"
+          data-lead={artworkFirst && !after && index === 0 &&
+            item.thumbnailSize?.width && item.thumbnailSize.height &&
+            item.thumbnailSize.width > item.thumbnailSize.height ? "" : undefined}
+          id={`artwork-${item.assetId}`} data-artwork-id={item.assetId}>
           <a href={`/share/artwork/${item.assetId}${browse}`} data-artwork-open aria-label={`View ${item.title}`}>
             <div class="gallery-thumbnail" data-width={item.thumbnailSize?.width} data-height={item.thumbnailSize?.height}>
               <img src={item.thumbnailUrl} width={item.thumbnailSize?.width ?? undefined} height={item.thumbnailSize?.height ?? undefined}

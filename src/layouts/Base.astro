@@ -74,7 +74,7 @@ const account = Astro.locals.user;
 const accountLabel = account?.role === 50 ? "Admin" : account ? "Signed in" : "Sign in";
 const accountDescription = account?.role === 50 ? "Admin. Signed in as administrator. Open owner Inbox." :
   account ? "Signed in. Open your profile." : "Signed out. Sign in to Maestro";
-const accountClasses = account ? "site-account button secondary" : "site-account button";
+const accountClasses = "site-account button secondary";
 const returnQuery = new URLSearchParams();
 for (const name of ["view", "tag", "project", "category", "sort", "related", "orientation", "art", "seed", "after", "cut", "at"]) {
   const value = Astro.url.searchParams.get(name);

@@ -181,8 +181,8 @@ const day = (value: string | null | undefined) => {
  </details>
 </Base>
 <style>
- .family-intro{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:32px 44px}
- .family-copy h1{font-size:clamp(2.65rem,5.5vw,5rem);line-height:1.02;letter-spacing:-.04em;max-width:12ch;margin:12px 0 20px}
+ .family-intro{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:0 28px}
+ .family-copy h1{font-size:clamp(3rem,7vw,6rem);line-height:1.02;letter-spacing:-.04em;max-width:12ch;margin:12px 0 20px}
  .family-copy .lede{max-width:49ch}
  .family-actions,.project-links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
  .family-actions{margin-top:22px}
@@ -190,18 +190,21 @@ const day = (value: string | null | undefined) => {
  .flagship-image{margin:0}
  .flagship-image img{display:block;width:100%;height:auto;border:1px solid var(--color-border);border-radius:8px}
  .family-copy h1 span{color:var(--color-accent)}
- .flagship-image img{aspect-ratio:1.9;object-fit:contain;background:#111}
+ .flagship-image img{aspect-ratio:16/9;object-fit:contain;background:#111}
  .flagship-image span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:3.8em;line-height:1.35}
  .flagship-image svg{flex:none;color:var(--color-accent)}
- .project-reel{position:relative;display:grid;grid-template-columns:auto auto auto;justify-content:start;column-gap:clamp(10px,2vw,28px);min-width:0}
+ .project-reel{position:relative;display:grid;grid-template-columns:1.2fr .8fr 1fr;min-width:0}
  .project-reel input{position:absolute;bottom:0;width:1px;height:1px;clip-path:inset(50%)}
- .project-reel label{grid-row:2;display:flex;align-items:center;margin:0;min-height:48px;cursor:pointer;font-size:clamp(.8rem,2vw,.96rem);font-weight:600;color:var(--color-muted)}
- .project-reel input:checked + label,.project-reel label:hover{color:var(--color-foreground);box-shadow:inset 0 3px var(--color-action)}
- .project-reel input:focus-visible + label{outline:3px solid var(--color-focus);outline-offset:2px}
+ .project-reel label{grid-row:2;display:flex;justify-content:center;text-align:center;background:var(--color-surface);align-items:center;margin:0;min-height:48px;cursor:pointer;font-size:clamp(.8rem,2vw,.96rem);font-weight:600;color:var(--color-muted)}
+ .project-reel input:checked + label,.project-reel label:hover{background:var(--color-action);color:var(--color-on-action)}
+ .project-reel input:focus-visible + label{outline:3px solid currentColor;outline-offset:-4px}
  .project-reel figure{grid-area:1/1/2/-1;min-width:0;border-bottom:1px solid var(--color-border)}
  .project-reel input:not(:checked) + label + figure{visibility:hidden}
  @media(max-width:660px){.project-reel{grid-row:1}.family-copy h1{margin:0}.family-copy .lede{font-size:1.1rem}}
- .family-jump{display:flex;flex-wrap:wrap;gap:0 22px;margin-block:0 16px;font-weight:650}
+ .family-intro .family-actions .button{min-height:52px}
+ @media(max-width:520px){.family-intro .family-actions .button{width:100%;justify-content:space-between}}
+ .family-jump{display:flex;flex-wrap:wrap;gap:0 22px;margin-block:0 16px;padding:6px 18px;background:var(--color-surface);font-weight:650}
+ .family-jump a:is(:hover,:focus-visible){color:var(--color-accent)}
  .family-jump a{display:inline-flex;align-items:center;min-height:44px}
  :is(.project-card,.family-feature)[id]{scroll-margin-block-start:20px}
  :is(.project-card,.family-feature):target{outline:2px solid var(--color-accent);outline-offset:3px}
