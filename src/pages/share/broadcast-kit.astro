@@ -4,6 +4,7 @@ import ShareSections from '../../components/ShareSections.astro';
 import asset from '../../data/broadcast-kit-womp.json';
 import talkback from '../../data/broadcast-kit-talkback.json';
 import backCue from '../../data/broadcast-kit-back-cue.json';
+import lockToFrame from '../../data/broadcast-kit-lock-to-frame.json';
 import editSplice from '../../data/broadcast-kit-edit-splice.json';
 import { noindexFor } from '../../lib/indexing.mjs';
 ---
@@ -16,6 +17,7 @@ import { noindexFor } from '../../lib/indexing.mjs';
         <a href="#womp-womp">Womp womp</a>
         <a href="#talkback-out">Talkback Out</a>
         <a href="#back-cue">Back Cue</a>
+        <a href="#lock-to-frame">Lock to Frame</a>
         <a href="#edit-splice">Edit Splice</a>
       </nav>
     </header>
@@ -101,6 +103,28 @@ import { noindexFor } from '../../lib/indexing.mjs';
           <a href={backCue.sourceManifest}>Source manifest</a>
           <a href={backCue.renderRecipe}>Editable render recipe</a>
           <a href="/creation/broadcast-kit/back-cue.json">Asset ID, digests and cue times</a>
+        </div>
+      </details>
+    </section>
+    <section id="lock-to-frame" aria-labelledby="lock-to-frame-title">
+      <h2 id="lock-to-frame-title">{lockToFrame.title}</h2>
+      <p>A relay click for the moment the corrected Event Trays count appears.</p>
+      <audio controls preload="metadata" src={lockToFrame.master} aria-label="Lock to Frame master"></audio>
+      <div class="actions">
+        <a class="button" href={lockToFrame.master} download>Download Lock to Frame WAV</a>
+        <a class="button secondary" href={lockToFrame.buildDesk} download>Download Lock to Frame rehearsal</a>
+      </div>
+      <p class="format">{lockToFrame.format} · {lockToFrame.durationSeconds.toFixed(2)} seconds</p>
+      <details>
+        <summary>Lock to Frame source and replay</summary>
+        <p>Enable sound in the downloaded desk, then advance to the corrected count. The cue uses the Relay click pad.</p>
+        <p>Whoosh by MeanRaccoon and click by Mediasaur. Both recordings carry CC0 receipts.</p>
+        <div class="actions">
+          <a href={lockToFrame.exercise}>Archived Event Trays exercise and source</a>
+          <a href={lockToFrame.sourceManifest}>Source manifest</a>
+          <a href={lockToFrame.masterRecipe}>Editable master render</a>
+          <a href={lockToFrame.renderRecipe}>Editable rehearsal recipe</a>
+          <a href="/creation/broadcast-kit/lock-to-frame.json">Asset ID, digest and cue line</a>
         </div>
       </details>
     </section>

@@ -1,0 +1,19 @@
+{
+  "id": "broadcast-kit-lock-to-frame",
+  "revision": 1,
+  "title": "Lock to Frame",
+  "share": "/share/broadcast-kit#lock-to-frame",
+  "master": "/creation/broadcast-kit/03-relay-click.wav",
+  "sha256": "b1d20843f1abfdc27c43f812413df62ebc40191ee8e1db1ec3da043827e8b5c1",
+  "durationSeconds": 0.408917,
+  "format": "48 kHz, 24-bit mono WAV",
+  "licence": "CC0-1.0 sources",
+  "sourceRevision": "b3476b1892462bfa07d690c824b6b002a054cd72",
+  "sourceManifest": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/sources.json",
+  "masterRecipe": "https://github.com/loftwah/app-composer/blob/b3476b1892462bfa07d690c824b6b002a054cd72/examples/build-desk/broadcast/render-carts.py",
+  "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+  "buildDesk": "/creation/broadcast-kit/build-desk-lock-to-frame.html",
+  "exercise": "/diagrams/event-trays/recipe.json",
+  "pad": "relay-click",
+  "cueAfterLine": "broadcast-lock-to-frame-01"
+}

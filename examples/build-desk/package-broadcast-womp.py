@@ -16,6 +16,7 @@ from scipy.io import wavfile
 RATE = 48000
 MASTER_SHA = "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61"
 BACK_CUE_SHA = "638e415e29cfec76e19a50905f9f25e42867f10fd59e65b6c53f89a8f3739bbb"
+LOCK_TO_FRAME_SHA = "b1d20843f1abfdc27c43f812413df62ebc40191ee8e1db1ec3da043827e8b5c1"
 DRY_SHA = "f7c68aead240fc4a44031206f9643e2861d0bcf12dac1e962b35a807f7c6002f"
 TALKBACK_SHA = "a73d0476ab24d7054088554c2181322d6730e4109e7be405182efda32ffddc3f"
 RUNDOWN_SHA = "c6624fb38c06366576aaefa3ebdd2398ee3ea6c055ca7f0dcc33b18d68a13f48"
@@ -203,11 +204,48 @@ def package_back_cue(source, cue, marker, output, manifest):
     manifest.write_text(json.dumps(payload, indent=2) + "\n")
 
 
+def package_lock_to_frame(source, cue, output, manifest):
+    if sha(cue) != LOCK_TO_FRAME_SHA:
+        raise ValueError("Lock to Frame cart must match its pinned digest")
+    output.mkdir(parents=True, exist_ok=True)
+    master = output / "03-relay-click.wav"
+    shutil.copyfile(cue, master)
+    stock = (
+        'const stock=[preset("broadcast-lock-to-frame","Lock to Frame rehearsal",'
+        '["Run the workflow only when its files change.","Fern ran twice. Moss ran once."],'
+        '{},{0:"relay-click"})];'
+    )
+    build_desk(source, master, output / "build-desk-lock-to-frame.html", stock, "relay-click", "broadcastLockToFrame")
+    origin = "/creation/broadcast-kit/"
+    payload = {
+        "id": "broadcast-kit-lock-to-frame",
+        "revision": 1,
+        "title": "Lock to Frame",
+        "share": "/share/broadcast-kit#lock-to-frame",
+        "master": f"{origin}{master.name}",
+        "sha256": LOCK_TO_FRAME_SHA,
+        "durationSeconds": 0.408917,
+        "format": "48 kHz, 24-bit mono WAV",
+        "licence": "CC0-1.0 sources",
+        "sourceRevision": SOURCE_REVISION,
+        "sourceManifest": f"https://github.com/loftwah/app-composer/blob/{SOURCE_REVISION}/examples/build-desk/broadcast/sources.json",
+        "masterRecipe": f"https://github.com/loftwah/app-composer/blob/{SOURCE_REVISION}/examples/build-desk/broadcast/render-carts.py",
+        "renderRecipe": "https://github.com/loftwah/app-composer/blob/main/examples/build-desk/package-broadcast-womp.py",
+        "buildDesk": f"{origin}build-desk-lock-to-frame.html",
+        "exercise": "/diagrams/event-trays/recipe.json",
+        "pad": "relay-click",
+        "cueAfterLine": "broadcast-lock-to-frame-01",
+    }
+    manifest.write_text(json.dumps(payload, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[0] == "--talkback":
         package_talkback(*(Path(value) for value in args[1:]))
     elif args[0] == "--back-cue":
         package_back_cue(*(Path(value) for value in args[1:]))
+    elif args[0] == "--lock-to-frame":
+        package_lock_to_frame(*(Path(value) for value in args[1:]))
     else:
         main(*(Path(value) for value in args))
