@@ -29,7 +29,7 @@ test('verification waits for independently propagating identities and alias refu
     const attempt = batch;
     inFlight++;
     peakInFlight = Math.max(peakInFlight, inFlight);
-    await new Promise((resolve) => setTimeout(resolve, 5)); // overlap window
+    await Promise.resolve();
     inFlight--;
 
     const {origin, pathname: path} = new URL(url);
@@ -53,7 +53,9 @@ test('verification waits for independently propagating identities and alias refu
   };
 
   try {
-    await verifyLive(source, {apps}, 'https://example.test', alias);
+    const pauses = [];
+    await verifyLive(source, {apps}, 'https://example.test', alias, ms => pauses.push(ms));
+    assert.deepEqual(pauses, [1500, 1500, 1500]);
     assert.equal(batch, 4, 'waits for direct alias denial after all identities are current');
     assert.equal(peakInFlight, 6, 'every identity and refusal is checked in parallel');
   } finally {

@@ -163,7 +163,7 @@ async function musicReports(days: number) {
   );
 }
 
-export async function explore(
+async function collectExplorer(
   period: Period,
   db: D1Database,
   revision: string,
@@ -185,7 +185,7 @@ export async function explore(
       results.set(p.id, pair);
     }),
   );
-  await Promise.all(
+  const reports = Promise.all(
     Array.from({ length: 5 }, async () => {
       let next;
       while ((next = requests.shift())) await next();
@@ -195,6 +195,7 @@ export async function explore(
     snapshot,
     musicReports(period.days),
     liferaftDownloads(token),
+    reports,
   ]);
   const tracks: Track[] = [];
   const sources = portfolioProjects.map((project) => {
@@ -266,4 +267,27 @@ export async function explore(
     generated: new Date().toISOString(),
   };
 }
-export type ExplorerData = Awaited<ReturnType<typeof explore>>;
+export type ExplorerData = Awaited<ReturnType<typeof collectExplorer>>;
+
+export async function explore(
+  period: Period,
+  db: D1Database,
+  revision: string,
+  token?: string,
+): Promise<ExplorerData> {
+  const key = new Request(
+    `https://composer.loftwah.com/activity/snapshots/${revision}/${period.from}/${period.to}`,
+  );
+  const cache = await caches.open("public-explorer-v1").catch(() => undefined);
+  const saved = await cache?.match(key).catch(() => undefined);
+  const snapshot = await saved?.json().catch(() => null);
+  if (snapshot) return snapshot as ExplorerData;
+
+  const data = await collectExplorer(period, db, revision, token);
+  if (cache && !data.sources.some((source) => source.status === "Feed unavailable")) {
+    await cache.put(key, Response.json(data, {
+      headers: { "Cache-Control": "public, max-age=60" },
+    })).catch(() => {});
+  }
+  return data;
+}

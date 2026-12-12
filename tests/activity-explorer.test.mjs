@@ -126,3 +126,48 @@ test("Only aggregate counts from the Studio producer reach the gallery", () => {
   raw.gallery.video = -1;
   assert.equal(parseProjectReport(raw, project, period).gallery, undefined);
 });
+
+test("Public snapshots isolate date ranges and releases and recover from incomplete feeds", async (t) => {
+  const { explore } = await import("../src/lib/activity-explorer.ts");
+  const original = globalThis.caches;
+  const store = new Map();
+  globalThis.caches = { open: async (name) => ({
+    match: async (key) => store.get(name + key.url)?.clone(),
+    put: async (key, response) => store.set(name + key.url, response),
+  }) };
+  t.after(() => { globalThis.caches = original; });
+  let reads = 0;
+  let offline = false;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const { origin, searchParams } = new URL(url);
+    const project = portfolioProjects.find((p) => p.endpoint &&
+      new URL(p.endpoint).origin === origin &&
+      new URL(p.endpoint).searchParams.get("project") === searchParams.get("project"));
+    if (!project || !searchParams.has("from")) return Response.json([]);
+    reads++;
+    if (offline) throw Error("offline");
+    return Response.json({
+      schema: "woodhouse.portfolio-analytics/1", project: project.id, timezone: "UTC",
+      period: { from: searchParams.get("from"), to: searchParams.get("to"), days: 7, complete: true },
+      coverage: {}, metrics: [],
+    });
+  });
+  const db = { prepare: () => ({ bind: () => ({ all: async () => ({ success: true, results: [] }) }) }) };
+  const first = await explore(period, db, "a", "fixture-only");
+  assert.ok(reads > 0);
+  const initialReads = reads;
+  const second = await explore(period, db, "a");
+  assert.equal(second.generated, first.generated);
+  assert.equal(reads, initialReads);
+  const saved = [...store.entries()].find(([key]) => key.startsWith("public-explorer"));
+  assert.equal(saved[1].headers.get("cache-control"), "public, max-age=60");
+  assert.ok(!(await saved[1].clone().text()).includes("fixture-only"));
+  await explore(period, db, "b");
+  assert.equal(reads, initialReads * 2);
+  offline = true;
+  const other = { from: "2026-11-01", to: "2026-11-07", days: 7 };
+  await explore(other, db, "b");
+  offline = false;
+  await explore(other, db, "b");
+  assert.equal(reads, initialReads * 4);
+});
