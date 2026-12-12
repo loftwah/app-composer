@@ -204,7 +204,7 @@ test("launcher shell adds the app and public project rows alongside server-deriv
   assert.equal(component.match(/data-destination/g)?.length, 3);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{spinDiscovery\.keywords\}/);
   assert.match(component, /\.\.\.publicProjectSearchEntries\(\)/);
-  assert.match(component, /\.\.\.mossWorkshopSearchEntries\.map/);
+  assert.match(component, /\.\.\.mossWorkshopSearchEntries, \.\.\.creationSearchEntries/);
   assert.match(component, /searchEntries\.map\(entry =>[\s\S]*?data-local-launcher-group="more"/);
   assert.match(component, /data-local-launcher-group="apps" data-keywords=\{printsDiscovery\.keywords\}/);
   assert.match(component, /href=\{printsDiscovery\.href\}/);

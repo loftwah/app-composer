@@ -1,5 +1,6 @@
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
 import { mossWorkshopSearchEntries } from './moss-workshop-search.mjs';
+import { creationSearchEntries } from './creation-search.mjs';
 import { publicProjectSearchEntries } from './project-family.mjs';
 import { spinDiscovery } from './spin-site.mjs';
 import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
@@ -23,9 +24,7 @@ const sites = new Map([
     ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
     ['Projects', '/projects', 'projects portfolio showcase browse project family', 'Browse public Maestro project records and open their working sites.'],
-    ['Make something from your own material', '/create',
-      'create creation workflow source posts conversations corpus provenance sketch tutorial retime compare model tool share academy',
-      'Start with a plain-language request, find authorised source material, keep exact creator words and other authors separate, choose a treatment, make the work and place it with lineage. The tutorial includes a real eight-second sketch, a failed model attempt, a local alternative, an editable reveal and a second workspace.'],
+    ...creationSearchEntries,
     ['Prompts for your own agent', '/prompts', 'copy prompt prompts starter templates own agent', 'Choose a task, copy a complete prompt and paste it into your agent.'],
     ...publicProjectSearchEntries().map(({ title, path, keywords, description }) => [title, path, keywords, description]),
     ['Review a Link Check report', '/review',
