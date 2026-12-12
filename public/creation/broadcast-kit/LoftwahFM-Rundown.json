@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "loftwahfm-room",
+  "title": "LoftwahFM · Back to the beat",
+  "lines": [
+    {
+      "id": "fm-01",
+      "text": "You’re on LoftwahFM. Hang on, I want you to hear this bit.",
+      "note": "Start dry. Bring the track up in the monitor.",
+      "after": "radio-squelch",
+      "hold": false
+    },
+    {
+      "id": "fm-02",
+      "text": "Hear that little gap before the snare?",
+      "note": "Hold the mic. Let the listener hear the gap in an authorised beat.",
+      "after": "",
+      "hold": true
+    },
+    {
+      "id": "fm-03",
+      "text": "That’s the bit I’d keep if I had to throw everything else away.",
+      "note": "Read it like you’re talking to one mate.",
+      "after": "",
+      "hold": false
+    },
+    {
+      "id": "fm-04",
+      "text": "Right. Back to the tune.",
+      "note": "Fire the station sting into the next track when you have it cued.",
+      "after": "station-ident",
+      "hold": false
+    }
+  ]
+}

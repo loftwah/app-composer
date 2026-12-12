@@ -2,13 +2,18 @@
 import Base from '../../layouts/Base.astro';
 import ShareSections from '../../components/ShareSections.astro';
 import asset from '../../data/broadcast-kit-womp.json';
+import talkback from '../../data/broadcast-kit-talkback.json';
 import { noindexFor } from '../../lib/indexing.mjs';
 ---
-<Base title="Broadcast Kit" description="Play Womp womp, compare the brass and synth cues, and download the WAV for Build Desk." noindex={noindexFor(Astro.url.hostname)}>
+<Base title="Broadcast Kit" description="Play Womp womp and Talkback Out, compare cues and download the rehearsals for Build Desk." noindex={noindexFor(Astro.url.hostname)}>
   <div class="broadcast">
     <header>
       <h1>Broadcast Kit</h1>
       <ShareSections current="audio" showCollections={false} />
+      <nav class="actions" aria-label="Broadcast cues">
+        <a href="#womp-womp">Womp womp</a>
+        <a href="#talkback-out">Talkback Out</a>
+      </nav>
     </header>
 
     <section id="womp-womp" aria-labelledby="womp-title">
@@ -45,6 +50,27 @@ import { noindexFor } from '../../lib/indexing.mjs';
         <a href="/creation/broadcast-kit/womp-womp.json">Asset ID, digests and cue times</a>
       </div>
     </details>
+    <section id="talkback-out" aria-labelledby="talkback-title">
+      <h2 id="talkback-title">{talkback.title}</h2>
+      <p>A short mic handoff from the LoftwahFM rehearsal.</p>
+      <audio controls preload="metadata" src={talkback.master} aria-label="Talkback Out master"></audio>
+      <div class="actions">
+        <a class="button" href={talkback.master} download>Download Talkback Out WAV</a>
+        <a class="button secondary" href={talkback.buildDesk} download>Download LoftwahFM rehearsal</a>
+      </div>
+      <p class="format">{talkback.format} · {talkback.durationSeconds.toFixed(2)} seconds</p>
+      <details>
+        <summary>Talkback source and replay</summary>
+        <p>Breath whoosh by MeanRaccoon and mechanical click by Mediasaur. Both sources carry CC0 receipts.</p>
+        <p>In Build Desk, enable sound and advance past the first line. The cue uses the Radio squelch pad. The rehearsal includes the WAV and rundown.</p>
+        <div class="actions">
+          <a href={talkback.rundown} download>Download the rundown JSON</a>
+          <a href={talkback.sourceManifest}>Source manifest</a>
+          <a href={talkback.renderRecipe}>Editable packaging recipe</a>
+          <a href="/creation/broadcast-kit/talkback-out.json">Asset ID, digests and cue line</a>
+        </div>
+      </details>
+    </section>
   </div>
 </Base>
 <script>
