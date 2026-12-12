@@ -1,0 +1,558 @@
+.ex {
+  --edge: var(--color-border);
+  --muted: var(--color-muted);
+  --text: var(--color-foreground);
+  --panel: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 64px;
+}
+.ex :is(h1, h2, p, table, section, article) {
+  max-width: none;
+  margin: 0;
+}
+.ex header,
+.ex-top,
+.ex-actions,
+.ex-tools,
+.ex-player,
+.ex-stamp,
+.ex-lane,
+.ex-lib,
+.ex-rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ex header,
+.ex-top,
+.ex-tools,
+.ex-stamp {
+  justify-content: space-between;
+}
+.ex header {
+  padding: 0 0 18px;
+  gap: 16px;
+}
+.ex h1 {
+  font-size: clamp(2rem, 4.8vw, 3.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.ex h2 {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  letter-spacing: -0.025em;
+}
+.ex .ex-actions a,
+.ex a {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-underline-offset: 4px;
+}
+.ex header a {
+  padding: 10px 6px;
+}
+.ex a:hover,
+.ex table a:hover {
+  color: var(--color-accent);
+}
+.ex :is(button, .ex-window, input:not([type="range"]), select) {
+  min-height: 40px;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 13px;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--text);
+  font:
+    600 0.88rem/1.35 system-ui,
+    sans-serif;
+  border-radius: 7px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.ex :is(input, select) {
+  min-width: 0;
+}
+.ex :is(input[type="search"], select) {
+  text-align: left;
+  background: var(--panel);
+}
+.ex input[type="search"] {
+  cursor: text;
+}
+.ex :is(button, .ex-window):hover:not(:disabled) {
+  background: var(--panel);
+  border-color: var(--muted);
+}
+.ex :is(button, .ex-window)[aria-pressed="true"],
+.ex .ex-window[aria-current],
+.ex button.ex-copy {
+  background: var(--text);
+  color: var(--panel);
+  border-color: var(--text);
+}
+.ex button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ex :focus-visible {
+  outline: 3px solid #459aff;
+  outline-offset: 2px;
+}
+.ex button[hidden] {
+  display: none;
+}
+.ex .ex-top {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ex label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.ex .ex-stage {
+  --text: #fff;
+  --muted: #bcc0cb;
+  --edge: #414551;
+  --panel: #272b34;
+  color-scheme: dark;
+  background: #11131b;
+  color: #fff;
+  border-radius: 16px;
+  border: 1px solid #383b46;
+  overflow: hidden;
+  scroll-margin-top: 10px;
+}
+.ex .ex-presets {
+  gap: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.ex .ex-presets button,
+.ex .ex-sections button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.98rem;
+  min-height: 54px;
+  padding: 12px 16px;
+}
+.ex .ex-presets button[aria-pressed="true"],
+.ex .ex-sections button[aria-pressed="true"] {
+  border-color: #ff721c;
+  color: var(--text);
+}
+.ex .ex-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 28%);
+}
+.ex .ex-visual,
+.ex aside {
+  min-width: 0;
+  padding: 22px 24px;
+}
+.ex aside {
+  border-left: 1px solid var(--edge);
+  background: #191c25;
+}
+.ex .ex-tools {
+  gap: 10px;
+}
+.ex .ex-tools button {
+  min-height: 38px;
+  padding: 8px 11px;
+}
+.ex .ex-tools button[aria-pressed="true"],
+.ex .ex-player button {
+  background: #ff721c;
+  color: #11131b;
+  border-color: #ff721c;
+}
+.ex .ex-note,
+.ex small,
+.ex .ex-sub,
+.ex p {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.ex .ex-note {
+  margin-top: 13px;
+  font-size: 0.79rem;
+}
+.ex .ex-plot {
+  position: relative;
+  margin: 30px 6px 16px 58px;
+}
+.ex .ex-grid {
+  width: 100%;
+  height: clamp(212px, 21vw, 310px);
+  overflow: visible;
+  display: block;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.ex .ex-dates,
+.ex .ex-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.ex .ex-dates {
+  padding-top: 12px;
+}
+.ex .ex-axis {
+  position: absolute;
+  top: -9px;
+  bottom: 23px;
+  left: -64px;
+  width: 54px;
+  text-align: right;
+  flex-direction: column;
+}
+.ex .ex-player {
+  flex-wrap: nowrap;
+}
+.ex .ex-player input {
+  flex: 1;
+  min-width: 10px;
+  width: 50%;
+  margin: 0;
+  accent-color: #ff721c;
+  cursor: pointer;
+}
+.ex .ex-player strong {
+  font-size: 0.9rem;
+  min-width: 56px;
+  text-align: right;
+}
+.ex .ex-stamp {
+  padding: 5px 0 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.ex .ex-lane {
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--edge);
+  line-height: 1.2;
+}
+.ex button.ex-lane-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  text-align: left;
+  border: 0;
+  padding: 5px 0;
+  font-size: 0.99rem;
+}
+.ex .ex-lane-name svg {
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.ex .ex-lane-name span {
+  overflow-wrap: anywhere;
+}
+.ex .ex-lane small,
+.ex .ex-rank small,
+.ex .ex-open small {
+  display: block;
+  font-weight: 450;
+  font-size: 0.78rem;
+  margin-top: 3px;
+}
+.ex .ex-lane div {
+  text-align: right;
+}
+.ex .ex-lane strong {
+  color: var(--text);
+  font-size: 1.32rem;
+}
+.ex button.ex-remove {
+  border: 0;
+  color: var(--muted);
+  font-size: 1.3rem;
+  padding: 3px;
+  min-width: 30px;
+}
+.ex aside select {
+  width: 100%;
+  margin: 16px 0 0;
+}
+.ex .ex-story {
+  padding: 26px 0 18px;
+}
+.ex .ex-story p {
+  max-width: 85ch;
+  margin-top: 6px;
+}
+.ex .ex-story p:first-of-type {
+  color: var(--text);
+  font-size: 1.07rem;
+}
+.ex :is(.ex-story, table) button {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font: inherit;
+  font-weight: 650;
+}
+.ex .ex-table {
+  overflow: auto;
+  border-block: 1px solid var(--edge);
+}
+.ex table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.ex :is(th, td) {
+  padding: 14px 12px;
+  text-align: right;
+  white-space: nowrap;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+}
+.ex th:first-child {
+  text-align: left;
+  padding-left: 3px;
+}
+.ex thead th {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.ex tr[aria-current="true"] {
+  background: var(--panel);
+}
+.ex .ex-sub {
+  margin: 12px 0 0;
+}
+.ex .ex-sections {
+  border-bottom: 1px solid var(--edge);
+  margin: 24px 0;
+}
+.ex section p {
+  margin: 8px 0 14px;
+  max-width: 85ch;
+}
+.ex section .ex-actions {
+  margin: 12px 0 16px;
+}
+.ex .ex-lib,
+.ex .ex-rank,
+.ex details {
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+.ex button.ex-open {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  text-align: left;
+  flex: 1;
+  gap: 16px;
+  border: 0;
+  min-width: 0;
+}
+.ex .ex-open span:not(:first-child) {
+  text-align: right;
+}
+.ex .ex-spark {
+  color: var(--color-accent);
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+}
+.ex .ex-rank {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.ex .ex-rank svg {
+  width: 100%;
+  height: 18px;
+}
+.ex .ex-rank span:first-child {
+  text-transform: capitalize;
+}
+.ex details summary {
+  font-weight: 650;
+  padding: 10px 0;
+  cursor: pointer;
+}
+@media (max-width: 1000px) {
+  .ex .ex-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex aside {
+    border: 0;
+    border-top: 1px solid var(--edge);
+  }
+  .ex .ex-lane {
+    padding: 5px 0;
+  }
+}
+@media (max-width: 650px) {
+  .ex .ex-top,
+  .ex header {
+    gap: 8px;
+  }
+  .ex header a {
+    font-size: 0.8rem;
+    padding: 6px 0;
+  }
+  .ex :is(button, .ex-window, input:not([type="range"]), select) {
+    font-size: 0.83rem;
+    padding: 9px;
+  }
+  .ex :is(input[type="search"], select) {
+    font-size: 1rem;
+  }
+  .ex .ex-visual,
+  .ex aside {
+    padding: 14px;
+  }
+  .ex .ex-tools,
+  .ex .ex-actions {
+    gap: 5px;
+  }
+  .ex .ex-presets,
+  .ex .ex-sections {
+    gap: 0;
+    display: grid;
+    padding: 0;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ex .ex-sections {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ex .ex-presets button,
+  .ex .ex-sections button {
+    padding: 8px 2px;
+    min-height: 42px;
+    font-size: 0.85rem;
+  }
+  .ex .ex-plot {
+    margin-left: 42px;
+  }
+  .ex .ex-axis,
+  .ex .ex-dates {
+    font-size: 0.7rem;
+  }
+  .ex .ex-grid {
+    height: 175px;
+  }
+  .ex .ex-lane strong {
+    font-size: 1.15rem;
+  }
+  .ex button.ex-open {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 4px;
+    padding: 6px;
+  }
+  .ex .ex-rank {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 5px;
+  }
+  .ex .ex-rank svg {
+    grid-row: 2;
+  }
+  .ex .ex-rank :nth-child(n + 3) {
+    text-align: right;
+  }
+  .ex .ex-rank :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex button {
+    transition: none;
+  }
+}
+:root .ex .ex-stage button {
+  color: #fff;
+}
+:root .ex .ex-stage .ex-presets button[aria-pressed] {
+  background: transparent;
+  color: #c9cdda;
+}
+:root .ex .ex-stage .ex-presets button[aria-pressed="true"] {
+  color: white;
+  background: #282c37;
+}
+:root .ex .ex-stage .ex-tools button[aria-pressed="true"],
+:root .ex .ex-stage .ex-player button,
+:root .ex .ex-top .ex-window[aria-current],
+:root .ex .ex-top button.ex-copy {
+  background: #ff721c;
+  color: #12131a;
+  border-color: #ff721c;
+}
+:root .ex .ex-stage button.ex-lane-name {
+  justify-content: flex-start;
+}
+:root .ex .ex-sections button[aria-pressed] {
+  background: none;
+  color: var(--text);
+}
+:root .ex .ex-lib button[aria-pressed="true"] {
+  background: #ff721c;
+  color: #111;
+}
+:root .ex section button[aria-pressed="true"] {
+  background: #ff721c;
+  color: #111;
+}
+:root .ex :is(.ex-story, table, .ex-lib) button:not([aria-pressed]) {
+  color: var(--text);
+}
+:root .ex .ex-stage .ex-actions a {
+  color: white;
+}
+:root .ex .ex-stage .ex-presets button:hover {
+  background: #353a47;
+}
+:root[data-theme] .ex .ex-stage .ex-tools button[aria-pressed="false"],
+:root[data-theme] .ex .ex-stage .ex-lane button,
+:root[data-theme] .ex .ex-stage aside button {
+  color: white;
+}
+.ex aside details {
+  margin-top: 12px;
+  color: #c9cdda;
+  font-size: 0.82rem;
+}
+.ex aside details label {
+  display: flex;
+  justify-content: space-between;
+}
+.ex aside details select {
+  max-width: 80%;
+  margin: 4px 0;
+}
+.ex header .ex-actions button {
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ex .ex-sections {
+  scroll-margin-top: 20px;
+}

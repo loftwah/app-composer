@@ -90,7 +90,7 @@ const availableDays = metric?.days.filter((day) => day.value !== null).length ??
         <h1>Portfolio analytics</h1>
       </div>
       <a class="button" href={roomLink ?? "/activity/portfolio/room"}>{roomLink ? "Play this project’s week" : "Open Signal Room"} <ArrowUpRight size={16} aria-hidden="true"/></a>
-      <a class="portfolio-quiet-link" href="/activity">Composer app activity <ArrowUpRight size={16} aria-hidden="true"/></a>
+      <a class="portfolio-quiet-link" href="/activity">Project analytics <ArrowUpRight size={16} aria-hidden="true"/></a>
     </header>
 
     {(all || project) && period ? (
