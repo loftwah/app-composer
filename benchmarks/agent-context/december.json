@@ -1,5 +1,6 @@
 {
   "date": "2026-12-12",
+  "amendment": "Excluded the first two workspace denials before grading. Relocate the identical executable to benchmarks/meta-ads in all clean trial baselines. No change to points or prompt.",
   "cli": "0.174.0",
   "worker": "gpt-6.2-sol",
   "judge": "gpt-6.2-astra",

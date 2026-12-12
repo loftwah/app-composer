@@ -118,11 +118,11 @@ def process(case, scratch, output, auth):
         isolated = [str(Path(shutil.which("codex")).resolve()), "sandbox", "-C", str(workspace),
                     "-P", "trials", "/usr/bin/env", "OPENSSL_CONF=/dev/null"]
         node = str(Path(subprocess.check_output(["node", "-p", "process.execPath"], text=True).strip()).resolve())
-        if case["task"] == "delivery":
-            probe = probe_dir / "delivery-probe.mjs"
+        if case["task"] in {"delivery", "periods"}:
+            probe = probe_dir / (case["task"] + "-probe.mjs")
             shutil.copyfile(HERE / probe.name, probe)
             local_evidence = probe_dir / evidence.name
-            subprocess.run([*isolated, node, str(probe), str(workspace), str(local_evidence)],
+            subprocess.run([*isolated, node, str(probe), *([str(workspace)] if case["task"] == "delivery" else []), str(local_evidence)],
                            cwd=workspace, env=env, check=True, timeout=30)
             shutil.copyfile(local_evidence, evidence)
         else:
