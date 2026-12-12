@@ -21,14 +21,32 @@ function readPreferences() {
   try { return loadPreferences(); } catch { return emptyPreferences(); }
 }
 
-async function writePreferences(change) {
-  const write = () => {
-    const latest = loadPreferences();
-    const error = change(latest);
-    if (!error) localStorage.setItem(storageKey, JSON.stringify(latest));
-    return { latest, error };
-  };
-  return navigator.locks ? navigator.locks.request(storageKey, write) : write();
+function wheelCollection(change) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(storageKey, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('collection');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const transaction = db.transaction('collection', change ? 'readwrite' : 'readonly');
+      const store = transaction.objectStore('collection');
+      const read = store.get('wheels');
+      let result;
+      read.onsuccess = () => {
+        try {
+          const wheels = read.result ?? loadPreferences().wheels;
+          const error = change?.(wheels);
+          if (change && !error) store.put(wheels, 'wheels');
+          result = { wheels, error };
+        } catch {
+          transaction.abort();
+        }
+      };
+      transaction.onabort = () => reject(transaction.error);
+      transaction.oncomplete = () => resolve(result);
+      db.close();
+    };
+  });
 }
 
 const fromPreset = id => ({
@@ -106,9 +124,13 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   };
 
   const storeField = (field, value) => {
-    void writePreferences(latest => { latest[field] = value; }).catch(() => {
+    try {
+      const latest = loadPreferences();
+      latest[field] = value;
+      localStorage.setItem(storageKey, JSON.stringify(latest));
+    } catch {
       message.textContent = 'Changes only apply in this tab. Check your browser storage and try again.';
-    });
+    }
   };
 
   function discardUndo() {
@@ -373,11 +395,22 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     renderCollection();
   }
 
-  window.addEventListener('storage', event => {
-    if (event.key === storageKey || event.key === null) {
-      const { wheels } = readPreferences();
-      if (JSON.stringify(wheels) !== JSON.stringify(prefs.wheels)) refreshWheels(wheels);
+  async function readWheels() {
+    try {
+      const { wheels } = await wheelCollection();
+      refreshWheels(wheels);
+    } catch {
+      message.textContent = 'Couldn’t open saved wheels. Check your browser storage and try again.';
     }
+  }
+
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(storageKey) : null;
+  channel?.addEventListener('message', readWheels);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) void readWheels();
+  });
+  find('saved-wheels').closest('details').addEventListener('toggle', event => {
+    if (event.currentTarget.open) void readWheels();
   });
 
   const wheelActions = ['save', 'duplicate', 'remove'].map(action => {
@@ -404,8 +437,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     const next = structuredClone(draft);
     const remember = usingDraft;
     try {
-      const { latest, error } = await writePreferences(collection => {
-        const wheels = collection.wheels;
+      const { wheels, error } = await wheelCollection(wheels => {
         const index = wheels.findIndex(wheel => wheel.id === next.savedId);
         if (!duplicate && next.savedId && (index < 0 || wheels[index].draft.revision !== next.revision)) {
           return 'This wheel changed or was removed in another tab. Reopen it or save a copy.';
@@ -425,14 +457,20 @@ export function mountSpinEditor(form, spinButton, onPreview) {
           if (create) wheels.unshift(wheel);
           else wheels[index] = wheel;
         }
-        if (remember) collection.draft = next;
       });
-      refreshWheels(latest.wheels);
+      refreshWheels(wheels);
       if (error) {
         message.textContent = error;
         return;
       }
+      channel?.postMessage('changed');
       if (remember) prefs.draft = next;
+      try {
+        const latest = loadPreferences();
+        latest.wheels = [];
+        if (remember) latest.draft = next;
+        localStorage.setItem(storageKey, JSON.stringify(latest));
+      } catch {}
       if (remove) {
         delete original.savedId;
         delete original.revision;
@@ -509,5 +547,6 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   suburb.value = prefs.suburb;
   suburb.addEventListener('input', () => storeField('suburb', suburb.value.trim()));
   showDraft(draft);
+  void readWheels();
   return active;
 }
