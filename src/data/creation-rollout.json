@@ -57,11 +57,11 @@
   },
   {
     "destination": "Liferaft",
-    "ownerIssue": "https://github.com/loftwah/liferaft/issues/20",
-    "deliverable": "A synthetic archive-recovery inspection example",
-    "state": "queued",
-    "evidence": "https://liferaft.loftwah.com/",
-    "note": "Needs a native build and a fictional MBOX fixture; no private mail."
+    "ownerIssue": "https://github.com/loftwah/liferaft/issues/20#issuecomment-7644389095",
+    "deliverable": "Practice attachment recovery with fictional mail",
+    "state": "verified",
+    "evidence": "https://liferaft.loftwah.com/#recover-a-copy",
+    "note": "Download the practice archive and recover its PDF in Liferaft. Verified in v0.3.7 on Apple silicon, including a retry with a new filename."
   },
   {
     "destination": "Games · Bubbles, Fighter, SHOALSHOT, MAX",
