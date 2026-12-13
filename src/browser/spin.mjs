@@ -1,10 +1,12 @@
+import { paintSlots } from './spin-slots.mjs';
+import { spinTemplate, displayUrl, reelStops } from '../lib/spin-display.mjs';
 import { mountLibrary } from './wheel-library.mjs';
 import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, turn, winnerAngle } from './spin-wheel.mjs';
 import { loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.mjs';
 import { mountSpinShare } from './spin-share.mjs';
 import { spinShow } from './spin-show.mjs';
-import { spinClick, spinChime, spinLaunch } from './spin-audio.mjs';
+import { spinClick, spinChime, spinLaunch, reelStop } from './spin-audio.mjs';
 import { readSpinExample } from '../lib/spin-examples.mjs';
 import { spinOrigin } from '../lib/spin-site.mjs';
 import { spinDefaultPreset, spinPresetById } from '../lib/spin-presets.mjs';
@@ -15,6 +17,7 @@ if (root) mount(root);
 
 function mount(root) {
   const get = name => root.querySelector('[data-' + name + ']');
+  let slots = root.dataset.display === 'slots';
   const canvas = get('wheel');
   const ctx = canvas.getContext('2d');
   const setup = get('setup');
@@ -88,18 +91,63 @@ function mount(root) {
     config.bestOf === 1 ? '' :
       config.entries.length === 2 ? `First to ${Math.floor(config.bestOf / 2) + 1} wins the series.` :
         `${config.bestOf} spins. The highest score wins. Ties get extra spins.`;
-  const templateLink = config => spinOrigin + '/#' + new URLSearchParams({ wheel: JSON.stringify(config) });
-  const shareUrl = id => example ? spinOrigin + '/?example=' + encodeURIComponent(example) :
-    new URL(root.dataset.spinPath + '?session=' + encodeURIComponent(id), location.origin).href;
-
+  const board = get('board-choices');
+  const boardLabels = board ? JSON.parse(board.dataset.boardChoices) : [];
+  function linked(url) {
+    const target = new URL(displayUrl(url, slots));
+    if (board && !board.hidden) target.searchParams.set('board', board.dataset.boardIds);
+    return target.href;
+  }
+  const templateLink = config => linked(spinTemplate(config, slots));
+  const shareUrl = id => linked(example ? spinOrigin + '/?example=' + encodeURIComponent(example) :
+    new URL(root.dataset.spinPath + '?session=' + encodeURIComponent(id), location.origin));
+  const views = [...root.querySelectorAll('[data-view]')];
+  const readyHint = () => slots ? 'Tap or pull the lever' : 'Tap or flick the wheel';
+  let reelWinner = -1;
+  function paint(context, labels, rotation, options = {}) {
+    if (!slots) return paintSpinWheel(context, labels, rotation, options);
+    const winner = options.winner ?? -1;
+    if (!options.motion && !options.pull) reelWinner = winner;
+    paintSlots(context, labels, { ...options, tie: winner < 0 && !options.motion && session?.status === 'completed' });
+  }
+  function displayLabels() {
+    root.dataset.display = slots ? 'slots' : 'wheel';
+    for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === root.dataset.display));
+    for (const link of root.querySelectorAll('[data-create-own],[data-example-link],[data-start-over] a')) link.href = displayUrl(link.href, slots);
+    for (const control of [get('mute'),get('sound')]) control.setAttribute('aria-label', slots ? 'Slot sound' : 'Wheel sound');
+    if (get('edit-label')) get('edit-label').textContent = slots ? 'Edit slots' : 'Edit wheel';
+    get('share-label').textContent = slots ? 'Share slots' : 'Share wheel';
+    document.getElementById('spin-choices').textContent = slots ? 'Edit slots' : 'Edit wheel';
+    get('new-label').textContent = slots ? 'New set' : 'New wheel';
+    get('browse-label').textContent = slots ? 'Browse slots' : 'Browse wheels';
+    document.getElementById('library-title').textContent = slots ? 'Browse slots' : 'Browse wheels';
+  }
+  displayLabels();
+  for (const button of views) button.addEventListener('click', () => {
+    if (playing || gesture || button.getAttribute('aria-pressed') === 'true') return;
+    slots = button.dataset.view === 'slots';
+    history.replaceState(history.state, '', displayUrl(location.href, slots));
+    displayLabels();
+    show.clear();
+    if (session) {
+      const previewing = !resultDisplay.hidden;
+      render(session, true);
+      if (previewing) showImage(true);
+    } else {
+      if (get('result-label').textContent === 'Ready to spin') showResult(readyHint());
+      paint(ctx, wheelLabels, angle);
+      syncHub();
+    }
+  });
   function syncHub() {
+    for (const button of views) button.disabled = playing;
     const control = spinControl();
     hub.disabled = playing || !control || control.disabled;
     arenaSpin.disabled = hub.disabled;
     arenaSpin.textContent = control?.textContent.trim() || 'Spin';
     get('arena-question').textContent = get('spin-heading').textContent;
     hub.setAttribute('aria-label', control === get('stage-replay') ? 'Watch the spin again' :
-      control === get('spin-again') ? 'Spin this wheel again' : 'Spin the wheel');
+      slots ? 'Spin the reels' : control === get('spin-again') ? 'Spin this wheel again' : 'Spin the wheel');
   }
 
   function activateWheel() {
@@ -112,11 +160,23 @@ function mount(root) {
     wheelTap.inert = visible;
     panel.toggleAttribute('data-result-image', visible);
     if (session?.status === 'completed') {
-      get('share-label').textContent = visible ? 'Show wheel' : 'Share result';
+      get('share-label').textContent = visible ? (slots ? 'Show slots' : 'Show wheel') : 'Share result';
     }
   }
 
   function showChoices(labels) {
+    if (board) {
+      board.hidden = labels.length !== boardLabels.length || labels.some((label,i)=>label!==boardLabels[i]);
+      const selected = get('picked-piece');
+      selected.hidden = true;
+      board.querySelectorAll('[data-board-piece]').forEach((link,i)=>{
+        if (!board.hidden && session?.status === 'completed' && session.winner === i) {
+          link.setAttribute('aria-current','true');
+          selected.hidden=false;
+          selected.href=link.href;
+        } else link.removeAttribute('aria-current');
+      });
+    }
     const choices = labels.slice(0, 3).map(label => {
       const item = document.createElement('li');
       const source = spinChoiceIconUrl(label);
@@ -144,7 +204,7 @@ function mount(root) {
       if (playing || wheelLabels !== labels) return;
       const completed = session?.status === 'completed';
       const winner = completed ? session.winner : session?.rounds.at(-1)?.winner ?? -1;
-      paintSpinWheel(ctx, labels, angle, { winner, shade: completed });
+      paint(ctx, labels, angle, { winner, shade: completed });
     });
   }
 
@@ -157,9 +217,9 @@ function mount(root) {
       wheelLabels = labels;
       showChoices(labels);
       warmWheelIcons(labels);
-      paintSpinWheel(ctx, labels, angle);
+      paint(ctx, labels, angle);
       get('result-label').textContent = brokenLink ? 'Couldn’t open this link' : problem ? 'Edit wheel' : 'Ready to spin';
-      showResult(problem || 'Tap or flick the wheel');
+      showResult(problem || readyHint());
       get('share').disabled = playing || get('spin-now').disabled;
     }
     syncHub();
@@ -181,6 +241,7 @@ function mount(root) {
     const count = next.rounds.length;
     const canSpin = isOpen && Boolean(owner);
     get('share-label').textContent = 'Share draw';
+    get('remix').textContent = slots ? 'Edit a copy of these slots' : 'Edit a copy of this wheel';
     bestOf.value = String(next.config.bestOf);
     bestOf.disabled = true;
     get('rules').textContent = rules(next.config);
@@ -200,6 +261,7 @@ function mount(root) {
     get('wheel-editor').close();
     const editChoices = get('edit-choices');
     if (editChoices) editChoices.hidden = true;
+    showChoices(next.config.entries);
     if (get('edit-copy')) {
       get('edit-copy').hidden = false;
       get('edit-copy').href = templateLink(next.config) + '&edit=1';
@@ -260,9 +322,8 @@ function mount(root) {
     if (settledWinner !== undefined) angle = winnerAngle(settledWinner, next.config.entries.length);
     else if (!keepAngle) angle = 0;
     wheelLabels = next.config.entries;
-    showChoices(wheelLabels);
     warmWheelIcons(wheelLabels);
-    paintSpinWheel(ctx, wheelLabels, angle, { winner: completed ? next.winner : isOpen ? (last?.winner ?? -1) : -1, shade: completed });
+    paint(ctx, wheelLabels, angle, { winner: completed ? next.winner : isOpen ? (last?.winner ?? -1) : -1, shade: completed });
     showResult(next.status === 'completed' ? (next.winner < 0 ? 'It’s a tie' : next.config.entries[next.winner]) :
       next.status === 'abandoned' ? 'This spin was stopped' :
         last ? next.config.entries[last.winner] : 'Ready to spin');
@@ -392,7 +453,7 @@ function mount(root) {
     const target = winnerAngle(last.winner, choices.length);
     if (reduced.matches) {
       angle = target;
-      paintSpinWheel(ctx, choices, angle, { winner: last.winner });
+      paint(ctx, choices, angle, { winner: last.winner });
       return Promise.resolve();
     }
     const start = angle;
@@ -408,14 +469,16 @@ function mount(root) {
     let lastClick = at - 80;
     let lastKnock = at - 90;
     panel.dataset.state = 'spinning';
-    get('result-label').textContent = last.tieBreak ? 'Tie-break spin' : 'Wheel spinning';
-    showResult('Round and round…');
+    const from = reelWinner;
+    let stopped = 0;
+    get('result-label').textContent = last.tieBreak ? 'Tie-break spin' : slots ? 'Reels spinning' : 'Wheel spinning';
+    showResult(slots ? 'Watch the centre row…' : 'Round and round…');
     return new Promise(resolve => {
       function frame(now) {
         const fraction = reduced.matches ? 1 : Math.max(0, Math.min((now - at) / duration, 1));
         const rotation = spinAngleAt(start, distance, fraction);
         const choice = ((Math.round(-rotation / turn * choices.length) % choices.length) + choices.length) % choices.length;
-        if (previousChoice !== choice && (now - lastChange >= 96 || fraction > .8)) {
+        if (!slots && previousChoice !== choice && (now - lastChange >= 96 || fraction > .8)) {
           for (const display of ticker) display.textContent = choices[choice];
           panel.toggleAttribute('data-tracking', true);
           lastChange = now;
@@ -431,13 +494,21 @@ function mount(root) {
           }
         }
         const bend = -spinDirection * .23 * Math.max(0, 1 - (now - lastKnock) / 76);
-        show.rush(rotation, fraction, power);
-        paintSpinWheel(ctx, choices, rotation, { bend });
+        if (slots) {
+          while (stopped < 3 && fraction >= reelStops[stopped]) {
+            if (sound && audio?.state === 'running' && !reduced.matches) reelStop(audio, mix, stopped);
+            stopped++;
+          }
+          paint(ctx, choices, rotation, {motion:{from,target:last.winner,progress:fraction,boost}});
+        } else {
+          show.rush(rotation, fraction, power);
+          paint(ctx, choices, rotation, { bend });
+        }
         if (fraction < 1) requestAnimationFrame(frame);
         else {
           panel.removeAttribute('data-tracking');
           angle = target;
-          paintSpinWheel(ctx, choices, angle, { winner: last.winner });
+          paint(ctx, choices, angle, { winner: last.winner });
           resolve();
         }
       }
@@ -525,13 +596,18 @@ function mount(root) {
     const dy = event.clientY - gesture.y;
     if (!gesture.moved && Math.hypot(dx, dy) < 12) return;
     gesture.moved = true;
+    if (slots) {
+      gesture.delta = Math.min(1, Math.max(0, dy / (gesture.rect.height * .375)));
+      paintSlots(ctx, wheelLabels, {winner: reelWinner, pull:gesture.delta});
+      return;
+    }
     const bearing = bearingAt(event, gesture.rect);
     const shift = bearing - gesture.bearing;
     gesture.bearing = bearing;
     gesture.delta += Math.atan2(Math.sin(shift), Math.cos(shift));
     angle = (gesture.angle + gesture.delta) % turn;
     show.charge(gesture.delta);
-    paintSpinWheel(ctx, wheelLabels, angle);
+    paint(ctx, wheelLabels, angle);
   });
   wheelTap.addEventListener('pointercancel', cancelFlick);
   wheelTap.addEventListener('lostpointercapture', cancelFlick);
@@ -540,7 +616,7 @@ function mount(root) {
     show.clear();
     angle = gesture.angle;
     gesture = undefined;
-    paintSpinWheel(ctx, wheelLabels, angle);
+    paint(ctx, wheelLabels, angle, {winner:reelWinner});
   }
   wheelTap.addEventListener('pointerup', event => {
     if (gesture?.id !== event.pointerId) return;
@@ -549,9 +625,19 @@ function mount(root) {
     if (!moved) return;
     show.clear();
     suppressPointerClick = true;
+    if (slots) {
+      if (delta < .25) {
+        paintSlots(ctx, wheelLabels, {winner:reelWinner});
+        return;
+      }
+      power = delta;
+      armSound();
+      activateWheel();
+      return;
+    }
     if (Math.abs(delta) < .13) {
       angle = start;
-      paintSpinWheel(ctx, wheelLabels, angle);
+      paint(ctx, wheelLabels, angle);
       return;
     }
     power = Math.min(1, Math.abs(delta) / Math.PI + Math.abs(delta) * 75 / Math.max(35, event.timeStamp - gestureStart));
@@ -662,7 +748,7 @@ function mount(root) {
   });
   get('new-wheel').addEventListener('click', () => {
     if (session || currentId || example) {
-      location.assign(root.dataset.spinPath + '?preset=custom#edit=1');
+      location.assign(displayUrl(new URL(root.dataset.spinPath + '?preset=custom#edit=1',location.origin),slots));
       return;
     }
     openEditor();
@@ -678,7 +764,7 @@ function mount(root) {
     if ((!session && !currentId && !example) || !Object.hasOwn(spinPresetById, id)) return;
     const url = new URL(root.dataset.spinPath, location.origin);
     if (id !== spinDefaultPreset) url.searchParams.set('preset', id);
-    location.assign(url);
+    location.assign(displayUrl(url, slots));
   }
   presetBar.addEventListener('click', event => {
     const button = event.target.closest('button');

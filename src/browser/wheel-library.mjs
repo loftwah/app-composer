@@ -1,5 +1,5 @@
 import { validateSpinConfig, spinChoiceLimit } from "../lib/spin-protocol.mjs";
-import { spinOrigin } from "../lib/spin-site.mjs";
+import { spinTemplate } from "../lib/spin-display.mjs";
 import { findWheels } from "../lib/spin-presets.mjs";
 import { spinSectorColours, turn } from "./spin-wheel.mjs";
 
@@ -120,11 +120,7 @@ export function mountLibrary(root) {
     if (!wheel) return;
     dialog.close();
     if (root.querySelector("[data-setup]").hidden) {
-      location.assign(
-        spinOrigin +
-          "/#" +
-          new URLSearchParams({ wheel: JSON.stringify(wheel) }),
-      );
+      location.assign(spinTemplate(wheel,root.dataset.display==="slots"));
     } else {
       trigger.dispatchEvent(new CustomEvent("wheelmix", { detail: wheel }));
     }

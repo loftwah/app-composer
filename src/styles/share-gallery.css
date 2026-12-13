@@ -1225,7 +1225,7 @@ html[data-composer-public] #main {
 html:has(.art-board[open]) {overflow:hidden}
 .wipe-pair {display:flex;gap:.6rem;margin-bottom:.7rem}
 .wipe-pair select {width:50%;min-width:0;min-height:44px;text-overflow:ellipsis;padding:6px 28px 6px 10px;background-color:var(--color-field);color:inherit;border-radius:10px}
-.art-board footer [data-spin-board]:not([hidden]) {display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:#622acc;color:white;font-weight:700}
+.art-board footer :is([data-spin-board],[data-slots-board]):not([hidden]) {display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:#622acc;color:white;font-weight:700}
 .art-board [data-copy-shortlist] {background:#ff801a;color:#181129;font-weight:700}
 .art-board [data-copy-board] {background:var(--color-field);color:inherit;font-weight:500}
 @media(max-width:560px) {
@@ -1233,3 +1233,5 @@ html:has(.art-board[open]) {overflow:hidden}
 .art-board footer :is(a,button) {font-size:.84rem;padding-inline:4px}
 .art-board footer [role=status] {grid-column:1/-1}
 }
+.art-board footer [data-slots-board]:not([hidden]) {background:#5b1049;color:#ffec97}
+@media(max-width:560px){.art-board footer [data-wipe]:not([hidden]) {grid-column:1/-1}}

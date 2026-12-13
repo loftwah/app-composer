@@ -6,6 +6,7 @@ const publicPages = [
   ["Share gallery", "/share"],
   ["Share videos", "/share?view=films"],
   ["Spin wheels", "https://spin.loftwah.com/"],
+  ["Spin slots", "https://spin.loftwah.com/?display=slots"],
   ["MCP guide", "/activity/portfolio/room/agents"],
 ];
 const favouritesKey = "maestro:admin-pins:1";

@@ -125,22 +125,23 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
   }
 
   function configure(data) {
-    if (current?.session !== data.session) images.clear();
+    if (current?.session !== data.session || current?.link !== data.link) images.clear();
     current = data;
     const { session, link, question, isDraft } = data;
     const completed = session?.status === 'completed';
+    const slots = new URL(link).searchParams.get('display') === 'slots';
     get('share-title').textContent = completed ? 'Share the result' : isDraft ? 'Share a copy' : 'Share draw';
     const description = get('share-description');
     description.hidden = completed;
     description.textContent = isDraft
-      ? 'Friends can edit their own wheel and spin it as often as they like.'
-      : 'Send this link now. Friends can come back to the same link to see where the wheel lands.';
+      ? 'Friends can change the choices and spin as often as they like.'
+      : 'Friends can return to this link to see each recorded result.';
     get('share-draft').hidden = !isDraft;
     get('share-social').hidden = !completed;
     get('link-field').hidden = true;
     get('share-more').hidden = !completed;
     get('share-more').open = false;
-    get('copy-link-label').textContent = completed ? 'Copy result link' : isDraft ? 'Copy wheel link' : 'Copy draw link';
+    get('copy-link-label').textContent = completed ? 'Copy result link' : isDraft ? (slots ? 'Copy slots link' : 'Copy wheel link') : 'Copy draw link';
     get('receipt-actions').hidden = session?.status !== 'abandoned';
     get('native-share').hidden = typeof navigator.share !== 'function';
     get('replay-video').hidden = !completed || !replayVideoType();
@@ -154,14 +155,14 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
     const leaders = session.config.entries.map((entry, index) => ({ entry, wins: session.totals[index] }))
       .filter(choice => choice.wins > 0).sort((left, right) => right.wins - left.wins).slice(0, 2);
     const tally = spins > 1 ? ' ' + leaders.map(choice => `${choice.entry} ${choice.wins}`).join(' · ') + '.' : '';
-    alt = `Spin wheel for “${question}”. ${outcome} ${count}.${tally}`;
+    alt = `Spin ${slots ? 'slots' : 'wheel'} for “${question}”. ${outcome} ${count}.${tally}`;
     get('share-caption').value = `${question}\n${outcome}${tally}\nSee the spin
 ${link}`;
     void preview();
   }
 
   function present(data) {
-    if (!result.hidden && current?.session === data.session) return;
+    if (!result.hidden && current?.session === data.session && current.link === data.link) return;
     if (dialog.open) dialog.close();
     result.append(content);
     result.hidden = false;

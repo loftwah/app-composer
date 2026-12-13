@@ -21,7 +21,7 @@ const example = "/api/signal-room?project=loftwahfm&from=2026-11-26&to=2026-12-0
     <p>Try <code>find_share_artwork</code> with <code>{JSON.stringify({query: 'Maestro', orientation: 'portrait'})}</code> to see portrait artwork and open the matching gallery.</p>
     <p>Pass up to four of the returned asset IDs as <code>assetIds</code> to <code>make_share_shortlist</code>. Open the link to compare any pair or spin to pick one.</p>
     <p>Ask <code>find_spin_wheels</code> for <code>{JSON.stringify({query: 'Chess'})}</code>. Open a wheel to play or edit the choices.</p>
-    <p>For your own wheel, call <code>make_spin_link</code> with <code>{JSON.stringify({question: 'Where next?', entries: ['Park', 'Beach']})}</code>. Anyone with the link can read the choices. The draw starts when you spin.</p>
+    <p>For your own draw, call <code>make_spin_link</code> with <code>{JSON.stringify({question: 'Where next?', entries: ['Park', 'Beach'], display: 'slots'})}</code>. Anyone with the link can read the choices. Choose <code>wheel</code> or <code>slots</code> for the display. Changing it keeps the same result.</p>
     <h2>JSON API</h2>
     <p><a href={example}>Read that LoftwahFM week</a>. Pass <code>project</code> and a pair of <code>from</code> and <code>to</code> dates spanning seven closed UTC days. Omit both dates to use the latest complete week.</p>
     <p>Counts are recorded events. A zero is a reported zero. A null value means the producer could not report that measure.</p>

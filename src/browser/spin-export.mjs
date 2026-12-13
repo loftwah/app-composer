@@ -1,8 +1,10 @@
+import { paintSlots } from './spin-slots.mjs';
+import { reelStops } from '../lib/spin-display.mjs';
 import { spinModeLabel } from '../lib/spin-protocol.mjs';
 import { spinBrandFiles, spinImageFormats } from '../lib/spin-site.mjs';
 import { qrMatrix } from '../lib/qr-code.ts';
 import { loadSpinChoiceIcons } from './spin-art.mjs';
-import { spinClick, spinChime } from './spin-audio.mjs';
+import { spinClick, spinChime, reelStop } from './spin-audio.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, winnerAngle } from './spin-wheel.mjs';
 
 const palette = { orange: '#ff691f', ink: '#1d1c25', paper: '#fff' };
@@ -74,7 +76,9 @@ function fitBlock(target, value, x, y, width, height, maxSize, weight, colour) {
 }
 
 function replayQr(url) {
-  const qr = qrMatrix(url);
+  const targetUrl = new URL(url);
+  if (targetUrl.href.length > 213) targetUrl.searchParams.delete('board');
+  const qr = qrMatrix(targetUrl.href);
   const scale = 4;
   const quiet = 4;
   const size = (qr.size + quiet * 2) * scale;
@@ -160,7 +164,9 @@ export async function renderSpinPoster(session, link, style) {
   const output = makeCanvas(...sizes[style]);
   const wheel = makeCanvas(560, 560);
   const settled = session.winner < 0 ? session.rounds.at(-1).winner : session.winner;
-  paintSpinWheel(wheel, session.config.entries, winnerAngle(settled, session.config.entries.length), { winner: session.winner });
+  if (new URL(link).searchParams.get('display') === 'slots') {
+    paintSlots(wheel,session.config.entries,{winner:session.winner,tie:session.winner < 0});
+  } else paintSpinWheel(wheel, session.config.entries, winnerAngle(settled, session.config.entries.length), { winner: session.winner });
   const qr = replayQr(link);
   composition(output, wheel.canvas, session, qr, style, {}, mark);
   return output.canvas;
@@ -173,6 +179,7 @@ export async function encodeSpinPng(canvas) {
 }
 
 export async function renderSpinVideo(session, link, reduced, audio) {
+  const slots = new URL(link).searchParams.get('display') === 'slots';
   const audioType = audio ? replayVideoType(true) : '';
   const mimeType = audioType || replayVideoType();
   if (!mimeType) throw new Error('This browser can’t make a video. Try saving the story image.');
@@ -218,6 +225,7 @@ export async function renderSpinVideo(session, link, reduced, audio) {
       let lastTooth = -Infinity;
       let lastKnock = -Infinity;
       let announced = false;
+      let stops = 0;
       timer = setTimeout(() => reject(new Error('Keep this tab open while Spin makes the video.')), duration + 3500);
       function draw(now) {
         const elapsed = Math.max(0, now - startedAt);
@@ -225,6 +233,7 @@ export async function renderSpinVideo(session, link, reduced, audio) {
         let frame = {};
         let winner = -1;
         let bend = 0;
+        let motion;
         if (elapsed < introMs) {
           frame = { title: 'Watch the spin', note: session.config.bestOf === 1 ? 'Single spin' : `${spinModeLabel(session.config.bestOf)} · Recorded rounds` };
         } else if (elapsed < end) {
@@ -233,6 +242,13 @@ export async function renderSpinVideo(session, link, reduced, audio) {
           const start = index ? winnerAngle(rounds[index - 1].winner, length) : 0;
           const final = winnerAngle(round.winner, length);
           const progress = reduced ? 1 : Math.min(1, (elapsed - introMs - index * roundMs) / spinDuration);
+          if (slots) {
+            motion = { from: rounds[index-1]?.winner ?? -1, target:round.winner, progress };
+            while (stops < (index+1)*3 && (stops < index*3 || progress >= reelStops[stops%3])) {
+              if (destination && !reduced && stops >= index*3) reelStop(audio,destination,stops%3);
+              stops++;
+            }
+          }
           angle = progress === 1 ? final : spinAngleAt(start, spinDistance(start, final), progress);
           const tooth = spinDetent(angle, length);
           if (progress < 1 && tooth !== lastTooth) {
@@ -247,7 +263,7 @@ export async function renderSpinVideo(session, link, reduced, audio) {
           else bend = -.23 * Math.max(0, 1 - (elapsed - lastKnock) / 76);
           frame = {
             title: progress === 1 ? session.config.entries[winner] : `Round ${round.index + 1}`,
-            note: progress === 1 ? `Round ${round.index + 1} result` : 'Wheel spinning',
+            note: progress === 1 ? `Round ${round.index + 1} result` : slots ? 'Reels spinning' : 'Wheel spinning',
           };
         } else {
           angle = winnerAngle(session.winner < 0 ? session.rounds.at(-1).winner : session.winner, length);
@@ -255,7 +271,8 @@ export async function renderSpinVideo(session, link, reduced, audio) {
           if (destination && !announced) spinChime(audio, destination);
           announced = true;
         }
-        paintSpinWheel(wheel, session.config.entries, angle, { winner, bend });
+        if (slots) paintSlots(wheel,session.config.entries,{winner,motion,tie:elapsed>=end && winner<0});
+        else paintSpinWheel(wheel, session.config.entries, angle, { winner, bend });
         composition(output, wheel.canvas, session, qr, 'story', frame, mark);
         if (elapsed < duration) frameId = requestAnimationFrame(draw);
         else resolve();

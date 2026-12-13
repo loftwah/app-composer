@@ -81,3 +81,11 @@ export function spinLaunch(context, destination, duration, power) {
   oscillator.start();
   oscillator.stop(start + .8);
 }
+
+export function reelStop(context, destination, column) {
+  tone(context, destination, 91 + column * 12, .25, .105, 0, 'sine');
+  tone(context, destination, 170, .09, .036, .015, 'square');
+  const pitch = [440, 554.37, 659.25][column];
+  tone(context, destination, pitch, .10, .32, .025);
+  tone(context, destination, pitch * 2, .035, .18, .027, 'sine');
+}

@@ -1,5 +1,4 @@
-import { boardLimit as limit, boardPath } from "../lib/artwork-board";
-import { spinOrigin } from "../lib/spin-site.mjs";
+import { boardLimit as limit, boardPath, boardDraw } from "../lib/artwork-board";
 type Piece = {
   id: string;
   title: string;
@@ -127,26 +126,10 @@ export function mountBoard(wall: HTMLElement) {
       : "Shortlist";
     const spin = board.querySelector<HTMLAnchorElement>("[data-spin-board]")!;
     spin.hidden = pieces.length < 2;
-    const entries = pieces.map((piece, i) => {
-      const title = piece.title
-        .replace(/[\s\u202a-\u202e\u2066-\u2069]+/gu, " ")
-        .trim();
-      const short =
-        title.length > 53
-          ? title.slice(0, 52).replace(/[\ud800-\udbff]$/, "") + "…"
-          : title;
-      return i + 1 + ". " + short;
-    });
-    spin.href =
-      spinOrigin +
-      "/#" +
-      new URLSearchParams({
-        wheel: JSON.stringify({
-          question: "Which artwork should we pick?",
-          entries,
-          bestOf: 1,
-        }),
-      });
+    const reels = board.querySelector<HTMLAnchorElement>("[data-slots-board]")!;
+    reels.hidden = pieces.length < 2;
+    spin.href = boardDraw(pieces);
+    reels.href = boardDraw(pieces,true);
     status.textContent = message;
     fallback.hidden = true;
     grid.replaceChildren(
