@@ -1,4 +1,5 @@
 ---
+import { costOfLiving as game } from '../lib/cost-of-living';
 import Base from '../layouts/Base.astro';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { portfolioArt, portfolioProjects } from '../lib/portfolio-projects';
@@ -62,6 +63,19 @@ const games = [
             <p>Record a track, choose how to launch it and see what you can afford next week.</p>
             <div class="game-links">
               <a href="/games/rapper-tycoon">Play the first release <ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article aria-labelledby="cost-of-living-game">
+          <img src={game.image} width="1200" height="630" alt="" loading="lazy" decoding="async" data-studio-cover />
+          <div class="game-copy">
+            <h3 id="cost-of-living-game">{game.title}</h3>
+            <p>{game.description}</p>
+            <div class="game-links">
+              <a href={game.url} target="_blank" rel="noopener">Play on Spawn <ArrowUpRight size={16} aria-hidden="true" /></a>
+              <a href={'/share/previews/' + game.id}>Preview posts <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
           </div>
         </article>
