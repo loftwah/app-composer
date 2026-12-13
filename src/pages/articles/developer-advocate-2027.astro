@@ -67,25 +67,50 @@ const structured = {
 <p>I made <a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop">two independent videos about Depot</a>, a company that makes tools for speeding up builds. I had a seven-day trial to work out where I’d use it with Maestro.</p>
 <p>Here’s <a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json">the Maestro build in the run log</a>. 84 seconds from start to finish. I still owe you a run of the same job on a comparable GitHub runner before I can tell you how much time that saved me.</p>
 <p>I also ran <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/MEDIA_STUDIO_RELEASE_CHECK.md">these tests for Media Studio</a>, the part of Maestro I use to publish films. On my Mac I tried one worker and then three, with three runs of each. The median went from 1.14 seconds to 0.48 seconds. Different job altogether. I’d leave that one on the Mac.</p>
-<p>Here’s the workshop I’d run with you and the reviewer.</p>
-<p>You’ve got a twelve-minute build and a fifteen-minute test suite. They start together and you need both to pass. I’ve got the build down to two minutes for you. How much earlier can you merge?</p>
-<div hidden class="calc" role="group" aria-label="Parallel build and test example"><b>Time until both jobs finish</b>
-<label>Original build<input id="old" type="range" min="1" max="30" value="12" /><output id="oldVal">12 min</output></label>
-<label>New build<input id="fast" type="range" min="1" max="30" value="2" /><output id="fastVal">2 min</output></label>
-<label>Tests<input id="test" type="range" min="1" max="30" value="15" /><output id="testVal">15 min</output></label>
-<small id="before"></small>
-<div class="track">
-<div class="bar" id="x"></div></div>
-<small id="after"></small>
-<div class="track">
-<div class="bar after" id="y"></div></div><p class="result" aria-live="polite" id="result"></p>
-<button id="toggle">Try five-minute tests</button>
-<small>Example only. Both jobs start together. Both must pass. No other delays.</small></div><table class="printtable">
-<tr><th>Tests</th><th>Before</th><th>After</th><th>Time saved</th></tr>
-<tr><td>15 min</td><td>15 min</td><td>15 min</td><td>0 min</td></tr>
-<tr><td>5 min</td><td>12 min</td><td>5 min</td><td>7 min</td></tr></table>
-<p>You’re still there fifteen minutes later. Change the tests to five minutes and compare the two builds again.</p>
-<p>That exact same change to the build is worth seven minutes to you. I reckon you’d have a much easier time getting the pull request through with that in the description.</p>
+<p>Here’s the workshop I’d run with you and the reviewer. We’ll use made-up times so you can try it without moving a single build.</p>
+<p>Say nobody can pay for anything on your site. You’ve fixed the checkout and I’ve approved the change. Can you merge it yet?</p>
+<p>Two jobs start together. One builds the app. The other runs the tests, including the one that checks a customer can pay. You can merge as soon as both pass.</p>
+<p>Suppose I can get your build down from twelve minutes to two. How much earlier can you merge?</p>
+<div hidden class="calc" id="merge-time" role="group" aria-labelledby="workshop-title">
+  <h3 id="workshop-title">When can you merge the fix?</h3>
+  <p class="hint">Pick a check or drag the slider. Compare each build with the tests. You wait for whichever finishes last.</p>
+  <label for="test">Test duration <output id="testVal" for="test">15 min</output></label>
+  <input id="test" type="range" min="1" max="30" value="15" />
+  <div class="presets" role="group" aria-label="Example test durations">
+    <button type="button" data-minutes="15">Checkout<span>15 min</span></button>
+    <button type="button" data-minutes="5">Links<span>5 min</span></button>
+    <button type="button" data-minutes="2">Spelling<span>2 min</span></button>
+  </div>
+  <div class="timeline">
+    <div class="job"><span>Old build</span><div><i id="oldBar"></i></div><b id="oldTime"></b></div>
+    <div class="job"><span>New build</span><div><i id="fastBar"></i></div><b id="fastTime"></b></div>
+    <div class="job"><span>Tests</span><div><i id="testBar"></i></div><b id="testTime"></b></div>
+  </div>
+  <div class="answer" role="status" aria-atomic="true">
+    <strong id="result"></strong>
+    <p id="reason"></p>
+  </div>
+  <div class="actions">
+    <button type="button" id="custom" aria-expanded="false" aria-controls="build-options">Change build times</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+  <div id="build-options" hidden>
+    <label for="old">Old build <output id="oldVal" for="old">12 min</output></label>
+    <input id="old" type="range" min="1" max="30" value="12" />
+    <label for="fast">New build <output id="fastVal" for="fast">2 min</output></label>
+    <input id="fast" type="range" min="1" max="30" value="2" />
+  </div>
+</div>
+<table class="printtable">
+  <caption>Time until you can merge with each build</caption>
+  <tr><th>Tests</th><th>12 min build</th><th>2 min build</th><th>Saved</th></tr>
+  <tr><td>15 min</td><td>15 min</td><td>15 min</td><td>0 min</td></tr>
+  <tr><td>5 min</td><td>12 min</td><td>5 min</td><td>7 min</td></tr>
+  <tr><td>2 min</td><td>12 min</td><td>2 min</td><td>10 min</td></tr>
+</table>
+<p>In the video the tests take fifteen minutes. Your new build finishes in two. You’ve got thirteen minutes left to watch the tests run and you can’t merge a second earlier. I’d have a look at those tests before I spent money on a faster build.</p>
+<p>Now take a documentation site where the tests check for broken links in five minutes. The same build change gets your fix through in five minutes instead of twelve. I’d put those seven minutes in the pull request.</p>
+<p>Open the last pull request you merged. Which check finished last? If the build had finished ten minutes earlier, what would you still have been waiting for?</p>
 <p>I made <a href="https://composer.loftwah.com/articles/depot-field-guide">a little guide to when I’d use Depot</a>. One of the things you can tell it you’re waiting on is approval. Good luck getting a faster machine to sort that one out.</p>
 <h2 id="demo">What would you show someone in a minute?</h2>
 <p>I’d film the moment we found out the faster build made absolutely no difference. I reckon more people would watch that than a tour of the build settings.</p>
@@ -128,31 +153,63 @@ const structured = {
     }
   };
 
-  const calc = article.querySelector<HTMLElement>(".calc")!;
-  const sliders = Array.from(calc.querySelectorAll("input"));
-  const button = calc.querySelector("button")!;
+  const calc = document.querySelector<HTMLElement>(".calc")!;
+  const oldBuild = calc.querySelector<HTMLInputElement>("#old")!;
+  const newBuild = calc.querySelector<HTMLInputElement>("#fast")!;
+  const tests = calc.querySelector<HTMLInputElement>("#test")!;
+  const options = calc.querySelector<HTMLElement>("#build-options")!;
+  const custom = calc.querySelector<HTMLButtonElement>("#custom")!;
+  const presets = calc.querySelectorAll<HTMLButtonElement>("[data-minutes]");
+  const minutes = (n: number) => n + (n === 1 ? " minute" : " minutes");
+
   function update() {
-    const [original, revised, tests] = sliders.map(input => {
-      const value = input.valueAsNumber;
-      document.getElementById(input.id + "Val")!.textContent = value + " min";
-      input.setAttribute("aria-valuetext", value + (value === 1 ? " minute" : " minutes"));
-      return value;
-    });
-    const before = Math.max(original, tests);
-    const after = Math.max(revised, tests);
+    const original = oldBuild.valueAsNumber;
+    const revised = newBuild.valueAsNumber;
+    const duration = tests.valueAsNumber;
+    const before = Math.max(original, duration);
+    const after = Math.max(revised, duration);
     const saved = before - after;
-    document.getElementById("before")!.textContent = "Before · " + before + " min";
-    document.getElementById("after")!.textContent = "After · " + after + " min";
-    document.getElementById("x")!.style.width = before / 30 * 100 + "%";
-    document.getElementById("y")!.style.width = after / 30 * 100 + "%";
-    document.getElementById("result")!.textContent = saved === 0 ? "Same wait to merge."
-      : Math.abs(saved) + (Math.abs(saved) === 1 ? " minute" : " minutes") + (saved > 0 ? " earlier." : " later.");
-    button.textContent = tests === 5 ? "Reset example" : "Try five-minute tests";
+
+    for (const input of [oldBuild, newBuild, tests]) {
+      const value = input.valueAsNumber;
+      input.setAttribute("aria-valuetext", minutes(value));
+      document.getElementById(input.id + "Val")!.textContent = value + " min";
+      document.getElementById(input.id + "Time")!.textContent = value + " min";
+      document.getElementById(input.id + "Bar")!.style.width = 100 * value / Math.max(15, before, after) + "%";
+    }
+    for (const preset of presets) {
+      preset.setAttribute("aria-pressed", String(Number(preset.dataset.minutes) === duration));
+    }
+
+    const result = document.getElementById("result")!;
+    const reason = document.getElementById("reason")!;
+    if (saved === 0) {
+      result.textContent = "Same wait. You can merge after " + minutes(after) + " either way.";
+      reason.textContent = original === revised
+        ? "Both builds take " + minutes(original) + ". Change one of the build times to compare them."
+        : "The tests take " + minutes(duration) + ". After the shorter build finishes, you still wait " +
+          minutes(duration - Math.min(original, revised)) + " for them to finish.";
+    } else {
+      result.textContent = "You can merge " + minutes(Math.abs(saved)) + (saved > 0 ? " earlier." : " later.");
+      const why = revised < duration ? "The tests finish last now." :
+        revised === duration ? "The new build and the tests finish together." : "The new build finishes last.";
+      reason.textContent = "You wait " + minutes(after) + " instead of " + minutes(before) + ". " + why;
+    }
   }
   calc.addEventListener("input", update);
-  button.onclick = () => {
-    sliders.forEach(input => {input.value = input.defaultValue});
-    if (button.textContent !== "Reset example") sliders[2].value = "5";
+  for (const preset of presets) {
+    preset.onclick = () => {
+      tests.value = preset.dataset.minutes!;
+      update();
+    };
+  }
+  custom.onclick = () => {
+    options.hidden = !options.hidden;
+    custom.setAttribute("aria-expanded", String(!options.hidden));
+    custom.textContent = options.hidden ? "Change build times" : "Hide build times";
+  };
+  calc.querySelector<HTMLButtonElement>("#reset")!.onclick = () => {
+    for (const input of [oldBuild, newBuild, tests]) input.value = input.defaultValue;
     update();
   };
   update();
@@ -178,14 +235,36 @@ const structured = {
   blockquote, aside, .calc { background:var(--color-surface); margin:1.35em 0; padding:clamp(.9rem,3vw,1.5rem); border-radius:1rem; }
   aside { border-inline-start:5px solid #fc5b05; }
   aside p:last-child { margin-bottom:0; }
-  label { display:grid; grid-template-columns: min(30%,8em) minmax(0,1fr) 3.8em; align-items:center; gap:.5rem; font-size:.95rem; }
-  input { width:100%; min-width:0; height:44px; accent-color:#fc5b05; }
-  output { font-variant-numeric: tabular-nums; text-align:right; }
-  .track { height:12px; border-radius:6px; overflow:hidden; background:var(--color-border); margin:.2rem 0 .75rem; }
-  .bar { height:100%; background:#9465ff; }
-  .after { background:#fc5b05; }
-  .result { font-weight:700; margin-bottom:.6rem; }
-  .calc small { display:block; margin-top:.75rem; }
+  .calc { scroll-margin-top:5rem; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .calc #build-options[hidden] { display:none; }
+  .calc h3 { font-size:1.34em; letter-spacing:-.03em; line-height:1.13; margin:0 0 .4rem; }
+  .calc .hint { font-size:.95em; margin-bottom:1em; }
+  .calc label, .actions { display:flex; align-items:center; justify-content:space-between; gap:.5rem; font-weight:700; }
+  .calc input[type="range"] { display:block; width:100%; margin:0; padding:0; height:44px; accent-color:#8451ec; cursor:pointer; }
+  .presets { display:flex; gap:.5rem; }
+  .calc .presets button { display:block; flex:1; background:transparent; color:inherit; padding:.45rem .15rem; box-shadow:inset 0 0 0 1px var(--color-muted); font-size:.9em; min-height:44px; }
+  .calc .presets button span { display:block; font-weight:500; margin-top:.15rem; }
+  @media (max-width:420px) {
+    .calc .presets { gap:.3rem; }
+    .calc .presets button { font-size:.8rem; }
+    .calc { font-size:1rem; }
+  }
+  .calc .presets button[aria-pressed=true] { color:white; background:#6531bc; box-shadow:none; }
+  .timeline { margin:1.1em 0; display:grid; gap:.55em; }
+  .job { display:grid; grid-template-columns:5em 1fr 3.45em; gap:.5em; align-items:center; font-size:clamp(.86rem,2.5vw,1rem); }
+  .job b { text-align:right; }
+  .job div { background:color-mix(in srgb,currentColor 10%,transparent); border-radius:.25rem; overflow:hidden; }
+  .job i { display:block; height:.95em; background:#15879b; }
+  #fastBar { background:#f56a20; }
+  #testBar { background:#9465ff; }
+  .answer { padding:1em; background:color-mix(in srgb,#9465ff 11%,transparent); border-radius:.65rem; }
+  .answer strong { font-size:1.1em; }
+  .answer p { margin:.35rem 0 0; font-size:.94em; }
+  .calc .actions { margin-bottom:0; flex-wrap:wrap; margin-top:.4rem; }
+  .calc .actions button { font-size:.86em; min-height:44px; padding:0; background:none; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
+  .calc :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+  .printtable { width:100%; font-size:.88em; text-align:left; margin-bottom:1rem; }
+  .printtable caption { text-align:left; font-weight:bold; }
   button, .contact a { cursor:pointer; background:#fc5b05; color:#090520; padding:.75rem 1rem; font:inherit; font-weight:750; line-height:1.25; border:0; border-radius:.65rem; text-decoration:none; }
   .contact a { display:inline-block; }
   footer { border-top:1px solid var(--color-border); padding-block:1.4rem; }
