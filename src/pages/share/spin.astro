@@ -3,12 +3,14 @@ import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Copy } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import { spinArtwork, spinArtworkAlt, spinBrandFiles, spinDiscovery, spinOrigin } from '../../lib/spin-site.mjs';
 
+import gallery from '../../lib/spin-share-20261127.json';
+const cards = gallery.filter(card => card.id.startsWith('composer-spin-arcade-'));
 const campaign = '/campaign/spin/';
 const caption = `What’s for dinner? Let the wheel pick. ${spinDiscovery.href}`;
 const formats = [
-  { file: 'let-it-spin-portrait', label: 'Feed portrait', width: 1080, height: 1350 },
-  { file: 'let-it-spin-square', label: 'Square feed', width: 1080, height: 1080 },
-  { file: 'let-it-spin-story', label: 'Story', width: 1080, height: 1920 },
+  { file: 'portrait', label: 'Feed portrait', width: 1080, height: 1350 },
+  { file: 'square', label: 'Square feed', width: 1080, height: 1080 },
+  { file: 'story', label: 'Story', width: 1080, height: 1920 },
 ];
 const demo = spinOrigin + '/?example=any-choice-demo';
 ---
@@ -25,6 +27,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
         <div class="feature-actions">
           <a class="button" href={spinOrigin}>Play Spin <ArrowUpRight size={18} aria-hidden="true" /></a>
           <a href={spinOrigin + "/?display=slots"}>Play slots <ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href="#local-wheels">Browse the posters</a>
           <a href={demo} id="watch">See a spin <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
@@ -36,14 +39,14 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           <h2 id="spin-social-heading">Share Spin</h2>
           <p>Pick a format, grab the caption and post it wherever you like.</p>
         </div>
-        <a class="button secondary" href={campaign + 'spin-let-it-spin-kit-20261214.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
+        <a class="button secondary" href={campaign + 'arcade/spin-arcade.zip'} download>Download post package <ArrowDownToLine size={18} aria-hidden="true" /></a>
       </div>
       <div class="social-formats">
         {formats.map(({file, label, width, height}) => (
-          <a class="social-format" href={campaign + `${file}-20261214.jpg`} download>
+          <a class="social-format" href={campaign + `arcade/${file}.jpg`} download>
             <div class="format-image">
-              <img src={campaign + `${file}-thumb-20261214.webp`} width={width} height={height}
-                alt={spinArtworkAlt} loading="lazy" decoding="async" />
+              <img src={campaign + `arcade/${file}-thumb.webp`} width={width} height={height}
+                alt="What’s for dinner? A burger, pizza and chips fly out of a spinning wheel." loading="lazy" decoding="async" />
             </div>
             <span class="format-caption"><span>{label}<small>{width} × {height}</small></span><ArrowDownToLine size={18} aria-hidden="true" /></span>
           </a>
@@ -59,8 +62,22 @@ const demo = spinOrigin + '/?example=any-choice-demo';
             <a class="button secondary" href={spinArtwork} download>Save link image <ArrowDownToLine size={16} aria-hidden="true" /></a>
           </div>
           <p class="copy-status" data-spin-copy-status role="status"></p>
-          <a href="/share/artwork/composer-spin-let-it-spin">Open the artwork in Share <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a href="/share/artwork/composer-spin-arcade-fast-food">Open the artwork in Share <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
+      </div>
+    </section>
+
+    <section class="launch-kit" id="local-wheels">
+      <div class="kit-heading"><h2>Pick a wheel</h2><a href="/share?tag=spin">All Spin artwork ↗</a></div>
+      <div class="wheel-gallery">
+        {cards.map(card => <article>
+          <a href={card.projectUrl}>
+            <img src={new URL(card.thumbnailUrl).pathname} loading="lazy" alt={card.alt} width="600" height="315" />
+            <strong>{card.title.split(' · ')[0]} ↗</strong>
+          </a>
+          <a href={'/share/artwork/'+card.id}>Share</a>
+          <a href={new URL(card.previewUrl).pathname} download>Save image <ArrowDownToLine size={15}/></a>
+        </article>)}
       </div>
     </section>
 
@@ -105,6 +122,10 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </script>
 
 <style>
+  .wheel-gallery {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+  .wheel-gallery img {display:block;width:100%;height:auto;border-radius:12px}
+  .wheel-gallery strong {display:block;font-size:1.25rem;margin-top:8px}
+  .wheel-gallery a:not(:first-child) {display:inline-flex;align-items:center;gap:6px;margin-right:18px;min-height:44px}
   .spin-feature { max-width: 1150px; margin-inline: auto; }
   .back, .feature-actions a, .format-caption, .lockup-item > span + span, .promotion a { display: inline-flex; align-items: center; gap: 6px; }
   .back { min-height: 44px; margin-bottom: 14px; }

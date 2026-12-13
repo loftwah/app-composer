@@ -7,7 +7,7 @@ import { loadSpinChoiceIcons } from './spin-art.mjs';
 import { spinClick, spinChime, reelStop } from './spin-audio.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, winnerAngle } from './spin-wheel.mjs';
 
-const palette = { orange: '#ff691f', ink: '#1d1c25', paper: '#fff' };
+const palette = { ink: '#1d1c25' };
 const sizes = Object.fromEntries(spinImageFormats.map(({ id, width, height }) => [id, [width, height]]));
 const layouts = {
   landscape: { x: 42, top: 76, textWidth: 482, art: [559, 0, 641, 630], footer: 475, title: 94 },
@@ -32,9 +32,10 @@ function makeCanvas(width, height) {
   return context;
 }
 
-function line(context, value, x, y, width, size, weight, colour) {
+function line(context, value, x, y, width, size, weight, colour, outline = false) {
   context.font = `${weight} ${size}px Space, sans-serif`;
   context.fillStyle = colour;
+  if (outline) context.strokeText(value, x, y, width);
   context.fillText(value, x, y, width);
 }
 
@@ -58,7 +59,7 @@ function wrapLines(context, value, width) {
   return lines;
 }
 
-function fitBlock(target, value, x, y, width, height, maxSize, weight, colour) {
+function fitBlock(target, value, x, y, width, height, maxSize, weight, colour, outline = false) {
   let size = maxSize;
   let lines;
   let leading;
@@ -71,7 +72,7 @@ function fitBlock(target, value, x, y, width, height, maxSize, weight, colour) {
   } while (true);
   target.textBaseline = 'top';
   const offset = Math.max(0, Math.floor((height - lines.length * leading) / 2));
-  lines.forEach((text, index) => line(target, text, x, y + offset + index * leading, width, size, weight, colour));
+  lines.forEach((text, index) => line(target, text, x, y + offset + index * leading, width, size, weight, colour, outline));
   target.textBaseline = 'alphabetic';
 }
 
@@ -92,8 +93,49 @@ function replayQr(url) {
   return target.canvas;
 }
 
+// Stable decoration keeps each frame of a replay and its still in sync.
+function burst(ctx, x, y, slots, winner = 0) {
+  const {width, height} = ctx.canvas;
+  const glow = ctx.createRadialGradient(x,y,0,x,y,Math.max(width,height)*.72);
+  const colours = slots ? ['#ff527b','#980545'] : [
+    ['#bd47ff','#5a12b8'], ['#36eae5','#005798'], ['#ff872b','#b51666'], ['#8c7bff','#3221a7']
+  ][Math.abs(winner)%4];
+  glow.addColorStop(0,colours[0]);
+  glow.addColorStop(.53,colours[1]);
+  glow.addColorStop(1,'#1c073e');
+  ctx.fillStyle=glow;
+  ctx.fillRect(0,0,width,height);
+  ctx.save();
+  ctx.translate(x,y);
+  for(let i=0;i<36;i++){
+    ctx.rotate(Math.PI/18);
+    ctx.fillStyle=i%2 ? '#ff74ef24' : '#27104e30';
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.lineTo(2300,-140);
+    ctx.lineTo(2300,60);
+    ctx.fill();
+  }
+  ctx.restore();
+  for(let i=1;i<=84;i++){
+    ctx.save();
+    ctx.translate((i*383)%width,(i*577)%height);
+    ctx.rotate(i*1.7);
+    ctx.fillStyle=['#ffdc28','#54ffec','#ff85cc','#fff'][i%4];
+    if(i%4===3){
+      ctx.beginPath();
+      for(let n=0;n<8;n++){
+        ctx.rotate(Math.PI/4);
+        ctx.lineTo(n%2?19:5,0);
+      }
+      ctx.fill();
+    }else ctx.fillRect(-4,-11,8,22);
+    ctx.restore();
+  }
+}
+
 function composition(target, wheel, session, qr, style, frame, mark) {
-  const { width, height } = target.canvas;
+  const { width } = target.canvas;
   const { x, top, textWidth, art, footer, title } = layouts[style];
   const [artX, artY, artWidth, artHeight] = art;
   const wide = style === 'landscape';
@@ -102,44 +144,64 @@ function composition(target, wheel, session, qr, style, frame, mark) {
   const spins = session.rounds.length;
   const summary = session.config.bestOf === 1 ? 'One spin' :
     `${spinModeLabel(session.config.bestOf)} · ${spins} ${spins === 1 ? 'spin' : 'spins'}` + (winner ? ` · ${wins} ${wins === 1 ? 'win' : 'wins'}` : '');
-
-  target.fillStyle = palette.paper;
-  target.fillRect(0, 0, width, height);
-  target.fillStyle = palette.orange;
-  target.fillRect(0, 0, width, wide ? 9 : 13);
-  target.textAlign = 'left';
-  if (mark) target.drawImage(mark, x, top - 38, 46, 46);
-  const wordmarkX = x + (mark ? 55 : 0);
-  line(target, 'Spin.', wordmarkX, top, 152, 51, 750, palette.ink);
-  const attributionX = wordmarkX + target.measureText('Spin.').width + 13;
-  line(target, 'by Maestro', attributionX, top - 3, 215, 22, 600, palette.ink);
-
-  const questionTop = top + (wide ? 36 : 30);
-  const headlineTop = questionTop + (wide ? 87 : 61);
-  const baseline = wide ? 422 : artY - 27;
-  fitBlock(target, session.config.question, x, questionTop, textWidth, wide ? 80 : 56, wide ? 33 : 38, 650, '#4e495d');
-  fitBlock(target, frame.title ?? winner ?? 'It’s a tie', x, headlineTop, textWidth,
-    baseline - headlineTop - 20, title, 750, palette.ink);
-  line(target, frame.note ?? summary, x, baseline, textWidth, wide ? 25 : 30, 650, '#4e495d');
-
-  const centerX = artX + artWidth * .5;
-  const centerY = artY + artHeight * .51;
-  const dial = Math.min(artWidth * .97, artHeight * .98);
-  target.drawImage(wheel, centerX - dial / 2, centerY - dial / 2, dial, dial);
-
-  const qrSize = Math.min(qr.width, wide ? 116 : 134);
-  const textX = x + qrSize + (wide ? 15 : 23);
-  target.strokeStyle = '#bdb8ca';
-  target.lineWidth = 1.5;
+  const centerX=artX+artWidth/2;
+  const centerY=artY+artHeight/2;
+  const dial=Math.min(artWidth,artHeight)*.99;
+  target.save();
+  burst(target,centerX,centerY,frame.slots,session.winner);
+  target.shadowColor='#180539';
+  target.shadowBlur=20;
+  target.shadowOffsetY=12;
+  target.drawImage(wheel,centerX-dial/2,centerY-dial/2,dial,dial);
+  target.shadowBlur=0;
+  target.shadowOffsetY=0;
+  target.fillStyle='#1b053ed9';
   target.beginPath();
-  target.moveTo(x, footer - 19);
-  target.lineTo(x + textWidth, footer - 19);
-  target.stroke();
-  target.imageSmoothingEnabled = false;
-  target.drawImage(qr, x, footer, qrSize, qrSize);
-  target.imageSmoothingEnabled = true;
-  line(target, 'See the spin', textX, footer + 51, textWidth - qrSize - 23, wide ? 27 : 37, 700, palette.ink);
-  line(target, 'spin.loftwah.com', textX, footer + 81, textWidth - qrSize - 23, wide ? 20 : 24, 550, '#514b60');
+  target.roundRect(x-16,top-54,298,72,24);
+  target.fill();
+  if(mark)target.drawImage(mark,x,top-40,46,46);
+  line(target,'Spin.',x+54,top,138,48,750,'white');
+  line(target,'by Maestro',x+177,top-3,102,20,650,'#68fff1');
+  const note=frame.note??summary;
+  const noteWidth=wide ? textWidth : textWidth-341;
+  const noteX=wide ? x : width-x-noteWidth;
+  target.fillStyle='#1b053e';
+  const noteY=wide?401:top-19;
+  target.beginPath();
+  target.roundRect(noteX-10,noteY-28,noteWidth+20,56,24);
+  target.fill();
+  target.textAlign='center';
+  line(target,note,noteX+noteWidth/2,noteY+10,noteWidth-15,wide?24:31,700,'#68fff1');
+  const cx=x+textWidth/2;
+  const questionY=top+32;
+  const questionHeight=wide?80:68;
+  const titleY=questionY+questionHeight+8;
+  const titleBottom=wide?355:artY-19;
+  target.lineJoin='round';
+  target.strokeStyle='#190638';
+  target.lineWidth=8;
+  fitBlock(target,session.config.question,cx,questionY,textWidth,questionHeight,wide?34:47,700,'white',true);
+  target.translate(cx,(titleY+titleBottom)/2);
+  target.rotate(-.035);
+  target.transform(1,0,-.08,1,0,0);
+  target.shadowColor='#180539';
+  target.shadowOffsetY=8;
+  target.lineWidth=12;
+  const room=titleBottom-titleY;
+  fitBlock(target,frame.title??winner??'It’s a tie',0,-room/2,textWidth-12,room,title,800,'#ffed36',true);
+  target.restore();
+  target.save();
+  const qrSize=Math.min(qr.width,wide?120:148);
+  const textX=x+qrSize+24;
+  target.fillStyle='#180531';
+  target.beginPath();
+  target.roundRect(x-14,footer-12,textWidth+28,qrSize+24,26);
+  target.fill();
+  target.imageSmoothingEnabled=false;
+  target.drawImage(qr,x,footer,qrSize,qrSize);
+  line(target,'See the spin',textX,footer+qrSize/2-2,textWidth-qrSize-32,wide?34:54,750,'white');
+  line(target,'spin.loftwah.com',textX,footer+qrSize/2+(wide?31:43),textWidth-qrSize-32,wide?23:34,650,'#68fff1');
+  target.restore();
 }
 
 async function loadSpinMark() {
@@ -162,13 +224,14 @@ export async function renderSpinPoster(session, link, style) {
   clearTimeout(timeout);
 
   const output = makeCanvas(...sizes[style]);
-  const wheel = makeCanvas(560, 560);
+  const wheel = makeCanvas(960, 960);
   const settled = session.winner < 0 ? session.rounds.at(-1).winner : session.winner;
-  if (new URL(link).searchParams.get('display') === 'slots') {
+  const slots = new URL(link).searchParams.get('display') === 'slots';
+  if (slots) {
     paintSlots(wheel,session.config.entries,{winner:session.winner,tie:session.winner < 0});
   } else paintSpinWheel(wheel, session.config.entries, winnerAngle(settled, session.config.entries.length), { winner: session.winner });
   const qr = replayQr(link);
-  composition(output, wheel.canvas, session, qr, style, {}, mark);
+  composition(output, wheel.canvas, session, qr, style, {slots}, mark);
   return output.canvas;
 }
 
@@ -273,7 +336,7 @@ export async function renderSpinVideo(session, link, reduced, audio) {
         }
         if (slots) paintSlots(wheel,session.config.entries,{winner,motion,tie:elapsed>=end && winner<0});
         else paintSpinWheel(wheel, session.config.entries, angle, { winner, bend });
-        composition(output, wheel.canvas, session, qr, 'story', frame, mark);
+        composition(output, wheel.canvas, session, qr, 'story', {...frame,slots}, mark);
         if (elapsed < duration) frameId = requestAnimationFrame(draw);
         else resolve();
       }
@@ -300,18 +363,17 @@ export async function renderSpinVideo(session, link, reduced, audio) {
 export async function inviteStory(art,link,question){
   await art.decode();
   const ctx=makeCanvas(1080,1920);
-  const gradient=ctx.createLinearGradient(0,0,880,1920);
-  gradient.addColorStop(0,'#140928');
-  gradient.addColorStop(.6,'#4713a1');
-  gradient.addColorStop(1,'#12072c');
-  ctx.fillStyle=gradient;
-  ctx.fillRect(0,0,1080,1920);
+  burst(ctx,540,912,new URL(link).searchParams.get('display')==='slots');
+  ctx.fillStyle='#170639ec';
+  ctx.beginPath();
+  ctx.roundRect(32,178,1016,1500,46);
+  ctx.fill();
   line(ctx,'SPIN  /  '+(new URL(link).searchParams.get('display')==='slots'?'SLOTS':'WHEEL'),64,263,940,46,900,'#68fff1');
   fitBlock(ctx,question,64,300,950,318,106,900,'white');
   ctx.drawImage(art,0,666,1080,567);
   const qr=replayQr(link);
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(qr,64,1350,qr.width*2,qr.height*2);
+  ctx.drawImage(qr,92,1330,304,304);
   line(ctx,'Your turn',464,1500,560,92,900,'#fff33e');
   line(ctx,'Scan to play',464,1577,560,52,700,'white');
   return ctx.canvas;

@@ -124,6 +124,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
       ));
     }
   }
+  if (context.url.pathname === "/spin") {
+    const policy = response.headers.get("Permissions-Policy") ?? "camera=(), microphone=(), geolocation=(), payment=()";
+    if (policy) response.headers.set("Permissions-Policy", policy.replace("geolocation=()", "geolocation=(self)"));
+  }
   response.headers.set("X-Content-Type-Options", "nosniff");
   if (!response.headers.has("Referrer-Policy")) {
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

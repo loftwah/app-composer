@@ -1,3 +1,4 @@
+import { packArtwork } from '../lib/spin-dining.mjs';
 import { spinImageFormats } from '../lib/spin-site.mjs';
 import { lookupPack } from "../lib/spin-pack-links.mjs";
 import { inviteStory, encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
@@ -152,7 +153,12 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
     const invite=pack && isDraft && !new URL(link).hash;
     const art=get('pack-preview');
     art.hidden=!invite;
-    if(invite){art.src='/spin-brand/packs/'+pack.id+'.jpg';art.alt=pack.label;}
+    get('pack-downloads').hidden = !invite;
+    if (invite) {
+      art.src = packArtwork(pack.id);
+      art.alt = pack.label;
+      get('pack-save').href = art.src;
+    }
     get('story').hidden=!invite && !completed;
     get('facebook').hidden=Boolean(new URL(link).hash);
     get('facebook').href='https://www.facebook.com/sharer/sharer.php?'+new URLSearchParams({u:link});

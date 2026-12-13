@@ -10,7 +10,7 @@ import SpinShareDialog from '../components/SpinShareDialog.astro';
 import { AudioLines, Plane, Shuffle, Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Utensils, Volume2, VolumeX, ChevronRight, Copy, ListChecks, ListRestart, ListX, RefreshCw, RotateCcw, Save, Star, Trash, Undo2, X } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
-import { dining } from '../lib/spin-dining.mjs';
+import { packArtwork } from '../lib/spin-dining.mjs';
 import { featured } from '../lib/spin-packs.mjs';
 import { lookupPack, readPack, variantFor, questionsFor } from '../lib/spin-pack-links.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -26,8 +26,9 @@ const sessionLink = sharedId !== null;
 const example = !sessionLink && candidate && Object.hasOwn(spinExamples, candidate) ? candidate : '';
 const replay = Boolean(sessionLink || example);
 const pack=lookupPack(Astro.url.searchParams.get('preset'));
+const startingPack=pack ?? (!replay && !board ? spinPresetById[spinDefaultPreset] : undefined);
 const defaultWheel = readPack(Astro.url) ?? pack ?? spinPresetById[spinDefaultPreset];
-const cover=pack && !replay ? '/spin-brand/packs/'+pack.id+'.jpg' : spinLinkArtwork;
+const cover=pack && !replay ? packArtwork(pack.id) : spinLinkArtwork;
 const coverAlt=pack && !replay ? pack.label+' · '+pack.entries.length+' choices on Spin' : spinLinkArtworkAlt;
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
 const linkedSound=!replay && sounds.find(s=>s.id===Astro.url.searchParams.get('sound'));
@@ -75,11 +76,14 @@ const application = JSON.stringify({
     </dialog>
     <dialog class="places" data-local aria-labelledby="places-title">
       <form method="dialog"><h2 id="places-title">Where are you eating?</h2><button aria-label="Close food wheel">×</button></form>
-      <p>Pick a place to spin eight local spots. Check opening hours in Maps before you head out.</p>
-      {['VIC','WA','NSW'].map(state=><div><h3>{{VIC:'Victoria',WA:'Western Australia',NSW:'New South Wales'}[state]}</h3>
-        <div class="place-grid">{dining.filter(p=>p.state===state).map(p=><a href={spinPath+'?preset='+p.id}>
-          <img src={'/spin-brand/packs/'+p.id+'.webp'} alt="" width="420" height="221" loading="lazy" />
-          <span>{p.name}</span></a>)}</div></div>)}
+      <div class="food-search">
+        <input type="search" data-food-search aria-label="Suburb, postcode or venue" placeholder="Suburb, postcode or venue" />
+        <button type="button" data-locate><MapPin size={17} /> Nearby</button>
+      </div>
+      <p data-food-status role="status">Nearby uses your location once on this device. Check hours in Maps.</p>
+      <div data-food-filters aria-label="Food categories" role="group"></div>
+      <div data-food-results></div>
+      <p>Missing a place? <a data-food-x target="_blank" rel="noreferrer">Tag @loftwah on X</a> or <a data-food-github target="_blank" rel="noreferrer">suggest it on GitHub</a>.</p>
     </dialog>
     <div class="play" data-play>
       <div class="wheel-panel" data-wheel-panel>
@@ -96,10 +100,10 @@ const application = JSON.stringify({
             </button>
             <button type="button" data-open-deck aria-haspopup="dialog" aria-label="Soundboard"><AudioLines size={19}/> Sounds</button>
           </div>
-          <button type="button" data-change-question aria-haspopup="dialog"><span data-question-count>{questionsFor(pack?.id).length} questions</span> <ChevronDown size={15}/></button>
+          <button type="button" data-change-question aria-haspopup="dialog"><span data-question-count>{questionsFor(startingPack?.id).length} questions</span> <ChevronDown size={15}/></button>
           </div>
           <header class="stage-heading">
-            <small data-pack-badge hidden={!pack}>{pack?.label}</small>
+            <small data-pack-badge hidden={!startingPack}>{startingPack && startingPack.entries.length+' choices · '+startingPack.label}</small>
             <div class="question-cycle">
               <button type="button" data-step="-1" aria-label="Previous question"><ChevronRight size={22}/></button>
               <h1 class="wheel-question" data-spin-heading aria-live="polite">{replay ? 'Opening draw…' : defaultWheel.question}</h1>
@@ -247,13 +251,6 @@ const application = JSON.stringify({
               <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
             </div>
       </div>
-      <div class="trip-stop" data-trip-stop hidden>
-        <div><small>Start here</small><strong data-first-stop></strong></div>
-        <a data-map target="_blank" rel="noreferrer">Map ↗</a>
-        <a data-directions target="_blank" rel="noreferrer">Directions ↗</a>
-      </div>
-          <div data-local-note hidden>Check hours in Maps · <a target="_blank" rel="noreferrer">Area guide ↗</a></div>
-      <nav data-variants hidden aria-label="More versions"></nav>
       <div class="preset-quick" id="spin-presets" role="group" aria-label="Wheel presets" data-spin-presets>
         <button type="button" data-new-wheel><ListPlus size={19} aria-hidden="true" /> <span data-new-label>New wheel</span></button>
         <button type="button" data-quick-chains aria-pressed="false"><Utensils size={16} aria-hidden="true" /> Fast food</button>
@@ -271,11 +268,23 @@ const application = JSON.stringify({
           <ChevronDown size={15} aria-hidden="true" />
         </label>
       </div>
+      <div class="trip-stop" data-trip-stop hidden>
+        <div><small>Start here</small><strong data-first-stop></strong></div>
+        <a data-map target="_blank" rel="noreferrer">Map ↗</a>
+        <a data-directions target="_blank" rel="noreferrer">Directions ↗</a>
+      </div>
+      <div data-local-note hidden>
+        <button type="button" data-add-place>Add a place</button>
+        <a data-guide target="_blank" rel="noreferrer">Local listings ↗</a>
+        <a data-more-guide target="_blank" rel="noreferrer">Area guide ↗</a>
+        <span>Wrong or closed? <a data-local-x target="_blank" rel="noreferrer">Tag @loftwah on X</a> or <a data-local-github target="_blank" rel="noreferrer">use GitHub</a>.</span>
+      </div>
+      <nav data-variants hidden aria-label="More versions"></nav>
       <div class="packs">
         <div class="pack-top"><h2>Pick a pack</h2><button type="button" data-all-packs>Search all packs ↗</button></div>
         <div class="pack-rail">
           {['trip-melbourne','trip-japan',...featured].map(id=><a href={spinPath+'?preset='+id+(slots?'&display=slots':'')} data-pack-link={id}>
-            <img loading="lazy" src={'/spin-brand/packs/'+id+'.webp'} width="420" height="221" alt={spinPresetById[id].label} />
+            <img loading="lazy" src={packArtwork(id,true)} width="420" height="221" alt={spinPresetById[id].label} />
           </a>)}
         </div>
         <SpinDeck />
@@ -1026,16 +1035,50 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin[data-spin] nav.jumpbar button[type]{display:flex;align-items:center;gap:6px;justify-content:center;min-height:44px;background:#52fff1;color:#15072c;border-radius:22px;font-weight:800;padding:5px 3px;box-shadow:0 3px #1b0b37}
 .spin[data-spin] nav.jumpbar button[type]:first-child{background:#ffdb26}
 .spin[data-spin] nav.jumpbar button[type]:last-child{background:#ff96e0}
-.spin[data-spin] nav.jumpbar button[type]:hover,.spin[data-spin] .holds button[data-reel]:hover{filter:brightness(1.14);transform:translateY(-2px)}
+.spin[data-spin] nav.jumpbar button[type]:hover,.spin[data-spin] .holds button[data-reel]:hover{filter:brightness(1.14);}
 .spin[data-spin] dialog.places {margin:auto;inset:0;width:min(94vw,780px);max-height:88dvh;background:#160a39;color:white;padding:20px;border-radius:24px;overscroll-behavior:contain}
 .spin .places form{display:flex;align-items:center;justify-content:space-between}
 .spin .places h2,.spin .places h3{margin:0;line-height:1.15;color:white}
 .spin .places h3{margin:18px 0 8px;color:#6affed}
 .spin[data-spin] dialog.places form button[aria-label]{font-size:1.5rem;background:#f454a6;color:#17072f;min-width:44px}
-.spin .place-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,45%),1fr));gap:10px}
-.spin .place-grid a{background:#382166;color:white;font-weight:750;text-align:center;border-radius:12px;overflow:hidden;text-decoration:none;padding-bottom:6px}
-.spin .place-grid a:is(:focus-visible,:hover){outline:3px solid #ffea33}
-.spin .place-grid img{display:block;width:100%;height:auto;margin-bottom:3px}
+ .spin[data-spin] dialog.places {display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px;height:min(88dvh,820px);overflow:hidden;padding:clamp(12px,3vw,22px)}
+.spin[data-spin] dialog.places:not([open]) {display:none}
+.spin .places::backdrop{background:#100425cf}
+.spin .places p{margin:0;font-size:.86rem;line-height:1.35;color:white}
+.spin .places a{color:#75fff4}
+.spin .food-search,.spin [data-food-filters]{display:flex;gap:6px;min-width:0}
+.spin .food-search input{min-width:0;flex:1;border-radius:12px;background:white;color:#180733;padding:10px;font-size:16px}
+.spin[data-spin] .places button[type],.spin[data-spin] [data-local-note] button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-height:44px;border:0;border-radius:14px;padding:6px 12px;background:#492390;color:white;font-weight:750}
+.spin[data-spin] .places button:is([aria-pressed=true],[data-locate]),.spin[data-spin] [data-local-note] button{background:#65ffea;color:#180531}
+.spin [data-food-filters],.spin [data-food-results]{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.spin [data-food-results]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(198px,100%),1fr));grid-auto-rows:max-content;align-content:start;gap:12px;padding:3px}
+.spin .places .area-card{background:#311568;overflow:hidden;border-radius:14px;align-self:start}
+.spin .places .area-card img{display:block;width:100%;height:auto;aspect-ratio:1200/630}
+.spin .places .area-card a{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;padding:6px 12px;text-decoration:none;color:white;font-weight:750}
+.spin .places .area-card a:first-child{display:block;background:#5420a1;padding:0}
+.spin .places .area-card strong{display:block;padding:10px 12px;color:white}
+.spin .places .area-card small{color:#81ffed}
+.spin .places .area-card a:is(:hover,:focus-visible),.spin[data-spin] .places button[type]:hover,.spin [data-variants] a[aria-current]{background:#ffdb26;color:#17072f}
+.spin .places .area-card a:is(:hover,:focus-visible) :is(small,strong){color:#17072f}
+.spin [data-local-note]:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px;background:#260d59;border-radius:15px}
+.spin[data-spin] [data-local-note] button[hidden]{display:none}
+
+.spin .places [data-food-filters] button:disabled{opacity:.45;cursor:default}
+.spin .places [data-food-results][data-browse]{grid-template-columns:repeat(auto-fill,minmax(min(175px,46%),1fr));gap:9px}
+.spin[data-spin] .places .area-card button[type]{display:block;padding:0;width:100%;height:auto;white-space:normal;text-align:left}
+.spin .area-card button small{display:block;padding:0 12px 10px}
+.spin .places .area-card button:hover small{color:inherit}
+.spin .places .area-card button strong{color:inherit;padding-block:8px 2px}
+.spin .places .area-card details{padding:8px 12px;color:#d9d2ff;font-size:.93rem}
+.spin .places .area-card summary{cursor:pointer;color:#fff;min-height:40px;align-content:center}
+.spin .places .area-card ol{padding-left:22px}
+.spin .places .area-card li{margin-bottom:5px}
+.spin .places [data-food-results]:not([data-browse]) .area-card:only-child{width:100%;max-width:520px;margin:auto}
+.spin .places .area-card a:first-child img{max-height:160px;object-fit:contain;background:#200c48}
+.spin .places .area-card a:first-child strong{font-size:1rem}
+.spin .places [data-food-results] [data-back]{width:100%;grid-column:1/-1}
+.spin [data-food-status]{min-height:2.7em}
+@media(max-height:540px){.spin[data-spin] dialog.places{display:block;overflow:auto}.spin .places [data-food-results]{overflow:visible}}
 .spin[data-spin] .wheel-panel[data-wheel-panel]{background:radial-gradient(ellipse at 18% 40%,#8d28ff,transparent 61%),radial-gradient(circle,#ffffff22 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(145deg,#311785,#130829 76%);box-shadow:inset 0 0 0 3px #9b60ff,0 6px #180a39}
 .spin[data-spin][data-display=slots] .wheel-panel[data-wheel-panel]{background:radial-gradient(ellipse at 15% 38%,#ff1685,transparent 62%),radial-gradient(circle,#ffffff26 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(145deg,#6e0fc5,#210b49 76%);box-shadow:inset 0 0 0 3px #ff58b4,0 6px #21063e}
 .spin[data-spin] .wheel-panel[data-wheel-panel] .wheel-primary{background:linear-gradient(#fcff89,#caff1f 67%,#89e000);color:#190a32;box-shadow:inset 0 2px 0 white,0 4px #4f1696}

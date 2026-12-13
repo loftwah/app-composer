@@ -1,3 +1,4 @@
+import { packArtwork } from '../lib/spin-dining.mjs';
 import { validateSpinConfig, spinChoiceLimit } from "../lib/spin-protocol.mjs";
 import { spinTemplate } from "../lib/spin-display.mjs";
 import { findWheels, matchingQuestion } from "../lib/spin-presets.mjs";
@@ -120,7 +121,7 @@ export function mountLibrary(root) {
         const cover=new Image(420,221);
         cover.loading='lazy';
         cover.alt='';
-        cover.src='/spin-brand/packs/'+wheel.id+'.webp';
+        cover.src=packArtwork(wheel.id,true);
         button.append(cover, heading, count, entries);
         button.onclick = () => {
           dialog.close();

@@ -6,8 +6,8 @@ export const spinImageFormats = [
   { id: 'story', name: 'Story', width: 1080, height: 1920 },
   { id: 'landscape', name: 'Wide post', width: 1200, height: 630 },
 ];
-export const spinArtwork = '/campaign/spin/let-it-spin-wide-20261214.jpg';
-export const spinArtworkAlt = 'What’s for dinner? Let the wheel pick. Three cutout takeaway meals orbit on lilac. Spin by Maestro.';
+export const spinArtwork = '/campaign/spin/arcade/fast-food.jpg';
+export const spinArtworkAlt = 'What’s for dinner? Let the wheel pick. Moss wants a carrot. Pippa wants a bone. Spin by Maestro.';
 export const spinLinkArtwork = spinArtwork;
 export const spinLinkArtworkAlt = spinArtworkAlt;
 const brand = '/spin-brand/live/';

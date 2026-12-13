@@ -1,0 +1,197 @@
+{
+  "credit": "Maestro · OpenAI ImageGen, using the Moss and Pippa character references from Bubbles. Illustrated settings.",
+  "artwork": [
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/all.jpg",
+      "label": "All",
+      "width": 1200,
+      "height": 630,
+      "sha256": "eb3deecfac2a8d0ec3d1b8683ad198f2901fef91e42b7986070ebcbf484080ea",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/baldivis.jpg",
+      "label": "Baldivis",
+      "width": 1200,
+      "height": 630,
+      "sha256": "9c67e8db5ea435c6cdd8e574707c519ace7443aad7f2b2c2512517c551a2381e",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/bondi-beach.jpg",
+      "label": "Bondi Beach",
+      "width": 1200,
+      "height": 630,
+      "sha256": "663f5551283c12df3052fe54ec772fb312d0b9bed808c9bd20232a093e5b852d",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/cafes.jpg",
+      "label": "Cafes",
+      "width": 1200,
+      "height": 630,
+      "sha256": "5acc27b70f881fce522fb44d4a4a08d6cdd7f2d8b185fb503d6af09d0dbd646a",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/desserts.jpg",
+      "label": "Desserts",
+      "width": 1200,
+      "height": 630,
+      "sha256": "7982409cdaacc90d8342b1330515d7f73a196b7171d518f179e5cc31143da1da",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/dine-in.jpg",
+      "label": "Dine In",
+      "width": 1200,
+      "height": 630,
+      "sha256": "4aa07212ab76c6730c2021542e950bbe13cd72d3ce2b93af564570da0b28912c",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/essendon.jpg",
+      "label": "Essendon",
+      "width": 1200,
+      "height": 630,
+      "sha256": "39231e9e0b624ff501521ef27b884d902692ecf529be6531cfff027b2378495e",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/fast-food.jpg",
+      "label": "Fast Food",
+      "width": 1200,
+      "height": 630,
+      "sha256": "2291306be7bc207bf09473aae6ab7530b997a2b9e074ae35410869245a5f0cdf",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/footscray.jpg",
+      "label": "Footscray",
+      "width": 1200,
+      "height": 630,
+      "sha256": "c273520ce3a7347e2592a29d8d47021f84ba5f05260b4a37fdeff347d0f04ff5",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/joondalup.jpg",
+      "label": "Joondalup",
+      "width": 1200,
+      "height": 630,
+      "sha256": "986fdf180bd580dedffd4a7a3317d4d422d92cb129432fa6b606ceba287d2ca1",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/kwinana.jpg",
+      "label": "Kwinana",
+      "width": 1200,
+      "height": 630,
+      "sha256": "6a88f8d83999dd9188d73df22e6be0c4d05966369c411eb090e358b0449f3788",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/mandurah.jpg",
+      "label": "Mandurah",
+      "width": 1200,
+      "height": 630,
+      "sha256": "6bf640ef3e76efbf2247cec4b60ee1425b1e27ba1c4cf28b456fd9334622674a",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/parramatta.jpg",
+      "label": "Parramatta",
+      "width": 1200,
+      "height": 630,
+      "sha256": "ba088568abfae309e220becf341906939611036e0bd1bb9706bc79d8e98b1c95",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/portrait.jpg",
+      "label": "Portrait",
+      "width": 1080,
+      "height": 1350,
+      "sha256": "37bbf2bdd659d492fdbd747de6c46b2ad895aee2389ddc7d36707877d7fc4325",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/rockingham.jpg",
+      "label": "Rockingham",
+      "width": 1200,
+      "height": 630,
+      "sha256": "81b40370a7a4dc44879f58604334a74369734a2c93664eff316dce4165d93fa8",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/south-yarra.jpg",
+      "label": "South Yarra",
+      "width": 1200,
+      "height": 630,
+      "sha256": "95455e7d5daebf606fd9f672945adfdf8b921a4ae2a1dbf973b007cf1bd995f5",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/square.jpg",
+      "label": "Square",
+      "width": 1080,
+      "height": 1080,
+      "sha256": "b6790d08e814c5e80a9d7baf2fc5a0961b730b6a1402024efa7142a89a02a1d2",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/story.jpg",
+      "label": "Story",
+      "width": 1080,
+      "height": 1920,
+      "sha256": "0533b1835f51ff185d5158c250af63d26875a623768e79fd5e3831052a43da3d",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/subiaco.jpg",
+      "label": "Subiaco",
+      "width": 1200,
+      "height": 630,
+      "sha256": "f75d1c72123ee45cdb2cf444f280901e38748f4e4fd82abbd4e3f44e6aae6dd1",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/sunbury.jpg",
+      "label": "Sunbury",
+      "width": 1200,
+      "height": 630,
+      "sha256": "116684755cd5aa27d0fb9f1cc4713d6efd9b9c06debba1ccca1b563ee8a3671e",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/takeaway.jpg",
+      "label": "Takeaway",
+      "width": 1200,
+      "height": 630,
+      "sha256": "35cf1b4a772df5725fe5cf3b256ede3eb908c34f16cbf53b53729075bddf9a70",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/torquay.jpg",
+      "label": "Torquay",
+      "width": 1200,
+      "height": 630,
+      "sha256": "14758dad9e1559cba99240df485053233433124e690d72c0568c4388dffab5a7",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/victoria-park.jpg",
+      "label": "Victoria Park",
+      "width": 1200,
+      "height": 630,
+      "sha256": "7b64312b269527eb8dc9f32dfdc33cee24a0271ae560873a49fb68f039e8295b",
+      "version": "spin-arcade-20261214"
+    },
+    {
+      "url": "https://composer.loftwah.com/campaign/spin/arcade/wide.jpg",
+      "label": "Wide",
+      "width": 1200,
+      "height": 630,
+      "sha256": "23fe6a236b7578ac91d20b59e344ff5b81cdd0d917332b097a3200c849f15abf",
+      "version": "spin-arcade-20261214"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { packArtwork } from '../src/lib/spin-dining.mjs';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
@@ -12,7 +13,7 @@ test('exact matches outrank crossover mentions and every pack has artwork and st
   assert.equal(findWheels().length, new Set(findWheels().map((w) => w.id)).size);
   for (const id of featured) assert.ok(lookupPack(id));
   for (const { id, entries, question } of findWheels()) {
-    for (const ext of ['jpg', 'webp']) assert.ok(existsSync('public/spin-brand/packs/' + id + '.' + ext), id);
+    for (const ext of ['jpg', 'webp']) assert.ok(existsSync('public' + packArtwork(id, ext === 'webp')), id);
     for (const entry of entries)
       if (spinChoiceIconUrl(entry)) assert.ok(existsSync('public' + spinChoiceIconUrl(entry)), entry);
     for (const bestOf of [0, 1, 3, 21]) {

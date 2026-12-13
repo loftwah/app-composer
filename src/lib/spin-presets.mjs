@@ -1,18 +1,22 @@
 import {packQuestions} from './spin-questions.mjs';
 import {trips} from './spin-travel.mjs';
-import { dining } from './spin-dining.mjs';
+import { dining, diningById } from './spin-dining.mjs';
 import { packs } from './spin-packs.mjs';
 /** @type {Array<[string, string, Array<[string, string, string, string[]]>]>} */
 const groups = [
   ...packs,
   ['travel','Travel',trips.map(({id,label,question,places})=>[id,label,question,places.map(p=>p.name)])],
-  ['local', 'Local restaurants', dining.map(({id,name,state,venues})=>[id,name+' · '+state,'Where should we eat in '+name+'?',venues.map(v=>v.name)])],
+  ['local', 'Local restaurants', dining.flatMap(({name,state,menus})=>menus.map(({id,label,entries})=>{
+    const prompt = {Desserts:'Where should we get dessert', Cafés:'Where should we grab coffee', Takeaway:'Where should we get takeaway', Pizza:'Where should we get pizza', Burgers:'Where should we get burgers', 'Dine in':'Where should we eat out'}[label] ?? 'Where should we eat';
+    return [id,name+' · '+label+' · '+state,prompt+' in '+name+'?',entries];
+  }))],
   ['food', 'Food & drink', [
     ['takeaway', 'Australian takeaway roulette', 'What takeaway should we get?', [
       'Maccas', 'Hungry Jack’s', 'KFC', 'Carl’s Jr.', 'Fish and chips', 'Pizza', 'Kebabs', 'HSP', 'Charcoal chicken',
       'Local burger shop', 'Chinese', 'Indian', 'Thai', 'Vietnamese', 'Japanese', 'Sushi', 'Subway', 'Nando’s',
       'Guzman y Gomez', 'Schnitz', 'Mexican', 'Chicken and chips', 'Bánh mì', 'Pub parma',
     ]],
+    ['fast-food', 'Fast food', 'What’s for dinner?', ['Maccas', 'Hungry Jack’s', 'KFC', 'Carl’s Jr.', 'Subway', 'Nando’s', 'Guzman y Gomez', 'Schnitz']],
     ['fast-food-three', 'Maccas, Hungry Jack’s & KFC', 'What’s for dinner?', ['Maccas', 'Hungry Jack’s', 'KFC']],
     ['restaurants','Restaurants nearby','Where should we eat nearby?', ['Ramen restaurant','Korean BBQ','Wood-fired pizza','Dumpling house','Lebanese restaurant','Thai restaurant','Sushi train','Burger bar','Indian restaurant','Vietnamese restaurant','Mexican restaurant','Fish and chips']],
     ['cafes','Cafés nearby','What are we looking for?', ['Cat café','Bubble tea','Matcha café','Korean bakery','Gelato','Waffles','Japanese pancakes','Croissants']],
@@ -68,7 +72,7 @@ export const spinPresetGroups = groups.map(([id, label, presets]) => ({
 
 export const spinPresetById = Object.fromEntries(spinPresetGroups.flatMap(group => group.presets.map(preset => [preset.id, preset])));
 
-export const spinDefaultPreset = 'fast-food-three';
+export const spinDefaultPreset = 'fast-food';
 
 const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '');
 const travelTerms=new Map(trips.map(t=>[t.id,[t.area,'travel holiday trip destinations',...t.places.map(p=>p.start)].join(' ')]));
@@ -92,7 +96,7 @@ export function findWheels(query = '', group = '') {
   }
   return wheels.filter(wheel => {
     if (group && group !== wheel.group) return false;
-    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, ...Object.values(packQuestions(wheel.id)), travelTerms.get(wheel.id), ...wheel.entries].join(' '));
+    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, diningById.get(wheel.id)?.postcode, ...Object.values(packQuestions(wheel.id)), travelTerms.get(wheel.id), ...wheel.entries].join(' '));
     return terms.every(term => text.includes(term));
   }).sort((a,b)=>rank(a)-rank(b));
 }

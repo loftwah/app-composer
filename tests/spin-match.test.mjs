@@ -46,7 +46,7 @@ test('three independent stops, an automatic pair hold and a bounded puzzle after
   assert.equal(pairs, 36);
 });
 test('food wheels use eight illustrated options and a state-specific map destination per area', () => {
-  assert.equal(dining.length, 15);
+  assert.ok(dining.length >= 26);
   for (const place of dining) {
     const entries = spinPresetById[place.id].entries;
     assert.equal(entries.length, 8);
@@ -55,5 +55,32 @@ test('food wheels use eight illustrated options and a state-specific map destina
       const url = new URL(diningMap(place, name));
       assert.equal(url.searchParams.get('query'), [name, place.name, place.state, 'Australia'].join(', '));
     }
+  }
+});
+
+test('local menus are playable, independently shareable and included in each area list', async () => {
+  const { diningById, distanceKm } = await import('../src/lib/spin-dining.mjs');
+  const { spinDefaultPreset, findWheels } = await import('../src/lib/spin-presets.mjs');
+  const { validateSpinConfig } = await import('../src/lib/spin-protocol.mjs');
+  const { isSpinBrand } = await import('../src/browser/spin-art.mjs');
+  const starter = spinPresetById[spinDefaultPreset].entries;
+  assert.equal(starter.length, 8);
+  assert.deepEqual(starter, spinPresetById.takeaway.entries.filter(isSpinBrand));
+  assert.ok(findWheels('3429 dessert').some((wheel) => wheel.id === 'eat-sunbury-desserts'));
+  for (const place of dining) {
+    const all = spinPresetById[place.id + '-all'].entries;
+    assert.ok(all.length > 8);
+    assert.ok(place.menus.length >= 4);
+    for (const { id, entries } of place.menus) {
+      assert.equal(diningById.get(id), place);
+      assert.ok(validateSpinConfig({ ...spinPresetById[id], bestOf: 1 }), id);
+      for (const name of entries) assert.ok(all.includes(name) && spinChoiceIconUrl(name), name);
+    }
+  }
+  const point = { latitude: -32.33, longitude: 115.815 };
+  assert.equal([...dining].sort((a, b) => distanceKm(point, a) - distanceKm(point, b))[0].name, 'Baldivis');
+  for (const name of ['sunbury', 'torquay', 'essendon', 'baldivis', 'rockingham', 'kwinana']) {
+    for (const meal of ['dine-in', 'takeaway', 'desserts', 'cafes'])
+      assert.ok(diningById.has('eat-' + name + '-' + meal));
   }
 });

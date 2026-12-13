@@ -1,3 +1,4 @@
+import { mountDining } from './spin-dining.mjs';
 import {mountDeck} from './spin-deck.mjs';
 import { destinationLinks } from '../lib/spin-travel.mjs';
 import { diningById, diningMap } from '../lib/spin-dining.mjs';
@@ -42,7 +43,7 @@ function mount(root) {
   const arcade=()=>slots && !quick && !session && !currentId && !example;
   const holds=get('holds');
   const reels=[...root.querySelectorAll('[data-reel]')];
-  get('local-open').onclick=()=>get('local').showModal();
+  const localControls = mountDining(root, get, href => packDisplay(href));
   let owner = '';
   let playing = false;
   let sound = true;
@@ -125,13 +126,13 @@ function mount(root) {
     const pack=lookupPack(packId);
     const local=diningById.get(packId);
     get('local-note').hidden=!local;
-    if(local)get('local-note').querySelector('a').href=local.source;
+    localControls(local, Boolean(session || currentId || example));
     const badge=get('pack-badge');
     badge.hidden=!pack;
     if(pack) badge.textContent=(packId==='chainsaw-man'?'Manga spoilers · ':'')+wheelLabels.length+' choices · '+pack.label;
     for(const link of root.querySelectorAll('[data-pack-link]')) link.toggleAttribute('data-current',link.dataset.packLink===packId);
     const variants=get('variants');
-    const related=pack && Object.values(spinPresetById).filter(p=>p.id!==packId && p.label.split(' · ')[0]===pack.label.split(' · ')[0]);
+    const related=pack && !local && Object.values(spinPresetById).filter(p=>p.id!==packId && p.label.split(' · ')[0]===pack.label.split(' · ')[0]);
     variants.hidden=!related?.length;
     variants.replaceChildren(...(related||[]).map(p=>{
       const a=document.createElement('a');
@@ -139,15 +140,24 @@ function mount(root) {
       a.textContent=p.label.split(' · ')[1]??p.label;
       return a;
     }));
-    if (packId === spinDefaultPreset || packId === 'takeaway') {
+    if (local) {
+      variants.hidden=false;
+      for(const menu of local.menus) {
+        const link=document.createElement('a');
+        link.href=packDisplay(new URL(root.dataset.spinPath+'?preset='+menu.id,location.origin));
+        link.textContent=menu.label+' · '+menu.entries.length;
+        if(menu.id===packId)link.setAttribute('aria-current','page');
+        variants.append(link);
+      }
+    }
+    if (packId === spinDefaultPreset || packId === 'fast-food-three' || packId === 'takeaway') {
       const menu = spinPresetById.takeaway;
-      const chains = menu.entries.filter(isSpinBrand);
+      const chains = spinPresetById[spinDefaultPreset].entries;
       const allChains = wheelLabels.length === chains.length && chains.every((label,i) => wheelLabels[i] === label);
-      const entries = allChains ? menu.entries : chains;
+      const next = allChains ? menu : spinPresetById[spinDefaultPreset];
       const link = document.createElement('a');
-      const url = new URL(packLink({entries, question:menu.question, bestOf:1}, menu.id, slots));
-      link.href = packDisplay(new URL(root.dataset.spinPath + url.search + url.hash, location.origin));
-      link.textContent = allChains ? 'All ' + entries.length + ' takeaways' : entries.length + ' fast food chains';
+      link.href = packDisplay(new URL(root.dataset.spinPath + '?preset=' + next.id, location.origin));
+      link.textContent = allChains ? 'All ' + next.entries.length + ' takeaways' : next.entries.length + ' fast food chains';
       variants.append(link);
       variants.hidden = false;
     }

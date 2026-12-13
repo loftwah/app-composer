@@ -271,7 +271,7 @@ add('tech-challenge', {
   hour: 'What can I prototype in an hour?',
   pair: 'What should we build together?',
 });
-add('restaurants cafes takeaway fast-food-three', {
+add('restaurants cafes takeaway fast-food-three fast-food', {
   stop: 'Where should we stop on the way home?',
   friends: 'What should we suggest for a group lunch?',
   rate: 'What should we try and rate out of ten?',
