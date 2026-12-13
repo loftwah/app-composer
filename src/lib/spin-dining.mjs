@@ -476,6 +476,7 @@ export function packArtwork(id, thumbnail = false) {
   else
     file = {
       'fast-food': 'fast-food',
+      dinner: 'wide',
       dessert: 'desserts',
       coffee: 'cafes',
       restaurants: 'all',

@@ -220,18 +220,32 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
       context.translate(0, count <= 3 ? 43 : 37);
       const maxWidth = count < 5 ? 174 : 106;
       context.font = `800 ${count < 5 ? 22 : 18}px system-ui, sans-serif`;
-      const short = shortLabel(context, label, maxWidth);
-      const pill = context.measureText(short).width + 20;
+      // Keep both halves of a venue name visible on the small wheels.
+      let lines = [shortLabel(context, label, maxWidth)];
+      if (count < 5 && lines[0] !== label) {
+        const words = label.split(' ');
+        let best = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+          const width = Math.max(...pair.map(text => context.measureText(text).width));
+          if (width < best) {
+            best = width;
+            lines = pair;
+          }
+        }
+      }
+      const pill = Math.min(maxWidth, Math.max(...lines.map(text => context.measureText(text).width))) + 20;
+      const height = lines.length === 2 ? 54 : 32;
       context.fillStyle = paper;
       context.beginPath();
-      if (context.roundRect) context.roundRect(-pill / 2, -16, pill, 32, 7);
-      else context.rect(-pill / 2, -16, pill, 32);
+      if (context.roundRect) context.roundRect(-pill / 2, -height / 2, pill, height, 7);
+      else context.rect(-pill / 2, -height / 2, pill, height);
       context.fill();
       context.lineWidth = 2;
       context.strokeStyle = ink;
       context.stroke();
       context.fillStyle = ink;
-      context.fillText(short, 0, 0);
+      lines.forEach((text, i) => context.fillText(text, 0, (i - (lines.length - 1) / 2) * 24, maxWidth));
       context.restore();
       continue;
     }
