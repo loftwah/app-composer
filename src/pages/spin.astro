@@ -1118,16 +1118,27 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin[data-spin] .ask button[aria-pressed] {justify-content:start;text-align:left;background:#ffffff15;color:white;border:1px solid #ffffff55;white-space:normal}
   .spin[data-spin] .ask button:is([aria-pressed=true],:hover) {background:#ff92db;color:#210732}
   @media(max-width:760px) {
-    .spin[data-spin] [data-wheel-panel].wheel-panel {gap:6px}
-    .spin[data-spin][data-display] [data-wheel-panel].wheel-panel [data-home-stage].wheel-display {width:min(100%,clamp(150px,calc(100svh - 485px),425px))}
-    .spin[data-spin] .stage-heading {height:70px}
+    body.spin-experience .site-header {min-height:48px;padding-block:2px}
+    .spin[data-spin] nav.jumpbar {margin:5px auto 2px}
+    .spin[data-spin] .play {gap:10px}
+    .spin[data-spin] [data-wheel-panel].wheel-panel {gap:4px;padding-block:6px}
+    .spin[data-spin] .stage-nav {height:46px}
+    .spin[data-spin] .wheel-panel .wheel-actions button {height:48px;min-height:48px}
+    .spin[data-spin] .wheel-panel .wheel-actions {margin-bottom:0}
+    .spin[data-spin] .wheel-panel .wheel-readout {padding-block:0}
+    .spin[data-spin] .wheel-panel .wheel-tools {min-height:44px}
+    .spin[data-spin][data-display] [data-wheel-panel].wheel-panel [data-home-stage].wheel-display {width:min(100%,clamp(150px,calc(100svh - 448px),425px))}
+    .spin[data-spin] .stage-heading {height:64px}
     .spin[data-spin] [data-wheel-panel] .stage-heading .wheel-question {font-size:clamp(18px,5.4vw,23px)}
     .spin[data-spin] [data-wheel-panel] .stage-nav button[type] {font-size:.86rem;padding:0 7px}
-    .spin[data-spin] .wheel-panel .wheel-readout {height:60px}
+    .spin[data-spin] .wheel-panel .wheel-readout {height:60px;grid-template-rows:17px minmax(0,1fr)}
+    .spin[data-spin] .wheel-panel .wheel-readout .wheel-status {max-height:38px}
+    .spin[data-spin] .wheel-panel .wheel-readout .wheel-status[data-long-result] {max-height:36px}
+    .spin[data-spin] .wheel-panel[data-celebrate] .wheel-readout .wheel-status {line-height:1}
     .spin[data-spin] .wheel-panel .wheel-tools {gap:3px}
   }
   @media(max-width:760px) {
-    .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(15px,4.5vw,20px);height:50px}
+    .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(15px,4.5vw,20px);height:44px}
     .spin[data-spin] .stage-nav button[data-change-question] {font-size:.82rem;white-space:nowrap}
   }
   @media(min-width:761px) and (max-width:940px) {

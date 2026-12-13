@@ -98,7 +98,7 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
   .share-description { margin-bottom: 12px; }
   .post { display: grid; gap: 10px; }
   .actions.image-actions [data-copy-image], .actions.image-actions[data-save-primary] [data-save-image] { flex: 1; }
-  .replay-tools { display: grid; min-width: 0; gap: 10px; align-content: start; }
+  .replay-tools { padding-inline: 9px; display: grid; min-width: 0; gap: 10px; align-content: start; }
   fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
   legend { padding: 0; margin: 0 0 7px; font: 700 .98rem/1.2 Space, sans-serif; }
   .formats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -140,6 +140,7 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
   dialog .link-actions [data-copy-link] { flex: 1; background: var(--color-action); color: var(--color-on-action); border-color: transparent; }
   dialog .link-actions [data-copy-link]:hover { background: var(--color-action-hover); }
   .link-actions button { gap: 6px; }
+  .link-actions [data-copy-link-label] { white-space: nowrap; }
   .share-inner :is(input[type=text],textarea) { font-size: 1rem; font-weight: 450; }
   .share-inner button { border-radius: 10px; }
   @media (min-width: 1000px) {

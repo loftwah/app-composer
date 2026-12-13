@@ -112,7 +112,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   <div class="switches" role="group" aria-label="Sound banks">
     {banks.map((name,i)=>{const Icon=icons[i];return <button type="button" data-switch={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
   </div>
-  <SpinPlayback />
+  <SpinPlayback banks={banks} />
   <div class="pads">
     {samples.Reacts.map((s,i)=>{
       const Icon=symbols[s.id as keyof typeof symbols];
@@ -141,7 +141,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   <div class="banks" role="group" aria-label="Sound banks">
     {banks.map((name,i)=>{const Icon=icons[i];return <button type="button" data-bank={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
   </div>
-  <SpinPlayback />
+  <SpinPlayback banks={banks} />
   <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
   <div class="keys" role="group" aria-label="Sound pads">
     {samples.Reacts.map((s,i)=><button type="button" data-key={i} aria-keyshortcuts={String(i+1)+' '+padKeys[i]}>
@@ -203,19 +203,8 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   @media(max-width:1100px) {
     .switches button {flex-basis:18%}
   }
-  @media(max-width:680px) {
-    .switches button {flex-basis:21%}
-  }
   .deck .banks button {flex-basis:21%}
   .deck .banks button:nth-last-child(-n+5) {flex-basis:17%}
-  @media(max-width:680px) {
-    .switches button:nth-last-child(-n+5) {flex-basis:17%}
-  }
-
-  @media(max-width:560px) {
-    .switches :global(svg),.banks :global(svg),.pads kbd {display:none}
-    .console[data-console] .switches button,.deck .banks button {font-size:.77rem;padding:4px;white-space:normal}
-  }
   .pads span {display:flex;align-items:center;justify-content:space-between}
   .pads i {display:grid}
   .pads .wave {width:100%;height:100%}
@@ -233,9 +222,6 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     .console[data-console] button {padding:6px;font-size:.84rem}
   }
   @media(max-width:680px) {
-    .switches {gap:5px}
-    .pads {column-gap:6px}
-    .console[data-console] button[data-pad] {padding:7px 4px;font-size:.8rem;grid-template-rows:18px 20px 2.25em;gap:4px}
     .console-bar,.console-head,.console-head h2 {gap:5px}
     .console-bar {flex-wrap:wrap}
     .console input {flex:1}
@@ -243,8 +229,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     .console output {line-height:1.4;min-height:1.4em}
   }
   @media(max-width:374px) {
-    .pads {grid-template-columns:repeat(2,minmax(0,1fr))}
-    .console-head h2 :global(svg),.switches :global(svg) {display:none}
+    .console-head h2 :global(svg) {display:none}
     .console[data-console] button {font-size:.76rem;gap:4px}
   }
   .pads button[data-playing]::after,.keys button[data-playing]::after {
@@ -292,26 +277,30 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   .deck [data-pad-share] {width:100%;font-size:16px}
   .deck details a {color:#7dfff3}
   .deck li {overflow-wrap:anywhere}
-  @media(max-width:600px) {
-    .deck {padding:12px}
-    .banks,.keys {margin:9px 0}
-    .deck details {margin-top:4px}
-    .deck .banks {gap:5px}
-    .keys {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px;column-gap:10px}
-    .keys button {height:clamp(61px,8.6svh,82px);grid-template-rows:1fr 23px;gap:1px;padding:5px 7px}
-    .keys span {grid-area:1 / 1}
-    .keys .wave {grid-area:1 / 1;width:52%;margin-left:21%;height:21px}
-    .keys kbd {display:none}
-    .keys small {font-size:.68rem}
-    .keys strong {font-size:.86rem}
+  @media(max-width:680px) {
+    .switches,.deck .banks {display:none}
+    .deck {padding:10px;width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:18px}
+    .deck details {margin-top:6px}
     .deck button {font-size:.82rem;gap:4px}
     .deck :is([data-random-pad],[data-cut]) {padding:6px}
-    .deck output {font-size:.85rem}
+    .deck output {font-size:.85rem;min-height:30px;padding:5px 0}
+    .keys,.pads {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin:10px 0 6px}
+    .keys button,.console[data-console] button[data-pad] {
+      height:clamp(78px,11svh,96px);padding:6px 4px;grid-template-rows:18px minmax(0,1fr) 2.25em;
+      font-size:clamp(.74rem,3.3vw,.86rem);gap:3px;line-height:1.08;
+    }
+    .keys .wave {height:100%}
+    .keys kbd,.pads kbd {display:none}
+    .keys small,.pads small {font-size:.68rem}
+    .keys strong,.pads strong {font-size:inherit;line-height:inherit;font-weight:850;text-wrap:balance}
+    .console-bar {margin-top:14px}
+    .console[data-console] {padding:10px}
+    .transport {gap:6px}
+    .deck .transport input,.console input {min-height:44px;margin:0}
   }
-  @media(max-height:740px) and (max-width:600px) {
-    .deck {padding:8px}
-    .banks,.keys {margin:6px 0}
-    .keys button {height:61px}
-    .deck output {padding:5px 0;min-height:27px}
+  @media(max-width:359px) {
+    .keys button,.console[data-console] button[data-pad] {padding-inline:2px;font-size:.7rem}
+    .deck,.console[data-console] {padding:7px}
+    .console[data-console] [data-open-deck] :global(svg) {display:none}
   }
 </style>
