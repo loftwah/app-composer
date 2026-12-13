@@ -383,7 +383,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     message.textContent = status;
   }
 
-  presets.querySelector('[data-browse-wheels]').addEventListener('wheelmix', event => {
+  play.closest('[data-spin]').querySelector('[data-browse-wheels]').addEventListener('wheelmix', event => {
     const wheel = validateSpinConfig(event.detail);
     if (!wheel) return;
     quickEdit({ preset: 'custom', question: wheel.question, bestOf: wheel.bestOf,

@@ -184,8 +184,9 @@ function mount(root) {
     get('share-label').textContent = slots ? 'Share slots' : 'Share wheel';
     document.getElementById('spin-choices').textContent = slots ? 'Edit slots' : 'Edit wheel';
     get('new-label').textContent = slots ? 'New set' : 'New wheel';
-    get('browse-label').textContent = slots ? 'Browse slots' : 'Browse wheels';
-    document.getElementById('library-title').textContent = slots ? 'Browse slots' : 'Browse wheels';
+    get('browse-label').textContent = slots ? ' slots' : ' wheels';
+    document.getElementById('library-title').textContent = slots ? 'Explore slots' : 'Explore wheels';
+    get('shelf-title').textContent = slots ? 'Explore slots' : 'Explore wheels';
   }
   displayLabels();
   for (const button of views) button.addEventListener('click', () => {
@@ -230,6 +231,8 @@ function mount(root) {
     get('fast-copy').disabled=playing||get('share').disabled;
     get('next-game').inert=playing;
     get('jump-packs').disabled=playing;
+    get('all-packs').disabled=playing;
+    root.querySelector('.discovery').inert=playing;
     get('local-open').disabled=playing;
     for (const button of views) button.disabled = playing;
     const control = spinControl();

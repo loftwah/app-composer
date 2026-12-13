@@ -1,22 +1,23 @@
 import { packArtwork } from '../lib/spin-dining.mjs';
-import { validateSpinConfig, spinChoiceLimit } from "../lib/spin-protocol.mjs";
-import { spinTemplate } from "../lib/spin-display.mjs";
-import { findWheels, matchingQuestion } from "../lib/spin-presets.mjs";
+import { validateSpinConfig, spinChoiceLimit } from '../lib/spin-protocol.mjs';
+import { spinTemplate } from '../lib/spin-display.mjs';
+import { findWheels, matchingQuestion } from '../lib/spin-presets.mjs';
 export function mountLibrary(root) {
-  const dialog = root.querySelector("[data-library]");
-  const picker = root.querySelector("[data-preset-picker]");
-  const trigger = root.querySelector("[data-browse-wheels]");
-  const search = dialog.querySelector("input");
-  const category = dialog.querySelector("select");
-  const results = dialog.querySelector("section");
-  const panel = dialog.querySelector("[data-mix-panel]");
-  const mode = dialog.querySelector("[data-mix]");
-  const question = panel.querySelector("input");
-  const picks = panel.querySelector("[data-mix-picks]");
-  const use = panel.querySelector("[data-mix-use]");
-  const reset = panel.querySelector("[data-mix-reset]");
+  const dialog = root.querySelector('[data-library]');
+  const picker = root.querySelector('[data-preset-picker]');
+  const setup = root.querySelector('[data-setup]');
+  const trigger = root.querySelector('[data-browse-wheels]');
+  const search = dialog.querySelector('input');
+  const category = dialog.querySelector('select');
+  const results = dialog.querySelector('section');
+  const panel = dialog.querySelector('[data-mix-panel]');
+  const mode = dialog.querySelector('[data-mix]');
+  const question = panel.querySelector('input');
+  const picks = panel.querySelector('[data-mix-picks]');
+  const use = panel.querySelector('[data-mix-use]');
+  const reset = panel.querySelector('[data-mix-reset]');
   const selection = new Map();
-  const key = (value) => value.normalize("NFC").toLowerCase();
+  const key = (value) => value.normalize('NFC').toLowerCase();
   const config = () =>
     validateSpinConfig({
       question: question.value.trim() || question.placeholder,
@@ -25,16 +26,15 @@ export function mountLibrary(root) {
     });
   function updatePicks() {
     const count = selection.size;
-    use.textContent =
-      count < 2 ? "Pick at least two" : "Use " + count + " choices";
+    use.textContent = count < 2 ? 'Pick at least two' : 'Use ' + count + ' choices';
     use.disabled = !config();
     reset.disabled = !count && !question.value;
     picks.replaceChildren(
       ...Array.from(selection, ([id, label], i) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.textContent = label + " ×";
-        chip.setAttribute("aria-label", "Remove " + label);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = label + ' ×';
+        chip.setAttribute('aria-label', 'Remove ' + label);
         chip.onclick = () => {
           selection.delete(id);
           updatePicks();
@@ -43,27 +43,27 @@ export function mountLibrary(root) {
         return chip;
       }),
     );
-    results.querySelectorAll("[data-choice]").forEach((button) => {
+    results.querySelectorAll('[data-choice]').forEach((button) => {
       const chosen = selection.has(key(button.dataset.choice));
-      button.setAttribute("aria-pressed", String(chosen));
-      button.textContent = (chosen ? "✓ " : "") + button.dataset.choice;
+      button.setAttribute('aria-pressed', String(chosen));
+      button.textContent = (chosen ? '✓ ' : '') + button.dataset.choice;
       button.disabled = !chosen && count >= spinChoiceLimit;
     });
     if (!panel.hidden && results.childElementCount)
-      dialog.querySelector("output").textContent =
+      dialog.querySelector('output').textContent =
         count === spinChoiceLimit
-          ? spinChoiceLimit + " choices. Remove one to add another."
-          : count + " of " + spinChoiceLimit + " selected";
+          ? spinChoiceLimit + ' choices. Remove one to add another.'
+          : count + ' of ' + spinChoiceLimit + ' selected';
   }
   function groupFor(wheel) {
-    const group = document.createElement("div");
-    group.className = "mix-group";
-    const heading = document.createElement("strong");
+    const group = document.createElement('div');
+    group.className = 'mix-group';
+    const heading = document.createElement('strong');
     heading.textContent = wheel.label;
     group.append(heading);
     for (const label of wheel.entries) {
-      const option = document.createElement("button");
-      option.type = "button";
+      const option = document.createElement('button');
+      option.type = 'button';
       option.dataset.choice = label;
       option.onclick = () => {
         const id = key(label);
@@ -78,102 +78,247 @@ export function mountLibrary(root) {
   }
   mode.onclick = () => {
     panel.hidden = !panel.hidden;
-    mode.setAttribute("aria-pressed", String(!panel.hidden));
+    mode.setAttribute('aria-pressed', String(!panel.hidden));
     render();
   };
   reset.onclick = () => {
     selection.clear();
-    question.value = "";
+    question.value = '';
     render();
   };
   question.oninput = updatePicks;
-  use.onclick = () => {
-    const wheel = config();
+  use.onclick = () => applyWheel(config());
+  function applyWheel(wheel) {
     if (!wheel) return;
     dialog.close();
-    if (root.querySelector("[data-setup]").hidden) {
-      location.assign(spinTemplate(wheel,root.dataset.display==="slots"));
+    if (setup.hidden) {
+      location.assign(spinTemplate(wheel, root.dataset.display === 'slots'));
     } else {
-      trigger.dispatchEvent(new CustomEvent("wheelmix", { detail: wheel }));
+      trigger.dispatchEvent(new CustomEvent('wheelmix', { detail: wheel }));
+      returnToGame();
     }
-  };
-  function render() {
-    const matches = findWheels(search.value, category.value);
-    dialog.querySelector("output").textContent = matches.length
-      ? matches.length + (matches.length === 1 ? " pack" : " packs")
-      : "No packs found. Try a different choice or clear the filters.";
-    dialog.querySelector('[data-surprise]').disabled=!matches.length || !panel.hidden;
-    results.replaceChildren(
-      ...matches.map((wheel) => {
-        if (!panel.hidden) return groupFor(wheel);
-        const button = document.createElement("button");
-        button.type = "button";
-        const heading = document.createElement("strong");
-        button.dataset.id=wheel.id;
-        heading.textContent = wheel.label;
-        const entries = document.createElement("span");
-        const question=matchingQuestion(wheel,search.value);
-        entries.textContent=question===wheel.question
-          ? wheel.entries.slice(0,6).join(' · ')+(wheel.entries.length>6?' …':'')
-          : question;
-        const count = document.createElement("small");
-        count.textContent = wheel.entries.length + " choices";
-        const cover=new Image(420,221);
-        cover.loading='lazy';
-        cover.alt='';
-        cover.src=packArtwork(wheel.id,true);
-        button.append(cover, heading, count, entries);
+  }
+  const mine = dialog.querySelector('[data-mine]');
+  const empty = dialog.querySelector('[data-empty]');
+  const surprise = dialog.querySelector('[data-surprise]');
+
+  function returnToGame() {
+    const spin = root.querySelector('[data-spin-now]');
+    if (spin.hidden) return;
+    spin.focus({ preventScroll: true });
+    const stage = root.querySelector('[data-wheel-panel]');
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  function choose(id, prompt) {
+    dialog.close();
+    picker.value = id;
+    picker.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { question: prompt } }));
+    returnToGame();
+  }
+  function card(wheel) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.id = wheel.id;
+    const heading = document.createElement('strong');
+    heading.textContent = wheel.label;
+    const entries = document.createElement('span');
+    const prompt = matchingQuestion(wheel, search.value);
+    entries.textContent =
+      prompt === wheel.question
+        ? wheel.entries.slice(0, 6).join(' · ') + (wheel.entries.length > 6 ? ' …' : '')
+        : prompt;
+    const count = document.createElement('small');
+    count.textContent = wheel.entries.length + ' choices';
+    const cover = new Image(420, 221);
+    cover.loading = 'lazy';
+    cover.alt = '';
+    cover.src = packArtwork(wheel.id, true);
+    button.append(cover, heading, count, entries);
+    button.onclick = () => choose(wheel.id, prompt);
+    return button;
+  }
+  function collection() {
+    const items = [];
+    for (const [field, label] of [
+      ['saved-wheels', 'Saved'],
+      ['favourites', 'Favourite'],
+      ['recent-wheels', 'Recent'],
+    ]) {
+      const source = root.querySelector('[data-' + field + ']');
+      for (const option of source.options) {
+        if (!option.value || !key(option.text).includes(key(search.value.trim()))) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        const title = document.createElement('strong');
+        title.textContent = option.text;
+        const type = document.createElement('small');
+        type.textContent = label;
+        button.append(type, title);
         button.onclick = () => {
           dialog.close();
-          picker.value = wheel.id;
-          picker.dispatchEvent(new CustomEvent("change", { bubbles: true,detail:{question} }));
+          source.value = option.value;
+          source.dispatchEvent(new Event('change'));
+          returnToGame();
         };
-        return button;
-      }),
-    );
+        items.push(button);
+      }
+    }
+    return items;
+  }
+  function listEntries(value) {
+    const delimiter = /[\r\n]/.test(value) ? /[\r\n]+/ : /,|\s+vs\.?\s+/i;
+    return value
+      .split(delimiter)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  function listOption(value) {
+    const entries = listEntries(value);
+    if (entries.length < 2) return;
+    const wheel = validateSpinConfig({
+      question: question.placeholder,
+      entries,
+      bestOf: Number(setup.elements.bestOf.value),
+    });
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.list = '';
+    button.disabled = !wheel;
+    const heading = document.createElement('strong');
+    heading.textContent = wheel
+      ? 'Use these ' + entries.length + ' choices'
+      : 'Use up to ' + spinChoiceLimit + ' different choices of 56 characters or fewer.';
+    const preview = document.createElement('span');
+    preview.textContent = entries.join(' · ');
+    button.append(heading, preview);
+    button.onclick = () => applyWheel(wheel);
+    return button;
+  }
+  let pasted = '';
+  search.onpaste = (event) => {
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text || !panel.hidden || mine.getAttribute('aria-pressed') === 'true') return;
+    if (!/[\r\n]/.test(text) && text.length <= search.maxLength) return;
+    if (listEntries(text).length < 2) return;
+    event.preventDefault();
+    pasted = text;
+    search.value = text.trim().replace(/[\r\n]+/g, ', ');
+    render();
+  };
+  function render() {
+    const personal = mine.getAttribute('aria-pressed') === 'true';
+    category.disabled = mode.disabled = personal;
+    mine.disabled = !panel.hidden;
+    const buttons = personal
+      ? collection()
+      : findWheels(search.value, category.value).map(panel.hidden ? card : groupFor);
+    const list = !personal && panel.hidden && listOption(pasted || search.value);
+    if (list) buttons.unshift(list);
+    const count = buttons.length;
+    dialog.querySelector('output').textContent = count + (count === 1 ? ' result' : ' results');
+    empty.hidden = count > 0;
+    empty.querySelector('strong').textContent =
+      personal && !search.value
+        ? 'Saved wheels, favourites and recent picks will appear here.'
+        : 'No matches yet';
+    surprise.disabled = !count || !panel.hidden || Boolean(list);
+    results.replaceChildren(...buttons);
     if (!panel.hidden) updatePicks();
     results.scrollTop = 0;
   }
   search.onkeydown = (event) => {
     if (event.isComposing) return;
-    if (event.key === "ArrowDown") results.querySelector("button")?.focus();
-    if (
-      event.key === "Enter" &&
-      panel.hidden &&
-      results.childElementCount === 1
-    )
+    if (event.key === 'ArrowDown') results.querySelector('button')?.focus();
+    if (event.key === 'Enter' && panel.hidden && results.childElementCount === 1) {
+      event.preventDefault();
       results.firstElementChild.click();
+    }
   };
-  search.oninput = category.onchange = render;
-  dialog.querySelector("[data-library-clear]").onclick = () => {
-    category.value = search.value = "";
+  search.oninput = () => {
+    pasted = '';
+    render();
+  };
+  category.onchange = render;
+  mine.onclick = () => {
+    mine.setAttribute('aria-pressed', String(mine.getAttribute('aria-pressed') !== 'true'));
+    pasted = category.value = search.value = '';
+    render();
+  };
+  dialog.querySelector('[data-library-clear]').onclick = () => {
+    pasted = category.value = search.value = '';
+    mine.setAttribute('aria-pressed', 'false');
     render();
     search.focus();
   };
-  root.querySelector('[data-all-packs]').onclick=()=>trigger.click();
-  root.querySelector('[data-travel]').onclick=()=>{
-    category.value='Travel';
-    search.value='';
-    panel.hidden=true;
-    mode.setAttribute('aria-pressed','false');
-    trigger.click();
-  };
-  root.querySelector('[data-jump-packs]').onclick=()=>{
-    category.value=search.value='';
-    panel.hidden=true;
-    mode.setAttribute('aria-pressed','false');
-    trigger.click();
-  };
-  dialog.querySelector('[data-surprise]').onclick=()=>{
-    const matches=[...results.querySelectorAll('button:not([data-choice])')];
-    const pool=matches.length>1?matches.filter(button=>button.dataset.id!==new URL(location.href).searchParams.get('preset')):matches;
-    pool[Math.floor(Math.random()*pool.length)]?.click();
-  };
-  trigger.onclick = () => {
+  function open(group = '') {
+    category.value = group;
+    pasted = search.value = '';
+    panel.hidden = true;
+    mode.setAttribute('aria-pressed', 'false');
+    mine.hidden = setup.hidden;
+    mine.setAttribute('aria-pressed', 'false');
     render();
     dialog.showModal();
-    if(matchMedia("(pointer:fine)").matches)search.focus();else dialog.querySelector("form button").focus();
+    if (matchMedia('(pointer:fine)').matches) search.focus();
+    else dialog.querySelector('form button').focus();
+  }
+  trigger.onclick = root.querySelector('[data-all-packs]').onclick = () => open();
+  root.querySelector('[data-travel]').onclick = () => open('Travel');
+  dialog.querySelector('[data-explore-local]').onclick = () => {
+    dialog.close();
+    root.querySelector('[data-local-open]').click();
   };
+  for (const create of dialog.querySelectorAll('[data-create]'))
+    create.onclick = () => {
+      dialog.close();
+      root.querySelector('[data-new-wheel]').click();
+      if (
+        !setup.hidden &&
+        search.value.trim() &&
+        search.value.length <= 100 &&
+        listEntries(search.value).length < 2
+      ) {
+        const input = setup.elements.question;
+        input.value = search.value.trim();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.select();
+      }
+    };
+  const random = (items) => items[Math.floor(Math.random() * items.length)];
+  surprise.onclick = () => {
+    const matches = [...results.children];
+    const id = current();
+    const pool = matches.filter((button) => !button.dataset.id || button.dataset.id !== id);
+    random(pool.length ? pool : matches)?.click();
+  };
+  const current = () =>
+    root.querySelector('[data-pack-link][data-current]')?.dataset.packLink ??
+    new URL(location.href).searchParams.get('preset');
+  root.querySelector('[data-random-wheel]').onclick = () => {
+    const id = current();
+    const wheels = findWheels().filter((w) => w.id !== id);
+    // Sample a category first so a long list of suburbs doesn't dominate.
+    const group = random([...new Set(wheels.map((w) => w.group))]);
+    choose(random(wheels.filter((w) => w.group === group)).id);
+  };
+  for (const tab of root.querySelectorAll('[data-shelf]'))
+    tab.onclick = () => {
+      for (const button of root.querySelectorAll('[data-shelf]'))
+        button.setAttribute('aria-pressed', String(button === tab));
+      for (const row of root.querySelectorAll('[data-shelf-row]'))
+        row.hidden = row.dataset.shelfRow !== tab.dataset.shelf;
+    };
+  for (const link of root.querySelectorAll('[data-pack-link]'))
+    link.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || setup.hidden) return;
+      event.preventDefault();
+      choose(link.dataset.packLink);
+    };
   picker.parentElement.hidden = true;
-  trigger.hidden = false;
+  const url = new URL(location.href);
+  if (url.searchParams.get('explore') === '1' && !setup.hidden) {
+    url.searchParams.delete('explore');
+    history.replaceState(history.state, '', url);
+    queueMicrotask(() => open());
+  }
 }

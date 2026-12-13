@@ -1,5 +1,5 @@
 ---
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Copy } from '@lucide/astro';
+import { Compass, ArrowDownToLine, ArrowLeft, ArrowUpRight, Copy } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import { spinArtwork, spinArtworkAlt, spinBrandFiles, spinDiscovery, spinOrigin } from '../../lib/spin-site.mjs';
 
@@ -26,6 +26,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
         <p>Spin the wheel or pull the lever. Switch between rounds and keep the score.</p>
         <div class="feature-actions">
           <a class="button" href={spinOrigin}>Play Spin <ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href={spinOrigin + "/?explore=1"}>Explore wheels <Compass size={18} aria-hidden="true" /></a>
           <a href={spinOrigin + "/?display=slots"}>Play slots <ArrowUpRight size={18} aria-hidden="true" /></a>
           <a href="#local-wheels">Browse the posters</a>
           <a href={demo} id="watch">See a spin <ArrowUpRight size={16} aria-hidden="true" /></a>

@@ -1,0 +1,414 @@
+.spin[data-spin] {
+  --ink: #14092e;
+  --ice: #60fff0;
+  --grape: #34205f;
+  --flash: #d0ff38;
+}
+.spin[data-spin] nav.jumpbar {
+  display: grid;
+  grid-template-columns: 1.45fr 0.84fr 0.9fr 1.1fr;
+  gap: 4px;
+  width: min(640px, 100%);
+  padding: 4px;
+  margin: 10px auto 0;
+  border-radius: 18px;
+  background: var(--ink);
+}
+.spin[data-spin] nav.jumpbar button[type] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  height: 44px;
+  min-width: 0;
+  border: 0;
+  border-radius: 14px;
+  font-size: 0.94rem;
+  font-weight: 750;
+  color: white;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s,
+    color 0.14s;
+}
+.spin[data-spin] nav.jumpbar button[data-jump-packs] {
+  background: var(--ice);
+  color: var(--ink);
+}
+.spin[data-spin] nav.jumpbar button[data-local-open] svg {
+  color: #ffdb26;
+}
+.spin[data-spin] nav.jumpbar button[data-travel] svg {
+  color: var(--flash);
+}
+.spin[data-spin] nav.jumpbar button[data-fast-copy] svg {
+  color: #ff9cdd;
+}
+.spin[data-spin] nav.jumpbar button[type]:is(:hover, :focus-visible):enabled {
+  background: #503286;
+  color: white;
+  transform: none;
+  box-shadow: none;
+}
+.spin[data-spin] nav.jumpbar button[type][data-jump-packs]:is(:hover, :focus-visible):enabled {
+  background: #bafff8;
+  color: var(--ink);
+}
+.spin[data-spin] .play {
+  padding-top: 12px;
+}
+.spin[data-spin] .preset-quick {
+  background: var(--ink);
+  gap: 5px;
+  padding: 6px;
+  border-radius: 18px;
+}
+.spin[data-spin] .preset-quick button[type] {
+  color: white;
+  background: var(--grape);
+  border: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.spin[data-spin] .preset-quick button[data-new-wheel] {
+  background: var(--ice);
+  color: var(--ink);
+}
+.spin[data-spin] .preset-quick button[data-random-wheel] {
+  background: #ffd631;
+  color: var(--ink);
+}
+.spin[data-spin] .preset-quick button[type][aria-pressed='true'] {
+  background: #fa9bdf;
+  color: var(--ink);
+}
+.spin[data-spin] .preset-quick button[type]:is(:hover, :focus-visible) {
+  background: #eee6ff;
+  color: var(--ink);
+}
+.spin[data-spin] .discovery,
+.spin[data-spin] dialog.library {
+  color: white;
+  background: radial-gradient(ellipse at right top, #4c1b92, transparent 60%), var(--ink);
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 22px;
+  min-width: 0;
+}
+.spin[data-spin] .discovery {
+  margin-bottom: 18px;
+}
+.spin[data-spin] :is(.discovery, .library) :is(h2, form, .pack-top) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  gap: 6px;
+  color: white;
+}
+.spin[data-spin] :is(.discovery, .library) h2 {
+  font-size: clamp(1rem, 3.9vw, 1.6rem);
+  letter-spacing: -0.035em;
+}
+.spin[data-spin] :is(.discovery, .library) button[type],
+.spin[data-spin] .library form button {
+  background: #392464;
+  color: white;
+  min-height: 44px;
+  border: 0;
+  padding: 6px 13px;
+  gap: 6px;
+  border-radius: 12px;
+  font-weight: 700;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+}
+.spin[data-spin] .discovery .pack-top button[type],
+.spin[data-spin] .library button[data-surprise] {
+  background: var(--flash);
+  color: var(--ink);
+}
+.spin[data-spin] .shelves {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px 0;
+  margin: 10px 0;
+}
+.spin[data-spin] .shelves button[data-shelf] {
+  white-space: nowrap;
+  flex: none;
+}
+.spin[data-spin] :is(.discovery, .library) button[type][aria-pressed='true'] {
+  background: var(--ice);
+  color: var(--ink);
+}
+.spin[data-spin] :is(.discovery, .library) button[type]:is(:hover, :focus-visible):enabled,
+.spin[data-spin] .library form button:is(:hover, :focus-visible) {
+  background: #6743a1;
+  color: white;
+}
+.spin[data-spin] .pack-rail:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.spin[data-spin] .pack-rail a {
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: white;
+  font-weight: 700;
+  line-height: 1.25;
+  background: #29194e;
+}
+.spin[data-spin] .pack-rail a span {
+  display: grid;
+  align-items: center;
+  padding: 0 12px;
+  height: 4.25em;
+}
+.spin[data-spin] :is(.pack-rail, .library section) img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 420/221;
+  height: auto;
+  object-fit: cover;
+}
+.spin[data-spin] .pack-rail a[data-current] {
+  outline: 2px solid var(--ice);
+}
+.spin[data-spin] .pack-rail a:is(:hover, :focus-visible),
+.spin[data-spin] .library section > button:is(:hover, :focus-visible) {
+  outline: 3px solid var(--flash);
+  background: #452579;
+}
+.spin[data-spin] dialog.library {
+  margin: auto;
+  width: min(960px, 96vw);
+  max-width: 96vw;
+  border: 0;
+  height: min(90svh, 840px);
+  max-height: 96dvh;
+}
+.spin[data-spin] .library[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.spin .library::backdrop {
+  background: #090421da;
+}
+.spin .library-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.spin[data-spin] .library :is(input, select) {
+  background: white;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+.spin[data-spin] .library :is(input, select):focus {
+  outline: 2px solid var(--ice);
+  outline-offset: 1px;
+}
+.spin[data-spin] .library .library-links {
+  display: flex;
+  gap: 6px;
+}
+.spin[data-spin] .library .mix-toolbar {
+  gap: 6px;
+  justify-content: start;
+}
+.spin[data-spin] .library output {
+  margin-left: auto;
+  font-size: 0.88rem;
+}
+.spin[data-spin] .library section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  padding: 4px;
+  scrollbar-color: #aa89ff transparent;
+}
+.spin[data-spin] .library section > button[type] {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  padding: 0 0 12px;
+  text-align: left;
+  overflow: hidden;
+  background: #2b1a50;
+  color: white;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.spin[data-spin] .library section :is(strong, span, small) {
+  margin: 0 12px;
+  line-height: 1.28;
+}
+.spin[data-spin] .library section strong {
+  margin-top: 5px;
+}
+.spin[data-spin] .library section small {
+  color: var(--ice);
+  font-weight: 700;
+}
+.spin[data-spin] .library section span {
+  font-weight: 450;
+  color: #ece3ff;
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spin[data-spin] .library button:disabled {
+  opacity: 0.55;
+}
+.spin[data-spin] .library [data-empty]:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+@media (min-width: 761px) {
+  .spin[data-spin] .wheel-panel .stage-controls {
+    align-self: center;
+    gap: 14px;
+  }
+  .spin[data-spin] .wheel-panel .stage-heading {
+    order: -3;
+  }
+  .spin[data-spin] .wheel-panel .mode-dock {
+    order: -2;
+  }
+}
+@media (max-width: 760px) {
+  .spin[data-spin] nav.jumpbar {
+    margin: 4px auto 0;
+    gap: 2px;
+  }
+  .spin[data-spin] .play {
+    padding-top: 7px;
+  }
+  .spin[data-spin] nav.jumpbar button[type] {
+    font-size: 0.83rem;
+    gap: 4px;
+  }
+  .spin[data-spin] .pack-rail:not([hidden]),
+  .spin[data-spin] .library section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .spin[data-spin] .pack-rail a span {
+    font-size: 0.85rem;
+    padding-inline: 8px;
+    height: 5em;
+  }
+  .spin[data-spin] .library[open] {
+    gap: 6px;
+  }
+  .spin .library-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .spin .library-filters input {
+    grid-column: 1/-1;
+  }
+  .spin[data-spin] .library .library-links button[type] {
+    flex: 1;
+  }
+  .spin[data-spin] :is(.discovery, .library) button[type] {
+    font-size: 0.82rem;
+    padding: 4px 7px;
+    white-space: nowrap;
+    gap: 3px;
+  }
+  .spin[data-spin] .library section :is(strong, span, small) {
+    margin-inline: 8px;
+    font-size: 0.8rem;
+  }
+  .spin[data-spin] .library output {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 480px) {
+  .spin[data-spin] nav.jumpbar {
+    grid-template-columns: 1.6fr 0.74fr 0.82fr 1.07fr;
+  }
+  .spin[data-spin] nav.jumpbar button[type] svg {
+    display: none;
+  }
+  .spin[data-spin] .library-links button[type] svg {
+    display: none;
+  }
+  .spin[data-spin] .library .mix-toolbar output {
+    max-width: 26%;
+  }
+}
+@media (max-width: 365px) {
+  .spin[data-spin] nav.jumpbar button[type],
+  .spin[data-spin] .preset-quick button[type] {
+    font-size: 0.76rem;
+  }
+  .spin[data-spin] :is(.preset-quick, .library, .discovery) svg:not(form svg) {
+    display: none;
+  }
+  .spin[data-spin] .library-links button[type] {
+    padding-inline: 2px;
+  }
+  .spin[data-spin] .pack-rail a span {
+    height: 6.5em;
+  }
+}
+.spin[data-spin] dialog.library button[type][hidden] {
+  display: none;
+}
+.spin[data-spin] dialog.library button[data-list] {
+  grid-column: 1/-1;
+  padding: 12px;
+  background: #40237c;
+  gap: 6px;
+}
+.spin[data-spin] dialog.library button[data-list] strong {
+  color: var(--ice);
+}
+.spin[data-spin] .library section .mix-group button[type] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.spin[data-spin] .library section .mix-group strong {
+  margin: 0 0 4px;
+}
+.spin[data-spin] .library [data-mix-panel] .mix-toolbar button {
+  flex: 1;
+}
+.spin[data-spin] .library [data-mix-panel] button[data-mix-use]:enabled {
+  background: var(--flash);
+  color: var(--ink);
+}
+.spin[data-spin] .library [data-mix-picks] button {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .spin[data-spin] .library:has([data-mix-panel]:not([hidden])) .library-links {
+    display: none;
+  }
+  .spin[data-spin] .library:has([data-mix-panel]:not([hidden])) section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

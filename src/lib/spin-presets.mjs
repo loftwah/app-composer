@@ -87,16 +87,63 @@ export function matchingQuestion(wheel, query) {
   return Object.values(packQuestions(wheel.id)).find(text=>terms.every(term=>fold(text).includes(term)))??wheel.question;
 }
 
-export function findWheels(query = '', group = '') {
-  const needle=fold(query.trim());
-  const terms = needle.split(/\s+/);
-  function rank(wheel){
-    const title=fold(wheel.label);
-    return title===needle || wheel.id===needle ? 0 : title.startsWith(needle)?1:title.includes(needle)?2:3;
+// Keep useful starting points close, regardless of the size of each category.
+export const exploreRows = [
+  { label: 'Start here', ids: ['dinner', 'today', 'movie-night', 'coin', 'date', 'trip-melbourne', 'game', 'first'] },
+  { label: 'Quick picks', ids: ['yes', 'coin', 'number', 'first', 'team', 'person', 'time-block', 'rock-paper-scissors'] },
+  { label: 'Food', ids: ['fast-food', 'takeaway', 'cook', 'dessert', 'breakfast', 'lunch', 'coffee', 'pantry-dinner'] },
+  { label: 'Go out', ids: ['low-cost-day', 'weekend', 'date', 'hour-outdoors', 'go', 'trip-perth', 'trip-sydney', 'trip-surf-coast'] },
+  { label: 'Stay in', ids: ['two-player', 'tv-night', 'listening-night', 'game', 'party-no-gear', 'movie-mystery', 'cozy-games', 'watch-party'] },
+  { label: 'Get moving', ids: ['time-block', 'chores', 'learn', 'exercise', 'today', 'hour-outdoors', 'cook', 'weekend'] },
+  { label: 'Fandoms', ids: ['chainsaw-man', 'project-sekai', 'kpop', 'cosplay', 'anime-night', 'vocaloid', 'south-park', 'danganronpa'] },
+];
+
+const startingOrder = new Set(exploreRows.flatMap(row => row.ids));
+const suggestions = {
+  coin: 'flip a coin toss a coin coin flip tiebreaker',
+  yes: 'yes no maybe should i',
+  first: 'who starts pick a player',
+  person: 'pick a name random name picker',
+  today: 'i am bored im bored boredom nothing to do',
+  'low-cost-day': 'something free cheap budget',
+  'time-block': 'focus timer procrastinating',
+  chores: 'clean house tasks to do list',
+  dinner: 'what should i eat what should we eat hungry food tonight',
+  'movie-night': 'what should i watch netflix movie film tonight',
+  game: 'what should i play games',
+  date: 'date ideas couples',
+};
+const order = [...new Set([...startingOrder, ...wheels.map(wheel => wheel.id)])];
+const priority = new Map(order.map((id, index) => [id, index]));
+const index = new Map();
+function searchText(wheel) {
+  if (!index.has(wheel.id)) {
+    index.set(wheel.id, fold([
+      wheel.id.replaceAll('-', ' '), wheel.label, wheel.question, wheel.group,
+      diningById.get(wheel.id)?.postcode, ...Object.values(packQuestions(wheel.id)),
+      travelTerms.get(wheel.id), suggestions[wheel.id], ...wheel.entries,
+    ].join(' ')));
   }
-  return wheels.filter(wheel => {
-    if (group && group !== wheel.group) return false;
-    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, diningById.get(wheel.id)?.postcode, ...Object.values(packQuestions(wheel.id)), travelTerms.get(wheel.id), ...wheel.entries].join(' '));
-    return terms.every(term => text.includes(term));
-  }).sort((a,b)=>rank(a)-rank(b));
+  return index.get(wheel.id);
+}
+
+export function findWheels(query = '', group = '') {
+  const needle = fold(query.trim()).replace(/[?!]+$/, '');
+  const terms = needle.split(/\s+/);
+  // Match word starts for ordinary words. Retain punctuation in names like K-pop.
+  const words = terms.map(term => /^[a-z0-9]+$/.test(term)
+    ? new RegExp('(?:^|[^a-z0-9])' + term)
+    : null);
+  function rank(wheel) {
+    const title = fold(wheel.label);
+    if (title === needle || wheel.id === needle) return 0;
+    if (title.startsWith(needle)) return 1;
+    if (title.includes(needle)) return 2;
+    if (fold(wheel.question).includes(needle) || suggestions[wheel.id]?.includes(needle)) return 3;
+    return 4;
+  }
+  const matches = wheels.filter(wheel => (!group || group === wheel.group)
+    && (!needle || terms.every((term, i) => words[i] ? words[i].test(searchText(wheel)) : searchText(wheel).includes(term))));
+  if (!needle && group) return matches;
+  return matches.sort((a,b) => (needle && rank(a) - rank(b)) || priority.get(a.id) - priority.get(b.id));
 }
