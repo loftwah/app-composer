@@ -444,13 +444,13 @@ test("measured /learn comparison table stacks in a narrow container and keeps ta
 });
 
 test("measured 320px header keeps the wordmark clear of the menu control", () => {
-  const rules = rulesFor(["src/styles/product-home.css"]);
+  const rules = rulesFor(["src/styles/header.css"]);
   const narrow = rules.find(
     (rule) =>
       rule.media.some((query) => /max-width:\s*359px/.test(query)) &&
-      rule.selector === ".home-shell > .site-header .brand",
+      rule.selector === ".site-header .brand",
   );
-  assert.ok(narrow, "the narrow presentation header has a brand rule");
+  assert.ok(narrow, "the narrow shared header has a brand rule");
   const style = declarations(narrow.body);
   assert.ok(
     Number.parseFloat(style["font-size"] ?? "99") <= 15,

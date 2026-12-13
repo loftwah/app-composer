@@ -1,3 +1,5 @@
+html[data-composer-public]:has(.site-navigation) { scrollbar-gutter: stable; }
+
 /* Composer's public shell. The shared Apps dialog keeps its own local styles. */
 .site-header {
   display: grid;
@@ -265,13 +267,13 @@
   }
 
   .site-header .brand {
-    gap: 6px;
-    font-size: 16px;
+    gap: 4px;
+    font-size: 15px;
   }
 
   .site-header .brand > img {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
 
   .site-menu-panel {

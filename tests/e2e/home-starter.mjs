@@ -23,6 +23,18 @@ try {
     const original = await prompt.inputValue();
     const custom = original + '\n\nBuild a roster for our film club.';
     await prompt.fill(custom);
+    const examples = page.locator('[data-example-prompt]');
+    const height = await prompt.evaluate(el => el.offsetHeight);
+    await examples.nth(1).click();
+    assert.match(await prompt.inputValue(), /noticeboard/);
+    await prompt.fill("My club");
+    await examples.nth(2).click();
+    assert.match(await prompt.inputValue(), /author filter/);
+    assert.equal(await prompt.evaluate(el => el.offsetHeight), height);
+    await examples.nth(1).click();
+    assert.equal(await prompt.inputValue(), "My club");
+    await examples.first().click();
+    assert.equal(await prompt.inputValue(), custom);
     await copy.click();
     assert.equal(await page.evaluate(() => window.lastCopy), custom);
     await reset.click();

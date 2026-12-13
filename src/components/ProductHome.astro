@@ -45,6 +45,11 @@ const questions = [
   },
 ];
 const starterPrompt = `I want to use ${maestroPublicOrigin}/ for this project. Read the agent guide and tell me where to start.`;
+const starters = [
+  ["Starter", starterPrompt],
+  ["Noticeboard", `Use ${maestroPublicOrigin}/jobs/first-app to plan a club noticeboard. Show me how to post a meeting date and check it on my phone.`],
+  ["Reading list", `Use ${maestroPublicOrigin}/prompts#change to help me add an author filter to my reading list. Show how to clear it and see every book again.`],
+];
 const siteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -74,14 +79,19 @@ const siteSchema = {
         <MaestroSculpture />
         <div class="starter-desk">
           <div class="home-starter">
+              <p id="starter-status" class="home-starter-status" role="status"></p>
               <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Or edit this starter</label>
+              <div class="starter-choices" role="group" aria-label="Example prompts" hidden>
+                {starters.map(([label, text], index) =>
+                  <button type="button" class="secondary" data-example-prompt={text} aria-pressed={index === 0 ? "true" : "false"}>{label}</button>
+                )}
+              </div>
               <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>
               <div class="starter-tools">
                 <button class="secondary" type="button" data-home-starter-copy hidden><Copy size={16} aria-hidden="true" /> Copy starter prompt</button>
                 <button class="secondary" type="button" data-home-starter-reset hidden><RotateCcw size={16} aria-hidden="true" /> <span>Reset</span></button>
               </div>
             </div>
-          <p id="starter-status" class="home-starter-status" role="status"></p>
         </div>
         <div class="campaign-links">
           <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
@@ -208,7 +218,7 @@ const siteSchema = {
   const copy = starter?.querySelector<HTMLButtonElement>("[data-home-starter-copy]");
   const reset = starter?.querySelector<HTMLButtonElement>("[data-home-starter-reset]");
   const status = starter?.querySelector('[role="status"]');
-  if (prompt && copy && reset && status) {
+  if (starter && prompt && copy && reset && status) {
     let revision = 0;
     let previous: string | undefined;
     const resetLabel = reset.querySelector("span")!;
@@ -219,6 +229,26 @@ const siteSchema = {
       resetLabel.textContent = previous === undefined ? "Reset" : "Undo";
       copy.disabled = !prompt.value.trim();
     };
+    const choices = starter.querySelector<HTMLElement>(".starter-choices")!;
+    const buttons = choices.querySelectorAll<HTMLButtonElement>("[data-example-prompt]");
+    const drafts = new Map<HTMLButtonElement, { text: string; undo?: string }>();
+    let active = buttons[0];
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        if (button === active) return;
+        drafts.set(active, { text: prompt.value, undo: previous });
+        active.setAttribute("aria-pressed", "false");
+        active = button;
+        active.setAttribute("aria-pressed", "true");
+        const draft = drafts.get(active);
+        prompt.defaultValue = active.dataset.examplePrompt!;
+        prompt.value = draft?.text ?? prompt.defaultValue;
+        prompt.scrollTop = 0;
+        previous = draft?.undo;
+        refresh();
+      });
+    }
+    choices.hidden = false;
     copy.hidden = false;
     refresh();
     prompt.addEventListener("input", () => {

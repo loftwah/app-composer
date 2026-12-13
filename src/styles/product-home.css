@@ -4,8 +4,6 @@
   max-width: none;
   padding: 0;
 }
-/* The focused skip link must sit above the presentation header, which is
-   absolutely positioned over the opening scene. */
 .home-shell > .skip {
   z-index: 30;
 }
@@ -21,31 +19,9 @@
   --home-hero-muted: #4b4f54;
   --home-hero-accent: #c74400;
 }
-.home-shell > .site-header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 20;
-  min-height: 100px;
-  color: var(--home-hero-fg);
-  padding-inline: max(28px, calc((100% - 1440px) / 2));
-  --color-muted: var(--home-hero-muted);
-  --color-foreground: var(--home-hero-fg);
-}
-.home-shell > .site-header .instance-brand-context {
-  display: none;
-}
-.home-shell > .site-header .brand {
-  font-size: 22px;
-}
 .home-shell > footer {
   padding: 30px max(28px, calc((100% - 1360px) / 2));
   font-size: 0.8rem;
-}
-/* Preserve the existing contextual return path from Woodhouse without letting
-   the presentation header cover its navigation. */
-.home-shell:has([data-builder-context]) > .site-header {
-  position: relative;
-  background: var(--home-hero-bg);
 }
 .home-shell > main > .builder-context {
   margin: 0;
@@ -230,7 +206,7 @@
   align-items: center;
   gap: .35rem 1.5rem;
   margin-top: clamp(28px, 5vw, 62px);
-  padding-top: clamp(18px, 3vw, 32px);
+  padding: clamp(1rem, 3vw, 2rem);
 }
 .home-resources, .home-instance {
   display: flex;
@@ -240,25 +216,10 @@
   padding-block: 1rem;
 }
 
-@media (max-width: 900px) {
-  .home-shell > .site-header { min-height: 76px; padding-inline: 20px; }
-  .home-shell > .site-header .brand { font-size: 18px; }
-}
-
 @media (max-width: 700px) {
   .home-opening h1 { font-size: clamp(2.55rem, 9.8vw, 4.15rem); }
   .home-projects { grid-template-columns: 1fr; }
 }
-
-@media (max-width: 480px) {
-  .home-shell > .site-header { padding-inline: 12px; }
-}
-
-@media (max-width: 359px) {
-  .home-shell > .site-header .brand { font-size: 15px; gap: 4px; }
-  .home-shell > .site-header .brand > img { width: 24px; height: 24px; }
-}
-
 
 .home-project {display: grid; grid-template-columns: minmax(86px, 31%) 1fr; align-items: center; gap: clamp(14px, 2vw, 32px); padding-top: 16px;}
 .home-project img {aspect-ratio: 1;}
@@ -273,12 +234,6 @@
 @media(max-width: 700px) {.home-creative-links {grid-template-columns: 1fr;} .home-project-caption svg {width: 18px;}}
 
 /* Readable entry beside the intact approved campaign print. */
-.home-shell:has(.campaign-opening) > .site-header {
-  position: relative;
-  min-height: 68px;
-  padding-block: 12px;
-  background: var(--home-hero-bg);
-}
 .campaign-frame {
   display: grid;
   grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
