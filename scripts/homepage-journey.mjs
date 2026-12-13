@@ -68,7 +68,9 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
   ensure(await page.locator('.skip').evaluate(element => element === document.activeElement), 'Skip link is not the first keyboard target');
   await page.keyboard.press('Enter');
   const openingOrder = [
-    '.home-agent-start a[href="/prompts"]', '[data-home-starter-text]', '[data-home-starter-copy]',
+    '.home-agent-start a[href="/prompts"]',
+    ...[1, 2, 3].map(n => `.starter-choices button:nth-child(${n})`),
+    '[data-home-starter-text]', '[data-home-starter-copy]',
     ...['/prompts#build', '/prompts#change', '/games', '/agent', '/jobs/first-app#try', '/tour', '/guide']
       .map(href => `.campaign-links a[href="${href}"]`),
     ...entryLinks.map(href => `.campaign-destinations a[href="${href}"]`),
