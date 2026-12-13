@@ -16,6 +16,10 @@ const files: Record<string, { type: string; key: string }> = {
   )),
   "tool-call-race-feature-f7be2613.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/feature-f7be2613.mp4" },
   "tool-call-race-portrait-874c588d.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/portrait-874c588d.mp4" },
+  "developer-advocate-67307c1b.mp4": {
+    type: "video/mp4",
+    key: "articles/developer-advocate-2027/20261213/film-67307c1b.mp4",
+  },
   "developer-advocate-53cdfff7.mp4": {
     type: "video/mp4",
     key: "articles/developer-advocate-2027/20261213/film-53cdfff7.mp4",
