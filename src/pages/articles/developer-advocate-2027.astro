@@ -16,7 +16,7 @@ const structured = {
   publisher: { "@type": "Organization", name: "Maestro", url: "https://maestro.loftwah.com/" },
   video: {
     "@type": "VideoObject", name: title, description,
-    uploadDate: published, duration: "PT4M4.56S", thumbnailUrl: absolute(cover),
+    uploadDate: published, duration: "PT4M11S", thumbnailUrl: absolute(cover),
     contentUrl: absolute(film), transcript, inLanguage: "en-AU",
   },
 };
@@ -35,7 +35,7 @@ const structured = {
     </header>
     <video id="watch" controls playsinline preload="metadata" width="1920" height="1080"
       aria-label={title} poster={path + "/poster.jpg"} src={film}>
-      <track kind="captions" src={path + "/captions.vtt"} srclang="en" label="English" />
+      <track kind="captions" src={path + "/captions.vtt?v=52bff8e1"} srclang="en" label="English" />
       <a href={film}>Watch the film</a>
     </video>
     <div class="tools">
@@ -45,7 +45,7 @@ const structured = {
     <details>
       <summary>Read the transcript</summary>
       {transcript.trim().split(/\n\n/).map(line => <p>{line}</p>)}
-      <a href={path + "/captions.vtt"} download>Download captions</a>
+      <a href={path + "/captions.vtt?v=52bff8e1"} download>Download captions</a>
     </details>
     <div id="article" tabindex="-1">
 <p>Think of the last ten people you sent a link to your documentation. How many got back to you?</p>
