@@ -118,6 +118,9 @@ export function mountSculpture(stage) {
     blocks.forEach((block,i)=>block.position.z=.474+travel*(i===2?.48:.86));
     arrow.position.z=.613+.48*travel;
     rails.scale.setScalar(1+travel*.06);
+    // Leave room for pointer tilt and pull back as the rings and drops spread.
+    camera.zoom=.93-.21*travel;
+    camera.updateProjectionMatrix();
     renderer.render(scene,camera);
     if (visible && (t<1 || Math.abs(tx-x)+Math.abs(ty-y)>.003)) frame=requestAnimationFrame(paint);
   }
@@ -141,8 +144,8 @@ export function mountSculpture(stage) {
   stage.addEventListener("pointermove",event=>{
     if(motion.matches || event.pointerType==="touch")return;
     const box=stage.getBoundingClientRect();
-    tx=(event.clientX-box.left)/box.width*2-1;
-    ty=(event.clientY-box.top)/box.height*2-1;
+    tx=T.MathUtils.clamp((event.clientX-box.left)/box.width*2-1,-1,1);
+    ty=T.MathUtils.clamp((event.clientY-box.top)/box.height*2-1,-1,1);
     wake();
   });
   stage.addEventListener("pointerleave",()=>{tx=ty=0;wake()});
