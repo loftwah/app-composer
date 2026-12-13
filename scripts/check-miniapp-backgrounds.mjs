@@ -27,7 +27,8 @@ try {
       const surface = page.locator(
         target.startsWith("ldraw.") ? ".workspace" : "body",
       );
-      for (const width of [390, 1400]) {
+      for (const width of [320, 390, 768, 1024, 1400]) {
+        const bases = new Set();
         await page.setViewportSize({ width, height: 844 });
         for (const theme of ["dark", "light"]) {
           await page.evaluate(async (value) => {
@@ -55,7 +56,16 @@ try {
             image,
           );
           assert.ok(!base.startsWith("rgba("), base);
+          bases.add(base);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          );
+          assert.ok(
+            overflow <= 1,
+            theme + " at " + width + "px overflows by " + overflow + "px",
+          );
         }
+        assert.equal(bases.size, 2, "The background must follow the theme");
       }
       console.log("Passed", target);
     } catch (error) {

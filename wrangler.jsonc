@@ -54,15 +54,15 @@
   "services": [
     {
       "binding": "GUESTBOOK",
-      "service": "composer-guestbook-a73e330e84804c1a"
+      "service": "composer-guestbook-e0c5d3a1416afdfc"
     },
     {
       "binding": "SHOWCASE",
-      "service": "composer-showcase-a73e330e84804c1a"
+      "service": "composer-showcase-e0c5d3a1416afdfc"
     },
     {
       "binding": "GUESTBOOK_MEMBERS",
-      "service": "composer-guestbook-a73e330e84804c1a",
+      "service": "composer-guestbook-e0c5d3a1416afdfc",
       "entrypoint": "GuestbookMemberService"
     },
     {
