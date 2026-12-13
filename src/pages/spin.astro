@@ -235,7 +235,7 @@ const application = JSON.stringify({
               <span class="passing" aria-hidden="true" data-arena-passing></span>
               <output data-arena-result></output>
             </div>
-            <div data-hold-arena></div>
+            <div data-hold-arena><div data-arena-choices></div></div>
             <button type="button" class="button wheel-primary" data-arena-spin><Zap size={16} aria-hidden="true" /> Spin</button>
           </dialog>
         </div>
@@ -1048,8 +1048,27 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin[data-spin] .holds button[data-reel]:disabled{opacity:1;background:#6bfff4;color:#190833}
 .spin [data-local-note]{font-size:.88rem;text-align:center;color:#fff}
 .spin [data-local-note] a{color:#85fff4}
-.spin [data-arena][open]:has([data-holds]:not([hidden])){--disc:min(85vw, max(130px,100svh - 341px),65svh);grid-template-rows:auto var(--disc) 76px auto 60px;overflow-y:auto}
+/* Reserve the hold controls from the first pull through the result. */
+.spin[data-display=slots] [data-arena][open] {
+  --disc:min(94vw,max(130px,100svh - 310px),72svh);
+  grid-template-rows:76px var(--disc) 78px 44px 60px;
+  overflow-y:auto;
+}
+.spin[data-display=slots] [data-arena][open] [data-hold-arena] {display:block}
+@media(max-height:495px) and (orientation:landscape) {
+  .spin[data-display=slots] [data-arena][open] {
+    --disc:min(50vw,94svh);
+    grid-template-rows: minmax(44px,20svh) 76px 44px 60px;
+  }
+  .spin[data-display=slots] [data-arena][open] [data-arena-stage] {grid-area:1/1/5}
+}
 .spin [data-hold-arena]{width:min(96%,440px)}
+.spin [data-arena-choices] {display:flex;justify-content:center;gap:6px}
+.spin [data-hold-arena]:has([data-holds]:not([hidden])) [data-arena-choices] {display:none}
+.spin [data-arena-choices] img,.spin [data-scores] img {background:white;border-radius:6px;object-fit:contain}
+.spin [data-arena-choices] img {width:min(10%,32px);height:auto;aspect-ratio:1}
+.spin [data-scores] img {vertical-align:middle;margin-right:7px}
+.spin[data-display=slots] .wheel-panel[data-wheel-panel] .wheel-primary:hover:enabled {filter:brightness(1.08);background:linear-gradient(#fcff89,#caff1f 67%,#89e000)}
 .spin[data-spin] .next-game a[hidden],.spin[data-spin] .next-game:has(a[hidden]+a[hidden]){display:none}
 @media(max-width:760px){
 .spin[data-spin] nav.jumpbar button[type]{padding:4px 2px;font-size:.81rem;gap:3px}

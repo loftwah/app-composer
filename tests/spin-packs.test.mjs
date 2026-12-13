@@ -87,3 +87,16 @@ test('cast, duo and devil searches keep their questions separate and old links s
   assert.equal(open('chainsaw-man-duos', 'meowy'), lookupPack('chainsaw-man-duos').question);
   assert.match(open('chainsaw-man-devils', 'fear'), /exam week/);
 });
+
+test('takeaway choices have art and only exact brand aliases get a mark', async () => {
+  const { isSpinBrand } = await import('../src/browser/spin-art.mjs');
+  const menu = spinPresetById.takeaway.entries;
+  assert.ok(menu.every(spinChoiceIconUrl));
+  assert.equal(menu.filter(isSpinBrand).length, 8);
+  for (const [alias, brand] of [["McDonald's", 'Maccas'], ['GYG', 'Guzman y Gomez'], ['  carls   jr ', 'Carl’s Jr.']]) {
+    assert.ok(isSpinBrand(alias));
+    assert.equal(spinChoiceIconUrl(alias), spinChoiceIconUrl(brand));
+  }
+  assert.equal(isSpinBrand('Subway station'), false);
+  assert.equal(isSpinBrand('Burgers'), false);
+});

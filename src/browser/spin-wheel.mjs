@@ -1,4 +1,4 @@
-import { spinChoiceIcon } from './spin-art.mjs';
+import { isSpinBrand, spinChoiceIcon } from './spin-art.mjs';
 
 export const turn = 2 * Math.PI;
 export const winnerAngle = (winner, count) => -winner * turn / count;
@@ -139,6 +139,18 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     context.moveTo(0, 0);
     context.arc(0, 0, radius, first, last);
     context.closePath();
+    // Keep numbers legible on dense wheels and put the mark inside the label.
+    if (count >= 7 && count !== 8 && count <= 24 && isSpinBrand(label)) {
+      const mark = spinChoiceIcon(label);
+      if (mark) {
+        const size = count <= 12 ? 32 : 24;
+        const distance = count <= 12 ? 83 : 123;
+        context.save();
+        context.clip();
+        context.drawImage(mark, Math.cos(bearing)*distance-size/2, Math.sin(bearing)*distance-size/2, size, size);
+        context.restore();
+      }
+    }
     const icon = count <= 6 ? spinChoiceIcon(label) : null;
     if (icon) {
       const artSize = count <= 3 ? 78 : 52;

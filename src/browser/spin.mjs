@@ -8,7 +8,7 @@ import { displayUrl, reelStops } from '../lib/spin-display.mjs';
 import { mountLibrary } from './wheel-library.mjs';
 import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, turn, winnerAngle } from './spin-wheel.mjs';
-import { loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.mjs';
+import { isSpinBrand, loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.mjs';
 import { mountSpinShare } from './spin-share.mjs';
 import { spinShow } from './spin-show.mjs';
 import { playPad, spinClick, spinChime, spinLaunch, reelStop } from './spin-audio.mjs';
@@ -107,15 +107,21 @@ function mount(root) {
   const boardLabels = board ? JSON.parse(board.dataset.boardChoices) : [];
   function linked(url) {
     const target = new URL(displayUrl(url, slots));
-    if(slots && quick && !target.searchParams.has('session') && !example)target.searchParams.set('play','quick');
+    if(slots && quick && !example)target.searchParams.set('play','quick');
     if(target.searchParams.has('session') && lookupPack(packId)) target.searchParams.set('preset',packId);
     if (board && !board.hidden) target.searchParams.set('board', board.dataset.boardIds);
     return target.href;
   }
   let packId = lookupPack(new URL(location.href).searchParams.get('preset'))?.id;
   const templateLink = config => linked(packLink(config,packId,slots));
+  function packDisplay(href) {
+    const url = new URL(displayUrl(href, slots));
+    if (slots && quick) url.searchParams.set('play', 'quick');
+    else url.searchParams.delete('play');
+    return url.href;
+  }
   function restorePackLinks() {
-    for (const link of root.querySelectorAll('[data-pack-link]')) link.href=displayUrl(link.href,slots);
+    for (const link of root.querySelectorAll('[data-pack-link]')) link.href = packDisplay(link.href);
     const pack=lookupPack(packId);
     const local=diningById.get(packId);
     get('local-note').hidden=!local;
@@ -129,10 +135,22 @@ function mount(root) {
     variants.hidden=!related?.length;
     variants.replaceChildren(...(related||[]).map(p=>{
       const a=document.createElement('a');
-      a.href=displayUrl(new URL(root.dataset.spinPath+'?preset='+p.id,location.origin),slots);
+      a.href=packDisplay(new URL(root.dataset.spinPath+'?preset='+p.id,location.origin));
       a.textContent=p.label.split(' · ')[1]??p.label;
       return a;
     }));
+    if (packId === spinDefaultPreset || packId === 'takeaway') {
+      const menu = spinPresetById.takeaway;
+      const chains = menu.entries.filter(isSpinBrand);
+      const allChains = wheelLabels.length === chains.length && chains.every((label,i) => wheelLabels[i] === label);
+      const entries = allChains ? menu.entries : chains;
+      const link = document.createElement('a');
+      const url = new URL(packLink({entries, question:menu.question, bestOf:1}, menu.id, slots));
+      link.href = packDisplay(new URL(root.dataset.spinPath + url.search + url.hash, location.origin));
+      link.textContent = allChains ? 'All ' + entries.length + ' takeaways' : entries.length + ' fast food chains';
+      variants.append(link);
+      variants.hidden = false;
+    }
   }
   const shareUrl = id => linked(example ? spinOrigin + '/?example=' + encodeURIComponent(example) :
     new URL(root.dataset.spinPath + '?session=' + encodeURIComponent(id), location.origin));
@@ -175,7 +193,8 @@ function mount(root) {
     }
   });
   function syncHub() {
-    get('game-mode').hidden=!slots || Boolean(session || currentId || example);
+    const firstRoll = playing && session?.status === 'open' && !session.rounds.length;
+    get('game-mode').hidden = !slots || Boolean(currentId || example || (session && !firstRoll));
     get('game-mode').inert=playing;
     get('game-play').setAttribute('aria-pressed',String(!quick));
     get('game-skip').setAttribute('aria-pressed',String(quick));
@@ -251,6 +270,13 @@ function mount(root) {
       choices.push(more);
     }
     get('choice-preview').replaceChildren(...choices);
+    const marks = labels.filter(isSpinBrand).slice(0, 8).map(label => {
+      const image = new Image(32, 32);
+      image.src = spinChoiceIconUrl(label);
+      image.alt = label;
+      return image;
+    });
+    get('arena-choices').replaceChildren(...marks);
   }
 
   function warmWheelIcons(labels) {
@@ -284,7 +310,7 @@ function mount(root) {
     syncHub();
   }
 
-  function render(next, keepAngle = false) {
+  function render(next, keepAngle = false, holdReels = false) {
     const firstRender = !session || session.id !== next.id;
     session = next;
     root.setAttribute("data-session-links", "");
@@ -350,6 +376,12 @@ function mount(root) {
       if (index === next.winner) item.className = 'winner';
       const name = document.createElement('span');
       name.textContent = next.config.entries.length > 12 ? `${index + 1}. ${label}` : label;
+      if (isSpinBrand(label)) {
+        const mark = new Image(24, 24);
+        mark.src = spinChoiceIconUrl(label);
+        mark.alt = '';
+        name.prepend(mark);
+      }
       const score = document.createElement('strong');
       score.textContent = String(next.totals[index]);
       item.append(name, score);
@@ -406,7 +438,7 @@ function mount(root) {
     else if (!keepAngle) angle = 0;
     wheelLabels = next.config.entries;
     warmWheelIcons(wheelLabels);
-    paint(ctx, wheelLabels, angle, { winner: completed ? next.winner : isOpen ? (last?.winner ?? -1) : -1, shade: completed });
+    if (!holdReels) paint(ctx, wheelLabels, angle, { winner: completed ? next.winner : isOpen ? (last?.winner ?? -1) : -1, shade: completed });
     showResult(next.status === 'completed' ? (next.winner < 0 ? 'It’s a tie' : next.config.entries[next.winner]) :
       next.status === 'abandoned' ? 'This spin was stopped' :
         last ? next.config.entries[last.winner] : 'Ready to spin');
@@ -523,12 +555,12 @@ function mount(root) {
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, mix, strength); };
   const celebrate = () => {
     panel.setAttribute('data-celebrate', '');
-    show.burst();
+    show.burst(slots);
     if(sound)deck.celebrate(chime);
   };
   const chime = () => { if (sound && audio?.state === 'running') spinChime(audio, mix); };
 
-  function animate(next, last, spinDirection = 1) {
+  function animate(next, last, spinDirection = 1, outgoing) {
     const choices = next.config.entries;
     const target = winnerAngle(last.winner, choices.length);
     if (reduced.matches) {
@@ -549,7 +581,7 @@ function mount(root) {
     let lastClick = at - 80;
     let lastKnock = at - 90;
     panel.dataset.state = 'spinning';
-    const from = reelWinner;
+    const from = outgoing ? -1 : reelWinner;
     let stopped = 0;
     get('result-label').textContent = last.tieBreak ? 'Tie-break spin' : slots ? 'Reels spinning' : 'Wheel spinning';
     showResult(slots ? 'Watch the centre row…' : 'Round and round…');
@@ -579,7 +611,7 @@ function mount(root) {
             if (sound && audio?.state === 'running' && !reduced.matches) reelStop(audio, mix, stopped);
             stopped++;
           }
-          paint(ctx, choices, rotation, {motion:{from,target:last.winner,progress:fraction,boost}});
+          paint(ctx, choices, rotation, {motion:{from,target:last.winner,progress:fraction,boost,pull:power,outgoing}});
         } else {
           show.rush(rotation, fraction, power);
           paint(ctx, choices, rotation, { bend });
@@ -608,8 +640,11 @@ function mount(root) {
     const hasPreviousDraw = Boolean(session);
     example = '';
     history[hasPreviousDraw ? 'pushState' : 'replaceState'](null, '', shareUrl(created.session.id));
-    render(created.session, spinImmediately);
-    if (spinImmediately) await drawOne();
+    // Do not flash the idle lineup between a match (or a previous pick)
+    // and the first frame of the server-backed draw.
+    const outgoing = arcade() && matched(game) ? game.row : undefined;
+    render(created.session, spinImmediately, slots && spinImmediately);
+    if (spinImmediately) await drawOne(outgoing);
     if (spinImmediately) focusAction(session.status === 'open' ? 'draw' : 'spin-again');
     else {
       openShare();
@@ -642,6 +677,7 @@ function mount(root) {
     const url=new URL(location.href);
     if(skip)url.searchParams.set('play','quick');else url.searchParams.delete('play');
     history.replaceState(null,'',url);
+    restorePackLinks();
     if(!get('spin-now').disabled)describeGame();
     paint(ctx,wheelLabels,angle);
     syncHub();
@@ -672,7 +708,7 @@ function mount(root) {
     await new Promise(resolve=>{
       function frame(now){
         const progress=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/duration));
-        paintSlots(ctx,wheelLabels,{game:next,previous,motion:{progress}});
+        paintSlots(ctx,wheelLabels,{game:next,previous,motion:{progress,pull:power}});
         while(stopped<3 && progress>=reelStops[stopped]){
           if(!held(previous,stopped)&&sound&&audio?.state==='running'&&(!next.steps||previous.row[stopped]!==next.row[stopped]))reelStop(audio,mix,stopped);
           stopped++;
@@ -856,7 +892,7 @@ function mount(root) {
   });
   window.addEventListener('popstate', () => location.reload());
 
-  async function drawOne() {
+  async function drawOne(outgoing) {
     const previous = session;
     const spinDirection = direction;
     direction = 1;
@@ -866,7 +902,7 @@ function mount(root) {
     const { session: next } = await request(previous.id, { owner, revision: previous.revision, action: 'spin' });
     if (next.status === 'open' && next.revision === previous.revision) throw new Error('The round did not advance. Refresh the result before trying again.');
     const advanced = next.rounds.length > previous.rounds.length;
-    if (advanced) await animate(next, next.rounds.at(-1), spinDirection);
+    if (advanced) await animate(next, next.rounds.at(-1), spinDirection, outgoing);
     render(next);
     if (advanced && next.status === 'completed') celebrate();
   }
