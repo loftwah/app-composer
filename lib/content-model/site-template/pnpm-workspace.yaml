@@ -12,10 +12,22 @@ minimumReleaseAgeExclude:
   - workerd@1.20261013.1
   - '@lucide/astro@1.56.0'
 overrides:
-  # GHSA-ghv9-86vm-4v8m, first fixed on the current major in 7.1.0.
-  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
-  # Patched build/dev transitive dependencies, reviewed 14 October 2026.
-  'undici@>=7.0.0 <7.29.1': 7.29.1
   sharp: 0.35.5
   workerd: 1.20261013.1
   '@cloudflare/vite-plugin': 1.62.0
+  'css-what@>=7.0.0 <8.1.0': 8.1.0
+  'undici@>=7.0.0 <7.30.1': 7.30.1
+  'undici@>=8.0.0 <8.12.2': 8.12.2
+  'fast-uri@>=3.0.0 <3.1.9': 3.1.9
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  'ws@>=8.0.0 <8.23.0': 8.23.0
+  sanitize-html: 2.18.1
+  dompurify: 3.5.1
+  '@hono/node-server': 2.1.8
+  hono: 4.13.18
+  'body-parser@>=2.0.0 <2.4.0': 2.4.0
+  'seroval@>=1.5.5 <1.6.11': 1.6.11
+  'qs@>=6.0.0 <6.16.1': 6.16.1
+  # Keep Astro's WASM compiler and language tools on the same stable ABI.
+  '@emnapi/runtime': 1.11.3
+  '@emnapi/core': 1.11.3

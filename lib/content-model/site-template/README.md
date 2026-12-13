@@ -1,6 +1,6 @@
 # Your EmDash content site
 
-Created by App Composer’s reviewed content-project recipe, 18 October 2026. This is independent application source under MIT. It uses Astro 7.3.5, EmDash 1.5.0, the exact matching `@emdash-cms/cloudflare` 1.5.0 adapter, `@cloudflare/kumo` 2.15.0 and Tailwind 4.3.3. Get Ready and Woodhouse are not runtime dependencies.
+Created by App Composer’s reviewed content-project recipe, 18 October 2026. This is independent application source under MIT. It uses Astro 7.4.14, EmDash 1.5.0, the exact matching `@emdash-cms/cloudflare` 1.5.0 adapter, `@cloudflare/kumo` 2.15.0 and Tailwind 4.3.3. Get Ready and Woodhouse are not runtime dependencies.
 
 Reviewed against the official [EmDash 1.5 release](https://emdashcms.com/blog/emdash-1-5) on 17 November 2026. The adapter pins its matching `emdash` and Kumo versions exactly; the three paired pins and their lockfile move together. No other direct dependency was upgraded. A fresh project runs migrations 092–097 in the default `auto` mode on first request: this recipe has no sandboxed plugins with KV data and no plugin storage `uniqueIndexes`, so the planned maintenance windows for migrations 092 and 095 do not apply. Existing installed sites are never migrated by this new-project recipe; a real deployment retains its own backup, migration and verification path.
 
