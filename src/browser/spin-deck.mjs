@@ -19,6 +19,10 @@ export function mountDeck(root, connect) {
     volume = get('pad-volume');
   const tabs = [...deck.querySelectorAll('[data-bank]')],
     keys = [...deck.querySelectorAll('[data-key]')];
+  const quick = get('console');
+  const quickVolume = get('quick-volume');
+  const pads = [...quick.querySelectorAll('[data-pad]')];
+  const switches = [...quick.querySelectorAll('[data-switch]')];
   const linked = find(new URL(location.href).searchParams.get('sound'));
   let selected = linked ?? banks.Reacts[0],
     win = find(read('win')),
@@ -28,13 +32,19 @@ export function mountDeck(root, connect) {
     epoch = 0;
   const voices = new Map(),
     buffers = new Map();
-  volume.value = read('volume') ?? '75';
+  let decoder, visible = false;
+  quickVolume.value = volume.value = read('volume') ?? '75';
   function load(sound) {
     if (!buffers.has(sound.id)) {
       const pending = fetch('/spin-brand/sounds/' + sound.id + '.mp3')
         .then((response) => {
           if (!response.ok) throw new Error('Audio unavailable');
           return response.arrayBuffer();
+        })
+        .then((data) => {
+          // Decode before the gesture without starting a live audio device.
+          decoder ??= new OfflineAudioContext(1, 1, 44100);
+          return decoder.decodeAudioData(data);
         })
         .catch((error) => {
           buffers.delete(sound.id);
@@ -44,6 +54,9 @@ export function mountDeck(root, connect) {
     }
     return buffers.get(sound.id);
   }
+  function warm(group) {
+    for (const pad of group) if (pad.peaks) void load(pad).catch(() => {});
+  }
   function refresh() {
     const same = win === selected;
     get('win-pad').setAttribute('aria-pressed', String(same));
@@ -52,7 +65,9 @@ export function mountDeck(root, connect) {
     get('reset-pad').disabled = !win;
     keys.forEach((button, i) => {
       const pad = current[i];
-      button.toggleAttribute('data-playing', voices.has(pad.id));
+      for (const target of [button, pads[i]]) {
+        target.toggleAttribute('data-playing', !!voices.get(pad.id)?.started);
+      }
       button.toggleAttribute('data-selected', pad === selected);
       button.setAttribute('aria-pressed', String(pad === selected));
     });
@@ -66,8 +81,10 @@ export function mountDeck(root, connect) {
   function bank(name, pad = banks[name][0]) {
     current = banks[name];
     tabs.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.bank === name)));
-    keys.forEach((button, i) => {
-      const s = current[i];
+    switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === name)));
+    [...keys, ...pads].forEach((button, i) => {
+      const s = current[i % pads.length];
+      button.style.setProperty('--duration', s.ms + 'ms');
       button.querySelector('strong').textContent = s.title;
       button.querySelector('small').textContent = (s.ms / 1000).toFixed(1) + 's';
       button.setAttribute('aria-label', 'Play ' + s.title);
@@ -84,9 +101,10 @@ export function mountDeck(root, connect) {
             })
             .join(' '),
         );
-        if (deck.open) void load(s).catch(() => {});
       } else path.setAttribute('d', 'M1 21h12v-7h14v-6h14v12h14v-6h14v-7h14v12h12');
     });
+    if (deck.open || visible) warm(current);
+    get('pad-status').textContent = '';
     select(pad);
   }
   function discard(id) {
@@ -101,12 +119,13 @@ export function mountDeck(root, connect) {
     epoch++;
     for (const id of voices.keys()) discard(id);
     refresh();
-    status.textContent = 'Stopped';
+    status.textContent = get('pad-status').textContent = 'Stopped';
   }
-  volume.oninput = () => {
+  volume.oninput = quickVolume.oninput = (event) => {
+    quickVolume.value = volume.value = event.target.value;
     save('volume', volume.value);
     if (master) master.gain.value = Number(volume.value) / 100;
-    status.textContent = 'Volume · ' + volume.value + '%';
+    status.textContent = get('pad-status').textContent = 'Volume · ' + volume.value + '%';
   };
   async function play(pad, fallback) {
     const feedback = deck.open ? status : get('pad-status');
@@ -137,7 +156,16 @@ export function mountDeck(root, connect) {
       const voice = { out: audio.createGain() };
       voice.out.connect(master);
       voices.set(pad.id, voice);
-      refresh();
+      const started = () => {
+        voice.started = true;
+        refresh();
+        const index = current.indexOf(pad);
+        for (const button of [pads[index], keys[index]]) {
+          for (const animation of button?.getAnimations?.({ subtree: true }) ?? []) {
+            if (animation.animationName?.includes('elapsed')) animation.currentTime = 0;
+          }
+        }
+      };
       const finish = () => {
         if (voices.get(pad.id) !== voice) return;
         voices.delete(pad.id);
@@ -146,18 +174,18 @@ export function mountDeck(root, connect) {
       };
       if ('index' in pad) {
         playPad(audio, voice.out, pad.index);
+        started();
         voice.timer = setTimeout(finish, pad.ms + 80);
       } else {
         try {
-          const raw = await load(pad);
-          const buffer = raw instanceof ArrayBuffer ? await audio.decodeAudioData(raw.slice(0)) : raw;
-          buffers.set(pad.id, Promise.resolve(buffer));
+          const buffer = await load(pad);
           if (voices.get(pad.id) !== voice) return;
           const source = (voice.source = audio.createBufferSource());
           source.buffer = buffer;
           source.onended = finish;
           source.connect(voice.out);
           source.start();
+          started();
         } catch (error) {
           if (voices.get(pad.id) !== voice) return;
           finish();
@@ -185,17 +213,27 @@ export function mountDeck(root, connect) {
     );
   }
   for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = open;
-  for (const button of root.querySelectorAll('[data-pad]'))
-    button.onclick = () => {
-      const pad = banks.Reacts[Number(button.dataset.pad)];
-      bank('Reacts', pad);
-      void play(pad);
-    };
+  for (const button of switches) button.onclick = () => bank(button.dataset.switch);
   tabs.forEach((button) => (button.onclick = () => bank(button.dataset.bank)));
-  keys.forEach((button, i) => (button.onclick = () => trigger(i)));
-  get('random-pad').onclick = () => trigger((current.indexOf(selected) + 1 + Math.floor(Math.random() * 7)) % 8);
-  get('cut').onclick = stop;
-  get('deck-mute').onclick = () => get('sound').click();
+  // Fire on contact, retaining click for keyboards and assistive technology.
+  function bindPad(button, index) {
+    let waitForClick = false;
+    button.onpointerdown = (event) => {
+      // A first touch may only unlock Web Audio on release.
+      waitForClick = event.pointerType === 'touch' && !navigator.userActivation?.hasBeenActive;
+      if (!waitForClick && event.button === 0) trigger(index);
+    };
+    button.onclick = (event) => {
+      if (waitForClick || !event.detail) trigger(index);
+      waitForClick = false;
+    };
+  }
+  keys.forEach(bindPad);
+  pads.forEach(bindPad);
+  get('quick-random').onclick = get('random-pad').onclick = () =>
+    trigger((current.indexOf(selected) + 1 + Math.floor(Math.random() * 7)) % 8);
+  get('quick-cut').onclick = get('cut').onclick = stop;
+  get('quick-mute').onclick = get('deck-mute').onclick = () => get('sound').click();
   get('win-pad').onclick = () => {
     win = selected;
     save('win', win.id);
@@ -220,7 +258,7 @@ export function mountDeck(root, connect) {
       field.select();
     }
   };
-  deck.onkeydown = (event) => {
+  quick.onkeydown = deck.onkeydown = (event) => {
     if (event.target.matches('input') || event.metaKey || event.altKey || event.ctrlKey || event.repeat) return;
     if (/^[1-8]$/.test(event.key)) trigger(Number(event.key) - 1);
     if (event.key === '0') stop();
@@ -234,6 +272,12 @@ export function mountDeck(root, connect) {
     }
   });
   window.addEventListener('pagehide', stop);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) warm(current);
+  }, { rootMargin: '320px' });
+  observer.observe(quick);
+  if (win) warm([win]);
   bank('Reacts');
   if (linked) {
     selected = linked;
@@ -242,8 +286,10 @@ export function mountDeck(root, connect) {
   return {
     mute(value) {
       muted = value;
+      get('quick-mute').setAttribute('aria-pressed', String(!muted));
       get('deck-mute').setAttribute('aria-pressed', String(!muted));
       if (muted) stop();
+      get('pad-status').textContent = muted ? 'Sound off' : '';
       if (deck.open) status.textContent = muted ? 'Sound off' : selected.title;
     },
     celebrate(fallback) {
