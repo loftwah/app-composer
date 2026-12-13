@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="foil" x2=".82" y2=".65">
+      <stop stop-color="#00ffff"/><stop offset=".09" stop-color="#3567ff"/>
+      <stop offset=".21" stop-color="#ce16ff"/><stop offset=".28" stop-color="#ff287c"/>
+      <stop offset=".35" stop-color="#ff6a00"/><stop offset=".4" stop-color="#fffbc5"/>
+      <stop offset=".46" stop-color="#ff237e"/><stop offset=".58" stop-color="#712bff"/>
+      <stop offset=".72" stop-color="#1b4aff"/><stop offset=".87" stop-color="#00faff"/>
+      <stop offset="1" stop-color="#f8ebff"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#245bff"/><stop offset=".32" stop-color="#090023"/>
+      <stop offset=".52" stop-color="#ff00d0"/><stop offset=".64" stop-color="#ffd7f3"/>
+      <stop offset=".66" stop-color="#fff"/><stop offset=".7" stop-color="#ff5b01"/>
+      <stop offset=".77" stop-color="#3702b4"/><stop offset="1" stop-color="#00faff"/>
+    </linearGradient>
+    <path id="wave" d="M-280 190C260 -430 538 534 1130 54S1870 246 1500 564S674 420 680 893S1806 1214 1740 855"/>
+    <path id="flare" fill="white" d="M0-36Q2-3 26 0Q2 3 0 36Q-2 3-26 0Q-2-3 0-36"/>
+    <g id="arc">
+      <use href="#wave" stroke="url(#foil)" stroke-width="180" opacity=".14"/>
+      <use href="#wave" stroke="url(#foil)" stroke-width="124" opacity=".24"/>
+      <use href="#wave" stroke="url(#chrome)" stroke-width="86" opacity=".36"/>
+      <use href="#wave" stroke="url(#foil)" stroke-width="55" opacity=".85"/>
+      <use href="#wave" stroke="url(#chrome)" stroke-width="20"/>
+      <use href="#wave" stroke="url(#foil)" stroke-width="12"/>
+      <use href="#wave" stroke="#fff" stroke-width="3"/>
+      <use href="#wave" stroke="url(#foil)" stroke-width="3" transform="translate(-15 -12)"/>
+      <use href="#wave" stroke="#fff" stroke-width="1" transform="translate(14 19)"/>
+      <use href="#wave" stroke="url(#foil)" stroke-width="2" transform="translate(45 38)"/>
+    </g>
+  </defs>
+  <use href="#arc" transform="rotate(-12 800 550)"/>
+  <use href="#arc" transform="translate(1600 1100) rotate(180) scale(1 .84)" opacity=".84"/>
+  <path fill="url(#foil)" d="M-100 761C430 433 25 41 701-80C-70 54 384 426-100 817ZM1700 615C1331 193 955 1176 544 930C975 1219 1395 125 1700 784Z"/>
+  <path stroke="url(#foil)" stroke-width="3" d="M-100 722C430 399 40 44 714-83M1700 598C1331 182 955 1160 544 916"/>
+  <use href="#flare" x="71" y="626"/><use href="#flare" x="1530" y="279"/>
+  <use href="#flare" transform="translate(925 77) scale(.6)"/>
+  <use href="#flare" transform="translate(1329 742) scale(.8)"/>
+</svg>

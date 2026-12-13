@@ -18,11 +18,13 @@ Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
 ## Liquid glass · 13 December 2026
 
-Maestro keeps its orange actions and campaign artwork. The public shell uses
-cool reflected light over slate (#10131a) or frost (#f4f7fc). Use the surface
-tokens in `src/styles/liquid-glass.css` for tools and navigation. A highlight
-along the upper edge separates glass from the scene behind it. Keep article
-text on a quiet background and leave the colours of artwork and video alone.
+Maestro keeps its orange actions and campaign artwork. Cyan, violet and pink
+reflections cross the page over midnight (#090520) or frost (#f4f2ff).
+Use `src/styles/liquid-glass.css` for the surface shapes and
+`src/styles/spectrum.css` for colour and movement. Let the light follow the
+pointer over the campaign print. Keep the reading column still and leave the
+colours of artwork and video alone. Reduced motion switches off the tilt,
+reflections that track the pointer and sparks.
 
 EmDash uses `src/plugins/admin-glass.css` with its own light and dark modes.
 Check keyboard focus, solid controls, reduced transparency and forced colours

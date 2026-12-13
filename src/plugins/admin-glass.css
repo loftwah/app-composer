@@ -1,38 +1,46 @@
 /* EmDash loads the native entry with the shell, including direct visits to
    Dashboard and Media. Keep Kumo's foreground, status and editor tokens intact. */
 #admin-root {
-  --ag-sky: #eef3f9;
-  --ag-blue: #96bbfb94;
-  --ag-ice: #96e6ef85;
-  --ag-violet: #b6b6f155;
-  --ag-pane: rgb(255 255 255 / 52%);
-  --ag-shelf: rgb(255 255 255 / 72%);
-  --ag-edge: #ffffffeb;
-  --ag-line: #2343621a;
-  --ag-lift: #16417520;
-  --ag-active: #b3dcffad;
-  --ag-glint: linear-gradient(145deg, #ffffff64, transparent 38%, #eafaff29);
-  --ag-rim: inset 0 1px 0 var(--ag-edge), inset 0 0 0 1px var(--ag-line);
-  --ag-shadow: var(--ag-rim), 0 12px 32px -12px var(--ag-lift);
-  --ag-focus: #005abe;
-  --ag-accent: #963400;
+  --ag-sky: #f7f4ff;
+  --ag-blue: #368cff89;
+  --ag-ice: #00eeffad;
+  --ag-violet: #904bff75;
+  --ag-flame: #ff7a1894;
+  --ag-rose: #ff2caf72;
+  --ag-pane: rgb(255 255 255 / 61%);
+  --ag-shelf: rgb(252 250 255 / 74%);
+  --ag-edge: white;
+  --ag-line: #5527a628;
+  --ag-lift: #3a158945;
+  --ag-active: #8cf1ffbe;
+  --ag-glint: linear-gradient(156deg, #ffffffcb, #caffff52 19%, transparent 39%, #ffd1ff42 80%, #ffeece91);
+  --ag-arc: #ffffffda;
+  --ag-rim: inset 0 1.5px 0 var(--ag-edge), inset 1px 0 0 var(--ag-ice),
+    inset -1px 0 0 var(--ag-rose), inset 0 -1px 0 var(--ag-line);
+  --ag-shadow: var(--ag-rim), 0 16px 42px -15px var(--ag-lift),
+    0 5px 10px -6px var(--ag-violet);
+  --ag-focus: #4a10c8;
+  --ag-accent: #842905;
   font-variant-numeric: tabular-nums;
 }
 
 [data-mode="dark"] #admin-root {
-  --ag-sky: #0d1421;
-  --ag-blue: #2057a397;
-  --ag-ice: #0075856e;
-  --ag-violet: #6559ba52;
-  --ag-pane: rgb(19 32 50 / 52%);
-  --ag-shelf: rgb(14 24 39 / 73%);
-  --ag-edge: #e5f8ff47;
-  --ag-line: #c9eaff20;
-  --ag-lift: #00081780;
-  --ag-active: #5ea9ff42;
-  --ag-glint: linear-gradient(145deg, #e4f8ff16, transparent 45%, #9ccfff08);
-  --ag-focus: #94d9ff;
-  --ag-accent: #ffac79;
+  --ag-sky: #0a071e;
+  --ag-blue: #114ad98c;
+  --ag-ice: #00eaff70;
+  --ag-violet: #7432f3af;
+  --ag-flame: #ff661680;
+  --ag-rose: #ff1c9c87;
+  --ag-pane: rgb(16 12 47 / 63%);
+  --ag-shelf: rgb(19 14 48 / 73%);
+  --ag-edge: #eefaff9c;
+  --ag-line: #b2c8ff45;
+  --ag-lift: #03001dc4;
+  --ag-active: #008ba562;
+  --ag-glint: linear-gradient(152deg, #b0fbff32, #a998ff10 28%, transparent 48%, #ff59d60d 82%, #ff95452d);
+  --ag-arc: #e3eaff75;
+  --ag-focus: #63faff;
+  --ag-accent: #ffc092;
 }
 
 #admin-root main h1 {
@@ -80,21 +88,34 @@
     #admin-root:not(:has(.composer-control-material[data-material="solid"])) {
       & [data-sidebar-wrapper], & .min-h-screen.bg-kumo-base {
         background:
-          radial-gradient(ellipse 48% 72% at 9% 1%, var(--ag-blue), transparent),
-          radial-gradient(ellipse 50% 85% at 99% 28%, var(--ag-ice), transparent),
-          radial-gradient(ellipse 60% 48% at 36% 104%, var(--ag-violet), transparent),
+          radial-gradient(ellipse 68% 94% at 122% -15%, transparent 79%, var(--ag-rose) 93%, var(--ag-flame) 97%, var(--ag-arc) 98.8%, transparent 99.15%),
+          radial-gradient(ellipse 78% 65% at 3% 126%, transparent 65%, var(--ag-blue) 87%, var(--ag-ice) 95%, var(--ag-arc) 97%, transparent 97.45%),
+          radial-gradient(ellipse 49% 78% at 17% 0%, var(--ag-blue), transparent),
+          radial-gradient(ellipse 49% 79% at 110% 66%, var(--ag-rose), transparent),
+          radial-gradient(ellipse 64% 65% at 61% 108%, var(--ag-violet), transparent),
+          radial-gradient(ellipse 43% 65% at 81% -14%, var(--ag-ice), transparent),
           var(--ag-sky);
       }
 
       & main.bg-kumo-elevated {
-        background: transparent;
+        background: color-mix(in srgb, var(--ag-sky) 34%, transparent);
+      }
+
+      & main h1 {
+        font-weight: 770;
+        letter-spacing: -.038em;
+        text-shadow: 0 3px 14px var(--ag-line);
+      }
+
+      & main h1.text-2xl {
+        font-size: clamp(1.75rem, 2.75vw, 2.55rem);
       }
 
       & header.sticky.bg-kumo-elevated,
       & .emdash-sidebar [data-sidebar="content-container"] {
         background: var(--ag-glint), var(--ag-shelf);
         border-color: var(--ag-line);
-        box-shadow: 0 3px 18px -8px var(--ag-lift);
+        box-shadow: var(--ag-rim), 0 6px 28px -10px var(--ag-lift);
         backdrop-filter: blur(22px) saturate(145%);
       }
 
@@ -102,10 +123,19 @@
         background: var(--ag-pane);
       }
 
-      & [data-sidebar="menu-button"][data-active="true"] {
-        background: var(--ag-glint), var(--ag-active);
-        box-shadow: var(--ag-rim), 0 4px 12px -6px var(--ag-lift);
-        font-weight: 650;
+      & [data-sidebar="menu-button"][data-active="true"],
+      & .co-actions .co-primary,
+      & .composer-admin :is(.ca-sites, .ca-switcher) button[aria-pressed="true"] {
+        background: linear-gradient(170deg, #ffffff55, transparent 35%),
+          linear-gradient(112deg, #1747bc, #6222c9 53%, #a20879 88%, #c13918);
+        color: white;
+        border-color: transparent;
+        box-shadow: var(--ag-rim), 0 6px 16px -8px #6134ffbf;
+        font-weight: 700;
+      }
+
+      & [data-sidebar="menu-button"][data-active="true"] svg {
+        color: #67ffff;
       }
 
       /* Kumo LayerCard groups. Keep their header and data on one plane. */
@@ -195,9 +225,17 @@
         box-shadow: inset 0 2px 4px var(--ag-line);
       }
 
-      & .co-actions .co-primary {
-        background: var(--ag-glint), var(--ag-active);
-        border: 1px solid var(--ag-focus);
+      & :is([data-sidebar="menu-button"], .composer-workspace-links a, .co-actions > *, .ca-switcher button, .decision-review-navigation button, .ring-kumo-line.bg-kumo-base) {
+        @media (prefers-reduced-motion: no-preference) {
+          transition: box-shadow 180ms ease, translate 180ms ease, background-color 180ms ease;
+          &:hover:not(:disabled) { translate: 0 -1px; }
+          &:active:not(:disabled) { translate: 0 1px; }
+        }
+
+        &:hover:not(:disabled), &:focus-visible {
+          box-shadow: var(--ag-rim), -3px 3px 12px -4px var(--ag-ice),
+            4px 5px 17px -5px var(--ag-rose);
+        }
       }
 
       & .co-actions :is(button, a):not(:disabled):hover,
@@ -206,7 +244,7 @@
       }
 
       & .cd-head {
-        background: linear-gradient(120deg, #0a1528, #133d58 75%, #11475a);
+        background: linear-gradient(120deg, #07142f, #372078 55%, #8d115e 90%, #ab3719);
         border: none;
         border-radius: 1.25rem;
         box-shadow: var(--ag-shadow);

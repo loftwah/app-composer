@@ -71,14 +71,15 @@ h1 {
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   body {
     min-height: 100svh;
-    background: radial-gradient(ellipse at 0 0, #fc5b0530, transparent 55%),
-      radial-gradient(ellipse at 100% 24%, #558cca35, transparent 60%), var(--paper);
+    background: radial-gradient(ellipse at 0 0, #ff006864, transparent 55%),
+      radial-gradient(ellipse at 100% 24%, #4628ff69, transparent 60%), var(--paper);
   }
   nav {
-    box-shadow: inset 0 1px #ffffff82, 0 10px 25px -12px #09163240;
+    box-shadow: inset 0 2px #ff8648,inset 0 -2px #66eaff, 0 10px 25px -12px #09163240;
   }
   h1 {
     font-size: clamp(3rem, 9vw, 6rem);
     letter-spacing: -.04em;
+    text-shadow: 2px 3px #ff6c8b, 4px 6px #55deff;
   }
 }
