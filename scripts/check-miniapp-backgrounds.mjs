@@ -1,9 +1,12 @@
 // Run with PLAYWRIGHT_MODULE pointing to an installed Playwright entry point.
 import assert from "node:assert/strict";
-const { chromium } = await import(
+const { chromium, webkit } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
-const browser = await chromium.launch();
+// WebKit can omit prefers-reduced-transparency entirely. The layout still applies.
+const engine = process.argv[2] ?? "chromium";
+assert.ok(["chromium", "webkit"].includes(engine));
+const browser = await (engine === "webkit" ? webkit : chromium).launch();
 const targets = [
   "maestro.loftwah.com/apps",
   "ai.loftwah.com",
