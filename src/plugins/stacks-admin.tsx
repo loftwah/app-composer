@@ -76,6 +76,7 @@ import {
 import { stacksLead } from "../lib/stacks-lead";
 import { StackView } from "../components/StackView";
 import "./stacks-admin.css";
+import "./admin-glass.css";
 
 // The reviewed apps a stack can reference. Keep in step with src/lib/stacks.mjs.
 const APPS: { id: string; name: string; purpose: string }[] = Object.entries(

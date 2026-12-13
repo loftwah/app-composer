@@ -16,6 +16,18 @@ rounded: {native-field: "6px", native-button: "8px"}
 # Design
 Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
+## Liquid glass · 13 December 2026
+
+Maestro keeps its orange actions and campaign artwork. The public shell uses
+cool reflected light over slate (#10131a) or frost (#f4f7fc). Use the surface
+tokens in `src/styles/liquid-glass.css` for tools and navigation. A highlight
+along the upper edge separates glass from the scene behind it. Keep article
+text on a quiet background and leave the colours of artwork and video alone.
+
+EmDash uses `src/plugins/admin-glass.css` with its own light and dark modes.
+Check keyboard focus, solid controls, reduced transparency and forced colours
+before extending the treatment to another tool.
+
 ## Borders and horizontal rules
 
 Use spacing and alignment to group content. Use a surface colour when a group
