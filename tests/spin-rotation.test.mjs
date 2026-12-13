@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dialIndices } from '../src/browser/spin-wheel.mjs';
+import { dialIndices, dialTitle } from '../src/browser/spin-wheel.mjs';
 import { findWheels, spinPresetGroups } from '../src/lib/spin-presets.mjs';
 import { rotations } from '../src/lib/spin-rotation.mjs';
 import { spinChoiceLimit } from '../src/lib/spin-protocol.mjs';
@@ -50,4 +50,11 @@ test('searching for a specific choice finds the intended theme', () => {
       findWheels(term).some((w) => w.id === id),
       term,
     );
+});
+
+test('compact song titles retain credits when two recordings share a name', () => {
+  const track = 'Everlong · Foo Fighters';
+  assert.equal(dialTitle(track, [track, 'Blackbird']), 'Everlong');
+  assert.equal(dialTitle(track, [track, 'Everlong · Live']), track);
+  assert.equal(dialTitle('Custom · Choice', ['Custom · Choice']), 'Custom · Choice');
 });

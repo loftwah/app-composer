@@ -1,3 +1,4 @@
+import { rotations } from '../lib/spin-rotation.mjs';
 import { spinChoiceIcon } from './spin-art.mjs';
 
 export const turn = 2 * Math.PI;
@@ -51,7 +52,7 @@ function shortLabel(context, label, width) {
 }
 
 // Split by measured width, keeping complete words on each line when possible.
-function fitLabel(context, label, width, size) {
+function fitLabel(context, label, width, size, tolerance = 1) {
   context.font = `800 ${size}px system-ui, sans-serif`;
   const measure = (text) => context.measureText(text).width;
   let lines = [label],
@@ -69,7 +70,7 @@ function fitLabel(context, label, width, size) {
   }
   size = Math.max(17, Math.floor(size * Math.min(1, width / widest)));
   context.font = `800 ${size}px system-ui, sans-serif`;
-  return { size, lines: lines.map((line) => shortLabel(context, line, width)) };
+  return { size, lines: lines.map((line) => shortLabel(context, line, width * tolerance)) };
 }
 
 // The rim always has one sector per entry. The inner dial has room for twelve
@@ -77,6 +78,16 @@ function fitLabel(context, label, width, size) {
 export function dialIndices(count, winner = -1) {
   const n = count > 16 ? 12 : count;
   return Array.from({ length: n }, (_, i) => (Math.max(0, winner) + Math.round((i * count) / n)) % count);
+}
+
+const songs = new Set(rotations.flatMap(([, , rows]) => rows).find(([id]) => id === 'aux-cord')[3]);
+
+// Keep credits in the full list and result. Don't shorten arbitrary custom
+// entries or make two different recordings look like the same choice.
+export function dialTitle(label, choices) {
+  if (!songs.has(label) || !label.includes(' · ')) return label;
+  const title = label.split(' · ')[0];
+  return choices.some(other => other !== label && other.split(' · ')[0] === title) ? label : title;
 }
 
 function paintDial(context, choices, angle, winner) {
@@ -109,11 +120,12 @@ function paintDial(context, choices, angle, winner) {
     const width = dense ? 94 : choices.length > 13 ? 100 : 108;
     const { size, lines } = fitLabel(
       context,
-      choices[index],
+      dialTitle(choices[index], choices),
       width,
       dense ? 19 : choices.length > 12 ? 18 : 21,
+      1.25,
     );
-    const w = Math.max(...lines.map((line) => context.measureText(line).width)) + 12;
+    const w = Math.min(width, Math.max(...lines.map((line) => context.measureText(line).width))) + 12;
     const h = size * lines.length + 4;
     if (!dense || selected) {
       context.beginPath();
@@ -127,7 +139,7 @@ function paintDial(context, choices, angle, winner) {
     context.fillStyle = dense && !selected ? paper : ink;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    lines.forEach((line, i) => context.fillText(line, 0, (i - (lines.length - 1) / 2) * size));
+    lines.forEach((line, i) => context.fillText(line, 0, (i - (lines.length - 1) / 2) * size, width));
     context.restore();
   }
 }
