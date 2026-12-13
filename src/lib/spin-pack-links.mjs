@@ -1,3 +1,4 @@
+import { packQuestions } from './spin-questions.mjs';
 import { spinPresetById } from './spin-presets.mjs';
 import { spinTemplate, displayUrl } from './spin-display.mjs';
 import { validateSpinConfig, spinChoiceLimit } from './spin-protocol.mjs';
@@ -28,27 +29,26 @@ export const prompts = {
   band: ['Band AU', 'Who fronts the band?'],
 };
 
-const casts = new Set(
-  'chainsaw-man chainsaw-man-anime chainsaw-man-closet chainsaw-man-devils madoka-magica nana the-summer-hikaru-died evangelion death-note alien-stage danganronpa danganronpa-2 danganronpa-v3 ddlc project-sekai south-park rick-and-morty total-drama-island scott-pilgrim vocaloid newjeans illit youtube youtube-tech youtube-cosplay tech-twitter'.split(
-    ' ',
-  ),
-);
-export function questionsFor(id) {
-  const keys = casts.has(id)
-    ? 'roadtrip sketch flatmate escape swap band closet party pet detective karaoke'
-    : id?.startsWith('trip-')
-      ? 'weekend camera foodtour postcard dream'
-      : id?.startsWith('eat-')
-        ? 'meetup dinner birthday group review'
-        : 'group friday shortlist review';
-  const pack = lookupPack(id);
-  return [pack?.question, ...keys.split(' ').map((k) => prompts[k][1])].filter(
-    (v, i, a) => v && a.indexOf(v) === i,
+function variants(id) {
+  const entries = Object.entries(packQuestions(id));
+  return Object.fromEntries(
+    entries.map(([key, text]) => [
+      Object.hasOwn(prompts, key) && prompts[key][1] !== text ? 'pack-' + key : key,
+      text,
+    ]),
   );
+}
+export function questionsFor(id) {
+  const pack = lookupPack(id);
+  if (!pack) return ['group', 'friday', 'shortlist', 'review'].map((key) => prompts[key][1]);
+  return [...new Set([pack.question, ...Object.values(variants(id))])];
 }
 export function variantFor(id, question) {
   if (lookupPack(id)?.question === question) return undefined;
-  return Object.keys(prompts).find((key) => prompts[key][1] === question);
+  return (
+    Object.entries(variants(id)).find(([, text]) => text === question)?.[0] ??
+    Object.keys(prompts).find((key) => prompts[key][1] === question)
+  );
 }
 export function lookupPack(id) {
   return Object.hasOwn(spinPresetById, id) && spinPresetById[id].entries.length ? spinPresetById[id] : undefined;
@@ -112,8 +112,16 @@ export function readPack(url) {
         if (entries.length > spinChoiceLimit) return null;
       }
     const variant = url.searchParams.get('variant');
+    const choices = variants(pack.id);
     return validateSpinConfig({
-      question: 'q' in diff ? diff.q : Object.hasOwn(prompts, variant) ? prompts[variant][1] : pack.question,
+      question:
+        'q' in diff
+          ? diff.q
+          : Object.hasOwn(choices, variant)
+            ? choices[variant]
+            : Object.hasOwn(prompts, variant)
+              ? prompts[variant][1]
+              : pack.question,
       entries: diff.e ? entries : pack.entries,
       bestOf: Number(url.searchParams.get('rounds') ?? 1),
     });

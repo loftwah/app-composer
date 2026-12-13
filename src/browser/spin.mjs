@@ -2,7 +2,7 @@ import { destinationLinks } from '../lib/spin-travel.mjs';
 import { diningById, diningMap } from '../lib/spin-dining.mjs';
 import { initialMatch, emblems, matched, held, nextMatch } from '../lib/spin-match.mjs';
 import { paintSlots } from './spin-slots.mjs';
-import { packLink, lookupPack, questionsFor } from "../lib/spin-pack-links.mjs";
+import { packLink, lookupPack, questionsFor, variantFor } from "../lib/spin-pack-links.mjs";
 import { displayUrl, reelStops } from '../lib/spin-display.mjs';
 import { mountLibrary } from './wheel-library.mjs';
 import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
@@ -187,6 +187,12 @@ function mount(root) {
     const gameHost=holds.hidden ? dock : extra;
     if(gameMode.parentElement!==gameHost) gameHost.append(gameMode);
     get('change-question').disabled=playing||(!session&&Boolean(currentId||example));
+    const count=questionsFor(packId).length;
+    get('question-count').textContent=session?'Remix':count+' questions';
+    for(const step of root.querySelectorAll('[data-step]')) {
+      step.disabled=get('change-question').disabled;
+      step.style.visibility=session?'hidden':'';
+    }
     get('travel').disabled=playing;
     if(!session)get('trip-stop').hidden=true;
     if(session?.status==='completed')get('share-label').textContent='Share result';
@@ -706,6 +712,13 @@ function mount(root) {
     if(session)location.assign(path);
     else history.replaceState(null,'',path);
   }
+  for(const step of root.querySelectorAll('[data-step]')) step.onclick=()=>{
+    const ideas=questionsFor(packId);
+    const index=ideas.indexOf(question.value);
+    const direction=Number(step.dataset.step);
+    const start=index<0 && direction<0 ? 0 : index;
+    chooseQuestion(ideas[(start+direction+ideas.length)%ideas.length]);
+  };
   get('write-question').onsubmit=event=>{
     event.preventDefault();
     chooseQuestion(custom.value);
@@ -954,17 +967,20 @@ function mount(root) {
     openEditor();
   }
 
-  function openPreset(id) {
+  function openPreset(id, prompt) {
     if ((!session && !currentId && !example) || !Object.hasOwn(spinPresetById, id)) return;
     const url = new URL(root.dataset.spinPath, location.origin);
-    if (id !== spinDefaultPreset) url.searchParams.set('preset', id);
+    const variant=variantFor(id,prompt);
+    if (id !== spinDefaultPreset || variant) url.searchParams.set('preset', id);
+    if(variant)url.searchParams.set('variant',variant);
+    if(slots&&quick)url.searchParams.set('play','quick');
     location.assign(displayUrl(url, slots));
   }
   presetBar.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (button) openPreset(button.hasAttribute('data-quick-chains') ? spinDefaultPreset : button.dataset.quickPreset);
   });
-  get('preset-picker').addEventListener('change', event => openPreset(event.currentTarget.value));
+  get('preset-picker').addEventListener('change', event => openPreset(event.currentTarget.value,event.detail?.question));
   get('clear-wheel').addEventListener('click', () => openPreset('custom'));
   get('reset-wheel').addEventListener('click', () => openPreset(spinDefaultPreset));
   function replayLast() {

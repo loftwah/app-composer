@@ -356,15 +356,15 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     update(false);
   }
 
-  function pick(id) {
+  function pick(id, prompt) {
     if (form.hidden || form.inert || !Object.hasOwn(spinPresetById, id)) return;
     prefs.recent = [id, ...prefs.recent.filter(item => item !== id)].slice(0, 8);
     storeField('recent', prefs.recent);
-    showDraft({ ...fromPreset(id), bestOf: bestOf.value });
+    showDraft({ ...fromPreset(id), question:prompt??spinPresetById[id].question, bestOf: bestOf.value });
     message.textContent = spinPresetById[id].label + ' loaded.';
   }
 
-  for (const picker of presetPickers) picker.addEventListener('change', () => pick(picker.value));
+  for (const picker of presetPickers) picker.addEventListener('change', event => pick(picker.value,event.detail?.question));
   fastFood.addEventListener('click', () => pick(spinDefaultPreset));
   resume.addEventListener('click', () => {
     showDraft(structuredClone(prefs.draft), true);

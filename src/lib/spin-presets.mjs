@@ -1,3 +1,4 @@
+import {packQuestions} from './spin-questions.mjs';
 import {trips} from './spin-travel.mjs';
 import { dining } from './spin-dining.mjs';
 import { packs } from './spin-packs.mjs';
@@ -75,6 +76,13 @@ const wheels = spinPresetGroups.flatMap(group => group.presets
   .filter(preset => preset.entries.length)
   .map(preset => ({ ...preset, group: group.label })));
 
+export function matchingQuestion(wheel, query) {
+  const label=fold(wheel.label);
+  const terms=fold(query.trim()).split(/\s+/).filter(term=>term && !label.includes(term));
+  if(!terms.length)return wheel.question;
+  return Object.values(packQuestions(wheel.id)).find(text=>terms.every(term=>fold(text).includes(term)))??wheel.question;
+}
+
 export function findWheels(query = '', group = '') {
   const needle=fold(query.trim());
   const terms = needle.split(/\s+/);
@@ -84,7 +92,7 @@ export function findWheels(query = '', group = '') {
   }
   return wheels.filter(wheel => {
     if (group && group !== wheel.group) return false;
-    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, travelTerms.get(wheel.id), ...wheel.entries].join(' '));
+    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, ...Object.values(packQuestions(wheel.id)), travelTerms.get(wheel.id), ...wheel.entries].join(' '));
     return terms.every(term => text.includes(term));
   }).sort((a,b)=>rank(a)-rank(b));
 }

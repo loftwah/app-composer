@@ -10,7 +10,7 @@ import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { dining } from '../lib/spin-dining.mjs';
 import { featured } from '../lib/spin-packs.mjs';
-import { lookupPack, readPack, variantFor } from '../lib/spin-pack-links.mjs';
+import { lookupPack, readPack, variantFor, questionsFor } from '../lib/spin-pack-links.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
 import { spinChoiceLimit, spinIdPattern, spinLifetimeDays } from '../lib/spin-protocol.mjs';
 const ids = Astro.url.searchParams.get('board')?.split(',') ?? [];
@@ -28,7 +28,7 @@ const defaultWheel = readPack(Astro.url) ?? pack ?? spinPresetById[spinDefaultPr
 const cover=pack && !replay ? '/spin-brand/packs/'+pack.id+'.jpg' : spinLinkArtwork;
 const coverAlt=pack && !replay ? pack.label+' · '+pack.entries.length+' choices on Spin' : spinLinkArtworkAlt;
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
-const title = `${replay ? 'Shared spin' : pack ? pack.label + (slots ? ' · Slots' : ' · Wheel') : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
+const title = `${replay ? 'Shared spin' : pack ? pack.label + ' · ' + defaultWheel.question + (slots ? ' · Slots' : ' · Wheel') : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
 const description = replay
   ? 'Replay the same draw on a wheel or three reels.'
   : pack ? defaultWheel.question+' Pick from '+pack.entries.length+' choices, edit the list or send a friend your own version.' : 'Put your choices on a wheel or three reels. Spin once, play a series or keep a tally, then share the replay.';
@@ -92,11 +92,15 @@ const application = JSON.stringify({
               Slots
             </button>
           </div>
-          <button type="button" data-change-question aria-haspopup="dialog"><Shuffle size={16}/> Question</button>
+          <button type="button" data-change-question aria-haspopup="dialog"><span data-question-count>{questionsFor(pack?.id).length} questions</span> <ChevronDown size={15}/></button>
           </div>
           <header class="stage-heading">
             <small data-pack-badge hidden={!pack}>{pack?.label}</small>
-            <h1 class="wheel-question" data-spin-heading>{replay ? 'Opening draw…' : defaultWheel.question}</h1>
+            <div class="question-cycle">
+              <button type="button" data-step="-1" aria-label="Previous question"><ChevronRight size={22}/></button>
+              <h1 class="wheel-question" data-spin-heading aria-live="polite">{replay ? 'Opening draw…' : defaultWheel.question}</h1>
+              <button type="button" data-step="1" aria-label="Next question"><ChevronRight size={22}/></button>
+            </div>
             <ul class="choice-preview" data-choice-preview aria-label="Choices">
               {!replay && defaultWheel.entries.slice(0,3).map(label => <li>{label}</li>)}
             </ul>
@@ -1068,6 +1072,11 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin[data-spin] .stage-nav button[type] {min-width:max-content;padding:0 9px;gap:5px;min-height:44px}
   .spin[data-spin] .stage-nav button[data-change-question] {background:#ff92db;color:#210732;border-radius:24px;font-weight:800}
   .spin[data-spin] .stage-controls {grid-template-columns:minmax(0,1fr);gap:10px}
+  .spin[data-spin] .question-cycle {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+  .spin[data-spin] .stage-heading .question-cycle button[data-step] {display:grid;place-items:center;width:44px;height:44px;padding:0;color:#67fff1;background:transparent;border:0}
+  .spin[data-spin] .question-cycle button[data-step="-1"] svg {transform:rotate(180deg)}
+  .spin[data-spin] .question-cycle button[data-step]:is(:hover,:focus-visible) {background:#421987;border-radius:50%}
+  .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(17px,1.88vw,24px);text-align:center;height:92px;line-height:1.07;align-content:safe center;margin:0}
   .spin[data-spin] .stage-heading {height:154px;overflow:hidden}
   .spin[data-spin] .stage-heading [data-pack-badge] {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px;height:19px}
   .spin[data-spin] [data-wheel-panel] .stage-heading .wheel-question {font-size:clamp(24px,2.8vw,43px);height:2.1em;line-height:1.05;margin:4px 0;overflow:auto;scrollbar-width:thin}
@@ -1097,6 +1106,13 @@ html:has(.spin .library[open]) {overflow:hidden}
     .spin[data-spin] .stage-nav button[type] {font-size:.86rem;padding:0 7px}
     .spin[data-spin] .wheel-panel .wheel-readout {height:60px}
     .spin[data-spin] .wheel-panel .wheel-tools {gap:3px}
+  }
+  @media(max-width:760px) {
+    .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(15px,4.5vw,20px);height:50px}
+    .spin[data-spin] .stage-nav button[data-change-question] {font-size:.82rem;white-space:nowrap}
+  }
+  @media(min-width:761px) and (max-width:940px) {
+    .spin[data-spin] .stage-heading .choice-preview li:nth-child(3) {display:none}
   }
   @media(max-width:410px) {.spin .jumpbar svg {display:none}}
   @media(max-width:360px), (min-width:761px) and (max-width:940px) {

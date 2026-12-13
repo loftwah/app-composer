@@ -59,3 +59,31 @@ test('bad edits never silently change a lineup', () => {
   }
   assert.equal(lookupPack('__proto__'), undefined);
 });
+
+test('every pack offers at least four shareable questions and keeps its own lineup', async () => {
+  const { questionsFor } = await import('../src/lib/spin-pack-links.mjs');
+  for (const { id, entries } of findWheels()) {
+    const questions = questionsFor(id);
+    assert.ok(questions.length >= 4, id);
+    for (const question of questions) {
+      const config = { question, entries, bestOf: 3 };
+      const url = new URL(packLink(config, id, true));
+      assert.equal(url.hash, '', id);
+      assert.deepEqual(readPack(url), config, id);
+    }
+  }
+});
+
+test('cast, duo and devil searches keep their questions separate and old links still play', async () => {
+  const { matchingQuestion } = await import('../src/lib/spin-presets.mjs');
+  const cast = lookupPack('chainsaw-man');
+  assert.equal(matchingQuestion(cast, 'Chainsaw Man eighth floor'), 'Who finds a way off the eighth floor?');
+  assert.equal(findWheels('Chainsaw Man', 'Anime & manga')[0].id, cast.id);
+  const open = (id, key) =>
+    readPack(new URL('https://spin.loftwah.com/?preset=' + id + '&variant=' + key)).question;
+  assert.equal(open(cast.id, 'meowy'), 'Who would Power trust to look after Meowy?');
+  assert.equal(open(cast.id, 'cosplay'), 'Who should I cosplay?');
+  assert.equal(open(cast.id, 'karaoke'), 'Who gets the first song at karaoke?');
+  assert.equal(open('chainsaw-man-duos', 'meowy'), lookupPack('chainsaw-man-duos').question);
+  assert.match(open('chainsaw-man-devils', 'fear'), /exam week/);
+});

@@ -164,25 +164,6 @@ export const packs = [
     'cosplay',
     'Cosplay & conventions',
     [
-      pack('chainsaw-man', 'Chainsaw Man', 'Chainsaw Man · Who should I cosplay?', cast),
-      pack(
-        'chainsaw-man-anime',
-        'Chainsaw Man · Season one',
-        'Who should I cosplay from season one?',
-        'Denji|Power|Makima|Aki Hayakawa|Pochita|Kobeni Higashiyama|Himeno|Kishibe|Beam|Angel|Galgali|Katana Man|Akane Sawatari|Hirokazu Arai|Princi|Meowy',
-      ),
-      pack(
-        'chainsaw-man-duos',
-        'Chainsaw Man · Duos',
-        'Which pair should we take to the con?',
-        'Power + Meowy|Denji + Pochita|Aki + Himeno|Kobeni + Galgali|Denji + Reze|Power + Denji|Asa + Yoru|Aki + Angel',
-      ),
-      pack(
-        'chainsaw-man-devils',
-        'Chainsaw Man · Devils',
-        'Which devil gets a costume design?',
-        cast.filter((name) => name.endsWith(' Devil')),
-      ),
       pack(
         'chainsaw-man-closet',
         'Chainsaw Man · Closet challenge',
@@ -225,6 +206,25 @@ export const packs = [
     'anime',
     'Anime & manga',
     [
+      pack('chainsaw-man', 'Chainsaw Man', 'Who’s my devil hunting partner?', cast),
+      pack(
+        'chainsaw-man-anime',
+        'Chainsaw Man · Season one',
+        'Who joins my Public Safety squad?',
+        'Denji|Power|Makima|Aki Hayakawa|Pochita|Kobeni Higashiyama|Himeno|Kishibe|Beam|Angel|Galgali|Katana Man|Akane Sawatari|Hirokazu Arai|Princi|Meowy',
+      ),
+      pack(
+        'chainsaw-man-duos',
+        'Chainsaw Man · Duos',
+        'Which duo gets their own spin-off?',
+        'Power + Meowy|Denji + Pochita|Aki + Himeno|Kobeni + Galgali|Denji + Reze|Power + Denji|Asa + Yoru|Aki + Angel',
+      ),
+      pack(
+        'chainsaw-man-devils',
+        'Chainsaw Man · Devils',
+        'Which devil offers me a contract?',
+        cast.filter((name) => name.endsWith(' Devil')),
+      ),
       pack(
         'madoka-magica',
         'Madoka Magica',
@@ -264,7 +264,7 @@ export const packs = [
       pack(
         'evangelion',
         'Neon Genesis Evangelion',
-        'Who should I cosplay from Evangelion?',
+        'Who gets the next call from NERV?',
         'Shinji Ikari|Rei Ayanami|Asuka Langley Soryu|Misato Katsuragi|Kaworu Nagisa|Ritsuko Akagi|Ryoji Kaji|Gendo Ikari|Pen Pen|Toji Suzuhara|Hikari Horaki',
       ),
       pack(
@@ -289,7 +289,7 @@ export const packs = [
       pack(
         'danganronpa',
         'Danganronpa · Class 78',
-        'Which classmate should I cosplay?',
+        'Who would survive the first class trial?',
         'Makoto Naegi|Kyoko Kirigiri|Byakuya Togami|Toko Fukawa|Aoi Asahina|Yasuhiro Hagakure|Sayaka Maizono|Leon Kuwata|Chihiro Fujisaki|Mondo Owada|Kiyotaka Ishimaru|Hifumi Yamada|Celestia Ludenberg|Sakura Ogami|Junko Enoshima|Mukuro Ikusaba',
       ),
       pack(
@@ -307,7 +307,7 @@ export const packs = [
       pack(
         'ddlc',
         'Doki Doki Literature Club',
-        'Which club member should I cosplay?',
+        'Who reads my poem first?',
         'Monika|Sayori|Natsuki|Yuri',
       ),
       pack(
@@ -319,7 +319,7 @@ export const packs = [
       pack(
         'project-sekai',
         'Project SEKAI',
-        'Who’s my next Project SEKAI cosplay?',
+        'Who gets the solo in my next show?',
         'Ichika Hoshino|Saki Tenma|Honami Mochizuki|Shiho Hinomori|Minori Hanasato|Haruka Kiritani|Airi Momoi|Shizuku Hinomori|Kohane Azusawa|An Shiraishi|Akito Shinonome|Toya Aoyagi|Tsukasa Tenma|Emu Otori|Nene Kusanagi|Rui Kamishiro|Kanade Yoisaki|Mafuyu Asahina|Ena Shinonome|Mizuki Akiyama|Hatsune Miku|Kagamine Rin|Kagamine Len|Megurine Luka|MEIKO|KAITO',
       ),
       pack(

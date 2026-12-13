@@ -1,6 +1,6 @@
 import { validateSpinConfig, spinChoiceLimit } from "../lib/spin-protocol.mjs";
 import { spinTemplate } from "../lib/spin-display.mjs";
-import { findWheels } from "../lib/spin-presets.mjs";
+import { findWheels, matchingQuestion } from "../lib/spin-presets.mjs";
 export function mountLibrary(root) {
   const dialog = root.querySelector("[data-library]");
   const picker = root.querySelector("[data-preset-picker]");
@@ -111,7 +111,10 @@ export function mountLibrary(root) {
         button.dataset.id=wheel.id;
         heading.textContent = wheel.label;
         const entries = document.createElement("span");
-        entries.textContent = wheel.entries.slice(0,6).join(" · ") + (wheel.entries.length>6?" …":"");
+        const question=matchingQuestion(wheel,search.value);
+        entries.textContent=question===wheel.question
+          ? wheel.entries.slice(0,6).join(' · ')+(wheel.entries.length>6?' …':'')
+          : question;
         const count = document.createElement("small");
         count.textContent = wheel.entries.length + " choices";
         const cover=new Image(420,221);
@@ -122,7 +125,7 @@ export function mountLibrary(root) {
         button.onclick = () => {
           dialog.close();
           picker.value = wheel.id;
-          picker.dispatchEvent(new Event("change", { bubbles: true }));
+          picker.dispatchEvent(new CustomEvent("change", { bubbles: true,detail:{question} }));
         };
         return button;
       }),

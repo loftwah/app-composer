@@ -54,8 +54,13 @@ try {
       await click('game-skip');
       await click('wheel-options');
       await snap('quick');
+      await click('step="1"');
+      assert.equal(new URL(p.url()).searchParams.get('variant'), 'meowy');
+      await snap('next');
+      await click('step="-1"');
+      await snap('previous');
       await click('change-question');
-      await p.click('[data-ideas] button:nth-child(3)');
+      await p.getByRole('button', { name: 'Who gets the aux cord on a road trip?' }).click();
       await snap('question');
       assert.equal(new URL(p.url()).searchParams.get('variant'), 'roadtrip');
       if (['localhost', '127.0.0.1'].includes(new URL(host).hostname)) {
