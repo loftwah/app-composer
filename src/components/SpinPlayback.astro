@@ -1,0 +1,39 @@
+---
+import { Layers, Scissors, Repeat2 } from '@lucide/astro';
+---
+<div class="playback">
+  <div role="group" aria-label="Pad playback">
+    <button type="button" data-mode="layer" aria-pressed="true" title="Play sounds together"><Layers size={16}/>Layer</button>
+    <button type="button" data-mode="cut" aria-pressed="false" title="Each hit stops the previous sound"><Scissors size={16}/>Cut</button>
+  </div>
+  <button type="button" data-beat hidden aria-pressed="false"><Repeat2 size={16}/><span></span></button>
+</div>
+<style>
+  .playback, .playback div {display:flex;align-items:center;gap:5px}
+  .playback {justify-content:space-between;margin-top:10px}
+  .playback div {border-radius:12px;background:#0c0629;padding:3px;gap:2px}
+  .playback button:is([data-mode],[data-beat]) {
+    display:flex;justify-content:center;align-items:center;gap:6px;cursor:pointer;
+    min-height:40px;padding:5px 14px;border:0;border-radius:9px;background:transparent;
+    color:#e4d9ff;font:inherit;font-weight:750;font-size:.86rem;line-height:1.15;touch-action:manipulation;
+  }
+  .playback button[hidden] {display:none}
+  .playback button[data-beat] {background:#ffffff14;min-height:44px}
+  .playback button[data-mode][aria-pressed=true] {color:white;background:#6930c8}
+  .playback button[data-beat][aria-pressed=true] {background:#c3ff44;color:#170832}
+  .playback button[data-beat] {position:relative;overflow:hidden}
+  @media(prefers-reduced-motion:no-preference) {
+    .playback button[data-beat][aria-pressed=true]::after {
+      content:"";position:absolute;left:0;bottom:0;width:25%;height:4px;
+      transform:translateX(calc(var(--step,0) * 100%));background:#5121ad;
+    }
+  }
+  .playback button:hover {filter:brightness(1.25)}
+  .playback button:focus-visible {outline:2px solid white;outline-offset:1px}
+  @media(max-width:560px) {
+    .playback button:is([data-mode],[data-beat]) {font-size:.78rem;padding:5px 8px;gap:4px}
+  }
+  @media(max-width:374px) {
+    .playback button :global(svg) {display:none}
+  }
+</style>

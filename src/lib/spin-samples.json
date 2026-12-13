@@ -384,5 +384,169 @@
       "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/glitch_003.ogg",
       "license": "CC0"
     }
+  ],
+  "Boom Bap": [
+    {
+      "id": "bap-kick",
+      "title": "Kick",
+      "peaks": "feedccbaa988776665544433",
+      "ms": 520,
+      "name": "Kick 07 - Boom Bap.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-snare",
+      "title": "Snare",
+      "peaks": "fffffeedddddcdbbb9a98887",
+      "ms": 600,
+      "name": "Snare 02 - Fat.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-hat",
+      "title": "Hi-hat",
+      "peaks": "fccb99876655443332222211",
+      "ms": 170,
+      "name": "Hat 01 - Closed Tight.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-open",
+      "title": "Open hat",
+      "peaks": "fcddbcaaaa98888766666565",
+      "ms": 520,
+      "name": "Open Hat 03 - Open Short.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-clap",
+      "title": "Clap",
+      "peaks": "affbaa897676666454433332",
+      "ms": 500,
+      "name": "Clap 01 - Classic.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-rim",
+      "title": "Rim",
+      "peaks": "f64232222122221111111111",
+      "ms": 280,
+      "name": "Rim.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-tom",
+      "title": "Low tom",
+      "peaks": "feeddccbbaa9988776665554",
+      "ms": 650,
+      "name": "Tom Low.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "bap-crash",
+      "title": "Crash",
+      "peaks": "ffedcccbbaaa999888876666",
+      "ms": 2100,
+      "name": "Crash.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    }
+  ],
+  "Trap": [
+    {
+      "id": "trap-kick",
+      "title": "Kick",
+      "peaks": "ffeedddccbbbaaa998887776",
+      "ms": 750,
+      "name": "Kick 08 - Trap.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-snare",
+      "title": "Snare",
+      "peaks": "deefeddedccdcbcbbba99988",
+      "ms": 650,
+      "name": "Snare 05 - Trap.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-hat",
+      "title": "Hi-hat",
+      "peaks": "fcbbba977655554333322211",
+      "ms": 180,
+      "name": "Hat 08 - Closed Trap.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-open",
+      "title": "Open hat",
+      "peaks": "feeeccbbbaa9997778776665",
+      "ms": 680,
+      "name": "Open Hat 05 - Open Bright.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-clap",
+      "title": "Clap",
+      "peaks": "bbefdcabbaaa998777666565",
+      "ms": 550,
+      "name": "Clap 03 - Wide.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-bell",
+      "title": "Cowbell",
+      "peaks": "fca988776665554444433332",
+      "ms": 480,
+      "name": "Cowbell.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-f",
+      "title": "808 F",
+      "peaks": "ffffeeeedddccbbbaa999888",
+      "ms": 1700,
+      "name": "808 - F1.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    },
+    {
+      "id": "trap-c",
+      "title": "808 C",
+      "peaks": "ffffeeeedddccbbbaa999888",
+      "ms": 1700,
+      "name": "808 - C2.wav",
+      "by": "Clipabay",
+      "url": "https://clipabay.com/free-drum-kit",
+      "license": "CC0"
+    }
   ]
 }
