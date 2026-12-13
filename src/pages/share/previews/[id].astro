@@ -1,0 +1,179 @@
+---
+import { platforms, gameDrafts, artworkDrafts } from '../../../lib/platform-drafts';
+import Base from '../../../layouts/Base.astro';
+import { costOfLiving as game } from '../../../lib/cost-of-living';
+import { publicShareArtwork, SHARE_CATALOGUE_ORIGIN } from '../../../lib/share-catalogue-asset';
+import { artworkLabel } from '../../../lib/share-gallery';
+import { publicPageCanonical } from '../../../lib/public-pages.mjs';
+import { Heart, MessageCircle, Repeat2, Bookmark, ArrowBigUp, ArrowBigDown, Play, Pin, Hash } from '@lucide/astro';
+
+const id = Astro.params.id ?? '';
+const spawn = id === game.id;
+const result = spawn ? null : await publicShareArtwork(id);
+const art = result?.status === 200 ? result.artwork : null;
+Astro.response.status = result?.status ?? 200;
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+const back = art ? '/share/artwork/' + encodeURIComponent(id) : spawn ? '/games#play' : '/share';
+const project = art ? artworkLabel(art.project) : 'Loftwah TV';
+const title = art?.title ?? game.title;
+const image = art?.previewUrl ?? game.image;
+const alt = art?.alt ?? game.alt;
+const drafts = art ? artworkDrafts(art, publicPageCanonical(back).href) : gameDrafts();
+---
+<Base title="Preview posts" noindex={true}>
+  <a href={back}>← {art ? 'Back to artwork' : spawn ? 'Game Studio' : 'Browse artwork'}</a>
+  {art || spawn ? (
+    <div class="kit" data-kit data-drafts={JSON.stringify(drafts)}>
+      <h1>Preview posts</h1>
+      <p>Try a different draft for each platform. Edits last until you leave this page. Nothing gets posted.</p>
+      <div class="switcher" role="group" aria-label="Platform">
+        {platforms.map((name,i) => <button type="button" aria-pressed={i === 0} data-platform={name}>{name}</button>)}
+      </div>
+      <div class="work">
+        <div class="stage" data-view="X" aria-label="Post mockup" role="group">
+          <div class="mock">
+            <div class="channels"><strong>{project}</strong><span><Hash size={16}/> announcements</span></div>
+            <div class="post">
+              <small class="pinned"><Pin size={14}/> Pinned</small>
+              <div class="byline"><span class="avatar">{project.slice(0,1)}</span><strong data-name>{project}</strong><small>Just now</small></div>
+              <strong class="headline" data-title>{title}</strong>
+              <div class="body" data-body></div>
+              <div class="picture">
+                <img src={image} alt={alt} referrerpolicy="no-referrer" />
+                <span class="play"><Play size={24}/></span>
+              </div>
+              <div class="reaction" aria-hidden="true">
+                <ArrowBigUp/><ArrowBigDown/><MessageCircle/><Repeat2/><Heart/><Bookmark/>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="editor">
+          <label hidden data-community>Subreddit<input placeholder="r/community" autocomplete="off" /></label>
+          <label hidden data-heading>Title<input value={title} autocomplete="off" /></label>
+          <label><span data-label>Post</span><textarea rows="8" autocomplete="off">{drafts[0]}</textarea></label>
+          <div class="buttons">
+            <button type="button" data-copy>Copy post</button>
+            <button type="button" class="secondary" data-copy-title hidden>Copy title</button>
+            <button type="button" class="secondary" data-alt={alt}>Copy alt text</button>
+          </div>
+          <small role="status"></small>
+          {spawn && <a href={game.image} download>Save cover</a>}
+          <a href={spawn ? game.url : back}>{spawn ? 'Play on Spawn ↗' : 'Artwork, credit and downloads'}</a>
+          <small>Approximate preview. YouTube and TikTok show a still image.</small>
+        </div>
+      </div>
+    </div>
+  ) : <h1>{result?.status === 503 ? 'Catalogue unavailable. Try again later.' : 'Artwork unavailable'}</h1>}
+  <Fragment slot="page-share" />
+</Base>
+<script>
+  const kit = document.querySelector<HTMLElement>('[data-kit]');
+  if (kit) {
+    const find = <T extends HTMLElement = HTMLElement>(selector: string) => kit.querySelector<T>(selector)!;
+    const buttons = [...kit.querySelectorAll<HTMLButtonElement>('[data-platform]')];
+    const body = find<HTMLTextAreaElement>('textarea');
+    const heading = find<HTMLInputElement>('[data-heading] input');
+    const community = find<HTMLInputElement>('[data-community] input');
+    const author = find('[data-name]').textContent;
+    const status = find('[role=status]');
+    const drafts: string[] = JSON.parse(kit.dataset.drafts!);
+    const titles = drafts.map(() => heading.value);
+    let active = 0;
+    function render() {
+      const platform = buttons[active].dataset.platform!;
+      const titled = platform === 'YouTube' || platform === 'Reddit';
+      const label = platform === 'YouTube' ? 'Description' : platform === 'TikTok' ? 'Caption' : platform === 'Reddit' ? 'Body' : 'Post';
+      find('.stage').dataset.view = platform;
+      find('[data-community]').hidden = platform !== 'Reddit';
+      find('[data-heading]').hidden = find('[data-copy-title]').hidden = !titled;
+      find('[data-label]').textContent = label;
+      find('[data-copy]').textContent = 'Copy ' + label.toLowerCase();
+      find('[data-name]').textContent = platform === 'Reddit' ? community.value || 'r/community' : author;
+      find('[data-title]').textContent = titles[active];
+      find('[data-body]').textContent = drafts[active];
+      status.textContent = '';
+    }
+    buttons.forEach((button, index) => button.onclick = () => {
+      active = index;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      body.value = drafts[index];
+      heading.value = titles[index];
+      render();
+    });
+    kit.oninput = () => {
+      drafts[active] = body.value;
+      titles[active] = heading.value;
+      render();
+    };
+    async function copy(text: string) {
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Copied';
+      } catch {
+        status.textContent = 'Clipboard unavailable. Select and copy the text manually.';
+      }
+    }
+    find('[data-copy]').onclick = () => copy(body.value);
+    find('[data-copy-title]').onclick = () => copy(heading.value);
+    find('[data-alt]').onclick = () => copy(find('[data-alt]').dataset.alt!);
+    render();
+  }
+</script>
+<style>
+  .kit { margin: 1rem auto 3rem; }
+  .kit h1 { font-size: clamp(2rem,5vw,3rem); margin: 0; }
+  .kit p { margin: .5rem 0 1rem; }
+  .kit [hidden] { display:none; }
+  .switcher,.buttons,.byline,.reaction,.channels,.channels span,.pinned { display:flex; align-items:center; gap:.6rem; }
+  .switcher,.buttons { flex-wrap:wrap; }
+  .kit button { min-height:44px; padding:.55rem 1rem; }
+  .switcher button[aria-pressed=false] { background:rgb(127 127 140 / 18%); color:inherit; }
+  .switcher button:hover { text-decoration:underline; }
+  .work { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(18rem,1fr); gap:2rem; margin-top:1.25rem; align-items:start; }
+  .editor,.editor label { display:grid; gap:.55rem; min-width:0; }
+  .editor input,.editor textarea { width:100%; min-width:0; font:inherit; padding:.75rem; border:1px solid currentColor; border-radius:.6rem; background:transparent; color:inherit; }
+  .editor textarea { resize:vertical; line-height:1.45; }
+  .stage { background:rgb(125 137 160 / 13%); padding:clamp(.6rem,2vw,1.6rem); border-radius:1rem; display:grid; justify-items:center; }
+  .mock { width:100%; min-width:0; border-radius:1rem; overflow:hidden; background:#08090a; color:white; font:15px/1.4 system-ui,sans-serif; overflow-wrap:anywhere; }
+  .post { display:flex; flex-direction:column; gap:.7rem; padding:1rem; }
+  .byline { flex-wrap:wrap; }
+  .avatar { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#99e6cf; color:#0c2630; font-weight:800; }
+  .mock small,.reaction { color:#a7b0bc; }
+  .body { white-space:pre-wrap; max-height:12rem; overflow:auto; }
+  .picture { position:relative; }
+  .picture img { display:block; width:100%; max-height:310px; object-fit:contain; border-radius:.75rem; }
+  .reaction { justify-content:space-between; }
+  .reaction :global(svg) { width:18px; }
+  .channels,.headline,.play,.reaction :global(svg:nth-child(-n+2)),[data-view]:not([data-view=X]) .pinned { display:none; }
+  [data-view=Discord] .mock { background:#303238; }
+  [data-view=Discord] .channels { display:flex; flex-wrap:wrap; background:#222329; padding:1rem; }
+  [data-view=Discord] .post { border-left:4px solid #8790ff; }
+  [data-view=Discord] .byline strong { color:#bfc4ff; }
+  [data-view=Discord] .reaction,[data-view=YouTube] .reaction { display:none; }
+  [data-view=YouTube] .headline,[data-view=Reddit] .headline { display:block; font-size:1.2rem; line-height:1.25; }
+  [data-view=YouTube] .picture { order:-2; }
+  [data-view=YouTube] .picture img { aspect-ratio:16/9; object-fit:cover; }
+  [data-view=YouTube] .headline { order:-1; }
+  [data-view=YouTube] .play { position:absolute; inset:0; margin:auto; display:grid; place-items:center; width:60px; height:42px; background:#d40000; border-radius:12px; }
+  [data-view=Reddit] .mock { background:#182127; }
+  [data-view=Reddit] .avatar { background:#ff5700; color:white; }
+  [data-view=Reddit] .reaction { justify-content:flex-start; }
+  [data-view=Reddit] .reaction :global(svg:nth-child(-n+2)) { display:block; }
+  [data-view=Reddit] .reaction :global(svg:nth-child(n+4)) { display:none; }
+  [data-view=Bluesky] .mock { background:#fff; color:#182433; }
+  [data-view=Bluesky] .mock small,[data-view=Bluesky] .reaction { color:#48617c; }
+  [data-view=Bluesky] .avatar { background:#087aea; color:white; }
+  [data-view=TikTok] .mock { max-width:265px; }
+  [data-view=TikTok] .post { position:relative; aspect-ratio:9/16; justify-content:flex-end; padding-right:3rem; isolation:isolate; }
+  [data-view=TikTok] .picture { position:absolute; inset:0; z-index:-1; }
+  [data-view=TikTok] img { height:100%; max-height:none; object-fit:cover; mask-image:linear-gradient(black 25%,transparent 70%); }
+  [data-view=TikTok] .reaction { position:absolute; bottom:2rem; right:1rem; flex-direction:column; color:white; }
+  [data-view=TikTok] .body { max-height:10.5rem; }
+  @media(max-width:760px) {
+    .work { grid-template-columns:minmax(0,1fr); gap:1rem; }
+    .switcher { display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem; }
+    .switcher button { padding:.35rem; font-size:.9rem; }
+    .body { max-height:15rem; }
+  }
+</style>
