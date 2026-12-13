@@ -1,5 +1,6 @@
 import samples from './spin-samples.json' with { type: 'json' };
 import { spinOrigin } from './spin-site.mjs';
+export const padKeys = 'ASDFJKL;';
 const arcade = ['Level up', 'Power down', 'Sparkle', 'Big oof', 'Starfall', 'Bass run', 'Encore', 'Drum fill'].map(
   (title, index) => ({
     title,

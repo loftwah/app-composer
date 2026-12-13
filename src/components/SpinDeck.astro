@@ -1,6 +1,7 @@
 ---
 import { AudioLines, Maximize, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Undo2 } from '@lucide/astro';
 import { AudioWaveform, Ban, Banknote, Bell, Binary, Bomb, Bug, Camera, CircleQuestionMark, CircleX, Disc3, Drama, Droplet, Drum, FaceSlightlyFrowning, Guitar, Hammer, Hand, Megaphone, Orbit, Pause, Radio, Rewind, Siren, Sparkles, Speaker, Star, ThumbsDown, TrendingDown, TrendingUp, UserPlus, WavesHorizontal, WifiOff, Wind, WineOff } from '@lucide/astro';
+import { padKeys } from '../lib/spin-sounds.mjs';
 import samples from '../lib/spin-samples.json';
 import SpinPlayback from './SpinPlayback.astro';
 const banks = [...Object.keys(samples), 'Arcade'];
@@ -73,8 +74,8 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   <div class="pads">
     {samples.Reacts.map((s,i)=>{
       const Icon=symbols[s.id as keyof typeof symbols];
-      return <button type="button" data-pad={i}>
-        <span><i><Icon size={18}/></i><kbd hidden></kbd><small>{(s.ms/1000).toFixed(1)}s</small></span>
+      return <button type="button" data-pad={i} aria-keyshortcuts={String(i+1)+' '+padKeys[i]}>
+        <span><i><Icon size={18}/></i><kbd>{padKeys[i]}</kbd><small>{(s.ms/1000).toFixed(1)}s</small></span>
         <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
         <strong>{s.title}</strong>
       </button>
@@ -100,8 +101,8 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   <SpinPlayback />
   <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
   <div class="keys" role="group" aria-label="Sound pads">
-    {samples.Reacts.map((s,i)=><button type="button" data-key={i} aria-keyshortcuts={String(i+1)}>
-      <span><i></i><kbd>{i+1}</kbd><small></small></span>
+    {samples.Reacts.map((s,i)=><button type="button" data-key={i} aria-keyshortcuts={String(i+1)+' '+padKeys[i]}>
+      <span><i></i><kbd>{padKeys[i]}</kbd><small></small></span>
       <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       <strong>{s.title}</strong>
     </button>)}
@@ -123,7 +124,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   </div>
   <details>
     <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
-    <p>Press 1–8 to play or 0 to stop. For drums, try A S D F and J K L plus the semicolon key. Layer mixes up to four pads. Cut stops the previous sound on each hit. Your win sound plays on both the wheel and slots on this device.</p>
+    <p>Choose a bank, then play with <b>A S D F</b> and <b>J K L &#59;</b> or <b>1–8</b>. Press <b>0</b> to stop. Layer mixes up to four pads. Cut stops the previous sound on each hit. Your win sound plays on both the wheel and slots on this device.</p>
     <p>Spin originals and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
     <p><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
     <ul>{sources.map(s=>'url' in s && <li><a href={s.url} target="_blank" rel="noreferrer">{s.title} · {s.name}</a> by {s.by} ({s.license})</li>)}</ul>
@@ -155,7 +156,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     color:#170832;background:linear-gradient(145deg,#ffffff55,transparent 65%),var(--pad);
     box-shadow:0 5px color-mix(in srgb,var(--pad) 56%,#180332),0 8px 10px #08032980;
   }
-  .pads kbd:not([hidden]) {margin-right:auto;margin-left:5px;background:#200b38;color:white;border-radius:4px;min-width:20px;font:700 .8rem/1.4 monospace}
+  .pads kbd {margin-right:auto;margin-left:5px;background:#200b38;color:white;border-radius:4px;min-width:20px;font:700 .8rem/1.4 monospace}
   .switches button,.banks button {line-height:1.05}
   @media(max-width:1100px) {
     .switches {grid-template-columns:repeat(4,minmax(0,1fr))}

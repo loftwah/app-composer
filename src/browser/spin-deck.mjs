@@ -1,6 +1,6 @@
 import { grooves, renderBeat } from './spin-beats.mjs';
 import { playPad } from './spin-audio.mjs';
-import { banks, sounds, soundLink } from '../lib/spin-sounds.mjs';
+import { banks, padKeys, sounds, soundLink } from '../lib/spin-sounds.mjs';
 const find = (id) => sounds.find((s) => s.id === id);
 function read(key) {
   try {
@@ -26,7 +26,6 @@ export function mountDeck(root, connect) {
   const switches = [...quick.querySelectorAll('[data-switch]')];
   const modes = [...root.querySelectorAll('[data-mode="layer"], [data-mode="cut"]')];
   const beats = [...root.querySelectorAll('[data-beat]')];
-  const drumKeys = 'asdfjkl;';
   let mode = read('mode') === 'cut' ? 'cut' : 'layer';
   let groove, beat;
   const linked = find(new URL(location.href).searchParams.get('sound'));
@@ -105,12 +104,6 @@ export function mountDeck(root, connect) {
       button.style.setProperty('--duration', s.ms + 'ms');
       button.querySelector('strong').textContent = s.title;
       button.querySelector('small').textContent = (s.ms / 1000).toFixed(1) + 's';
-      const index = i % pads.length;
-      const shortcut = drumKeys[index].toUpperCase();
-      const kbd = button.querySelector('kbd');
-      kbd.hidden = !groove && button.hasAttribute('data-pad');
-      kbd.textContent = groove ? shortcut : String(index + 1);
-      button.setAttribute('aria-keyshortcuts', String(index + 1) + (groove ? ' ' + shortcut : ''));
       button.setAttribute('aria-label', 'Play ' + (groove ? name + ' ' : '') + s.title);
       const icon = get('icons').content.querySelector('[data-symbol="' + s.id + '"]');
       button.querySelector('i').replaceChildren(icon.cloneNode(true));
@@ -354,11 +347,11 @@ export function mountDeck(root, connect) {
     }
   };
   quick.onkeydown = deck.onkeydown = (event) => {
-    if (event.target.matches('input') || event.metaKey || event.altKey || event.ctrlKey || event.repeat) return;
-    const drum = groove && event.key.length === 1 ? drumKeys.indexOf(event.key.toLowerCase()) : -1;
-    if (drum >= 0) {
+    if (event.isComposing || event.target.isContentEditable || event.target.matches('input, textarea, select') || event.metaKey || event.altKey || event.ctrlKey || event.repeat) return;
+    const index = event.key.length === 1 ? padKeys.indexOf(event.key.toUpperCase()) : -1;
+    if (index >= 0) {
       event.preventDefault();
-      trigger(drum);
+      trigger(index);
     }
     if (/^[1-8]$/.test(event.key)) trigger(Number(event.key) - 1);
     if (event.key === '0') stop();

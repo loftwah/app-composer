@@ -69,6 +69,22 @@ try {
   await board.locator('[data-pad="1"]').click();
   await board.locator('[data-pad="1"][data-playing]').waitFor();
   assert.equal(await board.locator('[data-playing]').count(), 1);
+  const shortcuts = 'asdfjkl;';
+  for (const bank of await board.locator('[data-switch]').all()) {
+    await bank.click();
+    for (const [index, shortcut] of [...shortcuts].entries()) {
+      const pad = board.locator('[data-pad="' + index + '"]');
+      assert.equal(await pad.locator('kbd').textContent(), shortcut.toUpperCase());
+      const count = await p.evaluate(() => window.played.length);
+      await p.keyboard.press(shortcut);
+      await p.waitForFunction((before) => window.played.length > before, count);
+      assert.equal(await board.locator('[data-pad-status]').textContent(), await pad.locator('strong').textContent());
+    }
+  }
+  await p.keyboard.press('0');
+  await board.locator('[data-quick-volume]').focus();
+  await p.keyboard.press('a');
+  assert.equal(await board.locator('[data-playing]').count(), 0);
   await p.goto(host + '?sound=horn');
   const item = (id) => p.locator('[data-' + id + ']');
   const click = (id) => item(id).click();
@@ -85,11 +101,18 @@ try {
     await bank.click();
     assert.deepEqual(await p.locator('.deck .keys').boundingBox(), bounds);
     for (const key of await item('key').all()) {
+      const index = Number(await key.getAttribute('data-key'));
+      const shortcut = shortcuts[index];
+      assert.equal(await key.getAttribute('aria-keyshortcuts'), (index + 1) + ' ' + shortcut.toUpperCase());
       const label = await key.getAttribute('aria-label');
       names.add(label);
       const count = await p.evaluate(() => window.played.length);
       await key.click();
       await p.waitForFunction((before) => window.played.length > before, count, { timeout: 5000 });
+      const beforeKey = await p.evaluate(() => window.played.length);
+      await p.keyboard.press(shortcut);
+      await p.waitForFunction((before) => window.played.length > before, beforeKey);
+      assert.equal(await item('deck-status').textContent(), await key.locator('strong').textContent());
       const active = await p.locator('[data-key][data-playing]').count();
       assert.ok(active <= 4);
       assert.ok(await p.evaluate(() => {
