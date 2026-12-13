@@ -6,6 +6,19 @@ function route(slug, label, question, area, stops) {
   return { id: 'trip-' + slug, label, question, area, places };
 }
 export const trips = [
+  route('countries', 'Country roulette', 'Which country should we visit next?', '',
+    'Japan/Kyoto/landmark|Italy/Florence/palette|Vietnam/Hội An/umbrella|Portugal/Porto/waves|Greece/Athens/landmark|Canada/Banff/mountain|Peru/Cusco/mountain|Brazil/Rio de Janeiro/waves|South Africa/Cape Town/mountain|Morocco/Marrakesh/shopping-basket|India/Jaipur/castle|New Zealand/Queenstown/mountain|Indonesia/Yogyakarta/landmark|Australia/Hobart/anchor|Mexico/Oaxaca/camera|South Korea/Seoul/train-front'),
+  route('capitals', 'Capital cities', 'Which capital should we spend a week in?', '',
+    'Paris/Eiffel Tower/landmark|Lisbon/Belém Tower/castle|Bangkok/Wat Arun/landmark|Tokyo/Shinjuku Gyoen/trees|Canberra/Lake Burley Griffin/waves|Wellington/Te Papa/landmark|London/Tower Bridge/camera|Cairo/Egyptian Museum/landmark|Buenos Aires/Plaza de Mayo/landmark|Ottawa/Rideau Canal/anchor|Nairobi/Karura Forest/trees|Seoul/Gyeongbokgung Palace/castle'),
+  route('landmarks', 'World landmarks', 'Which famous landmark should we see in person?', '',
+    'Great Wall of China/Mutianyu/landmark|Sydney Opera House/Bennelong Point/camera|Great Pyramid of Giza/Giza Egypt/landmark|Colosseum/Rome Italy/landmark|Machu Picchu/Cusco Peru/mountain|Taj Mahal/Agra India/landmark|Statue of Liberty/Liberty Island New York/anchor|Petra/Wadi Musa Jordan/landmark|Christ the Redeemer/Rio de Janeiro Brazil/mountain|Angkor Wat/Siem Reap Cambodia/landmark'),
+  route('islands', 'Island escapes', 'Which island should we explore?', '',
+    'Tasmania/Cradle Mountain/mountain|Bali/Ubud/trees|Oʻahu/Waikiki Beach/waves|Jeju/Seongsan Ilchulbong/mountain|Madeira/Funchal/anchor|Crete/Chania/anchor|Fiji’s Viti Levu/Nadi/umbrella|Kangaroo Island/Remarkable Rocks/camera|Hokkaido/Sapporo/snowflake|Sicily/Palermo/landmark'),
+  route('food', 'Food cities', 'Where should we go for the food?', '',
+    'Osaka/Kuromon Market/shopping-basket|Singapore/Maxwell Food Centre/coffee|Melbourne/Queen Victoria Market/shopping-basket|Istanbul/Spice Bazaar/shopping-basket|Barcelona/La Boqueria/shopping-basket|Bangkok/Yaowarat Road/coffee|Hanoi/Old Quarter/coffee|Mexico City/Mercado de Coyoacán/shopping-basket|Lyon/Les Halles de Lyon Paul Bocuse/shopping-basket|New Orleans/French Market/shopping-basket'),
+  route('wonders', 'Natural wonders', 'Which natural wonder should we see?', '',
+    'Great Barrier Reef/Cairns Australia/waves|Grand Canyon/South Rim Arizona/mountain|Iguazú Falls/Puerto Iguazú Argentina/waves|Aurora borealis/Tromsø Norway/snowflake|Mount Fuji/Lake Kawaguchi Japan/mountain|Victoria Falls/Livingstone Zambia/waves|Milford Sound/Fiordland New Zealand/anchor|Uluru/Uluru sunrise viewing area Australia/mountain|Table Mountain/Cape Town South Africa/mountain|Giant’s Causeway/County Antrim Northern Ireland/waves'),
+
   route(
     'melbourne',
     'Melbourne day trips',

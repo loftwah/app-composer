@@ -11,8 +11,8 @@ import { Compass, Search, AudioLines, Plane, Shuffle, Check, ListPlus, Bookmark,
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { packArtwork } from '../lib/spin-dining.mjs';
-import { lookupPack, readPack, variantFor, questionsFor } from '../lib/spin-pack-links.mjs';
-import { exploreRows, findWheels, spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
+import { lookupPack, readPack, questionsFor } from '../lib/spin-pack-links.mjs';
+import { explorerTags, exploreRows, findWheels, spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
 import { spinChoiceLimit, spinIdPattern, spinLifetimeDays } from '../lib/spin-protocol.mjs';
 const ids = Astro.url.searchParams.get('board')?.split(',') ?? [];
 const board = ids.length >= 2 && ids.length <= boardLimit && ids.every(normalizeShareAssetId) && new Set(ids).size === ids.length
@@ -27,25 +27,29 @@ const replay = Boolean(sessionLink || example);
 const pack=lookupPack(Astro.url.searchParams.get('preset'));
 const startingPack=pack ?? (!replay && !board ? spinPresetById[spinDefaultPreset] : undefined);
 const defaultWheel = readPack(Astro.url) ?? pack ?? spinPresetById[spinDefaultPreset];
-const cover=pack ? packArtwork(pack.id) : spinLinkArtwork;
-const coverAlt=pack ? pack.label+' · Spin by Maestro' : spinLinkArtworkAlt;
+const spark = slots && Astro.url.searchParams.get('play') === 'spark';
+const slotCover = slots && (!pack || spark);
+const cover=slotCover ? packArtwork('slots') : pack ? packArtwork(pack.id) : spinLinkArtwork;
+const coverAlt=slotCover ? 'Triple spark · Spin by Maestro' : pack ? pack.label+' · Spin by Maestro' : spinLinkArtworkAlt;
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
 const linkedSound=!replay && sounds.find(s=>s.id===Astro.url.searchParams.get('sound'));
 const title = linkedSound ? linkedSound.title + ' · Spin Soundboard' : `${replay ? 'Shared spin' : pack ? pack.label + ' · ' + defaultWheel.question + (slots ? ' · Slots' : ' · Wheel') : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
 const description = linkedSound ? 'Play '+linkedSound.title+' or set it as your win sound. Try all '+sounds.length+' sound pads on Spin.' : replay
   ? 'Replay the same draw on a wheel or three reels.'
-  : pack ? defaultWheel.question+' Pick from '+pack.entries.length+' choices, edit the list or send a friend your own version.' : 'Put your choices on a wheel or three reels. Spin once, play a series or keep a tally, then share the replay.';
+  : pack ? defaultWheel.question+' Spin '+pack.entries.length+' choices including '+pack.entries.slice(0,3).join(', ')+'. Edit the list or share your result.'
+  : slots ? 'Play Triple spark, hold matching symbols or pick instantly. Three reels reveal a choice from your own list.'
+  : 'Spin a wheel of names, decide dinner or pick a trip. Paste up to 160 choices, play a series and share the replay.';
 Astro.csp?.insertDirective('img-src blob:');
 if (replay) Astro.response.headers.set('Referrer-Policy', 'no-referrer');
-const variant=pack && variantFor(pack.id,defaultWheel.question);
+
 const canonical = linkedSound ? soundLink(linkedSound.id) : (example || (sharedId && spinIdPattern.test(sharedId))) ? new URL(spinPath + '?' + new URLSearchParams(
   sessionLink ? { session: sharedId ?? '' } : { example },
-), Astro.url.origin).href : pack ? spinOrigin+'/?preset='+pack.id+(slots?'&display=slots':'')+(variant?'&variant='+variant:'') : spinDiscovery.href;
+), Astro.url.origin).href : pack ? spinOrigin+'/?preset='+pack.id : slots ? spinOrigin+'/?display=slots' : spinDiscovery.href;
 const application = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: spinDiscovery.name,
-  url: spinDiscovery.href,
+  name: title,
+  url: canonical,
   description,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
@@ -55,7 +59,7 @@ const application = JSON.stringify({
 });
 ---
 <Base {title} {description} {canonical} shareImage={cover}
-  shareAlt={coverAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630} noindex={replay || undefined} focusedExperience spinProduct>
+  shareAlt={coverAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630} noindex={replay || !!board || (Astro.url.searchParams.has('preset') && !pack) || undefined} focusedExperience spinProduct>
   <meta slot="head" property="og:locale" content="en_AU" />
   {!replay && <script slot="head" type="application/ld+json" set:html={application} />}
   <section class="spin" data-spin data-display={slots ? "slots" : "wheel"} data-spin-path={spinPath} data-spin-example={example || undefined}>
@@ -123,7 +127,7 @@ const application = JSON.stringify({
           </header>
           <div class="mode-dock" data-dock>
           <div class="match-mode" data-game-mode hidden>
-            <button type="button" data-game-play>Match 3</button><button type="button" data-game-skip>Quick pick</button>
+            <button type="button" data-game-play>Match 3</button><button type="button" data-game-spark>Triple spark</button><button type="button" data-game-skip>Quick pick</button>
           </div>
           <div data-hold-home><div class="holds" data-holds hidden>
             {[0,1,2].map(i=><button type="button" data-reel={i}></button>)}
@@ -174,7 +178,7 @@ const application = JSON.stringify({
 
             {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> <span data-edit-label>{slots ? "Edit slots" : "Edit wheel"}</span></button>}
             <a data-edit-copy hidden>Edit copy <ChevronRight size={16} aria-hidden="true" /></a>
-            <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Options <ChevronDown size={15} aria-hidden="true" /></button>
+            <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Style &amp; options <ChevronDown size={15} aria-hidden="true" /></button>
               <button type="button" data-undo-wheel hidden><Undo2 size={16} aria-hidden="true" /> Undo</button>
             <button type="button" data-auto hidden><ListRestart size={16} aria-hidden="true" /> Run series</button>
             <button class="finish-session" type="button" data-finish aria-label="Finish session" hidden><Check size={16} aria-hidden="true" /> Finish</button>
@@ -252,6 +256,10 @@ const application = JSON.stringify({
         </div>
       </div>
       <div class="extra-settings" data-extra hidden>
+        <fieldset class="skins" data-skins>
+          <legend>Colour theme</legend>
+          {['Arcade','Reef','Sunset','Rave'].map(name=><button type="button" data-skin={name.toLowerCase()} aria-pressed="false">{name}</button>)}
+        </fieldset>
         <div data-rounds-home></div>
             <div class="wheel-settings" id="spin-settings">
               <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
@@ -313,6 +321,9 @@ const application = JSON.stringify({
             {spinPresetGroups.map(group => <option>{group.label}</option>)}
           </select>
           <button type="button" data-library-clear>Clear</button>
+        </div>
+        <div class="search-tags" role="group" aria-label="Filter by tag">
+          {explorerTags.map(tag=><button type="button" data-filter-tag={tag} aria-pressed="false">#{tag}</button>)}
         </div>
         <div class="library-links">
           <button type="button" data-mine aria-pressed="false"><Bookmark size={16}/> My wheels</button>
@@ -445,8 +456,27 @@ const application = JSON.stringify({
       </div>
     </div>
     <SpinShareDialog />
+    <nav class="spin-feedback" aria-label="Spin feedback">
+      <a data-owner-link href="https://composer.loftwah.com/share/spin?feedback=1#spin-feedback" rel="noreferrer">Feedback in Maestro</a>
+      <a data-report-link href="https://github.com/loftwah/app-composer/issues/new" rel="noreferrer">Suggest a wheel on GitHub ↗</a>
+      <a href="https://x.com/loftwah" rel="noreferrer">Tag @loftwah on X ↗</a>
+    </nav>
+    {!replay && !board && <details class="spin-directory">
+      <summary>All {findWheels().length} wheels by category</summary>
+      <a href={spinPath+'?display=slots&play=spark'}>Play Triple spark</a>
+      {spinPresetGroups.map(group => <details>
+        <summary>{group.label}</summary>
+        <nav aria-label={group.label}>{group.presets.filter(item=>item.entries.length).map(item =>
+          <a href={spinPath+'?preset='+item.id}>{item.label}</a>)}</nav>
+      </details>)}
+    </details>}
+    {!replay && !board && pack && <details class="spin-directory" data-preset-index>
+      <summary>{pack.label} · {pack.entries.length} choices</summary>
+      <ul>{pack.entries.map(entry=><li>{entry}</li>)}</ul>
+    </details>}
     {!replay && <details class="spin-guide">
       <summary>Examples and help</summary>
+      <p>In Triple spark, start the reels and tap three times. A lightning bolt scores 100 points, a gem or star scores 25, and a heart scores zero. Your score stays on this device and never affects the draw.</p>
       <p>One spin picks one choice. In Slots, all three reels stop on that choice. Switch displays between rounds or replay the same result either way.</p>
       <nav aria-label="Spin examples and help">
         {Object.entries(spinExamples).map(([key, label]) => <a data-example-link href={spinOrigin + '/?example=' + key}>{label}</a>)}

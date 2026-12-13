@@ -155,11 +155,19 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
     art.hidden=!invite;
     get('pack-downloads').hidden = !invite;
     if (invite) {
-      art.src = packArtwork(pack.id);
-      art.alt = pack.label;
+      const spark=slots && new URL(link).searchParams.get('play')==='spark';
+      art.src = packArtwork(spark?'slots':pack.id);
+      art.alt = spark?'Triple spark':pack.label;
       get('pack-save').href = art.src;
     }
-    get('story').hidden=!invite && !completed;
+    get('story').hidden=!isDraft && !completed;
+    const challenge=get('challenge');
+    challenge.hidden=!data.challenge;
+    if(data.challenge){
+      const {score,link:play}=data.challenge;
+      challenge.textContent='Challenge a friend · '+score+'/300';
+      challenge.onclick=()=>copy('I scored '+score+'/300 on Triple spark. Can you beat it?\n'+play,'Challenge copied. Send it to a friend.');
+    }
     get('facebook').hidden=Boolean(new URL(link).hash);
     get('facebook').href='https://www.facebook.com/sharer/sharer.php?'+new URLSearchParams({u:link});
     get('x').hidden=link.length>1800;
@@ -170,7 +178,7 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
       const button=get('story');
       button.disabled=true;
       try{
-        const canvas=completed ? await renderSpinPoster(session,link,'story') : await inviteStory(art,link,question);
+        const canvas=completed ? await renderSpinPoster(session,link,'story') : await inviteStory(invite?art:null,link,question,data.entries);
         download(await encodeSpinPng(canvas),'spin-story.png');
         feedback.textContent='Story saved. Add it from your gallery in Instagram.';
       }catch{feedback.textContent='Couldn’t save the Story. Try copying the link.';}

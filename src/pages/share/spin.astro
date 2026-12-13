@@ -4,8 +4,15 @@ import Base from '../../layouts/Base.astro';
 import { spinArtwork, spinArtworkAlt, spinBrandFiles, spinDiscovery, spinOrigin } from '../../lib/spin-site.mjs';
 
 import { rotations } from '../../lib/spin-rotation.mjs';
+import OwnerFeedback from '../../components/OwnerFeedback.tsx';
+import build from '../../lib/build.json';
+import { lookupPack } from '../../lib/spin-pack-links.mjs';
+const feedback = Astro.url.searchParams.get('feedback') === '1';
+const subject = lookupPack(Astro.url.searchParams.get('preset'));
+const context = [subject?.label ?? 'Spin',Astro.url.searchParams.get('display')==='slots'?'Slots':'Wheel'].join(' · ');
+const redirect = '/share/spin?'+new URLSearchParams({feedback:'1',...(subject?{preset:subject.id}:{}),...(Astro.url.searchParams.get('display')==='slots'?{display:'slots'}:{})})+'#spin-feedback';
 import gallery from '../../lib/spin-share-20261127.json';
-const cards = gallery.filter(card => /^composer-spin-(arcade|rotation)-/.test(card.id));
+const cards = gallery.filter(card => /^composer-spin-(arcade|rotation|atlas)-/.test(card.id));
 const campaign = '/campaign/spin/';
 const caption = `What’s for dinner? Let the wheel pick. ${spinDiscovery.href}`;
 const formats = [
@@ -16,10 +23,16 @@ const formats = [
 const demo = spinOrigin + '/?example=any-choice-demo';
 ---
 
-<Base title={spinDiscovery.name} description="Play Spin or download the artwork to share it."
+<Base ownerFeedback={!feedback} title={spinDiscovery.name} description="Play Spin or download the artwork to share it."
   shareImage={spinArtwork} shareAlt={spinArtworkAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630}>
   <article class="spin-feature">
     <a class="back" href="/share"><ArrowLeft size={16} aria-hidden="true" /> Share</a>
+    {feedback && <section id="spin-feedback">
+      <h2>Feedback on {context}</h2>
+      {Astro.locals.user?.role === 50
+        ? <OwnerFeedback client:load target={{type:'page',path:'/share/spin',revision:build.commit}} label="Spin feedback" autoOpen initialNote={context+' — '} />
+        : <p><a href={'/_emdash/admin/login?'+new URLSearchParams({redirect})}>Owner sign-in</a> · <a href={'https://github.com/loftwah/app-composer/issues/new?'+new URLSearchParams({title:context})}>Suggest a change on GitHub</a></p>}
+    </section>}
     <header class="opening">
       <img src={spinArtwork} alt={spinArtworkAlt} width="1200" height="630" fetchpriority="high" />
       <div>
@@ -28,7 +41,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
         <div class="feature-actions">
           <a class="button" href={spinOrigin}>Play Spin <ArrowUpRight size={18} aria-hidden="true" /></a>
           <a href={spinOrigin + "/?explore=1"}>Explore wheels <Compass size={18} aria-hidden="true" /></a>
-          <a href={spinOrigin + "/?display=slots"}>Play slots <ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href={spinOrigin + "/?display=slots&play=spark"}>Play Triple spark <ArrowUpRight size={18} aria-hidden="true" /></a>
           <a href="#local-wheels">Browse the posters</a>
           <a href={demo} id="watch">See a spin <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
@@ -75,7 +88,9 @@ const demo = spinOrigin + '/?example=any-choice-demo';
         <label>Browse posters
           <select data-poster-filter>
             <option value="">All {cards.length} posters</option>
-            <option value="food">Food &amp; local wheels</option>
+            <option value="food">Food, drinks &amp; local wheels</option>
+            <option value="travel">Travel</option>
+            <option value="slots">Slots</option>
             {rotations.map(([id,label])=><option value={id}>{label}</option>)}
           </select>
         </label>
@@ -123,7 +138,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
       document.querySelectorAll<HTMLElement>('[data-poster-group]').forEach(card => {
         card.hidden = Boolean(filter.value && filter.value !== card.dataset.posterGroup);
       });
-      url.searchParams.set('explore', filter.value || '1');
+      url.search = filter.value === 'slots' ? '?display=slots&play=spark' : '?explore='+(filter.value || '1');
       open.href = url.href;
     };
     filter.addEventListener('change',update);

@@ -1,3 +1,4 @@
+import { skin, skins } from './spin-skins.mjs';
 import { rotations } from '../lib/spin-rotation.mjs';
 import { spinChoiceIcon } from './spin-art.mjs';
 
@@ -8,7 +9,7 @@ export const spinDuration = 1510;
 const ink = '#190f34';
 const paper = '#fff';
 const orange = '#fc5b05';
-export const spinSectorColours = ['#ffca00', '#00d7a7', '#a982ff', '#4bb9ff', '#ff78b5', '#ff8b46'];
+export const spinSectorColours = skins.arcade.wheel;
 
 const wrap = (angle) => ((angle % turn) + turn) % turn;
 const teeth = (count) => Math.max(18, count);
@@ -103,7 +104,7 @@ function paintDial(context, choices, angle, winner) {
     context.save();
     context.rotate(bearing);
     if (dense) {
-      const colour = spinSectorColours[index % spinSectorColours.length];
+      const colour = skin.wheel[index % skin.wheel.length];
       const offset = angle - Math.PI / 2 + (index * turn) / choices.length - bearing;
       const x = 202 * Math.cos(offset),
         y = 202 * Math.sin(offset);
@@ -211,7 +212,7 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     const bearing = angle - Math.PI / 2 + index * spacing;
     const first = bearing - spacing / 2;
     const last = bearing + spacing / 2;
-    const surface = spinSectorColours[index % spinSectorColours.length];
+    const surface = skin.wheel[index % skin.wheel.length];
     context.beginPath();
     context.moveTo(0, 0);
     context.arc(0, 0, radius, first, last);

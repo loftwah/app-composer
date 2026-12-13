@@ -1,0 +1,42 @@
+[
+  {
+    "id": "summer-beer",
+    "name": "Australian summer beers · 18+",
+    "sha256": "52695116bd789d76c2fef54db33424a2f1369d92efd9900e1fe1ae0f45eb7313"
+  },
+  {
+    "id": "trip-countries",
+    "name": "Country roulette",
+    "sha256": "113650524277e15a4028ef04df4a238e8bc89b3fa8afb730ce3bf4ae9f629462"
+  },
+  {
+    "id": "trip-food",
+    "name": "Food cities",
+    "sha256": "dda8069ca9edde13c594db01b406dd9e0bc18e7f523c0bec7729eb1598ef3401"
+  },
+  {
+    "id": "trip-landmarks",
+    "name": "World landmarks",
+    "sha256": "82b4f709adfd04b78b31cc630f74d1b56f3af58387234c0fb54bfbb1bbd3d37d"
+  },
+  {
+    "id": "trip-islands",
+    "name": "Island escapes",
+    "sha256": "6aff3f5a25b9b8ac352bf8067f26a30e263ff0cdbcfdc743f9441d677712831e"
+  },
+  {
+    "id": "trip-capitals",
+    "name": "Capital cities",
+    "sha256": "b18c0d99254cda70495f7c0fd483514d1113432563278b76498dafca8d838c99"
+  },
+  {
+    "id": "trip-wonders",
+    "name": "Natural wonders",
+    "sha256": "1fbce95e5241a9140c5ba2c5988fe4c3254056d02812ad686be784f1175d04a7"
+  },
+  {
+    "id": "slots",
+    "name": "Triple spark",
+    "sha256": "b0ac3ed5889910b2fd735f7e622eb3c6f8f9bfa9b68d7af293f72b630934e197"
+  }
+]

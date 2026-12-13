@@ -1,3 +1,4 @@
+import { skin } from './spin-skins.mjs';
 import { paintSlots } from './spin-slots.mjs';
 import { reelStops } from '../lib/spin-display.mjs';
 import { spinModeLabel } from '../lib/spin-protocol.mjs';
@@ -97,9 +98,9 @@ function replayQr(url) {
 function burst(ctx, x, y, slots, winner = 0) {
   const {width, height} = ctx.canvas;
   const glow = ctx.createRadialGradient(x,y,0,x,y,Math.max(width,height)*.72);
-  const colours = slots ? ['#ff527b','#980545'] : [
+  const colours = skin.burst ?? (slots ? ['#ff527b','#980545'] : [
     ['#bd47ff','#5a12b8'], ['#36eae5','#005798'], ['#ff872b','#b51666'], ['#8c7bff','#3221a7']
-  ][Math.abs(winner)%4];
+  ][Math.abs(winner)%4]);
   glow.addColorStop(0,colours[0]);
   glow.addColorStop(.53,colours[1]);
   glow.addColorStop(1,'#1c073e');
@@ -360,8 +361,8 @@ export async function renderSpinVideo(session, link, reduced, audio) {
   }
 }
 
-export async function inviteStory(art,link,question){
-  await art.decode();
+export async function inviteStory(art,link,question,entries){
+  if(art)try{await art.decode();}catch{art=null;}
   const ctx=makeCanvas(1080,1920);
   burst(ctx,540,912,new URL(link).searchParams.get('display')==='slots');
   ctx.fillStyle='#170639ec';
@@ -370,7 +371,18 @@ export async function inviteStory(art,link,question){
   ctx.fill();
   line(ctx,'SPIN  /  '+(new URL(link).searchParams.get('display')==='slots'?'SLOTS':'WHEEL'),64,263,940,46,900,'#68fff1');
   fitBlock(ctx,question,64,300,950,318,106,900,'white');
-  ctx.drawImage(art,0,666,1080,567);
+  if(art) ctx.drawImage(art,0,666,1080,567);
+  else {
+    const wheel=makeCanvas(1080,1080);
+    if(new URL(link).searchParams.get('display')==='slots')paintSlots(wheel,entries);
+    else paintSpinWheel(wheel,entries);
+    ctx.drawImage(wheel.canvas,200,616,680,680);
+  }
+  if(link.length>213){
+    line(ctx,'Your turn',92,1460,900,94,900,'#fff33e');
+    line(ctx,'Open my link to play',92,1560,900,56,700,'white');
+    return ctx.canvas;
+  }
   const qr=replayQr(link);
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(qr,92,1330,304,304);

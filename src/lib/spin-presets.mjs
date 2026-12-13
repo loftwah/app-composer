@@ -25,6 +25,11 @@ const groups = [
     ['dinner', 'Dinner', 'What’s for dinner?', ['Pizza', 'Thai', 'Tacos', 'Burgers', 'Pasta', 'Dumplings']],
     ['lunch', 'Lunch', 'What’s for lunch?', ['Bánh mì', 'Sushi rolls', 'Salad bowl', 'Toastie', 'Soup', 'Wrap']],
     ['breakfast', 'Breakfast', 'What’s for brekkie?', ['Eggs on toast', 'Porridge', 'Pancakes', 'Yoghurt and fruit', 'Breakfast roll']],
+    ['summer-beer', 'Australian summer beers · 18+', 'Which Australian beer goes with the barbecue?', [
+      'Coopers Australian Lager', 'Stone & Wood Pacific Ale', 'Balter XPA', 'Little Creatures Pale Ale',
+      'Great Northern Original', 'Hahn SuperDry', 'James Boag’s Premium Lager', 'Coopers Pale Ale',
+      '4 Pines Pacific Ale', 'James Squire 150 Lashes', 'Heaps Normal Quiet XPA', 'Carlton Zero',
+    ]],
     ['coffee', 'Coffee', 'What coffee should I get?', ['Flat white', 'Long black', 'Cappuccino', 'Iced latte', 'Piccolo', 'Cold brew']],
     ['dessert', 'Dessert', 'What’s for dessert?', ['Gelato', 'Sticky date pudding', 'Brownie', 'Cheesecake', 'Apple crumble', 'Chocolate mousse']],
     ['cuisine', 'Cuisine', 'Which cuisine sounds good?', ['Italian', 'Japanese', 'Korean', 'Lebanese', 'Vietnamese', 'Indian', 'Chinese', 'Thai', 'Mexican', 'Greek']],
@@ -78,22 +83,43 @@ export const spinDefaultPreset = 'fast-food';
 
 const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '');
 const travelTerms=new Map(trips.map(t=>[t.id,[t.area,'travel holiday trip destinations',...t.places.map(p=>p.start)].join(' ')]));
+const collections = {
+  Travel: ['travel'], 'Local restaurants':['local','food'], 'Food & drink':['food'],
+  'Music & playlists':['music'], 'K-pop & Vocaloid':['music','fandom'],
+  'Arcade & multiplayer':['games'], 'Games & rhythm':['games','fandom'],
+  'Movies & comfort TV':['watch'], 'Movie & TV nights':['watch'],
+  'Anime & creative nights':['fandom'], 'Anime & manga':['watch','fandom'],
+  'Cartoons & comics':['watch','fandom'], 'Cosplay & conventions':['fandom','creative'],
+  'Quick decisions':['quick'], 'Everyday life':['everyday'], 'YouTube & Tech Twitter':['watch'],
+};
+const extraTags = {
+  'listening-night':['music'], bookshelf:['everyday'], 'weekend-show':['watch'],
+  'trip-food':['food'], 'trip-wonders':['outdoors'], 'trip-islands':['outdoors'],
+  'trip-countries':['world'], 'trip-capitals':['world'], 'trip-landmarks':['world'],
+  'aux-cord':['travel'], 'sing-along':['music','creative'], 'beat-starter':['creative'],
+  'arcade-build':['creative'], 'japan-day':['travel'], 'sketchbook':['creative'],
+  'channel-surf':['watch'], 'rabbit-hole':['watch'], 'anime-club':['watch'],
+  'hour-outdoors':['outdoors'], weekend:['outdoors'], game:['games'], 'two-player':['games'],
+  'party-no-gear':['games'], play:['games'], music:['music'], watch:['watch'], movies:['watch'],
+};
+export const explorerTags = ['quick','travel','food','local','watch','music','games','creative','fandom','everyday','outdoors','world'];
 const wheels = spinPresetGroups.flatMap(group => group.presets
   .filter(preset => preset.entries.length)
-  .map(preset => ({ ...preset, group: group.label })));
+  .map(preset => ({ ...preset, group: group.label, tags:[...(collections[group.label]??[]),...(extraTags[preset.id]??[])] })));
 
 export function matchingQuestion(wheel, query) {
   const label=fold(wheel.label);
-  const terms=fold(query.trim()).split(/\s+/).filter(term=>term && !label.includes(term));
+  const terms=fold(query.trim()).replace(/#\w+/g,'').split(/\s+/).filter(term=>term && !label.includes(term));
   if(!terms.length)return wheel.question;
   return Object.values(packQuestions(wheel.id)).find(text=>terms.every(term=>fold(text).includes(term)))??wheel.question;
 }
 
 // Keep useful starting points close, regardless of the size of each category.
 export const exploreRows = [
-  { label: 'Start here', ids: ['dinner', 'today', 'movie-night', 'coin', 'together', 'aux-cord', 'multiplayer', 'comfort-tv'] },
+  { label: 'Start here', ids: ['dinner', 'today', 'movie-night', 'coin', 'trip-countries', 'aux-cord', 'multiplayer', 'comfort-tv'] },
   { label: 'Quick picks', ids: ['yes', 'coin', 'number', 'first', 'team', 'person', 'time-block', 'rock-paper-scissors'] },
   { label: 'Food', ids: ['fast-food', 'takeaway', 'cook', 'dessert', 'breakfast', 'lunch', 'coffee', 'pantry-dinner'] },
+  { label: 'Travel', ids: ['trip-countries','trip-capitals','trip-landmarks','trip-food','trip-wonders','trip-islands','trip-world','trip-australia'] },
   { label: 'Go out', ids: ['low-cost-day', 'weekend', 'date', 'hour-outdoors', 'go', 'trip-perth', 'trip-sydney', 'trip-surf-coast'] },
   { label: 'Stay in', ids: ['two-player', 'tv-night', 'listening-night', 'game', 'party-no-gear', 'movie-mystery', 'cozy-games', 'watch-party'] },
   { label: 'Watch', ids: ['comfort-tv', 'cult-comedy', 'animation-night', 'tech-films', 'anime-club', 'statham', 'channel-surf', 'final-destination'] },
@@ -106,6 +132,13 @@ export const exploreRows = [
 
 const startingOrder = new Set(exploreRows.flatMap(row => row.ids));
 const suggestions = {
+  'trip-countries': 'country countries random country picker world international vacation bucket list overseas',
+  'trip-landmarks': 'world wonders monuments famous locations sightseeing attractions',
+  'trip-islands': 'tropical beach getaway island hopping',
+  'trip-food': 'street food markets foodie dining culinary',
+  'trip-capitals': 'capital cities city break sightseeing',
+  'trip-wonders': 'nature waterfalls northern lights national parks hiking',
+  'summer-beer': 'aussie australia summer beer beers lager bbq barbecue pale ale craft brews zero',
   bookshelf: 'what should i read books reading list',
   'anime-club': 'what anime should i watch anime manga',
   'retro-games': 'playstation arcade gaming',
@@ -147,7 +180,9 @@ function searchText(wheel) {
 }
 
 export function findWheels(query = '', group = '') {
-  const needle = fold(query.trim()).replace(/[?!]+$/, '');
+  const wordsAndTags = fold(query.trim()).replace(/[?!]+$/, '').split(/\s+/);
+  const tags = wordsAndTags.filter(word=>word.startsWith('#')).map(word=>word.slice(1));
+  const needle = wordsAndTags.filter(word=>!word.startsWith('#')).join(' ');
   const terms = needle.split(/\s+/);
   // Match word starts for ordinary words. Retain punctuation in names like K-pop.
   const words = terms.map(term => /^[a-z0-9]+$/.test(term)
@@ -162,7 +197,7 @@ export function findWheels(query = '', group = '') {
     if (fold(wheel.question).includes(needle) || suggestions[wheel.id]?.includes(needle)) return 3;
     return 4;
   }
-  const matches = wheels.filter(wheel => (!group || group === wheel.group)
+  const matches = wheels.filter(wheel => (!group || group === wheel.group) && tags.every(tag=>wheel.tags.includes(tag))
     && (!needle || terms.every((term, i) => words[i] ? words[i].test(searchText(wheel)) : searchText(wheel).includes(term))));
   if (!needle && group) return matches;
   return matches.sort((a,b) => (needle && rank(a) - rank(b)) || priority.get(a.id) - priority.get(b.id));

@@ -128,7 +128,10 @@ export function mountLibrary(root) {
         ? wheel.entries.slice(0, 6).join(' · ') + (wheel.entries.length > 6 ? ' …' : '')
         : prompt;
     const count = document.createElement('small');
-    count.textContent = wheel.entries.length + ' choices';
+    count.textContent = wheel.entries.length + ' choices' + (wheel.tags.length ? ' · #'+wheel.tags[0] : '');
+    const query=search.value.replace(/#\w+/g,'').trim().toLowerCase();
+    const hit=query && wheel.entries.find(item=>item.toLowerCase().includes(query));
+    if(hit && !entries.textContent.includes(hit)) entries.textContent = [hit,...wheel.entries.filter(item=>item!==hit).slice(0,3)].join(' · ');
     const cover = new Image(420, 221);
     cover.loading = 'lazy';
     cover.alt = '';
@@ -205,6 +208,14 @@ export function mountLibrary(root) {
     search.value = text.trim().replace(/[\r\n]+/g, ', ');
     render();
   };
+  const tags = [...dialog.querySelectorAll('[data-filter-tag]')];
+  for (const button of tags) button.onclick=()=>{
+    const tag='#'+button.dataset.filterTag;
+    const words=search.value.trim().split(/\s+/).filter(Boolean);
+    search.value=(words.some(word=>word.toLowerCase()===tag) ? words.filter(word=>word.toLowerCase()!==tag) : [...words,tag]).join(' ');
+    if(search.value)search.value+=' ';
+    render();
+  };
   function render() {
     const personal = mine.getAttribute('aria-pressed') === 'true';
     category.disabled = mode.disabled = personal;
@@ -214,6 +225,9 @@ export function mountLibrary(root) {
       : findWheels(search.value, category.value).map(panel.hidden ? card : groupFor);
     const list = !personal && panel.hidden && listOption(pasted || search.value);
     if (list) buttons.unshift(list);
+    const filters=search.value.toLowerCase().split(/\s+/);
+    for(const tag of tags)tag.setAttribute('aria-pressed',String(filters.includes('#'+tag.dataset.filterTag)));
+    dialog.querySelector('.search-tags').hidden=personal || Boolean(list) || !panel.hidden;
     const count = buttons.length;
     dialog.querySelector('output').textContent = count + (count === 1 ? ' result' : ' results');
     empty.hidden = count > 0;
@@ -251,6 +265,7 @@ export function mountLibrary(root) {
     search.focus();
   };
   function open(group = '') {
+    dialog.querySelector('.search-tags').scrollLeft=0;
     category.value = group;
     pasted = search.value = '';
     panel.hidden = true;
@@ -279,14 +294,14 @@ export function mountLibrary(root) {
         listEntries(search.value).length < 2
       ) {
         const input = setup.elements.question;
-        input.value = search.value.trim();
+        input.value = search.value.replace(/#\w+/g,'').trim() || 'What should we pick?';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.select();
       }
     };
   const random = (items) => items[Math.floor(Math.random() * items.length)];
   surprise.onclick = () => {
-    const matches = [...results.children];
+    const matches = [...results.children].filter(item=>item.dataset.id!=='summer-beer' || results.childElementCount===1);
     const id = current();
     const pool = matches.filter((button) => !button.dataset.id || button.dataset.id !== id);
     random(pool.length ? pool : matches)?.click();
@@ -296,7 +311,7 @@ export function mountLibrary(root) {
     new URL(location.href).searchParams.get('preset');
   root.querySelector('[data-random-wheel]').onclick = () => {
     const id = current();
-    const wheels = findWheels().filter((w) => w.id !== id);
+    const wheels = findWheels().filter((w) => w.id !== id && w.id !== 'summer-beer');
     // Sample a category first so a long list of suburbs doesn't dominate.
     const group = random([...new Set(wheels.map((w) => w.group))]);
     choose(random(wheels.filter((w) => w.group === group)).id);

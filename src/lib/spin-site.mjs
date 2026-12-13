@@ -1,3 +1,4 @@
+import { spinPresetById } from './spin-presets.mjs';
 export const spinOrigin = 'https://spin.loftwah.com';
 
 export const spinImageFormats = [
@@ -33,7 +34,14 @@ export const spinDiscovery = Object.freeze({
 
 const originalOrigin = 'https://composer.loftwah.com';
 const allowRead = ['GET', 'HEAD'];
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${spinOrigin}/</loc></url></urlset>`;
+// Only stable, public presets belong here. Never enumerate edits, sessions or filters.
+function spinSitemap() {
+  const paths = ['', '?display=slots', ...Object.values(spinPresetById)
+    .filter(p => p.entries.length)
+    .map(p => '?preset=' + encodeURIComponent(p.id))];
+  return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    paths.map(path => '<url><loc>' + spinOrigin + '/' + path + '</loc></url>').join('') + '</urlset>';
+}
 const robots = `User-agent: *\nAllow: /\nSitemap: ${spinOrigin}/sitemap.xml\n`;
 
 export function spinDomainRequest(request) {
@@ -57,7 +65,7 @@ export function spinDomainRequest(request) {
   }
   if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') {
     const isSitemap = url.pathname === '/sitemap.xml';
-    return new Response(request.method === 'HEAD' ? null : isSitemap ? sitemap : robots, {
+    return new Response(request.method === 'HEAD' ? null : isSitemap ? spinSitemap() : robots, {
       headers: {
         'Content-Type': isSitemap ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8',
         'Cache-Control': 'public, max-age=300',

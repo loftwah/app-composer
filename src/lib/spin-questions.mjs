@@ -324,6 +324,12 @@ add('first person team', {
 });
 
 export function packQuestions(id) {
+  if (['trip-landmarks','trip-wonders','trip-countries','trip-islands','trip-food','trip-capitals'].includes(id)) return {
+    photo: 'What belongs on the front of our postcard?',
+    wishlist: 'What goes on our travel wishlist?',
+    research: 'Which place should we look up together?',
+    video: 'Where should we take a virtual tour?',
+  };
   if (id?.startsWith('trip-'))
     return {
       weekend: 'Where should we spend a long weekend?',
@@ -421,4 +427,10 @@ add('bookshelf', {
   travel: 'What should I take on the train?',
   club: 'Which book should I pitch to the book club?',
   sample: 'Which first chapter should I try?',
+});
+
+add('summer-beer', {
+  summer: 'Which beer suits a summer afternoon?',
+  match: 'Which beer should we pair with fish and chips?',
+  list: 'Which beer belongs on our summer shortlist?',
 });

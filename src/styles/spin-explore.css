@@ -495,3 +495,52 @@ html:has(.spin .lineup[open]) {
   color: var(--ice);
   font-weight: 750;
 }
+
+.spin .spin-feedback,.spin .spin-directory nav,.spin .spin-directory ul {
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
+}
+.spin .spin-feedback {justify-content:center;margin:16px 0}
+.spin .spin-directory {margin-block:8px}
+.spin .spin-directory summary {cursor:pointer;font-weight:700;padding:12px 0}
+.spin .spin-directory details {padding-inline:15px}
+.spin .spin-directory ul {list-style:none;padding:0}
+.spin :is(.spin-feedback,.spin-directory) a {display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.spin .skins {border:none;padding:0;display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.spin .skins legend {font-weight:750;margin-bottom:6px}
+.spin[data-spin] .skins button[data-skin] {padding:4px 9px;color:#16072d;border:3px solid transparent}
+.spin[data-spin] .skins button[data-skin=arcade] {background:#ff96e0}
+.spin[data-spin] .skins button[data-skin=reef] {background:#42ffe0}
+.spin[data-spin] .skins button[data-skin=sunset] {background:#ffa349}
+.spin[data-spin] .skins button[data-skin=rave] {background:#caff17}
+.spin[data-spin] .skins button[data-skin]:is([aria-pressed=true],:focus-visible,:hover) {border-color:white;box-shadow:inset 0 0 0 2px #16072d}
+.spin[data-skin=reef] {--glow:#008f96;--ground:#061c36;--ice:#79fce7;--flash:#ffe886}
+.spin[data-skin=sunset] {--glow:#d63e27;--ground:#390f39;--ice:#ffda94;--flash:#ffa84b}
+.spin[data-skin=rave] {--glow:#a600ef;--ground:#110532;--ice:#72ffda;--flash:#d6ff00}
+.spin[data-spin][data-skin]:not([data-skin=arcade]) .wheel-panel[data-wheel-panel] {
+  background:radial-gradient(ellipse at 20% 30%,var(--glow),transparent 68%),radial-gradient(circle,#ffffff20 1px,transparent 1.4px) 0 0/7px 7px,var(--ground);
+  box-shadow:inset 0 0 0 3px var(--glow),0 5px 0 var(--ground)
+}
+.spin[data-spin][data-skin]:not([data-skin=arcade]) .wheel-panel [data-home-stage] {
+  background:repeating-conic-gradient(#ffffff10 0deg 7deg,transparent 7deg 14deg),radial-gradient(circle,var(--glow),var(--ground));
+}
+.spin[data-spin][data-skin]:not([data-skin=arcade]) .wheel-panel .wheel-actions .wheel-primary {background:linear-gradient(white,var(--flash) 60%);color:#19082e}
+@media(prefers-reduced-motion:no-preference){
+  .spin[data-spin][data-skin=rave] .wheel-panel [data-home-stage]{animation:spin-neon 4s ease-in-out infinite alternate}
+  @keyframes spin-neon {from{box-shadow:0 0 12px #ff00ff}to{box-shadow:0 0 25px #25ffec}}
+}
+@media(max-width:480px){
+ .spin[data-spin] .wheel-panel .match-mode button[type] {font-size:.79rem;padding:1px}
+ .spin[data-spin] .wheel-panel .wheel-tools button[data-wheel-options]{font-size:.77rem;padding-inline:5px}
+}
+
+.spin .library .search-tags:not([hidden]) {
+  display:flex;gap:5px;overflow-x:auto;flex:none;scrollbar-width:thin;scrollbar-color:#ad81fc transparent;
+}
+.spin[data-spin] .library .search-tags button[type] {
+  min-height:38px;flex:none;padding:4px 10px;font-size:.84rem;border-radius:20px;
+}
+.spin[data-spin] .library .search-tags button[type][aria-pressed=true] {background:var(--ice);color:var(--ink)}
+@media(max-height:540px) {
+ .spin[data-spin] .library[open] {overflow:auto}
+ .spin[data-spin] .library section {min-height:170px}
+}

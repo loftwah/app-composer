@@ -1,3 +1,5 @@
+import { skins, setSkin } from './spin-skins.mjs';
+import { sparkRound } from './spin-spark.mjs';
 import { mountDining } from './spin-dining.mjs';
 import {mountDeck} from './spin-deck.mjs';
 import { destinationLinks } from '../lib/spin-travel.mjs';
@@ -38,7 +40,25 @@ function mount(root) {
   const key = id => 'composer-spin-owner:' + id;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let session;
+  let challenge;
   let quick=new URL(location.href).searchParams.get('play')==='quick';
+  let sparkMode = new URL(location.href).searchParams.get('play')==='spark';
+  let theme = new URL(location.href).searchParams.get('theme');
+  if(!theme)try{theme=localStorage.getItem('spin-skin');}catch{}
+  if (!Object.hasOwn(skins,theme)) theme='arcade';
+  function styleLinks(url) {
+    if(theme==='arcade')url.searchParams.delete('theme');else url.searchParams.set('theme',theme);
+    if(slots && sparkMode)url.searchParams.set('play','spark');
+    else if(slots && quick && !example)url.searchParams.set('play','quick');
+    else url.searchParams.delete('play');
+    return url;
+  }
+  function applySkin(){
+    setSkin(theme);
+    root.dataset.skin=theme;
+    for(const button of root.querySelectorAll('[data-skin] button[data-skin]'))button.setAttribute('aria-pressed',String(button.dataset.skin===theme));
+  }
+  applySkin();
   let game=initialMatch();
   const arcade=()=>slots && !quick && !session && !currentId && !example;
   const holds=get('holds');
@@ -104,26 +124,39 @@ function mount(root) {
     config.bestOf === 1 ? '' :
       config.entries.length === 2 ? `First to ${Math.floor(config.bestOf / 2) + 1} wins the series.` :
         `${config.bestOf} spins. The highest score wins. Ties get extra spins.`;
+  const spark = sparkRound({
+    reduce: reduced,
+    draw: state=>paintSlots(ctx,wheelLabels,{spark:state}),
+    sound(i,points){if(sound&&audio?.state==='running'){reelStop(audio,mix,i);if(points===100)playPad(audio,mix,4);}},
+    status(label,result){get('result-label').textContent=label;showResult(result);}
+  });
   const board = get('board-choices');
   const boardLabels = board ? JSON.parse(board.dataset.boardChoices) : [];
   function linked(url) {
     const target = new URL(displayUrl(url, slots));
-    if(slots && quick && !example)target.searchParams.set('play','quick');
+    styleLinks(target);
     if(target.searchParams.has('session') && lookupPack(packId)) target.searchParams.set('preset',packId);
     if (board && !board.hidden) target.searchParams.set('board', board.dataset.boardIds);
     return target.href;
   }
   let packId = lookupPack(new URL(location.href).searchParams.get('preset'))?.id;
+  const initialPack = packId;
   const templateLink = config => linked(packLink(config,packId,slots));
   function packDisplay(href) {
     const url = new URL(displayUrl(href, slots));
-    if (slots && quick) url.searchParams.set('play', 'quick');
-    else url.searchParams.delete('play');
+    styleLinks(url);
     return url.href;
   }
   function restorePackLinks() {
     for (const link of root.querySelectorAll('[data-pack-link]')) link.href = packDisplay(link.href);
     const pack=lookupPack(packId);
+    const index = get('preset-index');
+    if (index) index.hidden = packId !== initialPack || !pack || pack.entries.length !== wheelLabels.length || pack.entries.some((v,i)=>v!==wheelLabels[i]);
+    const feedback = new URL('https://composer.loftwah.com/share/spin?feedback=1#spin-feedback');
+    if (pack) feedback.searchParams.set('preset',pack.id);
+    if (slots) feedback.searchParams.set('display','slots');
+    get('owner-link').href = feedback.href;
+    get('report-link').href = 'https://github.com/loftwah/app-composer/issues/new?' + new URLSearchParams({title:'Spin · '+(pack?.label ?? 'New wheel')});
     const local=diningById.get(packId);
     get('local-note').hidden=!local;
     localControls(local, Boolean(session || currentId || example));
@@ -166,6 +199,10 @@ function mount(root) {
   const readyHint = () => slots ? 'Tap or pull the lever' : 'Tap or flick the wheel';
   let reelWinner = -1;
   function paint(context, labels, rotation, options = {}) {
+    if(arcade() && sparkMode) {
+      if(!spark.active)paintSlots(context,labels,{spark:{row:[0,0,0],score:0,locked:-1}});
+      return;
+    }
     if(arcade()) return paintSlots(context,labels,{game,pull:options.pull});
     if (!slots) return paintSpinWheel(context, labels, rotation, options);
     const winner = options.winner ?? -1;
@@ -187,10 +224,19 @@ function mount(root) {
     get('shelf-title').textContent = slots ? 'Explore slots' : 'Explore wheels';
   }
   displayLabels();
+  for(const button of get('skins').querySelectorAll('button')) button.onclick=()=>{
+    theme=button.dataset.skin;
+    applySkin();
+    try{localStorage.setItem('spin-skin',theme);}catch{}
+    history.replaceState(history.state,'',styleLinks(new URL(location.href)));
+    restorePackLinks();
+    if(session)render(session,true);else paint(ctx,wheelLabels,angle);
+  };
   for (const button of views) button.addEventListener('click', () => {
     if (playing || gesture || button.getAttribute('aria-pressed') === 'true') return;
+    spark.reset();
     slots = button.dataset.view === 'slots';
-    history.replaceState(history.state, '', displayUrl(location.href, slots));
+    history.replaceState(history.state, '', styleLinks(new URL(displayUrl(location.href, slots))));
     displayLabels();
     show.clear();
     if (session) {
@@ -205,9 +251,11 @@ function mount(root) {
     const firstRoll = playing && session?.status === 'open' && !session.rounds.length;
     get('game-mode').hidden = !slots || Boolean(currentId || example || (session && !firstRoll));
     get('game-mode').inert=playing;
-    get('game-play').setAttribute('aria-pressed',String(!quick));
+    get('game-play').setAttribute('aria-pressed',String(!quick && !sparkMode));
+    get('game-spark').setAttribute('aria-pressed',String(sparkMode));
+    get('skins').disabled=playing;
     get('game-skip').setAttribute('aria-pressed',String(quick));
-    holds.hidden=!arcade()||!game.pulls||matched(game);
+    holds.hidden=!arcade()||sparkMode||!game.pulls||matched(game);
     holds.inert=playing;
     const dock=get('dock'), extra=get('rounds-home'), mode=document.getElementById('spin-mode');
     const gameMode=get('game-mode');
@@ -225,7 +273,7 @@ function mount(root) {
     get('travel').disabled=playing;
     if(!session)get('trip-stop').hidden=true;
     if(session?.status==='completed')get('share-label').textContent='Share result';
-    get('spin-label').textContent=!arcade()?'Spin':matched(game)?'Reveal':game.pulls===2?'Nudge':game.pulls?'Pull again':'Pull';
+    get('spin-label').textContent=!arcade()?'Spin':sparkMode?(spark.active?'Stop '+(spark.locked+1):'Start'):matched(game)?'Reveal':game.pulls===2?'Nudge':game.pulls?'Pull again':'Pull';
     get('fast-copy').disabled=playing||get('share').disabled;
     get('next-game').inert=playing;
     get('jump-packs').disabled=playing;
@@ -333,7 +381,7 @@ function mount(root) {
   }
 
   function updatePreview(labels, problem = '', brokenLink = false, preset = packId) {
-    if(packId!==preset || labels.length!==wheelLabels.length || labels.some((v,i)=>v!==wheelLabels[i])) game=initialMatch();
+    if(packId!==preset || labels.length!==wheelLabels.length || labels.some((v,i)=>v!==wheelLabels[i])) {game=initialMatch();spark.reset();}
     packId=preset;
     const best = Number(bestOf.value);
     get('rules').textContent = rules({ entries: labels, bestOf: best });
@@ -467,7 +515,7 @@ function mount(root) {
     get('next-game').hidden=!completed;
     get('fresh-play').hidden=slots && !quick && !get('spin-again').hidden;
     get('fresh-play').href=templateLink(next.config);
-    get('fresh-play').textContent=slots && !quick?'Play Match 3':'Play these choices';
+    get('fresh-play').textContent=slots && !quick?(sparkMode?'Play Triple spark':'Play Match 3'):'Play these choices';
     get('eliminate').hidden=!winner || next.config.entries.length<3 || Boolean(board);
     if(get('eliminate').hidden)get('fresh-play').hidden=false;
     if(!get('eliminate').hidden)get('eliminate').href=templateLink({...next.config,entries:next.config.entries.filter((_,i)=>i!==next.winner)});
@@ -684,7 +732,8 @@ function mount(root) {
     history[hasPreviousDraw ? 'pushState' : 'replaceState'](null, '', shareUrl(created.session.id));
     // Do not flash the idle lineup between a match (or a previous pick)
     // and the first frame of the server-backed draw.
-    const outgoing = arcade() && matched(game) ? game.row : undefined;
+    const outgoing = arcade() && (matched(game) || (sparkMode && spinImmediately)) ? game.row : undefined;
+    spark.reset();
     render(created.session, spinImmediately, slots && spinImmediately);
     if (spinImmediately) await drawOne(outgoing);
     if (spinImmediately) focusAction(session.status === 'open' ? 'draw' : 'spin-again');
@@ -700,6 +749,11 @@ function mount(root) {
       showResult(readyHint());
       return;
     }
+    if(sparkMode){
+      get('result-label').textContent='Triple spark · Best '+spark.best+' / 300';
+      showResult('Catch three bolts ⚡');
+      return;
+    }
     const {row,pulls,hold}=game;
     const target=emblems[hold];
     const pair=row.filter(v=>v===hold).length===2;
@@ -713,11 +767,14 @@ function mount(root) {
       button.disabled=locked;
     });
   }
-  function changeMode(skip){
-    if(playing || quick===skip)return;
+  function changeMode(skip,skill=false){
+    if(playing || (quick===skip && sparkMode===skill))return;
+    spark.reset();
+    game=initialMatch();
+    sparkMode=skill;
     quick=skip;
     const url=new URL(location.href);
-    if(skip)url.searchParams.set('play','quick');else url.searchParams.delete('play');
+    styleLinks(url);
     history.replaceState(null,'',url);
     restorePackLinks();
     if(!get('spin-now').disabled)describeGame();
@@ -725,6 +782,7 @@ function mount(root) {
     syncHub();
   }
   get('game-play').onclick=()=>changeMode(false);
+  get('game-spark').onclick=()=>changeMode(false,true);
   get('game-skip').onclick=()=>changeMode(true);
   reels.forEach((button,i)=>button.onclick=()=>{
     if(!arcade()||playing||!game.pulls)return;
@@ -820,7 +878,8 @@ function mount(root) {
     }
     sharing.open({
       session, link: session ? shareUrl(session.id) : templateLink(config),
-      question: config.question, isDraft: !session,
+      question: config.question, entries: config.entries, isDraft: !session,
+      challenge: session && challenge?.id===session.id ? {...challenge,link:templateLink(config)} : null,
     });
   }
   get('fast-copy').onclick=async()=>{
@@ -838,6 +897,9 @@ function mount(root) {
     const expanded = get('play').toggleAttribute('data-options-open');
     event.currentTarget.setAttribute('aria-expanded', String(expanded));
     get("extra").hidden = !expanded;
+    if (!expanded && panel.getBoundingClientRect().top < 0) {
+      panel.scrollIntoView({block:'start',behavior:'instant'});
+    }
   });
   setup.addEventListener('submit', event => {
     event.preventDefault();
@@ -845,7 +907,18 @@ function mount(root) {
     void perform(async () => {
       const config = draftConfig();
       if (!config) throw new Error(`Use a question, 2–${spinChoiceLimit} distinct choices, and choose a spin mode.`);
-      if(arcade() && event.submitter===get('spin-now') && !matched(game)) await playMatch(config);
+      if(arcade() && sparkMode && event.submitter===get('spin-now')){
+        const finish=spark.tap();
+        if(!finish){focusAction('spin-now');return;}
+        if(!reduced.matches)await new Promise(resolve=>setTimeout(resolve,1000));
+        game={...initialMatch(),row:finish.row};
+        spark.reset();
+        await startDraw(config,true);
+        if(session){
+          challenge={id:session.id,score:finish.score};
+          if(session.status==='completed')get('result-label').textContent='Triple spark · '+finish.score+' / 300';
+        }
+      } else if(arcade() && event.submitter===get('spin-now') && !matched(game)) await playMatch(config);
       else await startDraw(config, event.submitter === get('spin-now'));
     });
   });
@@ -1046,7 +1119,7 @@ function mount(root) {
     const variant=variantFor(id,prompt);
     if (id !== spinDefaultPreset || variant) url.searchParams.set('preset', id);
     if(variant)url.searchParams.set('variant',variant);
-    if(slots&&quick)url.searchParams.set('play','quick');
+    styleLinks(url);
     location.assign(displayUrl(url, slots));
   }
   presetBar.addEventListener('click', event => {

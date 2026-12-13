@@ -6,9 +6,10 @@ import { packLink, questionsFor, readPack, lookupPack } from '../src/lib/spin-pa
 
 test('Travel is searchable by city and landmark and routes to a specific stop', () => {
   assert.equal(findWheels('Fushimi Kyoto', 'Travel')[0].id, 'trip-japan');
-  assert.equal(findWheels('', 'Travel').length, 12);
+  assert.equal(findWheels('', 'Travel').length, 18);
   for (const trip of trips) {
-    assert.equal(trip.places.length, 8);
+    assert.ok(trip.places.length >= 8);
+    assert.equal(new Set(trip.places.map(place=>place.name)).size,trip.places.length);
     for (const { name, start, destination } of trip.places) {
       const links = destinationLinks(trip.id, name);
       assert.equal(links.start, start);

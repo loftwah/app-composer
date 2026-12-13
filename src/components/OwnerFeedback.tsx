@@ -161,19 +161,20 @@ function useFeedbackWrite<T = FeedbackThread>(field: "thread" | "review" | "sche
   };
 }
 
-export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false, onSaved }: {
+export default function OwnerFeedback({ target, label, player, openAt, autoOpen = false, initialNote = "", onSaved }: {
   target: FeedbackTarget;
   label: string;
   player?: string;
   openAt?: string;
   autoOpen?: boolean;
+  initialNote?: string;
   onSaved?: () => void;
 }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const noteInput = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(autoOpen);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote);
   const [kind, setKind] = useState<keyof typeof feedbackKinds>(target.type === "project" ? "question" : "improvement");
   const [incident, setIncident] = useState(false);
   const [annotation, setAnnotation] = useState("");

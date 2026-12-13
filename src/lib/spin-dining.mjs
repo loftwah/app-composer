@@ -451,7 +451,9 @@ export function diningMap(place, name) {
 }
 
 const rotationIds = new Set(rotations.flatMap(([, , rows]) => rows.map(([id]) => id)));
+export const atlasIds = new Set(['summer-beer','trip-countries','trip-food','trip-landmarks','trip-islands','trip-capitals','trip-wonders','slots']);
 export function packArtwork(id, thumbnail = false) {
+  if (atlasIds.has(id)) return '/campaign/spin/atlas/' + id + (thumbnail ? '.webp' : '.jpg');
   if (rotationIds.has(id)) return '/campaign/spin/rotation/' + id + (thumbnail ? '.webp' : '.jpg');
   const place = diningById.get(id);
   const slug = place?.id.slice(4);
