@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import {
   Eraser as EraserIcon,
   History as HistoryIcon,
@@ -1802,4 +1803,4 @@ function DecisionReviewPage() {
   return <SavedDecisionRevision key={`${id}:${revision}`} id={id} revision={revision} />;
 }
 
-export const pages: PluginAdminExports["pages"] = { "/review": DecisionReviewPage, "/following": FollowingReviewPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/review": DecisionReviewPage, "/following": FollowingReviewPage });

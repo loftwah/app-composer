@@ -60,3 +60,17 @@ export const spinPresetGroups = groups.map(([id, label, presets]) => ({
 export const spinPresetById = Object.fromEntries(spinPresetGroups.flatMap(group => group.presets.map(preset => [preset.id, preset])));
 
 export const spinDefaultPreset = 'fast-food-three';
+
+const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '');
+const wheels = spinPresetGroups.flatMap(group => group.presets
+  .filter(preset => preset.entries.length)
+  .map(preset => ({ ...preset, group: group.label })));
+
+export function findWheels(query = '', group = '') {
+  const terms = fold(query.trim()).split(/\s+/);
+  return wheels.filter(wheel => {
+    if (group && group !== wheel.group) return false;
+    const text = fold([wheel.label, wheel.question, wheel.group, ...wheel.entries].join(' '));
+    return terms.every(term => text.includes(term));
+  });
+}

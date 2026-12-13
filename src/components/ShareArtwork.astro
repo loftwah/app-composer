@@ -1,5 +1,5 @@
 ---
-import { Link2, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
+import { Bookmark, Link2, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { writingDeskPage } from '../lib/writing-desk.ts';
@@ -197,6 +197,9 @@ const options = {
               <Maximize2 size={15} aria-hidden="true" />
             </div>
           </a>
+          {!item.hiddenFromGallery && <button type="button" hidden class="pin-art" data-pin aria-pressed="false" aria-label={`Shortlist ${item.title}`} title="Add to shortlist">
+            <Bookmark size={20} aria-hidden="true" />
+          </button>}
           <div class="gallery-tile-reactions">
           <button type="button" class="gallery-tile-action tile-send" data-send-piece={`/share/artwork/${item.assetId}`} aria-label={`Copy link to ${item.title}`} hidden>
             <Link2 size={16} aria-hidden="true" /> <span>Copy link</span>
@@ -236,6 +239,18 @@ const options = {
     </nav>
   )}
 
+  <button class="open-board" type="button" aria-haspopup="dialog" hidden></button>
+  <dialog class="art-board" aria-labelledby="board-title">
+    <header><h2 id="board-title">Shortlist</h2><form method="dialog"><button>Close</button></form></header>
+    <div class="board-grid"></div>
+    <div class="board-wipe" hidden>
+      <div class="wipe-stage"></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Reveal the first artwork" />
+      <div class="wipe-labels"><span></span><span></span></div>
+    </div>
+    <footer><button type="button" data-wipe aria-pressed="false">Compare</button><button type="button" data-copy-board>Copy all links</button><span role="status"></span></footer>
+    <textarea hidden readonly aria-label="Artwork links"></textarea>
+  </dialog>
   <dialog class="gallery-lightbox" data-gallery-dialog aria-label="Artwork preview">
     <header class="gallery-lightbox-bar">
       <button type="button" data-gallery-close autofocus><X size={20} aria-hidden="true" /> Close</button>
@@ -249,6 +264,7 @@ const options = {
 </section>
 
 <script>
+  import { mountBoard } from "../browser/share-board";
   import { mountShareGallery } from '../browser/share-gallery.ts';
   const wall = document.querySelector<HTMLElement>('[data-share-artwork]');
   if (wall) {
@@ -266,13 +282,14 @@ const options = {
         filters.querySelector('summary')?.focus();
       });
     }
-    if (navigator.clipboard?.writeText) {
+    if (typeof navigator.clipboard?.writeText === 'function') {
       const grid = wall.querySelector('[data-artwork-grid]');
       const enableCopy = () => grid?.querySelectorAll<HTMLButtonElement>('[data-send-piece][hidden]').forEach(button => button.hidden = false);
       enableCopy();
       if (grid) new MutationObserver(enableCopy).observe(grid, {childList:true});
     }
     mountShareGallery(wall);
+    mountBoard(wall);
     wall.addEventListener('click', async (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-send-piece]');
       if (!button) return;

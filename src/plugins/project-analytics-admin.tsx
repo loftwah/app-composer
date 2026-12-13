@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import {
   useEffect,
   useState,
@@ -1144,6 +1145,6 @@ function AnalyticsReport({ search }: { search: string }) {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = {
+export const pages: PluginAdminExports["pages"] = withFinder({
   "/projects": AnalyticsPage,
-};
+});

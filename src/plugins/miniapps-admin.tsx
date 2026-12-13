@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import { ProfileSettings } from "./profile-settings-admin";
 import type { PluginAdminExports } from "emdash";
 import { appSettings } from "../lib/app-settings.mjs";
@@ -368,4 +369,4 @@ function AppPage() {
     </section>
   );
 }
-export const pages: PluginAdminExports["pages"] = { "/apps": AppPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/apps": AppPage });

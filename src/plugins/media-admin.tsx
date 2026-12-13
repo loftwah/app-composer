@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { PluginAdminExports } from "emdash";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -706,4 +707,4 @@ export function MediaPage() {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = { "/media": MediaPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/media": MediaPage });

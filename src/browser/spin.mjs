@@ -1,3 +1,4 @@
+import { mountLibrary } from './wheel-library.mjs';
 import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, turn, winnerAngle } from './spin-wheel.mjs';
 import { loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.mjs';
@@ -18,6 +19,7 @@ function mount(root) {
   const ctx = canvas.getContext('2d');
   const setup = get('setup');
   const presetBar = get('spin-presets');
+  mountLibrary(root);
   const hub = get('spin-hub');
   const spinControl = () => get('spin-primary').querySelector('button:not([hidden])');
   const { question, bestOf } = setup.elements;

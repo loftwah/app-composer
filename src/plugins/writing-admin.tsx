@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import { useRouter } from "@tanstack/react-router";
@@ -350,4 +351,4 @@ function WritingDeskPage() {
   );
 }
 
-export const pages: PluginAdminExports["pages"] = { "/desk": WritingDeskPage, "/creator": CreatorDeskPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/desk": WritingDeskPage, "/creator": CreatorDeskPage });

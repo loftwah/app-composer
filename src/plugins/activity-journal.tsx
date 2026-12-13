@@ -1,3 +1,4 @@
+import { AdminFinder } from "./admin-finder";
 import { useEffect, useRef } from "react";
 import { Boxes, Inbox, ListChecks, Images, Layers } from "lucide-react";
 import build from "../lib/build.json";
@@ -91,6 +92,7 @@ export function ActivityJournal() {
 
   return (
     <div className="composer-activity-journal">
+      <AdminFinder />
       <WorkspaceShortcuts />
       <ul role="list" aria-label="Current workspace activity" ref={list}>
         {activity.map((item) => (

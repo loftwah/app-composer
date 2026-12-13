@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import {
   Archive as ArchiveIcon,
   ArrowDown as ArrowDownIcon,
@@ -2181,7 +2182,7 @@ function WorkspaceStudio({ search }: { search: string }) {
     </section>
   );
 }
-export const pages: PluginAdminExports["pages"] = {
+export const pages: PluginAdminExports["pages"] = withFinder({
   "/stacks": StudioPage,
   "/platform": PlatformPage,
   "/workspaces": WorkspaceAccessPage,
@@ -2204,7 +2205,7 @@ export const pages: PluginAdminExports["pages"] = {
   "/share-calendar": ShareCalendarPage,
   "/share-artwork": ShareArtworkPage,
   "/share-connections": ShareConnectionsPage,
-};
+});
 
 export const widgets: PluginAdminExports["widgets"] = {
   "activity-journal": ActivityJournal,

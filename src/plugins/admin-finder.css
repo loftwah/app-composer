@@ -1,0 +1,133 @@
+.admin-finder {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  --af-ink: var(--color-kumo-contrast, CanvasText);
+  --af-tint: color-mix(in srgb, var(--af-ink) 7%, transparent);
+  color: var(--af-ink);
+}
+.admin-finder :is(button, a) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+}
+.admin-finder button {
+  background: var(--af-tint);
+}
+.admin-finder > button:first-child {
+  flex: 1;
+  max-width: 26rem;
+}
+.admin-finder kbd,
+.admin-finder header button:last-child {
+  margin-left: auto;
+}
+.admin-finder dialog {
+  margin: auto;
+  width: min(600px, 96vw);
+  max-width: 96vw;
+  padding: 16px;
+  color: inherit;
+  background: var(--color-kumo-base, Canvas);
+  border-radius: 18px;
+  border: 0;
+  box-shadow: 0 24px 90px #03011e55;
+}
+.admin-finder dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(80dvh, 680px);
+}
+.admin-finder dialog::backdrop {
+  background: #0d0629ae;
+}
+.admin-finder header,
+.af-item {
+  display: flex;
+  gap: 4px;
+}
+.admin-finder :is(button, a):hover,
+.admin-finder button[aria-pressed="true"] {
+  color: white;
+  background: #582db0;
+}
+.admin-finder input {
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 16px;
+  background: var(--af-tint);
+  color: inherit;
+}
+.admin-finder :focus-visible {
+  outline: 2px solid var(--ag-focus, #8866ff);
+  outline-offset: 1px;
+}
+.af-results,
+.af-tools {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.af-results section {
+  margin-bottom: 16px;
+}
+.af-results strong {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+  margin: 4px 10px;
+}
+.af-item a {
+  flex: 1;
+  text-decoration: none;
+}
+.af-item button {
+  background: none;
+}
+.af-item:hover,
+.af-item:focus-within {
+  background: var(--af-tint);
+  border-radius: 10px;
+}
+.af-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.af-tools code {
+  overflow-wrap: anywhere;
+  user-select: all;
+  font-size: 13px;
+}
+.af-tools a {
+  text-decoration: underline;
+}
+.af-tools ul {
+  margin-bottom: 12px;
+}
+.admin-finder dialog,
+.admin-finder input {
+  box-sizing: border-box;
+}
+.af-tools :empty:is(span, ul) {
+  display: none;
+}
+.af-tools p {
+  margin: 0;
+}
+.af-tools strong {
+  font-size: 1.1rem;
+}
+.af-tools code {
+  max-width: 100%;
+}

@@ -1,3 +1,4 @@
+import { withFinder } from "./admin-finder";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Button } from "@cloudflare/kumo";
@@ -407,4 +408,4 @@ function AudienceInboxPage() {
   return <WorkspaceInbox key={search} workspace={workspace.data.workspace} deepLink={target.success ? target.data : null} />;
 }
 
-export const pages: PluginAdminExports["pages"] = { "/inbox": AudienceInboxPage };
+export const pages: PluginAdminExports["pages"] = withFinder({ "/inbox": AudienceInboxPage });
