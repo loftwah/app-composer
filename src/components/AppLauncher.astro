@@ -1,5 +1,5 @@
 ---
-import { Grid3x3, Search, FolderOpen, X, ChevronDown, ChevronRight } from '@lucide/astro';
+import { Grid3x3, Search, FolderOpen, X, ChevronRight } from '@lucide/astro';
 import { apps } from '../lib/apps';
 import { appDeviceSupport } from '../lib/app-device-support';
 import { deviceSummary } from '../lib/device-support.mjs';
@@ -15,6 +15,7 @@ interface Props { composerHome?: string; siteSearch?: boolean }
 const { composerHome = '/', siteSearch = false } = Astro.props;
 const href = (path: string) => composerHome === '/' ? path : new URL(path, composerHome).href;
 const appsHref = href('/apps');
+const appNames = Object.fromEntries(apps.map(({ id, name }) => [id, name]));
 const deviceNotes = Object.fromEntries(apps.map(({ id }) => [
   `data-launcher-device-${id}`, deviceSummary(appDeviceSupport(id)),
 ]));
@@ -28,17 +29,25 @@ const searchEntries = siteSearch ? [
 const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(composerHome).origin === Astro.url.origin);
 ---
 <div class="app-launcher" data-site-search={siteSearch || undefined}>
- <button type="button" class="secondary apps-trigger" data-open-apps aria-label={siteSearch ? 'Search Maestro' : 'Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K.'} title={siteSearch ? 'Search Maestro (Ctrl/Cmd+K)' : 'Apps and shortcuts (Ctrl/Cmd+K)'} aria-haspopup="dialog"><TriggerIcon size={20} aria-hidden="true"/><span>{siteSearch ? 'Search' : 'Apps'}</span><kbd>⌘K / Ctrl K</kbd><ChevronDown size={16} aria-hidden="true" /></button>
+ <button type="button" class="secondary apps-trigger" data-open-apps aria-label={siteSearch ? 'Search Maestro' : 'Apps. Open the apps and shortcuts menu. Keyboard shortcut ⌘K / Ctrl K.'} title={siteSearch ? 'Search Maestro (Ctrl/Cmd+K)' : 'Apps and shortcuts (Ctrl/Cmd+K)'} aria-haspopup="dialog"><TriggerIcon size={20} aria-hidden="true"/><span>{siteSearch ? 'Search' : 'Apps'}</span><kbd>⌘K / Ctrl K</kbd></button>
  <noscript><a class="apps-fallback" href={appsHref} aria-label="Browse all apps"><Grid3x3 size={20} aria-hidden="true"/><span>Browse all apps</span></a></noscript>
- <dialog {...deviceNotes} data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
+ <dialog {...deviceNotes} data-app-names={JSON.stringify(appNames)} data-composer-home={composerHome} id="app-navigation" aria-labelledby="app-navigation-title" data-viewer={member ? 'member' : 'public'} data-launcher-recents={member ? '/api/launcher/recents' : undefined}>
   <div class="dialog-heading">
    <h2 id="app-navigation-title">{siteSearch ? 'Search Maestro' : 'Apps and shortcuts'}</h2>
    <button type="button" data-close-apps autofocus><X size={18} aria-hidden="true"/><span>Close</span></button>
   </div>
-  <label>{siteSearch ? 'Search projects, apps, prompts or guides' : 'Find an app, task or project'}<input type="search" placeholder="Create, edit, check, publish…" autocomplete="off"/></label>
+  <label class="launcher-query">
+   <Search size={20} aria-hidden="true"/>
+   <input type="search" aria-label={siteSearch ? 'Search projects, apps, prompts or guides' : 'Find an app, task or project'} placeholder="Search by name or task" autocomplete="off"/>
+  </label>
   <div class="launcher-feedback">
+   <div class="launcher-filters" role="group" aria-label="Filter results">
+    <button type="button" data-scope="all">All</button>
+    <button type="button" data-scope="apps">Apps</button>
+    {siteSearch && <button type="button" data-scope="projects">Projects</button>}
+   </div>
    <p class="small" role="status" aria-live="polite"></p>
-   {siteSearch && <p class="launcher-no-results"><a href={href('/projects')}>Browse projects</a><a href={href('/discover')}>Browse by task</a></p>}
+   <button type="button" data-reset-search hidden>Clear search</button>
   </div>
   <ul>
    <li data-destination data-local-launcher-group="apps" data-keywords={printsDiscovery.keywords}>
@@ -54,7 +63,7 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
     </a>
    </li>
    {searchEntries.map(entry => (
-    <li data-destination data-local-launcher-group="more" data-keywords={entry.keywords} class="launcher-project">
+    <li data-destination data-local-launcher-group="more" data-keywords={entry.keywords} data-project={entry.path.startsWith('/projects#') || undefined} class="launcher-project">
      <a href={href(entry.path)}><span class="task-icon"><FolderOpen size={20} aria-hidden="true"/></span><span>{entry.title}<small>{entry.description}</small></span></a>
     </li>
    ))}
@@ -67,16 +76,6 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
   .app-launcher:has(> noscript > .apps-fallback) > [data-open-apps] {
     display: none;
   }
-
-  .launcher-no-results {
-    display: none;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin: 0;
-  }
-
-  [data-empty="true"] .launcher-no-results { display: flex; }
-  .launcher-no-results a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
 
   .launcher-project small {
     display: -webkit-box;
@@ -91,12 +90,3 @@ const member = Boolean(Astro.locals.user) && (composerHome === '/' || new URL(co
   }
 </style>
 <script is:inline src="/brand/launcher.js" defer></script>
-
-<script>
-  const launcher = document.querySelector("[data-site-search]");
-  const trigger = launcher?.querySelector("[data-open-apps]");
-  trigger?.addEventListener("click", () => {
-    if (!matchMedia("(pointer: fine)").matches) return;
-    requestAnimationFrame(() => launcher?.querySelector<HTMLInputElement>("dialog[open] input[type=search]")?.focus());
-  });
-</script>

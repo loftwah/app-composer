@@ -11,7 +11,7 @@ test('the launcher study mounts the maintained controller once', () => {
   const component = read('src/components/AppLauncher.astro');
   const controller = read('src/browser/launcher.ts');
 
-  assert.match(base, /Astro\.props\.launcher !== false && <AppLauncher \/>/);
+  assert.match(base, /Astro\.props\.launcher !== false && <AppLauncher \{composerHome\} siteSearch=\{!spinProduct\} \/>/);
   assert.match(page, /launcher=\{false\}/);
   assert.match(page, /import AppLauncher from '\.\.\/components\/AppLauncher\.astro';/);
   assert.equal(page.match(/<AppLauncher\s*\/>/g)?.length, 1);
@@ -39,7 +39,7 @@ test('the launcher recipe stays linked from the agent, design and docs entry poi
   assert.match(read('src/lib/public-pages.mjs'), /'\/launcher'/);
   assert.match(read('src/pages/agent.md.ts'), /composer\.loftwah\.com\/launcher/);
   assert.match(read('src/pages/agent.astro'), /href="\/launcher"/);
-  assert.match(read('AGENTS.md'), /docs\/source-maintenance\.md#launcher-interaction-recipe/);
+  assert.match(read('src/pages/launcher.astro'), /docs\/source-maintenance\.md#launcher-interaction-recipe/);
   assert.match(read('DESIGN.md'), /docs\/source-maintenance\.md#launcher-interaction-recipe/);
   assert.match(read('docs/README.md'), /source-maintenance\.md#launcher-interaction-recipe/);
 

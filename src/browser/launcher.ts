@@ -16,6 +16,12 @@
   const closeButton = dialog.querySelector<HTMLButtonElement>("[data-close-apps]");
   const status = dialog.querySelector<HTMLElement>('[role="status"]');
   const list = dialog.querySelector<HTMLUListElement>("ul");
+  const filters = [...dialog.querySelectorAll<HTMLButtonElement>("[data-scope]")];
+  const reset = dialog.querySelector<HTMLButtonElement>("[data-reset-search]");
+  const appNames: Record<string, string> = JSON.parse(dialog.dataset.appNames ?? "{}");
+  let hasOtherMatches = false;
+  const siteSearch = !!trigger.closest("[data-site-search]");
+  let scope = "all";
   const script = document.currentScript;
   const assetBase = script instanceof HTMLScriptElement ? new URL(".", script.src) : new URL("/brand/", location.href);
   const composerHome = new URL(dialog.dataset.composerHome ?? "https://composer.loftwah.com/", location.href);
@@ -178,7 +184,7 @@
     const alias = searchable(aliases.join(" "));
     const text = searchable(description + " " + keywords);
     const phrase = words.join(" ");
-    let score = aliases.some(value => searchWords(value).join(" ") === phrase) ? 1 : 0;
+    let score = label === phrase ? 150 : aliases.some(value => searchWords(value).join(" ") === phrase) ? 1 : 0;
     for (const word of words) {
       if (label === word) score += 120;
       else if (label.startsWith(word)) score += 80;
@@ -270,6 +276,7 @@
       deviceNote.className = "launcher-device";
       deviceNote.textContent = dialog?.getAttribute(`data-launcher-device-${item.catalogue}`)
         ?? "Device support not checked yet";
+      if (deviceNote.textContent === "Device support not checked yet") deviceNote.dataset.unverified = "";
       copy.append(deviceNote);
     }
     link.append(copy);
@@ -309,8 +316,10 @@
   function localRow(entry: HTMLLIElement, group: Group | "local" | "recents") {
     normaliseAuthored(entry);
     entry.dataset.launcherGroup = group;
-    const text = (entry.textContent ?? "").replace(/\s+/g, " ").trim();
-    rows.push({ entry, group, name: text, description: text, keywords: entry.dataset.keywords ?? "", aliases: [], order: rows.length, score: 0 });
+    const copy = entry.querySelector("a > span:not(.task-icon)");
+    const name = copy?.firstChild?.textContent?.trim() ?? "";
+    const description = copy?.querySelector("small")?.textContent ?? "";
+    rows.push({ entry, group, name, description, keywords: entry.dataset.keywords ?? "", aliases: [], order: rows.length, score: 0 });
     bindRow(entry);
   }
 
@@ -413,39 +422,81 @@
     return b.score - a.score || rank(a.group) - rank(b.group) || a.order - b.order;
   }
 
-  function renderResultsLayout() {
-    if (!list) return;
-    layout = "results";
-    list.replaceChildren(headingRow("Results", "results"));
-    const matches = rows.filter(row => !row.entry.hidden).sort(byScore);
-    for (const row of matches) list.append(row.entry);
+  function appName(row: Row) {
+    const id = row.entry.dataset.catalogue;
+    return id ? appNames[id] ?? row.name : row.entry.dataset.localLauncherGroup === "apps" ? row.name : "";
   }
 
   function applyFilter() {
     const words = searchWords(search?.value ?? "");
     const query = words.length > 0;
+    const counts: Record<string, number> = { all: 0, apps: 0, projects: 0 };
     for (const row of rows) {
+      const app = appName(row);
+      const project = row.entry.hasAttribute("data-project") || row.entry.dataset.recentKind === "project";
+      if (app && app !== row.name) {
+        const copy = row.entry.querySelector("a > span:not(.task-icon)");
+        const detail = copy?.querySelector("small");
+        if (copy?.firstChild?.nodeType === Node.TEXT_NODE) copy.firstChild.textContent = scope === "apps" ? app : row.name;
+        if (detail && row.description.startsWith(app + ": ")) {
+          const short = row.description.slice(app.length + 2);
+          detail.textContent = scope === "apps" ? short[0].toUpperCase() + short.slice(1) : row.description;
+        }
+      }
       row.score = query ? scoreText(row.name, row.description, row.keywords, row.aliases, words) : 0;
-      row.entry.hidden = query && row.score < 0;
+      if (query && app) row.score = Math.max(row.score, scoreText(app, row.description, row.keywords, row.aliases, words));
+      if (row.score >= 0) {
+        counts.all++;
+        if (app) counts.apps++;
+        if (project) counts.projects++;
+      }
+      row.entry.hidden = row.score < 0 || (scope === "apps" && !app) || (scope === "projects" && !project);
     }
-    if (query && layout !== "results") renderResultsLayout();
-    else if (query) {
-      const matches = rows.filter(row => !row.entry.hidden).sort(byScore);
-      for (const row of matches) list?.append(row.entry);
+    for (const button of filters) {
+      const key = button.dataset.scope!;
+      button.setAttribute("aria-pressed", String(scope === key));
+      button.dataset.count = String(counts[key]);
+      button.setAttribute("aria-label", `${button.textContent} (${counts[key]})`);
+    }
+    if (query || scope !== "all") {
+      layout = "results";
+      const matches = rows.filter(row => !row.entry.hidden);
+      matches.sort(query ? byScore : (a, b) => a.order < 0 || b.order < 0
+        ? a.order - b.order : (appName(a) || a.name).localeCompare(appName(b) || b.name, "en"));
+      list?.replaceChildren(...matches.map(row => row.entry));
+      if (!filters.length && matches.length) list?.prepend(headingRow("Results", "results"));
     } else if (layout !== "default") renderDefaultLayout();
     const summary = list?.querySelector<HTMLElement>(".launcher-more summary");
     if (summary) summary.textContent = `More shortcuts (${moreSummaryCount()})`;
-    const count = rows.filter(row => !row.entry.hidden).length;
-    const visible = visibleEntries();
-    select(visible[0] ?? null);
+    const count = counts[scope];
+    select(query ? visibleEntries()[0] ?? null : null);
     if (status) status.textContent = count
-      ? query
-        ? `${count} ${count === 1 ? "result" : "results"}`
-        : `${count} ${count === 1 ? "destination" : "destinations"}`
-      : "No matches. Try a task like “create site” or “check a link”.";
-    if (dialog) dialog.dataset.empty = String(count === 0);
+      ? `${count} ${count === 1 ? "result" : "results"}`
+      : counts.all ? "No matches in this group." : "No matches. Try another name or task.";
+    hasOtherMatches = !count && counts.all > 0;
+    if (reset) {
+      reset.hidden = count > 0;
+      reset.textContent = counts.all ? "Show all results" : "Clear search";
+    }
+    if (dialog) {
+      dialog.dataset.empty = String(count === 0);
+      dialog.dataset.scope = scope;
+      dialog.toggleAttribute("data-browsing", !query && scope === "all");
+    }
     if (list) list.scrollTop = 0;
   }
+
+  for (const button of filters) button.addEventListener("click", () => {
+    scope = button.dataset.scope ?? "all";
+    applyFilter();
+    if (matchMedia("(pointer: fine)").matches) search?.focus();
+  });
+  reset?.addEventListener("click", () => {
+    if (hasOtherMatches) scope = "all";
+    else if (search) search.value = "";
+    applyFilter();
+    search?.focus();
+  });
 
   function recentsRow(kind: "project" | "published" | "all" | "apps", label: string, description: string, href: string) {
     const path = safePath(href);
@@ -563,14 +614,15 @@
   }
 
   function markCurrent() {
-    if (dialog?.querySelector('[aria-current="page"]')) return;
+    if (!filters.length && rows.some(row => row.entry.querySelector('[aria-current="page"]'))) return;
+    for (const { entry } of rows) entry.querySelector('[aria-current="page"]')?.removeAttribute("aria-current");
     const path = (value: string) => value.replace(/\/$/, "") || "/";
     const here = new URL(location.href);
-    for (const entry of dialog?.querySelectorAll<HTMLLIElement>("li[data-destination]") ?? []) {
+    for (const { entry } of rows) {
       const link = entry.querySelector("a");
       if (!link) continue;
       const target = new URL(link.href, location.href);
-      if (target.origin === here.origin && path(target.pathname) === path(here.pathname)) {
+      if (target.origin === here.origin && path(target.pathname) === path(here.pathname) && target.hash === here.hash) {
         link.setAttribute("aria-current", "page");
         break;
       }
@@ -592,11 +644,17 @@
   const all = dialog.querySelector<HTMLAnchorElement>(".launcher-all") ?? document.createElement("a");
   all.className = "launcher-all";
   all.href = new URL("apps", composerHome).href;
-  all.replaceChildren(document.createTextNode("All apps"), icon(["M7 17L17 7M7 7h10v10"]));
+  all.replaceChildren(document.createTextNode(filters.length ? "App library" : "All apps"), icon(["M7 17L17 7M7 7h10v10"]));
   footer.append(keys, all);
+  if (filters.length && rows.some(row => row.entry.querySelector("[data-unverified]"))) {
+    const note = document.createElement("small");
+    note.className = "launcher-support";
+    note.textContent = "Device support is unverified unless listed.";
+    footer.prepend(note);
+  }
   dialog.append(footer);
   if (search) {
-    search.placeholder = "Create, edit, check, publish…";
+    if (!search.placeholder) search.placeholder = "Search by name or task";
     search.spellcheck = false;
     search.setAttribute("aria-describedby", keys.id);
   }
@@ -619,6 +677,7 @@
     const height = viewport?.height ?? window.innerHeight;
     const width = viewport?.width ?? window.innerWidth;
     const inset = 12;
+    dialog.toggleAttribute("data-compact", height < 490);
     const usableHeight = Math.max(0, Math.min(700, height - inset * 2));
     dialog.style.setProperty("--launcher-height", `${usableHeight}px`);
     dialog.style.setProperty("--launcher-width", `${Math.max(0, width - inset * 2)}px`);
@@ -663,8 +722,9 @@
     lockPage();
     fit();
     if (search) search.value = "";
-    applyFilter();
+    scope = filters.length && !siteSearch && !focusSearch ? "apps" : "all";
     markCurrent();
+    applyFilter();
     dialog.showModal();
     trigger?.setAttribute("aria-expanded", "true");
     (focusSearch ? search : closeButton)?.focus({ preventScroll: true });
@@ -675,7 +735,7 @@
     if (dialog?.open) dialog.close();
   }
 
-  trigger.addEventListener("click", () => open(false, trigger));
+  trigger.addEventListener("click", () => open(siteSearch && matchMedia("(pointer: fine)").matches, trigger));
   closeButton?.addEventListener("click", close);
   dialog.addEventListener("close", () => {
     unlockPage();
@@ -696,12 +756,27 @@
     // Search inputs consume Escape to clear text in some engines. Closing the
     // command menu must work on the first press, including a nonempty query.
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
+    const horizontal = (event.key === "ArrowRight" || event.key === "ArrowLeft") &&
+      event.target instanceof Element && event.target.closest("[data-destination]");
+    if (horizontal || event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
       if ((event.key === "Home" || event.key === "End") && event.target === search) return;
       const visible = visibleEntries();
       if (!visible.length) return;
       const current = visible.findIndex(entry => entry.contains(document.activeElement));
-      const index = event.key === "Home" ? 0 : event.key === "End" ? visible.length - 1 : event.key === "ArrowDown" ? (current + 1) % visible.length : (current <= 0 ? visible.length - 1 : current - 1);
+      const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
+      let index = forward ? (current + 1) % visible.length : (current <= 0 ? visible.length - 1 : current - 1);
+      if (event.key === "Home") index = 0;
+      else if (event.key === "End") index = visible.length - 1;
+      else if (!horizontal && current >= 0 && list && getComputedStyle(list).display === "grid") {
+        // Move to the closest column on the adjacent line, even across section headings.
+        const origin = visible[current];
+        const nextLine = visible.filter(item => forward ? item.offsetTop > origin.offsetTop : item.offsetTop < origin.offsetTop);
+        const top = (forward ? nextLine[0] : nextLine.at(-1))?.offsetTop;
+        const candidates = nextLine.filter(item => item.offsetTop === top);
+        const distance = (item: HTMLElement) => Math.abs(item.offsetLeft - origin.offsetLeft);
+        const target = candidates.sort((a, b) => distance(a) - distance(b))[0];
+        if (target) index = visible.indexOf(target);
+      }
       event.preventDefault();
       select(visible[index], true);
       return;

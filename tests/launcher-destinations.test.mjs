@@ -24,7 +24,7 @@ async function loadBlocks() {
   const dir = mkdtempSync(join(tmpdir(), "composer-launcher-"));
   try {
     const path = join(dir, "launcher-blocks.mts");
-    writeFileSync(path, `${block("launcher-registry")}\n${block("launcher-logic")}\nexport {destinations, searchWords, scoreDestination, visibleDestinations};\n`);
+    writeFileSync(path, `${block("launcher-registry")}\n${block("launcher-logic")}\nexport {destinations, searchWords, scoreDestination, scoreText, visibleDestinations};\n`);
     return await import(pathToFileURL(path).href);
   } finally {
     rmSync(dir, {recursive: true, force: true});
@@ -232,4 +232,11 @@ test("the LDraw shortcut ignores unknown, private or ambiguous drawing parameter
   const query = "?scene=linkarooie-trays-v1&scene=unknown&drawing=private&account=private&url=https://example.com";
   assert.equal(ldrawDestination(entry + query).href, "https://ldraw.loftwah.com/");
   assert.equal(ldrawDestination(entry + "?scene=https://example.com").href, "https://ldraw.loftwah.com/");
+});
+
+test("exact app names outrank longer titles with the same words", () => {
+  const words = searchWords("media studio");
+  const score = name => blocks.scoreText(name, "", "", [], words);
+  assert.ok(score("Media Studio") > score("Media Studio Image Tools"));
+  assert.equal(score("Studio"), -1);
 });
