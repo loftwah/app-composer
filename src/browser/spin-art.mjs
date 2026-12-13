@@ -1,3 +1,4 @@
+import { dining } from '../lib/spin-dining.mjs';
 const choicesByIcon = {
   zap: ['Power','Rin','Kagamine Rin','Akito Shinonome','Yunah','Misato Katsuragi','Ibuki Mioda'],
   dog: ['Pochita','Denji','Galgali','DJ'],
@@ -53,6 +54,7 @@ const normalize = label => label?.toLowerCase().replace(/[’']/g, '').trim();
 const choiceIcons = new Map(Object.entries(choicesByIcon).flatMap(([icon, labels]) =>
   labels.map(label => [normalize(label), icon]),
 ));
+for(const place of dining) for(const {name,kind} of place.venues) choiceIcons.set(normalize(name),kind);
 const images = new Map();
 
 const lookup = label => choiceIcons.get(normalize(label));

@@ -173,6 +173,32 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     const labelRadius = count < 5 ? 145 : count > 40 && index===winner ? 145 : count > 12 ? 184 : 161;
     context.save();
     context.translate(Math.cos(bearing) * labelRadius, Math.sin(bearing) * labelRadius);
+    const sticker = count===8 && spinChoiceIcon(label);
+    if(sticker){
+      context.drawImage(sticker,-18,-40,36,36);
+      context.fillStyle=paper;
+      context.beginPath();
+      context.roundRect(-49,0,98,41,7);
+      context.fill();
+      context.lineWidth=2;
+      context.strokeStyle=ink;
+      context.stroke();
+      context.textAlign='center';
+      context.textBaseline='middle';
+      context.fillStyle=ink;
+      context.font='800 18px system-ui, sans-serif';
+      const words=label.split(' ');
+      let split=0;
+      for(let i=1;i<words.length;i++){
+        if(Math.abs(words.slice(0,i).join(' ').length-label.length/2)<Math.abs(words.slice(0,split).join(' ').length-label.length/2))split=i;
+      }
+      if(split && context.measureText(label).width>92){
+        context.fillText(words.slice(0,split).join(' '),0,11,92);
+        context.fillText(words.slice(split).join(' '),0,30,92);
+      }else context.fillText(label,0,21,92);
+      context.restore();
+      continue;
+    }
     if (count > 6 && count <= 12) context.rotate(Math.cos(bearing) < 0 ? bearing + Math.PI : bearing);
     context.fillStyle = ink;
     context.font = `750 ${labelSize}px system-ui, sans-serif`;

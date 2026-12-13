@@ -1,7 +1,9 @@
+import { dining } from './spin-dining.mjs';
 import { packs } from './spin-packs.mjs';
 /** @type {Array<[string, string, Array<[string, string, string, string[]]>]>} */
 const groups = [
   ...packs,
+  ['local', 'Local restaurants', dining.map(({id,name,state,venues})=>[id,name+' · '+state,'Where should we eat in '+name+'?',venues.map(v=>v.name)])],
   ['food', 'Food & drink', [
     ['takeaway', 'Australian takeaway roulette', 'What takeaway should we get?', [
       'Maccas', 'Hungry Jack’s', 'KFC', 'Carl’s Jr.', 'Fish and chips', 'Pizza', 'Kebabs', 'HSP', 'Charcoal chicken',

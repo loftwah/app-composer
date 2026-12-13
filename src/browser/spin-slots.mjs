@@ -1,3 +1,4 @@
+import { emblems } from '../lib/spin-match.mjs';
 import { spinChoiceIcon } from './spin-art.mjs';
 import { reelPosition, reelStops, wrapReel } from '../lib/spin-display.mjs';
 
@@ -184,6 +185,25 @@ function lever(c, pull) {
   disc(c, x - 9, y - 11, 6, '#fff');
 }
 
+const badges = [
+  ['M-4 -44 L-36 7 H-8 L-19 44 37 -13 H7 L23 -44Z', ['#ffff97', '#ffbf00', '#ff4d00']],
+  ['M-45 -12 L-26 -36 H26 L45 -12 0 39Z', ['#c0ffff', '#00eeff', '#234aff']],
+  ['M0 40 C-82 -11 -27 -63 0 -28 C27 -63 82 -11 0 40Z', ['#ffb2ee', '#ff2288', '#ba0059']],
+  ['M0 -44 L14 -15 46 -10 22 12 28 43 0 28 -28 43 -22 12 -46 -10 -14 -15Z', ['#edff97', '#a4ff28', '#16ac48']],
+];
+function badge(c, index) {
+  const [d, colours] = badges[index];
+  c.save();
+  c.translate(0, 4);
+  path(c, d, ink, ink, 6);
+  c.translate(0, -5);
+  path(c, d, gradient(c, -40, 80, colours), ink, 5);
+  if (index === 1) path(c, 'M-41 -12 H41 L0 36Z', '#4d31fe66', ink, 2);
+  star(c, 13, -16, 10, 'white');
+  star(c, -34, -34, 9, '#ffae00');
+  star(c, 34, 25, 7, '#fe36aa');
+  c.restore();
+}
 function symbol(c, label, index) {
   const icon = spinChoiceIcon(label);
   const tint = symbolColours[index % symbolColours.length];
@@ -232,7 +252,8 @@ function reel(c, labels, column, position, locked) {
     c.translate(x, 269 + 141 * Math.sin(phase));
     c.scale(1, Math.cos(phase));
     box(c, -58, -62, 116, 2, 0, '#c1b8d2');
-    symbol(c, labels[index], index);
+    if (labels === emblems) badge(c, index);
+    else symbol(c, labels[index], index);
     c.restore();
   }
   box(c, x - 60, 162, 120, 214, 0, [
@@ -250,7 +271,7 @@ function reel(c, labels, column, position, locked) {
   if (locked) box(c, x - 59, 209, 118, 120, 9, '#ffffff00', '#ffbc00', 4);
 }
 
-export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = false } = {}) {
+export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = false, game, previous } = {}) {
   c.save();
   const scale = c.canvas.width / 560;
   c.clearRect(0, 0, c.canvas.width, c.canvas.height);
@@ -259,8 +280,16 @@ export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = fal
   c.drawImage(cabinetImage(), 0, 0, 560, 560);
   const progress = motion?.progress ?? 1;
   lever(c, motion ? Math.max(0, 1 - progress * 4) ** 2 * (motion.pull || 1) : pull);
-  const entries = labels.length ? labels : ['?'];
+  const entries = game ? emblems : labels.length ? labels : ['?'];
   for (let i = 0; i < 3; i++) {
+    if (game) {
+      const from = previous?.row[i] ?? game.row[i];
+      const fixed = previous && (game.steps ? from === game.row[i] : from === previous.hold);
+      let position = game.row[i];
+      if (motion && !fixed) position = game.steps ? from + progress : reelPosition(i, 4, from, position, progress);
+      reel(c, entries, i, position, game.row[i] === game.hold && (fixed || progress >= reelStops[i]));
+      continue;
+    }
     const locked = motion ? progress >= reelStops[i] : winner >= 0;
     const position = motion
       ? reelPosition(i, entries.length, motion.from, motion.target, progress, motion.boost)
@@ -288,9 +317,29 @@ export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = fal
       !motion || (i + Math.floor(progress * 28)) % 5 < 3,
     );
   }
-  if (motion || winner >= 0 || tie) {
+  if (game || motion || winner >= 0 || tie) {
     box(c, 173, 415, 164, 50, 26, ink);
-    type(c, tie ? 'TIE' : motion ? '•  •  •' : 'PICKED', 255, 441, 24, 126, ice);
+    type(
+      c,
+      game
+        ? motion
+          ? '•  •  •'
+          : game.row.every((v) => v === game.hold)
+            ? 'MATCH!'
+            : game.pulls === 2
+              ? 'NUDGE'
+              : 'PULL'
+        : tie
+          ? 'TIE'
+          : motion
+            ? '•  •  •'
+            : 'PICKED',
+      255,
+      441,
+      24,
+      126,
+      ice,
+    );
   }
   c.restore();
 }

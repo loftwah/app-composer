@@ -1,3 +1,5 @@
+import { diningById, diningMap } from '../lib/spin-dining.mjs';
+import { initialMatch, emblems, matched, held, nextMatch } from '../lib/spin-match.mjs';
 import { paintSlots } from './spin-slots.mjs';
 import { packLink, lookupPack, prompts } from "../lib/spin-pack-links.mjs";
 import { displayUrl, reelStops } from '../lib/spin-display.mjs';
@@ -33,6 +35,13 @@ function mount(root) {
   const key = id => 'composer-spin-owner:' + id;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let session;
+  let quick=new URL(location.href).searchParams.get('play')==='quick';
+  let game=initialMatch();
+  const arcade=()=>slots && !quick && !session && !currentId && !example;
+  const holds=get('holds');
+  const reels=[...root.querySelectorAll('[data-reel]')];
+  get('local-open').onclick=()=>get('local').showModal();
+  get('jump-packs').onclick=()=>get('browse-wheels').click();
   let owner = '';
   let playing = false;
   let sound = true;
@@ -53,12 +62,14 @@ function mount(root) {
   let power = 0;
   get('expand').addEventListener('click', () => {
     get('arena-stage').append(wheelTap);
+    get('hold-arena').append(holds);
     syncHub();
     arena.showModal();
     if (!arenaSpin.disabled) arenaSpin.focus();
   });
   get('collapse').addEventListener('click', () => arena.close());
   arena.addEventListener('close', () => {
+    get('hold-home').append(holds);
     get('home-stage').insertBefore(wheelTap, arena);
     get('expand').focus({ preventScroll: true });
   });
@@ -96,6 +107,7 @@ function mount(root) {
   const boardLabels = board ? JSON.parse(board.dataset.boardChoices) : [];
   function linked(url) {
     const target = new URL(displayUrl(url, slots));
+    if(slots && quick && !target.searchParams.has('session') && !example)target.searchParams.set('play','quick');
     if(target.searchParams.has('session') && lookupPack(packId)) target.searchParams.set('preset',packId);
     if (board && !board.hidden) target.searchParams.set('board', board.dataset.boardIds);
     return target.href;
@@ -105,6 +117,9 @@ function mount(root) {
   function restorePackLinks() {
     for (const link of root.querySelectorAll('[data-pack-link]')) link.href=displayUrl(link.href,slots);
     const pack=lookupPack(packId);
+    const local=diningById.get(packId);
+    get('local-note').hidden=!local;
+    if(local)get('local-note').querySelector('a').href=local.source;
     const badge=get('pack-badge');
     badge.hidden=!pack;
     if(pack) badge.textContent=(packId==='chainsaw-man'?'Manga spoilers · ':'')+wheelLabels.length+' choices · '+pack.label;
@@ -136,6 +151,7 @@ function mount(root) {
   const readyHint = () => slots ? 'Tap or pull the lever' : 'Tap or flick the wheel';
   let reelWinner = -1;
   function paint(context, labels, rotation, options = {}) {
+    if(arcade()) return paintSlots(context,labels,{game,pull:options.pull});
     if (!slots) return paintSpinWheel(context, labels, rotation, options);
     const winner = options.winner ?? -1;
     if (!options.motion && !options.pull) reelWinner = winner;
@@ -166,12 +182,23 @@ function mount(root) {
       render(session, true);
       if (previewing) showImage(true);
     } else {
-      if (get('result-label').textContent === 'Ready to spin') showResult(readyHint());
+      if(!currentId && !example && !get('spin-now').disabled) describeGame();
       paint(ctx, wheelLabels, angle);
       syncHub();
     }
   });
   function syncHub() {
+    get('game-mode').hidden=!slots || Boolean(session || currentId || example);
+    get('game-mode').inert=playing;
+    get('game-play').setAttribute('aria-pressed',String(!quick));
+    get('game-skip').setAttribute('aria-pressed',String(quick));
+    holds.hidden=!arcade()||!game.pulls||matched(game);
+    holds.inert=playing;
+    get('spin-label').textContent=!arcade()?'Spin':matched(game)?'Reveal':game.pulls===2?'Nudge':game.pulls?'Pull again':'Pull';
+    get('fast-copy').disabled=playing||get('share').disabled;
+    get('next-game').inert=playing;
+    get('jump-packs').disabled=playing;
+    get('local-open').disabled=playing;
     for (const button of views) button.disabled = playing;
     const control = spinControl();
     hub.disabled = playing || !control || control.disabled;
@@ -244,6 +271,7 @@ function mount(root) {
   }
 
   function updatePreview(labels, problem = '', brokenLink = false, preset = packId) {
+    if(packId!==preset || labels.length!==wheelLabels.length || labels.some((v,i)=>v!==wheelLabels[i])) game=initialMatch();
     packId=preset;
     const best = Number(bestOf.value);
     get('rules').textContent = rules({ entries: labels, bestOf: best });
@@ -256,7 +284,7 @@ function mount(root) {
       warmWheelIcons(labels);
       paint(ctx, labels, angle);
       get('result-label').textContent = brokenLink ? 'Couldn’t open this link' : problem ? 'Edit wheel' : 'Ready to spin';
-      showResult(problem || readyHint());
+      if(problem)showResult(problem);else describeGame();
       get('share').disabled = playing || get('spin-now').disabled;
     }
     syncHub();
@@ -355,8 +383,20 @@ function mount(root) {
     get('replay-series').textContent = openMode && count > 3 ? 'Replay the last 3 spins' : 'Replay the series';
     const winner = next.config.entries[next.winner];
     const takeaway = next.status === 'completed' && winner && (spinPresetById.takeaway.entries.includes(winner) || ['restaurants','cafes','cuisine','dinner','lunch','dessert','vegetarian-takeaway'].includes(packId));
-    get('nearby').hidden = !takeaway;
-    if (takeaway) get('nearby').href = nearbySearch(winner);
+    const local=diningById.get(packId);
+    get('nearby').hidden=!(takeaway || (completed&&winner&&local));
+    if(local && winner){
+      get('nearby').href=diningMap(local,winner);
+      get('nearby').textContent='Maps ↗';
+    }else if(takeaway)get('nearby').href=nearbySearch(winner);
+    get('next-game').hidden=!completed;
+    get('fresh-play').hidden=slots && !quick && !get('spin-again').hidden;
+    get('fresh-play').href=templateLink(next.config);
+    get('fresh-play').textContent=slots && !quick?'Play Match 3':'Play these choices';
+    get('eliminate').hidden=!winner || next.config.entries.length<3 || Boolean(board);
+    if(!get('eliminate').hidden)get('eliminate').href=templateLink({...next.config,entries:next.config.entries.filter((_,i)=>i!==next.winner)});
+    if(slots && !quick && completed)get('spin-again').textContent='Play again';
+    else get('spin-again').textContent='Spin again';
     get('remix').href = get('edit-copy').href;
     const last = next.rounds.at(-1);
     const settledWinner = next.status === 'completed' && next.winner >= 0 ? next.winner : last?.winner;
@@ -589,6 +629,79 @@ function mount(root) {
     }
   }
 
+  function describeGame(){
+    if(!arcade()){
+      get('result-label').textContent='Ready to spin';
+      showResult(readyHint());
+      return;
+    }
+    const {row,pulls,hold}=game;
+    const target=emblems[hold];
+    const pair=row.filter(v=>v===hold).length===2;
+    get('result-label').textContent=!pulls?'Match 3 · Unlock the pick':matched(game)?'Three '+target+'s!':row.map(i=>emblems[i]).join(' · ');
+    showResult(!pulls?'Match three to reveal your pick':matched(game)?'Decision unlocked!':pulls===2?'Nudge to '+target:pair?'Pair held! Pull again':'Choose a hold, then pull');
+    reels.forEach((button,i)=>{
+      const locked=held(game,i);
+      button.textContent=(locked?'✓ ':pulls===2?'↑ ':'Hold ')+emblems[row[i]];
+      button.setAttribute('aria-pressed',String(locked));
+      button.setAttribute('aria-label','Reel '+(i+1)+', '+emblems[row[i]]+(locked?', held':pulls===2?', nudge one step':', hold this symbol'));
+      button.disabled=locked;
+    });
+  }
+  function changeMode(skip){
+    if(playing || quick===skip)return;
+    quick=skip;
+    const url=new URL(location.href);
+    if(skip)url.searchParams.set('play','quick');else url.searchParams.delete('play');
+    history.replaceState(null,'',url);
+    if(!get('spin-now').disabled)describeGame();
+    paint(ctx,wheelLabels,angle);
+    syncHub();
+  }
+  get('game-play').onclick=()=>changeMode(false);
+  get('game-skip').onclick=()=>changeMode(true);
+  reels.forEach((button,i)=>button.onclick=()=>{
+    if(!arcade()||playing||!game.pulls)return;
+    armSound();
+    if(game.pulls===2)void perform(()=>playMatch(draftConfig(),i));
+    else{
+      game={...game,hold:game.row[i]};
+      tick(1);
+      describeGame();
+      paint(ctx,wheelLabels,angle);
+      focusAction('spin-now');
+    }
+  });
+  async function playMatch(config,column=-1){
+    const previous=game;
+    const next=nextMatch(previous,undefined,column);
+    const duration=next.steps?180:1450+power*280;
+    const start=performance.now();
+    if(!next.steps&&sound&&audio?.state==='running')spinLaunch(audio,mix,duration,power);
+    get('result-label').textContent=next.steps?'Nudge':'Pull '+next.pulls+' of 2';
+    showResult(next.steps?'One step…':'Watch the centre row');
+    let stopped=0;
+    await new Promise(resolve=>{
+      function frame(now){
+        const progress=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/duration));
+        paintSlots(ctx,wheelLabels,{game:next,previous,motion:{progress}});
+        while(stopped<3 && progress>=reelStops[stopped]){
+          if(!held(previous,stopped)&&sound&&audio?.state==='running'&&(!next.steps||previous.row[stopped]!==next.row[stopped]))reelStop(audio,mix,stopped);
+          stopped++;
+        }
+        if(progress===1)resolve();else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+    game=next;
+    describeGame();
+    paint(ctx,wheelLabels,angle);
+    if(!matched(game)){focusAction('spin-now');return;}
+    if(sound&&audio?.state==='running')playPad(audio,mix,4);
+    if(!reduced.matches)await new Promise(resolve=>setTimeout(resolve,760));
+    await startDraw(config,true);
+  }
+
   const localEntries = currentId || example ? () => [] : mountSpinEditor(setup, get('spin-now'), updatePreview);
   const draftConfig = () => validateSpinConfig({ question: question.value, entries: localEntries(), bestOf: Number(bestOf.value) });
   function openShare() {
@@ -608,6 +721,16 @@ function mount(root) {
       question: config.question, isDraft: !session,
     });
   }
+  get('fast-copy').onclick=async()=>{
+    const text=get('fast-copy').querySelector('span');
+    const config=session?.config??draftConfig();
+    if(!config)return;
+    try{
+      await navigator.clipboard.writeText(session?shareUrl(session.id):templateLink(config));
+      text.textContent='Copied!';
+      setTimeout(()=>text.textContent='Copy link',1400);
+    }catch{openShare();}
+  };
   get('share').addEventListener('click', openShare);
   get('wheel-options').addEventListener('click', event => {
     const expanded = get('play').toggleAttribute('data-options-open');
@@ -622,10 +745,16 @@ function mount(root) {
     void perform(async () => {
       const config = draftConfig();
       if (!config) throw new Error(`Use a question, 2–${spinChoiceLimit} distinct choices, and choose a spin mode.`);
-      await startDraw(config, event.submitter === get('spin-now'));
+      if(arcade() && event.submitter===get('spin-now') && !matched(game)) await playMatch(config);
+      else await startDraw(config, event.submitter === get('spin-now'));
     });
   });
   get('spin-again').addEventListener('click', () => {
+    if(slots && !quick){
+      const url=new URL(templateLink(session.config));
+      location.assign(root.dataset.spinPath+url.search+url.hash);
+      return;
+    }
     armSound();
     void perform(() => startDraw(session.config, true));
   });
@@ -649,7 +778,7 @@ function mount(root) {
     gesture.moved = true;
     if (slots) {
       gesture.delta = Math.min(1, Math.max(0, dy / (gesture.rect.height * .375)));
-      paintSlots(ctx, wheelLabels, {winner: reelWinner, pull:gesture.delta});
+      paint(ctx,wheelLabels,angle,{winner:reelWinner,pull:gesture.delta});
       return;
     }
     const bearing = bearingAt(event, gesture.rect);
@@ -678,7 +807,7 @@ function mount(root) {
     suppressPointerClick = true;
     if (slots) {
       if (delta < .25) {
-        paintSlots(ctx, wheelLabels, {winner:reelWinner});
+        paint(ctx,wheelLabels,angle,{winner:reelWinner});
         return;
       }
       power = delta;
