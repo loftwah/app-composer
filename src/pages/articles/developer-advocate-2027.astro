@@ -46,6 +46,7 @@ const structured = {
       <summary>Read the transcript</summary>
       {transcript.trim().split(/\n\n/).map(line => <p>{line}</p>)}
       <a href={path + "/captions.vtt?v=52bff8e1"} download>Download captions</a>
+      <p>Passage credit · Huey-Wen Liang and Yaw-Huei Hwang, <a href="/share/authorship-research">Mobile Phone Use Behaviors and Postures on Public Transportation Systems</a> (CC BY). The experiment replaces part of the passage with generated text.</p>
     </details>
     <div id="article" tabindex="-1">
 <p>Think of the last ten people you sent a link to your documentation. How many got back to you?</p>
@@ -135,12 +136,7 @@ const structured = {
 <p>That’s why I’d go back to those ten people. If they all had to ask where to find the same setting, I’d be talking to engineering about moving it. I’d like to be there when the next ten try it.</p>
 <p>And if one of them came back with a better guide than ours, I’d be pretty happy. I’d be a bit embarrassed if we were still sending people ours.</p>
 <p class="contact"><a href="https://www.linkedin.com/in/deanlofts/">Get in touch on LinkedIn.</a></p>
-<p><em>AI helped research, draft and edit this piece.</em></p>
     </div>
-    <footer>
-      <p>I used my ElevenLabs voice and HeyGen avatar for the synthetic narration and presenter shots. AI helped with the script and edit.</p>
-      <p>Passage credit · Huey-Wen Liang and Yaw-Huei Hwang, <a href="/share/authorship-research">Mobile Phone Use Behaviors and Postures on Public Transportation Systems</a> (CC BY). The experiment replaces part of the passage with generated text.</p>
-    </footer>
   </article>
 </Base>
 
@@ -220,10 +216,10 @@ const structured = {
 
 <style>
   .field-note { max-width: 1024px; margin: 0 auto; font-size: var(--composer-reading-size); line-height: 1.65; overflow-wrap: anywhere; }
-  header, #article, details, .tools, footer { max-width: 70ch; margin-inline: auto; }
+  header, #article, details, .tools { max-width: 70ch; margin-inline: auto; }
   header { padding: 1rem 0; }
   time { white-space: nowrap; }
-  header p, footer, .contact + p { color: var(--color-muted); font-size: .94rem; }
+  header p { color: var(--color-muted); font-size: .94rem; }
   h1 { font-size: clamp(2.15rem,5vw,3.75rem); line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; margin: .35em 0; }
   h2 { font-size: clamp(1.65rem,3vw,2.35rem); margin: 1.55em 0 .6em; line-height: 1.09; letter-spacing: -.03em; text-wrap: balance; }
   video { display:block; width:100%; max-width: 106vh; height:auto; aspect-ratio:16/9; margin:auto; background:#090520; border-radius:12px; }
@@ -282,7 +278,11 @@ const structured = {
   .printtable caption { text-align:left; font-weight:bold; }
   button, .contact a { cursor:pointer; background:#fc5b05; color:#090520; padding:.75rem 1rem; font:inherit; font-weight:750; line-height:1.25; border:0; border-radius:.65rem; text-decoration:none; }
   .contact a { display:inline-block; }
-  footer { border-top:1px solid var(--color-border); padding-block:1.4rem; }
+  .contact { margin:1.6rem 0 0; padding-bottom:clamp(2rem,6vw,4rem); }
+  .contact a:hover { background:#ff8647; }
+  @media (max-width:480px) {
+    .contact a { display:block; text-align:center; }
+  }
   @media screen { .calc:not([hidden]) + table { display:none; } }
   @media print { video, .tools, details, button, .calc { display:none; } }
 </style>
