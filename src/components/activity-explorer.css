@@ -65,9 +65,7 @@
   border: 1px solid var(--edge);
   background: transparent;
   color: var(--text);
-  font:
-    600 0.88rem/1.35 system-ui,
-    sans-serif;
+  font: 600 0.88rem/1.35 var(--composer-text, system-ui);
   border-radius: 7px;
   text-align: center;
   text-decoration: none;

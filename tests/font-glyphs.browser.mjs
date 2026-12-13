@@ -43,6 +43,13 @@ for (const name of ['chromium', 'webkit']) {
       const complete = await verifyFontGlyphs(page, fileURLToPath(new URL('../src/assets/fonts/SpaceGrotesk.ttf.bin', import.meta.url)));
       assert.equal(complete.checked, 95);
       assert.deepEqual(complete.fallbackDependent, []);
+      for (const style of ['normal', 'italic']) {
+        const body = await verifyFontGlyphs(page, fileURLToPath(new URL(
+          `../public/brand/hanken-latin-v12-${style}.woff2`, import.meta.url,
+        )));
+        assert.equal(body.checked, 95);
+        assert.deepEqual(body.fallbackDependent, [], style);
+      }
       let web;
       if (reviewedFont) {
         web = await verifyFontGlyphs(page, reviewedFont);

@@ -53,16 +53,16 @@ const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU"
 
 <style>
   .field-note { max-width: 1040px; margin-inline: auto; }
-  header, .prose { max-width: 68ch; margin-inline: auto; }
+  header, .prose { max-width: var(--composer-measure); font-size: var(--composer-reading-size); margin-inline: auto; }
   header { padding-block: clamp(10px,4vw,42px) clamp(22px,4vw,42px); }
   .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
-  h1 { font-size: clamp(2.25rem,5.8vw,4.25rem); line-height: 1.02; letter-spacing: -.045em; margin: .35em 0 .3em; text-wrap: balance; }
+  h1 { font-size: clamp(2.25rem,5.8vw,4.25rem); line-height: 1.02; letter-spacing: -.038em; margin: .35em 0 .3em; text-wrap: balance; }
   .lead { font-size: clamp(1.03rem,2.2vw,1.3rem); line-height: 1.5; margin-top: 0; }
   time, figcaption { color: var(--color-muted); font-size: .875rem; }
   figure { margin: 0; }
   .cover img, .prose :global(figure img), .prose :global(figure video) { display: block; width: 100%; height: auto; border-radius: 8px; }
   .cover figcaption, .prose :global(figcaption) { margin-top: .6rem; line-height: 1.45; }
-  .prose { margin-block: clamp(24px,5vw,52px); font-size: 1.05rem; line-height: 1.72; }
+  .prose { margin-block: clamp(24px,5vw,52px); line-height: 1.66; }
   .has-chapters > header { padding-block-end: clamp(1rem, 3vw, 1.65rem); }
   .has-chapters { --article-chapter-clearance: max(6rem, calc(var(--article-chapter-height, 0px) + .75rem)); }
   .has-chapters :global([id]) { scroll-margin-block-start: var(--article-chapter-clearance); }
@@ -70,6 +70,8 @@ const publishedLabel = suppliedPublishedLabel ?? new Intl.DateTimeFormat("en-AU"
   @media (max-width: 21rem), (max-height: 28rem) {
     .has-chapters { --article-chapter-clearance: 1rem; }
   }
+  .prose :global(h3) { margin: 1.4em 0 .45em; font-size: 1.18em; }
+  .prose :global(p) { margin-block: 1em; }
   .prose :global(h2) { margin: 1.6em 0 .48em; font-size: clamp(1.4rem,3vw,1.85rem); }
   .prose :global(figure) { margin: 1.65em 0; }
   .prose :global(.lesson-actions) {

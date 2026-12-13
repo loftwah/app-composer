@@ -7,9 +7,7 @@
   max-width: 1500px;
   margin: auto;
   padding: 28px;
-  font:
-    16px/1.55 system-ui,
-    sans-serif;
+  font: 1rem/1.55 var(--composer-text, system-ui);
 }
 .composer-proposals h1 {
   font-size: 32px;
@@ -54,7 +52,7 @@
   border-radius: 6px;
   min-height: 44px;
   padding: 9px 14px;
-  font: 600 14px/1.4 system-ui;
+  font: 600 .875rem/1.4 var(--composer-text, system-ui);
   background: var(--ap-surface);
   color: var(--ap-ink);
   cursor: pointer;
@@ -133,7 +131,7 @@
   background: var(--ap-surface);
   color: var(--ap-ink);
   padding: 10px;
-  font: 16px/1.5 system-ui;
+  font: 1rem/1.5 var(--composer-text, system-ui);
 }
 .ap-workspace {
   display: grid;
@@ -408,7 +406,7 @@
   border-radius: 6px;
   min-height: 44px;
   padding: 9px 12px;
-  font: 400 15px/1.4 system-ui;
+  font: 400 15px/1.4 var(--composer-text, system-ui);
   background: var(--ap-surface);
   color: var(--ap-ink);
   max-width: 100%;

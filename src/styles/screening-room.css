@@ -21,7 +21,7 @@ main:has(> .room-maker) {max-width: none; padding: 0;}
 .room-editor textarea {resize: vertical;}
 .room-inks {display: flex; flex-wrap: wrap; gap: .5rem;}
 .room-inks label {min-height: 40px;}
-.room-save {margin-top: 1.2rem; display: flex; justify-content: space-between; width: 100%; align-items: center; padding: .8rem 1rem; border: 1px solid #ad5425; border-radius: 5px; background: #ffb175; color: #28170a; font: 700 1rem/1.25 system-ui; cursor: pointer;}
+.room-save {margin-top: 1.2rem; display: flex; justify-content: space-between; width: 100%; align-items: center; padding: .8rem 1rem; border: 1px solid #ad5425; border-radius: 5px; background: #ffb175; color: #28170a; font: 700 1rem/1.25 var(--composer-text, system-ui); cursor: pointer;}
 .room-save:hover {background: #ffc394;}
 .room-save:disabled {opacity: .7; cursor: progress;}
 .room-format {margin: .4rem 0 .75rem;}

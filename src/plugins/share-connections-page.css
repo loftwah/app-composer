@@ -16,9 +16,7 @@
   margin: auto;
   padding: 28px;
   color: var(--shc-ink);
-  font:
-    16px/1.55 system-ui,
-    sans-serif;
+  font: 1rem/1.55 var(--composer-text, system-ui);
 }
 .composer-share-connections :is(h1, h2, h3, p, dl, dt, dd) {
   min-width: 0;

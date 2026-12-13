@@ -9,9 +9,7 @@
   max-width: 980px;
   margin: auto;
   padding: 28px;
-  font:
-    16px/1.6 system-ui,
-    sans-serif;
+  font: 1rem/1.6 var(--composer-text, system-ui);
 }
 .composer-media h1 {
   font:

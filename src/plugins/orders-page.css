@@ -7,9 +7,7 @@
   max-width: 1500px;
   margin: auto;
   padding: 28px;
-  font:
-    16px/1.55 system-ui,
-    sans-serif;
+  font: 1rem/1.55 var(--composer-text, system-ui);
 }
 .composer-orders h1 {
   font-size: 32px;
@@ -53,7 +51,7 @@
   border-radius: 6px;
   min-height: 44px;
   padding: 9px 14px;
-  font: 600 14px/1.4 system-ui;
+  font: 600 .875rem/1.4 var(--composer-text, system-ui);
   background: var(--or-surface);
   color: var(--or-ink);
   cursor: pointer;
@@ -95,7 +93,7 @@
   background: var(--or-surface);
   color: var(--or-ink);
   padding: 10px;
-  font: 16px/1.5 system-ui;
+  font: 1rem/1.5 var(--composer-text, system-ui);
 }
 .or-links,
 .or-actions {
