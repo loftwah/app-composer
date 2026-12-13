@@ -1,12 +1,53 @@
 ---
-import { AudioLines, Maximize, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Undo2 } from '@lucide/astro';
+import { AudioLines, Maximize, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Settings, MousePointer2, Flame, UserMinus, Send, Bone, FileText, Clock, Coins } from '@lucide/astro';
 import { AudioWaveform, Ban, Banknote, Bell, Binary, Bomb, Bug, Camera, CircleQuestionMark, CircleX, Disc3, Drama, Droplet, Drum, FaceSlightlyFrowning, Guitar, Hammer, Hand, Megaphone, Orbit, Pause, Radio, Rewind, Siren, Sparkles, Speaker, Star, ThumbsDown, TrendingDown, TrendingUp, UserPlus, WavesHorizontal, WifiOff, Wind, WineOff } from '@lucide/astro';
+import SpinWinSound from "./SpinWinSound.astro";
 import { padKeys } from '../lib/spin-sounds.mjs';
 import samples from '../lib/spin-samples.json';
 import SpinPlayback from './SpinPlayback.astro';
 const banks = [...Object.keys(samples), 'Arcade'];
-const icons = [Zap,PartyPopper,FaceGrinning,Clapperboard,MessageCircle,Drum,AudioWaveform,Gamepad2];
+const icons = [Zap,PartyPopper,FaceGrinning,Clapperboard,MessageCircle,Drum,AudioWaveform,Bell,Drama,FileText,Clapperboard,Bug,Gamepad2];
 const symbols = {
+  'fx-whoosh-1': Wind,
+  'fx-gear': Settings,
+  'fx-click': MousePointer2,
+  'fx-pop': Droplet,
+  'fx-cash-register': Banknote,
+  'fx-crowd-aww': Drama,
+  'fx-wrong-answer': CircleX,
+  'fx-fire-whoosh': Flame,
+  'fx-game-point': Gamepad2,
+  'fx-discord-join': UserPlus,
+  'fx-discord-leave': UserMinus,
+  'fx-iphone-send': Send,
+  'fx-iphone-receive': MessageCircle,
+  'fx-apple-alert': Bell,
+  'fx-anime-wow': Sparkles,
+  'fx-bone-crack': Bone,
+  'fx-slap': Hand,
+  'fx-camera-shutter': Camera,
+  'fx-whoosh-2': Wind,
+  'fx-paper': FileText,
+  'fx-kids-cheering': PartyPopper,
+  'fx-display-digits': Binary,
+  'fx-party-horn': Megaphone,
+  'fx-glitch-1': Bug,
+  'fx-anvil-double': Hammer,
+  'fx-cinematic-hit': Clapperboard,
+  'fx-in-and-out': WavesHorizontal,
+  'fx-suspense': Drama,
+  'fx-boom': Bomb,
+  'fx-glass-shatter': WineOff,
+  'fx-clock-ticking': Clock,
+  'fx-mario-coin': Coins,
+  'fx-paper-crush': FileText,
+  'fx-ding': Bell,
+  'fx-glitch-2': Bug,
+  'fx-anvil-hit': Hammer,
+  'fx-single-tick': Clock,
+  'fx-glitch-chirp': Radio,
+  'fx-static-burst': Radio,
+  'fx-impact': Zap,
   'boom': Bomb,
   'horn': Megaphone,
   'laugh': FaceGrinning,
@@ -67,6 +108,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     <h2 id="quick-title"><AudioLines size={23}/> Soundboard</h2>
     <button type="button" data-open-deck aria-haspopup="dialog">All {banks.length * 8} sounds <Maximize size={16}/></button>
   </div>
+  <SpinWinSound />
   <div class="switches" role="group" aria-label="Sound banks">
     {banks.map((name,i)=>{const Icon=icons[i];return <button type="button" data-switch={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
   </div>
@@ -95,6 +137,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     <button type="button" data-deck-mute aria-label="Sound" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
     <form method="dialog"><button aria-label="Close soundboard" autofocus><X size={21}/></button></form>
   </header>
+  <SpinWinSound />
   <div class="banks" role="group" aria-label="Sound banks">
     {banks.map((name,i)=>{const Icon=icons[i];return <button type="button" data-bank={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
   </div>
@@ -118,15 +161,12 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     <button type="button" data-copy-pad><LinkHorizontal size={17}/> Copy link</button>
   </div>
   <input data-pad-share readonly hidden aria-label="Link to this sound"/>
-  <div class="win-row">
-    <span data-current-win></span>
-    <button type="button" data-reset-pad aria-label="Restore original win sound"><Undo2 size={16}/> Reset</button>
-  </div>
   <details>
     <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
     <p>Choose a bank, then play with <b>A S D F</b> and <b>J K L &#59;</b> or <b>1–8</b>. Press <b>0</b> to stop. Layer mixes up to four pads. Cut stops the previous sound on each hit. Your win sound plays on both the wheel and slots on this device.</p>
     <p>Spin originals and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
     <p><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+    <p>Pings, Crowd, Foley, Cinema and Glitches use clips from <a href="https://www.youtube.com/watch?v=2aoLsF3-2gI" target="_blank" rel="noreferrer">Best Sound Effects by TechKeyFi</a>.</p>
     <ul>{sources.map(s=>'url' in s && <li><a href={s.url} target="_blank" rel="noreferrer">{s.title} · {s.name}</a> by {s.by} ({s.license})</li>)}</ul>
   </details>
 </dialog>
@@ -147,9 +187,9 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   }
   .console[data-console] button:hover {background:#ffffff25}
   .console button:focus-visible {outline:3px solid white;outline-offset:2px}
-  .switches,.pads {display:grid;gap:9px;margin-top:14px;grid-template-columns:repeat(8,minmax(0,1fr))}
+  .switches,.pads {margin-top:14px}
   .console[data-console] .switches button[aria-pressed=true] {background:#5effe8;color:#170832}
-  .pads {grid-template-columns:repeat(8,minmax(0,1fr));row-gap:14px}
+  .pads {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 9px}
   .console[data-console] button[data-pad] {
     display:grid;grid-template-rows:20px 30px 2.25em;grid-template-columns:100%;gap:6px;
     padding:10px;line-height:1.1;white-space:normal;position:relative;overflow:hidden;
@@ -158,9 +198,20 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   }
   .pads kbd {margin-right:auto;margin-left:5px;background:#200b38;color:white;border-radius:4px;min-width:20px;font:700 .8rem/1.4 monospace}
   .switches button,.banks button {line-height:1.05}
+  .switches,.deck .banks {display:flex;flex-wrap:wrap;gap:6px}
+  .switches button,.deck .banks button {flex:1 1 12%;min-width:0}
   @media(max-width:1100px) {
-    .switches {grid-template-columns:repeat(4,minmax(0,1fr))}
+    .switches button {flex-basis:18%}
   }
+  @media(max-width:680px) {
+    .switches button {flex-basis:21%}
+  }
+  .deck .banks button {flex-basis:21%}
+  .deck .banks button:nth-last-child(-n+5) {flex-basis:17%}
+  @media(max-width:680px) {
+    .switches button:nth-last-child(-n+5) {flex-basis:17%}
+  }
+
   @media(max-width:560px) {
     .switches :global(svg),.banks :global(svg),.pads kbd {display:none}
     .console[data-console] .switches button,.deck .banks button {font-size:.77rem;padding:4px;white-space:normal}
@@ -182,7 +233,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     .console[data-console] button {padding:6px;font-size:.84rem}
   }
   @media(max-width:680px) {
-    .switches {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .switches {gap:5px}
     .pads {column-gap:6px}
     .console[data-console] button[data-pad] {padding:7px 4px;font-size:.8rem;grid-template-rows:18px 20px 2.25em;gap:4px}
     .console-bar,.console-head,.console-head h2 {gap:5px}
@@ -207,17 +258,17 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   }
   .deck {background:radial-gradient(ellipse at 10% 0,#52209d,transparent 57%),#130828;color:white;border:2px solid #a786ff;border-radius:24px;padding:20px;margin:auto;width:min(96vw,738px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 90px #12003699;color-scheme:dark}
   .deck::backdrop {background:#080321d9}
-  .deck :is(header,.win-row,.tools,.transport,h2,summary) {display:flex;gap:8px;align-items:center}
+  .deck :is(header,.tools,.transport,h2,summary) {display:flex;gap:8px;align-items:center}
   .deck h2 {margin:0 auto 0 0;font-size:clamp(1.12rem,4vw,1.65rem);color:white}
   .deck h2 :global(svg) {color:#54fff2}
   .deck button {display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff10;color:white;font-weight:750;line-height:1.1;font-size:.94rem;padding:6px;touch-action:manipulation;cursor:pointer}
   .deck button:focus-visible {outline:3px solid white;outline-offset:2px}
   .deck button:hover {filter:brightness(1.12);border-color:white}
   .deck [data-deck-mute][aria-pressed=true] :global(svg:last-child),.deck [data-deck-mute][aria-pressed=false] :global(svg:first-child) {display:none}
-  .banks,.keys {display:grid;gap:8px;margin:14px 0;grid-template-columns:repeat(8,minmax(0,1fr))}
-  .banks {grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px}
+  .banks,.keys {margin:14px 0}
+  .banks {margin-bottom:8px}
   .banks button[aria-pressed=true],.deck [data-win-pad][aria-pressed=true] {background:#5effe8;color:#160834}
-  .keys {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:13px}
+  .keys {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 8px}
   .keys button {display:grid;grid-template-rows:20px 1fr 32px;gap:4px;background:linear-gradient(150deg,#ffffff59,transparent 62%),var(--pad);color:#170832;height:116px;padding:9px;border:1px solid #fff9;box-shadow:0 5px 0 color-mix(in srgb,var(--pad) 60%,#240945),0 9px 12px #080329;grid-template-columns:100%;white-space:normal}
   :is(.pads,.keys) button:nth-child(4n+1) {--pad:#ff65b6}
   :is(.pads,.keys) button:nth-child(4n+2) {--pad:#39ebff}
@@ -236,7 +287,6 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   .transport input {flex:1;min-width:60px;width:100%;accent-color:#58fff2;cursor:pointer}
   .deck output {display:block;min-height:38px;padding:9px 0;font-weight:700;color:#74fff0}
   .tools button {flex:1;background:#43218b}
-  .deck .win-row {justify-content:space-between;font-size:.88rem}
   .deck summary {cursor:pointer;min-height:40px}
   .deck details {border-top:1px solid #ffffff44;font-size:.87rem;color:#e5d7ff}
   .deck [data-pad-share] {width:100%;font-size:16px}
@@ -246,7 +296,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
     .deck {padding:12px}
     .banks,.keys {margin:9px 0}
     .deck details {margin-top:4px}
-    .banks {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .deck .banks {gap:5px}
     .keys {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px;column-gap:10px}
     .keys button {height:clamp(61px,8.6svh,82px);grid-template-rows:1fr 23px;gap:1px;padding:5px 7px}
     .keys span {grid-area:1 / 1}
