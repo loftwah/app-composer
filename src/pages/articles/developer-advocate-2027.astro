@@ -52,16 +52,16 @@ const structured = {
 <p>Think of the last ten people you sent a link to your documentation. How many got back to you?</p>
 <p>I’m one of those people who’ll ask you a question and disappear for six months. I could be building half my project with your software. I could’ve given up ten minutes after we spoke. Either way, you’ve heard exactly as much from me.</p>
 <p>If you hired me for developer relations, I’d spend some of my first week getting back in touch with those ten people. Here’s where I’d start.</p>
-<h2 id="agent">What were you trying to do?</h2>
-<p>I wrote <a href="https://github.com/loftwah/blog/blob/main/src/content/guides/managing-terraform-ecs.md">a guide to running an app on AWS using Terraform</a>. Did you want to learn Terraform or just get your app up?</p>
-<p>If you just want the app up, how far do you reckon you’d get before giving your coding agent the URL?</p>
-<p>I’m building <a href="https://maestro.loftwah.com/">Maestro</a> so you can take a working example, get your agent to change it and run it in your own Cloudflare account. Try <a href="https://maestro.loftwah.com/jobs/first-app#try">the noticeboard</a> from the video. Pick “Music release” and it’ll remind you to listen to the final export.</p>
-<p>Already got an app? Open one you know back to front and give your agent this.</p>
+<h2 id="agent">Can you see my fix yet?</h2>
+<p>Say you spot a typo in this article. You send me a pull request, I merge it and you refresh the page. The typo’s still there.</p>
+<p>What would you do next? I reckon I’d refresh it again.</p>
+<p>I’m building <a href="https://maestro.loftwah.com/">Maestro</a>, the software running this site. Here’s a question you can give a coding agent. You can check its answer yourself.</p>
 <blockquote>
-<p>Read <a href="https://maestro.loftwah.com/agent.md">https://maestro.loftwah.com/agent.md</a> and assess this project without changing anything. What’s worth keeping, where would Maestro help and what would I be taking on if I used it? Show me what you checked.</p>
+<p>I fixed a typo in src/pages/articles/developer-advocate-2027.astro in <a href="https://github.com/loftwah/app-composer">https://github.com/loftwah/app-composer</a>. The fix is on the main branch. What still has to happen before a reader can see it? Show me the files you checked. Don’t run anything or change any files.</p>
 <button hidden id="copy">Copy prompt</button></blockquote>
-<p>The bit I’d read first is what it reckons you should keep. If it wants to change how you deploy your app and it hasn’t found the GitHub Actions workflow you use to deploy it, I’d be taking the rest of that advice with a grain of salt.</p>
-<p>Tell me the first thing it got wrong. If I can fix that in <a href="https://maestro.loftwah.com/agent.md">the guide</a>, we can try the same question on the same project in a fresh session and see whether it helped.</p>
+<p>I’d check <a href="https://github.com/loftwah/app-composer/blob/53203155f8697cb28adb77b511ba7955f0eead90/scripts/deploy.mjs#L217-L239">the release script</a>. When I run <a href="https://github.com/loftwah/app-composer/blob/53203155f8697cb28adb77b511ba7955f0eead90/README.md#L50">pnpm deploy</a>, it uploads the site to Cloudflare and checks which version is live. You can see your fix on GitHub while I’m still running the old version here.</p>
+<p>If my guide finished at “merge the pull request”, I’ve left you sitting there hitting refresh. I’d fix the guide, then ask the next person how they knew their change was live.</p>
+<p>What if I’ve approved your fix and GitHub still won’t let me merge it?</p>
 <h2 id="builds">How much earlier can you merge?</h2>
 <p>Say your agent suggests moving your builds. The person reviewing your pull request asks a fair question.</p>
 <p>Why shouldn’t we just keep using the GitHub runners we’ve got?</p>
@@ -274,6 +274,7 @@ const structured = {
   .calc #custom { inline-size:10em; text-align:left; justify-content:flex-start; }
   .calc .actions button { font-size:.86em; min-height:44px; padding:0; background:none; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
   .calc :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+  #copy { min-inline-size: 9em; }
   .printtable { width:100%; font-size:.88em; text-align:left; margin-bottom:1rem; }
   .printtable caption { text-align:left; font-weight:bold; }
   button, .contact a { cursor:pointer; background:#fc5b05; color:#090520; padding:.75rem 1rem; font:inherit; font-weight:750; line-height:1.25; border:0; border-radius:.65rem; text-decoration:none; }
