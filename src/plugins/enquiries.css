@@ -2,10 +2,7 @@
   max-width: 1180px;
   padding: 24px;
   color: inherit;
-  font:
-    16px/1.55 Space,
-    system-ui,
-    sans-serif;
+  font: 1rem/1.55 var(--composer-text, system-ui);
 }
 .ce-inbox h1 {
   font-size: clamp(32px, 5vw, 48px);

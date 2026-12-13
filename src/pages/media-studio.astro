@@ -574,7 +574,7 @@ url.searchParams.set("s", signature);`}</code></pre>
   .kicker{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#ff5a1f);margin:0 0 12px}
   .art-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center;padding:16px 0 34px;border-bottom:0}
   .art-hero-copy{min-width:0;max-width:74ch}
-  .art h1{font:600 clamp(2.3rem,4.6vw,3.9rem)/1.04 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 18px;max-width:22ch}
+  .art h1{font:600 clamp(2.3rem,4.6vw,3.9rem)/1.04 var(--composer-display);letter-spacing:-.035em;margin:0 0 18px;max-width:22ch}
   .deck{font-size:1.14rem;line-height:1.6;color:var(--muted,#b9b2a8);max-width:56ch}
   .meta{font:500 .78rem/1.5 ui-monospace,monospace;letter-spacing:.04em;color:var(--muted,#b9b2a8);margin-top:18px}
   .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 0}
@@ -613,14 +613,14 @@ url.searchParams.set("s", signature);`}</code></pre>
     align-items: center;
     min-height: 36px;
     padding-block: 6px;
-    font: 600 .9375rem/1.4 system-ui, sans-serif;
+    font: 600 .9375rem/1.4 var(--composer-text, system-ui);
     overflow-wrap: anywhere;
   }
   .contents a:hover { color: var(--color-accent-hover, var(--accent)); }
   .prose{max-width:74ch;margin:0 auto;padding-top:44px}
-  .prose h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 16px}
-  .prose h3{font:600 1.16rem/1.35 "Space Grotesk",system-ui,sans-serif;margin:34px 0 10px}
-  .prose h4{font:600 1rem/1.35 "Space Grotesk",system-ui,sans-serif;margin:0 0 8px}
+  .prose h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 var(--composer-display);letter-spacing:-.03em;margin:0 0 16px}
+  .prose h3{font:600 1.16rem/1.35 var(--composer-display);margin:34px 0 10px}
+  .prose h4{font:600 1rem/1.35 var(--composer-display);margin:0 0 8px}
   .prose p,.prose li{font-size:1.04rem;line-height:1.68}
   /* Keep enlarged story text and diagram labels inside a narrow viewport.
      Tables and code keep their own horizontal scrolling. */
@@ -666,7 +666,7 @@ url.searchParams.set("s", signature);`}</code></pre>
   .arrow{font:600 .64rem/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#b9b2a8);padding-left:16px;position:relative}
   .arrow::before{content:"↓";position:absolute;left:0;top:-2px;color:var(--accent,#ff5a1f)}
   .showcase{max-width:1040px;margin:0 auto 42px;scroll-margin-top:24px}
-  .showcase h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 16px}
+  .showcase h2{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.1 var(--composer-display);letter-spacing:-.03em;margin:0 0 16px}
   .showcase-film{margin:0 0 12px}
   .showcase-film video{display:block;width:100%;height:auto;background:#000}
   .showcase figcaption,.showcase>.small{max-width:74ch}

@@ -1,3 +1,5 @@
+@import "../styles/typography.css";
+
 /* EmDash loads the native entry with the shell, including direct visits to
    Dashboard and Media. Keep Kumo's foreground, status and editor tokens intact. */
 #admin-root {
@@ -18,7 +20,8 @@
   --ag-key: 0 6px 18px -8px var(--ag-lift);
   --ag-focus: #4a10c8;
   --ag-accent: #842905;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--composer-text);
+  --font-sans: var(--composer-text);
 }
 
 [data-mode="dark"] #admin-root {
@@ -37,6 +40,11 @@
   --ag-arc: #e3eaff75;
   --ag-focus: #63faff;
   --ag-accent: #ffc092;
+}
+
+#admin-root main :is(h1, h2):not([contenteditable] *) {
+  font-family: var(--composer-display);
+  overflow-wrap: anywhere;
 }
 
 #admin-root main h1 {

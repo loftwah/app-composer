@@ -18,9 +18,7 @@
   margin: auto;
   padding: 28px;
   color: var(--cc-ink);
-  font:
-    16px/1.6 system-ui,
-    sans-serif;
+  font: 1rem/1.6 var(--composer-text, system-ui);
 }
 .composer-command *,
 .composer-command *::before,

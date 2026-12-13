@@ -14,7 +14,7 @@
 .noticeboard-app[data-board-theme="field"] { --board-paper: #ddefa1; }
 .noticeboard-app :is(h1, h3) {
   color: inherit;
-  font: 700 clamp(2rem, 4vw, 3.35rem)/1.02 system-ui, sans-serif;
+  font: 700 clamp(2rem, 4vw, 3.35rem)/1.02 var(--composer-text, system-ui);
   letter-spacing: -.04em;
   margin: 0 0 12px;
   max-width: 17ch;

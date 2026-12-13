@@ -139,9 +139,13 @@ Astro.csp?.insertScriptResource(
       <link rel="icon" href="/brand/composer-icon-20261022b-96.png" type="image/png" sizes="96x96" />
       <link rel="apple-touch-icon" href="/brand/composer-icon-20261022b-180.png" sizes="180x180" />
     </>}
-    <!-- Deliberate: /brand/space-latin-20261018.woff2 is the declared source of the one bundled
-         face in global.css and the family every heading asks for, so the single
-         early request is consumed. tests/font-preload.test.mjs locks the pairing. -->
+    <link
+      rel="preload"
+      href="/brand/hanken-latin-v12-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link
       rel="preload"
       href="/brand/space-latin-20261018.woff2"

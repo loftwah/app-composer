@@ -96,7 +96,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-search input { font-size: 16px; margin-top: 10px; }
   .prompt-count { font-size: .8rem; color: var(--color-muted); min-height: 1.6em; margin: 8px 0 16px; }
   .prompt-tasks { display: block; font-size: .95rem; }
-  .prompt-tasks h2 { margin: 24px 0 8px; font-size: .85rem; color: var(--color-muted); font-family: system-ui, sans-serif; letter-spacing: 0; font-weight: 600; }
+  .prompt-tasks h2 { margin: 24px 0 8px; font-size: .85rem; color: var(--color-muted); font-family: var(--composer-text, system-ui); letter-spacing: 0; font-weight: 600; }
   .prompt-tasks ul { padding: 0; margin: 0; list-style: none; }
   .prompt-tasks a { display: block; min-height: 44px; padding: 10px 12px; font-weight: 500; border-radius: 6px; }
   .prompt-tasks a:hover { background: var(--color-surface); }
@@ -123,7 +123,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-support { color: var(--color-muted); font-size: .8rem; padding-top: 8px; white-space: nowrap; }
   .prompt-description { margin: 10px 0 4px; color: var(--color-muted); }
   .prompt-prerequisites { padding: 0; font-size: .9rem; }
-  .prompt-job h3 { font-family: system-ui, sans-serif; font-weight: 650; font-size: 1rem; letter-spacing: 0; margin: 0 0 12px; }
+  .prompt-job h3 { font-family: var(--composer-text, system-ui); font-weight: 650; font-size: 1rem; letter-spacing: 0; margin: 0 0 12px; }
   .prompt-prerequisites ul { padding-left: 22px; margin: 0; }
   .prompt-prerequisites li { margin: 8px 0; }
   .prompt-prerequisites p { margin: 14px 0 0; color: var(--color-muted); font-size: .8rem; }
@@ -137,7 +137,7 @@ const categories = [...new Set(promptModules.map(item => item.category))];
   .prompt-job [aria-invalid="true"] { border: 2px solid var(--color-accent); }
   .prompt-preview-heading { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-top: 28px; }
   .prompt-preview-heading span { font-size: .8rem; color: var(--color-muted); }
-  .prompt-preview { font: .9rem/1.65 system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; padding: 24px; margin: 0; max-height: 440px; }
+  .prompt-preview { font: .9rem/1.65 var(--composer-text, system-ui); white-space: pre-wrap; overflow-wrap: anywhere; padding: 24px; margin: 0; max-height: 440px; }
   .prompt-copy-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 20px 0 0; }
   .prompt-copy-actions button { font-size: .9rem; }
   .prompt-copy-actions a { font-size: .85rem; padding: 10px 0; min-height: 44px; }

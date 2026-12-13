@@ -17,9 +17,7 @@
   margin: auto;
   padding: 28px;
   color: var(--sc-ink);
-  font:
-    16px/1.55 system-ui,
-    sans-serif;
+  font: 1rem/1.55 var(--composer-text, system-ui);
 }
 .composer-share-calendar :is(h1, h2, h3, p, ol, li) {
   min-width: 0;

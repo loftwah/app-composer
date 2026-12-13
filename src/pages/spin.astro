@@ -658,7 +658,7 @@ const application = JSON.stringify({
   .choice-list :global(input[type='text']:focus) { background: var(--color-field); }
   .choice-list :global(input[type='checkbox']) { width: 20px; height: 20px; margin: 0; accent-color: var(--color-brand); }
   .choice-list :global(input[type='text']) { min-height: 41px; width: 100%; font: inherit; font-size: 1rem; padding: 2px 4px; color: var(--color-foreground); background: transparent; border: 0; margin: 0; border-radius: 4px; }
-  .choice-list :global(button) { min-height: 40px; padding: 0; font: 650 1.2rem/1 system-ui; color: var(--color-foreground); background: transparent; border: 0; }
+  .choice-list :global(button) { min-height: 40px; padding: 0; font: 650 1.2rem/1 var(--composer-text, system-ui); color: var(--color-foreground); background: transparent; border: 0; }
   .choice-list :global(button:hover) { background: var(--color-field); }
   .choice-list :global(button:disabled) { opacity: .35; cursor: default; }
   .button-row { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -1064,7 +1064,8 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin[data-spin] nav.jumpbar {grid-template-columns:repeat(4,minmax(0,1fr))}
   .spin[data-spin] nav.jumpbar button[data-travel] {background:#b3ff47}
   .spin[data-spin] .stage-nav {display:flex;align-items:center;justify-content:space-between;gap:4px;height:50px;order:-4}
-  .spin[data-spin] .stage-nav button[type] {min-width:0;padding:0 9px;gap:5px;min-height:44px}
+  .spin[data-spin] .stage-nav .view-switch button[data-view] {min-width:0}
+  .spin[data-spin] .stage-nav button[type] {min-width:max-content;padding:0 9px;gap:5px;min-height:44px}
   .spin[data-spin] .stage-nav button[data-change-question] {background:#ff92db;color:#210732;border-radius:24px;font-weight:800}
   .spin[data-spin] .stage-controls {grid-template-columns:minmax(0,1fr);gap:10px}
   .spin[data-spin] .stage-heading {height:154px;overflow:hidden}
@@ -1098,5 +1099,8 @@ html:has(.spin .library[open]) {overflow:hidden}
     .spin[data-spin] .wheel-panel .wheel-tools {gap:3px}
   }
   @media(max-width:410px) {.spin .jumpbar svg {display:none}}
-  @media(max-width:360px) {.spin .stage-nav [data-change-question] svg {display:none}}
+  @media(max-width:360px), (min-width:761px) and (max-width:940px) {
+    .spin[data-spin] .stage-nav button[type] {font-size:.875rem;padding-inline:7px}
+    .spin[data-spin] .stage-nav button svg {display:none}
+  }
 </style>

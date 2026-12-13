@@ -32,7 +32,7 @@
 .report-preview-app-name { margin: 26px 0 4px; font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent); }
 .report-preview-card h2 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); max-width: 22ch; margin: 0 0 18px; }
 .report-preview-value { font: 600 clamp(3rem, 7vw, 5rem)/1 Space, sans-serif; letter-spacing: -.05em; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
-.report-preview-value span { font: 500 1rem/1.4 system-ui, sans-serif; letter-spacing: 0; color: var(--color-muted); display: block; margin-top: 8px; }
+.report-preview-value span { font: 500 1rem/1.4 var(--composer-text, system-ui); letter-spacing: 0; color: var(--color-muted); display: block; margin-top: 8px; }
 .report-preview-period { font-size: .85rem; color: var(--color-muted); margin: 0 0 22px; }
 .report-preview-chart { height: 110px; border-bottom: 1px solid var(--color-border); margin-bottom: 18px; }
 .report-preview-chart svg { display: block; width: 100%; height: 110px; overflow: visible; }
@@ -58,7 +58,7 @@
 .frozen-report-app { margin: 0; font-size: .9rem; color: var(--color-muted); }
 .frozen-report h1 { font-size: clamp(2.4rem, 5.6vw, 4.8rem); max-width: 17ch; margin: 26px 0 18px; text-wrap: balance; }
 .frozen-report-value { font: 600 clamp(3.4rem, 8vw, 6.4rem)/1 Space, sans-serif; letter-spacing: -.06em; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
-.frozen-report-value span { display: block; font: 500 1rem/1.4 system-ui, sans-serif; letter-spacing: 0; color: var(--color-muted); margin-top: 10px; }
+.frozen-report-value span { display: block; font: 500 1rem/1.4 var(--composer-text, system-ui); letter-spacing: 0; color: var(--color-muted); margin-top: 10px; }
 .frozen-report-period { font-size: .9rem; color: var(--color-muted); margin: 0 0 22px; }
 .frozen-report-detail { max-width: 68ch; color: var(--color-muted); }
 .frozen-report-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 8px; }

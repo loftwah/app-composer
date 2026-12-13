@@ -98,7 +98,7 @@ tinnitus-workbench { display: block; }
 .lab-field + .lab-field { margin-top: .7rem; }
 .lab-note { background: var(--lab-note); color: var(--lab-note-ink); border-inline-start: 1px solid var(--lab-rule); }
 .lab-note h3 { margin: 0 0 .85rem; }
-.lab-note pre { background: none; color: inherit; display: block; border-block: 1px solid #8398b4; border-radius: 0; padding: .9rem 0; font: 500 1rem/1.65 system-ui, sans-serif; min-height: 13rem; }
+.lab-note pre { background: none; color: inherit; display: block; border-block: 1px solid #8398b4; border-radius: 0; padding: .9rem 0; font: 500 1rem/1.65 var(--composer-text, system-ui); min-height: 13rem; }
 .lab-note .lab-primary { background: #263f66; color: #fff9ec; }
 .lab-note .lab-primary:hover { background: #355687; }
 .lab-note .lab-primary:focus-visible { outline-color: #263f66; }

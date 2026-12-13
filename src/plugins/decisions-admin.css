@@ -14,9 +14,7 @@
   padding: clamp(0.5rem, 2vw, 1.5rem) 0 2rem;
   scroll-margin-top: 1rem;
   color: var(--review-foreground);
-  font:
-    1rem/1.5 system-ui,
-    sans-serif;
+  font: 1rem/1.5 var(--composer-text, system-ui);
 }
 
 .portfolio-decisions[data-reviewing]:has(.decision-comparison) {
