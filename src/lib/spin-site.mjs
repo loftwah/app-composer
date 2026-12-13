@@ -6,17 +6,17 @@ export const spinImageFormats = [
   { id: 'story', name: 'Story', width: 1080, height: 1920 },
   { id: 'landscape', name: 'Wide post', width: 1200, height: 630 },
 ];
-export const spinArtwork = '/campaign/spin/let-it-spin-wide-20261202.jpg';
-export const spinArtworkAlt = 'What’s for dinner? Let the wheel pick. Three cutout takeaway meals orbit on lilac. Spin by Composer.';
-export const spinLinkArtwork = '/spin-brand/spin-put-it-on-the-wheel-20261202.jpg';
-export const spinLinkArtworkAlt = 'Spin by Composer. Put it on the wheel. The actual three-choice dinner wheel on signature orange.';
+export const spinArtwork = '/campaign/spin/let-it-spin-wide-20261214.jpg';
+export const spinArtworkAlt = 'What’s for dinner? Let the wheel pick. Three cutout takeaway meals orbit on lilac. Spin by Maestro.';
+export const spinLinkArtwork = spinArtwork;
+export const spinLinkArtworkAlt = spinArtworkAlt;
 const brand = '/spin-brand/live/';
 export const spinIcon = brand + 'spin-192.png';
 export const spinBrandFiles = {
   mark: spinIcon,
-  manifest: brand + 'site-20261206.webmanifest',
-  dark: brand + 'lockup-dark-20261202.png',
-  light: brand + 'lockup-light-20261202.png',
+  manifest: brand + 'site-20261214.webmanifest',
+  dark: brand + 'lockup-dark-20261214.png',
+  light: brand + 'lockup-light-20261214.png',
   icon: brand + 'spin-512.png',
   favicon: brand + 'spin-32.png',
   faviconSmall: brand + 'spin-16.png',
@@ -24,7 +24,7 @@ export const spinBrandFiles = {
 };
 export const spinDiscovery = Object.freeze({
   id: 'spin',
-  name: 'Spin by Composer',
+  name: 'Spin by Maestro',
   category: 'Creative',
   description: 'Pick dinner or choose a game on a wheel or three reels. Play one round, a best-of series or an open tally.',
   href: spinOrigin + '/',

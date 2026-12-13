@@ -1,0 +1,85 @@
+---
+import { Download, X } from '@lucide/astro';
+import { spinBrandFiles, spinOrigin } from '../lib/spin-site.mjs';
+---
+<button type="button" data-spin-install hidden aria-haspopup="dialog" aria-controls="spin-install" aria-label="How to install Spin">
+  <Download size={17} aria-hidden="true"/><span>How to</span>install
+</button>
+<dialog id="spin-install" aria-labelledby="install-title">
+  <form method="dialog">
+    <img src={spinBrandFiles.mark} width="42" height="42" alt=""/>
+    <h2 id="install-title">Install Spin</h2>
+    <button type="submit" aria-label="Close install instructions"><X size={20}/></button>
+  </form>
+  <p>Open Spin from your home screen or desktop. You’ll need an internet connection.</p>
+  <button type="button" data-install-now hidden>Install Spin</button>
+  <details data-platform="ios">
+    <summary>iPhone or iPad</summary>
+    <p>Open <a href={spinOrigin}>Spin</a> in Safari. Tap Share, then Add to Home Screen. If you see Open as Web App, turn it on. Tap Add.</p>
+  </details>
+  <details data-platform="android">
+    <summary>Android</summary>
+    <p>Open <a href={spinOrigin}>Spin</a> in Chrome. Tap the three dots, then Add to Home screen. Choose Install and confirm.</p>
+  </details>
+  <details data-platform="desktop">
+    <summary>Computer</summary>
+    <p>In Chrome or Edge, look for the install icon in the address bar. In Safari on Mac, choose File → Add to Dock.</p>
+  </details>
+</dialog>
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('[data-spin-install]');
+  const dialog = document.querySelector<HTMLDialogElement>('#spin-install');
+  const install = dialog?.querySelector<HTMLButtonElement>('[data-install-now]');
+  if (trigger && dialog && install) {
+    const standalone = matchMedia('(display-mode: standalone)');
+    const ios = /iPhone|iPod|iPad/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const platform = ios ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desktop';
+    dialog.querySelector<HTMLDetailsElement>(`[data-platform="${platform}"]`)!.open = true;
+    let prompt: (Event & { prompt(): Promise<unknown> }) | undefined;
+    const sync = () => {
+      trigger.hidden = standalone.matches || ('standalone' in navigator && navigator.standalone === true);
+    };
+    sync();
+    standalone.addEventListener('change', sync);
+    trigger.addEventListener('click', () => dialog.showModal());
+    window.addEventListener('beforeinstallprompt', event => {
+      if (!('prompt' in event) || typeof event.prompt !== 'function') return;
+      event.preventDefault();
+      prompt = event as Event & { prompt(): Promise<unknown> };
+      install.hidden = false;
+    });
+    install.addEventListener('click', async () => {
+      const request = prompt;
+      prompt = undefined;
+      install.hidden = true;
+      try { await request?.prompt(); } catch { /* The browser instructions remain available. */ }
+    });
+    window.addEventListener('appinstalled', () => {
+      prompt = undefined;
+      install.hidden = trigger.hidden = true;
+      dialog.close();
+    });
+  }
+</script>
+<style>
+  [hidden] { display:none !important }
+  [data-spin-install] {display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:0 12px; color:#20162e; background:#d2ff58; border:0; border-radius:24px; font-weight:700; white-space:nowrap}
+  #spin-install {margin:auto; width:min(420px,calc(100vw - 28px)); max-height:88dvh; padding:20px; border:0; border-radius:22px; background:var(--color-field); color:inherit; text-align:left; white-space:normal}
+  #spin-install::backdrop {background:#100628aa}
+  form {display:flex; align-items:center; gap:12px}
+  h2 {margin:0; font-size:1.4rem}
+  form button {margin-left:auto; display:grid; place-items:center; width:44px; height:44px; padding:0; background:transparent; color:inherit; border:0}
+  p {margin:12px 0 18px; font-size:1rem; line-height:1.5; font-weight:400}
+  details {border-top:1px solid var(--color-border)}
+  summary {cursor:pointer; padding:13px 0; font-weight:700}
+  details p {margin-top:0}
+  [data-install-now] {width:100%; margin-bottom:16px}
+  @media(max-width:600px) {
+    [data-spin-install] {padding:0 9px; text-transform:capitalize; font-size:14px}
+    [data-spin-install] span {display:none}
+  }
+  @media(max-width:374px) {
+    [data-spin-install] {font-size:0; gap:0; width:38px; justify-content:center}
+  }
+</style>
