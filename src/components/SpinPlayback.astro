@@ -1,7 +1,16 @@
 ---
-import { Layers, Scissors, Repeat2 } from '@lucide/astro';
+interface Props { banks: string[] }
+const { banks } = Astro.props;
+import { Layers, Scissors, Repeat2, ChevronLeft, ChevronRight } from '@lucide/astro';
 ---
 <div class="playback">
+  <div class="bank-picker">
+    <button type="button" data-bank-step="-1" aria-label="Previous sound bank"><ChevronLeft size={19}/></button>
+    <select data-bank-picker aria-label="Sound bank">
+      {banks.map(bank => <option>{bank}</option>)}
+    </select>
+    <button type="button" data-bank-step="1" aria-label="Next sound bank"><ChevronRight size={19}/></button>
+  </div>
   <div role="group" aria-label="Pad playback">
     <button type="button" data-mode="layer" aria-pressed="true" title="Play sounds together"><Layers size={16}/>Layer</button>
     <button type="button" data-mode="cut" aria-pressed="false" title="Each hit stops the previous sound"><Scissors size={16}/>Cut</button>
@@ -30,10 +39,29 @@ import { Layers, Scissors, Repeat2 } from '@lucide/astro';
   }
   .playback button:hover {filter:brightness(1.25)}
   .playback button:focus-visible {outline:2px solid white;outline-offset:1px}
+  .playback .bank-picker {display:none}
+  @media(max-width:680px) {
+    .playback {margin-top:6px;gap:3px}
+    .playback .bank-picker {display:flex;min-width:0;flex:1;padding:0;background:transparent;gap:3px}
+    .bank-picker select[data-bank-picker] {
+      appearance:auto;flex:1;min-width:0;width:0;height:44px;margin:0;padding:0 2px;letter-spacing:-.025em;
+      background:#61f9ed;color:#180731;border:none;border-radius:10px;
+      font-family:inherit;font-size:16px;font-weight:750;cursor:pointer;color-scheme:light;
+    }
+    .playback .bank-picker button[data-bank-step] {padding:0;width:44px;min-height:44px;flex:none;background:#ffffff1c;color:white}
+    .playback button[data-beat] {max-width:64px;white-space:normal;letter-spacing:-.02em}
+    .playback button[data-beat] :global(svg) {display:none}
+    .playback button:is([data-mode],[data-beat]) {padding:4px 6px;min-width:44px;min-height:44px;font-size:.8rem}
+    .playback div[role] {padding:0}
+  }
   @media(max-width:560px) {
     .playback button:is([data-mode],[data-beat]) {font-size:.78rem;padding:5px 8px;gap:4px}
   }
-  @media(max-width:374px) {
-    .playback button :global(svg) {display:none}
+  @media(max-width:480px) {
+    .playback button:is([data-mode],[data-beat]) :global(svg) {display:none}
+    .playback button:is([data-mode],[data-beat]) {padding:3px}
+  }
+  @media(max-width:389px) {
+    .playback .bank-picker button[data-bank-step] {display:none}
   }
 </style>

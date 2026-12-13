@@ -20,6 +20,7 @@ export function mountDeck(root, connect) {
     volume = get('pad-volume');
   const tabs = [...deck.querySelectorAll('[data-bank]')],
     keys = [...deck.querySelectorAll('[data-key]')];
+  const pickers = root.querySelectorAll('[data-bank-picker]');
   const winChoices = root.querySelectorAll('[data-win-choice]');
   const resets = root.querySelectorAll('[data-reset-pad]');
   const quick = get('console');
@@ -98,6 +99,7 @@ export function mountDeck(root, connect) {
     if (current !== banks[name]) stopBeat();
     current = banks[name];
     groove = grooves[name];
+    for (const picker of pickers) picker.value = name;
     showPlayback();
     tabs.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.bank === name)));
     switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === name)));
@@ -300,6 +302,12 @@ export function mountDeck(root, connect) {
     );
   }
   for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = open;
+  for (const picker of pickers) picker.onchange = () => bank(picker.value);
+  for (const button of root.querySelectorAll('[data-bank-step]')) button.onclick = () => {
+    const names = Object.keys(banks);
+    const next = names.indexOf(pickers[0].value) + Number(button.dataset.bankStep);
+    bank(names[(next + names.length) % names.length]);
+  };
   for (const button of switches) button.onclick = () => {
     bank(button.dataset.switch);
     button.focus({ preventScroll: true });

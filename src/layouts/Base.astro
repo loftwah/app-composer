@@ -446,6 +446,9 @@ Astro.csp?.insertScriptResource(
   .focused-experience:not(.spin-experience) .site-header .brand { min-height: 44px; font-size: .88rem; font-weight: 650; }
   .focused-experience:not(.spin-experience) .site-header .brand > img { width: 24px; height: 24px; }
   .focused-experience #main { padding-block-start: .65rem; }
+  @media (max-width: 760px) {
+    .focused-experience.spin-experience #main { padding-block-start: 0; }
+  }
   .prints-product .site-header {
     position: relative;
     grid-template-columns: minmax(0, 1fr) auto auto auto;
