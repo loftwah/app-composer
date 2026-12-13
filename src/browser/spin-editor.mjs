@@ -1,3 +1,4 @@
+import { readPack, lookupPack, prompts } from '../lib/spin-pack-links.mjs';
 import { spinChoiceLimit, validateSpinConfig } from '../lib/spin-protocol.mjs';
 import { recommendTakeaway } from '../lib/spin-tastes.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -93,6 +94,11 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       }
     } catch {}
   }
+  if(template === null && (lookupPack(requestedPreset) || new URLSearchParams(location.hash.slice(1)).has('mix'))){
+    const config=readPack(new URL(location.href));
+    if(config) draft={...draft,question:config.question,bestOf:config.bestOf,choices:config.entries.map(label=>({label,enabled:true}))};
+    else { brokenLink=true; draft=fromPreset('custom'); }
+  }
   const list = find('choices-list');
   const search = find('choice-search');
   const message = find('editor-message');
@@ -108,7 +114,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   const active = () => draft.choices.filter(item => item.enabled && item.label.trim()).map(item => item.label.trim());
   function leaveTemplate() {
     brokenLink = false;
-    if (template !== null && location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (location.hash && /(?:wheel|mix)=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
 
   const persist = (remember = false) => {
@@ -142,6 +148,8 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     if (remember !== false) discardUndo();
     const entries = active();
     const count = entries.length;
+    find('sample').hidden=draft.choices.length<=6;
+    find('choice-search').closest('label').hidden=draft.choices.length<=6 && !search.value;
     list.dataset.numbered = String(count > 12);
     const distinct = new Set(entries.map(entry => entry.normalize('NFC').toLocaleLowerCase('en-AU'))).size === count;
     const odds = count < 2 ? 'Enable at least two choices.' :
@@ -159,7 +167,20 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       count < 2 ? 'Add at least two choices.' :
       !distinct ? 'Use different names.' :
       !valid ? 'Check the question and choices.' : '';
-    onPreview(entries, problem, brokenLink);
+    if(!brokenLink && !form.hidden){
+      const url=new URL(location.href);
+      if(!Object.values(prompts).some(([,prompt])=>prompt===draft.question))url.searchParams.delete('variant');
+      if (lookupPack(draft.preset) && (url.searchParams.has('preset') || draft.preset!==spinDefaultPreset || remember)) {
+        url.searchParams.set('preset',draft.preset);
+        if(Number(bestOf.value)!==1) url.searchParams.set('rounds',bestOf.value);
+        else url.searchParams.delete('rounds');
+      }else if(draft.preset==='custom'){
+        url.searchParams.delete('preset');
+        url.searchParams.delete('rounds');
+      }
+      if(url.href!==location.href) history.replaceState(null,'',url);
+    }
+    onPreview(entries, problem, brokenLink, draft.preset);
     renderTasteSuggestions();
   }
 
@@ -498,7 +519,17 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     }
   }
 
+  find('sample').onclick=()=>{
+    const pool=draft.choices.filter(item=>item.label.trim());
+    for(const choice of draft.choices) choice.enabled=false;
+    for(let i=0;i<6 && pool.length;i++) pool.splice(Math.floor(Math.random()*pool.length),1)[0].enabled=true;
+    search.value='';
+    renderRows();
+    update();
+    message.textContent=active().join(' · ');
+  };
   for (const button of form.querySelectorAll('[data-enable]')) button.addEventListener('click', () => {
+    message.textContent='';
     for (const item of draft.choices) item.enabled = button.dataset.enable === 'all';
     renderRows();
     update();

@@ -137,7 +137,7 @@ const mcp = createMcpHandler(() => {
     return {content:[{type:"text",text:JSON.stringify(result)}], structuredContent:result};
   });
   server.registerTool("make_spin_link", {
-    description: "Build a playable wheel or slots link from 2 to 32 distinct public choices. Anyone with the link can read the choices. No session is saved and no draw is made. Use 0 for open tally or an odd number from 1 to 21 for bestOf.",
+    description: "Build a playable wheel or slots link from 2 to 160 distinct public choices. Anyone with the link can read the choices. No session is saved and no draw is made. Use 0 for open tally or an odd number from 1 to 21 for bestOf.",
     inputSchema: z.object({
       question: z.string().trim().min(1).max(100),
       entries: z.array(z.string().trim().min(1).max(56)).min(2).max(spinChoiceLimit),

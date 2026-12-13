@@ -29,7 +29,7 @@ test('artwork retains identity, order and draw config across displays', () => {
 test('reels settle independently on the recorded choice for every draw size', () => {
   assert.ok(reelStops[0] < reelStops[1] && reelStops[1] < reelStops[2]);
   assert.equal(reelStops[2], 1);
-  for (let size = 2; size <= 32; size++) {
+  for (let size = 2; size <= 160; size++) {
     for (let target = 0; target < size; target++) {
       for (const from of [-1, 0, size - 1]) {
         reelStops.forEach((stop, i) => {

@@ -89,3 +89,16 @@ export function reelStop(context, destination, column) {
   tone(context, destination, pitch, .10, .32, .025);
   tone(context, destination, pitch * 2, .035, .18, .027, 'sine');
 }
+
+const riffs = [
+ [523,659,784,1047,1319], [880,659,440,220], [330,494,659,988,1319,1976],
+ [392,370,349,294], [784,1175,1568,1175,1568], [110,165,220,330,440],
+ [523,0,523,784,0,1047], [196,196,0,294,392,494,587]
+];
+export function playPad(context,bus,id){
+  const step=[.06,.08,.045,.17,.09,.08,.11,.1][id];
+  if(id===5||id===7) for(let i=0;i<4;i++) drum(context,bus,i*step*2,i%2===1);
+  riffs[id].forEach((hz,i)=>{
+    if(hz) tone(context,bus,hz,id<2?.038:.095,step*2.5,step*i,id<2?'square':id===4?'sine':'triangle');
+  });
+}

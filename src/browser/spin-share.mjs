@@ -1,5 +1,6 @@
 import { spinImageFormats } from '../lib/spin-site.mjs';
-import { encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
+import { lookupPack } from "../lib/spin-pack-links.mjs";
+import { inviteStory, encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
 
 export function mountSpinShare(dialog, result, previewMount, getVideoAudio, reducedMotion) {
   const content = dialog.querySelector('[data-share-content]');
@@ -146,6 +147,28 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
     get('native-share').hidden = typeof navigator.share !== 'function';
     get('replay-video').hidden = !completed || !replayVideoType();
     url.value = link;
+    const pack=lookupPack(new URL(link).searchParams.get('preset'));
+    const invite=pack && isDraft && !new URL(link).hash;
+    const art=get('pack-preview');
+    art.hidden=!invite;
+    if(invite){art.src='/spin-brand/packs/'+pack.id+'.jpg';art.alt=pack.label;}
+    get('story').hidden=!invite && !completed;
+    get('facebook').hidden=Boolean(new URL(link).hash);
+    get('facebook').href='https://www.facebook.com/sharer/sharer.php?'+new URLSearchParams({u:link});
+    get('x').hidden=link.length>1800;
+    get('x').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:question,url:link});
+    get('discord').hidden=link.length+question.length>1980;
+    get('discord').onclick=()=>copy(question+'\n'+link,'Copied for Discord. Paste it in chat.',url);
+    get('story').onclick=async()=>{
+      const button=get('story');
+      button.disabled=true;
+      try{
+        const canvas=completed ? await renderSpinPoster(session,link,'story') : await inviteStory(art,link,question);
+        download(await encodeSpinPng(canvas),'spin-story.png');
+        feedback.textContent='Story saved. Add it from your gallery in Instagram.';
+      }catch{feedback.textContent='Couldn’t save the Story. Try copying the link.';}
+      finally{button.disabled=false;}
+    };
     feedback.textContent = '';
     if (!completed) return;
     const winner = session.config.entries[session.winner];

@@ -1,12 +1,13 @@
 import { paintSlots } from './spin-slots.mjs';
-import { spinTemplate, displayUrl, reelStops } from '../lib/spin-display.mjs';
+import { packLink, lookupPack, prompts } from "../lib/spin-pack-links.mjs";
+import { displayUrl, reelStops } from '../lib/spin-display.mjs';
 import { mountLibrary } from './wheel-library.mjs';
 import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
 import { paintSpinWheel, spinAngleAt, spinDetent, spinDistance, spinDuration, turn, winnerAngle } from './spin-wheel.mjs';
 import { loadSpinChoiceIcons, spinChoiceIconUrl } from './spin-art.mjs';
 import { mountSpinShare } from './spin-share.mjs';
 import { spinShow } from './spin-show.mjs';
-import { spinClick, spinChime, spinLaunch, reelStop } from './spin-audio.mjs';
+import { playPad, spinClick, spinChime, spinLaunch, reelStop } from './spin-audio.mjs';
 import { readSpinExample } from '../lib/spin-examples.mjs';
 import { spinOrigin } from '../lib/spin-site.mjs';
 import { spinDefaultPreset, spinPresetById } from '../lib/spin-presets.mjs';
@@ -95,10 +96,40 @@ function mount(root) {
   const boardLabels = board ? JSON.parse(board.dataset.boardChoices) : [];
   function linked(url) {
     const target = new URL(displayUrl(url, slots));
+    if(target.searchParams.has('session') && lookupPack(packId)) target.searchParams.set('preset',packId);
     if (board && !board.hidden) target.searchParams.set('board', board.dataset.boardIds);
     return target.href;
   }
-  const templateLink = config => linked(spinTemplate(config, slots));
+  let packId = lookupPack(new URL(location.href).searchParams.get('preset'))?.id;
+  const templateLink = config => linked(packLink(config,packId,slots));
+  function restorePackLinks() {
+    for (const link of root.querySelectorAll('[data-pack-link]')) link.href=displayUrl(link.href,slots);
+    const pack=lookupPack(packId);
+    const badge=get('pack-badge');
+    badge.hidden=!pack;
+    if(pack) badge.textContent=(packId==='chainsaw-man'?'Manga spoilers · ':'')+wheelLabels.length+' choices · '+pack.label;
+    for(const link of root.querySelectorAll('[data-pack-link]')) link.toggleAttribute('data-current',link.dataset.packLink===packId);
+    const variants=get('variants');
+    const related=pack && Object.values(spinPresetById).filter(p=>p.id!==packId && p.label.split(' · ')[0]===pack.label.split(' · ')[0]);
+    variants.hidden=!related?.length;
+    variants.replaceChildren(...(related||[]).map(p=>{
+      const a=document.createElement('a');
+      a.href=displayUrl(new URL(root.dataset.spinPath+'?preset='+p.id,location.origin),slots);
+      a.textContent=p.label.split(' · ')[1]??p.label;
+      return a;
+    }));
+    const cosplay=['chainsaw-man','chainsaw-man-anime','chainsaw-man-closet','madoka-magica','nana','the-summer-hikaru-died','evangelion','death-note','alien-stage','danganronpa','danganronpa-2','danganronpa-v3','ddlc','project-sekai','south-park','rick-and-morty','total-drama-island','scott-pilgrim','vocaloid'];
+    if(pack && cosplay.includes(packId)){
+      variants.hidden=false;
+      for(const [label,prompt] of Object.values(prompts)){
+        const a=document.createElement('a');
+        const url=new URL(packLink({entries:wheelLabels.length>=2?wheelLabels:pack.entries,question:prompt,bestOf:Number(bestOf.value)||0},packId,slots));
+        a.href=root.dataset.spinPath+url.search+url.hash;
+        a.textContent=label;
+        variants.append(a);
+      }
+    }
+  }
   const shareUrl = id => linked(example ? spinOrigin + '/?example=' + encodeURIComponent(example) :
     new URL(root.dataset.spinPath + '?session=' + encodeURIComponent(id), location.origin));
   const views = [...root.querySelectorAll('[data-view]')];
@@ -111,6 +142,7 @@ function mount(root) {
     paintSlots(context, labels, { ...options, tie: winner < 0 && !options.motion && session?.status === 'completed' });
   }
   function displayLabels() {
+    restorePackLinks();
     root.dataset.display = slots ? 'slots' : 'wheel';
     for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === root.dataset.display));
     for (const link of root.querySelectorAll('[data-create-own],[data-example-link],[data-start-over] a')) link.href = displayUrl(link.href, slots);
@@ -165,6 +197,9 @@ function mount(root) {
   }
 
   function showChoices(labels) {
+    const badge=get('pack-badge');
+    const pack=lookupPack(packId);
+    if(pack) badge.textContent=(packId==='chainsaw-man'?'Manga spoilers · ':'')+labels.length+' choices · '+pack.label;
     if (board) {
       board.hidden = labels.length !== boardLabels.length || labels.some((label,i)=>label!==boardLabels[i]);
       const selected = get('picked-piece');
@@ -208,13 +243,15 @@ function mount(root) {
     });
   }
 
-  function updatePreview(labels, problem = '', brokenLink = false) {
+  function updatePreview(labels, problem = '', brokenLink = false, preset = packId) {
+    packId=preset;
     const best = Number(bestOf.value);
     get('rules').textContent = rules({ entries: labels, bestOf: best });
     if (!session) {
       get('spin-heading').textContent = question.value.trim() || 'What should we pick?';
       get('spin-heading').title = get('spin-heading').textContent;
       wheelLabels = labels;
+      restorePackLinks();
       showChoices(labels);
       warmWheelIcons(labels);
       paint(ctx, labels, angle);
@@ -261,10 +298,14 @@ function mount(root) {
     get('wheel-editor').close();
     const editChoices = get('edit-choices');
     if (editChoices) editChoices.hidden = true;
+    wheelLabels=next.config.entries;
+    restorePackLinks();
     showChoices(next.config.entries);
     if (get('edit-copy')) {
       get('edit-copy').hidden = false;
-      get('edit-copy').href = templateLink(next.config) + '&edit=1';
+      const editUrl = new URL(templateLink(next.config));
+      editUrl.hash = editUrl.hash ? editUrl.hash + '&edit=1' : 'edit=1';
+      get('edit-copy').href = editUrl.href;
       editChoices?.setAttribute('aria-expanded', 'false');
     }
     for (const button of presetBar.querySelectorAll('[aria-pressed]')) button.removeAttribute('aria-pressed');
@@ -313,7 +354,7 @@ function mount(root) {
     get('replay-series').hidden = count < 2;
     get('replay-series').textContent = openMode && count > 3 ? 'Replay the last 3 spins' : 'Replay the series';
     const winner = next.config.entries[next.winner];
-    const takeaway = next.status === 'completed' && spinPresetById.takeaway.entries.includes(winner);
+    const takeaway = next.status === 'completed' && winner && (spinPresetById.takeaway.entries.includes(winner) || ['restaurants','cafes','cuisine','dinner','lunch','dessert','vegetarian-takeaway'].includes(packId));
     get('nearby').hidden = !takeaway;
     if (takeaway) get('nearby').href = nearbySearch(winner);
     get('remix').href = get('edit-copy').href;
@@ -437,6 +478,16 @@ function mount(root) {
     get('sound-off').toggleAttribute('hidden', sound);
   }
   soundButton();
+  for(const pad of root.querySelectorAll('[data-pad]')){
+    pad.onclick=async()=>{
+      const status=get('pad-status');
+      if(!sound){status.textContent='Turn sound on to play.';return;}
+      await armSound();
+      if(!audio || audio.state!=='running'){status.textContent='Audio unavailable.';return;}
+      playPad(audio,mix,Number(pad.dataset.pad));
+      status.textContent=pad.textContent;
+    };
+  }
 
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, mix, strength); };
   const celebrate = () => {

@@ -1,4 +1,18 @@
 const choicesByIcon = {
+  zap: ['Power','Rin','Kagamine Rin','Akito Shinonome','Yunah','Misato Katsuragi','Ibuki Mioda'],
+  dog: ['Pochita','Denji','Galgali','DJ'],
+  cat: ['Meowy','Crambon','Haerin','Kyo','Moka','Natsuki'],
+  fox: ['Aki Hayakawa','Fox Devil','Kurama'],
+  eye: ['Makima','Future Devil','Kyoko Kirigiri','Mafuyu Asahina','Shinji Ikari','Yoru','Hikaru Indo'],
+  candy: ['Kobeni Higashiyama','Mizi','Hanni','Emu Otori','Chihiro Fujisaki','Sayori'],
+  shell: ['Beam','Fish Devil','Sea Cucumber Devil','Sua','Nagisa Momoe'],
+  ghost: ['Himeno','Ghost Devil','Ryuk','Rem','Evil Morty','Kyubey','Gwen'],
+  feather: ['Angel','Angel Devil','Luka','Homura Akemi','Ivan','Danielle','Yuri'],
+  cherry: ['Asa Mitaka','Madoka Kaname','Misa Amane','Wonhee','Minori Hanasato','Monika','Sakura Ogami'],
+  moon: ['Kishibe','Darkness Devil','Nayuta','L','Yoshiki Tsujinaka','Rei Ayanami','Minju'],
+  mic: ['Hatsune Miku','MEIKO','KAITO','Till','Hyuna','Nana Osaki','Megurine Luka','Kagamine Len','Minji','Scott Pilgrim','Reira','Tsukasa Tenma'],
+  sparkles: ['Mami Tomoe','Hyein','Iroha','Ramona Flowers','Sayaka Miki','Kyoko Sakura','Makoto Naegi','Mizuki Akiyama'],
+
   mcdonalds: ['Maccas', 'McDonald’s'],
   hungryjacks: ['Hungry Jack’s'],
   kfc: ['KFC', 'Kentucky Fried Chicken'],
@@ -10,7 +24,7 @@ const choicesByIcon = {
   soup: ['Soup', 'Miso noodles', 'Mushroom ramen', 'Dumplings', 'Veggie dumplings'],
   bean: ['Bean tacos', 'Chana masala', 'Chickpea curry'],
   'cooking-pot': ['Pesto pasta', 'Cook at home', 'Cook together', 'Egg fried rice', 'Stir-fry', 'Tray bake', 'Fried rice'],
-  coffee: ['Flat white', 'Long black', 'Cappuccino', 'Iced latte', 'Piccolo', 'Cold brew'],
+  coffee: ['Reze','Rie Kurebayashi','Nana Komatsu','Flat white', 'Long black', 'Cappuccino', 'Iced latte', 'Piccolo', 'Cold brew'],
   brain: ['Codenames', 'Twenty questions', 'Categories'],
   flag: ['Mario Kart', 'Racing'],
   'gamepad-2': ['Jackbox', 'Overcooked 2', 'It Takes Two', 'Co-op adventure', 'Platformer'],
@@ -54,7 +68,7 @@ export function spinChoiceIcon(label) {
 }
 
 export function loadSpinChoiceIcons(labels) {
-  if (labels.length > 6) return null;
+
   const names = new Set(labels.map(lookup).filter(Boolean));
   const pending = [];
   for (const name of names) {

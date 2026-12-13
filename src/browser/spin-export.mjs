@@ -296,3 +296,23 @@ export async function renderSpinVideo(session, link, reduced, audio) {
     for (const track of stream.getTracks()) track.stop();
   }
 }
+
+export async function inviteStory(art,link,question){
+  await art.decode();
+  const ctx=makeCanvas(1080,1920);
+  const gradient=ctx.createLinearGradient(0,0,880,1920);
+  gradient.addColorStop(0,'#140928');
+  gradient.addColorStop(.6,'#4713a1');
+  gradient.addColorStop(1,'#12072c');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,1080,1920);
+  line(ctx,'SPIN  /  '+(new URL(link).searchParams.get('display')==='slots'?'SLOTS':'WHEEL'),64,263,940,46,900,'#68fff1');
+  fitBlock(ctx,question,64,300,950,318,106,900,'white');
+  ctx.drawImage(art,0,666,1080,567);
+  const qr=replayQr(link);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(qr,64,1350,qr.width*2,qr.height*2);
+  line(ctx,'Your turn',464,1500,560,92,900,'#fff33e');
+  line(ctx,'Scan to play',464,1577,560,52,700,'white');
+  return ctx.canvas;
+}

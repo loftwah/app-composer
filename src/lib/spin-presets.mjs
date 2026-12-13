@@ -1,5 +1,7 @@
+import { packs } from './spin-packs.mjs';
 /** @type {Array<[string, string, Array<[string, string, string, string[]]>]>} */
 const groups = [
+  ...packs,
   ['food', 'Food & drink', [
     ['takeaway', 'Australian takeaway roulette', 'What takeaway should we get?', [
       'Maccas', 'Hungry Jack’s', 'KFC', 'Carl’s Jr.', 'Fish and chips', 'Pizza', 'Kebabs', 'HSP', 'Charcoal chicken',
@@ -7,6 +9,8 @@ const groups = [
       'Guzman y Gomez', 'Schnitz', 'Mexican', 'Chicken and chips', 'Bánh mì', 'Pub parma',
     ]],
     ['fast-food-three', 'Maccas, Hungry Jack’s & KFC', 'What’s for dinner?', ['Maccas', 'Hungry Jack’s', 'KFC']],
+    ['restaurants','Restaurants nearby','Where should we eat nearby?', ['Ramen restaurant','Korean BBQ','Wood-fired pizza','Dumpling house','Lebanese restaurant','Thai restaurant','Sushi train','Burger bar','Indian restaurant','Vietnamese restaurant','Mexican restaurant','Fish and chips']],
+    ['cafes','Cafés nearby','What are we looking for?', ['Cat café','Bubble tea','Matcha café','Korean bakery','Gelato','Waffles','Japanese pancakes','Croissants']],
     ['dinner', 'Dinner', 'What’s for dinner?', ['Pizza', 'Thai', 'Tacos', 'Burgers', 'Pasta', 'Dumplings']],
     ['lunch', 'Lunch', 'What’s for lunch?', ['Bánh mì', 'Sushi rolls', 'Salad bowl', 'Toastie', 'Soup', 'Wrap']],
     ['breakfast', 'Breakfast', 'What’s for brekkie?', ['Eggs on toast', 'Porridge', 'Pancakes', 'Yoghurt and fruit', 'Breakfast roll']],
@@ -67,10 +71,15 @@ const wheels = spinPresetGroups.flatMap(group => group.presets
   .map(preset => ({ ...preset, group: group.label })));
 
 export function findWheels(query = '', group = '') {
-  const terms = fold(query.trim()).split(/\s+/);
+  const needle=fold(query.trim());
+  const terms = needle.split(/\s+/);
+  function rank(wheel){
+    const title=fold(wheel.label);
+    return title===needle || wheel.id===needle ? 0 : title.startsWith(needle)?1:title.includes(needle)?2:3;
+  }
   return wheels.filter(wheel => {
     if (group && group !== wheel.group) return false;
-    const text = fold([wheel.label, wheel.question, wheel.group, ...wheel.entries].join(' '));
+    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, ...wheel.entries].join(' '));
     return terms.every(term => text.includes(term));
-  });
+  }).sort((a,b)=>rank(a)-rank(b));
 }

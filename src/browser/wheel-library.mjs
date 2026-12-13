@@ -1,35 +1,6 @@
 import { validateSpinConfig, spinChoiceLimit } from "../lib/spin-protocol.mjs";
 import { spinTemplate } from "../lib/spin-display.mjs";
 import { findWheels } from "../lib/spin-presets.mjs";
-import { spinSectorColours, turn } from "./spin-wheel.mjs";
-
-function preview(count) {
-  const disc = document.createElement("canvas");
-  disc.width = disc.height = 96;
-  disc.setAttribute("aria-hidden", "true");
-  const ctx = disc.getContext("2d");
-  const angle = turn / count;
-  ctx.translate(48, 48);
-  ctx.rotate(-turn / 4 - angle / 2);
-  ctx.strokeStyle = "#190f34";
-  ctx.lineWidth = 2;
-  for (let i = 0; i < count; i++) {
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 45, i * angle, (i + 1) * angle);
-    ctx.closePath();
-    ctx.fillStyle = spinSectorColours[i % spinSectorColours.length];
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.arc(0, 0, 10, 0, turn);
-  ctx.fillStyle = "white";
-  ctx.fill();
-  ctx.stroke();
-  return disc;
-}
-
 export function mountLibrary(root) {
   const dialog = root.querySelector("[data-library]");
   const picker = root.querySelector("[data-preset-picker]");
@@ -80,7 +51,7 @@ export function mountLibrary(root) {
     if (!panel.hidden && results.childElementCount)
       dialog.querySelector("output").textContent =
         count === spinChoiceLimit
-          ? "32 choices. Remove one to add another."
+          ? spinChoiceLimit + " choices. Remove one to add another."
           : count + " of " + spinChoiceLimit + " selected";
   }
   function groupFor(wheel) {
@@ -138,10 +109,14 @@ export function mountLibrary(root) {
         const heading = document.createElement("strong");
         heading.textContent = wheel.label;
         const entries = document.createElement("span");
-        entries.textContent = wheel.entries.join(" · ");
+        entries.textContent = wheel.entries.slice(0,6).join(" · ") + (wheel.entries.length>6?" …":"");
         const count = document.createElement("small");
         count.textContent = wheel.entries.length + " choices";
-        button.append(preview(wheel.entries.length), heading, count, entries);
+        const cover=new Image(420,221);
+        cover.loading='lazy';
+        cover.alt='';
+        cover.src='/spin-brand/packs/'+wheel.id+'.webp';
+        button.append(cover, heading, count, entries);
         button.onclick = () => {
           dialog.close();
           picker.value = wheel.id;
@@ -169,6 +144,7 @@ export function mountLibrary(root) {
     render();
     search.focus();
   };
+  root.querySelector('[data-all-packs]').onclick=()=>trigger.click();
   trigger.onclick = () => {
     render();
     dialog.showModal();

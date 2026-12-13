@@ -1,7 +1,7 @@
 const bytes = new TextEncoder();
 export const spinVersion = 'composer.spin/1';
 export const spinLifetimeDays = 30;
-export const spinChoiceLimit = 32;
+export const spinChoiceLimit = 160;
 export const openSpinMode = 0;
 export const spinModeLabel = bestOf => bestOf === openSpinMode ? 'Open tally' : bestOf === 1 ? 'Single spin' : `Best of ${bestOf}`;
 export const spinIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;

@@ -7,3 +7,5 @@ Hungry Jack's: https://github.com/simple-icons/simple-icons/blob/801eaab5b70f493
 KFC: https://github.com/simple-icons/simple-icons/blob/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/kfc.svg
 
 Other symbols use geometry from the locked @lucide/astro 1.72.0 package with Spin's foreground colour. See LUCIDE-LICENSE.txt.
+
+The preset covers and extra choice symbols use lucide-react 1.86.0. The Chainsaw Man name list follows the CSM Guide character directory at https://www.csm.guide/characters as checked in December 2026. Names identify choices. The covers and sounds are unofficial.

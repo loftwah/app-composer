@@ -43,6 +43,13 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
         <button type="button" class="secondary" data-replay-video hidden><Video size={18} aria-hidden="true" /> Save video</button>
         <button type="button" class="secondary" data-native-share hidden>Send link <ChevronDown size={17} aria-hidden="true" /></button>
       </div>
+      <div class="network-actions">
+        <button type="button" data-discord>Copy for Discord</button>
+        <a data-x target="_blank" rel="noopener noreferrer">Post on X ↗</a>
+        <a data-facebook target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+        <button type="button" data-story>Save Instagram Story</button>
+      </div>
+      <img data-pack-preview hidden width="1200" height="630" alt="" />
       <div data-share-draft hidden>
         <button type="submit" form="spin-setup" class="secondary" data-lock-wheel><Lock size={16} aria-hidden="true" /> Lock choices and get a draw link</button>
         <p class="note">Lock these choices before you spin. Everyone with the link can see the same draw for {spinLifetimeDays} days.</p>
@@ -71,6 +78,10 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
     background: var(--color-surface); color: var(--color-foreground);
   }
   dialog::backdrop { background: rgb(25 22 36 / .72); }
+  .network-actions {display:flex;flex-wrap:wrap;gap:6px}
+  .network-actions :is(a,button){display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;font-size:.88rem;font-weight:700;border-radius:10px;padding:6px 10px;background:var(--color-field);color:inherit;text-decoration:none}
+  .network-actions :is(a,button):hover{background:#4c1db0;color:white}
+  [data-pack-preview]{width:100%;max-height:210px;object-fit:contain;height:auto;border-radius:10px}
   .share-inner { padding: clamp(14px, 3vw, 25px); }
   :global([data-share-result]) .share-inner { padding: 0; }
   :global([data-share-result]) header { display: none; }

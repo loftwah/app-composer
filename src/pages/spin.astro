@@ -8,6 +8,8 @@ import SpinShareDialog from '../components/SpinShareDialog.astro';
 import { Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Utensils, Volume2, VolumeX, ChevronRight, Copy, ListChecks, ListRestart, ListX, RefreshCw, RotateCcw, Save, Star, Trash, Undo2, X } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
+import { featured } from '../lib/spin-packs.mjs';
+import { lookupPack, readPack } from '../lib/spin-pack-links.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
 import { spinChoiceLimit, spinIdPattern, spinLifetimeDays } from '../lib/spin-protocol.mjs';
 const ids = Astro.url.searchParams.get('board')?.split(',') ?? [];
@@ -20,17 +22,20 @@ const sharedId = Astro.url.searchParams.get('session');
 const sessionLink = sharedId !== null;
 const example = !sessionLink && candidate && Object.hasOwn(spinExamples, candidate) ? candidate : '';
 const replay = Boolean(sessionLink || example);
-const defaultWheel = spinPresetById[spinDefaultPreset];
+const pack=lookupPack(Astro.url.searchParams.get('preset'));
+const defaultWheel = readPack(Astro.url) ?? pack ?? spinPresetById[spinDefaultPreset];
+const cover=pack && !replay ? '/spin-brand/packs/'+pack.id+'.jpg' : spinLinkArtwork;
+const coverAlt=pack && !replay ? pack.label+' · '+pack.entries.length+' choices on Spin' : spinLinkArtworkAlt;
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
-const title = `${replay ? 'Shared spin' : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
+const title = `${replay ? 'Shared spin' : pack ? pack.label + (slots ? ' · Slots' : ' · Wheel') : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
 const description = replay
   ? 'Replay the same draw on a wheel or three reels.'
-  : 'Put your choices on a wheel or three reels. Spin once, play a series or keep a tally, then share the replay.';
+  : pack ? defaultWheel.question+' Pick from '+pack.entries.length+' choices, edit the list or send a friend your own version.' : 'Put your choices on a wheel or three reels. Spin once, play a series or keep a tally, then share the replay.';
 Astro.csp?.insertDirective('img-src blob:');
 if (replay) Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 const canonical = (example || (sharedId && spinIdPattern.test(sharedId))) ? new URL(spinPath + '?' + new URLSearchParams(
   sessionLink ? { session: sharedId ?? '' } : { example },
-), Astro.url.origin).href : spinDiscovery.href;
+), Astro.url.origin).href : pack ? spinOrigin+'/?preset='+pack.id+(slots?'&display=slots':'') : spinDiscovery.href;
 const application = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -40,12 +45,12 @@ const application = JSON.stringify({
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'en-AU',
-  image: new URL(spinLinkArtwork, spinOrigin).href,
+  image: new URL(cover, spinOrigin).href,
   offers: { '@type': 'Offer', price: 0, priceCurrency: 'AUD' },
 });
 ---
-<Base {title} {description} {canonical} shareImage={spinLinkArtwork}
-  shareAlt={spinLinkArtworkAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630} noindex={replay || undefined} focusedExperience spinProduct>
+<Base {title} {description} {canonical} shareImage={cover}
+  shareAlt={coverAlt} shareType="image/jpeg" shareWidth={1200} shareHeight={630} noindex={replay || undefined} focusedExperience spinProduct>
   <meta slot="head" property="og:locale" content="en_AU" />
   {!replay && <script slot="head" type="application/ld+json" set:html={application} />}
   <section class="spin" data-spin data-display={slots ? "slots" : "wheel"} data-spin-path={spinPath} data-spin-example={example || undefined}>
@@ -63,9 +68,10 @@ const application = JSON.stringify({
             </button>
           </div>
           <header class="stage-heading">
+            <small data-pack-badge hidden={!pack}>{pack?.label}</small>
             <h1 class="wheel-question" data-spin-heading>{replay ? 'Opening draw…' : defaultWheel.question}</h1>
             <ul class="choice-preview" data-choice-preview aria-label="Choices">
-              {!replay && defaultWheel.entries.map(label => <li>{label}</li>)}
+              {!replay && defaultWheel.entries.slice(0,3).map(label => <li>{label}</li>)}
             </ul>
             <p class="note" data-spin-intro hidden></p>
           </header>
@@ -195,6 +201,7 @@ const application = JSON.stringify({
           </div>
         </div>
       </div>
+      <nav data-variants hidden aria-label="More versions"></nav>
       <div class="preset-quick" id="spin-presets" role="group" aria-label="Wheel presets" data-spin-presets>
         <button type="button" data-new-wheel><ListPlus size={19} aria-hidden="true" /> <span data-new-label>New wheel</span></button>
         <button type="button" data-quick-chains aria-pressed="false"><Utensils size={16} aria-hidden="true" /> Fast food</button>
@@ -212,10 +219,20 @@ const application = JSON.stringify({
           <ChevronDown size={15} aria-hidden="true" />
         </label>
       </div>
+      <div class="packs">
+        <div class="pack-top"><h2>Pick a pack</h2><button type="button" data-all-packs>Search all packs ↗</button></div>
+        <div class="pack-rail">
+          {featured.map(id=><a href={spinPath+'?preset='+id+(slots?'&display=slots':'')} data-pack-link={id}>
+            <img loading="lazy" src={'/spin-brand/packs/'+id+'.webp'} width="420" height="221" alt={spinPresetById[id].label} />
+          </a>)}
+        </div>
+        <div class="pack-top"><h2>Soundboard</h2><output data-pad-status aria-live="polite"></output></div>
+        <div class="pads">{['Level up','Power down','Sparkle','Big oof','Starfall','Bass drop','Encore','Drum fill'].map((name,i)=><button type="button" data-pad={i}>{name}</button>)}</div>
+      </div>
       <dialog class="library" data-library aria-labelledby="library-title">
         <form method="dialog"><h2 id="library-title">Browse wheels</h2><button>Close</button></form>
         <div class="library-filters">
-          <input type="search" autofocus placeholder="Find a wheel or choice" aria-label="Find a wheel or choice" maxlength="100" />
+          <input type="search" autofocus placeholder="Find a pack or choice" aria-label="Find a pack or choice" maxlength="100" />
           <select aria-label="Wheel category"><option value="">All categories</option>
             {spinPresetGroups.map(group => <option>{group.label}</option>)}
           </select>
@@ -249,6 +266,14 @@ const application = JSON.stringify({
               <h3>Choices</h3>
               <p class="note" data-choice-odds></p>
             </div>
+            <div data-roster>
+              <label>Find a choice <input type="search" data-choice-search autocomplete="off" /></label>
+              <div class="button-row">
+                <button type="button" data-enable="all"><ListChecks size={16} aria-hidden="true" /> Select all</button>
+                <button type="button" data-enable="none"><ListX size={16} aria-hidden="true" /> Deselect all</button>
+                <button type="button" data-sample>Random six</button>
+              </div>
+            </div>
             <ol class="choice-list" data-choices-list aria-label="Wheel choices"></ol>
             <div class="add-entry">
               <input type="text" name="entry" maxlength="56" aria-label="New choice" placeholder="Add a choice" autocomplete="off" />
@@ -274,11 +299,6 @@ const application = JSON.stringify({
             <details class="choice-editor">
               <summary><ListOrdered size={18} aria-hidden="true" /> Paste or reorder choices</summary>
               <label class="order-toggle"><input type="checkbox" data-show-order /> Show reorder controls</label>
-              <label>Find a choice <input type="search" data-choice-search autocomplete="off" /></label>
-              <div class="button-row">
-                <button type="button" data-enable="all"><ListChecks size={16} aria-hidden="true" /> Select all</button>
-                <button type="button" data-enable="none"><ListX size={16} aria-hidden="true" /> Deselect all</button>
-              </div>
               <label>Paste choices <textarea name="paste" rows="2" placeholder="One choice per line"></textarea></label>
               <button type="button" data-paste-choices><Plus size={16} aria-hidden="true" /> Add pasted choices</button>
               <p class="note">The wheel uses 2–{spinChoiceLimit} enabled choices. The numbers match the wheel on longer lists.</p>
@@ -875,8 +895,8 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin .library section button {display:grid;grid-template-columns:40px 1fr;align-content:start;text-align:left;white-space:normal;height:auto;padding:16px;gap:8px;border-radius:14px;background:color-mix(in srgb,#9870ff 12%,transparent);color:inherit}
 .spin .library section button:is(:hover,:focus-visible) {outline:3px solid #9969ff;background:#301269;color:white}
 .spin .library section span {grid-column:1/-1;font-size:.9rem;font-weight:400;line-height:1.45}
-.spin .library small {font-size:.8rem;grid-column:2;justify-self:start}
-.spin .library section canvas {width:40px;height:40px;grid-row:1/3;align-self:center}
+.spin .library small {font-size:.8rem;grid-column:1;justify-self:start}
+
 .spin .library section strong {justify-self:start}
 .spin .library section button {row-gap:3px}
 .spin .library section span {margin-top:6px}
@@ -944,4 +964,34 @@ html:has(.spin .library[open]) {overflow:hidden}
     .spin .view-switch button {font-size:.9rem;min-width:105px}
     .spin[data-display=slots] .wheel-panel:not([data-result-image]) [data-home-stage] {width:min(100%,48svh,480px)}
   }
+</style>
+
+<style is:global>
+  .spin .play {grid-template-columns:minmax(0,1fr)}
+  .spin [data-pack-badge] {font-size:.8rem;color:#8bfff2;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .spin .stage-heading:has([data-pack-badge]:not([hidden])) .wheel-question {font-size:clamp(1.5rem,3.3vw,3.2rem);line-height:1.05;text-wrap:balance;margin-block:6px}
+  .spin [data-variants]:not([hidden]) {display:flex;gap:8px;overflow:auto;padding:4px;align-items:center}
+  .spin [data-variants] a {flex:none;display:grid;place-items:center;padding:8px 15px;min-height:44px;background:#341271;color:white;text-decoration:none;border-radius:24px;font-weight:700}
+  .spin [data-variants] a:hover {background:#7515ce}
+  .spin [data-roster] .button-row {margin-top:6px}
+  .spin [data-roster] button {font-size:.85rem;padding-inline:8px}
+  .spin .packs {min-width:0;padding:4px 0 16px}
+  .spin .pack-top {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;min-height:44px}
+  .spin .pack-top h2 {font-size:1.35rem;letter-spacing:-.04em;margin:0}
+  .spin .pack-top button {background:transparent;color:inherit;font-size:.9rem;padding:0 5px}
+  .spin .pack-rail {display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 4px 12px}
+  .spin .pack-rail a {scroll-snap-align:start;flex:0 0 min(64vw,244px);border-radius:16px;overflow:hidden;box-shadow:0 4px 0 #170b2a}
+  .spin .pack-rail a:is(:hover,:focus-visible,[data-current]) {outline:3px solid #a256ff}
+  .spin .pack-rail img {display:block;width:100%;height:auto}
+  .spin .pads {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}
+  [data-spin].spin .packs .pads button[data-pad] {background:linear-gradient(135deg,#fc86ee,#ff60a5);color:#190937;font-weight:850;border-radius:13px;min-height:55px;padding:5px;line-height:1.1;box-shadow:0 4px #381259;white-space:normal}
+  [data-spin].spin .packs .pads button[data-pad]:nth-child(4n+2) {background:linear-gradient(135deg,#88fffd,#30c4ff)}
+  [data-spin].spin .packs .pads button[data-pad]:nth-child(4n+3) {background:linear-gradient(135deg,#fafa81,#a7ff43)}
+  [data-spin].spin .packs .pads button[data-pad]:nth-child(4n) {background:linear-gradient(135deg,#d9aeff,#a896ff)}
+  [data-spin].spin .packs .pads button[data-pad]:active {translate:0 3px;box-shadow:none}
+  [data-spin].spin .library section button:has(img) {height:auto;min-height:246px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:128px auto auto auto;align-items:start;justify-items:start;padding:10px;min-width:0;overflow:hidden}
+  .spin .library section img {width:100%;height:128px;object-fit:contain;border-radius:10px}
+  .spin .library section button:has(img) span {overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media(max-width:840px){.spin .pads{grid-template-columns:repeat(4,minmax(0,1fr))}[data-spin].spin .packs .pads button[data-pad]{font-size:.87rem}}
+  @media(max-width:760px){.spin .stage-heading:has([data-pack-badge]:not([hidden])) .wheel-question{font-size:1.35rem}.spin [data-pack-badge]{font-size:.75rem}.spin .pack-top h2{font-size:1.15rem}}
 </style>

@@ -27,7 +27,7 @@ export const ALL: APIRoute = async ({ request, url }) => {
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     if (request.headers.get('Origin') !== url.origin) return fail(403, 'Use the controls on Spin.');
-    const body = await readBoundedJsonBody(request, 12_288, messages);
+    const body = await readBoundedJsonBody(request, id ? 12_288 : 32_768, messages);
     if (!body.ok) return fail(body.status, body.error);
     if (!id) {
       const result = await createSpin(DB, body.value, now);

@@ -150,7 +150,7 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
       context.drawImage(icon, x - artSize / 2, y - artSize / 2 - 8, artSize, artSize);
       context.restore();
     }
-    context.lineWidth = 2.8;
+    context.lineWidth = count>60?1:2.8;
     context.strokeStyle = ink;
     context.stroke();
 
@@ -169,7 +169,8 @@ export function paintSpinWheel(context, labels, angle = 0, { winner = -1, bend =
     }
 
     // Paint labels after the dividers and avoid crowded body text on large wheels.
-    const labelRadius = count < 5 ? 145 : count > 12 ? 184 : 161;
+    if(count>40 && index!==winner && index%Math.ceil(count/24)!==0) continue;
+    const labelRadius = count < 5 ? 145 : count > 40 && index===winner ? 145 : count > 12 ? 184 : 161;
     context.save();
     context.translate(Math.cos(bearing) * labelRadius, Math.sin(bearing) * labelRadius);
     if (count > 6 && count <= 12) context.rotate(Math.cos(bearing) < 0 ? bearing + Math.PI : bearing);
