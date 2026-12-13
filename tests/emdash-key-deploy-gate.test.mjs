@@ -39,6 +39,9 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
     ),
     config = JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8"));
   config.services = compositionServices(lock);
+  const activeManifest = lock.serviceNamespace === undefined
+    ? JSON.stringify({ apps: lock.apps })
+    : mountedCompositionManifest(lock).manifestJson;
   const legacyLock = { ...lock };
   delete legacyLock.serviceNamespace;
   writeFileSync(join(root, "wrangler.jsonc"), JSON.stringify(config));
@@ -132,7 +135,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  const previousId='b'.repeat(64);
  const database=new DatabaseSync(':memory:');
  database.exec('CREATE TABLE composer_releases (id TEXT PRIMARY KEY,state TEXT NOT NULL,manifest_json TEXT NOT NULL)');
- database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,${JSON.stringify(previous === "stale deploy" ? '{"apps":[]}' : mountedCompositionManifest(lock).manifestJson)});
+ database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,${JSON.stringify(previous === "stale deploy" ? '{"apps":[]}' : activeManifest)});
  if(${previous !== "missing"})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(${previous === "mismatch"} ? {apps:[]} : ${JSON.stringify(legacyLock)}));
  let verified=false;
  globalThis.fetch=async(url,init)=>{
