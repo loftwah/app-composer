@@ -4,10 +4,11 @@ import { test } from 'node:test';
 
 const readSource = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('the owner-selected campaign leads into Studio, the app library, Linkarooie and Share', () => {
+test('the 3D mark leads into Studio, the app library, Linkarooie and Share and the campaign stays in the workshop', () => {
   const home = readSource('../src/components/ProductHome.astro');
   const opening = home.slice(home.indexOf('<section class="home-opening'), home.indexOf('<section class="home-miniapps'));
-  assert.match(opening, /<figure class="campaign-print">\s*<img src="\/brand\/campaign\/build-it-keep-it-running-864-maestro\.webp"/);
+  assert.match(opening, /<MaestroSculpture \/>/);
+  assert.match(home.slice(home.indexOf('<section class="home-workflow')), /<figure class="campaign-print">\s*<img src="\/brand\/campaign\/build-it-keep-it-running-864-maestro\.webp"/);
   for (const href of ['/media-studio/studio', '/apps', '/showcase/', '/share']) assert.ok(opening.includes('href="' + href + '"'));
   assert.doesNotMatch(opening, /PostcardDesk|guestbook|fighter|orbital/i);
   assert.ok(home.includes('href="/projects">Other projects'));
@@ -58,4 +59,8 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
   assert.match(base, /composerHeader && Astro\.props\.launcher !== false && <AppLauncher \{composerHome\} siteSearch=\{!spinProduct\} \/>/);
   assert.match(nav, /<p class="site-menu-heading">Explore<\/p>[\s\S]*?<a href="\/demo">Demos<\/a>/);
   assert.match(nav, /<div class="site-menu-resources">[\s\S]*?<a href="\/docs">Documentation<\/a>/);
+});
+
+test('the sculpted mark uses the launcher artwork', () => {
+  assert.equal(readSource('../src/assets/maestro-tile.svg'), readSource('../public/brand/composer-icon-tile-20261022b.svg'));
 });

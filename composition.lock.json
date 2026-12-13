@@ -1,11 +1,11 @@
 {
-  "id": "f4d603b78ff70ff18def0a1ab39847d800e5d6dc670e288df889bcbb27a8fb82",
+  "id": "2e70d94884c3163759aac1f02994abf056717d9c9807814cd690535aef74fa3c",
   "reviewed": "2026-12-13",
   "apps": [
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "90fe5e55fcf61ed34a107044e7378c6e67330519",
+      "commit": "226df04403bbe3c781a65c0c20c122a2022e457a",
       "url": "https://guestbook.loftwah.com",
       "manifest": {
         "contract": 1,
@@ -159,7 +159,7 @@
     {
       "id": "showcase",
       "repository": "https://github.com/loftwah/app-composer-showcase",
-      "commit": "a05032f83f4a26dbd95423857584016e9aea11c9",
+      "commit": "1fff92c7a06ee1e8ac322cc607e5ee0ec5264e72",
       "url": "https://showcase.loftwah.com",
       "manifest": {
         "contract": 1,

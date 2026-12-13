@@ -1,0 +1,161 @@
+/* One stage for the mark and the opening line. The two work areas line up
+   beneath it, in the same order as keyboard navigation. */
+html[data-composer-public] body.home-shell .composer-home {
+  & .campaign-frame {
+    grid-template-areas: "copy print" "desk links";
+    grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+    gap:1.15rem clamp(1rem,2vw,2rem);
+    padding-block:clamp(1rem,2vw,2.5rem) 1.15rem;
+  }
+  & .campaign-copy {
+    background:none;
+    box-shadow:none;
+    border:none;
+    padding:0;
+    color:var(--color-foreground);
+  }
+  & .campaign-copy #home-heading {
+    font-size:clamp(3.1rem,6.6vw,6rem);
+    letter-spacing:-.04em;
+    line-height:.97;
+    text-wrap:balance; overflow-wrap:anywhere;
+  }
+  & .campaign-copy > p {
+    font-size:clamp(1.05rem,1.45vw,1.32rem);
+    max-width:42ch;
+    line-height:1.42;
+  }
+  & .campaign-copy .home-button {
+    width:fit-content;
+    max-width:100%;
+    gap:clamp(1rem,4vw,4rem);
+    border-radius:2rem;
+    font-weight:750;
+    padding-inline:1.4rem .65rem;
+  }
+  & .campaign-copy .home-button svg {
+    width:2.5rem;
+    height:2.5rem;
+    padding:.4rem;
+    border-radius:50%;
+    color:white;
+    background:#170827;
+  }
+  & .starter-desk {grid-area:desk; min-width:0;}
+  & .home-starter {
+    display:grid;
+    align-items:center;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:.25rem .7rem;
+    min-height:100%;
+    margin:0;
+    padding:.75rem 1.15rem;
+    background:var(--glass-shine),var(--glass-dense);
+    color:var(--color-foreground);
+    box-shadow:var(--glass-depth);
+  }
+  & .home-starter label {margin:0; color:inherit;}
+  & .home-starter textarea {
+    grid-column:1/-1;
+    min-height:3em;
+    height:3em;
+    margin:0 0 .3rem;
+    color:var(--color-foreground);
+    font-size:1rem;
+    line-height:1.45;
+  }
+  & .starter-tools {grid-column:2;grid-row:1;}
+  & .home-starter-status:not(:empty) { padding-inline:.65rem; }
+  & .campaign-links {padding:.6rem 1.25rem; }
+  & .home-prompt-jobs {gap:.25rem .6rem;}
+  & .home-prompt-jobs a {min-height:44px;}
+  & .home-prompt-jobs a svg {width:1.7rem;height:1.7rem;}
+  & .home-opening-actions {gap:.2rem 1rem;}
+  & .campaign-destinations a {display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;min-height:62px;}
+  & .campaign-destinations a svg:first-child {
+    width:2.5rem;
+    height:2.5rem;
+    padding:.52rem;
+    border-radius:.87rem;
+    color:#140921;
+    background:linear-gradient(145deg,#fff,#41ecff 80%);
+    box-shadow:var(--glass-rim);
+  }
+  & .campaign-destinations a:nth-child(2) svg:first-child {background:linear-gradient(145deg,#fff,#ffa338 80%);}
+  & .campaign-destinations a:nth-child(3) svg:first-child {background:linear-gradient(145deg,#fff,#d39bff 80%);}
+  & .campaign-destinations a:nth-child(4) svg:first-child {background:linear-gradient(145deg,#fff,#ff77ac 80%);}
+  & .home-examples {padding:1rem;}
+  & .home-examples .campaign-print {margin-bottom:1.5rem;}
+  & .home-examples .campaign-print img {height:auto;aspect-ratio:auto;}
+  @media (max-width:1050px) {
+    & .home-starter {display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;}
+    & .home-starter textarea {height:4.45em;}
+    & .campaign-links {padding:.6rem .9rem;}
+    & .campaign-destinations a {padding:.5rem;gap:.4rem;}
+  }
+  @media (max-width:760px) {
+    & .campaign-frame {
+      grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"copy" "print" "desk" "links";
+      gap:.75rem;
+      max-width:36rem;
+      padding-block:1.35rem .8rem;
+    }
+    & .campaign-copy {align-items:center;text-align:center;}
+    & .campaign-copy #home-heading {font-size:clamp(2.45rem,13.3vw,4.65rem);}
+    & .campaign-copy > p {font-size:1rem;margin-top:.75rem;max-width:35ch;text-wrap:balance;}
+    & .home-agent-start {margin-top:.85rem;}
+    & .campaign-copy .home-button {font-size:.97rem;min-height:48px;gap:.65rem;padding:.35rem .4rem .35rem 1rem;}
+    & .campaign-copy .home-button svg {width:2.15rem;height:2.15rem;}
+    & .home-starter {display:grid;padding:.5rem .85rem;gap:.4rem;}
+    & .home-starter label, & .home-starter button {font-size:.8rem;}
+    & .home-starter textarea {height:4.5em;field-sizing:content;height:auto;min-height:3em;}
+    & .home-prompt-jobs a svg {width:1.2rem;height:1.2rem;}
+    & .campaign-destinations a {font-size:.94rem;grid-template-columns:auto 1fr;}
+    & .campaign-destinations a svg:last-child {display:none;}
+    & .campaign-destinations {grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem;}
+    & .campaign-destinations a svg:first-child {width:2rem;height:2rem;padding:.4rem;}
+  }
+  @media (max-width:380px) {
+    & .home-starter {display:flex;}
+    & .campaign-destinations a {font-size:.83rem;}
+  }
+}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) {
+  html[data-composer-public] body.home-shell:has([data-sculpture]) {
+    --shade:#080320;
+    --aura:#911dff;
+    --hot:#f82191;
+    background-image:
+      linear-gradient(transparent 62%,var(--shade) 98%),
+      radial-gradient(ellipse 50% 49% at 75% 30%,transparent 12%,#3207784f 50%,transparent 78%),
+      linear-gradient(100deg,var(--shade) 2%,color-mix(in srgb,var(--shade) 90%,transparent) 33%,transparent 65%),
+      url('/brand/maestro-prism.svg'),
+      radial-gradient(ellipse at 80% 24%,var(--aura),transparent 51%),
+      radial-gradient(ellipse at 52% 31%,var(--hot),transparent 46%);
+    background-size:100% max(63rem,100svh);
+    background-color:var(--shade);
+    & .maestro-sculpture {filter:drop-shadow(0 14px 19px #15003380);}
+    & .campaign-copy #home-heading {text-shadow:0 8px 32px #fa258852;}
+    & .campaign-copy #home-heading span {
+      text-shadow:none;
+      filter:drop-shadow(0 5px 22px #fc39a733);
+    }
+    & .home-starter textarea {caret-color:var(--spark);}
+    & .campaign-copy .home-button:focus-visible {outline-color:var(--spark);}
+    & .campaign-links,.home-starter {backdrop-filter:var(--glass-blur);}
+    @media(max-width:760px) {
+      background-image:
+        linear-gradient(var(--shade) 2%,color-mix(in srgb,var(--shade) 82%,transparent) 28%,transparent 47%,var(--shade) 74%),
+        url('/brand/maestro-prism.svg'),
+        radial-gradient(ellipse at 15% 42%,var(--hot),transparent 65%),
+        radial-gradient(ellipse at 85% 52%,var(--aura),transparent 70%);
+    }
+  }
+  html[data-composer-public][data-theme=light] body.home-shell:has([data-sculpture]) {
+    --shade:#f4f2ff;
+    --aura:#5be7ff;
+    --hot:#ffa8d6;
+    & .campaign-copy #home-heading span {background-image:linear-gradient(110deg,#b93700,#ba005f,#5628da,#074d8a);}
+  }
+}

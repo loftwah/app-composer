@@ -1,12 +1,14 @@
 ---
+import MaestroSculpture from "./MaestroSculpture.astro";
 import Base from "../layouts/Base.astro";
 import MaestroReviewPrompt from "./MaestroReviewPrompt.astro";
 import { portfolioProjects } from "../lib/portfolio-projects";
-import { ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench, ChevronRight } from "@lucide/astro";
+import { Clapperboard, LayoutGrid, Link2, Images, ArrowRight, ArrowUpRight, Copy, RotateCcw, ChevronDown, PencilLine, Gamepad2, BookOpen, Plus, Wrench, ChevronRight } from "@lucide/astro";
 import { apps } from "../lib/apps";
 import { maestroPublicOrigin, publicPageCanonical } from "../lib/public-pages.mjs";
 import instance from "../../config/instance.json";
 import "../styles/product-home.css";
+import "../styles/overdrive.css";
 
 const miniApps = apps.filter(app => app.id !== "media-studio" && app.id !== "showcase");
 const projects = portfolioProjects.filter(project => project.site && project.id !== "app-composer" && project.id !== "media-studio");
@@ -67,7 +69,11 @@ const siteSchema = {
           <p>Give your AI agent a Maestro example. Make it yours and run it on your Cloudflare account.</p>
           <div class="home-agent-start" data-home-agent-start>
             <a class="home-button" href="/prompts">TLDR just give me the prompts <ChevronRight size={16} aria-hidden="true" /></a>
-            <div class="home-starter">
+          </div>
+        </div>
+        <MaestroSculpture />
+        <div class="starter-desk">
+          <div class="home-starter">
               <label for="starter-prompt"><PencilLine size={17} aria-hidden="true" /> Or edit this starter</label>
               <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>
               <div class="starter-tools">
@@ -75,15 +81,8 @@ const siteSchema = {
                 <button class="secondary" type="button" data-home-starter-reset hidden><RotateCcw size={16} aria-hidden="true" /> <span>Reset</span></button>
               </div>
             </div>
-            <p id="starter-status" class="home-starter-status" role="status"></p>
-          </div>
+          <p id="starter-status" class="home-starter-status" role="status"></p>
         </div>
-        <figure class="campaign-print">
-          <img src="/brand/campaign/build-it-keep-it-running-864-maestro.webp"
-            srcset="/brand/campaign/build-it-keep-it-running-864-maestro.webp 864w, /campaign/maestro-brand-20261203/card-campaign-corrected.webp 1728w"
-            sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
-            fetchpriority="high" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch. maestro.loftwah.com." />
-        </figure>
         <div class="campaign-links">
           <nav class="home-prompt-jobs" aria-label="Starter prompts and guide">
             <a class="home-text-link" href="/prompts#build"><Plus size={17} aria-hidden="true" /> Build an app</a>
@@ -100,10 +99,10 @@ const siteSchema = {
       </div>
       {Astro.locals.user?.role === 50 && <div class="home-container"><MaestroReviewPrompt question="layout" seeStudies /></div>}
       <nav class="campaign-destinations home-container" aria-label="Open Maestro tools">
-        <a href="/media-studio/studio">Media Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
-        <a href="/apps">App library <ArrowRight size={16} aria-hidden="true" /></a>
-        <a href="/showcase/">Linkarooie <ArrowRight size={16} aria-hidden="true" /></a>
-        <a href="/share">Share <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/media-studio/studio"><Clapperboard size={24} aria-hidden="true" />Media Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a href="/apps"><LayoutGrid size={24} aria-hidden="true" />App library <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/showcase/"><Link2 size={24} aria-hidden="true" />Linkarooie <ArrowRight size={16} aria-hidden="true" /></a>
+        <a href="/share"><Images size={24} aria-hidden="true" />Share <ArrowRight size={16} aria-hidden="true" /></a>
       </nav>
       <nav class="campaign-apps home-container" aria-label="Try a working app">
         <a href="https://paperwork.loftwah.com/"><span><strong>Paperwork</strong>Fill and sign a PDF</span><ArrowUpRight size={20} aria-hidden="true" /></a>
@@ -149,6 +148,12 @@ const siteSchema = {
             ))}
           </ul>
           <aside class="home-examples" id="example" aria-label="Examples you can try">
+        <figure class="campaign-print">
+          <img src="/brand/campaign/build-it-keep-it-running-864-maestro.webp"
+            srcset="/brand/campaign/build-it-keep-it-running-864-maestro.webp 864w, /campaign/maestro-brand-20261203/card-campaign-corrected.webp 1728w"
+            sizes="(max-width: 760px) 94vw, (max-width: 1440px) 56vw, 770px" width="1728" height="910"
+            loading="lazy" alt="Maestro. Build it. Keep it running. An illuminated workshop press feeds out an app sketch. maestro.loftwah.com." />
+        </figure>
             <figure>
               <a href="/articles/picking-release-art">
                 <img src="/articles/prints-creator-workflow-050.jpg" srcset="/brand/cards-v1/workflow.webp 720w, /articles/prints-creator-workflow-050.jpg 1280w" sizes="(max-width: 760px) 95vw, 440px" width="1280" height="800" alt="Prints Desktop compares an album cover and release poster side by side" loading="lazy" />
@@ -198,7 +203,7 @@ const siteSchema = {
     });
   }
 
-  const starter = document.querySelector("[data-home-agent-start]");
+  const starter = document.querySelector(".starter-desk");
   const prompt = starter?.querySelector<HTMLTextAreaElement>("[data-home-starter-text]");
   const copy = starter?.querySelector<HTMLButtonElement>("[data-home-starter-copy]");
   const reset = starter?.querySelector<HTMLButtonElement>("[data-home-starter-reset]");

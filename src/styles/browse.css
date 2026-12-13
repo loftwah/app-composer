@@ -1,0 +1,97 @@
+html[data-composer-public] #main {
+  & .articles {
+    max-width:80rem;
+    display:grid;
+    grid-template-columns:1fr minmax(0,1fr);
+    gap:1.2rem;
+    align-items:center;
+    & header, & header > *, & .article-search, & [data-article-entry] {margin:0;}
+    & .article-search {padding:.8rem 1rem;inline-size:100%;}
+    & ul {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+    & li a {height:100%;padding:1rem;grid-template-columns:34% minmax(0,1fr);gap:1rem;}
+    & h2 {font-size:clamp(1.2rem,1.6vw,1.6rem);line-height:1.12;}
+    & li p {font-size:.96rem;line-height:1.45;}
+    @media (min-width:980px) {
+      & ul:not(:has([hidden])) > li:first-child {
+        grid-row:span 2;
+        & a {grid-template-columns:1fr;align-content:start;}
+        & h2 {font-size:clamp(1.6rem,2.3vw,2.3rem);}
+      }
+      & ul:not(:has([hidden])) > li:last-child:nth-child(even) {grid-column:1/-1;}
+    }
+    @media (max-width:979px) {
+      grid-template-columns:minmax(0,1fr);
+      gap:.85rem;
+      & ul {grid-template-columns:minmax(0,1fr);}
+    }
+    @media (max-width:600px) {
+      & li a {gap:.65rem;padding:.8rem;grid-template-columns:32% minmax(0,1fr);}
+      & li a div {display:contents;}
+      & li p {grid-column:1/-1;}
+      & li h2 {margin:0;overflow-wrap:anywhere;}
+    }
+  }
+  & .field-note {
+    max-width:80rem;
+    & > header {padding-bottom:1rem;}
+    & h1 {font-size:clamp(2rem,4vw,3.85rem);overflow-wrap:anywhere;}
+    & .lead {font-size:clamp(1rem,1.4vw,1.22rem);margin-bottom:.45rem;}
+    @media (min-width:900px) {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      column-gap:3%;
+      & > * {grid-column:1/-1;min-width:0;}
+      & > header {grid-column:1;align-self:center;}
+      & > .cover {grid-column:2;grid-row:1;align-self:center;margin-block:1rem;}
+      & > .prose {width:100%;margin-block-start:2rem;}
+    }
+  }
+  & .compact-view {
+    display:flex;align-items:center;gap:.4rem;padding:.4rem .75rem;min-height:44px;
+    color:inherit;border:1px solid currentColor;border-radius:2rem;background:transparent;
+    &[aria-pressed=true] {background:var(--color-foreground);color:var(--color-background);}
+  }
+  & .directory {gap:1rem;}
+  & .directory-tools {align-items:center;padding:.75rem;gap:.45rem .75rem;}
+  & .entry-body {min-width:0;}
+  & .entry-body > p {margin:.4rem 0;}
+  & .entry-title h2 {font-size:clamp(1.35rem,2vw,1.9rem);}
+  & .entry-actions {margin-top:.45rem;}
+  & .app-symbol svg {max-width:75%;max-height:100%;height:auto;}
+  & .directory-entry {padding:.9rem;}
+  & .entry-cover {margin-bottom:.8rem;}
+  @media (max-width:720px) {
+    & .directory-tools, & .directory-entry {padding:.7rem;}
+    & .directory-entry {grid-template-columns:34% minmax(0,1fr);gap:.55rem .8rem;align-items:center;}
+    & .entry-body {display:contents;}
+    & .entry-cover, & .entry-body > p, & .entry-actions {margin:0;}
+    & .entry-body > :not(.entry-title) {grid-column:1/-1;}
+    & .entry-title img {display:none;}
+    & .directory-tools > span {font-size:.82rem;}
+  }
+  &:has(.compact-view[aria-pressed=true]) .directory {
+    grid-template-columns:minmax(0,1fr);
+    gap:.65rem;
+    & .directory-entry {grid-template-columns:minmax(0,1fr);}
+    & .entry-cover {display:none;}
+    & .entry-body {display:grid;gap:.35rem;align-items:center;}
+    & .entry-title h2 {font-size:1.35rem;}
+    & .entry-actions, & .entry-body > p {margin:0;}
+    @media (min-width:900px) {
+      & .entry-body {grid-template-columns:1fr 2fr 2fr;column-gap:1rem;}
+      & .entry-actions {grid-column:3;grid-row:1/3;}
+      & .entry-title {grid-row:1/3;}
+      & .entry-body > :not(.entry-actions,.entry-title) {grid-column:2;}
+    }
+  }
+}
+@supports (animation-timeline:scroll()) {
+  @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .field-note::before {
+      content:"";position:fixed;inset:0 0 auto;z-index:100;height:4px;pointer-events:none;
+      background:linear-gradient(90deg,#ff971d,#ff4195,#af69ff,#2dfbff);
+      transform-origin:left;animation:reading-progress linear both;animation-timeline:scroll(root block);
+    }
+  }
+}
+@keyframes reading-progress {from {transform:scaleX(0);} to {transform:scaleX(1);}}

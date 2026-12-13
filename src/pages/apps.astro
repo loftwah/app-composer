@@ -8,7 +8,7 @@ import { apps, appDetails } from '../lib/apps';
 import { spinArtwork, spinDiscovery as spin, spinIcon } from '../lib/spin-site.mjs';
 import { printsShare, printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { filmTitle, filmWidgetHref } from '../lib/studio-film-starter';
-import { ArrowRight, Search, Grid3x3, ChartNoAxesCombined, AudioLines, ChevronDown, ChevronRight } from '@lucide/astro';
+import { ArrowRight, Rows3, Search, Grid3x3, ChartNoAxesCombined, AudioLines, ChevronDown, ChevronRight } from '@lucide/astro';
 
 const share = {
   id: 'composer-share', name: 'Maestro Share', category: 'Creative',
@@ -79,6 +79,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
         <label>Device support<select id="app-device"><option value="">All assessments</option><option value="desktop">Desktop supported</option><option value="phone">Phone supported</option><option value="tablet">Tablet supported</option><option value="limited">Limited support</option><option value="unknown">Not checked yet</option></select></label>
       </div>
     </details>
+    <button type="button" class="compact-view" aria-pressed="false"><Rows3 size={18} aria-hidden="true"/> Compact</button>
     <span id="app-results" role="status">{entries.length} destinations</span>
   </div>
 
@@ -182,6 +183,10 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
     search.value = category.value = device.value = '';
     filter();
     search.focus();
+  });
+  const compact = controls.querySelector<HTMLButtonElement>('.compact-view')!;
+  compact.addEventListener('click', () => {
+    compact.setAttribute('aria-pressed', String(compact.getAttribute('aria-pressed') !== 'true'));
   });
   controls.hidden = false;
   filter();

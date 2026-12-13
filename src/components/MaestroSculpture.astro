@@ -1,0 +1,36 @@
+---
+import { RefreshCw } from '@lucide/astro';
+---
+<div class="maestro-sculpture" data-sculpture>
+  <img src="/brand/maestro-orbit.webp" width="1200" height="750" fetchpriority="high" alt="" />
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" hidden aria-label="Spin the Maestro mark" title="Spin the Maestro mark">
+    <span><RefreshCw size={19} aria-hidden="true"/> Spin</span>
+  </button>
+</div>
+<script>
+  const stage = document.querySelector<HTMLElement>("[data-sculpture]");
+  if (stage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    import("../scripts/maestro-sculpture.js").then(({mountSculpture})=>mountSculpture(stage)).catch(()=>{ /* The still stays visible without WebGL. */ });
+  }
+</script>
+<style>
+  .maestro-sculpture { grid-area: print; position:relative; aspect-ratio:1.6; width:100%; align-self:center; }
+  img, canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
+  [data-ready] img { visibility:hidden; }
+  canvas { pointer-events:none; }
+  .maestro-sculpture button[hidden] { display:none; }
+  .maestro-sculpture button {
+    position:absolute; inset:0; display:flex; justify-content:flex-end; align-items:flex-end;
+    padding:0 3% 3%; background:none; width:100%; border:none; color:white;
+  }
+  .maestro-sculpture span {
+    display:flex; align-items:center; gap:8px; min-height:44px; padding:.4rem .95rem;
+    border-radius:2rem; background:#140930e8; color:white; box-shadow:var(--glass-depth);
+  }
+  .maestro-sculpture button:is(:hover,:focus-visible) span { background:#4c21ac; }
+  @media(prefers-reduced-motion:no-preference) {
+    svg { transition:rotate .45s ease-out; }
+    button:hover svg { rotate:150deg; }
+  }
+</style>

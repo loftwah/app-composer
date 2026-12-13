@@ -18,7 +18,8 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
         await page.locator('#theme-toggle').click();
       }
       await page.evaluate(() => document.fonts.ready);
-      const images = await page.locator('.campaign-print img, .home-features img').evaluateAll(async images => {
+      const images = await page.locator('.maestro-sculpture img, .campaign-print img, .home-features img').evaluateAll(async images => {
+        for (const image of images) image.loading = 'eager';
         await Promise.all(images.map(image => image.decode()));
         return images.map(image => image.naturalWidth);
       });
@@ -31,7 +32,7 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
           scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior };
       });
       ensure(!geometry.overflow, `Homepage overflows at ${width}/${theme}`);
-      ensure(images.length === 4 && images.every(width => width > 0), 'Featured imagery is incomplete');
+      ensure(images.length === 5 && images.every(width => width > 0), 'Featured imagery is incomplete');
       ensure(geometry.reducedMotion, 'Reduced motion preference was lost');
       ensure(geometry.scrollBehavior === 'auto', 'Reduced motion still animates anchor scrolling');
       ensure(geometry.heading.top >= geometry.header.bottom, 'Header overlaps the opening heading');
@@ -41,6 +42,8 @@ export async function verifyHomepage(page, origin, { capture, full = false } = {
         ensure(await page.locator(`.campaign-destinations a[href^="${href}"]`).isVisible(), `${href} is not visible in the opening`);
       }
       ensure(await page.locator('.campaign-print img').isVisible(), 'The approved campaign is missing');
+      ensure(await page.locator('.maestro-sculpture img').isVisible(), 'Reduced motion still is missing');
+      ensure(await page.locator('.maestro-sculpture button').isHidden(), 'Spin is available with reduced motion');
       const name = `${width}-${theme}`;
       if (capture) {
         // Scroll through lazy content before a full-page capture; the browser

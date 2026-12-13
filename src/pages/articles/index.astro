@@ -116,6 +116,7 @@ const articles = [
       input.value = query;
       render(query);
     };
+    input.addEventListener("input", () => render(input.value));
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       search(input.value);
