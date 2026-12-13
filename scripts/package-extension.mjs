@@ -75,7 +75,7 @@ export function packageExtension(){
  const sha256=createHash('sha256').update(archive).digest('hex');
  const bytes=archive.length;
  writeFileSync(join(repository,'public/downloads/cloudflare-extension.zip'),archive);
- const metadata={name:'cloudflare-extension',version:manifest.version,files:entries,bytes,sha256,built:'2026-10-17'};
+ const metadata={name:'cloudflare-extension',version:manifest.version,files:entries,bytes,sha256,built:'2026-12-13'};
  writeFileSync(join(repository,'public/downloads/cloudflare-extension.json'),JSON.stringify(metadata,null,2)+'\n');
  return metadata;
 }

@@ -1,6 +1,6 @@
 {
   "name": "cloudflare-extension",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "files": [
     "manifest.json",
     "background.js",
@@ -9,7 +9,7 @@
     "README.md",
     "icon.png"
   ],
-  "bytes": 9155,
-  "sha256": "96efe3ab14837f585ed9abc81018cf48c04e8c3ed08fae23c421178ef614ab37",
-  "built": "2026-10-17"
+  "bytes": 9528,
+  "sha256": "0b59fe829f09663007c45b43fdf01f732d6299b34961008a29cfa9c1dffc1bad",
+  "built": "2026-12-13"
 }
