@@ -1,5 +1,5 @@
 ---
-import { AudioLines, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Undo2 } from '@lucide/astro';
+import { AudioLines, Maximize, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Undo2 } from '@lucide/astro';
 import { AudioWaveform, Ban, Banknote, Bell, Binary, Bomb, Bug, Camera, CircleQuestionMark, CircleX, Disc3, Drama, Droplet, Drum, FaceSlightlyFrowning, Guitar, Hammer, Hand, Megaphone, Orbit, Pause, Radio, Rewind, Siren, Sparkles, Speaker, Star, ThumbsDown, TrendingDown, TrendingUp, UserPlus, WavesHorizontal, WifiOff, Wind, WineOff } from '@lucide/astro';
 import samples from '../lib/spin-samples.json';
 const banks = [...Object.keys(samples), 'Arcade'];
@@ -56,15 +56,32 @@ const symbols = {
 };
 const sources = Object.values(samples).flat().filter(s=>'url' in s);
 ---
-<div class="pack-top">
-  <h2>Soundboard</h2>
-  <button type="button" data-open-deck aria-haspopup="dialog"><AudioLines size={17}/> All 48 sounds</button>
-</div>
-<div class="pads">{samples.Reacts.map((s,i)=>{
-  const Icon=symbols[s.id as keyof typeof symbols];
-  return <button type="button" data-pad={i}><Icon size={19}/>{s.title}</button>
-})}</div>
-<output class="quick-status" data-pad-status aria-live="polite"></output>
+<section class="console" data-console aria-labelledby="quick-title">
+  <div class="console-head">
+    <h2 id="quick-title"><AudioLines size={23}/> Soundboard</h2>
+    <button type="button" data-open-deck aria-haspopup="dialog">All 48 sounds <Maximize size={16}/></button>
+  </div>
+  <div class="switches" role="group" aria-label="Sound banks">
+    {banks.map((name,i)=>{const Icon=icons[i];return <button type="button" data-switch={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
+  </div>
+  <div class="pads">
+    {samples.Reacts.map((s,i)=>{
+      const Icon=symbols[s.id as keyof typeof symbols];
+      return <button type="button" data-pad={i}>
+        <span><i><Icon size={18}/></i><small>{(s.ms/1000).toFixed(1)}s</small></span>
+        <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+        <strong>{s.title}</strong>
+      </button>
+    })}
+  </div>
+  <div class="console-bar">
+    <button type="button" data-quick-cut><Square size={13} fill="currentColor"/> Stop</button>
+    <button type="button" data-quick-random><Shuffle size={16}/> Random</button>
+    <output data-pad-status aria-live="polite"></output>
+    <button type="button" data-quick-mute aria-label="Sound" aria-pressed="true"><Volume2 size={18}/><VolumeX size={18}/></button>
+    <input type="range" data-quick-volume aria-label="Soundboard volume" min="0" max="100" value="75"/>
+  </div>
+</section>
 <dialog class="deck" data-deck aria-labelledby="deck-title">
   <header>
     <h2 id="deck-title"><AudioLines size={24}/> Soundboard</h2>
@@ -78,7 +95,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   <div class="keys" role="group" aria-label="Sound pads">
     {samples.Reacts.map((s,i)=><button type="button" data-key={i} aria-keyshortcuts={String(i+1)}>
       <span><i></i><kbd>{i+1}</kbd><small></small></span>
-      <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       <strong>{s.title}</strong>
     </button>)}
   </div>
@@ -106,8 +123,71 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   </details>
 </dialog>
 <style>
-  .pads button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  .quick-status {display:block;min-height:24px;font-size:.85rem;margin-top:8px}
+  .console {
+    margin:20px 0 0; padding:clamp(12px,2vw,22px);border-radius:22px;
+    background:linear-gradient(120deg,#311562,#190e3a 66%);color:white;
+    box-shadow:inset 0 0 0 1px #b28aff52;
+  }
+  .console-head,.console-head h2,.console-bar {display:flex;align-items:center;gap:10px}
+  .console-head {justify-content:space-between}
+  .console-head h2 {font-size:clamp(1rem,3vw,1.4rem);letter-spacing:-.035em;margin:0;color:white}
+  .console-head h2 :global(svg),.console output {color:#6dfff2}
+  .console[data-console] button {
+    display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:0;
+    padding:6px 12px;border:0;border-radius:11px;background:#ffffff12;color:white;
+    font:inherit;font-size:.9rem;font-weight:750;cursor:pointer;touch-action:manipulation;
+  }
+  .console[data-console] button:hover {background:#ffffff25}
+  .console button:focus-visible {outline:3px solid white;outline-offset:2px}
+  .switches,.pads {display:grid;gap:9px;margin-top:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .console[data-console] .switches button[aria-pressed=true] {background:#5effe8;color:#170832}
+  .pads {grid-template-columns:repeat(8,minmax(0,1fr));row-gap:14px}
+  .console[data-console] button[data-pad] {
+    display:grid;grid-template-rows:20px 30px 2.25em;grid-template-columns:100%;gap:6px;
+    padding:10px;line-height:1.1;white-space:normal;position:relative;overflow:hidden;
+    color:#170832;background:linear-gradient(145deg,#ffffff55,transparent 65%),var(--pad);
+    box-shadow:0 5px color-mix(in srgb,var(--pad) 56%,#180332),0 8px 10px #08032980;
+  }
+  .pads span {display:flex;align-items:center;justify-content:space-between}
+  .pads i {display:grid}
+  .pads .wave {width:100%;height:100%}
+  .pads strong {font-weight:850;text-wrap:balance}
+  .console[data-console] button[data-pad]:is(:active,[data-playing]) {translate:0 3px;box-shadow:0 2px var(--pad);background:white}
+  .pads button:hover {filter:brightness(1.1)}
+  .console-bar {margin-top:19px}
+  .console[data-console] [data-quick-cut] {background:#ff7096;color:#20042b}
+  .console[data-console] [data-quick-mute] {width:44px;flex:none;padding:0}
+  [data-quick-mute][aria-pressed=true] :global(svg:last-child),[data-quick-mute][aria-pressed=false] :global(svg:first-child) {display:none}
+  .console input {width:min(20%,190px);min-width:44px;accent-color:#5effe8;cursor:pointer}
+  .console output {flex:1;font-size:.88rem;font-weight:700}
+  @media(max-width:960px) {
+    .pads {grid-template-columns:repeat(4,minmax(0,1fr))}
+    .console[data-console] button {padding:6px;font-size:.84rem}
+  }
+  @media(max-width:680px) {
+    .switches {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    .pads {column-gap:6px}
+    .console[data-console] button[data-pad] {padding:7px 4px;font-size:.8rem;grid-template-rows:18px 20px 2.25em;gap:4px}
+    .console-bar,.console-head,.console-head h2 {gap:5px}
+    .console-bar {flex-wrap:wrap}
+    .console input {flex:1}
+    .console output {order:1;flex-basis:100%;text-align:center}
+    .console output {line-height:1.4;min-height:1.4em}
+  }
+  @media(max-width:374px) {
+    .pads {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .console-head h2 :global(svg),.switches :global(svg) {display:none}
+    .console[data-console] button {font-size:.76rem;gap:4px}
+  }
+  .pads button[data-playing]::after,.keys button[data-playing]::after {
+    content:"";position:absolute;bottom:0;left:0;width:100%;height:5px;background:#441894;
+    transform-origin:left;animation:elapsed var(--duration) linear forwards;
+  }
+  .keys button {position:relative;overflow:hidden}
+  @keyframes elapsed {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+  @media(prefers-reduced-motion:reduce) {
+    .pads button[data-playing]::after,.keys button[data-playing]::after {animation:none}
+  }
   .deck {background:radial-gradient(ellipse at 10% 0,#52209d,transparent 57%),#130828;color:white;border:2px solid #a786ff;border-radius:24px;padding:20px;margin:auto;width:min(96vw,738px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 90px #12003699;color-scheme:dark}
   .deck::backdrop {background:#080321d9}
   .deck :is(header,.win-row,.tools,.transport,h2,summary) {display:flex;gap:8px;align-items:center}
@@ -121,10 +201,10 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   .banks button[aria-pressed=true],.deck [data-win-pad][aria-pressed=true] {background:#5effe8;color:#160834}
   .keys {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:13px}
   .keys button {display:grid;grid-template-rows:20px 1fr 32px;gap:4px;background:linear-gradient(150deg,#ffffff59,transparent 62%),var(--pad);color:#170832;height:116px;padding:9px;border:1px solid #fff9;box-shadow:0 5px 0 color-mix(in srgb,var(--pad) 60%,#240945),0 9px 12px #080329;grid-template-columns:100%;white-space:normal}
-  .keys button:nth-child(4n+1) {--pad:#ff65b6}
-  .keys button:nth-child(4n+2) {--pad:#39ebff}
-  .keys button:nth-child(4n+3) {--pad:#c3ff44}
-  .keys button:nth-child(4n) {--pad:#ffbd34}
+  :is(.pads,.keys) button:nth-child(4n+1) {--pad:#ff65b6}
+  :is(.pads,.keys) button:nth-child(4n+2) {--pad:#39ebff}
+  :is(.pads,.keys) button:nth-child(4n+3) {--pad:#c3ff44}
+  :is(.pads,.keys) button:nth-child(4n) {--pad:#ffbd34}
   .keys button:nth-child(n+5) {background:linear-gradient(30deg,#ffffff4a,transparent 65%),var(--pad)}
   .keys span {display:flex;justify-content:space-between;align-items:center}
   .keys i {display:grid;place-items:center;margin-right:5px}
@@ -146,6 +226,8 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   .deck li {overflow-wrap:anywhere}
   @media(max-width:600px) {
     .deck {padding:12px}
+    .banks,.keys {margin:9px 0}
+    .deck details {margin-top:4px}
     .banks {grid-template-columns:repeat(3,1fr);gap:5px}
     .keys {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px;column-gap:10px}
     .keys button {height:clamp(64px,10svh,90px);grid-template-rows:1fr 23px;gap:1px;padding:5px 7px}

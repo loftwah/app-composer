@@ -22,6 +22,39 @@ try {
       };
     }
   });
+  await p.goto(host);
+  await p.locator('[data-pad]').first().waitFor();
+  await p.evaluate(() => document.fonts.ready);
+  for (const [width, columns] of [[1280, 8], [844, 4], [390, 4], [320, 2]]) {
+    await p.setViewportSize({ width, height: 844 });
+    const pads = await p.locator('[data-pad]').evaluateAll((nodes) =>
+      nodes.map((el) => [el.offsetLeft, el.offsetTop, el.scrollWidth - el.clientWidth]));
+    assert.equal(pads.length, 8);
+    assert.equal(new Set(pads.map(([x]) => x)).size, columns, 'columns at ' + width);
+    assert.equal(new Set(pads.map(([, y]) => y)).size, 8 / columns);
+    assert.ok(pads.every(([, , overflow]) => overflow <= 1));
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  const quickPad = p.locator('[data-pad="0"]');
+  await p.locator('[data-switch="Hype"]').click();
+  assert.equal(await quickPad.getAttribute('aria-label'), 'Play Crowd roar');
+  const height = await p.locator('[data-console]').evaluate((el) => el.offsetHeight);
+  await quickPad.hover();
+  await p.mouse.down();
+  await p.waitForFunction(() => window.played.length === 1);
+  await p.mouse.up();
+  await p.locator('[data-quick-cut]').click();
+  assert.equal(await p.evaluate(() => window.played.length), 1);
+  assert.equal(await p.locator('[data-playing]').count(), 0);
+  assert.equal(await p.locator('[data-console]').evaluate((el) => el.offsetHeight), height);
+  await p.locator('[data-quick-volume]').fill('45');
+  assert.equal(await p.locator('[data-pad-volume]').inputValue(), '45');
+  await p.locator('[data-quick-mute]').click();
+  await quickPad.click();
+  assert.equal(await p.evaluate(() => window.played.length), 1);
+  await p.locator('[data-quick-mute]').click();
+  await p.locator('[data-quick-random]').click();
+  await p.waitForFunction(() => window.played.filter((duration) => duration > 0).length === 2);
   await p.goto(host + '?sound=horn');
   const item = (id) => p.locator('[data-' + id + ']');
   const click = (id) => item(id).click();
@@ -39,7 +72,13 @@ try {
       const count = await p.evaluate(() => window.played.length);
       await key.click();
       await p.waitForFunction((before) => window.played.length > before, count, { timeout: 5000 });
-      assert.ok((await item('playing').count()) <= 4);
+      const active = await p.locator('[data-key][data-playing]').count();
+      assert.ok(active <= 4);
+      assert.ok(await p.evaluate(() => {
+        const inline = [...document.querySelectorAll('[data-pad]')];
+        return [...document.querySelectorAll('[data-key]')].every((key, i) =>
+          key.hasAttribute('data-playing') === inline[i].hasAttribute('data-playing'));
+      }));
     }
   }
   assert.equal(names.size, 48);
