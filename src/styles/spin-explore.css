@@ -412,3 +412,86 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.spin[data-spin] .stage-heading button[type][data-pack-badge] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 19px;
+  text-align: left;
+  color: var(--ice);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.spin[data-spin] .stage-heading button[type][data-pack-badge]:hover {
+  color: var(--flash);
+}
+.spin[data-spin] .stage-heading button[type][data-pack-badge][hidden] {
+  display: none;
+}
+.spin[data-spin] .stage-heading {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.spin[data-spin] .lineup[open] {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 12px;
+  width: min(94vw, 580px);
+  margin: auto;
+  height: min(80dvh, 660px);
+  padding: 18px;
+  background: var(--ink);
+  color: white;
+  border-radius: 20px;
+}
+.spin .lineup::backdrop {
+  background: #090421da;
+}
+html:has(.spin .lineup[open]) {
+  overflow: hidden;
+}
+.spin[data-spin] .lineup form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.spin[data-spin] .lineup h2 {
+  margin: 0;
+  color: white;
+}
+.spin[data-spin] .lineup form button[type] {
+  background: var(--grape);
+  color: white;
+  width: 44px;
+}
+.spin[data-spin] .lineup input {
+  min-width: 0;
+  background: white;
+  color: var(--ink);
+}
+.spin .lineup ol {
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  list-style: decimal inside;
+}
+.spin .lineup li {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.spin .lineup li:nth-child(odd) {
+  background: var(--grape);
+  border-radius: 9px;
+}
+.spin .lineup li::marker,
+.spin .lineup output {
+  color: var(--ice);
+  font-weight: 750;
+}

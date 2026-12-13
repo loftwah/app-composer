@@ -1,7 +1,7 @@
 import { packArtwork } from '../lib/spin-dining.mjs';
 import { validateSpinConfig, spinChoiceLimit } from '../lib/spin-protocol.mjs';
 import { spinTemplate } from '../lib/spin-display.mjs';
-import { findWheels, matchingQuestion } from '../lib/spin-presets.mjs';
+import { findWheels, matchingQuestion, spinPresetGroups } from '../lib/spin-presets.mjs';
 export function mountLibrary(root) {
   const dialog = root.querySelector('[data-library]');
   const picker = root.querySelector('[data-preset-picker]');
@@ -316,9 +316,11 @@ export function mountLibrary(root) {
     };
   picker.parentElement.hidden = true;
   const url = new URL(location.href);
-  if (url.searchParams.get('explore') === '1' && !setup.hidden) {
+  const requested = url.searchParams.get('explore');
+  const group = spinPresetGroups.find(item => item.id === requested);
+  if ((requested === '1' || group) && !setup.hidden) {
     url.searchParams.delete('explore');
     history.replaceState(history.state, '', url);
-    queueMicrotask(() => open());
+    queueMicrotask(() => open(group?.label));
   }
 }

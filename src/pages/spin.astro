@@ -65,6 +65,14 @@ const application = JSON.stringify({
       <button type="button" data-travel><Plane size={17}/> Travel</button>
       <button type="button" data-fast-copy><Copy size={16}/><span>Copy link</span></button>
     </nav>
+    <dialog class="lineup" data-lineup aria-labelledby="lineup-title">
+      <form method="dialog"><h2 id="lineup-title">All choices</h2><button type="submit" aria-label="Close choices"><X size={20}/></button></form>
+      <input type="search" data-lineup-search placeholder="Find a choice" aria-label="Search all choices" autocomplete="off" />
+      <div><output data-lineup-count aria-live="polite"></output>
+        <div data-lineup-note hidden>The dial shows 12 names. Every slice has the same chance.</div>
+      </div>
+      <ol data-lineup-list></ol>
+    </dialog>
     <dialog class="ask" data-ask aria-labelledby="ask-title">
       <form method="dialog"><h2 id="ask-title">Change the question</h2><button aria-label="Close questions"><X size={20}/></button></form>
       <form data-write-question>
@@ -102,7 +110,7 @@ const application = JSON.stringify({
           <button type="button" data-change-question aria-haspopup="dialog"><span data-question-count>{questionsFor(startingPack?.id).length} questions</span> <ChevronDown size={15}/></button>
           </div>
           <header class="stage-heading">
-            <small data-pack-badge hidden={!startingPack}>{startingPack && startingPack.entries.length+' choices · '+startingPack.label}</small>
+            <button type="button" data-pack-badge aria-haspopup="dialog" hidden={!startingPack}>{startingPack && startingPack.entries.length+' choices · '+startingPack.label}</button>
             <div class="question-cycle">
               <button type="button" data-step="-1" aria-label="Previous question"><ChevronRight size={22}/></button>
               <h1 class="wheel-question" data-spin-heading aria-live="polite">{replay ? 'Opening draw…' : defaultWheel.question}</h1>

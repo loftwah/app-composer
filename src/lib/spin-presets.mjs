@@ -1,9 +1,11 @@
+import { rotations } from './spin-rotation.mjs';
 import {packQuestions} from './spin-questions.mjs';
 import {trips} from './spin-travel.mjs';
 import { dining, diningById } from './spin-dining.mjs';
 import { packs } from './spin-packs.mjs';
 /** @type {Array<[string, string, Array<[string, string, string, string[]]>]>} */
 const groups = [
+  ...rotations,
   ...packs,
   ['travel','Travel',trips.map(({id,label,question,places})=>[id,label,question,places.map(p=>p.name)])],
   ['local', 'Local restaurants', dining.flatMap(({name,state,menus})=>menus.map(({id,label,entries})=>{
@@ -89,17 +91,34 @@ export function matchingQuestion(wheel, query) {
 
 // Keep useful starting points close, regardless of the size of each category.
 export const exploreRows = [
-  { label: 'Start here', ids: ['dinner', 'today', 'movie-night', 'coin', 'date', 'trip-melbourne', 'game', 'first'] },
+  { label: 'Start here', ids: ['dinner', 'today', 'movie-night', 'coin', 'together', 'aux-cord', 'multiplayer', 'comfort-tv'] },
   { label: 'Quick picks', ids: ['yes', 'coin', 'number', 'first', 'team', 'person', 'time-block', 'rock-paper-scissors'] },
   { label: 'Food', ids: ['fast-food', 'takeaway', 'cook', 'dessert', 'breakfast', 'lunch', 'coffee', 'pantry-dinner'] },
   { label: 'Go out', ids: ['low-cost-day', 'weekend', 'date', 'hour-outdoors', 'go', 'trip-perth', 'trip-sydney', 'trip-surf-coast'] },
   { label: 'Stay in', ids: ['two-player', 'tv-night', 'listening-night', 'game', 'party-no-gear', 'movie-mystery', 'cozy-games', 'watch-party'] },
+  { label: 'Watch', ids: ['comfort-tv', 'cult-comedy', 'animation-night', 'tech-films', 'anime-club', 'statham', 'channel-surf', 'final-destination'] },
+  { label: 'Listen', ids: ['electro', 'aux-cord', 'pop-crossing', 'rap-rotation', 'album-pick', 'bass-lines', 'study-sounds', 'malo'] },
+  { label: 'Play', ids: ['multiplayer', 'retro-games', 'roblox', 'quakeworld', 'score-attack', 'two-player', 'rhythm-games', 'cozy-games'] },
+  { label: 'Create', ids: ['sketchbook', 'beat-starter', 'arcade-build', 'sing-along', 'cosplay-remix', 'together', 'cosplay-colours', 'learn'] },
   { label: 'Get moving', ids: ['time-block', 'chores', 'learn', 'exercise', 'today', 'hour-outdoors', 'cook', 'weekend'] },
   { label: 'Fandoms', ids: ['chainsaw-man', 'project-sekai', 'kpop', 'cosplay', 'anime-night', 'vocaloid', 'south-park', 'danganronpa'] },
 ];
 
 const startingOrder = new Set(exploreRows.flatMap(row => row.ids));
 const suggestions = {
+  bookshelf: 'what should i read books reading list',
+  'anime-club': 'what anime should i watch anime manga',
+  'retro-games': 'playstation arcade gaming',
+  'comfort-tv': 'comfort shows background tv cartoons what should we watch',
+  quakeworld: 'quake world qwtf maps tf',
+  'bass-lines': 'dnb d&b edm',
+  electro: 'edm electro house dnb drum and bass',
+  'rap-rotation': 'hip hop rap',
+  'beat-starter': 'hip hop music production',
+  'sing-along': 'japanese pop jpop kpop',
+  'japan-day': 'anime store hopping japanese culture taiko',
+  'channel-surf': 'youtube creators programming',
+  'aux-cord': 'songs roadtrip playlist',
   coin: 'flip a coin toss a coin coin flip tiebreaker',
   yes: 'yes no maybe should i',
   first: 'who starts pick a player',
@@ -137,7 +156,8 @@ export function findWheels(query = '', group = '') {
   function rank(wheel) {
     const title = fold(wheel.label);
     if (title === needle || wheel.id === needle) return 0;
-    if (title.startsWith(needle)) return 1;
+    if (title.startsWith(needle) || fold(wheel.question).replace(/[?!]+$/, '') === needle) return 1;
+    if (wheel.entries.some(entry => fold(entry) === needle)) return 2;
     if (title.includes(needle)) return 2;
     if (fold(wheel.question).includes(needle) || suggestions[wheel.id]?.includes(needle)) return 3;
     return 4;

@@ -341,3 +341,84 @@ export function packQuestions(id) {
     };
   return questions.get(id) ?? {};
 }
+
+add('comfort-tv sitcoms out-of-context', {
+  dinner: 'Which show goes on while we eat?',
+  pilot: 'Which pilot should we revisit?',
+  quote: 'Which show can we quote without looking?',
+});
+add('tech-films cult-comedy midnight-films animation-night page-to-screen statham final-destination', {
+  trailer: 'Which trailer do we watch first?',
+  double: 'What opens our double feature?',
+  club: 'Which one should we pitch for movie night?',
+});
+add('comedy-clips channel-surf', {
+  short: 'Who gets five minutes to make us laugh?',
+  swap: 'Whose clip should I send to a friend?',
+  queue: 'Who goes next in the queue?',
+});
+add('electro rap-rotation pop-crossing album-pick', {
+  deep: 'Whose least familiar track should I try?',
+  live: 'Who should we look up playing live?',
+  swap: 'Whose songs do we each pick one of?',
+});
+add('aux-cord malo', {
+  replay: 'Which track gets an instant replay?',
+  end: 'Which track closes the playlist?',
+  share: 'Which song should I play for a friend?',
+});
+add('beat-starter bass-lines study-sounds', {
+  headphones: 'What should I listen to on the train?',
+  layers: 'What should I use as a production reference?',
+  change: 'What should I try for a change of pace?',
+});
+add('quakeworld', {
+  warmup: 'Which map gets the warm-up round?',
+  decider: 'Which map settles the tie?',
+  memory: 'Which map could I draw from memory?',
+});
+add('retro-games multiplayer roblox', {
+  show: 'What should I introduce a friend to?',
+  stream: 'Which game should we watch someone play?',
+  revisit: 'What should we give another go?',
+});
+add('score-attack', {
+  final: 'What’s the rule for the final round?',
+  swap: 'What should we try when we swap players?',
+  weekly: 'What’s our challenge for the week?',
+});
+add('arcade-build', {
+  controls: 'What could I make with just two buttons?',
+  jam: 'What’s the theme for our game jam?',
+  paper: 'What should we prototype on paper?',
+});
+add('anime-club fan-night', {
+  art: 'What should inspire our next drawing?',
+  costume: 'What should our group cosplay be based on?',
+  theme: 'What’s the theme for our next watch party?',
+});
+add('sketchbook', {
+  timer: 'Who gets a one-minute portrait?',
+  style: 'Who should we draw in each other’s style?',
+  outfit: 'Who needs a new outfit?',
+});
+add('con-day japan-day together', {
+  first: 'What should we try first?',
+  backup: 'What’s our backup plan?',
+  vote: 'What should I suggest to the group?',
+});
+add('sing-along', {
+  duet: 'What should we sing as a duet?',
+  opener: 'What opens karaoke night?',
+  encore: 'What’s our last song?',
+});
+add('rabbit-hole', {
+  lunch: 'What should I watch over lunch?',
+  swap: 'What should we each find a video about?',
+  long: 'What deserves a full documentary?',
+});
+add('bookshelf', {
+  travel: 'What should I take on the train?',
+  club: 'Which book should I pitch to the book club?',
+  sample: 'Which first chapter should I try?',
+});

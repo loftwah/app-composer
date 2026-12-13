@@ -1,3 +1,4 @@
+import { rotations } from './spin-rotation.mjs';
 const guide = (city, suburb) =>
   'https://www.broadsheet.com.au/' + city + '/guides/best-restaurants-' + suburb;
 function area(id, name, state, source, spots) {
@@ -449,7 +450,9 @@ export function diningMap(place, name) {
   );
 }
 
+const rotationIds = new Set(rotations.flatMap(([, , rows]) => rows.map(([id]) => id)));
 export function packArtwork(id, thumbnail = false) {
+  if (rotationIds.has(id)) return '/campaign/spin/rotation/' + id + (thumbnail ? '.webp' : '.jpg');
   const place = diningById.get(id);
   const slug = place?.id.slice(4);
   const illustrated = [

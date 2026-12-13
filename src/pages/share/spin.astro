@@ -3,8 +3,9 @@ import { Compass, ArrowDownToLine, ArrowLeft, ArrowUpRight, Copy } from '@lucide
 import Base from '../../layouts/Base.astro';
 import { spinArtwork, spinArtworkAlt, spinBrandFiles, spinDiscovery, spinOrigin } from '../../lib/spin-site.mjs';
 
+import { rotations } from '../../lib/spin-rotation.mjs';
 import gallery from '../../lib/spin-share-20261127.json';
-const cards = gallery.filter(card => card.id.startsWith('composer-spin-arcade-'));
+const cards = gallery.filter(card => /^composer-spin-(arcade|rotation)-/.test(card.id));
 const campaign = '/campaign/spin/';
 const caption = `What’s for dinner? Let the wheel pick. ${spinDiscovery.href}`;
 const formats = [
@@ -70,8 +71,18 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 
     <section class="launch-kit" id="local-wheels">
       <div class="kit-heading"><h2>Pick a wheel</h2><a href="/share?tag=spin">All Spin artwork ↗</a></div>
+      <div class="poster-filter">
+        <label>Browse posters
+          <select data-poster-filter>
+            <option value="">All {cards.length} posters</option>
+            <option value="food">Food &amp; local wheels</option>
+            {rotations.map(([id,label])=><option value={id}>{label}</option>)}
+          </select>
+        </label>
+        <a data-open-group href={spinOrigin+'/?explore=1'}>Open in Spin ↗</a>
+      </div>
       <div class="wheel-gallery">
-        {cards.map(card => <article>
+        {cards.map(card => <article data-poster-group={card.id.startsWith('composer-spin-arcade-') ? 'food' : card.tags[2]}>
           <a href={card.projectUrl}>
             <img src={new URL(card.thumbnailUrl).pathname} loading="lazy" alt={card.alt} width="600" height="315" />
             <strong>{card.title.split(' · ')[0]} ↗</strong>
@@ -104,6 +115,20 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </Base>
 
 <script>
+  const filter = document.querySelector<HTMLSelectElement>('[data-poster-filter]');
+  const open = document.querySelector<HTMLAnchorElement>('[data-open-group]');
+  if (filter && open) {
+    const url = new URL(open.href);
+    const update = () => {
+      document.querySelectorAll<HTMLElement>('[data-poster-group]').forEach(card => {
+        card.hidden = Boolean(filter.value && filter.value !== card.dataset.posterGroup);
+      });
+      url.searchParams.set('explore', filter.value || '1');
+      open.href = url.href;
+    };
+    filter.addEventListener('change',update);
+    update();
+  }
   const status = document.querySelector<HTMLElement>('[data-spin-copy-status]');
   const caption = document.querySelector('[data-spin-caption]');
   const alt = document.querySelector<HTMLButtonElement>('[data-copy-alt-text]');
@@ -123,6 +148,11 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </script>
 
 <style>
+  .poster-filter {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-block:16px}
+  .poster-filter label {display:grid;gap:6px;max-width:100%;font-weight:700}
+  .poster-filter select {width:100%;min-width:0;min-height:44px;border-radius:10px;padding:6px}
+  .poster-filter a {display:inline-flex;align-items:center;min-height:44px}
+  .wheel-gallery [hidden] {display:none}
   .wheel-gallery {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
   .wheel-gallery img {display:block;width:100%;height:auto;border-radius:12px}
   .wheel-gallery strong {display:block;font-size:1.25rem;margin-top:8px}

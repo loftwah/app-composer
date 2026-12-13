@@ -127,9 +127,7 @@ function mount(root) {
     const local=diningById.get(packId);
     get('local-note').hidden=!local;
     localControls(local, Boolean(session || currentId || example));
-    const badge=get('pack-badge');
-    badge.hidden=!pack;
-    if(pack) badge.textContent=(packId==='chainsaw-man'?'Manga spoilers · ':'')+wheelLabels.length+' choices · '+pack.label;
+    describeLineup(wheelLabels);
     for(const link of root.querySelectorAll('[data-pack-link]')) link.toggleAttribute('data-current',link.dataset.packLink===packId);
     const variants=get('variants');
     const related=pack && !local && Object.values(spinPresetById).filter(p=>p.id!==packId && p.label.split(' · ')[0]===pack.label.split(' · ')[0]);
@@ -234,6 +232,7 @@ function mount(root) {
     get('all-packs').disabled=playing;
     root.querySelector('.discovery').inert=playing;
     get('local-open').disabled=playing;
+    get('pack-badge').disabled=playing;
     for (const button of views) button.disabled = playing;
     const control = spinControl();
     hub.disabled = playing || !control || control.disabled;
@@ -249,10 +248,40 @@ function mount(root) {
     if (control && !playing && !control.disabled) control.click();
   }
 
-  function showChoices(labels) {
+  const lineup = get('lineup');
+  const filter = get('lineup-search');
+  function filterLineup() {
+    const q = filter.value.trim().toLowerCase();
+    const list = get('lineup-list');
+    const matches = wheelLabels.flatMap((name,index) => {
+      if (!name.toLowerCase().includes(q)) return [];
+      const item = document.createElement('li');
+      item.value = index+1;
+      item.textContent = name;
+      return [item];
+    });
+    list.replaceChildren(...matches);
+    list.scrollTop = 0;
+    get('lineup-count').textContent = matches.length+' of '+wheelLabels.length+' choices';
+    get('lineup-note').hidden = slots || wheelLabels.length <= 16;
+  }
+  get('pack-badge').onclick = () => {
+    filter.value = '';
+    filterLineup();
+    lineup.showModal();
+    if (matchMedia('(pointer:fine)').matches) filter.focus();
+  };
+  filter.oninput = filterLineup;
+  function describeLineup(labels) {
     const badge=get('pack-badge');
     const pack=lookupPack(packId);
-    if(pack) badge.textContent=(packId==='chainsaw-man'?'Manga spoilers · ':'')+labels.length+' choices · '+pack.label;
+    badge.hidden = !labels.length;
+    badge.setAttribute('aria-label', 'View all ' + labels.length + ' choices' + (pack ? ' · ' + pack.label : ''));
+    badge.textContent = (packId==='chainsaw-man'?'Manga spoilers · ':'') + labels.length+' choices'+(pack ? ' · '+pack.label : '');
+  }
+
+  function showChoices(labels) {
+    describeLineup(labels);
     if (board) {
       board.hidden = labels.length !== boardLabels.length || labels.some((label,i)=>label!==boardLabels[i]);
       const selected = get('picked-piece');
