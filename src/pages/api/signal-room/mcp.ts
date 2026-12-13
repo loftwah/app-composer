@@ -1,3 +1,4 @@
+import { findSounds } from '../../../lib/spin-sounds.mjs';
 import { questionsFor,variantFor } from '../../../lib/spin-pack-links.mjs';
 import {travelById} from '../../../lib/spin-travel.mjs';
 import { displayUrl, spinTemplate } from "../../../lib/spin-display.mjs";
@@ -93,6 +94,14 @@ const mcp = createMcpHandler(() => {
   };
   const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
   const display = z.enum(["wheel", "slots"]).optional();
+  server.registerTool("find_spin_sounds", {
+    description: "Find Spin soundboard pads by name, bank or creator. Links open a selected pad without autoplay.",
+    inputSchema: z.object(discovery), annotations,
+  }, async ({ query, limit }) => {
+    const matches = findSounds(query);
+    const result = { total: matches.length, sounds: matches.slice(0, limit ?? 8) };
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  });
   server.registerTool("find_spin_wheels", {
     description: "Find public Spin wheels by name, question, category or choice. Returns every choice and a playable link for each match. No draw is made.",
     inputSchema: z.object({...discovery, display}), annotations,

@@ -1,3 +1,4 @@
+import {mountDeck} from './spin-deck.mjs';
 import { destinationLinks } from '../lib/spin-travel.mjs';
 import { diningById, diningMap } from '../lib/spin-dining.mjs';
 import { initialMatch, emblems, matched, held, nextMatch } from '../lib/spin-match.mjs';
@@ -504,6 +505,7 @@ function mount(root) {
   }
 
   function soundButton() {
+    deck.mute(!sound);
     get('mute').setAttribute('aria-pressed', String(sound));
     get('loud').toggleAttribute('hidden', !sound);
     get('quiet').toggleAttribute('hidden', sound);
@@ -513,23 +515,16 @@ function mount(root) {
     get('sound-on').toggleAttribute('hidden', !sound);
     get('sound-off').toggleAttribute('hidden', sound);
   }
+  const deck=mountDeck(root,async()=>{
+    await armSound();
+    return {audio,mix};
+  });
   soundButton();
-  for(const pad of root.querySelectorAll('[data-pad]')){
-    pad.onclick=async()=>{
-      const status=get('pad-status');
-      if(!sound){status.textContent='Turn sound on to play.';return;}
-      await armSound();
-      if(!audio || audio.state!=='running'){status.textContent='Audio unavailable.';return;}
-      playPad(audio,mix,Number(pad.dataset.pad));
-      status.textContent=pad.textContent;
-    };
-  }
-
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, mix, strength); };
   const celebrate = () => {
     panel.setAttribute('data-celebrate', '');
     show.burst();
-    chime();
+    if(sound)deck.celebrate(chime);
   };
   const chime = () => { if (sound && audio?.state === 'running') spinChime(audio, mix); };
 

@@ -1,0 +1,388 @@
+{
+  "Reacts": [
+    {
+      "id": "boom",
+      "title": "Dramatic boom",
+      "peaks": "effddd998766543332221110",
+      "ms": 2330
+    },
+    {
+      "id": "horn",
+      "title": "Air horn",
+      "peaks": "5b8bbcbbabaaefffec966432",
+      "ms": 1986,
+      "name": "S026_Airhorn_Bright_Sound_Mono.wav",
+      "by": "Pól",
+      "url": "https://freesound.org/people/P%C3%B3l/sounds/385922/",
+      "license": "CC0"
+    },
+    {
+      "id": "laugh",
+      "title": "Laugh track",
+      "peaks": "79ffdeeebeebccc99bc9a843",
+      "ms": 2550,
+      "name": "Female crowd laughing",
+      "by": "kikorurelas",
+      "url": "https://freesound.org/people/kikorurelas/sounds/767470/",
+      "license": "CC0"
+    },
+    {
+      "id": "scratch",
+      "title": "Record scratch",
+      "peaks": "5fcfdcdeeccbfbcbbaccd631",
+      "ms": 476,
+      "name": "record_scratch.wav",
+      "by": "ludvique",
+      "url": "https://freesound.org/people/ludvique/sounds/71853/",
+      "license": "CC0"
+    },
+    {
+      "id": "gasp",
+      "title": "Crowd gasp",
+      "peaks": "379bceeeeeffeccbb9654332",
+      "ms": 2025,
+      "name": "CRWDReac_Crowd Gasping In Surprise, Voiced 02_ShaneVincent_GSC24_SpacedOmni-MK012.wav",
+      "by": "ShangusBurger",
+      "url": "https://freesound.org/people/ShangusBurger/sounds/764320/",
+      "license": "CC0"
+    },
+    {
+      "id": "sad",
+      "title": "Sad trombone",
+      "peaks": "39ca24bd26fe64adfeeedc87",
+      "ms": 3264,
+      "by": "Sad Tromboner",
+      "name": "Sad Trombone.wav",
+      "url": "https://commons.wikimedia.org/wiki/File:Sad_Trombone.wav",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "cash",
+      "title": "Cha-ching",
+      "peaks": "abcc54fb8766555444343332",
+      "ms": 987,
+      "name": "Cash Register Fake.wav",
+      "by": "CapsLok",
+      "url": "https://freesound.org/people/CapsLok/sounds/184438/",
+      "license": "CC0"
+    },
+    {
+      "id": "joke",
+      "title": "Ba dum tss",
+      "peaks": "fdb432ffedddccaa98866532",
+      "ms": 2100,
+      "name": "Rimshot Joke Funny",
+      "by": "deleted_user_7146007",
+      "url": "https://freesound.org/people/deleted_user_7146007/sounds/383898/",
+      "license": "CC0"
+    }
+  ],
+  "Hype": [
+    {
+      "id": "cheer",
+      "title": "Crowd roar",
+      "peaks": "ccdcddddefffffedfeedda95",
+      "ms": 2950,
+      "name": "crowd ext large cheering parade overhead7 booing too Montreal, Canada.flac",
+      "by": "kyles",
+      "url": "https://freesound.org/people/kyles/sounds/637443/",
+      "license": "CC0"
+    },
+    {
+      "id": "roll",
+      "title": "Drum roll",
+      "peaks": "aacdceeffeedba8786655443",
+      "ms": 2420,
+      "name": "drumroll.wav",
+      "by": "adriann",
+      "url": "https://freesound.org/people/adriann/sounds/191718/",
+      "license": "CC0"
+    },
+    {
+      "id": "bass",
+      "title": "Bass drop",
+      "peaks": "9dfffefeeeeefeeec6665554",
+      "ms": 2262,
+      "name": "Synth Bass Drop Impact",
+      "by": "AlexLane",
+      "url": "https://freesound.org/people/AlexLane/sounds/475005/",
+      "license": "CC0"
+    },
+    {
+      "id": "ding",
+      "title": "Correct!",
+      "peaks": "ffbcb9a87875564443444332",
+      "ms": 884,
+      "name": "bell ding 1.wav",
+      "by": "5ro4",
+      "url": "https://freesound.org/people/5ro4/sounds/611113/",
+      "license": "CC0"
+    },
+    {
+      "id": "raid",
+      "title": "Raid alert",
+      "peaks": "b9cbcbccedfffefeeddcb974",
+      "ms": 1480,
+      "name": "Notification 7.ogg",
+      "by": "melokacool",
+      "url": "https://freesound.org/people/melokacool/sounds/616699/",
+      "license": "CC0"
+    },
+    {
+      "id": "fanfare",
+      "title": "Big reveal",
+      "peaks": "fcefbbbfeb9747eeddfdec96",
+      "ms": 2236,
+      "name": "Drum POWer Fill Drumroll Snare rolls Drums - Nova Sound",
+      "by": "NovaSoundTechnology",
+      "url": "https://freesound.org/people/NovaSoundTechnology/sounds/347115/",
+      "license": "CC0"
+    },
+    {
+      "id": "impact",
+      "title": "Power hit",
+      "peaks": "eeeeeeeffedeeefcdfbda864",
+      "ms": 1718,
+      "name": "explosion2.wav",
+      "by": "IdkMrGarcia",
+      "url": "https://freesound.org/people/IdkMrGarcia/sounds/446624/",
+      "license": "CC0"
+    },
+    {
+      "id": "pixel",
+      "title": "8-bit blast",
+      "peaks": "decdfcab9a99998867654331",
+      "ms": 940,
+      "name": "8-Bit Explosion 1_6",
+      "by": "Joao_Janz",
+      "url": "https://freesound.org/people/Joao_Janz/sounds/478277/",
+      "license": "CC0"
+    }
+  ],
+  "Fails": [
+    {
+      "id": "boo",
+      "title": "Boooo!",
+      "peaks": "cddcccfcedeeededdddbbc95",
+      "ms": 2827,
+      "name": "Crowd boo",
+      "by": "YannSauvin",
+      "url": "https://freesound.org/people/YannSauvin/sounds/778104/",
+      "license": "CC0"
+    },
+    {
+      "id": "spring",
+      "title": "Boing",
+      "peaks": "ecffcdbaa986666555554433",
+      "ms": 1731,
+      "name": "cartoon-sound-single-boing",
+      "by": "sdroliasnick",
+      "url": "https://freesound.org/people/sdroliasnick/sounds/731262/",
+      "license": "CC0"
+    },
+    {
+      "id": "wrong",
+      "title": "Wrong!",
+      "peaks": "fa76554444456c9c9baaa9b9",
+      "ms": 590,
+      "name": "buzzer.wav",
+      "by": "011-_11919_1-1011111",
+      "url": "https://freesound.org/people/011-_11919_1-1011111/sounds/332563/",
+      "license": "CC0"
+    },
+    {
+      "id": "error",
+      "title": "Error",
+      "peaks": "fffd11ffff11efffb11ffda1",
+      "ms": 371,
+      "name": "Error",
+      "by": "EilasSFX",
+      "url": "https://freesound.org/people/EilasSFX/sounds/653813/",
+      "license": "CC0"
+    },
+    {
+      "id": "bleep",
+      "title": "Censor",
+      "peaks": "ffffffffffffffffffffffff",
+      "ms": 480
+    },
+    {
+      "id": "smash",
+      "title": "Glass break",
+      "peaks": "ffeeeecbc986654443222221",
+      "ms": 446,
+      "name": "Breaking Glass #3.wav",
+      "by": "abstraktgeneriert",
+      "url": "https://freesound.org/people/abstraktgeneriert/sounds/233605/",
+      "license": "CC0"
+    },
+    {
+      "id": "crickets",
+      "title": "Crickets",
+      "peaks": "ff00000ff00000ff000000ff",
+      "ms": 1870
+    },
+    {
+      "id": "deflate",
+      "title": "Deflate",
+      "peaks": "579abcdeeffffffeeddcba84",
+      "ms": 670
+    }
+  ],
+  "Edits": [
+    {
+      "id": "zip",
+      "title": "Whoosh",
+      "peaks": "9fda54322222122111111110",
+      "ms": 730,
+      "name": "Whoosh set 2",
+      "by": "sramse",
+      "url": "https://freesound.org/people/sramse/sounds/342983/",
+      "license": "CC0"
+    },
+    {
+      "id": "snap",
+      "title": "Shutter",
+      "peaks": "fefea321125bf2221128eda2",
+      "ms": 556,
+      "name": "Camera Shutter Click",
+      "by": "Kodack",
+      "url": "https://freesound.org/people/Kodack/sounds/271010/",
+      "license": "CC0"
+    },
+    {
+      "id": "glitch",
+      "title": "Glitch",
+      "peaks": "bb875f6103ff78bbbba86ee1",
+      "ms": 454,
+      "name": "Tech Glitch 12 Short Hit",
+      "by": "The-Sacha-Rush",
+      "url": "https://freesound.org/people/The-Sacha-Rush/sounds/657824/",
+      "license": "CC0"
+    },
+    {
+      "id": "rewind",
+      "title": "Rewind",
+      "peaks": "f9fb4ad33da4bf9ff9fb4ad3",
+      "ms": 1393,
+      "name": "Reverse Time - Subtle Futuristic Rewind SFX",
+      "by": "LilMati",
+      "url": "https://freesound.org/people/LilMati/sounds/714571/",
+      "license": "CC0"
+    },
+    {
+      "id": "slap",
+      "title": "Smack",
+      "peaks": "4322333336ffa65554432211",
+      "ms": 216,
+      "name": "Punching-005.wav",
+      "by": "kretopi",
+      "url": "https://freesound.org/people/kretopi/sounds/406464/",
+      "license": "CC0"
+    },
+    {
+      "id": "warp",
+      "title": "Time warp",
+      "peaks": "89bbedecddfddcab96864343",
+      "ms": 2227,
+      "name": "DSGNWhsh_Whoosh, Futuristic, Synthetic, Pass-By, Cinematic_03_JW Audio",
+      "by": "JW_Audio",
+      "url": "https://freesound.org/people/JW_Audio/sounds/848212/",
+      "license": "CC0"
+    },
+    {
+      "id": "rise",
+      "title": "Tension",
+      "peaks": "11223345567789abbddceefb",
+      "ms": 1330
+    },
+    {
+      "id": "stop",
+      "title": "Tape stop",
+      "peaks": "ffedddccbbaaa99998877774",
+      "ms": 810
+    }
+  ],
+  "Chat": [
+    {
+      "id": "ping",
+      "title": "New sub",
+      "peaks": "fdbbdcaa9976655443322110",
+      "ms": 650,
+      "name": "confirmation_001.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/confirmation_001.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "huh",
+      "title": "Huh?",
+      "peaks": "cfedca8543200affecb96542",
+      "ms": 728,
+      "name": "question_002.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/question_002.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "bubble",
+      "title": "Bubble pop",
+      "peaks": "fedcba988776655444433321",
+      "ms": 97,
+      "name": "drop_004.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/drop_004.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "ban",
+      "title": "Banned",
+      "peaks": "fec8fdcacfd9867544433221",
+      "ms": 442,
+      "name": "error_003.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/error_003.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "shiny",
+      "title": "Shiny",
+      "peaks": "fcc796586756535332212211",
+      "ms": 914,
+      "name": "glass_004.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/glass_004.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "plink",
+      "title": "Plink",
+      "peaks": "fca7ea85b864385425432111",
+      "ms": 358,
+      "name": "pluck_002.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/pluck_002.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "bonk",
+      "title": "Bonk",
+      "peaks": "fddbba987765554433332221",
+      "ms": 151,
+      "name": "bong_001.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/bong_001.ogg",
+      "license": "CC0"
+    },
+    {
+      "id": "lag",
+      "title": "Lag spike",
+      "peaks": "f1fe1fd1111111111fa1fa1f",
+      "ms": 350,
+      "name": "glitch_003.ogg",
+      "by": "Kenney",
+      "url": "https://github.com/hipdiscovery/Free-Sound-Effects/blob/693e717dfe5cb752810c3412391b26a18a2c817e/audio/kenney-interface/glitch_003.ogg",
+      "license": "CC0"
+    }
+  ]
+}

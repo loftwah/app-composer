@@ -1,0 +1,167 @@
+---
+import { AudioLines, X, Volume2, VolumeX, Square, Shuffle, Trophy, LinkHorizontal, ListMusic, PartyPopper, FaceGrinning, Clapperboard, MessageCircle, Gamepad2, Zap, Undo2 } from '@lucide/astro';
+import { AudioWaveform, Ban, Banknote, Bell, Binary, Bomb, Bug, Camera, CircleQuestionMark, CircleX, Disc3, Drama, Droplet, Drum, FaceSlightlyFrowning, Guitar, Hammer, Hand, Megaphone, Orbit, Pause, Radio, Rewind, Siren, Sparkles, Speaker, Star, ThumbsDown, TrendingDown, TrendingUp, UserPlus, WavesHorizontal, WifiOff, Wind, WineOff } from '@lucide/astro';
+import samples from '../lib/spin-samples.json';
+const banks = [...Object.keys(samples), 'Arcade'];
+const icons = [Zap,PartyPopper,FaceGrinning,Clapperboard,MessageCircle,Gamepad2];
+const symbols = {
+  'boom': Bomb,
+  'horn': Megaphone,
+  'laugh': FaceGrinning,
+  'scratch': Disc3,
+  'gasp': Drama,
+  'sad': AudioLines,
+  'cash': Banknote,
+  'joke': Drum,
+  'cheer': PartyPopper,
+  'roll': Drum,
+  'bass': AudioWaveform,
+  'ding': Bell,
+  'raid': Radio,
+  'fanfare': Speaker,
+  'impact': Zap,
+  'pixel': Gamepad2,
+  'boo': ThumbsDown,
+  'spring': WavesHorizontal,
+  'wrong': Siren,
+  'error': CircleX,
+  'bleep': VolumeX,
+  'smash': WineOff,
+  'crickets': Bug,
+  'deflate': Wind,
+  'zip': Wind,
+  'snap': Camera,
+  'glitch': Binary,
+  'rewind': Rewind,
+  'slap': Hand,
+  'warp': Orbit,
+  'rise': TrendingUp,
+  'stop': Pause,
+  'ping': UserPlus,
+  'huh': CircleQuestionMark,
+  'bubble': Droplet,
+  'ban': Ban,
+  'shiny': Sparkles,
+  'plink': Guitar,
+  'bonk': Hammer,
+  'lag': WifiOff,
+  'arcade-0': TrendingUp,
+  'arcade-1': TrendingDown,
+  'arcade-2': Sparkles,
+  'arcade-3': FaceSlightlyFrowning,
+  'arcade-4': Star,
+  'arcade-5': AudioLines,
+  'arcade-6': Trophy,
+  'arcade-7': Drum,
+};
+const sources = Object.values(samples).flat().filter(s=>'url' in s);
+---
+<div class="pack-top">
+  <h2>Soundboard</h2>
+  <button type="button" data-open-deck aria-haspopup="dialog"><AudioLines size={17}/> All 48 sounds</button>
+</div>
+<div class="pads">{samples.Reacts.map((s,i)=>{
+  const Icon=symbols[s.id as keyof typeof symbols];
+  return <button type="button" data-pad={i}><Icon size={19}/>{s.title}</button>
+})}</div>
+<output class="quick-status" data-pad-status aria-live="polite"></output>
+<dialog class="deck" data-deck aria-labelledby="deck-title">
+  <header>
+    <h2 id="deck-title"><AudioLines size={24}/> Soundboard</h2>
+    <button type="button" data-deck-mute aria-label="Sound" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
+    <form method="dialog"><button aria-label="Close soundboard" autofocus><X size={21}/></button></form>
+  </header>
+  <div class="banks" role="group" aria-label="Sound banks">
+    {banks.map((name,i)=>{const Icon=icons[i];return <button type="button" data-bank={name} aria-pressed={i===0}><Icon size={16}/>{name}</button>})}
+  </div>
+  <template data-icons>{Object.entries(symbols).map(([id,Icon])=><Icon size={18} data-symbol={id} aria-hidden="true"/>)}</template>
+  <div class="keys" role="group" aria-label="Sound pads">
+    {samples.Reacts.map((s,i)=><button type="button" data-key={i} aria-keyshortcuts={String(i+1)}>
+      <span><i></i><kbd>{i+1}</kbd><small></small></span>
+      <svg class="wave" viewBox="0 0 96 32" aria-hidden="true" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <strong>{s.title}</strong>
+    </button>)}
+  </div>
+  <div class="transport">
+    <button type="button" data-cut><Square size={14} fill="currentColor"/> Stop</button>
+    <button type="button" data-random-pad><Shuffle size={16}/> Random</button>
+    <input type="range" data-pad-volume aria-label="Soundboard volume" min="0" max="100" value="75"/>
+  </div>
+  <output aria-live="polite" data-deck-status></output>
+  <div class="tools">
+    <button type="button" data-win-pad><Trophy size={17}/><span>Set win sound</span></button>
+    <button type="button" data-copy-pad><LinkHorizontal size={17}/> Copy link</button>
+  </div>
+  <input data-pad-share readonly hidden aria-label="Link to this sound"/>
+  <div class="win-row">
+    <span data-current-win></span>
+    <button type="button" data-reset-pad aria-label="Restore original win sound"><Undo2 size={16}/> Reset</button>
+  </div>
+  <details>
+    <summary><ListMusic size={15}/> Sound credits &amp; shortcuts</summary>
+    <p>Press 1–8 to play. Press 0 to stop. Your win sound plays on both the wheel and slots on this device.</p>
+    <p>Spin originals and edited samples. Recordings were trimmed, levelled and converted to MP3. Some were layered, pitched or echoed.</p>
+    <p><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+    <ul>{sources.map(s=>'url' in s && <li><a href={s.url} target="_blank" rel="noreferrer">{s.title} · {s.name}</a> by {s.by} ({s.license})</li>)}</ul>
+  </details>
+</dialog>
+<style>
+  .pads button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .quick-status {display:block;min-height:24px;font-size:.85rem;margin-top:8px}
+  .deck {background:radial-gradient(ellipse at 10% 0,#52209d,transparent 57%),#130828;color:white;border:2px solid #a786ff;border-radius:24px;padding:20px;margin:auto;width:min(96vw,738px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 90px #12003699;color-scheme:dark}
+  .deck::backdrop {background:#080321d9}
+  .deck :is(header,.win-row,.tools,.transport,h2,summary) {display:flex;gap:8px;align-items:center}
+  .deck h2 {margin:0 auto 0 0;font-size:clamp(1.12rem,4vw,1.65rem);color:white}
+  .deck h2 :global(svg) {color:#54fff2}
+  .deck button {display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff10;color:white;font-weight:750;line-height:1.1;font-size:.94rem;padding:6px;touch-action:manipulation;cursor:pointer}
+  .deck button:focus-visible {outline:3px solid white;outline-offset:2px}
+  .deck button:hover {filter:brightness(1.12);border-color:white}
+  .deck [data-deck-mute][aria-pressed=true] :global(svg:last-child),.deck [data-deck-mute][aria-pressed=false] :global(svg:first-child) {display:none}
+  .banks,.keys {display:grid;gap:8px;margin:14px 0;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .banks button[aria-pressed=true],.deck [data-win-pad][aria-pressed=true] {background:#5effe8;color:#160834}
+  .keys {grid-template-columns:repeat(4,minmax(0,1fr));row-gap:13px}
+  .keys button {display:grid;grid-template-rows:20px 1fr 32px;gap:4px;background:linear-gradient(150deg,#ffffff59,transparent 62%),var(--pad);color:#170832;height:116px;padding:9px;border:1px solid #fff9;box-shadow:0 5px 0 color-mix(in srgb,var(--pad) 60%,#240945),0 9px 12px #080329;grid-template-columns:100%;white-space:normal}
+  .keys button:nth-child(4n+1) {--pad:#ff65b6}
+  .keys button:nth-child(4n+2) {--pad:#39ebff}
+  .keys button:nth-child(4n+3) {--pad:#c3ff44}
+  .keys button:nth-child(4n) {--pad:#ffbd34}
+  .keys button:nth-child(n+5) {background:linear-gradient(30deg,#ffffff4a,transparent 65%),var(--pad)}
+  .keys span {display:flex;justify-content:space-between;align-items:center}
+  .keys i {display:grid;place-items:center;margin-right:5px}
+  .keys kbd {margin-right:auto;background:#1b0c37;color:white;border-radius:5px;min-width:21px;font:700 .8rem/1.5 monospace}
+  .keys .wave {width:100%;height:30px}
+  .keys button[data-selected] {outline:2px solid white;outline-offset:2px}
+  .keys button:is(:active,[data-playing]) {translate:0 4px;box-shadow:0 0 18px var(--pad);background:white}
+  .deck [data-cut] {background:#ff7096;color:#20042b;padding-inline:14px}
+  .deck [data-random-pad] {padding-inline:14px}
+  .transport {padding-top:7px}
+  .transport input {flex:1;min-width:60px;width:100%;accent-color:#58fff2;cursor:pointer}
+  .deck output {display:block;min-height:38px;padding:9px 0;font-weight:700;color:#74fff0}
+  .tools button {flex:1;background:#43218b}
+  .deck .win-row {justify-content:space-between;font-size:.88rem}
+  .deck summary {cursor:pointer;min-height:40px}
+  .deck details {border-top:1px solid #ffffff44;font-size:.87rem;color:#e5d7ff}
+  .deck [data-pad-share] {width:100%;font-size:16px}
+  .deck details a {color:#7dfff3}
+  .deck li {overflow-wrap:anywhere}
+  @media(max-width:600px) {
+    .deck {padding:12px}
+    .banks {grid-template-columns:repeat(3,1fr);gap:5px}
+    .keys {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px;column-gap:10px}
+    .keys button {height:clamp(64px,10svh,90px);grid-template-rows:1fr 23px;gap:1px;padding:5px 7px}
+    .keys span {grid-area:1 / 1}
+    .keys .wave {grid-area:1 / 1;width:52%;margin-left:21%;height:21px}
+    .keys kbd {display:none}
+    .keys small {font-size:.68rem}
+    .keys strong {font-size:.86rem}
+    .deck button {font-size:.82rem;gap:4px}
+    .deck :is([data-random-pad],[data-cut]) {padding:6px}
+    .deck output {font-size:.85rem}
+  }
+  @media(max-height:740px) and (max-width:600px) {
+    .deck {padding:8px}
+    .banks,.keys {margin:6px 0}
+    .keys button {height:61px}
+    .deck output {padding:5px 0;min-height:27px}
+  }
+</style>
