@@ -69,7 +69,7 @@ const application = JSON.stringify({
       <form method="dialog"><h2 id="ask-title">Change the question</h2><button aria-label="Close questions"><X size={20}/></button></form>
       <form data-write-question>
         <label for="new-question">Ask your own</label>
-        <div><input id="new-question" maxlength="100" required autocomplete="off" /><button>Use it</button></div>
+        <div><input id="new-question" maxlength="100" required autocomplete="off" /><button type="submit">Use it</button></div>
       </form>
       <div data-ideas></div>
     </dialog>
@@ -1110,6 +1110,10 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin .ask::backdrop {background:#0a0029cb}
   .spin .ask :is(form[method],form div) {display:flex;align-items:center;justify-content:space-between;gap:8px}
   .spin .ask input {min-width:0;flex:1;font-size:16px;background:white;color:#210733;border-radius:10px;padding:10px}
+  .spin[data-spin] dialog.ask form[data-write-question] button[type=submit] {flex:none;min-height:46px;padding:0 16px;background:#5bfff1;color:#1a0a35;border:0;font-weight:800}
+  .spin[data-spin] dialog.ask form[data-write-question] button[type=submit]:is(:hover,:focus-visible) {background:white;color:#1a0a35}
+  .spin[data-spin] dialog.ask form[data-write-question] button[type=submit]:active {background:#ff92db}
+  .spin[data-spin] [data-wheel-panel] .stage-nav button[data-change-question]:is(:hover,:focus-visible) {background:#fff;color:#210732}
   .spin .ask [data-ideas] {display:grid;gap:6px;margin-top:14px}
   .spin[data-spin] .ask button[aria-pressed] {justify-content:start;text-align:left;background:#ffffff15;color:white;border:1px solid #ffffff55;white-space:normal}
   .spin[data-spin] .ask button:is([aria-pressed=true],:hover) {background:#ff92db;color:#210732}

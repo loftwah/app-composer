@@ -548,5 +548,295 @@
       "url": "https://clipabay.com/free-drum-kit",
       "license": "CC0"
     }
+  ],
+  "Pings": [
+    {
+      "id": "fx-discord-join",
+      "title": "Discord join",
+      "peaks": "fffeb9875544333232222111",
+      "ms": 953,
+      "clip": 10
+    },
+    {
+      "id": "fx-discord-leave",
+      "title": "Discord leave",
+      "peaks": "1fffffb98664333222111111",
+      "ms": 1073,
+      "clip": 11
+    },
+    {
+      "id": "fx-iphone-send",
+      "title": "iPhone send",
+      "peaks": "1123578accefea7653211111",
+      "ms": 509,
+      "clip": 12
+    },
+    {
+      "id": "fx-iphone-receive",
+      "title": "iPhone receive",
+      "peaks": "11112258ceffdbba97643221",
+      "ms": 658,
+      "clip": 13
+    },
+    {
+      "id": "fx-apple-alert",
+      "title": "Apple alert",
+      "peaks": "dcccbbbdffdba97532222221",
+      "ms": 771,
+      "clip": 14
+    },
+    {
+      "id": "fx-ding",
+      "title": "Ding",
+      "peaks": "fdda9aa98766554443332222",
+      "ms": 1167,
+      "clip": 34
+    },
+    {
+      "id": "fx-game-point",
+      "title": "Game point",
+      "peaks": "fefeca876433222212112111",
+      "ms": 731,
+      "clip": 9
+    },
+    {
+      "id": "fx-mario-coin",
+      "title": "Mario coin",
+      "peaks": "fedeccccbcaaa99887654310",
+      "ms": 1019,
+      "clip": 32
+    }
+  ],
+  "Crowd": [
+    {
+      "id": "fx-crowd-aww",
+      "title": "Crowd aww",
+      "peaks": "48ccffdcbb9aaa8776655321",
+      "ms": 1610,
+      "clip": 6
+    },
+    {
+      "id": "fx-anime-wow",
+      "title": "Anime wow",
+      "peaks": "bdeefdfddaab976665554433",
+      "ms": 3155,
+      "clip": 15
+    },
+    {
+      "id": "fx-kids-cheering",
+      "title": "Kids cheering",
+      "peaks": "8defffeddcba999887655432",
+      "ms": 3861,
+      "clip": 21
+    },
+    {
+      "id": "fx-party-horn",
+      "title": "Party horn",
+      "peaks": "14dfeedbaabbbba855866421",
+      "ms": 908,
+      "clip": 23
+    },
+    {
+      "id": "fx-wrong-answer",
+      "title": "Wrong answer",
+      "peaks": "eed8ffeeeddccbbb93333111",
+      "ms": 997,
+      "clip": 7
+    },
+    {
+      "id": "fx-cash-register",
+      "title": "Cash register",
+      "peaks": "2469b75544a6f55524422221",
+      "ms": 1109,
+      "clip": 5
+    },
+    {
+      "id": "fx-pop",
+      "title": "Pop",
+      "peaks": "1124fd877655443222111111",
+      "ms": 359,
+      "clip": 4
+    },
+    {
+      "id": "fx-slap",
+      "title": "Slap",
+      "peaks": "3336dffeeeeddcb976554321",
+      "ms": 538,
+      "clip": 17
+    }
+  ],
+  "Foley": [
+    {
+      "id": "fx-gear",
+      "title": "Gear",
+      "peaks": "b9ccbddeecdfdefca9a77543",
+      "ms": 1081,
+      "clip": 2
+    },
+    {
+      "id": "fx-click",
+      "title": "Click",
+      "peaks": "6c432222222222f733221110",
+      "ms": 200,
+      "clip": 3
+    },
+    {
+      "id": "fx-camera-shutter",
+      "title": "Camera shutter",
+      "peaks": "3ef5bd7d7342229352222221",
+      "ms": 468,
+      "clip": 18
+    },
+    {
+      "id": "fx-paper",
+      "title": "Paper",
+      "peaks": "657995e6de847ceeddddbfe2",
+      "ms": 1036,
+      "clip": 20
+    },
+    {
+      "id": "fx-paper-crush",
+      "title": "Paper crush",
+      "peaks": "1249eafcfe6eeacc45546731",
+      "ms": 2106,
+      "clip": 33
+    },
+    {
+      "id": "fx-clock-ticking",
+      "title": "Clock ticking",
+      "peaks": "e1ad1c1f83f1c37f1d1c81e1",
+      "ms": 1997,
+      "clip": 31
+    },
+    {
+      "id": "fx-single-tick",
+      "title": "Single tick",
+      "peaks": "001126ff9522111111111111",
+      "ms": 175,
+      "clip": 37
+    },
+    {
+      "id": "fx-bone-crack",
+      "title": "Bone crack",
+      "peaks": "2feefdf4d221232111111111",
+      "ms": 825,
+      "clip": 16
+    }
+  ],
+  "Cinema": [
+    {
+      "id": "fx-whoosh-1",
+      "title": "Whoosh 1",
+      "peaks": "38fffda98776654453444441",
+      "ms": 454,
+      "clip": 1
+    },
+    {
+      "id": "fx-whoosh-2",
+      "title": "Whoosh 2",
+      "peaks": "111126edffa8754322111111",
+      "ms": 400,
+      "clip": 19
+    },
+    {
+      "id": "fx-fire-whoosh",
+      "title": "Fire whoosh",
+      "peaks": "39efea667555444333433323",
+      "ms": 1614,
+      "clip": 8
+    },
+    {
+      "id": "fx-cinematic-hit",
+      "title": "Cinematic hit",
+      "peaks": "22333ffefda9877655543322",
+      "ms": 4282,
+      "clip": 26
+    },
+    {
+      "id": "fx-impact",
+      "title": "Impact",
+      "peaks": "fdefec998876655554433322",
+      "ms": 3262,
+      "clip": 40
+    },
+    {
+      "id": "fx-suspense",
+      "title": "Suspense",
+      "peaks": "2affeeca9877665544433332",
+      "ms": 1109,
+      "clip": 28
+    },
+    {
+      "id": "fx-boom",
+      "title": "Boom",
+      "peaks": "ffeffffeffeeffeefdcddbd9",
+      "ms": 1163,
+      "clip": 29
+    },
+    {
+      "id": "fx-glass-shatter",
+      "title": "Glass shatter",
+      "peaks": "fb9755433449533221111111",
+      "ms": 1262,
+      "clip": 30
+    }
+  ],
+  "Glitches": [
+    {
+      "id": "fx-glitch-1",
+      "title": "Glitch 1",
+      "peaks": "9baa96657dde6fd97a88f9a3",
+      "ms": 1195,
+      "clip": 24
+    },
+    {
+      "id": "fx-glitch-2",
+      "title": "Glitch 2",
+      "peaks": "efefeaaa00009efecfeefce1",
+      "ms": 1792,
+      "clip": 35
+    },
+    {
+      "id": "fx-glitch-chirp",
+      "title": "Glitch chirp",
+      "peaks": "9deeefeeedffd3aa9aaaaa91",
+      "ms": 602,
+      "clip": 38
+    },
+    {
+      "id": "fx-static-burst",
+      "title": "Static burst",
+      "peaks": "9eefffec9cfceeedefccbe11",
+      "ms": 890,
+      "clip": 39
+    },
+    {
+      "id": "fx-display-digits",
+      "title": "Display digits",
+      "peaks": "bbcccddcdddeccfccdddcdcd",
+      "ms": 1982,
+      "clip": 22
+    },
+    {
+      "id": "fx-in-and-out",
+      "title": "In and out",
+      "peaks": "369fed96aefc854322221111",
+      "ms": 1056,
+      "clip": 27
+    },
+    {
+      "id": "fx-anvil-double",
+      "title": "Anvil double",
+      "peaks": "e96533322221fb8755432221",
+      "ms": 1291,
+      "clip": 25
+    },
+    {
+      "id": "fx-anvil-hit",
+      "title": "Anvil hit",
+      "peaks": "fb9887655544333222221111",
+      "ms": 614,
+      "clip": 36
+    }
   ]
 }

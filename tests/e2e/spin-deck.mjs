@@ -122,8 +122,8 @@ try {
       }));
     }
   }
-  assert.equal(names.size, 64);
-  assert.equal(clips.size, 56);
+  assert.equal(names.size, 104);
+  assert.equal(clips.size, 96);
   await p.keyboard.press('0');
   assert.equal(await item('playing').count(), 0);
   for (const kit of ['Boom Bap', 'Trap']) {
@@ -149,14 +149,32 @@ try {
   await p.getByRole('button', { name: 'Close soundboard' }).click();
   await p.goto(host + '?preset=trip-japan');
   await p.locator('.stage-nav [data-open-deck]').click();
-  assert.match(await item('current-win').textContent(), /Air horn/);
+  assert.equal(await dialog.locator('[data-win-choice]').inputValue(), 'horn');
   await p.keyboard.press('Escape');
   if (['127.0.0.1', 'localhost'].includes(new URL(host).hostname)) {
     await click('spin-now');
     await p.waitForFunction(() => window.played.some((d) => Math.abs(d - 1.986) < 0.12));
   }
+  await item('change-question').click();
+  const submit = p.locator('[data-write-question] button');
+  assert.equal(await submit.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(91, 255, 241)');
+  await p.locator('#new-question').fill('Who goes first?');
+  await submit.click();
+  await item('spin-heading').filter({hasText:'Who goes first?'}).waitFor();
+  await board.locator('[data-win-choice]').selectOption('boo');
+  assert.equal(await p.evaluate(() => localStorage.getItem('spin-deck-win')), 'boo');
+  await p.reload();
+  await p.locator('.stage-nav [data-open-deck]').click();
+  assert.equal(await dialog.locator('[data-win-choice]').inputValue(), 'boo');
+  await dialog.locator('[data-win-choice]').selectOption('fx-ding');
+  assert.equal(await board.locator('[data-win-choice]').inputValue(), 'fx-ding');
+  await dialog.locator('[data-reset-pad]').click();
+  await p.keyboard.press('Escape');
+  await p.reload();
+  assert.equal(await board.locator('[data-win-choice]').inputValue(), '');
+  assert.equal(await board.locator('[data-reset-pad]').isDisabled(), true);
   assert.deepEqual(errors, []);
-  console.log('64 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
+  console.log('104 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
 } finally {
   await browser.close();
 }

@@ -20,6 +20,8 @@ export function mountDeck(root, connect) {
     volume = get('pad-volume');
   const tabs = [...deck.querySelectorAll('[data-bank]')],
     keys = [...deck.querySelectorAll('[data-key]')];
+  const winChoices = root.querySelectorAll('[data-win-choice]');
+  const resets = root.querySelectorAll('[data-reset-pad]');
   const quick = get('console');
   const quickVolume = get('quick-volume');
   const pads = [...quick.querySelectorAll('[data-pad]')];
@@ -75,8 +77,8 @@ export function mountDeck(root, connect) {
     const same = win === selected;
     get('win-pad').setAttribute('aria-pressed', String(same));
     get('win-pad').querySelector('span').textContent = same ? 'Win sound' : 'Set win sound';
-    get('current-win').textContent = 'On win · ' + (win?.title ?? 'Original chime');
-    get('reset-pad').disabled = !win;
+    for (const picker of winChoices) if (picker.value !== (win?.id ?? '')) picker.value = win?.id ?? '';
+    for (const reset of resets) reset.disabled = !win;
     keys.forEach((button, i) => {
       const pad = current[i];
       for (const target of [button, pads[i]]) {
@@ -322,18 +324,17 @@ export function mountDeck(root, connect) {
     trigger((current.indexOf(selected) + 1 + Math.floor(Math.random() * 7)) % 8);
   get('quick-cut').onclick = get('cut').onclick = stop;
   get('quick-mute').onclick = get('deck-mute').onclick = () => get('sound').click();
-  get('win-pad').onclick = () => {
-    win = selected;
-    save('win', win.id);
+  function setWin(pad) {
+    win = pad;
+    save('win', win?.id ?? '');
+    if (win) warm([win]);
     refresh();
-    status.textContent = win.title + ' will play on a win';
-  };
-  get('reset-pad').onclick = () => {
-    win = undefined;
-    save('win', '');
-    refresh();
-    status.textContent = 'Original chime restored';
-  };
+    const feedback = deck.open ? status : get('pad-status');
+    feedback.textContent = win ? win.title + ' will play on a win' : 'Original chime restored';
+  }
+  get('win-pad').onclick = () => setWin(selected);
+  for (const picker of winChoices) picker.onchange = () => setWin(find(picker.value));
+  for (const reset of resets) reset.onclick = () => setWin();
   get('copy-pad').onclick = async () => {
     const link = soundLink(selected.id);
     try {
