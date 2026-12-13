@@ -9,3 +9,28 @@ KFC: https://github.com/simple-icons/simple-icons/blob/801eaab5b70f4933137069397
 Other symbols use geometry from the locked @lucide/astro 1.72.0 package with Spin's foreground colour. See LUCIDE-LICENSE.txt.
 
 The preset covers and extra choice symbols use lucide-react 1.86.0. The Chainsaw Man name list follows the CSM Guide character directory at https://www.csm.guide/characters as checked in December 2026. Names identify choices. The covers and sounds are unofficial.
+
+Additional marks for exact choice names use the same Simple Icons revision, with display colours and a white backing.
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/burgerking.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/tacobell.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/starbucks.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/ubereats.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/doordash.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/deliveroo.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/aldisud.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/ikea.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/applemusic.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/spotify.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/bandcamp.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/soundcloud.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/netflix.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/youtube.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/twitch.svg
+https://raw.githubusercontent.com/simple-icons/simple-icons/801eaab5b70f4933137069397ebbd2ce5f9ad56e/icons/youtubemusic.svg
+
+Australian takeaway marks from the restaurant sites, sized for the reels. The Australian Subway and Nando’s app icons come from the linked listings.
+Carl’s Jr. https://carlsjr.com.au/2/wp-content/uploads/2020/11/cropped-Logo-Star-192x192.png
+Schnitz https://i0.wp.com/schnitz.com.au/wp-content/uploads/2025/01/cropped-Schnitz-New-Logo-RGB.png?fit=192%2C192&ssl=1
+Guzman y Gomez https://www.guzmanygomez.com.au/wp-content/uploads/2022/05/GYGlogo1.png
+Nando’s https://apps.apple.com/au/app/nandos-australia/id491221341
+Subway https://apps.apple.com/au/app/subway-australia/id1570190122

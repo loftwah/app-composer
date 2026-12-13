@@ -95,7 +95,7 @@ export function spinShow(canvas, sky, reduced) {
     }
     ctx.restore();
   }
-  function burst() {
+  function burst(slots = false) {
     clear();
     if (reduced.matches) return;
     const wide = sky.clientWidth > 0;
@@ -119,7 +119,7 @@ export function spinShow(canvas, sky, reduced) {
       if (wide) backdrop.clearRect(0, 0, sky.width, sky.height);
       if (elapsed > 2.2 || reduced.matches) return;
       if (wide) streaks(backdrop, elapsed, sky.width, sky.height);
-      if (elapsed < .7) {
+      if (!slots && elapsed < .7) {
         ctx.save();
         ctx.translate(size / 2, size / 2);
         ctx.globalAlpha = 1 - elapsed / .7;
@@ -134,6 +134,8 @@ export function spinShow(canvas, sky, reduced) {
         const t = elapsed - piece.delay;
         if (t < 0) continue;
         const y = piece.y + piece.vy * t + 1.22 * t * t;
+        // Leave the winning line readable as confetti falls.
+        if (slots && y > -.15 && y < .12 && Math.abs(piece.x + piece.vx * t + .045) < .36) continue;
         ctx.save();
         ctx.translate(size * (.5 + piece.x + piece.vx * t), size * (.5 + y));
         ctx.rotate(piece.phase + t * 8);

@@ -1,5 +1,5 @@
 import { emblems } from '../lib/spin-match.mjs';
-import { spinChoiceIcon } from './spin-art.mjs';
+import { isSpinBrand, spinChoiceIcon } from './spin-art.mjs';
 import { reelPosition, reelStops, wrapReel } from '../lib/spin-display.mjs';
 
 const ink = '#100927';
@@ -209,7 +209,7 @@ function symbol(c, label, index) {
   const tint = symbolColours[index % symbolColours.length];
   c.save();
   if (icon) {
-    if (!/mcdonalds|hungryjacks|kfc/.test(icon.src)) {
+    if (!isSpinBrand(label)) {
       disc(c, 0, -12, 31, tint, ink, 3);
       c.drawImage(icon, -22, -34, 44, 44);
     } else c.drawImage(icon, -31, -43, 62, 62);
@@ -236,7 +236,7 @@ function symbol(c, label, index) {
   c.restore();
 }
 
-function reel(c, labels, column, position, locked) {
+function reel(c, labels, column, position, locked, outgoing) {
   const x = 125 + column * 130;
   c.save();
   c.beginPath();
@@ -252,7 +252,10 @@ function reel(c, labels, column, position, locked) {
     c.translate(x, 269 + 141 * Math.sin(phase));
     c.scale(1, Math.cos(phase));
     box(c, -58, -62, 116, 2, 0, '#c1b8d2');
-    if (labels === emblems) badge(c, index);
+    // Keep the three visible match symbols on the strip until they roll out.
+    if (outgoing && Math.abs(n - (column % labels.length)) <= 1)
+      badge(c, wrapReel(outgoing[column] + n - (column % labels.length), emblems.length));
+    else if (labels === emblems) badge(c, index);
     else symbol(c, labels[index], index);
     c.restore();
   }
@@ -279,7 +282,12 @@ export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = fal
   c.lineJoin = 'round';
   c.drawImage(cabinetImage(), 0, 0, 560, 560);
   const progress = motion?.progress ?? 1;
-  lever(c, motion ? Math.max(0, 1 - progress * 4) ** 2 * (motion.pull || 1) : pull);
+  // A drag starts at its release point. A tap pulls down and springs back.
+  const start = motion?.pull ?? 0;
+  const travel = progress < 0.08
+    ? start + (1 - start) * Math.sin(progress / 0.08 * Math.PI / 2)
+    : Math.max(0, 1 - (progress - 0.08) / 0.18) ** 2;
+  lever(c, motion && !game?.steps && !motion.outgoing ? travel : pull);
   const entries = game ? emblems : labels.length ? labels : ['?'];
   for (let i = 0; i < 3; i++) {
     if (game) {
@@ -296,7 +304,7 @@ export function paintSlots(c, labels, { winner = -1, motion, pull = 0, tie = fal
       : winner >= 0
         ? winner
         : i;
-    reel(c, entries, i, position, locked);
+    reel(c, entries, i, position, locked, locked ? undefined : motion?.outgoing);
   }
   for (const flip of [false, true]) {
     c.save();
