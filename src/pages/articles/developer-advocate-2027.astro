@@ -74,12 +74,22 @@ const structured = {
 <div hidden class="calc" id="merge-time" role="group" aria-labelledby="workshop-title">
   <h3 id="workshop-title">When can you merge the fix?</h3>
   <p class="hint">Pick a check or drag the slider. Compare each build with the tests. You wait for whichever finishes last.</p>
-  <label for="test">Test duration <output id="testVal" for="test">15 min</output></label>
-  <input id="test" type="range" min="1" max="30" value="15" />
-  <div class="presets" role="group" aria-label="Example test durations">
-    <button type="button" data-minutes="15">Checkout<span>15 min</span></button>
-    <button type="button" data-minutes="5">Links<span>5 min</span></button>
-    <button type="button" data-minutes="2">Spelling<span>2 min</span></button>
+  <div class="settings">
+    <div id="test-options">
+      <label for="test">Test duration <output id="testVal" for="test">15 min</output></label>
+      <input id="test" type="range" min="1" max="30" value="15" />
+      <div class="presets" role="group" aria-label="Example test durations">
+        <button type="button" data-minutes="15">Checkout<span>15 min</span></button>
+        <button type="button" data-minutes="5">Links<span>5 min</span></button>
+        <button type="button" data-minutes="2">Spelling<span>2 min</span></button>
+      </div>
+    </div>
+    <div id="build-options" inert>
+      <label for="old">Old build <output id="oldVal" for="old">12 min</output></label>
+      <input id="old" type="range" min="1" max="30" value="12" />
+      <label for="fast">New build <output id="fastVal" for="fast">2 min</output></label>
+      <input id="fast" type="range" min="1" max="30" value="2" />
+    </div>
   </div>
   <div class="timeline">
     <div class="job"><span>Old build</span><div><i id="oldBar"></i></div><b id="oldTime"></b></div>
@@ -88,18 +98,14 @@ const structured = {
   </div>
   <div class="answer" role="status" aria-atomic="true">
     <strong id="result"></strong>
+    <div class="wait"><span>Old wait <b id="before"></b></span><span>New wait <b id="after"></b></span></div>
     <p id="reason"></p>
   </div>
   <div class="actions">
     <button type="button" id="custom" aria-expanded="false" aria-controls="build-options">Change build times</button>
     <button type="button" id="reset">Reset</button>
   </div>
-  <div id="build-options" hidden>
-    <label for="old">Old build <output id="oldVal" for="old">12 min</output></label>
-    <input id="old" type="range" min="1" max="30" value="12" />
-    <label for="fast">New build <output id="fastVal" for="fast">2 min</output></label>
-    <input id="fast" type="range" min="1" max="30" value="2" />
-  </div>
+
 </div>
 <table class="printtable">
   <caption>Time until you can merge with each build</caption>
@@ -183,18 +189,12 @@ const structured = {
 
     const result = document.getElementById("result")!;
     const reason = document.getElementById("reason")!;
-    if (saved === 0) {
-      result.textContent = "Same wait. You can merge after " + minutes(after) + " either way.";
-      reason.textContent = original === revised
-        ? "Both builds take " + minutes(original) + ". Change one of the build times to compare them."
-        : "The tests take " + minutes(duration) + ". After the shorter build finishes, you still wait " +
-          minutes(duration - Math.min(original, revised)) + " for them to finish.";
-    } else {
-      result.textContent = "You can merge " + minutes(Math.abs(saved)) + (saved > 0 ? " earlier." : " later.");
-      const why = revised < duration ? "The tests finish last now." :
-        revised === duration ? "The new build and the tests finish together." : "The new build finishes last.";
-      reason.textContent = "You wait " + minutes(after) + " instead of " + minutes(before) + ". " + why;
-    }
+    document.getElementById("before")!.textContent = before + " min";
+    document.getElementById("after")!.textContent = after + " min";
+    result.textContent = saved === 0 ? "Same wait to merge" :
+      minutes(Math.abs(saved)) + (saved > 0 ? " earlier" : " later");
+    reason.textContent = revised < duration ? "The tests finish last." :
+      revised > duration ? "The new build finishes last." : "Both finish together.";
   }
   calc.addEventListener("input", update);
   for (const preset of presets) {
@@ -203,10 +203,12 @@ const structured = {
       update();
     };
   }
+  const testOptions = calc.querySelector<HTMLElement>("#test-options")!;
   custom.onclick = () => {
-    options.hidden = !options.hidden;
-    custom.setAttribute("aria-expanded", String(!options.hidden));
-    custom.textContent = options.hidden ? "Change build times" : "Hide build times";
+    testOptions.inert = options.inert;
+    options.inert = !options.inert;
+    custom.setAttribute("aria-expanded", String(!options.inert));
+    custom.textContent = options.inert ? "Change build times" : "Change test time";
   };
   calc.querySelector<HTMLButtonElement>("#reset")!.onclick = () => {
     for (const input of [oldBuild, newBuild, tests]) input.value = input.defaultValue;
@@ -235,8 +237,20 @@ const structured = {
   blockquote, aside, .calc { background:var(--color-surface); margin:1.35em 0; padding:clamp(.9rem,3vw,1.5rem); border-radius:1rem; }
   aside { border-inline-start:5px solid #fc5b05; }
   aside p:last-child { margin-bottom:0; }
-  .calc { scroll-margin-top:5rem; line-height:1.4; font-variant-numeric:tabular-nums; }
-  .calc #build-options[hidden] { display:none; }
+  .calc { container-type:inline-size; scroll-margin-top:5rem; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .settings { display:grid; }
+  .settings > div { grid-area:1/1; min-width:0; align-self:center; }
+  .settings > [inert] { visibility:hidden; }
+  .calc output, .job b { white-space:nowrap; }
+  .wait { display:flex; gap:1.5em; margin-top:.5em; font-size:.9em; }
+  .wait b { display:block; font-size:1.12em; }
+  .answer :is(strong,p) { display:grid; }
+  .answer strong { min-block-size:1.4em; }
+  .answer p { min-block-size:1.4em; }
+  @container (max-width: 19rem) {
+    .answer p { min-block-size:2.8em; }
+    .answer strong { font-size:1em; }
+  }
   .calc h3 { font-size:1.34em; letter-spacing:-.03em; line-height:1.13; margin:0 0 .4rem; }
   .calc .hint { font-size:.95em; margin-bottom:1em; }
   .calc label, .actions { display:flex; align-items:center; justify-content:space-between; gap:.5rem; font-weight:700; }
@@ -250,7 +264,7 @@ const structured = {
     .calc { font-size:1rem; }
   }
   .calc .presets button[aria-pressed=true] { color:white; background:#6531bc; box-shadow:none; }
-  .timeline { margin:1.1em 0; display:grid; gap:.55em; }
+  .timeline { margin:.85em 0; display:grid; gap:.55em; }
   .job { display:grid; grid-template-columns:5em 1fr 3.45em; gap:.5em; align-items:center; font-size:clamp(.86rem,2.5vw,1rem); }
   .job b { text-align:right; }
   .job div { background:color-mix(in srgb,currentColor 10%,transparent); border-radius:.25rem; overflow:hidden; }
@@ -258,9 +272,10 @@ const structured = {
   #fastBar { background:#f56a20; }
   #testBar { background:#9465ff; }
   .answer { padding:1em; background:color-mix(in srgb,#9465ff 11%,transparent); border-radius:.65rem; }
-  .answer strong { font-size:1.1em; }
+  .answer strong { font-size:clamp(1em,4cqi,1.1em); }
   .answer p { margin:.35rem 0 0; font-size:.94em; }
   .calc .actions { margin-bottom:0; flex-wrap:wrap; margin-top:.4rem; }
+  .calc #custom { inline-size:10em; text-align:left; justify-content:flex-start; }
   .calc .actions button { font-size:.86em; min-height:44px; padding:0; background:none; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
   .calc :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
   .printtable { width:100%; font-size:.88em; text-align:left; margin-bottom:1rem; }
