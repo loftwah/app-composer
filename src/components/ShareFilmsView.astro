@@ -10,6 +10,8 @@ import { tinnitusLabMedia } from "../lib/tinnitus-lab.mjs";
 import { maestroAuthorship } from '../lib/maestro-authorship.mjs';
 import { appComposerTourFilm, depotArticle, depotFilms, doomEdgeFilm, shareFilms, studioFilmPath, tinnitusLabFilm } from '../lib/share-films.ts';
 
+import { advocate } from '../lib/developer-advocate.mjs';
+
 const signedIn = Boolean(Astro.locals.user);
 const { indexUrl } = Astro.props as { indexUrl: string };
 const [socialKit, studioTeaser, workshop] = shareFilms;
@@ -147,6 +149,14 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
       </article>
 
       <ul class="film-index-releases" role="list">
+        <li>
+          <a href={advocate.path}>
+            <img src={advocate.cover} alt="" width="160" height="90" decoding="async" />
+            <span>{advocate.title}</span>
+            <span class="film-index-time">4:05</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </li>
         <li>
           <a href={maestroAuthorship.path + "#watch"}>
             <img src={maestroAuthorship.poster} alt="" width="160" height="90" decoding="async" />

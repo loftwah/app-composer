@@ -1,0 +1,73 @@
+I’m Dean Lofts. You might know me as Loftwah. I’d love to work in developer relations, and I know who I’d go looking for on my first day.
+
+The person telling everyone on the internet how terrible your product is.
+
+With AI detectors, that was me.
+
+I’d called them unethical on X. Imagine handing in an assignment you’d spent weeks on and having to prove you wrote it because some website reckoned you didn’t.
+
+Max Spero from Pangram asked me if I felt that way about every test that occasionally got something wrong.
+
+I’ve spent a fair bit of my working life getting computers to run tests. That was a particularly inconvenient question.
+
+So I paid to run some more.
+
+Pangram picked up all thirty-three AI drafts and rewrites we gave it. It also got all forty-two samples of human writing right. Forty-two’s a pretty small sample if you’re trying to work out how often someone gets wrongly accused.
+
+Pangram gave us credits to keep digging. We tried fourteen AI-written words in a passage of a hundred and forty words. Ten times out of seventeen, the whole thing came back human.
+
+I’d use a scan now to work out where to look. I’d still want to hear from the student.
+
+But think about what Max got out of replying to me.
+
+I went and made a five and a half minute film about where I was wrong. I even built a page where you can have a go at finding those fourteen words yourself.
+
+I got my first real taste of developer relations as an EddieHub ambassador in twenty twenty-three and twenty twenty-four. I helped Bilal Khan put in his first pull request to add his profile to a project called LinkFree.
+
+Three days later he came back with a video we’d made together and a guide he’d written for the next person.
+
+It occurred to me that in the story about Pangram, I’m Bilal.
+
+Now, I reckon a coding agent could add that profile in a few seconds. How do you get someone interested enough to come back three days later and teach somebody else?
+
+That’s the part of developer education I’d love to work on in twenty twenty-seven.
+
+I’ve worked in DevOps with AWS, Terraform and Ruby on Rails. These days I’m building Maestro. It’s where you can watch the Pangram film, try the experiment and download the research to check my work.
+
+You can also grab a prompt off the home page, give it to your agent and get an app running in your own Cloudflare account.
+
+I could spend five minutes showing you how to do that. You could be halfway through it before I’d finished introducing myself.
+
+I’d like to spend those five minutes on the conversation you’re about to have with the person who has to approve the change.
+
+I made two videos about Depot off my own bat. They make tools to speed up software builds. I ran a build of Maestro on Depot. Eighty-four seconds, start to finish.
+
+How much time did I save?
+
+No idea. I haven’t run the same job on a comparable GitHub runner yet. If I sent you a pull request to move all our builds over on the strength of that, I’d hope you’d knock it back.
+
+That’s the workshop I want to run. Bring the pull request you couldn’t get merged. Bring the person who knocked it back. We’ll sit down and run the thing.
+
+Say we get the build down from twelve minutes to two. How long do the tests take?
+
+Fifteen minutes. They started at the same time. I’ve saved you ten minutes and you’re going home at exactly the same time.
+
+I’d be having a look at those tests. And if we’ve spent half the afternoon digging through logs to work that out, I’m taking both timings back to engineering. I want the build summary to tell you how long you actually had to wait before you could merge.
+
+That way we can help the people who never rang.
+
+I’d call you in a month to find out what you kept. I’d love to know if the next team could work it out without me.
+
+And if you’ve done something clever with it, I want to make a film with you.
+
+I make beats as Loftwah The Beatsmiff. There’s something I’d love to pinch from the record labels.
+
+I’ll listen to someone I’ve never heard of because Monstercat put the record out. I’ll give Fireship a few minutes to teach me something I had absolutely no intention of learning.
+
+I want to be able to put a video up with your name on it and have people go, I’ve got no idea who that is, but the last one Loftwah put up was pretty good. What’s this one built?
+
+Imagine scrolling back through your replies and finding the first thing that person ever said to you was how terrible your product was.
+
+So if you’re hiring a developer advocate, I’d love to talk. And if there’s someone who keeps turning up in your replies asking a particularly inconvenient question, send me the link.
+
+I think we’ll get along.

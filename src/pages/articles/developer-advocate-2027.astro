@@ -1,0 +1,194 @@
+---
+import Base from "../../layouts/Base.astro";
+import { advocate } from "../../lib/developer-advocate.mjs";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
+import transcript from "../../editorial/developer-advocate-2027.txt?raw";
+
+const { title, description, path, cover, film, published } = advocate;
+const url = publicPageCanonical(path);
+const absolute = (src: string) => new URL(src, url).href;
+const author = { "@type": "Person", name: "Dean Lofts", alternateName: "Loftwah", url: "https://loftwah.com/dean/" };
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title, description, author, mainEntityOfPage: url.href,
+  datePublished: published, inLanguage: "en-AU", image: absolute(cover),
+  publisher: { "@type": "Organization", name: "Maestro", url: "https://maestro.loftwah.com/" },
+  video: {
+    "@type": "VideoObject", name: title, description,
+    uploadDate: published, duration: "PT4M4.56S", thumbnailUrl: absolute(cover),
+    contentUrl: absolute(film), transcript, inLanguage: "en-AU",
+  },
+};
+---
+<Base title={title + " | Dean Lofts"} description={description} shareImage={cover}
+  shareAlt="Dean Lofts wearing headphones in his studio beside the title of his film about developer advocacy in 2027." ogType="article">
+  <meta slot="head" property="article:published_time" content={published} />
+  <meta slot="head" name="author" content="Dean Lofts" />
+  <meta slot="head" name="twitter:creator" content="@loftwah" />
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(structured).replaceAll("<","\\u003c")} />
+  <article class="field-note">
+    <header>
+      <a href="/articles">← Articles</a>
+      <h1>{title}</h1>
+      <p><a href={author.url}>Dean Lofts</a> · Loftwah · Melbourne, Australia · <time datetime={published}>13 December 2026</time></p>
+    </header>
+    <video id="watch" controls playsinline preload="metadata" width="1920" height="1080"
+      aria-label={title} poster={path + "/poster.jpg"} src={film}>
+      <track kind="captions" src={path + "/captions.vtt"} srclang="en" label="English" />
+      <a href={film}>Watch the film</a>
+    </video>
+    <div class="tools">
+      <a href="#article">Read the article ↓</a>
+      <a href={path + "/article.pdf"}>Download PDF</a>
+    </div>
+    <details>
+      <summary>Read the transcript</summary>
+      {transcript.trim().split(/\n\n/).map(line => <p>{line}</p>)}
+      <a href={path + "/captions.vtt"} download>Download captions</a>
+    </details>
+    <div id="article" tabindex="-1">
+<p>Think of the last ten people you sent a link to your documentation. How many got back to you?</p>
+<p>I’m one of those people who’ll ask you a question and disappear for six months. I could be building half my project with your software. I could’ve given up ten minutes after we spoke. Either way, you’ve heard exactly as much from me.</p>
+<p>If you hired me for developer relations, I’d spend some of my first week getting back in touch with those ten people. Here’s where I’d start.</p>
+<h2 id="agent">What were you trying to do?</h2>
+<p>I wrote <a href="https://github.com/loftwah/blog/blob/main/src/content/guides/managing-terraform-ecs.md">a guide to running an app on AWS using Terraform</a>. Did you want to learn Terraform or just get your app up?</p>
+<p>If you just want the app up, how far do you reckon you’d get before giving your coding agent the URL?</p>
+<p>I’m building <a href="https://maestro.loftwah.com/">Maestro</a> so you can take a working example, get your agent to change it and run it in your own Cloudflare account. Try <a href="https://maestro.loftwah.com/jobs/first-app#try">the noticeboard</a> from the video. Pick “Music release” and it’ll remind you to listen to the final export.</p>
+<p>Already got an app? Open one you know back to front and give your agent this.</p>
+<blockquote>
+<p>Read <a href="https://maestro.loftwah.com/agent.md">https://maestro.loftwah.com/agent.md</a> and assess this project without changing anything. What’s worth keeping, where would Maestro help and what would I be taking on if I used it? Show me what you checked.</p>
+<button hidden id="copy">Copy prompt</button></blockquote>
+<p>The bit I’d read first is what it reckons you should keep. If it wants to change how you deploy your app and it hasn’t found the GitHub Actions workflow you use to deploy it, I’d be taking the rest of that advice with a grain of salt.</p>
+<p>Tell me the first thing it got wrong. If I can fix that in <a href="https://maestro.loftwah.com/agent.md">the guide</a>, we can try the same question on the same project in a fresh session and see whether it helped.</p>
+<h2 id="builds">How much earlier can you merge?</h2>
+<p>Say your agent suggests moving your builds. The person reviewing your pull request asks a fair question.</p>
+<p>Why shouldn’t we just keep using the GitHub runners we’ve got?</p>
+<p>I made <a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop">two independent videos about Depot</a>, a company that makes tools for speeding up builds. I had a seven-day trial to work out where I’d use it with Maestro.</p>
+<p>Here’s <a href="https://github.com/loftwah/depot-educator-lab/blob/main/evidence/depot-trial-20261204.json">the Maestro build in the run log</a>. 84 seconds from start to finish. I still owe you a run of the same job on a comparable GitHub runner before I can tell you how much time that saved me.</p>
+<p>I also ran <a href="https://github.com/loftwah/depot-educator-lab/blob/main/docs/MEDIA_STUDIO_RELEASE_CHECK.md">these tests for Media Studio</a>, the part of Maestro I use to publish films. On my Mac I tried one worker and then three, with three runs of each. The median went from 1.14 seconds to 0.48 seconds. Different job altogether. I’d leave that one on the Mac.</p>
+<p>Here’s the workshop I’d run with you and the reviewer.</p>
+<p>You’ve got a twelve-minute build and a fifteen-minute test suite. They start together and you need both to pass. I’ve got the build down to two minutes for you. How much earlier can you merge?</p>
+<div hidden class="calc" role="group" aria-label="Parallel build and test example"><b>Time until both jobs finish</b>
+<label>Original build<input id="old" type="range" min="1" max="30" value="12" /><output id="oldVal">12 min</output></label>
+<label>New build<input id="fast" type="range" min="1" max="30" value="2" /><output id="fastVal">2 min</output></label>
+<label>Tests<input id="test" type="range" min="1" max="30" value="15" /><output id="testVal">15 min</output></label>
+<small id="before"></small>
+<div class="track">
+<div class="bar" id="x"></div></div>
+<small id="after"></small>
+<div class="track">
+<div class="bar after" id="y"></div></div><p class="result" aria-live="polite" id="result"></p>
+<button id="toggle">Try five-minute tests</button>
+<small>Example only. Both jobs start together. Both must pass. No other delays.</small></div><table class="printtable">
+<tr><th>Tests</th><th>Before</th><th>After</th><th>Time saved</th></tr>
+<tr><td>15 min</td><td>15 min</td><td>15 min</td><td>0 min</td></tr>
+<tr><td>5 min</td><td>12 min</td><td>5 min</td><td>7 min</td></tr></table>
+<p>You’re still there fifteen minutes later. Change the tests to five minutes and compare the two builds again.</p>
+<p>That exact same change to the build is worth seven minutes to you. I reckon you’d have a much easier time getting the pull request through with that in the description.</p>
+<p>I made <a href="https://composer.loftwah.com/articles/depot-field-guide">a little guide to when I’d use Depot</a>. One of the things you can tell it you’re waiting on is approval. Good luck getting a faster machine to sort that one out.</p>
+<h2 id="demo">What would you show someone in a minute?</h2>
+<p>I’d film the moment we found out the faster build made absolutely no difference. I reckon more people would watch that than a tour of the build settings.</p>
+<p>I think about software demos much the same way I think about playing someone a mix. I make beats as Loftwah The Beatsmiff. Rob Shaker and I <a href="https://69records.bandcamp.com/album/such-iz-life-2">mixed an album for JR.</a> If you make audio tools, I’ve got music I can put through your software and I’ve got the source code for <a href="https://fm.loftwah.com/">the radio station</a> I can play it on.</p>
+<p>The hard part for me would be shutting up long enough for you to hear the difference.</p>
+<p><a href="https://composer.loftwah.com/doom-edge">Have a look at DOOM running inside a Cloudflare Durable Object.</a> If I’d given you the frame rates for the two runs and asked you which one you wanted to play, I could’ve quite easily talked you into the one that didn’t work. We got 387 frames of exactly the same picture. The frame rate was better when it wasn’t working.</p>
+<p>I’d go to meetups looking for people doing things with your product that you never thought of putting in the docs. I’d get them on a livestream and let them show us how they did it. If we’re making walkthroughs in several languages, I’d want a developer who speaks each one to try the steps on their own project.</p>
+<aside aria-label="Try the demos">
+<p>Give me a minute with <a href="https://paperwork.loftwah.com/">Paperwork</a> and I’d ask you to sign the sample PDF. Give me a room full of developers and I’d put three of their projects on <a href="https://spin.loftwah.com/">Spin</a> and flick the wheel to see who demos first.</p>
+<p>If you’d rather put me on the spot, pick a game off <a href="https://composer.loftwah.com/showcase/">my Linkarooie profile</a> and ask me to show you how I built it. You get to start the clock.</p>
+</aside>
+<h2 id="community">Who ended up writing the guide?</h2>
+<p>I helped Bilal Khan with his <a href="https://github.com/EddieHubCommunity/BioDrop/pull/3600">first pull request to LinkFree</a> when I was an EddieHub ambassador. Three days later <a href="https://github.com/EddieHubCommunity/BioDrop/pull/3763/files">he came back</a> with a video we’d made together and <a href="https://ibilalkayy.hashnode.dev/how-to-create-a-linkfree-account-part-1">a guide he’d written for the next person</a>.</p>
+<p>I did much the same thing after Max Spero from Pangram challenged me on calling AI detectors unethical. I ended up paying for our first audit. Pangram put in credits for the follow-up research and I made <a href="https://composer.loftwah.com/share/authorship-research">a film about where I was wrong</a>. Try switching from 0% to 10% on that page. Fourteen words light up. Pangram still calls the whole passage human.</p>
+<p>Max answered one bloke. Now anyone can try the experiment.</p>
+<p>That’s why I’d go back to those ten people. If they all had to ask where to find the same setting, I’d be talking to engineering about moving it. I’d like to be there when the next ten try it.</p>
+<p>And if one of them came back with a better guide than ours, I’d be pretty happy. I’d be a bit embarrassed if we were still sending people ours.</p>
+<p class="contact"><a href="https://www.linkedin.com/in/deanlofts/">Get in touch on LinkedIn.</a></p>
+<p><em>AI helped research, draft and edit this piece.</em></p>
+    </div>
+    <footer>
+      <p>I used my ElevenLabs voice and HeyGen avatar for the synthetic narration and presenter shots. AI helped with the script and edit.</p>
+      <p>Passage credit · Huey-Wen Liang and Yaw-Huei Hwang, <a href="/share/authorship-research">Mobile Phone Use Behaviors and Postures on Public Transportation Systems</a> (CC BY). The experiment replaces part of the passage with generated text.</p>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  const article = document.getElementById("article")!;
+  const copy = article.querySelector<HTMLButtonElement>("#copy")!;
+  copy.hidden = false;
+  copy.onclick = async () => {
+    const prompt = article.querySelector<HTMLElement>("blockquote p")!;
+    try {
+      await navigator.clipboard.writeText(prompt.innerText);
+      copy.textContent = "Copied";
+    } catch {
+      window.getSelection()?.selectAllChildren(prompt);
+      copy.textContent = "Prompt selected · copy now";
+    }
+  };
+
+  const calc = article.querySelector<HTMLElement>(".calc")!;
+  const sliders = Array.from(calc.querySelectorAll("input"));
+  const button = calc.querySelector("button")!;
+  function update() {
+    const [original, revised, tests] = sliders.map(input => {
+      const value = input.valueAsNumber;
+      document.getElementById(input.id + "Val")!.textContent = value + " min";
+      input.setAttribute("aria-valuetext", value + (value === 1 ? " minute" : " minutes"));
+      return value;
+    });
+    const before = Math.max(original, tests);
+    const after = Math.max(revised, tests);
+    const saved = before - after;
+    document.getElementById("before")!.textContent = "Before · " + before + " min";
+    document.getElementById("after")!.textContent = "After · " + after + " min";
+    document.getElementById("x")!.style.width = before / 30 * 100 + "%";
+    document.getElementById("y")!.style.width = after / 30 * 100 + "%";
+    document.getElementById("result")!.textContent = saved === 0 ? "Same wait to merge."
+      : Math.abs(saved) + (Math.abs(saved) === 1 ? " minute" : " minutes") + (saved > 0 ? " earlier." : " later.");
+    button.textContent = tests === 5 ? "Reset example" : "Try five-minute tests";
+  }
+  calc.addEventListener("input", update);
+  button.onclick = () => {
+    sliders.forEach(input => {input.value = input.defaultValue});
+    if (button.textContent !== "Reset example") sliders[2].value = "5";
+    update();
+  };
+  update();
+  calc.hidden = false;
+</script>
+
+<style>
+  .field-note { max-width: 1024px; margin: 0 auto; font-size: var(--composer-reading-size); line-height: 1.65; overflow-wrap: anywhere; }
+  header, #article, details, .tools, footer { max-width: 70ch; margin-inline: auto; }
+  header { padding: 1rem 0; }
+  time { white-space: nowrap; }
+  header p, footer, .contact + p { color: var(--color-muted); font-size: .94rem; }
+  h1 { font-size: clamp(2.15rem,5vw,3.75rem); line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; margin: .35em 0; }
+  h2 { font-size: clamp(1.65rem,3vw,2.35rem); margin: 1.55em 0 .6em; line-height: 1.09; letter-spacing: -.03em; text-wrap: balance; }
+  video { display:block; width:100%; max-width: 106vh; height:auto; aspect-ratio:16/9; margin:auto; background:#090520; border-radius:12px; }
+  .tools { display:flex; justify-content:space-between; flex-wrap:wrap; padding-top:1rem; gap:.65rem; }
+  details { padding: .75rem 0; border-bottom:1px solid var(--color-border); }
+  summary { cursor:pointer; font-weight:650; }
+  #article, video, h2 { scroll-margin-top:6rem; }
+  #article > p:first-child { margin-top:1.4em; font-size:1.32em; line-height:1.32; font-weight:700; letter-spacing:-.02em; }
+  p { margin: 0 0 1em; }
+  a { text-decoration:underline; text-underline-offset:.2em; }
+  blockquote, aside, .calc { background:var(--color-surface); margin:1.35em 0; padding:clamp(.9rem,3vw,1.5rem); border-radius:1rem; }
+  aside { border-inline-start:5px solid #fc5b05; }
+  aside p:last-child { margin-bottom:0; }
+  label { display:grid; grid-template-columns: min(30%,8em) minmax(0,1fr) 3.8em; align-items:center; gap:.5rem; font-size:.95rem; }
+  input { width:100%; min-width:0; height:44px; accent-color:#fc5b05; }
+  output { font-variant-numeric: tabular-nums; text-align:right; }
+  .track { height:12px; border-radius:6px; overflow:hidden; background:var(--color-border); margin:.2rem 0 .75rem; }
+  .bar { height:100%; background:#9465ff; }
+  .after { background:#fc5b05; }
+  .result { font-weight:700; margin-bottom:.6rem; }
+  .calc small { display:block; margin-top:.75rem; }
+  button, .contact a { cursor:pointer; background:#fc5b05; color:#090520; padding:.75rem 1rem; font:inherit; font-weight:750; line-height:1.25; border:0; border-radius:.65rem; text-decoration:none; }
+  .contact a { display:inline-block; }
+  footer { border-top:1px solid var(--color-border); padding-block:1.4rem; }
+  @media screen { .calc:not([hidden]) + table { display:none; } }
+  @media print { video, .tools, details, button, .calc { display:none; } }
+</style>

@@ -1,0 +1,379 @@
+WEBVTT
+
+00:00:00.130 --> 00:00:03.138
+I’m Dean Lofts. You
+might know me as Loftwah.
+
+00:00:03.143 --> 00:00:05.333
+I’d love to work in
+developer relations,
+
+00:00:05.338 --> 00:00:08.383
+and I know who I’d go
+looking for on my first day.
+
+00:00:08.388 --> 00:00:10.392
+The person telling
+everyone on the internet
+
+00:00:10.397 --> 00:00:12.364
+how terrible your product is.
+
+00:00:12.369 --> 00:00:14.670
+With AI detectors, that was me.
+
+00:00:14.675 --> 00:00:16.948
+I’d called them unethical on X.
+
+00:00:17.019 --> 00:00:19.990
+Imagine handing in an assignment
+you’d spent weeks on and having
+
+00:00:19.995 --> 00:00:23.338
+to prove you wrote it because
+some website reckoned you didn’t.
+
+00:00:23.343 --> 00:00:26.099
+Max Spero from Pangram
+asked me if I felt that way
+
+00:00:26.133 --> 00:00:28.732
+about every test that
+occasionally got something wrong.
+
+00:00:28.737 --> 00:00:32.526
+I’ve spent a fair bit of my working
+life getting computers to run tests.
+
+00:00:32.531 --> 00:00:35.279
+That was a particularly
+inconvenient question.
+
+00:00:35.284 --> 00:00:37.110
+So I paid to run some more.
+
+00:00:37.190 --> 00:00:39.566
+Pangram picked up
+all thirty-three AI
+
+00:00:39.570 --> 00:00:41.500
+drafts and rewrites we gave it.
+
+00:00:41.505 --> 00:00:44.656
+It also got all forty-two
+samples of human writing right.
+
+00:00:44.662 --> 00:00:47.304
+Forty-two’s a pretty small
+sample if you’re trying to work
+
+00:00:47.309 --> 00:00:49.870
+out how often someone
+gets wrongly accused.
+
+00:00:49.875 --> 00:00:52.288
+Pangram gave us credits
+to keep digging.
+
+00:00:52.293 --> 00:00:54.297
+We tried fourteen AI-written words
+
+00:00:54.302 --> 00:00:56.678
+in a passage of a
+hundred and forty words.
+
+00:00:56.683 --> 00:00:58.315
+Ten times out of seventeen,
+
+00:00:58.320 --> 00:01:00.212
+the whole thing came back human.
+
+00:01:00.217 --> 00:01:02.667
+I’d use a scan now to
+work out where to look.
+
+00:01:02.672 --> 00:01:04.787
+I’d still want to
+hear from the student.
+
+00:01:04.793 --> 00:01:07.429
+But think about what Max
+got out of replying to me.
+
+00:01:07.434 --> 00:01:10.860
+I went and made a five and a half
+minute film about where I was wrong.
+
+00:01:10.864 --> 00:01:12.824
+I even built a page
+where you can have a go
+
+00:01:12.828 --> 00:01:14.989
+at finding those
+fourteen words yourself.
+
+00:01:15.068 --> 00:01:17.295
+I got my first real
+taste of developer
+
+00:01:17.300 --> 00:01:19.825
+relations as an EddieHub
+ambassador in twenty
+
+00:01:19.830 --> 00:01:22.057
+twenty-three and twenty twenty-four.
+
+00:01:22.062 --> 00:01:24.735
+I helped Bilal Khan put
+in his first pull request
+
+00:01:24.740 --> 00:01:27.748
+to add his profile to a
+project called LinkFree.
+
+00:01:27.754 --> 00:01:30.613
+Three days later he came back
+with a video we’d made together
+
+00:01:30.618 --> 00:01:33.039
+and a guide he’d written
+for the next person.
+
+00:01:33.148 --> 00:01:35.077
+It occurred to me that
+in the story about
+
+00:01:35.082 --> 00:01:37.243
+Pangram, I’m Bilal.
+
+00:01:37.388 --> 00:01:41.214
+Now, I reckon a coding agent could
+add that profile in a few seconds.
+
+00:01:41.219 --> 00:01:43.634
+How do you get someone
+interested enough to come back
+
+00:01:43.639 --> 00:01:46.060
+three days later and
+teach somebody else?
+
+00:01:46.168 --> 00:01:48.358
+That’s the part of
+developer education I’d
+
+00:01:48.363 --> 00:01:50.338
+love to work on in
+twenty twenty-seven.
+
+00:01:50.417 --> 00:01:52.570
+I’ve worked in DevOps with AWS,
+
+00:01:52.574 --> 00:01:54.698
+Terraform and Ruby on Rails.
+
+00:01:54.732 --> 00:01:56.567
+These days I’m building Maestro.
+
+00:01:56.572 --> 00:01:58.485
+It’s where you can
+watch the Pangram film,
+
+00:01:58.490 --> 00:02:01.640
+try the experiment and download
+the research to check my work.
+
+00:02:01.645 --> 00:02:04.698
+You can also grab a prompt off the
+home page, give it to your agent
+
+00:02:04.703 --> 00:02:07.181
+and get an app running in
+your own Cloudflare account.
+
+00:02:07.186 --> 00:02:09.646
+I could spend five minutes
+showing you how to do that.
+
+00:02:09.651 --> 00:02:11.382
+You could be halfway
+through it before
+
+00:02:11.388 --> 00:02:12.845
+I’d finished introducing myself.
+
+00:02:12.850 --> 00:02:15.994
+I’d like to spend those five minutes
+on the conversation you’re about
+
+00:02:15.999 --> 00:02:18.459
+to have with the person who
+has to approve the change.
+
+00:02:18.474 --> 00:02:21.454
+I made two videos about
+Depot off my own bat.
+
+00:02:21.525 --> 00:02:23.760
+They make tools to speed
+up software builds.
+
+00:02:23.980 --> 00:02:26.178
+I ran a build of Maestro on Depot.
+
+00:02:26.212 --> 00:02:28.373
+Eighty-four seconds,
+start to finish.
+
+00:02:28.593 --> 00:02:29.861
+How much time did I save?
+
+00:02:30.155 --> 00:02:33.953
+No idea. I haven’t run the same job
+on a comparable GitHub runner yet.
+
+00:02:34.322 --> 00:02:36.884
+If I sent you a pull request
+to move all our builds over
+
+00:02:36.889 --> 00:02:39.682
+on the strength of that, I’d
+hope you’d knock it back.
+
+00:02:39.828 --> 00:02:41.468
+That’s the workshop I want to run.
+
+00:02:41.688 --> 00:02:43.973
+Bring the pull request
+you couldn’t get merged.
+
+00:02:43.978 --> 00:02:45.664
+Bring the person
+who knocked it back.
+
+00:02:45.669 --> 00:02:47.531
+We’ll sit down and run the thing.
+
+00:02:47.640 --> 00:02:50.247
+Say we get the build down
+from twelve minutes to two.
+
+00:02:50.541 --> 00:02:52.173
+How long do the tests take?
+
+00:02:52.178 --> 00:02:54.562
+Fifteen minutes. They
+started at the same time.
+
+00:02:54.679 --> 00:02:56.638
+I’ve saved you ten
+minutes and you’re going
+
+00:02:56.643 --> 00:02:58.729
+home at exactly the same time.
+
+00:02:58.808 --> 00:03:00.759
+I’d be having a look at those tests.
+
+00:03:00.764 --> 00:03:02.449
+And if we’ve spent
+half the afternoon
+
+00:03:02.454 --> 00:03:04.420
+digging through logs
+to work that out,
+
+00:03:04.425 --> 00:03:06.830
+I’m taking both timings
+back to engineering.
+
+00:03:06.835 --> 00:03:08.885
+I want the build summary
+to tell you how long
+
+00:03:08.890 --> 00:03:11.236
+you actually had to wait
+before you could merge.
+
+00:03:11.531 --> 00:03:13.989
+That way we can help the
+people who never rang.
+
+00:03:14.060 --> 00:03:16.696
+I’d call you in a month
+to find out what you kept.
+
+00:03:16.702 --> 00:03:19.572
+I’d love to know if the next team
+could work it out without me.
+
+00:03:19.577 --> 00:03:21.581
+And if you’ve done
+something clever with it,
+
+00:03:21.586 --> 00:03:22.998
+I want to make a film with you.
+
+00:03:23.071 --> 00:03:25.633
+I make beats as
+Loftwah The Beatsmiff.
+
+00:03:25.638 --> 00:03:28.373
+There’s something I’d love to
+pinch from the record labels.
+
+00:03:28.378 --> 00:03:30.656
+I’ll listen to someone
+I’ve never heard of because
+
+00:03:30.661 --> 00:03:32.266
+Monstercat put the record out.
+
+00:03:32.271 --> 00:03:34.822
+I’ll give Fireship a few
+minutes to teach me something I
+
+00:03:34.827 --> 00:03:37.287
+had absolutely no
+intention of learning.
+
+00:03:37.292 --> 00:03:40.253
+I want to be able to put a video
+up with your name on it and have
+
+00:03:40.258 --> 00:03:42.634
+people go, I’ve got
+no idea who that is,
+
+00:03:42.639 --> 00:03:45.014
+but the last one Loftwah
+put up was pretty good.
+
+00:03:45.019 --> 00:03:46.224
+What’s this one built?
+
+00:03:46.229 --> 00:03:48.735
+Imagine scrolling back through
+your replies and finding
+
+00:03:48.740 --> 00:03:51.041
+the first thing that
+person ever said to you
+
+00:03:51.046 --> 00:03:53.347
+was how terrible your product was.
+
+00:03:53.352 --> 00:03:56.602
+So if you’re hiring a developer
+advocate, I’d love to talk.
+
+00:03:56.607 --> 00:03:59.614
+And if there’s someone who keeps
+turning up in your replies asking
+
+00:03:59.619 --> 00:04:03.057
+a particularly inconvenient
+question, send me the link.
+
+00:04:03.062 --> 00:04:04.218
+I think we’ll get along.

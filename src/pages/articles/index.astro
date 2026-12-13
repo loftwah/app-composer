@@ -24,7 +24,10 @@ interface ArticleSummary {
   cover: string;
 }
 
+import { advocate } from "../../lib/developer-advocate.mjs";
+
 const articles = [
+  { frontmatter: advocate, href: advocate.path },
   {
     frontmatter: {
       title: "Your CI pipeline is part of your production infrastructure",
