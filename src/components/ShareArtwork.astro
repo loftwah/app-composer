@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
+import { Link2, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, MessageSquare, Maximize2, Search, Shuffle, X, ChevronRight } from '@lucide/astro';
 import { artworkRevision, SHARE_CATALOGUE_QUERY_MAX } from '../lib/share-catalogue-asset.ts';
 import { artworkCategories, artworkLabel, artworkOrientations, artworkSorts, defaultArtworkSort, galleryHref, relatedArtworkHref, type ArtworkFilters, type galleryPage } from '../lib/share-gallery.ts';
 import { writingDeskPage } from '../lib/writing-desk.ts';
@@ -43,7 +43,7 @@ const facets = [
 const noSubjectMatches = Boolean(related && catalogue?.relatedTitle && facets.length === 1 && !liked);
 const ranked = sort === 'clef' || sort === 'clef-variety';
 const facetCount = [category, orientation !== 'any', tag].filter(Boolean).length;
-const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'featured' || sort === 'random');
+const artworkFirst = !liked && !legacy && !facets.length && (sort === defaultArtworkSort || sort === 'newest' || sort === 'random');
 const starts = [
   { title: 'Make a poster', href: '/prints-desktop/make#brief' },
   { title: 'Build a palette', href: '/share/artwork/atlas-04-composer-family/palette' },
@@ -62,12 +62,21 @@ const options = {
       {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
       <slot name="intro" />
       {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
-      <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
+      {signedIn && <p class="gallery-account-state">Signed in as {accountLabel}. Reactions save privately.</p>}
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
     </div>
-    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle artwork</a> : null}
+    {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle</a> : null}
   </header>
 
+  {catalogue && !related && !liked && !facets.length && <nav class="gallery-picks" aria-label="Artwork collections">
+    <a href="/share" aria-current={sort === 'featured' ? 'page' : undefined}>Project mix</a>
+    <a href="/share?sort=newest" aria-current={sort === 'newest' ? 'page' : undefined}>Latest</a>
+    <a href="/share?category=posters">Posters</a>
+    <a href="/share?category=illustration">Illustrations</a>
+    <a href="/share?category=icons">Icons</a>
+    <a href="/share?tag=maestro-brand">Maestro kit</a>
+    <a href="/share?sort=clef-variety">Clef’s picks</a>
+  </nav>}
   {catalogue && <form class="gallery-controls" method="get" action="/share" role="search" aria-label="Browse artwork">
     <label class="gallery-search">
       <span class="gallery-visually-hidden">Search artwork</span><Search size={18} aria-hidden="true" />
@@ -112,7 +121,7 @@ const options = {
         <button type="submit">Apply filters <ChevronRight size={16} aria-hidden="true" /></button>
       </div>
     </details>
-    <button class="secondary gallery-apply" type="submit">Apply <span class="gallery-visually-hidden">search, project and sort</span> <ChevronRight size={16} aria-hidden="true" /></button>
+    <button class="secondary gallery-apply" type="submit">Search <span class="gallery-visually-hidden">search, project and sort</span> <ChevronRight size={16} aria-hidden="true" /></button>
     {liked && <input type="hidden" name="view" value="liked" />}
     {related && <input type="hidden" name="related" value={related} />}
     {filters.fromDiscovery && <input type="hidden" name="from" value="discovery" />}
@@ -128,7 +137,7 @@ const options = {
   )}
   <div class="gallery-readout">
     <div class="gallery-results">
-      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === 'similar' && ' · Most similar'}{sort === defaultArtworkSort && ' · Latest first'}</p>}
+      {catalogue && <p>{catalogue.total.toLocaleString('en-AU')} {catalogue.total === 1 ? 'piece' : 'pieces'}{facets.length > 0 && ' found'}{sort === 'similar' && ' · Most similar'}{sort === defaultArtworkSort && !facets.length && ' · Project mix'}</p>}
       {facets.map(({ key, label }) => (
         <a class="gallery-active-filter" href={href({ [key]: '' })} aria-label={`Remove filter: ${label}`}>
           {label} <X size={13} aria-hidden="true" />
@@ -175,7 +184,7 @@ const options = {
                 alt={item.alt} loading={index < 5 && !after ? 'eager' : 'lazy'} decoding="async" fetchpriority={!after && index === 0 ? "high" : undefined} referrerpolicy="no-referrer" />
               {!artworkFirst && item.featured && <span class="gallery-featured">Featured</span>}
             </div>
-            {!artworkFirst && <div class="gallery-caption">
+            <div class="gallery-caption">
               <div>
                 <h2>{item.title}</h2>
                 <p>{artworkLabel(item.project)} <span aria-hidden="true">·</span> {artworkCategories[item.category]}</p>
@@ -186,9 +195,13 @@ const options = {
                 {ranked && <p>{item.social ? `Clef · ${item.social.score.toFixed(2)} / 4` : 'Needs a current review'}</p>}
               </div>
               <Maximize2 size={15} aria-hidden="true" />
-            </div>}
+            </div>
           </a>
           <div class="gallery-tile-reactions">
+          <button type="button" class="gallery-tile-action tile-send" data-send-piece={`/share/artwork/${item.assetId}`} aria-label={`Copy link to ${item.title}`} hidden>
+            <Link2 size={16} aria-hidden="true" /> <span>Copy link</span>
+          </button>
+          <span role="status" data-send-status></span>
           <ShareQuickLike id={item.assetId} title={item.title} revision={revisions.get(item.assetId)}
             liked={likes?.get(item.assetId) === revisions.get(item.assetId)}
             less={signals?.get(item.assetId)?.revision === revisions.get(item.assetId) && signals?.get(item.assetId)?.discoverySignal === 'less'}
@@ -253,6 +266,23 @@ const options = {
         filters.querySelector('summary')?.focus();
       });
     }
+    if (navigator.clipboard?.writeText) {
+      const grid = wall.querySelector('[data-artwork-grid]');
+      const enableCopy = () => grid?.querySelectorAll<HTMLButtonElement>('[data-send-piece][hidden]').forEach(button => button.hidden = false);
+      enableCopy();
+      if (grid) new MutationObserver(enableCopy).observe(grid, {childList:true});
+    }
     mountShareGallery(wall);
+    wall.addEventListener('click', async (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-send-piece]');
+      if (!button) return;
+      const url = new URL(button.dataset.sendPiece!, location.origin).href;
+      const status = button.parentElement!.querySelector<HTMLElement>('[data-send-status]')!;
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Copied';
+        setTimeout(() => { status.textContent = ''; }, 2000);
+      } catch { window.prompt('Copy this artwork link', url); }
+    });
   }
 </script>

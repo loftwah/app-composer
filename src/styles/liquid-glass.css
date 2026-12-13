@@ -8,9 +8,7 @@ html[data-composer-public] {
   --glass-base: color-mix(in srgb, var(--color-surface) 68%, transparent);
   --glass-dense: color-mix(in srgb, var(--color-field) 89%, transparent);
   --glass-shine: linear-gradient(156deg, rgb(255 255 255 / .115), transparent 35%, transparent 74%, var(--glass-wash));
-  --glass-rim: inset 0 1px 0 var(--glass-glint), inset 0 0 0 1px var(--glass-edge),
-    inset 0 -2px 4px rgb(8 18 39 / .08);
-  --glass-depth: var(--glass-rim), 0 12px 32px -12px var(--glass-shadow);
+  --glass-depth: 0 12px 32px -12px var(--glass-shadow);
   --glass-blur: saturate(148%) blur(24px);
   --glass-sky: #10131a;
   --glass-ice: #375477;
@@ -56,7 +54,7 @@ html[data-composer-public][data-theme="light"] {
       pointer-events: none;
       background: var(--glass-shine), var(--glass-base);
       backdrop-filter: var(--glass-blur);
-      box-shadow: inset 0 -1px var(--glass-edge), 0 8px 30px -14px var(--glass-shadow);
+      box-shadow: 0 8px 30px -14px var(--glass-shadow);
     }
     & .site-header :is(.nav-direct, summary, .site-account, .theme-toggle, [data-open-apps]) {
       border-radius: 1rem;
@@ -64,13 +62,13 @@ html[data-composer-public][data-theme="light"] {
     & .site-header :is(.site-account, [data-open-apps], .nav-direct[aria-current], .site-menu[open] > summary),
     & .site-navigation .nav-direct:hover {
       background: var(--glass-shine), var(--glass-wash);
-      box-shadow: var(--glass-rim);
+      box-shadow: none;
       border-color: transparent;
     }
     & :is(.site-menu-panel, .prints-menu-panel, .wheel-editor, #app-navigation) {
       background: var(--glass-shine), var(--glass-dense);
       backdrop-filter: var(--glass-blur);
-      box-shadow: var(--glass-rim), 0 22px 62px var(--glass-shadow);
+      box-shadow: 0 22px 62px var(--glass-shadow);
       border-radius: 1.5rem;
     }
     & #app-navigation::backdrop {
@@ -79,7 +77,7 @@ html[data-composer-public][data-theme="light"] {
     }
     & body > footer {
       background: var(--glass-shine), var(--glass-base);
-      box-shadow: inset 0 1px var(--glass-edge);
+      box-shadow: none;
     }
     & main :is(.button, button.secondary, .home-button, .entry-open, .discover-action):not([data-material=solid] *),
     & .starter-tools button {
@@ -95,7 +93,7 @@ html[data-composer-public][data-theme="light"] {
     & #app-navigation input {
       background-color: var(--glass-dense);
       border-radius: .9rem;
-      box-shadow: inset 0 2px 5px rgb(3 10 20 / .13), 0 1px var(--glass-edge);
+      box-shadow: inset 0 2px 5px rgb(3 10 20 / .13);
     }
     & :is(.composer-control-material:not([data-material=solid]), .directory-tools, .library-controls,
       .gallery-focus-bar, .gallery-lightbox-bar, .lesson-toolbar, .editor-bar, .model-toolbar,
@@ -174,8 +172,7 @@ html[data-composer-public][data-theme="light"] {
         radial-gradient(ellipse 105% 58% at 10% -14%, #ffddad 0, transparent 92%),
         radial-gradient(ellipse 92% 100% at 110% 125%, #ffb056, transparent 78%),
         linear-gradient(142deg, #ff812d, var(--color-action) 55%, #fb6020);
-      box-shadow: inset 0 2px 2px #fff9, inset 1px 0 1px #fffb,
-        inset -1px -2px 4px #ffbf89a6, 0 18px 42px -22px #fc5b0561;
+      box-shadow: 0 18px 42px -22px #fc5b0561;
       border-radius: 2rem;
     }
   }
@@ -204,7 +201,7 @@ html[data-composer-public][data-theme="light"] {
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      box-shadow: var(--glass-rim);
+      box-shadow: none;
     }
     & .campaign-links, & .campaign-destinations, & .home-tools {
       background: var(--glass-shine), var(--glass-base);

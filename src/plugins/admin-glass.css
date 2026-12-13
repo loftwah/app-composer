@@ -9,16 +9,13 @@
   --ag-rose: #ff2caf72;
   --ag-pane: rgb(255 255 255 / 61%);
   --ag-shelf: rgb(252 250 255 / 74%);
-  --ag-edge: white;
   --ag-line: #5527a628;
   --ag-lift: #3a158945;
   --ag-active: #8cf1ffbe;
   --ag-glint: linear-gradient(156deg, #ffffffcb, #caffff52 19%, transparent 39%, #ffd1ff42 80%, #ffeece91);
   --ag-arc: #ffffffda;
-  --ag-rim: inset 0 1.5px 0 var(--ag-edge), inset 1px 0 0 var(--ag-ice),
-    inset -1px 0 0 var(--ag-rose), inset 0 -1px 0 var(--ag-line);
-  --ag-shadow: var(--ag-rim), 0 16px 42px -15px var(--ag-lift),
-    0 5px 10px -6px var(--ag-violet);
+  --ag-shadow: 0 18px 48px -18px var(--ag-lift);
+  --ag-key: 0 6px 18px -8px var(--ag-lift);
   --ag-focus: #4a10c8;
   --ag-accent: #842905;
   font-variant-numeric: tabular-nums;
@@ -33,7 +30,6 @@
   --ag-rose: #ff1c9c87;
   --ag-pane: rgb(16 12 47 / 63%);
   --ag-shelf: rgb(19 14 48 / 73%);
-  --ag-edge: #eefaff9c;
   --ag-line: #b2c8ff45;
   --ag-lift: #03001dc4;
   --ag-active: #008ba562;
@@ -232,6 +228,50 @@
   to { background-position: -25% center, center; }
 }
 
+/* Keep layout dimensions while removing decorative dividers from the native
+   shell and Composer panels. Leave fields, drag targets, editors, alerts and
+   keyboard focus to their own controls. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  #admin-root {
+    & [data-sidebar],
+    & header.sticky,
+    & main :is(header, footer, section, article, aside, nav, details, summary,
+       fieldset, form, h2, h3, p, ul, ol, li, dl, dt, dd, button, a, [role="tab"]),
+    & main div:not(:has(> :is(input, select, textarea, [contenteditable]))) {
+      &:not([role="alert"], [aria-invalid="true"], [role="checkbox"], [role="radio"],
+             [role="switch"], [role="separator"], [draggable="true"], [data-dropzone],
+             [contenteditable], [contenteditable] *, .pa-chart *, .bs-preview *) {
+        border-color: transparent;
+      }
+    }
+
+    & :is(button, a).ring:not(:focus-visible),
+    & main .ring:is(.ring-kumo-hairline, .ring-kumo-fill):not(:has(> :is(input, select, textarea))):not(:focus-within) {
+      --tw-ring-color: transparent;
+      --tw-inset-ring-color: transparent;
+    }
+
+    /* Selection stays visible through tint and weight. */
+    & :is(.aud-folders, .fr-tabs, .fr-cohorts, .fr-activity-controls, .decision-reaction,
+          .bs-presets, .bs-skin-choices) button[aria-pressed="true"],
+    & .decision-capture-choice[aria-pressed="true"],
+    & .decision-research-nav button[aria-current],
+    & .curation-button[aria-pressed="true"],
+    & .decision-option[data-selected],
+    & .cd-queue button[aria-current="true"],
+    & .cc-tabs [aria-selected="true"],
+    & .pt-installed-current {
+      background-color: color-mix(in srgb, var(--ag-focus) 16%, var(--color-kumo-elevated, Canvas));
+      box-shadow: none;
+      font-weight: 700;
+    }
+
+    & :is(.bs-presets, .bs-skin-choices) button[aria-pressed="true"]:not(:focus-visible) {
+      outline: none;
+    }
+  }
+}
+
 /* System contrast and transparency settings, plus Composer's Solid switch,
    leave the underlying native opaque surfaces in place. */
 @media not (prefers-reduced-transparency: reduce) {
@@ -265,8 +305,8 @@
       & header.sticky.bg-kumo-elevated,
       & .emdash-sidebar [data-sidebar="content-container"] {
         background: var(--ag-glint), var(--ag-shelf);
-        border-color: var(--ag-line);
-        box-shadow: var(--ag-rim), 0 6px 28px -10px var(--ag-lift);
+        border-color: transparent;
+        box-shadow: 0 6px 28px -10px var(--ag-lift);
         backdrop-filter: blur(22px) saturate(145%);
       }
 
@@ -281,7 +321,7 @@
           linear-gradient(112deg, #1747bc, #6222c9 53%, #a20879 88%, #c13918);
         color: white;
         border-color: transparent;
-        box-shadow: var(--ag-rim), 0 6px 16px -8px #6134ffbf;
+        box-shadow: 0 6px 16px -8px #6134ffbf;
         font-weight: 700;
       }
 
@@ -307,7 +347,7 @@
 
       & main .bg-kumo-base.ring-kumo-fill {
         background: var(--ag-pane);
-        box-shadow: var(--ag-rim);
+        box-shadow: none;
         border-radius: .95rem;
       }
 
@@ -354,7 +394,12 @@
         font-weight: 700;
         color: inherit;
         background: var(--ag-glint), color-mix(in srgb, var(--beam) 19%, transparent);
-        box-shadow: var(--ag-rim), inset 0 -3px 0 var(--beam);
+        box-shadow: 0 7px 20px -12px color-mix(in srgb, var(--beam) 55%, transparent);
+      }
+
+      & .composer-workspace-links .workspace-solid,
+      & .co-actions .co-secondary {
+        background-color: var(--ag-pane);
       }
 
       & .composer-workspace-links a svg {
@@ -377,7 +422,7 @@
         background: var(--ag-pane);
         border: none;
         border-radius: 1rem;
-        box-shadow: var(--ag-rim);
+        box-shadow: none;
       }
 
       @media (prefers-reduced-motion: no-preference) {
@@ -398,7 +443,7 @@
       & :is(.portfolio-decisions, .composer-admin, .wd-actions, .aud, .ce-inbox, .composer-media, .ca-stacks) button:not([aria-current], [aria-pressed], :disabled, :hover),
       & .decision-option:not([data-selected]):not(:hover) {
         background-image: var(--ag-glint);
-        box-shadow: var(--ag-rim), 0 4px 10px -5px var(--ag-lift);
+        box-shadow: var(--ag-key);
         border-radius: .8rem;
       }
 
@@ -422,7 +467,7 @@
         }
 
         &:hover:not(:disabled), &:focus-visible {
-          box-shadow: var(--ag-rim), -3px 3px 12px -4px var(--ag-ice),
+          box-shadow: -3px 3px 12px -4px var(--ag-ice),
             4px 5px 17px -5px var(--ag-rose);
         }
       }

@@ -71,6 +71,25 @@ export function mountArtworkActions(piece: HTMLElement, signal?: AbortSignal) {
     });
   }
 
+  const caption = piece.querySelector<HTMLTextAreaElement>('[data-caption]');
+  const copyCaption = piece.querySelector<HTMLButtonElement>('[data-copy-caption]');
+  const captionFallback = piece.querySelector<HTMLTextAreaElement>('[data-caption-fallback]');
+  const captionStatus = piece.querySelector<HTMLElement>('[data-caption-status]');
+  if (caption && copyCaption && captionFallback && captionStatus) {
+    copyCaption.hidden = false;
+    caption.addEventListener('input', () => {
+      captionFallback.hidden = true;
+      captionStatus.textContent = '';
+      copyCaption.disabled = !caption.value.trim();
+    });
+    copyCaption.addEventListener('click', () => {
+      const text = [caption.value.trim(), copyCaption.dataset.credit, copyCaption.dataset.canonical]
+        .filter(Boolean).join('\n\n');
+      captionFallback.hidden = true;
+      void copyText(text, captionFallback, 'Caption copied with credit and link.', 'Copy the selected caption.', captionStatus);
+    });
+  }
+
   const copyPost = piece.querySelector<HTMLButtonElement>(
     "[data-gallery-copy-post]",
   );

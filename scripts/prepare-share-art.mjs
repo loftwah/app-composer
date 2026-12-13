@@ -89,8 +89,11 @@ function makePlan(brief, options) {
   if (!Array.isArray(brief.lettering)) {
     throw Error("Supply lettering in reading order.");
   }
+  // Keep the working deep link for the handoff. The print carries only the public host.
   const lettering = brief.lettering.map((line) =>
-    required(line, "each line of lettering"),
+    required(line, "each line of lettering").replace(
+      /(?:https?:\/\/)?\b((?:maestro|composer)\.loftwah\.com)\b(?:[/?#]\S*)?/gi, "$1",
+    ),
   );
   if (!Array.isArray(brief.directions) || brief.directions.length < 2) {
     throw Error("Supply at least two distinct directions.");
@@ -134,6 +137,7 @@ function makePlan(brief, options) {
         scene,
         treatment,
         `Identity: ${identity}`,
+        "Show the actual object, interface or outcome the audience will find. Anchor the visual hook in one distinctive detail from the source. Keep any supplied product mark faithful to the reference. Never invent a logo, a screenshot, a QR code or a URL.",
         `Composition: ${composition} Keep important edges and all letters clear of a small centre trim. Check the focal action at 300px wide.`,
         lettering.length
           ? "Draw the following exact lettering into the artwork in this reading order. Natural line breaks are fine. Each line appears once. Use no other words."
@@ -319,6 +323,17 @@ function exportPlan(plan, masters, out) {
           },
         };
       },
+    );
+    writeFileSync(
+      join(out, "review.html"),
+      `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share export review</title>
+<style>body{font:16px system-ui;margin:3vw;background:#110d21;color:white}main{display:flex;gap:2rem;flex-wrap:wrap}a{color:inherit;max-width:100%;overflow-wrap:anywhere}img{display:block;max-width:100%;margin-bottom:.6rem}</style>
+<h1>Share export review</h1>
+<p>Check the name, mark, crop and lettering at feed size. Open a proof to inspect the full export.</p>
+<main>${results.map(({id, width, height, export: file}) =>
+        `<a href="${file.file}"><img src="${file.preview}" width="300" alt="${id}">${id}<br>${width} × ${height}</a>`
+      ).join("")}</main>`,
     );
     writeFileSync(
       join(out, "source.json"),

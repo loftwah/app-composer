@@ -17,12 +17,12 @@ export const artworkCategories: Record<string, string> = {
   screenshots: "Screenshots",
 };
 
-export const defaultArtworkSort = "newest";
+export const defaultArtworkSort = "featured";
 
 export const artworkSorts = {
-  [defaultArtworkSort]: "Latest",
+  [defaultArtworkSort]: "Project mix",
   similar: "Most similar",
-  featured: "Featured",
+  newest: "Latest",
   clef: "Clef’s best",
   "clef-variety": "Clef’s best · variety",
   oldest: "Oldest",
@@ -79,7 +79,7 @@ export function artworkFilters(params: URLSearchParams) {
   const rawSort = params.get("sort") ?? "";
   const sort = Object.hasOwn(artworkSorts, rawSort) && (rawSort !== "similar" || related)
     ? (rawSort as keyof typeof artworkSorts)
-    : related ? "similar" : defaultArtworkSort;
+    : related ? "similar" : params.has("after") || params.get("view") === "liked" ? "newest" : defaultArtworkSort;
   const seed = params.get("seed") ?? "";
   const rawCategory = params.get("category") ?? "";
   const rawOrientation = params.get("orientation") ?? "";
@@ -160,7 +160,7 @@ export function galleryHref(
   updates: Partial<ArtworkFilters> = {},
 ) {
   const state = { ...filters, ...updates };
-  const defaultSort = state.related ? "similar" : defaultArtworkSort;
+  const defaultSort = state.related ? "similar" : state.liked ? "newest" : defaultArtworkSort;
   const sort = state.sort === "similar" && !state.related ? defaultSort : state.sort;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({

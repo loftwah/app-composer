@@ -1,3 +1,4 @@
+import { mountFraming } from "./share-framing";
 const extensions: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -66,6 +67,8 @@ export function mountArtworkImageActions(piece: HTMLElement, signal?: AbortSigna
     });
     return pending;
   };
+
+  mountFraming(piece, loadImage, signal);
 
   // Native sharing needs the finished File at the moment of the tap.
   if (canShareImage) void loadImage().catch(() => {});

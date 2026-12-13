@@ -101,7 +101,7 @@ test("artwork facets and featured picks apply before pagination and shuffle stay
   assert.notDeepEqual(walk("1234abcd"), walk("4321abcd"));
 });
 
-test("Share opens on the newest work in the same catalogue and keeps Latest when paging", () => {
+test("Share mixes projects by default and keeps explicit Latest when paging", () => {
   const recent = composerShareCollection("maestro-brand");
   const older = Array.from({ length: 12 }, (_, index) => ({
     ...recent[0],
@@ -112,10 +112,17 @@ test("Share opens on the newest work in the same catalogue and keeps Latest when
   }));
   const artwork = [...older, ...recent];
   const curation = [{ assetId: "older-0", featured: true, tags: [] }];
-  const filters = artworkFilters(new URLSearchParams());
+  const mixed = artworkFilters(new URLSearchParams());
+  assert.equal(galleryHref(mixed), "/share");
+  const opening = galleryPage(artwork, curation, mixed);
+  assert.equal(new Set(opening.items.slice(0, 2).map(item => item.project)).size, 2);
+  const nextMix = new URL(galleryHref(mixed, {after: opening.nextAfter}), "https://composer.test");
+  const rest = galleryPage(artwork, curation, artworkFilters(nextMix.searchParams));
+  assert.equal(new Set([...opening.items, ...rest.items].map(item => item.assetId)).size, artwork.length);
+  const filters = artworkFilters(new URLSearchParams("sort=newest"));
   const first = galleryPage(artwork, curation, filters);
   assert.equal(filters.sort, "newest");
-  assert.equal(galleryHref(filters), "/share");
+  assert.equal(galleryHref(filters), "/share?sort=newest");
   assert.equal(first.items.length, 24);
   assert.deepEqual(new Set(first.items.slice(0, 16).map(item => item.assetId)),
     new Set(recent.map(item => item.assetId)));
@@ -126,7 +133,7 @@ test("Share opens on the newest work in the same catalogue and keeps Latest when
   assert.equal(new Set([...first.items, ...second.items].map(item => item.assetId)).size, artwork.length);
 
   const featured = artworkFilters(new URLSearchParams("sort=featured"));
-  assert.equal(galleryHref(featured), "/share?sort=featured");
+  assert.equal(galleryHref(featured), "/share");
   assert.equal(galleryPage(artwork, curation, featured).items[0].assetId, "older-0");
   const tagged = artworkFilters(new URLSearchParams("tag=maestro-brand"));
   assert.equal(galleryPage(artwork, curation, tagged).total, recent.length);

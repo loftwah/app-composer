@@ -79,7 +79,7 @@ html[data-composer-public] body.home-shell .composer-home {
     border-radius:.87rem;
     color:#140921;
     background:linear-gradient(145deg,#fff,#41ecff 80%);
-    box-shadow:var(--glass-rim);
+    box-shadow:none;
   }
   & .campaign-destinations a:nth-child(2) svg:first-child {background:linear-gradient(145deg,#fff,#ffa338 80%);}
   & .campaign-destinations a:nth-child(3) svg:first-child {background:linear-gradient(145deg,#fff,#d39bff 80%);}

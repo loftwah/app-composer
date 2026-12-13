@@ -81,20 +81,80 @@ const packageData = JSON.stringify({
   <div class="gallery-details">
     <p class="gallery-piece-category"><a href={`/share?project=${artwork.project}`}>{artworkLabel(artwork.project)}</a> · <a href={`/share?category=${artwork.category}`}>{artworkCategories[artwork.category]}</a></p>
     <h1>{artwork.title}</h1>
+    {artwork.description && artwork.description !== artwork.title && <p class="gallery-description">{artwork.description}</p>}
     <p class="gallery-credit">{artwork.credit}</p>
     <div class="gallery-piece-actions gallery-image-actions" data-gallery-image={download("preview")} data-asset-id={artwork.assetId}>
       <a class="button gallery-file-action" href={download(0)} download><Download size={17} aria-hidden="true" /> {primaryDownloadLabel}</a>
+        <button class="secondary" type="button" data-gallery-package={packageData} hidden><Package size={16} aria-hidden="true" /> Post kit (ZIP)</button>
       <a class="button secondary" href={studioSocialSizesUrl.href}>Make social sizes <ArrowUpRight size={16} aria-hidden="true" /></a>
       <button class="secondary" type="button" data-gallery-focus-open hidden><Maximize2 size={16} aria-hidden="true" /> Focus mode</button>
       <button class="secondary" type="button" data-gallery-copy={shareUrl} hidden><Copy size={16} aria-hidden="true" /> Copy link</button>
+    </div>
+    <details class="gallery-piece-section">
+      <summary>More sharing options</summary>
+      <div class="gallery-piece-actions">
       {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
       <button class="secondary" type="button" data-gallery-copy-image hidden><Copy size={17} aria-hidden="true" /> Copy image</button>
       <button class="secondary" type="button" data-gallery-share-image hidden><Share2 size={17} aria-hidden="true" /> Share image</button>
       <button class="secondary" type="button" data-gallery-native={shareUrl} hidden><Share2 size={16} aria-hidden="true" /> Share link</button>
-    </div>
+      </div>
+    </details>
+    <details class="gallery-piece-section" data-frame hidden>
+      <summary>Crop a copy</summary>
+      <label>Format
+        <select>
+          <option value="1080x1080">Square · 1080 × 1080</option>
+          <option value="1080x1350">Feed · 1080 × 1350</option>
+          <option value="1080x1920">Story · 1080 × 1920</option>
+          <option value="1200x630">Link card · 1200 × 630</option>
+          <option value="1600x900">Wide · 1600 × 900</option>
+        </select>
+      </label>
+      <label>Framing
+        <select data-fit>
+          <option value="fill">Fill the frame</option>
+          <option value="fit">Keep whole image · transparent margins</option>
+        </select>
+      </label>
+      <canvas aria-label={`Crop preview of ${artwork.title}`} hidden></canvas>
+      <label>Horizontal<input type="range" value="50" /></label>
+      <label>Vertical<input type="range" value="50" /></label>
+      <label>Zoom<input type="range" min="1" max="3" step=".01" value="1" /></label>
+      <p role="status"></p>
+      <div class="gallery-piece-actions">
+        <button class="button" type="button" disabled>Save PNG</button>
+        <button class="secondary" type="button">Reset crop</button>
+      </div>
+      <p>Keep the credit with your crop. Check permission before you publish.</p>
+    </details>
     <div class="gallery-image-status" role="status" data-gallery-copy-status></div>
     <div class="gallery-image-status" role="status" data-gallery-image-status></div>
     <input data-gallery-copy-fallback aria-label="Artwork link" readonly hidden />
+    <p role="status" data-gallery-package-status></p>
+    <details class="gallery-piece-section">
+      <summary>Write a caption</summary>
+      <label>Caption
+        <textarea data-caption rows="4" maxlength="1500">{artwork.caption || artwork.title}</textarea>
+      </label>
+      <p>Copy adds the credit and artwork link. Edits stay here until you close this piece.</p>
+      <div class="gallery-piece-actions">
+        <button class="button" type="button" data-copy-caption data-credit={artwork.credit} data-canonical={canonical} hidden>Copy caption</button>
+      </div>
+      <p role="status" data-caption-status></p>
+      <textarea rows="6" data-caption-fallback readonly hidden aria-label="Credited caption"></textarea>
+    </details>
+    <details class="gallery-piece-section">
+      <summary>Post brief, colours and link preview</summary>
+      <div class="gallery-piece-actions">
+        <button class="secondary" type="button" data-gallery-copy-post hidden><Copy size={16} aria-hidden="true" /> Copy full post brief</button>
+        <a class="button secondary" href={path + '/palette'}>Pick colours</a>
+        <a class="button secondary" href={previewInspector.href} target="_blank" rel="noreferrer">
+          Inspect link preview <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+      <p role="status" data-gallery-post-status></p>
+      <textarea data-gallery-post-field aria-label="Post text to copy manually" rows="6" readonly hidden>{postText}</textarea>
+    </details>
     <p class="gallery-account-state">{signedIn ? `Signed in as ${accountLabel}. Reactions save privately.` : 'Signed out. Sign in to like, save or react.'}</p>
     <div class="gallery-piece-reactions" aria-label="Artwork feedback" role="group">
       <ShareQuickLike id={artwork.assetId} title={artwork.title} revision={signedIn ? revision : undefined}
@@ -142,7 +202,6 @@ const packageData = JSON.stringify({
     ) : (
       <div id="artwork-feedback" class="gallery-account gallery-feedback"><a href={feedbackSignIn}>Sign in to leave a private note</a></div>
     )}
-    {artwork.description && <p class="gallery-description">{artwork.description}</p>}
     {artwork.projectUrl && artwork.sourceUrl && (
       <div class="gallery-piece-actions">
         <a class="button" href={shareCalendarHref}>
@@ -172,20 +231,6 @@ const packageData = JSON.stringify({
         <p>Source revision <code title={revision}>{revision.slice(0, 12)}</code></p>
       </details>
     )}
-    <details class="gallery-piece-section">
-      <summary>Post tools</summary>
-      <div class="gallery-piece-actions">
-        <button class="secondary" type="button" data-gallery-package={packageData} hidden><Package size={16} aria-hidden="true" /> Download post package (ZIP)</button>
-        <button class="secondary" type="button" data-gallery-copy-post hidden><Copy size={16} aria-hidden="true" /> Copy full post brief</button>
-        <a class="button secondary" href={path + '/palette'}>Pick colours</a>
-        <a class="button secondary" href={previewInspector.href} target="_blank" rel="noreferrer">
-          Inspect link preview <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-      </div>
-      <p role="status" data-gallery-package-status></p>
-      <p role="status" data-gallery-post-status></p>
-      <textarea data-gallery-post-field aria-label="Post text to copy manually" rows="6" readonly hidden>{postText}</textarea>
-    </details>
     {files.length > 1 && (
       <details class="gallery-piece-section">
         <summary>Available formats</summary>
@@ -270,7 +315,6 @@ const packageData = JSON.stringify({
         liked={likes?.get(artwork.assetId) === revision} less={signal?.discoverySignal === 'less'}
         signIn={signInAt("artwork-quick-like")} signInLess={signInAt("artwork-quick-like")} />
       <a class="button gallery-file-action" href={download(0)} download><Download size={16} aria-hidden="true" /> {primaryDownloadLabel}</a>
-      {!artwork.hiddenFromGallery && <a class="button secondary" href={relatedArtworkHref(artwork.assetId, fromDiscovery)}><Search size={16} aria-hidden="true" /> Find similar</a>}
     </footer>
   </dialog>
 </article>

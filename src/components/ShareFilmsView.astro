@@ -195,6 +195,7 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
               <button class="button secondary" type="button" data-copy-film-link={videoUrl(film.id)} hidden>
                 <Link2 size={15} aria-hidden="true" /> Copy video link
               </button>
+              <button class="button secondary" type="button" data-copy-moment hidden>Copy from here</button>
               <span role="status" data-film-link-status></span>
               <input aria-label={`${film.title} link`} data-film-link-fallback readonly hidden />
             </div>
@@ -225,7 +226,7 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
     if (!copy || !status || !fallback) continue;
     const url = copy.dataset.copyFilmLink!;
     copy.hidden = false;
-    copy.addEventListener('click', async () => {
+    const writeLink = async (url: string) => {
       try {
         await navigator.clipboard.writeText(url);
         fallback.hidden = true;
@@ -237,7 +238,34 @@ const videoUrl = (id: string) => new URL('#' + id, indexUrl).href;
         fallback.select();
         status.textContent = 'Copy the selected link.';
       }
+    };
+    copy.addEventListener('click', () => writeLink(url));
+    const moment = group.querySelector<HTMLButtonElement>('[data-copy-moment]');
+    const film = group.closest('[data-share-film]');
+    const video = film?.querySelector('video');
+    if (!moment || !video || !film) continue;
+    const update = () => {
+      const seconds = Math.floor(video.currentTime);
+      moment.hidden = seconds < 1 || video.ended;
+      moment.textContent = 'Copy from ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    };
+    video.addEventListener('timeupdate', update);
+    moment.addEventListener('click', () => {
+      const link = new URL(url);
+      link.searchParams.set('t', String(Math.floor(video.currentTime)));
+      void writeLink(link.href);
     });
+    const seconds = Number(new URL(location.href).searchParams.get('t'));
+    if (location.hash === '#' + film.id && Number.isSafeInteger(seconds) && seconds > 0) {
+      const seek = () => {
+        if (seconds < video.duration) video.currentTime = seconds;
+      };
+      if (video.readyState >= 1) seek();
+      else {
+        video.addEventListener('loadedmetadata', seek, {once:true});
+        video.preload = 'metadata';
+      }
+    }
   }
 </script>
 
