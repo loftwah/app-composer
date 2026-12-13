@@ -1,3 +1,5 @@
+import { boardLimit as limit, boardPath } from "../lib/artwork-board";
+import { spinOrigin } from "../lib/spin-site.mjs";
 type Piece = {
   id: string;
   title: string;
@@ -6,7 +8,7 @@ type Piece = {
   caption: string;
 };
 const key = "share:shortlist:v1";
-const limit = 4;
+
 function restore(): Piece[] {
   try {
     const saved = JSON.parse(sessionStorage.getItem(key) || "[]");
@@ -27,7 +29,10 @@ function restore(): Piece[] {
 }
 
 export function mountBoard(wall: HTMLElement) {
-  let pieces = restore();
+  const shared = wall.closest<HTMLElement>("[data-shared-board]")?.dataset
+    .sharedBoard;
+  let viewingShared = Boolean(shared);
+  let pieces: Piece[] = shared ? JSON.parse(shared) : restore();
   const open = wall.querySelector<HTMLButtonElement>(".open-board")!;
   const board = wall.querySelector<HTMLDialogElement>(".art-board")!;
   const grid = board.querySelector<HTMLElement>(".board-grid")!;
@@ -37,9 +42,14 @@ export function mountBoard(wall: HTMLElement) {
   const stage = wipe.querySelector<HTMLElement>(".wipe-stage")!;
   const compare = board.querySelector<HTMLButtonElement>("[data-wipe]")!;
   const range = wipe.querySelector("input")!;
+  const [left, right] = wipe.querySelectorAll("select");
+  const pair = () => [left.selectedIndex, right.selectedIndex];
   function position() {
     stage.style.setProperty("--split", range.value + "%");
-    range.setAttribute("aria-valuetext", range.value + "% " + pieces[0].title);
+    range.setAttribute(
+      "aria-valuetext",
+      range.value + "% " + pieces[left.selectedIndex].title,
+    );
   }
   range.oninput = position;
   function move(event: PointerEvent) {
@@ -55,22 +65,38 @@ export function mountBoard(wall: HTMLElement) {
     if (stage.hasPointerCapture(event.pointerId)) move(event);
   };
   function setComparison(active: boolean) {
-    compare.hidden = pieces.length !== 2;
+    compare.hidden = pieces.length < 2;
     compare.setAttribute("aria-pressed", String(active));
     compare.textContent = active ? "Side by side" : "Compare";
     grid.hidden = active;
     wipe.hidden = !active;
     stage.replaceChildren();
     if (!active) return;
+    for (const [index, select] of [left, right].entries()) {
+      select.replaceChildren(
+        ...pieces.map((piece, i) => new Option(piece.title, String(i))),
+      );
+      select.selectedIndex = index;
+      select.onchange = () => {
+        const other = select === left ? right : left;
+        if (other.value === select.value)
+          other.selectedIndex = Number(select.dataset.last);
+        drawPair();
+      };
+    }
+    drawPair();
+    range.focus();
+  }
+  function drawPair() {
+    left.dataset.last = left.value;
+    right.dataset.last = right.value;
+    const images = grid.querySelectorAll("img");
     wipe
       .querySelectorAll("span")
-      .forEach((label, i) => (label.textContent = pieces[i].title));
-    stage.append(
-      ...Array.from(grid.querySelectorAll("img"), (image) => image.cloneNode()),
-    );
+      .forEach((label, i) => (label.textContent = pieces[pair()[i]].title));
+    stage.replaceChildren(...pair().map((index) => images[index].cloneNode()));
     range.value = "50";
     position();
-    range.focus();
   }
   compare.onclick = () => setComparison(Boolean(wipe.hidden));
   const path = (item: Piece) => "/share/artwork/" + item.id;
@@ -96,6 +122,31 @@ export function mountBoard(wall: HTMLElement) {
   }
   function show(message = "") {
     setComparison(false);
+    board.querySelector("h2")!.textContent = viewingShared
+      ? "Shared shortlist"
+      : "Shortlist";
+    const spin = board.querySelector<HTMLAnchorElement>("[data-spin-board]")!;
+    spin.hidden = pieces.length < 2;
+    const entries = pieces.map((piece, i) => {
+      const title = piece.title
+        .replace(/[\s\u202a-\u202e\u2066-\u2069]+/gu, " ")
+        .trim();
+      const short =
+        title.length > 53
+          ? title.slice(0, 52).replace(/[\ud800-\udbff]$/, "") + "…"
+          : title;
+      return i + 1 + ". " + short;
+    });
+    spin.href =
+      spinOrigin +
+      "/#" +
+      new URLSearchParams({
+        wheel: JSON.stringify({
+          question: "Which artwork should we pick?",
+          entries,
+          bestOf: 1,
+        }),
+      });
     status.textContent = message;
     fallback.hidden = true;
     grid.replaceChildren(
@@ -109,7 +160,7 @@ export function mountBoard(wall: HTMLElement) {
         image.src = piece.image;
         const caption = document.createElement("small");
         caption.textContent = piece.caption;
-        link.append(image, piece.title, caption);
+        link.append(image, index + 1 + ". " + piece.title, caption);
         const remove = document.createElement("button");
         remove.textContent = "Remove";
         remove.setAttribute("aria-label", "Remove " + piece.title);
@@ -131,30 +182,56 @@ export function mountBoard(wall: HTMLElement) {
             .querySelectorAll("button")
             [Math.min(index, pieces.length - 1)].focus();
         };
-        card.append(link, remove);
+        card.append(link);
+        if (!viewingShared) card.append(remove);
         return card;
       }),
     );
     if (!board.open) board.showModal();
   }
   open.onclick = () => show();
-  board.querySelector<HTMLButtonElement>("[data-copy-board]")!.onclick =
-    async () => {
-      const text = pieces
+  async function copy(text: string, success: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = success;
+      fallback.hidden = true;
+    } catch {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.select();
+      status.textContent = "Select and copy the text below.";
+    }
+  }
+  board.querySelector<HTMLButtonElement>("[data-copy-shortlist]")!.onclick =
+    () =>
+      copy(
+        new URL(boardPath(pieces.map((item) => item.id)), location.origin).href,
+        "Shortlist link copied",
+      );
+  board.querySelector<HTMLButtonElement>("[data-copy-board]")!.onclick = () =>
+    copy(
+      pieces
         .map(
           (piece) => piece.title + "\n" + new URL(path(piece), location.origin),
         )
-        .join("\n\n");
-      try {
-        await navigator.clipboard.writeText(text);
-        status.textContent = "Links copied";
-      } catch {
-        fallback.value = text;
-        fallback.hidden = false;
-        fallback.select();
-        status.textContent = "Select and copy the links below.";
-      }
-    };
+        .join("\n\n"),
+      "Links copied",
+    );
+  if (viewingShared) {
+    board.addEventListener(
+      "close",
+      () => {
+        viewingShared = false;
+        pieces = restore();
+        sync();
+        const url = new URL(location.href);
+        url.searchParams.delete("board");
+        history.replaceState(history.state, "", url);
+      },
+      { once: true },
+    );
+    show("Your own shortlist stays in this tab.");
+  }
   wall.addEventListener("click", (event) => {
     const pin = (event.target as Element).closest("[data-pin]");
     if (!pin) return;
@@ -181,7 +258,7 @@ export function mountBoard(wall: HTMLElement) {
   const gallery = wall.querySelector("[data-artwork-grid]");
   if (gallery) new MutationObserver(sync).observe(gallery, { childList: true });
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) {
+    if (event.persisted && !viewingShared) {
       pieces = restore();
       sync();
       if (board.open) pieces.length ? show() : board.close();

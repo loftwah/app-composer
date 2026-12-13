@@ -2,11 +2,16 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import { z } from "zod";
 import {
+  listShareArtwork,
   normalizeShareAssetId,
   publicShareArtwork,
   searchShareCatalogueAssets,
 } from "./share-catalogue-asset.ts";
-import { readArtworkCuration } from "./share-gallery.ts";
+import {
+  artworkFilters,
+  galleryPage,
+  readArtworkCuration,
+} from "./share-gallery.ts";
 
 interface Context {
   user?: { role: number; disabled?: boolean };
@@ -17,6 +22,10 @@ interface Context {
 const edit = z.strictObject({
   assetId: z.string().refine(normalizeShareAssetId),
   featured: z.boolean(),
+  previous: z
+    .object({ featured: z.boolean(), tags: z.array(z.string()) })
+    .nullable()
+    .optional(),
   tags: z
     .array(
       z
@@ -47,6 +56,48 @@ export async function manageShareArtwork(ctx: Context, db?: D1Database) {
       const search =
         new URL(ctx.request.url).searchParams.get("q")?.trim() ?? "";
       const curation = await readArtworkCuration(db);
+      const params = new URL(ctx.request.url).searchParams;
+      if (params.has("browse")) {
+        const catalogue = await listShareArtwork();
+        if (!catalogue)
+          throw new PluginRouteError(
+            "UNAVAILABLE",
+            "The gallery could not be loaded. Try again.",
+            503,
+          );
+        const available = catalogue.filter((item) => !item.hiddenFromGallery);
+        const lookup = new Map(available.map((item) => [item.assetId, item]));
+        const edits = new Map(curation.map((item) => [item.assetId, item]));
+        const filters = artworkFilters(
+          new URLSearchParams({
+            art: search,
+            sort: "featured",
+            after: params.get("after") ?? "",
+            orientation: params.get("orientation") ?? "",
+          }),
+        );
+        const curated = params.get("browse") === "curated";
+        const page = curated ? null : galleryPage(available, curation, filters);
+        const rows = page?.items ?? curation;
+        return {
+          total: page?.total ?? curation.length,
+          after: page?.nextAfter ?? null,
+          items: rows.map(({ assetId }) => {
+            const item = lookup.get(assetId);
+            return {
+              assetId,
+              title: item?.title ?? assetId,
+              project: item?.project ?? "",
+              image: item?.thumbnailUrl,
+              alt: item?.alt,
+              sourceTags: item?.tags ?? [],
+              width: item?.original?.width,
+              height: item?.original?.height,
+              ...edits.get(assetId),
+            };
+          }),
+        };
+      }
       if (search) {
         const result = await searchShareCatalogueAssets(search);
         if (!result.ok)
@@ -103,7 +154,43 @@ export async function manageShareArtwork(ctx: Context, db?: D1Database) {
         404,
       );
 
-    if (featured || uniqueTags.length) {
+    const { previous } = parsed.data;
+    if (previous !== undefined) {
+      const expected = previous && [
+        assetId,
+        Number(previous.featured),
+        JSON.stringify(previous.tags),
+      ];
+      const saved = featured || uniqueTags.length;
+      const result = expected
+        ? saved
+          ? await db
+              .prepare(
+                "UPDATE composer_share_artwork_curation SET featured=?, tags=? WHERE asset_id=? AND featured=? AND tags=?",
+              )
+              .bind(Number(featured), JSON.stringify(uniqueTags), ...expected)
+              .run()
+          : await db
+              .prepare(
+                "DELETE FROM composer_share_artwork_curation WHERE asset_id=? AND featured=? AND tags=?",
+              )
+              .bind(...expected)
+              .run()
+        : saved
+          ? await db
+              .prepare(
+                "INSERT INTO composer_share_artwork_curation (asset_id,featured,tags) VALUES (?,?,?) ON CONFLICT(asset_id) DO NOTHING",
+              )
+              .bind(assetId, Number(featured), JSON.stringify(uniqueTags))
+              .run()
+          : null;
+      if (!result?.meta.changes)
+        throw new PluginRouteError(
+          "CONFLICT",
+          "This artwork changed in another tab. Copy your tags, then reload before saving.",
+          409,
+        );
+    } else if (featured || uniqueTags.length) {
       await db
         .prepare(
           `INSERT INTO composer_share_artwork_curation (asset_id, featured, tags) VALUES (?, ?, ?)

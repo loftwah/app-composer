@@ -1,3 +1,4 @@
+import { boardLimit, boardPath, publicBoard } from "../../../lib/artwork-board";
 import { spinChoiceLimit, validateSpinConfig } from "../../../lib/spin-protocol.mjs";
 import { z } from "zod";
 import type { D1Database } from "@cloudflare/workers-types";
@@ -114,11 +115,23 @@ const mcp = createMcpHandler(() => {
     const result = {
       total: page.total, gallery: new URL("/share?" + params, composerOrigin).href,
       artwork: page.items.slice(0, limit ?? 6).map(item => ({
-        title: item.title, project: item.project, alt: item.alt,
+        assetId: item.assetId, title: item.title, project: item.project, alt: item.alt,
+        width: item.original?.width, height: item.original?.height,
         url: new URL("/share/artwork/" + item.assetId, composerOrigin).href,
       })),
     };
     return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  });
+  server.registerTool("make_share_shortlist", {
+    description: "Turn up to four distinct public asset IDs from find_share_artwork into one link for comparing the pieces or choosing one with Spin. No account changes.",
+    inputSchema: z.object({assetIds:z.array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,127}$/)).min(1).max(boardLimit)}),
+    annotations,
+  }, async ({assetIds}) => {
+    const catalogue = await listShareArtwork();
+    const pieces = catalogue && publicBoard(catalogue, assetIds);
+    if (!pieces) return {isError:true, content:[{type:"text",text:catalogue ? "Choose distinct IDs from the current public gallery." : "Share is temporarily unavailable."}]};
+    const result = {url:new URL(boardPath(assetIds),composerOrigin).href, pieces};
+    return {content:[{type:"text",text:JSON.stringify(result)}], structuredContent:result};
   });
   server.registerTool("make_spin_link", {
     description: "Build a playable wheel link from 2 to 32 distinct public choices. Anyone with the link can read the choices. No session is saved and no draw is made. Use 0 for open tally or an odd number from 1 to 21 for bestOf.",

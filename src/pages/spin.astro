@@ -78,10 +78,10 @@ const application = JSON.stringify({
             {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> Edit wheel</button>}
             <a data-edit-copy hidden>Edit copy <ChevronRight size={16} aria-hidden="true" /></a>
             <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Options <ChevronDown size={15} aria-hidden="true" /></button>
+              <button type="button" data-undo-wheel hidden><Undo2 size={16} aria-hidden="true" /> Undo</button>
             <div class="wheel-settings" id="spin-settings">
               <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
               <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
-              <button type="button" data-undo-wheel hidden><Undo2 size={16} aria-hidden="true" /> Undo</button>
             </div>
             <button type="button" data-auto hidden><ListRestart size={16} aria-hidden="true" /> Run series</button>
             <button class="finish-session" type="button" data-finish aria-label="Finish session" hidden><Check size={16} aria-hidden="true" /> Finish</button>
@@ -194,7 +194,18 @@ const application = JSON.stringify({
           </select>
           <button type="button" data-library-clear>Clear</button>
         </div>
-        <output aria-live="polite"></output>
+        <div class="mix-toolbar">
+          <button type="button" data-mix aria-pressed="false">Mix choices</button>
+          <output aria-live="polite"></output>
+        </div>
+        <div data-mix-panel hidden>
+          <input type="text" aria-label="Question for mixed wheel" placeholder="What should we pick?" maxlength="100" />
+          <div data-mix-picks aria-label="Selected choices"></div>
+          <div class="mix-toolbar">
+            <button type="button" data-mix-reset>Start over</button>
+            <button type="button" data-mix-use disabled>Use wheel</button>
+          </div>
+        </div>
         <section aria-label="Matching wheels"></section>
       </dialog>
       <div class="controls">
@@ -843,4 +854,22 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin .library section span {margin-top:6px}
 .spin .preset-quick button[data-browse-wheels] {padding-right:28px}
 
+</style>
+
+<style is:global>
+.spin .library .mix-toolbar {display:flex;align-items:center;gap:10px;justify-content:space-between}
+.spin .library .mix-toolbar button[data-mix][aria-pressed=true] {background:#581bc1;color:white}
+.spin .library .mix-toolbar button[data-mix-use]:enabled {background:#ff801a;color:#190f34;font-weight:750}
+.spin .library .mix-toolbar button {min-height:44px;padding-inline:14px;border-radius:10px}
+.spin .library [data-mix-panel]:not([hidden]) {display:grid;gap:6px}
+.spin .library [data-mix-panel] input {width:100%}
+.spin .library [data-mix-picks] {display:flex;gap:6px;overflow:auto;min-height:0}
+.spin .library [data-mix-picks] button {background:#301269;color:white;white-space:nowrap;flex:none}
+.spin .library section .mix-group {display:flex;gap:6px;flex-wrap:wrap;align-content:start}
+.spin .library section .mix-group strong {width:100%}
+.spin .library section .mix-group button {display:inline-flex;width:auto;min-height:42px;padding:7px 12px;font-weight:500;align-items:center}
+.spin .library section .mix-group button[aria-pressed=true] {background:#4713b1;color:white}
+.spin .library [data-mix-use]:disabled {opacity:.6}
+.spin .library:has([data-mix-panel]:not([hidden])) {height:min(92dvh,800px);max-height:92dvh;overflow:auto}
+.spin .library:has([data-mix-panel]:not([hidden])) section {min-height:140px}
 </style>

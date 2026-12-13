@@ -360,6 +360,13 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     message.textContent = status;
   }
 
+  presets.querySelector('[data-browse-wheels]').addEventListener('wheelmix', event => {
+    const wheel = validateSpinConfig(event.detail);
+    if (!wheel) return;
+    quickEdit({ preset: 'custom', question: wheel.question, bestOf: wheel.bestOf,
+      choices: wheel.entries.map(label => ({ label, enabled: true })) }, 'Mixed wheel ready.', event.currentTarget);
+    spinButton.focus();
+  });
   play.querySelector('[data-new-wheel]').addEventListener('click', event => {
     quickEdit(fromPreset('custom'), '', event.currentTarget);
   });

@@ -998,3 +998,16 @@
   margin: 0;
   font-weight: 650;
 }
+.sc-month {margin-block:16px}
+.sc-month-nav {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sc-month-nav strong {flex:1;min-width:8rem;text-align:center}
+.sc-month-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}
+.composer-share-calendar .sc-month-grid button {
+  min-width:0;min-height:60px;background:var(--sc-surface);display:flex;
+  flex-direction:column;padding:4px;gap:2px;justify-content:start;align-items:center;
+  border:0;border-radius:9px;font-variant-numeric:tabular-nums
+}
+.composer-share-calendar .sc-month-grid button:disabled {opacity:.64}
+.sc-month-grid b {font-size:.75rem;border-radius:20px;min-width:1.5rem;background:#642bca;color:white}
+.composer-share-calendar .sc-month-grid button[aria-pressed=true] {background:#4c238a;color:white}
+.composer-share-calendar .sc-month-grid button[aria-current=date] {outline:2px solid var(--sc-accent);outline-offset:-2px}

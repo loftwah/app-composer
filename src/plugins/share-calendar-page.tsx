@@ -69,7 +69,7 @@ import {
   blueskyObservationSchedule,
   type BlueskyObservation,
 } from "../lib/bluesky-observation-contract.ts";
-import { shareCalendarAgenda } from "../lib/share-calendar-agenda";
+import { shareCalendarAgenda, calendarMonth } from "../lib/share-calendar-agenda";
 import {
   catalogueSearchReplySchema,
   sameCatalogueAsset,
@@ -1809,7 +1809,13 @@ function ShareCalendar({ search }: { search: string }) {
   const calendarSearchRef = useRef<HTMLInputElement>(null);
   // The full, actionable list is the default. Agenda is a read-only grouping of
   // the same filtered items by intended date; it adds no state of its own.
-  const [calendarView, setCalendarView] = useState<"list" | "agenda">("list");
+  const [calendarView, setCalendarView] = useState<"list" | "agenda" | "month">("list");
+  const [monthCursor, setMonthCursor] = useState("");
+  const [dayFilter, setDayFilter] = useState("");
+  function changeMonth(month: string) {
+    setMonthCursor(month);
+    setDayFilter("");
+  }
   // Owner-only, read-only Queue Next preview state. It never writes and is
   // cleared when the weekday or time changes so a stale slot is not shown.
   const [queueWeekday, setQueueWeekday] = useState(1);
@@ -1850,8 +1856,11 @@ function ShareCalendar({ search }: { search: string }) {
     : statusItems;
   // The agenda is derived from the same filtered items; it owns no state and
   // only shows intended dates, never a new action or permission.
-  const agendaDays =
-    calendarView === "agenda" ? shareCalendarAgenda(visibleItems) : [];
+  const today = melbourneLocalInput(snapshot?.now ?? null).slice(0,10);
+  const dated = calendarView !== "list" ? shareCalendarAgenda(visibleItems) : [];
+  const month = calendarView === "month" && today
+    ? calendarMonth(monthCursor || today.slice(0,7), dated) : null;
+  const agendaDays = month ? month.inMonth.filter(day => !dayFilter || day.date === dayFilter) : dated;
   // "Open in list" only switches back to the full list and moves focus to the
   // same item. Nothing is saved, approved or sent, and no new permission is
   // introduced for the read-only agenda.
@@ -1934,6 +1943,9 @@ function ShareCalendar({ search }: { search: string }) {
     () => new Map(scheduled.map(event => [event.id, event])),
     [scheduled],
   );
+
+  const exportIds = new Set((month ? agendaDays.flatMap(day=>day.items) : visibleItems).map(item=>item.id));
+  const viewEvents = scheduled.filter(item=>exportIds.has(item.id));
 
   function fillFromSource(id: string, current?: ShareCalendarItem) {
     setSourceId(id);
@@ -2852,9 +2864,9 @@ function ShareCalendar({ search }: { search: string }) {
     await shared(item, "Caption and link copied.");
   }
 
-  function downloadCalendar(event?: ShareCalendarIcsItem) {
+  function downloadCalendar(event?: ShareCalendarIcsItem, filtered = false) {
     if (!snapshot) return;
-    const entries = event ? [event] : scheduled;
+    const entries = event ? [event] : filtered ? viewEvents : scheduled;
     if (!entries.length) {
       setNotice("Add a scheduled share before downloading the calendar.");
       return;
@@ -3747,6 +3759,7 @@ function ShareCalendar({ search }: { search: string }) {
                 >
                   Agenda
                 </button>
+                <button type="button" aria-pressed={calendarView === "month"} onClick={() => setCalendarView("month")}>Month</button>
               </div>
               {Boolean(snapshot.items.length) && (
                 <div className="sc-history-search">
@@ -3780,10 +3793,10 @@ function ShareCalendar({ search }: { search: string }) {
               )}
               <button
                 type="button"
-                onClick={() => downloadCalendar()}
-                disabled={busy || !scheduled.length}
+                onClick={() => downloadCalendar(undefined,true)}
+                disabled={busy || !viewEvents.length}
               >
-                <DownloadIcon size={16} aria-hidden="true" /> Download .ics
+                <DownloadIcon size={16} aria-hidden="true" /> Export this view ({viewEvents.length}) · .ics
               </button>
             </div>
             {isOwner && queueAccount && (
@@ -3890,6 +3903,27 @@ function ShareCalendar({ search }: { search: string }) {
                 </p>
               </div>
             )}
+            {month && <section className="sc-month" aria-label="Melbourne calendar">
+              <div className="sc-month-nav">
+                <button type="button" aria-label="Previous month" onClick={()=>changeMonth(month.previous)}>←</button>
+                <strong aria-live="polite">{month.label}</strong>
+                <button type="button" aria-label="Next month" onClick={()=>changeMonth(month.next)}>→</button>
+                <button type="button" onClick={()=>changeMonth(today.slice(0,7))}>This month</button>
+              </div>
+              <div className="sc-month-grid">
+                {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=><small key={day}>{day}</small>)}
+                {Array.from({length:month.offset},(_,i)=><span key={i}/>)}
+                {month.cells.map(cell=><button type="button" key={cell.date} disabled={!cell.count}
+                  aria-pressed={dayFilter===cell.date} aria-current={cell.date===today ? "date" : undefined}
+                  aria-label={cell.date+" · "+cell.count+(cell.count===1?" item":" items")}
+                  onClick={()=>setDayFilter(dayFilter===cell.date ? "" : cell.date)}>
+                    {cell.day}{!!cell.count && <b>{cell.count}</b>}
+                </button>)}
+              </div>
+              <p className="sc-hint" role="status">{agendaDays.reduce((n,day)=>n+day.items.length,0)} items · {dayFilter || month.label} · Melbourne time</p>
+              {dayFilter && <button type="button" onClick={()=>setDayFilter("")}>Show whole month</button>}
+              {!month.inMonth.length && <p>No intended dates this month. Choose another month or open Agenda for all dates.</p>}
+            </section>}
             {calendarView === "agenda" &&
               Boolean(visibleItems.length) &&
               !agendaDays.length && (
@@ -3898,7 +3932,7 @@ function ShareCalendar({ search }: { search: string }) {
                   <p>Open List to see undated items in this view.</p>
                 </div>
               )}
-            {calendarView === "agenda" ? (
+            {calendarView !== "list" ? (
               <div
                 className="sc-agenda"
                 aria-label="Agenda by intended Melbourne date"
@@ -4402,7 +4436,7 @@ function ShareCalendar({ search }: { search: string }) {
                 onClick={() => downloadCalendar()}
                 disabled={busy || !scheduled.length}
               >
-                <DownloadIcon size={16} aria-hidden="true" /> Download calendar (.ics)
+                <DownloadIcon size={16} aria-hidden="true" /> Export all eligible dates ({scheduled.length}) · .ics
               </button>
             </div>
           </div>

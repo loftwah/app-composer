@@ -1,4 +1,5 @@
 ---
+import { publicBoard } from "../lib/artwork-board";
 import Base from '../layouts/Base.astro';
 import ShareArtwork from '../components/ShareArtwork.astro';
 import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
@@ -52,6 +53,8 @@ const shareData = filmsView || !canBrowse ? null : await Promise.all([
   user ? readDiscoverySignals(user.id, db).catch(() => []) : Promise.resolve([]),
 ]);
 const artwork = shareData?.[0] ?? null;
+const boardIds = params.get("board")?.split(",");
+const sharedBoard = boardIds && artwork ? publicBoard(artwork, boardIds) : null;
 const likes = shareData?.[2];
 const signals = new Map(shareData?.[3]?.map((signal) => [signal.assetId, signal]) ?? []);
 const accountLabel = user?.role === 50 ? 'Administrator' : user?.name ?? 'your account';
@@ -70,7 +73,8 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
   canonical={filmsView ? filmsCanonical.href : undefined}
   noindex={noindexFor(Astro.url.hostname, (filmsView && params.size === 1) || (Boolean(catalogue) && params.size === 0))}>
   {filmsView ? <ShareFilmsView indexUrl={filmsCanonical.href} /> : (
-    <div class="share-artwork-library">
+    <div class="share-artwork-library" data-shared-board={sharedBoard ? JSON.stringify(sharedBoard) : undefined}>
+      {boardIds && artwork && !sharedBoard && <p role="alert">This shortlist is incomplete or includes artwork that’s no longer available. <a href="/share">Browse the gallery</a></p>}
       {dominationFilm && (
         <nav class="workshop-play" aria-label="Operation World Domination film and release materials">
           <strong>Operation World Domination</strong>
