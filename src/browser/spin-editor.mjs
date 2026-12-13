@@ -1,4 +1,4 @@
-import { readPack, lookupPack, prompts } from '../lib/spin-pack-links.mjs';
+import { readPack, lookupPack, variantFor } from '../lib/spin-pack-links.mjs';
 import { spinChoiceLimit, validateSpinConfig } from '../lib/spin-protocol.mjs';
 import { recommendTakeaway } from '../lib/spin-tastes.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
@@ -169,7 +169,9 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       !valid ? 'Check the question and choices.' : '';
     if(!brokenLink && !form.hidden){
       const url=new URL(location.href);
-      if(!Object.values(prompts).some(([,prompt])=>prompt===draft.question))url.searchParams.delete('variant');
+      const variant=variantFor(draft.preset,draft.question);
+      if(variant && lookupPack(draft.preset))url.searchParams.set('variant',variant);
+      else url.searchParams.delete('variant');
       if (lookupPack(draft.preset) && (url.searchParams.has('preset') || draft.preset!==spinDefaultPreset || remember)) {
         url.searchParams.set('preset',draft.preset);
         if(Number(bestOf.value)!==1) url.searchParams.set('rounds',bestOf.value);

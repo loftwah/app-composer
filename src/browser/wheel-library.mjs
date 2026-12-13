@@ -99,14 +99,16 @@ export function mountLibrary(root) {
   function render() {
     const matches = findWheels(search.value, category.value);
     dialog.querySelector("output").textContent = matches.length
-      ? matches.length + (matches.length === 1 ? " wheel" : " wheels")
-      : "No wheels found. Try a different choice or clear the filters.";
+      ? matches.length + (matches.length === 1 ? " pack" : " packs")
+      : "No packs found. Try a different choice or clear the filters.";
+    dialog.querySelector('[data-surprise]').disabled=!matches.length || !panel.hidden;
     results.replaceChildren(
       ...matches.map((wheel) => {
         if (!panel.hidden) return groupFor(wheel);
         const button = document.createElement("button");
         button.type = "button";
         const heading = document.createElement("strong");
+        button.dataset.id=wheel.id;
         heading.textContent = wheel.label;
         const entries = document.createElement("span");
         entries.textContent = wheel.entries.slice(0,6).join(" · ") + (wheel.entries.length>6?" …":"");
@@ -145,10 +147,28 @@ export function mountLibrary(root) {
     search.focus();
   };
   root.querySelector('[data-all-packs]').onclick=()=>trigger.click();
+  root.querySelector('[data-travel]').onclick=()=>{
+    category.value='Travel';
+    search.value='';
+    panel.hidden=true;
+    mode.setAttribute('aria-pressed','false');
+    trigger.click();
+  };
+  root.querySelector('[data-jump-packs]').onclick=()=>{
+    category.value=search.value='';
+    panel.hidden=true;
+    mode.setAttribute('aria-pressed','false');
+    trigger.click();
+  };
+  dialog.querySelector('[data-surprise]').onclick=()=>{
+    const matches=[...results.querySelectorAll('button:not([data-choice])')];
+    const pool=matches.length>1?matches.filter(button=>button.dataset.id!==new URL(location.href).searchParams.get('preset')):matches;
+    pool[Math.floor(Math.random()*pool.length)]?.click();
+  };
   trigger.onclick = () => {
     render();
     dialog.showModal();
-    search.focus();
+    if(matchMedia("(pointer:fine)").matches)search.focus();else dialog.querySelector("form button").focus();
   };
   picker.parentElement.hidden = true;
   trigger.hidden = false;

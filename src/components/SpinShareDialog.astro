@@ -14,6 +14,10 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
     </header>
     <p class="note share-description" data-share-description></p>
 
+          <div class="result-display" data-result-display hidden>
+            <a data-preview-link target="_blank" rel="noopener" aria-label="Open full-size result image in a new tab" hidden></a>
+            <p data-image-status role="status">Preparing image…</p>
+          </div>
     <div class="post" data-share-social hidden>
       <div class="actions image-actions">
         <button class="button" type="button" data-copy-image disabled><Copy size={18} aria-hidden="true" /> Copy image</button>
@@ -83,8 +87,10 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
   .network-actions :is(a,button):hover{background:#4c1db0;color:white}
   [data-pack-preview]{width:100%;max-height:210px;object-fit:contain;height:auto;border-radius:10px}
   .share-inner { padding: clamp(14px, 3vw, 25px); }
-  :global([data-share-result]) .share-inner { padding: 0; }
-  :global([data-share-result]) header { display: none; }
+  .result-display:not([hidden]) {position:relative;height:clamp(125px,25svh,270px);background:#180930;border-radius:14px;margin-bottom:10px;color:white;text-align:center}
+  .result-display :global(img:not([hidden])),.result-display :global(canvas){position:absolute;inset:0;max-width:100%;max-height:100%;margin:auto;object-fit:contain}
+  .result-display a:not([hidden]) {position:absolute;inset:0}
+
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   header h2 { margin: 0; font: 700 clamp(1.55rem, 5vw, 2.15rem)/1.05 Space, sans-serif; letter-spacing: -.03em; }
   .close-share { width: 44px; padding: 0; }

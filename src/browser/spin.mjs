@@ -1,7 +1,8 @@
+import { destinationLinks } from '../lib/spin-travel.mjs';
 import { diningById, diningMap } from '../lib/spin-dining.mjs';
 import { initialMatch, emblems, matched, held, nextMatch } from '../lib/spin-match.mjs';
 import { paintSlots } from './spin-slots.mjs';
-import { packLink, lookupPack, prompts } from "../lib/spin-pack-links.mjs";
+import { packLink, lookupPack, questionsFor } from "../lib/spin-pack-links.mjs";
 import { displayUrl, reelStops } from '../lib/spin-display.mjs';
 import { mountLibrary } from './wheel-library.mjs';
 import { mountSpinEditor, nearbySearch } from './spin-editor.mjs';
@@ -41,7 +42,6 @@ function mount(root) {
   const holds=get('holds');
   const reels=[...root.querySelectorAll('[data-reel]')];
   get('local-open').onclick=()=>get('local').showModal();
-  get('jump-packs').onclick=()=>get('browse-wheels').click();
   let owner = '';
   let playing = false;
   let sound = true;
@@ -54,7 +54,6 @@ function mount(root) {
   let direction = 1;
   const panel = get('wheel-panel');
   const resultDisplay = get('result-display');
-  const shareResult = get('share-result');
   const wheelTap = get('wheel-tap');
   const show = spinShow(get('fireworks'), get('sky'), reduced);
   const arena = get('arena');
@@ -74,7 +73,7 @@ function mount(root) {
     get('expand').focus({ preventScroll: true });
   });
   arenaSpin.addEventListener('click', activateWheel);
-  const sharing = mountSpinShare(get('share-dialog'), shareResult, resultDisplay, async () => {
+  const sharing = mountSpinShare(get('share-dialog'), resultDisplay, async () => {
     const ready = armSound();
     if (ready) {
       // Resume starts in the click handler. Give WebKit time to open the audio
@@ -133,17 +132,6 @@ function mount(root) {
       a.textContent=p.label.split(' · ')[1]??p.label;
       return a;
     }));
-    const cosplay=['chainsaw-man','chainsaw-man-anime','chainsaw-man-closet','madoka-magica','nana','the-summer-hikaru-died','evangelion','death-note','alien-stage','danganronpa','danganronpa-2','danganronpa-v3','ddlc','project-sekai','south-park','rick-and-morty','total-drama-island','scott-pilgrim','vocaloid'];
-    if(pack && cosplay.includes(packId)){
-      variants.hidden=false;
-      for(const [label,prompt] of Object.values(prompts)){
-        const a=document.createElement('a');
-        const url=new URL(packLink({entries:wheelLabels.length>=2?wheelLabels:pack.entries,question:prompt,bestOf:Number(bestOf.value)||0},packId,slots));
-        a.href=root.dataset.spinPath+url.search+url.hash;
-        a.textContent=label;
-        variants.append(a);
-      }
-    }
   }
   const shareUrl = id => linked(example ? spinOrigin + '/?example=' + encodeURIComponent(example) :
     new URL(root.dataset.spinPath + '?session=' + encodeURIComponent(id), location.origin));
@@ -178,9 +166,7 @@ function mount(root) {
     displayLabels();
     show.clear();
     if (session) {
-      const previewing = !resultDisplay.hidden;
       render(session, true);
-      if (previewing) showImage(true);
     } else {
       if(!currentId && !example && !get('spin-now').disabled) describeGame();
       paint(ctx, wheelLabels, angle);
@@ -194,6 +180,16 @@ function mount(root) {
     get('game-skip').setAttribute('aria-pressed',String(quick));
     holds.hidden=!arcade()||!game.pulls||matched(game);
     holds.inert=playing;
+    const dock=get('dock'), extra=get('rounds-home'), mode=document.getElementById('spin-mode');
+    const gameMode=get('game-mode');
+    const modeHost=holds.hidden && gameMode.hidden && get('next-game').hidden ? dock : extra;
+    if(mode.parentElement!==modeHost) modeHost.append(mode);
+    const gameHost=holds.hidden ? dock : extra;
+    if(gameMode.parentElement!==gameHost) gameHost.append(gameMode);
+    get('change-question').disabled=playing||(!session&&Boolean(currentId||example));
+    get('travel').disabled=playing;
+    if(!session)get('trip-stop').hidden=true;
+    if(session?.status==='completed')get('share-label').textContent='Share result';
     get('spin-label').textContent=!arcade()?'Spin':matched(game)?'Reveal':game.pulls===2?'Nudge':game.pulls?'Pull again':'Pull';
     get('fast-copy').disabled=playing||get('share').disabled;
     get('next-game').inert=playing;
@@ -212,15 +208,6 @@ function mount(root) {
   function activateWheel() {
     const control = spinControl();
     if (control && !playing && !control.disabled) control.click();
-  }
-
-  function showImage(visible) {
-    resultDisplay.hidden = !visible;
-    wheelTap.inert = visible;
-    panel.toggleAttribute('data-result-image', visible);
-    if (session?.status === 'completed') {
-      get('share-label').textContent = visible ? (slots ? 'Show slots' : 'Show wheel') : 'Share result';
-    }
   }
 
   function showChoices(labels) {
@@ -382,6 +369,13 @@ function mount(root) {
     get('replay-series').hidden = count < 2;
     get('replay-series').textContent = openMode && count > 3 ? 'Replay the last 3 spins' : 'Replay the series';
     const winner = next.config.entries[next.winner];
+    const trip=completed && destinationLinks(packId,winner);
+    get('trip-stop').hidden=!trip;
+    if(trip){
+      get('first-stop').textContent=trip.start;
+      get('map').href=trip.map;
+      get('directions').href=trip.directions;
+    }
     const takeaway = next.status === 'completed' && winner && (spinPresetById.takeaway.entries.includes(winner) || ['restaurants','cafes','cuisine','dinner','lunch','dessert','vegetarian-takeaway'].includes(packId));
     const local=diningById.get(packId);
     get('nearby').hidden=!(takeaway || (completed&&winner&&local));
@@ -394,6 +388,7 @@ function mount(root) {
     get('fresh-play').href=templateLink(next.config);
     get('fresh-play').textContent=slots && !quick?'Play Match 3':'Play these choices';
     get('eliminate').hidden=!winner || next.config.entries.length<3 || Boolean(board);
+    if(get('eliminate').hidden)get('fresh-play').hidden=false;
     if(!get('eliminate').hidden)get('eliminate').href=templateLink({...next.config,entries:next.config.entries.filter((_,i)=>i!==next.winner)});
     if(slots && !quick && completed)get('spin-again').textContent='Play again';
     else get('spin-again').textContent='Spin again';
@@ -408,9 +403,6 @@ function mount(root) {
     showResult(next.status === 'completed' ? (next.winner < 0 ? 'It’s a tie' : next.config.entries[next.winner]) :
       next.status === 'abandoned' ? 'This spin was stopped' :
         last ? next.config.entries[last.winner] : 'Ready to spin');
-    if (completed) sharing.present({ session: next, link: shareUrl(next.id), question: next.config.question });
-    else sharing.hideResult();
-    showImage(false);
     const result = get('result');
     result.toggleAttribute('data-long-result', result.textContent.length > 18);
     syncHub();
@@ -451,7 +443,6 @@ function mount(root) {
     syncHub();
     presetBar.inert = true;
     if (get('edit-copy')) get('edit-copy').inert = true;
-    shareResult.inert = true;
     const pauseButton = automatic ? get('auto') : null;
     const draftBusy = !session;
     if (draftBusy) {
@@ -481,7 +472,6 @@ function mount(root) {
       power = 0;
       presetBar.inert = false;
       if (get('edit-copy')) get('edit-copy').inert = false;
-      shareResult.inert = false;
       get('finish').disabled = !session?.rounds.length;
       if (draftBusy) {
         setup.inert = false;
@@ -532,14 +522,12 @@ function mount(root) {
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, mix, strength); };
   const celebrate = () => {
     panel.setAttribute('data-celebrate', '');
-    showImage(false);
     show.burst();
     chime();
   };
   const chime = () => { if (sound && audio?.state === 'running') spinChime(audio, mix); };
 
   function animate(next, last, spinDirection = 1) {
-    showImage(false);
     const choices = next.config.entries;
     const target = winnerAngle(last.winner, choices.length);
     if (reduced.matches) {
@@ -609,7 +597,6 @@ function mount(root) {
 
   async function startDraw(config, spinImmediately) {
     if (spinImmediately) {
-      showImage(false);
       panel.dataset.state = 'pending';
       get('result-label').textContent = 'Starting a draw';
       showResult('Locking the choices…');
@@ -704,13 +691,42 @@ function mount(root) {
 
   const localEntries = currentId || example ? () => [] : mountSpinEditor(setup, get('spin-now'), updatePreview);
   const draftConfig = () => validateSpinConfig({ question: question.value, entries: localEntries(), bestOf: Number(bestOf.value) });
-  function openShare() {
-    if (session?.status === 'completed') {
-      showImage(resultDisplay.hidden);
-      if (resultDisplay.hidden) panel.scrollIntoView({ block: 'nearest' });
-      else panel.scrollIntoView({ block: 'start' });
-      return;
+  const ask=get('ask'), custom=ask.querySelector('input');
+  function chooseQuestion(value) {
+    if(!value.trim()) return custom.focus();
+    ask.close();
+    if(!session){
+      question.value=value.trim();
+      question.dispatchEvent(new Event('input',{bubbles:true}));
     }
+    const config=session ? {...session.config,question:value.trim()} : draftConfig();
+    if(!config)return;
+    const url=new URL(templateLink(config));
+    const path=root.dataset.spinPath+url.search+url.hash;
+    if(session)location.assign(path);
+    else history.replaceState(null,'',path);
+  }
+  get('write-question').onsubmit=event=>{
+    event.preventDefault();
+    chooseQuestion(custom.value);
+  };
+  get('change-question').onclick=()=>{
+    custom.value=session?.config.question??question.value;
+    ask.querySelector('h2').textContent=session?'Remix these choices':'Change the question';
+    const ideas=questionsFor(packId);
+    const others=ideas.filter(text=>text!==custom.value);
+    get('ideas').replaceChildren(...['Surprise me',...ideas].map((text,i)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=text;
+      if(i)button.setAttribute('aria-pressed',String(text===custom.value));
+      button.onclick=()=>chooseQuestion(i?text:others[Math.floor(Math.random()*others.length)]);
+      return button;
+    }));
+    ask.showModal();
+    ask.scrollTop=0;
+  };
+  function openShare() {
     const config = session?.config ?? draftConfig();
     if (!config) {
       showError(`Add a question and 2–${spinChoiceLimit} distinct choices to share this wheel.`);
@@ -735,9 +751,7 @@ function mount(root) {
   get('wheel-options').addEventListener('click', event => {
     const expanded = get('play').toggleAttribute('data-options-open');
     event.currentTarget.setAttribute('aria-expanded', String(expanded));
-  });
-  shareResult.addEventListener('change', event => {
-    if (!playing && event.target.name === 'spin-image-format') showImage(true);
+    get("extra").hidden = !expanded;
   });
   setup.addEventListener('submit', event => {
     event.preventDefault();
@@ -965,7 +979,6 @@ function mount(root) {
         await new Promise(resolve => setTimeout(resolve, 650));
       }
       render(next);
-      if (reduced.matches && next.status === 'completed') showImage(false);
       if (next.status === 'completed' && next.winner >= 0) celebrate();
     });
   }
@@ -982,7 +995,6 @@ function mount(root) {
         await new Promise(resolve => setTimeout(resolve, reduced.matches ? 550 : 410));
       }
       render(next);
-      if (reduced.matches && next.status === 'completed') showImage(false);
       if (next.status === 'completed' && next.winner >= 0) celebrate();
     });
   });

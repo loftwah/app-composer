@@ -48,7 +48,7 @@ try {
     await find('share').click();
     await page.waitForSelector('[data-save-image]:enabled');
     await fit();
-    await find('share').click();
+    await page.getByRole('button', { name: 'Close sharing' }).click();
     await find('stage-replay').click();
     await page.waitForSelector('[data-stage-replay]:enabled');
     assert.match(await find('result').textContent(), /Fern/);

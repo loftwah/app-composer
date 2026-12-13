@@ -2,7 +2,7 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
 import { lookupPack } from "../lib/spin-pack-links.mjs";
 import { inviteStory, encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
 
-export function mountSpinShare(dialog, result, previewMount, getVideoAudio, reducedMotion) {
+export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotion) {
   const content = dialog.querySelector('[data-share-content]');
   const get = name => content.querySelector('[data-' + name + ']');
   const url = get('share-url');
@@ -130,6 +130,7 @@ export function mountSpinShare(dialog, result, previewMount, getVideoAudio, redu
     current = data;
     const { session, link, question, isDraft } = data;
     const completed = session?.status === 'completed';
+    previewMount.hidden = !completed;
     const slots = new URL(link).searchParams.get('display') === 'slots';
     get('share-title').textContent = completed ? 'Share the result' : isDraft ? 'Share a copy' : 'Share draw';
     const description = get('share-description');
@@ -184,27 +185,10 @@ ${link}`;
     void preview();
   }
 
-  function present(data) {
-    if (!result.hidden && current?.session === data.session && current.link === data.link) return;
-    if (dialog.open) dialog.close();
-    result.append(content);
-    result.hidden = false;
-    configure(data);
-  }
-
-  function hideResult() {
-    if (result.hidden) return;
-    active = undefined;
-    images.clear();
-    releasePreview();
-    result.hidden = true;
-    dialog.append(content);
-  }
-
   function open(data) {
-    hideResult();
     configure(data);
     if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
   }
 
   function setClipboardBusy(value) {
@@ -286,7 +270,7 @@ ${link}`;
   get('replay-video').addEventListener('click', async event => {
     const button = event.currentTarget;
     const { session, link } = current;
-    const report = message => { if (!result.hidden && current.session === session) feedback.textContent = message; };
+    const report = message => { if (dialog.open && current.session === session) feedback.textContent = message; };
     button.disabled = true;
     report('Making the video. Keep this tab open…');
     try {
@@ -311,5 +295,5 @@ ${link}`;
     releasePreview();
   });
 
-  return { open, present, hideResult, error: message => { feedback.textContent = message; } };
+  return { open, error: message => { feedback.textContent = message; } };
 }

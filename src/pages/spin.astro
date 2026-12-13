@@ -5,12 +5,12 @@ import { composerOrigin } from '../lib/public-pages.mjs';
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import SpinShareDialog from '../components/SpinShareDialog.astro';
-import { Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Utensils, Volume2, VolumeX, ChevronRight, Copy, ListChecks, ListRestart, ListX, RefreshCw, RotateCcw, Save, Star, Trash, Undo2, X } from '@lucide/astro';
+import { Plane, Shuffle, Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Utensils, Volume2, VolumeX, ChevronRight, Copy, ListChecks, ListRestart, ListX, RefreshCw, RotateCcw, Save, Star, Trash, Undo2, X } from '@lucide/astro';
 import { spinLinkArtwork, spinLinkArtworkAlt, spinDiscovery, spinOrigin } from '../lib/spin-site.mjs';
 import { spinExamples } from '../lib/spin-examples.mjs';
 import { dining } from '../lib/spin-dining.mjs';
 import { featured } from '../lib/spin-packs.mjs';
-import { lookupPack, readPack } from '../lib/spin-pack-links.mjs';
+import { lookupPack, readPack, variantFor } from '../lib/spin-pack-links.mjs';
 import { spinDefaultPreset, spinPresetById, spinPresetGroups } from '../lib/spin-presets.mjs';
 import { spinChoiceLimit, spinIdPattern, spinLifetimeDays } from '../lib/spin-protocol.mjs';
 const ids = Astro.url.searchParams.get('board')?.split(',') ?? [];
@@ -34,9 +34,10 @@ const description = replay
   : pack ? defaultWheel.question+' Pick from '+pack.entries.length+' choices, edit the list or send a friend your own version.' : 'Put your choices on a wheel or three reels. Spin once, play a series or keep a tally, then share the replay.';
 Astro.csp?.insertDirective('img-src blob:');
 if (replay) Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+const variant=pack && variantFor(pack.id,defaultWheel.question);
 const canonical = (example || (sharedId && spinIdPattern.test(sharedId))) ? new URL(spinPath + '?' + new URLSearchParams(
   sessionLink ? { session: sharedId ?? '' } : { example },
-), Astro.url.origin).href : pack ? spinOrigin+'/?preset='+pack.id+(slots?'&display=slots':'') : spinDiscovery.href;
+), Astro.url.origin).href : pack ? spinOrigin+'/?preset='+pack.id+(slots?'&display=slots':'')+(variant?'&variant='+variant:'') : spinDiscovery.href;
 const application = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -56,10 +57,19 @@ const application = JSON.stringify({
   {!replay && <script slot="head" type="application/ld+json" set:html={application} />}
   <section class="spin" data-spin data-display={slots ? "slots" : "wheel"} data-spin-path={spinPath} data-spin-example={example || undefined}>
     <nav class="jumpbar" aria-label="Spin shortcuts">
-      <button type="button" data-local-open><MapPin size={17}/> Food wheel</button>
+      <button type="button" data-local-open><Utensils size={17}/> Food</button>
+      <button type="button" data-travel><Plane size={17}/> Travel</button>
       <button type="button" data-jump-packs><Gamepad2 size={17}/> All packs</button>
       <button type="button" data-fast-copy><Copy size={16}/><span>Copy link</span></button>
     </nav>
+    <dialog class="ask" data-ask aria-labelledby="ask-title">
+      <form method="dialog"><h2 id="ask-title">Change the question</h2><button aria-label="Close questions"><X size={20}/></button></form>
+      <form data-write-question>
+        <label for="new-question">Ask your own</label>
+        <div><input id="new-question" maxlength="100" required autocomplete="off" /><button>Use it</button></div>
+      </form>
+      <div data-ideas></div>
+    </dialog>
     <dialog class="places" data-local aria-labelledby="places-title">
       <form method="dialog"><h2 id="places-title">Where are you eating?</h2><button aria-label="Close food wheel">×</button></form>
       <p>Pick a place to spin eight local spots. Check opening hours in Maps before you head out.</p>
@@ -71,6 +81,7 @@ const application = JSON.stringify({
     <div class="play" data-play>
       <div class="wheel-panel" data-wheel-panel>
         <div class="stage-controls">
+          <div class="stage-nav">
           <div class="view-switch" role="group" aria-label="Spin display">
             <button type="button" data-view="wheel" aria-pressed={!slots}>
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M3.4 7l17.2 10m0-10L3.4 17"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
@@ -81,6 +92,8 @@ const application = JSON.stringify({
               Slots
             </button>
           </div>
+          <button type="button" data-change-question aria-haspopup="dialog"><Shuffle size={16}/> Question</button>
+          </div>
           <header class="stage-heading">
             <small data-pack-badge hidden={!pack}>{pack?.label}</small>
             <h1 class="wheel-question" data-spin-heading>{replay ? 'Opening draw…' : defaultWheel.question}</h1>
@@ -89,8 +102,32 @@ const application = JSON.stringify({
             </ul>
             <p class="note" data-spin-intro hidden></p>
           </header>
+          <div class="mode-dock" data-dock>
           <div class="match-mode" data-game-mode hidden>
             <button type="button" data-game-play>Match 3</button><button type="button" data-game-skip>Quick pick</button>
+          </div>
+          <div data-hold-home><div class="holds" data-holds hidden>
+            {[0,1,2].map(i=><button type="button" data-reel={i}></button>)}
+          </div></div>
+          <div class="stage-mode" id="spin-mode">
+            <label class="mode-picker">
+              <span>Rounds</span>
+              <span class="mode-select"><select name="bestOf" form="spin-setup" aria-describedby="spin-mode-help" required disabled={replay}>
+                <option value="1">One spin</option>
+                <option value="3">Best of 3</option>
+                <option value="5">Best of 5</option>
+                <option value="7">Best of 7</option>
+                <option value="0">Open tally</option>
+                <optgroup label="Longer series">
+                  {[9, 11, 13, 15, 17, 19, 21].map(count => <option value={count}>Best of {count}</option>)}
+                </optgroup>
+              </select><ChevronDown size={16} aria-hidden="true" /></span>
+            </label>
+            <p id="spin-mode-help" data-rules></p>
+          </div>
+          <div class="next-game" data-next-game hidden>
+            <a data-fresh-play>Play this pack</a><a data-eliminate>Leave out winner</a>
+          </div>
           </div>
           <div class="wheel-actions">
             <div class="primary-slot" data-spin-primary>
@@ -109,9 +146,6 @@ const application = JSON.stringify({
             <span class="passing" aria-hidden="true" data-passing></span>
             <p class="wheel-status" data-result>{replay ? 'Opening replay…' : 'Loading wheel…'}</p>
           </div>
-          <div data-hold-home><div class="holds" data-holds hidden>
-            {[0,1,2].map(i=><button type="button" data-reel={i}></button>)}
-          </div></div>
           <div class="wheel-tools">
               <button type="button" data-sound aria-pressed="true" aria-label="Wheel sound">
                 <span data-sound-on aria-hidden="true"><Volume2 size={18} /></span>
@@ -123,33 +157,9 @@ const application = JSON.stringify({
             <a data-edit-copy hidden>Edit copy <ChevronRight size={16} aria-hidden="true" /></a>
             <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Options <ChevronDown size={15} aria-hidden="true" /></button>
               <button type="button" data-undo-wheel hidden><Undo2 size={16} aria-hidden="true" /> Undo</button>
-            <div class="wheel-settings" id="spin-settings">
-              <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
-              <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
-            </div>
             <button type="button" data-auto hidden><ListRestart size={16} aria-hidden="true" /> Run series</button>
             <button class="finish-session" type="button" data-finish aria-label="Finish session" hidden><Check size={16} aria-hidden="true" /> Finish</button>
             <a data-nearby target="_blank" rel="noopener noreferrer" hidden>Nearby <ArrowUpRight size={15} aria-hidden="true" /></a>
-          </div>
-          <div class="stage-mode" id="spin-mode">
-            <label class="mode-picker">
-              <span>Rounds</span>
-              <span class="mode-select"><select name="bestOf" form="spin-setup" aria-describedby="spin-mode-help" required disabled={replay}>
-                <option value="1">One spin</option>
-                <option value="3">Best of 3</option>
-                <option value="5">Best of 5</option>
-                <option value="7">Best of 7</option>
-                <option value="0">Open tally</option>
-                <optgroup label="Longer series">
-                  {[9, 11, 13, 15, 17, 19, 21].map(count => <option value={count}>Best of {count}</option>)}
-                </optgroup>
-              </select><ChevronDown size={16} aria-hidden="true" /></span>
-            </label>
-            <p id="spin-mode-help" data-rules></p>
-          </div>
-          <div data-local-note hidden>Check hours in Maps · <a target="_blank" rel="noreferrer">Area guide ↗</a></div>
-          <div class="next-game" data-next-game hidden>
-            <a data-fresh-play>Play this pack</a><a data-eliminate>Leave out winner</a>
           </div>
           {board && <nav class="spin-artwork" aria-label="Artwork choices" data-board-choices={JSON.stringify(boardEntries(board))} data-board-ids={ids.join(',')} hidden>
             <a href={composerOrigin + boardPath(ids)} target="_blank" rel="noreferrer">Compare artwork ↗</a>
@@ -159,7 +169,7 @@ const application = JSON.stringify({
             </a>)}</div>
             <a data-picked-piece target="_blank" rel="noreferrer" hidden>Open winning artwork ↗</a>
           </nav>}
-          <section data-share-result aria-label="Share result" hidden></section>
+
           <p role="alert" data-error></p>
           {replay && <p data-start-over hidden><a href={spinDiscovery.href}>Open Spin</a></p>}
         </div>
@@ -220,12 +230,21 @@ const application = JSON.stringify({
             <div data-hold-arena></div>
             <button type="button" class="button wheel-primary" data-arena-spin><Zap size={16} aria-hidden="true" /> Spin</button>
           </dialog>
-          <div class="result-display" data-result-display hidden>
-            <a data-preview-link target="_blank" rel="noopener" aria-label="Open full-size result image in a new tab" hidden></a>
-            <p data-image-status role="status">Preparing image…</p>
-          </div>
         </div>
       </div>
+      <div class="extra-settings" data-extra hidden>
+        <div data-rounds-home></div>
+            <div class="wheel-settings" id="spin-settings">
+              <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
+              <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
+            </div>
+      </div>
+      <div class="trip-stop" data-trip-stop hidden>
+        <div><small>Start here</small><strong data-first-stop></strong></div>
+        <a data-map target="_blank" rel="noreferrer">Map ↗</a>
+        <a data-directions target="_blank" rel="noreferrer">Directions ↗</a>
+      </div>
+          <div data-local-note hidden>Check hours in Maps · <a target="_blank" rel="noreferrer">Area guide ↗</a></div>
       <nav data-variants hidden aria-label="More versions"></nav>
       <div class="preset-quick" id="spin-presets" role="group" aria-label="Wheel presets" data-spin-presets>
         <button type="button" data-new-wheel><ListPlus size={19} aria-hidden="true" /> <span data-new-label>New wheel</span></button>
@@ -247,7 +266,7 @@ const application = JSON.stringify({
       <div class="packs">
         <div class="pack-top"><h2>Pick a pack</h2><button type="button" data-all-packs>Search all packs ↗</button></div>
         <div class="pack-rail">
-          {featured.map(id=><a href={spinPath+'?preset='+id+(slots?'&display=slots':'')} data-pack-link={id}>
+          {['trip-melbourne','trip-japan',...featured].map(id=><a href={spinPath+'?preset='+id+(slots?'&display=slots':'')} data-pack-link={id}>
             <img loading="lazy" src={'/spin-brand/packs/'+id+'.webp'} width="420" height="221" alt={spinPresetById[id].label} />
           </a>)}
         </div>
@@ -257,7 +276,7 @@ const application = JSON.stringify({
       <dialog class="library" data-library aria-labelledby="library-title">
         <form method="dialog"><h2 id="library-title">Browse wheels</h2><button>Close</button></form>
         <div class="library-filters">
-          <input type="search" autofocus placeholder="Find a pack or choice" aria-label="Find a pack or choice" maxlength="100" />
+          <input type="search" placeholder="Try Kyoto, cosplay or K-pop" aria-label="Find a pack or choice" maxlength="100" />
           <select aria-label="Wheel category"><option value="">All categories</option>
             {spinPresetGroups.map(group => <option>{group.label}</option>)}
           </select>
@@ -265,6 +284,7 @@ const application = JSON.stringify({
         </div>
         <div class="mix-toolbar">
           <button type="button" data-mix aria-pressed="false">Mix choices</button>
+          <button type="button" data-surprise><Shuffle size={16}/> Surprise me</button>
           <output aria-live="polite"></output>
         </div>
         <div data-mix-panel hidden>
@@ -462,14 +482,6 @@ const application = JSON.stringify({
     border: 1px solid var(--color-border); border-radius: 0;
   }
   .wheel-frame { width: 96%; aspect-ratio: 1; position: relative; user-select: none; }
-  [data-result-image] .wheel-frame { visibility: hidden; }
-  .result-display { position: absolute; inset: clamp(9px, 3%, 17px); display: grid; place-items: center; color: var(--color-muted); }
-  .result-display a:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; }
-  .result-display :global(img:not([hidden])), .result-display :global(canvas[data-preview-canvas]) {
-    position: absolute; inset: 0; margin: auto; display: block; width: auto; height: auto;
-    max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgb(20 17 33 / .18));
-  }
-  .result-display p { margin: 0; padding: 13px; text-align: center; }
   .controls { min-width: 0; }
   .draw-info { margin: 0; border-top: 1px solid var(--color-border); }
 
@@ -523,7 +535,6 @@ const application = JSON.stringify({
   .spin button[data-mute] { left: 8px; right: auto; }
   .spin button[data-mute] :global([hidden]) { display: none; }
   .spin button.expand:hover { background: #6231ce; }
-  [data-result-image] [data-expand] { display: none; }
   [data-arena] {
     position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
     margin: 0; padding: 10px; color: white; text-align: center;
@@ -703,7 +714,6 @@ const application = JSON.stringify({
     .spin [data-wheel-options] { display: inline-flex; gap: 6px; border-color: var(--color-control-border); }
     [data-wheel-options][aria-expanded='true'] svg { transform: rotate(180deg); }
     .wheel-settings { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 4px; order: 1; }
-    .play:not([data-options-open]) :is(.stage-mode, .wheel-settings) { display: none; }
     .spin .wheel-tools button:not(.button), .wheel-tools a {
       min-width: 44px; padding-inline: 7px; font-size: .81rem;
     }
@@ -783,8 +793,6 @@ const application = JSON.stringify({
     font-size: clamp(1.56rem, 2.6vw, 2.18rem); letter-spacing: -.03em;
   }
   .wheel-panel .wheel-readout .wheel-status { scrollbar-width: thin; }
-  .wheel-panel:not([data-result-image]) [data-share-result] { display: none; }
-  [data-share-result] { background: var(--spin-stage); color: var(--color-foreground); padding: 12px; border-radius: 12px; }
   @media (max-width: 760px) {
     .wheel-panel { align-items: stretch; margin-inline: -8px; padding: 12px 8px; gap: 10px; border-radius: 20px; }
     .wheel-panel .wheel-question { text-align: center; font-size: clamp(1.6rem, 7.2vw, 2.4rem); }
@@ -887,17 +895,6 @@ const application = JSON.stringify({
     .spin .preset-quick button:not([data-new-wheel]) { gap: 4px; padding-inline: 3px; flex-wrap: wrap; }
     :global(.spin-experience .site-header) { padding-inline: 6px; gap: 2px; }
   }
-  .wheel-panel[data-result-image] :is(.wheel-readout,.wheel-tools,.stage-mode,.stage-heading) { display: none; }
-  .wheel-panel[data-result-image] .stage-controls { padding-top: 0; }
-  .wheel-panel[data-result-image] [data-home-stage] { background: #26114b; }
-  .wheel-panel[data-result-image] .result-display { inset: 0; }
-  .wheel-panel[data-result-image] .result-display :global(img) { border-radius: 6px; }
-  .wheel-panel[data-result-image] [data-share-result] { padding: 16px; }
-  @media (max-width: 760px) {
-    .wheel-panel[data-result-image] [data-home-stage] { height: clamp(180px,36dvh,360px); width: 100%; }
-    .wheel-panel[data-result-image] [data-share-result] { padding: 12px; }
-  }
-  [data-result-image] [data-share-icon] { transform: rotate(180deg); }
   .spin[data-session-links] :is(.preset-quick button, [data-clear-wheel], [data-reset-wheel]) :global(svg) { display: none; }
   .spin[data-session-links] :is(.preset-quick button, [data-clear-wheel], [data-reset-wheel])::after {
     content: ""; display: inline-block; flex: none; width: .45em; height: .45em;
@@ -909,14 +906,19 @@ const application = JSON.stringify({
 .spin .preset-quick [hidden] {display:none}
 html:has(.spin .library[open]) {overflow:hidden}
 .spin .library {margin:auto;width:min(760px,96vw);max-width:96vw;padding:clamp(12px,3vw,24px);border:0;border-radius:20px;color:var(--color-foreground);background:var(--color-background)}
-.spin .library[open] {display:flex;flex-direction:column;max-height:min(84dvh,740px);gap:12px}
+.spin .library[open] {display:flex;flex-direction:column;height:min(88svh,760px);max-height:92dvh;gap:12px}
 .spin .library::backdrop {background:#090421ce}
 .spin .library form,.library-filters {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .spin .library h2 {margin:0;font-size:1.4rem}
 .spin .library input {flex:2 1 240px;min-width:0}
 .spin .library select {flex:1 1 140px;width:auto;min-width:0}
 .spin .library output {font-size:.9rem}
-.spin .library section {overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:10px;align-content:start;padding:4px}
+.spin[data-spin] .library .mix-toolbar:has([data-surprise]) {display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.spin[data-spin] .library .mix-toolbar output {grid-column:1/-1;min-height:24px}
+.spin[data-spin] .library .mix-toolbar button[data-surprise] {background:#ffda19;color:#1c0c39;border-radius:16px;gap:5px;min-width:0;padding:5px}
+.spin[data-spin] .library [data-mix] {border-radius:16px;background:#4e1a96;color:white}
+.spin[data-spin] .library [data-mix][aria-pressed=true] {background:#52fff1;color:#180831}
+.spin .library section {overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(265px,100%),1fr));gap:10px;align-content:start;padding:4px}
 .spin .library section button {display:grid;grid-template-columns:40px 1fr;align-content:start;text-align:left;white-space:normal;height:auto;padding:16px;gap:8px;border-radius:14px;background:color-mix(in srgb,#9870ff 12%,transparent);color:inherit}
 .spin .library section button:is(:hover,:focus-visible) {outline:3px solid #9969ff;background:#301269;color:white}
 .spin .library section span {grid-column:1/-1;font-size:.9rem;font-weight:400;line-height:1.45}
@@ -943,7 +945,7 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin .library section .mix-group button {display:inline-flex;width:auto;min-height:42px;padding:7px 12px;font-weight:500;align-items:center}
 .spin .library section .mix-group button[aria-pressed=true] {background:#4713b1;color:white}
 .spin .library [data-mix-use]:disabled {opacity:.6}
-.spin .library:has([data-mix-panel]:not([hidden])) {height:min(92dvh,800px);max-height:92dvh;overflow:auto}
+.spin .library:has([data-mix-panel]:not([hidden])) {overflow:auto}
 .spin .library:has([data-mix-panel]:not([hidden])) section {min-height:140px}
 </style>
 
@@ -958,7 +960,7 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin-artwork div span {position:absolute;bottom:2px;left:2px;padding:2px 6px;font-size:.85rem;border-radius:6px;background:#10062d}
   .spin-artwork div a[aria-current] {outline:3px solid #ffdc36}
   .spin-artwork [data-picked-piece] {color:#ffe34a}
-  .spin-artwork [hidden], [data-result-image] .spin-artwork:not([hidden]) {display:none}
+  .spin-artwork [hidden] {display:none}
   .wheel-panel:has(.spin-artwork:not([hidden])) .choice-preview {display:none}
   .view-switch {display:flex;gap:4px;padding:4px;border-radius:15px;background:#090522a8;width:fit-content;order:-4}
   .spin .view-switch button {display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:44px;font-size:1rem;font-weight:750;color:#e2dcff;border-radius:11px;background:transparent;border:0;padding-inline:14px}
@@ -987,7 +989,6 @@ html:has(.spin .library[open]) {overflow:hidden}
   @media(max-width:760px) {
     .view-switch {align-self:center;padding:3px}
     .spin .view-switch button {font-size:.9rem;min-width:105px}
-    .spin[data-display=slots] .wheel-panel:not([data-result-image]) [data-home-stage] {width:min(100%,48svh,480px)}
   }
 </style>
 
@@ -1035,11 +1036,11 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin .place-grid a{background:#382166;color:white;font-weight:750;text-align:center;border-radius:12px;overflow:hidden;text-decoration:none;padding-bottom:6px}
 .spin .place-grid a:is(:focus-visible,:hover){outline:3px solid #ffea33}
 .spin .place-grid img{display:block;width:100%;height:auto;margin-bottom:3px}
-.spin[data-spin] .wheel-panel:not([data-result-image]){background:radial-gradient(ellipse at 18% 40%,#8d28ff,transparent 61%),radial-gradient(circle,#ffffff22 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(145deg,#311785,#130829 76%);box-shadow:inset 0 0 0 3px #9b60ff,0 6px #180a39}
-.spin[data-spin][data-display=slots] .wheel-panel:not([data-result-image]){background:radial-gradient(ellipse at 15% 38%,#ff1685,transparent 62%),radial-gradient(circle,#ffffff26 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(145deg,#6e0fc5,#210b49 76%);box-shadow:inset 0 0 0 3px #ff58b4,0 6px #21063e}
-.spin[data-spin] .wheel-panel:not([data-result-image]) .wheel-primary{background:linear-gradient(#fcff89,#caff1f 67%,#89e000);color:#190a32;box-shadow:inset 0 2px 0 white,0 4px #4f1696}
-.spin[data-spin] .wheel-panel:not([data-result-image]) [data-share]{background:#cc0060;color:#fff;border-color:#ff91cf;text-shadow:0 1px 2px #660431}
-.spin [data-hold-home]:has([hidden]),.spin [data-hold-home]:empty,.spin [data-hold-arena]:empty,.spin [data-hold-arena]:has([hidden]),.spin [data-result-image] :is(.next-game,[data-local-note]){display:none}
+.spin[data-spin] .wheel-panel[data-wheel-panel]{background:radial-gradient(ellipse at 18% 40%,#8d28ff,transparent 61%),radial-gradient(circle,#ffffff22 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(145deg,#311785,#130829 76%);box-shadow:inset 0 0 0 3px #9b60ff,0 6px #180a39}
+.spin[data-spin][data-display=slots] .wheel-panel[data-wheel-panel]{background:radial-gradient(ellipse at 15% 38%,#ff1685,transparent 62%),radial-gradient(circle,#ffffff26 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(145deg,#6e0fc5,#210b49 76%);box-shadow:inset 0 0 0 3px #ff58b4,0 6px #21063e}
+.spin[data-spin] .wheel-panel[data-wheel-panel] .wheel-primary{background:linear-gradient(#fcff89,#caff1f 67%,#89e000);color:#190a32;box-shadow:inset 0 2px 0 white,0 4px #4f1696}
+.spin[data-spin] .wheel-panel[data-wheel-panel] [data-share]{background:#cc0060;color:#fff;border-color:#ff91cf;text-shadow:0 1px 2px #660431}
+.spin [data-hold-home]:has([hidden]),.spin [data-hold-home]:empty,.spin [data-hold-arena]:empty,.spin [data-hold-arena]:has([hidden]){display:none}
 .spin .match-mode:not([hidden]),.spin .holds:not([hidden]),.spin .next-game:not([hidden]){display:flex;align-items:stretch;gap:7px;justify-content:center}
 .spin[data-spin] .wheel-panel .match-mode button[type],.spin[data-spin] .holds button[data-reel],.spin[data-spin] .next-game a{flex:1;display:grid;place-items:center;border-radius:12px;background:#220a4c;color:white;font-weight:800;line-height:1.15;min-height:44px;font-size:.92rem;text-decoration:none;border:2px solid #9562dc;padding:5px;white-space:normal}
 .spin[data-spin] .wheel-panel .match-mode button[type][aria-pressed=true],.spin[data-spin] .holds button[data-reel][aria-pressed=true]{background:#56fff1;color:#180831;border-color:#fff}
@@ -1054,8 +1055,48 @@ html:has(.spin .library[open]) {overflow:hidden}
 .spin[data-spin] nav.jumpbar button[type]{padding:4px 2px;font-size:.81rem;gap:3px}
 .spin .match-mode{order:-1}
 .spin [data-hold-home]{order:-1}
-.spin[data-spin][data-display=slots] .wheel-panel:not([data-result-image]) [data-home-stage]{width:min(92%,41svh,420px)}
 .spin[data-spin] .holds button[data-reel]{font-size:.8rem}
 }
 @media(max-width:370px){.spin .jumpbar svg{display:none}}
+</style>
+<style is:global>
+  html:has(.spin[data-spin]) {scrollbar-gutter:stable}
+  .spin[data-spin] nav.jumpbar {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .spin[data-spin] nav.jumpbar button[data-travel] {background:#b3ff47}
+  .spin[data-spin] .stage-nav {display:flex;align-items:center;justify-content:space-between;gap:4px;height:50px;order:-4}
+  .spin[data-spin] .stage-nav button[type] {min-width:0;padding:0 9px;gap:5px;min-height:44px}
+  .spin[data-spin] .stage-nav button[data-change-question] {background:#ff92db;color:#210732;border-radius:24px;font-weight:800}
+  .spin[data-spin] .stage-controls {grid-template-columns:minmax(0,1fr);gap:10px}
+  .spin[data-spin] .stage-heading {height:154px;overflow:hidden}
+  .spin[data-spin] .stage-heading [data-pack-badge] {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px;height:19px}
+  .spin[data-spin] [data-wheel-panel] .stage-heading .wheel-question {font-size:clamp(24px,2.8vw,43px);height:2.1em;line-height:1.05;margin:4px 0;overflow:auto;scrollbar-width:thin}
+  .spin[data-spin] .stage-heading .choice-preview {flex-wrap:nowrap;overflow:hidden;height:32px;white-space:nowrap}
+  .spin[data-spin] .mode-dock {height:44px;order:-1;min-width:0}
+  .spin[data-spin] [data-dock] .stage-mode {display:block}
+  .spin[data-spin] [data-dock] .stage-mode p {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .spin[data-spin] .wheel-panel .wheel-tools {flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;min-height:46px;scrollbar-width:thin}
+  .spin[data-spin] .wheel-panel .wheel-tools > * {flex-shrink:0}
+  .spin[data-spin] .wheel-panel [data-wheel-options] {display:inline-flex}
+  .spin[data-spin] :is(.extra-settings,.trip-stop):not([hidden]) {display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#311368;padding:12px;border-radius:16px;color:white;margin:10px auto}
+  .spin[data-spin] .trip-stop strong {display:block;font-size:1.2rem}
+  .spin[data-spin] .trip-stop a,.spin[data-spin] dialog.ask form button[aria-label],.spin[data-spin] dialog.ask form button,.spin[data-spin] .extra-settings button {background:#5bfff1;color:#1a0a35;font-weight:bold;border-radius:12px;padding:10px;min-height:44px}
+  .spin[data-spin] .trip-stop a:last-child,.spin[data-spin] .ask [data-ideas] button:first-child {background:#ffdb26}
+  .spin[data-spin] .ask {margin:auto;width:min(94vw,480px);max-height:85svh;padding:18px;background:linear-gradient(155deg,#50169e,#1d093d);color:white;border:2px solid #ff85d9;border-radius:22px}
+  .spin .ask::backdrop {background:#0a0029cb}
+  .spin .ask :is(form[method],form div) {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .spin .ask input {min-width:0;flex:1;font-size:16px;background:white;color:#210733;border-radius:10px;padding:10px}
+  .spin .ask [data-ideas] {display:grid;gap:6px;margin-top:14px}
+  .spin[data-spin] .ask button[aria-pressed] {justify-content:start;text-align:left;background:#ffffff15;color:white;border:1px solid #ffffff55;white-space:normal}
+  .spin[data-spin] .ask button:is([aria-pressed=true],:hover) {background:#ff92db;color:#210732}
+  @media(max-width:760px) {
+    .spin[data-spin] [data-wheel-panel].wheel-panel {gap:6px}
+    .spin[data-spin][data-display] [data-wheel-panel].wheel-panel [data-home-stage].wheel-display {width:min(100%,clamp(150px,calc(100svh - 485px),425px))}
+    .spin[data-spin] .stage-heading {height:70px}
+    .spin[data-spin] [data-wheel-panel] .stage-heading .wheel-question {font-size:clamp(18px,5.4vw,23px)}
+    .spin[data-spin] .stage-nav button[type] {font-size:.86rem;padding:0 7px}
+    .spin[data-spin] .wheel-panel .wheel-readout {height:60px}
+    .spin[data-spin] .wheel-panel .wheel-tools {gap:3px}
+  }
+  @media(max-width:410px) {.spin .jumpbar svg {display:none}}
+  @media(max-width:360px) {.spin .stage-nav [data-change-question] svg {display:none}}
 </style>

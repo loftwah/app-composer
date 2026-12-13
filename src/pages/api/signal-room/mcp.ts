@@ -1,3 +1,5 @@
+import { questionsFor,variantFor } from '../../../lib/spin-pack-links.mjs';
+import {travelById} from '../../../lib/spin-travel.mjs';
 import { displayUrl, spinTemplate } from "../../../lib/spin-display.mjs";
 import { boardDraw, boardLimit, boardPath, publicBoard } from "../../../lib/artwork-board";
 import { spinChoiceLimit, validateSpinConfig } from "../../../lib/spin-protocol.mjs";
@@ -97,7 +99,12 @@ const mcp = createMcpHandler(() => {
   }, async ({ query, limit, display }) => {
     const matches = findWheels(query);
     const result = { total: matches.length, wheels: matches.slice(0, limit ?? 6).map(wheel => ({
-      ...wheel, url: displayUrl(spinOrigin + "/?preset=" + wheel.id, display === "slots"),
+      ...wheel, firstStops:travelById.get(wheel.id)?.places.map((p: { destination: string }) => p.destination),
+      questions:questionsFor(wheel.id).map(question=>{
+        const variant=variantFor(wheel.id,question);
+        return {question,url:displayUrl(spinOrigin+'/?preset='+wheel.id+(variant?'&variant='+variant:''),display==='slots')};
+      }),
+      url: displayUrl(spinOrigin + "/?preset=" + wheel.id, display === "slots"),
     })) };
     return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
   });

@@ -1,8 +1,10 @@
+import {trips} from './spin-travel.mjs';
 import { dining } from './spin-dining.mjs';
 import { packs } from './spin-packs.mjs';
 /** @type {Array<[string, string, Array<[string, string, string, string[]]>]>} */
 const groups = [
   ...packs,
+  ['travel','Travel',trips.map(({id,label,question,places})=>[id,label,question,places.map(p=>p.name)])],
   ['local', 'Local restaurants', dining.map(({id,name,state,venues})=>[id,name+' · '+state,'Where should we eat in '+name+'?',venues.map(v=>v.name)])],
   ['food', 'Food & drink', [
     ['takeaway', 'Australian takeaway roulette', 'What takeaway should we get?', [
@@ -68,6 +70,7 @@ export const spinPresetById = Object.fromEntries(spinPresetGroups.flatMap(group 
 export const spinDefaultPreset = 'fast-food-three';
 
 const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '');
+const travelTerms=new Map(trips.map(t=>[t.id,[t.area,'travel holiday trip destinations',...t.places.map(p=>p.start)].join(' ')]));
 const wheels = spinPresetGroups.flatMap(group => group.presets
   .filter(preset => preset.entries.length)
   .map(preset => ({ ...preset, group: group.label })));
@@ -81,7 +84,7 @@ export function findWheels(query = '', group = '') {
   }
   return wheels.filter(wheel => {
     if (group && group !== wheel.group) return false;
-    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, ...wheel.entries].join(' '));
+    const text = fold([wheel.id.replaceAll("-", " "), wheel.label, wheel.question, wheel.group, travelTerms.get(wheel.id), ...wheel.entries].join(' '));
     return terms.every(term => text.includes(term));
   }).sort((a,b)=>rank(a)-rank(b));
 }
