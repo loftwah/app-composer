@@ -13,10 +13,12 @@ try {
   p.on('pageerror', (e) => errors.push(e.message));
   await p.addInitScript(() => {
     window.played = [];
+    window.loops = [];
     for (const proto of [AudioBufferSourceNode.prototype, OscillatorNode.prototype]) {
       const original = proto.start;
       proto.start = function (...args) {
         const result = original.apply(this, args);
+        if (this.loop) window.loops.push(this.buffer.duration);
         window.played.push(this.buffer?.duration ?? 0);
         return result;
       };
@@ -55,12 +57,28 @@ try {
   await p.locator('[data-quick-mute]').click();
   await p.locator('[data-quick-random]').click();
   await p.waitForFunction(() => window.played.filter((duration) => duration > 0).length === 2);
+  const board = p.locator('[data-console]');
+  const mode = (name) => board.locator('[data-mode="' + name + '"]');
+  await board.locator('[data-quick-cut]').click();
+  await board.locator('[data-switch="Reacts"]').click();
+  await quickPad.click();
+  await board.locator('[data-pad="1"]').click();
+  await p.waitForFunction(() => document.querySelectorAll('[data-pad][data-playing]').length === 2);
+  await mode('cut').click();
+  await quickPad.click();
+  await board.locator('[data-pad="1"]').click();
+  await board.locator('[data-pad="1"][data-playing]').waitFor();
+  assert.equal(await board.locator('[data-playing]').count(), 1);
   await p.goto(host + '?sound=horn');
   const item = (id) => p.locator('[data-' + id + ']');
   const click = (id) => item(id).click();
   await item('deck').waitFor();
   assert.equal(await item('deck-status').textContent(), 'Air horn');
   assert.equal(await p.evaluate(() => window.played.length), 0);
+  const dialog = item('deck');
+  assert.equal(await dialog.locator('[data-mode="cut"]').getAttribute('aria-pressed'), 'true');
+  await dialog.locator('[data-mode="layer"]').click();
+  assert.equal(await mode('layer').getAttribute('aria-pressed'), 'true');
   const bounds = await p.locator('.deck .keys').boundingBox();
   const names = new Set();
   for (const bank of await item('bank').all()) {
@@ -81,10 +99,22 @@ try {
       }));
     }
   }
-  assert.equal(names.size, 48);
-  assert.equal(clips.size, 40);
+  assert.equal(names.size, 64);
+  assert.equal(clips.size, 56);
   await p.keyboard.press('0');
   assert.equal(await item('playing').count(), 0);
+  for (const kit of ['Boom Bap', 'Trap']) {
+    await click('bank="' + kit + '"');
+    await dialog.locator('[data-beat]').click();
+    await dialog.locator('[data-beat][aria-pressed=true]').waitFor();
+    const duration = 480 / (kit === 'Trap' ? 140 : 92);
+    await p.waitForFunction((expected) => Math.abs(window.loops.at(-1) - expected) < 0.001, duration);
+    await p.keyboard.press('a');
+    await dialog.locator('[data-key="0"][data-playing]').waitFor();
+    assert.equal(await dialog.locator('[data-beat]').getAttribute('aria-pressed'), 'true');
+    await click('cut');
+    assert.equal(await dialog.locator('[data-beat]').getAttribute('aria-pressed'), 'false');
+  }
   await click('deck-mute');
   await click('key="2"');
   assert.equal(await item('playing').count(), 0);
@@ -103,7 +133,7 @@ try {
     await p.waitForFunction(() => window.played.some((d) => Math.abs(d - 1.986) < 0.12));
   }
   assert.deepEqual(errors, []);
-  console.log('48 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
+  console.log('64 pads, bank dimensions, mute, shortcuts, stop, deep link and win preference passed');
 } finally {
   await browser.close();
 }

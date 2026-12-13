@@ -5,7 +5,7 @@ import { banks, findSounds } from '../src/lib/spin-sounds.mjs';
 
 test('every bank fills eight shortcuts and has unique share links', () => {
   const sounds = Object.values(banks).flat();
-  assert.equal(sounds.length, 48);
+  assert.equal(sounds.length, 64);
   assert.equal(new Set(sounds.map((s) => s.id)).size, sounds.length);
   for (const group of Object.values(banks)) {
     assert.equal(group.length, 8);
@@ -28,6 +28,8 @@ test('every bank fills eight shortcuts and has unique share links', () => {
 test('MCP finds playable pads by name, bank or credit', () => {
   assert.equal(findSounds('air horn')[0].url, 'https://spin.loftwah.com/?sound=horn');
   assert.equal(findSounds('Kenney').length, 8);
+  assert.equal(findSounds('Clipabay').length, 16);
+  assert.equal(findSounds('Trap 808').length, 2);
   assert.equal(findSounds('Arcade').length, 8);
   assert.equal(findSounds('Trombone')[0].license, 'CC BY 4.0');
 });

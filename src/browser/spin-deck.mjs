@@ -1,3 +1,4 @@
+import { grooves, renderBeat } from './spin-beats.mjs';
 import { playPad } from './spin-audio.mjs';
 import { banks, sounds, soundLink } from '../lib/spin-sounds.mjs';
 const find = (id) => sounds.find((s) => s.id === id);
@@ -23,6 +24,11 @@ export function mountDeck(root, connect) {
   const quickVolume = get('quick-volume');
   const pads = [...quick.querySelectorAll('[data-pad]')];
   const switches = [...quick.querySelectorAll('[data-switch]')];
+  const modes = [...root.querySelectorAll('[data-mode="layer"], [data-mode="cut"]')];
+  const beats = [...root.querySelectorAll('[data-beat]')];
+  const drumKeys = 'asdfjkl;';
+  let mode = read('mode') === 'cut' ? 'cut' : 'layer';
+  let groove, beat;
   const linked = find(new URL(location.href).searchParams.get('sound'));
   let selected = linked ?? banks.Reacts[0],
     win = find(read('win')),
@@ -57,6 +63,15 @@ export function mountDeck(root, connect) {
   function warm(group) {
     for (const pad of group) if (pad.peaks) void load(pad).catch(() => {});
   }
+  function showPlayback() {
+    for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    for (const button of beats) {
+      button.hidden = !groove;
+      button.setAttribute('aria-pressed', String(!!beat));
+      if (groove) button.querySelector('span').textContent =
+        (beat ? 'Stop beat' : 'Play beat') + ' · ' + groove.bpm + ' BPM';
+    }
+  }
   function refresh() {
     const same = win === selected;
     get('win-pad').setAttribute('aria-pressed', String(same));
@@ -79,7 +94,10 @@ export function mountDeck(root, connect) {
     refresh();
   }
   function bank(name, pad = banks[name][0]) {
+    if (current !== banks[name]) stopBeat();
     current = banks[name];
+    groove = grooves[name];
+    showPlayback();
     tabs.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.bank === name)));
     switches.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.switch === name)));
     [...keys, ...pads].forEach((button, i) => {
@@ -87,7 +105,13 @@ export function mountDeck(root, connect) {
       button.style.setProperty('--duration', s.ms + 'ms');
       button.querySelector('strong').textContent = s.title;
       button.querySelector('small').textContent = (s.ms / 1000).toFixed(1) + 's';
-      button.setAttribute('aria-label', 'Play ' + s.title);
+      const index = i % pads.length;
+      const shortcut = drumKeys[index].toUpperCase();
+      const kbd = button.querySelector('kbd');
+      kbd.hidden = !groove && button.hasAttribute('data-pad');
+      kbd.textContent = groove ? shortcut : String(index + 1);
+      button.setAttribute('aria-keyshortcuts', String(index + 1) + (groove ? ' ' + shortcut : ''));
+      button.setAttribute('aria-label', 'Play ' + (groove ? name + ' ' : '') + s.title);
       const icon = get('icons').content.querySelector('[data-symbol="' + s.id + '"]');
       button.querySelector('i').replaceChildren(icon.cloneNode(true));
       const path = button.querySelector('.wave path');
@@ -107,18 +131,37 @@ export function mountDeck(root, connect) {
     get('pad-status').textContent = '';
     select(pad);
   }
+  // A short release avoids a click when cutting a bass note mid-wave.
+  function release(voice) {
+    const { out, source } = voice;
+    const now = out.context.currentTime;
+    out.gain.setValueAtTime(1, now);
+    out.gain.linearRampToValueAtTime(0, now + 0.004);
+    source?.stop(now + 0.004);
+    setTimeout(() => out.disconnect(), 30);
+  }
   function discard(id) {
     const voice = voices.get(id);
     if (!voice) return;
     voices.delete(id);
     clearTimeout(voice.timer);
-    voice.out.disconnect();
-    voice.source?.stop();
+    release(voice);
   }
-  function stop() {
+  function stopBeat() {
+    if (beat?.source) release(beat);
+    if (beat?.frame) cancelAnimationFrame(beat.frame);
+    for (const button of beats) button.style.removeProperty('--step');
+    beat = undefined;
+    showPlayback();
+  }
+  function silence() {
     epoch++;
+    stopBeat();
     for (const id of voices.keys()) discard(id);
     refresh();
+  }
+  function stop() {
+    silence();
     status.textContent = get('pad-status').textContent = 'Stopped';
   }
   volume.oninput = quickVolume.oninput = (event) => {
@@ -127,30 +170,79 @@ export function mountDeck(root, connect) {
     if (master) master.gain.value = Number(volume.value) / 100;
     status.textContent = get('pad-status').textContent = 'Volume · ' + volume.value + '%';
   };
+  function canPlay(feedback) {
+    if (muted) feedback.textContent = 'Sound off · tap the speaker to unmute';
+    else if (!Number(volume.value)) feedback.textContent = 'Volume is at zero';
+    else return true;
+    return false;
+  }
+  async function prepare() {
+    const { audio, mix } = await connect();
+    if (audio?.state !== 'running') throw new Error('Audio unavailable');
+    if (!master) {
+      master = audio.createGain();
+      master.gain.value = Number(volume.value) / 100;
+      const limiter = audio.createDynamicsCompressor();
+      limiter.threshold.value = -10;
+      limiter.ratio.value = 10;
+      limiter.attack.value = 0.002;
+      master.connect(limiter).connect(mix);
+    }
+    return audio;
+  }
+  for (const button of modes) button.onclick = () => {
+    if (button.dataset.mode === mode) return;
+    mode = button.dataset.mode;
+    if (mode === 'cut') stop();
+    save('mode', mode);
+    showPlayback();
+  };
+  for (const button of beats) button.onclick = async () => {
+    if (beat) return stopBeat();
+    const feedback = deck.open ? status : get('pad-status');
+    if (!groove || !canPlay(feedback)) return;
+    if (mode === 'cut') silence();
+    const request = {};
+    beat = request;
+    showPlayback();
+    try {
+      const [audio, clips] = await Promise.all([prepare(), Promise.all(current.map(load))]);
+      if (beat !== request) return;
+      const source = audio.createBufferSource();
+      source.buffer = renderBeat(audio, groove, clips);
+      source.loop = true;
+      request.out = audio.createGain();
+      source.connect(request.out).connect(master);
+      const start = audio.currentTime;
+      source.start(start);
+      request.source = source;
+      const interval = 60 / groove.bpm;
+      let previous = -1;
+      const tick = () => {
+        if (beat !== request) return;
+        const step = Math.floor((audio.currentTime - start) / interval) % 4;
+        if (step !== previous) {
+          previous = step;
+          for (const button of beats) button.style.setProperty('--step', String(step));
+        }
+        request.frame = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch {
+      if (beat !== request) return;
+      stopBeat();
+      feedback.textContent = 'Couldn’t play the beat. Tap to retry.';
+    }
+  };
   async function play(pad, fallback) {
     const feedback = deck.open ? status : get('pad-status');
-    if (muted) {
-      feedback.textContent = 'Sound off · tap the speaker to unmute';
-      return;
-    }
-    if (!Number(volume.value)) {
-      feedback.textContent = 'Volume is at zero';
-      return;
-    }
+    if (!canPlay(feedback)) return;
+    // Invalidate previous work before awaiting audio unlock or a download.
+    if (mode === 'cut') silence();
     const ticket = epoch;
     try {
-      const { audio, mix } = await connect();
+      const audio = await prepare();
       if (ticket !== epoch || muted) return;
-      if (audio?.state !== 'running') throw new Error('Audio unavailable');
-      if (!master) {
-        master = audio.createGain();
-        master.gain.value = Number(volume.value) / 100;
-        const limiter = audio.createDynamicsCompressor();
-        limiter.threshold.value = -10;
-        limiter.ratio.value = 10;
-        limiter.attack.value = 0.002;
-        master.connect(limiter).connect(mix);
-      }
       discard(pad.id);
       if (voices.size >= 4) discard(voices.keys().next().value);
       const voice = { out: audio.createGain() };
@@ -213,7 +305,10 @@ export function mountDeck(root, connect) {
     );
   }
   for (const button of root.querySelectorAll('[data-open-deck]')) button.onclick = open;
-  for (const button of switches) button.onclick = () => bank(button.dataset.switch);
+  for (const button of switches) button.onclick = () => {
+    bank(button.dataset.switch);
+    button.focus({ preventScroll: true });
+  };
   tabs.forEach((button) => (button.onclick = () => bank(button.dataset.bank)));
   // Fire on contact, retaining click for keyboards and assistive technology.
   function bindPad(button, index) {
@@ -260,6 +355,11 @@ export function mountDeck(root, connect) {
   };
   quick.onkeydown = deck.onkeydown = (event) => {
     if (event.target.matches('input') || event.metaKey || event.altKey || event.ctrlKey || event.repeat) return;
+    const drum = groove && event.key.length === 1 ? drumKeys.indexOf(event.key.toLowerCase()) : -1;
+    if (drum >= 0) {
+      event.preventDefault();
+      trigger(drum);
+    }
     if (/^[1-8]$/.test(event.key)) trigger(Number(event.key) - 1);
     if (event.key === '0') stop();
   };

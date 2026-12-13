@@ -32,7 +32,7 @@ const coverAlt=pack && !replay ? pack.label+' · '+pack.entries.length+' choices
 const spinPath = Astro.url.origin === spinOrigin ? '/' : '/spin';
 const linkedSound=!replay && sounds.find(s=>s.id===Astro.url.searchParams.get('sound'));
 const title = linkedSound ? linkedSound.title + ' · Spin Soundboard' : `${replay ? 'Shared spin' : pack ? pack.label + ' · ' + defaultWheel.question + (slots ? ' · Slots' : ' · Wheel') : slots ? 'Slots · Random Picker' : 'Decision Wheel & Random Picker'} · ${spinDiscovery.name}`;
-const description = linkedSound ? 'Play '+linkedSound.title+' or set it as your win sound. Try all 48 sound pads on Spin.' : replay
+const description = linkedSound ? 'Play '+linkedSound.title+' or set it as your win sound. Try all '+sounds.length+' sound pads on Spin.' : replay
   ? 'Replay the same draw on a wheel or three reels.'
   : pack ? defaultWheel.question+' Pick from '+pack.entries.length+' choices, edit the list or send a friend your own version.' : 'Put your choices on a wheel or three reels. Spin once, play a series or keep a tally, then share the replay.';
 Astro.csp?.insertDirective('img-src blob:');
