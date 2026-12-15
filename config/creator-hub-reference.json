@@ -5,13 +5,13 @@
   "apps": {
     "guestbook": {
       "repository": "https://github.com/loftwah/creator-hub-guestbook",
-      "commit": "f273c6d3f4d80847cd4e4fa685138086cd5e8231",
+      "commit": "b2e4c58385e250ad9dc100dc9a38de49a1776556",
       "origin": "https://creator-hub-guestbook.loftwah.com",
       "worker": "creator-hub-guestbook"
     },
     "showcase": {
       "repository": "https://github.com/loftwah/creator-hub-showcase",
-      "commit": "acb66dd3f17d1e18d02ae43e78e4093a364bd61b",
+      "commit": "8e24a4e3c4913b6eaa411ee0ff1bf6bfd9a03d43",
       "origin": "https://creator-hub.loftwah.com",
       "worker": "creator-hub-showcase"
     }
