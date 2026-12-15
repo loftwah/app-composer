@@ -48,7 +48,7 @@ function Photo({ item }: { item: DemoItem }) {
         decoding="async"
       />
       <span className="bench-photo-caption">
-        {view?.title || item.caption || "Untitled postcard"}
+        {view?.title || item.caption || "Untitled note"}
       </span>
     </>
   );
@@ -113,7 +113,7 @@ function Collection({
             ) : (
               <span className="bench-slot-empty">
                 {presentation.connected
-                  ? `Postcard ${slot + 1}`
+                  ? `Note ${slot + 1}`
                   : "Apps are disconnected"}
               </span>
             )}
@@ -160,6 +160,7 @@ export default function CompositionWorkbench({
     undefined,
     isolatedPreview ? initialBench : profileBench,
   );
+  const [guestText, setGuestText] = useState("");
   const sessionKey = useRef<string | null>(null);
   const [ready, setReady] = useState(false),
     [message, setMessage] = useState(
@@ -495,7 +496,7 @@ export default function CompositionWorkbench({
             slot: Number(target.dataset.benchSlot),
             id: current.id,
           },
-          "Postcard added. Changes to the original will appear here too.",
+          "Note added. Changes to the original will appear here too.",
         );
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
           target.animate(
@@ -508,7 +509,7 @@ export default function CompositionWorkbench({
           );
       } else
         setMessage(
-          "Drop the postcard into a collection space, or choose Add here.",
+          "Drop the note into a collection space, or choose Add here.",
         );
     }
   }
@@ -520,6 +521,22 @@ export default function CompositionWorkbench({
       data-workbench="v1"
       data-ready={ready}
     >
+      {ready && !sessionKey.current && state.items.length === 2 && (
+        <details className="bench-guest">
+          <summary>Try writing a note as a visitor</summary>
+          <p>This practice message stays in this browser. Only you can review it.</p>
+          <label>Your message
+            <textarea rows={2} maxLength={160} value={guestText}
+              onChange={event => setGuestText(event.target.value)} />
+          </label>
+          <button className="button" type="button" disabled={!guestText.trim()}
+            onClick={() => {
+              flushSync(() => apply({ type: "later", message: guestText.trim() }));
+              setGuestText("");
+              root.current?.querySelector<HTMLButtonElement>(".bench-review button")?.focus();
+            }}>Review my sample note</button>
+        </details>
+      )}
       <div className="bench-toolbar">
         <p>
           <strong>Try it as the owner</strong> · Sample notes and edits stay in this browser.
@@ -639,7 +656,7 @@ export default function CompositionWorkbench({
                 ? "Hidden in the guestbook and on the profile."
                 : "Approved for the guestbook. Choose Add here to feature it on the profile.")}
             >
-              {item.status === "approved" ? "Hide postcard" : "Approve postcard"}
+              {item.status === "approved" ? "Hide note" : "Approve note"}
             </button>
             <span role="status">{item.author} · {stateLabel(item.status)}</span>
           </div>
@@ -672,7 +689,7 @@ export default function CompositionWorkbench({
                 place={(slot) =>
                   apply(
                     { type: "connect", slot },
-                    "Postcard added. Changes to the original will appear here too.",
+                    "Note added. Changes to the original will appear here too.",
                   )
                 }
                 selected={selectedEligible}
@@ -717,7 +734,7 @@ export default function CompositionWorkbench({
                   height="900"
                 />
                 <div>
-                  <strong>{item.caption || "Untitled postcard"}</strong>
+                  <strong>{item.caption || "Untitled note"}</strong>
                   <span>
                     {stateLabel(item.status)} · record revision {item.revision}
                   </span>
@@ -754,7 +771,7 @@ export default function CompositionWorkbench({
               onClick={() =>
                 apply(
                   { type: "disconnect" },
-                  "Apps disconnected. Your original postcards and your own link are still there.",
+                  "Apps disconnected. Your original notes and your own link are still there.",
                 )
               }
               disabled={!state.draft.connected}
@@ -769,7 +786,7 @@ export default function CompositionWorkbench({
                 setMessage(
                   peel
                     ? "Back to your collection. Your changes are still here."
-                    : "See what each part controls: the collection, its settings, the postcards and the app code.",
+                    : "See what each part controls: the collection, its settings, the notes and the app code.",
                 );
               }}
             >
@@ -779,7 +796,7 @@ export default function CompositionWorkbench({
         </section>
         <div className="bench-source-editor">
           <div className="bench-editor-heading">
-            <strong>Edit the original postcard</strong>
+            <strong>Edit the sample note</strong>
             <button type="button" onClick={() => own("content")}>
               Where is this stored?
             </button>
@@ -798,7 +815,7 @@ export default function CompositionWorkbench({
             />
           </label>
           <label>
-            Postcard image
+            Sample artwork
             <select
               value={item.image}
               onChange={(event) =>
@@ -846,9 +863,9 @@ export default function CompositionWorkbench({
           <div className="bench-layer-detail">
             {layer === "presentation" && (
               <>
-                <h3>Arrange the postcards without moving the originals.</h3>
+                <h3>Arrange the notes without moving the originals.</h3>
                 <p>
-                  The collection remembers which postcards you selected and
+                  The collection remembers which notes you selected and
                   where they appear. Photos and captions stay in Here / there,
                   so changes to an original appear wherever it is shown.
                 </p>
@@ -883,7 +900,7 @@ export default function CompositionWorkbench({
                   />
                 </label>
                 <p>
-                  Change the collection title without changing the postcards in
+                  Change the collection title without changing the notes in
                   Here / there.
                 </p>
               </>
@@ -892,13 +909,13 @@ export default function CompositionWorkbench({
               <>
                 <h3>The original stays in Here / there.</h3>
                 <p>
-                  Here / there holds each postcard’s photo, caption and
+                  Here / there holds each note’s text, artwork and
                   visibility. Saved collection versions use the latest
-                  postcard. Restoring an arrangement won’t bring back a hidden
-                  postcard or remove a newer one.
+                  content. Restoring an arrangement won’t bring back a hidden
+                  note or remove a newer one.
                 </p>
                 <p>
-                  <strong>{item.caption || "Untitled postcard"}</strong>
+                  <strong>{item.caption || "Untitled note"}</strong>
                 </p>
                 <p className="bench-record-meta">
                   {stateLabel(item.status)} · record revision {item.revision} ·{" "}
@@ -909,12 +926,12 @@ export default function CompositionWorkbench({
                   onClick={() =>
                     apply(
                       { type: "later" },
-                      "Example postcard added. Restoring an older collection will keep this postcard.",
+                      "Example note added. Restoring an older collection will keep this note.",
                     )
                   }
                   disabled={state.items.length === 3}
                 >
-                  Add another example postcard
+                  Add another example note
                 </button>
               </>
             )}
@@ -953,7 +970,7 @@ export default function CompositionWorkbench({
           <h2 id="bench-revisions-title">Save a version of your collection</h2>
           <p>
             Save your arrangement, try another, then compare them. Restoring a
-            version brings back its layout, settings and postcard selection.
+            version brings back its layout, settings and note selection.
             Photos, captions and visibility always follow the latest originals.
           </p>
           <div className="bench-save">
@@ -1010,7 +1027,7 @@ export default function CompositionWorkbench({
                 onClick={() => {
                   apply(
                     { type: "restore", revision: revision.id },
-                    `Version ${revision.id} restored as a new saved version. Postcards keep their latest content and visibility.`,
+                    `Version ${revision.id} restored as a new saved version. Notes keep their latest content and visibility.`,
                   );
                   setPreview(null);
                 }}
@@ -1042,7 +1059,7 @@ export default function CompositionWorkbench({
             />
           ) : (
             <p>
-              Add a postcard to your draft, then choose{" "}
+              Add a note to your draft, then choose{" "}
               <strong>Save demo version</strong> to see it here.
             </p>
           )}
@@ -1057,11 +1074,11 @@ export default function CompositionWorkbench({
             aria-label="Your collection so far in this demo"
           >
             <div>
-              <dt>Available postcards</dt>
+              <dt>Available notes</dt>
               <dd>{outcomes.approvedPostcards}</dd>
             </div>
             <div>
-              <dt>Postcards in your collection</dt>
+              <dt>Notes in your collection</dt>
               <dd>{outcomes.connectedReferences}</dd>
             </div>
             <div>
@@ -1080,7 +1097,7 @@ export default function CompositionWorkbench({
               "publish",
             ].every((name) => state.milestones.includes(name))
               ? "You’ve seen how the apps connect, how changes carry through and how to restore an arrangement."
-              : "Try changing a caption, hiding a postcard or saving another arrangement."}
+              : "Try changing a caption, hiding a note or saving another arrangement."}
           </p>
           <p className="bench-footnote">
             This browser keeps your latest 24 demo versions.
@@ -1093,7 +1110,7 @@ export default function CompositionWorkbench({
             </button>
             <p className="bench-handoff-note">
               Carry your collection title and layout into app setup. Example
-              postcards and saved demo versions stay here.
+              notes and saved demo versions stay here.
             </p>
           </div>
         )}

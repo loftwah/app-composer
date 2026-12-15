@@ -15,6 +15,11 @@ for (const [engine, width, colorScheme] of [[chromium, 1440, "light"], [webkit, 
     const featured = bench.locator("[data-bench-slot] .bench-feature");
     await review.waitFor();
     assert.equal(await add.isDisabled(), true);
+    await bench.locator(".bench-guest summary").click();
+    await bench.locator(".bench-guest textarea").fill("Play this again tomorrow?");
+    await bench.locator(".bench-guest button").click();
+    assert.equal(await bench.locator(".bench-source-editor input").inputValue(), "Play this again tomorrow?");
+    assert.equal(await add.isDisabled(), true);
     await review.click();
     await add.click();
     await featured.waitFor();

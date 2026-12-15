@@ -11,8 +11,8 @@ import { ArrowRight, Image, PanelsTopLeft, GitBranch, ExternalLink } from '@luci
   <p class="lede">A listener wants the name of a track on LoftwahFM. Approve their note in Here / there, then choose where it appears on Linkarooie. Hide the original and watch it disappear from the profile.</p>
  </div>
  <nav class="composition-route" aria-label="Choose your next step">
-  <a class="composition-route-primary" href="#composition-workbench"><strong>Review a sample note <ArrowRight size={18} aria-hidden="true"/></strong><span>Try the controls without publishing anything.</span></a>
-  <a href="/showcase/#guestbook-note-title"><strong>Visit Loftwah’s profile <ArrowRight size={18} aria-hidden="true"/></strong><span>See where visitors leave a note.</span></a>
+  <a class="composition-route-primary" href="#composition-workbench"><strong>Try the guestbook <ArrowRight size={18} aria-hidden="true"/></strong><span>Try the controls without publishing anything.</span></a>
+  <a href="/showcase/#guestbook-note-title"><strong>Visit Loftwah’s profile <ArrowRight size={18} aria-hidden="true"/></strong><span>Leave a real note for Loftwah.</span></a>
   <a href="/init?start=composition"><strong>Make your own <ArrowRight size={18} aria-hidden="true"/></strong><span>Set up a profile and a guestbook together.</span></a>
  </nav>
  <section tabindex="-1" id="composition-workbench" aria-label="Interactive demo" class="composition-workbench">
@@ -21,7 +21,7 @@ import { ArrowRight, Image, PanelsTopLeft, GitBranch, ExternalLink } from '@luci
  <noscript><p>The interactive demo needs JavaScript. You can still <a href="/guestbook/">explore the guestbook</a>, <a href="/showcase/">open the showcase</a> or <a href="/init?start=composition">start your own app setup</a>.</p></noscript>
  <section id="live-apps" aria-labelledby="live-apps-title">
   <h2 class="composition-live-title" id="live-apps-title">Follow the real invitation</h2>
-  <p>The samples above stay here. On Loftwah’s live profile, visitors can preview a note before they enter a guest code. Sending it puts it in the owner’s private review queue.</p>
+  <p>The samples above stay here. On Loftwah’s live profile, anyone can leave a short text message. The owner reviews it privately and decides whether to publish it.</p>
   <div class="composition-pair">
    <section aria-labelledby="showcase-title">
     <h2 id="showcase-title"><PanelsTopLeft size={24} aria-hidden="true"/>Linkarooie</h2>
@@ -31,7 +31,7 @@ import { ArrowRight, Image, PanelsTopLeft, GitBranch, ExternalLink } from '@luci
    <section aria-labelledby="guestbook-title">
     <h2 id="guestbook-title"><Image size={24} aria-hidden="true"/>Here / there</h2>
     <p>Open the book linked to that profile. If the owner hides a note, it disappears from the book and the profile on the next load. Anyone who saved a copy still has it.</p>
-    <div class="app-links"><a class="button secondary" href={book}>Open the linked book <ArrowRight size={18} aria-hidden="true"/></a><a href={'https://guestbook.loftwah.com'+book.slice('/guestbook'.length)}>Standalone book <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-guestbook">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
+    <div class="app-links"><a class="button secondary" href={book}>Read the guestbook <ArrowRight size={18} aria-hidden="true"/></a><a href={'https://guestbook.loftwah.com'+book.slice('/guestbook'.length)}>Standalone book <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-guestbook">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
    </section>
   </div>
  </section>

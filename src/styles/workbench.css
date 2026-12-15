@@ -912,3 +912,7 @@
 .bench-postcard, .bench-feature { min-width: 0; overflow-wrap: anywhere; }
 .bench-review .button { min-height: 46px; }
 .bench-source .bench-record-state { font-size: .8125rem; line-height: 1.35; }
+.bench-guest { margin-block: 16px; border-block: 1px solid var(--color-border); padding: 8px 0; }
+.bench-guest summary { padding: 12px 0; font-weight: 650; cursor: pointer; }
+.bench-guest textarea { display: block; width: 100%; max-width: 38rem; margin: 6px 0 14px; font: inherit; font-size: 1rem; }
+.bench-guest .button { margin-bottom: 12px; }

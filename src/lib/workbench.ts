@@ -62,7 +62,7 @@ export type Action =
   | { type: "layout"; value: "grid" | "editorial" }
   | { type: "publish"; label?: string }
   | { type: "restore"; revision: number }
-  | { type: "later" }
+  | { type: "later"; message?: string }
   | { type: "inspect" };
 const copy = <T>(value: T): T => structuredClone(value);
 export function profileBench(): BenchState {
@@ -234,9 +234,9 @@ export function transition(current: BenchState, action: Action): BenchState {
       if (!state.items.some((item) => item.id === "demo-later-record")) {
         state.items.push({
           id: "demo-later-record",
-          caption: "Is there a replay of last night’s set?",
-          author: "Ren",
-          status: "approved",
+          caption: action.message?.trim().slice(0, 160) || "Is there a replay of last night’s set?",
+          author: action.message ? "You" : "Ren",
+          status: action.message ? "pending" : "approved",
           revision: 1,
           synthetic: 1,
           created_at: "2026-12-15",
