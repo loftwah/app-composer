@@ -76,6 +76,7 @@ const sites = new Map([
     ['Try guestbook review', '/demo/connected-apps', 'guestbook review moderation approve messages note demo example owner profile hide feature',
       'Approve a sample message, feature it on the example profile and hide it again. The demo leaves the live profile alone.'],
     ['Restore a board backup', '/top-nine#open-backup', 'restore import zip top nine 9 board backup', 'Choose your private ZIP and confirm before replacing your open board.'],
+    ['Copy HTML tags', 'https://composer-launch-kit.loftwah.workers.dev/#site-url', 'launch kit html metadata link check', 'Copy tags for your page and check the published image.'],
     ['Open a saved launch kit', 'https://composer-launch-kit.loftwah.workers.dev/#config', 'launch kit saved zip icons compare recover', 'Choose a saved kit to download the original PNGs or compare them with your current artwork.'],
     ['Your Top Nine', '/top-nine', 'top 9 nine favourites 3x3 grid board collage', 'Arrange nine favourites and download your board.'],
     ['Play', '/play', 'social play', 'Open Spin, Top Nine, quizzes and other short activities.'],

@@ -239,6 +239,7 @@ test('search opens the relevant mini-app task and keeps the guestbook demo separ
     ['diagram templates', 'https://ldraw.loftwah.com/#examples'],
     ['contact sheet', 'https://media.loftwah.com/tools/video-clip#frames'],
     ['top nine backup', composer+'/top-nine#open-backup'],
+    ['launch kit html', 'https://composer-launch-kit.loftwah.workers.dev/#site-url'],
     ['launch kit zip', 'https://composer-launch-kit.loftwah.workers.dev/#config'],
     ['top nine', composer+'/top-nine'],
     ['social play', composer+'/play'],

@@ -63,7 +63,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards · 21 questions · resume quiz · private draft',
   benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
   paperwork: 'edit a PDF · sign a PDF · fill a PDF · completed garden form · sample PDF',
-  'launch-kit': 'make a favicon · make app icons · reopen launch kit zip · saved kit · reopen profile card ZIP · recover PNG',
+  'launch-kit': 'launch kit html · make a favicon · make app icons · reopen launch kit zip · saved kit · reopen profile card ZIP · recover PNG',
   ldraw: 'ldraw diagram templates examples · edit a sample diagram · draw a diagram · make a diagram · drawing guide · export SVG PNG',
   guestbook: 'leave a message · send a note · sign the guestbook · review messages · guestbook demo · approve',
   linkcheck: 'inspect a link · download original share image · check social preview · Open Graph · redirects',
@@ -155,6 +155,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               {isShare && <a href="/share/experiences/twenty-one-questions">Play 21 Questions</a>}
               {app.id === 'ldraw' && <a href="https://ldraw.loftwah.com/guide/">Drawing guide</a>}
               {app.id === 'top-nine' && <a href="/top-nine#open-backup">Open a board backup</a>}
+              {app.id === 'launch-kit' && <a href={new URL('/#site-url', app.standalone).href}>Get HTML for your site</a>}
               {app.id === 'launch-kit' && <a href={new URL('/#config', app.standalone).href}>Open a saved kit</a>}
               {app.id === 'launch-kit' && <a href={new URL('/?operation=icons', app.standalone).href}>Make app icons</a>}
               {isShare && <a href="/share/artwork/atlas-04-composer-family/palette">Pick artwork colours</a>}
