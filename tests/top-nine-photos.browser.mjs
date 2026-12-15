@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const {chromium, webkit} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin = process.argv[2] || 'http://127.0.0.1:4521';
-for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
+async function verifyPhotos(engine,width) {
   const browser = await engine.launch();
   try {
     const page = await browser.newPage({viewport:{width,height:890},isMobile:width < 500,hasTouch:width < 500});
@@ -26,7 +26,9 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
       await chooser.setFiles(list);
       await page.waitForFunction(()=>!document.querySelector('[data-add-photos]').disabled);
     };
-    await page.locator('[data-nine-paste-shortcut]').click();
+    const paste = page.locator('[data-nine-paste-shortcut]');
+    if (width < 500) await paste.tap();
+    else await paste.click();
     await page.locator('[data-list-text]').fill('Mango\nPeach');
     await page.locator('[data-list-fill]').click();
     await upload([photos[0], {...photos[1],buffer:Buffer.from('invalid')},photos[2]]);
@@ -40,7 +42,9 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
     assert.match(await page.locator('[data-photo-note]').innerText(),/3 skipped/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.APP_PROOF) await page.screenshot({path:process.env.APP_PROOF+width+'.png'});
-    await page.locator('[data-nine-edit-slot="3"]').press("Enter");
+    await page.locator('[data-photo-names]').press('Enter');
+    assert.equal(await page.locator('[data-object]:visible').count(),9);
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.object),'3');
     const fourth = page.locator('[data-object="3"]');
     assert.equal(await fourth.evaluate(i=>i.selectionEnd-i.selectionStart),7);
     await fourth.press('Enter');
@@ -57,10 +61,11 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
     const bytes = await readFile(await backup.path());
     assert(!bytes.includes('private-photo-'));
     const fresh = await browser.newPage({viewport:{width,height:890}});
-    await fresh.goto(origin+'/top-nine');
+    fresh.on('pageerror',error => errors.push(error.message));
+    await fresh.goto(origin+'/top-nine#open-backup');
     await fresh.locator('[data-nine-preview]').waitFor();
     await fresh.locator('[data-exhibition-title]').fill('Keep until confirmed');
-    await fresh.locator('.nine-drafts summary').click();
+    assert(await fresh.locator('[data-backup-open]').isVisible());
     const load = fresh.locator('[data-backup-open]');
     const replace = fresh.locator('[data-backup-replace]');
     const broken = Buffer.from(bytes);
@@ -85,6 +90,11 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
     assert.equal(await grid.locator('[data-covered]').count(),2);
     assert.deepEqual(await labels(),['Mango','Peach','Photo 3','','','','','','']);
     assert.deepEqual(errors,[]);
-    console.log(width,'partial import, preserved artwork, overflow, download and undo passed');
+    console.log(width,'photo import, titles, backup recovery, PNG comparison and undo passed');
   } finally { await browser.close(); }
 }
+
+const checks = [[chromium,1440],[webkit,390],[chromium,320]];
+const results = await Promise.allSettled(checks.map(([engine,width]) => verifyPhotos(engine,width)));
+const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
+if (failures.length) throw new AggregateError(failures, 'Top Nine browser checks failed');

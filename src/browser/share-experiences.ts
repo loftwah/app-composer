@@ -1972,6 +1972,14 @@ function mountNine(
     if (image && lastPhotos.get(image.url) === input.value) input.select();
     (fieldActions ?? input).scrollIntoView({ behavior: "instant", block: "nearest" });
   }
+  root.querySelector("[data-photo-names]")!.addEventListener("click", () => {
+    const pending = covers.findIndex((image, index) => image && lastPhotos.get(image.url) === objects[index].value);
+    const start = pending >= 0 ? pending : covers.findIndex(image => image && !image.approved);
+    if (start < 0) return;
+    showAllTitles(true);
+    editTitle(start);
+    objects[start].scrollIntoView({ block: "center", behavior: "instant" });
+  });
   root.querySelector("[data-nine-back-to-board]")?.addEventListener("click", () => returnToBoard(currentSlot()));
   root.querySelector("[data-nine-find-first]")?.addEventListener("click", () => {
     const next = firstEmpty();
