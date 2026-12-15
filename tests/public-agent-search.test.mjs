@@ -219,3 +219,22 @@ test('the public directory, its project anchors and the prompt library are searc
   const archived = await publicAgentSearch(route(maestro, 'original archived Asset Hunter'));
   assert.match(await archived.text(), /No matching source/);
 });
+
+test('search opens the relevant mini-app task and keeps the guestbook demo separate', async () => {
+  for (const [query, expected] of [
+    ['leave Loftwah a message', composer+'/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute'],
+    ['guestbook demo', composer+'/demo/connected-apps'],
+    ['play dock drop', 'https://composer-dock-drop.loftwah.workers.dev/'],
+    ['remix a game', composer+'/init/dock-drop'],
+    ['make a profile card', 'https://composer-launch-kit.loftwah.workers.dev/profile.html'],
+    ['make a favicon', 'https://composer-launch-kit.loftwah.workers.dev/?operation=icons'],
+    ['draw a diagram', 'https://ldraw.loftwah.com/guide/'],
+    ['caption a video', 'https://media.loftwah.com/tools/video-clip'],
+    ['import WebVTT subtitles', 'https://media.loftwah.com/tools/video-clip'],
+    ['make a sprite sheet', 'https://media.loftwah.com/tools/images'],
+    ['check a link', 'https://share.loftwah.com/'],
+  ]) {
+    const body = await (await publicAgentSearch(route(composer,query))).text();
+    assert.equal(body.match(/^Source: (.+)$/m)?.[1],expected,query);
+  }
+});

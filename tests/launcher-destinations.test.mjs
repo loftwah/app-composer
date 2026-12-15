@@ -78,6 +78,7 @@ test("the launcher registry is a complete, unique inventory with real routes", (
   }
   assert.deepEqual([...hosts].sort(), [
     "ai.loftwah.com",
+    "composer-dock-drop.loftwah.workers.dev",
     "composer-launch-kit.loftwah.workers.dev",
     "composer-paperwork.loftwah.workers.dev",
     "ldraw.loftwah.com",
@@ -92,6 +93,7 @@ test("every relative destination resolves to an authored Composer page", () => {
   const exists = route => {
     const clean = route.split("#")[0].replace(/\/$/, "") || "/";
     if (clean.startsWith("/_emdash/")) return true; // Native plugin pages, gated by EmDash.
+    if (clean === "/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute") return read("src/pages/apps.astro").includes(clean);
     if (["/guestbook", "/showcase"].includes(clean)) return true; // Separately pinned Worker mounts.
     if (clean === "/") return existsSync(new URL("index.astro", pages));
     const base = new URL(clean.slice(1), pages);
@@ -143,6 +145,11 @@ test("anonymous visitors get three small task groups and no private destinations
 });
 
 test("plain-language aliases rank the intended job first", () => {
+  for(const [query, name] of [
+    ["leave a message", "Leave Loftwah a message"], ["review messages", "Try reviewing messages"],
+    ["profile card", "Make a profile card"], ["play a game", "Play Dock Drop"],
+    ["remix dock drop", "Remix Dock Drop"], ["ldraw guide", "Learn to draw in LDraw"],
+  ]) assert.equal(ranked(query)[0],name,query);
   assert.equal(ranked("create site")[0], "Create a site");
   assert.equal(ranked("new project")[0], "Create a site");
   assert.equal(ranked("edit media")[0], "Media Studio");

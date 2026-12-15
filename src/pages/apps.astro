@@ -55,14 +55,16 @@ const actions: Record<string, string> = {
 };
 const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'prints-desktop': printsDiscovery.keywords,
-  'dock-drop': 'one tap game · tower stack · ice run · remix',
+  'dock-drop': 'one tap game · tower stack · ice run · remix · make a game · play a game',
   spin: spin.keywords,
-  'media-studio': 'Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT',
+  'media-studio': 'Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import subtitles · export transcript · make a sprite sheet · sprite atlas',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards',
   benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
   paperwork: 'edit a PDF · sign a PDF · fill a PDF',
   'launch-kit': 'make a favicon · make app icons',
-  ldraw: 'draw a diagram · make a diagram',
+  ldraw: 'draw a diagram · make a diagram · drawing guide · export SVG PNG',
+  guestbook: 'leave a message · send a note · sign the guestbook · review messages · guestbook demo · approve',
+  linkcheck: 'inspect a link · download original share image · check social preview · Open Graph · redirects',
   'composer-widgets': 'embed a music player · radio station widget · loftwahfm · bubbles listening card · download a Bubbles listening report share card · top tracks share card · download a top tracks chart share card · video embed',
 };
 ---
@@ -132,6 +134,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               {isWidgets && <a href={filmWidgetHref}>{filmTitle} film</a>}
               {isStudio && <a href="https://media.loftwah.com/tools/images">Try Image Tools</a>}
               {isStudio && <a href="https://media.loftwah.com/tools/video-clip">Clip and caption a video</a>}
+              {app.id === 'ldraw' && <a href="https://ldraw.loftwah.com/guide/">Drawing guide</a>}
               {app.id === 'launch-kit' && <a href={new URL('/?operation=icons', app.standalone).href}>Make app icons</a>}
               {isShare && <a href="/share/artwork/atlas-04-composer-family/palette">Pick artwork colours</a>}
               {isShare && <a href="/activity/portfolio">Portfolio report kits</a>}
@@ -186,9 +189,11 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   }
   function filter() {
     const query = search.value.trim().toLowerCase();
+    const terms = query.split(/[\s-]+/).filter(term => term && !['a', 'an', 'the', 'to', 'how', 'can', 'i', 'my'].includes(term));
     let count = 0;
     for (const entry of entries) {
-      const matches = entry.dataset.search!.includes(query)
+      const text = entry.dataset.search!;
+      const matches = (text.includes(query) || (terms.length > 0 && terms.every(term => text.includes(term))))
         && (!category.value || entry.dataset.category === category.value)
         && (!device.value || entry.dataset.devices!.split(' ').includes(device.value));
       entry.hidden = !matches;
