@@ -813,8 +813,15 @@ const boardHref = (board: typeof exampleBoard) =>
     <p class="experience-note nine-download-requirement" role="status" data-status>Add a board title and nine favourites to download.</p>
     <div class="nine-download-row">
       <a class="button nine-make-own" data-nine-make-own href="/top-nine" hidden>Make your own</a>
+      <button type="button" class="secondary" data-add-photos aria-describedby="photo-help">Add photos</button>
+      <input type="file" hidden multiple accept="image/png,image/jpeg,image/webp" data-photo-files />
       <button type="button" data-nine-find-first>Find a favourite</button>
       <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
+    </div>
+    <div class="nine-photos">
+      <p class="experience-note" id="photo-help">Choose up to nine photos. They fill tiles without artwork in order and stay on this device.</p>
+      <p class="experience-note" role="status" data-photo-note></p>
+      <button type="button" hidden class="secondary" data-undo-photos>Undo photos</button>
     </div>
     <div class="nine-download-row experience-result-controls composer-control-material" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>
       <button type="button" data-download disabled>Save PNG</button>

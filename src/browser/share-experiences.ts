@@ -449,6 +449,11 @@ function mountNine(
   let pageTitles: string[] = objects.map(() => "");
   let covers: (CoverSlot | null)[] = objects.map(() => null);
   const pendingCovers = new Map<number, AbortController>();
+  const addPhotos = root.querySelector<HTMLButtonElement>("[data-add-photos]")!;
+  const photoFiles = root.querySelector<HTMLInputElement>("[data-photo-files]")!;
+  const undoPhotos = root.querySelector<HTMLButtonElement>("[data-undo-photos]")!;
+  const photoNote = root.querySelector<HTMLElement>("[data-photo-note]")!;
+  const lastPhotos = new Map<string, string | null>();
   let target = 0;
   let returnAfterPick = false;
   let coverTarget = 0;
@@ -878,6 +883,9 @@ function mountNine(
    * title on top, in the exhibition's own cell colours. An explicitly ranked
    * board also numbers every occupied slot here, exactly as the export does. */
   function renderPreview() {
+    addPhotos.hidden = covers.every(Boolean);
+    root.querySelector<HTMLElement>("#photo-help")!.hidden = addPhotos.hidden;
+    undoPhotos.hidden = !covers.some(slot => slot && lastPhotos.has(slot.url));
     if (previewTitle) previewTitle.textContent = entry(title.value, 72) || "Untitled board";
     const ranked = rankedBox.checked;
     const line = entry(subtitle.value, nineSubtitleLimit);
@@ -1046,6 +1054,75 @@ function mountNine(
       finishCoverLoad(index, request);
     }
   }
+
+  addPhotos.addEventListener("click", () => photoFiles.click());
+  photoFiles.addEventListener("change", async () => {
+    const files = photoFiles.files;
+    if (!files?.length || addPhotos.disabled) return;
+    const total = files.length;
+    const jobs = objects.flatMap((input, index) => {
+      if (covers[index] || pendingCovers.has(index) || pendingLookups.has(index)) return [];
+      return [{ index, title: input.value, request: new AbortController() }];
+    }).slice(0, total).map((job, i) => ({ ...job, file: files[i] }));
+    photoFiles.value = "";
+    if (!jobs.length) {
+      photoNote.textContent = "No tiles available. Edit a tile to replace its artwork.";
+      return;
+    }
+    for (const job of jobs) pendingCovers.set(job.index, job.request);
+    addPhotos.disabled = undoPhotos.disabled = true;
+    photoNote.textContent = "Preparing photos…";
+    update();
+    const added = new Map<string, string | null>();
+    try {
+      for (const { index, title, request, file } of jobs) {
+        const applies = () => pendingCovers.get(index) === request && objects[index].value === title && !covers[index];
+        if (!applies()) continue;
+        try {
+          await hangCoverImage(file, index, applies);
+          const slot = covers[index];
+          if (!slot || pendingCovers.get(index) !== request) continue;
+          const label = title.trim() ? null : `Photo ${index + 1}`;
+          if (label) objects[index].value = label;
+          added.set(slot.url, label);
+        } catch {
+          continue;
+        }
+      }
+    } finally {
+      for (const { index, request } of jobs) {
+        if (pendingCovers.get(index) === request) pendingCovers.delete(index);
+      }
+      if (added.size) {
+        lastPhotos.clear();
+        for (const [url, label] of added) lastPhotos.set(url, label);
+      }
+      const count = covers.filter(slot => slot && added.has(slot.url)).length;
+      const skipped = total - count;
+      photoNote.textContent = [
+        count ? `Added ${count} ${count === 1 ? "photo" : "photos"}. Tap a tile to edit its title.` : "No photos added.",
+        skipped ? `${skipped} skipped. Check available tiles and use PNG, JPEG or WebP up to 20 MB each.` : "",
+      ].join(" ").trim();
+      addPhotos.disabled = undoPhotos.disabled = false;
+      renderCovers();
+      renderPreview();
+      update();
+    }
+  });
+  undoPhotos.addEventListener("click", () => {
+    for (const [index, slot] of covers.entries()) {
+      if (!slot || !lastPhotos.has(slot.url)) continue;
+      const label = lastPhotos.get(slot.url);
+      disposeCover(index);
+      if (label && objects[index].value === label && !hasExhibitAttachment(index)) objects[index].value = "";
+    }
+    lastPhotos.clear();
+    photoNote.textContent = "Last photo import undone.";
+    renderCovers();
+    renderPreview();
+    update();
+    addPhotos.focus({preventScroll: true});
+  });
 
   async function restoreDeviceCover(index: number, cover: DeviceCover) {
     const request = new AbortController();
@@ -1579,6 +1656,8 @@ function mountNine(
     const restoredItems = objects.map((_, index) => draft.items[index] ?? "");
     const restoredHrefs = normaliseSourceLinks(draft.hrefs);
     const restoredCovers = normaliseApprovedCovers(draft.approvedCovers, restoredHrefs);
+    lastPhotos.clear();
+    photoNote.textContent = "";
     // A decode still running for the previous board must not land on this one.
     coverRun += 1;
     let cleared = 0;
