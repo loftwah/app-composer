@@ -1,0 +1,188 @@
+---
+import Base from "../../layouts/Base.astro";
+import { interview } from "../../lib/raz-interview.mjs";
+import { composerOrigin } from "../../lib/public-pages.mjs";
+
+const { title, description, path, cover, author, source } = interview;
+const published = "2026-12-15T00:15:07Z";
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  mainEntityOfPage: composerOrigin + path,
+  image: composerOrigin + cover,
+  author: { "@type": "Person", name: "Raz", url: author },
+  about: { "@type": "Person", name: "Dean Lofts", alternateName: "Loftwah" },
+  isBasedOn: source,
+  datePublished: published,
+  audio: { "@type": "AudioObject", contentUrl: composerOrigin + path + "/reading.mp3", encodingFormat: "audio/mpeg" },
+};
+---
+<Base title={title + " | Raz interviews Dean Lofts"} description={description}
+  ogType="article" shareImage={cover} shareAlt={title + " An interview by Raz."}>
+  <Fragment slot="head">
+    <meta name="author" content="Raz" />
+    <meta name="twitter:creator" content="@SM57219558" />
+    <meta property="article:author" content={author} />
+    <meta property="article:published_time" content={published} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+  <article class="record">
+    <header>
+      <h1><img src={cover} width="1200" height="630" fetchpriority="high" alt={title} /></h1>
+      <div class="credits">
+        <a rel="author" href={author}>Raz @SM57219558</a>
+        <time datetime={published}>15 December 2026</time>
+        <a href={source}>Original post on X ↗</a>
+      </div>
+      <p class="intro">The man building on top of Fungi told me anyone can copy his work. Then he told me the one thing they can’t.</p>
+      <div class="reading">
+        <span>Listen to the article</span>
+        <audio aria-label="Reading of Raz’s article" controls preload="metadata" src="/articles/raz/reading.mp3"></audio>
+      </div>
+    </header>
+    <section>
+      <p>It was a hot Saturday afternoon in Melbourne, and Dean Lofts was losing an argument with his AI.</p>
+      <p>“It’s been super needy,” he said when the call connected. “Just do what you were clearly told to do, that you’ve done a million times before.”</p>
+      <p>On X he’s <a href="https://x.com/loftwah">@loftwah</a>. In July he walked out of a big bank job. It was an office job, he’s a full-time single dad, and something had to give. “Parenting was suffering,” he said. “So I left. And since then I’ve just been working on this.”</p>
+      <p>“This” is a stack of apps he builds on top of <a href="https://fungi.computer">Fungi</a>, the agent platform <a href="https://x.com/liltechnomancer">@liltechnomancer</a> has been building in public. On Nov 13 Levi posted that Loftwah “built a bespoke <a href="/media-studio">media studio</a> and used fungi/oyster/prints as the plumbing.”</p>
+      <p>I sent Loftwah my questions before we spoke. A couple of minutes later, a cheat sheet came back with answers to every one. He gave me 31 minutes. Here’s what he said, lightly edited.</p>
+    </section>
+    <section>
+      <h2>What happened this week:</h2>
+      <ul>
+        <li>Oyster, the piece that lets you run Fungi yourself, was downloaded 32,402 times last week, Dec 7 to 13. Levi on Sunday: “I fucking love the crypto community.”</li>
+        <li>Fungi went from version 0.127 on Friday to 0.135 on Monday. Four days.</li>
+        <li>Levi skipped VC money to keep the project his. He set up a community coin instead. That coin is <a href="https://x.com/search?q=%24shiit+OR+solana%3A412ECWXN3jGbd1kn8ck7eeupWttkmrFkNm9JqfAzpump&amp;src=smarttag_click">$shiit</a>.</li>
+        <li>His line, posted Sunday night: “I am building fungi because I want the whole world this fucking pogged over agents.”</li>
+      </ul>
+    </section>
+    <section>
+      <h2>“Levi builds the plumbing”</h2>
+      <p>“Levi is basically building the plumbing. And I build the fun stuff on top,” Loftwah said. “All of the stuff you need to make this work, or at least work well. That’s what Levi is doing.”</p>
+      <p>He found Levi the way most of us find anything now. “I was on Twitter one night, just doom scrolling, and I saw something Levi posted. And I’m like, that sounds pretty familiar to something I’m working on.” Someone at Cloudflare introduced them.</p>
+      <p>His work doesn’t compete with Fungi. It feeds on it. “Mine consumes what he does and complements it. I’m a user of Fungi. I’m part of the ecosystem.”</p>
+    </section>
+    <section>
+      <h2>The plumbing, explained like you’re my mom:</h2>
+      <ul>
+        <li>Shiitake is the agent. A mushroom that lives in your inbox. You message it, it does the job.</li>
+        <li>The trick most people miss. Levi built Shiitake to run inside Cloudflare’s network instead of renting a whole server every time it thinks. Levi thinks that one design choice could save big agent companies millions. He says the whole system runs on Cloudflare’s $5 a month paid plan.</li>
+        <li>Its own computer. When Shiitake needs a real machine to install things or write code, it gets one. Ten idle minutes later it powers down, so you aren’t paying for it to sit there. You can see what each size costs per hour, on your phone, before you pick.</li>
+        <li>You stay the boss. An agent has to ask before it publishes a site, and only the owner can say yes.</li>
+        <li>Oyster runs the whole thing yourself, on your laptop or a Cloudflare account you control. Or Fungi hosts it.</li>
+        <li>Bazaar is the app store. “Apps from anyone.” Your agent can take an app, change it to fit you, and keep that version private.</li>
+        <li>More than 50 small parts instead of one giant app. That’s how Loftwah grabs just the pieces he needs.</li>
+      </ul>
+      <p>Levi’s own comparison, from his pinned post: whatever you’d do with Hermes and the other agent bots, you can do here. And it’s yours. Anyone can read the code.</p>
+    </section>
+    <section>
+      <h2>“Anyone can copy me”</h2>
+      <p>I asked if someone could just clone his apps.</p>
+      <p>“Absolutely,” he said. “There’s nothing special about what I do that you can’t copy now, besides my vision and idea. The direction I take it. That’s just a fact of software now.”</p>
+      <p>Then he got to the part that matters, after a short fight with the name.</p>
+      <p>“You know what the value is? It’s the sheet… is it shiitake or whatever? The community. That’s the value of the whole ecosystem. Everyone’s banding together for the same thing. Say Levi builds something awesome and it’s successful. Then the whole community benefits. That’s what this is about.”</p>
+      <p>Here’s what struck me. Fungi spent this week making copying easier on purpose. Take an app, have your agent bend it to fit you, approve it, keep it. When everyone can copy the software, the only thing left that’s scarce is the people. Loftwah gets that. So does Levi. It’s why Levi went to the crypto community instead of VCs.</p>
+    </section>
+    <section>
+      <h2>“Convince me not to use it”</h2>
+      <p>Loftwah’s app is <a href="/">Maestro</a>. He called it App Composer on the call. It has one big goal.</p>
+      <p>“My goal is to get WordPress users away from PHP and their hosting platforms and onto Cloudflare.”</p>
+      <p>For people who don’t code, it opens with a section called “<a href="/prompts">TLDR just give me the prompts</a>.” You copy, paste, done.</p>
+      <p>“If you can set up ChatGPT, you can set up App Composer,” he said. “You literally just send our URL to your AI, and it does the rest. If it doesn’t work, then I failed.”</p>
+      <p>Then he told me his favorite trick, and it’s the best product demo I’ve ever heard.</p>
+      <p>“Get your AI to convince you not to use it. Send it the URL and say, I want to use this, convince me not to. It gives you all the reasons, how you could do it yourself, and you see which part you actually need. It’s kind of like training wheels on a bike.”</p>
+      <p>He’s been an engineer for 10 or 15 years. “Using it is like having those life skills straight out of the gate.”</p>
+      <p>Maestro walks any idea through five questions: Can I build this? Does anyone actually want this? Should I build, buy, integrate or reuse it? What does it cost to build and operate? How does this help my next project?</p>
+      <p>“If 10 of us had the same thing, they could all be wildly different,” he said. “It’s up to the imagination of the user.”</p>
+    </section>
+    <section>
+      <h2>The garden meme</h2>
+      <img class="garden" loading="lazy" src="/articles/raz/garden.webp" width="1600" height="640" alt="A man waters his vegetables while a tornado sweeps across a burning city." />
+      <p>“You know that meme of the guy looking after his garden, and behind him the whole world’s on fire and there’s a huge tornado? That’s us. A small dude doing their own thing while the rest of the world’s on fire.”</p>
+    </section>
+    <section>
+      <h2>The wish list:</h2>
+      <p>Loftwah builds on the plumbing he can see today. Levi decides what plumbing comes next. Their system is simple.</p>
+      <p>“I give him a wish list. He either tells me to get stuffed or builds it. Then we repeat that cycle.”</p>
+      <p>Top of the list right now: AI music. “Something he’s actually planning is support for something like Suno over MCP. So Levi could build plumbing that lets us do AI music in our desktop app. And eventually he will.”</p>
+      <p>Next: better AI video. “A lot of what comes out of AI just sucks. Ask for a video and you laugh at it, like, I can’t share this. The goal is to be the best at that.”</p>
+      <p>And an idea for the coin. “I want an economy in my applications. It should be optional. And that’s a good token to actually use, and there’s a good community that already exists. You know those reward systems some companies have? They give you fake money, and you can use it for real shit. Put bounties on stuff.”</p>
+      <p>Read these as feature requests from one builder. They aren’t Fungi features, and Levi hasn’t promised any of them. Loftwah sees what he has access to. Levi sees what’s coming.</p>
+    </section>
+    <section>
+      <h2>“Software is becoming liquid”</h2>
+      <p>“The product itself is probably not that special. But that’s an advantage as well. Software is becoming liquid now. Software as a template.”</p>
+      <p>He means it. “It’s licensed so you could cut my name out completely, and there’d never be any repercussions. That’s not where the value is.”</p>
+      <p>What about two years from now?</p>
+      <p>“The best answer I can give, and this is an awesome answer: I honestly have no idea. I wake up and something new has happened. You have to unlearn almost everything you know, every day, again.”</p>
+      <p>“What happens if most of us don’t even need jobs anymore? We’re not going to be building business applications. We’re going to be building fun shit.”</p>
+    </section>
+    <section>
+      <h2>The last thing he said</h2>
+      <p>Long before any of this, Loftwah made beats. “I used to be a music producer. Someone told me early on: just get the work out. Finish what you do, and release it.”</p>
+      <p>That’s the whole story, really. A former beatmaker in Melbourne, yelling at a needy AI on a hot Saturday, shipping anyway. A builder on the other side of the world, skipping VC money and shipping eight versions in four days. And a crowd of people with mushrooms in their bios, who decided to fund the plumbing themselves.</p>
+      <p>Levi says 2027 is going to be the year of fungi. Loftwah’s already building the fun stuff for it.</p>
+    </section>
+    <section>
+      <h2>Get in:</h2>
+      <ul>
+        <li>Try Fungi and join the beta: <a href="https://fungi.computer">fungi.computer</a></li>
+        <li>Every release, in plain English: <a href="https://docs.fungi.computer/changelog">docs.fungi.computer/changelog</a></li>
+        <li>Loftwah’s Maestro: <a href="https://composer.loftwah.com">composer.loftwah.com</a></li>
+        <li>Prints Desktop: <a href="https://prints.loftwah.com">prints.loftwah.com</a></li>
+        <li><a href="https://x.com/search?q=%24shiit+OR+solana%3A412ECWXN3jGbd1kn8ck7eeupWttkmrFkNm9JqfAzpump&amp;src=smarttag_click">$shiit</a> token: <a href="https://dexscreener.com">dexscreener.com</a></li>
+        <li>Holders: Levi said today that if you hold over 1 million <a href="https://x.com/search?q=%24shiit+OR+solana%3A412ECWXN3jGbd1kn8ck7eeupWttkmrFkNm9JqfAzpump&amp;src=smarttag_click">$shiit</a>, you need to be on the waitlist at <a href="https://fungi.computer">fungi.computer</a> to get a beta invite.</li>
+      </ul>
+    </section>
+    <footer>
+      <a href={source}>Read Raz’s original post on X ↗</a>
+      <a href="/articles/raz/poster.webp">
+        <img loading="lazy" src="/articles/raz/poster.webp" width="1080" height="1440" alt="A hot Saturday in Melbourne. Loftwah builds the fun stuff. Levi builds the plumbing. A sampler wired to copper pipes and mushrooms." />
+      </a>
+    </footer>
+  </article>
+</Base>
+<style>
+  .record {
+    --ink: light-dark(#102036, #f6f6f8);
+    --accent: light-dark(#a43512, #ff926e);
+    max-width: 1040px;
+    background:light-dark(#fff,#061526);
+    padding:0 clamp(1rem,4vw,3rem) 2rem;
+    box-sizing:border-box;
+    margin: 1.5rem auto 5rem;
+    color: var(--ink);
+    font: clamp(1.14rem, 1.04rem + .35vw, 1.35rem)/1.65 Georgia, serif;
+    overflow-wrap: anywhere;
+  }
+  .record img {display:block;width:100%;height:auto}
+  .record h1 { margin:0 clamp(-3rem,-4vw,-1rem);max-width:none }
+  .record :is(section,.intro,.reading,.credits,footer) {max-width: 680px;margin-inline:auto}
+  .record :is(.credits,.reading,footer) {
+    font: 600 .93rem/1.5 system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;
+    padding:1.3rem 0;
+    border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent);
+  }
+  .record a {color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
+  .record a:hover {color:inherit}
+  .record .intro {font:italic clamp(1.55rem,3vw,2rem)/1.32 Georgia,serif;margin-block:1.3em .5em}
+  .reading audio {width:100%;flex:1 1 300px;min-width:0}
+  .record section {margin-block:2rem 3.3rem}
+  .record h2 {font:bold clamp(1.85rem,4vw,2.8rem)/1.1 Georgia,serif;letter-spacing:-.035em;color:inherit;margin:0 0 .7em}
+  .record h2::before {content:"";display:block;width:3rem;border-top:5px solid var(--accent);margin-bottom:.55em}
+  .record :is(p,li) {font:inherit;color:inherit;margin-block:1em}
+  .record ul {padding-left:1.1em;list-style:disc}
+  .record li::marker {color:var(--accent)}
+  .record footer {flex-direction:column;gap:2rem;border:0}
+  .record footer img {max-width:440px}
+  @media(min-width:1000px) {
+    .record .garden {width:130%;max-width:none;margin-left:-15%}
+  }
+  @media(max-width:560px) {
+    .record .credits {font-size:.83rem;gap:.45rem}
+    .record time {order:3;width:100%;font-weight:400}
+  }
+</style>
