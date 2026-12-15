@@ -53,6 +53,7 @@ export const maintenanceTasks = {
   verify: "Check that my changes are live",
   updates: "Check for dependency updates",
   accessibility: "Make my app easier to use",
+  costs: "Review app costs",
 };
 export const maintenanceScopes = ["assess", "prepare"];
 export const maintenanceRevision = 1;
@@ -66,7 +67,7 @@ export function validateMaintenance(value) {
     )
   )
     throw new Error("Unknown maintenance field");
-  if (!Object.hasOwn(maintenanceTasks, value.task))
+  if (typeof value.task !== "string" || !Object.hasOwn(maintenanceTasks, value.task))
     throw new Error("Choose a supported maintenance task");
   const scope = value.scope ?? "assess";
   if (!maintenanceScopes.includes(scope))
