@@ -1,5 +1,7 @@
 ---
 import { costOfLiving as game } from '../lib/cost-of-living';
+import DeviceSupport from '../components/DeviceSupport.astro';
+import { appDeviceSupport } from '../lib/app-device-support';
 import Base from '../layouts/Base.astro';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { portfolioArt, portfolioProjects } from '../lib/portfolio-projects';
@@ -93,6 +95,7 @@ const games = [
             <div class="game-copy">
               <h3 id={id + '-game'}>{name}</h3>
               <p>{description}</p>
+              {id === 'dock-drop' && <DeviceSupport support={appDeviceSupport(id)} compact />}
               <div class="game-links">
                 <a href={site} target="_blank" rel="noopener" aria-label={'Play ' + name + ' (opens a new tab)'}>Play <ArrowUpRight size={16} aria-hidden="true" /></a>
                 {id === 'dock-drop' && <a href="/init/dock-drop">Remix</a>}

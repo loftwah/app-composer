@@ -4,7 +4,7 @@ import { blueskyUsage, portfolioBlueskyText } from "./share-approval.ts";
 import type { CatalogueArtwork } from "./share-catalogue-asset.ts";
 
 interface CampaignPlacement {
-  id: "bluesky" | "message";
+  id: "bluesky" | "message" | "x";
   label: string;
   audience: string;
   reason: string;
@@ -22,7 +22,7 @@ export interface ShareCampaign {
   evidenceUrl: string;
   artworkId: string;
   landing: { url: string };
-  placements: readonly [CampaignPlacement, CampaignPlacement];
+  placements: readonly [CampaignPlacement, CampaignPlacement, CampaignPlacement];
 }
 
 const itKeptWorkingCaption = "I just kept asking for crazier and bigger things from the AI, and it kept working.";
@@ -57,6 +57,16 @@ export const shareCampaigns = [
         medium: "referral",
         angle: "build-together",
       },
+      {
+        id: "x",
+        label: "X",
+        audience: "People building their first app",
+        reason: "Ask for a working link so others can try the result.",
+        effort: "Open the draft, attach the artwork and add its alt text in X.",
+        caption: "What’s the smallest app you’d put online today? Try the guide and reply with your link.",
+        medium: "social",
+        angle: "first-link",
+      },
     ],
   },
   {
@@ -87,6 +97,16 @@ export const shareCampaigns = [
         caption: "Which nine games made you? Make a board and share your strangest pick.",
         medium: "social",
         angle: "nine-game-exhibition",
+      },
+      {
+        id: "x",
+        label: "X",
+        audience: "Friends who know your taste in games",
+        reason: "Give people a question they can answer with their own board.",
+        effort: "Open the draft, attach the artwork and add its alt text in X.",
+        caption: "Nine games. Which one just missed out? Make your Top Nine and show me.",
+        medium: "social",
+        angle: "ninth-place",
       },
     ],
   },
@@ -119,6 +139,16 @@ export const shareCampaigns = [
         medium: "referral",
         angle: "one-track-first",
       },
+      {
+        id: "x",
+        label: "X",
+        audience: "Listeners looking for a new album",
+        reason: "Ask for one track someone would play again.",
+        effort: "Open the draft, attach the artwork and add its alt text in X.",
+        caption: "Play Who Keeps the Map? Which track would you put on repeat?",
+        medium: "social",
+        angle: "on-repeat",
+      },
     ],
   },
   {
@@ -149,6 +179,16 @@ export const shareCampaigns = [
         caption: itKeptWorkingCaption,
         medium: "referral",
         angle: "square-reaction",
+      },
+      {
+        id: "x",
+        label: "X",
+        audience: "People sharing an experiment",
+        reason: "The artwork carries the quote. Ask what happened next.",
+        effort: "Open the draft, attach the artwork and add its alt text in X.",
+        caption: "Which experiment worked long after you thought it would break?",
+        medium: "social",
+        angle: "experiment",
       },
     ],
   },

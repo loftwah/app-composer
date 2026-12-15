@@ -1307,6 +1307,122 @@
           }
         }
       }
+    },
+    {
+      "id": "media-studio",
+      "revision": "6bd31a8a47e1e79d4df3d9bfc975f064689d4d3b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "6bd31a8a47e1e79d4df3d9bfc975f064689d4d3b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "6bd31a8a47e1e79d4df3d9bfc975f064689d4d3b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "944ad595b5d6b7b3e41325bae3ae162f5b0e9e9a",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "944ad595b5d6b7b3e41325bae3ae162f5b0e9e9a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Drew a shape, moved and edited text, undid an agent change, reopened the drawing and checked SVG and PNG. Also checked artwork insertion, pan and zoom with a pointer."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "944ad595b5d6b7b3e41325bae3ae162f5b0e9e9a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Drew a shape, moved and edited text, undid an agent change, reopened the drawing and checked SVG and PNG. Also checked artwork insertion, pan and zoom with a pointer."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "79c96633b727d7071e13bd504504a310bfd321bd",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "79c96633b727d7071e13bd504504a310bfd321bd",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Compared saved and edited PNG pixels against three backgrounds and verified that the ZIP stayed byte-identical."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "79c96633b727d7071e13bd504504a310bfd321bd",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Compared saved and edited PNG pixels against three backgrounds and verified that the ZIP stayed byte-identical."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

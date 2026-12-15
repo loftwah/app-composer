@@ -37,7 +37,7 @@ for (const [engine, width] of [[webkit,390], [chromium,320], [chromium,1440]]) {
       await button.press("Enter");
       await status.filter({hasText:"matches this commit"}).waitFor();
     }
-    await page.locator("#sources summary").press("Enter");
+    await page.locator("#sources > details:first-of-type summary").press("Enter");
     if (live) {
       await page.getByText("The active release record matches the source pins.").waitFor();
       assert(await page.locator("#sources details li").count() > 0);

@@ -1,5 +1,6 @@
 ---
 import { ArrowLeft, ArrowUpRight, Copy, Download } from '@lucide/astro';
+import {shareXIntentUrl} from '../../../lib/share-x-handoff';
 import CampaignCodes from '../../../components/CampaignCodes.astro';
 import Base from '../../../layouts/Base.astro';
 import { noindexFor } from '../../../lib/indexing.mjs';
@@ -89,6 +90,17 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                   <button class="secondary" type="button" data-copy-draft hidden><Copy size={16} aria-hidden="true" /> Copy draft</button>
                   <a href={textDownload(draft.fileText)} download={draft.fileName}><Download size={16} aria-hidden="true" /> Draft and alt text (TXT)</a>
                 </div>
+                {placement.id === 'x' && <div class="x-handoff">
+                  <label for="campaign-alt">Image alt text</label>
+                  <textarea id="campaign-alt" rows="3" readonly>{artwork.alt}</textarea>
+                  <div class="campaign-links">
+                    <button class="secondary" type="button" data-copy-alt hidden><Copy size={16} aria-hidden="true" /> Copy alt text</button>
+                    <a href={artworkDownload} download><Download size={16} aria-hidden="true" /> Save image</a>
+                  </div>
+                  <p>Only the draft text and link go to X. Check the image rights, attach the saved image and add its alt text before posting.</p>
+                  <a class="button" data-x-draft href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
+                  <p class="small">You decide whether to post. No X API key or payment is needed here.</p>
+                </div>}
                 <p class="copy-status" role="status" data-copy-status></p>
               </div>
             ) : (
@@ -114,21 +126,23 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
 </Base>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-campaign-kit] [data-copy-draft]');
-  const field = document.querySelector<HTMLTextAreaElement>('#campaign-draft');
-  const status = document.querySelector<HTMLElement>('[data-campaign-kit] [data-copy-status]');
-  if (button && field && status) {
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        status.textContent = 'Draft copied.';
-      } catch {
-        field.focus();
-        field.select();
-        status.textContent = 'Draft selected. Copy the text from here.';
-      }
-    });
+  for (const [key, label] of [['draft', 'Draft'], ['alt', 'Alt text']]) {
+    const button = document.querySelector<HTMLButtonElement>(`[data-campaign-kit] [data-copy-${key}]`);
+    const field = document.querySelector<HTMLTextAreaElement>(`#campaign-${key}`);
+    const status = document.querySelector<HTMLElement>('[data-campaign-kit] [data-copy-status]');
+    if (button && field && status) {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(field.value);
+          status.textContent = label + ' copied.';
+        } catch {
+          field.focus();
+          field.select();
+          status.textContent = label + ' selected. Copy the text from here.';
+        }
+      });
+    }
   }
 </script>
 
@@ -162,6 +176,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .88rem; font-weight: 650; }
   .campaign-links svg { flex: none; }
   .campaign-sources { padding-block-start: .15rem; border-top: 1px solid var(--color-border); }
+  .x-handoff {margin-block:1rem;padding-top:1rem;border-top:1px solid var(--color-border)}
   .copy-status { margin: 0; color: var(--color-muted); }
   .copy-status:not(:empty) { padding-block: .4rem; }
   @media (max-width: 47rem) {
