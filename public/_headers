@@ -26,3 +26,7 @@
 /downloads/app-composer/notebooklm-20261120/idea-to-operation.vtt
   Content-Type: text/vtt; charset=utf-8
   X-Content-Type-Options: nosniff
+/prints-desktop/afterlight-board/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
