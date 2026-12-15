@@ -13,6 +13,9 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
   const page=await context.newPage();
   page.setDefaultTimeout(15000);
   const leaks=[];
+  page.on("console", message=>{
+    if(/violates.*content security policy/i.test(message.text()))leaks.push(message.text().slice(0,100));
+  });
   page.on("request",r=>{if(r.method()==="POST"&&r.postData()?.includes("Night Signal"))leaks.push("post");});
   const download=async selector=>{
    const [item]=await Promise.all([page.waitForEvent("download"),page.locator(selector).click()]);
@@ -24,8 +27,11 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
   await page.locator("#kit-preview").click();
   const exercise=async view=>{
     assert.equal(await view.locator("h1").innerText(),"Night Signal");
+    await view.locator(".icon").evaluate(icon=>icon.decode());
+    assert.equal(await view.locator("body").evaluate(body=>getComputedStyle(body).margin),"0px");
     await view.locator("#minutes").selectOption("5");
     await view.locator("#start").click();
+    assert.match(await view.locator("#start").innerText(),/Pause/);
     await view.locator("#start").click();
     assert.match(await view.locator("#start").innerText(),/Resume/);
     await view.locator("#reset").click();

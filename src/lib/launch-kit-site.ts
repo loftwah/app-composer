@@ -32,16 +32,30 @@ export function siteArchive(kit:Kit,selection:Adoption,url:string){
   return {bytes:zip(files),address:location.origin+location.base};
 }
 
+// Stable bytes let the route authorise only this renderer in its CSP.
+// Keep user-selected colours in validated data attributes.
+import { DEFAULTS } from "../../lib/launch-kit/contract.mjs";
+const template=referenceFiles(DEFAULTS,{
+  base:"/",origin:"https://example.invalid",icons:false,social:false,title:false,subtitle:false
+});
+export const previewStyle=template["app.css"].replaceAll(DEFAULTS.background,"var(--paper)").replaceAll(DEFAULTS.ink,"var(--ink)");
+export const previewScript=`const root=document.documentElement;
+root.style.setProperty('--paper',root.dataset.paper);
+root.style.setProperty('--ink',root.dataset.ink);
+`+template["app.js"];
+
 // Use the same trusted renderer as the static export. Never mount imported
 // HTML, scripts, manifests or styles. No network access in the sandbox.
 export function timerPreview(kit:Kit,selection:Adoption){
   const files=render(kit,selection,{base:"/",origin:"https://example.invalid"});
+  const {background,ink}=adoptedSettings(kit.settings,selection);
   let html=files["index.html"]
+    .replace("<html ",()=>`<html data-paper="${background}" data-ink="${ink}" `)
     .replace(/<link [^>]+>/g,"")
     .replace(/<script type="module"[^>]*><\/script>/,"")
     .replace(/<a [^>]*>([^<]*)<\/a>/g,"$1")
-    .replace("<head>",()=>`<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><style>${files["app.css"]}</style>`)
-    .replace("</body>",()=>`<script type="module">${files["app.js"]}</script></body>`);
+    .replace("<head>",()=>`<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><style>${previewStyle}</style>`)
+    .replace("</body>",()=>`<script type="module">${previewScript}</script></body>`);
   if(selection.fields.icons){
     let binary="";
     for(const byte of kit.files.get("icon-192.png")!)binary+=String.fromCharCode(byte);

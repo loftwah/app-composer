@@ -1,4 +1,10 @@
 ---
+import { createHash } from "node:crypto";
+import { previewStyle, previewScript } from "../../lib/launch-kit-site";
+const hash = (value:string) => `sha256-${createHash("sha256").update(value).digest("base64")}` as const;
+Astro.csp?.insertScriptHash(hash(previewScript));
+Astro.csp?.insertStyleHash(hash(previewStyle));
+Astro.csp?.insertDirective("img-src blob: data:");
 import Base from '../../layouts/Base.astro';
 ---
 <Base title="Bring a Launch Kit into Composer" description="Inspect a locally generated identity package, review the proposed branding and adopt selected fields into a separate app draft.">
