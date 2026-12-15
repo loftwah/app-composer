@@ -99,11 +99,11 @@ export type BrandVersion = z.infer<typeof brandVersion>;
 export type BrandSnapshot = z.infer<typeof brandSnapshot>;
 
 export const brandPreviewScreens = {
-  overview: "Needs attention",
+  overview: "Workspace home",
   enquiries: "Inbox",
   workflows: "Workflows",
   connections: "Connections",
-  outcomes: "Analytics",
+  outcomes: "Workspace outcomes",
   stacks: "Creator stacks",
 } as const;
 export const brandPreviewScreen = z.enum(

@@ -101,6 +101,33 @@ async function call(
     );
   return parsed.data;
 }
+function AppearanceSample({ config }: { config: AdminBrandConfig }) {
+  return (
+    <div
+      className="skin-specimen bs-proof"
+      data-composer-skin={config.skin}
+      data-composer-pressure={config.skinPressure}
+      data-density={config.density}
+      data-scale={config.typeScale}
+    >
+      <div className="skin-specimen-panel">
+        <div className="bs-proof-name">
+          <img src={approvedMark} alt="" width="36" height="36" />
+          <strong>{config.siteName || "Admin name"}</strong>
+        </div>
+        <div className="bs-proof-foot">
+          {config.footerLabel || "Footer label"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function visit(target: HTMLElement | null) {
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: "start" });
+}
+
 export function BrandStudioPage() {
   const [saved, setSaved] = useState<BrandSnapshot>();
   const [form, setForm] = useState<AdminBrandConfig>();
@@ -112,6 +139,28 @@ export function BrandStudioPage() {
   const [screen, setScreen] = useState<BrandPreviewScreen>("overview");
   const [reviewed, setReviewed] = useState(false);
   const [restoreVersion, setRestoreVersion] = useState<number>();
+  const appearanceHeading = useRef<HTMLHeadingElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const historyHeading = useRef<HTMLHeadingElement>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const restoreTrigger = useRef<HTMLButtonElement>(null);
+  const result = useRef<HTMLParagraphElement>(null);
+  const failure = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (restoreVersion) visit(reviewHeading.current);
+  }, [restoreVersion]);
+  useEffect(() => {
+    if (error) visit(failure.current);
+  }, [error]);
+  const savedAction = useRef<"save" | "publish" | "rollback" | null>(null);
+  const proofHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!savedAction.current || !saved) return;
+    visit(
+      savedAction.current === "save" ? previewHeading.current : result.current,
+    );
+    savedAction.current = null;
+  }, [saved]);
   const [returned, setReturned] = useState<
     StagedBrandAppearanceReturn & { version?: number }
   >();
@@ -215,6 +264,7 @@ export function BrandStudioPage() {
   const change = (patch: Partial<AdminBrandConfig>) => {
     if (!controlsBusy && form) {
       setForm({ ...form, ...patch });
+      setRestoreVersion(undefined);
       setReviewed(false);
       setNotice("");
     }
@@ -273,6 +323,7 @@ export function BrandStudioPage() {
             ? { ...returnedChange, version: next.revision }
             : undefined,
         );
+        if (!returnedChange) savedAction.current = action;
         setNotice(
           returnedChange
             ? "Returned change saved as a private draft."
@@ -374,7 +425,8 @@ export function BrandStudioPage() {
     } catch (error) {
       if (!alive.current) return;
       setError(
-        error instanceof Error && !["ZodError", "SyntaxError"].includes(error.name)
+        error instanceof Error &&
+          !["ZodError", "SyntaxError"].includes(error.name)
           ? error.message
           : returnOnly
             ? "Paste the full agent return JSON. Current entries were retained."
@@ -405,18 +457,15 @@ export function BrandStudioPage() {
         <img src={approvedMark} alt="" width="48" height="48" />
         <div>
           <h1>Brand Studio</h1>
-          <p>
-            Give this Composer admin a clear identity, then try it on the
-            screens you use.
-          </p>
+          <p>Try a private draft on your admin screens before publishing.</p>
         </div>
       </header>
       {error && (
-        <p role="alert" className="bs-error">
+        <p ref={failure} tabIndex={-1} role="alert" className="bs-error">
           {error}
         </p>
       )}
-      <p role="status" className="bs-notice">
+      <p ref={result} tabIndex={-1} role="status" className="bs-notice">
         {busy ? "Confirming saved appearance…" : notice}
       </p>
       {!saved || !form ? (
@@ -444,28 +493,71 @@ export function BrandStudioPage() {
             </div>
           </dl>
           <p className="bs-boundary">
-            This changes the shared Composer admin for this account and
-            environment. Independent app identities and public pages keep their
-            own settings.
+            Publishing changes this admin for everyone on this account and
+            environment. Public pages and independent apps keep their own
+            settings.
           </p>
-          <p className="bs-boundary">
-            Use{" "}
-            <a href="/launch-kit" target="_blank" rel="noopener">
-              Launch Kit
-            </a>{" "}
-            for app icons and sharing images, and browse{" "}
-            <a href="/share" target="_blank" rel="noopener">
-              Composer Share
-            </a>{" "}
-            for artwork. Both links open in a new tab.
-          </p>
+          <nav className="bs-route" aria-label="Brand Studio sections">
+            <button onClick={() => visit(appearanceHeading.current)}>
+              <strong>Edit appearance</strong>
+              {dirty
+                ? "Unsaved changes"
+                : saved.revision
+                  ? `Saved version ${saved.revision}`
+                  : "Native defaults"}
+            </button>
+            <button onClick={() => visit(previewHeading.current)}>
+              <strong>Preview &amp; publish</strong>
+              {saved.publishedVersion
+                ? `Published version ${saved.publishedVersion}`
+                : "Unpublished"}
+            </button>
+            <button onClick={() => visit(historyHeading.current)}>
+              <strong>Version history</strong>
+              Review and restore
+            </button>
+          </nav>
           <div className="bs-workspace">
             <form onSubmit={submit} className="bs-form">
-              <h2>Appearance</h2>
+              <h2 ref={appearanceHeading} tabIndex={-1}>
+                Appearance
+              </h2>
               <fieldset disabled={controlsBusy}>
                 <legend className="bs-visually-hidden">
                   Supported appearance choices
                 </legend>
+                <label>
+                  Admin name
+                  <input
+                    aria-label="Admin name"
+                    aria-describedby="bs-admin-name-help"
+                    value={form.siteName}
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    onChange={(e) => change({ siteName: e.target.value })}
+                  />
+                  <small id="bs-admin-name-help">
+                    Shown in the native header, loading screen and tab title.
+                  </small>
+                </label>
+                <label>
+                  Footer label
+                  <input
+                    value={form.footerLabel}
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    onChange={(e) => change({ footerLabel: e.target.value })}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="bs-quick"
+                  onClick={() => visit(proofHeading.current)}
+                >
+                  Check appearance
+                </button>
                 <div
                   className="bs-presets"
                   role="group"
@@ -491,6 +583,41 @@ export function BrandStudioPage() {
                     </button>
                   ))}
                 </div>
+                <label>
+                  Spacing
+                  <select
+                    aria-label="Spacing"
+                    value={form.density}
+                    onChange={(e) =>
+                      change({
+                        density: e.target.value as AdminBrandConfig["density"],
+                      })
+                    }
+                  >
+                    <option value="comfortable">
+                      Comfortable — room to read and review
+                    </option>
+                    <option value="compact">
+                      Compact — shorter Composer panels
+                    </option>
+                  </select>
+                </label>
+                <label>
+                  Text size
+                  <select
+                    aria-label="Text size"
+                    value={form.typeScale}
+                    onChange={(e) =>
+                      change({
+                        typeScale: e.target
+                          .value as AdminBrandConfig["typeScale"],
+                      })
+                    }
+                  >
+                    <option value="standard">Standard — 16px base</option>
+                    <option value="large">Large — 18px base</option>
+                  </select>
+                </label>
                 <fieldset className="bs-skin">
                   <legend>Skin</legend>
                   <p className="bs-hint">
@@ -608,66 +735,6 @@ export function BrandStudioPage() {
                     </p>
                   </div>
                 </fieldset>
-                <label>
-                  Admin name
-                  <input
-                    aria-label="Admin name"
-                    aria-describedby="bs-admin-name-help"
-                    value={form.siteName}
-                    required
-                    minLength={2}
-                    maxLength={60}
-                    onChange={(e) => change({ siteName: e.target.value })}
-                  />
-                  <small id="bs-admin-name-help">
-                    Shown in the native header, loading screen and tab title.
-                  </small>
-                </label>
-                <label>
-                  Footer label
-                  <input
-                    value={form.footerLabel}
-                    required
-                    minLength={2}
-                    maxLength={60}
-                    onChange={(e) => change({ footerLabel: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Spacing
-                  <select
-                    aria-label="Spacing"
-                    value={form.density}
-                    onChange={(e) =>
-                      change({
-                        density: e.target.value as AdminBrandConfig["density"],
-                      })
-                    }
-                  >
-                    <option value="comfortable">
-                      Comfortable — room to read and review
-                    </option>
-                    <option value="compact">
-                      Compact — shorter Composer panels
-                    </option>
-                  </select>
-                </label>
-                <label>
-                  Text size
-                  <select
-                    aria-label="Text size"
-                    value={form.typeScale}
-                    onChange={(e) =>
-                      change({
-                        typeScale: e.target
-                          .value as AdminBrandConfig["typeScale"],
-                      })
-                    }
-                  >
-                    <option value="standard">Standard — 16px base</option>
-                    <option value="large">Large — 18px base</option>
-                  </select>
-                </label>
                 <div className="bs-identity">
                   <img
                     src={approvedMark}
@@ -706,32 +773,35 @@ export function BrandStudioPage() {
                       if (file)
                         void reviewImport(() => {
                           if (file.size > 8000)
-                            throw Error("Choose an appearance JSON file of 8 KB or less.");
+                            throw Error(
+                              "Choose an appearance JSON file of 8 KB or less.",
+                            );
                           return file.text();
                         });
                     }}
                   />
                 </label>
                 <p className="bs-hint">
-                  Accepts appearance JSON or a return from your latest request in this browser.
+                  Accepts appearance JSON or a return from your latest request
+                  in this browser.
                 </p>
                 <details className="bs-return-paste">
                   <summary>Paste an agent return</summary>
                   <label>
                     Agent return JSON
-                    <textarea
-                      ref={returnPaste}
-                      rows={5}
-                      spellCheck={false}
-                    />
+                    <textarea ref={returnPaste} rows={5} spellCheck={false} />
                   </label>
                   <p className="bs-hint">
-                    Use the return from your latest preview request in this browser.
+                    Use the return from your latest preview request in this
+                    browser.
                   </p>
                   <button
                     type="button"
                     onClick={() =>
-                      void reviewImport(() => returnPaste.current?.value ?? "", true)
+                      void reviewImport(
+                        () => returnPaste.current?.value ?? "",
+                        true,
+                      )
                     }
                   >
                     Review pasted return
@@ -745,9 +815,40 @@ export function BrandStudioPage() {
                     ? `Saved version ${saved.revision}.`
                     : "Defaults have not been saved."}
               </p>
+              <p className="bs-boundary">
+                Use{" "}
+                <a href="/launch-kit" target="_blank" rel="noopener">
+                  Launch Kit
+                </a>{" "}
+                for app icons and sharing images, and browse{" "}
+                <a href="/share" target="_blank" rel="noopener">
+                  Composer Share
+                </a>{" "}
+                for artwork. Both links open in a new tab.
+              </p>
             </form>
             <aside className="bs-preview">
-              <h2>Changes to the published admin</h2>
+              <h2 ref={proofHeading} tabIndex={-1}>
+                {dirty
+                  ? "Unsaved appearance"
+                  : saved.revision
+                    ? `Saved version ${saved.revision}`
+                    : "Starting appearance"}
+              </h2>
+              <AppearanceSample config={form} />
+              <p className="bs-proof-note">
+                {brandSkinName(form.skin)} ·{" "}
+                {form.typeScale === "large" ? "18px" : "16px"} text ·{" "}
+                {form.density === "compact" ? "16px" : "24px"} panel spacing
+              </p>
+              <button
+                type="button"
+                className="bs-quick"
+                onClick={() => visit(appearanceHeading.current)}
+              >
+                Back to appearance
+              </button>
+              <h3>Changes to the published admin</h3>
               <p>
                 {saved.publishedVersion
                   ? `Published version ${saved.publishedVersion} remains active until you publish or restore.`
@@ -774,46 +875,28 @@ export function BrandStudioPage() {
                 </p>
               )}
               {saved.published && (
-                <section className="bs-compare" aria-labelledby="bs-compare-title">
+                <section
+                  className="bs-compare"
+                  aria-labelledby="bs-compare-title"
+                >
                   <h3 id="bs-compare-title">Published and saved draft</h3>
                   <p className="bs-hint">
-                    Two saved versions drawn with the same skin layer the admin
-                    uses. The divider only changes what you can see; it never
-                    edits, saves or publishes either version.
+                    Slide to compare saved names, footers, spacing and skins.
+                    Unsaved edits stay out of this view.
                   </p>
                   <SplitCompare
                     label="Compare the published appearance with the saved draft"
                     beforeLabel={`Published version ${saved.publishedVersion}`}
                     afterLabel={`Saved draft version ${saved.revision}`}
-                    before={
-                      <SkinSpecimen
-                        presentational
-                        compact
-                        skin={saved.published.skin}
-                        pressure={saved.published.skinPressure}
-                        label={`Published version ${saved.publishedVersion}`}
-                        note={`${brandSkinName(saved.published.skin)}, ${
-                          skinPressureNames[saved.published.skinPressure - 1]
-                        } edge`}
-                      />
-                    }
-                    after={
-                      <SkinSpecimen
-                        presentational
-                        compact
-                        skin={saved.draft.skin}
-                        pressure={saved.draft.skinPressure}
-                        label={`Saved draft version ${saved.revision}`}
-                        note={`${brandSkinName(saved.draft.skin)}, ${
-                          skinPressureNames[saved.draft.skinPressure - 1]
-                        } edge`}
-                      />
-                    }
+                    before={<AppearanceSample config={saved.published} />}
+                    after={<AppearanceSample config={saved.draft} />}
                   />
                   <p className="bs-hint">
                     {savedDifferences.length
                       ? `${savedDifferences.length} saved ${
-                          savedDifferences.length === 1 ? "field differs" : "fields differ"
+                          savedDifferences.length === 1
+                            ? "field differs"
+                            : "fields differ"
                         } from the published appearance.`
                       : "The saved draft matches the published appearance."}
                   </p>
@@ -853,10 +936,29 @@ export function BrandStudioPage() {
                   preserve your name, footer and approved mark.
                 </p>
               </details>
-              <h2>Try the saved draft</h2>
+              <h2 ref={previewHeading} tabIndex={-1}>
+                Try the saved draft
+              </h2>
+              {dirty && (
+                <p className="bs-unsaved">
+                  Save your changes to include them in a preview. Publishing is
+                  paused while you edit.
+                </p>
+              )}
+              {saved.publishedVersion && (
+                <a
+                  className="bs-verify"
+                  href={`/_emdash/admin/plugins/composer-stacks/${screen}`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Check published {brandPreviewScreens[screen]} in a new tab
+                </a>
+              )}
               <p>
-                Open the actual native admin with this saved appearance. A
-                preview is private to administrators.
+                {saved.revision
+                  ? `Preview version ${saved.revision} in the native admin. Only administrators can see this preview.`
+                  : "Save a draft to try it in the native admin."}
               </p>
               <label>
                 Screen
@@ -864,9 +966,10 @@ export function BrandStudioPage() {
                   aria-label="Screen"
                   value={screen}
                   disabled={controlsBusy}
-                  onChange={(e) =>
-                    setScreen(brandPreviewScreen.parse(e.target.value))
-                  }
+                  onChange={(e) => {
+                    setScreen(brandPreviewScreen.parse(e.target.value));
+                    setReviewed(false);
+                  }}
                 >
                   {Object.entries(brandPreviewScreens).map(([path, label]) => (
                     <option key={path} value={path}>
@@ -875,7 +978,7 @@ export function BrandStudioPage() {
                   ))}
                 </select>
               </label>
-              {preview ? (
+              {preview && (
                 <div className="bs-preview-links">
                   {(
                     Object.keys(
@@ -893,8 +996,6 @@ export function BrandStudioPage() {
                     </a>
                   ))}
                 </div>
-              ) : (
-                <p>Save the first draft to open its preview.</p>
               )}
               <p className="bs-hint">
                 Your browser may open a tab instead of a sized window. Phone
@@ -1009,7 +1110,9 @@ export function BrandStudioPage() {
                   I reviewed the saved draft on the screens I need.
                 </label>
                 <button
-                  disabled={controlsBusy || dirty || !reviewed || !saved.revision}
+                  disabled={
+                    controlsBusy || dirty || !reviewed || !saved.revision
+                  }
                   onClick={() => void mutate("publish", saved.revision)}
                 >
                   Publish saved appearance
@@ -1018,7 +1121,9 @@ export function BrandStudioPage() {
             </aside>
           </div>
           <section className="bs-history">
-            <h2>Saved versions</h2>
+            <h2 ref={historyHeading} tabIndex={-1}>
+              Saved versions
+            </h2>
             <p>
               Publishing and restoring create a new version. Earlier
               configurations stay available.
@@ -1062,7 +1167,11 @@ export function BrandStudioPage() {
                         entry.version !== saved.publishedVersion && (
                           <button
                             disabled={controlsBusy || dirty}
-                            onClick={() => setRestoreVersion(entry.version)}
+                            onClick={(e) => {
+                              restoreTrigger.current = e.currentTarget;
+                              setRestoreVersion(entry.version);
+                              setReviewed(false);
+                            }}
                           >
                             Review restore of version {entry.version}
                           </button>
@@ -1077,10 +1186,15 @@ export function BrandStudioPage() {
                 className="bs-restore"
                 aria-label="Review appearance restore"
               >
-                <h3>Restore version {restore.version}</h3>
+                <h3 ref={reviewHeading} tabIndex={-1}>
+                  Restore version {restore.version}
+                </h3>
+                <AppearanceSample config={restore.config} />
                 <p>
-                  This publishes a new version for this account and environment.
-                  All earlier versions remain available.
+                  This replaces published version {saved.publishedVersion} and
+                  the saved draft for {saved.target.account} in{" "}
+                  {saved.target.environment}. All earlier versions remain
+                  available.
                 </p>
                 <dl className="bs-differences">
                   {compareAdminBrand(saved.published, restore.config).map(
@@ -1110,7 +1224,10 @@ export function BrandStudioPage() {
                   </button>
                   <button
                     disabled={controlsBusy}
-                    onClick={() => setRestoreVersion(undefined)}
+                    onClick={() => {
+                      setRestoreVersion(undefined);
+                      visit(restoreTrigger.current);
+                    }}
                   >
                     Cancel restore
                   </button>
