@@ -9,7 +9,7 @@ import {
   oneMustGoChoiceCount, oneMustGoChoiceLimit, oneMustGoOutcome, oneMustGoQueryKey,
   oneMustGoRemainingLine, oneMustGoRoundFromQuery, oneMustGoRoundNote, oneMustGoRoundPath,
   oneMustGoStarter, oneMustGoStarterChoices, oneMustGoTitle,
-  readOneMustGoChoices,
+  compareEliminations, readOneMustGoChoices,
 } from '../src/lib/one-must-go.ts';
 import { resultColumns } from '../src/browser/share-experience-image.ts';
 
@@ -50,8 +50,10 @@ test('the starter is exactly the poster round, in order, with four distinct choi
 });
 
 test('the authored built-in rounds offer distinct Workshop subjects', () => {
-  assert.deepEqual([...oneMustGoBuiltinIds], ['weekend', 'web-tools', 'moss-workshop']);
-  assert.deepEqual(Object.keys(oneMustGoBuiltinRounds), ['weekend', 'web-tools', 'moss-workshop']);
+  assert.deepEqual([...oneMustGoBuiltinIds], [
+    'weekend', 'web-tools', 'moss-workshop', 'late-show', 'road-trip', 'night-market', 'record-store', 'inbox', 'studio',
+  ]);
+  assert.deepEqual(Object.keys(oneMustGoBuiltinRounds), oneMustGoBuiltinIds);
   const labels = [];
   for (const id of oneMustGoBuiltinIds) {
     const round = oneMustGoBuiltinRounds[id];
@@ -65,7 +67,10 @@ test('the authored built-in rounds offer distinct Workshop subjects', () => {
     }
     labels.push(round.label);
   }
-  assert.deepEqual(labels, ['Weekend plans', 'Web tools', 'Moss workshop handoff']);
+  assert.deepEqual(labels, [
+    'Weekend plans', 'Web tools', 'Moss workshop handoff', 'Movie night', 'Road trip',
+    'Night market', 'Record shop', 'Group chat', 'Recording session',
+  ]);
   assert.notDeepEqual(
     [...oneMustGoBuiltinRounds.weekend.choices],
     [...oneMustGoStarterChoices],
@@ -247,4 +252,17 @@ test('the shared PNG draws four choices as a 2 × 2 with the eliminated one cros
   assert.match(image, /"one-must-go": \[\["#171310"/);
   assert.match(image, /result\.game === "tech-bingo" \|\| result\.game === "one-must-go"/);
   assert.match(image, /result\.game === "tech-bingo" && index === 12/);
+});
+
+test('two picks reveal only actual eliminations and what both players keep', () => {
+  assert.deepEqual(compareEliminations(oneMustGoStarter, 3, 3), {
+    first: 'The Web', second: 'The Web', same: true, kept: ['Music', 'Games', 'Code'],
+  });
+  assert.deepEqual(compareEliminations(oneMustGoStarter, 2, 0), {
+    first: 'Code', second: 'Music', same: false, kept: ['Games', 'The Web'],
+  });
+  for (const invalid of [-1, 4, null, 0.5, '0']) {
+    assert.equal(compareEliminations(oneMustGoStarter, 1, invalid), null);
+    assert.equal(compareEliminations(oneMustGoStarter, invalid, 1), null);
+  }
 });

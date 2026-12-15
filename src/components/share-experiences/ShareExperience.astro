@@ -69,7 +69,9 @@ const isCloudflare = game === "developer-type";
 const isLanguage = game === "language-type";
 const isTier = game === "tier-list";
 const isMustGo = game === "one-must-go";
-const mustGoBuiltins = oneMustGoBuiltinIds.map((id) => oneMustGoBuiltinRounds[id]);
+const allRounds = oneMustGoBuiltinIds.map(id => oneMustGoBuiltinRounds[id]);
+const mustGoBuiltins = allRounds.slice(0, 2);
+const moreRounds = allRounds.slice(2);
 const mustGoActiveId = mustGoRound.source === "builtin"
   ? mustGoRound.id
   : mustGoRound.source === "starter" ? "poster" : "";
@@ -279,6 +281,18 @@ const boardHref = (board: typeof exampleBoard) =>
         aria-pressed={mustGoActiveId === "poster" ? "true" : "false"} disabled>Poster round</button>
       {mustGoBuiltins.map((entry) => <button type="button" class="secondary" data-omg-round={entry.id}
         aria-pressed={mustGoActiveId === entry.id ? "true" : "false"} disabled>{entry.label}</button>)}
+      <select aria-label="More rounds" data-omg-more disabled>
+        <option value="" disabled selected={!moreRounds.some(entry => entry.id === mustGoActiveId)}>More rounds</option>
+        {moreRounds.map(entry => <option value={entry.id} selected={entry.id === mustGoActiveId}>{entry.label}</option>)}
+      </select>
+    </div>
+    <div class="omg-mode">
+      <button type="button" class="secondary" data-omg-pair disabled>Pass the phone</button>
+      <p class="experience-note" data-omg-rule>Two players can each drop one choice, then reveal both picks together.</p>
+    </div>
+    <div class="omg-handoff" data-omg-handoff hidden>
+      <h3 tabindex="-1"></h3>
+      <button type="button" data-omg-continue disabled></button>
     </div>
     <div class="omg-choices" role="group" aria-labelledby="omg-prompt">
       {mustGoRound.choices.map((choice, index) => <button type="button" class="omg-choice" data-omg-choice={index} disabled>
@@ -289,10 +303,15 @@ const boardHref = (board: typeof exampleBoard) =>
     <p class="experience-note" role="status" aria-live="polite" data-omg-status></p>
     <section hidden class="omg-result" data-omg-result aria-label="Your elimination">
       <h3 tabindex="-1" data-omg-result-title></h3>
+      <dl class="omg-picks" data-omg-picks hidden>
+        <div><dt>Player 1 dropped</dt><dd></dd></div>
+        <div><dt>Player 2 dropped</dt><dd></dd></div>
+      </dl>
       <p data-omg-result-copy></p>
       <ul class="omg-survivors" aria-label="Still on the stage" data-omg-survivors></ul>
       <div class="tot-controls">
         <button type="button" data-omg-again disabled>Choose again</button>
+        <button type="button" class="secondary" data-omg-next disabled>Next round</button>
       </div>
     </section>
     <details class="omg-custom">

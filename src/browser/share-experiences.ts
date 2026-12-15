@@ -78,7 +78,7 @@ import {
   type TierDraft, type TierListBoard,
 } from "../lib/tier-list.ts";
 import {
-  oneMustGoBuiltinRounds, oneMustGoOutcome, oneMustGoRemainingLine,
+  compareEliminations, oneMustGoBuiltinIds, oneMustGoBuiltinRounds, oneMustGoOutcome, oneMustGoRemainingLine,
   oneMustGoRoundFromQuery, oneMustGoRoundNote, oneMustGoRoundPath, oneMustGoStarter,
   oneMustGoTitle, readOneMustGoChoices,
   type OneMustGoBuiltinId, type OneMustGoRound,
@@ -5421,7 +5421,7 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
 
 /** One elimination round on the noir stage. Four choices; choosing one marks
  * it gone and leaves the other three. "Choose again" restores all four. The
- * owned poster round is the default; two authored built-ins are addressable by
+ * owned poster round is the default; nine authored built-ins are addressable by
  * an answer-free link; a private authored round is exactly four typed choices
  * and never becomes a link, draft or stored value. */
 function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: OneMustGoRound): Controller {
@@ -5448,6 +5448,94 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
   let gone: number | null = null;
   const clipboard = currentClipboard();
 
+  const group = root.querySelector<HTMLElement>(".omg-choices")!;
+  const rounds = root.querySelector<HTMLElement>(".omg-rounds")!;
+  const custom = root.querySelector<HTMLDetailsElement>(".omg-custom")!;
+  const more = root.querySelector<HTMLSelectElement>("[data-omg-more]")!;
+  const pair = root.querySelector<HTMLButtonElement>("[data-omg-pair]")!;
+  const rule = root.querySelector<HTMLElement>("[data-omg-rule]")!;
+  const handoff = root.querySelector<HTMLElement>("[data-omg-handoff]")!;
+  const cue = handoff.querySelector("h3")!;
+  const proceed = root.querySelector<HTMLButtonElement>("[data-omg-continue]")!;
+  const nextRound = root.querySelector<HTMLButtonElement>("[data-omg-next]")!;
+  const picks = root.querySelector<HTMLElement>("[data-omg-picks]")!;
+  const [one, two] = elements<HTMLElement>(picks, "dd");
+  const invitation = rule.textContent;
+  let together = false;
+  // Until the joint reveal both picks live in this closure only. Never mark
+  // the chosen tile or write either choice into a hidden result or status.
+  let first: number | null = null;
+  let second: number | null = null;
+
+  function startTurn() {
+    first = second = null;
+    picks.hidden = true;
+    one.textContent = two.textContent = "";
+    cue.textContent = "";
+    handoff.hidden = true;
+    group.hidden = rounds.hidden = custom.hidden = false;
+    pair.textContent = together ? "Back to solo" : "Pass the phone";
+    rule.textContent = together ? "Player 1, pick one to drop. The next player won’t see your pick until the reveal." : invitation;
+    status.textContent = "";
+    again.textContent = together ? "Replay this round" : "Choose again";
+  }
+
+  function conceal() {
+    group.hidden = rounds.hidden = custom.hidden = true;
+    handoff.hidden = false;
+    status.textContent = "";
+    cue.textContent = second === null ? "Pass the phone to Player 2" : "Both picks are in";
+    proceed.textContent = second === null ? "Start Player 2’s turn" : "Reveal both picks";
+    rule.textContent = "Both picks stay in this tab. Going back to solo clears them.";
+    cue.focus();
+  }
+
+  function showKeepers(entries: string[]) {
+    survivors.replaceChildren(...entries.map(choice => {
+      const item = document.createElement("li");
+      item.textContent = choice;
+      return item;
+    }));
+  }
+
+  proceed.onclick = () => {
+    if (first === null || handoff.hidden) return;
+    handoff.hidden = true;
+    if (second === null) {
+      group.hidden = false;
+      rule.textContent = "Player 2, drop one. Then look at the result together.";
+      buttons[0].focus();
+      return;
+    }
+    const comparison = compareEliminations(round, first, second);
+    if (!comparison) return;
+    resultTitle.textContent = comparison.same ? "Same pick." : "Different picks.";
+    one.textContent = comparison.first;
+    two.textContent = comparison.second;
+    picks.hidden = false;
+    resultCopy.textContent = comparison.same ? "You both kept these three." : "You both kept these two.";
+    showKeepers(comparison.kept);
+    rounds.hidden = custom.hidden = result.hidden = false;
+    rule.textContent = "";
+    resultTitle.focus();
+  };
+
+  pair.onclick = () => {
+    together = !together;
+    showRound(round);
+    buttons[0].focus();
+  };
+  more.onchange = () => {
+    if (!Object.hasOwn(oneMustGoBuiltinRounds, more.value)) return;
+    showRound(oneMustGoBuiltinRounds[more.value as OneMustGoBuiltinId]);
+    buttons[0].focus();
+  };
+  nextRound.onclick = () => {
+    const next = round.source === "builtin" ? oneMustGoBuiltinIds.indexOf(round.id) + 1 : 0;
+    showRound(oneMustGoBuiltinRounds[oneMustGoBuiltinIds[next]] ?? oneMustGoStarter);
+    buttons[0].focus();
+  };
+
   function paintChoices() {
     labels.forEach((label, index) => { label.textContent = round.choices[index]; });
     buttons.forEach((button, index) => {
@@ -5473,6 +5561,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
     copyManual.hidden = true;
     copyManual.value = "";
     clearResult();
+    startTurn();
     starter.hidden = round.source !== "custom";
     formStatus.textContent = "";
     paintRound();
@@ -5485,6 +5574,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
     const active = round.source === "builtin"
       ? round.id
       : round.source === "starter" ? "poster" : "";
+    more.value = Array.from(more.options).some(option => option.value === active) ? active : "";
     roundButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.omgRound === active));
     });
@@ -5513,16 +5603,18 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
       return;
     }
     const button = target.closest<HTMLButtonElement>("[data-omg-choice]");
-    if (!button || gone !== null) return;
+    if (!button || gone !== null || group.hidden) return;
     const outcome = oneMustGoOutcome(round, Number(button.dataset.omgChoice));
     if (!outcome) return;
+    if (together) {
+      if (first === null) first = Number(button.dataset.omgChoice);
+      else second = Number(button.dataset.omgChoice);
+      conceal();
+      return;
+    }
     gone = Number(button.dataset.omgChoice);
     paintChoices();
-    survivors.replaceChildren(...outcome.remaining.map((choice) => {
-      const item = document.createElement("li");
-      item.textContent = choice;
-      return item;
-    }));
+    showKeepers(outcome.remaining);
     resultTitle.textContent = `${outcome.gone} is gone.`;
     resultCopy.textContent = `${outcome.remaining.length} stay on the stage.`;
     result.hidden = false;
@@ -5533,6 +5625,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
 
   again.addEventListener("click", () => {
     clearResult();
+    startTurn();
     paintChoices();
     update();
     buttons[0].focus();
@@ -5581,9 +5674,10 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
     });
   });
 
+  startTurn();
   paintRound();
   paintChoices();
-  for (const control of [...roundButtons, ...buttons, ...inputs, again, starter, submit]) control.disabled = false;
+  for (const control of [more, pair, proceed, nextRound, ...roundButtons, ...buttons, ...inputs, again, starter, submit]) control.disabled = false;
 
   return {
     result() {
@@ -5592,6 +5686,7 @@ function mountOneMustGo(root: HTMLElement, update: () => void, initialRound: One
       // the shared PNG renderer crosses out for this game.
       return { title: oneMustGoTitle, items: [...round.choices], marked: [gone] };
     },
+    exportAllowed: () => !together,
     linksAllowed: () => false,
     restore() {
       // A round never travels in a result link; a crafted fragment cannot

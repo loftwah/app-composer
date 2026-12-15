@@ -3,7 +3,7 @@ import { experiencePath } from "./share-experiences.ts";
 
 /** One elimination round for the Internet Workshop, matching the owned
  * “one-must-go” poster: four good things on a noir stage, one leaves, three
- * stay. The owned round and two authored built-ins can be challenged with an
+ * stay. The owned round and nine authored built-ins can be challenged with an
  * answer-free link; a round a visitor writes stays private to the tab. No
  * answer, vote, percentage or saved draft is ever serialized. Kept pure so the
  * rounds, links and elimination can be checked without a browser. */
@@ -15,7 +15,10 @@ export const oneMustGoChoiceLimit = 40;
 export const oneMustGoStarterChoices = ["Music", "Games", "Code", "The Web"] as const;
 /** Fixed, allowlisted ids for the authored built-in rounds. The owned
  * poster round has no id: it is always the bare route. */
-export const oneMustGoBuiltinIds = ["weekend", "web-tools", "moss-workshop"] as const;
+export const oneMustGoBuiltinIds = [
+  "weekend", "web-tools", "moss-workshop", "late-show", "road-trip", "night-market",
+  "record-store", "inbox", "studio",
+] as const;
 export type OneMustGoBuiltinId = (typeof oneMustGoBuiltinIds)[number];
 
 type OneMustGoBuiltinRound = {
@@ -54,6 +57,30 @@ export const oneMustGoBuiltinRounds: Record<OneMustGoBuiltinId, OneMustGoBuiltin
     source: "builtin",
     id: "moss-workshop",
     label: "Moss workshop handoff",
+  },
+  "late-show": {
+    source: "builtin", id: "late-show", label: "Movie night",
+    choices: ["The back row", "The trailers", "Salty popcorn", "The walk home together"],
+  },
+  "road-trip": {
+    source: "builtin", id: "road-trip", label: "Road trip",
+    choices: ["The scenic route", "A bakery stop", "The perfect playlist", "A driver who knows the way"],
+  },
+  "night-market": {
+    source: "builtin", id: "night-market", label: "Night market",
+    choices: ["Hot dumplings", "A fresh doughnut", "Chips with chicken salt", "A mango smoothie"],
+  },
+  "record-store": {
+    source: "builtin", id: "record-store", label: "Record shop",
+    choices: ["The listening booth", "The bargain bin", "Handwritten staff picks", "A surprise in the sleeve"],
+  },
+  inbox: {
+    source: "builtin", id: "inbox", label: "Group chat",
+    choices: ["Voice notes", "Reaction GIFs", "The midnight rant", "Photos of pets"],
+  },
+  studio: {
+    source: "builtin", id: "studio", label: "Recording session",
+    choices: ["The drum break", "The bass line", "The vocal hook", "The guitar solo"],
   },
 };
 
@@ -134,4 +161,17 @@ export function oneMustGoRemainingLine(remaining: readonly string[]): string {
   if (remaining.length === 0) return "";
   if (remaining.length === 1) return remaining[0];
   return `${remaining.slice(0, -1).join(", ")} and ${remaining.at(-1)}`;
+}
+
+/** Only called at the joint reveal. Equal picks leave three shared keepers. */
+export function compareEliminations(round: OneMustGoRound, first: number, second: number) {
+  const a = oneMustGoOutcome(round, first);
+  const b = oneMustGoOutcome(round, second);
+  if (!a || !b) return null;
+  return {
+    same: first === second,
+    first: a.gone,
+    second: b.gone,
+    kept: round.choices.filter((_, index) => index !== first && index !== second),
+  };
 }

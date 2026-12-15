@@ -68,7 +68,7 @@ export const experiences = {
   },
   "one-must-go": {
     title: "One Must Go",
-    description: "Eliminate one of four choices from the poster round or write your own. Your round stays in this tab.",
+    description: "Eliminate one of four choices, or pass the phone and compare picks. Your round stays in this tab.",
     // The stage reuses the owned Internet Workshop “one-must-go” poster and its
     // Music · Games · Code · The Web round; see
     // public/campaign/internet-workshop-20261122/provenance.json.
