@@ -261,6 +261,10 @@ const application = JSON.stringify({
           <legend>Colour theme</legend>
           {['Arcade','Reef','Sunset','Rave'].map(name=><button type="button" data-skin={name.toLowerCase()} aria-pressed="false">{name}</button>)}
         </fieldset>
+        <div class="sound-check">
+          <button type="button" data-test-sound aria-describedby="spin-sound-status"><Volume2 size={18} aria-hidden="true" /> Test sound</button>
+          <span id="spin-sound-status" data-sound-status role="status">Play the win chime without starting a draw.</span>
+        </div>
         <div data-rounds-home></div>
             <div class="wheel-settings" id="spin-settings">
               <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
@@ -719,7 +723,9 @@ const application = JSON.stringify({
   .spin .wheel-actions > button:hover { border-color: var(--spin-accent); }
   .wheel-actions svg, .wheel-tools svg, .preset-quick button svg { flex: none; }
   .wheel-tools { display: flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 44px; flex-wrap: wrap; }
-  .wheel-settings { display: contents; }
+  .sound-check { display:flex; align-items:center; gap:12px; flex:1 1 330px; max-width:430px; font-size:.9rem; line-height:1.3; min-height:5.5em }
+  .sound-check button { flex:none; display:flex; align-items:center; gap:6px }
+  .wheel-settings { display:flex; align-items:center; gap:4px; background:#eeeaff; border-radius:12px; }
   .spin [data-wheel-options] { display: none; }
   .wheel-tools button, .wheel-tools a { gap: 5px; }
   .wheel-tools a { min-height: 44px; padding-inline: 8px; align-items: center; font-size: .85rem; }

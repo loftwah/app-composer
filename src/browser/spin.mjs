@@ -77,6 +77,7 @@ function mount(root) {
   try { sound = localStorage.getItem('composer-spin-sound') !== 'off'; } catch {}
   let automatic = false;
   let audio;
+  let openingAudio;
   let mix;
   let angle = 0;
   let wheelLabels = [];
@@ -103,17 +104,7 @@ function mount(root) {
   });
   arenaSpin.addEventListener('click', activateWheel);
   const sharing = mountSpinShare(get('share-dialog'), resultDisplay, async () => {
-    const ready = armSound();
-    if (ready) {
-      // Resume starts in the click handler. Give WebKit time to open the audio
-      // device without making video export depend on an unresponsive device.
-      let timer;
-      try {
-        await Promise.race([ready, new Promise(resolve => { timer = setTimeout(resolve, 1000); })]);
-      } finally {
-        clearTimeout(timer);
-      }
-    }
+    await armSound();
     return sound ? audio : undefined;
   }, reduced);
 
@@ -642,11 +633,38 @@ function mount(root) {
         mix.connect(audio.destination);
       }
       mix.gain.value = 1;
-      if (audio.state !== 'running') return audio.resume().catch(() => {});
+      if (audio.state !== 'running') {
+        // Start on the gesture, but never leave pads or export waiting indefinitely.
+        let timer;
+        openingAudio = Promise.race([
+          audio.resume().catch(() => {}),
+          new Promise(resolve => { timer = setTimeout(resolve, 1000); }),
+        ]).finally(() => clearTimeout(timer));
+        return openingAudio;
+      }
     } catch {}
   }
 
+  function launchSound(duration, strength) {
+    if (!sound || !audio) return;
+    if (audio.state === 'running') return spinLaunch(audio, mix, duration, strength);
+    // WebKit can still be opening its device on the first pull or replay.
+    // Never delay a draw or play an old cue after a muted or interrupted turn.
+    const pending = openingAudio;
+    const start = performance.now();
+    pending?.then(() => {
+      const elapsed = performance.now() - start;
+      if (sound && pending === openingAudio && audio?.state === 'running' && elapsed < 250)
+        spinLaunch(audio, mix, duration - elapsed, strength);
+    });
+  }
+
   function soundButton() {
+    openingAudio = undefined;
+    get('test-sound').disabled = !sound;
+    get('sound-status').textContent = sound
+      ? 'Play the win chime without starting a draw.'
+      : 'Sound is off. Tap the speaker to turn it on.';
     deck.mute(!sound);
     get('mute').setAttribute('aria-pressed', String(sound));
     get('loud').toggleAttribute('hidden', !sound);
@@ -660,8 +678,20 @@ function mount(root) {
   const deck=mountDeck(root,async()=>{
     await armSound();
     return {audio,mix};
-  });
+  }, () => audio?.state === 'running');
   soundButton();
+  get('test-sound').onclick = async () => {
+    const status = get('sound-status');
+    status.textContent = 'Starting sound…';
+    await armSound();
+    if (!sound) return;
+    if (audio?.state !== 'running') {
+      status.textContent = 'Audio didn’t start. Try again or open Spin in your browser.';
+      return;
+    }
+    spinChime(audio, mix);
+    status.textContent = 'No chime? Check media volume, silent mode and connected headphones.';
+  };
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, mix, strength); };
   const celebrate = () => {
     panel.setAttribute('data-celebrate', '');
@@ -682,7 +712,7 @@ function mount(root) {
     const boost = Math.round(power * 4);
     const distance = spinDistance(start, target, spinDirection) + spinDirection * boost * turn;
     const duration = automatic || next.config.bestOf !== 1 ? spinDuration : 2480 + boost * 160;
-    if (sound && audio?.state === 'running') spinLaunch(audio, mix, duration, power);
+    launchSound(duration, power);
     const ticker = [get('passing'), get('arena-passing')];
     const at = performance.now();
     let previousChoice = -1;
@@ -833,7 +863,7 @@ function mount(root) {
     const next=nextMatch(previous,undefined,column);
     const duration=next.steps?180:1450+power*280;
     const start=performance.now();
-    if(!next.steps&&sound&&audio?.state==='running')spinLaunch(audio,mix,duration,power);
+    if (!next.steps) launchSound(duration, power);
     get('result-label').textContent=next.steps?'Nudge':'Pull '+next.pulls+' of 2';
     showResult(next.steps?'One step…':'Watch the centre row');
     let stopped=0;
@@ -1103,8 +1133,8 @@ function mount(root) {
     soundButton();
     if (sound) {
       const ready = armSound();
-      if (ready) void ready.then(() => tick());
-      else tick();
+      if (ready) void ready.then(() => chime());
+      else chime();
     }
   });
   const editor = get('wheel-editor');

@@ -13,7 +13,7 @@ function save(key, value) {
   } catch {}
 }
 
-export function mountDeck(root, connect) {
+export function mountDeck(root, connect, audioRunning) {
   const get = (name) => root.querySelector('[data-' + name + ']');
   const deck = get('deck'),
     status = get('deck-status'),
@@ -318,7 +318,7 @@ export function mountDeck(root, connect) {
     let waitForClick = false;
     button.onpointerdown = (event) => {
       // A first touch may only unlock Web Audio on release.
-      waitForClick = event.pointerType === 'touch' && !navigator.userActivation?.hasBeenActive;
+      waitForClick = event.pointerType === 'touch' && !audioRunning();
       if (!waitForClick && event.button === 0) trigger(index);
     };
     button.onclick = (event) => {
