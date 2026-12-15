@@ -189,7 +189,7 @@ const boardHref = (board: typeof exampleBoard) =>
     </div>
     <p class="experience-note" id="bingo-hint">Arrow keys move between squares. Enter or Space marks the square.</p>
     <details class="bingo-files" data-bingo-files>
-      <summary>Save a game or send a blank board</summary>
+      <summary>Save a game or make boards for a group</summary>
       <p>Send a template to friends. Each player can shuffle the same 24 phrases into a different layout. Shuffling clears the marks.</p>
       <p>Save a game to keep your layout and marks. Both files leave out your byline and unused edits.</p>
       <div class="bingo-packs">
@@ -197,6 +197,15 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" data-bingo-save disabled>Save game</button>
         <button type="button" class="secondary" data-bingo-open disabled>Open file</button>
         <input type="file" accept=".json,application/json" data-bingo-file hidden />
+      </div>
+      <h3>Play together</h3>
+      <p>Give everyone a different layout of these 24 phrases. The ZIP includes printable boards and a blank game file for each player. Your marks stay here.</p>
+      <div class="bingo-packs">
+        <label for="bingo-count">Players</label>
+        <select id="bingo-count" data-bingo-count>
+          {Array.from({length:11},(_,i)=><option value={i+2}>{i+2}</option>)}
+        </select>
+        <button type="button" data-bingo-group disabled>Download group ZIP</button>
       </div>
       <p class="experience-note" data-bingo-feedback role="status"></p>
       <section data-bingo-review hidden aria-labelledby="bingo-review-title">

@@ -40,3 +40,11 @@ export function shuffleBingo(phrases: string[], random = Math.random) {
   }
   return shuffled;
 }
+
+const positions = Array.from({ length: 5 }, (_, index) => index);
+export const bingoLines = [
+  ...positions.map((row) => positions.map((col) => row * 5 + col)),
+  ...positions.map((col) => positions.map((row) => row * 5 + col)),
+  positions.map((index) => index * 6),
+  positions.map((index) => 4 + index * 4),
+];

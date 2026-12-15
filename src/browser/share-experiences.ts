@@ -1,4 +1,4 @@
-import { bingoFileLimit, readBingo, shuffleBingo, validPhrases, writeBingo, type BingoBoard } from "../lib/bingo-board.ts";
+import { bingoLines, bingoFileLimit, readBingo, shuffleBingo, validPhrases, writeBingo, type BingoBoard } from "../lib/bingo-board.ts";
 import { questionFiles } from "./question-run.ts";
 import { runSchema, selectedAnswers } from "../lib/twenty-one-questions.ts";
 import { currentClipboard } from "../lib/current-clipboard.ts";
@@ -219,14 +219,6 @@ const blockedStorage: DraftStorage = {
   setItem() { throw new Error("Local storage is blocked"); },
   removeItem() { throw new Error("Local storage is blocked"); },
 };
-const positions = Array.from({ length: 5 }, (_, index) => index);
-const bingoLines = [
-  ...positions.map((row) => positions.map((col) => row * 5 + col)),
-  ...positions.map((col) => positions.map((row) => row * 5 + col)),
-  positions.map((index) => index * 6),
-  positions.map((index) => 4 + index * 4),
-];
-
 function elements<T extends Element>(root: HTMLElement, selector: string) {
   return Array.from(root.querySelectorAll<T>(selector));
 }
@@ -6557,6 +6549,32 @@ function mountBingo(root: HTMLElement, update: () => void): Controller {
     changed();
     status.textContent = "Board, marks and phrase editor restored.";
     tiles[0].focus();
+  };
+
+  const group = control("group");
+  const quantity = root.querySelector<HTMLSelectElement>("[data-bingo-count]")!;
+  group.disabled = false;
+  group.onclick = async () => {
+    const board = snapshot();
+    const size = Number(quantity.value);
+    const request = revision;
+    group.disabled = true;
+    try {
+      const { bingoPack } = await import("../lib/bingo-pack.ts");
+      if (revision !== request || size !== Number(quantity.value)) {
+        feedback.textContent = "The board or player count changed. Download again for the current choices.";
+        return;
+      }
+      const file = new Blob([bingoPack(board.phrases, size)], {type:"application/zip"});
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(file);
+      anchor.download = "bingo-" + size + "-players.zip";
+      setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+      anchor.click();
+      feedback.textContent = "Unzip the pack. Print boards.html or send one numbered file to each player.";
+    } catch {
+      feedback.textContent = "Couldn’t make a pack. Check the 24 phrases are different and try again.";
+    } finally { group.disabled = false; }
   };
 
   for (const key of ["template", "save"]) {
