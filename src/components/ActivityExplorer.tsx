@@ -158,6 +158,8 @@ export function ActivityExplorer({
   const [music, setMusic] = useState(
     data.music.find((r) => r.key === query.get("music"))?.key ?? "Tracks",
   );
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
   const [linksOpen, setLinksOpen] = useState(false);
   const [message, setMessage] = useState("");
   const stage = useRef<HTMLDivElement>(null);
@@ -275,6 +277,7 @@ export function ActivityExplorer({
         <h1>Project analytics</h1>
         <button
           className="ex-links-toggle"
+          disabled={!interactive}
           aria-expanded={linksOpen}
           aria-controls="analytics-links"
           onClick={() => setLinksOpen(!linksOpen)}
@@ -421,7 +424,7 @@ export function ActivityExplorer({
         <div ref={stage} className="ex-stage">
           <label className="ex-preset-picker">
             Chart
-            <select value={chartTitle} onChange={(e) => choosePreset(e.target.value)}>
+            <select disabled={!interactive} value={chartTitle} onChange={(e) => choosePreset(e.target.value)}>
               {chartTitle === "Custom" && <option disabled>Custom</option>}
               {Object.entries(presets).map(([name, keys]) => (
                 <option key={name} disabled={!available(keys).length}>{name}</option>
