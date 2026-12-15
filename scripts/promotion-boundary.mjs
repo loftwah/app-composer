@@ -1,12 +1,26 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,lstatSync,realpathSync,readdirSync,openSync,closeSync,fstatSync,ftruncateSync,constants} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,lstatSync,realpathSync,readdirSync,openSync,closeSync,fstatSync,ftruncateSync,constants} from 'node:fs';
 import {dirname,resolve,relative,isAbsolute} from 'node:path';
 import {tmpdir} from 'node:os';
 import {validateComposition} from './contracts.mjs';
 import {installedWrangler,wranglerEnvironment} from '../lib/get-ready/local-checks.mjs';
 import {referenceCloneEnvironment,referenceInstallEnvironment} from '../lib/get-ready/local.mjs';
 import {compositionServices} from './deployment-target.mjs';
+
+export function memberConfig(id, snapshot) {
+ const legacy=resolve(snapshot,'wrangler.jsonc');
+ if(id!=='showcase'||existsSync(legacy))return JSON.parse(readFileSync(legacy,'utf8'));
+ const reviewed=(path,expected)=>{
+  const bytes=readFileSync(path);
+  if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Review the Linkarooie configuration before updating its mounted service.');
+  return bytes;
+ };
+ reviewed(resolve(snapshot,'cloudflare.config.ts'),'776d8a0ef3867636574792f317e0177a1419b0d0ed9baf92de0605988d423c26');
+ reviewed(resolve(snapshot,'wrangler.config.ts'),'34a83ec5d434d28b37bacd5f7e0806781ba3b30900bef4cd6d8731b10b546aba');
+ const config=reviewed(new URL('./member-config/showcase.json',import.meta.url),'ef99b77d86347aed8888e9ec623f0badad7df97936a892733008ac96483b12e4');
+ return JSON.parse(config.toString('utf8'));
+}
 
 // Compile captured reviewed bytes without credentials, ignored owner files,
 // package scripts or inherited Node controls. Upload gets selected credentials.
@@ -63,7 +77,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    verifySource();
    const snapshot=resolve(temp,app.id);mkdirSync(snapshot);
    for(const file of files){const target=resolve(snapshot,file.name);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,file.bytes,{flag:'wx',mode:file.mode});}
-   const config=JSON.parse(readFileSync(resolve(snapshot,'wrangler.jsonc'),'utf8'));
+   const config=memberConfig(app.id,snapshot);
    if(config.build||config.account_id!==account||config.main!=='./src/worker.ts'||config.assets?.directory!=='./public'||config.assets.binding!=='ASSETS'||config.d1_databases?.length!==1||config.d1_databases[0].binding!=='DB'||config.vars?.PUBLIC_ORIGIN!==app.url)throw Error('The app deployment contract differs from the supported target.');
    if(JSON.stringify(JSON.parse(readFileSync(resolve(snapshot,'app.manifest.json'),'utf8')))!==JSON.stringify(app.manifest))throw Error('Captured manifest differs from the composition pin.');
    config.name=services[app.id];config.main=resolve(snapshot,'src/worker.ts');config.routes=[];config.vars.PUBLIC_ORIGIN='https://composer.loftwah.com';delete config.vars.USAGE_ENDPOINT;delete config.vars.USAGE_TOKEN;config.workers_dev=false;config.preview_urls=false;config.assets.directory=resolve(snapshot,'public');delete config.env;config.d1_databases[0].migrations_dir=resolve(snapshot,'migrations');

@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
-import {promoteComposition} from '../scripts/promotion-boundary.mjs';
+import {memberConfig,promoteComposition} from '../scripts/promotion-boundary.mjs';
 import {activateCompositionRelease,readCompositionRelease} from '../scripts/composition-release.mjs';
 import {assertProductionTarget} from '../scripts/deployment-target.mjs';
 
@@ -43,12 +43,12 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  const sources=JSON.parse(readFileSync(join(root,'src/vendor/workbench/sources.json'),'utf8'));
  assert.equal(lock.serviceNamespace,undefined);
  assert.equal(lock.id,createHash('sha256').update(JSON.stringify({contract:1,apps:lock.apps,spec:null})).digest('hex'));
- assert.equal(lock.id,'f45f67ecd56dee9e446c0cb5132a8a0e5c11b50e4bb53a6d55e5519185c73218');
+ assert.equal(lock.id,'29bb0eedcb7fb5422179bebefeceabd2ed85116ec3d466ff7cd343a80610a8ad');
  const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
  assertProductionTarget(config,config,lock);
  const reviewed={
-  guestbook:{commit:'2c2a24222af48c6a85f4a47e283fbe6872e3924e',digest:'sha256:f2d0c5ec56470eee092caccc430a93422ef6eff5ce34e67e53c909df16c7b5c5'},
-  showcase:{commit:'f1c5aae90b8cc39dd5865ad675c78eb9116afba3',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
+  guestbook:{commit:'083593efaff017c0e258ef6b90a1b73846eba64c',digest:'sha256:f2d0c5ec56470eee092caccc430a93422ef6eff5ce34e67e53c909df16c7b5c5'},
+  showcase:{commit:'ce3430ed46d2d6d6a47dd7c3e001b50567831e9a',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
  };
  assert.deepEqual(lock.apps.map(app=>app.id),['guestbook','showcase']);
  for(const app of lock.apps){
@@ -135,4 +135,13 @@ test('missing or equal member credentials stop all uploads before the first clou
   assert.throws(()=>promoteComposition(f));
   assert.ok(f.calls().every(c=>!['secret','upload'].includes(c.kind)));
  }finally{f.cleanup();}}
+});
+
+test('changed Linkarooie config is refused without executing the upstream module',()=>{
+ const snapshot=mkdtempSync(join(tmpdir(),'member-config-'));
+ try{
+  writeFileSync(join(snapshot,'cloudflare.config.ts'),'throw Error("unexpected execution")');
+  assert.throws(()=>memberConfig('showcase',snapshot),/Review the Linkarooie configuration/);
+  assert.throws(()=>memberConfig('guestbook',snapshot),/wrangler.jsonc/);
+ }finally{rmSync(snapshot,{recursive:true,force:true});}
 });
