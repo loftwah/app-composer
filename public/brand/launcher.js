@@ -21,7 +21,9 @@
     const list = dialog.querySelector("ul");
     const filters = [...dialog.querySelectorAll("[data-scope]")];
     const reset = dialog.querySelector("[data-reset-search]");
-    const appNames = JSON.parse(dialog.dataset.appNames ?? "{}");
+    const appNames = dialog.dataset.appNames
+        ? JSON.parse(dialog.dataset.appNames)
+        : { "launch-kit": "Launch Kit", linkcheck: "Link Check", paperwork: "Paperwork" };
     let hasOtherMatches = false;
     const siteSearch = !!trigger.closest("[data-site-search]");
     let scope = "all";
@@ -73,6 +75,9 @@
         closeButton.title = "Close menu (Esc)";
     }
     const taskIcons = {
+        play: ["M6 4v16l14-8Z"],
+        wheel: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"],
+        nine: ["M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"],
         terminal: ["M4 5h16v14H4z", "M8 9l3 3-3 3M13 15h3"],
         book: ["M12 6v14M3 4h5l4 2 4-2h5v14h-5l-4 2-4-2H3z"],
         settings: ["M5 4v16M12 4v16M19 4v16M2 8h6M9 15h6M16 9h6"],
@@ -99,6 +104,9 @@
         { name: "Fill or sign a PDF", description: "Paperwork: fill fields, draw and sign locally. Files stay in your browser.", keywords: "pdf form fill sign document signature print local paperwork", aliases: ["pdf", "form", "sign", "paperwork", "fill a pdf"], audience: "public", group: "tool", href: "https://composer-paperwork.loftwah.workers.dev/", image: "apps/paperwork-icon-20261024.svg", catalogue: "paperwork" },
         { name: "Review a saved check", description: "Read a saved Link Check report and prepare a bounded agent handoff.", keywords: "review report saved handoff link check findings", aliases: ["review", "report", "handoff", "link check report", "review share report"], audience: "public", group: "tool", path: "/review", icon: "review" },
         // Apps: the remaining shipped catalogue entries, each once.
+        { name: "Play", description: "Browse Spin, Top Nine, quizzes and more.", keywords: "social play", aliases: ["play", "social play"], audience: "public", group: "apps", path: "/play", icon: "play", playApp: true },
+        { name: "Spin by Maestro", description: "Pick dinner, a game or a winner.", keywords: "wheel reels random picker dinner takeaway game night", aliases: ["spin", "wheel of names"], audience: "public", group: "apps", href: "https://spin.loftwah.com/", icon: "wheel", playApp: true },
+        { name: "Your Top Nine", description: "Make a picture of nine favourites.", keywords: "top 9 board favourites grid collage", aliases: ["top nine", "top 9", "your top nine"], audience: "public", group: "apps", path: "/top-nine", icon: "nine", playApp: true },
         { name: "Media Studio", description: "Read how the studio works and set up your own.", memberDescription: "Open or set up your studio: images, video and sound.", keywords: "media studio images video sound edit project creative", aliases: ["edit media", "studio", "images", "video", "sound"], audience: "public", group: "apps", path: "/media-studio", memberPath: "/media-studio/studio", image: "apps/media-studio-launcher-20261118.webp", catalogue: "media-studio" },
         { name: "Edit images", deviceApp: "media-studio", description: "Media Studio Image Tools. Make social sizes or edit images locally. To make a sprite atlas, open Batch.", keywords: "image images workbench resize crop convert inspect photo jpeg png webp local browser social sizes kit sprite spritesheet atlas sheet batch", aliases: ["image workbench", "image editor", "edit images", "browser-local image", "image tools", "images", "resize image", "crop image", "convert image", "social sizes", "make 4 social sizes", "social kit", "sprite atlas", "sprite sheet", "spritesheet", "make a sprite atlas", "make a sprite sheet"], audience: "public", group: "apps", href: "https://media.loftwah.com/tools/images", icon: "tool" },
         { name: "Save video frames", deviceApp: "media-studio", description: "Download a still or a contact sheet with timestamps.", keywords: "media studio video thumbnails filmstrip png stills", aliases: ["contact sheet", "video frames", "save a frame", "frame grab"], audience: "public", group: "apps", href: "https://media.loftwah.com/tools/video-clip#frames", icon: "tool" },
@@ -109,8 +117,6 @@
         { name: "Open a Top Nine backup", description: "Restore an editable board and photos from your private ZIP.", keywords: "restore import zip top nine 9 board backup", aliases: ["top nine backup", "top 9 backup", "open a board backup"], audience: "public", group: "apps", path: "/top-nine#open-backup", icon: "tool" },
         { name: "Copy HTML tags", deviceApp: "launch-kit", description: "Copy tags for your page and check the published image.", keywords: "launch kit html metadata link check", aliases: ["launch kit html", "install markup"], audience: "public", group: "apps", href: "https://composer-launch-kit.loftwah.workers.dev/#site-url", icon: "tool" },
         { name: "Open a saved kit", deviceApp: "launch-kit", description: "Recover saved PNGs or compare them with your current artwork.", keywords: "launch kit saved zip icons compare changes recover", aliases: ["saved kit", "open a saved kit", "launch kit zip", "reopen launch kit zip"], audience: "public", group: "apps", href: "https://composer-launch-kit.loftwah.workers.dev/#config", icon: "tool" },
-        { name: "Your Top Nine", description: "Make a picture of nine favourites.", keywords: "top 9 board favourites grid collage", aliases: ["top nine", "top 9", "your top nine"], audience: "public", group: "apps", path: "/top-nine", icon: "tool" },
-        { name: "Play", description: "Browse Spin, Top Nine, quizzes and more.", keywords: "social play", aliases: ["play", "social play"], audience: "public", group: "apps", path: "/play", icon: "tool" },
         { name: "21 Questions", description: "Save a private draft and choose which answers appear on your cards.", keywords: "quiz interview resume private answers questions share cards", aliases: ["21 questions", "twenty one questions", "resume quiz"], audience: "public", group: "apps", path: "/share/experiences/twenty-one-questions", icon: "tool" },
         { name: "Try a completed PDF", deviceApp: "paperwork", description: "Open a filled garden form in Paperwork, change a field and save a copy.", keywords: "form pdf worked example garden sample paperwork checkbox signature", aliases: ["completed pdf", "sample pdf", "garden form"], audience: "public", group: "apps", href: "https://paperwork.loftwah.com/?sample=completed", icon: "tool" },
         { name: "Play Dock Drop", deviceApp: "dock-drop", description: "Stack cargo on a barge with a tap or the space bar.", keywords: "one tap game arcade cargo stack ice run harbour", aliases: ["dock drop", "play a game", "tower stack", "ice run"], audience: "public", group: "apps", href: "https://composer-dock-drop.loftwah.workers.dev/", icon: "tool" },
@@ -234,6 +240,8 @@
             entry.dataset.ownerOnly = "";
         if (item.catalogue)
             entry.dataset.catalogue = item.catalogue;
+        if (item.playApp)
+            entry.dataset.playApp = "";
         entry.dataset.keywords = [item.keywords, ...(item.aliases ?? [])].join(" ");
         const link = document.createElement("a");
         link.href = resolveHref(item);
@@ -258,7 +266,7 @@
         // The shared app-support note stays non-interactive text: it never becomes
         // a second link or a control, so search, arrow keys and focus are unchanged.
         const deviceApp = item.catalogue ?? item.deviceApp;
-        if (deviceApp) {
+        if (deviceApp && dialog?.hasAttribute("data-app-names")) {
             const deviceNote = document.createElement("small");
             deviceNote.className = "launcher-device";
             deviceNote.textContent = dialog?.getAttribute(`data-launcher-device-${deviceApp}`)
@@ -314,6 +322,9 @@
     // registry above is its only source. Legacy duplicates are removed.
     const authored = [...dialog.querySelectorAll("[data-destination]")];
     const localHrefs = new Set();
+    // Standalone and reference installations own their profile and guestbook
+    // URLs. A second row with the operator’s URL would open the wrong collection.
+    const localCatalogues = new Set();
     for (const entry of authored) {
         const local = entry.dataset.localLauncherGroup;
         const pinned = entry.hasAttribute("data-launcher-pin");
@@ -327,6 +338,8 @@
             const href = entry.querySelector("a")?.href;
             if (href)
                 localHrefs.add(href);
+            if (href && local === "apps" && entry.dataset.catalogue)
+                localCatalogues.add(entry.dataset.catalogue);
             localRow(entry, local === "apps" ? "apps" : local === "local" ? "local" : "more");
         }
         else
@@ -334,7 +347,7 @@
     }
     if (list) {
         for (const item of visibleDestinations(destinations, viewer)) {
-            if (localHrefs.has(resolveHref(item)))
+            if (localHrefs.has(resolveHref(item)) || (item.catalogue && localCatalogues.has(item.catalogue)))
                 continue;
             destinationRow(item);
         }
@@ -416,7 +429,7 @@
     }
     function appName(row) {
         const id = row.entry.dataset.catalogue;
-        return id ? appNames[id] ?? row.name : row.entry.dataset.localLauncherGroup === "apps" ? row.name : "";
+        return id ? appNames[id] ?? row.name : row.entry.dataset.localLauncherGroup === "apps" || row.entry.hasAttribute("data-play-app") ? row.name : "";
     }
     function applyFilter() {
         const words = searchWords(search?.value ?? "");

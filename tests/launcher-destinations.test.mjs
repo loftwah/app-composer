@@ -86,6 +86,7 @@ test("the launcher registry is a complete, unique inventory with real routes", (
     "paperwork.loftwah.com",
     "ready.loftwah.com",
     "share.loftwah.com",
+    "spin.loftwah.com",
   ].sort());
 });
 
@@ -194,6 +195,15 @@ test("plain-language aliases rank the intended job first", () => {
   assert.equal(ranked("nothing-matches-xyz").length, 0);
 });
 
+test("independent apps include each play destination together without needing the Composer shell", () => {
+  const entries = visibleDestinations(destinations, "public").filter(item => item.playApp);
+  assert.deepEqual(entries.map(item => item.path ?? item.href), ["/play", "https://spin.loftwah.com/", "/top-nine"]);
+  assert.ok(entries.every(item => item.group === "apps"));
+  assert.equal(ranked("spin")[0], "Spin by Maestro");
+  assert.equal(ranked("top nine")[0], "Your Top Nine");
+  assert.equal(ranked("wheel of names")[0], "Spin by Maestro");
+});
+
 test("renamed tasks remain findable by their previous names", () => {
   assert.equal(ranked("init")[0], "Create a site");
   assert.equal(ranked("content and form builder")[0], "Shape your content");
@@ -215,7 +225,7 @@ test("app rows carry the shared device-support note before opening", () => {
   assert.match(component, /apps\.map\(app => app\.id\), "dock-drop"/);
   assert.match(component, /deviceSummary\(support\)/);
   assert.match(component, /<dialog \{\.\.\.deviceNotes\}/);
-  assert.match(controller, /const deviceApp = item\.catalogue \?\? item\.deviceApp;\s+if \(deviceApp\) \{\s+const deviceNote/);
+  assert.match(controller, /const deviceApp = item\.catalogue \?\? item\.deviceApp;\s+if \(deviceApp && dialog\?\.hasAttribute\("data-app-names"\)\) \{\s+const deviceNote/);
   assert.match(controller, /className = "launcher-device"/);
   assert.match(controller, /dialog\?\.getAttribute\(`data-launcher-device-\$\{deviceApp\}`\)\s+\?\? "Device support not checked yet"/);
   const message = destinations.find(item => item.name === "Leave Loftwah a message");
