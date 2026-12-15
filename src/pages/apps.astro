@@ -140,7 +140,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
             {(details || app.id === "dock-drop") && <DeviceSupport support={support} compact />}
             <div class="entry-actions">
               <a class="entry-open button" href={href}>{label} <ChevronRight size={16} aria-hidden="true" /></a>
-              {app.id === 'guestbook' && <a href="/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute">Leave Loftwah a message</a>}
+              {app.id === 'guestbook' && <a href="/leave-a-message">Leave Loftwah a message</a>}
               {app.id === 'guestbook' && <a href="/demo/connected-apps">Try owner review</a>}
               {app.id === 'dock-drop' && <a href="/init/dock-drop">Remix the game</a>}
               {isPrints && <a href="/prints-desktop/guide">Follow the tutorial</a>}

@@ -243,9 +243,9 @@ Build my own Creator Hub with two independent apps: a moderated guestbook that a
 Prerequisites
 - My own GitHub account, Cloudflare account and a hostname I control.
 - Cloudflare Workers, one D1 database per app and an R2 bucket for the guestbook.
-- Node 22 and pnpm 12.8.1, as pinned by both repositories, with a native Wrangler install available through them. Do not substitute another Node line.
+- Node 22 and pnpm 12.8.1. Use the pinned cf CLI and Wrangler bundler in each repository.
 - An owner credential I create for each app's owner studio (OWNER_API_TOKEN), and the guestbook's public postcard code. Cloudflare Access is not required for those independent studios; it applies only if I choose Composer's invited-administrator panel.
-- A supported coding agent. Read each repository's README, Wrangler configuration and release notes at the revisions above for the exact binding and secret names.
+- A supported coding agent. Read each repository’s README, cloudflare.config.ts and release notes at the revisions above for the exact binding and secret names. Check the deployment target and each resource ID before making changes.
 
 Greenfield behaviour
 Create two new repositories and deployments from the reviewed revisions above. Keep their Workers, D1 databases, media, configuration and releases separate. Do not merge them into one project or one database. Do not follow either repository's current main instead of these revisions. Use fictional profile content and fictional contributions.

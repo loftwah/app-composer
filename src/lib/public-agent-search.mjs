@@ -70,7 +70,7 @@ const sites = new Map([
     ['Rehearse native EmDash editing and publishing', '/benchmarks#emdash-starter-rehearsal',
       'emdash cms native editing local workshop publish restart draft revision content model site example seed owner recipe preview public staging noindex reader d1 cold restore sql export import title search withdraw',
       'Try native EmDash editing with the exact workshop model. After a local D1 SQL export and import into a fresh generated project, the published entry kept the same address and fields. The benchmark also shows newly generated public title search and how a withdrawn entry disappears from its results.'],
-    ['Leave Loftwah a message', '/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute',
+    ['Leave Loftwah a message', '/leave-a-message',
       'sign guestbook write send note message loftwah visitor contribute',
       'Write up to 160 characters without links or contact details. Loftwah reviews the message before it can appear in public.'],
     ['Try guestbook review', '/demo/connected-apps', 'guestbook review moderation approve messages note demo example owner profile hide feature',

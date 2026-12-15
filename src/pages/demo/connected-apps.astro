@@ -31,7 +31,7 @@ import { ArrowRight, Image, PanelsTopLeft, GitBranch, ExternalLink } from '@luci
    <section aria-labelledby="guestbook-title">
     <h2 id="guestbook-title"><Image size={24} aria-hidden="true"/>Here / there</h2>
     <p>Open the book linked to that profile. If the owner hides a note, it disappears from the book and the profile on the next load. Anyone who saved a copy still has it.</p>
-    <div class="app-links"><a class="button secondary" href={book}>Read the guestbook <ArrowRight size={18} aria-hidden="true"/></a><a href={'https://guestbook.loftwah.com'+book.slice('/guestbook'.length)}>Standalone book <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-guestbook">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
+    <div class="app-links"><a class="button" href="/leave-a-message">Leave Loftwah a message <ArrowRight size={18} aria-hidden="true"/></a><a class="button secondary" href={book}>Read the guestbook <ArrowRight size={18} aria-hidden="true"/></a><a href={'https://guestbook.loftwah.com'+book.slice('/guestbook'.length)}>Standalone book <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-guestbook">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
    </section>
   </div>
  </section>
