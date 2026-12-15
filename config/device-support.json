@@ -283,7 +283,7 @@
     },
     {
       "id": "showcase",
-      "revision": "360aec39c4dbf2d7236ce9dda8eda7d22664a9cd",
+      "revision": "6960d4bdbe8e5482f64e2357e101c2994e0b54bd",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -293,7 +293,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "360aec39c4dbf2d7236ce9dda8eda7d22664a9cd",
+                "revision": "6960d4bdbe8e5482f64e2357e101c2994e0b54bd",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chrome 1350px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
@@ -303,7 +303,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "360aec39c4dbf2d7236ce9dda8eda7d22664a9cd",
+                "revision": "6960d4bdbe8e5482f64e2357e101c2994e0b54bd",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chrome 320px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
@@ -1795,6 +1795,78 @@
                 "method": "browser-emulation",
                 "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "07465f9e539c3b444404ae4fc18c2b33385db1c2",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "07465f9e539c3b444404ae4fc18c2b33385db1c2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "07465f9e539c3b444404ae4fc18c2b33385db1c2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "a95565ffdb3fc4c898cc7c6edebec40d52224cb5",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "a95565ffdb3fc4c898cc7c6edebec40d52224cb5",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Selected local artwork, downloaded and reopened the ZIP, checked the social PNG digest and closed with Escape."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "a95565ffdb3fc4c898cc7c6edebec40d52224cb5",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Selected local artwork, downloaded and reopened the ZIP, checked the social PNG digest and closed with Escape."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
             }
           }
         }
