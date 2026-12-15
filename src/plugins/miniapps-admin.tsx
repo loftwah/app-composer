@@ -217,6 +217,7 @@ function AppPage() {
             <div className="ca-main">
               {selected === "guestbook" ? (
                 <GuestbookWorkspace
+                  capacity={snapshot.site === site ? snapshot.capacity : null}
                   busy={busy}
                   upload={upload}
                   showHidden={showHidden}

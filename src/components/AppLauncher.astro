@@ -3,7 +3,7 @@ import { playSearchEntries } from '../lib/play-search.mjs';
 import { Grid3x3, Search, FolderOpen, X, ChevronRight } from '@lucide/astro';
 import { apps } from '../lib/apps';
 import { appDeviceSupport } from '../lib/app-device-support';
-import { deviceSummary } from '../lib/device-support.mjs';
+import { deviceSummary, deviceLimitations } from '../lib/device-support.mjs';
 import { spinDiscovery, spinIcon } from '../lib/spin-site.mjs';
 import { printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { publicProjectSearchEntries } from '../lib/project-family.mjs';
@@ -18,7 +18,7 @@ const href = (path: string) => composerHome === '/' ? path : new URL(path, compo
 const appsHref = href('/apps');
 const appNames = Object.fromEntries(apps.map(({ id, name }) => [id, name]));
 const deviceNotes = Object.fromEntries(apps.map(({ id }) => [
-  `data-launcher-device-${id}`, deviceSummary(appDeviceSupport(id)),
+  `data-launcher-device-${id}`, [deviceSummary(appDeviceSupport(id)), ...deviceLimitations(appDeviceSupport(id))].join(" · "),
 ]));
 const TriggerIcon = siteSearch ? Search : Grid3x3;
 const searchEntries = siteSearch ? [

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import OwnerFeedback from '../components/OwnerFeedback.tsx';
+import CompositionHistory from '../components/CompositionHistory.astro';
 import RecentReleaseReceipts from '../components/RecentReleaseReceipts.astro';
 import { deliveryFeedback } from '../../lib/delivery/owner-email.mjs';
 import release from '../lib/release.json';
@@ -34,8 +35,60 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
   <RecentReleaseReceipts server:defer />
   <p><a href="https://github.com/loftwah/app-composer/issues/11">Open the full release ledger →</a></p>
 </section>
-<section class="section"><h2>Serving now</h2><p>Composition <code>{composition.id.slice(0,12)}</code>, activated {lockDate}. Each app runs at its own origin and is mounted on Composer at the path below. Both serve the same pinned revision, and that route’s <code>build.json</code> returns it.</p>
-<div class="table-wrap"><table><thead><tr><th>App</th><th>Standalone origin</th><th>Mounted on Composer</th><th>Source revision</th></tr></thead><tbody>{mountedApps.map(app=><tr><td>{app.name} <span class="small">v{app.version}</span><br/>{' '}<a href={app.repository}>Repository</a></td><td><a href={app.url}>{app.url.replace('https://','')}</a></td><td><a href={app.route}>{app.route}</a></td><td><code>{app.short}</code></td></tr>)}</tbody></table></div>
-<p class="small">To change what runs, promote a reviewed composition. This updates <code>composition.lock.json</code>; editing this list alone does not change the pins.</p></section>
+<section class="section" id="sources">
+  <h2>Which version is running?</h2>
+  <p>Composer pins each app to a specific commit. A standalone app can update separately. This build uses composition <code>{composition.id.slice(0,12)}</code>, reviewed {lockDate}.</p>
+  <div class="mounted-pair">
+  {mountedApps.map(app => (
+    <section class="mounted-source" data-source={app.id} data-pin={app.commit}>
+      <h3><a href={app.route}>{app.name}</a> · v{app.version}</h3>
+      <p>Installed source · <a href={app.repository+'/commit/'+app.commit}><code>{app.commit}</code></a></p>
+      <p class="small">Manual updates · <a href={app.repository+'/compare/'+app.commit+'...main'}>Compare with main</a> · <a href={app.repository+'/blob/'+app.commit+'/app.manifest.json'}>View manifest</a></p>
+      <button type="button" class="secondary" data-source-check hidden>Check mounted build</button>
+      <span role="status"></span>
+      <p class="small"><a data-mounted-build href={app.route+'/build.json'}>Mounted build</a> · <a href={app.url+'/build.json'}>Standalone build</a> · <a href={app.url}>{app.url.replace('https://','')}</a></p>
+    </section>
+  ))}
+  </div>
+  <details>
+    <summary>Recent source reviews and release history</summary>
+    <CompositionHistory server:defer><p slot="fallback">Loading release records…</p></CompositionHistory>
+  </details>
+  <p class="small">From the Composer checkout, run <code>node scripts/inspect-mounted-sources.mjs</code> to check the pinned manifests against public GitHub and both mounted builds. This check makes no changes.</p>
+</section>
+<style>
+  .mounted-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.5rem; margin-block: 2rem; }
+  .mounted-source { min-width: 0; overflow-wrap: anywhere; }
+  .mounted-source h3 { margin-top: 0; }
+  .mounted-source p { margin-block: .5rem; }
+  .mounted-source [role=status]:not(:empty) { display: block; margin-top: .6rem; }
+  #sources summary { padding-block: .6rem; min-height: 44px; cursor: pointer; }
+  #sources code { white-space: normal; overflow-wrap: anywhere; }
+</style>
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('#sources [data-source]')) {
+    const button = section.querySelector<HTMLButtonElement>('[data-source-check]')!;
+    const status = section.querySelector<HTMLElement>('[role=status]')!;
+    const link = section.querySelector<HTMLAnchorElement>('[data-mounted-build]')!;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = 'Checking…';
+      try {
+        const response = await fetch(link.href, { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error();
+        const build = await response.json();
+        if (build.app !== section.dataset.source || typeof build.revision !== 'string' || !/^[a-f0-9]{40}$/.test(build.revision)) throw new Error();
+        status.textContent = build.revision === section.dataset.pin
+          ? 'The mounted build matches this commit.'
+          : 'Different revision. The mounted build reports ' + build.revision + '.';
+      } catch {
+        status.textContent = 'Couldn’t verify this build. Try again or open the mounted build below.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
 <section class="section"><h2>Verified outcomes</h2><p class="small">Each entry keeps its review date, even when a later release ships.</p><ul>{release.verified.map(v=><li>{v}</li>)}</ul><p class="small">Historical verification reviewed {release.reviewed}.</p></section>
 <section class="section"><h2>Open gates</h2><ul>{release.remaining.map(v=><li>{v}</li>)}</ul><p>The canonical issue evidence is maintained in <a href="https://github.com/loftwah/app-composer/issues/11">GitHub #11</a>. Current Worker identity is returned at <a href="/build.json">build.json</a>. Tests do not prove a physical device, commercial demand or a public multi-tenant security certification.</p></section></Base>

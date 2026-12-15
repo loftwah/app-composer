@@ -41,11 +41,11 @@ const reviewed=entry?reviewLabel(entry.data.reviewed):null;
    <div>
     <h1 class="catalogue-app-title">{entry.data.title}</h1>
     <p class="lede">{shipped?.description ?? entry.data.description}</p>
+    <DeviceSupport support={appDeviceSupport(shipped?.id ?? entry.data.slug ?? Astro.params.slug!)}/>
     <div class="actions">
      <a class="button" href={entry.data.href}>Open {entry.data.title}</a>
      <a href={entry.data.source}>GitHub source ↗</a>
     </div>
-    <DeviceSupport support={appDeviceSupport(shipped?.id ?? entry.data.slug ?? Astro.params.slug!)}/>
    </div>
    {shipped && <a class="poster" href={entry.data.href} aria-label={'Open '+entry.data.title}>
     <img src={shipped.share} alt={shipped.shareAlt} width="1200" height="630" fetchpriority="high" />

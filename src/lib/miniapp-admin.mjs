@@ -7,6 +7,7 @@ import { tagCommand } from "./miniapp-tags.mjs";
 import { tagCollection } from "./miniapp-tag-fields.mjs";
 import { globalAppSettings as appSettings, validateAppSettingValue, } from "./app-settings.mjs";
 import { shareCardCommand, shareCardSnapshot } from "./miniapp-share-card.mjs";
+import { postcardCapacity } from "./postcard-capacity.ts";
 import { checkPostcardJourney } from "./postcard-journey.ts";
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const appService = (value) => record(value) && typeof value.fetch === "function";
@@ -250,8 +251,14 @@ export async function manageMiniapps(ctx, runtime, pins, referenceApps) {
         identifier(command.id) &&
         typeof command.status === "string" &&
         ["approved", "hidden", "rejected"].includes(command.status)) {
+        const revision = command.revision;
+        if (revision !== undefined &&
+            (typeof revision !== "number" ||
+                !Number.isSafeInteger(revision) ||
+                revision < 1))
+            return fail("INVALID", "Refresh the contribution before reviewing it.");
         path = "/api/moderate";
-        body = { id: command.id, status: command.status };
+        body = { id: command.id, status: command.status, revision };
     }
     else if (action === "upload" &&
         app === "guestbook" &&
@@ -400,6 +407,9 @@ export async function manageMiniapps(ctx, runtime, pins, referenceApps) {
             headers: {
                 Authorization: "Bearer " + token,
                 "Content-Type": "application/json",
+                ...(app === "guestbook" && action === "snapshot"
+                    ? { "X-Guestbook-Capacity": "1" }
+                    : {}),
             },
             ...(body ? { body: JSON.stringify(body) } : {}),
         });
@@ -437,6 +447,8 @@ export async function manageMiniapps(ctx, runtime, pins, referenceApps) {
                 if (response.status === 400)
                     return fail("INVALID", "Check the achievement fields. Nothing was resubmitted.");
             }
+            if (action === "moderate" && response.status === 409)
+                return fail("CONFLICT", "This contribution changed. Refresh apps and review it again.");
             if (action === "edit-link" && response.status === 409)
                 return fail("CONFLICT", "This link changed. Compare the saved link before saving your edits.");
             return fail("APP", {
@@ -514,6 +526,11 @@ export async function manageMiniapps(ctx, runtime, pins, referenceApps) {
                 app,
                 site,
                 revision: selectedPins[app],
+                ...(app === "guestbook" && result.capacity !== undefined
+                    ? {
+                        capacity: postcardCapacity(result.capacity, site, expectedRevision),
+                    }
+                    : {}),
                 ...achievements,
                 ...tags,
                 config: result.config,

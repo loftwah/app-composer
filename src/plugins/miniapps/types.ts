@@ -45,6 +45,7 @@ export type Snapshot = {
     layout: string;
   };
   items: Item[];
+  capacity?: import("../../lib/postcard-capacity.ts").PostcardCapacity | null;
   achievementCollection?: AchievementCollection | null;
   achievementProblem?: string;
   tagCollection?: TagCollection | null;

@@ -143,6 +143,13 @@ export function deviceAssessment(support, device, activity = "core") {
   return support.activities[activity]?.[device] ?? { status: "unknown" };
 }
 
+export function deviceLimitations(support) {
+  const notes = deviceKinds.map(device => deviceAssessment(support,device))
+    .filter(value => value.status === "limited" || value.status === "unsupported")
+    .map(value => value.note).filter(Boolean);
+  return [...new Set(notes)];
+}
+
 export function deviceSummary(support) {
   const desktop = deviceAssessment(support, "desktop").status;
   const phone = deviceAssessment(support, "phone").status;

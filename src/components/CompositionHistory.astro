@@ -1,0 +1,44 @@
+---
+import type { D1Database } from '@cloudflare/workers-types';
+import { env } from 'cloudflare:workers';
+import { composition, mountedApps } from '../lib/composition';
+import { compositionHistory, type SourceCheck, type CompositionRecord } from '../lib/composition-history';
+
+async function history() {
+  const db = env.DB as D1Database;
+  const [checks, releases] = await Promise.all([
+    db.prepare('SELECT id,repository,commit_sha,reviewed FROM composer_sources').all<SourceCheck>(),
+    db.prepare("SELECT id,state,manifest_json,created_at FROM composer_releases ORDER BY state='active' DESC,created_at DESC LIMIT 10").all<CompositionRecord>(),
+  ]);
+  return compositionHistory(mountedApps, composition.id, checks.results, releases.results);
+}
+const records = await history().catch(() => null);
+const labels: Record<string,string> = {active:'Active', staged:'Staged', rejected:'Rejected', superseded:'Previously active'};
+---
+{!records ? <p>Release records are unavailable. You can still check each app above.</p> : (
+  <>
+    <p>{records.verified ? 'The active release record matches the source pins.' : 'Couldn’t confirm an active record matching these pins. Check the mounted builds above.'}</p>
+    {records.checked.map(({app,commit,reviewed}) => (
+      <p class="small">{app.name} · last source review {reviewed} · <a href={app.repository+'/commit/'+commit}><code>{commit.slice(0,12)}</code></a>
+        {commit !== app.commit && <> · <a href={app.repository+'/compare/'+app.commit+'...'+commit}>Compare with the pin</a></>}
+      </p>
+    ))}
+    <p class="small">Record times are in UTC. Staging a revision leaves the installed app unchanged.</p>
+    <ol>
+      {records.entries.map(record => (
+        <li><strong>{labels[record.state]}</strong> · {record.created}
+          <div>{record.revisions.map(({app,commit}) => (
+            <a href={app.repository+'/commit/'+commit}>{app.name} <code>{commit.slice(0,12)}</code></a>
+          ))}</div>
+        </li>
+      ))}
+    </ol>
+    {records.omitted && <p>Some records could not be verified and were left out.</p>}
+  </>
+)}
+<style>
+  ol { padding-inline-start: 1.3rem; }
+  li { margin-block: .8rem; }
+  li div { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; }
+  li a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; flex-wrap: wrap; }
+</style>

@@ -278,3 +278,71 @@ test("a legitimate full app-owned tag collection receipt can exceed64KiB", async
   );
   assert.equal(result.ok, true, JSON.stringify({ length, result }));
 });
+
+test("Guestbook owner checks allow only the selected capture and safe counts into a local report", async () => {
+  const capacity = {
+    version: 1,
+    revision,
+    capture: crypto.randomUUID(),
+    observedAt: new Date().toISOString(),
+    enabled: true,
+    paused: false,
+    pending: 16,
+    stored: 19,
+    daily: 8,
+    limits: { pending: 16, stored: 200, daily: 8, owner: "fictional-private" },
+    caption: "fictional-private",
+    reasons: ["fictional-private"],
+    site: "creator-hub",
+  };
+  const data = {
+    dataVersion: 1,
+    config: { title: "fictional-private" },
+    items: [],
+  };
+  const f = fixture({ ...data, capacity });
+  const snapshot = { app: "guestbook", action: "snapshot" };
+  const result = await invoke(snapshot, f);
+  assert.equal(result.ok, true);
+  assert.equal(f.calls[1].headers.get("X-Guestbook-Capacity"), "1");
+  assert.equal(result.capacity.site, "operator");
+  assert.equal(result.capacity.capture, capacity.capture);
+  assert.match(
+    result.capacity.reasons.join(" "),
+    /queue is full.*midnight UTC/,
+  );
+  assert.doesNotMatch(JSON.stringify(result.capacity), /fictional-private/);
+  for (const change of [
+    { revision: "b".repeat(40) },
+    { pending: 22 },
+    { daily: 99 },
+    { observedAt: "invalid" },
+    { capture: "no" },
+    { limits: {} },
+  ]) {
+    const bad = fixture({ ...data, capacity: { ...capacity, ...change } });
+    assert.equal((await invoke(snapshot, bad)).capacity, null);
+  }
+  assert.equal((await invoke(snapshot, fixture(data))).capacity, undefined);
+});
+
+test("Guestbook passes the revision reviewed and refuses stale decisions without retrying", async () => {
+  const request = {
+    app: "guestbook",
+    action: "moderate",
+    id: "photo",
+    status: "approved",
+    revision: 3,
+  };
+  const f = fixture(() => new Response(null, { status: 409 }));
+  const result = await invoke(request, f);
+  assert.equal(result.code, "CONFLICT");
+  assert.equal(f.calls.length, 2);
+  assert.deepEqual(await f.calls[1].json(), {
+    id: "photo",
+    status: "approved",
+    revision: 3,
+  });
+  assert.equal((await invoke({ ...request, revision: 0 }, f)).code, "INVALID");
+  assert.equal(f.calls.length, 2);
+});
