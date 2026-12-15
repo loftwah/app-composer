@@ -439,3 +439,67 @@ test("the incident ledger is bounded and stable keys do not embed untrusted deta
   assert.ok(MAX_INCIDENTS >= 20);
   assert.equal(MODELS_DEV_URL, "https://models.dev/api.json");
 });
+
+test("an orphan 304 cannot certify a catalogue or resolve its incident", async () => {
+  const first = await seeded();
+  const initial = await refreshModelsDev({
+    state: emptyState(recipe), now:T0, fetcher: async () => new Response(null, {status:304}),
+  });
+  assert.equal(initial.outcome, "state-invalid");
+  assert.equal(initial.state.lastSuccess, null);
+  const {calls, fetcher} = recording(new Response(null, {status:304}));
+  const missing = await refreshModelsDev({ state:first.state, previous:null, fetcher, now:T0 + 60000 });
+  assert.equal(missing.outcome, "state-invalid");
+  assert.equal(missing.state.lastSuccess.at, at(T0));
+  assert.equal(calls[0].init.headers["If-None-Match"], undefined);
+  const repaired = await refreshModelsDev({
+    state: missing.state, previous:null,
+    fetcher: async () => jsonResponse(fixture("catalogue-v1")), now:T0+3600000,
+  });
+  assert.equal(repaired.snapshot.modelCount,3);
+  assert.equal(repaired.state.incidents[0].state,"recovered");
+});
+
+test("outage, deferral and recovery keep accurate request counts and retained byte size", async () => {
+  const first = await seeded();
+  const sleep = async () => {};
+  let reads = 0;
+  const outage = await refreshModelsDev({
+    state:first.state, previous:first.snapshot, now:T0+60000, sleep,
+    fetcher:async () => { reads++; return new Response(null, {status:503}); },
+  });
+  assert.equal(reads,3);
+  assert.equal(outage.state.lastAttempt.attempts,reads);
+  assert.equal(outage.state.lastAttempt.status,503);
+  const deferred = await refreshModelsDev({
+    state:outage.state, previous:first.snapshot, now:T0+120000, sleep,
+    fetcher:async () => assert.fail("no requests during backoff"),
+  });
+  assert.equal(deferred.state.lastAttempt.attempts,0);
+  assert.equal(deferred.freshness.state,"degraded");
+  assert.match(deferred.freshness.note,/http-server-error/);
+  const retried = await refreshModelsDev({
+    state:deferred.state, previous:first.snapshot, now:T0+3600000, sleep,
+    fetcher:async () => new Response(null, {status:503, headers:{"retry-after":"3600"}}),
+  });
+  assert.equal(retried.state.lastAttempt.attempts,1);
+  assert.equal(retried.state.outage.nextAttemptAt,at(T0+7200000));
+  assert.equal(retried.state.incidents.length,1);
+  assert.equal(retried.state.incidents[0].occurrences,2);
+  const recovered = await refreshModelsDev({
+    state: retried.state, previous:first.snapshot, now:T0+7200000,
+    fetcher:async () => new Response(null,{status:304}),
+  });
+  assert.equal(recovered.state.upstream.bytes,first.state.upstream.bytes);
+  assert.equal(recovered.state.lastAttempt.bytes,0);
+  assert.equal(recovered.state.incidents[0].state,"recovered");
+});
+
+test("a local failure never puts private paths from an exception in the ledger", async () => {
+  const result = await refreshModelsDev({
+    state:emptyState(recipe), attempts:1,
+    fetcher: async () => { throw new Error("Failed reading /private/owner-data from the local fixture"); },
+  });
+  assert.equal(result.outcome,"network");
+  assert(!JSON.stringify(result).includes("owner-data"));
+});

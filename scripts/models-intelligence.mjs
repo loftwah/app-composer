@@ -9,7 +9,9 @@
 // Exit codes:
 //   0  a check ran, was deferred by backoff, or an outage was recorded
 //   1  the command's own input or persisted state is unusable
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { parseArgs } from "node:util";
+import { mkdirSync, statSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { recipe } from "../lib/get-ready/inspect.mjs";
@@ -18,7 +20,6 @@ import {
   MAX_RESPONSE_BYTES,
   MODELS_DEV_URL,
   emptyState,
-  freshness,
   modelsDevSummary,
   parseSnapshot,
   parseState,
@@ -28,13 +29,6 @@ import {
 const workspace = fileURLToPath(new URL("../", import.meta.url));
 const configPath = resolve(workspace, "config/models-dev.json");
 
-function argument(name) {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
-}
-function flag(name) {
-  return process.argv.includes(name);
-}
 function fail(message) {
   console.error(`models-intelligence: ${message}`);
   process.exit(1);
@@ -49,8 +43,8 @@ function readJson(path, optional = false) {
 }
 function writeJson(path, value) {
   mkdirSync(dirname(path), { recursive: true });
-  const temporary = `${path}.${process.pid}.tmp`;
-  writeFileSync(temporary, JSON.stringify(value, null, 2) + "\n");
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  writeFileSync(temporary, JSON.stringify(value, null, 2) + "\n", { flag: "wx", mode: 0o600 });
   renameSync(temporary, path);
 }
 
@@ -67,80 +61,158 @@ if (
 if (config.source?.url !== MODELS_DEV_URL)
   fail(`The configured source must stay ${MODELS_DEV_URL}.`);
 
-const output = resolve(workspace, "output/models-dev-intelligence");
-const statePath = resolve(argument("--state") ?? `${output}/state.json`);
-const snapshotPath = resolve(argument("--snapshot") ?? `${output}/last-known-good.json`);
-const summaryPath = resolve(argument("--publish") ?? `${output}/summary.json`);
-const fixture = argument("--fixture");
-const reset = flag("--reset");
-const nowArgument = argument("--now");
-const now = nowArgument === undefined ? undefined : Date.parse(nowArgument);
-if (now !== undefined && !Number.isFinite(now))
-  fail("--now must be an ISO timestamp, for a deterministic controlled drill.");
-const selected = argument("--providers")
-  ? argument("--providers").split(",").map((id) => id.trim()).filter(Boolean)
+let options;
+try {
+  const string = { type: "string" };
+  options = parseArgs({options: {
+    state: string, snapshot: string, publish: string, fixture: string,
+    providers: string, attempts: string, now: string,
+    reset: {type: "boolean"}, review: {type: "boolean"},
+  }}).values;
+} catch {
+  fail("Check the command options. A fixture needs a local file path.");
+}
+const { fixture, reset, review } = options;
+if (fixture !== undefined && !fixture.trim()) fail("Supply a fixture path.");
+if (review && (reset || options.publish)) fail("A review cannot reset or publish a store.");
+const attempts = Number(options.attempts ?? MAX_ATTEMPTS);
+if (!Number.isInteger(attempts) || attempts < 1 || attempts > MAX_ATTEMPTS)
+  fail("Choose one to three attempts.");
+const mode = fixture ? "fixture" : "live";
+const output = resolve(workspace, "output/models-dev-intelligence", fixture ? "drill" : ".");
+const statePath = resolve(options.state ?? `${output}/state.json`);
+const snapshotPath = resolve(options.snapshot ?? `${output}/last-known-good.json`);
+const summaryPath = resolve(options.publish ?? `${output}/summary.json`);
+const destinations = new Set([statePath, snapshotPath, summaryPath]);
+if (destinations.size !== 3 || (fixture && destinations.has(resolve(fixture))))
+  fail("Keep the input, state, snapshot and summary in distinct files.");
+const now = options.now === undefined ? undefined : Date.parse(options.now);
+if (now !== undefined && !Number.isFinite(now)) fail("--now needs an ISO timestamp.");
+if (now !== undefined && !fixture && !review) fail("Only a drill or review can use a supplied clock.");
+const selected = options.providers
+  ? options.providers.split(",").map((id) => id.trim()).filter(Boolean)
   : config.selectedProviders;
+if (selected.some(id => !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)))
+  fail("Invalid provider id.");
+const checksum = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 let state;
 let snapshot;
+let sourceMode;
 try {
-  state = reset ? emptyState(recipe) : parseState(readJson(statePath, true) ?? emptyState(recipe));
+  const stored = readJson(statePath, true);
+  sourceMode = stored?.mode;
+  if (sourceMode && !review && sourceMode !== mode) fail("Keep fixture and live records in separate stores.");
+  if (fixture && stored && !sourceMode && !review)
+    fail("This older store has no source mode. Start the fixture drill in a separate directory.");
+  if (review && !stored) fail("No retained state to review.");
+  state = reset ? emptyState(recipe) : parseState(stored ?? emptyState(recipe));
   const retained = reset ? null : readJson(snapshotPath, true);
   snapshot = retained ? parseSnapshot(retained) : null;
-} catch (error) {
-  fail(
-    `The retained store could not be used: ${error instanceof Error ? error.message : error}. Refusing to overwrite it. Inspect the files or start a new store with --reset.`,
-  );
+  if (state.recipe.id !== recipe.id || state.recipe.version !== recipe.version)
+    fail("Recipe revision changed. Keep this record and check the new recipe in a separate store.");
+  if (Boolean(state.lastSuccess) !== Boolean(snapshot) ||
+      Boolean(state.upstream) !== Boolean(snapshot) ||
+      (snapshot && (state.upstream.providers !== snapshot.providerCount ||
+        state.upstream.models !== snapshot.modelCount ||
+        (stored.snapshotSha256 && stored.snapshotSha256 !== checksum(snapshot)))))
+    fail("The state and catalogue do not match. Restore the matching pair or use a separate store.");
+} catch {
+  fail("Cannot read the retained state or catalogue. Preserve both and check the store.");
 }
 
-const fetcher = fixture
-  ? async () => {
-      const body = readFileSync(resolve(fixture));
-      return new Response(body, {
-        status: 200,
-        headers: {
-          "content-type": "application/json",
-          "content-length": String(body.byteLength),
-        },
-      });
-    }
-  : undefined;
-
-const result = await refreshModelsDev({
-  state,
-  previous: snapshot,
-  ...(fetcher ? { fetcher } : {}),
-  ...(now === undefined ? {} : { now }),
-  attempts: Math.max(1, Math.min(Number(argument("--attempts") ?? MAX_ATTEMPTS) || MAX_ATTEMPTS, MAX_ATTEMPTS)),
-});
-writeJson(statePath, result.state);
-if (result.snapshot) {
-  snapshot = result.snapshot;
-  writeJson(snapshotPath, result.snapshot);
+function operatorReport(state, snapshot, sourceMode) {
+  const incident = state.incidents[0] ?? null;
+  const outage = state.outage;
+  const next = !outage
+    ? state.actions.length
+      ? "Review changed prices, limits and removed models in lastMaterialChange before changing setup guidance."
+      : "No active source outage. Recipe compatibility still needs a separate canary."
+    : outage.signature === "schema-invalid"
+      ? "Check the provider and model fields against validateModelsDev. Reproduce with a local fixture before retrying."
+      : "Wait until nextAttemptAt before checking the source again. Keep the last validated catalogue.";
+  return {
+    mode: sourceMode ?? "unrecorded",
+    lastAttempt: state.lastAttempt,
+    scope: "models.dev catalogue metadata only",
+    selectedProviders: selected.map(id => ({ id, retainedModels: snapshot?.providers[id] ? Object.keys(snapshot.providers[id].models).length : null })),
+    affectedUsers: null,
+    impact: "This check has no user telemetry. It cannot establish account access or deployment readiness.",
+    incident: incident && {
+      fingerprint: incident.fingerprint, signature: incident.signature, state: incident.state,
+      occurrences: incident.occurrences, firstSeen: incident.firstSeen, lastSeen: incident.lastSeen,
+      recoveredAt: incident.resolution?.at ?? null,
+    },
+    nextAttemptAt: outage?.nextAttemptAt ?? null,
+    next,
+    recipeChanged: false,
+    recipeCheck: "node --test tests/readiness-canary.test.mjs",
+  };
 }
-const summary = modelsDevSummary(result.state, snapshot, selected);
-writeJson(summaryPath, summary);
 
-const report = {
-  mode: fixture ? "fixture" : "live",
-  outcome: result.outcome,
-  fetched: result.fetched,
-  detail: result.detail,
-  freshness: freshness(result.state),
-  checkedAt: result.state.lastSuccess?.at ?? null,
-  changedAt: result.state.lastChange?.at ?? null,
-  materialChangedAt: result.state.lastMaterialChange?.at ?? null,
-  upstream: result.state.upstream,
-  changes: result.changes?.counts ?? null,
-  openIncidents: result.state.incidents.filter((incident) => incident.state === "open").length,
-  proposedActions: result.state.actions.length,
-  backoffUntil: result.state.outage?.nextAttemptAt ?? null,
-  modelCalls: 0,
-  issuesWritten: 0,
-  statePath,
-  snapshotPath,
-  summaryPath,
-  limits: { bytes: MAX_RESPONSE_BYTES, attempts: MAX_ATTEMPTS },
-  recipe: result.state.recipe,
-};
-console.log(JSON.stringify(report, null, 2));
+if (review) {
+  const summary = modelsDevSummary(state, snapshot, selected, now);
+  console.log(JSON.stringify({ ...summary, operator: operatorReport(state, snapshot, sourceMode) }, null, 2));
+} else {
+  await check();
+}
+
+async function check() {
+  if (fixture) {
+    try {
+      const file = statSync(fixture);
+      if (!file.isFile() || file.size > MAX_RESPONSE_BYTES) fail("Expected a bounded fixture file.");
+    } catch { fail("Cannot read the fixture. No check was made."); }
+  }
+  const fetcher = fixture
+    ? async () => {
+        const body = readFileSync(resolve(fixture));
+        return new Response(body, {
+          status: 200,
+          headers: {
+            "content-type": "application/json",
+            "content-length": String(body.byteLength),
+          },
+        });
+      }
+    : undefined;
+
+  const result = await refreshModelsDev({
+    state,
+    previous: snapshot,
+    ...(fetcher ? { fetcher } : {}),
+    ...(now === undefined ? {} : { now }),
+    attempts,
+  });
+  if (reset && !result.snapshot) fail("The reset candidate failed. Existing records were left intact.");
+  if (result.snapshot) {
+    snapshot = result.snapshot;
+    writeJson(snapshotPath, result.snapshot);
+  }
+  writeJson(statePath, { ...result.state, mode, snapshotSha256: snapshot ? checksum(snapshot) : null });
+  const operator = operatorReport(result.state, snapshot, mode);
+  const summary = { ...modelsDevSummary(result.state, snapshot, selected, now), operator };
+  writeJson(summaryPath, summary);
+
+  const report = {
+    mode,
+    operator,
+    outcome: result.outcome,
+    fetched: result.fetched,
+    detail: result.detail,
+    freshness: summary.freshness,
+    checkedAt: result.state.lastSuccess?.at ?? null,
+    changedAt: result.state.lastChange?.at ?? null,
+    materialChangedAt: result.state.lastMaterialChange?.at ?? null,
+    upstream: result.state.upstream,
+    changes: result.changes?.counts ?? null,
+    openIncidents: result.state.incidents.filter((incident) => incident.state === "open").length,
+    proposedActions: result.state.actions.length,
+    backoffUntil: result.state.outage?.nextAttemptAt ?? null,
+    modelCalls: 0,
+    issuesWritten: 0,
+    limits: { bytes: MAX_RESPONSE_BYTES, attempts },
+    recipe: result.state.recipe,
+  };
+  console.log(JSON.stringify(report, null, 2));
+}

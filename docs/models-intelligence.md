@@ -1,8 +1,7 @@
 # Upstream model intelligence: the models.dev adapter
 
-Reviewed 8 November 2026. This is the first executable slice of
-[#19](https://github.com/loftwah/app-composer/issues/19): a deterministic,
-credential-free adapter for the public models.dev catalogue. It adds no
+Reviewed 15 December 2026. This adapter checks the public models.dev catalogue
+for [#19](https://github.com/loftwah/app-composer/issues/19). It adds no
 scheduler, GitHub Action, hosted CI, model call, credential or issue writer.
 
 The source is data. A provider or model listed here is **not** a supported
@@ -24,10 +23,10 @@ One invocation performs at most one conditional read of
 - classifies real changes, marks freshness honestly and keeps a deduplicated
   incident/action ledger.
 
-A `304`, or a `200` whose SHA-256 content hash matches the retained one, is
-**unchanged**. It advances `checked-at` only. It does not advance `changed-at`,
-the recipe revision or a material-change date, and it writes no incident or
-action.
+A conditional `304` requires a retained catalogue and a validator. It advances
+the last successful check and can resolve an outage. A matching `200` does the
+same. Both preserve the original change date, recipe revision and catalogue.
+A partial `206` or a `304` without a baseline cannot establish freshness.
 
 ## Command
 
@@ -46,8 +45,28 @@ node scripts/models-intelligence.mjs --reset \
   --now 2026-11-08T02:00:00Z
 ```
 
-Options: `--state`, `--snapshot`, `--publish`, `--fixture`, `--providers`,
-`--attempts` (1–3), `--now`, `--reset`. Exit code `0` means the check ran, was
+Use `--review` for a read-only report. It recalculates age without contacting
+the source, advancing the check or writing files. For the example above, run
+
+```sh
+node scripts/models-intelligence.mjs --review \
+  --state output/models-dev-intelligence/drill/state.json \
+  --snapshot output/models-dev-intelligence/drill/lkg.json
+```
+
+The `operator` section names the latest incident, repeat count, recovery date,
+earliest retry and next check. It lists selected providers and the number of
+retained models for each. User impact remains unknown because the checker
+collects no user telemetry. A fixture run goes under `drill/` by default.
+Keep fixture and live files separate. Use only public catalogue data in a
+fixture because the summary includes model and provider names.
+
+The clock override `--now` applies to fixtures and reviews. Use `--providers`
+to select a comma-separated list and `--attempts` to allow one to three
+requests. Use `--reset` only when you mean to start a new history. A failed
+reset candidate leaves the old records intact.
+
+Exit code `0` means the check ran, was
 deliberately deferred by backoff, or recorded an outage. Exit code `1` means the
 command's own input or retained state was unusable; the store is never
 overwritten in that case.
@@ -58,7 +77,8 @@ The state record (`composer.models-dev-state/1`) keeps these facts apart:
 
 | Field | Meaning |
 | --- | --- |
-| `lastAttempt` | The latest attempt, including a deferred run, its outcome, status, bounds and detail. |
+| `lastAttempt` | Outcome, HTTP status when available, requests attempted, elapsed time and bytes read from a completed response body. |
+| `mode`, `snapshotSha256` | The command records fixture or live mode and a checksum of the normalised catalogue. Older records may have only counts. |
 | `lastSuccess` | The latest validated `200` or `304`, with ETag, content hash, byte count and catalogue counts. |
 | `lastChange` | The latest actual content change, with bounded added/removed/material/cosmetic samples. |
 | `lastMaterialChange` | The latest change that affects price, limits, status, capability or a removal. |
@@ -116,8 +136,10 @@ not a successful check.
 | `stale` | Last validated success is older than 48 hours. |
 | `degraded` | Latest attempt failed; any retained catalogue is last-known-good, not current. |
 
-A retained catalogue with a degraded or stale state stays available but is never
-described as current.
+A deferred retry keeps an existing outage degraded. Only a validated response
+clears it. If the checksum or recipe revision differs, restore the matching
+state and catalogue pair or start a separate store. Preserve the original
+files for comparison.
 
 ## Consumable summary
 
@@ -128,6 +150,21 @@ absent from the retained catalogue appears with `modelCount: 0` and an empty
 name; it is not silently treated as supported. The selected providers are the
 coding routes named by #12 and the Codex/GitHub/Cloudflare recipe; selection is
 catalogue scope, not a support claim.
+
+## Rehearse an outage and a rollback offline
+
+```sh
+node --test tests/models-dev-adapter.test.mjs tests/models-intelligence.test.mjs tests/readiness-canary.test.mjs
+```
+
+The command drill starts with a valid catalogue, rejects a schema change,
+defers an early retry and rejects a second broken response. Check for one
+incident with two occurrences and zero requests during deferral. The next
+valid catalogue resolves the incident without changing the retained data.
+The independent [Hello canary](setup-canary.md#check-the-standalone-hello-recipe-locally)
+tests the deployment sequence on loopback and restores the original package
+by checksum. Its receipt identifies the baseline and rejected package and
+counts simulated uploads and page reads. No remote provider changes occur.
 
 ## Fixtures and focused checks
 
