@@ -21,6 +21,18 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
  assert.equal(new Set(links).size,15)
  for (const href of links) {const res=await p.request.get(href);assert.equal(res.status(),200,href);await res.dispose()}
  }
+ const starters=p.locator('.featured nav a')
+ assert.deepEqual(await starters.evaluateAll(links=>links.map(link=>link.getAttribute('href'))),[
+   '/top-nine#album','/top-nine#game','/top-nine#book','/top-nine#film',
+   ...['fast-food','retro-games','album-pick'].map(id=>'https://spin.loftwah.com/?preset='+id)
+ ])
+ const index=width===390?1:width===320?2:3
+ await starters.nth(index).click()
+ await p.locator('[data-nine-preview]').waitFor({timeout:8000})
+ assert.equal(await p.inputValue('[data-exhibition-title]'),['','Nine games that made me','Books I wish I could reread for the first time','Films I still think about'][index])
+ await p.locator('[data-nine-edit-slot="0"]').click()
+ assert.equal(await p.locator('[data-music-kind][aria-pressed="true"]').getAttribute('data-music-kind'),['','game','book','film'][index])
+ await p.goBack()
  await cards.first().click()
  await p.locator('[data-nine-preview]').waitFor({timeout:8000})
  assert.equal(await p.locator('.nine-identity a[href="/play"]').count(),1)
@@ -28,6 +40,6 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
  await p.locator('.site-menu summary').click({timeout:8000})
  for(const target of ['/play','/top-nine'])assert(await p.locator('.spin-menu-links a[href$="'+target+'"]').isVisible())
  assert.deepEqual(errors,[])
- console.log(width,'15 activities, images and return links passed')
+ console.log(width,'15 activities, themed boards, images and return links passed')
  }finally{await b.close()}
 }

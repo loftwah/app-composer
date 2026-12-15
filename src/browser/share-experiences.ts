@@ -2,7 +2,7 @@ import { questionFiles } from "./question-run.ts";
 import { runSchema, selectedAnswers } from "../lib/twenty-one-questions.ts";
 import { currentClipboard } from "../lib/current-clipboard.ts";
 import {
-  agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo, mossWorkshopBingo, mossWorkshopDoorEndings,
+  agentBingo, developerBingo, doorEndings, experiencePath, experiences, exhibitionPrompts, internetBingo, mossWorkshopBingo, mossWorkshopDoorEndings,
   thisOrThatPacks, twentyOnePacks, twentyOneQuestions, twentyOneResultTitle,
   type ExperienceId, type ThisOrThatPack, type TwentyOnePack,
 } from "../lib/share-experiences.ts";
@@ -2709,6 +2709,15 @@ function mountNine(
     }
   });
 
+  // Themed entry links select an existing catalogue without sending a search.
+  const starter = new Map([
+    ["#game", exhibitionPrompts[0]], ["#album", exhibitionPrompts[2]],
+    ["#film", exhibitionPrompts[5]], ["#book", exhibitionPrompts[7]],
+  ]).get(location.hash);
+  if (starter && title.value === title.defaultValue && !objects.some(input => input.value)) {
+    title.value = starter;
+    music.kind.find(button => button.dataset.musicKind === location.hash.slice(1))?.click();
+  }
   markTarget();
   refreshLinks();
   markCoverTarget();
