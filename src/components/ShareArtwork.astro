@@ -62,7 +62,8 @@ const options = {
       {filters.fromDiscovery && <a href="/discover#from-share"><ArrowLeft size={16} aria-hidden="true" /> Back to Discovery</a>}
       <slot name="intro" />
       {liked && <p>Artwork you’ve given a thumbs-up in private feedback.</p>}
-      {signedIn && <p class="gallery-account-state">Signed in as {accountLabel}. Reactions save privately.</p>}
+      {signedIn ? <p class="gallery-account-state">Signed in as {accountLabel}. Reactions save privately.</p> :
+        !liked && <p class="gallery-account-state">Signed out. <a href={signIn}>Sign in to save your reactions</a></p>}
       <ShareSections current={liked ? 'liked' : 'artwork'} showLiked={signedIn || liked} showCollections={false} />
     </div>
     {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle</a> : null}

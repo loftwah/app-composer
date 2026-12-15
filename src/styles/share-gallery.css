@@ -1041,8 +1041,24 @@ html:has(.gallery-focus-dialog[open]) { overflow: hidden; }
   padding-block: .85rem;
 }
 .gallery-piece-reactions {
-  margin-block: .25rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-block: .25rem;
 }
+.gallery-piece-reactions .share-quick-reaction { display: contents; }
+.gallery-piece-reactions [role="status"] { order: 1; flex-basis: 100%; font-size: .85rem; }
+.gallery-piece-reactions [role="status"]:empty { display:none; }
+.gallery-similar {
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  min-height:44px;
+  font-size:.85rem;
+  font-weight:650;
+}
+.gallery-piece-reactions > [data-full-page-owner-feedback] {width:100%;}
 
 .gallery-preview-owner-feedback {
   display: none;

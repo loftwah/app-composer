@@ -27,7 +27,7 @@ try {
         const tiles = [...grid.querySelectorAll('.gallery-tile')];
         const rects = tiles.map(tile => tile.getBoundingClientRect());
         return rects.every((rect, index) => {
-          const wide = index === 0 && tiles[index].hasAttribute('data-lead') && columns >= 4;
+          const wide = index === 0 && tiles[index].hasAttribute('data-lead') && columns >= 2;
           return Math.abs(rect.width + gap - unit * (wide ? 2 : 1)) < 1 &&
             rects.slice(index + 1).every(other =>
               rect.right <= other.left || rect.left >= other.right ||
@@ -38,6 +38,18 @@ try {
       console.log(width, await tiles.count(), 'pieces fit without overlap');
     }
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tiles.first().locator('[data-artwork-open]').click();
+  const piece = page.locator('[data-gallery-dialog] [data-gallery-piece]');
+  await piece.waitFor();
+  const reactions = piece.locator('.gallery-piece-reactions');
+  assert.ok((await reactions.boundingBox()).y < (await piece.locator('.gallery-image-actions > .gallery-file-action').boundingBox()).y);
+  const like = reactions.locator('a[aria-label^="Sign in to like"]');
+  const redirect = new URL(await like.getAttribute('href'), page.url()).searchParams.get('redirect');
+  assert.equal(new URL(redirect, page.url()).pathname, new URL(page.url()).pathname);
+  assert.ok(redirect.endsWith('#artwork-quick-like'));
+  const similar = new URL(await reactions.locator('.gallery-similar').getAttribute('href'), page.url());
+  assert.equal(similar.searchParams.get('related'), await tiles.first().getAttribute('data-artwork-id'));
 } finally {
   await browser.close();
 }
