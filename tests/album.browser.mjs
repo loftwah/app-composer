@@ -22,7 +22,7 @@ for(const width of [1440,390,320]){
   await p.waitForFunction(()=>document.querySelector('.proof canvas')?.getAttribute('aria-label')?.includes('fictional'));
   if(process.env.REVIEW)await p.screenshot({path:process.env.REVIEW+width+'.png'});
   const initial=unzip(await save('#bundle'));
-  assert.equal(initial.size,3);
+  assert.equal(initial.size,4);
   assert.equal(Buffer.from(initial.get('poster.png')).readUInt32BE(20),1920);
   for(let i=1;i<10;i++)await p.selectOption('#demo',String(i));
   await p.fill('#artist','Test act');
@@ -39,8 +39,8 @@ for(const width of [1440,390,320]){
   await p.setInputFiles('#sound',{name:'bad.wav',mimeType:'audio/wav',buffer:Buffer.from('bad')});
   await p.locator('#error').filter({hasText:'16-bit'}).waitFor();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  const result=unzip(await save('#bundle'));
-  assert.equal(result.size,4);
+  const archive=await save('#bundle'),result=unzip(archive);
+  assert.equal(result.size,5);
   const credits=new TextDecoder().decode(result.get('credits.txt'));
   assert.match(credits,/Fictional test tone/);
   assert.doesNotMatch(credits,/private-name/);
@@ -52,8 +52,22 @@ for(const width of [1440,390,320]){
   if(process.env.REVIEW)await writeFile(process.env.REVIEW+width+'poster.png',poster);
   await p.click('#remove');
   const muted=unzip(await save('#bundle'));
-  assert.equal(muted.size,3);
+  assert.equal(muted.size,4);
   assert.notDeepEqual(muted.get('sleeve.png'),result.get('sleeve.png'));
+  await p.reload();
+  await p.click('details:has(#restore) summary');
+  await p.waitForSelector('#restore:enabled');
+  const reopen=bytes=>p.setInputFiles('#restore',{name:'design.zip',mimeType:'application/zip',buffer:bytes});
+  await reopen(archive);
+  await p.locator('#result').filter({hasText:'Opened'}).waitFor();
+  assert.equal(await p.inputValue('#artist'),'Test act');
+  assert.equal(await p.inputValue('#credit'),'Fictional test tone');
+  const restored=unzip(await save('#bundle'));
+  for(const name of ['credits.txt','excerpt.wav','poster.png','sleeve.png'])assert.ok(Buffer.from(restored.get(name)).equals(Buffer.from(result.get(name))),name);
+  await p.fill('#artist','Keep this');
+  await reopen(archive.subarray(0,100));
+  await p.locator('#result').filter({hasText:'unchanged'}).waitFor();
+  assert.equal(await p.inputValue('#artist'),'Keep this');
   assert.deepEqual(errors,[]);
   console.log(width,clip.seconds,credits.split('\n')[1],poster.length,'passed');
  }finally{await b.close()}

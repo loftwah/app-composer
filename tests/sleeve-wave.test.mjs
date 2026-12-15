@@ -26,3 +26,14 @@ test('reject malformed lengths, non-PCM, unsupported rate, hidden trailing data'
  }
  assert.equal(sleeveWave(Buffer.concat([sample(1,1),Buffer.from('private')])),null);
 });
+import {openAlbum} from '../src/lib/album-kit.ts';
+import {zip} from '../lib/launch-kit/archive.mjs';
+test('only reopen a bounded editable design and the selected excerpt',()=>{
+ const data={format:'maestro-album/1',title:'Rain',artist:'Test',genre:'Field',seed:3,palette:1,credit:'Local test',recorded:true,offset:2};
+ function pack(patch,seconds=10){
+  return zip(new Map([['design.json',Buffer.from(JSON.stringify({...data,...patch}))],['excerpt.wav',sample(2,seconds)]]));
+ }
+ assert.equal(openAlbum(pack({})).offset,2);
+ for(const patch of [{seed:.5},{palette:3},{offset:-1},{artist:' '},{credit:''},{title:'x'.repeat(45)},{recorded:false},{format:'unknown'}])assert.throws(()=>openAlbum(pack(patch)));
+ assert.throws(()=>openAlbum(pack({},11)));
+});

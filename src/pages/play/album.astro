@@ -40,7 +40,12 @@ Astro.csp?.insertDirective("media-src 'self' blob:");
    </details>
    <div class="row"><button id="save">Save cover PNG</button><button class="secondary" id="bundle">Download kit</button></div>
    <p id="report" role="status"></p>
-   <p class="fine">The kit includes a square cover, a vertical poster and credits. Add a recording to include up to ten seconds of sound. Files stay in this tab until you save them.</p>
+   <p class="fine">The ZIP includes your editable design, cover, poster, credits and up to ten seconds of sound. Only the excerpt travels with the kit.</p>
+   <details><summary>Reopen a kit</summary>
+    <p>Choose a ZIP with a design.json file to replace this design. Your files stay on this device.</p>
+    <label>Album ZIP<input id="restore" type="file" accept=".zip,application/zip" disabled /></label>
+    <p id="result" role="status"></p>
+   </details>
  </div>
 </div>
 </section>
@@ -64,7 +69,7 @@ Astro.csp?.insertDirective("media-src 'self' blob:");
 .movie video {width:100%;max-height:55svh;background:#080811}
 .movie [hidden]{display:none}
 .movie a {display:inline-flex;align-items:center;min-height:46px;font-weight:700}
-.editor p{margin:0;font-weight:400}
+.editor p{overflow-wrap:anywhere;margin:0;font-weight:400}
 .editor p:empty{display:none}
 .editor details p{margin:0 0 .9rem}
 .fine{font-size:.94rem}
@@ -74,6 +79,7 @@ Astro.csp?.insertDirective("media-src 'self' blob:");
 import {sleeve,demos,type Sleeve} from '../../browser/record-sleeve';
 import {makeTeaser,videoFormat} from '../../browser/record-sleeve-video';
 import {sleeveWave} from '../../lib/sleeve-wave';
+import {openAlbum,MAX_PACKAGE} from '../../lib/album-kit';
 import {zip} from '../../../lib/launch-kit/archive.mjs';
 const el=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>el(id) as HTMLInputElement;
@@ -83,7 +89,7 @@ const section=document.querySelector<HTMLElement>('.clip')!;
 const start=input('offset'),example=input('demo'),status=el('report');
 let wave:ReturnType<typeof sleeveWave>=null;
 let clip:ReturnType<NonNullable<ReturnType<typeof sleeveWave>>['excerpt']>|undefined;
-let track='',attempt=0,seed=0,story=false,version=0;
+let originTime=0,track='',attempt=0,seed=0,story=false,version=0;
 const movie=document.querySelector<HTMLElement>('.movie')!;
 const video=movie.querySelector('video')!;
 const download=movie.querySelector<HTMLAnchorElement>('a')!;
@@ -152,7 +158,7 @@ function listen(){
  clip=wave?.excerpt(start.valueAsNumber);
  section.hidden=!clip;
  if(clip){
-   el('window').textContent='Excerpt · '+clip.start.toFixed(2)+' to '+(clip.start+clip.seconds).toFixed(2)+' s';
+   el('window').textContent='Excerpt · '+(originTime+clip.start).toFixed(2)+' to '+(originTime+clip.start+clip.seconds).toFixed(2)+' s';
    track=URL.createObjectURL(new Blob([clip.wav],{type:'audio/wav'}));
    audio.src=track;
  }
@@ -167,14 +173,14 @@ input('sound').onchange=async()=>{
   const candidate=sleeveWave(new Uint8Array(await file.arrayBuffer()));
   if(job!==attempt)return;
   if(!candidate)throw Error();
-  wave=candidate;start.max=String(wave.maxStart);start.value='0';start.disabled=!wave.maxStart;
+  originTime=0;wave=candidate;start.max=String(wave.maxStart);start.value='0';start.disabled=!wave.maxStart;
   input('credit').value='';el('error').textContent='';listen();
  }catch{if(job===attempt)el('error').textContent='Choose a 16-bit mono or stereo Studio WAV of at least 0.25 seconds, up to 64 MiB. Your design is unchanged.'}
 };
 input("sound").disabled=false;
 start.oninput=listen;
 el('remove').onclick=()=>{
- attempt++;wave=null;input('credit').value='';el('error').textContent='';listen();input('sound').focus();
+ attempt++;originTime=0;wave=null;input('credit').value='';el('error').textContent='';listen();input('sound').focus();
 };
 for(const id of ['album','artist','genre','ink'])input(id).oninput=()=>{example.value='';draw()};
 input('credit').oninput=draw;
@@ -205,7 +211,12 @@ async function save(kit:boolean){
     files.set('sleeve.png',await png(false));files.set('poster.png',await png(true));
     if(version!==current)return;
     if(clip)files.set('excerpt.wav',clip.wav);
-    const credits=['Fictional album',data.title,data.artist,data.genre,'Landscape '+(seed+1),clip?'Sound: '+credit+' ('+clip.start.toFixed(2)+' s to '+(clip.start+clip.seconds).toFixed(2)+' s)':'No recording included.','Made with Maestro'].join('\n');
+    const {title,artist,genre,palette}=data;
+    files.set('design.json',new TextEncoder().encode(JSON.stringify({
+      format:'maestro-album/1',title,artist,genre,palette,seed,recorded:!!clip,
+      credit:clip?credit:'',offset:clip?originTime+clip.start:0,alt:canvas.getAttribute('aria-label')
+    })));
+    const credits=['Fictional album',data.title,data.artist,data.genre,'Landscape '+(seed+1),clip?'Sound: '+credit+' ('+(originTime+clip.start).toFixed(2)+' s to '+(originTime+clip.start+clip.seconds).toFixed(2)+' s)':'No recording included.','Made with Maestro'].join('\n');
     files.set('credits.txt',new TextEncoder().encode(credits));
     file=new Blob([zip(files).slice()],{type:'application/zip'});
   }else file=new Blob([await png(story)],{type:'image/png'});
@@ -215,6 +226,28 @@ async function save(kit:boolean){
   status.textContent='Prepared '+a.download+'.';
  }catch{if(current===version)status.textContent='Couldn’t prepare that file. Try an individual PNG.'}
 }
+input('restore').onchange=async()=>{
+ const file=input('restore').files?.[0];if(!file)return;
+ const current=version,job=++attempt;
+ input('restore').value='';
+ el('result').textContent='Opening kit…';
+ try{
+  if(file.size>MAX_PACKAGE)throw Error();
+  const data=openAlbum(new Uint8Array(await file.arrayBuffer()));
+  if(current!==version||job!==attempt){el('result').textContent='Design changed. Choose the ZIP again.';return}
+  example.value='';seed=data.seed;originTime=data.offset;
+  input('album').value=data.title;input('artist').value=data.artist;
+  input('genre').value=data.genre;input('ink').value=String(data.palette);
+  input('credit').value=data.credit;wave=data.wave;
+  start.max='0';start.value='0';start.disabled=true;
+  el('error').textContent='';
+  document.querySelector<HTMLDetailsElement>('.press details')!.open=!!wave;
+  listen();
+  el('result').textContent='Opened '+data.title+'.';
+  input('album').focus();
+ }catch{if(job===attempt)el('result').textContent='Choose an editable album ZIP up to 8 MiB. Your design is unchanged.'}
+};
+input('restore').disabled=false;
 el('save').onclick=()=>save(false);
 el('bundle').onclick=()=>save(true);
 draw();void document.fonts.ready.then(draw);
