@@ -3,7 +3,7 @@ import { mossWorkshopSearchEntries } from './moss-workshop-search.mjs';
 import { creationSearchEntries } from './creation-search.mjs';
 import { publicProjectSearchEntries } from './project-family.mjs';
 import { spinDiscovery } from './spin-site.mjs';
-import { printsOrigin, printsPreviewVersion } from './prints-site.mjs';
+import { printsOrigin, printsPreviewVersion, printsMacPreviewVersion, printsBoard } from './prints-site.mjs';
 import { liferaftRecovery } from './liferaft-recovery.mjs';
 import { hostileWaveform } from './hostile-waveform.mjs';
 
@@ -101,7 +101,7 @@ const sites = new Map([
       'Open a WAV in Review a local file. Level shows RMS and peak at the playhead. Waveform marks the played portion. Still keeps the waveform fixed while playback continues.'],
     [afterlightTitle, '/prints-desktop#afterlight', ...afterlightCopy],
     ['Download Prints for Mac', `${printsOrigin}/#downloads`, 'install desktop apple silicon macos arm64 zip archive checksum release',
-      `Download Prints Desktop v${printsPreviewVersion} for Apple Silicon macOS 14 or later. The download section lists the package and SHA-256 checksum.`],
+      `Download Prints Desktop v${printsMacPreviewVersion} for Apple Silicon macOS 14 or later. The download section lists the package and SHA-256 checksum.`],
     ...mossWorkshopSearchEntries,
     ['Why I’d make a great developer advocate in 2027', '/articles/developer-advocate-2027',
       'dean lofts loftwah devrel developer relations education advocate workshops pangram eddiehub depot',
@@ -150,8 +150,10 @@ const sites = new Map([
   ]],
   [printsOrigin, [
     [afterlightTitle, '/#afterlight', ...afterlightCopy],
+    ['Remix the Afterlight storyboard', printsBoard, 'storyboard shot direction duration remix timed shots replace image video prompt reference sheet',
+      'Play five shots in 15 seconds. Change the order, replace a picture or edit a direction, then choose Save a copy to keep the editable HTML file.'],
     ['Install Prints Desktop', '/guide#install', 'prints desktop install download mac macos apple silicon linux windows arm64 x64 checksum sha verification compatible requirements',
-      `Prints Desktop v${printsPreviewVersion} has preview packages for Apple Silicon macOS 14+, Linux x64 and ARM64, and Windows x64. Download the matching archive and compare its SHA-256 checksum before opening it. The guide explains signing and platform verification limits.`],
+      `Use Prints Desktop v${printsMacPreviewVersion} for Apple Silicon macOS 14+, or v${printsPreviewVersion} for Linux x64 and ARM64 or Windows x64. Download the matching archive and compare its SHA-256 checksum before opening it. The guide explains signing and platform verification limits.`],
     ['Compare artwork and export an original offline', '/guide#offline', 'prints desktop offline local native archive compare formats favourites favorite keep artwork art image export original save',
       'Open Creative Archive, choose Compare formats, add the chosen version to Favourites and use Export original to save a copy. The bundled archive works offline.'],
     ['Create a local prompt draft', '/guide#draft', 'prints desktop offline local create prompt draft import jpeg png webp brief reference save',

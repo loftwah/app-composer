@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
-import { isPrintsHost, printsOrigin, printsMacPreviewVersion, printsShare, printsShareAlt } from '../../lib/prints-site.mjs';
+import { isPrintsHost, printsBoard, printsOrigin, printsMacPreviewVersion, printsShare, printsShareAlt } from '../../lib/prints-site.mjs';
 
 const product = isPrintsHost(Astro.url);
 const home = product ? '/' : '/prints-desktop';
@@ -24,7 +24,7 @@ cargo run --locked --release`;
     <p class="lede">Compare a real album cover and poster, export the version you want to keep, then write a brief for your own piece. Everything through the first draft works offline and needs no account.</p>
     <p><a href={make}>Ready to generate? Make a poster in web Prints <ArrowUpRight size={15} aria-hidden="true" /></a></p>
     <nav aria-label="Guide sections">
-      <a href="#install">Install</a><a href="#offline">Compare and export</a><a href="#draft">Write a draft</a><a href="#connect">Connect Oyster</a><a href="#agent">Agent quickstart</a><a href="#own">Run it yourself</a>
+      <a href="#install">Install</a><a href="#offline">Compare and export</a><a href="#draft">Write a draft</a><a href="#storyboard">Storyboard</a><a href="#connect">Connect Oyster</a><a href="#agent">Agent quickstart</a><a href="#own">Run it yourself</a>
     </nav>
 
     <section id="install">
@@ -87,6 +87,13 @@ cargo run --locked --release`;
       </ol>
       <blockquote>Make a tall gig poster from my reference. Keep the rough paper and warm side light. Move the main subject down so the top third has space for the venue and date. Leave the poster unlettered so I can add the type myself.</blockquote>
       <p>The draft stays local. Creating from it in a connected service is a separate action.</p>
+    </section>
+
+    <section id="storyboard">
+      <h2>Give the last shot another second</h2>
+      <p><a href={printsBoard}>Play and edit Afterlight</a> in your browser. The five shots take 15 seconds. Select the beach, change its duration from three seconds to four, then play it again. Does the ending feel different?</p>
+      <p>Choose <strong>Replace image</strong> to try your own artwork. <strong>Save a copy</strong> downloads an editable HTML file with the previews, timing and directions. Your changes stay in this tab until you save. Check the images and words before you share it.</p>
+      <p>On Apple Silicon, open <strong>Storyboard</strong> in Prints Desktop {release} to start with your own shortlist. <a href={`${repo}/blob/${release}/docs/fungi-storyboard.md`}>Start from an Oyster print</a> or <a href="https://github.com/loftwah/composer-media-studio/blob/main/docs/prints-board.md">cut the board to a WAV with Media Studio’s local tool</a>.</p>
     </section>
 
     <section id="connect">

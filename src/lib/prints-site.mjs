@@ -8,7 +8,8 @@ export const printsDiscovery = /** @type {const} */ ({
 });
 export const printsOrigin = 'https://prints.loftwah.com';
 export const printsPreviewVersion = '0.6.1';
-export const printsMacPreviewVersion = '0.6.7';
+export const printsMacPreviewVersion = '0.7.0';
+export const printsBoard = '/prints-desktop/afterlight-board/';
 export const printsFieldKitFolder = '/prints-desktop/workshop-kit-20261125/';
 export const printsFieldKitZip = printsFieldKitFolder + 'prints-workshop-kit.zip';
 export const printsFieldKitDownloads = [

@@ -30,3 +30,23 @@ test('the separate sitemap only lists actual product URLs', async () => {
   assert.ok((await get('/robots.txt').text()).includes(`Sitemap: ${site}/sitemap.xml`));
   assert.equal(await get('/robots.txt', { method: 'HEAD' }).text(), '');
 });
+
+test('the public Afterlight example carries only the five timed previews and directions', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { printsBoard } = await import('../src/lib/prints-site.mjs');
+  const html = await readFile(new URL('../public' + printsBoard + 'index.html', import.meta.url), 'utf8');
+  const nonce = html.match(/script-src 'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce && html.includes(`<script nonce="${nonce}">`));
+  assert.match(html, /default-src 'none'; img-src data: blob:/);
+  assert.doesNotMatch(html, /<script[^>]*\bsrc=|document\.cookie|localStorage|\bfetch\(/i);
+  const board = JSON.parse(html.match(/id="prints-board">(.+?)<\/script>/s)[1]);
+  assert.deepEqual(Object.keys(board).sort(), ['format', 'shots']);
+  assert.equal(board.format, 'prints-board/1');
+  assert.equal(board.shots.length, 5);
+  assert.equal(board.shots.reduce((sum, shot) => sum + shot.seconds, 0), 15);
+  for (const shot of board.shots) {
+    assert.deepEqual(Object.keys(shot).sort(), ['direction', 'image', 'seconds']);
+    assert.match(shot.image, /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/);
+    assert.ok(shot.direction.trim());
+  }
+});

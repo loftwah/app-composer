@@ -29,6 +29,7 @@ test('product questions return canonical Markdown sources for the requested host
     [prints, 'How do I install Prints Desktop on an Apple Silicon Mac?', '/guide#install'],
     [prints, 'How can I export an original offline?', '/guide#offline'],
     [prints, 'Relay Station original print', '/#afterlight'],
+    [prints, 'Remix the Afterlight storyboard', '/prints-desktop/afterlight-board/'],
     [prints, 'How do I connect Oyster and generate in web Prints?', '/guide#connect'],
     [prints, 'verify both published files', '/make#proof'],
   ]) {
