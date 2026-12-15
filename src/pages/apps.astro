@@ -57,13 +57,13 @@ const actions: Record<string, string> = {
 const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'prints-desktop': printsDiscovery.keywords,
   'dock-drop': 'one tap game · tower stack · ice run · remix · make a game · play a game',
-  'top-nine': 'play · top 9 · 3x3 board · nine favourites · photo grid',
+  'top-nine': 'play · top 9 · open top nine backup zip · 3x3 board · nine favourites · photo grid',
   spin: 'play · ' + spin.keywords,
   'media-studio': 'video frames · contact sheet · frame grab · media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards · 21 questions · resume quiz · private draft',
   benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
   paperwork: 'edit a PDF · sign a PDF · fill a PDF · completed garden form · sample PDF',
-  'launch-kit': 'make a favicon · make app icons · reopen profile card ZIP · recover PNG',
+  'launch-kit': 'make a favicon · make app icons · reopen launch kit zip · saved kit · reopen profile card ZIP · recover PNG',
   ldraw: 'ldraw diagram templates examples · edit a sample diagram · draw a diagram · make a diagram · drawing guide · export SVG PNG',
   guestbook: 'leave a message · send a note · sign the guestbook · review messages · guestbook demo · approve',
   linkcheck: 'inspect a link · download original share image · check social preview · Open Graph · redirects',
@@ -154,6 +154,8 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               {app.id === 'paperwork' && <a href={paperworkSource.origin + '/?sample=completed'}>Try a completed PDF</a>}
               {isShare && <a href="/share/experiences/twenty-one-questions">Play 21 Questions</a>}
               {app.id === 'ldraw' && <a href="https://ldraw.loftwah.com/guide/">Drawing guide</a>}
+              {app.id === 'top-nine' && <a href="/top-nine#open-backup">Open a board backup</a>}
+              {app.id === 'launch-kit' && <a href={new URL('/#config', app.standalone).href}>Open a saved kit</a>}
               {app.id === 'launch-kit' && <a href={new URL('/?operation=icons', app.standalone).href}>Make app icons</a>}
               {isShare && <a href="/share/artwork/atlas-04-composer-family/palette">Pick artwork colours</a>}
               {isShare && <a href="/activity/portfolio">Portfolio report kits</a>}

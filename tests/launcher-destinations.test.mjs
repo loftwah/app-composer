@@ -186,6 +186,9 @@ test("plain-language aliases rank the intended job first", () => {
   assert.equal(ranked("contact sheet")[0], "Save video frames");
   assert.equal(ranked("top 9")[0], "Your Top Nine");
   assert.equal(ranked("play")[0], "Play");
+  assert.equal(ranked("top 9 backup")[0], "Open a Top Nine backup");
+  assert.equal(ranked("launch kit zip")[0], "Open a saved kit");
+  assert.equal(ranked("reopen profile card zip")[0], "Make a profile card");
   assert.equal(ranked("launch kit")[0], "Prepare launch artwork");
   assert.equal(ranked("nothing-matches-xyz").length, 0);
 });
