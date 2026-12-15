@@ -1,5 +1,7 @@
 ---
 import { ChevronRight } from '@lucide/astro';
+import DeviceSupport from '../components/DeviceSupport.astro';
+import { appDeviceSupport } from '../lib/app-device-support';
 import Base from '../layouts/Base.astro';
 import MaestroReviewPrompt from '../components/MaestroReviewPrompt.astro';
 import { mediaStudioShareArtwork } from '../lib/site-share-artwork.mjs';
@@ -103,6 +105,7 @@ const costs = [
       <p class="kicker">App Composer build log</p>
       <h1>Inside Media Studio</h1>
       <p class="deck">I wanted a place to make images, video and sound, and keep the work in an app I own. So I described it in App Composer and built Media Studio with an agent. Here’s what we made with it, how it came together and what it cost to try. <a href="/media-studio/tutorial">Follow the tutorial</a> to build your own.</p>
+    <DeviceSupport support={appDeviceSupport("media-studio")} />
       <div class="row">
         <a class="button" href="https://media.loftwah.com/tools/images">Try Image Tools <ChevronRight size={16} aria-hidden="true" /></a>
         <a class="button secondary" href="/init?start=media-studio">Build your own studio <ChevronRight size={16} aria-hidden="true" /></a>
@@ -530,6 +533,8 @@ url.searchParams.set("s", signature);`}</code></pre>
     <h2>Start free, without an account</h2>
     <p>These tools run entirely in your browser, on your own files, with no sign-in, model call or upload. They are the same operations the studio uses for preparation, and they are a fair way to judge the product before you connect Cloudflare or a provider account.</p>
     <ul>
+      <li><a href="https://media.loftwah.com/tools/images#pdf">Turn photos into a PDF</a>. Put the pages in order, set the margins and download the file. Open it in <a href="/paperwork">Paperwork</a> to add text or a signature.</li>
+      <li><a href="https://media.loftwah.com/tools/images">Make a colour palette</a>. Add a picture, find Colour and download the editable swatches. Open the file in <a href="/ldraw">LDraw</a> to move and label the colours.</li>
       <li><a href="https://media.loftwah.com/tools/images">Edit an image</a> — resize, crop and convert an image, then download the result or make a four-size social kit from a PNG.</li>
       <li><a href="https://media.loftwah.com/tools/audio-trim">Trim a song</a> — choose a track, set the in and out points, add fades and export a new WAV. The source file is never modified.</li>
       <li><a href="https://media.loftwah.com/tools/audio-compare">Compare two WAVs</a> at the same playhead.</li>

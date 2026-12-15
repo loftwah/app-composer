@@ -1,5 +1,7 @@
 ---
 import { ChevronRight } from '@lucide/astro';
+import DeviceSupport from '../components/DeviceSupport.astro';
+import { appDeviceSupport } from '../lib/app-device-support';
 import Base from '../layouts/Base.astro';
 import TutorialQuickStart from '../components/TutorialQuickStart.astro';
 import { launchKitQuickStart } from '../lib/tutorial-quick-start.mjs';
@@ -14,6 +16,7 @@ const editor = 'https://composer-launch-kit.loftwah.workers.dev';
   <div class="kit-intro">
     <h1><img src="/brand/apps/launch-kit-20261023-32.png" width="32" height="32" alt="" />Launch Kit</h1>
     <div><p class="lede">Will your logo still read in a browser tab? Compare three crops of your artwork at 16 pixels, on a phone icon and in a shared link. Download the set that works.</p>
+    <DeviceSupport support={appDeviceSupport("launch-kit")} />
     <div class="actions"><a class="button" href={editor+'/'}>Compare crops <ChevronRight size={16} aria-hidden="true" /></a><a class="button secondary" href={editor+'/profile.html'}>Make a profile card <ChevronRight size={16} aria-hidden="true" /></a><a href="/demo/examples/signal-and-type">Try example covers</a></div>
     <p class="small">Your artwork stays on your device. Processing happens locally and you don’t need an account.</p></div>
   </div>

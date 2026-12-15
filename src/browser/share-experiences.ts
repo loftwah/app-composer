@@ -6563,7 +6563,9 @@ export function mountShareExperience(root: HTMLElement) {
       ? shareNoteBuiltin
       : "Links and sharing are off for your own questions. Download the text-only image to keep the choices — photos stay in this tab.";
     if (!exportable) status.textContent = game === "top-nine" ? "Loading cover art…" : "";
-    else if (!canShare && game === "top-nine") status.textContent = "Add a board title and nine favourites to download.";
+    else if (!canShare && game === "top-nine") status.textContent = root.querySelector<HTMLInputElement>("[data-exhibition-title]")?.value.trim()
+      ? "Fill nine tiles to save a PNG."
+      : "Name your board to save a PNG.";
     else if (!canShare && game === "this-or-that") status.textContent = links
       ? "Answer every question to share your result."
       : "Answer every question to download your result.";

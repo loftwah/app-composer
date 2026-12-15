@@ -716,6 +716,13 @@
 .nine-photos [data-photo-note]:empty { display:none }
 .nine-photos p { margin:.45rem 0; font-size:.86rem; line-height:1.4 }
 .nine-download-row:has([data-add-photos]) button { flex:auto; padding-inline:.65rem }
+.nine-workspace:not([data-nine-recipient]) .nine-recipient-actions,
+.nine-workspace[data-nine-recipient] .nine-download-row:has([data-add-photos]) { display:none }
+@media (max-width: 540px) {
+  .nine-canvas .nine-download-row { gap:.375rem }
+  .nine-canvas .nine-download-row :is(a,button) { font-size:.875rem; padding-inline:.42rem; flex:auto }
+  .nine-starter-links { column-gap:.85rem }
+}
 .nine-board-links { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .nine-workspace:not([data-nine-recipient]) [data-nine-preview-title],
 .nine-workspace[data-nine-recipient] :is([data-exhibition-title], [data-nine-edit-slot], [data-nine-find-first], [data-nine-paste-shortcut], [data-draft-save], .nine-editor) { display: none; }

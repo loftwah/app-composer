@@ -1,4 +1,6 @@
 ---
+import DeviceSupport from '../components/DeviceSupport.astro';
+import { appDeviceSupport } from '../lib/app-device-support';
 import Base from '../layouts/Base.astro';
 import TutorialQuickStart from '../components/TutorialQuickStart.astro';
 import { paperworkQuickStart } from '../lib/tutorial-quick-start.mjs';
@@ -16,12 +18,14 @@ const editor=source.origin;
   <div>
     <h1>Fill and sign a PDF.</h1>
     <p class="lede">Fill PDF fields, draw or type on the page, and add your signature in Paperwork. Then download or print the completed document.</p>
+    <DeviceSupport support={appDeviceSupport("paperwork")} />
     <div class="actions">
       <a class="button" href={editor}>Open Paperwork</a>
       <a class="button secondary" href={editor+'/?sample=garden'}>Try the fictional sample</a>
       <a href="/init/paperwork">Make it yours</a>
       <a href="/demo/examples/print-shop">See a completed example</a>
     </div>
+    <p>Starting with photos? <a href="https://media.loftwah.com/tools/images#pdf">Make a PDF in Media Studio</a>, then open the downloaded file here to fill or sign it.</p>
     <p>Your documents and signatures stay in your browser. Paperwork needs no account and does not upload or store your documents in the cloud or track them with document analytics.</p>
   </div>
   <figure class="print-shop-art">

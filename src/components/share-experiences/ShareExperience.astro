@@ -113,8 +113,8 @@ const boardHref = (board: typeof exampleBoard) =>
       <span>Your Top Nine</span>
     </h1>
     <nav class="nine-starter-links" aria-label="Play and example boards">
-      <a href="/play" target="_blank" rel="noopener noreferrer">More to play</a>
-      <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example board</a>
+      <a href="/play" target="_blank" rel="noopener noreferrer">Play</a>
+      <a href={boardHref(exampleBoard)} target="_blank" rel="noopener noreferrer">Example</a>
       <a href={mossTopNinePath} target="_blank" rel="noopener noreferrer">Moss workshop board</a>
     </nav>
   </header> : <header class:list={["experience-heading", { "experience-heading--compact": compactHeading }]}>
@@ -824,12 +824,25 @@ const boardHref = (board: typeof exampleBoard) =>
       <a data-nine-preview-profile-link target="_blank" rel="nofollow ugc noopener noreferrer"
         aria-label="Visit creator profile, opens in a new tab"></a>
     </p>
-    <p class="experience-note nine-download-requirement" role="status" data-status>Add a board title and nine favourites to download.</p>
-    <div class="nine-download-row">
+    <p class="experience-note nine-download-requirement" role="status" data-status>Fill nine tiles to save a PNG.</p>
+    <div class="nine-download-row nine-recipient-actions">
       <a class="button nine-make-own" data-nine-make-own href="/top-nine" hidden>Make your own</a>
-      <button type="button" class="secondary" data-add-photos aria-describedby="photo-help">Add photos</button>
+      <button type="button" class="quiet" data-nine-edit-result hidden>Edit this board</button>
+    </div>
+    <div class="nine-download-row experience-result-controls composer-control-material" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>
+      <button type="button" data-download disabled>Save PNG</button>
+      <button type="button" class="secondary" data-copy-png disabled>Copy image</button>
+      <button type="button" class="secondary" data-copy disabled>Copy link</button>
+      <button type="button" class="secondary" data-prepare-png-share hidden disabled>Prepare PNG to share</button>
+      <button type="button" data-share-png hidden disabled>Share PNG</button>
+      <button type="button" class="secondary" data-share hidden disabled>Share link</button>
+      <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
+    </div>
+    <input hidden readonly aria-label="Result link" data-manual-copy />
+    <div class="nine-download-row">
+      <button type="button" class="secondary" data-add-photos aria-label="Add photos" aria-describedby="photo-help">Photos</button>
       <input type="file" hidden multiple accept="image/png,image/jpeg,image/webp" data-photo-files />
-      <button type="button" data-nine-find-first>Find a favourite</button>
+      <button type="button" data-nine-find-first>Search</button>
       <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
     </div>
     <div class="nine-photos">
@@ -843,21 +856,10 @@ const boardHref = (board: typeof exampleBoard) =>
       </div>
       <button type="button" hidden class="secondary" data-undo-photos>Undo photos</button>
     </div>
-    <div class="nine-download-row experience-result-controls composer-control-material" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>
-      <button type="button" data-download disabled>Save PNG</button>
-      <button type="button" class="secondary" data-copy-png disabled>Copy image</button>
-      <button type="button" class="secondary" data-copy disabled>Copy link</button>
-      <button type="button" class="secondary" data-prepare-png-share hidden disabled>Prepare PNG to share</button>
-      <button type="button" data-share-png hidden disabled>Share PNG</button>
-      <button type="button" class="secondary" data-share hidden disabled>Share link</button>
-      <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
-    </div>
-    <input hidden readonly aria-label="Result link" data-manual-copy />
     <div class="nine-board-links">
       <button type="button" class="secondary nine-options-jump" data-draft-save>Save draft</button>
       <button type="button" class="secondary nine-options-jump" data-nine-options-jump
         aria-controls="nine-image-options" disabled>Image and sharing options</button>
-      <button type="button" class="quiet" data-nine-edit-result hidden>Edit this board</button>
     </div>
     <p class="experience-note" role="status" data-draft-status></p>
     <p class="experience-note" role="status" data-draft-revision-status></p>
