@@ -819,8 +819,12 @@ const boardHref = (board: typeof exampleBoard) =>
       <button type="button" class="secondary" data-nine-paste-shortcut>Paste a list</button>
     </div>
     <div class="nine-photos">
-      <p class="experience-note" id="photo-help">Choose up to nine photos. They fill tiles without artwork in order and stay on this device.</p>
+      <p class="experience-note" id="photo-help">Choose up to nine photos. They fill tiles without artwork in order. Nothing uploads.</p>
       <p class="experience-note" role="status" data-photo-note></p>
+      <div data-photo-sharing hidden>
+        <p class="experience-note">Your photos appear in the PNG. A shared link leaves them out.</p>
+        <button type="button" class="secondary" data-photo-backup-jump>Move board to another device</button>
+      </div>
       <button type="button" hidden class="secondary" data-undo-photos>Undo photos</button>
     </div>
     <div class="nine-download-row experience-result-controls composer-control-material" role="group" aria-label="Save and share your board" data-nine-result-actions hidden>

@@ -42,8 +42,9 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
     if(process.env.APP_PROOF) await page.screenshot({path:process.env.APP_PROOF+width+'.png'});
     const [download] = await Promise.all([page.waitForEvent('download',{timeout:15000}),page.locator('[data-download]').first().click()]);
     assert.match(download.suggestedFilename(),/\.png$/i);
-    const drafts = page.locator('.nine-drafts');
-    await drafts.locator('summary').click();
+    assert(await page.locator('[data-photo-sharing]').isVisible());
+    await page.locator('[data-photo-backup-jump]').click();
+    assert(await page.locator('[data-backup-nine]').isVisible());
     const [backup] = await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('[data-backup-nine]').click()]);
     const bytes = await readFile(await backup.path());
     assert(!bytes.includes('private-photo-'));

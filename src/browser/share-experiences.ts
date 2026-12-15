@@ -883,6 +883,7 @@ function mountNine(
    * title on top, in the exhibition's own cell colours. An explicitly ranked
    * board also numbers every occupied slot here, exactly as the export does. */
   function renderPreview() {
+    root.querySelector<HTMLElement>("[data-photo-sharing]")!.hidden = !covers.some(slot => slot && !slot.approved);
     addPhotos.hidden = covers.every(Boolean);
     root.querySelector<HTMLElement>("#photo-help")!.hidden = addPhotos.hidden;
     undoPhotos.hidden = !covers.some(slot => slot && lastPhotos.has(slot.url));
@@ -2536,6 +2537,11 @@ function mountNine(
   const backupInput = root.querySelector<HTMLInputElement>("[data-backup-open]")!;
   const backupReplace = root.querySelector<HTMLButtonElement>("[data-backup-replace]")!;
   const backupNote = root.querySelector<HTMLElement>("[data-backup-note]")!;
+  root.querySelector("[data-photo-backup-jump]")!.addEventListener("click", () => {
+    root.querySelector<HTMLDetailsElement>(".nine-drafts")!.open = true;
+    backupButton.focus({ preventScroll: true });
+    backupButton.scrollIntoView({ block: "center" });
+  });
   let backupAttempt = 0;
   backupButton.addEventListener("click", async () => {
     if (pendingCovers.size) {
