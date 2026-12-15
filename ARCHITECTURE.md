@@ -7,6 +7,16 @@ Direction confirmed 17 November 2026 from the owner's technical architecture and
 
 App Composer is the control plane for creating and operating projects across independent systems. Composer owns discovery, project relationships, composition contracts and the shared view of activity and evidence. Each connected system remains authoritative for its own records, operations, permissions, credentials and releases.
 
+### Choose storage by workload
+
+A completion receipt must survive a retry. A progress counter can usually wait. A file can be much larger than either. Keep the source system in charge of access, retention and deletion across all three. Scope keys to the authorised project and environment. Check current visibility at read time, even when a cached reference still exists.
+
+Composer [binds](cloudflare.config.ts) D1 for relational data, R2 for media and KV as `SESSION`. The [workflow schema](migrations/0012_workflows.sql) and [consumer](src/lib/workflows.ts) scope a run to workspace, recipe, event, account and environment. [Media uploads](src/lib/media-capability-runtime.mjs) write bytes to R2.
+
+For new workloads, consider a SQLite-backed Durable Object when one entity needs to serialise changes, Queues to batch retryable deliveries, KV for read-heavy values that can lag and an analytics service for telemetry. Keep receipts in the authoritative store. SQLite orders keys in B-tree pages. An LSM engine buffers changes and merges sorted runs later. Both can trade extra writes and space for cheaper reads. Compare durability, consistency and recovery on your workload before adding another engine.
+
+[Storage overview](https://composer.loftwah.com/architecture#storage) · [B-trees, LSM trees and a local replay](https://composer.loftwah.com/articles/why-databases-rewrite-data) · [Optional evaluation plan](docs/evaluations/storage-receipts.md)
+
 ### The project workspace
 
 The target workspace brings together a project's intent, source, creative work, agents, deployments and publication. Someone returning to a project should see what is live, what changed, what needs attention and what they can do with their current access. Extend the existing project, task, catalogue, Share and native admin surfaces where they already serve those jobs.

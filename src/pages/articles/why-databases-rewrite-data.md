@@ -12,7 +12,7 @@ A job has finished, its result file is in object storage, and your Worker has to
 
 ## Pages and sorted runs
 
-[Open the full-size storage diagram](/articles/storage-pages-and-runs-20261127.png).
+[Open the full-size diagram](/articles/storage-pages-and-runs-20261127.png) or [get the PNG with a caption and alt text](/share/storage-pages-and-runs).
 
 A **B-tree** keeps keys ordered in pages. A lookup follows branches to a leaf page. A range scan seeks to the start of the range and then walks keys in order. An insert or update can dirty a page, and a full page can split. SQLite uses B-trees for its tables and indexes. Its optional write-ahead log (WAL) saves changed pages before a checkpoint copies them back into the main database. WAL changes the write sequence while the database keeps its B-tree layout. [SQLite file format and WAL](https://www.sqlite.org/fileformat.html#b_tree_pages)
 
@@ -37,7 +37,7 @@ A write-heavy workload may benefit from buffering. Compaction can later compete 
 | Serve read-heavy configuration | **Workers KV** where delayed updates are acceptable. Keep immediate permission decisions on the authoritative path. |
 | Investigate telemetry | **Analytics Engine or Pipelines** where available, with a retention policy that fits the data. Keep operational receipts queryable in their owning application. |
 
-App Composer’s [Worker configuration](https://github.com/loftwah/app-composer/blob/849dfc7f4d2fe36bc9913c377509d4f88e10ec85/wrangler.jsonc) declares D1 for its application data, R2 for media and KV for sessions. Its [workflow migration](https://github.com/loftwah/app-composer/blob/849dfc7f4d2fe36bc9913c377509d4f88e10ec85/migrations/0012_workflows.sql) stores durable run records. The Queue and Durable Object choices above are patterns for other workloads. [Cloudflare storage selection](https://developers.cloudflare.com/workers/platform/storage-options/) · [D1 read replication](https://developers.cloudflare.com/d1/best-practices/global-read-replication/) · [Queue delivery guarantees](https://developers.cloudflare.com/queues/reference/delivery-guarantees/)
+App Composer’s [Worker configuration](https://github.com/loftwah/app-composer/blob/fc87f128fd12a274db662e32a150b7aab3c73a0b/cloudflare.config.ts#L53-L55) declares D1 for its application data, R2 for media and KV for sessions. Its [workflow migration](https://github.com/loftwah/app-composer/blob/fc87f128fd12a274db662e32a150b7aab3c73a0b/migrations/0012_workflows.sql) stores durable run records. The [consumer](https://github.com/loftwah/app-composer/blob/fc87f128fd12a274db662e32a150b7aab3c73a0b/src/lib/workflows.ts#L364-L400) checks for an existing run by workspace, recipe, event, account and environment. Queues, Durable Objects and telemetry services in the table are design options. [Cloudflare storage selection](https://developers.cloudflare.com/workers/platform/storage-options/) · [D1 read replication](https://developers.cloudflare.com/d1/best-practices/read-replication/) · [Queue delivery guarantees](https://developers.cloudflare.com/queues/reference/delivery-guarantees/)
 
 ## Try an interrupted delivery twice
 
@@ -60,4 +60,25 @@ SQL
 
 The result is `job-42|1`. In a real consumer, derive IDs from the authorised project and job, compare the artifact key and digest on a duplicate, and acknowledge delivery after committing the receipt. An R2 upload and a SQL transaction can fail independently. Use an immutable object key, then reconcile unreferenced objects after the retry window. Retain deduplication records for as long as the event can be replayed and apply the source’s deletion and visibility policy before serving the file.
 
-To decide whether batching helps, replay a fixed stream of synthetic completions with duplicate IDs. Compare individual and batched writes with the same transaction guarantees. Interrupt the consumer between commit and acknowledgement, then measure lost and duplicated receipts, latency and growth. The example above checks the SQL behaviour locally. It provides no Cloudflare throughput or cost measurements.
+## What if the same ID turns up with a different file?
+
+<a href="/articles/receipt-replay.sql" download="receipt-replay.sql">Download the four-delivery SQLite example</a>. Save it as `receipt-replay.sql`, then run this command from the same folder.
+
+<pre><code>sqlite3 :memory: &lt; receipt-replay.sql</code></pre>
+
+The first delivery saves a receipt for North. The second repeats it. The third claims the file has changed. The fourth uses the same job and event IDs in South, a different project.
+
+<pre><code>1|north|job-42|saved|A
+2|north|job-42|retry|A
+3|north|job-42|conflict|A
+4|south|job-42|saved|C</code></pre>
+
+The last column shows the retained file digest, shortened to a letter for this exercise. Change the third delivery’s digest from `B` to `A` and run it again. The conflict becomes a retry. Change only its file path and you have a conflict again.
+
+## Where would an agent resume?
+
+Suppose an agent renders a preview, then exports a full-size image. This is a design example. Record each verified output’s R2 key and digest with its receipt and advance the job checkpoint in the same database transaction. On restart, check the project’s current permissions and resume at the first unfinished step. A late preview must never move a completed export backwards. Hold conflicting deliveries for review.
+
+Batch progress events such as frame counts separately for analytics. For example, discard raw counts after 24 hours and keep a minimal receipt for a seven-day retry window. Reject older events. Apply the source’s deletion rules to files, references and reports, even when that shortens the window.
+
+Would batching make the export faster? The [optional comparison plan](https://github.com/loftwah/app-composer/blob/main/docs/evaluations/storage-receipts.md) measures the time to a confirmed receipt across D1, SQLite-backed Durable Objects and queue delivery. The local replay only checks correctness.
