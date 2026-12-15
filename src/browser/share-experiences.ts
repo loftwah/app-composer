@@ -2532,6 +2532,70 @@ function mountNine(
     coverRun,
     covers: covers.map((cover) => cover ? [cover.url, cover.fit] : null),
   });
+  const backupButton = root.querySelector<HTMLButtonElement>("[data-backup-nine]")!;
+  const backupInput = root.querySelector<HTMLInputElement>("[data-backup-open]")!;
+  const backupReplace = root.querySelector<HTMLButtonElement>("[data-backup-replace]")!;
+  const backupNote = root.querySelector<HTMLElement>("[data-backup-note]")!;
+  let backupAttempt = 0;
+  backupButton.addEventListener("click", async () => {
+    if (pendingCovers.size) {
+      backupNote.textContent = "Wait for the photos to finish loading and try again.";
+      return;
+    }
+    const file = writeNineDraftFile(boardDraft());
+    if (!file || !readNineDraftFile(file).draft || covers.some((slot, i) => slot && !objects[i].value.trim())) {
+      backupNote.textContent = "Give each photo a title and check the board before downloading.";
+      return;
+    }
+    backupButton.disabled = true;
+    try {
+      const images = await Promise.all(covers.map(coverForDevice));
+      const { makeBackup } = await import("./top-nine-backup.ts");
+      const href = URL.createObjectURL(await makeBackup(file, images));
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = "my-top-nine-backup.zip";
+      setTimeout(() => URL.revokeObjectURL(href), 30000);
+      link.click();
+      backupNote.textContent = "Backup ready. Keep this ZIP private. It includes your pictures and links.";
+    } catch {
+      backupNote.textContent = "Couldn’t make the backup. The ZIP must fit within 8 MiB. Save a draft here or try smaller pictures.";
+    } finally {
+      backupButton.disabled = false;
+    }
+  });
+  backupInput.addEventListener("change", async () => {
+    const file = backupInput.files?.[0];
+    if (!file) return;
+    backupInput.value = "";
+    const attempt = ++backupAttempt;
+    const before = boardSignature();
+    backupReplace.hidden = true;
+    backupReplace.onclick = null;
+    backupNote.textContent = "Checking the board and pictures…";
+    try {
+      const { openBackup } = await import("./top-nine-backup.ts");
+      const backup = await openBackup(file);
+      if (attempt !== backupAttempt) return;
+      const count = backup.covers.filter(Boolean).length;
+      backupNote.textContent = `“${backup.draft.title || "Untitled"}” includes ${count} local ${count === 1 ? "picture" : "pictures"}. Replacing the open board discards unsaved edits.`;
+      backupReplace.hidden = false;
+      backupReplace.onclick = () => {
+        backupReplace.hidden = true;
+        backupReplace.onclick = null;
+        if (before !== boardSignature() || pendingCovers.size || draftBusy) {
+          backupNote.textContent = "Your board changed. Choose the ZIP again to replace it.";
+          return;
+        }
+        applyDraft(backup.draft, backup.covers);
+        backupNote.textContent = "Backup opened. Save a draft to keep it on this device.";
+        returnToBoard(0);
+      };
+    } catch {
+      if (attempt === backupAttempt) backupNote.textContent = "Choose a valid Top Nine backup ZIP up to 8 MiB. Your board is unchanged.";
+    }
+  });
+
   const draftFileSize = `${Math.round(draftFileLimit / 1024)} KB`;
   /** One honest message for the first reason a file cannot fill the board. */
   function draftFileProblem(read: NineDraftFileRead): string {
