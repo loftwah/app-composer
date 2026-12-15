@@ -21,8 +21,17 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
    const [item]=await Promise.all([page.waitForEvent("download"),page.locator(selector).click()]);
    return readFileSync(await item.path());
   };
-  await page.goto(base+"/init/launch-kit",{waitUntil:"domcontentloaded"});
+  // Pick the ZIP while the editor module is still in transit.
+  let resume;
+  const gate=new Promise(resolve=>{resume=resolve});
+  const hold=async route=>{
+    if(route.request().url().includes("launch-kit.astro") && route.request().url().includes("script"))await gate;
+    await route.continue();
+  };
+  await page.route("**/*",hold);
+  await page.goto(base+"/init/launch-kit",{waitUntil:"commit"});
   await page.locator("#kit-file").setInputFiles(fixture);
+  resume();
   await page.locator("#kit-adopt").click();
   await page.locator("#kit-preview").click();
   const exercise=async view=>{

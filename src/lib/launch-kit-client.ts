@@ -147,7 +147,7 @@ function showAdopted(a: Adoption, kit:Kit, bytes:Uint8Array) {
     " · retained in this browser";
   $("kit-handoff").textContent = handoff(a);
 }
-$("kit-file").addEventListener("change", async () => {
+async function checkSelection() {
   const input = $<HTMLInputElement>("kit-file"),
     file = input.files?.[0];
   input.value = "";
@@ -229,7 +229,8 @@ $("kit-file").addEventListener("change", async () => {
   } finally {
     if (current === revision) setValidating(false);
   }
-});
+}
+$("kit-file").addEventListener("change", checkSelection);
 $("kit-cancel").addEventListener("click", () => {
   invalidate();
   candidate = undefined;
@@ -373,6 +374,8 @@ void (async () => {
       "A previous local package could not be reopened. Other drafts are unchanged; select a fresh package.";
   }
 })();
+// A selection made while the module was loading supersedes draft restoration.
+void checkSelection();
 window.addEventListener("pagehide", () => {
   invalidate();
   release();
