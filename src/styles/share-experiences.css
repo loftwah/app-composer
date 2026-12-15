@@ -173,6 +173,9 @@
 .tot-packs label { font-weight: 700; }
 .tot-packs select { min-height: 44px; margin-block: .3rem 0; }
 .tot-custom { margin-block: .8rem; }
+.tot-open summary { min-height: 44px; padding-block: .6rem; }
+.tot-open .tot-controls[hidden] { display: none; }
+.tot-open .experience-note { white-space: pre-line; overflow-wrap: anywhere; }
 .tot-custom summary { cursor: pointer; font-weight: 700; }
 .tot-length { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-block: .4rem 1rem; }
 .tot-length label { font-weight: 700; }

@@ -1,4 +1,5 @@
 ---
+import StudioCard from "../components/StudioCard.astro";
 import { ChevronRight } from '@lucide/astro';
 import DeviceSupport from '../components/DeviceSupport.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
@@ -28,6 +29,7 @@ const editor = 'https://composer-launch-kit.loftwah.workers.dev';
       <div class="actions"><a class="button secondary" href={verifyExample}>Check Night Signal ↗</a><a href={editor+'/#site-url'}>Get HTML for your site ↗</a></div>
     </div>
   </section>
+  <StudioCard />
   <TutorialQuickStart guide={launchKitQuickStart} />
   <section id="choose-output" class="kit-outputs">
     <h2>Start with what you need.</h2>

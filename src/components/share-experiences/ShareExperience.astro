@@ -504,6 +504,7 @@ const boardHref = (board: typeof exampleBoard) =>
           <button type="button" data-reveal-download disabled>Download PNG</button>
           <span class="tot-reveal-download-note" aria-hidden="true" data-reveal-download-note></span>
         </div>
+        <button type="button" class="secondary" data-tot-save-quiz hidden aria-describedby="tot-quiz-note">Download blank quiz</button>
         <div class="tot-blank" data-tot-blank>
           <button type="button" class="secondary" data-tot-blank-copy>Copy blank starter link</button>
           <input hidden readonly aria-label="Blank starter link" data-tot-blank-manual />
@@ -511,6 +512,7 @@ const boardHref = (board: typeof exampleBoard) =>
         </div>
         <button type="button" class="secondary" data-share-material-choice aria-label="Solid controls" hidden>Solid</button>
       </div>
+      <p class="experience-note" id="tot-quiz-note" data-tot-quiz-note hidden role="status"></p>
       <div class="tot-compare" data-tot-pass-panel>
         <button type="button" class="secondary" data-tot-pass>Pass to player two</button>
         <p class="experience-note">Hide your picks and hand over the same questions. You’ll see both sets of answers together when the second player finishes.</p>
@@ -519,9 +521,21 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="experience-note" data-tot-reveal-note>Every answer is yours — there’s no score and nothing is stored. Download your result, or copy a blank starter link to invite someone to play the same five from the start.</p>
     </section>
     <button hidden type="button" class="secondary experience-reset" data-restart>Play again</button>
+    <details class="experience-custom tot-custom tot-open" data-tot-open>
+      <summary>Open a quiz file</summary>
+      <label>Choose a This or That file (.json)
+        <input type="file" accept="application/json,.json" data-tot-quiz-file disabled />
+      </label>
+      <p class="experience-note" data-tot-quiz-preview role="status"></p>
+      <div class="tot-controls" data-tot-quiz-actions hidden>
+        <button type="button" data-tot-quiz-start>Play this quiz</button>
+        <button type="button" class="secondary" data-tot-quiz-edit>Edit a copy</button>
+        <button type="button" class="secondary" data-tot-quiz-cancel>Cancel</button>
+      </div>
+    </details>
     <details class="experience-custom tot-custom" data-tot-custom>
       <summary>Write your own questions</summary>
-      <p class="experience-note">Your questions, answers and photos stay in this tab. The downloaded image lists your choices as text only.</p>
+      <p class="experience-note">Play here or download a blank quiz for a friend. Photos stay in this tab. The result image lists your choices as text.</p>
       <details class="tot-paste">
         <summary>Paste questions or spreadsheet rows</summary>
         <label>One pair per line
@@ -567,7 +581,11 @@ const boardHref = (board: typeof exampleBoard) =>
             </div>
           </fieldset>
         ))}
-        <button type="submit" disabled>Play my questions</button>
+        <div class="tot-controls">
+          <button type="submit" disabled>Play my questions</button>
+          <button type="button" class="secondary" data-tot-export-quiz aria-describedby="tot-export-note" disabled>Download blank quiz</button>
+        </div>
+        <p class="experience-note" id="tot-export-note">A blank quiz includes only the questions and options shown here. Photos and hidden rows stay out.</p>
         <p class="experience-note" role="status" data-custom-status></p>
       </form>
       <div class="tot-controls">

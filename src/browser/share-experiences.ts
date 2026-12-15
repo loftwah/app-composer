@@ -11,12 +11,12 @@ import {
   parseQuestionList, checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
   customThisOrThatTitle, freezeThisOrThatPhotos,
   moveThisOrThatCustom, readThisOrThatCustom, readThisOrThatComparisonOffer,
-  readThisOrThatDraftFile, writeThisOrThatDraftFile,
+  readThisOrThatDraftFile, writeThisOrThatDraftFile, writeThisOrThatQuiz,
   compareThisOrThatChoices,
   thisOrThatBlankLink, thisOrThatComplete, thisOrThatCount, thisOrThatDraftFileLimit,
   thisOrThatDraftFileName, thisOrThatDraftRowCount, thisOrThatPackFromQuery,
   thisOrThatProgress, thisOrThatStart, thisOrThatSummary, undoThisOrThat,
-  type ThisOrThatComparison, type ThisOrThatDraftFileRead, type ThisOrThatLength,
+  type ThisOrThatComparison, type ThisOrThatDraftRow, type ThisOrThatDraftFileRead, type ThisOrThatLength,
   type ThisOrThatPromptPhoto, type ThisOrThatSide,
 } from "../lib/this-or-that.ts";
 import {
@@ -2914,6 +2914,13 @@ function mountThisOrThat(
   const customPanel = root.querySelector<HTMLDetailsElement>("[data-tot-custom]")!;
   const customForm = root.querySelector<HTMLFormElement>("[data-tot-custom-form]")!;
   const customStatus = root.querySelector<HTMLElement>("[data-custom-status]")!;
+  const saveQuiz = result.querySelector<HTMLButtonElement>("[data-tot-save-quiz]")!;
+  const exportQuiz = customForm.querySelector<HTMLButtonElement>("[data-tot-export-quiz]")!;
+  const quizNote = result.querySelector<HTMLElement>("[data-tot-quiz-note]")!;
+  const openQuiz = root.querySelector<HTMLDetailsElement>("[data-tot-open]")!;
+  const quizFile = openQuiz.querySelector<HTMLInputElement>("[data-tot-quiz-file]")!;
+  const quizPreview = openQuiz.querySelector<HTMLElement>("[data-tot-quiz-preview]")!;
+  const quizActions = openQuiz.querySelector<HTMLElement>("[data-tot-quiz-actions]")!;
   const draftFileSave = root.querySelector<HTMLButtonElement>("[data-tot-draft-file-save]")!;
   const draftFileInput = root.querySelector<HTMLInputElement>("[data-tot-draft-file]")!;
   const draftFileStatus = root.querySelector<HTMLElement>("[data-tot-draft-file-status]")!;
@@ -2933,7 +2940,9 @@ function mountThisOrThat(
   let heading: string = thisOrThatPacks.maker.title;
   /** The written set now on stage — five, nine or eleven — or null while a
    * built-in starter plays. Built-in starters are always the authored five. */
-  let custom: readonly (readonly [string, string, string])[] | null = null;
+  let custom: readonly ThisOrThatDraftRow[] | null = null;
+  let stagedQuiz: readonly ThisOrThatDraftRow[] | null = null;
+  let quizAttempt = 0;
   /** The length the editor is writing for. Five is the default; nine and
    * eleven are optional private authored lengths. Switching edits only the editor. */
   let customLength: ThisOrThatLength = thisOrThatCount;
@@ -3210,6 +3219,7 @@ function mountThisOrThat(
   const answered = () => picks.filter((pick) => pick !== null).length;
 
   function syncProgress() {
+    resetQuizPreview();
     remix.hidden = Boolean(custom);
     const state = thisOrThatProgress(picks);
     progress.textContent = thisOrThatComplete(picks, activeQuestions().length)
@@ -3264,6 +3274,8 @@ function mountThisOrThat(
     syncProgress();
     undo.disabled = false;
     renderReveal();
+    saveQuiz.hidden = quizNote.hidden = !custom;
+    quizNote.textContent = custom ? `The blank quiz includes the ${custom.length} questions you played and both options. Your picks, photos and unused drafts stay out.` : "";
     // The written set has no link to hand over; the note points at the text-only
     // download instead, and says plainly that photos stay in the tab.
     if (revealNote) revealNote.textContent = custom
@@ -3483,12 +3495,8 @@ function mountThisOrThat(
     return freezeThisOrThatPhotos(raw, count);
   }
 
-  /** A written set plays only through this action, which freezes the editor's
-   * current question text and photos for the run. */
-  function playCustom(): boolean {
-    const rows = customPrompts.map((prompt, index) =>
-      [prompt.value, customLefts[index]?.value, customRights[index]?.value] as const);
-    const read = readThisOrThatCustom(rows, customLength);
+  function editorQuestions() {
+    const read = readThisOrThatCustom(draftRows(), customLength);
     if (!read.questions) {
       const row = read.gap + 1;
       customStatus.textContent = read.reason === "same"
@@ -3497,29 +3505,117 @@ function mountThisOrThat(
       customPanel.open = true;
       const focusRow = [customPrompts[read.gap], customLefts[read.gap], customRights[read.gap]];
       (focusRow.find((input) => input && !input.value.trim()) ?? customLefts[read.gap])?.focus();
-      return false;
+      return null;
     }
+    return read.questions;
+  }
+
+  function playCustom(): boolean {
+    const questions = editorQuestions();
+    if (!questions) return false;
     const photos = makeAppliedPhotos(customLength);
     if (!photos) {
       customStatus.textContent = "This browser couldn’t prepare those photos. Try again, or play without them.";
       return false;
     }
+    startWrittenQuiz(questions, photos);
+    return true;
+  }
+
+  function startWrittenQuiz(questions: readonly ThisOrThatDraftRow[], photos: (ThisOrThatPromptPhoto | null)[]) {
     releaseAppliedPhotos();
     appliedPhotos = photos;
     clearComparison();
-    custom = read.questions;
-    picks = thisOrThatStart(customLength);
+    custom = questions;
+    picks = thisOrThatStart(questions.length);
     heading = customThisOrThatTitle;
     packSelect.value = "custom";
-    if (description) description.textContent = "You’re playing your own questions and photos. They stay in this tab.";
+    if (description) description.textContent = photos.length
+      ? "You’re playing your own questions and photos. They stay in this tab."
+      : "You’re playing a quiz from a file. Your picks stay in this tab.";
     retextPanels(custom, appliedPhotos);
     showQuestion(0, false);
     panels[0].querySelector<HTMLButtonElement>("[data-choice]")?.focus();
     customPanel.open = false;
     customStatus.textContent = "";
     update();
-    return true;
   }
+
+  saveQuiz.addEventListener("click", () => {
+    if (custom && !result.hidden) downloadQuiz(custom, quizNote);
+  });
+  exportQuiz.addEventListener("click", () => {
+    const questions = editorQuestions();
+    if (questions) downloadQuiz(questions, customStatus);
+  });
+
+  function downloadQuiz(questions: readonly ThisOrThatDraftRow[], status: HTMLElement) {
+    const text = writeThisOrThatQuiz(questions);
+    if (!text) {
+      status.textContent = "This quiz is too large to download. Shorten the questions and try again.";
+      return;
+    }
+    let url: string | undefined;
+    try {
+      url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "this-or-that-quiz.json";
+      link.click();
+      status.textContent = "Give your friend this file. On This or That, choose Open a quiz file to play or edit a copy.";
+    } catch {
+      status.textContent = "Download failed. Your questions and picks are unchanged.";
+    } finally {
+      if (url) setTimeout(() => URL.revokeObjectURL(url!), 1000);
+    }
+  }
+
+  function resetQuizPreview(keepFile = false) {
+    if (!keepFile) quizFile.value = "";
+    quizAttempt++;
+    stagedQuiz = null;
+    quizActions.hidden = true;
+    quizPreview.textContent = "";
+  }
+  openQuiz.addEventListener("toggle", () => {
+    if (!openQuiz.open) resetQuizPreview();
+  });
+  quizFile.addEventListener("change", async () => {
+    const file = quizFile.files?.[0];
+    if (!file) return;
+    resetQuizPreview(true);
+    const attempt = quizAttempt;
+    quizPreview.textContent = "Checking your file…";
+    try {
+      const draft = file.size <= thisOrThatDraftFileLimit ? readThisOrThatDraftFile(await file.text()).draft : null;
+      if (attempt !== quizAttempt) return;
+      const rows = draft && readThisOrThatCustom(draft.rows, draft.length).questions;
+      if (!rows) {
+        quizFile.value = "";
+        quizPreview.textContent = "Choose a complete This or That quiz up to 8 KB. Open unfinished drafts under Write your own questions.";
+        return;
+      }
+      stagedQuiz = rows;
+      const [prompt, left, right] = rows[0];
+      quizPreview.textContent = `${rows.length} questions. Playing replaces this round and keeps your editor intact.\n\n${prompt}\n${left} or ${right}`;
+      quizActions.hidden = false;
+    } catch {
+      if (attempt === quizAttempt) quizPreview.textContent = "Couldn’t read the quiz. Try opening the file again.";
+    }
+  });
+  openQuiz.querySelector("[data-tot-quiz-cancel]")!.addEventListener("click", () => {
+    resetQuizPreview();
+    quizFile.focus();
+  });
+  openQuiz.querySelector("[data-tot-quiz-edit]")!.addEventListener("click", () => {
+    if (stagedQuiz && fillQuestions(stagedQuiz)) openQuiz.open = false;
+  });
+  openQuiz.querySelector("[data-tot-quiz-start]")!.addEventListener("click", () => {
+    if (!stagedQuiz) return;
+    dropSharedByline();
+    openQuiz.open = false;
+    startWrittenQuiz(stagedQuiz, []);
+  });
 
   customForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -3556,6 +3652,7 @@ function mountThisOrThat(
     customStatus.textContent = "";
     fillNote.textContent = `Filled ${rows.length} of ${size} rows. Review your set before you play.`;
     customPrompts[rows.length < size ? rows.length : 0].focus();
+    return true;
   }
   remix.addEventListener("click", () => fillQuestions(thisOrThatPacks[pack].questions));
   root.querySelector("[data-tot-fill]")!.addEventListener("click", () => {
@@ -3750,6 +3847,7 @@ function mountThisOrThat(
       // independent disabled logic.
       packSelect.disabled = false;
       customForm.querySelector<HTMLButtonElement>("[type=submit]")!.disabled = false;
+      exportQuiz.disabled = quizFile.disabled = false;
       draftFileSave.disabled = false;
       draftFileInput.disabled = false;
       for (const button of elements<HTMLButtonElement>(root, "[data-choice]")) {

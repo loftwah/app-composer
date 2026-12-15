@@ -392,6 +392,16 @@ export function writeThisOrThatDraftFile(
   return new TextEncoder().encode(text).length <= thisOrThatDraftFileLimit ? text : null;
 }
 
+/** An answer-free copy is also editable in earlier versions. Blank padding
+ * keeps the draft format without ever reading hidden editor rows. */
+export function writeThisOrThatQuiz(questions: readonly ThisOrThatDraftRow[]): string | null {
+  const count = questions.length;
+  if (!isThisOrThatLength(count)) return null;
+  const rows = Array.from({ length: thisOrThatDraftRowCount }, (_, index) =>
+    questions[index] ?? (["", "", ""] as const));
+  return writeThisOrThatDraftFile(rows, count);
+}
+
 /** Read one owned v1 or v2 draft. Bytes are bounded before parsing, the schema
  * and exact three-key shape before content, and every row then uses the same
  * visible-text cleaning and limits as the editor. V1 accepts exactly nine rows

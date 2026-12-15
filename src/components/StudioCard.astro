@@ -1,0 +1,95 @@
+<section id="studio-card">
+  <div>
+    <h2>Will the title stay in frame?</h2>
+    <p>Open the preferred pair ZIP from <a href="/media-studio">Media Studio</a>. A link preview trims the top and bottom of a video thumbnail. Slide the picture to keep the part that matters.</p>
+    <label for="studio-zip">Choose a Studio ZIP on this device</label>
+    <input id="studio-zip" disabled type="file" accept=".zip,application/zip" />
+    <p role="status" id="studio-message">Your file stays in this browser.</p>
+  </div>
+  <div id="studio-output" hidden>
+    <strong id="studio-title"></strong>
+    <p id="studio-detail"></p>
+    <canvas id="studio-crop" width="1200" height="630" aria-label="Link preview"></canvas>
+    <label for="studio-shift">Choose the part to keep</label>
+    <input id="studio-shift" type="range" min="0" max="100" value="50" />
+    <div class="ends"><span>Top</span><span>Bottom</span></div>
+    <p id="studio-alt"></p>
+    <div class="actions">
+      <a class="button" download="social-1200x630.png" id="studio-save">Save link image</a>
+      <button type="button" id="studio-clear" class="button secondary">Clear</button>
+    </div>
+    <p class="small">Check the image rights and credit before publishing. A matching file doesn’t confirm permission.</p>
+  </div>
+</section>
+<style>
+  section{border-top:1px solid var(--color-border);padding-block:1.6rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,4vw,3rem);overflow-wrap:anywhere}
+  h2{margin:0;line-height:1.1}label,strong{display:block;font-weight:700}
+  canvas,input{display:block;width:100%;max-width:100%;height:auto;margin:.6rem 0;box-sizing:border-box}
+  canvas{border-radius:1rem}input[type=range]{padding:0;min-height:36px;margin-bottom:0}
+  .ends{display:flex;justify-content:space-between;font-size:.9rem}
+  div{min-width:0}
+  @media(max-width:740px){section{grid-template-columns:1fr}}
+</style>
+<script>
+  import {readStudioPackage} from '../lib/studio-package';
+  import {MAX_PACKAGE} from '../../lib/launch-kit/archive.mjs';
+  const el=(name:string)=>document.getElementById('studio-'+name)!;
+  const file=el('zip') as HTMLInputElement,shift=el('shift') as HTMLInputElement;
+  const canvas=el('crop') as HTMLCanvasElement,save=el('save') as HTMLAnchorElement;
+  const context=canvas.getContext('2d')!;
+  let source:ImageBitmap|undefined;
+  let generation=0,frame=0,download='';
+  function clearDownload(){
+    if(download) URL.revokeObjectURL(download);
+    download='';
+    save.removeAttribute('href');
+    save.textContent='Preparing image…';
+  }
+  function draw(){
+    if(!source) return;
+    const top=Math.round(48*Number(shift.value)/100);
+    shift.setAttribute('aria-valuetext',top+' pixels trimmed above, '+(48-top)+' below');
+    context.clearRect(0,0,1200,630);
+    context.drawImage(source,0,top,1280,672,0,0,1200,630);
+    clearDownload();
+    const index=++frame;
+    canvas.toBlob(blob=>{
+      if(index!==frame)return;
+      if(!blob){el('message').textContent='Couldn’t save this crop. Try moving the slider.';return;}
+      download=URL.createObjectURL(blob);
+      save.href=download;
+      save.textContent='Save link image';
+    },'image/png');
+  }
+  shift.addEventListener('input',draw);
+  el('clear').addEventListener('click',()=>{
+    generation++;frame++;clearDownload();
+    source?.close();source=undefined;context.clearRect(0,0,1200,630);
+    for(const field of ['title','detail','alt'])el(field).textContent='';
+    file.value='';el('output').hidden=true;
+    el('message').textContent='Image cleared.';file.focus();
+  });
+  file.disabled=false;
+  file.addEventListener('change',async()=>{
+    const selected=file.files?.[0];
+    if(!selected)return;
+    const ticket=++generation;
+    file.value='';
+    el('message').textContent='Checking the thumbnail and title…';
+    try{
+      if(selected.size>MAX_PACKAGE)throw Error();
+      const pair=await readStudioPackage(new Uint8Array(await selected.arrayBuffer()));
+      const next=await createImageBitmap(pair.png);
+      if(ticket!==generation){next.close();return;}
+      if(next.width!==1280||next.height!==720){next.close();throw Error();}
+      source?.close();source=next;
+      el('title').textContent=pair.title;
+      el('detail').textContent='Revision '+pair.revision+' · Pair '+pair.preferredPair.toUpperCase()+' · Cut '+pair.cutSha256.slice(0,12);
+      el('alt').textContent=pair.alt?'Original alt text — '+pair.alt:'No alt text saved. Describe the crop when you post it.';
+      shift.value='50';el('output').hidden=false;draw();
+      el('message').textContent='Thumbnail matches the package. Preview a 1200 × 630 link image.';
+    }catch{
+      if(ticket===generation)el('message').textContent='Choose an intact preferred pair ZIP from Studio, up to 8 MiB.'+(source?' Your previous crop is still here.':'');
+    }
+  });
+</script>
