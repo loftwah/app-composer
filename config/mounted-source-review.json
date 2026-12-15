@@ -1,14 +1,14 @@
 {
   "version": 1,
   "composition": "1070969c7f54445ae0eb0926802b0b4fba676ecde7463082428f2a67ec15f6b6",
-  "checked": "2026-12-15T07:43:31.841Z",
+  "checked": "2026-12-15T07:59:24.658Z",
   "apps": [
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
       "commit": "94b910c0ed4af3861537e5c11fd191f8ceffe7ce",
       "manifestDigest": "sha256:f2d0c5ec56470eee092caccc430a93422ef6eff5ce34e67e53c909df16c7b5c5",
-      "head": "94b910c0ed4af3861537e5c11fd191f8ceffe7ce",
+      "head": "0e14d3e8db5f643424f583655710efa4d4347a1f",
       "result": "matched"
     },
     {
