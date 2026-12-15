@@ -1,3 +1,5 @@
+import { questions as loreCards } from "./workshop-questions.ts";
+
 export const experiences = {
   "pick-a-door": {
     title: "Pick a Door",
@@ -458,6 +460,18 @@ export const twentyOnePacks = {
     questions: creativeLifeQuestions,
     title: "Your creative life",
     description: "Twenty-one original prompts about the tools, habits, detours and small victories behind making things.",
+  },
+  "tech-lore": {
+    name: "Tech lore",
+    title: "My tech lore",
+    description: "Old hardware, strange fixes and internet memories. Answer the questions you like. Pick what goes on your cards.",
+    // Three poster captions need shorter versions for the 72-character editor.
+    questions: loreCards.map(({ text }, index) => {
+      if (index === 4) return "What did you post online that got your first reply from a stranger?";
+      if (index === 12) return "What would you still do by hand if a machine could do it perfectly?";
+      if (index === 13) return "When was checking an AI answer more interesting than the answer?";
+      return text;
+    }),
   },
   "moss-workshop": {
     name: "Moss workshop",
