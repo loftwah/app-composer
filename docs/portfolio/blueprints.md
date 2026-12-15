@@ -24,7 +24,7 @@ bucket.
 
 | App | Source | Pin | Licence |
 | --- | --- | --- | --- |
-| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `083593efaff017c0e258ef6b90a1b73846eba64c` | MIT |
+| Here / there (guestbook) | [loftwah/app-composer-guestbook](https://github.com/loftwah/app-composer-guestbook) | `4793e9827069e17d1a9532600bc50f88cf53af16` | MIT |
 | Linkarooie (showcase) | [loftwah/app-composer-showcase](https://github.com/loftwah/app-composer-showcase) | `ce3430ed46d2d6d6a47dd7c3e001b50567831e9a` | MIT |
 
 The pins match `composition.lock.json`. Each standalone reference can release independently. Independent setup of the blueprint still needs a replay.
@@ -46,7 +46,7 @@ The pins match `composition.lock.json`. Each standalone reference can release in
    ```sh
    git clone https://github.com/<your-account>/app-composer-guestbook
    git clone https://github.com/<your-account>/app-composer-showcase
-   git -C app-composer-guestbook checkout 083593efaff017c0e258ef6b90a1b73846eba64c
+   git -C app-composer-guestbook checkout 4793e9827069e17d1a9532600bc50f88cf53af16
    git -C app-composer-showcase checkout ce3430ed46d2d6d6a47dd7c3e001b50567831e9a
    ```
 
