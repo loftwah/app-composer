@@ -33,22 +33,29 @@ const topNine = {
   description: 'Make a 3×3 board of your favourites and download it as an image.',
   href: '/top-nine',
 } as const;
-const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscovery, ...apps.filter(app => app.id === 'showcase'), topNine, spin, share, benchmarks,
+const dockDrop = {
+  id: 'dock-drop', name: 'Dock Drop', category: 'Games',
+  description: 'Stack cargo with a tap. Try a faster crossing or make your own game with different rules.',
+  href: 'https://composer-dock-drop.loftwah.workers.dev/',
+} as const;
+const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscovery, ...apps.filter(app => app.id === 'showcase'), topNine, dockDrop, spin, share, benchmarks,
   ...apps.filter(app => app.id !== 'media-studio' && app.id !== 'showcase'), widgets];
 const covers: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'media-studio': '/media-studio/low-tide-teaser-art-20261128.webp',
   'composer-share': '/brand/campaign/composer-family-atlas.webp',
   'prints-desktop': printsShare,
+  'dock-drop': '/games/dock-drop.png',
   spin: spinArtwork,
 };
 const actions: Record<string, string> = {
-  paperwork: 'Open PDF editor', 'launch-kit': 'Make a profile card', ldraw: 'Open drawing board',
+  'dock-drop': 'Play Dock Drop', paperwork: 'Open PDF editor', 'launch-kit': 'Make a profile card', ldraw: 'Open drawing board',
   linkcheck: 'Check a link', guestbook: 'Visit guestbook', showcase: 'Visit profile',
   hello: 'Open starter app', state: 'Try the fictional vault', 'composer-widgets': 'Browse widgets',
   benchmarks: 'Open Benchmarks Studio', 'top-nine': 'Make a Top Nine board', spin: 'Spin the wheel',
 };
 const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'prints-desktop': printsDiscovery.keywords,
+  'dock-drop': 'one tap game · tower stack · ice run · remix',
   spin: spin.keywords,
   'media-studio': 'Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards',
@@ -104,7 +111,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
           data-search={[app.name, app.description, app.category, label, isStudio ? "edit images video audio sound" : "", taskSearch[app.id]].join(' ').toLowerCase()}>
           <a class="entry-cover" href={href} aria-label={label}>
             {cover ?
-            <img src={cover} srcset={isStudio || isShare ? `/brand/cards-v1/${app.id}.webp` : `/brand/cards-v1/${app.id}.webp 720w, ${cover} 1200w`} sizes="(max-width: 760px) 95vw, (max-width: 1100px) 47vw, 420px" width="1200" height="630" alt="" loading={isStudio || isPrints ? 'eager' : 'lazy'} /> :
+            <img src={cover} srcset={app.id === "dock-drop" ? undefined : isStudio || isShare ? `/brand/cards-v1/${app.id}.webp` : `/brand/cards-v1/${app.id}.webp 720w, ${cover} 1200w`} sizes="(max-width: 760px) 95vw, (max-width: 1100px) 47vw, 420px" width="1200" height="630" alt="" loading={isStudio || isPrints ? 'eager' : 'lazy'} /> :
               <span class="app-symbol"><CoverIcon size={108} stroke-width={1.8} aria-hidden="true" /></span>}
           </a>
           <div class="entry-body">
@@ -113,11 +120,12 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               <h2><a href={href}>{app.name}</a></h2>
             </div>
             <p>{isStudio ? 'Create stills, edit clips and mix sound in your own project.' : app.description}</p>
-            {details && <DeviceSupport support={support} compact />}
+            {(details || app.id === "dock-drop") && <DeviceSupport support={support} compact />}
             <div class="entry-actions">
               <a class="entry-open button" href={href}>{label} <ChevronRight size={16} aria-hidden="true" /></a>
               {app.id === 'guestbook' && <a href="/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute">Leave Loftwah a message</a>}
               {app.id === 'guestbook' && <a href="/demo/connected-apps">Try owner review</a>}
+              {app.id === 'dock-drop' && <a href="/init/dock-drop">Remix the game</a>}
               {isPrints && <a href="/prints-desktop/guide">Follow the tutorial</a>}
               {isWidgets && <a href="/widgets#bubbles-listening-card">Bubbles listening card</a>}
               {isWidgets && <a href="/widgets#top-tracks-share-card">Top Tracks share card</a>}

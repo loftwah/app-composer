@@ -13,6 +13,12 @@ const choices = [
   { id: 'protocol-11', description: 'Play the house rivals or share a device as the Protocols change.', width: 428, height: 760 },
 ];
 const games = [
+  {
+    id: 'dock-drop', name: 'Dock Drop', site: 'https://composer-dock-drop.loftwah.workers.dev/',
+    source: 'https://github.com/loftwah/app-composer-dock-drop',
+    description: 'Drop freight onto a barge. Each overhang falls into the water. Land three perfect loads in a row to win back some room.',
+    image: { src: '/games/dock-drop.png', width: 1200, height: 630 },
+  },
   ...choices.flatMap(({ id, description, width, height }) => {
     const project = portfolioProjects.find((item) => item.id === id && item.lifecycle === 'active');
     if (!project?.site || !project.github) return [];
@@ -89,6 +95,7 @@ const games = [
               <p>{description}</p>
               <div class="game-links">
                 <a href={site} target="_blank" rel="noopener" aria-label={'Play ' + name + ' (opens a new tab)'}>Play <ArrowUpRight size={16} aria-hidden="true" /></a>
+                {id === 'dock-drop' && <a href="/init/dock-drop">Remix</a>}
                 <a href={source} aria-label={name + ' source'}>View source</a>
               </div>
             </div>

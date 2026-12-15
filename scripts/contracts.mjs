@@ -61,6 +61,7 @@ export function validateManifest(m) {
               "shareImage",
             ]
           : []),
+        ...(m.id === "dock-drop" && m.runtime === "static-assets" ? ["pace", "rescue", "score", "sound", "credit"] : []),
         ...(m.id === "guestbook" ? ["guestAccess"] : []),
       ].includes(key)
     )

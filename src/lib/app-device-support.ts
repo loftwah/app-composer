@@ -1,5 +1,7 @@
 import composition from "../../composition.lock.json" with { type: "json" };
 import assessments from "../../config/device-support.json" with { type: "json" };
+import dockDrop from "../../lib/dock-drop/source.json" with { type: "json" };
+import dockDropManifest from "../../lib/dock-drop/app.manifest.json" with { type: "json" };
 import ldraw from "../../lib/ldraw/source.json" with { type: "json" };
 import ldrawManifest from "../../lib/ldraw/app.manifest.json" with { type: "json" };
 import paperwork from "../../lib/paperwork/source.json" with { type: "json" };
@@ -10,6 +12,13 @@ import { readDeviceSupport, releaseDeviceSupport } from "./device-support.mjs";
 export function appDeviceSupport(id: string) {
   const app = composition.apps.find((app) => app.id === id);
   if (!app) {
+    if (id === "dock-drop")
+      return releaseDeviceSupport(
+        id,
+        dockDrop.commit,
+        dockDropManifest.deviceSupport,
+        assessments,
+      );
     if (id === "paperwork")
       return releaseDeviceSupport(
         id,

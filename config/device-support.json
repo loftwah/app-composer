@@ -312,6 +312,93 @@
           }
         }
       }
+    },
+    {
+      "id": "ldraw",
+      "revision": "5706aaab2cd42839f5c674a2f30f559efc8d3a23",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "5706aaab2cd42839f5c674a2f30f559efc8d3a23",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "5706aaab2cd42839f5c674a2f30f559efc8d3a23",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dock-drop",
+      "revision": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer"
+              ],
+              "note": "Press Space to drop a load and P to pause. You can also use the on-screen controls.",
+              "evidence": {
+                "revision": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 1280px. Landed a load with Space, paused and resumed, finished a round, saved the score card and exported and reopened a remix."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "requirements": [
+                "touch"
+              ],
+              "note": "Tap the harbour to drop a load. Use the pause button to take a break.",
+              "evidence": {
+                "revision": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 390px with simulated touch. Landed a load, paused and resumed, finished a round, saved the score card and exported and reopened a remix."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

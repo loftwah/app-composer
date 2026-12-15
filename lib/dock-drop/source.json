@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/loftwah/app-composer-dock-drop",
+  "commit": "d493b39fe90315e0a5be3c5a6b6b88b95dc84107",
+  "origin": "https://composer-dock-drop.loftwah.workers.dev/",
+  "manifestPath": "app.manifest.json",
+  "manifestFileSha256": "3bb4a7df7e74e08f409f5cca35d1624b29657260350dc01664ceefac04e58afd",
+  "manifestFile": "lib/dock-drop/app.manifest.json"
+}

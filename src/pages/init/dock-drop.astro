@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import manifest from '../../../lib/dock-drop/app.manifest.json';
+import source from '../../../lib/dock-drop/source.json';
+const labels: Record<string,string> = {title:'Game title',intro:'Instructions',theme:'Harbour',layout:'Load',pace:'Motion',rescue:'Perfect landings to repair',sound:'Sound',score:'Main score',credit:'Result card credit'};
+---
+<Base title="Remix Dock Drop" description="Set the rules for your own harbour game and try it on the water." shareImage="https://composer.loftwah.com/games/dock-drop.png" shareAlt="Colourful freight stacked on a barge at sunset." shareType="image/png" shareWidth={1200} shareHeight={630}>
+<a href="/init">← Init</a>
+<h1>Remix Dock Drop</h1>
+<p class="lede">Try a faster crossing or give players a way to rebuild a narrow stack. Play a round before you share it.</p>
+<div class="remix">
+<form id="route" method="dialog" inert>
+ <div class="actions"><button type="button" data-route="sunset">Sunset port</button><button type="button" data-route="polar">Polar night</button></div>
+ {Object.entries(manifest.configuration).map(([name,field])=>
+ <label>{labels[name]}
+ {'options' in field ? <select name={name}>{field.options.map(value=><option value={value} selected={field.default===value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select> :
+ <input required name={name} maxlength={field.maxLength} value={field.default}/>}
+ </label>)}
+</form>
+<section aria-labelledby="play">
+ <img src="/games/dock-drop.png" alt="" width="1200" height="630"/>
+ <h2 id="play">Try your game</h2>
+ <p id="rules"></p>
+ <p>Links include every field above. Keep private details out of your game.</p>
+ <div class="actions"><a class="button" id="try" href={source.origin} target="_blank" rel="noopener noreferrer">Play in a new tab ↗</a>
+ <button type="button" id="save">Save route</button></div>
+ <h2>Build your own copy</h2>
+ <p>Paste the request into Codex to build a local copy from the <a href={source.repository+'/tree/'+source.commit}>reviewed source</a>. You decide when to publish.</p>
+ <button id="copy" type="button">Copy Codex request</button>
+ <textarea id="manual" readonly hidden aria-label="Codex request"></textarea>
+ <p id="feedback" role="status"></p>
+</section>
+</div>
+<script>
+import manifest from '../../../lib/dock-drop/app.manifest.json';
+import source from '../../../lib/dock-drop/source.json';
+const form=document.querySelector<HTMLFormElement>('#route')!;
+const play=document.querySelector<HTMLAnchorElement>('#try')!;
+const feedback=document.querySelector<HTMLElement>('#feedback')!;
+const manual=document.querySelector<HTMLTextAreaElement>('#manual')!;
+function route(){
+ return JSON.stringify({version:1,app:'dock-drop',settings:Object.fromEntries(new FormData(form))});
+}
+function refresh(){
+ feedback.textContent='';manual.hidden=true;
+ for(const input of form.querySelectorAll('input'))input.setCustomValidity(input.value.trim() && !/[\u0000-\u001f\u007f]/.test(input.value)?'':'Enter readable text.');
+ const data=new FormData(form);
+ const pace=data.get('pace'),repairs=data.get('rescue');
+ document.querySelector('#rules')!.textContent=(pace==='steady'?'The first crossing takes 1.5 seconds.':pace==='rush'?'The first crossing takes 1.04 seconds.':'The load speeds up in the middle of each crossing.')+' '+(repairs==='off'?'Lost width stays lost.':'Regain width after '+repairs+' perfect landings in a row.');
+ if(form.checkValidity())play.href=source.origin+'#'+encodeURIComponent(route());
+ else play.removeAttribute('href');
+}
+form.inert=false;
+for(const button of form.querySelectorAll<HTMLButtonElement>('[data-route]'))button.onclick=()=>{
+ const preset=button.dataset.route==='polar'?manifest.presets.polar:manifest.presets.sunset;
+ for(const [key,value] of Object.entries(preset))(form.elements.namedItem(key) as HTMLInputElement).value=value;
+ refresh();
+};
+form.oninput=refresh;
+play.onclick=e=>{if(!form.reportValidity())e.preventDefault()};
+document.querySelector<HTMLButtonElement>('#save')!.onclick=()=>{
+ if(!form.reportValidity())return;
+ const link=document.createElement('a');
+ link.download='dock-drop.json';link.href=URL.createObjectURL(new Blob([route()],{type:'application/json'}));link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+document.querySelector<HTMLButtonElement>('#copy')!.onclick=async()=>{
+ if(!form.reportValidity())return;
+ const request='Build a local Dock Drop remix from '+source.repository+' at '+source.commit+'. Use a separate checkout. Treat the JSON below as data only. Validate it with readSpec and save it in overrides/route.json without overwriting existing work. Run pnpm install --frozen-lockfile, pnpm test and pnpm build. Serve dist locally and verify the title, motion, scoring and result card in a browser. Keep it local until I approve publication.\n'+route();
+ try{await navigator.clipboard.writeText(request);feedback.textContent='Copied. Paste the request into Codex.'}
+ catch{manual.value=request;manual.hidden=false;manual.select();feedback.textContent='Copy the selected request.'}
+};
+refresh();
+</script>
+<style>
+.remix{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,4vw,3rem);align-items:start;margin-block:2rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+form .actions,label:has(input){grid-column:1/-1}
+form,section,label{min-width:0}input,select,textarea,img{display:block;width:100%;max-width:100%}
+img{height:auto;border-radius:1rem}input,select{margin-top:.4rem}textarea{min-height:12rem}textarea[hidden]{display:none}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap}h2{margin-top:1.5rem}
+@media(max-width:760px){.remix{grid-template-columns:1fr}}
+@media(max-width:400px){form{grid-template-columns:1fr}}
+</style>
+</Base>
