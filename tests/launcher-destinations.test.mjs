@@ -179,6 +179,10 @@ test("plain-language aliases rank the intended job first", () => {
   for (const query of ["caption a video", "subtitle a clip", "srt", "webvtt"]) {
     assert.equal(ranked(query)[0], "Clip and caption a video", `${query} must open the local clip editor`);
   }
+  assert.equal(ranked("caption a sample clip")[0], "Caption a sample clip");
+  assert.equal(ranked("script captions")[0], "Caption a sample clip");
+  assert.equal(ranked("edit a sample diagram")[0], "Edit a sample diagram");
+  assert.equal(ranked("diagram templates")[0], "Edit a sample diagram");
   assert.equal(ranked("launch kit")[0], "Prepare launch artwork");
   assert.equal(ranked("nothing-matches-xyz").length, 0);
 });
