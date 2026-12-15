@@ -1,4 +1,4 @@
-// Only the explicitly listed, reviewed public MP4s use this transport. Access checks
+// Only the explicitly listed, reviewed public recordings use this transport. Access checks
 // run in the Worker before this helper; ordinary static/admin routing is intact.
 import { demoFilms, reviewedDemoFilms } from "./platform-demo.ts";
 import mapCampaign from "../../public/campaign/who-keeps-the-map/production-notes.json" with { type: "json" };
@@ -56,8 +56,9 @@ for (const { file, bytes, sha256 } of [
   const href = mapFilmRoot + file;
   films.set(href, { href, bytes, sha256 });
 }
-// Versioned article films share the reviewed static range transport.
+// Versioned article recordings share the reviewed static range transport.
 for (const [href, bytes, sha256] of [
+  ["/articles/raz/reading-us-20261215.mp3", 8005977, "17aab8f317a14e9902eca5eedf29bb70cfdac74af2ca1c219dfb64437faf32f5"],
   ["/articles/agent-search-discovery-replay-20261127.mp4", 197245, "a44f2532fe22eaa739df0313e8418575bb769779c2a64848f78f798f923b0d32"],
   ["/articles/agent-search-live-20261127.mp4", 115946, "2cd0c10107ab861645577717aeff8659332aa0ceff8f4e888fc89dabb170f379"],
   ["/articles/paperwork-rehearsal-20261127.mp4", 447166, "18fc84d95b61fb8d9c0fde629f7155ac86cef19b3998eda27fbde5584d644f93"],
@@ -88,9 +89,9 @@ interface FilmCaches {
 interface FilmExecution {
   waitUntil(task: Promise<unknown>): void;
 }
-const representationHeaders = (source: Response, bytes: number) => {
+const representationHeaders = (source: Response, bytes: number, contentType: string) => {
   const headers = new Headers({
-    "Content-Type": "video/mp4",
+    "Content-Type": contentType,
     "Content-Length": String(bytes),
     "Cache-Control": "public, max-age=31536000, immutable",
     "Accept-Ranges": "bytes",
@@ -165,7 +166,7 @@ const ifRangeMatches = (value: string | null, response: Response) => {
     new Date(value).toUTCString() === value
   );
 };
-const validPartial = (response: Response, bytes: number) => {
+const validPartial = (response: Response, bytes: number, contentType: string) => {
   const interval = response.headers
     .get("content-range")
     ?.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
@@ -178,7 +179,7 @@ const validPartial = (response: Response, bytes: number) => {
     response.headers.get("content-length") ===
       String(Number(interval[2]) - Number(interval[1]) + 1) &&
     response.headers.get("content-type")?.split(";", 1)[0].trim() ===
-      "video/mp4" &&
+      contentType &&
     !response.headers.has("content-encoding")
   );
 };
@@ -191,6 +192,7 @@ export async function publicFilmAsset(
 ): Promise<Response | null> {
   const film = films.get(new URL(request.url).pathname);
   if (!film) return null;
+  const contentType = film.href.endsWith(".mp3") ? "audio/mpeg" : "video/mp4";
   if (!["GET", "HEAD"].includes(request.method))
     return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!assets || film.bytes > 10 * 1024 * 1024) return failure();
@@ -245,7 +247,7 @@ export async function publicFilmAsset(
       source.status === 206 &&
       (!partial ||
         request.method !== "GET" ||
-        !validPartial(source, film.bytes))
+        !validPartial(source, film.bytes, contentType))
     ) {
       await cancel(source);
       return failure();
@@ -253,7 +255,7 @@ export async function publicFilmAsset(
     if (source.status !== 200) return source;
     if (
       source.headers.get("content-type")?.split(";", 1)[0].trim() !==
-        "video/mp4" ||
+        contentType ||
       (source.headers.has("content-length") &&
         source.headers.get("content-length") !== String(film.bytes)) ||
       ![null, "identity"].includes(source.headers.get("content-encoding"))
@@ -261,7 +263,7 @@ export async function publicFilmAsset(
       await cancel(source);
       return failure();
     }
-    const stored = representationHeaders(source, film.bytes);
+    const stored = representationHeaders(source, film.bytes, contentType);
     if (request.method === "HEAD") {
       await cancel(source);
       return new Response(null, { headers: stored });
@@ -323,9 +325,9 @@ export async function publicFilmAsset(
         response.headers.get("etag") === source.headers.get("etag")) ||
       (response.status === 416 && contentRange === "bytes */" + film.bytes) ||
       (response.status === 206 &&
-        validPartial(response, film.bytes) &&
+        validPartial(response, film.bytes, contentType) &&
         response.headers.get("etag") === source.headers.get("etag") &&
-        response.headers.get("content-type") === "video/mp4");
+        response.headers.get("content-type") === contentType);
     if (
       !valid ||
       response.headers.has("set-cookie") ||
