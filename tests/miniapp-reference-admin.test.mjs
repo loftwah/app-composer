@@ -7,8 +7,8 @@ import { parseAdminSecrets } from "../scripts/deployment-target.mjs";
 const origin = "https://composer.loftwah.com";
 const operatorRevision = "a".repeat(40);
 const referenceRevision = {
-  guestbook: "62268b18673244d83f2b0d8190e074b14c72d5c2",
-  showcase: "fae5886ff40227f8ebe368b13e1eeb9a34ba74f4",
+  guestbook: "a610b13ae68a2cd6855244da80eb409f1b328bd0",
+  showcase: "acb66dd3f17d1e18d02ae43e78e4093a364bd61b",
 };
 const referenceApps = JSON.parse(
   readFileSync(
