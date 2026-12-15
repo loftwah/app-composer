@@ -21,7 +21,7 @@ const siteNames: Record<
   "creator-hub": {
     label: "Creator Hub reference",
     short: "Fictional creator · operator account",
-    note: "Mara Quinn’s reference pair. Both apps run in the operator’s Cloudflare account and on the operator’s domain; each keeps its own repository, Worker, database and owner credential.",
+    note: "Mara Quinn is a fictional creator. These two demo apps are live. Both apps run in the operator’s Cloudflare account and on the operator’s domain; each keeps its own repository, Worker, database and owner credential.",
   },
   operator: {
     label: "Operator pair",

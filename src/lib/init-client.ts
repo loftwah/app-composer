@@ -409,7 +409,7 @@ if (start === 'creator-hub') {
   },
   deployment: {mode: 'preview'},
  });
- reviewCandidate(candidate, 'Creator Hub sample ready to review.');
+ reviewCandidate(candidate, 'Review the fictional Mara Quinn Studio example before loading it.');
 } else if (start === eventHubStart) {
  reviewCandidate(creatorHubEventSpec(), 'Load the event setup and add your own event details and links.', 'Load event setup');
 } else if (start === 'first-signal') {

@@ -11,13 +11,13 @@ const apps = [
     id: 'showcase',
     name: 'Linkarooie',
     ...reference.apps.showcase,
-    purpose: 'Mara Quinn’s profile. Four work links, two now pinned as featured picks. Approved guest contributions stay in Here / there until she features them here.',
+    purpose: 'Mara Quinn’s profile. Four work links, two now pinned as featured picks. Approving a postcard in Here / there makes it public there. Featuring it on the profile takes a separate step.',
   },
   {
     id: 'guestbook',
     name: 'Here / there',
     ...reference.apps.guestbook,
-    purpose: 'Where contributions arrive. A guest postcard stays private until Mara approves it, and she can hide it again at any time.',
+    purpose: 'Where contributions arrive. A guest postcard stays private until the operator approves it. The operator can hide it again at any time.',
   },
 ] as const;
 
@@ -33,14 +33,14 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
 <Base title="Profile and guestbook release record" description="How two independent apps shared approved postcards and kept their own source, records and release." noindex>
  <div class="hub-intro">
   <h1>Profile and guestbook release record</h1>
-  <p class="lede">The film follows a sample ceramics studio from November 2026. You can also try the approval steps yourself or visit Loftwah’s live profile.</p>
+  <p class="lede">Mara Quinn, her ceramics studio and the postcards are fictional. The film shows the two apps deployed for the November 2026 demonstration. You can also try the approval steps yourself or visit Loftwah’s live profile.</p>
   <div class="actions"><a class="button" href="/demo/connected-apps">Try the guestbook</a><a href="/showcase/#guestbook-note-title">Visit Loftwah’s profile</a></div>
  </div>
 
  <section class="hub-section hub-film" id="film" aria-labelledby="hub-film-title">
   <h2 id="hub-film-title">How the profile and guestbook were built</h2>
   <div class="actions">
-   <a class="button secondary" href={reference.apps.showcase.origin}>Open the original profile</a>
+   <a class="button secondary" href={reference.apps.showcase.origin}>Open the demo profile</a>
   </div>
   <video class="landscape-film" controls playsinline preload="none" width="1280" height="720" poster={film + '.jpg'} aria-labelledby="hub-film-title">
    <source src={film + '.mp4'} type="video/mp4" />
@@ -61,7 +61,7 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  <TutorialQuickStart guide={creatorHubQuickStart} />
 
  <section class="hub-section" id="brief">
-  <h2>The brief, in the person’s own words.</h2>
+  <h2>Example brief for a ceramics studio</h2>
   <figure class="hub-quote">
    <blockquote>
     “Give me a home for my work on my domain. Let people send contributions that I review before publishing. Let me edit the content, choose what appears, and ask my agent to add or change something later.”
@@ -71,7 +71,7 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
  </section>
 
  <section class="hub-section" id="live">
-  <h2>The two apps from the original build</h2>
+  <h2>Two live apps with fictional content</h2>
   <div class="hub-apps">
    {apps.map((app) => (
     <article>
@@ -108,20 +108,20 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
    <li><strong>Describe and configure.</strong> Init exported a versioned specification for Guestbook + Linkarooie: the title, introduction, appearance, four work links and a review-before-publication rule. The form is the same one at <a href="/init">/init</a>.</li>
    <li><strong>Create.</strong> Each app was copied at its pinned commit into its own repository, with its own Worker and D1 database. Here / there also has its own R2 bucket. Nothing was merged into one project.</li>
    <li><strong>Publish.</strong> Here / there deployed first, because Linkarooie reads approved contributions from it through a service binding. Both answered on their own HTTPS hostnames and reported the revision they were serving.</li>
-   <li><strong>Manage.</strong> A guest opened the postcard form, wrote a note and sent it. It stayed private. The owner approved it in the native EmDash panel and featured it in Linkarooie; it became public in both apps.</li>
+   <li><strong>Manage.</strong> The test used the guest form to send a fictional postcard. It stayed private. The owner approved it in the native EmDash panel and featured it in Linkarooie; it became public in both apps.</li>
    <li><strong>Revoke.</strong> The owner hid the same contribution in the panel. It disappeared from both public views immediately, the guestbook item and media returned <code>404</code>, and the card remained unavailable until a later approval.</li>
   </ol>
   <p class="small">This record describes the build on 11 November 2026 in the operator’s account. A different person’s build uses their own account, repositories and hostname, and their own owner credentials.</p>
  </section>
 
   <section class="hub-section" id="follow-up">
-   <h2>A second change, made the same way.</h2>
+   <h2>Example follow-up request</h2>
    <figure class="hub-quote">
     <blockquote>
      “Give my curated links more prominence while keeping my approved postcards available.”
     </blockquote>
    </figure>
-   <p>On 12 November 2026 Mara asked for a follow-up on the same fictional app. The agent used Linkarooie’s existing presentation control to pin two of her four curated links as featured picks, without a new build or a forked page. The live profile now opens with a numbered <strong>Featured</strong> section, while the full collection stays under <strong>Other links</strong>.</p>
+   <p>On 12 November 2026 the demonstration used Linkarooie’s existing presentation control to pin two of her four curated links as featured picks, without a new build or a forked page. The live profile now opens with a numbered <strong>Featured</strong> section, while the full collection stays under <strong>Other links</strong>.</p>
    <figure class="hub-shot">
     <img
      src="/creator-hub/profile-20261112.webp"
@@ -133,12 +133,12 @@ const checkedAt = new Date(release.checkedAt).toLocaleString('en-AU', {
     />
     <figcaption class="small">Live profile after the change, captured 12 November 2026. Same source, same four links, same account.</figcaption>
    </figure>
-   <p><strong>Before:</strong> no featured picks; all four links appeared under Other links. <strong>After:</strong> Salt-glaze dinner set and Workshop notes: ash glazes are featured as picks 01 and 02; Autumn show, Castlemaine and Commissions remain in the collection. The approved guestbook postcard was not edited, hidden or deleted. It still returns <code>200</code> at its Here / there item and media URLs and is still offered by the app’s provider source.</p>
+   <p><strong>Before:</strong> no featured picks; all four links appeared under Other links. <strong>After:</strong> Salt-glaze dinner set and Workshop notes: ash glazes are featured as picks 01 and 02; Autumn show, Castlemaine and Commissions remain in the collection. The approved guestbook postcard was not edited, hidden or deleted. At the time of the check, both its page and its image returned <code>200</code>.</p>
    <p>The change is a saved presentation setting, so it is reversible without a release: unpin the two cards in the owner studio and the previous view returns.</p>
    <p class="small">Verified against <code>b7cd3b3e8f19dbbb76d33fb4266053da928cf586</code> at <a href="https://creator-hub.loftwah.com/">creator-hub.loftwah.com</a>. The featured pins are stored by Linkarooie, not by App Composer.</p>
 
    <h3>From featured work to the guestbook</h3>
-   <p>From the profile, <strong>Leave a postcard</strong> opens the contribution form and <strong>See approved postcards</strong> opens the public collection. Visitors use the guest code to submit, and Mara reviews each postcard before publication.</p>
+   <p>From the profile, <strong>Leave a postcard</strong> opens the contribution form and <strong>See approved postcards</strong> opens the public collection. Visitors need a guest code. The operator reviews postcards before publication.</p>
    <p>This follow-up changed the profile’s source and kept its featured picks. <a href={reference.apps.showcase.origin}>Try it on the live profile</a> or <a href={reference.apps.showcase.repository + '/commit/3d343e6cb424b1927f4a4485006f52b6f2913b89'}>inspect the profile release</a>.</p>
   </section>
 
