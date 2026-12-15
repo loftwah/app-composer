@@ -83,6 +83,7 @@ test("the launcher registry is a complete, unique inventory with real routes", (
     "composer-paperwork.loftwah.workers.dev",
     "ldraw.loftwah.com",
     "media.loftwah.com",
+    "paperwork.loftwah.com",
     "ready.loftwah.com",
     "share.loftwah.com",
   ].sort());
@@ -92,6 +93,7 @@ test("every relative destination resolves to an authored Composer page", () => {
   const pages = new URL("../src/pages/", import.meta.url);
   const exists = route => {
     const clean = route.split("#")[0].replace(/\/$/, "") || "/";
+    if (clean === "/share/experiences/twenty-one-questions") return existsSync(new URL("share/experiences/[game].astro", pages)) && read("src/lib/share-experiences.ts").includes('"twenty-one-questions":');
     if (clean.startsWith("/_emdash/")) return true; // Native plugin pages, gated by EmDash.
     if (clean === "/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute") return read("src/pages/apps.astro").includes(clean);
     if (["/guestbook", "/showcase"].includes(clean)) return true; // Separately pinned Worker mounts.
@@ -146,6 +148,8 @@ test("anonymous visitors get three small task groups and no private destinations
 
 test("plain-language aliases rank the intended job first", () => {
   for(const [query, name] of [
+    ["21 questions", "21 Questions"], ["timed lyrics", "Clip and caption a video"],
+    ["reopen profile card zip", "Make a profile card"], ["garden form", "Try a completed PDF"],
     ["leave a message", "Leave Loftwah a message"], ["review messages", "Try reviewing messages"],
     ["profile card", "Make a profile card"], ["play a game", "Play Dock Drop"],
     ["remix dock drop", "Remix Dock Drop"], ["ldraw guide", "Learn to draw in LDraw"],
