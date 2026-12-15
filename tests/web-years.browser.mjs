@@ -20,7 +20,7 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
   await p.goto(process.argv[2]+'/play');
   await p.click('[data-play="guess-year"]');
   await p.locator('#answers button').first().waitFor();
-  const url=process.argv[2]+'/play/guess-year?round='+code;
+  const url=new URL(p.url()).origin+'/play/guess-year?round='+code;
   await p.goto(url);
   if(process.env.REVIEW)await p.locator('.arcade').screenshot({path:process.env.REVIEW+width+'.png'});
   for(const [i,item] of expected.entries()){

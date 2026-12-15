@@ -109,6 +109,15 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                   <a class="button" data-x-draft data-astro-prefetch="false" href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
                   <p class="small">You decide whether to post. No X API key or payment is needed here.</p>
                 </div>}
+                <details data-reminder data-placement={placement.id} hidden>
+                  <summary>Remind me to review this draft</summary>
+                  <p>Import the file into your calendar for a single reminder. Nothing posts automatically.</p>
+                  <label>Review time in <span data-zone></span><input type="datetime-local" data-review-time /></label>
+                  <label class="include"><input type="checkbox" data-include-draft /> Include my draft and image description</label>
+                  <p class="small">By default the event links to the original campaign. If you include your edits, anyone with access to the event may read them.</p>
+                  <button type="button" class="secondary" data-save-reminder>Download reminder (.ics)</button>
+                  <p role="status" data-reminder-status></p>
+                </details>
                 <p class="copy-status" role="status" data-copy-status></p>
               </div>
             ) : (
@@ -147,7 +156,39 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
     const copy=document.querySelector<HTMLButtonElement>('[data-copy-draft]')!;
     const reset=document.querySelector<HTMLButtonElement>('[data-reset-caption]')!;
     const data=editor.dataset;
+    const reminder=document.querySelector<HTMLDetailsElement>('[data-reminder]')!;
+    const time=reminder.querySelector<HTMLInputElement>('[data-review-time]')!;
+    const include=reminder.querySelector<HTMLInputElement>('[data-include-draft]')!;
+    const save=reminder.querySelector<HTMLButtonElement>('[data-save-reminder]')!;
+    const feedback=reminder.querySelector<HTMLElement>('[data-reminder-status]')!;
+    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if(zone){
+      reminder.hidden=false;
+      reminder.querySelector('[data-zone]')!.textContent=zone;
+      reminder.oninput=()=>{feedback.textContent=''};
+      save.onclick=async()=>{
+        if(!time.value){feedback.textContent='Choose a date and time.';time.focus();return}
+        save.disabled=true;
+        try{
+          const {campaignReminder}=await import('../../../lib/campaign-reminder');
+          const page=new URL(location.pathname,location.origin);
+          page.searchParams.set('placement',reminder.dataset.placement!);
+          if(include.checked && !file.hasAttribute('href')){feedback.textContent='Check the caption before including it.';return}
+          const text=campaignReminder({title:data.heading!,local:time.value,zone,page:page.href,
+            draft:include.checked ? field.value+'\n\n'+data.alt : undefined});
+          const link=document.createElement('a');
+          link.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+          link.download='campaign-review.ics';
+          link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+          feedback.textContent='Open the file in your calendar to add the reminder.';
+        }catch(error){
+          feedback.textContent=error instanceof Error && /^(Choose|That hour)/.test(error.message) ? error.message : 'Could not prepare a reminder. Check the date and try again.';
+        }finally{save.disabled=false}
+      };
+    }
     function sync(input: HTMLTextAreaElement){
+      feedback.textContent="";
       const body=input.value.trim();
       const text=body ? portfolioBlueskyText(body,{credit:data.credit!,projectUrl:data.link!}) : '';
       const usage=counter ? blueskyUsage(text) : null;
@@ -211,7 +252,10 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-header p { margin: 0 0 .9rem; max-width: 64ch; }
   .campaign-header .button, .campaign-links button { display: inline-flex; align-items: center; gap: .45rem; }
   [data-caption-editor] {margin-block:.8rem}
-  [data-caption-editor] summary {font-weight:650;padding-block:.75rem;cursor:pointer}
+  [data-reminder] input[type=datetime-local]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:1rem;min-height:48px;margin:.5rem 0}
+  [data-reminder] .include{display:flex;align-items:center;min-height:44px;gap:.6rem}
+  [data-reminder] .include input{flex:none;width:1.2rem;height:1.2rem}
+  [data-reminder] summary, [data-caption-editor] summary {font-weight:650;padding-block:.75rem;cursor:pointer}
   [data-caption-editor][open] {padding-bottom:1rem;border-bottom:1px solid var(--color-border)}
   .campaign-draft [hidden], .campaign-links button[hidden] { display: none; }
   .campaign-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
