@@ -218,7 +218,7 @@ test('undated or invalid-date PNG drawing is unchanged; an attached date uses th
 
   const noCredit = await draw({ ...board(), date: '2024-02-29' }, false);
   assert.ok(noCredit.ops.some((op) => op.startsWith('fillText("29 February 2024"')), 'date stays independent of the optional product credit');
-  assert.equal(noCredit.ops.some((op) => op.includes('Made with App Composer')), false);
+  assert.equal(noCredit.ops.some((op) => op.includes('Made with ')), false);
 
   const other = await draw({ ...board(), game: 'this-or-that', items: nine.slice(0, 5), date: '2024-02-29' });
   assert.equal(other.ops.some((op) => op.includes('29 February 2024')), false, 'another game never draws a Top Nine date');

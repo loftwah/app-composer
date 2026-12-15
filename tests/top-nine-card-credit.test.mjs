@@ -2,10 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// #1067: a Top Nine creator may switch the App Composer signature off for the
-// exported PNG only. Checked by default keeps the exact established bytes;
-// unchecked drops just the mark and its two lines, leaving byline, board,
-// aspect, ranking and covers untouched. The choice is transient and export-only.
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const BYLINE = 'Mina';
@@ -82,14 +78,17 @@ async function draw(showCredit) {
 
 test('checked (default) draws the mark and two lines; unchecked removes only those', async () => {
   const checked = await draw(true);
+  assert.deepEqual(await draw(), checked, 'omitting the preference preserves the signed export');
   const unchecked = await draw(false);
 
   assert.deepEqual(checked.loads, ['/brand/composer-icon-20261022b-96.png'], 'default still fetches the mark');
   assert.deepEqual(unchecked.loads, [], 'an opted-out export never fetches the mark');
 
-  const isCredit = (op) => op.includes('"Made with App Composer"') || op.includes('"composer.loftwah.com"')
+  const isCredit = (op) => op.includes('"Made with Maestro"') || op.includes('"composer.loftwah.com"')
     || (op.startsWith('drawImage(') && op.includes(MARK));
-  assert.ok(checked.ops.some(isCredit), 'the signed export carries the mark and its two lines');
+  assert.equal(checked.ops.filter(isCredit).length, 3);
+  assert.ok(checked.ops.some(op => op.startsWith('fillText("Made with Maestro",')));
+  assert.ok(checked.ops.some(op => op.startsWith('fillText("composer.loftwah.com",')));
   assert.ok(!unchecked.ops.some(isCredit), 'the opted-out export carries neither mark nor lines');
 
   assert.equal(checked.ops.filter((op) => op.includes(JSON.stringify(BYLINE))).length, 1);
@@ -110,7 +109,8 @@ test('checked (default) draws the mark and two lines; unchecked removes only tho
 
 test('the export settings show one checked Top Nine-only checkbox', () => {
   const stage = source('src/components/share-experiences/ShareExperience.astro');
-  const box = stage.match(/\{isNine && <label class="exhibition-ranked">\s*<input type="checkbox" data-nine-credit checked \/>\s*Show App Composer credit on the PNG\s*<\/label>\}/);
+  assert.equal(stage.match(/data-nine-credit/g)?.length, 1);
+  const box = stage.match(/\{isNine && <label class="exhibition-ranked">\s*<input type="checkbox" data-nine-credit checked \/>\s*Show Maestro credit on the PNG\s*<\/label>\}/);
   assert.ok(box, 'one native, checked, visibly labelled checkbox in the export panel');
   const panelStart = stage.indexOf('data-export-panel');
   const panel = stage.slice(panelStart, stage.indexOf('experience-actions', panelStart));
@@ -130,8 +130,9 @@ test('all PNG actions read the preference at action time and stay transient', ()
     assert.ok(!source('src/lib/top-nine-caption.ts').includes(forbidden));
     assert.ok(!source('src/lib/top-nine-alt-text.ts').includes(forbidden));
   }
-  const resultLink = controller.slice(controller.indexOf('const resultLink ='), controller.indexOf('const offerManualCopy'));
-  assert.doesNotMatch(resultLink, /nineCredit/);
+  const resultAndLink = controller.match(/const result = \(\): ShareExperienceResult \| null => \{[\s\S]*?const resultLink = [\s\S]*?\n  \};/)?.[0];
+  assert.match(resultAndLink, /result: JSON\.stringify\(data\)/);
+  assert.doesNotMatch(resultAndLink, /nineCredit/);
   const boardDraft = controller.slice(controller.indexOf('const boardDraft ='), controller.indexOf('saveDraft.addEventListener'));
   assert.doesNotMatch(boardDraft, /nineCredit/);
 });
@@ -143,5 +144,12 @@ test('the shared sign-off keeps the byline independent of the mark', () => {
   assert.match(image, /result\.game !== "top-nine" \|\| showCredit/);
   assert.match(image, /if \(byline\) \{[\s\S]*?ctx\.fillText\(byline/);
   // Every other renderer still passes a real mark, so their sign-off is unchanged.
-  assert.equal([...image.matchAll(/signCard\(ctx, mark, /g)].length, 8);
+  const renderers = image.split(/(?:export )?async function render(?=\w+\()/).slice(1);
+  assert.equal(renderers.length, 9);
+  for (const renderer of renderers) {
+    assert.match(renderer, /signCard\(ctx, mark, /);
+    if (!renderer.startsWith('ExperienceResult(')) {
+      assert.match(renderer, /const mark = await picture\("\/brand\/composer-icon-20261022b-96\.png"\)/);
+    }
+  }
 });

@@ -260,7 +260,7 @@ function signCard(
   if (mark) {
     ctx.drawImage(mark, margin, footer, 36, 36);
     ctx.font = "700 24px system-ui";
-    ctx.fillText("Made with App Composer", margin + 47, footer + 16);
+    ctx.fillText("Made with Maestro", margin + 47, footer + 16);
     ctx.font = "600 18px system-ui";
     ctx.fillText("composer.loftwah.com", margin + 47, footer + 40);
   }

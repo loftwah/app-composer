@@ -200,5 +200,8 @@ test('one render carries the chosen photo and stale files never land', () => {
     source.indexOf('const resultLink ='),
   );
   assert.doesNotMatch(snapshot, /avatar/i, 'the photo never enters the result snapshot');
-  assert.doesNotMatch(source.slice(source.indexOf('const resultLink ='), source.indexOf('const offerManualCopy =')), /avatar/i, 'the photo never enters a link');
+  assert.match(snapshot, /const snapshot = controller\.result\(\)/);
+  const link = source.match(/const resultLink = \(snapshot: ShareExperienceResult\) => \{[\s\S]*?\n  \};/)?.[0];
+  assert.match(link, /result: JSON\.stringify\(data\)/);
+  assert.doesNotMatch(link, /avatar/i, 'the photo never enters a link');
 });
