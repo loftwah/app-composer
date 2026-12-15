@@ -98,12 +98,19 @@ html[data-composer-public][data-theme="light"] {
     & :is(.composer-control-material:not([data-material=solid]), .directory-tools, .library-controls,
       .gallery-focus-bar, .gallery-lightbox-bar, .lesson-toolbar, .editor-bar, .model-toolbar,
       .portfolio-controls, .games-controls, .report-bar, .care-toolbar, .draft-toolbar,
-      .replay-tools, .bench-tools, .family-jump, .manage-jump, .spin .wheel-settings, .analytics-app-bar) {
+      .replay-tools, .family-jump, .manage-jump, .spin .wheel-settings, .analytics-app-bar) {
       background: var(--glass-shine), var(--glass-base);
       backdrop-filter: var(--glass-blur);
       border-radius: 1.25rem;
       box-shadow: var(--glass-depth);
     }
+    & :is(.lesson-toolbar, .portfolio-controls, .draft-toolbar, .manage-jump) {
+      padding-inline: clamp(.875rem, 2vw, 1.25rem);
+    }
+    & :is(.model-toolbar, .care-toolbar, .replay-tools) {
+      padding: .875rem;
+    }
+    & .discover-action { padding: .5rem .875rem; }
     & :is(.ink, .discovery-pick, .prompt-preview, .guide-support, .guide-flow, .agent-request, .job-context[open],
       .fit-result, .tour-downloads, .art-hero-figure, .home-examples, .home-case,
       .directory-entry, .project-card, .home-features article, .articles [data-article-entry]) {
@@ -111,7 +118,8 @@ html[data-composer-public][data-theme="light"] {
       border-radius: 1.5rem;
       box-shadow: var(--glass-depth);
     }
-    & :is(.directory-entry, .project-card, .home-features article, .directory-tools, .tour-downloads) {
+    & :is(.directory-entry, .project-card, .home-features article, .directory-tools, .tour-downloads,
+      .agent-request:where(#agent-start), .job-context[open]) {
       padding: clamp(.8rem, 1.35vw, 1.25rem);
     }
     & :is(.directory-entry .entry-cover, .entry-cover img, .project-card img, .home-features img,

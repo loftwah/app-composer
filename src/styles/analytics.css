@@ -533,6 +533,7 @@ a.mix-row:hover { color: var(--color-accent); }
   overflow-wrap: anywhere;
   margin-top: auto;
 }
+.activity-overview-plot .activity-metrics a strong.metric-unavailable { font-size: 1rem; }
 .activity-overview-plot .activity-metrics a[aria-current="page"],
 .activity-overview-plot .activity-metrics a[aria-current="page"] strong {
   background: #ff6900;
@@ -576,7 +577,7 @@ a.mix-row:hover { color: var(--color-accent); }
 @media(max-width: 760px) {
   .activity-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .activity-hero h1 { font-size: 1.8rem; }
-  .activity-hero a.button { background: none; border: 0; padding: 0; font-size: .83rem; }
+  .activity-hero a.button { border: 0; padding: .5rem .75rem; font-size: .83rem; }
   .activity-scope[aria-label] { gap: 3px; }
   .activity-scope nav a { font-size: .82rem; padding: 11px 9px; }
   .activity-period { width: 100%; margin: 5px 0; }

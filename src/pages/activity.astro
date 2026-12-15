@@ -157,7 +157,7 @@ const colors: Record<string,string> = {showcase:"#ff6900",guestbook:"#00d5bd",he
           {views.map((value) => (
             <a href={metricHref(value.key)} data-preserve-day aria-current={value.key === metric ? "page" : undefined}>
               {signalLabels[value.key]}
-              <strong>{value.value === null ? "Unavailable" : count(value.value) + (value.days.some((day) => day.capped) ? "+" : "")}</strong>
+              <strong class:list={{ "metric-unavailable": value.value === null }}>{value.value === null ? "Unavailable" : count(value.value) + (value.days.some((day) => day.capped) ? "+" : "")}</strong>
             </a>
           ))}
         </nav>

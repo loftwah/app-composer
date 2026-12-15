@@ -30,6 +30,8 @@
     "compose:promote": "node scripts/promote.mjs",
     "check:types": "pnpm source:check && astro check",
     "test:agents": "node --test tests/agent-grants.test.mjs tests/agent-proposals.test.mjs",
+    "test:panels": "node scripts/check-panel-spacing.cjs",
+    "test:analytics-layout": "node scripts/check-mobile-analytics.cjs",
     "test:core": "node --test tests/core.test.mjs",
     "test:provider": "node --test tests/provider-inventory.test.mjs",
     "test:ready": "node --test tests/readiness-state.test.mjs tests/readiness-report.test.mjs tests/readiness-recovery.test.mjs tests/readiness-target.test.mjs tests/readiness-engine.test.mjs tests/readiness-tools.test.mjs tests/readiness-storage.test.mjs tests/readiness-package.test.mjs tests/readiness-owned-tools.test.mjs",

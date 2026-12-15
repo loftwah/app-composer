@@ -61,6 +61,17 @@ const sections = [
   "Coverage",
 ] as const;
 const styles: PlotStyle[] = ["Lines", "Bars", "Heatmap"];
+const summaryColumns = {
+  measure: "Measure",
+  total: "Total",
+  mean: "Daily mean",
+  median: "Median",
+  peak: "Peak",
+  active: "Active / read",
+  prior: "Prior",
+  change: "Change",
+  coverage: "Coverage",
+};
 const presets = {
   Highlights: [
     "app-composer.app_opens",
@@ -147,6 +158,7 @@ export function ActivityExplorer({
   const [music, setMusic] = useState(
     data.music.find((r) => r.key === query.get("music"))?.key ?? "Tracks",
   );
+  const [linksOpen, setLinksOpen] = useState(false);
   const [message, setMessage] = useState("");
   const stage = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLButtonElement>(null);
@@ -238,6 +250,11 @@ export function ActivityExplorer({
     Object.entries(presets).find(
       ([, values]) => available(values).join() === ids.join(),
     )?.[0] ?? "Custom";
+  function choosePreset(name: string) {
+    const keys = presets[name as keyof typeof presets];
+    select(available(keys));
+    if (name === "Films") setTab("Studio");
+  }
   const changeLabel = (i: number) => {
     const { change, prior } = summary[i];
     if (change === null || prior === null) return "No comparison";
@@ -256,7 +273,15 @@ export function ActivityExplorer({
     <article className="ex">
       <header>
         <h1>Project analytics</h1>
-        <div className="ex-actions">
+        <button
+          className="ex-links-toggle"
+          aria-expanded={linksOpen}
+          aria-controls="analytics-links"
+          onClick={() => setLinksOpen(!linksOpen)}
+        >
+          Links <ChevronDownIcon size={16} aria-hidden="true" />
+        </button>
+        <div className="ex-actions" id="analytics-links">
           <button onClick={() => openSection("Music")}>Music detail <ChevronDownIcon size={16} aria-hidden="true" /></button>
           <button onClick={() => openSection("Studio")}>Studio detail <ChevronDownIcon size={16} aria-hidden="true" /></button>
           <button onClick={() => openSection("Coverage")}>Coverage <ChevronDownIcon size={16} aria-hidden="true" /></button>
@@ -394,16 +419,22 @@ export function ActivityExplorer({
       )}
       {primary ? (
         <div ref={stage} className="ex-stage">
+          <label className="ex-preset-picker">
+            Chart
+            <select value={chartTitle} onChange={(e) => choosePreset(e.target.value)}>
+              {chartTitle === "Custom" && <option disabled>Custom</option>}
+              {Object.entries(presets).map(([name, keys]) => (
+                <option key={name} disabled={!available(keys).length}>{name}</option>
+              ))}
+            </select>
+          </label>
           <div className="ex-actions ex-presets">
             {Object.entries(presets).map(([name, keys]) => (
               <button
                 key={name}
                 disabled={!available(keys).length}
                 aria-pressed={chartTitle === name}
-                onClick={() => {
-                  select(available(keys));
-                  if (name === "Films") setTab("Studio");
-                }}
+                onClick={() => choosePreset(name)}
               >
                 <ChartIcon name={name} /> {name}
               </button>
@@ -660,7 +691,7 @@ export function ActivityExplorer({
             )}
           </div>
           <div
-            className="ex-table"
+            className="ex-table ex-summary"
             tabIndex={0}
             role="region"
             aria-label="Summary statistics"
@@ -668,17 +699,7 @@ export function ActivityExplorer({
             <table>
               <thead>
                 <tr>
-                  {[
-                    "Measure",
-                    "Total",
-                    "Daily mean",
-                    "Median",
-                    "Peak",
-                    "Active / read",
-                    "Prior",
-                    "Change",
-                    "Coverage",
-                  ].map((x) => (
+                  {Object.values(summaryColumns).map((x) => (
                     <th key={x}>{x}</th>
                   ))}
                 </tr>
@@ -693,13 +714,13 @@ export function ActivityExplorer({
                           {t.name} · {t.label} ↗
                         </a>
                       </th>
-                      <td>
+                      <td data-label={summaryColumns.total}>
                         {display(s.total, t.unit)}
                         {s.capped ? "+" : ""}
                       </td>
-                      <td>{display(s.mean, t.unit)}</td>
-                      <td>{display(s.median, t.unit)}</td>
-                      <td>
+                      <td data-label={summaryColumns.mean}>{display(s.mean, t.unit)}</td>
+                      <td data-label={summaryColumns.median}>{display(s.median, t.unit)}</td>
+                      <td data-label={summaryColumns.peak}>
                         {s.peakIndex < 0 ? (
                           "—"
                         ) : (
@@ -709,12 +730,12 @@ export function ActivityExplorer({
                           </button>
                         )}
                       </td>
-                      <td>
+                      <td data-label={summaryColumns.active}>
                         {s.active} / {s.count}
                       </td>
-                      <td>{display(s.prior, t.unit)}</td>
-                      <td>{changeLabel(i)}</td>
-                      <td>
+                      <td data-label={summaryColumns.prior}>{display(s.prior, t.unit)}</td>
+                      <td data-label={summaryColumns.change}>{changeLabel(i)}</td>
+                      <td data-label={summaryColumns.coverage}>
                         {t.quality}
                         {s.capped ? " · capped" : ""}
                         {s.partial ? " · partial day" : ""}

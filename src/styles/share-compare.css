@@ -184,7 +184,7 @@ main:has(> .share-compare) {
   background: var(--compare-paper);
   color: var(--compare-ink);
 }
-.bench-tools { width: min(100%, 14rem); padding: .75rem 1rem; }
+.bench-tools { width: min(100%, 14rem); padding: .875rem; background: #f3f3f3; color-scheme: light; }
 .bench-swatches {
   --bench-swatch: var(--compare-orange);
   display: grid;

@@ -407,7 +407,99 @@
     padding: 5px 0;
   }
 }
+.ex button.ex-links-toggle,
+.ex label.ex-preset-picker {
+  display: none;
+}
 @media (max-width: 650px) {
+  .ex header {
+    padding-bottom: 10px;
+  }
+  .ex h1 {
+    font-size: clamp(1.35rem, 6.8vw, 2rem);
+  }
+  .ex button.ex-links-toggle {
+    display: inline-flex;
+  }
+  .ex-links-toggle[aria-expanded="false"] + .ex-actions,
+  .ex .ex-presets {
+    display: none;
+  }
+  .ex header .ex-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    text-align: center;
+    align-items: stretch;
+  }
+  .ex header a {
+    align-content: center;
+  }
+  .ex .ex-top > .ex-actions,
+  .ex .ex-tools > .ex-actions {
+    width: 100%;
+  }
+  .ex .ex-top .ex-window,
+  .ex .ex-top button,
+  .ex .ex-tools button,
+  .ex .ex-tools a {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding-inline: 5px;
+    justify-content: center;
+  }
+  .ex .ex-tools a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .ex .ex-top label {
+    flex: 1 0 100%;
+  }
+  .ex .ex-top input[type="date"],
+  .ex .ex-preset-picker select {
+    flex: 1;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+  .ex label.ex-preset-picker {
+    display: flex;
+    padding: 12px 14px 0;
+  }
+  .ex .ex-summary thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .ex .ex-summary :is(table, tbody) {
+    display: block;
+  }
+  .ex .ex-summary tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ex .ex-summary tbody :is(th, td) {
+    padding: 10px 4px;
+    white-space: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .ex .ex-summary tbody th {
+    grid-column: 1 / -1;
+    padding-top: 18px;
+  }
+  .ex .ex-summary td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: .8rem;
+  }
+  .ex .ex-table:not(.ex-summary) th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--color-background);
+  }
   .ex .ex-top,
   .ex header {
     gap: 8px;
@@ -431,17 +523,12 @@
   .ex .ex-actions {
     gap: 5px;
   }
-  .ex .ex-presets,
   .ex .ex-sections {
     gap: 0;
     display: grid;
     padding: 0;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .ex .ex-sections {
     grid-template-columns: repeat(2, 1fr);
   }
-  .ex .ex-presets button,
   .ex .ex-sections button {
     padding: 8px 2px;
     min-height: 42px;
@@ -461,7 +548,8 @@
     font-size: 1.15rem;
   }
   .ex button.ex-open {
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    overflow-wrap: anywhere;
     gap: 4px;
     padding: 6px;
   }
@@ -478,6 +566,12 @@
   .ex .ex-rank :nth-child(3) {
     grid-column: 2;
     grid-row: 1;
+  }
+}
+@media (max-width: 374px) {
+  .ex .ex-top button svg,
+  .ex .ex-tools button svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
