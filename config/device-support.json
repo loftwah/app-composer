@@ -1903,6 +1903,38 @@
           }
         }
       }
+    },
+    {
+      "id": "media-studio",
+      "revision": "78feb14655a7062d3a9de4e70368c0c9ba3f6c99",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78feb14655a7062d3a9de4e70368c0c9ba3f6c99",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78feb14655a7062d3a9de4e70368c0c9ba3f6c99",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

@@ -140,13 +140,16 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   };
 
   function discardUndo() {
+    if (beforeQuickEdit?.paste && !paste.value) find('paste-summary').textContent = '';
     beforeQuickEdit = undefined;
     undo.hidden = true;
+    find('undo-paste').hidden = true;
   }
 
   function update(remember = true) {
     if (remember !== false) discardUndo();
     const entries = active();
+    if (paste.value) previewPaste();
     const count = entries.length;
     find('sample').hidden=draft.choices.length<=6;
     find('choice-search').closest('label').hidden=draft.choices.length<=6 && !search.value;
@@ -403,6 +406,10 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     if (!beforeQuickEdit) return;
     const previous = beforeQuickEdit;
     showDraft(previous.draft, previous.usingDraft);
+    if (previous.paste) {
+      if (!paste.value) paste.value = previous.paste;
+      previewPaste();
+    }
     previous.origin.focus({ preventScroll: true });
     message.textContent = 'Wheel restored.';
   });
@@ -563,16 +570,67 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       addEntry();
     }
   });
-  find('paste-choices').addEventListener('click', () => {
-    const values = paste.value.split(/\r?\n/).map(text => text.trim()).filter(Boolean);
-    if (!values.length || values.some(value => value.length > 56)) {
-      message.textContent = 'Paste one choice per line, up to 56 characters each.';
-      return;
+  function previewPaste() {
+    const summary = find('paste-summary');
+    const append = find('paste-choices');
+    const replace = find('replace-choices');
+    append.disabled = replace.disabled = true;
+    summary.textContent = '';
+    if (!paste.value.trim()) return;
+    const values = new Map();
+    let repeated = 0;
+    for (const cell of paste.value.split(/[\r\n\t]/)) {
+      const label = cell.normalize('NFC').trim();
+      if (!label) continue;
+      if (label.length > 56 || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(label)) {
+        summary.textContent = 'Use plain text with up to 56 characters per choice.';
+        return;
+      }
+      const key = normalized(label);
+      if (values.has(key)) repeated++;
+      else values.set(key, label);
+      if (values.size > spinChoiceLimit) {
+        summary.textContent = `A wheel holds up to ${spinChoiceLimit} different choices. Shorten your list.`;
+        return;
+      }
     }
-    if (addChoices(values)) {
-      paste.value = '';
-      message.textContent = `${values.length} choices added.`;
-    }
+    const existing = new Set(draft.choices.map(item => normalized(item.label)));
+    const fresh = [...values].filter(([key]) => !existing.has(key)).map(([, label]) => label);
+    const room = spinChoiceLimit - draft.choices.length;
+    append.disabled = !fresh.length || fresh.length > room;
+    replace.disabled = values.size < 2;
+    summary.textContent = [
+      `${values.size} unique · ${fresh.length} new to this wheel.`,
+      repeated ? `Skipped ${repeated} repeated ${repeated === 1 ? 'entry' : 'entries'}.` : '',
+      replace.disabled ? 'Replace needs two different choices.' : '',
+      room < fresh.length ? `Only ${room} spaces left. Replace the list or add fewer choices.` : '',
+    ].filter(Boolean).join(' ');
+    return { fresh, all: [...values.values()] };
+  }
+  paste.addEventListener('input', previewPaste);
+  function importList(event) {
+    const plan = previewPaste();
+    if (!plan || form.hidden || form.inert || event.currentTarget.disabled) return;
+    const adding = event.currentTarget === find('paste-choices');
+    const choices = (adding ? plan.fresh : plan.all).map(label => ({ label, enabled: true }));
+    const source = paste.value;
+    paste.value = '';
+    quickEdit({ preset: 'custom', question: question.value, bestOf: bestOf.value,
+      choices: adding ? [...draft.choices, ...choices] : choices },
+      adding ? 'New choices added.' : 'Wheel choices replaced.', event.currentTarget);
+    if (!beforeQuickEdit) return;
+    beforeQuickEdit.paste = source;
+    previewPaste();
+    find('paste-summary').textContent = `${draft.choices.length} choices on the wheel.`;
+    find('undo-paste').hidden = false;
+    find('undo-paste').focus({ preventScroll: true });
+  }
+  find('paste-choices').addEventListener('click', importList);
+  find('replace-choices').addEventListener('click', importList);
+  find('undo-paste').addEventListener('click', () => {
+    if (!beforeQuickEdit) return;
+    undo.click();
+    paste.focus();
   });
 
   list.addEventListener('keydown', event => {

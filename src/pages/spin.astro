@@ -369,6 +369,18 @@ const application = JSON.stringify({
               <h3>Choices</h3>
               <p class="note" data-choice-odds></p>
             </div>
+            <details class="choice-editor">
+              <summary><ListOrdered size={18} aria-hidden="true" /> Paste or reorder choices</summary>
+              <label class="order-toggle"><input type="checkbox" data-show-order /> Show reorder controls</label>
+              <label>Paste choices <textarea name="paste" rows="3" placeholder="One choice per line or spreadsheet cell"></textarea></label>
+              <p class="note" role="status" data-paste-summary></p>
+              <div class="button-row">
+                <button type="button" data-paste-choices disabled><Plus size={16} aria-hidden="true" /> Add to wheel</button>
+                <button type="button" data-replace-choices disabled>Replace choices</button>
+                <button type="button" data-undo-paste hidden><Undo2 size={16} aria-hidden="true" /> Undo paste</button>
+              </div>
+              <p class="note">The wheel uses 2–{spinChoiceLimit} enabled choices. The numbers match the wheel on longer lists.</p>
+            </details>
             <div data-roster>
               <label>Find a choice <input type="search" data-choice-search autocomplete="off" /></label>
               <div class="button-row">
@@ -399,13 +411,7 @@ const application = JSON.stringify({
               <label>Recent presets <select data-recent-wheels></select></label>
             </details>
 
-            <details class="choice-editor">
-              <summary><ListOrdered size={18} aria-hidden="true" /> Paste or reorder choices</summary>
-              <label class="order-toggle"><input type="checkbox" data-show-order /> Show reorder controls</label>
-              <label>Paste choices <textarea name="paste" rows="2" placeholder="One choice per line"></textarea></label>
-              <button type="button" data-paste-choices><Plus size={16} aria-hidden="true" /> Add pasted choices</button>
-              <p class="note">The wheel uses 2–{spinChoiceLimit} enabled choices. The numbers match the wheel on longer lists.</p>
-            </details>
+
             <p class="screen-reader" id="spin-link-privacy">Anyone with the link to a spin can see the question and choices for {spinLifetimeDays} days.</p>
             <details data-food-ideas>
               <summary><Utensils size={18} aria-hidden="true" /> Food ideas</summary>

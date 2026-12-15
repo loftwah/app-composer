@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
+ const browser=await engine.launch();
+ try {
+  const p=await browser.newPage({viewport:{width,height:820},isMobile:width<500,hasTouch:width<500});
+  p.setDefaultTimeout(8000);
+  p.on('pageerror',error=>console.log(error.message));
+  await p.goto(process.argv[2],{waitUntil:'domcontentloaded'});
+  const edit=p.locator('[data-edit-choices]');
+  await p.locator('[data-spin-hub]:enabled').waitFor({state:'attached'});
+  await edit.click();
+  const panel=p.locator('.choice-editor');
+  await panel.locator('summary').click();
+  const box=panel.locator('textarea');
+  const read=()=>p.locator('[data-choices-list] input[type=text]').evaluateAll(items=>items.map(i=>i.value));
+  const initial=await read();
+  assert.ok(initial.length>=2);
+  const replace=panel.locator('[data-replace-choices]');
+  const add=panel.locator('[data-paste-choices]');
+  const undo=panel.locator('[data-undo-paste]');
+  await box.fill('Tea\ntea');
+  assert(await replace.isDisabled());
+  await box.fill('a'.repeat(57));
+  assert(await add.isDisabled());
+  await box.fill(Array.from({length:161},(_,i)=>String(i)).join('\n'));
+  assert(await replace.isDisabled());
+  assert.deepEqual(await read(),initial);
+  const list='Café\tTea\r\nCafe\u0301\n Bread, butter \ntea';
+  await box.fill(list);
+  assert.match(await panel.innerText(),/3 unique.*2 repeated/);
+  await replace.click();
+  assert.deepEqual(await read(),['Café','Tea','Bread, butter']);
+  await undo.click();
+  assert.deepEqual(await read(),initial);
+  assert.match(await box.inputValue(),/Café/);
+  await box.fill(initial[0]+'\nA new place');
+  await add.click();
+  assert.deepEqual(await read(),[...initial,'A new place']);
+  await undo.click();
+  await box.fill(list);
+  await replace.click();
+  if(process.env.REVIEW)await panel.screenshot({path:process.env.REVIEW+width+'.png'});
+  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await p.click('[data-editor-done]');
+  await edit.click();
+  assert.deepEqual(await read(),['Café','Tea','Bread, butter']);
+  console.log(width,'unique spreadsheet cells, bounds, replacement, undo and reopen passed');
+ }finally{await browser.close()}
+}
