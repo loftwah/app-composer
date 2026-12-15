@@ -7,6 +7,7 @@ if (out) await mkdir(out,{recursive:true});
 for (const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]) {
   const browser=await engine.launch();
   try {
+    const decoder=await browser.newPage();
     const page=await browser.newPage({viewport:{width,height:860},hasTouch:width<500,isMobile:width<500});
     page.setDefaultTimeout(9500);
     for(const plan of shareCampaigns) {
@@ -30,7 +31,7 @@ for (const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]) {
           assert.equal(file.suggestedFilename(),code.name+'.'+ext);
           const bytes=await readFile(await file.path());
           if(ext==='svg')assert.equal(bytes.toString(),code.svg);
-          const png=await page.evaluate(async ({ext,data})=>{
+          const png=await decoder.evaluate(async ({ext,data})=>{
             const img=new Image();
             img.src='data:image/'+(ext==='svg'?'svg+xml':'png')+';base64,'+data;
             await img.decode();

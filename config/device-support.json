@@ -1015,6 +1015,194 @@
           }
         }
       }
+    },
+    {
+      "id": "ldraw",
+      "revision": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hello",
+      "revision": "942395a8974dee34438d5745329f6c0972d0d3c9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Try a greeting, save it and open it again.",
+              "evidence": {
+                "revision": "942395a8974dee34438d5745329f6c0972d0d3c9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "942395a8974dee34438d5745329f6c0972d0d3c9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "state",
+      "revision": "e98b635b2cb20d92e1a27f82cb933a55c613cf6b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "e98b635b2cb20d92e1a27f82cb933a55c613cf6b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "e98b635b2cb20d92e1a27f82cb933a55c613cf6b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "13624654c3019d95785a3b5861b5f81f11fa3adc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "13624654c3019d95785a3b5861b5f81f11fa3adc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Reopened a saved ZIP and downloaded the PNG artwork."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "13624654c3019d95785a3b5861b5f81f11fa3adc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Reopened a saved ZIP and downloaded the PNG artwork."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "a42f0bc1ec74ca50a174d05fb9a5206f92abebb3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "a42f0bc1ec74ca50a174d05fb9a5206f92abebb3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Checked an address and restored its redirect trail."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "a42f0bc1ec74ca50a174d05fb9a5206f92abebb3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Checked an address and restored its redirect trail."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

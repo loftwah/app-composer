@@ -9,6 +9,12 @@ spec and agent handoff. Old drafts default to `unknown`. Importing, changing the
 starting point, saving and exporting preserve an explicit target. This does not
 change a live app or the operator/build environment selected by Get Ready.
 
+Run `node scripts/compose.mjs --plan-only --spec application.json` with your
+exported file. Each application in the plan carries its proposed manifest
+`deviceSupport.target` beside its settings. The empty `activities` map leaves
+actual support unchecked. Existing apps only receive settings their own
+configuration contract accepts.
+
 The optional `deviceSupport` field in a version 1 mini-app manifest has its own
 version. Existing manifests remain valid and unchecked. The pinned manifest in
 `composition.lock.json` carries the creator intention and declaration shape.

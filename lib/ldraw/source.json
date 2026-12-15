@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/loftwah/app-composer-ldraw",
-  "commit": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+  "commit": "ac88c0b51ec45256938269da8be799e85a3a2b2f",
   "origin": "https://ldraw.loftwah.com",
   "manifestPath": "public/app.manifest.json",
   "manifestFileSha256": "a2088cde1f9c720031c5b4dbf86762f52dff3e48d8cdbf677c648ad8d0f2a377",

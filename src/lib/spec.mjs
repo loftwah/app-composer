@@ -466,7 +466,10 @@ export function handoff(spec) {
       : "") +
     (s.deviceTarget === undefined
       ? ""
-      : "Preserve the creator deviceTarget (desktop, mobile or both) as an implementation requirement, not verified support. Keep existing per-activity device declarations and recheck actual viewing, editing and file/export journeys for the exact released source. Missing assessments remain unknown. Discovery stays usable on every device; do not block by viewport or discard work.\n\n") +
+      : (s.deviceTarget === "unknown"
+          ? "Confirm which devices to support before promising a specific editing experience. "
+          : `Build for the selected target (${s.deviceTarget}). Set deviceSupport.target to "${s.deviceTarget}" on the new app, keeping any narrower activity limits. `) +
+        "Check viewing, editing and file exports on the released source. Record phone and tablet checks separately. Keep untested tasks marked unknown and offer a way to save work before changing devices.\n\n") +
     (s.maintenance === undefined
       ? ""
       : "Optional maintenance task selected by the creator: " +
