@@ -14,7 +14,7 @@
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
+      "commit": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
       "manifestDigest": "sha256:f2d0c5ec56470eee092caccc430a93422ef6eff5ce34e67e53c909df16c7b5c5"
     },
     {

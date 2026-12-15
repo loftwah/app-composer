@@ -251,7 +251,7 @@
     },
     {
       "id": "guestbook",
-      "revision": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
+      "revision": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -261,7 +261,7 @@
               "status": "limited",
               "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
+                "revision": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chrome 1350px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
@@ -271,7 +271,7 @@
               "status": "limited",
               "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
+                "revision": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chrome 320px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
