@@ -16,10 +16,11 @@ export async function readPublicInvitation(runtime:InvitationRuntime, resource:s
   if (resource!==publicBook) return fail("invalid_input");
   if(runtime.PUBLIC_ORIGIN!==origin)return fail("wrong_environment");
   if(!runtime.GUESTBOOK)return fail("missing_binding");
-  const action=contract?.operations.find(entry=>entry.name==="read-invitation");
+  if(!Array.isArray(contract?.operations))return fail("contract_changed");
+  const action=contract.operations.find(entry=>entry?.name==="read-invitation");
   if(contract?.version!==1 || !action || action.kind!=="read" || action.method!=="GET" ||
-     action.availability!=="public" || action.confirmation || action.path!=="/r/:resource/api/invitation" ||
-     action.requires.length!==1 || action.requires[0]!=="none") return fail("contract_changed");
+     action.availability!=="public" || action.confirmation!==false || action.path!=="/r/:resource/api/invitation" ||
+     !Array.isArray(action.requires) || action.requires.length!==1 || action.requires[0]!=="none") return fail("contract_changed");
   let response:Response;
   try{
     response=await runtime.GUESTBOOK.fetch(new Request(origin+"/guestbook"+action.path.replace(":resource",resource),

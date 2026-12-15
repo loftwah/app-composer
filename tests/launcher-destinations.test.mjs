@@ -218,7 +218,10 @@ test("app rows carry the shared device-support note before opening", () => {
   assert.match(controller, /const deviceApp = item\.catalogue \?\? item\.deviceApp;\s+if \(deviceApp\) \{\s+const deviceNote/);
   assert.match(controller, /className = "launcher-device"/);
   assert.match(controller, /dialog\?\.getAttribute\(`data-launcher-device-\$\{deviceApp\}`\)\s+\?\? "Device support not checked yet"/);
-  for (const name of ['Play Dock Drop', 'Open a saved kit', 'Copy HTML tags', 'Make a profile card', 'Edit a sample diagram', 'Try a completed PDF', 'Leave Loftwah a message', 'Edit images']) {
+  const message = destinations.find(item => item.name === "Leave Loftwah a message");
+  assert.equal(message.deviceApp, undefined, "text-only invitations must not show postcard crop advice");
+  assert.match(message.description, /Text only/);
+  for (const name of ['Play Dock Drop', 'Open a saved kit', 'Copy HTML tags', 'Make a profile card', 'Edit a sample diagram', 'Try a completed PDF', 'Edit images']) {
     const entry = destinations.find(item => item.name === name);
     assert.ok(entry?.deviceApp === 'dock-drop' || apps.some(app => app.id === entry?.deviceApp), name);
     assert.equal(entry.catalogue, undefined);

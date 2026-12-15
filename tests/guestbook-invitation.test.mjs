@@ -39,7 +39,7 @@ test("scope, declaration, version and output drift never return an unverified fo
  assert.equal((await run({...service(),PUBLIC_ORIGIN:"https://other.test"})).error,"wrong_environment");
  assert.equal((await run({PUBLIC_ORIGIN:origin})).error,"missing_binding");
  const contract=lock.apps.find(a=>a.id==="guestbook").manifest.agentCapabilities;
- for(const change of [{method:"POST"},{availability:"owner-scope"},{requires:["secret"]},{confirmation:true},{kind:"effect"}]){
+ for(const change of [{confirmation:undefined},{requires:undefined},{method:"POST"},{availability:"owner-scope"},{requires:["secret"]},{confirmation:true},{kind:"effect"}]){
    const copy=structuredClone(contract);
    Object.assign(copy.operations.find(x=>x.name==="read-invitation"),change);
    assert.equal((await run(service(),publicBook,copy)).error,"contract_changed");
@@ -50,4 +50,19 @@ test("scope, declaration, version and output drift never return an unverified fo
  assert.equal((await run(service("open",{},"closed"))).error,"invalid_output");
  assert.equal((await invitationResponse(new Request(url+"?resource=other"),service())).status,400);
  assert.equal((await invitationResponse(new Request(url,{method:"POST"}),service())).status,405);
+});
+
+test('unavailable and foreign providers never become a live form',async()=>{
+ const missing={PUBLIC_ORIGIN:origin};
+ const request=new Request(url,{headers:{accept:"application/json"}});
+ assert.equal((await invitationResponse(request,missing)).status,503);
+ assert.equal((await invitationResponse(new Request(url),missing)).headers.get("location"),bookPath);
+ assert.equal((await readPublicInvitation(service(),publicBook,{version:1})).error,"contract_changed");
+ for(const bad of [{resource:"foreign"},{provider:"other"},{contract:2}]){
+   const runtime=service();
+   const fetch=runtime.GUESTBOOK.fetch;
+   runtime.GUESTBOOK.fetch=async req=>Response.json({...await (await fetch(req)).json(),...bad},{headers:{"Guestbook-Submission":"submit-message"}});
+   assert.equal((await readPublicInvitation(runtime,publicBook)).error,"invalid_output");
+ }
+ assert.equal((await readPublicInvitation({...missing,GUESTBOOK:{fetch(){throw Error("offline")}}},publicBook)).error,"unavailable");
 });
