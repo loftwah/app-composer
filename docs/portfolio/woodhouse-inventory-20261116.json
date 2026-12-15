@@ -730,7 +730,7 @@
         {
           "app": "showcase",
           "repository": "https://github.com/loftwah/app-composer-showcase",
-          "commit": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+          "commit": "f1c5aae90b8cc39dd5865ad675c78eb9116afba3",
           "declaredIn": "composition.lock.json",
           "license": "MIT"
         }

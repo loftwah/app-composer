@@ -283,7 +283,7 @@
     },
     {
       "id": "showcase",
-      "revision": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+      "revision": "f1c5aae90b8cc39dd5865ad675c78eb9116afba3",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -293,7 +293,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+                "revision": "f1c5aae90b8cc39dd5865ad675c78eb9116afba3",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chromium 1440px with a pointer. Opened the approved notes, returned to the profile and followed the invitation to write a note."
@@ -303,7 +303,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+                "revision": "f1c5aae90b8cc39dd5865ad675c78eb9116afba3",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chromium 320px with simulated touch. Opened the approved notes, returned to the profile and followed the invitation to write a note."
