@@ -8,7 +8,7 @@ import { apps, appDetails } from '../lib/apps';
 import { spinArtwork, spinDiscovery as spin, spinIcon } from '../lib/spin-site.mjs';
 import { printsShare, printsDiscovery, printsIcon } from '../lib/prints-site.mjs';
 import { filmTitle, filmWidgetHref } from '../lib/studio-film-starter';
-import { ArrowRight, Rows3, Search, Grid3x3, ChartNoAxesCombined, AudioLines, ChevronDown, ChevronRight } from '@lucide/astro';
+import { ArrowRight, Rows3, Search, Captions, Shapes, FilePenLine, MessageSquare, Star, Grid3x3, ChartNoAxesCombined, AudioLines, ChevronDown, ChevronRight } from '@lucide/astro';
 
 const share = {
   id: 'composer-share', name: 'Maestro Share', category: 'Creative',
@@ -72,11 +72,19 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   <header class="directory-intro">
     <div>
       <h1>App library<span>.</span></h1>
-      <p>Find a tool for the job, from signing a PDF to cutting a film.</p>
+      <p>Try a sample or star an app to keep it handy on this device.</p>
     </div>
-    <a href="/demo/connected-apps">Try two apps together <ArrowRight size={17} aria-hidden="true" /></a>
+
   </header>
 
+  <nav class="try-now" aria-label="Try an example without signing in" data-examples>
+    <a href="https://media.loftwah.com/tools/video-clip#script"><Captions aria-hidden="true" size={24}/><span>Caption a clip</span><ArrowRight aria-hidden="true" size={18}/></a>
+    <a href={paperworkSource.origin+'/?sample=completed'}><FilePenLine aria-hidden="true" size={24}/><span>Edit a sample PDF</span><ArrowRight aria-hidden="true" size={18}/></a>
+    <a href="https://ldraw.loftwah.com/#examples"><Shapes aria-hidden="true" size={24}/><span>Edit a diagram</span><ArrowRight aria-hidden="true" size={18}/></a>
+    <a href="/demo/connected-apps"><MessageSquare aria-hidden="true" size={24}/><span>Review a message</span><ArrowRight aria-hidden="true" size={18}/></a>
+  </nav>
+  <nav id="favourites" hidden aria-label="Starred apps"><strong>Starred</strong><div></div></nav>
+  <p class="star-note" id="star-note" role="status"></p>
   <div class="directory-tools" data-library-controls hidden>
     <label class="directory-search"><Search size={19} aria-hidden="true" />
       <input type="search" id="app-search" aria-label="Find an app" placeholder="Find an app by name or purpose" />
@@ -120,6 +128,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
             <div class="entry-title">
               {!cover && thumbnail && <img src={thumbnail} width="52" height="52" alt="" loading="lazy" />}
               <h2><a href={href}>{app.name}</a></h2>
+              <button type="button" hidden class="secondary star-app" data-star={app.id} aria-label={'Star '+app.name} aria-pressed="false"><Star size={19} aria-hidden="true"/></button>
             </div>
             <p>{isStudio ? 'Create stills, edit clips and mix sound in your own project.' : app.description}</p>
             {(details || app.id === "dock-drop") && <DeviceSupport support={support} compact />}
@@ -178,6 +187,51 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   const results = controls.querySelector<HTMLElement>('#app-results')!;
   const empty = document.querySelector<HTMLElement>('#app-empty')!;
 
+  const favourites = document.querySelector<HTMLElement>('#favourites')!;
+  const starNote = document.querySelector<HTMLElement>('#star-note')!;
+  const examples = document.querySelector<HTMLElement>('[data-examples]')!;
+  const key = 'maestro.starred-apps.v1';
+  const stars = [...document.querySelectorAll<HTMLButtonElement>('[data-star]')];
+  function savedStars() {
+    try {
+      const value:unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+      return new Set(Array.isArray(value) ? stars.map(button=>button.dataset.star!).filter(id=>value.includes(id)) : []);
+    } catch { return new Set<string>(); }
+  }
+  let starred = savedStars();
+  function renderStars() {
+    const links = favourites.querySelector('div')!;
+    links.replaceChildren();
+    for (const button of stars) {
+      const active = starred.has(button.dataset.star!);
+      button.hidden = false;
+      button.setAttribute('aria-pressed',String(active));
+      const link = button.parentElement!.querySelector('h2 a')!;
+      button.title = (active ? 'Unstar ' : 'Star ') + link.textContent;
+      if (active) links.append(link.cloneNode(true));
+    }
+    favourites.hidden = examples.hidden || !starred.size;
+  }
+  for (const button of stars) button.addEventListener('click',()=>{
+    const id = button.dataset.star!;
+    const wasStarred = starred.has(id);
+    if (wasStarred) starred.delete(id);
+    else starred.add(id);
+    renderStars();
+    try {
+      localStorage.setItem(key,JSON.stringify([...starred]));
+      starNote.textContent = '';
+    } catch { starNote.textContent = 'Storage is unavailable. Stars will last until you close or reload this page.'; }
+  });
+  function syncStars() {
+    if (starNote.textContent) return;
+    starred = savedStars();
+    renderStars();
+  }
+  window.addEventListener('storage', event=>{if(event.key === key || event.key === null) syncStars();});
+  window.addEventListener('pageshow',syncStars);
+  renderStars();
+
   const reset = controls.querySelector<HTMLButtonElement>('#app-reset')!;
   const requested = new URL(location.href).searchParams.getAll('device');
   if (requested.length === 1 && [...device.options].some(option => option.value === requested[0]))
@@ -203,6 +257,8 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
     }
     const filters = [category.value, device.value].filter(Boolean).length;
     reset.hidden = !filters && !search.value;
+    examples.hidden = !reset.hidden;
+    favourites.hidden = !reset.hidden || !starred.size;
     controls.querySelector('#filter-count')!.textContent = device.value
       ? ' · ' + device.selectedOptions[0].textContent + (category.value ? ' + 1' : '')
       : filters ? ' (' + filters + ')' : '';
@@ -233,6 +289,22 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
 </script>
 
 <style>
+  .try-now { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem; margin:0 0 1rem; }
+  .try-now a { display:flex; gap:.7rem; align-items:center; padding:1rem; min-height:54px; border-radius:1rem; color:#181429; background:#ffad73; font-weight:750; text-decoration:none; line-height:1.2; }
+  .try-now a:nth-child(2) {background:#c4afff}
+  .try-now a:nth-child(3) {background:#81e9d1}
+  .try-now a:nth-child(4) {background:#ffaccc}
+  .try-now svg { flex:none; }
+  .try-now svg:last-child { margin-left:auto }
+  .try-now a:hover span { text-decoration:underline }
+  #favourites,#favourites div {display:flex; flex-wrap:wrap; gap:.5rem; align-items:center}
+  #favourites {margin:0 0 1rem; gap:.5rem 1rem}
+  #favourites :global(a) {display:inline-flex;align-items:center;min-height:44px;padding:.45rem .85rem;border:1px solid currentColor;border-radius:2rem}
+  .star-note:empty {display:none}
+  .entry-title .star-app {margin-inline-start:auto; padding:0; min-width:44px; height:44px; display:grid;place-items:center}
+  .star-app[aria-pressed=true] svg {fill:currentColor;}
+  @media(max-width:1080px) { .try-now {grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media(max-width:580px) { .try-now {grid-template-columns:1fr;gap:.45rem} .try-now a {min-height:46px;padding:.7rem 1rem} }
   .directory-intro { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:.25rem 2rem; margin-bottom:1.5rem; }
   .directory-intro h1 { margin:0; font-size:clamp(2.65rem,6vw,5.1rem); }
   .directory-intro h1 span,.entry-open:not(.button) { color:var(--color-accent); }
