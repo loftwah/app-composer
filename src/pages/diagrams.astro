@@ -59,6 +59,7 @@ const artwork = [
 
     <nav class="atlas-index" aria-label="Diagram collections">
       <a href="#engineering">App Composer</a>
+      <a href="#setup-checks">Get Ready</a>
       <a href="#projects">Project architecture</a>
       <a href="#factory">Factory Atlas</a>
       <a href="#workshop">Workshop boards</a>
@@ -67,6 +68,21 @@ const artwork = [
     </nav>
 
     <DiagramCollection id="engineering" title="App Composer" directory="engineering" entries={composerDiagrams} featureFirst />
+    <section id="setup-checks" aria-labelledby="setup-title">
+      <h2 id="setup-title">Can I pick up where I left off?</h2>
+      <p>In <a href="/ready?view=report#progress-heading">Get Ready</a>, your agent checks the workspace, GitHub access, Cloudflare account and live Hello app. You can start before you have an app idea.</p>
+      <table>
+        <thead><tr><th scope="col">What changed</th><th scope="col">What happens next</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">You need to sign in</th><td>Sign in with the provider. Resume in the same workspace so the agent can check access again.</td></tr>
+          <tr><th scope="row">A check is running</th><td>If the workspace is busy, retry after the first check finishes. It won’t start a second deployment.</td></tr>
+          <tr><th scope="row">You cancelled setup</th><td>The saved task stops. Check the live app before retrying a release that may already have started.</td></tr>
+          <tr><th scope="row">You changed the destination</th><td>The previous result cannot verify another repository, account or Worker. Check the new target.</td></tr>
+          <tr><th scope="row">An hour passed</th><td>Each check expires an hour after it ran. Ask your agent for a fresh report.</td></tr>
+          <tr><th scope="row">All four checks passed</th><td>With no unfinished setup, continue to <a href="/init">Init</a>. The report grants no access. Deployment still checks the actual target.</td></tr>
+        </tbody>
+      </table>
+    </section>
     <DiagramCollection id="projects" title="Project architecture" directory="project-architecture" entries={collections.projects} />
     <DiagramCollection id="factory" title="Loftwah Factory Atlas" directory="factory-20261114" entries={collections.factory}
       description="The portfolio, delivery loop and infrastructure as drawn on 14 November 2026." />
@@ -106,6 +122,11 @@ const artwork = [
 </Base>
 
 <style>
+  #setup-checks { margin-block: 2.5rem; scroll-margin-top: 6rem; }
+  #setup-checks table { border-collapse: collapse; width: 100%; }
+  #setup-checks th, #setup-checks td { text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb,currentColor 25%,transparent); padding: .8rem .4rem; }
+  #setup-checks th:first-child { width: 32%; }
+
   .atlas { max-width: 1120px; margin-inline: auto; }
   .atlas-heading h1 { font-size: clamp(2.85rem, 7vw, 5rem); line-height: 1.05; margin-block-end: .5rem; letter-spacing: -.035em; }
   .atlas-heading .lede { max-width: 62ch; margin-block: 0 .5rem; }

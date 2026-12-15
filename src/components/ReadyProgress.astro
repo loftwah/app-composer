@@ -22,6 +22,7 @@ const selectedAgent=handoffAgentFromParams(Astro.url.searchParams);
  <p id="progress-privacy" class="small">Read on this device; never uploaded. Use the report your agent exports, not its private <code>readiness.json</code> file.</p>
  <noscript><p class="small">This progress viewer needs JavaScript. Your agent can read the report and give you the results directly.</p></noscript>
  <label class="remember-report"><input data-remember-progress type="checkbox" disabled/>Remember this redacted report on this device</label>
+ <p class="small">Init can show your checks if you remember the report. Otherwise it stays in this tab. <a href="/diagrams#setup-checks">What happens when a check expires?</a></p>
  <p data-progress-message class="message" role="status" aria-live="polite"></p>
  <p data-progress-workspace class="small" hidden></p>
  <p data-progress-overview class="note">No report loaded.</p>
