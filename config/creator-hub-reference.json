@@ -5,7 +5,7 @@
   "apps": {
     "guestbook": {
       "repository": "https://github.com/loftwah/creator-hub-guestbook",
-      "commit": "a610b13ae68a2cd6855244da80eb409f1b328bd0",
+      "commit": "f273c6d3f4d80847cd4e4fa685138086cd5e8231",
       "origin": "https://creator-hub-guestbook.loftwah.com",
       "worker": "creator-hub-guestbook"
     },

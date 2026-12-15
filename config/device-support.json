@@ -2031,6 +2031,78 @@
           }
         }
       }
+    },
+    {
+      "id": "media-studio",
+      "revision": "d3a0edcbd9de9e2179f2d9b105aac0b87b2b3526",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "d3a0edcbd9de9e2179f2d9b105aac0b87b2b3526",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "d3a0edcbd9de9e2179f2d9b105aac0b87b2b3526",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "89ee1afe64cfc4584f0cf88059e23872d18f8f54",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "89ee1afe64cfc4584f0cf88059e23872d18f8f54",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "89ee1afe64cfc4584f0cf88059e23872d18f8f54",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

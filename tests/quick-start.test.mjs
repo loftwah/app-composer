@@ -268,7 +268,7 @@ test('the building surfaces keep the recorded ports and point to the real altern
 test('the Creator Hub prompt names its exact revisions, runtime and real owner path', () => {
   const prompt = creatorHubQuickStart.prompts.find((entry) => entry.id === 'reproduce');
   assert.ok(prompt);
-  assert.match(prompt.text, /a610b13ae68a2cd6855244da80eb409f1b328bd0/);
+  assert.match(prompt.text, /f273c6d3f4d80847cd4e4fa685138086cd5e8231/);
   assert.match(prompt.text, /acb66dd3f17d1e18d02ae43e78e4093a364bd61b/);
   assert.match(prompt.text, /Node 22 and pnpm 12\.8\.1/);
   assert.match(prompt.text, /OWNER_API_TOKEN/);
@@ -277,7 +277,7 @@ test('the Creator Hub prompt names its exact revisions, runtime and real owner p
   assert.match(prompt.text, /cannot sign in to \/owner/);
   assert.doesNotMatch(prompt.text, /guest code I choose/);
   assert.doesNotMatch(prompt.text, /Cloudflare Access for the administrator panel/);
-  assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('a610b13ae68a2cd6855244da80eb409f1b328bd0')));
+  assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('f273c6d3f4d80847cd4e4fa685138086cd5e8231')));
   assert.ok(creatorHubQuickStart.links.some((link) => link.href.includes('acb66dd3f17d1e18d02ae43e78e4093a364bd61b')));
   assert.doesNotMatch(creatorHubQuickStart.outcome.needs.join(' '), /Cloudflare Access/);
   assert.doesNotMatch(creatorHubQuickStart.outcome.needs.join(' '), /guest code/);
