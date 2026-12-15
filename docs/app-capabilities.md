@@ -111,3 +111,41 @@ release and the catalogue proof do not silently move it.
 3. Run `node --test tests/app-capabilities.test.mjs` and `pnpm check:types`.
 4. Publish through the normal release. The JSON is served with a short public
    cache and no credentials.
+
+## Try a third provider with Linkarooie
+
+The [Field Notes fixture](../tests/fixtures/field-notes/app.manifest.json)
+lists a fictional bird sighting. Run these checks from Composer with a local
+Linkarooie checkout containing the commit in `composition.lock.json`.
+
+```sh
+node --experimental-strip-types --test tests/miniapp-contract.test.mjs
+node scripts/validate-app-manifest.mjs tests/fixtures/field-notes/app.manifest.json
+node --experimental-strip-types scripts/check-provider-contract.mjs ../app-composer-showcase
+```
+
+The last check reads two reviewed files from the pinned Git commit. It checks
+their hashes before loading them in a temporary directory. If either file
+changes, review the source and the expected behaviour before changing its hash.
+The fixture uses an in-memory binding and never publishes a card.
+
+1. Declare `items:read` and a stable namespace. A separate operator configures
+   the binding and HTTPS origin. A manifest alone grants no access.
+2. Serve public items at `GET /api/items` and the current public record at
+   `GET /api/items/:id`. Keep the ID stable across edits. Linkarooie stores
+   the reference and looks up the current title, description, URL and image.
+3. Withdraw the record or return 404. The next lookup drops the linked card.
+   The test also checks standalone and mounted destinations, a changed image,
+   a wrong namespace and an unavailable binding. Guestbook’s scoped resource
+   selector stays specific to Guestbook.
+
+Use the same operation description for the app manifest and catalogue.
+An effect needs POST, a scoped caller, a named permit and boolean `true`
+confirmation. The app still checks permission on the request. A read can
+use POST for structured inputs and must declare boolean `false` confirmation.
+
+Keep saved Init settings with their source references. If a configuration
+changes meaning, retain the old export, review the new contract and map the
+settings explicitly before exporting again. The checks exercise stale pins,
+invalid choices and permission expansion. A new data version needs a reviewed
+migration before promotion.

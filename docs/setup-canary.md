@@ -147,3 +147,25 @@ behaviour, provider onboarding or sign-in, deployment, physical-device or
 screen-reader acceptance, cost, or longitudinal reliability. The
 Cloudflare Access-protected admin is not part of any case and no owner session is
 used.
+
+## Check the standalone Hello recipe locally
+
+Run `node --test tests/readiness-canary.test.mjs` from a Git checkout with
+Node, npm and tar. This separate [#19](https://github.com/loftwah/app-composer/issues/19)
+drill needs no sign-in. It packs Get Ready offline and serves a temporary
+Hello page on the loopback interface. The agent, GitHub, Cloudflare and
+upload adapters are simulated.
+
+The check catches two failures that a page availability check would miss.
+
+- A reported upload serves the old introduction with HTTP 200. Get Ready
+  must retain the pending release. After the fixture restores the right
+  content, a read-only retry must verify the release without another upload.
+- A disposable copy of the recipe tries to deploy before checking Cloudflare.
+  The deployment must stay blocked even though the previous page still works.
+  Reinstalling the original archive by checksum must restore the deployment
+  sequence without rebuilding Composer.
+
+The test prints the two archive hashes, simulated upload count and local read
+count. It allows three simulated uploads and five page reads. No scheduler,
+external deployment, production rollback or provider health check runs here.

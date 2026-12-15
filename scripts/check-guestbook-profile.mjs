@@ -29,6 +29,24 @@ for (const [engine, width, colorScheme] of [[chromium, 1440, "light"], [webkit, 
     await bench.getByRole("button", { name: "See how it works" }).click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (process.env.CAPTURE_DIR) await page.screenshot({ path: process.env.CAPTURE_DIR + "/profile-" + width + ".png", fullPage: true });
+    const button = name => bench.getByRole("button", {name,exact:true});
+    await button("Save demo version").click();
+    const published = bench.locator(".bench-published .bench-feature");
+    await published.getByText(caption).waitFor();
+    await review.click();
+    await published.waitFor({state:"detached"});
+    await button("Restore version 1").click();
+    await button("Restore version 2").waitFor();
+    assert.equal(await published.count(),0);
+    assert.equal(await featured.count(),0);
+    await review.click();
+    await add.click();
+    await featured.getByText(caption).waitFor();
+    await button("Disconnect apps").click();
+    await featured.waitFor({state:"detached"});
+    await bench.locator(".bench-destination .bench-own-link").waitFor();
+    await add.click();
+    await featured.getByText(caption).waitFor();
     await review.click();
     await featured.waitFor({state:"detached"});
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -37,7 +55,7 @@ for (const [engine, width, colorScheme] of [[chromium, 1440, "light"], [webkit, 
     assert.equal(await featured.count(), 0);
     assert.equal(await add.isDisabled(), true);
     assert.equal(await bench.locator(".bench-source-editor input").inputValue(), caption);
-    console.log(engine.name(), width, "approval, placement, caption, removal and reload passed");
+    console.log(engine.name(), width, "approval, placement, caption, saved version, hide/restore, disconnect, reconnect, removal and reload passed");
   } finally {
     await browser.close();
   }

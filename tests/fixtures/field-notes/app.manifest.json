@@ -1,0 +1,31 @@
+{
+  "contract": 1,
+  "id": "field-notes",
+  "name": "Field Notes",
+  "version": "1.0.0",
+  "runtime": "cloudflare-worker",
+  "dataVersion": 1,
+  "routes": ["/notes"],
+  "capabilities": ["items:read"],
+  "configuration": {
+    "title": { "type": "string", "default": "Bird sightings", "maxLength": 80 }
+  },
+  "agentCapabilities": {
+    "version": 1,
+    "ui": "/notes",
+    "storage": "app-owned",
+    "operations": [
+      {
+        "name": "list-public-items",
+        "description": "List public sightings in the local Field Notes example.",
+        "kind": "read",
+        "method": "GET",
+        "path": "/api/items",
+        "availability": "public",
+        "requires": ["none"],
+        "confirmation": false,
+        "verified": "2026-12-15"
+      }
+    ]
+  }
+}
