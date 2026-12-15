@@ -1495,6 +1495,78 @@
           }
         }
       }
+    },
+    {
+      "id": "media-studio",
+      "revision": "78e7187d0f17d83539c366062fb087b3690ccfd0",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78e7187d0f17d83539c366062fb087b3690ccfd0",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "78e7187d0f17d83539c366062fb087b3690ccfd0",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "75efbfbe908754181bae5fce1c14dcbc47e526b4",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "75efbfbe908754181bae5fce1c14dcbc47e526b4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "75efbfbe908754181bae5fce1c14dcbc47e526b4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

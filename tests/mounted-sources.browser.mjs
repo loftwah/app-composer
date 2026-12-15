@@ -16,6 +16,8 @@ for (const [engine, width] of [[webkit,390], [chromium,320], [chromium,1440]]) {
     await page.goto(origin + "/release#sources");
     for (const app of mountedApps) {
       const card = page.locator('[data-source="' + app.id + '"]');
+      assert.match(await card.innerText(), /Tracked branch main/);
+      assert.equal(await card.locator("[data-source-review] time").count(), 1);
       const button = card.getByRole("button", {name: "Check mounted build"});
       const status = card.getByRole("status");
       const endpoint = origin + app.route + "/build.json";

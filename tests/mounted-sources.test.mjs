@@ -75,3 +75,48 @@ test("deleted, renamed, private, limited, invalid or mismatched sources fail clo
   ]) await assert.rejects(inspectMountedSource(guest, fixture(guest, override)), expected);
   await assert.rejects(inspectMountedSource(guest, () => { throw Error("synthetic secret"); }), /unreachable/);
 });
+
+import { reviewSources } from "../scripts/review-mounted-sources.mjs";
+import { sourceReview } from "../src/lib/source-review.ts";
+test("each review records a bounded result and expires with the lock", async () => {
+  const original = JSON.stringify(lock);
+  const report = await reviewSources(lock, (url, init) => {
+    if (url.includes(guest.id)) return fixture(guest)(url,init);
+    return new Response("sensitive detail",{status:403});
+  });
+  assert.equal(JSON.stringify(lock),original);
+  assert.equal(sourceReview(guest.id,report).head,next);
+  assert.match(sourceReview(lock.apps[1].id,report).message,/limited/);
+  assert.doesNotMatch(JSON.stringify(report),/sensitive/);
+  for (const key of ["repository","head","commit","manifestDigest","result"]) {
+    const stale = structuredClone(report);
+    stale.apps[0][key] = "other";
+    assert.equal(sourceReview(guest.id,stale),null);
+  }
+  assert.equal(sourceReview(guest.id,{...report,composition:"changed"}),null);
+});
+
+import { verifyRevisionPair } from "../scripts/stage-mounted-composition.mjs";
+import { compositionManifestDigest } from "../scripts/composition-release.mjs";
+import { compositionServices } from "../scripts/deployment-target.mjs";
+test("code-only staging refuses scope changes and mismatched production identities", () => {
+  const previous = structuredClone(lock);
+  delete previous.serviceNamespace;
+  const seal = value => value.id = compositionManifestDigest(JSON.stringify({contract:1,apps:value.apps,spec:null}));
+  seal(previous);
+  const config = value => ({ name:"app-composer", account_id:"example", vars:{PUBLIC_ORIGIN:"https://composer.loftwah.com"},
+    d1_databases:[{binding:"DB"}], services:compositionServices(value) });
+  const live = config(previous);
+  const candidate = structuredClone(previous);
+  candidate.apps[0].commit = next;
+  seal(candidate);
+  const verify = (changes = {}) => verifyRevisionPair({...config(candidate),...changes},live,candidate,previous);
+  verify();
+  assert.throws(() => verify({account_id:"elsewhere"}));
+  assert.throws(() => verify({d1_databases:[]}));
+  assert.throws(() => verify({services:live.services}));
+  candidate.apps[0].manifest.capabilities.push("other");
+  assert.throws(() => verify());
+  seal(candidate);
+  assert.throws(() => verify());
+});

@@ -1,4 +1,5 @@
 ---
+import {sourceReview} from '../lib/source-review';
 import Base from '../layouts/Base.astro';
 import OwnerFeedback from '../components/OwnerFeedback.tsx';
 import CompositionHistory from '../components/CompositionHistory.astro';
@@ -40,11 +41,16 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
   <h2>Which version is running?</h2>
   <p>Composer pins each app to a specific commit. A standalone app can update separately. This build uses composition <code>{composition.id.slice(0,12)}</code>, reviewed {lockDate}.</p>
   <div class="mounted-pair">
-  {mountedApps.map(app => (
+  {mountedApps.map(app => ({...app, review:sourceReview(app.id)})).map(app => (
     <section class="mounted-source" data-source={app.id} data-pin={app.commit}>
       <h3><a href={app.route}>{app.name}</a> · v{app.version}</h3>
       <p>Installed source · <a href={app.repository+'/commit/'+app.commit}><code>{app.commit}</code></a></p>
-      <p class="small">Manual updates · <a href={app.repository+'/compare/'+app.commit+'...main'}>Compare with main</a> · <a href={app.repository+'/blob/'+app.commit+'/app.manifest.json'}>View manifest</a></p>
+      <p class="small">Manual updates · Tracked branch <code>main</code> · <a href={app.repository+'/compare/'+app.commit+'...main'}>Compare with main</a> · <a href={app.repository+'/blob/'+app.commit+'/app.manifest.json'}>View manifest</a></p>
+      <p class="small" data-source-review>{app.review ? <>
+        Last checked <time datetime={app.review.checked}>{app.review.checked.slice(0,16).replace('T',' ')} UTC</time>. {app.review.message}
+        {app.review.head && (app.review.head === app.commit ? ' Main matched.' :
+          <a href={app.repository+'/compare/'+app.commit+'...'+app.review.head}> Compare with main at that check ({app.review.head.slice(0,10)})</a>)}
+      </> : 'No source check recorded for this installation.'}</p>
       <button type="button" class="secondary" data-source-check hidden>Check mounted build</button>
       <span role="status"></span>
       <p class="small"><a data-mounted-build href={app.route+'/build.json'}>Mounted build</a> · <a href={app.url+'/build.json'}>Standalone build</a> · <a href={app.url}>{app.url.replace('https://','')}</a></p>
