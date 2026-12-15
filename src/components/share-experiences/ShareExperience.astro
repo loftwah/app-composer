@@ -820,7 +820,7 @@ const boardHref = (board: typeof exampleBoard) =>
           value={`My ${persona.stageLabel} remix`} data-persona-draft-title />
         <details class="persona-remix-names" data-persona-draft-names>
           <summary>Rename results (optional)</summary>
-          <p class="experience-note" id="persona-remix-names-note">Leave a name blank to keep the original. A new name appears only on this private draft result and in the saved draft JSON.</p>
+          <p class="experience-note" id="persona-remix-names-note">Leave a name blank to keep the original. Your names appear in this editor, the draft result and the saved draft JSON.</p>
           <div class="persona-remix-names-list">
             {persona.outcomes.map((outcome) => <label class="persona-remix-name">
               <span>{outcome.label}</span>
@@ -830,6 +830,14 @@ const boardHref = (board: typeof exampleBoard) =>
                 data-persona-draft-outcome={outcome.id} />
             </label>)}
           </div>
+        </details>
+        <details class="persona-route" data-quiz-route>
+          <summary>How do I get each result?</summary>
+          <p class="experience-note">Pick a result to see one set of answers that leads to it. Select an answer to edit it. Your picks stay untouched.</p>
+          <label>Result to check
+            <select data-route-result>{persona.outcomes.map(outcome=><option value={outcome.id}>{outcome.label}</option>)}</select>
+          </label>
+          <ol data-route-list></ol>
         </details>
         {persona.questions.map((question, index) => <fieldset data-persona-draft-question={index}>
           <legend>Question {index + 1}</legend>
@@ -845,6 +853,7 @@ const boardHref = (board: typeof exampleBoard) =>
               <span class="persona-remix-map">Direct: {option.primary.label} · paired with {option.secondary.label}</span>
             </label>)}
           </div>
+          <button type="button" class="secondary" data-route-back hidden>Back to answers</button>
         </fieldset>)}
         <div class="tot-controls">
           <button type="submit" data-persona-draft-play>Play draft</button>

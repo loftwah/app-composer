@@ -4704,6 +4704,64 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     label: input.value,
   }));
 
+  const route = root.querySelector<HTMLDetailsElement>("[data-quiz-route]")!;
+  const target = route.querySelector<HTMLSelectElement>("[data-route-result]")!;
+  const list = route.querySelector<HTMLOListElement>("[data-route-list]")!;
+  const mappings = elements<HTMLElement>(root, ".persona-remix-map");
+  const routeBack = elements<HTMLButtonElement>(root, "[data-route-back]");
+  function updateNames() {
+    const names = new Map(draftOutcomeInputs.map((input,index) => {
+      const name = input.value.trim() || input.placeholder;
+      target.options[index]!.textContent = name;
+      return [draftOutcomeIds[index], name] as const;
+    }));
+    pack.questions.forEach((question,i) => question.options.forEach((option,j) => {
+      mappings[i*4+j]!.textContent = `Direct: ${names.get(option.primary.id)} · paired with ${names.get(option.secondary.id)}`;
+    }));
+  }
+  function drawRoute() {
+    if (!route.open) return;
+    // Prefer a direct match, then a pairing. Verify the whole example with
+    // the same resolver that scores a run, including the tie-break.
+    const path = pack.questions.map(({options},i) => {
+      const direct = options.findIndex(option => option.primary.id === target.value);
+      const pair = options.findIndex(option => option.secondary.id === target.value);
+      return direct >= 0 ? direct : pair >= 0 ? pair : i % options.length;
+    });
+    list.replaceChildren();
+    if (pack.resolve(path) !== target.value) {
+      list.textContent = "No verified example for this result.";
+      return;
+    }
+    path.forEach((choice,i) => {
+      const item = document.createElement("li");
+      item.textContent = draftPrompts[i]!.value.trim() || "Add a prompt";
+      const input = draftOptions[i*4+choice]!;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.dataset.routeChoice = String(choice);
+      button.textContent = `Edit choice ${choice+1} · ${input.value.trim() || "Add an answer"}`;
+      button.onclick = () => {
+        routeBack.forEach((link,n) => link.hidden = n !== i);
+        input.focus();
+        input.scrollIntoView({block:"center"});
+      };
+      item.append(button);
+      list.append(item);
+    });
+  }
+  routeBack.forEach((link,i) => link.onclick = () => {
+    link.hidden = true;
+    route.open = true;
+    drawRoute();
+    const button = list.querySelectorAll("button")[i];
+    (button ?? target).focus();
+  });
+  target.onchange = drawRoute;
+  route.ontoggle = drawRoute;
+  updateNames();
+
   /** Put exactly the validated, cleaned draft text back in the editor. */
   function fillDraftEditor(next: PersonaDraft) {
     draftTitle.value = next.title;
@@ -4719,6 +4777,8 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
         if (optionInput) optionInput.value = label;
       });
     });
+    updateNames();
+    drawRoute();
   }
 
   /** Validate the editor text and put exactly that cleaned text on stage. The
@@ -4892,7 +4952,10 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   });
 
   // Any typed change after a file was chosen outranks a slower read.
-  remixForm.addEventListener("input", () => {
+  remixForm.addEventListener("input", (event) => {
+    if (event.target === target) return;
+    if (draftOutcomeInputs.includes(event.target as HTMLInputElement)) updateNames();
+    drawRoute();
     editorRevision += 1;
   });
 

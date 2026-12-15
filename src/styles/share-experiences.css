@@ -1791,3 +1791,10 @@
 
 .tot-paste { margin-block: 1rem; }
 .tot-paste textarea { display: block; width: 100%; min-height: 7rem; margin-block: .4rem; font: inherit; }
+
+.persona-route { margin-block: 1rem; }
+.persona-remix .persona-route select[data-route-result] { padding: .6rem; height: 48px; width:100%; min-width:0; max-width:100%; font:inherit; min-height:46px; }
+.persona-route ol { padding-inline-start:1.65rem; }
+.persona-route li { margin-block: .75rem; overflow-wrap:anywhere; }
+.persona-route button.secondary { margin-top:.3rem; display:block; min-height:44px; max-width:100%; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.persona-remix-map { overflow-wrap:anywhere; }
