@@ -538,7 +538,7 @@ export function BrandStudioPage() {
                     onChange={(e) => change({ siteName: e.target.value })}
                   />
                   <small id="bs-admin-name-help">
-                    Shown in the native header, loading screen and tab title.
+                    Shown in the header and loading screen. Once the page loads, the tab shows the workspace name.
                   </small>
                 </label>
                 <label>
