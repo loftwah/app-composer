@@ -1,14 +1,14 @@
 # Your EmDash content site
 
-Created by App Composer’s reviewed content-project recipe, 18 October 2026. This is independent application source under MIT. It uses Astro 7.4.14, EmDash 1.5.0, the exact matching `@emdash-cms/cloudflare` 1.5.0 adapter, `@cloudflare/kumo` 2.15.0 and Tailwind 4.3.3. Get Ready and Woodhouse are not runtime dependencies.
+Created by App Composer’s reviewed content-project recipe, 18 October 2026. This is independent application source under MIT. It uses Astro 7.5.1, EmDash 1.5.0, the exact matching `@emdash-cms/cloudflare` 1.5.0 adapter, `@cloudflare/kumo` 2.15.0 and Tailwind 4.3.3. Get Ready and Woodhouse are not runtime dependencies.
 
-Reviewed against the official [EmDash 1.5 release](https://emdashcms.com/blog/emdash-1-5) on 17 November 2026. The adapter pins its matching `emdash` and Kumo versions exactly; the three paired pins and their lockfile move together. No other direct dependency was upgraded. A fresh project runs migrations 092–097 in the default `auto` mode on first request: this recipe has no sandboxed plugins with KV data and no plugin storage `uniqueIndexes`, so the planned maintenance windows for migrations 092 and 095 do not apply. Existing installed sites are never migrated by this new-project recipe; a real deployment retains its own backup, migration and verification path.
+Reviewed against the official [EmDash 1.5 release](https://emdashcms.com/blog/emdash-1-5) on 17 November 2026. The adapter pins its matching `emdash` and Kumo versions exactly; the three paired pins and their lockfile move together. The Cloudflare CLI migration uses cf 1.1.0, Astro’s Cloudflare adapter 15.0.0 and the Cloudflare Vite plugin 2.0.3. A fresh project runs migrations 092–097 in the default `auto` mode on first request: this recipe has no sandboxed plugins with KV data and no plugin storage `uniqueIndexes`, so the planned maintenance windows for migrations 092 and 095 do not apply. Existing installed sites are never migrated by this new-project recipe; a real deployment retains its own backup, migration and verification path.
 
 Your field model is `src/content-model.json`; its native EmDash schema is `seed/seed.json`. `src/pages/index.astro` reads 20 published entries per page. Native Previous page / Next page links appear above and below longer collections, so older entries stay reachable without JavaScript. Page addresses can be bookmarked; invalid or duplicate page values are refused, and an empty later page returns 404 with a route back to the first page. The bounded page number supports up to 99,999 pages. Publication changes between requests can shift offset pages; each request still reads only currently published entries. Draft/private entries are not requested. Optional display conditions affect this page; native EmDash editing does not hide conditional fields. Invalid HTTPS links are rendered as text. Repeating rows are escaped text, not rich HTML.
 
 ## Run locally
 
-Select Node 22 from `.node-version` and pnpm 12.9.1 from `package.json` in this folder. Check both versions before installing the frozen dependencies with lifecycle scripts disabled:
+Select Node 22.23.4 from `.node-version` and pnpm 12.9.1 from `package.json` in this folder. Check both versions before installing the frozen dependencies with lifecycle scripts disabled:
 
 ```
 pnpm install --frozen-lockfile --ignore-scripts
@@ -17,7 +17,9 @@ pnpm build
 pnpm dev
 ```
 
-Open the local URL printed by Astro. The dev server binds to localhost. Use the printed localhost URL for passkeys; a numeric IP such as 127.0.0.1 can fail WebAuthn registration. D1 and R2 are simulated in this project’s ignored `.wrangler` directory. No real account, cloud resource or customer data is used. Native EmDash applies its migrations and the model schema on first request. Use `/_emdash/admin` for the initial owner setup and content editing; complete required passkey interaction yourself. Create entries as drafts, then explicitly publish those intended for public reading. An empty page is expected before publication. The kit includes no sample content or user account.
+Open the local URL printed by Astro. The dev server binds to localhost. Use the printed localhost URL for passkeys; a numeric IP such as 127.0.0.1 can fail WebAuthn registration. D1, R2 and Astro’s session KV are simulated in this project’s ignored `.cloudflare/state` directory. No real account, cloud resource or customer data is used. Native EmDash applies its migrations and the model schema on first request. Use `/_emdash/admin` for the initial owner setup and content editing; complete required passkey interaction yourself. Create entries as drafts, then explicitly publish those intended for public reading. An empty page is expected before publication. The kit includes no sample content or user account.
+
+The site uses `cloudflare.config.ts`. Both `cf dev` and `cf build` run Astro. To inspect the Worker and assets after a successful build, run `pnpm exec cf deploy --prebuilt --dry-run`. This reads the existing build under `.cloudflare/output/v1` without uploading it. Check the DB, MEDIA, ASSETS and SESSION bindings. The database ID and storage names are placeholders. Keep the deployment guard in place.
 
 ### Set up the owner and publish one entry
 
@@ -121,7 +123,7 @@ Only this new project's generated seed marks the selected filter field as indexe
 
 ## Quality and maintained source
 
-Use Node 22 and the declared pnpm 12.9.1. The complete local workflow is:
+Use Node 22.23.4 and the declared pnpm 12.9.1. The complete local workflow is:
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts

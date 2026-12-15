@@ -102,8 +102,13 @@ test('a generated site and its agent request declare the same supported toolchai
  const manifest=JSON.parse(files['package.json']);
  const node=files['.node-version'].toString('utf8').trim();
  const pnpm=manifest.packageManager.slice('pnpm@'.length);
- assert.equal(manifest.engines.node,`>=${node} <${Number(node)+1}`);
+ assert.equal(manifest.engines.node,`>=${node} <${Number(node.split('.')[0])+1}`);
  assert.equal(manifest.engines.pnpm,pnpm);
+ assert.equal(manifest.devDependencies.cf,'1.1.0');
+ assert.ok(files['cloudflare.config.ts']);
+ assert.equal(files['wrangler.jsonc'],undefined);
+ assert.match(manifest.scripts.build,/cf build$/);
+ assert.match(manifest.scripts.dev,/cf dev -- --host localhost$/);
  const handoff=contentProjectHandoff(starterModel);
  assert.ok(handoff.includes(`Node ${node} from its .node-version and pnpm ${pnpm}`));
 });

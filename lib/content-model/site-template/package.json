@@ -4,41 +4,42 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm source:write && astro dev --host localhost",
+    "dev": "pnpm source:write && cf dev -- --host localhost",
     "source:write": "node scripts/build-source.mjs --write && node scripts/launcher-assets.mjs --write",
     "check:types": "node scripts/build-source.mjs --check && node scripts/launcher-assets.mjs --check && astro check && tsc --project tsconfig.worker.json --noEmit && tsc --project tsconfig.browser.json --noEmit",
     "lint": "node scripts/build-source.mjs --lint",
-    "format:check": "prettier --plugin prettier-plugin-astro --check src scripts tests package.json astro.config.mjs \"tsconfig*.json\"",
-    "format": "prettier --plugin prettier-plugin-astro --write src scripts tests package.json astro.config.mjs \"tsconfig*.json\"",
+    "format:check": "prettier --plugin prettier-plugin-astro --check src scripts tests package.json astro.config.mjs cloudflare.config.ts \"tsconfig*.json\"",
+    "format": "prettier --plugin prettier-plugin-astro --write src scripts tests package.json astro.config.mjs cloudflare.config.ts \"tsconfig*.json\"",
     "test": "node --test tests/*.test.mjs",
-    "build": "pnpm check:types && astro build",
+    "build": "pnpm check:types && cf build",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.3.3",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/react": "7.0.0",
+    "@cloudflare/kumo": "2.15.0",
     "@emdash-cms/cloudflare": "1.5.0",
     "@tailwindcss/vite": "4.3.3",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "emdash": "1.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "tailwindcss": "4.3.3",
-    "@cloudflare/kumo": "2.15.0"
+    "tailwindcss": "4.3.3"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.10",
     "@cloudflare/workers-types": "5.20260929.1",
-    "typescript": "6.0.3",
-    "wrangler": "4.143.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@astrojs/check": "0.9.10",
+    "cf": "1.1.0",
     "prettier": "3.9.10",
-    "prettier-plugin-astro": "1.1.1"
+    "prettier-plugin-astro": "1.1.1",
+    "typescript": "6.0.3",
+    "@cloudflare/vite-plugin": "2.0.3"
   },
   "engines": {
-    "node": ">=22 <23",
+    "node": ">=22.23.4 <23",
     "pnpm": "12.9.1"
   },
   "packageManager": "pnpm@12.9.1",
