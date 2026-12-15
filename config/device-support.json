@@ -870,7 +870,7 @@
     },
     {
       "id": "hello",
-      "revision": "86c3a607baa3ede2618045ff72fdff9c75282be9",
+      "revision": "da5694c9e6f21055222ce71a5116d6cd46d24840",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -878,22 +878,22 @@
           "core": {
             "desktop": {
               "status": "supported",
-              "note": "Edit a greeting and save its configuration.",
+              "note": "Try a greeting, save it and open it again.",
               "evidence": {
-                "revision": "86c3a607baa3ede2618045ff72fdff9c75282be9",
+                "revision": "da5694c9e6f21055222ce71a5116d6cd46d24840",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "Chrome 1440px. Followed the keyboard link to the greeting, changed the draft, checked the downloaded configuration and reset it."
+                "journey": "Chrome 1440px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
               }
             },
             "phone": {
               "status": "supported",
               "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
               "evidence": {
-                "revision": "86c3a607baa3ede2618045ff72fdff9c75282be9",
+                "revision": "da5694c9e6f21055222ce71a5116d6cd46d24840",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "WebKit 390px and Chrome 320px. Edited the greeting, checked the saved configuration and reset the draft."
+                "journey": "WebKit 390px and Chrome 320px. Edited an example greeting, reopened the saved configuration and restored the previous draft."
               }
             }
           }
@@ -902,7 +902,7 @@
     },
     {
       "id": "state",
-      "revision": "94fb5cde48b923033bdb83877d47cf3f06d78c7f",
+      "revision": "c2b5bf15f86871e0b8dec0287d0a8c61bbf99e50",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -912,10 +912,10 @@
               "status": "supported",
               "note": "Use fictional records only.",
               "evidence": {
-                "revision": "94fb5cde48b923033bdb83877d47cf3f06d78c7f",
+                "revision": "c2b5bf15f86871e0b8dec0287d0a8c61bbf99e50",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "Chrome 1440px. Used fictional records, encrypted and imported whole and selected profiles and checked that adding a note cleared approval."
+                "journey": "Chrome 1440px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
               },
               "requirements": [
                 "file-download",
@@ -926,10 +926,10 @@
               "status": "limited",
               "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
               "evidence": {
-                "revision": "94fb5cde48b923033bdb83877d47cf3f06d78c7f",
+                "revision": "c2b5bf15f86871e0b8dec0287d0a8c61bbf99e50",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "WebKit 390px and Chrome 320px. Saved and reopened fictional encrypted profiles, cleared selections and checked consent."
+                "journey": "WebKit 390px and Chrome 320px. Filtered fictional memories, kept selected items visible and checked that locking cleared the search and counts."
               },
               "requirements": [
                 "file-download",
@@ -942,7 +942,7 @@
     },
     {
       "id": "media-studio",
-      "revision": "b01828e48e0db76e7bf44b877849ab887bbbdf10",
+      "revision": "d3664208db90574888f6fdaa5dda2fe8609d3112",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -950,22 +950,22 @@
           "core": {
             "desktop": {
               "status": "limited",
-              "note": "You can compare and edit photos. Longer video projects were not tested on this release.",
+              "note": "Adjust captions to a short clip and save the subtitles. Longer projects remain untested.",
               "evidence": {
-                "revision": "b01828e48e0db76e7bf44b877849ab887bbbdf10",
+                "revision": "d3664208db90574888f6fdaa5dda2fe8609d3112",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "Chrome 1366px. Compared a published photo with its edit, rotated it in Image Tools, downloaded the 704 × 1280 PNG and reopened it."
+                "journey": "Chrome 1366px. Fitted six captions to a three-second cut, checked the downloaded SRT and restored the original timing with Undo."
               }
             },
             "phone": {
               "status": "limited",
-              "note": "You can compare and edit photos. Longer video projects were not tested on this release.",
+              "note": "Adjust captions to a short clip and save the subtitles. Longer projects remain untested.",
               "evidence": {
-                "revision": "b01828e48e0db76e7bf44b877849ab887bbbdf10",
+                "revision": "d3664208db90574888f6fdaa5dda2fe8609d3112",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "WebKit 390px. Compared a published photo with its edit, rotated it in Image Tools, downloaded the 704 × 1280 PNG and reopened it."
+                "journey": "WebKit 390px. Fitted six captions to a three-second cut, checked the downloaded SRT and restored the original timing with Undo."
               }
             }
           }
