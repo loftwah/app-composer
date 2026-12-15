@@ -4545,6 +4545,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
   const fresh = root.querySelector<HTMLAnchorElement>("[data-persona-fresh]")!;
   const linkWrap = root.querySelector<HTMLElement>("[data-persona-link-panel]")!;
   const link = root.querySelector<HTMLInputElement>("[data-persona-link]")!;
+  const guide = root.querySelector<HTMLAnchorElement>("[data-persona-type-page]")!;
   const copy = root.querySelector<HTMLButtonElement>("[data-persona-copy]")!;
   const copyStatus = root.querySelector<HTMLElement>("[data-persona-status]")!;
   const captionCopy = root.querySelector<HTMLButtonElement>("[data-persona-caption-copy]")!;
@@ -4648,6 +4649,8 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
     // A draft result is local: no result address is written or shown, and the
     // published card never stands in for a remixed quiz.
     linkWrap.hidden = remixActive;
+    if (remixActive) guide.removeAttribute("href");
+    else guide.href = pack.path + "/types/" + id;
     draftNote.hidden = !remixActive;
     link.value = remixActive ? "" : new URL(pack.resultPath(id), location.origin).href;
     clearResultCopy();
@@ -4990,6 +4993,10 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
       replaceAddress(pack.path);
     }
     showQuestion(0, false);
+    if (location.hash === "#remix") {
+      remix.open = true;
+      draftTitle.focus();
+    }
   }
 
   ready = true;

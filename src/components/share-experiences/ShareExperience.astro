@@ -766,7 +766,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" class="secondary" data-persona-draft-original>Return to original</button>
       </div>
     </div>
-    <details class="experience-custom persona-remix" data-persona-remix>
+    <details class="experience-custom persona-remix" id="remix" data-persona-remix>
       <summary>Remix this quiz</summary>
       <p class="experience-note" id="persona-remix-help">Edit the title, questions and choices. Each choice keeps its original scoring.</p>
       <form data-persona-draft-form autocomplete="off" aria-describedby="persona-remix-help">
@@ -856,6 +856,7 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" class="secondary" data-persona-copy>Copy result link</button>
         <p class="experience-note" id="persona-link-note">The link carries the result name only — never your answers.</p>
         <p class="experience-note" role="status" data-persona-status></p>
+        <p class="experience-note"><a data-persona-type-page data-astro-prefetch="false" rel="noopener noreferrer" target="_blank">Open the public type guide</a> to see the other types or share a card without personal details.</p>
         <div class="persona-caption">
           <button type="button" class="secondary" data-persona-caption-copy aria-describedby="persona-caption-note">Copy caption</button>
           <textarea hidden readonly rows="3" aria-label="Result caption" data-persona-caption-manual></textarea>
@@ -864,6 +865,15 @@ const boardHref = (board: typeof exampleBoard) =>
         </div>
       </div>
     </section>
+    <details class="experience-custom">
+      <summary>Preview all eight quiz types</summary>
+      <ul>
+        {persona.ids.map(id => {
+          const entry = persona.outcome(id)!;
+          return <li><a href={persona.path + "/types/" + id}>{entry.archetype} · {entry.subject}</a></li>;
+        })}
+      </ul>
+    </details>
     <p class="experience-note persona-disclaimer">{persona.disclaimer}</p>
   </section>}
 
