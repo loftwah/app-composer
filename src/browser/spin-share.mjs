@@ -20,7 +20,7 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
   const nativeImage = get('native-image');
   const openImage = get('open-image');
   const imageFeedback = get('image-feedback');
-  const feedback = get('share-feedback');
+  const feedback = dialog.querySelector('[data-share-feedback]');
   const textCopyButtons = ['copy-link', 'copy-caption', 'copy-alt'].map(get);
   const canCopyImage = typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem !== 'undefined' &&
     (ClipboardItem.supports?.('image/png') ?? true);
@@ -180,7 +180,7 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
       try{
         const canvas=completed ? await renderSpinPoster(session,link,'story') : await inviteStory(invite?art:null,link,question,data.entries);
         download(await encodeSpinPng(canvas),'spin-story.png');
-        feedback.textContent='Story saved. Add it from your gallery in Instagram.';
+        feedback.textContent='Check Downloads for spin-story.png, then share it in Instagram.';
       }catch{feedback.textContent='Couldn’t save the Story. Try copying the link.';}
       finally{button.disabled=false;}
     };
@@ -202,7 +202,7 @@ ${link}`;
   function open(data) {
     configure(data);
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    content.scrollTop = 0;
   }
 
   function setClipboardBusy(value) {
@@ -272,12 +272,12 @@ ${link}`;
   saveImage.addEventListener('click', () => {
     if (!active?.file) return;
     download(active.file, active.file.name);
-    imageFeedback.textContent = `${active.format.name} PNG saved.`;
+    imageFeedback.textContent = `Check Downloads for your ${active.format.name} PNG.`;
   });
   const saveReceipt = () => {
     const { session } = current;
     download(new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' }), `spin-${session.id}.json`);
-    feedback.textContent = 'Draw record saved.';
+    feedback.textContent = 'Check Downloads for your draw record.';
   };
   get('receipt').addEventListener('click', saveReceipt);
   get('abandoned-receipt').addEventListener('click', saveReceipt);
@@ -291,7 +291,7 @@ ${link}`;
       const audio = await getVideoAudio();
       const video = await renderSpinVideo(session, link, reducedMotion.matches, audio);
       download(video.blob, `spin-${session.id.slice(0, 8)}-replay.${video.extension}`);
-      report('Video saved.');
+      report('Check Downloads for your video.');
     } catch (error) {
       report(error instanceof Error ? error.message : 'Spin couldn’t make the video. Try saving the story image.');
     } finally {

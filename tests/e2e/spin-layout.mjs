@@ -77,6 +77,16 @@ try {
         await click('share');
         await p.waitForSelector('[data-save-image]:enabled');
         await snap('share');
+        // Exercise copy feedback without touching the system clipboard.
+        await p.evaluate(() => {
+          Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+        });
+        await click('copy-link');
+        const notice = p.locator('[data-share-feedback]');
+        await notice.waitFor();
+        assert.equal(await notice.innerText(), 'Link copied.');
+        const box = await notice.boundingBox();
+        assert.ok(box.y >= 0 && box.y + box.height <= height, 'Share status must be in view');
         await p.click('[aria-label="Close sharing"]');
         await snap('closed');
       }
