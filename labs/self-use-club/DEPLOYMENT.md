@@ -38,71 +38,74 @@ a reviewed custom domain).
   built `dist/worker.js` itself passed both browser journeys (10 + 10 steps) on a
   fresh local D1, with no unexpected console errors.
 
-The build is not a deployed release. The app config still contains the local-only
-placeholder `database_id` `00000000-0000-4000-8000-000000000000` and
-`PUBLIC_ORIGIN` `http://localhost:8787`.
+## Local cf migration for #2289
+
+At Composer revision `b1eb3702`, the Wrangler baseline and the migrated
+`cf build` produced identical Worker bytes with the digest above.
+`cf migrate --wrangler-config wrangler.jsonc --dry-run` and the scoped migration
+both reported changes to `cloudflare.config.ts`, `package.json` and
+`pnpm-lock.yaml`. Both exited nonzero for one required manual change.
+The D1 migration directory now travels with `cf d1 migrations apply` as
+`--dir migrations`. The cf 1.1.0 runtime rejected Wrangler 4.152.0, so the
+fixture pins Wrangler 4.172.0 as its bundler.
+
+The local scripts share `.wrangler/state` with earlier runs. The Worker keeps
+its fictional D1 ID `00000000-0000-4000-8000-000000000000`, localhost origin,
+compatibility date and flags. Worker and preview URLs remain off. The local
+admin token is passed only to the development server.
 
 ## Operator steps
 
-Run these from `labs/self-use-club/app` only after the owner has named the isolated
-target and hostname. Do not use the local fictional owner token.
+Run from `labs/self-use-club/app` only after the owner names and approves an
+isolated target and hostname. Confirm the account with `pnpm exec cf auth whoami`.
+The resource commands below use remote resources. Keep the local scripts and
+fictional owner token separate from this release.
 
-1. **Create the isolated target** (this is the step that needs authority):
+1. **Create the isolated database.** Run
+   `pnpm exec cf d1 create --name riverton-rowing-club` once. Record its UUID
+   as `D1_ID`. Set the `DB` binding ID in the reviewed release copy of
+   `cloudflare.config.ts` to that UUID. Keep the Worker name
+   `riverton-rowing-club`.
+
+2. **Set a reachable origin.** Set `PUBLIC_ORIGIN` to the final HTTPS origin.
+   Enable `workersDev` for an approved workers.dev target or configure the
+   approved custom domain. Keep `previewUrls` off.
+
+3. **Prepare the owner secret.** Store a newly generated `ADMIN_TOKEN` in
+   a private JSON file outside the repository. Set `SECRETS_FILE` to its
+   absolute path. The deployment uploads it with the Worker version.
+
+4. **Preserve the pre-deploy state.** For a new database, record its empty
+   state. For an existing target, export it through the D1 dashboard, verify
+   the export and record the recovery bookmark before making changes.
+
+5. **Apply both forward migrations before serving code.** Confirm `D1_ID`
+   matches the approved target. The home page needs the volunteer tables.
 
    ```sh
-   pnpm exec wrangler d1 create riverton-rowing-club
+   pnpm exec cf d1 migrations apply "${D1_ID:?}" --dir migrations
+   pnpm exec cf d1 migrations list "${D1_ID:?}" --dir migrations
    ```
 
-   Put the returned `database_id` into `wrangler.jsonc`. Keep the local Worker name
-   `riverton-rowing-club`; do not reuse an existing product's Worker.
-
-2. **Set the public origin and a reachable route.** Set `PUBLIC_ORIGIN` to the
-   final HTTPS origin. Either set `workers_dev: true` for the isolated
-   `riverton-rowing-club.<account-subdomain>.workers.dev` hostname, or add a
-   reviewed `routes` entry with `custom_domain: true`. `preview_urls` stays false.
-   A deployment with `workers_dev: false` and no route has no usable URL.
-
-3. **Set the owner secret** without putting it in source, a prompt or shell
-   history:
+6. **Deploy the reviewed source.** Check the dry run against the named
+   Worker, route and database before the separate upload. Record the Worker
+   version ID and deployment timestamp.
 
    ```sh
-   openssl rand -base64 32 | pnpm exec wrangler secret put ADMIN_TOKEN
-   ```
-
-4. **Preserve the pre-deploy boundary.** For a new database, record the empty
-   state. For an existing target, export it before changing anything:
-
-   ```sh
-   pnpm exec wrangler d1 export riverton-rowing-club --remote --output predeploy.sql
-   ```
-
-5. **Apply the forward migrations before serving the new code.** The code queries
-   the volunteer tables on `/`, so code-before-migration is a known 500:
-
-   ```sh
-   pnpm exec wrangler d1 migrations apply riverton-rowing-club --remote
-   ```
-
-   Confirm `0001_init.sql` and `0002_volunteers.sql` are both applied. Do not edit
-   or re-run a migration that is already recorded.
-
-6. **Deploy the reviewed source:**
-
-   ```sh
+   pnpm check
    pnpm build
-   pnpm exec wrangler deploy
-   pnpm exec wrangler deployments list
+   pnpm deploy:dry-run
+   pnpm exec cf deploy --secrets-file "${SECRETS_FILE:?}"
+   pnpm exec cf workers deployments list --worker riverton-rowing-club
    ```
 
-   Record the Worker version ID and deployment timestamp. `pnpm build` is a dry
-   run; the upload is the separate `wrangler deploy`.
-
-7. **Verify source and resource identity before exercising the app:**
+7. **Verify the approved origin and database.** Set `PUBLIC_ORIGIN` to the
+   same HTTPS origin used in the Worker configuration.
 
    ```sh
-   curl -fsS https://<live-origin>/healthz
-   curl -fsSI https://<live-origin>/
-   pnpm exec wrangler d1 execute riverton-rowing-club --remote --command "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"
+   curl -fsS "${PUBLIC_ORIGIN:?}/healthz"
+   curl -fsSI "${PUBLIC_ORIGIN:?}/"
+   pnpm exec cf d1 raw "${D1_ID:?}" --sql "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"
    ```
 
    `/healthz` must return `{"ok":true,"app":"riverton-rowing-club"}`. Check the
@@ -126,14 +129,15 @@ target and hostname. Do not use the local fictional owner token.
 
 9. **Record rollback and recovery boundaries.**
 
-   - Code rollback: the first deploy has no earlier Worker version; record its
-     version ID as the baseline. On later changes, `wrangler rollback
-     <previous-version-id>` (or deploying the previous version) restores the
-     earlier code. An additive schema can stay in place, but older code must not
-     require the newer tables.
-   - Data recovery: use the pre-deploy export and D1 Time Travel
-     (`wrangler d1 time-travel info` / `restore`) within the provider's retention
-     window. Do not treat a schema drop as rollback.
+   - The first release has no earlier version. Record its ID. To roll back
+     a later release, use `cf workers deployments create` with the approved
+     Worker name, percentage strategy and the previous version at 100%.
+     Preview with `--dry-run` first. Confirm the older code can read the
+     existing schema and repeat the health checks.
+   - Preserve the additive tables. For separate data recovery use the export
+     or the D1 Time Travel bookmark within its retention window. Review
+     `cf d1 time-travel get-bookmark` and `cf d1 time-travel restore` against
+     the approved database ID before a separately authorised restore.
    - Rotating `ADMIN_TOKEN` invalidates existing owner sessions.
    - Email delivery, payments, backups, restore drills and load/concurrency remain
      untested and unsupported.
