@@ -19,11 +19,12 @@ const starters = {
 };
 const groups = [
   { title: 'Play', id: 'play', ids: ['top-nine', 'spin'] },
-  { title: 'Make a list or a card', id: 'make', ids: ['tier-list', 'twenty-one-questions', 'tech-bingo', 'hot-take-factory', 'wrong-answers'] },
+  { title: 'Make a list or a card', id: 'make', ids: ['album','tier-list', 'twenty-one-questions', 'tech-bingo', 'hot-take-factory', 'wrong-answers'] },
   { title: 'Pick a side', id: 'choose', ids: ['this-or-that', 'one-must-go', 'tech-tournament', 'red-flag-court', 'cursed-choices'] },
   { title: 'Find your type or try your luck', id: 'try', ids: ['developer-type', 'language-type', 'pick-a-door', 'guess-year'] },
 ] as const;
-function card(id: ExperienceId | 'spin' | 'guess-year') {
+function card(id: ExperienceId | 'spin' | 'guess-year' | 'album') {
+  if (id === 'album') return {title:'Make a fake album', href:'/play/album', image:'/campaign/internet-workshop-20261122/fake-album-v1-480.webp', description:'Turn ten seconds of sound into a sleeve, a poster and liner notes.'};
   if (id === 'guess-year') return {title:'Guess the Year', href:'/play/guess-year', image:'/campaign/internet-workshop-20261122/guess-year-v1-480.webp', description:'Five questions from web history. Send a friend the same round.'};
   if (id === 'spin') return { title: 'Spin', href: spinDiscovery.href, image: spinBrandFiles.icon,
     description: 'Put your choices on a wheel and let it pick dinner, a game or a winner.' };

@@ -1,0 +1,160 @@
+---
+import Base from '../../layouts/Base.astro';
+import { demos } from '../../browser/record-sleeve';
+Astro.csp?.insertDirective("media-src 'self' blob:");
+---
+<Base title="Make a fake album" description="Turn a sound into a landscape. Design a fictional album cover and make a vertical poster from the same recording.">
+<section class="press">
+<a href="/play">← Play</a>
+<h1>Make a fake album</h1>
+<p>Give a record that doesn’t exist a sleeve. Add your own sound to draw the ridges.</p>
+<div class="bench">
+ <div class="proof">
+   <canvas role="img" aria-label="Album sleeve" width="1080" height="1080"></canvas>
+   <div class="row"><button id="variation" class="secondary">Change landscape</button>
+   <button id="vertical" class="secondary" aria-pressed="false">Show poster</button></div>
+ </div>
+ <div class="editor">
+   <label>Fictional example<select id="demo">{demos.map(([title],i)=><option value={i}>{title}</option>)}<option disabled value="">Your design</option></select></label>
+   <label>Album title<input id="album" value={demos[0][0]} maxlength="44" /></label>
+   <label>Artist<input id="artist" value={demos[0][1]} maxlength="38" /></label>
+   <div class="fields"><label>Genre<input id="genre" value={demos[0][2]} maxlength="24" /></label>
+   <label>Ink<select id="ink"><option value="0">Ultraviolet</option><option value="1">Sea glass</option><option value="2">Ember</option></select></label></div>
+   <details>
+    <summary>Add a recording</summary>
+    <p>Use a WAV you can share. To convert a song or video, export a WAV from <a href="https://media.loftwah.com/tools/audio-trim#album" target="_blank" rel="noreferrer">Audio Trim</a> or <a href="https://media.loftwah.com/tools/video-clip" target="_blank" rel="noreferrer">Video Clip</a>.</p>
+    <label>Studio WAV · 64 MiB max<input type="file" id="sound" accept=".wav,audio/wav" /></label>
+    <p id="error" role="status"></p>
+    <div class="clip" hidden>
+      <label><span id="window"></span><input id="offset" type="range" min="0" step=".01" value="0" /></label>
+      <audio controls aria-label="Selected excerpt" preload="metadata"></audio>
+      <label>Sound credit<input id="credit" maxlength="160" placeholder="Recording and permission" /></label>
+      <button class="secondary" id="remove">Remove sound</button>
+    </div>
+   </details>
+   <div class="row"><button id="save">Save cover PNG</button><button class="secondary" id="bundle">Download kit</button></div>
+   <p id="report" role="status"></p>
+   <p class="fine">The kit includes a square cover, a vertical poster and credits. Add a recording to include up to ten seconds of sound. Files stay in this tab until you save them.</p>
+ </div>
+</div>
+</section>
+</Base>
+<style>
+.press{max-width:73rem;margin:auto}
+.press h1{font-size:clamp(2.3rem,6vw,5rem);letter-spacing:-.05em;line-height:.98;margin:1.1rem 0}
+.bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1.4rem,4vw,4.25rem);align-items:start;margin-top:1.5rem}
+.proof{position:sticky;top:5rem}
+.proof canvas{display:block;width:100%;height:auto;max-height:70svh;object-fit:contain;margin-bottom:1.2rem;filter:drop-shadow(0 .75rem 1.2rem #0003)}
+.editor,.editor label,.clip:not([hidden]){display:grid;gap:.5rem;min-width:0;font-weight:700}
+.editor,.clip:not([hidden]){gap:1rem}
+.editor input,.editor select,.editor audio{box-sizing:border-box;min-width:0;max-width:100%;width:100%;font:inherit;font-size:1rem}
+.editor input,.editor select{padding:.75rem;border:1px solid currentColor;border-radius:.6rem;min-height:46px}
+.editor input[type=range]{padding:0}
+.row{display:flex;gap:.65rem;flex-wrap:wrap}
+.proof .row{justify-content:center}
+.press button,.press summary{min-height:46px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.press summary{cursor:pointer;line-height:2.8}
+.editor p{margin:0;font-weight:400}
+.editor p:empty{display:none}
+.editor details p{margin:0 0 .9rem}
+.fine{font-size:.94rem}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.proof{position:static}.proof canvas{max-height:48svh}.row button{flex:auto}}
+</style>
+<script>
+import {sleeve,demos,type Sleeve} from '../../browser/record-sleeve';
+import {sleeveWave} from '../../lib/sleeve-wave';
+import {zip} from '../../../lib/launch-kit/archive.mjs';
+const el=(id:string)=>document.getElementById(id)!;
+const input=(id:string)=>el(id) as HTMLInputElement;
+const canvas=document.querySelector<HTMLCanvasElement>('.proof canvas')!;
+const audio=document.querySelector('audio')!;
+const section=document.querySelector<HTMLElement>('.clip')!;
+const start=input('offset'),example=input('demo'),status=el('report');
+let wave:ReturnType<typeof sleeveWave>=null;
+let clip:ReturnType<NonNullable<ReturnType<typeof sleeveWave>>['excerpt']>|undefined;
+let track='',attempt=0,seed=0,story=false,version=0;
+function entry():Sleeve{
+ return {title:input('album').value.trim(),artist:input('artist').value.trim(),genre:input('genre').value.trim(),palette:Number(input('ink').value),seed,peaks:clip?.peaks};
+}
+function draw(){
+ version++;
+ const current=entry();
+ sleeve(canvas,current,story);
+ const incomplete=!current.title||!current.artist||!current.genre;
+ input('save').disabled=input('bundle').disabled=incomplete;
+ status.textContent=incomplete?'Add a title, artist and genre.':'';
+}
+function listen(){
+ if(track)URL.revokeObjectURL(track);
+ audio.pause();track='';
+ audio.removeAttribute('src');
+ clip=wave?.excerpt(start.valueAsNumber);
+ section.hidden=!clip;
+ if(clip){
+   el('window').textContent='Excerpt · '+clip.start.toFixed(2)+' to '+(clip.start+clip.seconds).toFixed(2)+' s';
+   track=URL.createObjectURL(new Blob([clip.wav],{type:'audio/wav'}));
+   audio.src=track;
+ }
+ audio.load();draw();
+}
+input('sound').onchange=async()=>{
+ const file=input('sound').files?.[0];if(!file)return;
+ const job=++attempt;input('sound').value='';
+ el('error').textContent='Reading WAV…';
+ try{
+  if(file.size>64*1024*1024)throw Error();
+  const candidate=sleeveWave(new Uint8Array(await file.arrayBuffer()));
+  if(job!==attempt)return;
+  if(!candidate)throw Error();
+  wave=candidate;start.max=String(wave.maxStart);start.value='0';start.disabled=!wave.maxStart;
+  input('credit').value='';el('error').textContent='';listen();
+ }catch{if(job===attempt)el('error').textContent='Choose a 16-bit mono or stereo Studio WAV of at least 0.25 seconds, up to 64 MiB. Your design is unchanged.'}
+};
+start.oninput=listen;
+el('remove').onclick=()=>{
+ attempt++;wave=null;input('credit').value='';el('error').textContent='';listen();input('sound').focus();
+};
+for(const id of ['album','artist','genre','ink'])input(id).oninput=()=>{example.value='';draw()};
+input('credit').oninput=draw;
+example.onchange=()=>{
+ const i=Number(example.value);
+ [input('album').value,input('artist').value,input('genre').value]=demos[i];
+ input('ink').value=String(i%3);seed=i;draw();
+};
+el('variation').onclick=()=>{seed=(seed+1)%100;draw()};
+el('vertical').onclick=()=>{
+ story=!story;el('vertical').setAttribute('aria-pressed',String(story));el('vertical').textContent=story?'Show cover':'Show poster';
+ el('save').textContent=story?'Save poster PNG':'Save cover PNG';draw();
+};
+async function save(kit:boolean){
+ const current=version;
+ const data=entry(),credit=input('credit').value.trim();
+ if(kit&&clip&&!credit){document.querySelector<HTMLDetailsElement>('.press details')!.open=true;status.textContent='Credit your sound before saving the kit.';input('credit').focus();return}
+ try{
+  const png=async(vertical:boolean)=>{
+    const c=document.createElement('canvas');sleeve(c,data,vertical);
+    const image=await new Promise<Blob|null>(ok=>c.toBlob(ok));
+    if(!image)throw Error();
+    return new Uint8Array(await image.arrayBuffer());
+  };
+  let file:Blob;
+  if(kit){
+    const files=new Map<string,Uint8Array>();
+    files.set('sleeve.png',await png(false));files.set('poster.png',await png(true));
+    if(version!==current)return;
+    if(clip)files.set('excerpt.wav',clip.wav);
+    const credits=['Fictional album',data.title,data.artist,data.genre,'Landscape '+(seed+1),clip?'Sound: '+credit+' ('+clip.start.toFixed(2)+' s to '+(clip.start+clip.seconds).toFixed(2)+' s)':'No recording included.','Made with Maestro'].join('\n');
+    files.set('credits.txt',new TextEncoder().encode(credits));
+    file=new Blob([zip(files).slice()],{type:'application/zip'});
+  }else file=new Blob([await png(story)],{type:'image/png'});
+  if(version!==current)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=kit?'fictional-album.zip':story?'poster.png':'sleeve.png';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  status.textContent='Prepared '+a.download+'.';
+ }catch{if(current===version)status.textContent='Couldn’t prepare that file. Try an individual PNG.'}
+}
+el('save').onclick=()=>save(false);
+el('bundle').onclick=()=>save(true);
+draw();void document.fonts.ready.then(draw);
+</script>
