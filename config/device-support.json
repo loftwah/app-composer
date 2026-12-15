@@ -251,7 +251,7 @@
     },
     {
       "id": "guestbook",
-      "revision": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
+      "revision": "5021a1a6068419ef016e0d16b3069665013ad0fd",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -261,7 +261,7 @@
               "status": "limited",
               "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
+                "revision": "5021a1a6068419ef016e0d16b3069665013ad0fd",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chrome 1350px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
@@ -271,7 +271,7 @@
               "status": "limited",
               "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "9223a0086ebdecf70df6c77d074cfcbd42afdaa8",
+                "revision": "5021a1a6068419ef016e0d16b3069665013ad0fd",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chrome 320px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
@@ -283,7 +283,7 @@
     },
     {
       "id": "showcase",
-      "revision": "a3250f194920e027ada3e0548833db3e84741954",
+      "revision": "29f3b01ffc4726f9874c5998053ff9509840c812",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -293,7 +293,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "a3250f194920e027ada3e0548833db3e84741954",
+                "revision": "29f3b01ffc4726f9874c5998053ff9509840c812",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chrome 1350px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
@@ -303,7 +303,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "a3250f194920e027ada3e0548833db3e84741954",
+                "revision": "29f3b01ffc4726f9874c5998053ff9509840c812",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chrome 320px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
@@ -2502,6 +2502,78 @@
                 "file-picker",
                 "file-download"
               ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "3e4d9b98a06eb188c3df96a9623de9af5c8608aa",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "3e4d9b98a06eb188c3df96a9623de9af5c8608aa",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Compared five profile treatments, saved a sheet, reopened a candidate ZIP and checked the recovered PNG hash."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "3e4d9b98a06eb188c3df96a9623de9af5c8608aa",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared five profile treatments, saved a sheet, reopened a candidate ZIP and checked the recovered PNG hash."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "1de81a8a2b93ae1ddde58e9efe2de00068d2da9b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "1de81a8a2b93ae1ddde58e9efe2de00068d2da9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "1de81a8a2b93ae1ddde58e9efe2de00068d2da9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
             }
           }
         }
