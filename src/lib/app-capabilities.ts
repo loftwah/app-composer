@@ -3,10 +3,11 @@
 // or carries a credential. Optional app-owned declarations are validated by
 // scripts/validate-app-manifest.mjs and remain additive to this catalogue.
 import { validateCapabilityOperation } from "../../scripts/lib/app-capability-declaration.mjs";
+import composition from "../../composition.lock.json" with { type: "json" };
 import { apps } from "./apps.ts";
 
 export const capabilitiesVersion = 1;
-export const capabilitiesReviewed = "2026-11-07";
+export const capabilitiesReviewed = "2026-12-15";
 
 export type CapabilityKind = "read" | "effect";
 export type CapabilityAvailability =
@@ -172,44 +173,9 @@ const catalogue: AppCapabilities[] = [
       { label: "Contribution contract", href: "/docs" },
       { label: "Independent source", href: "https://github.com/loftwah/app-composer-guestbook" },
     ],
-    operations: [
-      {
-        name: "read-invitation",
-        description:
-          "Read one visitor book's current invitation state, contribution limits and exact form paths. It never returns the guest code or private media.",
-        kind: "read",
-        method: "GET",
-        path: "/r/:resource/api/invitation",
-        availability: "public",
-        requires: ["none"],
-        confirmation: false,
-        verified: "2026-11-06",
-      },
-      {
-        name: "list-public-items",
-        description:
-          "Read only the currently public, approved contributions. Pending, hidden and deleted items are excluded.",
-        kind: "read",
-        method: "GET",
-        path: "/api/items",
-        availability: "public",
-        requires: ["none"],
-        confirmation: false,
-        verified: "2026-11-06",
-      },
-      {
-        name: "submit-postcard",
-        description:
-          "Submit one short postcard for owner review. Requires the app-issued guest code, explicit consent and a browser-rendered PNG; it cannot publish, moderate or read private records.",
-        kind: "effect",
-        method: "POST",
-        path: "/r/:resource/api/guest-postcard",
-        availability: "guest-invitation",
-        requires: ["guest-invitation-code", "consent"],
-        confirmation: true,
-        verified: "2026-11-07",
-      },
-    ],
+    operations: structuredClone(
+      composition.apps.find(app => app.id === "guestbook")?.manifest.agentCapabilities?.operations,
+    ) as CapabilityOperation[],
   },
   {
     id: "showcase",

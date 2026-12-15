@@ -84,13 +84,21 @@ Validation is read-only and can run against any independent checkout:
 node scripts/validate-app-manifest.mjs ../app-composer-guestbook/app.manifest.json
 ```
 
-The Guestbook repository is the first app-owned declaration
-(`e668c84cf45c8a16ba36015c7bce13c014cf3a38`). Its live manifest now serves the
-same two reads and the bounded `submit-postcard` effect. The effect is not a
-public write: it requires the app-issued guest invitation code and explicit
-consent, and it creates only a pending private item for owner review. The
-Composer composition pin remains a separate promotion gate; the standalone app
-release and the catalogue proof do not silently move it.
+Composer reads Guestbook operations from the reviewed composition lock and
+validates them with the same rules as the catalogue. An independent release
+changes this listing only after Composer adopts it.
+
+Read the invitation before offering a contribution. When it accepts entries,
+the `Guestbook-Submission` response header tells you which form is available.
+
+- `submit-message` uses the text form with its single-use ticket and optional
+  name. Visitors can download a local copy. The image stays on their device.
+- `submit-postcard` uses the guest code and browser-rendered image.
+- `closed` means no submission is available.
+
+For older responses without the header, open the invitation page and follow
+the form it provides. Both modes require consent and create a private pending
+entry. Only the owner can approve publication.
 
 ## What it deliberately does not do
 
@@ -99,9 +107,7 @@ release and the catalogue proof do not silently move it.
 - It does not turn a guest invitation into authority. The guest code and owner
   approval remain app-issued.
 - It does not install, deploy or publish anything.
-- It does not generate the public catalogue from app manifests yet. The
-  catalogue remains Composer-verified metadata; promotion can now validate an
-  app-owned declaration as an additional, backward-compatible input.
+- The other apps retain their individually reviewed catalogue entries.
 
 ## Adding or changing an operation
 

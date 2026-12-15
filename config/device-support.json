@@ -251,7 +251,7 @@
     },
     {
       "id": "guestbook",
-      "revision": "9682539450ee1889616746e10b042d29a1d76cd2",
+      "revision": "2c2a24222af48c6a85f4a47e283fbe6872e3924e",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -261,7 +261,7 @@
               "status": "limited",
               "note": "You can read and write a note. Sending and owner approval were checked locally.",
               "evidence": {
-                "revision": "9682539450ee1889616746e10b042d29a1d76cd2",
+                "revision": "2c2a24222af48c6a85f4a47e283fbe6872e3924e",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chromium 1440px with a pointer. Opened Loftwah’s book, entered text and checked that consent starts unchecked. Sending was tested separately with a local reply."
@@ -271,7 +271,7 @@
               "status": "limited",
               "note": "You can read and write a note. Sending and owner approval were checked locally.",
               "evidence": {
-                "revision": "9682539450ee1889616746e10b042d29a1d76cd2",
+                "revision": "2c2a24222af48c6a85f4a47e283fbe6872e3924e",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chromium 320px with simulated touch. Opened Loftwah’s book, entered text and checked that consent starts unchecked. Sending was tested separately with a local reply."

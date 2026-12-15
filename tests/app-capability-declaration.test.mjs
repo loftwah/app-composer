@@ -18,7 +18,9 @@ test("accepts the Guestbook catalogue as an app-owned declaration", () => {
     validateAgentCapabilitiesDeclaration(declaration, "guestbook"),
     declaration,
   );
-  assert.equal(declaration.operations.length, 3);
+  assert.deepEqual(declaration.operations.map(op => op.name), [
+    "read-invitation", "list-public-items", "submit-postcard", "submit-message",
+  ]);
 });
 
 test("old manifests without the optional declaration still validate", () => {

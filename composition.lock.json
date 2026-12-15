@@ -1,11 +1,11 @@
 {
-  "id": "74df2dbf21b97d4ba203b08a00b459d8e59265a28dc01ab488ab2569a44908d8",
+  "id": "07b39f6471affb986e48d37d0c49a0272bebac08e7393c18b4c91a9519baaf47",
   "reviewed": "2026-12-15",
   "apps": [
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "9682539450ee1889616746e10b042d29a1d76cd2",
+      "commit": "2c2a24222af48c6a85f4a47e283fbe6872e3924e",
       "url": "https://guestbook.loftwah.com",
       "manifest": {
         "contract": 1,
@@ -37,7 +37,7 @@
           "operations": [
             {
               "name": "read-invitation",
-              "description": "Read one visitor book's current invitation state, contribution limits and exact form paths. It never returns the guest code or private media.",
+              "description": "Read the current invitation, limits and form URL. The Guestbook-Submission response header names the available operation or says closed.",
               "kind": "read",
               "method": "GET",
               "path": "/r/:resource/api/invitation",
@@ -46,7 +46,7 @@
                 "none"
               ],
               "confirmation": false,
-              "verified": "2026-11-06"
+              "verified": "2026-12-15"
             },
             {
               "name": "list-public-items",
@@ -63,7 +63,7 @@
             },
             {
               "name": "submit-postcard",
-              "description": "Submit one short postcard for owner review. Requires the app-issued guest code, explicit consent and a browser-rendered PNG; it cannot publish, moderate or read private records.",
+              "description": "For coded invitations only, submit a message and a browser-rendered PNG for private owner review.",
               "kind": "effect",
               "method": "POST",
               "path": "/r/:resource/api/guest-postcard",
@@ -73,7 +73,21 @@
                 "consent"
               ],
               "confirmation": true,
-              "verified": "2026-11-07"
+              "verified": "2026-12-15"
+            },
+            {
+              "name": "submit-message",
+              "description": "For text invitations only, use the current form to submit a short message and optional name for private review. No media uploads.",
+              "kind": "effect",
+              "method": "POST",
+              "path": "/r/:resource/api/guest-postcard",
+              "availability": "guest-invitation",
+              "requires": [
+                "guest-form-ticket",
+                "consent"
+              ],
+              "confirmation": true,
+              "verified": "2026-12-15"
             }
           ]
         },
@@ -154,7 +168,7 @@
           }
         }
       },
-      "manifestDigest": "sha256:100e332442ed3acbfc90aeef3c0372a9320ef32fd21ec0ed9412079e7f84260a"
+      "manifestDigest": "sha256:f2d0c5ec56470eee092caccc430a93422ef6eff5ce34e67e53c909df16c7b5c5"
     },
     {
       "id": "showcase",
