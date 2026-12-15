@@ -22,6 +22,14 @@ export const images = [
     src: "/brand/demo/lighthouse-v5.webp",
     alt: "Fictional lighthouse on a slow moon at night",
   },
+  {
+    src: "/brand/portfolio/loftwahfm-20261117.jpg",
+    alt: "LoftwahFM record under a pink and blue waveform",
+  },
+  {
+    src: "/campaign/spin/arcade/fast-food-thumb.webp",
+    alt: "Moss and Pippa picking dinner on Spin",
+  },
 ];
 export type DemoItem = ResourceItem & { image: number };
 export interface Presentation {
@@ -57,6 +65,19 @@ export type Action =
   | { type: "later" }
   | { type: "inspect" };
 const copy = <T>(value: T): T => structuredClone(value);
+export function profileBench(): BenchState {
+  const state = initialBench();
+  state.items = [
+    { id: "demo-radio", caption: "What was the track just before midnight?", author: "Sam",
+      status: "pending", revision: 1, synthetic: 1, created_at: "2026-12-15", image: 2 },
+    { id: "demo-spin", caption: "We let Spin pick dinner. The kids want a rematch.", author: "Jo",
+      status: "approved", revision: 1, synthetic: 1, created_at: "2026-12-15", image: 3 },
+  ];
+  state.draft.title = "Loftwah’s guestbook";
+  state.selected = state.items[0].id;
+  return state;
+}
+
 export function initialBench(): BenchState {
   return {
     version: 1,
@@ -151,7 +172,7 @@ export function transition(current: BenchState, action: Action): BenchState {
       }
       break;
     case "image":
-      if (item && [0, 1].includes(action.value)) {
+      if (item && Number.isInteger(action.value) && Boolean(images[action.value])) {
         item.image = action.value;
         item.revision++;
         earned("edit");
@@ -213,13 +234,13 @@ export function transition(current: BenchState, action: Action): BenchState {
       if (!state.items.some((item) => item.id === "demo-later-record")) {
         state.items.push({
           id: "demo-later-record",
-          caption: "A later arrival at the moon harbour",
-          author: "Fictional visitor Ren",
+          caption: "Is there a replay of last night’s set?",
+          author: "Ren",
           status: "approved",
           revision: 1,
           synthetic: 1,
-          created_at: "2026-10-23",
-          image: 1,
+          created_at: "2026-12-15",
+          image: 2,
         });
         state.selected = "demo-later-record";
         earned("later");
@@ -281,11 +302,11 @@ export function readBench(raw: string | null): BenchState {
     });
     for (const item of state.items)
       if (
-        !["demo-ringmarket", "demo-lighthouse", "demo-later-record"].includes(
+        !["demo-radio", "demo-spin", "demo-ringmarket", "demo-lighthouse", "demo-later-record"].includes(
           item.id,
         ) ||
-        !["approved", "hidden", "deleted"].includes(item.status) ||
-        ![0, 1].includes(item.image) ||
+        !["pending", "approved", "hidden", "deleted"].includes(item.status) ||
+        !Number.isInteger(item.image) || !images[item.image] ||
         !Number.isSafeInteger(item.revision) ||
         item.revision < 1 ||
         item.synthetic !== 1

@@ -2,47 +2,36 @@
 import Base from '../../layouts/Base.astro';
 import CompositionWorkbench from '../../components/CompositionWorkbench';
 import {mountedApps} from '../../lib/composition';
+const book = '/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/';
 import { ArrowRight, Image, PanelsTopLeft, GitBranch, ExternalLink } from '@lucide/astro';
 ---
-<Base title="Two apps. One collection." description="Try a photo guestbook and showcase working together. Edit a postcard, save a demo version and take your settings into your own App Composer project.">
+<Base title="From guestbook to profile" description="Review a listener’s note, feature it on a Linkarooie profile and see what happens when you hide the original.">
  <div class="composition-heading">
-  <h1>A guestbook and a showcase, connected</h1>
-  <p class="lede">Here / there and Linkarooie are independent apps. The guestbook collects photos; Linkarooie displays selected photos alongside your links. Try the connection below: add a postcard, edit its caption and see the collection update.</p>
+  <h1>Which notes belong on your profile?</h1>
+  <p class="lede">A listener wants the name of a track on LoftwahFM. Approve their note in Here / there, then choose where it appears on Linkarooie. Hide the original and watch it disappear from the profile.</p>
  </div>
  <nav class="composition-route" aria-label="Choose your next step">
-  <a class="composition-route-primary" href="#composition-workbench"><strong>Try the demo <ArrowRight size={18} aria-hidden="true"/></strong><span>Add a postcard and see how changes carry through.</span></a>
-  <a href="#live-apps"><strong>Explore the live apps <ArrowRight size={18} aria-hidden="true"/></strong><span>Open the published guestbook and showcase.</span></a>
-  <a href="/init?start=composition"><strong>Create your own <ArrowRight size={18} aria-hidden="true"/></strong><span>Choose your settings and prepare a brief for your AI agent.</span></a>
+  <a class="composition-route-primary" href="#composition-workbench"><strong>Review a sample note <ArrowRight size={18} aria-hidden="true"/></strong><span>Try the controls without publishing anything.</span></a>
+  <a href="/showcase/#guestbook-note-title"><strong>Visit Loftwah’s profile <ArrowRight size={18} aria-hidden="true"/></strong><span>See where visitors leave a note.</span></a>
+  <a href="/init?start=composition"><strong>Make your own <ArrowRight size={18} aria-hidden="true"/></strong><span>Set up a profile and a guestbook together.</span></a>
  </nav>
  <section tabindex="-1" id="composition-workbench" aria-label="Interactive demo" class="composition-workbench">
   <CompositionWorkbench sources={mountedApps.filter(app=>['guestbook','showcase'].includes(app.id))} client:visible />
  </section>
  <noscript><p>The interactive demo needs JavaScript. You can still <a href="/guestbook/">explore the guestbook</a>, <a href="/showcase/">open the showcase</a> or <a href="/init?start=composition">start your own app setup</a>.</p></noscript>
  <section id="live-apps" aria-labelledby="live-apps-title">
-  <h2 class="composition-live-title" id="live-apps-title">Explore the live apps</h2>
-  <p>Open the published versions of Here / there and Linkarooie to see the same idea in use. You can browse without an account. Adding or managing content requires authorised access.</p>
-  <section class="composition-flow" aria-labelledby="flow-title">
-   <h2 id="flow-title">From a shared photo to your collection</h2>
-   <ol>
-    <li><strong>Contribute</strong><span>An invited contributor adds a photo and message to Here / there.</span></li>
-    <li><strong>Review</strong><span>The owner decides what to make public.</span></li>
-    <li><strong>Feature</strong><span>An approved photo is added to the Linkarooie collection.</span></li>
-    <li><strong>Explore</strong><span>Open the photo to visit its original contribution.</span></li>
-   </ol>
-   <p class="small">If the owner hides or deletes the original, it is removed from both public views when they next load. Copies someone has already downloaded cannot be recalled.</p>
-  </section>
+  <h2 class="composition-live-title" id="live-apps-title">Follow the real invitation</h2>
+  <p>The samples above stay here. On Loftwah’s live profile, visitors can preview a note before they enter a guest code. Sending it puts it in the owner’s private review queue.</p>
   <div class="composition-pair">
-   <section aria-labelledby="guestbook-title">
-    <a class="composition-preview" href="/guestbook/" aria-label="Open Here / there guestbook"><img src="/brand/demo/ringmarket-v5.webp" alt="Fictional demo postcard: a market strung between asteroids above a ringed planet" width="1200" height="900" loading="lazy"/></a>
-    <h2 id="guestbook-title"><Image size={24} aria-hidden="true"/>Here / there</h2>
-    <p>Collect photos and messages in a guestbook. Review each contribution and choose what to share.</p>
-    <div class="app-links"><a class="button secondary" href="/guestbook/">Open guestbook <ArrowRight size={18} aria-hidden="true"/></a><a href="https://guestbook.loftwah.com">Open standalone app <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-guestbook">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
-   </section>
    <section aria-labelledby="showcase-title">
-    <a class="composition-preview" href="/showcase/" aria-label="Open Linkarooie showcase"><img src="/brand/demo/lighthouse-v5.webp" alt="Fictional demo postcard: a lighthouse keeper climbing a tower on a slow moon at night" width="1200" height="900" loading="lazy"/></a>
     <h2 id="showcase-title"><PanelsTopLeft size={24} aria-hidden="true"/>Linkarooie</h2>
-    <p>Bring your links and approved photos together on one page. Each featured photo links back to its original contribution and follows its visibility.</p>
-    <div class="app-links"><a class="button secondary" href="/showcase/">Open showcase <ArrowRight size={18} aria-hidden="true"/></a><a href="https://showcase.loftwah.com">Open standalone app <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-showcase">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
+    <p>Follow the guestbook invitation below the featured links. The profile owner chooses which approved notes to feature alongside their own work.</p>
+    <div class="app-links"><a class="button secondary" href="/showcase/#guestbook-note-title">Open the invitation <ArrowRight size={18} aria-hidden="true"/></a><a href="https://showcase.loftwah.com/#guestbook-note-title">Standalone profile <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-showcase">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
+   </section>
+   <section aria-labelledby="guestbook-title">
+    <h2 id="guestbook-title"><Image size={24} aria-hidden="true"/>Here / there</h2>
+    <p>Open the book linked to that profile. If the owner hides a note, it disappears from the book and the profile on the next load. Anyone who saved a copy still has it.</p>
+    <div class="app-links"><a class="button secondary" href={book}>Open the linked book <ArrowRight size={18} aria-hidden="true"/></a><a href={'https://guestbook.loftwah.com'+book.slice('/guestbook'.length)}>Standalone book <ExternalLink size={16} aria-hidden="true"/></a><a href="https://github.com/loftwah/app-composer-guestbook">View source code <GitBranch size={16} aria-hidden="true"/></a></div>
    </section>
   </div>
  </section>

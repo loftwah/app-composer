@@ -900,3 +900,15 @@
     max-width: none;
   }
 }
+
+.bench-review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: 1.25rem .5rem;
+}
+.bench-review span { font-size: .875rem; overflow-wrap: anywhere; }
+.bench-postcard, .bench-feature { min-width: 0; overflow-wrap: anywhere; }
+.bench-review .button { min-height: 46px; }
+.bench-source .bench-record-state { font-size: .8125rem; line-height: 1.35; }
