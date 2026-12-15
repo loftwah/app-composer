@@ -141,3 +141,16 @@ test('new Linkarooie-only handoffs omit Guestbook and older pins keep their requ
  const superseded=validateSpec({...spec,sources:spec.sources.map(source=>({...source,commit:'4301083349492130aa8c9c548963c49c09bd2c14'}))});
  assert.deepEqual(buildRecipe(superseded).map(step=>step.title),['Refresh the Linkarooie source pin']);
 });
+
+test('the local pair check precedes owner access, pushes and provisioning',()=>{
+ const text=handoff(base());
+ assert.match(text,/Test the pair locally first/);
+ assert.match(text,/No provider sign-in is needed for the local check/);
+ assert.match(text,/node tests\/init-pair.integration.mjs --handoff PATH/);
+ assert.match(text,/--remix SECOND_PATH/);
+ assert.match(text,/pnpm run deploy/);
+ assert.doesNotMatch(text,/pnpm deploy/);
+ const check=text.indexOf('Both must run all forward migrations and abort on error before upload');
+ assert.ok(check>0&&check<text.indexOf("Create the owner's own copy"));
+ assert.doesNotMatch(handoff(explorerSpec({goal:'showcase',target:'preview',appearance:'daylight'})),/init-pair.integration/);
+});

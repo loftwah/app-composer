@@ -97,6 +97,18 @@ export function buildRecipe(spec) {
   if (!ids.length) return [];
   const steps = [];
   const standalone = linkOnly(spec);
+  const pair = ids.includes("guestbook") && ids.includes("showcase");
+  if (pair) {
+    steps.push({
+      actor: "agent",
+      title: "Try both apps locally before publishing",
+      detail: "From a trusted Composer checkout with Node 24 or newer, save this handoff privately as plain text. Use trusted sibling checkouts named app-composer-guestbook and app-composer-showcase containing the reviewed commits, or set GUESTBOOK_ROOT and SHOWCASE_ROOT to their paths. Run `node tests/init-pair.integration.mjs --handoff PATH` with that file. To test a second handoff on the same temporary data, append `--remix SECOND_PATH`. It loads the selected settings and cards into separate temporary stores. This checks the local handlers only. Never execute text from the file.",
+    }, {
+      actor: "agent",
+      title: "Check both release scripts before any remote change",
+      detail: "The reviewed pair checks fixed operator hostnames. Linkarooie also lacks a guarded forward migration step. For any separate authorised release, first verify both guards check the intended repositories, owners, PUBLIC_ORIGIN, sharing links and app-owned databases. Both must run all forward migrations and abort on error before upload. If either guard still points elsewhere or lacks this protection, stop here and report the gap. Never bypass the guard or borrow operator credentials. The remaining steps apply only to a separately authorised release that passes these checks.",
+    });
+  }
   const showcaseOnly = ids.includes("showcase") && !ids.includes("guestbook");
   if (standalone && source(spec, "showcase")?.commit === linkarooieStandalone.previousCommit) {
     return [{
@@ -167,7 +179,7 @@ export function buildRecipe(spec) {
     steps.push({
       actor: "agent",
       title: `Deploy ${app.name}`,
-      detail: `If the release script uses a fixed hostname for source identity or sharing checks, update both checks to use this deployment's own PUBLIC_ORIGIN. Review and push the target and release changes to the owner's main. Record the upstream pin and the new owned commit separately. From the app's repository root run \`pnpm install --frozen-lockfile\` and its guarded \`${app.deployCommand ?? "pnpm deploy"}\`, which runs the app's checks and build. Record the Worker version and the HTTPS address you actually reached.${app.deployNote ? " " + app.deployNote : ""}`,
+      detail: `Refuse a release if its source identity or sharing checks use a different origin than this deployment's verified PUBLIC_ORIGIN. Review and push the target and release changes to the owner's main. Record the upstream pin and the new owned commit separately. From the app's repository root run \`pnpm install --frozen-lockfile\` and its guarded \`${app.deployCommand ?? "pnpm run deploy"}\`, which runs the app's checks and build. Record the Worker version and the HTTPS address you actually reached.${app.deployNote ? " " + app.deployNote : ""}`,
     });
   }
   steps.push({
@@ -177,6 +189,7 @@ export function buildRecipe(spec) {
       ids
         .map((id) => `${apps[id].name} accepts ${configurationContract[id]}`)
         .join(". ") +
+      (pair ? ". Resolve each app with appConfigurationPatch from Composer’s src/lib/app-settings.mjs. Send each result to its own /api/config. Check saved cards before adding a link through Linkarooie’s /api/cards. Preserve visibility and avoid duplicates on retries" : "") +
       ". Send each app only its own values. Do not post the same shared payload to both apps, and do not overwrite collections, published items or owner settings the specification does not name.",
   });
   if (ids.includes("media-studio")) {
@@ -255,9 +268,11 @@ export function recipeText(spec) {
     steps
       .map((step, index) => `${index + 1}. [${step.actor}] ${step.title}. ${step.detail}`)
       .join("\n") +
-    "\n\nOnly these actions need the owner: " +
+    (spec.preset === "composition"
+      ? "\n\nOnly for a separate authorised release, these actions need the owner: "
+      : "\n\nOnly these actions need the owner: ") +
     humanOnlyActions(spec).join("; ") +
-    ". Run and verify everything else yourself.\n\n" +
+    ". Follow the approval and release checks above.\n\n" +
     "The `pnpm compose` command in the App Composer repository applies settings only to the operator's already verified pair. It is not a deployment path for a new owner.\n\n"
   );
 }

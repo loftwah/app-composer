@@ -94,6 +94,11 @@ function renderBuildPlan(s:ReturnType<typeof validateSpec>){
  const section=document.querySelector<HTMLElement>('#build-plan-section');if(!section)return;
  const steps=buildRecipe(s);section.hidden=steps.length===0;if(!steps.length)return;
  const list=document.querySelector<HTMLElement>('#build-plan')!;list.replaceChildren();
+ const pair=s.preset==='composition';
+ document.querySelector<HTMLElement>('#pair-release-note')!.hidden=!pair;
+ const plan=document.querySelector<HTMLElement>('#release-plan')!;
+ const destination=pair?document.querySelector<HTMLDetailsElement>('#pair-release-steps')!:section;
+ if(plan.parentElement!==destination)destination.append(plan);
  for(const step of steps){
   const item=document.createElement('li');item.dataset.actor=step.actor;
   const actor=document.createElement('span');actor.className='plan-actor';actor.textContent=step.actor==='human'?'You':'Your agent';
@@ -106,7 +111,7 @@ function renderBuildPlan(s:ReturnType<typeof validateSpec>){
   item.append(actor,body);list.append(item);
  }
  const human=humanOnlyActions(s);
- document.querySelector('#build-plan-human')!.textContent='Only you can '+human.join('; ')+'. Your agent runs everything else and reports what actually reached production.';
+ document.querySelector('#build-plan-human')!.textContent=(pair?'For a separate release, only you can ':'Only you can ')+human.join('; ')+'. Your agent runs everything else and reports what actually reached production.';
 }
 function report(error:unknown){message.textContent=error instanceof Error?error.message:String(error);}
 function row(title='',url=''){const wrap=document.createElement('div');wrap.className='repeat-row';const l1=document.createElement('label');l1.textContent='Card title';const a=document.createElement('input');a.name='card-title';a.maxLength=100;a.required=true;a.value=title;l1.append(a);const l2=document.createElement('label');l2.textContent='HTTPS destination';const b=document.createElement('input');b.name='card-url';b.type='url';b.required=true;b.value=url;l2.append(b);const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.onclick=()=>{wrap.remove();edited();show();previewRecommendation();};wrap.append(l1,l2,remove);document.querySelector('#card-rows')!.append(wrap);}
