@@ -1,4 +1,5 @@
 ---
+import UpdateReview from '../components/UpdateReview.astro';
 import {sourceReview} from '../lib/source-review';
 import Base from '../layouts/Base.astro';
 import OwnerFeedback from '../components/OwnerFeedback.tsx';
@@ -61,6 +62,7 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
     <summary>Recent source reviews and release history</summary>
     <CompositionHistory server:defer><p slot="fallback">Loading release records…</p></CompositionHistory>
   </details>
+  <UpdateReview />
   <PublicSourceCheck />
   <p class="small">From the Composer checkout, run <code>node scripts/inspect-mounted-sources.mjs</code> to check the pinned manifests against public GitHub and both mounted builds. This check makes no changes.</p>
 </section>

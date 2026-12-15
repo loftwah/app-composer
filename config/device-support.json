@@ -1695,6 +1695,46 @@
           }
         }
       }
+    },
+    {
+      "id": "paperwork",
+      "revision": "3e7ce2d13c4eb4a4ea60768c9ab9ff4d1ffd2029",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "3e7ce2d13c4eb4a4ea60768c9ab9ff4d1ffd2029",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "3e7ce2d13c4eb4a4ea60768c9ab9ff4d1ffd2029",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

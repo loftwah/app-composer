@@ -1,0 +1,62 @@
+# Check mounted updates before changing the pins
+
+Run this from the Composer checkout with the two trusted app checkouts.
+It checks the public `main` branch once per repository, in sequence, using a
+ten-second timeout and no retries. It never checks out files, fetches Git
+objects into the checkout, runs app code, changes settings, deploys or
+starts a scheduler.
+
+```sh
+node scripts/check-source-updates.mjs \
+  --local guestbook="$HOME/gits/app-composer-guestbook" \
+  --local showcase="$HOME/gits/app-composer-showcase"
+```
+
+The only output on disk is a private review under
+`.private/candidates/source-updates/`. The command compares the proposed
+revisions with `composition.lock.json`. Check the live installation separately
+before staging. Seeing a new revision on GitHub never grants permission to
+promote it.
+
+| Status | What to do |
+| --- | --- |
+| `unchanged` | Neither pin has moved. No work to stage. |
+| `review` | Compare the two revisions and inspect the proposed source plan. Check the app tests, compatibility and owner settings before using the existing release process. |
+| `blocked` | Read `issues`. The command exits with code 2 and withholds the plan. Keep local edits intact and resolve them in a separate checkout. |
+| Exit code 1 | The check could not complete or an expected review no longer matches. A previous file on disk is historical evidence only. |
+
+A new source must be a descendant of the installed revision and the last
+selected revision on this base. The remote origin, local `origin/main`,
+public branch and pinned manifest must agree. If a local ref is behind,
+refresh that trusted checkout separately and repeat the check. A changed
+manifest, data boundary or permission needs a separate review. A local patch,
+even a non-overlapping one, blocks the code-only path until someone reviews
+it. The check considers local commits, index changes, working files and
+untracked files outside ignore rules. It never records their contents or
+filenames. Owner branding and settings remain in their existing stores.
+
+The review uses the existing source-plan validator. Its `reviewed` date is
+the date of the base lock. The `target` digest predicts the composition if
+only the pins change. `reviewId` binds both that target and the base.
+A repeated check sends the previous ETag, validates the local trees again
+and skips an identical write. A newer head supersedes the earlier proposal.
+The history retains the last ten transitions. A second concurrent command
+stops while the first holds the local `checking` directory.
+
+Before acting on a proposal, check the exact review again with both
+`--local` arguments and `--expect <reviewId>`. This bypasses conditional
+reads, verifies the original plan and leaves the review file untouched.
+Do not use the result if this check fails. The normal release guard must
+still verify the active installation, staged services and expected revision.
+This review never provides a deployment lock.
+
+## Verify offline
+
+```sh
+node --test tests/source-updates.test.mjs tests/mounted-sources.test.mjs
+```
+
+The tests use temporary Git repositories, fictional local customisations and
+simulated branch responses. They cover duplicate and superseded revisions,
+a local edit on both sides of an update, stale checks, incompatible contracts,
+identity changes and concurrent checks. The tests never contact a provider.
