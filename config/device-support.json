@@ -251,7 +251,7 @@
     },
     {
       "id": "guestbook",
-      "revision": "2adc8f719210bfc26a8533c68053f662bd12b1da",
+      "revision": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -261,7 +261,7 @@
               "status": "limited",
               "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "2adc8f719210bfc26a8533c68053f662bd12b1da",
+                "revision": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chrome 1350px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
@@ -271,7 +271,7 @@
               "status": "limited",
               "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "2adc8f719210bfc26a8533c68053f662bd12b1da",
+                "revision": "f42a2b4f6c5e8fe813c455235d8a2d1a6dbbdbe4",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chrome 320px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
@@ -283,7 +283,7 @@
     },
     {
       "id": "showcase",
-      "revision": "6960d4bdbe8e5482f64e2357e101c2994e0b54bd",
+      "revision": "a3250f194920e027ada3e0548833db3e84741954",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -293,7 +293,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "6960d4bdbe8e5482f64e2357e101c2994e0b54bd",
+                "revision": "a3250f194920e027ada3e0548833db3e84741954",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "Chrome 1350px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
@@ -303,7 +303,7 @@
               "status": "supported",
               "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
               "evidence": {
-                "revision": "6960d4bdbe8e5482f64e2357e101c2994e0b54bd",
+                "revision": "a3250f194920e027ada3e0548833db3e84741954",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px and Chrome 320px. Searched music, focused the first result, checked copied addresses with clipboard access allowed and denied, then restored all links."
@@ -2131,6 +2131,78 @@
                 "method": "browser-emulation",
                 "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "8780b88683f946666a6eb5d71c63c9a427d1be9b",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8780b88683f946666a6eb5d71c63c9a427d1be9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "8780b88683f946666a6eb5d71c63c9a427d1be9b",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "a7f580eb6547c1d1b18d469fdda0297e97f01fe9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "a7f580eb6547c1d1b18d469fdda0297e97f01fe9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "a7f580eb6547c1d1b18d469fdda0297e97f01fe9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
             }
           }
         }
