@@ -212,12 +212,17 @@ test("the first view ranks names above descriptive mentions", () => {
 test("app rows carry the shared device-support note before opening", () => {
   const component = read("src/components/AppLauncher.astro");
   const controller = read("src/browser/launcher.ts");
-  assert.match(component, /apps\.map\(\(\{ id \}\) => \[/);
-  assert.match(component, /deviceSummary\(appDeviceSupport\(id\)\)/);
+  assert.match(component, /apps\.map\(app => app\.id\), "dock-drop"/);
+  assert.match(component, /deviceSummary\(support\)/);
   assert.match(component, /<dialog \{\.\.\.deviceNotes\}/);
-  assert.match(controller, /if \(item\.catalogue\) \{\s+const deviceNote/);
+  assert.match(controller, /const deviceApp = item\.catalogue \?\? item\.deviceApp;\s+if \(deviceApp\) \{\s+const deviceNote/);
   assert.match(controller, /className = "launcher-device"/);
-  assert.match(controller, /dialog\?\.getAttribute\(`data-launcher-device-\$\{item\.catalogue\}`\)\s+\?\? "Device support not checked yet"/);
+  assert.match(controller, /dialog\?\.getAttribute\(`data-launcher-device-\$\{deviceApp\}`\)\s+\?\? "Device support not checked yet"/);
+  for (const name of ['Play Dock Drop', 'Open a saved kit', 'Copy HTML tags', 'Make a profile card', 'Edit a sample diagram', 'Try a completed PDF', 'Leave Loftwah a message', 'Edit images']) {
+    const entry = destinations.find(item => item.name === name);
+    assert.ok(entry?.deviceApp === 'dock-drop' || apps.some(app => app.id === entry?.deviceApp), name);
+    assert.equal(entry.catalogue, undefined);
+  }
   assert.ok(destinations.every(item => !Object.hasOwn(item, "device")), "the client registry must not copy support assessments");
 });
 

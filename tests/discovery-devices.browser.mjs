@@ -26,6 +26,12 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
   await result.waitFor();
   assert(await result.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.screenshot({path:'/tmp/device-menu-'+width+'.png'});
+  for (const [search,note] of [['Play Dock Drop','Desktop and phone'],['Open a saved kit','reopen ZIP'],['Try a completed PDF','stylus']]) {
+    await page.locator('#app-navigation input[type=search]').fill(search);
+    const task=page.locator('#app-navigation li a:visible').filter({hasText:search}).first();
+    await task.locator('.launcher-device').filter({hasText:note}).waitFor();
+    assert(await task.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
   await page.keyboard.press('Escape');
   if(origin.startsWith('https://')){
     await page.goto(origin+'/catalogue/ldraw',{waitUntil:'domcontentloaded',timeout:45000});

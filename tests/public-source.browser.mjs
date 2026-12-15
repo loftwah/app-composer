@@ -14,7 +14,17 @@ for (const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]) {
     await panel.locator("summary").press("Enter");
     const sent = [];
     page.on("request", request => {
-      if (request.url().includes("github.com") || request.method() !== "GET") sent.push(request.method());
+      const url = new URL(request.url());
+      const body = request.postData() || "";
+      // Cloudflare may finish its first-party browser check after page load.
+      // Still fail for any request carrying fixture or file content.
+      if (/user:secret|demo.program|Changed copy|app.manifest.json|app-composer-guestbook|app-composer-showcase/i.test(body + url.href)) {
+        sent.push("fixture");
+      } else if (!(url.origin === new URL(process.argv[2]).origin &&
+          url.pathname.startsWith("/cdn-cgi/challenge-platform/") && request.method() === "POST") &&
+          (url.hostname.endsWith("github.com") || request.method() !== "GET")) {
+        sent.push(request.method());
+      }
     });
     const choose = buffer => panel.locator("[data-file]").setInputFiles({name:"app.manifest.json",mimeType:"application/json",buffer});
     const status = panel.locator("[data-preview]");

@@ -17,9 +17,10 @@ const { composerHome = '/', siteSearch = false } = Astro.props;
 const href = (path: string) => composerHome === '/' ? path : new URL(path, composerHome).href;
 const appsHref = href('/apps');
 const appNames = Object.fromEntries(apps.map(({ id, name }) => [id, name]));
-const deviceNotes = Object.fromEntries(apps.map(({ id }) => [
-  `data-launcher-device-${id}`, [deviceSummary(appDeviceSupport(id)), ...deviceLimitations(appDeviceSupport(id))].join(" · "),
-]));
+const deviceNotes = Object.fromEntries([...apps.map(app => app.id), "dock-drop"].map(id => {
+  const support = appDeviceSupport(id);
+  return [`data-launcher-device-${id}`, [deviceSummary(support), ...deviceLimitations(support)].join(" · ")];
+}));
 const TriggerIcon = siteSearch ? Search : Grid3x3;
 const searchEntries = siteSearch ? [
   { title: 'Projects', path: '/projects', keywords: 'portfolio project family', description: 'Browse project records and open the live projects.' },
