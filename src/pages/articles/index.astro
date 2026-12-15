@@ -26,7 +26,9 @@ interface ArticleSummary {
 
 import { advocate } from "../../lib/developer-advocate.mjs";
 
+import { interview } from "../../lib/raz-interview.mjs";
 const articles = [
+  { frontmatter: interview, href: interview.path },
   { frontmatter: advocate, href: advocate.path },
   {
     frontmatter: {
