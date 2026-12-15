@@ -10,8 +10,32 @@ import { RefreshCw } from '@lucide/astro';
 </div>
 <script>
   const stage = document.querySelector<HTMLElement>("[data-sculpture]");
-  if (stage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    import("../scripts/maestro-sculpture.js").then(({mountSculpture})=>mountSculpture(stage)).catch(()=>{ /* The still stays visible without WebGL. */ });
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (stage && !motion.matches) {
+    const button = stage.querySelector("button")!;
+    button.hidden = false;
+    const load = () => import("../scripts/maestro-sculpture.js")
+      .then(({mountSculpture}) => mountSculpture(stage))
+      .catch(() => undefined);
+    let renderer: ReturnType<typeof load> | undefined;
+    const prepare = () => renderer ??= load();
+    stage.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse" && !motion.matches) void prepare();
+    });
+    button.addEventListener("focus", prepare);
+    button.addEventListener("click", async () => {
+      if (motion.matches) return;
+      button.setAttribute("aria-busy", "true");
+      const spin = await prepare();
+      button.removeAttribute("aria-busy");
+      if (motion.matches) return;
+      if (spin) spin();
+      else stage.querySelector("img")!.animate(
+        [{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }],
+        { duration: 950, easing: "ease-in-out" },
+      );
+    });
+    motion.addEventListener("change", () => { button.hidden = motion.matches; });
   }
 </script>
 <style>
@@ -31,6 +55,8 @@ import { RefreshCw } from '@lucide/astro';
   }
   .maestro-sculpture button:is(:hover,:focus-visible) span { background:#4c21ac; }
   @media(prefers-reduced-motion:no-preference) {
+    [aria-busy] svg { animation: preparing .65s linear infinite; }
+    @keyframes preparing { to { transform: rotate(360deg); } }
     svg { transition:rotate .45s ease-out; }
     button:hover svg { rotate:150deg; }
   }

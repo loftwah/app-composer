@@ -418,7 +418,7 @@
   max-width: 100%;
   min-width: 0;
   min-height: 19px;
-  text-align: left;
+  text-align: center;
   color: var(--ice);
   padding: 0;
   border: 0;
@@ -426,7 +426,8 @@
   font-size: 0.82rem;
   font-weight: 750;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: #6effed80;
+  text-underline-offset: 2px;
 }
 .spin[data-spin] .stage-heading button[type][data-pack-badge]:hover {
   color: var(--flash);

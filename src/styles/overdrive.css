@@ -77,15 +77,33 @@ html[data-composer-public] body.home-shell .composer-home {
     font-size:.85rem;
     padding-inline:.65rem;
   }
-  & .starter-choices button:hover {background:var(--color-surface);}
-  & .starter-choices button[aria-pressed=true] {
-    text-decoration:underline 2px;
-    text-underline-offset:.3em;
-    background:var(--color-selected);
-    color:var(--color-accent);
-    box-shadow:inset 0 -2px currentColor;
+  & .starter-tools {min-height:44px;margin-top:auto;gap:.6rem;}
+}
+html[data-composer-public] body.home-shell #main .composer-home {
+  & .home-starter .starter-tools button[data-home-starter-copy]:enabled {
+    padding-inline:1rem;
+    color:#130b28;
+    background:linear-gradient(110deg,#9cf8ff,#89dfff);
+    font-weight:750;
+    border-radius:.85rem;
   }
-  & .starter-tools {min-height:44px;}
+  & .home-starter .starter-tools button[data-home-starter-copy]:enabled:hover {background:#ceffff;}
+  & .home-starter .starter-choices button.secondary {
+    background:transparent;
+    box-shadow:none;
+    border-radius:0;
+    border-bottom:3px solid transparent;
+    text-decoration:none;
+  }
+  & .home-starter .starter-choices button.secondary[aria-pressed=true] {
+    border-color:transparent;
+    border-bottom-color:var(--color-accent);
+    color:var(--color-foreground);
+  }
+  & .home-starter .starter-choices button.secondary:hover {border-bottom-color:currentColor;}
+}
+html[data-composer-public] body.home-shell .composer-home {
+  & .home-starter textarea {padding:.5rem .65rem;background:color-mix(in srgb,currentColor 7%,transparent);border-radius:.6rem;min-height:5.5em;}
   & .starter-tools button {padding-inline:.45rem;}
   & .home-starter-status:empty {display:none;}
   & .home-starter-status:not(:empty) {margin:0;font-size:.9rem;}

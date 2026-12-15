@@ -387,14 +387,20 @@ function mount(root) {
     });
   }
 
+  function setHeading(text) {
+    const heading = get('spin-heading');
+    heading.textContent = heading.title = text;
+    heading.toggleAttribute('data-long-question', text.length > 32);
+    heading.scrollTop = 0;
+  }
+
   function updatePreview(labels, problem = '', brokenLink = false, preset = packId) {
     if(packId!==preset || labels.length!==wheelLabels.length || labels.some((v,i)=>v!==wheelLabels[i])) {game=initialMatch();spark.reset();}
     packId=preset;
     const best = Number(bestOf.value);
     get('rules').textContent = rules({ entries: labels, bestOf: best });
     if (!session) {
-      get('spin-heading').textContent = question.value.trim() || 'What should we pick?';
-      get('spin-heading').title = get('spin-heading').textContent;
+      setHeading(question.value.trim() || 'What should we pick?');
       wheelLabels = labels;
       restorePackLinks();
       showChoices(labels);
@@ -411,8 +417,7 @@ function mount(root) {
     const firstRender = !session || session.id !== next.id;
     session = next;
     root.setAttribute("data-session-links", "");
-    get('spin-heading').textContent = next.config.question;
-    get('spin-heading').title = next.config.question;
+    setHeading(next.config.question);
     get('full-question').textContent = next.config.question;
     const showingExample = Boolean(example);
     get('spin-intro').hidden = !showingExample;

@@ -1,5 +1,6 @@
 import { spinPresetById } from './spin-presets.mjs';
-export const spinOrigin = 'https://spin.loftwah.com';
+import { spinOrigin } from './spin-origin.mjs';
+export { spinOrigin };
 
 export const spinImageFormats = [
   { id: 'portrait', name: 'Feed portrait', width: 1080, height: 1350 },

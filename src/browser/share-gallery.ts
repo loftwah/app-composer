@@ -1,4 +1,3 @@
-import { mountShareWritingDrafts } from "./share-writing-drafts.ts";
 import type { ShareFeedback } from "../lib/share-feedback.ts";
 import { buildArtworkPackage, readArtworkPackageBytes, type ArtworkPackageInput } from "../lib/share-artwork-package.ts";
 
@@ -354,7 +353,7 @@ function mountMasonry(grid: HTMLElement) {
       if (width <= 0) return;
       const heights = Array<number>(columns).fill(0);
       grid.dataset.masonry = "";
-      const wideLead = columns >= 4 && tiles[0]?.hasAttribute("data-lead");
+      const wideLead = columns >= 2 && tiles[0]?.hasAttribute("data-lead");
       for (const [index, tile] of tiles.entries()) {
         const tileWidth = wideLead && index === 0 ? width * 2 + columnGap : width;
         tile.style.width = `${tileWidth}px`;
@@ -401,7 +400,11 @@ export function mountShareGallery(wall: HTMLElement) {
   const status = wall.querySelector<HTMLElement>("[data-artwork-status]");
   const pages = more?.closest("nav");
   const resize = mountMasonry(grid);
-  if (wall.hasAttribute("data-share-drafts")) mountShareWritingDrafts(grid, resize);
+  if (wall.hasAttribute("data-share-drafts")) {
+    void import("./share-writing-drafts.ts").then(({ mountShareWritingDrafts }) => {
+      if (grid.isConnected) mountShareWritingDrafts(grid, resize);
+    }).catch(() => { /* Private drafts are optional on the public wall. */ });
+  }
   const seen = new Set(
     [...grid.querySelectorAll<HTMLElement>("[data-artwork-id]")].map(
       (tile) => tile.dataset.artworkId,
@@ -550,7 +553,23 @@ export function mountShareGallery(wall: HTMLElement) {
     const message = document.createElement("p");
     message.setAttribute("role", "status");
     message.textContent = "Loading artwork…";
-    content.replaceChildren(message);
+    // Reuse the tile while the revision-checked detail page is in flight.
+    const thumbnail = link.querySelector<HTMLImageElement>(".gallery-thumbnail img");
+    if (thumbnail) {
+      const preview = thumbnail.cloneNode() as HTMLImageElement;
+      preview.loading = "eager";
+      const stage = document.createElement("div");
+      stage.className = "gallery-stage";
+      stage.append(preview);
+      const pending = document.createElement("div");
+      pending.className = "gallery-piece gallery-pending";
+      message.className = "gallery-details";
+      message.textContent = dialog.getAttribute("aria-label") + " · Loading artwork…";
+      pending.append(stage, message);
+      content.replaceChildren(pending);
+    } else {
+      content.replaceChildren(message);
+    }
     try {
       const response = await fetch(link.href, {
         cache: "no-store",

@@ -1197,10 +1197,11 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin[data-spin] .stage-nav button[data-change-question] {background:#ff92db;color:#210732;border-radius:24px;font-weight:800}
   .spin[data-spin] .stage-controls {grid-template-columns:minmax(0,1fr);gap:10px}
   .spin[data-spin] .question-cycle {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
-  .spin[data-spin] .stage-heading .question-cycle button[data-step] {display:grid;place-items:center;width:44px;height:44px;padding:0;color:#67fff1;background:transparent;border:0}
+  .spin[data-spin] .stage-heading .question-cycle button[data-step] {display:grid;place-items:center;width:44px;height:44px;padding:0;color:#67fff1;background:radial-gradient(circle,#1c0c44 49%,#ab8bff88 51%,transparent 55%);border:0}
   .spin[data-spin] .question-cycle button[data-step="-1"] svg {transform:rotate(180deg)}
   .spin[data-spin] .question-cycle button[data-step]:is(:hover,:focus-visible) {background:#421987;border-radius:50%}
-  .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(17px,1.88vw,24px);text-align:center;height:92px;line-height:1.07;align-content:safe center;margin:0}
+  .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(20px,2.55vw,32px);text-align:center;height:92px;line-height:1.07;align-content:safe center;margin:0}
+  .spin[data-spin] [data-wheel-panel] .question-cycle h1[data-long-question] {font-size:clamp(16px,1.88vw,24px)}
   .spin[data-spin] .stage-heading {height:154px;overflow:hidden}
   .spin[data-spin] .stage-heading [data-pack-badge] {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px;height:19px}
   .spin[data-spin] [data-wheel-panel] .stage-heading .wheel-question {font-size:clamp(24px,2.8vw,43px);height:2.1em;line-height:1.05;margin:4px 0;overflow:auto;scrollbar-width:thin}
@@ -1235,7 +1236,7 @@ html:has(.spin .library[open]) {overflow:hidden}
     .spin[data-spin] .wheel-panel .wheel-actions {margin-bottom:0}
     .spin[data-spin] .wheel-panel .wheel-readout {padding-block:0}
     .spin[data-spin] .wheel-panel .wheel-tools {min-height:44px}
-    .spin[data-spin][data-display] [data-wheel-panel].wheel-panel [data-home-stage].wheel-display {width:min(100%,clamp(150px,calc(100svh - 448px),425px))}
+    .spin[data-spin][data-display] [data-wheel-panel].wheel-panel [data-home-stage].wheel-display {width:min(100%,clamp(150px,calc(100svh - 402px),425px))}
     .spin[data-spin] .stage-heading {height:64px}
     .spin[data-spin] [data-wheel-panel] .stage-heading .wheel-question {font-size:clamp(18px,5.4vw,23px)}
     .spin[data-spin] [data-wheel-panel] .stage-nav button[type] {font-size:.86rem;padding:0 7px}
@@ -1246,13 +1247,23 @@ html:has(.spin .library[open]) {overflow:hidden}
     .spin[data-spin] .wheel-panel .wheel-tools {gap:3px}
   }
   @media(max-width:760px) {
-    .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(15px,4.5vw,20px);height:44px}
+    .spin[data-spin] [data-wheel-panel] .question-cycle h1.wheel-question {font-size:clamp(17px,5.2vw,20px);height:44px}
+    .spin[data-spin] [data-wheel-panel] .question-cycle h1[data-long-question] {font-size:clamp(14px,4vw,18px)}
     .spin[data-spin] .stage-nav button[data-change-question] {font-size:.82rem;white-space:nowrap}
   }
   @media(min-width:761px) and (max-width:940px) {
     .spin[data-spin] .stage-heading .choice-preview li:nth-child(3) {display:none}
   }
 
+  /* Keep the full screen control clear of the wheel on short phones. */
+  @media(max-width:760px) and (max-height:730px) {
+    .spin[data-spin] [data-home-stage] {overflow:visible}
+    .spin[data-spin] [data-home-stage] button[data-expand] {
+      top:0;
+      right:min(0px,calc(50% - 50vw + 18px));
+      border:1px solid #c1aefa;
+    }
+  }
   .spin[data-spin] .stage-nav {container-type:inline-size}
   .spin[data-spin] .stage-nav .view-switch button[type] {min-width:0}
   .spin[data-spin] [data-wheel-panel] .stage-nav button[type] {white-space:nowrap;padding-inline:6px;font-size:.86rem}

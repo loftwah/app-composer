@@ -9,7 +9,11 @@ varying vec3 n;
 varying vec3 p;
 void main(){
   n = normalMatrix * normal;
-  vec4 pos = modelViewMatrix * vec4(position,1.);
+  vec4 local = vec4(position,1.);
+  #ifdef USE_INSTANCING
+    local = instanceMatrix * local;
+  #endif
+  vec4 pos = modelViewMatrix * local;
   p = pos.xyz;
   gl_Position = projectionMatrix * pos;
 }`;
@@ -98,10 +102,19 @@ export function mountSculpture(stage) {
   let seed=923;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   const sphere=new T.SphereGeometry(1,24,16);
+  // Group the 90 orbiting drops by finish, preserving the seeded arrangement.
+  const drops=[chrome,pearl,orange].map(material=>{
+    const batch=new T.InstancedMesh(sphere,material,30);
+    rails.add(batch);
+    return batch;
+  });
+  const drop=new T.Object3D();
   for(let i=0;i<90;i++){
     const t=rand()*tau, radius=3.1+1.95*rand();
-    const drop=mesh(rails,sphere,[chrome,pearl,orange][i%3],Math.cos(t)*radius,Math.sin(t)*radius*.64,rand()*2-1);
+    drop.position.set(Math.cos(t)*radius,Math.sin(t)*radius*.64,rand()*2-1);
     drop.scale.setScalar(i<12 ? .09+.16*rand() : .01+.033*rand());
+    drop.updateMatrix();
+    drops[i%3].setMatrixAt(Math.floor(i/3),drop.matrix);
   }
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const button=stage.querySelector("button");
@@ -149,13 +162,13 @@ export function mountSculpture(stage) {
     wake();
   });
   stage.addEventListener("pointerleave",()=>{tx=ty=0;wake()});
-  button.addEventListener("click",()=>{
-    if(frame)cancelAnimationFrame(frame);
-    spin=(spin+1)%7;
-    start=performance.now();
-    paint(performance.now());
-  });
   motion.addEventListener("change",()=>{start=-Infinity;tx=ty=x=y=0;button.hidden=motion.matches;wake()});
   canvas.addEventListener("webglcontextlost",()=>{delete stage.dataset.ready;button.hidden=true;});
   canvas.addEventListener("webglcontextrestored",()=>{resize();stage.dataset.ready="";button.hidden=motion.matches});
+  return function spinMark(){
+    if(frame)cancelAnimationFrame(frame);
+    spin=(spin+1)%7;
+    start=performance.now();
+    paint(start);
+  };
 }

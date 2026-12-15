@@ -18,6 +18,7 @@ const brandStill = '/media-studio/brand/brand-still-20261114.jpg';
 const brandEdit = '/media-studio/brand/brand-edit-20261114.png';
 const brandMask = '/media-studio/brand/brand-mask-20261114.png';
 const brandShare = '/media-studio/brand/brand-share-1200x630-20261114.png';
+const brandPreview = '/media-studio/brand/brand-share-1200x630-20261114.webp';
 const brandSquare = '/media-studio/brand/brand-square-1080-20261114.png';
 const brandPortrait = '/media-studio/brand/brand-portrait-1080x1350-20261114.png';
 const brandMotion = '/media-studio/brand/brand-916-motion-20261114.mp4';
@@ -114,7 +115,7 @@ const costs = [
       <p class="meta"><time datetime="2026-11-14">14 November 2026</time> · App Composer + Media Studio</p>
     </div>
     <figure class="art-hero-figure">
-      <a href="#made"><img src={brandShare} width="1200" height="630" alt="App Composer’s paper studio, with a film strip, waveform, camera and orange ring." fetchpriority="high" /></a>
+      <a href="#made"><img src={brandPreview} width="1200" height="630" alt="App Composer’s paper studio, with a film strip, waveform, camera and orange ring." fetchpriority="high" /></a>
       <figcaption class="hero-art-note"><a href="#made">How we made the Studio launch artwork →</a></figcaption>
     </figure>
   </header>
@@ -123,7 +124,7 @@ const costs = [
   <section id="watch" class="showcase" aria-labelledby="showcase-heading">
     <h2 id="showcase-heading">Build an owned Media Studio</h2>
     <figure class="figure showcase-film">
-      <video controls playsinline preload="none" poster="/media-studio/watch/media-studio-showcase-poster.jpg" width="1920" height="1080" aria-label="Build an owned Media Studio: the 82-second showcase">
+      <video loading="lazy" controls playsinline preload="none" poster="/media-studio/watch/media-studio-showcase-poster.jpg" width="1920" height="1080" aria-label="Build an owned Media Studio: the 82-second showcase">
         <source src="/media-studio/watch/media-studio-showcase.mp4" type="video/mp4" />
         <track kind="captions" src="/media-studio/watch/media-studio-showcase.vtt" srclang="en" label="English captions" />
         <a href="/media-studio/watch/media-studio-showcase.mp4">Download the 82-second showcase</a>
@@ -281,7 +282,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <h3 id="pippa-demo">Make a clip from Pippa</h3>
     <p>We trimmed the Pippa animation to four seconds and made a poster. <a href={pippaClipExample.editor}>Try the same Pippa animation</a>, then select <strong>Load published video</strong>. You can also <a href="https://media.loftwah.com/tools/video-clip">edit your own video</a>.</p>
     <figure class="figure pippa-demo">
-      <video controls playsinline preload="none" poster="/media-studio/demos/pippa-clip-workflow-poster-20261115.jpg" width="1280" height="900">
+      <video loading="lazy" controls playsinline preload="none" poster="/media-studio/demos/pippa-clip-workflow-poster-20261115.jpg" width="1280" height="900">
         <source src="/media-studio/demos/pippa-clip-workflow-20261115.mp4" type="video/mp4" />
         <track kind="captions" src="/media-studio/demos/pippa-clip-workflow-20261115.vtt" srclang="en" label="English captions" default />
         <a href="/media-studio/demos/pippa-clip-workflow-20261115.mp4">Download the Pippa demo</a>
@@ -292,7 +293,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <h3 id="fighter-after-hours">Fighter: After Hours</h3>
     <p>We clipped Fighter gameplay and added music using Studio’s local tools, then exported this 720p film. The accompanying square study is <a href="https://media.loftwah.com/p/yFSN93LOFy1ja4j0">Before the Bell</a>, a separate artwork made in Media Studio.</p>
     <figure class="figure pippa-demo">
-      <video controls playsinline preload="none" poster="/media-studio/demos/fighter-after-hours-poster-20261115.jpg" width="1280" height="720" aria-label="Fighter gameplay with After Hours music">
+      <video loading="lazy" controls playsinline preload="none" poster="/media-studio/demos/fighter-after-hours-poster-20261115.jpg" width="1280" height="720" aria-label="Fighter gameplay with After Hours music">
         <source src="/media-studio/demos/fighter-after-hours-20261115.mp4" type="video/mp4" />
         <a href="/media-studio/demos/fighter-after-hours-20261115.mp4">Download the Fighter clip</a>
       </video>
@@ -302,7 +303,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <div class="films">
       <div>
         <h4>Overview · 1 min 8 s</h4>
-        <video controls preload="none" poster="/media-studio/watch/overview-poster.jpg" width="1440" height="900">
+        <video loading="lazy" controls preload="none" poster="/media-studio/watch/overview-poster.jpg" width="1440" height="900">
           <source src="/media-studio/watch/overview.mp4" type="video/mp4" />
           <track kind="captions" src="/media-studio/watch/overview.vtt" srclang="en" label="English captions" default />
           <a href="/media-studio/watch/overview.mp4">Download the overview</a>
@@ -311,7 +312,7 @@ url.searchParams.set("s", signature);`}</code></pre>
       </div>
       <div>
         <h4>Walkthrough · 1 min 24 s</h4>
-        <video controls preload="none" poster="/media-studio/watch/walkthrough-poster.jpg" width="1440" height="900">
+        <video loading="lazy" controls preload="none" poster="/media-studio/watch/walkthrough-poster.jpg" width="1440" height="900">
           <source src="/media-studio/watch/walkthrough.mp4" type="video/mp4" />
           <track kind="captions" src="/media-studio/watch/walkthrough.vtt" srclang="en" label="English captions" default />
           <a href="/media-studio/watch/walkthrough.mp4">Download the walkthrough</a>
@@ -333,7 +334,7 @@ url.searchParams.set("s", signature);`}</code></pre>
     <p>For the launch artwork, I wanted a tactile paper studio with warm ink and an orange signal running through it. We made the first still with Workers AI, then painted a mask over the empty panel and asked FLUX.1 Fill to add the ring. The original, mask and edited image are all still in the project.</p>
     <p>Hailuo 2.3 brought the selected image to life, and Studio Effect supplied a sound bed. We added the type, mark, crops and vertical frame in a separate finishing step.</p>
     <figure class="figure">
-      <img src={brandShare} width="1200" height="630" alt="Share card: a paper-cut studio desk with a film strip, waveform, camera and orange ring, titled Build your own media studio with the App Composer mark." loading="lazy" />
+      <img src={brandPreview} width="1200" height="630" alt="Share card: a paper-cut studio desk with a film strip, waveform, camera and orange ring, titled Build your own media studio with the App Composer mark." loading="lazy" />
       <figcaption>The 1200×630 share card used by this article and the catalogue. The illustration is the selected masked edit; the title, rule, URL and mark were added during finishing.</figcaption>
     </figure>
 
@@ -368,7 +369,7 @@ url.searchParams.set("s", signature);`}</code></pre>
       </div>
     </figure>
     <figure class="figure portrait">
-      <video controls preload="none" poster={brandMotionPoster} width="720" height="1280">
+      <video loading="lazy" controls preload="none" poster={brandMotionPoster} width="720" height="1280">
         <source src="/media-studio/watch/brand-916-motion.mp4" type="video/mp4" />
         <a href={brandMotion}>Download the 9:16 motion</a>
       </video>
@@ -679,7 +680,7 @@ url.searchParams.set("s", signature);`}</code></pre>
   @media (max-width:900px){
     .art-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:0}
     .art-hero .art-hero-figure{grid-row:1;padding:0;background:none;color:inherit}
-    .art-hero-figure .hero-art-note{margin:0;padding-top:6px}
+    .art-hero-figure .hero-art-note{margin:0;padding:.65rem 1rem}
     .art-hero-copy,.art-hero-figure{width:100%;margin-inline:auto}
     .figure.pair,.films{grid-template-columns:1fr}
     .node .leaves{grid-template-columns:1fr}

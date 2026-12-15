@@ -79,8 +79,8 @@ const options = {
   </nav>}
   {catalogue && <form class="gallery-controls" method="get" action="/share" role="search" aria-label="Browse artwork">
     <label class="gallery-search">
-      <span class="gallery-visually-hidden">Search artwork</span><Search size={18} aria-hidden="true" />
-      <input type="search" name="art" placeholder="Search artwork" value={query} maxlength={SHARE_CATALOGUE_QUERY_MAX} />
+      <Search size={18} aria-hidden="true" />
+      <input type="search" aria-label="Search artwork" name="art" placeholder="Search artwork" value={query} maxlength={SHARE_CATALOGUE_QUERY_MAX} />
     </label>
     <div class="gallery-sort gallery-project">
       <label for="gallery-project">Project</label>
@@ -121,7 +121,7 @@ const options = {
         <button type="submit">Apply filters <ChevronRight size={16} aria-hidden="true" /></button>
       </div>
     </details>
-    <button class="secondary gallery-apply" type="submit">Search <span class="gallery-visually-hidden">search, project and sort</span> <ChevronRight size={16} aria-hidden="true" /></button>
+    <button class="secondary gallery-apply" type="submit">Search <ChevronRight size={16} aria-hidden="true" /></button>
     {liked && <input type="hidden" name="view" value="liked" />}
     {related && <input type="hidden" name="related" value={related} />}
     {filters.fromDiscovery && <input type="hidden" name="from" value="discovery" />}

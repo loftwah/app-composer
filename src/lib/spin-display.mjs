@@ -1,4 +1,4 @@
-import { spinOrigin } from './spin-site.mjs';
+import { spinOrigin } from './spin-origin.mjs';
 
 export function displayUrl(value, slots) {
   const url = new URL(value, spinOrigin);

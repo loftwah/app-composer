@@ -35,8 +35,15 @@ try {
       await p.goto(host + '?preset=chainsaw-man');
       await p.waitForSelector('[data-spin-now]:enabled');
       await snap('wheel');
-      await click('travel');
       const library = p.locator('[data-library]');
+      await click('browse-wheels');
+      const cards = library.locator('section [data-id]');
+      const initial = await cards.count();
+      assert.ok(initial > 0 && initial < parseInt(await library.locator('output').innerText(), 10));
+      await cards.last().focus();
+      assert.ok((await cards.count()) > initial);
+      await library.locator('form button').click();
+      await click('travel');
       const bounds = await library.boundingBox();
       await library.locator('input[type=search]').fill('Fushimi');
       assert.equal(await library.locator('[data-id=trip-japan]').count(), 1);

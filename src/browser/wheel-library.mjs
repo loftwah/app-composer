@@ -216,19 +216,36 @@ export function mountLibrary(root) {
     if(search.value)search.value+=' ';
     render();
   };
+  // Only create cards near the viewport. Keep the entire match set for
+  // Surprise me, including wheels below the current scroll position.
+  let matches = [];
+  let next = 0;
+  function appendBatch() {
+    if (next >= matches.length) return;
+    const batch = matches.slice(next, next + 24);
+    next += batch.length;
+    results.append(...batch.map(panel.hidden ? card : groupFor));
+    if (!panel.hidden) updatePicks();
+  }
+  results.addEventListener('scroll', () => {
+    if (results.scrollHeight - results.scrollTop - results.clientHeight < 600) appendBatch();
+  });
+  results.addEventListener('focusin', event => {
+    if (results.lastElementChild?.contains(event.target)) appendBatch();
+  });
   function render() {
     const personal = mine.getAttribute('aria-pressed') === 'true';
     category.disabled = mode.disabled = personal;
     mine.disabled = !panel.hidden;
-    const buttons = personal
-      ? collection()
-      : findWheels(search.value, category.value).map(panel.hidden ? card : groupFor);
+    matches = personal ? [] : findWheels(search.value, category.value);
+    next = 0;
+    const buttons = personal ? collection() : [];
     const list = !personal && panel.hidden && listOption(pasted || search.value);
     if (list) buttons.unshift(list);
     const filters=search.value.toLowerCase().split(/\s+/);
     for(const tag of tags)tag.setAttribute('aria-pressed',String(filters.includes('#'+tag.dataset.filterTag)));
     dialog.querySelector('.search-tags').hidden=personal || Boolean(list) || !panel.hidden;
-    const count = buttons.length;
+    const count = buttons.length + matches.length;
     dialog.querySelector('output').textContent = count + (count === 1 ? ' result' : ' results');
     empty.hidden = count > 0;
     empty.querySelector('strong').textContent =
@@ -237,7 +254,8 @@ export function mountLibrary(root) {
         : 'No matches yet';
     surprise.disabled = !count || !panel.hidden || Boolean(list);
     results.replaceChildren(...buttons);
-    if (!panel.hidden) updatePicks();
+    appendBatch();
+    if (!matches.length && !panel.hidden) updatePicks();
     results.scrollTop = 0;
   }
   search.onkeydown = (event) => {
@@ -301,10 +319,12 @@ export function mountLibrary(root) {
     };
   const random = (items) => items[Math.floor(Math.random() * items.length)];
   surprise.onclick = () => {
-    const matches = [...results.children].filter(item=>item.dataset.id!=='summer-beer' || results.childElementCount===1);
+    if (!matches.length) return random([...results.children])?.click();
+    const eligible = matches.filter(wheel => wheel.id !== 'summer-beer' || matches.length === 1);
     const id = current();
-    const pool = matches.filter((button) => !button.dataset.id || button.dataset.id !== id);
-    random(pool.length ? pool : matches)?.click();
+    const pool = eligible.filter(wheel => wheel.id !== id);
+    const wheel = random(pool.length ? pool : eligible);
+    choose(wheel.id, matchingQuestion(wheel, search.value));
   };
   const current = () =>
     root.querySelector('[data-pack-link][data-current]')?.dataset.packLink ??
