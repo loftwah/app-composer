@@ -100,7 +100,45 @@ For older responses without the header, open the invitation page and follow
 the form it provides. Both modes require consent and create a private pending
 entry. Only the owner can approve publication.
 
-## What it deliberately does not do
+## Link to Loftwah’s current invitation
+
+Use [Leave a message](https://composer.loftwah.com/leave-a-message) for a
+visitor link. The browser opens the current form when the book accepts
+entries. Otherwise it opens the collection. The link keeps working when the
+owner changes the invitation revision.
+
+For a workflow, make one public read when someone asks to leave a message.
+Send no cookies, credentials or query parameters.
+
+```sh
+curl -sS -H 'Accept: application/json' https://composer.loftwah.com/leave-a-message
+```
+
+Check for HTTP 200, `ok: true` and `operation: "guestbook.read-invitation/1"`.
+If `state` is `open`, offer the returned `form` link and show `messageLimit`.
+Use `mode` to distinguish a message from a postcard. For `paused`, `full` or
+`closed`, `form` is null. Offer `collection` instead. Both paths are relative
+to the Composer origin. Read again on the next request. The visitor chooses
+whether to submit and the owner decides whether to publish.
+
+A query string returns 400 and an unsupported method returns 405. A failed
+read returns 503 to JSON callers. Check `error` for `missing_binding`,
+`wrong_environment`, `contract_changed`, `unavailable` or `invalid_output`.
+Stop the workflow on failure. Browser links fall back to the book.
+
+[The receiver](../src/lib/guestbook-invitation.ts) calls the same
+`readPublicInvitation` operation for the launcher, browser and API. It checks
+one public resource against the pinned Guestbook declaration. A different
+creator needs their own reviewed resource and binding. Keep that decision
+out of caller input.
+
+For a [recipe](https://github.com/loftwah/app-composer/issues/289), use this
+GET as a read step and pass the chosen link to a person. The existing
+launcher and JSON receiver already share the operation. A Whistle command
+could expose the same link. Reserve an Agar adapter for an Oyster target
+that needs one. Neither adapter would grant permission to submit or approve.
+
+## What the catalogue leaves to the app
 
 - It does not call the operation. A caller still uses the app's own HTTPS
   surface, rate limit and identity.
@@ -155,3 +193,8 @@ changes meaning, retain the old export, review the new contract and map the
 settings explicitly before exporting again. The checks exercise stale pins,
 invalid choices and permission expansion. A new data version needs a reviewed
 migration before promotion.
+
+[Replay a Guestbook update and rollback](source-update-review.md#replay-a-guestbook-update-with-fictional-settings)
+to check that a creator’s saved title, theme and invitation settings survive
+both changes. If Playwright is installed outside the checkout, set
+`PLAYWRIGHT_MODULE` to its module path for this test.
