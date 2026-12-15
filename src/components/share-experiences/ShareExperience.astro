@@ -186,14 +186,10 @@ const boardHref = (board: typeof exampleBoard) =>
       <label class="tier-title">List title
         <input id="tier-title" type="text" maxlength={tierListTitleLimit} value={tierListDefaultTitle} data-tier-title disabled />
       </label>
-      <button type="button" class="secondary" data-tier-starter="general" disabled>Try an example list</button>
-      <button type="button" class="secondary" id="moss-workshop" data-tier-starter="moss-workshop" disabled>Use the Moss workshop board</button>
+      <button type="button" class="secondary" data-tier-starter="general" disabled>Example list</button>
+      <button type="button" class="secondary" id="moss-workshop" data-tier-starter="moss-workshop" disabled>Moss workshop</button>
     </div>
-    <p class="experience-note">
-      Sort what you would hand to the next facilitator in the <a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop#four-deliveries">Moss workshop</a>.
-      <a href="/demo/examples/event-trays">See the editable event trays</a>.
-    </p>
-    <p class="experience-note tier-local-note" id="tier-local-note">Your board stays in this tab. Download a PNG to keep a copy.</p>
+    <p class="experience-note tier-local-note" id="tier-local-note">Your board stays in this tab. Save an editable copy to keep sorting on another device.</p>
     <form class="tier-add" data-tier-add autocomplete="off">
       <label>New entry
         <input type="text" maxlength={tierListEntryLimit} placeholder="A book, tool, habit…" aria-describedby="tier-local-note" data-tier-add-text disabled />
@@ -205,7 +201,29 @@ const boardHref = (board: typeof exampleBoard) =>
       </label>
       <button type="submit" disabled>Add entry</button>
     </form>
+    <div class="tier-transfer">
+      <button type="button" class="secondary" data-tier-paste aria-expanded="false" aria-controls="tier-paste-panel" disabled>Paste a list</button>
+      <button type="button" class="secondary" data-tier-save disabled>Save editable</button>
+      <button type="button" class="secondary" data-tier-open disabled>Open file</button>
+      <input type="file" accept=".json,application/json" data-tier-file hidden />
+      <button type="button" class="secondary" data-tier-undo hidden>Undo import</button>
+    </div>
+    <div id="tier-paste-panel" hidden>
+      <label>One item per line
+        <textarea data-tier-lines rows="4" spellcheck="false" placeholder="A sketchbook&#10;A pencil&#10;A spare charger" aria-describedby="tier-paste-help"></textarea>
+      </label>
+      <p id="tier-paste-help" class="experience-note">Items fill the rows from the top. To rank them in a spreadsheet, put the row name or number (1–4) in the first column and the items in the next columns.</p>
+      <button type="button" data-tier-preview>Preview additions</button>
+    </div>
     <p class="experience-note" data-tier-status role="status" aria-live="polite"></p>
+    <section class="tier-review" data-tier-review hidden aria-labelledby="tier-review-title">
+      <h2 id="tier-review-title" tabindex="-1"></h2>
+      <dl></dl>
+      <div class="tier-transfer">
+        <button type="button" data-tier-apply></button>
+        <button type="button" class="secondary" data-tier-cancel>Cancel</button>
+      </div>
+    </section>
     <div class="tier-rows">
       {tierListTiers.map((tier, row) => <section class="tier-row" aria-labelledby={`tier-row-${row}`}>
         <div class="tier-row-head">
@@ -217,6 +235,10 @@ const boardHref = (board: typeof exampleBoard) =>
       </section>)}
     </div>
     <p class="experience-note">Up to {tierListEntryTotal} entries, {tierListRowEntryLimit} in a row. Use the row menu beside an entry to move it.</p>
+    <p class="experience-note">
+      Sort what you would hand to the next facilitator in the <a href="https://composer.loftwah.com/articles/depot-agent-feedback-loop#four-deliveries">Moss workshop</a>.
+      <a href="/demo/examples/event-trays">See the editable event trays</a>.
+    </p>
   </section>}
 
   {isMustGo && <section data-play-panel class="omg-stage" aria-label="One must go">
@@ -1156,7 +1178,7 @@ const boardHref = (board: typeof exampleBoard) =>
       ? "A plain-text image description made from the current curse number, its exact wording, your chosen constraint and its consequence, plus any byline."
       : "A plain-text image description made from the selected question, your answer and any byline."}</p>}
     <p class="experience-note" data-share-note>{isTier
-      ? "Download the PNG to keep this board. There is no result link, public board or vote, and your entries are never serialised into a URL."
+      ? "Save editable keeps the title and four rows. Download the PNG for the styled image. Neither creates a public link."
       : isMustGo
       ? "Download the PNG to keep this elimination. There is no result link, public vote or percentage, and a private round never travels in a URL."
       : isWrong

@@ -871,10 +871,15 @@
   background: var(--stage);
   color: var(--stage-ink);
 }
+.tier-stage label { margin: 0; }
+.tier-stage :is(#tier-title, input[type="text"], select, textarea) {
+  color: #211a1b; background: white; color-scheme: light;
+}
+.share-experience .tier-stage :is(input, textarea)::placeholder { color: #625254; opacity: 1; }
 .tier-stage .experience-note { color: inherit; }
 .tier-stage .experience-note a { color: inherit; text-decoration: underline; }
 .tier-stage button.secondary { color: var(--stage-ink); border-color: var(--stage-ink); background: transparent; }
-.tier-tools { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: 1rem 0 .3rem; }
+.tier-tools { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: 0 0 .3rem; }
 .tier-title { flex: 1 1 16rem; font-weight: 700; }
 .tier-tools input { display: block; inline-size: 100%; margin-block-start: .3rem; color: #211a1b; background: #ffffff; }
 .tier-tools button { min-height: 44px; }
@@ -886,7 +891,19 @@
   display: block; margin-block-start: .3rem; min-height: 44px;
   color: #211a1b; background: #ffffff;
 }
-.tier-add button { min-height: 44px; }
+.tier-add button, .tier-transfer button, #tier-paste-panel button { min-height: 44px; }
+.tier-transfer { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; }
+.tier-transfer button { padding-inline: .8rem; }
+.tier-transfer [hidden] { display: none; }
+#tier-paste-panel, .tier-review { margin-top: 1rem; }
+#tier-paste-panel textarea {
+  display: block; width: 100%; margin-top: .35rem; padding: .65rem;
+  color: #211a1b; background: #fff; font-size: 1rem;
+}
+.tier-review { border-block: 2px solid currentColor; padding-block: 1rem; overflow-wrap: anywhere; }
+.tier-review h2 { font-size: 1.2rem; margin: 0; color: inherit; }
+.tier-review dt { font-weight: 700; margin-top: .65rem; }
+.tier-review dd { margin-inline-start: 0; }
 .tier-rows { display: grid; gap: .7rem; margin-top: 1rem; }
 .tier-row { border: 1px solid var(--stage-ink); }
 .tier-row-head {

@@ -73,7 +73,8 @@ import {
   tierListEntryLimit, tierListEntryTotal, tierListExampleTitle, tierListHasRoom,
   tierListMossWorkshopStarter, tierListMossWorkshopTitle,
   tierListRowEntryLimit, tierListSnapshot, tierListTiers,
-  type TierListBoard,
+  pasteTierEntries, readTierFile, tierFileLimit, writeTierFile,
+  type TierDraft, type TierListBoard,
 } from "../lib/tier-list.ts";
 import {
   oneMustGoBuiltinRounds, oneMustGoOutcome, oneMustGoRemainingLine,
@@ -5020,7 +5021,7 @@ function mountPersona(root: HTMLElement, update: () => void, pack: PersonaPack):
 /** The four-row personal board. Entries are edited and reordered in place,
  * moved between rows with a labelled native select, and removed one at a time.
  * The board starts empty; the optional starter is original copy and never
- * overwrites typed work. Nothing here is saved, published or serialised into a link. */
+ * overwrites typed work. An editable file stays local. No board is published or serialised into a link. */
 function mountTierList(root: HTMLElement, update: () => void): Controller {
   const title = root.querySelector<HTMLInputElement>("[data-tier-title]")!;
   const starters = elements<HTMLButtonElement>(root, "[data-tier-starter]");
@@ -5032,8 +5033,166 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
   const empties = elements<HTMLElement>(root, "[data-tier-empty]");
   const counts = elements<HTMLElement>(root, "[data-tier-count]");
   let board: TierListBoard = emptyTierListBoard();
+  const paste = root.querySelector<HTMLButtonElement>("[data-tier-paste]")!;
+  const pastePanel = root.querySelector<HTMLElement>("#tier-paste-panel")!;
+  const lines = root.querySelector<HTMLTextAreaElement>("[data-tier-lines]")!;
+  const preview = root.querySelector<HTMLButtonElement>("[data-tier-preview]")!;
+  const save = root.querySelector<HTMLButtonElement>("[data-tier-save]")!;
+  const open = root.querySelector<HTMLButtonElement>("[data-tier-open]")!;
+  const file = root.querySelector<HTMLInputElement>("[data-tier-file]")!;
+  const review = root.querySelector<HTMLElement>("[data-tier-review]")!;
+  const reviewTitle = review.querySelector("h2")!;
+  const apply = root.querySelector<HTMLButtonElement>("[data-tier-apply]")!;
+  const undo = root.querySelector<HTMLButtonElement>("[data-tier-undo]")!;
+  let revision = 0;
+  let pending: { draft: TierDraft; replace: boolean } | null = null;
+  let previous: TierDraft | null = null;
+
+  function cancelReview() {
+    revision++;
+    pending = null;
+    review.hidden = true;
+    review.querySelector("dl")!.replaceChildren();
+    reviewTitle.textContent = "";
+    status.textContent = "";
+  }
+
+  // Any newer board edit wins over an in-flight read or an old preview.
+  function changed() {
+    cancelReview();
+    previous = null;
+    undo.hidden = true;
+  }
+
+  function showPaste(visible: boolean) {
+    pastePanel.hidden = !visible;
+    paste.setAttribute("aria-expanded", String(visible));
+  }
+
+  function showReview(draft: TierDraft, replace: boolean) {
+    pending = { draft, replace };
+    review.hidden = false;
+    reviewTitle.textContent = replace ? "Open “" + (draft.title.trim() || "Untitled list") + "”" : "Review your additions";
+    status.textContent = replace
+      ? "Opening this file replaces the title and all four rows. You can undo before your next edit."
+      : "These entries will follow the items already in each row.";
+    const list = review.querySelector("dl")!;
+    draft.rows.forEach((entries, index) => {
+      const items = replace ? entries : entries.slice(board[index].length);
+      if (!replace && !items.length) return;
+      const term = document.createElement("dt");
+      const value = document.createElement("dd");
+      term.textContent = tierListTiers[index].label;
+      value.textContent = items.length ? items.map(item => item.trim() || "(blank)").join(" · ") : "Empty";
+      list.append(term, value);
+    });
+    const count = tierListCount(draft.rows) - tierListCount(board);
+    apply.textContent = replace ? "Replace board" : "Add " + count + (count === 1 ? " item" : " items");
+    reviewTitle.focus();
+  }
+
+  function previewEntries() {
+    cancelReview();
+    const result = pasteTierEntries(lines.value, board);
+    if ("error" in result) {
+      status.textContent = result.error;
+      lines.focus();
+    } else showReview({ title: title.value, rows: result.rows }, false);
+  }
+
+  paste.onclick = () => {
+    cancelReview();
+    showPaste(Boolean(pastePanel.hidden));
+    if (!pastePanel.hidden) lines.focus();
+  };
+  lines.oninput = cancelReview;
+  preview.onclick = previewEntries;
+  addText.addEventListener("paste", event => {
+    const text = event.clipboardData?.getData("text/plain");
+    if (!text || !/[\n\r\t]/.test(text)) return;
+    event.preventDefault();
+    showPaste(true);
+    if (lines.value && lines.value !== text) {
+      cancelReview();
+      status.textContent = "Your earlier list is still here. Paste into the list box to replace it.";
+      lines.focus();
+      return;
+    }
+    lines.value = text;
+    previewEntries();
+  });
+  save.onclick = () => {
+    const text = writeTierFile({ title: title.value, rows: board });
+    if (!text) {
+      status.textContent = "Check your title and entries for unsupported characters.";
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tier-list.json";
+      link.click();
+      status.textContent = "Open tier-list.json here to keep editing the title and four rows. Unadded text and image settings stay in this tab.";
+    } catch {
+      status.textContent = "The download couldn’t start. Keep this tab open and try again.";
+    }
+  };
+  open.onclick = () => file.click();
+  file.onchange = async () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    file.value = "";
+    cancelReview();
+    const attempt = revision;
+    status.textContent = "Checking your list…";
+    try {
+      const draft = selected.size <= tierFileLimit ? readTierFile(await selected.text()) : null;
+      if (revision !== attempt) return;
+      if (!draft) {
+        status.textContent = "Choose a Tier List file up to 8 KB. Your board is unchanged.";
+        return;
+      }
+      showReview(draft, true);
+    } catch {
+      if (revision === attempt) status.textContent = "Couldn’t read this file. Your board is unchanged.";
+    }
+  };
+  review.querySelector("button[data-tier-cancel]")!.addEventListener("click", () => {
+    const focus = pending?.replace ? open : lines;
+    cancelReview();
+    focus.focus();
+  });
+  apply.onclick = () => {
+    if (!pending) return;
+    const backup = { title: title.value, rows: board };
+    const { draft, replace } = pending;
+    if (!replace) {
+      lines.value = "";
+      showPaste(false);
+    }
+    board = draft.rows;
+    title.value = draft.title;
+    render();
+    update();
+    previous = backup;
+    undo.hidden = false;
+    status.textContent = replace ? "Board opened. Undo is available until your next edit." : "Items added. Undo is available until your next edit.";
+    undo.focus();
+  };
+  undo.onclick = () => {
+    if (!previous) return;
+    board = previous.rows;
+    title.value = previous.title;
+    render();
+    update();
+    status.textContent = "Previous board restored.";
+    save.focus();
+  };
 
   function sync() {
+    changed();
     board.forEach((row, index) => {
       counts[index].textContent = `${row.length} of ${tierListRowEntryLimit}`;
       empties[index].hidden = row.length > 0;
@@ -5050,14 +5209,14 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
   function focusEntry(row: number, index: number) {
     root.querySelector<HTMLInputElement>(
       `[data-tier-entry][data-row="${row}"][data-index="${index}"]`,
-    )?.focus({ preventScroll: true });
+    )?.focus();
   }
 
   function focusOrder(row: number, index: number, direction: "earlier" | "later") {
     const action = root.querySelector<HTMLButtonElement>(
       `[data-tier-order="${direction}"][data-row="${row}"][data-index="${index}"]`,
     );
-    if (action && !action.disabled) action.focus({ preventScroll: true });
+    if (action && !action.disabled) action.focus();
     else focusEntry(row, index);
   }
 
@@ -5233,9 +5392,9 @@ function mountTierList(root: HTMLElement, update: () => void): Controller {
     });
   }
 
-  title.addEventListener("input", update);
+  title.addEventListener("input", () => { changed(); update(); });
   render();
-  for (const control of [title, addText, addRow]) control.disabled = false;
+  for (const control of [title, addText, addRow, paste, save, open]) control.disabled = false;
 
   return {
     result() {
