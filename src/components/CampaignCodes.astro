@@ -1,0 +1,77 @@
+---
+import { Download } from '@lucide/astro';
+import { campaignCodes, type ShareCampaign } from '../lib/share-campaigns.ts';
+const { plan, revision } = Astro.props as { plan: ShareCampaign; revision: string };
+const codes = campaignCodes(plan,revision);
+const record = {
+  version: 1, campaign: plan.id, artwork: plan.artworkId, revision,
+  destination: plan.landing.url,
+  placements: codes.map(({kind,link,name}) => ({ kind,link,name })),
+};
+---
+{codes.length === 2 && <details class="campaign-codes" data-campaign-codes data-revision={revision}>
+  <summary>QR codes for slides and handouts</summary>
+  <p>Both codes open <a href={plan.landing.url}>{new URL(plan.landing.url).hostname + new URL(plan.landing.url).pathname}</a>. Each link names its intended placement. A tag alone can’t tell you who scanned it.</p>
+  <div class="placements">
+    {codes.map(code => (
+      <div data-placement={code.kind}>
+        <h3>{code.label}</h3>
+        <svg width={code.size*3} height={code.size*3} viewBox={`0 0 ${code.size} ${code.size}`} role="img" aria-label={code.label + ' QR code for ' + plan.title} shape-rendering="crispEdges">
+          <rect width="100%" height="100%" fill="#fff"/>
+          <path d={code.path} fill="#111"/>
+        </svg>
+        <a href={'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(code.svg)} download={code.name+'.svg'}><Download size={16} aria-hidden="true"/> Save SVG</a>
+        <button class="secondary" type="button" hidden data-save-code={code.name}>Save PNG</button>
+        <details>
+          <summary>Check link</summary>
+          <a class="address" href={code.link}>{code.link}</a>
+        </details>
+        <p role="status"></p>
+      </div>
+    ))}
+  </div>
+  <p>Keep the white border when you resize the image. Scan the finished slide or a test print before sharing it.</p>
+  <a href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(record,null,2))} download={plan.id+'-qr-links.json'}>Save both links and the artwork revision (JSON)</a>
+</details>}
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-save-code]')) {
+    const block = button.closest<HTMLElement>('[data-placement]')!;
+    const svg = block.querySelector('svg')!;
+    const note = block.querySelector('[role="status"]')!;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const size = svg.viewBox.baseVal.width;
+        // Keep each module a whole number of pixels, including the quiet zone.
+        const scale = Math.ceil(1200 / size);
+        canvas.width = canvas.height = size * scale;
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.scale(scale,scale);
+        ctx.fillStyle = '#111';
+        ctx.fill(new Path2D(svg.querySelector('path')!.getAttribute('d')!));
+        const save = document.createElement('a');
+        save.href = canvas.toDataURL('image/png');
+        save.download = button.dataset.saveCode + '.png';
+        save.click();
+        note.textContent = `PNG prepared at ${canvas.width} × ${canvas.height} pixels.`;
+      } catch {
+        note.textContent = 'Couldn’t make a PNG here. Use Save SVG instead.';
+      }
+    });
+  }
+</script>
+<style>
+  .campaign-codes { margin-block: 1rem; border-block-start: 1px solid var(--color-border); overflow-wrap: anywhere; }
+  summary { cursor: pointer; font-weight: 650; padding-block: .8rem; }
+  .placements { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .placements > div { min-width: 0; }
+  .placements > div > svg { display: block; max-width: 100%; height: auto; }
+  .placements a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+  .placements a.address { display: block; font-size: .9rem; }
+  h3 { margin: 0 0 .6rem; }
+  [role=status]:empty { display: none; }
+  .placements button { min-height: 44px; margin-inline-start: .6rem; }
+</style>

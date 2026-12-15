@@ -1,3 +1,4 @@
+import { qrMatrix } from "./qr-code.ts";
 import { campaignLink } from "./campaign-links.ts";
 import { blueskyUsage, portfolioBlueskyText } from "./share-approval.ts";
 import type { CatalogueArtwork } from "./share-catalogue-asset.ts";
@@ -13,7 +14,7 @@ interface CampaignPlacement {
   angle: string;
 }
 
-interface ShareCampaign {
+export interface ShareCampaign {
   id: string;
   title: string;
   outcome: string;
@@ -193,4 +194,34 @@ export function campaignDraft(
       "Review the artwork source and confirm reuse rights before sharing.",
     ].join("\n\n") + "\n",
   };
+}
+
+
+export function campaignCodes(plan: ShareCampaign, revision: string) {
+  if (!/^[0-9a-f]{64}$/.test(revision)) throw Error("Missing campaign artwork revision");
+  return (["slide", "handout"] as const).map(kind => {
+    const link = campaignLink(plan.landing, {
+      utm_campaign: plan.id,
+      utm_medium: "qr",
+      utm_source: kind,
+      utm_id: plan.id,
+      utm_content: kind + "-" + revision.slice(0,16),
+    });
+    if (new TextEncoder().encode(link).length > 213) return null;
+    const matrix = qrMatrix(link);
+    const size = matrix.size + 8;
+    const runs: string[] = [];
+    matrix.modules.forEach((row, y) => {
+      for (let x = 0; x < row.length;) {
+        if (!row[x]) { x++; continue; }
+        const start = x;
+        while (row[x]) x++;
+        const width = x - start;
+        runs.push(`M${start + 4} ${y + 4}h${width}v1h-${width}z`);
+      }
+    });
+    const path = runs.join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size*24}" height="${size*24}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#111"/></svg>`;
+    return {kind, label: kind === "slide" ? "Slide" : "Handout", name: `${plan.id}-${kind}-qr`, link, size, path, svg};
+  }).filter(code => code !== null);
 }

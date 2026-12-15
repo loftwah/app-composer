@@ -1,5 +1,6 @@
 ---
 import { ArrowLeft, ArrowUpRight, Copy, Download } from '@lucide/astro';
+import CampaignCodes from '../../../components/CampaignCodes.astro';
 import Base from '../../../layouts/Base.astro';
 import { noindexFor } from '../../../lib/indexing.mjs';
 import { publicPageCanonical } from '../../../lib/public-pages.mjs';
@@ -93,6 +94,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
             ) : (
               <p>A ready-to-copy draft is unavailable for this channel.</p>
             )}
+            {revision && <CampaignCodes plan={plan} revision={revision} />}
             <div class="campaign-links campaign-sources">
               <a href={textDownload(artwork.alt + '\n')} download={artwork.assetId + '-alt.txt'}>Download image alt text</a>
               {artwork.sourceUrl && <a href={artwork.sourceUrl}>Artwork source <ArrowUpRight size={16} aria-hidden="true" /></a>}
