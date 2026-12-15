@@ -23,13 +23,19 @@ Astro.csp?.insertDirective("media-src 'self' blob:");
    <details>
     <summary>Add a recording</summary>
     <p>Use a WAV you can share. To convert a song or video, export a WAV from <a href="https://media.loftwah.com/tools/audio-trim#album" target="_blank" rel="noreferrer">Audio Trim</a> or <a href="https://media.loftwah.com/tools/video-clip" target="_blank" rel="noreferrer">Video Clip</a>.</p>
-    <label>Studio WAV · 64 MiB max<input type="file" id="sound" accept=".wav,audio/wav" /></label>
+    <label>Studio WAV · 64 MiB max<input type="file" id="sound" disabled accept=".wav,audio/wav" /></label>
     <p id="error" role="status"></p>
     <div class="clip" hidden>
       <label><span id="window"></span><input id="offset" type="range" min="0" step=".01" value="0" /></label>
       <audio controls aria-label="Selected excerpt" preload="metadata"></audio>
       <label>Sound credit<input id="credit" maxlength="160" placeholder="Recording and permission" /></label>
       <button class="secondary" id="remove">Remove sound</button>
+      <section class="movie" hidden>
+        <button id="make-film">Make vertical video</button>
+        <p id="progress" role="status"></p>
+        <video playsinline controls hidden aria-label="Album teaser"></video>
+        <a id="get-film" download hidden>Save video</a>
+      </section>
     </div>
    </details>
    <div class="row"><button id="save">Save cover PNG</button><button class="secondary" id="bundle">Download kit</button></div>
@@ -55,6 +61,9 @@ Astro.csp?.insertDirective("media-src 'self' blob:");
 .press button,.press summary{min-height:46px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 .press summary{cursor:pointer;line-height:2.8}
+.movie video {width:100%;max-height:55svh;background:#080811}
+.movie [hidden]{display:none}
+.movie a {display:inline-flex;align-items:center;min-height:46px;font-weight:700}
 .editor p{margin:0;font-weight:400}
 .editor p:empty{display:none}
 .editor details p{margin:0 0 .9rem}
@@ -63,6 +72,7 @@ Astro.csp?.insertDirective("media-src 'self' blob:");
 </style>
 <script>
 import {sleeve,demos,type Sleeve} from '../../browser/record-sleeve';
+import {makeTeaser,videoFormat} from '../../browser/record-sleeve-video';
 import {sleeveWave} from '../../lib/sleeve-wave';
 import {zip} from '../../../lib/launch-kit/archive.mjs';
 const el=(id:string)=>document.getElementById(id)!;
@@ -74,11 +84,61 @@ const start=input('offset'),example=input('demo'),status=el('report');
 let wave:ReturnType<typeof sleeveWave>=null;
 let clip:ReturnType<NonNullable<ReturnType<typeof sleeveWave>>['excerpt']>|undefined;
 let track='',attempt=0,seed=0,story=false,version=0;
+const movie=document.querySelector<HTMLElement>('.movie')!;
+const video=movie.querySelector('video')!;
+const download=movie.querySelector<HTMLAnchorElement>('a')!;
+const make=el('make-film'),progress=el('progress');
+let recording:AbortController|undefined;
+movie.hidden=!videoFormat();
+function resetMovie(){
+ recording?.abort();
+ recording=undefined;
+ if(video.hasAttribute('src')){
+  video.pause();
+  URL.revokeObjectURL(video.src);
+  video.removeAttribute('src');video.load();
+ }
+ video.hidden=download.hidden=true;
+ download.removeAttribute('href');
+ make.textContent="Make vertical video";
+ progress.textContent="";
+}
+make.onclick=async()=>{
+ if(recording){resetMovie();progress.textContent="Video cancelled.";return}
+ if(!clip)return;
+ const credit=input('credit').value.trim();
+ if(!credit){progress.textContent="Credit your recording first.";input('credit').focus();return}
+ if(input('save').disabled){progress.textContent="Complete your album details first.";return}
+ resetMovie();audio.pause();
+ const task=new AbortController();
+ recording=task;
+ make.textContent="Cancel video";
+ progress.textContent="Keep this tab visible while the video records.";
+ try{
+  const blob=await makeTeaser(entry(),clip.wav,credit,task.signal,n=>{
+   if(n%5===0)progress.textContent='Making video · '+n+'%';
+  });
+  if(task.signal.aborted)return;
+  const ext=blob.type==='video/mp4'?'mp4':'webm';
+  video.src=download.href=URL.createObjectURL(blob);
+  download.download='album-teaser.'+ext;
+  download.textContent='Save '+ext.toUpperCase();
+  video.hidden=download.hidden=false;
+  progress.textContent='Play the video to check the sound before saving.';
+ }catch{
+  if(!task.signal.aborted)progress.textContent='This browser couldn’t finish the video. Download the kit for separate artwork and audio.';
+ }finally{
+  if(recording===task){recording=undefined;make.textContent='Make vertical video'}
+ }
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&recording){resetMovie();progress.textContent='Keep this tab visible and try again.'}
+});
 function entry():Sleeve{
  return {title:input('album').value.trim(),artist:input('artist').value.trim(),genre:input('genre').value.trim(),palette:Number(input('ink').value),seed,peaks:clip?.peaks};
 }
 function draw(){
- version++;
+ resetMovie();version++;
  const current=entry();
  sleeve(canvas,current,story);
  const incomplete=!current.title||!current.artist||!current.genre;
@@ -111,6 +171,7 @@ input('sound').onchange=async()=>{
   input('credit').value='';el('error').textContent='';listen();
  }catch{if(job===attempt)el('error').textContent='Choose a 16-bit mono or stereo Studio WAV of at least 0.25 seconds, up to 64 MiB. Your design is unchanged.'}
 };
+input("sound").disabled=false;
 start.oninput=listen;
 el('remove').onclick=()=>{
  attempt++;wave=null;input('credit').value='';el('error').textContent='';listen();input('sound').focus();

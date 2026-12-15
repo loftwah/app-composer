@@ -27,6 +27,7 @@ for(const width of [1440,390,320]){
   for(let i=1;i<10;i++)await p.selectOption('#demo',String(i));
   await p.fill('#artist','Test act');
   await p.click('.press summary');
+  await p.waitForSelector("#sound:enabled");
   await p.setInputFiles('#sound',{name:'private-name.wav',mimeType:'audio/wav',buffer});
   await p.waitForSelector('.clip audio:visible');
   if(full.maxStart>=2)await p.fill('#offset','2');
@@ -34,6 +35,7 @@ for(const width of [1440,390,320]){
   await p.click('#bundle');
   assert.match(await p.innerText('#report'),/Credit/);
   await p.fill('#credit','Fictional test tone');
+  await p.waitForSelector("#sound:enabled");
   await p.setInputFiles('#sound',{name:'bad.wav',mimeType:'audio/wav',buffer:Buffer.from('bad')});
   await p.locator('#error').filter({hasText:'16-bit'}).waitFor();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
