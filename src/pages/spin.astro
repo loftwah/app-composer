@@ -2,6 +2,7 @@
 import { publicBoard, boardEntries, boardPath, boardLimit } from '../lib/artwork-board';
 import { listShareArtwork, normalizeShareAssetId, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset';
 import { composerOrigin } from '../lib/public-pages.mjs';
+import build from '../lib/build.json';
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import { sounds, soundLink } from '../lib/spin-sounds.mjs';
@@ -444,8 +445,16 @@ const application = JSON.stringify({
               <summary>Draw code</summary>
               <p class="note">The code is set before the first spin. You can send the link early so friends can compare it with the code they see after you finish.</p>
               <code data-commitment></code>
+              <button type="button" data-copy-code>Copy draw code</button>
+              <span role="status" data-code-status></span>
               <p><a href="https://composer.loftwah.com/articles/why-we-built-spin">How Spin checks a result</a></p>
             </details>
+          </details>
+          <details>
+            <summary>Report a problem</summary>
+            <p>Copy the build, wheel settings, score and playback state. Your question, choice names, location and draw link stay out of the report.</p>
+            <button type="button" data-copy-report data-build={build.commit}>Copy technical details</button>
+            <p role="status" data-report-status></p>
           </details>
           <div class="button-row secondary-actions">
             <button type="button" data-abandon hidden><X size={16} aria-hidden="true" /> Abandon session</button>
@@ -456,6 +465,27 @@ const application = JSON.stringify({
       </div>
     </div>
     <SpinShareDialog />
+    <details class="spin-guide" id="check-record" data-check-record>
+      <summary>Check a saved draw</summary>
+      <div class="record-check">
+        <p>Choose the JSON file from Share → Caption, alt text and draw record. Spin checks it on this device, even after the link expires.</p>
+        <label>Draw record <input data-record-file type="file" accept=".json,application/json" /></label>
+        <label>Draw code saved before the spin (optional)
+          <input data-record-code type="text" autocomplete="off" spellcheck="false" autocapitalize="none" />
+        </label>
+        <div class="button-row">
+          <button type="button" class="button" data-check-file disabled>Check draw</button>
+          <button type="button" data-clear-file>Clear</button>
+        </div>
+        <strong role="status" data-record-status></strong>
+        <section data-record-result hidden>
+          <h3 data-record-title></h3>
+          <p data-record-score></p>
+          <details><summary>Recorded spins</summary><ol data-record-rounds></ol></details>
+        </section>
+        <p class="note">Spin recalculates the choices, rounds and score. The draw code identifies the wheel and seed. It doesn’t confirm when an open tally ended. It can’t tell you if someone tried other wheels first or chose the seed deliberately.</p>
+      </div>
+    </details>
     <nav class="spin-feedback" aria-label="Spin feedback">
       <a data-owner-link href="https://composer.loftwah.com/share/spin?feedback=1#spin-feedback" rel="noreferrer">Feedback in Maestro</a>
       <a data-report-link href="https://github.com/loftwah/app-composer/issues/new" rel="noreferrer">Suggest a wheel on GitHub ↗</a>
@@ -760,6 +790,22 @@ const application = JSON.stringify({
   .scores :global(.winner) { color: var(--color-accent); font-weight: 700; }
   [data-error]:empty, [data-verification]:empty, [data-verification-warning]:empty, [data-editor-message]:empty, [data-export-status]:empty { display: none; }
   .secondary-actions a { align-self: center; font-weight: 650; }
+  [data-code-status], [data-report-status] { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .record-check {
+    max-width: 42rem; display: grid; gap: 1rem; padding-block: .5rem 1rem;
+    overflow-wrap: anywhere; grid-template-columns: minmax(0, 1fr);
+  }
+  .record-check :is(p, h3) { margin: 0; }
+  .record-check label { display: grid; gap: .4rem; min-width: 0; font-weight: 650; }
+  .record-check input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
+  .record-check input::file-selector-button {
+    min-height: 44px; margin-inline-end: .75rem; padding-inline: 1rem; border: 1px solid currentColor;
+    border-radius: 1.5rem; cursor: pointer; color: inherit; background: var(--color-field);
+  }
+  .record-check [data-record-score] { white-space: pre-line; }
+  .record-check [role=status]:empty { display: none; }
+  .record-check ol { max-height: 16rem; overflow: auto; padding-inline-start: 3.5rem; }
+  .record-check [data-record-result] { border-inline-start: 4px solid var(--spin-orange); padding-inline-start: 1rem; }
   .spin-guide { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--color-border); }
   .spin-guide nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
   .spin-guide a { display: inline-flex; min-height: 44px; align-items: center; font-size: .89rem; }

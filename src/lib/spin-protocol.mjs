@@ -81,10 +81,10 @@ export async function spinOpenRound(seed, hash, entries, index) {
   return deriveRound(await signingKey(seed), hash, index, entries.map((_, choice) => choice), false);
 }
 
-export async function verifySpin(receipt) {
-  if (receipt?.version !== spinVersion || !spinIdPattern.test(receipt.id) ||
+export async function verifySpin(receipt, signal) {
+  if (receipt?.version !== spinVersion || typeof receipt.id !== 'string' || !spinIdPattern.test(receipt.id) ||
       !['completed', 'abandoned'].includes(receipt.status) ||
-      !spinSecretPattern.test(receipt.seed) || !Array.isArray(receipt.rounds)) return false;
+      typeof receipt.seed !== 'string' || !spinSecretPattern.test(receipt.seed) || !Array.isArray(receipt.rounds)) return false;
   const config = validateSpinConfig(receipt.config);
   if (!config || JSON.stringify(config) !== JSON.stringify(receipt.config)) return false;
   const open = config.bestOf === openSpinMode;
@@ -96,6 +96,7 @@ export async function verifySpin(receipt) {
   const eligibleOpen = config.entries.map((_, index) => index);
   const replay = [];
   for (const stored of receipt.rounds) {
+    signal?.throwIfAborted();
     const progress = open ? { winner: -1, eligible: eligibleOpen, tieBreak: false } : spinProgress(config, replay);
     if (progress.winner >= 0) return false;
     const expected = await deriveRound(key, hash, replay.length, progress.eligible, progress.tieBreak);

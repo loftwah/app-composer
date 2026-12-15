@@ -1,3 +1,4 @@
+import { mountSpinRecord } from './spin-record.mjs';
 import { skins, setSkin } from './spin-skins.mjs';
 import { sparkRound } from './spin-spark.mjs';
 import { mountDining } from './spin-dining.mjs';
@@ -40,6 +41,12 @@ function mount(root) {
   const key = id => 'composer-spin-owner:' + id;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let session;
+  let animating;
+  let verification = 'pending';
+  mountSpinRecord(get, () => ({
+    session: animating ?? session, animation: panel.dataset.state, example,
+    verification: animating && animating !== session ? 'pending' : verification,
+  }));
   let challenge;
   let quick=new URL(location.href).searchParams.get('play')==='quick';
   let sparkMode = new URL(location.href).searchParams.get('play')==='spark';
@@ -535,20 +542,24 @@ function mount(root) {
     const result = get('result');
     result.toggleAttribute('data-long-result', result.textContent.length > 18);
     syncHub();
+    verification = 'pending';
+    get('code-status').textContent = '';
+    get('report-status').textContent = '';
     get('verification').textContent = '';
     get('verification-warning').textContent = '';
     if (next.status !== 'open') {
       try { if (!example) localStorage.removeItem(key(next.id)); } catch {}
       get('verification').textContent = 'Checking the result…';
-      const report = (message, warn) => {
+      const report = (message, state) => {
         if (session !== next) return;
         get('verification').textContent = message;
-        if (warn) get('verification-warning').textContent = message;
+        verification = state;
+        if (state !== 'matched') get('verification-warning').textContent = message;
       };
       void verifySpin(next).then(verified => {
-        report(verified ? 'Matches the original spin.' : 'This result does not match the original spin.', !verified);
+        report(verified ? 'The rounds and score match the draw code.' : 'This result does not match the draw code.', verified ? 'matched' : 'mismatch');
       }).catch(() => {
-        report('Spin couldn’t check this result.', true);
+        report('Spin couldn’t check this result.', 'unavailable');
       });
     }
   }
@@ -680,6 +691,20 @@ function mount(root) {
     get('result-label').textContent = last.tieBreak ? 'Tie-break spin' : slots ? 'Reels spinning' : 'Wheel spinning';
     showResult(slots ? 'Watch the centre row…' : 'Round and round…');
     return new Promise(resolve => {
+      let frameId;
+      animating = next;
+      const timeout = setTimeout(() => {
+        automatic = false;
+        settle();
+      }, duration + 500);
+      function settle() {
+        animating = undefined;
+        clearTimeout(timeout);
+        cancelAnimationFrame(frameId);
+        panel.removeAttribute('data-tracking');
+        angle = target;
+        resolve();
+      }
       function frame(now) {
         const fraction = reduced.matches ? 1 : Math.max(0, Math.min((now - at) / duration, 1));
         const rotation = spinAngleAt(start, distance, fraction);
@@ -710,15 +735,13 @@ function mount(root) {
           show.rush(rotation, fraction, power);
           paint(ctx, choices, rotation, { bend });
         }
-        if (fraction < 1) requestAnimationFrame(frame);
+        if (fraction < 1) frameId = requestAnimationFrame(frame);
         else {
-          panel.removeAttribute('data-tracking');
-          angle = target;
+          settle();
           paint(ctx, choices, angle, { winner: last.winner });
-          resolve();
         }
       }
-      requestAnimationFrame(frame);
+      frameId = requestAnimationFrame(frame);
     });
   }
 

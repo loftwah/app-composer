@@ -156,3 +156,43 @@ test('all public Spin examples are completed receipts with no creator key', asyn
   }
   assert.equal(await readSpinExample('constructor'), null);
 });
+
+test('downloaded records can be checked after expiry, with or without a witnessed code', async () => {
+  const { inspectRecord, spinDiagnostics } = await import('../src/lib/spin-record.mjs');
+  const { readSpinExample, spinExamples } = await import('../src/lib/spin-examples.mjs');
+  const file = value => new Blob([JSON.stringify(value)]);
+  for (const key of Object.keys(spinExamples)) {
+    const record = await readSpinExample(key);
+    const code = record.commitment;
+    assert.equal((await inspectRecord(file(record))).state, 'consistent');
+    assert.equal((await inspectRecord(file(record), code.toUpperCase())).state, 'matched');
+    assert.equal((await inspectRecord(file(record), '0'.repeat(64))).state, 'different');
+    for (const patch of [{ revision: 0 }, { tieBreak: true }, { winner: -1 }, { seed: [record.seed] },
+      { totals: [] }, { config: { ...record.config, question: 'Replacement' } }]) {
+      assert.deepEqual(await inspectRecord(file({ ...record, ...patch })), { state: 'invalid' });
+    }
+    const report = spinDiagnostics('build', record, 'spinning', true, 'matched');
+    assert.equal(report.example, true);
+    assert.deepEqual(report.totals, record.totals);
+    for (const secret of [record.id, record.seed, code, record.config.question, ...record.config.entries])
+      assert.ok(!JSON.stringify(report).includes(JSON.stringify(secret)));
+  }
+  assert.equal((await inspectRecord(new Blob(['bad']))).state, 'file');
+  assert.equal((await inspectRecord(new Blob(), 'abc')).state, 'code');
+  assert.equal((await inspectRecord({ size: 9 * 1024 * 1024 })).state, 'size');
+});
+
+test('the record checker distinguishes a running tally, a stopped tally and a completed tally', async ctx => {
+  const { inspectRecord } = await import('../src/lib/spin-record.mjs');
+  const db = database(ctx);
+  for (const action of ['finish', 'abandon']) {
+    const { owner, session } = await createSpin(db, { ...config, bestOf: 0 }, now);
+    const read = value => inspectRecord(new Blob([JSON.stringify(value)]), session.commitment);
+    assert.equal((await read(session)).state, 'open');
+    await advanceSpin(db, session.id, owner, 0, 'spin', now);
+    const result = await advanceSpin(db, session.id, owner, 1, action, now);
+    const checked = await read(result.session);
+    assert.equal(checked.state, 'matched');
+    assert.equal(checked.record.status, action === 'finish' ? 'completed' : 'abandoned');
+  }
+});
