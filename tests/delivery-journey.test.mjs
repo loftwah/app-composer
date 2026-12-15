@@ -1,3 +1,4 @@
+import {expectedOutput} from '../scripts/cf-output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -6,7 +7,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
   assertCandidateSource,
-  assertPreviewGenerated,
+  readGeneratedConfig,
   assertReleaseSource,
   inspectPreviewIsolation,
   isReleaseEligible,
@@ -33,22 +34,17 @@ const source = (changes = {}) => ({
   ...changes,
 });
 
-function generatedPreview() {
-  const preview = config.env.preview;
-  return {
-    name: preview.name,
-    account_id: config.account_id,
-    vars: {...preview.vars},
-    d1_databases: preview.d1_databases.map(({migrations_dir, ...binding}) => binding),
-    r2_buckets: preview.r2_buckets.map(binding => ({...binding})),
-    kv_namespaces: preview.kv_namespaces.map(binding => ({...binding})),
-    services: [],
-    routes: [],
-    triggers: {crons: []},
-  };
+const outputDirectory = '.cloudflare/output/v1';
+
+function writeOutput(directory, output = expectedOutput(config, 'preview')) {
+  const root = join(directory, outputDirectory);
+  mkdirSync(join(root, 'workers/default'), {recursive: true});
+  writeFileSync(join(root, 'config.json'), JSON.stringify(output.config));
+  writeFileSync(join(root, 'workers/default/worker.config.json'), JSON.stringify(output.worker));
 }
 
-test('preview configuration and generated candidates refuse unqualified Queue or Workflow access', () => {
+test('preview configuration and generated candidates refuse unqualified Queue or Workflow access', t => {
+  const workspace = workspaceFixture(t);
   for (const binding of [
     {queues: {producers: [{binding: 'OUTBOX', queue: 'production-outbox'}]}},
     {queues: {consumers: [{queue: 'production-outbox'}]}},
@@ -57,10 +53,12 @@ test('preview configuration and generated candidates refuse unqualified Queue or
     const selected = structuredClone(config);
     Object.assign(selected.env.preview, binding);
     assert.throws(() => inspectPreviewIsolation(selected), /Queue|Workflows/);
-    assert.throws(() => assertPreviewGenerated({...generatedPreview(), ...binding}, config), /Queue|Workflows/);
+    const output = expectedOutput(config, 'preview');
+    Object.assign(output.worker, binding);
+    writeOutput(workspace, output);
+    assert.throws(() => readGeneratedConfig(workspace, config), {code: 'candidate-invalid'});
   }
   assert.equal(inspectPreviewIsolation(config).isolated, true);
-  assert.equal(assertPreviewGenerated(generatedPreview(), config).isolated, true);
 });
 
 function workspaceFixture(t) {
@@ -68,10 +66,7 @@ function workspaceFixture(t) {
   t.after(() => rmSync(directory, {recursive: true, force: true}));
   copyFileSync(join(root, 'wrangler.jsonc'), join(directory, 'wrangler.jsonc'));
   copyFileSync(join(root, 'composition.lock.json'), join(directory, 'composition.lock.json'));
-  mkdirSync(join(directory, '.wrangler', 'deploy'), {recursive: true});
-  mkdirSync(join(directory, 'dist', 'server'), {recursive: true});
-  writeFileSync(join(directory, '.wrangler', 'deploy', 'config.json'), JSON.stringify({configPath: '../../dist/server/wrangler.json'}));
-  writeFileSync(join(directory, 'dist', 'server', 'wrangler.json'), JSON.stringify(generatedPreview()));
+  writeOutput(directory);
   return directory;
 }
 
@@ -140,23 +135,49 @@ test('preview isolation refuses shared production resources, services, routes an
   for (const variant of variants) assert.throws(() => inspectPreviewIsolation({...config, ...variant}));
 });
 
-test('the generated worker must prove build-time preview selection and exact isolated bindings', () => {
-  const generated = generatedPreview();
-  assert.doesNotThrow(() => assertPreviewGenerated(generated, config));
-  const mutations = [
-    {name: config.name},
-    {account_id: 'another-account'},
-    {vars: {PUBLIC_ORIGIN: config.vars.PUBLIC_ORIGIN}},
-    {d1_databases: config.d1_databases},
-    {r2_buckets: config.r2_buckets},
-    {kv_namespaces: config.kv_namespaces},
-    {services: config.services},
-    {routes: config.routes},
-    {triggers: {crons: ['* * * * *']}},
-  ];
-  for (const mutation of mutations) assert.throws(() => assertPreviewGenerated({...generated, ...mutation}, config));
-  const extra = {...generated, kv_namespaces: [...generated.kv_namespaces, {binding: 'EXTRA', id: 'another'}]};
-  assert.throws(() => assertPreviewGenerated(extra, config));
+test('the generated worker must prove build-time preview selection and exact isolated bindings', t => {
+  const workspace = workspaceFixture(t);
+  const production = expectedOutput(config);
+  const {worker} = readGeneratedConfig(workspace, config);
+  assert.equal(worker.name, config.env.preview.name);
+  for (const mutate of [
+    output => { output.config.buildContext.mode = 'production'; },
+    output => { output.config.settings.accountId = 'another-account'; },
+    output => { output.worker.name = production.worker.name; },
+    output => { output.worker.domains = production.worker.domains; },
+    output => { output.worker.triggers = production.worker.triggers; },
+    output => { output.worker.env.EXTRA = {type: 'kv', id: 'another'}; },
+    output => { output.worker.env.OUTBOX = {type: 'queue', name: 'production-outbox'}; },
+    output => { output.worker.env.RECOVERY = {type: 'workflow', name: 'production-recovery'}; },
+    ...Object.entries(production.worker.env)
+      .filter(([, binding]) => ['worker', 'd1', 'r2', 'kv', 'text'].includes(binding.type))
+      .map(([name, binding]) => output => { output.worker.env[name] = binding; }),
+  ]) {
+    const output = expectedOutput(config, 'preview');
+    mutate(output);
+    writeOutput(workspace, output);
+    assert.throws(() => readGeneratedConfig(workspace, config), {code: 'candidate-invalid'});
+  }
+});
+
+test('a missing or partial cf output cannot produce a candidate receipt', async t => {
+  for (const [file, code] of [
+    ['config.json', 'candidate-missing'],
+    ['workers/default/worker.config.json', 'candidate-invalid'],
+  ]) {
+    const workspace = workspaceFixture(t);
+    rmSync(join(workspace, outputDirectory, file));
+    const receipt = await runDeliveryJourney({
+      workspace,
+      mode: 'candidate',
+      source: source(),
+      environment: {},
+      execute: async () => {},
+    });
+    assert.equal(receipt.state, 'refused');
+    assert.equal(receipt.error.code, code);
+    assert.equal(receipt.candidate, null);
+  }
 });
 
 test('dirty, detached and unpushed source is refused before candidate and release work', () => {
@@ -236,6 +257,8 @@ test('candidate mode builds the preview and records its exact isolated identity'
   assert.equal(receipt.candidate.uploaded, false);
   assert.equal(receipt.candidate.versionUrlUsed, false);
   assert.equal(receipt.candidate.worker, config.env.preview.name);
+  assert.equal(receipt.candidate.origin, config.env.preview.vars.PUBLIC_ORIGIN);
+  assert.equal(receipt.candidate.configPath, `${outputDirectory}/config.json`);
   assert.match(receipt.candidate.digest, /^sha256:[a-f0-9]{64}$/);
   assert.equal(receipt.release.performed, false);
   assert.match(receipt.nextAction, /not release approval/);
@@ -621,14 +644,14 @@ test('the default journey records a local runner with no external identity', asy
 
 test('the build artefact identity is deterministic and changes with the output', t => {
   const workspace = workspaceFixture(t);
-  mkdirSync(join(workspace, 'dist', 'client'), {recursive: true});
-  writeFileSync(join(workspace, 'dist', 'client', 'app.js'), 'console.log(1)\n');
+  mkdirSync(join(workspace, outputDirectory, 'workers/default/assets'), {recursive: true});
+  writeFileSync(join(workspace, outputDirectory, 'workers/default/assets', 'app.js'), 'console.log(1)\n');
   const first = readArtefactIdentity(workspace);
-  assert.equal(first.path, 'dist');
+  assert.equal(first.path, outputDirectory);
   assert.ok(first.files >= 2);
   assert.match(first.digest, /^sha256:[a-f0-9]{64}$/);
   assert.deepEqual(readArtefactIdentity(workspace), first);
-  writeFileSync(join(workspace, 'dist', 'client', 'app.js'), 'console.log(2)\n');
+  writeFileSync(join(workspace, outputDirectory, 'workers/default/assets', 'app.js'), 'console.log(2)\n');
   const second = readArtefactIdentity(workspace);
   assert.notEqual(second.digest, first.digest);
   assert.equal(readArtefactIdentity(workspace, 'missing'), null);

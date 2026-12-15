@@ -13,6 +13,8 @@ const build = {
 };
 const now = new Date("2026-11-06T12:00:00.000Z");
 
+const fixtureRuntime = { nodeVersion: "26.13.1", pnpmVersion: "12.19.0" };
+
 function policy(packages, runtime = {}) {
   return {
     contract: 1,
@@ -57,12 +59,11 @@ function registryReport(packages) {
 
 test("the native snapshot accepts Composer's declared Node engine range", () => {
   const snapshot = buildStackStatus({
+    ...fixtureRuntime,
     policy: policy({}),
     manifest: { ...manifest({}), engines: composerManifest.engines },
     importer: importer({}),
     installed: new Map(),
-    nodeVersion: "26.13.1",
-    pnpmVersion: "12.19.0",
     build,
     now,
   });
@@ -75,6 +76,7 @@ test("the native snapshot accepts Composer's declared Node engine range", () => 
 
 test("installed, deployed and latest tested stay distinct without patch/minor warnings", () => {
   const snapshot = buildStackStatus({
+    ...fixtureRuntime,
     policy: policy({
       alpha: { supported: "^1.2.0", reviewed: "1.2.0" },
       beta: { supported: "^2.0.0", reviewed: "2.0.0" },
@@ -85,8 +87,6 @@ test("installed, deployed and latest tested stay distinct without patch/minor wa
       ["alpha", "1.2.1"],
       ["beta", "2.0.0"],
     ]),
-    nodeVersion: "26.13.1",
-    pnpmVersion: "12.19.0",
     nodeDefault: "26.13.1",
     remoteReport: registryReport([
       {
@@ -130,6 +130,7 @@ test("installed, deployed and latest tested stay distinct without patch/minor wa
 
 test("security, breaking-major and unsupported versions produce exact blockers", () => {
   const snapshot = buildStackStatus({
+    ...fixtureRuntime,
     policy: policy({
       alpha: { supported: "^1.2.0", reviewed: "1.2.0" },
       beta: { supported: "^2.0.0", reviewed: "2.0.0" },
@@ -207,6 +208,7 @@ test("security, breaking-major and unsupported versions produce exact blockers",
 
 test("a missing registry report is unknown with the exact next command", () => {
   const snapshot = buildStackStatus({
+    ...fixtureRuntime,
     policy: policy({ alpha: { supported: "^1.2.0", reviewed: "1.2.0" } }),
     manifest: manifest({ alpha: "^1.2.0" }),
     importer: importer({ alpha: "1.2.0" }),
@@ -249,6 +251,7 @@ test("a stale registry report is unknown and never presents its old latest value
   ]);
   staleReport.checkedAt = "2026-10-01T10:00:00.000Z";
   const snapshot = buildStackStatus({
+    ...fixtureRuntime,
     policy: policy({ alpha: { supported: "^1.2.0", reviewed: "1.2.0" } }),
     manifest: manifest({ alpha: "^1.2.0" }),
     importer: importer({ alpha: "1.2.0" }),
@@ -264,11 +267,11 @@ test("a stale registry report is unknown and never presents its old latest value
 
 test("an unobserved pnpm executable is shown as unobserved, never as the declared pin", () => {
   const snapshot = buildStackStatus({
+    ...fixtureRuntime,
     policy: policy({ alpha: { supported: "^1.2.0", reviewed: "1.2.0" } }),
     manifest: manifest({ alpha: "^1.2.0" }),
     importer: importer({ alpha: "1.2.0" }),
     installed: new Map([["alpha", "1.2.0"]]),
-    nodeVersion: "26.13.1",
     nodeDefault: "26.13.1",
     pnpmVersion: null,
     remoteReport: registryReport([
@@ -294,4 +297,22 @@ test("an unobserved pnpm executable is shown as unobserved, never as the declare
   assert.equal(pnpm.status, "unobserved");
   assert.equal(snapshot.blockers.length, 0);
   assert.equal(snapshot.status, "ok");
+});
+
+test("an observed pnpm version outside the fixture policy blocks the runtime", () => {
+  const snapshot = buildStackStatus({
+    ...fixtureRuntime,
+    pnpmVersion: "12.25.1",
+    policy: policy({}),
+    manifest: manifest({}),
+    importer: importer({}),
+    installed: new Map(),
+    remoteReport: registryReport([]),
+    build,
+    now,
+  });
+  assert.equal(snapshot.status, "attention");
+  assert.deepEqual(snapshot.blockers.map(({ kind, name }) => [kind, name]), [
+    ["runtime", "pnpm"],
+  ]);
 });

@@ -9,6 +9,11 @@ import { creatorPlugin } from "../src/lib/creator-plugin.ts";
 import { encryptionProbeOption } from "../src/lib/connection-encryption.ts";
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "virtual:emdash/build")
+      return {
+        url: "data:text/javascript,export const devServer = false",
+        shortCircuit: true,
+      };
     if (specifier === "virtual:emdash/config")
       return {
         url: "data:text/javascript,export default null",

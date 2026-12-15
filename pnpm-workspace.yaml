@@ -62,8 +62,6 @@ overrides:
   # GHSA-37g9-w4hg-h9qr, first fixed on the current major in 8.23.0.
   'ws@>=8.0.0 <8.23.0': 8.23.0
   sharp: 0.35.5
-  workerd: 1.20261013.1
-  '@cloudflare/vite-plugin': 1.62.0
   # Native POP blockers: upstream TanStack/router#8264, first fixed 1.162.2.
   # @emdash-cms/admin pins @tanstack/react-router 1.163.2 exactly, so this
   # cannot move past 1.162.2 without splitting the host's React context.

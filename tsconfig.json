@@ -6,6 +6,7 @@
   ],
   "exclude": [
     "dist",
+    ".cloudflare",
     "lib/content-model/site-template",
     "lib/astro-website/template",
     "output",

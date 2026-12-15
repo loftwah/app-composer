@@ -86,7 +86,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
   git(["push", "--quiet", "origin", "main"]);
   writeFileSync(
     join(root, ".git/info/exclude"),
-    "bin/\n.private/\n.release/\npublic/\n.wrangler/\ndist/\nnode_modules/\nupload-keys.json\n",
+    "bin/\n.cloudflare/\n.private/\n.release/\npublic/\n.wrangler/\ndist/\nnode_modules/\nupload-keys.json\n",
   );
   if (!rollback) {
     mkdirSync(join(root, ".private"), { mode: 0o700 });
@@ -104,22 +104,33 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
       name: "wrangler", version: "4.158.0", bin: { wrangler: "./bin/wrangler.js" },
     }));
     writeFileSync(join(packageRoot, "bin/wrangler.js"), `
-      const { realpathSync, writeFileSync } = require('node:fs');
       const ready = ${credential === "oauth"};
       if (process.argv.includes("whoami")) {
         console.log(JSON.stringify({ loggedIn: ready, accounts: ready ? [{ id: ${JSON.stringify(config.account_id)} }] : [] }));
       } else if (ready && process.argv.includes("token")) {
         console.log(JSON.stringify({ type: "oauth", token: "fictional-wrangler-oauth" }));
-      } else if (process.argv[2] === 'rollback' && ${rollback}) {
-        const args = process.argv.slice(2);
-        if (process.env.CLOUDFLARE_API_TOKEN !== ${JSON.stringify(expectedToken)} ||
-            process.env.CLOUDFLARE_ACCOUNT_ID !== ${JSON.stringify(config.account_id)} ||
-            process.env.CLOUDFLARE_API_KEY || process.env.CLOUDFLARE_EMAIL ||
-            process.env.CLOUDFLARE_API_BASE_URL || !args.includes('--env-file=/dev/null') ||
-            realpathSync(args[args.indexOf('--config') + 1]) !== realpathSync('wrangler.jsonc') ||
-            args[args.indexOf('--name') + 1] !== 'app-composer') process.exit(3);
-        writeFileSync('.private/rollback-upload', args[1]);
       } else process.exit(1);
+    `);
+  }
+  if (rollback) {
+    const packageRoot = join(root, "node_modules/cf");
+    mkdirSync(join(packageRoot, "bin"), { recursive: true });
+    writeFileSync(join(packageRoot, "package.json"), JSON.stringify({
+      name: "cf", version: "1.1.0", bin: { cf: "./bin/cf" },
+    }));
+    writeFileSync(join(packageRoot, "bin/cf"), `
+      const assert = require('node:assert/strict');
+      const { writeFileSync } = require('node:fs');
+      const args = process.argv.slice(2);
+      assert.deepEqual(args.slice(0,-1), ['workers','deployments','create','--worker','app-composer','--body']);
+      const body = JSON.parse(args.at(-1));
+      assert.equal(body.strategy, 'percentage');
+      assert.deepEqual(body.versions, [{ version_id:'00000000-0000-0000-0000-000000000000', percentage:100 }]);
+      assert.ok(body.annotations['workers/message']);
+      assert.equal(process.env.CLOUDFLARE_API_TOKEN, ${JSON.stringify(expectedToken)});
+      assert.equal(process.env.CLOUDFLARE_ACCOUNT_ID, ${JSON.stringify(config.account_id)});
+      assert.ok(!process.env.CLOUDFLARE_API_KEY && !process.env.CLOUDFLARE_EMAIL && !process.env.CLOUDFLARE_API_BASE_URL);
+      writeFileSync(${JSON.stringify(join(root, ".private/rollback-upload"))}, body.versions[0].version_id);
     `);
   }
   const preloader = `import{registerHooks}from'node:module';
@@ -162,16 +173,28 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
   const tool = `#!/usr/bin/env node
  import{readFileSync,writeFileSync,mkdirSync,statSync}from'node:fs';import{join}from'node:path';
  const args=process.argv.slice(2);console.log('fixture command '+args.slice(0,3).join(' '));
- if(args[0]==='wrangler'&&(process.env.CLOUDFLARE_API_TOKEN!==${JSON.stringify(expectedToken)}||
+ if(args[0]==='cf'&&(process.env.CLOUDFLARE_API_TOKEN!==${JSON.stringify(expectedToken)}||
    process.env.CLOUDFLARE_ACCOUNT_ID!==${JSON.stringify(config.account_id)}||
    process.env.CLOUDFLARE_API_KEY||process.env.CLOUDFLARE_EMAIL||process.env.CLOUDFLARE_API_BASE_URL||
-   !args.includes('--env-file=/dev/null')))process.exit(3);
+   args.some(arg=>arg.startsWith('--env-file'))))process.exit(3);
  if(args[0]==='build'&&${credential === "oauth"}&&process.env.CLOUDFLARE_API_TOKEN)process.exit(4);
  if(args[0]==='build'){
   mkdirSync('public/downloads',{recursive:true});for(const name of ['get-ready-core','get-ready-mcp']){writeFileSync('public/downloads/'+name+'.json','{}');writeFileSync('public/downloads/'+name+'.tgz','fixture');}
-  mkdirSync('.wrangler/deploy',{recursive:true});mkdirSync('dist/server',{recursive:true});writeFileSync('.wrangler/deploy/config.json',JSON.stringify({configPath:'../../dist/server/wrangler.json'}));writeFileSync('dist/server/wrangler.json',readFileSync('wrangler.jsonc'));
+  const {expectedOutput}=await import('../scripts/cf-output.mjs');
+  const {config,worker}=expectedOutput(JSON.parse(readFileSync('wrangler.jsonc','utf8')));
+  const output='.cloudflare/output/v1';
+  mkdirSync(join(output,'workers/default'),{recursive:true});
+  writeFileSync(join(output,'config.json'),JSON.stringify(config));
+  writeFileSync(join(output,'workers/default/worker.config.json'),JSON.stringify(worker));
  }
- if(args[0]==='wrangler'&&args[1]==='deploy'){
+ if(args[0]==='cf'&&args[1]==='d1'){
+  const expected=['cf','d1','migrations','apply',${JSON.stringify(config.d1_databases[0].database_id)},'--dir','migrations'];
+  if(JSON.stringify(args)!==JSON.stringify(expected))process.exit(5);
+ }
+ if(args[0]==='cf'&&args[1]==='deploy'){
+  if(args[2]!=='--prebuilt'||args[3]!=='--no-provision'||args[4]!=='--message'||!args[5])process.exit(6);
+  if(args.length===6){console.log('fixture code-only upload');process.exit(2);}
+  if(args[6]!=='--secrets-file'||args.length!==8)process.exit(6);
   const file=args[args.indexOf('--secrets-file')+1];if((statSync(file).mode&511)!==384)throw Error('Snapshot permissions');const secrets=JSON.parse(readFileSync(file,'utf8'));writeFileSync('upload-keys.json',JSON.stringify(Object.keys(secrets).sort()));console.log(secrets.EMDASH_ENCRYPTION_KEY);console.error(secrets.EMDASH_ENCRYPTION_KEY);process.exit(2);
  }`;
   writeFileSync(join(bin, "pnpm"), tool, { mode: 0o700 });
@@ -194,15 +217,15 @@ test("a store populated during local checks refuses the actual key-bearing uploa
     () => f.deploy(),
     (error) => {
       const output = String(error.stdout);
-      assert.ok(output.indexOf("fixture command build") < output.indexOf("fixture command wrangler d1 migrations"));
-      assert.match(output, /fixture command wrangler d1 migrations/);
+      assert.ok(output.indexOf("fixture command build") < output.indexOf("fixture command cf d1 migrations"));
+      assert.match(output, /fixture command cf d1 migrations/);
       assert.match(
         String(error.stderr),
         /must be confirmed empty immediately before upload/,
       );
       assert.doesNotMatch(
         String(error.stdout),
-        /Worker upload|fixture command wrangler deploy/,
+        /Worker upload|fixture command cf deploy/,
       );
       assert.equal(String(error.stderr).includes(synthetic), false);
       return true;
@@ -217,7 +240,7 @@ test("deploy refuses the same ID with stale composition pins before any provider
   const f = fixture(t, false, "token", false, "stale deploy");
   assert.throws(() => f.deploy(), (error) => {
     assert.match(String(error.stderr), /lock does not match its release record/);
-    assert.doesNotMatch(String(error.stdout), /fixture command wrangler/);
+    assert.doesNotMatch(String(error.stdout), /fixture command cf/);
     return true;
   });
 });
@@ -260,11 +283,11 @@ test("explicit combined flags keep existing mini-app keys and add only the nativ
   );
 });
 
-test("a signed-out deployment fails before the build or a Wrangler write", (t) => {
+test("a signed-out deployment fails before the build or a cf write", (t) => {
   const f = fixture(t, false, "signed-out");
   assert.throws(() => f.deploy([]), (error) => {
     assert.match(String(error.stderr), /Restore the existing Wrangler sign-in/);
-    assert.doesNotMatch(String(error.stdout), /dependency audit|fixture command build|fixture command wrangler/);
+    assert.doesNotMatch(String(error.stdout), /dependency audit|fixture command build|fixture command cf/);
     return true;
   });
 });
@@ -273,7 +296,7 @@ test("the existing Wrangler OAuth credential is reused for D1 and the guarded up
   assert.throws(() => f.deploy(), (error) => {
     const output = String(error.stdout);
     assert.ok(output.indexOf("production D1 access") < output.indexOf("fixture command build"));
-    assert.match(output, /fixture command wrangler d1 migrations/);
+    assert.match(output, /fixture command cf d1 migrations/);
     assert.match(String(error.stderr), /secret-bearing Worker upload could not be confirmed/);
     assert.doesNotMatch(output + String(error.stderr), /fictional-wrangler-oauth/);
     return true;
@@ -281,7 +304,16 @@ test("the existing Wrangler OAuth credential is reused for D1 and the guarded up
   assert.deepEqual(JSON.parse(readFileSync(join(f.root, "upload-keys.json"), "utf8")), ["EMDASH_ENCRYPTION_KEY"]);
 });
 
-test("rollback reuses either deployment credential for D1 and the exact pinned Wrangler Worker", (t) => {
+test("code-only upload uses prebuilt cf output without a secrets file", (t) => {
+  const f = fixture(t);
+  assert.throws(() => f.deploy([]), (error) => {
+    assert.match(String(error.stdout), /fixture code-only upload/);
+    return true;
+  });
+  assert.equal(existsSync(join(f.root, "upload-keys.json")), false);
+});
+
+test("rollback reuses either deployment credential for D1 and the exact pinned cf Worker", (t) => {
   for (const credential of ["oauth", "token"]) {
     const f = fixture(t, false, credential, true);
     const output = f.executeRollback();
@@ -294,6 +326,20 @@ test("rollback reuses either deployment credential for D1 and the exact pinned W
     assert.equal(receipt.dataRolledBack, false);
     assert.deepEqual(readdirSync(join(f.root, ".private")).sort(), ["rollback-upload", "rollback.json"]);
   }
+});
+
+test("a failed cf rollback suppresses CLI output and produces no verified receipt", (t) => {
+  const f = fixture(t, false, "token", true);
+  writeFileSync(join(f.root, "node_modules/cf/bin/cf"), `
+    console.error(process.env.CLOUDFLARE_API_TOKEN);
+    process.exit(1);
+  `);
+  assert.throws(() => f.executeRollback(), (error) => {
+    assert.match(String(error.stderr), /cf did not confirm the rollback/);
+    assert.doesNotMatch(String(error.stdout) + String(error.stderr), /fictional-provider-token/);
+    return true;
+  });
+  assert.deepEqual(readdirSync(join(f.root, ".private")), []);
 });
 
 test("a missing previous release record refuses rollback before contacting the Worker", (t) => {
@@ -314,7 +360,7 @@ test("a previous lock that differs from its D1 record refuses rollback before co
   assert.equal(existsSync(join(f.root, ".private")), false);
 });
 
-test("a signed-out rollback fails before a Wrangler write", (t) => {
+test("a signed-out rollback fails before a cf write", (t) => {
   const f = fixture(t, false, "signed-out", true);
   assert.throws(() => f.executeRollback(), (error) => {
     assert.match(String(error.stderr), /Restore the existing Wrangler sign-in/);

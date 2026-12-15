@@ -24,7 +24,7 @@ MP directs; agents implement, verify and recover. Reviewed 18 October 2026. MIT.
 
 ## Supported implementation
 
-Astro 7.4.2, EmDash 1.3.1, Cloudflare adapter 14.4.2, Wrangler 4.158.0. The lockfile pins the tested Cloudflare Vite integration and Workers runtime. EmDash manages the published catalogue through isolated D1/R2. It is a real query-backed CMS boundary; customer mini-apps are independent Workers, not forced into CMS plugins.
+Maestro uses Astro 7.5.1, EmDash 1.7.0, the Cloudflare adapter 15.0.0 and Cloudflare CLI 1.1.0. The lockfile pins the tested Cloudflare Vite integration and Workers runtime. EmDash manages the published catalogue through isolated D1/R2. It is a real query-backed CMS boundary; customer mini-apps are independent Workers, not forced into CMS plugins.
 
 - [Photo Guestbook](https://github.com/loftwah/app-composer-guestbook), standalone at https://guestbook.loftwah.com.
 - [Linkarooie](https://github.com/loftwah/app-composer-showcase), standalone at https://showcase.loftwah.com.
@@ -195,11 +195,23 @@ The independent Node example also supports pre-idea setup without invented cloud
 
 To inspect a downloaded demo blueprint first, run `pnpm run compose:plan --spec path/to/spec.json`. It checks the current pinned composition's manifests and mounted build identities using public reads, then prints the proposed app settings and complete deployment intent as JSON. In a checkout without `compose:plan`, inspect the blueprint as JSON. For a standalone app, follow its own guide.
 
-Production uses `pnpm deploy` from clean, pushed `main`. It checks read
+Use `pnpm dev` for local work. It runs the source checks and starts `cf dev`.
+The Worker configuration in `cloudflare.config.ts` reads the resource inventory
+in `wrangler.jsonc`. The mounted app promotion scripts still write their
+reviewed service names there. Get Ready, the Hello reference and the isolated
+mounted Worker compiler retain their pinned Wrangler toolchain.
+
+Production uses `pnpm run deploy` from clean, pushed `main`. It checks read
 access to the production D1 database before the dependency audit and build.
 Use the existing authorised deployment token or the existing Wrangler
 OAuth sign-in for the configured Composer account. The release uses the
-same credential for D1 checks, migrations and the Worker upload. Restore
+same credential for D1 checks, migrations and the Worker upload.
+The build compares the compiled account, mode, domains, triggers, limits and
+bindings with the inventory. The release applies recorded migrations from
+`migrations/` to the selected D1 UUID. It uploads the scanned build with
+`cf deploy --prebuilt --no-provision`. Keep this command inside the release
+script so the source and privacy checks run. Rollback uses the reviewed
+version UUID via `cf workers deployments create` and preserves current data. Restore
 the Wrangler sign-in in the operator’s browser if the credential check
 fails. The publication scan and exact live-host source verification are
 part of the guarded release. There are no GitHub Actions. Preview is a separate named environment with separate D1/R2 and no production app service bindings; missing app services fail explicitly rather than sharing production data.
@@ -209,7 +221,7 @@ sign-in and compatibility checks for the intended public hostname.
 
 ## Secrets and human gates
 
-`OWNER_API_TOKEN` and `EMDASH_ENCRYPTION_KEY` are runtime secrets, generated in private operator storage and passed to Wrangler over stdin. They never enter specs, source or browser output. EmDash admin/API paths are protected by the exact-owner Cloudflare Access policy and a Worker-level JWT issuer/audience check. Native EmDash Access authentication validates the signed identity and provisions its first protected owner as Admin; production passkeys, self-signup and invites are replaced by Access. Preview has no audience and remains closed. The policy was activated in the authenticated browser with MP approval; preserve the exact owner allowlist. Never make admin public to work around that gate.
+`OWNER_API_TOKEN` and `EMDASH_ENCRYPTION_KEY` are runtime secrets, generated in private operator storage. The guarded release uses a temporary private secrets file when supplying secrets to `cf`. They never enter specs, source or browser output. EmDash admin/API paths are protected by the exact-owner Cloudflare Access policy and a Worker-level JWT issuer/audience check. Native EmDash Access authentication validates the signed identity and provisions its first protected owner as Admin; production passkeys, self-signup and invites are replaced by Access. Preview has no audience and remains closed. The policy was activated in the authenticated browser with MP approval; preserve the exact owner allowlist. Never make admin public to work around that gate.
 
 The optional unpacked Chrome extension has explicit-click activeTab injection, Get Ready/Init handoffs and local decision exploration. No Cloudflare dashboard credential scraping, native-product/partnership claim or public build API. Installed dashboard acceptance and Web Store publishing are distinct.
 
@@ -227,7 +239,7 @@ Original editable marks and functional diagrams are in `public/brand/`. Presenta
 
 Default dark and saved light themes use Tailwind 4.3.3 semantic tokens and native Astro controls. Read [UNSLOP.md](../UNSLOP.md) for the writing/interface standard. Native controls handle the present forms without an extra shadcn client runtime.
 
-Preview: select `CLOUDFLARE_ENV=preview pnpm build` before `pnpm wrangler deploy`. Verify the generated config names only the preview D1/R2/KV and has no app services, then apply preview migrations and deploy. Passing `--env` only at deploy time does not select the Vite build environment. Restore a production build before any production command.
+For a local preview, run `CLOUDFLARE_ENV=preview pnpm build`, then `pnpm cf deploy --mode preview --prebuilt --dry-run --no-provision`. Check the preview Worker name, isolated D1, R2 and KV, and absence of production services, routes and cron triggers. The guarded production release rebuilds in production mode.
 
 Cost controls: the operator keeps public builds/signups closed, owner uploads capped and mutation rates bounded. Composer has a 1,000ms CPU limit per invocation and bounded deployment verification retries. These limits do not enforce a dollar budget. The existing account usage alert is US$5 and excludes fixed subscription fees; no new paid plan was introduced by Composer. A traffic surge can still incur usage charges on the existing paid Workers/R2 account.
 

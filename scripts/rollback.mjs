@@ -1,6 +1,7 @@
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { runWorkspaceWrangler } from "../lib/get-ready/local-checks.mjs";
+import { execFileSync } from "node:child_process";
+import { lstatSync, realpathSync, statSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
+import { wranglerEnvironment } from "../lib/get-ready/local-checks.mjs";
 import {
   activateCompositionRelease,
   compositionManifestDigest,
@@ -17,7 +18,7 @@ import { query } from "./records.mjs";
 import { verifyLive } from "./verify-live.mjs";
 
 const [version, lockFile, source] = process.argv.slice(2);
-if (!/^[a-f0-9-]{36}$/.test(version ?? "") || !lockFile || !/^[a-f0-9]{40}$/.test(source ?? ""))
+if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(version ?? "") || !lockFile || !/^[a-f0-9]{40}$/.test(source ?? ""))
   throw new Error("Usage: node scripts/rollback.mjs <reviewed-Worker-version> <previous-lock.json> <expected-root-SHA>");
 
 assertProductionEnvironment(process.env);
@@ -57,15 +58,30 @@ if (existingReceipt && !existingReceipt.isFile())
   throw new Error("The private rollback receipt destination is unavailable.");
 const staging = mkdtempSync(resolve(privateRoot, "rollback-"));
 try {
+  const modules = resolve(realpathSync(workspace), "node_modules");
+  const manifest = JSON.parse(readFileSync(resolve(modules, "cf/package.json"), "utf8"));
+  const entry = realpathSync(resolve(modules, "cf/bin/cf"));
+  const path = relative(modules, entry);
+  if (manifest.name !== "cf" || manifest.version !== "1.1.0" || manifest.bin?.cf !== "./bin/cf" ||
+      path.startsWith("..") || isAbsolute(path) || !statSync(entry).isFile())
+    throw new Error("The reviewed workspace cf CLI is required for rollback.");
+  const body = {
+    strategy: "percentage",
+    versions: [{ version_id: version, percentage: 100 }],
+    annotations: { "workers/message": "Restore reviewed compatible code only; keep current app data" },
+  };
   try {
-    runWorkspaceWrangler(workspace, [
-      "rollback", version, "--config", configPath, "--name", config.name, "--yes",
-      "--message", "Restore reviewed compatible code only; keep current app data",
+    execFileSync(process.execPath, [
+      entry, "workers", "deployments", "create", "--worker", config.name, "--body", JSON.stringify(body),
     ], {
-      ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: config.account_id,
-    }, { timeout: 180000 });
+      cwd: staging,
+      env: wranglerEnvironment({
+        ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: config.account_id,
+      }),
+      timeout: 180000, stdio: ["ignore", "pipe", "pipe"],
+    });
   } catch {
-    throw new Error("Wrangler did not confirm the rollback. Check the active Worker version before retrying.");
+    throw new Error("cf did not confirm the rollback. Check the active Worker version before retrying.");
   }
   await verifyLive(source, previous, origin);
   await activateCompositionRelease(releaseQuery, release);

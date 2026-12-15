@@ -94,7 +94,7 @@ fictional owner token separate from this release.
    ```sh
    pnpm check
    pnpm build
-   pnpm deploy:dry-run
+   pnpm exec cf deploy --prebuilt --dry-run --no-provision
    pnpm exec cf deploy --secrets-file "${SECRETS_FILE:?}"
    pnpm exec cf workers deployments list --worker riverton-rowing-club
    ```

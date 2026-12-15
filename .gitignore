@@ -31,3 +31,5 @@ src/lib/get-ready-mcp-package.json
 # Private editorial research archives, drafts and provider receipts.
 /tools/voice-engine/
 /tools/pangram-humanizer/
+
+.cloudflare/

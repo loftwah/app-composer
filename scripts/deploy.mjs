@@ -9,7 +9,7 @@ import { verifyLive } from "./verify-live.mjs";
 import { maestroPublicOrigin } from "../src/lib/public-pages.mjs";
 import { auditPublication } from "./audit-publication.mjs";
 import { readFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { readCfOutput } from "./cf-output.mjs";
 import { query } from "./records.mjs";
 import {
   activateCompositionRelease,
@@ -153,9 +153,9 @@ const credential = await stage("production D1 access", async () => {
 const releaseEnv = wranglerEnvironment({
   ...process.env, CLOUDFLARE_API_TOKEN: credential, CLOUDFLARE_ACCOUNT_ID: cfg.account_id,
 });
-const runReleaseWrangler = (args, stdio = "inherit") => {
+const runReleaseCf = (args, stdio = "inherit") => {
   const [file, prefix] = pnpmCommand();
-  return execFileSync(file, [...prefix, "wrangler", ...args, "--env-file=/dev/null"], {
+  return execFileSync(file, [...prefix, "cf", ...args], {
     stdio, env: releaseEnv,
   });
 };
@@ -177,25 +177,15 @@ assertMcpReleasePackage(
   readFileSync("public/downloads/get-ready-mcp.tgz"),
   sha,
 );
-const pointer = resolve(".wrangler/deploy/config.json");
-const generatedPath = resolve(
-  dirname(pointer),
-  JSON.parse(readFileSync(pointer, "utf8")).configPath,
-);
-if (generatedPath !== resolve("dist/server/wrangler.json"))
-  throw Error("Unexpected generated deployment configuration path.");
-assertProductionTarget(
-  cfg,
-  JSON.parse(readFileSync(generatedPath, "utf8")),
-  lock,
-);
+readCfOutput(process.cwd(), cfg);
+const upload = ["deploy", "--prebuilt", "--no-provision", "--message", "App Composer " + sha];
 // Another independent Composer release can advance main while local checks and build run.
 // origin/main is a cache; re-read the provider before migrations and upload.
 guard();
 // The workspace schema ships with the Worker. Applying recorded migrations here is
 // idempotent and prevents a release serving a page whose tables do not exist yet.
 await stage("remote D1 migrations", () =>
-  runReleaseWrangler(["d1", "migrations", "apply", "app-composer-emdash", "--remote"]),
+  runReleaseCf(["d1", "migrations", "apply", cfg.d1_databases[0].database_id, "--dir", "migrations"]),
 );
 const usageSchema = await releaseQuery(
   "SELECT sql FROM sqlite_schema WHERE type='table' AND name='composer_usage'",
@@ -218,8 +208,8 @@ await stage("Worker upload", () => {
   try {
     if (snapshot) {
       try {
-        runReleaseWrangler(
-          ["deploy", "--message", "App Composer " + sha, "--secrets-file", snapshot.path],
+        runReleaseCf(
+          [...upload, "--secrets-file", snapshot.path],
           ["ignore", "pipe", "pipe"],
         );
       } catch {
@@ -228,7 +218,7 @@ await stage("Worker upload", () => {
         );
       }
     } else
-      runReleaseWrangler(["deploy", "--message", "App Composer " + sha]);
+      runReleaseCf(upload);
   } finally {
     snapshot?.remove();
   }

@@ -82,7 +82,7 @@ On a 14-core macOS host with Node 22.23.4 and a warm pnpm store, 8 November 2026
 
 A Version URL is not a sandbox. It can serve code that still reaches production bindings. This journey therefore treats the **local candidate build** as the safe preview step and refuses a candidate whose generated Worker does not prove isolation.
 
-The checker requires all of the following in `wrangler.jsonc` and in the generated `dist/server/wrangler.json`:
+The build maps `CLOUDFLARE_ENV=preview` to `cf build --mode preview`. The checker requires all of the following in `wrangler.jsonc` and in the Cloudflare build output under `.cloudflare/output/v1/`:
 
 - the preview Worker name is not the production Worker name;
 - `PUBLIC_ORIGIN` is distinct from production;
@@ -91,7 +91,7 @@ The checker requires all of the following in `wrangler.jsonc` and in the generat
 - no Queue producer/consumer or Workflow binding, in either the authored preview or generated candidate; these background paths have no qualified isolation in this journey;
 - the generated Worker name matches `env.preview`, which proves `CLOUDFLARE_ENV=preview` was selected at build time rather than only at deploy time.
 
-The candidate receipt records the generated configuration digest and `uploaded: false`. It leaves `dist/` containing the preview build; the release step rebuilds production before upload.
+The candidate receipt records the generated configuration digest and `uploaded: false`. It leaves `.cloudflare/output/v1/` containing the preview build; the release step rebuilds production before upload.
 
 Wrangler may warn that top-level service or rate-limit bindings are not inherited by `env.preview`. That warning is expected here: isolation means the preview must not receive those production bindings, and the checker refuses any preview service binding.
 
@@ -167,7 +167,7 @@ change which steps run. `--run-url` is stored, never fetched.
 
 ### Artefact identity
 
-`artefact` is a deterministic SHA-256 over the sorted `dist/` file list and
+`artefact` is a deterministic SHA-256 over the sorted `.cloudflare/output/v1/` file list and
 each file's own digest, with the file count and byte size. A candidate records
 the same object under `candidate.artefact`. Symlinks are refused so a digest
 can never cover a file outside the workspace. Changing any built file changes

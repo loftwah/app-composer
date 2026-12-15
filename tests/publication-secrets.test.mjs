@@ -233,7 +233,7 @@ test("linked publication paths fail closed", (t) => {
 });
 test("normal build cannot bypass final output guard", () => {
   const pkg = JSON.parse(readFileSync(resolve("package.json")));
-  assert.match(pkg.scripts.build, /&& node scripts\/check-publication\.mjs$/);
+  assert.match(pkg.scripts.build, /&& node scripts\/check-publication\.mjs \.cloudflare\/output\/v1$/);
 });
 test("normal guard rejects a tracked credential source file and passes clean tracked source", (t) => {
   const f = fixture(t);

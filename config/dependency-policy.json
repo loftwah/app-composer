@@ -22,8 +22,8 @@
       "reviewed": "0.9.12"
     },
     "@astrojs/cloudflare": {
-      "supported": "^14.4.7",
-      "reviewed": "14.4.10"
+      "supported": "15.0.0",
+      "reviewed": "15.0.0"
     },
     "@astrojs/react": {
       "supported": "^7.1.8",
@@ -65,6 +65,10 @@
       "reviewed": "1.163.2",
       "note": "@emdash-cms/admin pins this exact version; a floating upgrade splits TanStack's React context from the host RouterProvider."
     },
+    "@types/node": {
+      "supported": "26.6.5",
+      "reviewed": "26.6.5"
+    },
     "@types/react": {
       "supported": "^19.3.0",
       "reviewed": "19.3.3"
@@ -74,9 +78,8 @@
       "reviewed": "19.3.0"
     },
     "astro": {
-      "supported": "^7.4.11",
-      "reviewed": "7.4.14",
-      "note": "Astro 7.4 declares node >=22.23.4, which sets the runtime floor."
+      "supported": "7.5.1",
+      "reviewed": "7.5.1"
     },
     "emdash": {
       "supported": "1.7.0",
@@ -129,6 +132,31 @@
     "zod": {
       "supported": "^4.6.7",
       "reviewed": "4.6.7"
+    },
+    "@cloudflare/vite-plugin": {
+      "supported": "2.0.3",
+      "reviewed": "2.0.3"
+    },
+    "cf": {
+      "supported": "1.1.0",
+      "reviewed": "1.1.0"
+    },
+    "@cloudflare/kumo": {
+      "supported": "2.19.0",
+      "reviewed": "2.19.0"
+    },
+    "lucide-react": {
+      "supported": "1.86.0",
+      "reviewed": "1.86.0"
+    },
+    "remotion": {
+      "supported": "4.0.506",
+      "reviewed": "4.0.506"
+    },
+    "@emnapi/runtime": {
+      "supported": "1.11.3",
+      "reviewed": "1.11.3",
+      "note": "Astro’s type checker loads @emnapi/core 1.11.3 and needs the matching runtime."
     }
   }
 }

@@ -35,7 +35,7 @@ Local EmDash data is separate from production. A fresh checkout does not contain
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Check generated application source and start local Astro |
+| `pnpm dev` | Check generated source and start Astro through Cloudflare CLI (`cf dev`) |
 | `pnpm check:types` | Check strict source, emitted distributions and Astro |
 | `pnpm lint` | Check changed comments plus semantic and unused-source rules in the maintained content/Creator programs |
 | `pnpm format:check` | Check maintained Creator and enquiry files named by the format gate |
@@ -45,7 +45,7 @@ Local EmDash data is separate from production. A fresh checkout does not contain
 | `pnpm check:fast -- tests/...` | Run only the named test files |
 | `pnpm freshness` | Report installed dependencies against the reviewed supported ranges |
 | `pnpm freshness:remote` | Explicitly compare locked versions with the npm registry and refresh the committed Stack status report |
-| `pnpm build` | Build and inspect the public artifact |
+| `pnpm build` | Build with `cf build` and check the Worker and public files in `.cloudflare/output/v1` |
 | `pnpm source:write` | Explicitly regenerate checked runtime files |
 | `pnpm deploy` | Guarded clean pushed-main production release and live verification with a two-minute routine budget |
 | `pnpm ready` | Inspect the explicitly selected workspace and environment |
