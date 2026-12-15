@@ -22,6 +22,21 @@ for(const width of [1440,390,320]){
    };
    await p.selectOption('[data-format]','square');
    const blank=await save();
+   const site=p.locator('[data-card-website]');
+   const outbound=[];
+   p.on('request',r=>{if(r.url().includes('example.com'))outbound.push(r.url())});
+   await site.fill('https://example.com/?token=private');
+   await p.click('[data-download]');
+   assert.equal(await site.getAttribute('aria-invalid'),'true');
+   assert.ok(await p.isHidden('[data-persona-preview]'));
+   const url='https://example.com/studio';
+   await site.fill(url);
+   const linked=await save();
+   assert.notDeepEqual(linked,blank);
+   assert.equal(await p.locator('[data-persona-preview] a[target="_blank"]').first().getAttribute('href'),url);
+   assert.equal(await p.inputValue('[data-persona-link]'),link);
+   if(width===1440)await p.waitForTimeout(100);
+   assert.deepEqual(outbound,[]);
    await file.setInputFiles('public/launch-kit/example/social-1200x630.png');
    await p.waitForSelector('.persona-crop canvas:visible');
    const crop=()=>p.locator('.persona-crop canvas').evaluate(c=>c.toDataURL());
@@ -51,6 +66,8 @@ for(const width of [1440,390,320]){
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    if(process.env.REVIEW)await p.locator('[data-card-banner]').screenshot({path:process.env.REVIEW+width+'controls.png'});
+   assert.deepEqual(outbound,[]);
+   await site.fill('');
    await p.click('[data-banner-remove]');
    await p.click('[data-persona-avatar-remove]');
    await p.fill('[data-byline]','');

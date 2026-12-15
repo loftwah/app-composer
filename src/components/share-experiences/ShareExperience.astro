@@ -1149,6 +1149,9 @@ const boardHref = (board: typeof exampleBoard) =>
     {isNine && <h3 id="nine-image-options" class="nine-image-options" tabindex="-1">Image and sharing options</h3>}
     <div class="experience-fields">
       <label>Optional byline<input maxlength="48" data-byline placeholder="Your name or handle" /></label>
+      {persona && <label>Website on your card
+        <input data-card-website type="url" inputmode="url" placeholder="https://example.com/you" autocomplete="off" aria-describedby="website-help website-note" />
+      </label>}
       {isNine && <label>Optional date
         <input type="date" min={topNineDateMin} max={topNineDateMax} autocomplete="off"
           data-nine-date aria-describedby="nine-date-note nine-date-status" />
@@ -1206,6 +1209,10 @@ const boardHref = (board: typeof exampleBoard) =>
     </label>}
     {isNine && <p class="experience-note" id="nine-profile-note">A full HTTPS profile link appears beside your preview and travels only in your result link and saved draft — never in the image or its description.</p>}
     {isNine && <p class="experience-note" role="status" data-profile-status></p>}
+    {persona && <div>
+      <p class="experience-note" id="website-help">Optional. Use a public HTTPS address without a query or fragment. Your quiz link leaves it out.</p>
+      <p class="experience-note" role="status" id="website-note"></p>
+    </div>}
     {persona && <div class="persona-avatar" data-persona-avatar>
       <input hidden type="file" accept="image/png,image/jpeg,image/webp" data-persona-avatar-file
         aria-label="Optional photo for your result card" aria-describedby="persona-avatar-note" />

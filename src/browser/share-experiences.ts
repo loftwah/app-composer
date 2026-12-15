@@ -45,6 +45,7 @@ import {
   type DraftStorage, type NineDraft, type NineDraftFileRead,
 } from "../lib/share-experience-draft.ts";
 import { readDeviceDraft, writeDeviceDraft, type DeviceCover } from "./top-nine-device-draft.ts";
+import { cardWebsite } from "../lib/persona-website.ts";
 import { profileUrl } from "../lib/top-nine-profile.ts";
 import { topNineDate, topNineDateLabel } from "../lib/top-nine-date.ts";
 import { nineListApplied, nineListSummary, planNineList, planNineListUndo } from "../lib/top-nine-list.ts";
@@ -6959,6 +6960,17 @@ export function mountShareExperience(root: HTMLElement) {
   let bannerPending = false;
   let bannerAttempt = 0;
   let bannerSource: HTMLCanvasElement | null = null;
+  const siteInput = root.querySelector<HTMLInputElement>("[data-card-website]");
+  const siteNote = root.querySelector<HTMLElement>("#website-note");
+  siteInput?.addEventListener("input", () => {
+    const address = cardWebsite(siteInput.value);
+    const invalid = Boolean(siteInput.value.trim() && !address);
+    siteInput.setAttribute("aria-invalid", String(invalid));
+    if (siteNote) siteNote.textContent = invalid
+      ? "Use a short public HTTPS address without a login, query or fragment. Clear this field to omit it."
+      : address ? "Your PNG will show " + address.label + ". Only this preview links to the full address." : "";
+    update();
+  });
   const banner = root.querySelector<HTMLElement>("[data-card-banner]");
   const crop = banner?.querySelector<HTMLElement>(".persona-crop");
   const strip = crop?.querySelector("canvas");
@@ -7328,6 +7340,12 @@ export function mountShareExperience(root: HTMLElement) {
     const snapshot = result();
     if (bannerPending) return;
     if (!snapshot || busy || avatarPending || controller.exportAllowed?.() === false) return;
+    const website = cardWebsite(siteInput?.value ?? "");
+    if (siteInput?.value.trim() && !website) {
+      siteInput.focus();
+      siteInput.dispatchEvent(new Event("input"));
+      return;
+    }
     const personaOutcome = controller.personaOutcome;
     busy = true;
     update();
@@ -7370,6 +7388,7 @@ export function mountShareExperience(root: HTMLElement) {
           credit: persona.cardCredit,
           avatar: cardAvatar?.art ?? null,
           banner: bannerSource ? strip : null,
+          website: website?.label,
         });
         const current = personaAttempt === personaVersion;
         busy = false;
@@ -7381,7 +7400,8 @@ export function mountShareExperience(root: HTMLElement) {
         // clears the figure on a changed format, style, byline, revise or
         // retake, so neither its image nor its description can go stale.
         const version = personaVersion;
-        const description = personaCardAltText(cardCopy, printedByline, hasPortrait) + (bannerSource ? " A wide image sits above the title." : "");
+        const description = personaCardAltText(cardCopy, printedByline, hasPortrait) + (bannerSource ? " A wide image sits above the title." : "")
+          + (website ? " Website: " + website.label + "." : "");
         const figure = document.createElement("figure");
         figure.className = "tq-card";
         const preview = document.createElement("img");
@@ -7398,6 +7418,15 @@ export function mountShareExperience(root: HTMLElement) {
         link.download = filename;
         link.textContent = `Save ${cardFormat} PNG`;
         meta.append(link);
+        if (website) {
+          const visit = document.createElement("a");
+          visit.href = website.href;
+          visit.target = "_blank";
+          visit.rel = "noopener noreferrer nofollow";
+          visit.textContent = website.label;
+          visit.style.overflowWrap = "anywhere";
+          meta.append(visit);
+        }
         if (fromReveal && personaQuickSave) {
           // The result shortcut downloads the exact preview Blob and filename.
           // It is a native anchor only: no second render, Blob or export write.

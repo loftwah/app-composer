@@ -2642,6 +2642,118 @@
           }
         }
       }
+    },
+    {
+      "id": "state",
+      "revision": "36b88da94b6a7bcb2257229f06f6d527a0f1ed36",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "36b88da94b6a7bcb2257229f06f6d527a0f1ed36",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Reopened fictional encrypted selections, checked denied clipboard access and wrong passphrase recovery."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "36b88da94b6a7bcb2257229f06f6d527a0f1ed36",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reopened fictional encrypted selections, checked denied clipboard access and wrong passphrase recovery."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "2c9690c191255ccccd64e7e121f86de94c94c9cc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "2c9690c191255ccccd64e7e121f86de94c94c9cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Compared five designs, selected artwork and verified ZIP, recovered pixels, keyboard and phone preview."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "2c9690c191255ccccd64e7e121f86de94c94c9cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared five designs, selected artwork and verified ZIP, recovered pixels, keyboard and phone preview."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "2d5f270bfe3c604af83fe51a5562c5c8bc15659a",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "2d5f270bfe3c604af83fe51a5562c5c8bc15659a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "2d5f270bfe3c604af83fe51a5562c5c8bc15659a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

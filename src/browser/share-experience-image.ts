@@ -255,7 +255,7 @@ function signCard(
   footer: number,
   ink: string,
   byline: string,
-  date = "",
+  detail = "",
 ) {
   ctx.fillStyle = ink;
   if (mark) {
@@ -265,16 +265,16 @@ function signCard(
     ctx.font = "600 18px system-ui";
     ctx.fillText("composer.loftwah.com", margin + 47, footer + 40);
   }
-  if (byline || date) {
+  if (byline || detail) {
     ctx.textAlign = "right";
     const room = width - margin * 2 - 370;
     if (byline) {
-      ctx.font = `700 ${date ? 22 : 24}px system-ui`;
-      ctx.fillText(byline, width - margin, footer + (date ? 16 : 26), room);
+      ctx.font = `700 ${detail ? 22 : 24}px system-ui`;
+      ctx.fillText(byline, width - margin, footer + (detail ? 16 : 26), room);
     }
-    if (date) {
+    if (detail) {
       ctx.font = "600 18px system-ui";
-      ctx.fillText(date, width - margin, footer + (byline ? 40 : 26), room);
+      ctx.fillText(detail, width - margin, footer + (byline ? 40 : 26), room);
     }
     ctx.textAlign = "left";
   }
@@ -1522,6 +1522,7 @@ export async function renderPersonaCard(
      * inside a result snapshot, so no link, caption, draft or JSON can carry it. */
     avatar?: HTMLCanvasElement | null;
     banner?: HTMLCanvasElement | null;
+    website?: string;
   },
 ): Promise<Blob> {
   const baseLayout = personaCardLayout(format);
@@ -1589,7 +1590,7 @@ export async function renderPersonaCard(
   );
   ctx.restore();
 
-  signCard(ctx, mark, width, layout.margin, layout.footer, ink, options.byline);
+  signCard(ctx, mark, width, layout.margin, layout.footer, ink, options.byline, options.website);
   if (options.avatar) {
     // The participant's own photo as a small centre-cropped circle. It is
     // drawn only after a valid local file was decoded, so a card without one
