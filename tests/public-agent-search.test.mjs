@@ -249,3 +249,15 @@ test('search opens the relevant mini-app task and keeps the guestbook demo separ
     assert.equal(body.match(/^Source: (.+)$/m)?.[1],expected,query);
   }
 });
+
+test('each remaining Play activity opens directly by its displayed name', async () => {
+  const { playSearchEntries } = await import('../src/lib/play-search.mjs');
+  const { experiences } = await import('../src/lib/share-experiences.ts');
+  const found = new Set(playSearchEntries.map(([title]) => title));
+  for (const [id, activity] of Object.entries(experiences)) {
+    if (id === 'top-nine' || id === 'twenty-one-questions') continue;
+    assert.ok(found.has(activity.title), id);
+    const body = await (await publicAgentSearch(route(composer,activity.title))).text();
+    assert.equal(body.match(/^Source: (.+)$/m)?.[1], composer+'/share/experiences/'+id, id);
+  }
+});

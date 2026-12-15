@@ -1,4 +1,5 @@
 import { composerOrigin, maestroPublicOrigin, publicPageCanonical } from './public-pages.mjs';
+import { playSearchEntries } from './play-search.mjs';
 import { mossWorkshopSearchEntries } from './moss-workshop-search.mjs';
 import { creationSearchEntries } from './creation-search.mjs';
 import { publicProjectSearchEntries } from './project-family.mjs';
@@ -25,6 +26,7 @@ const sites = new Map([
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
     ['Projects', '/projects', 'projects portfolio showcase browse project family', 'Browse public Maestro project records and open their working sites.'],
     ...creationSearchEntries,
+    ...playSearchEntries,
     ['Play and download Womp womp', '/share/broadcast-kit#womp-womp', 'broadcast kit womp womp sad trombone audio cue effect sample wav soundboard build desk synth dry comparison',
       'Compare the brass, synth and dry takes and download the 48 kHz WAV. The offline Build Desk rehearsal opens with the same master.'],
     ['Play Talkback Out in the LoftwahFM rehearsal', '/share/broadcast-kit#talkback-out', 'talkback out loftwahfm rundown broadcast kit whoosh mechanical click radio squelch soundboard audio cue wav',
@@ -250,6 +252,8 @@ export function agentSearchFrontmatter(origin) {
 
 function readQueryResults(origin, query) {
   const terms = tokens(query);
+  const exact = indexes.get(origin).filter(page => page.title.toLowerCase() === query.trim().toLowerCase());
+  if (exact.length) return exact.slice(0, 3);
   return indexes.get(origin).map(page => ({
     ...page,
     matches: terms.filter(term => page.words.has(term)).length,
