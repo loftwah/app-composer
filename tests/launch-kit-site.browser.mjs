@@ -1,0 +1,71 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {unzip} from "../lib/launch-kit/archive.mjs";
+const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||"playwright");
+const base=new URL(process.argv[2]).origin;
+const fixture="tests/fixtures/launch-kit/night-signal-v1.zip";
+const original=readFileSync(fixture);
+const source=unzip(new Uint8Array(original));
+for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
+ const browser=await engine.launch();
+ try{
+  const context=await browser.newContext({viewport:{width,height:850},isMobile:width<500,hasTouch:width<500});
+  const page=await context.newPage();
+  page.setDefaultTimeout(15000);
+  const leaks=[];
+  page.on("request",r=>{if(r.method()==="POST"&&r.postData()?.includes("Night Signal"))leaks.push("post");});
+  const download=async selector=>{
+   const [item]=await Promise.all([page.waitForEvent("download"),page.locator(selector).click()]);
+   return readFileSync(await item.path());
+  };
+  await page.goto(base+"/init/launch-kit",{waitUntil:"domcontentloaded"});
+  await page.locator("#kit-file").setInputFiles(fixture);
+  await page.locator("#kit-adopt").click();
+  await page.locator("#kit-preview").click();
+  const exercise=async view=>{
+    assert.equal(await view.locator("h1").innerText(),"Night Signal");
+    await view.locator("#minutes").selectOption("5");
+    await view.locator("#start").click();
+    await view.locator("#start").click();
+    assert.match(await view.locator("#start").innerText(),/Resume/);
+    await view.locator("#reset").click();
+    assert.match(await view.locator("#clock").innerText(),/^0?5:00$/);
+  };
+  await exercise(page.frameLocator("#kit-frame"));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.REVIEW)await page.locator("#kit-frame").screenshot({path:process.env.REVIEW+width+".png"});
+  await page.reload();
+  assert.deepEqual(await download("#kit-original"),original);
+  await page.fill("#kit-site-url","https://example.test/listen/?key=example");
+  await page.locator("#kit-site-form button").click();
+  await page.locator("#kit-site-status").filter({hasText:"HTTPS"}).waitFor();
+  await page.fill("#kit-site-url","https://example.test/listen");
+  const site=unzip(new Uint8Array(await download("#kit-site-form button")));
+  for(const [name,bytes] of source)if(name.endsWith(".png"))assert.deepEqual(site.get(name),bytes);
+  assert(!site.has("head.html")&&!site.has("launch-kit.json"));
+  assert.equal(JSON.parse(new TextDecoder().decode(site.get("site.webmanifest"))).scope,"/listen/");
+  const app=await page.context().newPage();
+  await app.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    assert.equal(url.origin,"https://example.test");
+    const name=url.pathname.slice("/listen/".length)||"index.html";
+    const type={"index.html":"text/html","app.css":"text/css","app.js":"text/javascript","site.webmanifest":"application/manifest+json"}[name]||"image/png";
+    return site.has(name)?route.fulfill({body:Buffer.from(site.get(name)),contentType:type}):route.fulfill({status:404});
+  });
+  await app.goto("https://example.test/listen/");
+  await exercise(app);
+  assert.equal(await app.locator('meta[property="og:image"]').getAttribute("content"),"https://example.test/listen/social-1200x630.png");
+  await page.click("#kit-forget");
+  await page.locator("#kit-adopted").waitFor({state:"hidden"});
+  await page.reload();
+  await page.locator("#kit-file").setInputFiles(fixture);
+  await page.locator('input[name="icons"]').uncheck();
+  await page.locator('input[name="social"]').uncheck();
+  await page.click("#kit-adopt");
+  await page.fill("#kit-site-url","https://example.test");
+  const minimal=unzip(new Uint8Array(await download("#kit-site-form button")));
+  assert.deepEqual([...minimal.keys()].sort(),["app.css","app.js","index.html"]);
+  assert.deepEqual(leaks,[]);
+  console.log(width,"preview, timer, retained ZIP, site replay, clear and selective export passed");
+ }finally{await browser.close()}
+}

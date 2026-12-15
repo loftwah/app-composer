@@ -1,3 +1,4 @@
+import { siteArchive, timerPreview } from "./launch-kit-site";
 import { validatePackage, type Kit } from "../../lib/launch-kit/package.mjs";
 import {
   validateAdoption,
@@ -79,7 +80,60 @@ function handoff(a: Adoption) {
     JSON.stringify(a, null, 2)
   );
 }
-function showAdopted(a: Adoption, title: string) {
+let saved: {kit:Kit; bytes:Uint8Array}|undefined;
+const frame=$<HTMLIFrameElement>("kit-frame");
+const preview=$<HTMLButtonElement>("kit-preview");
+const destination=$<HTMLInputElement>("kit-site-url");
+const siteStatus=$("kit-site-status");
+function closeTimer(){
+  frame.hidden=true;
+  frame.removeAttribute("srcdoc");
+  preview.textContent="Try the timer";
+  preview.setAttribute("aria-expanded","false");
+}
+function clearSite(){
+  saved=undefined;
+  closeTimer();
+  destination.value="";
+  siteStatus.textContent="";
+}
+function downloadZip(bytes:Uint8Array,name:string){
+  const url=URL.createObjectURL(new Blob([bytes.slice()],{type:"application/zip"}));
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+preview.addEventListener("click",()=>{
+  if(!frame.hidden)return closeTimer();
+  if(!saved||!adoption)return;
+  frame.srcdoc=timerPreview(saved.kit,adoption);
+  frame.hidden=false;
+  preview.textContent="Close and reset preview";
+  preview.setAttribute("aria-expanded","true");
+  frame.scrollIntoView({block:"nearest"});
+});
+$("kit-original").addEventListener("click",()=>{
+  if(saved)downloadZip(saved.bytes,"launch-kit.zip");
+});
+destination.addEventListener("input",()=>{siteStatus.textContent="";});
+$("kit-site-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!saved||!adoption)return;
+  try{
+    const {bytes,address}=siteArchive(saved.kit,adoption,destination.value.trim());
+    downloadZip(bytes,"listening-timer.zip");
+    siteStatus.textContent="Prepared the files for "+address+" Nothing was published.";
+  }catch(error){
+    siteStatus.textContent=error instanceof Error?error.message:"Check the address and try again.";
+    destination.focus();
+  }
+});
+function showAdopted(a: Adoption, kit:Kit, bytes:Uint8Array) {
+  clearSite();
+  saved={kit,bytes};
+  const title=kit.settings.title;
   adoption = a;
   clearCopyStatus();
   $<HTMLElement>("kit-adopted").hidden = false;
@@ -219,7 +273,8 @@ $("kit-fields").addEventListener("submit", async (event) => {
       current,
     );
     if (current !== revision) return;
-    showAdopted(selected, kit.settings.title);
+    showAdopted(selected, kit, bytes);
+    $("kit-adopted").scrollIntoView({block:"start"});
     $<HTMLElement>("kit-review").hidden = true;
     status.textContent =
       "Imported into a separate app draft. No app was changed or deployed.";
@@ -274,6 +329,8 @@ $("kit-forget").addEventListener("click", async () => {
   const current = revision;
   try {
     await store(null, true, current);
+    if(current!==revision)return;
+    clearSite();
     adoption = undefined;
     $<HTMLElement>("kit-adopted").hidden = true;
     clearCopyStatus();
@@ -308,7 +365,7 @@ void (async () => {
         a = validateAdoption(value.adoption);
       if (a.packageSha256 !== kit.digest)
         throw Error("Retained package identity changed.");
-      if (initialRevision === revision) showAdopted(a, kit.settings.title);
+      if (initialRevision === revision) showAdopted(a, kit, value.package);
     }
   } catch {
     if (initialRevision !== revision) return;
