@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro';
+import { questions, questionSets } from '../../lib/workshop-questions';
+---
+<Base title="Tech lore" description="21 questions about the web, work and making things. Choose a question, make it your own and take the artwork with you.">
+<section class="lore">
+<a href="/share?tag=internet-workshop">← Internet Workshop</a>
+<h1>Tech lore</h1>
+<p>Pick a question for your group. Edit the words or take the card as it is.</p>
+<div class="desk" hidden id="print-desk">
+  <canvas role="img" aria-label="Question card" width="1080" height="1350"></canvas>
+  <div class="tools">
+    <nav aria-label="Question cards"><button class="secondary" id="previous">← Previous</button><span id="position" aria-live="polite"></span><button class="secondary" id="next">Next →</button></nav>
+    <label>Question or caption<textarea rows="4" maxlength="155" id="words"></textarea></label>
+    <label>Picture size<select id="size"><option value="post">Post · 1080 × 1350</option><option value="story">Story · 1080 × 1920</option></select></label>
+    <div class="actions">
+      <button id="download">Save PNG</button>
+      <button class="secondary" id="copy-question">Copy text</button>
+      <button class="secondary" id="copy-original">Copy original link</button>
+      <button class="secondary" id="send-card" hidden>Share image</button>
+      <button class="secondary" id="reset-question">Restore question</button>
+    </div>
+    <p id="image-status" role="status"></p>
+    <p class="small">Your edits stay in this tab. The link opens the original question. Copy the text for a caption or image description.</p>
+    <a href="#collection">All 21 questions ↓</a>
+  </div>
+</div>
+<h2 id="collection">Choose a question</h2>
+{questionSets.map(([topic],i)=><section class="set">
+  <h3>{topic}</h3>
+  <div class="shelf">{questions.slice(i*3,i*3+3).map(({text},j)=>
+    <a href={'#q'+(i*3+j+1)} data-pick={i*3+j}>
+      <canvas hidden width="360" height="450" aria-hidden="true"></canvas>
+      <span>{text}</span>
+    </a>
+  )}</div>
+</section>)}
+</section>
+</Base>
+<style>
+.lore{max-width:72rem;margin:auto}
+.lore [hidden]{display:none}
+.lore h1{font-size:clamp(2.7rem,7vw,5.5rem);margin:1rem 0 0;letter-spacing:-.055em;line-height:1}
+.lore p{max-width:58ch}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,4vw,3.2rem);margin:2rem 0 3.5rem;align-items:start;scroll-margin-top:5rem}
+.desk canvas{max-height:76svh;width:100%;object-fit:contain;object-position:top center}
+.tools,.tools label{display:grid;gap:.6rem;font-weight:650}
+.tools{gap:1rem}
+.tools p{overflow-wrap:anywhere;margin:0;font-weight:400}
+.tools nav,.tools .actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.tools nav{justify-content:space-between}
+.tools button{min-height:46px;padding:.6rem .85rem}
+.tools textarea,.tools select{font:inherit;font-size:1rem;padding:.85rem;width:100%;border:1px solid var(--color-border);border-radius:.7rem;box-sizing:border-box;min-width:0;line-height:1.45}
+.set{margin:1.5rem 0 3rem}
+.lore h2{font-size:clamp(1.75rem,4vw,3rem);scroll-margin-top:5rem}
+.lore h3{font-size:1.4rem;margin:0 0 1rem}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.shelf a{display:block;color:inherit;text-underline-offset:4px}
+.shelf canvas{width:100%;height:auto;display:block;border-radius:.65rem}
+.shelf a:hover canvas,.shelf a:focus-visible canvas{outline:3px solid var(--color-foreground);outline-offset:3px}
+.shelf canvas:not([hidden])+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:690px){
+ .desk{grid-template-columns:minmax(0,1fr);margin-top:1rem}
+ .desk canvas{max-height:45svh}
+ .tools nav{font-size:.91rem}
+ .tools button{font-size:.93rem;padding:.65rem}
+ .shelf{grid-template-columns:1fr;max-width:24rem;margin:auto}
+}
+</style>
+<script>
+import {questions} from '../../lib/workshop-questions';
+import {paintPoster} from '../../browser/question-poster';
+const desk=document.getElementById('print-desk')!;
+const canvas=desk.querySelector('canvas')!;
+const area=desk.querySelector<HTMLTextAreaElement>('#words')!;
+const format=desk.querySelector<HTMLSelectElement>('#size')!;
+const message=document.getElementById('image-status')!;
+const button=(id:string)=>document.getElementById(id) as HTMLButtonElement;
+let index=0,version=0;
+const drafts=new Map<number,string>();
+function render(){
+  version++;
+  const text=area.value.trim();
+  const valid=!!text && paintPoster(canvas,index,text,format.value==='story');
+  canvas.hidden=!valid;
+  canvas.setAttribute('aria-label',valid?text:'Question card');
+  button('send-card').disabled=button('download').disabled=!valid;
+  button('copy-question').disabled=!text;
+  button('reset-question').disabled=area.value===questions[index].text;
+  message.textContent=valid?'':text?'Split a long word or shorten this question to fit.':'Enter a question or restore the original.';
+}
+function choose(n:number,move=false){
+  index=(n+questions.length)%questions.length;
+  area.value=drafts.get(index)??questions[index].text;
+  document.getElementById('position')!.textContent=(index+1)+' / '+questions.length;
+  render();
+  if(move){
+    history.replaceState(null,'','#q'+(index+1));
+    desk.scrollIntoView({block:'start',behavior:'instant'});
+  }
+}
+function fromLink(){
+  const linked=Number(/^#q([1-9]|1\d|2[01])$/.exec(location.hash)?.[1]);
+  if(linked)choose(linked-1,true);else choose(0);
+}
+async function initialise(){
+ await document.fonts.ready;
+ desk.hidden=false;
+ fromLink();
+ for(const el of document.querySelectorAll<HTMLAnchorElement>('[data-pick]')){
+   const i=Number(el.dataset.pick);
+   const thumb=el.querySelector('canvas')!;
+   thumb.hidden=!paintPoster(thumb,i,questions[i].text,false,true);
+   el.onclick=(e)=>{
+     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+     e.preventDefault();choose(i,true);button('previous').focus({preventScroll:true});
+   };
+ }
+ window.addEventListener('hashchange',()=>{if(location.hash!=='#collection')fromLink()});
+ button('previous').onclick=()=>choose(index-1,true);
+ button('next').onclick=()=>choose(index+1,true);
+ area.oninput=()=>{drafts.set(index,area.value);render()};
+ format.onchange=render;
+ button('reset-question').onclick=()=>{drafts.delete(index);choose(index)};
+ button('copy-question').onclick=async()=>{
+   const current=version;
+   try{await navigator.clipboard.writeText(area.value.trim());if(version===current)message.textContent='Question copied.'}
+   catch{if(version===current){area.select();message.textContent='Copy the selected words.'}}
+ };
+ button('copy-original').onclick=async()=>{
+   const current=version;
+   const link=location.origin+location.pathname+'#q'+(index+1);
+   try{await navigator.clipboard.writeText(link);if(version===current)message.textContent='Original link copied.'}
+   catch{if(version===current)message.textContent=link}
+ };
+ const save=(share:boolean)=>{
+   const current=version;
+   canvas.toBlob(async blob=>{
+     if(current!==version)return;
+     if(!blob){message.textContent='Couldn’t prepare the image. Try again.';return}
+     const file=new File([blob],'tech-lore-'+(index+1)+'-'+format.value+'.png',{type:'image/png'});
+     if(share){
+       try{await navigator.share({files:[file]});}
+       catch(e){if(version===current)message.textContent=e instanceof Error&&e.name==='AbortError'?'Sharing cancelled.':'Use Save PNG to share this card.'}
+     }else{
+       const a=document.createElement('a');
+       a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+       message.textContent='PNG prepared. Your edits stay here.';
+     }
+   });
+ };
+ button('download').onclick=()=>save(false);
+ button('send-card').onclick=()=>save(true);
+ button('send-card').hidden=!navigator.canShare?.({files:[new File([''],'question.png',{type:'image/png'})]});
+}
+void initialise();
+</script>

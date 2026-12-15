@@ -94,6 +94,8 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       {internetWorkshop && (
         <nav class="workshop-play" aria-label="Remix an Internet Workshop experience">
           <a href="/play"><strong>Browse Play →</strong></a>
+          <a href="/share/tech-lore">Tech lore questions →</a>
+          <a href="/play/guess-year">Guess the Year →</a>
           <a href={spinDiscovery.href}>{spinDiscovery.name} →</a>
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>
@@ -101,6 +103,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       <ShareArtwork catalogue={catalogue} filters={filters} signedIn={Boolean(user)} accountLabel={accountLabel}
         likes={likes ?? undefined} signals={signals} showDrafts={user?.role === 50 && params.size === 0}>
         <Fragment slot="intro">
+          {params.size===0 && <p><a href="/share/tech-lore">Tech lore · Pick a question and make a card</a></p>}
           {lockToFrameMatch && <p><a href="/share/broadcast-kit#lock-to-frame">Play Lock to Frame from Broadcast Kit</a></p>}
           {editSpliceMatch && <p><a href="/share/broadcast-kit#edit-splice">Watch Edit Splice from Broadcast Kit</a></p>}
           {backCueMatch && <p><a href="/share/broadcast-kit#back-cue">Play Back Cue from Broadcast Kit</a></p>}
