@@ -60,3 +60,21 @@ The tests use temporary Git repositories, fictional local customisations and
 simulated branch responses. They cover duplicate and superseded revisions,
 a local edit on both sides of an update, stale checks, incompatible contracts,
 identity changes and concurrent checks. The tests never contact a provider.
+
+## Replay a Guestbook update with fictional settings
+
+With Playwright and a trusted Guestbook checkout containing both reviewed
+commits, run the separate browser test from Composer.
+
+```sh
+GUESTBOOK_ROOT="$HOME/gits/app-composer-guestbook" \
+  node --test tests/guestbook-source-update.integration.mjs
+```
+
+The test extracts Guestbook `94b910c0` and `0e14d3e8` into temporary
+directories. It saves a fictional festival guestbook once through the older
+app, then makes the in-memory SQLite database read-only. It opens the
+collection and contribution form in Chromium and WebKit on the old version,
+the update and the rollback. Set `REVIEW=1` to keep the six screenshots
+under `.private/candidates/`. This exercises the app handlers and assets
+in isolation. It never sends a postcard or contacts a live installation.
