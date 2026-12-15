@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro';
+import { milestones } from '../../lib/web-years';
+---
+<Base title="Guess the Year" description="Five rounds of web history. Pick a year, see the original source and challenge a friend." shareImage="/campaign/internet-workshop-20261122/guess-year-og-v1.jpg" shareAlt="Guess the Year on a retro television. When did the web go public?">
+<div class="arcade">
+  <a href="/play">← Play</a>
+  <h1>Guess the Year</h1>
+  <div class="cabinet">
+    <div class="screen">
+      <div class="strip"><span id="round">Question 1 of 5</span><span id="score">0 correct</span></div>
+      <h2 id="question" tabindex="-1">{milestones[0].question}</h2>
+      <p id="reveal" tabindex="-1" hidden><strong></strong> <span></span> <a rel="noreferrer" target="_blank"></a></p>
+      <ol id="recap" hidden></ol>
+    </div>
+    <div id="answers" role="group" aria-labelledby="question"></div>
+    <button id="next" hidden>Next question →</button>
+    <div class="dial"><i></i><i></i><i></i><span>Web history · Channel 05</span></div>
+  </div>
+  <div id="challenge" hidden>
+    <button class="secondary" id="copy">Copy challenge link</button>
+    <span role="status" id="status">Share the same five questions without your answers.</span>
+    <input readonly hidden aria-label="Challenge link" />
+  </div>
+  <noscript><a href={milestones[0].url}>Check the first answer at CERN</a>. Turn on JavaScript to play all five rounds.</noscript>
+</div>
+</Base>
+<style>
+.arcade{max-width:46rem;margin:auto;padding-bottom:3rem}
+.arcade [hidden]{display:none}
+.arcade h1{font-size:clamp(2rem,7vw,4.8rem);letter-spacing:-.06em;line-height:1;margin:1rem 0 1.4rem}
+.cabinet{border:4px solid #291423;border-radius:2rem;padding:clamp(.8rem,3vw,1.8rem);background:repeating-radial-gradient(ellipse at 12% 120%,#f68a45 0 42px,#fb9c62 43px 84px);box-shadow:inset 0 4px #ffd9a1,0 .45rem #502239;color:#281123}
+.screen{background:repeating-linear-gradient(#102e27 0 2px,#0d2a23 2px 4px);color:#e9ffe6;border:5px solid #231321;box-shadow:0 3px #ffcc90,inset 0 0 1.6rem #0009;border-radius:1.6rem;padding:clamp(1rem,4vw,2rem)}
+.strip,.dial,#challenge{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.strip{justify-content:space-between;font:700 .9rem monospace;color:#8cf3aa}
+.screen h2{font-size:clamp(1.32rem,3.9vw,2.25rem);line-height:1.18;margin:1.35rem 0 .35rem;letter-spacing:-.022em;color:inherit}
+.screen p,.screen ol{font-size:1rem;line-height:1.5;margin:1rem 0 0;color:inherit}
+.screen ol{padding-left:1.35rem}
+.screen :global(li + li){margin-top:1rem}
+.screen :global(a),.screen :global(a:hover),.screen strong{color:#9afcbb}
+.screen :global(a){text-decoration:underline;text-underline-offset:.2em}
+#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:.72rem;margin-top:1.25rem}
+.arcade .cabinet :global(button){background:#fff6dd;color:#27162f;border:3px solid #27162f;border-radius:.85rem;min-height:3.7rem;min-width:0;padding:.55rem;font:bold clamp(1.2rem,3.6vw,1.6rem) monospace;box-shadow:0 4px #27162f}
+.arcade .cabinet :global(button):is(:hover,:focus-visible){background:#ebbfff;color:#241233;outline:3px solid #21132e;outline-offset:2px}
+.arcade .cabinet :global(button):active{transform:translateY(3px);box-shadow:none}
+#next{width:100%;margin-top:1.25rem}
+.dial{margin-top:1.4rem;font-weight:750;font-size:.87rem;justify-content:end}
+.dial i{height:.9rem;width:.9rem;border-radius:50%;border:2px solid;background:#b795cb;box-shadow:0 2px #27162f}
+.dial span{margin-left:auto}
+#challenge{margin-top:2rem;font-size:.94rem}
+#challenge input{width:100%}
+@media(max-width:560px){#answers{grid-template-columns:1fr 1fr}.dial i+i{display:none}}
+</style>
+<script>
+import {drawYears,optionsFor} from '../../lib/web-years';
+const node=(id:string)=>document.getElementById(id)!;
+const question=node('question'),reveal=node('reveal'),answers=node('answers'),next=node('next'),recap=node('recap');
+const fallback=document.querySelector<HTMLInputElement>('#challenge input')!;
+let deck=drawYears(new URL(location.href).searchParams.get('round'));
+let guesses:number[]=[];
+let complete=false;
+function render(focus=true){
+  const index=guesses.length;
+  complete=index===deck.length;
+  next.hidden=!complete;
+  next.textContent=complete?'Play a new round':'Next question →';
+  node('round').textContent=complete?'Round complete':'Question '+(index+1)+' of 5';
+  node('score').textContent=guesses.filter((value,i)=>deck[i].year===value).length+' correct';
+  question.textContent=complete?'Your round in order':deck[index].question;
+  reveal.hidden=true;
+  answers.hidden=complete;
+  recap.hidden=!complete;
+  if(complete){
+    recap.replaceChildren(...deck.map((item,i)=>{
+      const line=document.createElement('li'), link=document.createElement('a');
+      link.textContent=item.source;
+      link.href=item.url;
+      link.target='_blank';
+      link.rel='noreferrer';
+      line.append(item.question+' '+item.year+(guesses[i]===item.year?' · Correct. ':' · You chose '+guesses[i]+'. '),link);
+      return line;
+    }));
+  }else{
+    const item=deck[index];
+    answers.replaceChildren(...optionsFor(item.year).map(year=>{
+      const button=document.createElement('button');
+      button.textContent=String(year);
+      button.onclick=()=>{
+        if(index!==guesses.length)return;
+        guesses.push(year);
+        answers.hidden=true;
+        reveal.querySelector('strong')!.textContent=year===item.year?'Correct! '+year+'.':'You chose '+year+'. It was '+item.year+'.';
+        reveal.querySelector('span')!.textContent=item.detail;
+        const link=reveal.querySelector('a')!;
+        link.href=item.url;
+        link.textContent=item.source+' ↗';
+        node('score').textContent=guesses.filter((value,i)=>deck[i].year===value).length+' correct';
+        reveal.hidden=next.hidden=false;
+        next.textContent=guesses.length===deck.length?'See results →':'Next question →';
+        reveal.focus();
+      };
+      return button;
+    }));
+  }
+  if(focus)question.focus();
+}
+function challenge(){return location.origin+'/play/guess-year?round='+deck.map(item=>item.id).join('.')}
+next.onclick=()=>{
+  if(complete){
+    deck=drawYears(null);
+    guesses=[];
+    history.replaceState(null,'',challenge());
+    fallback.hidden=true;
+    node('status').textContent='Share the same five questions without your answers.';
+  }
+  render();
+};
+node('copy').onclick=async()=>{
+  const url=challenge();
+  try{
+    await navigator.clipboard.writeText(url);
+    if(url===challenge())node('status').textContent='Challenge link copied. No answers included.';
+  }catch{
+    if(url!==challenge())return;
+    fallback.hidden=false;
+    fallback.value=url;
+    fallback.select();
+    node('status').textContent='Copy the selected challenge link.';
+  }
+};
+render(false);
+node('challenge').hidden=false;
+</script>
