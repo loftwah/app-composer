@@ -1139,6 +1139,23 @@ function mount(root) {
   });
   const editor = get('wheel-editor');
   const editButton = get('edit-choices');
+  // The keyboard can shrink both the dialog and its separately scrolling list.
+  const choicesList = get('choices-list');
+  function revealEditorField() {
+    const field = document.activeElement;
+    if (!editor.open || !editor.contains(field) || !field.matches('input, textarea')) return;
+    const rect = field.getBoundingClientRect();
+    const list = choicesList.contains(field) ? choicesList.getBoundingClientRect() : null;
+    const viewport = window.visualViewport;
+    const top = Math.max(editor.querySelector('.editor-bar').getBoundingClientRect().bottom, list?.top ?? 0);
+    const bottom = Math.min(viewport ? viewport.offsetTop + viewport.height : innerHeight, list?.bottom ?? innerHeight);
+    if (rect.top < top || rect.bottom > bottom) {
+      field.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
+  }
+  editor.addEventListener('focusin', () => requestAnimationFrame(revealEditorField));
+  window.visualViewport?.addEventListener('resize', revealEditorField);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(revealEditorField).observe(choicesList);
   function openEditor() {
     editor.showModal();
     editor.scrollTop = 0;
@@ -1151,6 +1168,11 @@ function mount(root) {
       if (setup.elements.entry.value.trim()) return;
     }
     editor.close();
+    if (matchMedia('(max-width: 760px)').matches) {
+      const stage = get('home-stage');
+      const rect = stage.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > innerHeight) stage.scrollIntoView({ block: 'start' });
+    }
   });
   editor.addEventListener('close', () => {
     editButton?.setAttribute('aria-expanded', 'false');
