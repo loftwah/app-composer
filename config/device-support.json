@@ -830,7 +830,7 @@
     },
     {
       "id": "launch-kit",
-      "revision": "a0ed21c6795654a9e3b6c88886359c9a6ca6cfb5",
+      "revision": "842c364cefc468321334e52f03cb479185fd2611",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -840,10 +840,10 @@
               "status": "supported",
               "note": "Choose local artwork and save the package.",
               "evidence": {
-                "revision": "a0ed21c6795654a9e3b6c88886359c9a6ca6cfb5",
+                "revision": "842c364cefc468321334e52f03cb479185fd2611",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "Chrome 1360px. Changed the profile treatment, downloaded a 1200 × 630 PNG, imported artwork and reopened the saved ZIP to check its fingerprint."
+                "journey": "Chrome 1366px. Compared the 16px icon on light and dark tabs, checked the enlarged previews against the downloaded PNG and replaced the artwork."
               },
               "requirements": [
                 "file-picker",
@@ -854,10 +854,10 @@
               "status": "limited",
               "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
               "evidence": {
-                "revision": "a0ed21c6795654a9e3b6c88886359c9a6ca6cfb5",
+                "revision": "842c364cefc468321334e52f03cb479185fd2611",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "WebKit 390px. Downloaded a profile PNG, opened a kit made with local artwork and checked the saved social image fingerprint."
+                "journey": "WebKit 390px and Chrome 320px. Compared the 16px icon on light and dark tabs, checked the enlarged previews against the downloaded PNG and replaced the artwork."
               },
               "requirements": [
                 "file-picker",
@@ -967,6 +967,50 @@
                 "method": "browser-emulation",
                 "journey": "WebKit 390px. Fitted six captions to a three-second cut, checked the downloaded SRT and restored the original timing with Undo."
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Draw, zoom into the export preview and save an editable copy.",
+              "evidence": {
+                "revision": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Draw by touch. For editing labels, use a keyboard. Save the editable file to continue on another device.",
+              "evidence": {
+                "revision": "2b560ad3101573bee8a8983e3e0960cc397c6316",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 320px and 390px with simulated touch and a keyboard. Reopened the editable drawing, checked its text in the SVG, zoomed in and verified the downloaded PNG dimensions."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
             }
           }
         }
