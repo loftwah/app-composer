@@ -3,43 +3,17 @@
 /* EmDash loads the native entry with the shell, including direct visits to
    Dashboard and Media. Keep Kumo's foreground, status and editor tokens intact. */
 #admin-root {
-  --ag-sky: #f7f4ff;
-  --ag-blue: #368cff89;
-  --ag-ice: #00eeffad;
-  --ag-violet: #904bff75;
-  --ag-flame: #ff7a1894;
-  --ag-rose: #ff2caf72;
-  --ag-pane: rgb(255 255 255 / 61%);
-  --ag-shelf: rgb(252 250 255 / 74%);
-  --ag-line: #5527a628;
-  --ag-lift: #3a158945;
-  --ag-active: #8cf1ffbe;
-  --ag-glint: linear-gradient(156deg, #ffffffcb, #caffff52 19%, transparent 39%, #ffd1ff42 80%, #ffeece91);
-  --ag-arc: #ffffffda;
-  --ag-shadow: 0 18px 48px -18px var(--ag-lift);
-  --ag-key: 0 6px 18px -8px var(--ag-lift);
-  --ag-focus: #4a10c8;
-  --ag-accent: #842905;
+  --ag-focus: #aa3800;
+  --ag-active: #ffe4d5;
+  --ag-accent: #902f00;
   font-family: var(--composer-text);
   --font-sans: var(--composer-text);
 }
 
 [data-mode="dark"] #admin-root {
-  --ag-sky: #0a071e;
-  --ag-blue: #114ad98c;
-  --ag-ice: #00eaff70;
-  --ag-violet: #7432f3af;
-  --ag-flame: #ff661680;
-  --ag-rose: #ff1c9c87;
-  --ag-pane: rgb(16 12 47 / 63%);
-  --ag-shelf: rgb(19 14 48 / 73%);
-  --ag-line: #b2c8ff45;
-  --ag-lift: #03001dc4;
-  --ag-active: #008ba562;
-  --ag-glint: linear-gradient(152deg, #b0fbff32, #a998ff10 28%, transparent 48%, #ff59d60d 82%, #ff95452d);
-  --ag-arc: #e3eaff75;
-  --ag-focus: #63faff;
-  --ag-accent: #ffc092;
+  --ag-focus: #ff995e;
+  --ag-active: #543324;
+  --ag-accent: #ffb181;
 }
 
 #admin-root main :is(h1, h2):not([contenteditable] *) {
@@ -231,266 +205,88 @@
   #admin-root .co-overview .co-coverage { margin-top: 0; }
 }
 
-@keyframes admin-prism {
-  from { background-position: 125% center, center; }
-  to { background-position: -25% center, center; }
+/* Preserve Kumo's surfaces, field edges, status colours and editor controls. */
+#admin-root .emdash-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--ag-active);
+  color: var(--ag-accent);
+  font-weight: 650;
 }
 
-/* Keep layout dimensions while removing decorative dividers from the native
-   shell and Composer panels. Leave fields, drag targets, editors, alerts and
-   keyboard focus to their own controls. */
-@media (forced-colors: none) and (prefers-contrast: no-preference) {
-  #admin-root {
-    & [data-sidebar],
-    & header.sticky,
-    & main :is(header, footer, section, article, aside, nav, details, summary,
-       fieldset, form, h2, h3, p, ul, ol, li, dl, dt, dd, button, a, [role="tab"]),
-    & main div:not(:has(> :is(input, select, textarea, [contenteditable]))) {
-      &:not([role="alert"], [aria-invalid="true"], [role="checkbox"], [role="radio"],
-             [role="switch"], [role="separator"], [draggable="true"], [data-dropzone],
-             [contenteditable], [contenteditable] *, .pa-chart *, .bs-preview *) {
-        border-color: transparent;
-      }
-    }
+#admin-root .emdash-sidebar [data-active="true"] svg {
+  color: inherit;
+}
 
-    & :is(button, a).ring:not(:focus-visible),
-    & main .ring:is(.ring-kumo-hairline, .ring-kumo-fill):not(:has(> :is(input, select, textarea))):not(:focus-within) {
-      --tw-ring-color: transparent;
-      --tw-inset-ring-color: transparent;
-    }
+#admin-root .emdash-sidebar [data-sidebar="group-label"] {
+  font-weight: 650;
+}
 
-    /* Selection stays visible through tint and weight. */
-    & :is(.aud-folders, .fr-tabs, .fr-cohorts, .fr-activity-controls, .decision-reaction,
-          .bs-presets, .bs-skin-choices) button[aria-pressed="true"],
-    & .decision-capture-choice[aria-pressed="true"],
-    & .decision-research-nav button[aria-current],
-    & .curation-button[aria-pressed="true"],
-    & .decision-option[data-selected],
-    & .cd-queue button[aria-current="true"],
-    & .cc-tabs [aria-selected="true"],
-    & .pt-installed-current {
-      background-color: color-mix(in srgb, var(--ag-focus) 16%, var(--color-kumo-elevated, Canvas));
-      box-shadow: none;
-      font-weight: 700;
-    }
+#admin-root .composer-workspace-links a {
+  background: var(--color-kumo-base);
+  border: 1px solid var(--color-kumo-hairline);
+  border-radius: .55rem;
+  text-decoration: none;
+}
 
-    & :is(.bs-presets, .bs-skin-choices) button[aria-pressed="true"]:not(:focus-visible) {
-      outline: none;
-    }
+#admin-root .composer-workspace-links a:is(:hover, :focus-visible) {
+  color: var(--ag-accent);
+  background: var(--ag-active);
+}
+
+/* Keep the notices intact. Place Composer above recent CMS activity in
+   the main column, alongside the collection list on wide screens. */
+#admin-root main > .space-y-6 > .grid:has(.composer-activity-journal) {
+  row-gap: 1rem;
+  & > :has(.composer-activity-journal) { grid-row: 1; }
+  & .composer-activity-journal li > a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  & .composer-activity-journal li > a:hover { text-decoration: underline; }
+  & .composer-activity-journal li p { color: var(--color-kumo-subtle); }
+}
+
+@media (pointer: coarse) {
+  #admin-root .emdash-sidebar [data-sidebar="menu-button"] { min-height: 44px; }
+}
+
+#admin-root .composer-activity-journal .composer-workspace-links {
+  padding: 0;
+  border: 0;
+  margin-top: 0;
+  gap: .35rem;
+  & a { border-radius: .5rem; }
+  & a svg { color: var(--ag-accent); }
+}
+
+#admin-root .composer-activity-journal li {
+  padding-top: .5rem;
+  & p { margin-top: 0; }
+}
+
+@container workspace (max-width: 22rem) {
+  #admin-root .composer-activity-journal .composer-workspace-links {
+    grid-template-columns: 1fr 1fr;
+    & :is(a, button:not([hidden])) { flex-direction: row; gap: .4rem; }
+    & button:not([hidden]) { grid-column: 1 / -1; }
   }
 }
 
-/* System contrast and transparency settings, plus Composer's Solid switch,
-   leave the underlying native opaque surfaces in place. */
-@media not (prefers-reduced-transparency: reduce) {
-  @media (forced-colors: none) and (prefers-contrast: no-preference) {
-    #admin-root:not(:has(.composer-control-material[data-material="solid"])) {
-      & [data-sidebar-wrapper], & .min-h-screen.bg-kumo-base {
-        background:
-          radial-gradient(ellipse 68% 94% at 122% -15%, transparent 79%, var(--ag-rose) 93%, var(--ag-flame) 97%, var(--ag-arc) 98.8%, transparent 99.15%),
-          radial-gradient(ellipse 78% 65% at 3% 126%, transparent 65%, var(--ag-blue) 87%, var(--ag-ice) 95%, var(--ag-arc) 97%, transparent 97.45%),
-          radial-gradient(ellipse 49% 78% at 17% 0%, var(--ag-blue), transparent),
-          radial-gradient(ellipse 49% 79% at 110% 66%, var(--ag-rose), transparent),
-          radial-gradient(ellipse 64% 65% at 61% 108%, var(--ag-violet), transparent),
-          radial-gradient(ellipse 43% 65% at 81% -14%, var(--ag-ice), transparent),
-          var(--ag-sky);
-      }
+#admin-root .composer-activity-journal .journal-home {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+  min-height: 44px;
+  font-size: 1.2rem;
+  font-weight: 650;
+  text-decoration: none;
+  &:is(:hover, :focus-visible) { color: var(--ag-accent); }
+}
 
-      & main.bg-kumo-elevated {
-        background: color-mix(in srgb, var(--ag-sky) 34%, transparent);
-      }
-
-      & main h1 {
-        font-weight: 770;
-        letter-spacing: -.038em;
-        text-shadow: 0 3px 14px var(--ag-line);
-      }
-
-      & main h1.text-2xl {
-        font-size: clamp(1.75rem, 2.75vw, 2.55rem);
-      }
-
-      & header.sticky.bg-kumo-elevated,
-      & .emdash-sidebar [data-sidebar="content-container"] {
-        background: var(--ag-glint), var(--ag-shelf);
-        border-color: transparent;
-        box-shadow: 0 6px 28px -10px var(--ag-lift);
-        backdrop-filter: blur(22px) saturate(145%);
-      }
-
-      & .emdash-sidebar [data-sidebar="footer"] {
-        background: var(--ag-pane);
-      }
-
-      & [data-sidebar="menu-button"][data-active="true"],
-      & .co-actions .co-primary,
-      & .composer-admin :is(.ca-sites, .ca-switcher) button[aria-pressed="true"] {
-        background: linear-gradient(170deg, #ffffff55, transparent 35%),
-          linear-gradient(112deg, #1747bc, #6222c9 53%, #a20879 88%, #c13918);
-        color: white;
-        border-color: transparent;
-        box-shadow: 0 6px 16px -8px #6134ffbf;
-        font-weight: 700;
-      }
-
-      & [data-sidebar="menu-button"][data-active="true"] svg {
-        color: #67ffff;
-      }
-
-      /* Kumo LayerCard groups. Keep their header and data on one plane. */
-      & main .bg-kumo-base.border.rounded-lg.text-center,
-      & main .bg-kumo-elevated.ring-kumo-hairline,
-      & :is(.co-next, .ca-sites, .cc-panel, .pa-panel, .shc-card, .composer-workspace-links) {
-        background: var(--ag-glint), var(--ag-pane);
-        box-shadow: var(--ag-shadow);
-        border-radius: 1.15rem;
-        border: none;
-      }
-
-      & main .bg-kumo-elevated.ring-kumo-hairline > .bg-kumo-elevated {
-        background: transparent;
-        color: inherit;
-        font-weight: 620;
-      }
-
-      & main .bg-kumo-base.ring-kumo-fill {
-        background: var(--ag-pane);
-        box-shadow: none;
-        border-radius: .95rem;
-      }
-
-      & :is(.wd-head, .aud-head, .cc-page-head, .ca-app-heading, .decision-progress) {
-        padding: clamp(.85rem, 2vw, 1.35rem);
-        border: none;
-        border-radius: 1.2rem;
-        background: var(--ag-glint), var(--ag-pane);
-        box-shadow: var(--ag-shadow);
-      }
-
-      /* Tint can sit over the strongest part of the blue wash. */
-      & .portfolio-decisions { --review-accent: var(--ag-accent); }
-
-      & main .bg-kumo-warning-tint.text-kumo-warning {
-        color: color-mix(in srgb, var(--text-color-kumo-warning) 60%, var(--text-color-kumo-default));
-      }
-
-      & main .bg-kumo-info-tint.text-kumo-info {
-        color: color-mix(in srgb, var(--text-color-kumo-info) 60%, var(--text-color-kumo-default));
-      }
-
-      & .co-overview {
-        --co-muted: color-mix(in srgb, currentColor 78%, transparent);
-      }
-
-      & .co-next, & .ca-sites, & .composer-workspace-links {
-        backdrop-filter: blur(16px) saturate(130%);
-      }
-
-      & .composer-workspace-links {
-        padding: .4rem;
-        color: inherit;
-        border-radius: 1rem;
-      }
-
-      & .composer-workspace-links [data-workspace-link="Projects"] { --beam: #00eaff; }
-      & .composer-workspace-links [data-workspace-link="Inbox"] { --beam: #a78aff; }
-      & .composer-workspace-links [data-workspace-link="Decisions"] { --beam: #ff54cc; }
-      & .composer-workspace-links [data-workspace-link="Media"] { --beam: #ff893e; }
-
-      & .composer-workspace-links a {
-        text-decoration: none;
-        font-weight: 700;
-        color: inherit;
-        background: var(--ag-glint), color-mix(in srgb, var(--beam) 19%, transparent);
-        box-shadow: 0 7px 20px -12px color-mix(in srgb, var(--beam) 55%, transparent);
-      }
-
-      & .composer-workspace-links .workspace-solid,
-      & .co-actions .co-secondary {
-        background-color: var(--ag-pane);
-      }
-
-      & .composer-workspace-links a svg {
-        color: color-mix(in srgb, currentColor 60%, var(--beam));
-        stroke-width: 2.2;
-      }
-
-      & .composer-workspace-links a:is(:hover, :focus-visible) {
-        background-color: color-mix(in srgb, var(--beam) 35%, transparent);
-      }
-
-      & .co-next {
-        background: radial-gradient(ellipse at right top, var(--ag-violet), transparent 53%),
-          var(--ag-glint), var(--ag-shelf);
-        border-radius: 1.6rem;
-      }
-
-      & .co-overview .co-scope {
-        padding: 1rem;
-        background: var(--ag-pane);
-        border: none;
-        border-radius: 1rem;
-        box-shadow: none;
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        & .composer-workspace-links a:is(:hover, :focus-visible),
-        & [data-sidebar="menu-button"][data-active="true"],
-        & .co-actions .co-primary {
-          background-image: linear-gradient(115deg, transparent 42%, #fff4 49%, transparent 56%),
-            linear-gradient(112deg, #1747bc, #6222c9 53%, #a20879 88%, #ac3315);
-          background-size: 280% 100%, 100% 100%;
-          background-position: -25% center, center;
-          animation: admin-prism 1150ms cubic-bezier(.22, .68, .28, 1) both;
-          color: white;
-        }
-      }
-
-      & main :is(button, a).ring-kumo-line.bg-kumo-base,
-      & :is(.co-actions, .ca-switcher, .ca-actions, .decision-review-navigation) > :is(button, a),
-      & :is(.portfolio-decisions, .composer-admin, .wd-actions, .aud, .ce-inbox, .composer-media, .ca-stacks) button:not([aria-current], [aria-pressed], :disabled, :hover),
-      & .decision-option:not([data-selected]):not(:hover) {
-        background-image: var(--ag-glint);
-        box-shadow: var(--ag-key);
-        border-radius: .8rem;
-      }
-
-      & main :is(button, a).ring-kumo-line.bg-kumo-base {
-        background-color: var(--ag-shelf);
-      }
-
-      & main :is(.composer-admin, .wd, .aud, .cd, .ce-inbox, .ca-stacks, .composer-media, .portfolio-decisions)
-        :is(input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="email"], textarea, select):enabled {
-        border-radius: .72rem;
-        background-color: var(--ag-shelf);
-        color: var(--text-color-kumo-default, CanvasText);
-        box-shadow: inset 0 2px 4px var(--ag-line);
-      }
-
-      & :is([data-sidebar="menu-button"], .composer-workspace-links a, .co-actions > *, .ca-switcher button, .decision-review-navigation button, .ring-kumo-line.bg-kumo-base) {
-        @media (prefers-reduced-motion: no-preference) {
-          transition: box-shadow 180ms ease, translate 180ms ease, background-color 180ms ease;
-          &:hover:not(:disabled) { translate: 0 -1px; }
-          &:active:not(:disabled) { translate: 0 1px; }
-        }
-
-        &:hover:not(:disabled), &:focus-visible {
-          box-shadow: -3px 3px 12px -4px var(--ag-ice),
-            4px 5px 17px -5px var(--ag-rose);
-        }
-      }
-
-      & .co-actions :is(button, a):not(:disabled):hover,
-      & main :is(button, a).ring-kumo-line.bg-kumo-base:not(:disabled):hover {
-        background-color: var(--ag-active);
-      }
-
-      & .cd-head {
-        background: linear-gradient(120deg, #07142f, #372078 55%, #8d115e 90%, #ab3719);
-        border: none;
-        border-radius: 1.25rem;
-        box-shadow: var(--ag-shadow);
-      }
-    }
-  }
+#admin-root .composer-activity-journal li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  & p { font-size: .85rem; }
 }

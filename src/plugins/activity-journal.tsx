@@ -1,6 +1,6 @@
 import { AdminFinder } from "./admin-finder";
 import { useEffect, useRef } from "react";
-import { Boxes, Inbox, ListChecks, Images, Layers } from "lucide-react";
+import { Boxes, Inbox, ListChecks, Images, Layers, ArrowRight } from "lucide-react";
 import build from "../lib/build.json";
 import { bindControlMaterial } from "../browser/control-material";
 import { adminTime } from "../lib/admin-time";
@@ -93,6 +93,9 @@ export function ActivityJournal() {
   return (
     <div className="composer-activity-journal">
       <AdminFinder />
+      <a className="journal-home" href="/_emdash/admin/plugins/composer-stacks/overview">
+        Workspace home <ArrowRight aria-hidden="true" size={18} />
+      </a>
       <WorkspaceShortcuts />
       <ul role="list" aria-label="Current workspace activity" ref={list}>
         {activity.map((item) => (

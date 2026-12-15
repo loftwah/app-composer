@@ -48,7 +48,7 @@
   height: min(80dvh, 680px);
 }
 .admin-finder dialog::backdrop {
-  background: #0d0629ae;
+  background: #10121799;
 }
 .admin-finder header,
 .af-item {
@@ -58,7 +58,7 @@
 .admin-finder :is(button, a):hover,
 .admin-finder button[aria-pressed="true"] {
   color: white;
-  background: #582db0;
+  background: #a53700;
 }
 .admin-finder input {
   padding: 12px;
@@ -68,7 +68,7 @@
   color: inherit;
 }
 .admin-finder :focus-visible {
-  outline: 2px solid var(--ag-focus, #8866ff);
+  outline: 2px solid var(--ag-focus, #c74400);
   outline-offset: 1px;
 }
 .af-results,
@@ -130,4 +130,64 @@
 }
 .af-tools code {
   max-width: 100%;
+}
+
+#admin-root header.sticky:has(.admin-finder) {
+  container: admin-bar / inline-size;
+}
+header.sticky .admin-finder {
+  margin: 0 0 0 auto;
+  min-width: 44px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.admin-finder > button {
+  white-space: nowrap;
+}
+.admin-finder > nav {
+  display: flex;
+  min-width: 0;
+  max-width: 28vw;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.admin-finder > nav a {
+  white-space: nowrap;
+  text-decoration: none;
+}
+.admin-finder > nav a:focus-visible {
+  outline-offset: -3px;
+}
+.admin-finder > button:first-child {
+  justify-content: center;
+  border: 1px solid var(--color-kumo-hairline);
+}
+.admin-finder kbd {
+  padding-inline: 0.4rem;
+  border-radius: 4px;
+  background: var(--color-kumo-base);
+}
+.admin-finder .af-item a:focus-visible {
+  background: var(--ag-active);
+  color: var(--ag-accent);
+}
+@container admin-bar (width < 68rem) {
+  .admin-finder > nav {
+    display: none;
+  }
+}
+@container admin-bar (width < 54rem) {
+  .admin-finder > button:nth-child(2),
+  .admin-finder kbd {
+    display: none;
+  }
+}
+@container admin-bar (width < 44rem) {
+  .admin-finder > button:first-child {
+    padding: 0;
+    min-width: 44px;
+  }
+  .admin-finder > button:first-child span {
+    display: none;
+  }
 }

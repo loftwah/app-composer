@@ -799,6 +799,7 @@ async function measure(label) {
   );
   return metrics;
 }
+let desktopPages;
 for (const [width, height] of [[1440, 1000], [390, 844]]) {
   await page.setViewportSize({ width, height });
   for (const mode of ["dark", "light"]) {
@@ -814,6 +815,22 @@ for (const [width, height] of [[1440, 1000], [390, 844]]) {
     await measure(width + "-" + mode);
     await capture(page, `overview-${width}-${mode}.png`);
   }
+  const finder = page.locator("header.sticky .admin-finder");
+  await finder.getByRole("button", { name: "Find a page" }).click();
+  const search = finder.getByRole("searchbox");
+  await search.waitFor();
+  const links = finder.locator(".af-item a");
+  const pages = await links.evaluateAll((items) => items.map((link) => link.href).sort());
+  ensure(pages.some((url) => url.includes("/plugins/composer-stacks/overview")), "Workspace home is searchable");
+  desktopPages ??= pages;
+  ensure(JSON.stringify(pages) === JSON.stringify(desktopPages), "Phone and desktop offer the same destinations");
+  await search.fill("Workspace home");
+  await search.press("ArrowDown");
+  ensure(await links.first().evaluate((link) => link === document.activeElement), "ArrowDown selects a result");
+  await page.keyboard.press("ArrowUp");
+  ensure(await search.evaluate((input) => input === document.activeElement), "ArrowUp returns to search");
+  await search.fill("");
+  await page.keyboard.press("Escape");
 }
 // The two keyboard states also need a phone-width capture.
 await page.setViewportSize({ width: 390, height: 844 });

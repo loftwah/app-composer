@@ -1,5 +1,13 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { ArrowUpRight, Search, Plug, Star, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import "./admin-finder.css";
 
 const publicPages = [
@@ -24,7 +32,7 @@ function readPins(): string[] {
 function navigation() {
   const links = new Map<string, string>();
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    'aside[aria-label="Admin navigation"] li a[href]',
+    ".emdash-sidebar li a[href]",
   )) {
     if (
       link.origin !== location.origin ||
@@ -143,7 +151,18 @@ export function AdminFinder() {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [pages, setPages] = useState<string[][]>([]);
-  const [pins, setPins] = useState<string[]>([]);
+  const [header, setHeader] = useState<HTMLElement | null>(null);
+  // Direct plugin visits can mount the shell and page in one React commit.
+  // Resolve the breadcrumbs slot after commit, with inline controls as fallback.
+  useLayoutEffect(() => {
+    setHeader(
+      document.querySelector<HTMLElement>(
+        "#admin-root header.sticky:has(> [data-sidebar=trigger]) > .flex-1",
+      ),
+    );
+    setPages(navigation());
+  }, []);
+  const [pins, setPins] = useState(readPins);
   const [query, setQuery] = useState("");
   const [agents, setAgents] = useState(false);
   function open(mcp = false) {
@@ -179,39 +198,65 @@ export function AdminFinder() {
     if (dialog.current?.open && !agents) search.current?.focus();
   }, [pages, agents]);
   const all = [...pages, ...publicPages];
+  const words = query.toLowerCase().trim().split(/\s+/);
   const results = all.filter(([label]) =>
-    query
-      .toLowerCase()
-      .trim()
-      .split(/\s+/)
-      .every((word) => label.toLowerCase().includes(word)),
+    words.every((word) => label.toLowerCase().includes(word)),
   );
+  const unpinned = results.filter(([, href]) => !pins.includes(href));
+  const admin = unpinned.filter((item) => pages.includes(item));
   const groups: [string, string[][]][] = [
     [
       "Pinned on this device",
       results.filter(([, href]) => pins.includes(href)),
     ],
     [
-      "Administration",
-      results.filter((item) => pages.includes(item) && !pins.includes(item[1])),
+      "Composer",
+      admin.filter(([, href]) => href.startsWith("/_emdash/admin/plugins/")),
     ],
     [
-      "Public",
-      results.filter(
-        (item) => publicPages.includes(item) && !pins.includes(item[1]),
-      ),
+      "EmDash",
+      admin.filter(([, href]) => !href.startsWith("/_emdash/admin/plugins/")),
     ],
+    ["Public", unpinned.filter((item) => publicPages.includes(item))],
   ];
-  return (
+  function move(event: ReactKeyboardEvent) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const links = Array.from(
+      dialog.current?.querySelectorAll<HTMLAnchorElement>(".af-item a") ?? [],
+    );
+    if (!links.length) return;
+    event.preventDefault();
+    const index = links.indexOf(event.target as HTMLAnchorElement);
+    const next = index + (event.key === "ArrowDown" ? 1 : -1);
+    if (index < 0 && next < 0) links.at(-1)?.focus();
+    else (links[next] ?? search.current)?.focus();
+  }
+  const finder = (
     <div className="admin-finder">
-      <button type="button" aria-haspopup="dialog" onClick={() => open()}>
+      <button
+        type="button"
+        aria-label="Find a page"
+        aria-haspopup="dialog"
+        onClick={() => open()}
+      >
         <Search size={17} />
-        Find a page <kbd>/</kbd>
+        <span>Find a page</span> <kbd>/</kbd>
       </button>
       <button type="button" aria-haspopup="dialog" onClick={() => open(true)}>
         <Plug size={17} />
         MCP
       </button>
+      {pins.length > 0 && (
+        <nav aria-label="Pinned pages">
+          {all
+            .filter(([, href]) => pins.includes(href))
+            .map(([label, href]) => (
+              <a href={href} key={href}>
+                {label}
+              </a>
+            ))}
+        </nav>
+      )}
       <dialog ref={dialog} aria-label="Workspace navigation">
         <header>
           <button
@@ -245,13 +290,13 @@ export function AdminFinder() {
               ref={search}
               value={query}
               aria-label="Find a page"
-              placeholder="Search admin, Share or Spin"
+              placeholder="Find a page by name"
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing) return;
                 const first = dialog.current?.querySelector("a");
                 if (event.key === "Enter") first?.click();
-                if (event.key === "ArrowDown") first?.focus();
+                move(event);
               }}
             />
             <div className="af-results" key={query}>
@@ -267,7 +312,7 @@ export function AdminFinder() {
                         const pinned = pins.includes(href);
                         return (
                           <div className="af-item" key={href}>
-                            <a href={href}>
+                            <a href={href} onKeyDown={move}>
                               {label}
                               {publicPages.some((page) => page[1] === href) && (
                                 <ArrowUpRight size={16} />
@@ -277,6 +322,7 @@ export function AdminFinder() {
                               type="button"
                               aria-pressed={pinned}
                               aria-label={"Pin " + label}
+                              title={(pinned ? "Unpin " : "Pin ") + label}
                               onClick={() => {
                                 const next = pinned
                                   ? pins.filter((item) => item !== href)
@@ -310,6 +356,7 @@ export function AdminFinder() {
       </dialog>
     </div>
   );
+  return header ? createPortal(finder, header) : finder;
 }
 
 export function withFinder(pages: Record<string, ComponentType>) {
