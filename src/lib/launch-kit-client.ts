@@ -112,7 +112,7 @@ preview.addEventListener("click",()=>{
   frame.hidden=false;
   preview.textContent="Close and reset preview";
   preview.setAttribute("aria-expanded","true");
-  frame.scrollIntoView({block:"nearest"});
+  frame.scrollIntoView({block:"nearest",behavior:"instant"});
 });
 $("kit-original").addEventListener("click",()=>{
   if(saved)downloadZip(saved.bytes,"launch-kit.zip");
@@ -275,8 +275,8 @@ $("kit-fields").addEventListener("submit", async (event) => {
     );
     if (current !== revision) return;
     showAdopted(selected, kit, bytes);
-    $("kit-adopted").scrollIntoView({block:"start"});
     $<HTMLElement>("kit-review").hidden = true;
+    $("kit-adopted").scrollIntoView({block:"start",behavior:"instant"});
     status.textContent =
       "Imported into a separate app draft. No app was changed or deployed.";
   } catch (error) {
