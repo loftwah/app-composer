@@ -448,6 +448,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
       c.action === "configure" &&
       (!result.scope ||
         result.scope.enabled !== c.enabled ||
+        result.scope.formVersion !== c.formVersion ||
         result.scope.revision !== Number(c.expectedScopeRevision) + 1)
     )
       throw Error("The receipt names another form state.");
@@ -576,7 +577,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
       : undefined;
   const canRead = options?.workspace.role !== "viewer",
     canConfigure = options?.workspace.role === "owner";
-  const configure = (enabled: boolean) =>
+  const configure = (enabled: boolean, formVersion?: 2) =>
     mutate({
       action: "configure",
       mode: currentPublication ? "publication" : "standalone",
@@ -588,6 +589,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
           }
         : { configuration: inbox?.resource.active_revision }),
       expectedScopeRevision: configuredScope?.revision ?? 0,
+      ...(formVersion === 2 ? { formVersion } : {}),
       enabled,
     });
   const pageLabel = (group: NonNullable<EnquirySummary>["groups"][number]) => {
@@ -1201,23 +1203,34 @@ function WorkspaceEnquiries({ search }: { search: string }) {
             <p>
               <strong>
                 {selectedScope?.enabled
-                  ? "Enabled in the app"
+                  ? selectedScope.formVersion === 2 ? "Open with optional email replies" : "Open without contact details"
                   : "Closed in the app"}
               </strong>
               . Current publication and source privacy controls still apply.
             </p>
+            <p>
+              The reply option lets visitors leave an email address for this brief only.
+              They can still send a brief without one. Sending a reply requires your approval.
+              Closing or changing the form ends reply access for earlier briefs.
+            </p>
             <div className="ce-actions">
               <button
-                disabled={busy || Boolean(held) || !canConfigure}
+                disabled={busy || Boolean(held) || !canConfigure || (selectedScope?.enabled && !selectedScope.formVersion)}
                 onClick={() => void run(() => configure(true))}
               >
-                Enable this form
+                Open without email
+              </button>
+              <button
+                disabled={busy || Boolean(held) || !canConfigure || (selectedScope?.enabled && selectedScope.formVersion === 2)}
+                onClick={() => void run(() => configure(true, 2))}
+              >
+                Open with optional email replies
               </button>
               <button
                 disabled={
                   busy || Boolean(held) || !canConfigure || !selectedScope
                 }
-                onClick={() => void run(() => configure(false))}
+                onClick={() => void run(() => configure(false, selectedScope?.formVersion))}
               >
                 Close this form
               </button>

@@ -1,6 +1,8 @@
 // Captured from the independently maintained Guestbook enquiry renderer. MIT.
 // Provenance and finite asset-copy hashes: docs/private-enquiries-assets.json.
 import { enquiryLimits } from "../enquiries/enquiry-model.ts";
+const replyPurpose =
+  "I agree to receive a direct email reply about this brief within 30 days. No marketing.";
 const escape = (value: unknown) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -16,10 +18,11 @@ export function enquiryForm(
   target: string,
   title: string,
   publication: string,
+  formVersion: 1 | 2 = 1,
 ) {
   return `<section class="enquiry-intro"><p class="collection-kicker">PRIVATE BRIEF · ${escape(title)}</p>
   <h1>What are you working on?</h1>
-  <p class="lede">A short brief for this workspace. No email address, phone number or account needed.</p><p>The owner can read, review or delete it privately for up to 30 days. Daily cleanup clears expired text. Nothing is published and no notification or reply is sent. Leave out personal details and secrets.</p>
+  ${formVersion === 2 ? '<p class="lede">Send a private brief. You can ask for an email reply below.</p><p>The owner can review or delete your brief and optional address for up to 30 days. Nothing is published. Keep personal details and secrets out of the brief.</p>' : '<p class="lede">A short brief for this workspace. No email address, phone number or account needed.</p><p>The owner can read, review or delete it privately for up to 30 days. Daily cleanup clears expired text. Nothing is published and no notification or reply is sent. Leave out personal details and secrets.</p>'}
   </section>
   <link rel="stylesheet" href="/brand/enquiries/enquiry-form.css">
   <form id="private-enquiry" action="${escape(action)}/submit" method="post" data-source="${escape(source)}" data-target="${escape(target)}" data-receipt="${escape(action)}/receipt" data-publication="${escape(publication)}">
@@ -34,7 +37,15 @@ export function enquiryForm(
   <button type="button" class="secondary" data-add-deliverable>Add a deliverable</button>
   </fieldset>
   
-  <label class="postcard-consent"><input name="consent" type="checkbox" required> I agree to private delivery of this brief to this workspace for review. This does not permit publication or messages.</label>
+  <label class="postcard-consent"><input name="consent" type="checkbox" required> I agree to private delivery of this brief to this workspace for review. ${formVersion === 2 ? "This does not permit publication." : "This does not permit publication or messages."}</label>
+  ${
+    formVersion === 2
+      ? `<fieldset><legend>Email reply (optional)</legend>
+  <label class="postcard-consent"><input type="checkbox" name="replyConsent"> ${escape(replyPurpose)}</label>
+  <label data-reply-address hidden>Email for the reply<input type="email" name="recipient" maxlength="254" autocomplete="off" disabled></label>
+  </fieldset>`
+      : ""
+  }
   <button data-send disabled>Send private brief</button>
   <noscript><p>JavaScript is needed to validate the declared fields and keep an exact delivery receipt. No brief has been sent.</p></noscript>
   

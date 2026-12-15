@@ -478,7 +478,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
         "fictional-enquiry-instance",
       ),
       intent = crypto.randomUUID();
-    let delivered = 0,
+    let version = 1, lastSubmission, delivered = 0,
       closeDuringBuild = false,
       builds = 0;
     f.handler(async (request) => {
@@ -486,7 +486,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
       if (command.action === "form")
         return Response.json({
           contract: 1,
-          format: "guestbook.enquiry-form/v1",
+          format: "guestbook.enquiry-form/v" + version,
           source,
           open: true,
           scope: {
@@ -499,9 +499,10 @@ test("public broker derives scope server-side, gives only bounded receipts and r
           receiptDays: 35,
           delivery: "private-workspace-only",
           notifications: false,
-          contacts: false,
+          contacts: version === 2,
           uploads: false,
         });
+      lastSubmission = command.submission;
       delivered++;
       assert.deepEqual(command.scope, {
         kind: "composer.publication",
@@ -510,7 +511,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
         publication: selected.scope.publication,
         instance: selected.scope.instance,
       });
-      return Response.json({ contract: 1, intent, received: true });
+      return Response.json({ contract: 1, intent: command.submission.intent, received: true });
     });
     const form = await publishedEnquiry(
       f.runtime,
@@ -587,6 +588,26 @@ test("public broker derives scope server-side, gives only bounded receipts and r
         .get().count,
       1,
     );
+    const submit = (value) => publicEnquiryRequest(
+      request(value), f.runtime, f.published.slug, "fictional-enquiry-instance", "submit",
+    );
+    const optIn = {version: 2, recipient: "fictional@example.test", consent: true};
+    const v2 = {...body, contract: 2, reply: optIn};
+    assert.equal((await submit(v2)).status, 409);
+    version = 2;
+    assert.equal((await submit(body)).status, 409);
+    assert.equal((await submit({...v2,reply:{...optIn,consent:false}})).status, 400);
+    assert.equal((await submit({...v2,reply:{...optIn,recipient:"a@b.c,other@example.test"}})).status, 400);
+    assert.equal(delivered, 2);
+    for (const reply of [optIn,null]) {
+      const fresh = crypto.randomUUID();
+      const accepted = await submit({...v2, intent:fresh, reply});
+      assert.equal(accepted.status, 201);
+      assert.deepEqual(await accepted.json(), {contract:1,intent:fresh,received:true});
+      assert.deepEqual(lastSubmission.reply, reply);
+      assert(!JSON.stringify(f.sqlite.prepare("SELECT * FROM creator_enquiry_notification_outbox").all()).includes("@"));
+    }
+    version = 1;
     const spoof = await publicEnquiryRequest(
       request({ ...body, workspace: "foreign-workspace" }),
       f.runtime,
@@ -595,7 +616,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
       "submit",
     );
     assert.notEqual(spoof.status, 201);
-    assert.equal(delivered, 2);
+    assert.equal(delivered, 4);
     const original = f.runtime.GUESTBOOK.fetch;
     f.runtime.GUESTBOOK = {
       async fetch(req) {
@@ -618,7 +639,7 @@ test("public broker derives scope server-side, gives only bounded receipts and r
       "submit",
     );
     assert.equal(closed.status, 409);
-    assert.equal(delivered, 2);
+    assert.equal(delivered, 4);
   } finally {
     f.close();
   }

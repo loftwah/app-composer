@@ -421,6 +421,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         throw Error("The app returned another source.");
       for (const item of reply.items)
         if (
+          item.reply ||
           item.provenance.resource !== resource.id ||
           item.provenance.configuration !== item.configuration_revision
         )
@@ -441,6 +442,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         throw Error("The app returned another source.");
       for (const item of reply.items)
         if (
+          item.reply ||
           item.provenance.resource !== resource.id ||
           item.provenance.configuration !== item.configuration_revision
         )
@@ -619,6 +621,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         action: "configure",
         scope: appScope(scope),
         enabled: input.enabled,
+        ...(input.formVersion === 2 ? { formVersion: 2 } : {}),
         expectedVersion: input.expectedVersion,
         expectedScopeRevision: input.expectedScopeRevision,
         operation: input.operation,
@@ -670,6 +673,7 @@ export async function manageEnquiries(ctx: Context, runtime: EnquiryRuntime) {
         !result.scope ||
         result.item ||
         result.scope.enabled !== input.enabled ||
+        result.scope.formVersion !== input.formVersion ||
         result.scope.revision !== input.expectedScopeRevision + 1 ||
         JSON.stringify(appScope(result.scope.provenance)) !==
           JSON.stringify(command.scope)

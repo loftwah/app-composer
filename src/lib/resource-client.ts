@@ -161,10 +161,10 @@ export function resourceConnection(runtime: ResourceRuntime, workspace: string) 
     },
     async enquiry(
       resourceId: string,
-      suffix: '' | 'export' | 'receipt',
+      suffix: '' | 'export' | 'receipt' | 'reply-export',
       command?: unknown,
       clientIP?: string,
-      query?: { status?: string; page?: string; operation?: string },
+      query?: { status?: string; page?: string; operation?: string; replyStatus?: string },
       beforeDispatch?: () => Promise<void>,
     ) {
       if (command !== undefined && !beforeDispatch) {
@@ -173,13 +173,17 @@ export function resourceConnection(runtime: ResourceRuntime, workspace: string) 
       await verify();
       await beforeDispatch?.();
       const path = target + '/api/resources/' + id.parse(resourceId) + '/enquiries'
-        + (suffix ? '/' + suffix : '')
+        + (suffix === 'reply-export' ? '/export' : suffix ? '/' + suffix : '')
         + (query ? '?' + new URLSearchParams(query) : '');
       const response = await service.fetch(new Request(path, {
         method: command === undefined ? 'GET' : 'POST',
         redirect: 'manual',
         signal: AbortSignal.timeout(8000),
-        headers: { ...headers, ...(clientIP ? { 'CF-Connecting-IP': clientIP } : {}) },
+        headers: {
+          ...headers,
+          ...(suffix === 'reply-export' ? { 'X-Guestbook-Reply-Consent': '2' } : {}),
+          ...(clientIP ? { 'CF-Connecting-IP': clientIP } : {}),
+        },
         ...(command === undefined ? {} : { body: JSON.stringify(command) }),
       }));
       return { status: response.status, body: await boundedJSON(response, 2500000) };

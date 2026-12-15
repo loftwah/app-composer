@@ -223,9 +223,10 @@ export async function linkEnquiryEvent(
   event: string,
   values: unknown,
   provenance: unknown,
+  prepareReply = true,
 ): Promise<"linked" | "unlinked"> {
   enquiryIntent.parse(event);
-  const remote = await connection.enquiry(scope.resource, "export");
+  const remote = await connection.enquiry(scope.resource, prepareReply ? "reply-export" : "export");
   appFailure(remote);
   const exported = enquiryExport.parse(remote.body);
   if (
@@ -676,6 +677,7 @@ async function readJourney(
   connection: ReturnType<typeof resourceConnection>,
   resourceVersion: number,
   manualExport?: ManualExport,
+  unavailableReason?: string,
 ): Promise<InboxJourney> {
   const scope = {
     workspace: workspace.id,
@@ -751,7 +753,7 @@ async function readJourney(
     },
     resourceVersion,
     ...journey,
-    reply: await replyJourney(db, scope, item, workspace.role),
+    reply: await replyJourney(db, scope, item, workspace.role, unavailableReason),
     ...(manualExport ? { manualExport } : {}),
     notificationPreference: {
       enabled: Boolean(preference?.enabled),
@@ -846,7 +848,7 @@ export async function manageInboxJourney(
         );
       await selectedResource(db, workspace.id, resource.id, connection);
     };
-    const remote = await connection.enquiry(resource.id, "export");
+    const remote = await connection.enquiry(resource.id, "reply-export");
     appFailure(remote);
     // Access and exact resource are rechecked after the remote wait.
     await guard(ownerAction);
@@ -868,10 +870,31 @@ export async function manageInboxJourney(
           "A retained brief has inconsistent provenance. Refresh the Inbox.",
         );
     const item = reply.items.find((entry) => entry.id === input.item);
+    // A missing address alone cannot distinguish a declined invitation from
+    // an erased record. Status never supplies a recipient or grants access.
+    let unavailableReason: string | undefined;
+    if (!item?.reply && reply.format === "guestbook.private-enquiries/v2") {
+      await guard(ownerAction);
+      const status = await connection.enquiry(resource.id, "reply-export", undefined, undefined, { replyStatus: input.item });
+      await guard(ownerAction);
+      const result = z.object({
+        contract: z.literal(1), id: z.literal(input.item),
+        reason: z.enum(["closed", "expired", "erased", "missing", "available"]),
+      }).strict().safeParse(status.body);
+      if (status.status === 200 && result.success) {
+        unavailableReason = {
+          closed: "The form was closed or changed. Earlier reply permission no longer applies.",
+          expired: "The reply period has expired.",
+          erased: "Reply details were removed from this brief.",
+          missing: "The visitor did not give permission for an email reply.",
+          available: "Reply access changed. Refresh the Inbox to check the current brief.",
+        }[result.data.reason];
+      } else unavailableReason = "The app could not confirm permission for an email reply.";
+    }
     if (!item)
       throw new StackError(
         "NOT_FOUND",
-        "This brief has expired, was removed, or belongs to another visitor book.",
+        unavailableReason ?? "This brief has expired, was removed, or belongs to another visitor book.",
         404,
       );
     const scope = {
@@ -1005,6 +1028,7 @@ export async function manageInboxJourney(
       connection,
       reply.resource.version,
       manualExport,
+      unavailableReason,
     );
   } catch (error) {
     if (error instanceof z.ZodError)
