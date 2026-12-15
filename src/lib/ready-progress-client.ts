@@ -15,6 +15,26 @@ const footer=container.querySelector<HTMLElement>('[data-progress-footer]')!;
 const initLink=footer.querySelector<HTMLAnchorElement>('[data-ready-init]')!;
 const initLabel=initLink.querySelector('[data-ready-init-label]')!;
 let report:ReadinessReport|null=null,generation=0,timer:ReturnType<typeof setTimeout>|undefined;
+// A return visit should start with the same scoped evidence as the report below.
+const heading=document.querySelector<HTMLElement>('[data-ready-heading]');
+const introduction=document.querySelector<HTMLElement>('[data-ready-introduction]');
+const resume=document.querySelector<HTMLElement>('[data-ready-return]');
+const resumeAction=document.querySelector<HTMLElement>('[data-ready-return-action]');
+const openReportLink=document.querySelector<HTMLElement>('[data-ready-open-report]');
+const firstAgent=document.querySelector<HTMLElement>('.agent-entry [data-ready-setup-guide]');
+const firstHeading=heading?.textContent;
+function showReturn(text?:string){
+ if(!heading||!introduction||!resume||!resumeAction||!openReportLink||!firstAgent)return;
+ heading.textContent=text?'Continue your setup':firstHeading??'';
+ introduction.hidden=!!text;
+ resume.hidden=!text;
+ resume.textContent=text??'';
+ resumeAction.hidden=!text;
+ resumeAction.classList.toggle('button',!!text);
+ openReportLink.hidden=!!text;
+ firstAgent.classList.toggle('button',!text);
+}
+showReturn();
 const toolNames:Record<string,string>={git:'Git',gh:'GitHub CLI',pnpm:'pnpm',agent:'Coding-agent session'};
 const node=(tag:string,text:string,className='')=>{const element=document.createElement(tag);element.textContent=text;element.className=className;return element;};
 function selectedAgent(){
@@ -54,7 +74,7 @@ function refresh(){
   if(restoreFocus)initLink.focus();
  }
  initLabel.textContent=inspection?.ready?'Continue to Init':'Explore app settings';
- if(!report||!inspection){summary.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
+ if(!report||!inspection){showReturn();summary.textContent='Waiting for your agent’s report';container.querySelector('[data-ready-next]')!.textContent='Let your agent check the environment. Its report will identify the next action and who needs to take it.';overview.textContent='No report loaded.';list.replaceChildren(...Object.values(progressChecks).map(check=>{const row=document.createElement('li');row.append(node('h3',check.label),node('span','Not checked here','small'),node('p',check.help,'small'));return row;}));return;}
  const inactiveAgent=report.checks.find(agentWorkspaceInactive);
  const human=report.checks.find(check=>!inspection.capabilities[check.id]&&['human-authentication','human-permission'].includes(check.recovery??''))??report.operations.find(step=>step.state!=='prepared'&&['human-authentication','human-permission'].includes(step.recovery??''));
  const release=report.operations.find(releaseNeedsRecheck);
@@ -75,6 +95,8 @@ function refresh(){
  const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(report.exportedAt));
  const count=Object.values(inspection.capabilities).filter(Boolean).length;
  overview.textContent=`Report from ${date}. ${count} of 4 checks are current in this report.${report.operations.length?' Setup still needs review.':''}`;
+ const reason=human&&!inactiveAgent?progressStep(human,false).split('.')[0]:summary.textContent;
+ showReturn(reason+'. '+overview.textContent);
  list.replaceChildren(...report.checks.map(check=>{
   const current=inspection.capabilities[check.id];
   const label=current?'Verified in report':check.state==='verified'?'Check again':agentWorkspaceInactive(check)?'Workspace connection needed':check.recovery==='human-authentication'?'Sign-in needed':check.recovery==='human-permission'?'Permission needs review':check.recovery==='agent-retry'?'Agent retry needed':check.state==='not_started'?'Not checked':'Agent action needed';

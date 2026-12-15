@@ -36,15 +36,21 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
 <Base title={platformSelected ? 'Get Ready: prepare your internal platform' : 'Get Ready: your first working environment'} description={platformSelected ? 'Prepare the operator prerequisites, inspect your authorised workspace and current adapter, then let teams request supported synthetic preview applications.' : 'Start before you have an app idea. Let your agent prepare tools, GitHub and Cloudflare, then verify your first HTTPS app. Save your address choice and resume progress.'}>
  <div class="workspace-heading">
   <div>
-   <h1>{platformSelected ? 'Prepare your internal platform.' : 'Set up your first app'}</h1>
-   <p class="lede">{platformSelected ? 'Prepare the workspace and standing rules once, then give teams an approved way to request applications. Start with the current installation; no application idea is needed here.' : 'Your coding agent checks your tools, then helps put a Hello page on your Cloudflare account. Keep GitHub and Cloudflare handy for sign-in.'}</p>
+   <h1 data-ready-heading>{platformSelected ? 'Prepare your internal platform.' : 'Set up your first app'}</h1>
+   <p class="lede" data-ready-introduction>{platformSelected ? 'Prepare the workspace and standing rules once, then give teams an approved way to request applications. Start with the current installation; no application idea is needed here.' : 'Your coding agent checks your tools, then helps put a Hello page on your Cloudflare account. Keep GitHub and Cloudflare handy for sign-in.'}</p>
+   {!platformSelected && <>
+    <p class="lede" data-ready-return hidden></p>
+    <p class="small setup-support">Setup tested with Codex on an Apple Silicon Mac. On a phone, <a href="#agent-start">prepare a request for your agent</a>.</p>
+   </>}
   </div>
   {platformSelected ? (
    <a class="button" href="#platform-check-heading">Open team setup <ChevronRight size={16} aria-hidden="true" /></a>
   ) : (
    <div class="agent-entry">
+    <a href="#progress-heading" data-ready-return-action hidden>Review your report <ChevronRight size={16} aria-hidden="true" /></a>
     <a class="button" href={firstAgentGuide} data-ready-agent-link data-ready-setup-guide><span>Set up my first agent<span data-ready-guide-tab hidden> (opens in a new tab)</span></span> <ChevronRight size={16} aria-hidden="true" /></a>
     <a href="#agent-start">{browserTask ? 'I have an agent. Show the browser check' : 'I already have an agent'}</a>
+    <a href="#progress-heading" data-ready-open-report hidden>Open an agent report</a>
     <a href={initHref} data-ready-agent-link data-ready-open-init>Configure an app<span data-ready-init-tab hidden> (opens in a new tab)</span></a>
     <a href={'/ready/start-for-free' + guideQuery} data-ready-agent-link data-ready-setup-guide>Read the free-first cheat sheet<span data-ready-guide-tab hidden> (opens in a new tab)</span></a>
    </div>
@@ -80,7 +86,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   </div>
  ) : (<>
  <AssistanceControl/>
- <p class="small"><a href="#progress-heading">Already have an agent report? Open or resume it here.</a></p>
+
  <nav class="journey-nav" aria-label="Your application journey"><a href="#agent-start" aria-current="step"><span>1</span>Get Ready</a><a href={initHref} data-ready-agent-link data-ready-open-init><span>2</span><span>Configure<span data-ready-init-tab hidden> (opens in a new tab)</span></span></a><a href="/demo"><span>3</span>See composition</a><a href="/docs/how-it-works#updates-and-rollback"><span>4</span>Own & update</a></nav>
  <div class="ready-workspace">
   <div class="ready-main"><ReadyPreferences/>
@@ -101,13 +107,18 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
  </>)}
 </Base>
 <style>
+ .workspace-heading [hidden] {display:none}
+ .workspace-heading .setup-support {margin:12px 0 0;max-width:64ch}
  .agent-entry {
   display:grid;
   justify-items:start;
   gap:.25rem;
-  flex-shrink:0;
+  max-width:min(100%,22rem);
+  min-width:0;
  }
- .agent-entry > a:not(.button) {display:flex;align-items:center;min-block-size:44px}
+ .agent-entry > a:not(.button):not([hidden]) {display:block;min-block-size:44px;padding-block:10px}
+ .agent-entry > a:not(.button) svg {display:none}
+ .agent-entry :is([data-ready-guide-tab],[data-ready-init-tab]) {font-size:.85em;font-weight:400}
  @media(max-width:950px) {
   .agent-entry {margin-top:1.5rem}
  }

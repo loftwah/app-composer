@@ -14,7 +14,7 @@ const referenceView = Astro.url.searchParams.get('view') === 'reference';
   <article class="free-first">
     <header>
       <h1>{title.text}</h1>
-      {referenceView && <p>Switch back to your original Get Ready tab when you’re ready to send the handoff with your idea.</p>}
+      {referenceView && <p>Switch back to your original Get Ready tab to continue from where you left off.</p>}
       <div class="free-first-actions">
         {!referenceView && <a class="button" href={readyTaskHref('setup', selectedAgent)}>Get the setup prompt</a>}
         <button type="button" class="button secondary" data-copy-guide hidden><Copy size={18} aria-hidden="true" /> Copy Markdown</button>

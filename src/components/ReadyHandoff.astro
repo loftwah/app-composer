@@ -138,15 +138,17 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  const hasDraft=()=>Boolean(conceptInput?.value.trim()||revisionInput?.value.trim());
  const progressActions=document.querySelector<HTMLElement>('[data-progress-actions]');
  const initLinks=document.querySelectorAll<HTMLAnchorElement>('[data-ready-open-init]');
+ const hasReport=()=>Boolean(progressActions&&!progressActions.hidden);
+ const keepSetup=()=>hasDraft()||hasReport();
  const updateInitLinks=()=>{
-  const keepReadyTab=hasDraft()||Boolean(progressActions&&!progressActions.hidden);
+  const keepReadyTab=keepSetup();
   for(const link of initLinks){
    link.target=keepReadyTab?'_blank':'_self';
    link.rel=keepReadyTab?'noopener':'';
    link.querySelector<HTMLElement>('[data-ready-init-tab]')!.hidden=!keepReadyTab;
   }
  };
- if(initLinks.length) window.addEventListener(readyReportEvent,updateInitLinks);
+
  // A copy or share result only describes the request it started from. revision moves
  // whenever the generated text changes and attempt names the latest action,
  // so an older settlement cannot speak for a different or newer request.
@@ -177,9 +179,9 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   const agentId=handoffAgent(agentSelector?.value);
   let text=researchTask?task.prompt:withHandoffAgent(task.prompt,agentId),failure='';
   setDisabled(false);
-  const practiceInNewTab=browserTask&&hasDraft();
+  const practiceInNewTab=browserTask&&keepSetup();
   help.textContent=practiceInNewTab
-   ? 'Open the practice page in a new tab. Return here when you’re ready to continue your draft.'
+   ? 'Open the practice page in a new tab. Return here when you’re ready to continue setup.'
    : task.help;
   copyLabel.textContent=browserTask?'Copy browser check':'Copy agent handoff';
   browserCheckLink.hidden=!browserTask;
@@ -199,7 +201,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
    }
   }
   updateInitLinks();
-  const keepDraft=hasDraft();
+  const keepDraft=keepSetup();
   for(const guide of setupGuides) {
    const url=new URL(guide.href);
    // Let the native link open the guide. The draft stays in this tab.
@@ -293,7 +295,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   selector.focus();
  };
  browserTaskAnchor?.addEventListener('click',event=>{
-  if(hasDraft())openLocalTask(event,'browser');
+  if(keepSetup())openLocalTask(event,'browser');
  });
  phoneTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'check'));
  researchTaskAnchor?.addEventListener('click',event=>openLocalTask(event,'research'));
@@ -305,6 +307,7 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  conceptInput?.addEventListener('input',updateAfterIdeaChange);
  revisionInput?.addEventListener('input',update);
  // Native form restoration may finish after the module first executes.
+ if(initLinks.length)window.addEventListener(readyReportEvent,update);
  window.addEventListener('pageshow',update);
  window.addEventListener('composer:setup-choice',update);
  window.addEventListener('composer:assistance-choice',update);
