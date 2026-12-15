@@ -294,7 +294,7 @@ export function Workflows({ search }: { search: string }) {
                 type="button"
                 className="cw-primary"
                 disabled={busy || !canWrite}
-                onClick={() => void runAction(lead.run)}
+                onClick={(event) => void runAction(lead.run, event.currentTarget)}
               >
                 {lead.run.synthetic
                   ? "Restore sample & retry"

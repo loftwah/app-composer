@@ -85,7 +85,7 @@ interface WrongAnswerDraftAnswersRead {
  * whitespace survive exactly, while a non-string or overlong row refuses the
  * whole file rather than silently truncating it. */
 function readWrongAnswerDraftAnswers(
-  value: unknown, count = wrongAnswerCount,
+  value: unknown, count: typeof legacyPromptCount | typeof wrongAnswerCount = wrongAnswerCount,
 ): WrongAnswerDraftAnswersRead {
   const reject = (
     fault: WrongAnswerDraftFileFault,

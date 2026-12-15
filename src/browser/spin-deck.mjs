@@ -176,7 +176,7 @@ export function mountDeck(root, connect) {
   async function prepare() {
     const { audio, mix } = await connect();
     if (audio?.state !== 'running') throw new Error('Audio unavailable');
-    if (!master) {
+    if (master?.context !== audio) {
       master = audio.createGain();
       master.gain.value = Number(volume.value) / 100;
       const limiter = audio.createDynamicsCompressor();

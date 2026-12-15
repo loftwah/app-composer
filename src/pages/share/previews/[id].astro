@@ -20,7 +20,7 @@ const image = art?.previewUrl ?? game.image;
 const alt = art?.alt ?? game.alt;
 const drafts = art ? artworkDrafts(art, publicPageCanonical(back).href) : gameDrafts();
 ---
-<Base title="Preview posts" noindex={true}>
+<Base title="Preview posts" description={title} noindex={true}>
   <a href={back}>← {art ? 'Back to artwork' : spawn ? 'Game Studio' : 'Browse artwork'}</a>
   {art || spawn ? (
     <div class="kit" data-kit data-drafts={JSON.stringify(drafts)}>

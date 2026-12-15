@@ -1,3 +1,8 @@
+/**
+ * @typedef {{runs: {order: string, inputHash: string, rank: string[]}[], model: string, rubricVersion: string, comparison: {baseline: string[]}}} IssueTrial
+ * @typedef {{after: string, through: string, receipts: {issues: number[], benchmarkWork: boolean, title: string, url: string, revision: string, stage: string}[]}} ReceiptSample
+ */
+
 /** Compare two permutations of the same candidate set. */
 export function comparePriorityOrders(firstOrder, secondOrder) {
   const secondPositions = new Map(secondOrder.map((id, index) => [id, index]));
@@ -17,7 +22,7 @@ export function comparePriorityOrders(firstOrder, secondOrder) {
 
 
 /** Compare the two saved Clef trials only when they used the exact same requests. */
-export function comparePublicIssueRepeats(original, repeat) {
+export function comparePublicIssueRepeats(/** @type {IssueTrial} */ original, /** @type {IssueTrial} */ repeat) {
   if (original.runs?.length !== 2 || repeat.runs?.length !== 2 ||
       original.model !== repeat.model || original.rubricVersion !== repeat.rubricVersion ||
       original.runs[0].order === original.runs[1].order ||
@@ -79,7 +84,7 @@ export function publicIssueReceiptRankings(original, repeat, receipts) {
   ];
 }
 
-export function nonBenchmarkReceiptWindow(original, repeat, sample) {
+export function nonBenchmarkReceiptWindow(original, repeat, /** @type {ReceiptSample} */ sample) {
   const [baseline, ...clef] = publicIssueReceiptRankings(original, repeat, sample.receipts);
   const shortlist = new Set([baseline, ...clef].flatMap(({ topThree }) => topThree));
   const receipts = sample.receipts.filter(({ benchmarkWork }) => !benchmarkWork);
@@ -110,7 +115,10 @@ export function nonBenchmarkReceiptWindow(original, repeat, sample) {
 }
 
 /** Measure an equal-weight blend without inventing a winner at the shortlist boundary. */
-export function averageRankOutcomeComparison(candidateRanks, samples) {
+export function averageRankOutcomeComparison(
+  /** @type {NonNullable<ReturnType<typeof comparePublicIssueRepeats>>["candidateRanks"]} */ candidateRanks,
+  /** @type {ReceiptSample[]} */ samples,
+) {
   return ["firstRank", "repeatRank"].map((field, index) => {
     const ranks = candidateRanks.map(({ id, clef }) => ({
       id, averageRank: (clef[0][field] + clef[1][field]) / 2,

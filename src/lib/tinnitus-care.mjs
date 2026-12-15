@@ -56,7 +56,7 @@ const progression = ["request", "book", "agree", "check", "revise", "review"];
 export const canChooseScenario = (key) => typeof key === "string" && Object.hasOwn(scenarios, key);
 
 export function startCase(scenario = "standard") {
-  return { scenario: canChooseScenario(scenario) ? scenario : "standard", phase: 0, challenge: "ready", report: "private", events: [] };
+  return { scenario: canChooseScenario(scenario) ? scenario : "standard", phase: 0, challenge: "ready", report: "private", events: /** @type {{id: string, role: string, phase: number, result: "accepted" | "denied"}[]} */ ([]) };
 }
 
 export function nextAction(state) {

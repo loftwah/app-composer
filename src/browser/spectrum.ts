@@ -67,3 +67,5 @@ function update() {
 }
 motion.addEventListener("change", update);
 update();
+
+export {};

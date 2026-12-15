@@ -438,6 +438,8 @@ export type PrioritySourceSelection = {
   query?: string;
 };
 
+type GithubIssue = z.infer<typeof githubIssue>;
+
 function priorityIssueLabels(issue: GithubIssue) {
   return issue.labels.map((label) => typeof label === "string" ? label : label.name).sort();
 }
@@ -1573,7 +1575,7 @@ export async function readCommandCentre(
 
 async function readPublicProjectEvidence(
   entry: RepositoryEntry, fetcher: typeof fetch, now: number, observed?: CommandCentreRepo["liveIdentity"],
-) {
+): Promise<ProjectEvidence> {
   const { repository, label } = entry;
   const fetchedAt = new Date(now).toISOString();
   const rate: RateLimit = { limit: null, remaining: null, resetAt: null };
@@ -1608,7 +1610,14 @@ async function readPublicProjectEvidence(
   }
 }
 
-type ProjectEvidence = Awaited<ReturnType<typeof readPublicProjectEvidence>>;
+type ProjectEvidence = {
+  repository: string;
+  label: string;
+  fetchedAt: string;
+  liveIdentity: CommandCentreRepo["liveIdentity"];
+  receiptHistory: CommandCentreRepo["receiptHistory"] | null;
+  githubUnavailableReason?: string;
+};
 
 async function refreshNewComposerReceipt(
   fetcher: typeof fetch,

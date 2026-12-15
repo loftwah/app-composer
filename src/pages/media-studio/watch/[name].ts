@@ -153,7 +153,7 @@ const watch: APIRoute = async ({ params, request }) => {
         "Cache-Control": "no-store",
       },
     });
-  const object = request.method === "HEAD" ? head : await bucket.get(
+  const object = request.method === "HEAD" ? { size: head.size, httpEtag: head.httpEtag, body: null } : await bucket.get(
     file.key,
     range ? { range: { offset: range.offset, length: range.length } } : undefined,
   );
@@ -170,7 +170,7 @@ const watch: APIRoute = async ({ params, request }) => {
   if (range) headers.set("Content-Range", `bytes ${range.start}-${range.end}/${head.size}`);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("etag", object.httpEtag);
-  const body = "body" in object ? object.body : null;
+  const { body } = object;
   return new Response(body, { status: range ? 206 : 200, headers });
 };
 

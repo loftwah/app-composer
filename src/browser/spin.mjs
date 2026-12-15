@@ -616,13 +616,17 @@ function mount(root) {
     const Audio = window.AudioContext ?? window.webkitAudioContext;
     if (!sound || !Audio) return;
     try {
+      if (audio?.state === 'closed') {
+        audio = undefined;
+        mix = undefined;
+      }
       audio ??= new Audio();
       if (!mix) {
         mix = audio.createGain();
         mix.connect(audio.destination);
       }
       mix.gain.value = 1;
-      if (audio.state === 'suspended') return audio.resume().catch(() => {});
+      if (audio.state !== 'running') return audio.resume().catch(() => {});
     } catch {}
   }
 
@@ -1070,8 +1074,8 @@ function mount(root) {
     try { localStorage.setItem('composer-spin-sound', sound ? 'on' : 'off'); } catch {}
     soundButton();
     if (sound) {
-      armSound();
-      if (audio?.state === 'suspended') void audio.resume().then(tick).catch(() => {});
+      const ready = armSound();
+      if (ready) void ready.then(() => tick());
       else tick();
     }
   });

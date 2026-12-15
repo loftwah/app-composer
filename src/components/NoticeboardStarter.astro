@@ -94,7 +94,7 @@ const draft = boardExamples.market;
   type BuiltinExample = keyof typeof boardExamples;
   type SharedSlot = `shared-${number}`;
   type Example = BuiltinExample | SharedSlot | 'opened' | 'unsaved';
-  const sharedSlots: SharedSlot[] = Array.from({ length: 8 }, (_, index) => `shared-${index}`);
+  const sharedSlots: SharedSlot[] = Array.from({ length: 8 }, (_, index): SharedSlot => `shared-${index}`);
   type Draft = (typeof boardExamples)[BuiltinExample];
   type Drafts = Partial<Record<Example, Draft>>;
   const draftFields = ['title', 'note', 'items', 'theme'] as const;
