@@ -186,7 +186,6 @@ html[data-composer-public][data-theme="light"] {
   }
   html[data-composer-public] .home-shell {
     & .campaign-copy h1 { text-wrap: balance; }
-    & .campaign-copy .home-button:hover { background: #080b11; }
     & .campaign-copy .home-button {
       background: linear-gradient(170deg, #343842, #11151b 65%);
       border-radius: 1.2rem;
