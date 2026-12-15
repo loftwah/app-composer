@@ -2578,6 +2578,70 @@
           }
         }
       }
+    },
+    {
+      "id": "hello",
+      "revision": "d2d3e0ee043d28fdf03f0755b4797f769a9463b6",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Try a greeting, save it and open it again.",
+              "evidence": {
+                "revision": "d2d3e0ee043d28fdf03f0755b4797f769a9463b6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "d2d3e0ee043d28fdf03f0755b4797f769a9463b6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "a863e59022a426fcbadf91a2d6ff4618a85c764f",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "a863e59022a426fcbadf91a2d6ff4618a85c764f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "a863e59022a426fcbadf91a2d6ff4618a85c764f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

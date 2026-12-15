@@ -1521,9 +1521,12 @@ export async function renderPersonaCard(
     /** Decoded local pixels only. It arrives beside the printable copy, never
      * inside a result snapshot, so no link, caption, draft or JSON can carry it. */
     avatar?: HTMLCanvasElement | null;
+    banner?: HTMLCanvasElement | null;
   },
 ): Promise<Blob> {
-  const layout = personaCardLayout(format);
+  const baseLayout = personaCardLayout(format);
+  const band = options.banner ? Math.round(baseLayout.innerWidth / 6) : 0;
+  const layout = { ...baseLayout, contentTop: baseLayout.contentTop + band, avatarY: baseLayout.avatarY + band };
   const { width, height } = layout;
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -1539,6 +1542,7 @@ export async function renderPersonaCard(
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = accent;
+  if (options.banner) ctx.drawImage(options.banner, layout.margin, baseLayout.contentTop, layout.innerWidth, band);
   ctx.fillRect(layout.margin, layout.contentTop, layout.innerWidth, 3);
   personaLabel(ctx, layout.margin, layout.contentTop + 40, layout.labelSize, ink, accent, options.label);
 

@@ -1300,6 +1300,12 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem;
   margin-block: .85rem 0;
 }
+.persona-crop:not([hidden]) { flex-basis:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.7rem; }
+.persona-crop canvas { grid-column:1/-1; width:100%; height:auto; }
+.persona-crop label { display:grid; font-weight:650; }
+.persona-crop .banner-fit { grid-column:1/-1; display:flex; align-items:center; gap:.6rem; min-height:44px; }
+.persona-crop .banner-fit input { width:1.25rem; height:1.25rem; }
+.persona-crop input[type="range"] { min-width:0; width:100%; padding:0; min-height:44px; }
 .persona-avatar input[type="file"] { display: none; }
 .persona-avatar button { min-height: 44px; padding: .5rem .7rem; font-size: .9rem; }
 .persona-avatar-preview {

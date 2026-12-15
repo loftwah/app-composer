@@ -1215,6 +1215,20 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="experience-note" id="persona-avatar-note">Optional: a small round photo of you in the corner of your card. It stays in this tab and only appears in the card you save — never in a link, caption, description, draft or result.</p>
       <p class="experience-note" role="status" data-persona-avatar-status></p>
     </div>}
+    {persona && <div class="persona-avatar" data-card-banner>
+      <button type="button" class="secondary" data-banner-pick>Add a banner</button>
+      <input type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label="Card banner" />
+      <button type="button" class="secondary" data-banner-remove hidden>Remove banner</button>
+      <p class="experience-note">Use a strip of your own artwork above the title. Only the saved image includes it. Your draft and result link leave it out.</p>
+      <div class="persona-crop" hidden>
+        <canvas width="936" height="156" role="img" aria-label="Banner crop"></canvas>
+        <label class="banner-fit"><input type="checkbox" data-banner-fit /> Show the whole image</label>
+        <label>Horizontal position<input type="range" value="50" /></label>
+        <label>Vertical position<input type="range" value="50" /></label>
+        <label>Zoom<input type="range" min="100" max="300" value="100" /></label>
+      </div>
+      <p class="experience-note" role="status" data-banner-status></p>
+    </div>}
     <div class:list={["experience-actions", { "experience-result-controls workshop-export-controls composer-control-material": useStandardExportControls }]}
       role={useStandardExportControls ? "group" : undefined}
       aria-label={useStandardExportControls ? "Result controls" : undefined}>

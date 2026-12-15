@@ -6956,6 +6956,70 @@ export function mountShareExperience(root: HTMLElement) {
    * decode from an earlier file can never land on a later card. */
   let avatarAttempt = 0;
   let avatarPending = false;
+  let bannerPending = false;
+  let bannerAttempt = 0;
+  let bannerSource: HTMLCanvasElement | null = null;
+  const banner = root.querySelector<HTMLElement>("[data-card-banner]");
+  const crop = banner?.querySelector<HTMLElement>(".persona-crop");
+  const strip = crop?.querySelector("canvas");
+  const bannerMessage = banner?.querySelector<HTMLElement>("[data-banner-status]");
+  function clearBanner(){
+    bannerAttempt++;
+    bannerPending=false;
+    bannerSource=null;
+    if(!banner || !crop || !strip) return;
+    strip.width=936;
+    crop.hidden=true;
+    banner.querySelector<HTMLElement>("[data-banner-remove]")!.hidden=true;
+    banner.querySelector<HTMLElement>("[data-banner-pick]")!.textContent="Add a banner";
+    if(bannerMessage)bannerMessage.textContent="";
+  }
+  if(banner && crop && strip && bannerMessage){
+    const input=banner.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const pick=banner.querySelector<HTMLButtonElement>("[data-banner-pick]")!;
+    const remove=banner.querySelector<HTMLButtonElement>("[data-banner-remove]")!;
+    const sliders=elements<HTMLInputElement>(crop,"input[type=range]");
+    const fit=crop.querySelector<HTMLInputElement>("[data-banner-fit]")!;
+    const draw=()=>{
+      const image=bannerSource;
+      const ctx=strip.getContext("2d");
+      if(!image||!ctx)return;
+      const [x,y,zoom]=sliders.map(s=>s.valueAsNumber/100);
+      const scale=fit.checked
+        ? Math.min(strip.width/image.width,strip.height/image.height)
+        : Math.max(strip.width/image.width,strip.height/image.height)*zoom;
+      sliders[2].disabled=fit.checked;
+      const w=image.width*scale,h=image.height*scale;
+      ctx.clearRect(0,0,strip.width,strip.height);
+      ctx.drawImage(image,(strip.width-w)*x,(strip.height-h)*y,w,h);
+      update();
+    };
+    pick.onclick=()=>input.click();
+    remove.onclick=()=>{ clearBanner(); update(); pick.focus(); };
+    fit.oninput=draw;
+    for(const slider of sliders)slider.oninput=draw;
+    input.onchange=async()=>{
+      const file=input.files?.[0];
+      input.value="";
+      if(!file)return;
+      const attempt=++bannerAttempt;
+      bannerPending=true;
+      update();
+      bannerMessage.textContent="Preparing banner…";
+      const read=await readCardPhoto(file).catch(():CardPhotoRead=>({ok:false,message:"Choose another image."}));
+      if(read.ok)URL.revokeObjectURL(read.url);
+      if(attempt!==bannerAttempt)return;
+      bannerPending=false;
+      if(!read.ok){bannerMessage.textContent=read.message;update();return}
+      bannerSource=read.art;
+      fit.checked=false;
+      for(const slider of sliders)slider.value=slider.defaultValue;
+      remove.hidden=crop.hidden=false;
+      pick.textContent="Replace banner";
+      draw();
+      bannerMessage.textContent="Adjust the crop, then prepare your card.";
+    };
+  }
   /** The trusted outcome the current photo was chosen under. */
   let avatarResult = "";
   function showAvatar() {
@@ -7080,6 +7144,7 @@ export function mountShareExperience(root: HTMLElement) {
     if (persona) {
       const identity = controller.personaOutcome?.() ?? "";
       if (identity !== avatarResult) {
+        if (bannerPending) { bannerAttempt++; bannerPending=false; if(bannerMessage)bannerMessage.textContent=""; }
         avatarResult = identity;
         avatarAttempt += 1;
         avatarPending = false;
@@ -7104,12 +7169,12 @@ export function mountShareExperience(root: HTMLElement) {
       nineResultActions.hidden = !canShare || !exportable;
       if (nineFindFirst) nineFindFirst.hidden = canShare;
     }
-    download.disabled = busy || avatarPending || !canShare || !exportable;
+    download.disabled = busy || avatarPending || bannerPending || !canShare || !exportable;
     if (revealDownload) revealDownload.disabled = download.disabled;
     // The reveal note is visual only: the shared status below stays the one
     // live region, and every state change clears a stale local message.
     if (revealDownloadNote) revealDownloadNote.textContent = "";
-    if (copyPng) copyPng.disabled = busy || avatarPending || !canShare || !exportable;
+    if (copyPng) copyPng.disabled = busy || avatarPending || bannerPending || !canShare || !exportable;
     copy.disabled = !links || !canShare || !exportable;
     if (alt) alt.disabled = !canShare || !exportable;
     nativeShare.disabled = !links || !canShare || !exportable || sharing;
@@ -7152,7 +7217,7 @@ export function mountShareExperience(root: HTMLElement) {
   function refreshPngShareControls() {
     if (!preparePngShare || !sharePng) return;
     const available = nativePngShare;
-    const ready = Boolean(controller.result()) && (controller.exportAllowed?.() ?? true) && !avatarPending;
+    const ready = Boolean(controller.result()) && (controller.exportAllowed?.() ?? true) && !avatarPending && !bannerPending;
     preparePngShare.hidden = !available;
     preparePngShare.disabled = !available || busy || preparingPngShare || sharingPngShare || !ready;
     preparePngShare.textContent = preparingPngShare ? "Preparing PNG…" : "Prepare PNG to share";
@@ -7200,6 +7265,7 @@ export function mountShareExperience(root: HTMLElement) {
       avatarAttempt += 1;
       avatarPending = false;
       releaseAvatar();
+      clearBanner();
     });
   }
 
@@ -7260,6 +7326,7 @@ export function mountShareExperience(root: HTMLElement) {
       if (fromReveal && revealDownloadNote) revealDownloadNote.textContent = message;
     };
     const snapshot = result();
+    if (bannerPending) return;
     if (!snapshot || busy || avatarPending || controller.exportAllowed?.() === false) return;
     const personaOutcome = controller.personaOutcome;
     busy = true;
@@ -7302,6 +7369,7 @@ export function mountShareExperience(root: HTMLElement) {
           label: persona.cardLabel,
           credit: persona.cardCredit,
           avatar: cardAvatar?.art ?? null,
+          banner: bannerSource ? strip : null,
         });
         const current = personaAttempt === personaVersion;
         busy = false;
@@ -7313,7 +7381,7 @@ export function mountShareExperience(root: HTMLElement) {
         // clears the figure on a changed format, style, byline, revise or
         // retake, so neither its image nor its description can go stale.
         const version = personaVersion;
-        const description = personaCardAltText(cardCopy, printedByline, hasPortrait);
+        const description = personaCardAltText(cardCopy, printedByline, hasPortrait) + (bannerSource ? " A wide image sits above the title." : "");
         const figure = document.createElement("figure");
         figure.className = "tq-card";
         const preview = document.createElement("img");
