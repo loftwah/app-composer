@@ -575,6 +575,54 @@
           }
         }
       }
+    },
+    {
+      "id": "ldraw",
+      "revision": "2b51f41bd7e4af61d95715c043b5ef11a999b1cc",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "2b51f41bd7e4af61d95715c043b5ef11a999b1cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "2b51f41bd7e4af61d95715c043b5ef11a999b1cc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
     }
   ]
 }
