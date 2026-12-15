@@ -1,6 +1,6 @@
 import { qrMatrix } from "./qr-code.ts";
 import { campaignLink } from "./campaign-links.ts";
-import { blueskyUsage, portfolioBlueskyText } from "./share-approval.ts";
+import { blueskyUsage, portfolioBlueskyText, campaignFile } from "./share-text.ts";
 import type { CatalogueArtwork } from "./share-catalogue-asset.ts";
 
 interface CampaignPlacement {
@@ -223,16 +223,7 @@ export function campaignDraft(
     characters: usage.count,
     limit: placement.id === "bluesky" ? usage.limit : null,
     fileName: `${campaign.id}-${placement.id}-draft.txt`,
-    fileText: [
-      `${campaign.title} · ${placement.label}`,
-      "Draft",
-      text,
-      "Image alt text",
-      artwork.alt,
-      "Artwork source",
-      artwork.sourceUrl,
-      "Review the artwork source and confirm reuse rights before sharing.",
-    ].join("\n\n") + "\n",
+    fileText: campaignFile(`${campaign.title} · ${placement.label}`, text, artwork.alt, artwork.sourceUrl),
   };
 }
 

@@ -81,14 +81,22 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
             </dl>
             {draft ? (
               <div class="campaign-draft">
+                <details data-caption-editor hidden data-credit={artwork.credit} data-link={draft.link}
+                  data-heading={plan.title+' · '+placement.label} data-alt={artwork.alt} data-source={artwork.sourceUrl}>
+                  <summary>Edit the caption</summary>
+                  <label for="campaign-caption">Your words</label>
+                  <textarea id="campaign-caption" rows="4" maxlength="600" autocomplete="off" aria-describedby="campaign-caption-help">{placement.caption}</textarea>
+                  <p id="campaign-caption-help" class="small">The artwork credit and campaign link stay in the draft. Download your edits before leaving this page.</p>
+                  <button type="button" class="secondary" data-reset-caption>Restore original caption</button>
+                </details>
                 <div class="draft-heading">
                   <label for="campaign-draft">Draft for {placement.label}</label>
-                  {draft.limit !== null && <span>{draft.characters} / {draft.limit} characters</span>}
+                  {draft.limit !== null && <span data-caption-count>{draft.characters} / {draft.limit} characters</span>}
                 </div>
                 <textarea id="campaign-draft" rows="6" readonly>{draft.text}</textarea>
                 <div class="campaign-links">
                   <button class="secondary" type="button" data-copy-draft hidden><Copy size={16} aria-hidden="true" /> Copy draft</button>
-                  <a href={textDownload(draft.fileText)} download={draft.fileName}><Download size={16} aria-hidden="true" /> Draft and alt text (TXT)</a>
+                  <a data-draft-file href={textDownload(draft.fileText)} download={draft.fileName}><Download size={16} aria-hidden="true" /> Draft and alt text (TXT)</a>
                 </div>
                 {placement.id === 'x' && <div class="x-handoff">
                   <label for="campaign-alt">Image alt text</label>
@@ -98,7 +106,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                     <a href={artworkDownload} download><Download size={16} aria-hidden="true" /> Save image</a>
                   </div>
                   <p>Only the draft text and link go to X. Check the image rights, attach the saved image and add its alt text before posting.</p>
-                  <a class="button" data-x-draft href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
+                  <a class="button" data-x-draft data-astro-prefetch="false" href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
                   <p class="small">You decide whether to post. No X API key or payment is needed here.</p>
                 </div>}
                 <p class="copy-status" role="status" data-copy-status></p>
@@ -126,6 +134,51 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
 </Base>
 
 <script>
+  import {shareXIntentUrl} from '../../../lib/share-x-handoff';
+  import {blueskyUsage, portfolioBlueskyText, campaignFile} from '../../../lib/share-text';
+  const caption=document.querySelector<HTMLTextAreaElement>('#campaign-caption');
+  if(caption){
+    const editor=document.querySelector<HTMLDetailsElement>('[data-caption-editor]')!;
+    const field=document.querySelector<HTMLTextAreaElement>('#campaign-draft')!;
+    const file=document.querySelector<HTMLAnchorElement>('[data-draft-file]')!;
+    const counter=document.querySelector<HTMLElement>('[data-caption-count]');
+    const intent=document.querySelector<HTMLAnchorElement>('[data-x-draft]');
+    const status=document.querySelector<HTMLElement>('[data-copy-status]')!;
+    const copy=document.querySelector<HTMLButtonElement>('[data-copy-draft]')!;
+    const reset=document.querySelector<HTMLButtonElement>('[data-reset-caption]')!;
+    const data=editor.dataset;
+    function sync(input: HTMLTextAreaElement){
+      const body=input.value.trim();
+      const text=body ? portfolioBlueskyText(body,{credit:data.credit!,projectUrl:data.link!}) : '';
+      const usage=counter ? blueskyUsage(text) : null;
+      const valid=!!text && (!usage || usage.withinLimit);
+      field.value=text;
+      reset.disabled=input.value===input.defaultValue;
+      if(counter && usage)counter.textContent=usage.count+' / '+usage.limit+' characters';
+      copy.disabled=!valid;
+      input.setAttribute('aria-invalid',String(!valid));
+      status.textContent=!body?'Write a caption or restore the original.':!valid?'Shorten the caption to fit Bluesky.':'';
+      if(valid){
+        const fileText=campaignFile(data.heading!,text,data.alt!,data.source!);
+        file.href='data:text/plain;charset=utf-8,'+encodeURIComponent(fileText.toWellFormed());
+        if(intent)intent.href=shareXIntentUrl(text);
+      }else{
+        file.removeAttribute('href');
+        intent?.removeAttribute('href');
+      }
+      file.hidden=!valid;
+      if(intent)intent.hidden=!valid;
+    }
+    caption.addEventListener('input',()=>sync(caption));
+    reset.addEventListener('click',()=>{
+      caption.value=caption.defaultValue;
+      sync(caption);
+      caption.focus();
+    });
+    window.addEventListener('pageshow',()=>sync(caption));
+    sync(caption);
+    editor.hidden=false;
+  }
   for (const [key, label] of [['draft', 'Draft'], ['alt', 'Alt text']]) {
     const button = document.querySelector<HTMLButtonElement>(`[data-campaign-kit] [data-copy-${key}]`);
     const field = document.querySelector<HTMLTextAreaElement>(`#campaign-${key}`);
@@ -157,7 +210,10 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-header h1 { margin: 0 0 .5rem; font-size: clamp(2.2rem, 5vw, 4.25rem); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
   .campaign-header p { margin: 0 0 .9rem; max-width: 64ch; }
   .campaign-header .button, .campaign-links button { display: inline-flex; align-items: center; gap: .45rem; }
-  .campaign-links button[hidden] { display: none; }
+  [data-caption-editor] {margin-block:.8rem}
+  [data-caption-editor] summary {font-weight:650;padding-block:.75rem;cursor:pointer}
+  [data-caption-editor][open] {padding-bottom:1rem;border-bottom:1px solid var(--color-border)}
+  .campaign-draft [hidden], .campaign-links button[hidden] { display: none; }
   .campaign-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
   .campaign-artwork { margin: 0; }
   .campaign-artwork img { display: block; width: 100%; max-height: min(90vh, 48rem); object-fit: contain; background: var(--color-surface); }

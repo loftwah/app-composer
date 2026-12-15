@@ -213,6 +213,7 @@ const sources = Object.values(samples).flat().filter(s=>'url' in s);
   .pads button:hover {filter:brightness(1.1)}
   .console-bar {margin-top:19px}
   .console[data-console] [data-quick-cut] {background:#ff7096;color:#20042b}
+  .console[data-console] [data-quick-cut]:is(:hover,:focus-visible,:active) {background:#ffa3bb;color:#20042b}
   .console[data-console] [data-quick-mute] {width:44px;flex:none;padding:0}
   [data-quick-mute][aria-pressed=true] :global(svg:last-child),[data-quick-mute][aria-pressed=false] :global(svg:first-child) {display:none}
   .console input {width:min(20%,190px);min-width:44px;accent-color:#5effe8;cursor:pointer}

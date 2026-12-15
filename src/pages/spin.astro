@@ -1102,7 +1102,7 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin .stage-heading:has([data-pack-badge]:not([hidden])) .wheel-question {font-size:clamp(1.5rem,3.3vw,3.2rem);line-height:1.05;text-wrap:balance;margin-block:6px}
   .spin [data-variants]:not([hidden]) {display:flex;gap:8px;overflow:auto;padding:4px;align-items:center}
   .spin [data-variants] a {flex:none;display:grid;place-items:center;padding:8px 15px;min-height:44px;background:#341271;color:white;text-decoration:none;border-radius:24px;font-weight:700}
-  .spin [data-variants] a:hover {background:#7515ce}
+  .spin [data-variants] a:is(:hover,:focus-visible,:active) {background:#7515ce;color:white}
   .spin [data-roster] .button-row {margin-top:6px}
   .spin [data-roster] button {font-size:.85rem;padding-inline:8px}
   .spin .packs {min-width:0;padding:4px 0 16px}

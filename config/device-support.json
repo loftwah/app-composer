@@ -1423,6 +1423,78 @@
           }
         }
       }
+    },
+    {
+      "id": "paperwork",
+      "revision": "fbbf1610d693893d7b09d7adb13e0619b75bdad3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "fbbf1610d693893d7b09d7adb13e0619b75bdad3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1350px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "fbbf1610d693893d7b09d7adb13e0619b75bdad3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Pasted a fictional transparent PNG into the signature tray, placed it once and saved the edited PDF. The test used a simulated paste event."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "08ba85d34457a70f38ac2e503f91e6afbe624ed6",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "08ba85d34457a70f38ac2e503f91e6afbe624ed6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "08ba85d34457a70f38ac2e503f91e6afbe624ed6",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
