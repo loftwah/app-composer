@@ -5,8 +5,6 @@ import {
   type QuestionRun,
 } from "../lib/twenty-one-questions.ts";
 
-/** The file picker stages a private run. Only a second, explicit action can
- * replace the current run and prompt editor. Any newer edit cancels the read. */
 export function questionFiles(
   root: HTMLElement,
   snapshot: () => QuestionRun,

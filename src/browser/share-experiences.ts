@@ -3782,8 +3782,6 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     update();
   }
 
-  // The input is the live answer: every keystroke stays in this screen's
-  // memory until an explicit export. No hash or request carries it away.
   answer.addEventListener("input", () => {
     const recorded = setTwentyOneAnswer(answers, current, answer.value);
     if (!recorded) return;

@@ -3,11 +3,6 @@ import {
 } from "./share-experiences.ts";
 import { cleanText } from "./share-experience-draft.ts";
 
-/** One #1064 twenty-one-questions run. Answers are plain text held only in
- * the current screen’s memory: only an explicit file download lets a player
- * restore a run. No automatic storage, result link or request. Kept pure so
- * the answer, skip, back, edit and card-splitting contract can be checked
- * without a browser. */
 export type TwentyOneAnswers = readonly string[];
 
 export const twentyOneCount = twentyOneQuestions.length;
@@ -293,7 +288,6 @@ export function twentyOneShareFile(
   }
 }
 
-/** A deliberate download, separate from answer-free prompt files and invites. */
 export const runSchema = "composer.twenty-one-run/1";
 export const runFileLimit = 24 * 1024;
 export interface QuestionRun {

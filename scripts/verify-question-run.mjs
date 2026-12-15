@@ -1,4 +1,3 @@
-// Run with PLAYWRIGHT_MODULE pointing at an installed Playwright ESM entry.
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 const { chromium, webkit } = await import(
@@ -120,6 +119,16 @@ for (const [engine, width] of [
     await at("summary").locator("[data-restart]").click();
     assert.equal(await at("list").textContent(), "");
     assert.equal(await at("answer").inputValue(), "");
+    await click("next");
+    await click("skip");
+    await at("answer").fill("Late night walks");
+    await click("finish");
+    await page.locator("[data-download]").click();
+    const withoutPrivateAnswer = await download(card);
+    assert(
+      png.equals(withoutPrivateAnswer),
+      "Excluding a private answer must render the same PNG as leaving it blank",
+    );
     assert.deepEqual(errors, []);
     assert.deepEqual(leaked, []);
     console.log(

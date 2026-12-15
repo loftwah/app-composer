@@ -1321,8 +1321,6 @@ export async function renderExperienceCards(result: ShareExperienceResult, forma
         ctx.restore();
       }
       if (group.length === 1) {
-        // A single answer is a pull quote. The 21 ticks identify its original
-        // position without disclosing which other prompts were answered.
         const inset = 44;
         const panel = rowH - 48;
         ctx.fillStyle = ink;
