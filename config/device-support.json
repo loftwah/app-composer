@@ -251,7 +251,7 @@
     },
     {
       "id": "guestbook",
-      "revision": "ae97066f7a7d5ff34f7b1b509b6579196c6bb5bc",
+      "revision": "aa426ff204d6c9bad21b07373acb107b6a06aecc",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -259,22 +259,22 @@
           "core": {
             "desktop": {
               "status": "limited",
-              "note": "Optional email replies apply only to private forms that offer them. Tested with fictional entries locally.",
+              "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "ae97066f7a7d5ff34f7b1b509b6579196c6bb5bc",
+                "revision": "aa426ff204d6c9bad21b07373acb107b6a06aecc",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "Chrome 1440px. Submitted fictional briefs locally with and without permission to reply. Checked the receipt and private export. No email sent."
+                "journey": "Chrome 1350px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
               }
             },
             "phone": {
               "status": "limited",
-              "note": "Optional email replies apply only to private forms that offer them. Tested with fictional entries locally.",
+              "note": "Frame your photo and save the postcard before sending it for review.",
               "evidence": {
-                "revision": "ae97066f7a7d5ff34f7b1b509b6579196c6bb5bc",
+                "revision": "aa426ff204d6c9bad21b07373acb107b6a06aecc",
                 "checked": "2026-12-15",
                 "method": "browser-emulation",
-                "journey": "WebKit 390px and Chrome 320px. Submitted fictional briefs locally with and without permission to reply. Checked the receipt and private export. No email sent."
+                "journey": "WebKit 390px and Chrome 320px. Reframed wide and tall pictures, verified the downloaded postcard pixels and removed the photo. No public submission."
               }
             }
           }
