@@ -54,6 +54,8 @@ const appPackages = new Set([
   'app-composer-state',
   'app-composer-launch-kit',
   'app-composer-paperwork',
+  'app-composer-ldraw',
+  'app-composer-dock-drop',
 ]);
 
 function regular(path, directory = false) {
