@@ -623,6 +623,46 @@
           }
         }
       }
+    },
+    {
+      "id": "paperwork",
+      "revision": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium at 1440px. Opened the guide, edited the completed garden form, saved and reopened both changes. Opening help kept unsaved notes."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit at 390px and Chromium at 320px. Downloaded the example, changed notes and a checkbox, viewed page two and reopened the edited PDF."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/loftwah/app-composer-paperwork",
-  "commit": "ee3a9dc53978b14bf2c0e3010197a864337033bf",
+  "commit": "54aa8fcba6dd54eeba914a4ba5c45ff5c941c22a",
   "contract": 1,
   "runtime": "static-assets",
   "origin": "https://paperwork.loftwah.com"

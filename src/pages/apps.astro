@@ -59,7 +59,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'dock-drop': 'one tap game · tower stack · ice run · remix · make a game · play a game',
   'top-nine': 'play · top 9 · 3x3 board · nine favourites · photo grid',
   spin: 'play · ' + spin.keywords,
-  'media-studio': 'media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
+  'media-studio': 'video frames · contact sheet · frame grab · media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards · 21 questions · resume quiz · private draft',
   benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
   paperwork: 'edit a PDF · sign a PDF · fill a PDF · completed garden form · sample PDF',
@@ -146,6 +146,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               {isWidgets && <a href="/widgets#bubbles-listening-card">Bubbles listening card</a>}
               {isWidgets && <a href="/widgets#top-tracks-share-card">Top Tracks share card</a>}
               {isWidgets && <a href={filmWidgetHref}>{filmTitle} film</a>}
+              {isStudio && <a href="https://media.loftwah.com/tools/video-clip#frames">Save video frames</a>}
               {isStudio && <a href="https://media.loftwah.com/tools/video-clip#script">Caption a sample clip</a>}
               {app.id === 'ldraw' && <a href="https://ldraw.loftwah.com/#examples">Edit a sample diagram</a>}
               {isStudio && <a href="https://media.loftwah.com/tools/images">Try Image Tools</a>}

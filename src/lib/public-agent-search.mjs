@@ -89,6 +89,8 @@ const sites = new Map([
       'Start with local artwork and check each icon before downloading the set.'],
     ['Draw a diagram in LDraw', 'https://ldraw.loftwah.com/guide/', 'drawing tutorial ldraw guide diagram excalidraw editable save open svg png export',
       'Follow the drawing guide. Keep an editable copy so you can reopen the diagram after exporting an image.'],
+    ['Save video frames', 'https://media.loftwah.com/tools/video-clip#frames', 'contact sheet frame grab filmstrip video still thumbnails png',
+      'Pick a frame to save at its original size or download four or eight frames with timestamps.'],
     ['Caption a sample clip', 'https://media.loftwah.com/tools/video-clip#script', 'media studio script captions sample clip',
       'Start with a video and six lines of text. Adjust the timing and save SRT or WebVTT.'],
     ['Edit a sample diagram', 'https://ldraw.loftwah.com/#examples', 'ldraw diagram templates examples',
