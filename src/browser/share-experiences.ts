@@ -8,7 +8,7 @@ import {
 } from "../lib/share-experiences.ts";
 import {
   pickThisOrThat, restoreThisOrThatLength, restoreThisOrThatPack, restoreThisOrThatPicks,
-  checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
+  parseQuestionList, checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
   customThisOrThatTitle, freezeThisOrThatPhotos,
   moveThisOrThatCustom, readThisOrThatCustom, readThisOrThatComparisonOffer,
   readThisOrThatDraftFile, writeThisOrThatDraftFile,
@@ -3210,6 +3210,7 @@ function mountThisOrThat(
   const answered = () => picks.filter((pick) => pick !== null).length;
 
   function syncProgress() {
+    remix.hidden = Boolean(custom);
     const state = thisOrThatProgress(picks);
     progress.textContent = thisOrThatComplete(picks, activeQuestions().length)
       ? `All ${state.total} chosen`
@@ -3528,6 +3529,40 @@ function mountThisOrThat(
   /** The file always carries all eleven rows, not only the visible length. */
   const draftRows = () => customPrompts.map((prompt, index) =>
     [prompt.value, customLefts[index]?.value, customRights[index]?.value] as const);
+
+  const list = root.querySelector<HTMLTextAreaElement>("[data-tot-list]")!;
+  const fillNote = root.querySelector<HTMLElement>("[data-tot-fill-note]")!;
+  const remix = root.querySelector<HTMLButtonElement>("[data-tot-remix]")!;
+  list.addEventListener("input", () => { fillNote.textContent = ""; });
+  function fillQuestions(rows: readonly (readonly [string, string, string])[]) {
+    customPanel.open = true;
+    fillNote.textContent = "";
+    const size = rows.length <= 5 ? 5 : rows.length <= 9 ? 9 : 11;
+    const occupied = draftRows().slice(0, rows.length).some(row => row.some(Boolean));
+    if (photoRows.slice(0, rows.length).some(row => row.photo || row.pending)) {
+      fillNote.textContent = "Remove the photos from the rows you want to replace first. Your draft is unchanged.";
+      fillNote.scrollIntoView({ block: "center" });
+      return;
+    }
+    if (occupied && !window.confirm(`Replace the first ${rows.length} rows in your question draft? Later rows and the current game stay as they are.`)) return;
+    draftRevision++;
+    rows.forEach(([prompt, left, right], index) => {
+      customPrompts[index].value = prompt;
+      customLefts[index].value = left;
+      customRights[index].value = right;
+    });
+    lengthSelect.value = String(size);
+    applyLength(size);
+    customStatus.textContent = "";
+    fillNote.textContent = `Filled ${rows.length} of ${size} rows. Review your set before you play.`;
+    customPrompts[rows.length < size ? rows.length : 0].focus();
+  }
+  remix.addEventListener("click", () => fillQuestions(thisOrThatPacks[pack].questions));
+  root.querySelector("[data-tot-fill]")!.addEventListener("click", () => {
+    const parsed = parseQuestionList(list.value);
+    if (parsed.rows) fillQuestions(parsed.rows);
+    else fillNote.textContent = parsed.error ?? "";
+  });
 
   function hasEditorContent(): boolean {
     return [...customPrompts, ...customLefts, ...customRights, ...customPhotoAlts]

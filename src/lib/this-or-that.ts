@@ -451,3 +451,24 @@ export function moveThisOrThatCustom<T extends readonly [string, string, string,
   [next[from], next[to]] = [next[to], next[from]];
   return next;
 }
+
+/** Accept pairs or prompt + pair, preserving row numbers for correction. */
+export function parseQuestionList(text: string) {
+  const rows: (readonly [string, string, string])[] = [];
+  if (text.length > 8192) return { error: "Paste up to 11 short questions." };
+  for (const [index, line] of text.split(/\r\n?|\n/).entries()) {
+    if (!line.trim()) continue;
+    if (rows.length >= 11) return { error: "Keep up to 11 questions in one set." };
+    const cells = line.split(line.includes("\t") ? "\t" : "|").map(value => value.trim());
+    if (cells.length === 2) cells.unshift("Which would you pick?");
+    const at = `Line ${index + 1}`;
+    if (cells.length !== 3 || cells.some(value => !value))
+      return { error: `${at} needs two options. Separate them with a tab or |.` };
+    if (cells[0].length > customThisOrThatPromptLimit || cells.slice(1).some(value => value.length > customThisOrThatOptionLimit))
+      return { error: `${at} is too long. Allow ${customThisOrThatPromptLimit} characters for the question and ${customThisOrThatOptionLimit} for each choice.` };
+    const read = readThisOrThatCustom([[cells[0], cells[1], cells[2]]], 1);
+    if (!read.questions) return { error: `${at} needs two different readable options.` };
+    rows.push(read.questions[0]);
+  }
+  return rows.length ? { rows } : { error: "Paste a pair of choices to get started." };
+}

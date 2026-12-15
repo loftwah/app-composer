@@ -472,6 +472,7 @@ const boardHref = (board: typeof exampleBoard) =>
         </select>
       </label>
     </div>
+    <button type="button" class="secondary" data-tot-remix>Edit a copy of this starter</button>
     <p class="tot-progress" role="status" data-tot-progress>Question 1 of {thisOrThatQuestions.length}</p>
     {Array.from({ length: thisOrThatDraftRowCount }, (_, index) => {
       const [prompt, left, right] = thisOrThatQuestions[index]
@@ -521,6 +522,15 @@ const boardHref = (board: typeof exampleBoard) =>
     <details class="experience-custom tot-custom" data-tot-custom>
       <summary>Write your own questions</summary>
       <p class="experience-note">Your questions, answers and photos stay in this tab. The downloaded image lists your choices as text only.</p>
+      <details class="tot-paste">
+        <summary>Paste questions or spreadsheet rows</summary>
+        <label>One pair per line
+          <textarea rows="4" data-tot-list spellcheck="false" placeholder="Tea | Coffee&#10;Weekend plans? | Beach | Bushwalk"></textarea>
+        </label>
+        <p class="experience-note">Separate choices with | or a tab. Add a question in the first column if you like. You can paste up to 11 rows.</p>
+        <button type="button" class="secondary" data-tot-fill>Fill questions</button>
+      </details>
+      <p role="status" class="experience-note" data-tot-fill-note></p>
       <div class="tot-length">
         <label for="tot-length">Length
           <select id="tot-length" data-tot-length>

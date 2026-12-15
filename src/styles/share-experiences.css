@@ -1702,3 +1702,6 @@
   padding: 0;
   accent-color: var(--accent);
 }
+
+.tot-paste { margin-block: 1rem; }
+.tot-paste textarea { display: block; width: 100%; min-height: 7rem; margin-block: .4rem; font: inherit; }
