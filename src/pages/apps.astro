@@ -59,14 +59,15 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'dock-drop': 'one tap game · tower stack · ice run · remix · make a game · play a game',
   'top-nine': 'play · top 9 · open top nine backup zip · 3x3 board · nine favourites · photo grid',
   spin: 'play · ' + spin.keywords,
-  'media-studio': 'video frames · contact sheet · frame grab · media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
+  hello: 'edit a greeting · download config',
+  'media-studio': 'compare a photo edit · video frames · contact sheet · frame grab · media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards · 21 questions · resume quiz · private draft',
   benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
   paperwork: 'edit a PDF · sign a PDF · fill a PDF · completed garden form · sample PDF',
   'launch-kit': 'launch kit html · make a favicon · make app icons · reopen launch kit zip · saved kit · reopen profile card ZIP · recover PNG',
   ldraw: 'ldraw diagram templates examples · edit a sample diagram · draw a diagram · make a diagram · drawing guide · export SVG PNG',
   guestbook: 'leave a message · send a note · sign the guestbook · review messages · guestbook demo · approve',
-  linkcheck: 'inspect a link · download original share image · check social preview · Open Graph · redirects',
+  linkcheck: 'check night signal · compare a share image · inspect a link · download original share image · check social preview · Open Graph · redirects',
   'composer-widgets': 'embed a music player · radio station widget · loftwahfm · bubbles listening card · download a Bubbles listening report share card · top tracks share card · download a top tracks chart share card · video embed',
 };
 ---
@@ -146,6 +147,9 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
               {isWidgets && <a href="/widgets#bubbles-listening-card">Bubbles listening card</a>}
               {isWidgets && <a href="/widgets#top-tracks-share-card">Top Tracks share card</a>}
               {isWidgets && <a href={filmWidgetHref}>{filmTitle} film</a>}
+              {isStudio && <a href="https://media.loftwah.com/gallery?kind=image#compare=fT2vGObWUuAfCQAx,vPkl7ZiMgZXBZQgi">Compare a photo edit</a>}
+              {app.id === 'hello' && <a href="https://ready.loftwah.com/#hello-greeting">Edit a greeting</a>}
+              {app.id === 'linkcheck' && <a href="/launch-kit#check-card">Check Night Signal’s share image</a>}
               {isStudio && <a href="https://media.loftwah.com/tools/video-clip#frames">Save video frames</a>}
               {isStudio && <a href="https://media.loftwah.com/tools/video-clip#script">Caption a sample clip</a>}
               {app.id === 'ldraw' && <a href="https://ldraw.loftwah.com/#examples">Edit a sample diagram</a>}

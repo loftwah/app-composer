@@ -16,8 +16,10 @@ Actual release assessments live once in `config/device-support.json`, keyed by
 app `id` and exact adopted `revision`, with the checked declaration in `support`.
 Keeping the assessment outside the app commit avoids an impossible self-hash.
 The public helper requires one exact record and matching manifest intention;
-duplicate, stale or missing records stay unknown. The initial record list is
-empty: no existing app gains a compatibility claim from prior screenshots.
+duplicate, stale or missing records stay unknown. For linked apps without an adopted source package,
+`config/standalone-revisions.json` selects the checked public build. Compare
+the live build identity and repeat the listed task before updating it. This
+records a dated browser check and does not mount or deploy a service.
 Do not hand-edit a pin to manufacture support: check and release the independent
 app, then adopt its exact reviewed source through the existing promotion path.
 

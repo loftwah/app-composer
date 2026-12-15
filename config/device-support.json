@@ -711,6 +711,266 @@
           }
         }
       }
+    },
+    {
+      "id": "ldraw",
+      "revision": "1b32daa2f408b07f91c042907da6d0b6b10b4011",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a keyboard and pointer to draw.",
+              "evidence": {
+                "revision": "1b32daa2f408b07f91c042907da6d0b6b10b4011",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Drew a rectangle and text, saved and reopened an editable file, then decoded the SVG preview."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use a keyboard and pointer for editing. You can tap to enlarge sample diagrams.",
+              "evidence": {
+                "revision": "1b32daa2f408b07f91c042907da6d0b6b10b4011",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 390px. Used touch emulation with a keyboard shortcut to draw and add text. Reopened the editable file and inspected the SVG."
+              },
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "1907db3e2545940e395e3b5323a7e3b9b6b19efc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "1907db3e2545940e395e3b5323a7e3b9b6b19efc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium. Edited fields, added a highlight and stamp, undid changes and reopened the PDF. Checked review search on 480 fields."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "1907db3e2545940e395e3b5323a7e3b9b6b19efc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Checked field edits, export and reopen. A search for page 1 returned 40 of 480 fields. Enter focused the first match."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "f64a74dd37fcd9477ac25662de11377e35c531dc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "f64a74dd37fcd9477ac25662de11377e35c531dc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Inspected Night Signal, compared addresses and file hashes, saved JSON and Markdown and checked a mismatch."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "f64a74dd37fcd9477ac25662de11377e35c531dc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Inspected Night Signal, jumped to comparison details, changed the fingerprint and saved both reports."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "a0ed21c6795654a9e3b6c88886359c9a6ca6cfb5",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "a0ed21c6795654a9e3b6c88886359c9a6ca6cfb5",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1360px. Changed the profile treatment, downloaded a 1200 × 630 PNG, imported artwork and reopened the saved ZIP to check its fingerprint."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "a0ed21c6795654a9e3b6c88886359c9a6ca6cfb5",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Downloaded a profile PNG, opened a kit made with local artwork and checked the saved social image fingerprint."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hello",
+      "revision": "86c3a607baa3ede2618045ff72fdff9c75282be9",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Edit a greeting and save its configuration.",
+              "evidence": {
+                "revision": "86c3a607baa3ede2618045ff72fdff9c75282be9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Followed the keyboard link to the greeting, changed the draft, checked the downloaded configuration and reset it."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "86c3a607baa3ede2618045ff72fdff9c75282be9",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Edited the greeting, checked the saved configuration and reset the draft."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "state",
+      "revision": "94fb5cde48b923033bdb83877d47cf3f06d78c7f",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use fictional records only.",
+              "evidence": {
+                "revision": "94fb5cde48b923033bdb83877d47cf3f06d78c7f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Used fictional records, encrypted and imported whole and selected profiles and checked that adding a note cleared approval."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Use fictional records only. Your browser needs to save and reopen the encrypted file.",
+              "evidence": {
+                "revision": "94fb5cde48b923033bdb83877d47cf3f06d78c7f",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Saved and reopened fictional encrypted profiles, cleared selections and checked consent."
+              },
+              "requirements": [
+                "file-download",
+                "file-picker"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "b01828e48e0db76e7bf44b877849ab887bbbdf10",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "You can compare and edit photos. Longer video projects were not tested on this release.",
+              "evidence": {
+                "revision": "b01828e48e0db76e7bf44b877849ab887bbbdf10",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Compared a published photo with its edit, rotated it in Image Tools, downloaded the 704 × 1280 PNG and reopened it."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You can compare and edit photos. Longer video projects were not tested on this release.",
+              "evidence": {
+                "revision": "b01828e48e0db76e7bf44b877849ab887bbbdf10",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared a published photo with its edit, rotated it in Image Tools, downloaded the 704 × 1280 PNG and reopened it."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

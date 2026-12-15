@@ -1,3 +1,4 @@
+import standalone from "../../config/standalone-revisions.json" with { type: "json" };
 import composition from "../../composition.lock.json" with { type: "json" };
 import assessments from "../../config/device-support.json" with { type: "json" };
 import dockDrop from "../../lib/dock-drop/source.json" with { type: "json" };
@@ -32,6 +33,10 @@ export function appDeviceSupport(id: string) {
         ldraw.commit,
         ldrawManifest.deviceSupport,
         assessments,
+      );
+    if (Object.hasOwn(standalone, id))
+      return releaseDeviceSupport(
+        id, standalone[id as keyof typeof standalone], undefined, assessments,
       );
     return readDeviceSupport();
   }
