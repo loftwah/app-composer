@@ -399,6 +399,94 @@
           }
         }
       }
+    },
+    {
+      "id": "paperwork",
+      "revision": "7aef9edf4ad88d4e73021c8e284186480d649b24",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "7aef9edf4ad88d4e73021c8e284186480d649b24",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium at 1440px. Filled sample fields, added signatures and verified the original bytes. Downloaded and reopened the four-page PDF and recovered after a failed replacement."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "7aef9edf4ad88d4e73021c8e284186480d649b24",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit at 390px with simulated touch. Exported an edited PDF and recovered after a failed replacement. In Chromium at 390px, placed, moved and resized a sample signature."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ldraw",
+      "revision": "7dc644db8b44b2e5cf24cb704b9f920e1cdf86bf",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "7dc644db8b44b2e5cf24cb704b9f920e1cdf86bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "7dc644db8b44b2e5cf24cb704b9f920e1cdf86bf",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
     }
   ]
 }
