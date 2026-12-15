@@ -9,6 +9,9 @@ const terms: Record<string, string> = {
   brand: "design redesign branding colours colors logo fonts style theme",
   compose: "guestbook showcase linkarooie integration combine apps",
   verify: "go live deploy website shipping production test release",
+  costs: "cheap cheaper bill billing charges reduce cost spending expensive usage money",
+  health: "keep healthy checkup maintenance",
+  updates: "upgrade outdated packages dependencies",
   maintain: "backup back up restore rollback recover files",
   incident: "outage down offline broken production",
   hook: "webhook callback",
@@ -69,6 +72,21 @@ export function promptMatches(value: string) {
       }
     }
     if (score >= 0) matches.push({ id: job.id, score });
+  }
+  // For compound requests, offer one task for each stated maintenance goal.
+  // Keep literal titles and exact matches ahead of broad suggestions.
+  if (!matches.length && words.length > 1) {
+    const goals: [RegExp, string][] = [
+      [/\b(health|healthy|checkup|maintenance)\b/, "health"],
+      [/\b(lean|unused|prune|cleanup|bloat)\b/, "remove-unused"],
+      [/\b(upgrades?|outdated|updates?|watch for changes)\b/, "updates"],
+      [/\b(cheap|cheaper|costs?|bill|spending|charges)\b/, "costs"],
+      [/\b(slow|faster|speed)\b/, "performance"],
+      [/\b(accessibility|contrast|keyboard)\b/, "accessibility"],
+      [/\b(regressions?|stopped working)\b/, "regressions"],
+    ];
+    const jobs = goals.filter(([pattern]) => pattern.test(query)).map(([, id]) => id);
+    if (jobs.length > 1) return jobs;
   }
   return matches.sort((a, b) => b.score - a.score).map((match) => match.id);
 }

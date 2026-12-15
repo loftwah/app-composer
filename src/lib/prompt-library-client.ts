@@ -212,6 +212,9 @@ if (root) {
         for (const peer of projectFields) {
           const peerId = peer.form!.dataset.promptFields!;
           if (peer === field || (peer.value && peer.value !== sharedProject)) continue;
+          // A filled job may include permissions, recipients or release details
+          // for its original target. Only share project names with untouched jobs.
+          if (Object.entries(values(peerId)).some(([key, value]) => key !== 'project' && value.trim())) continue;
           drafts[peerId] ??= {};
           drafts[peerId].project = field.value;
           peer.value = field.value;

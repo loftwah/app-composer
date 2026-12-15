@@ -175,6 +175,11 @@ Keep security, privacy, data integrity, migration and target safeguards. At two 
   module('composer', 'Build Composer with Composer', 'Build & change', 'Use a Composer-authored brief for a real change to Composer itself.',
     'Use the current App Composer authoring workflow to prepare this change to Composer. Capture the actual brief, validated Init/model specification where applicable and generated handoff without overwriting existing drafts. Then implement and verify the change in the Composer repository under its trusted instructions. Identify supplemental agent-authored implementation separately from generated output. Link the authored input to exact resulting source and behaviour. Do not claim autonomous self-development or installed tool capability from a copied prompt or exported file.',
     'An actual authored input → implemented change → verification chain, with limits stated.', { prerequisites: [{ label: 'Open Init', href: '/init', when: 'For the maintained Composer specification and handoff' }], related: 'verify' }),
+  module('costs', 'Where is my app spending money?', 'Check & improve',
+    'Trace a bill back to the requests, jobs or stored files behind it.',
+    'Do a read-only cost review. Use the project configuration and existing authorised usage summaries. Never request credentials or full invoices. Compare equal periods in the same currency, distinguish included usage from billed units and separate traffic growth from cost per visit or job. Trace a change to a specific feature when the evidence supports it. Without figures, explain exactly which usage totals to check and where. Never invent savings. Do not start jobs, change plans, delete files or alter services.',
+    'The biggest supported cost change, one low-risk way to reduce it and the user journey to check before making a change.',
+    { fields: [project, {key:'scope',label:'Which charge changed? (optional)',example:'Storage grew after we added photo uploads'}, {key:'period',label:'Periods to compare (optional)',example:'The last two complete weeks'}], related:'performance' }),
   ...maintenancePromptModules,
 ];
 
