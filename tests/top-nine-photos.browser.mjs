@@ -40,6 +40,14 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
     assert.match(await page.locator('[data-photo-note]').innerText(),/3 skipped/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.APP_PROOF) await page.screenshot({path:process.env.APP_PROOF+width+'.png'});
+    await page.locator('[data-nine-edit-slot="3"]').press("Enter");
+    const fourth = page.locator('[data-object="3"]');
+    assert.equal(await fourth.evaluate(i=>i.selectionEnd-i.selectionStart),7);
+    await fourth.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.object),'4');
+    await page.locator('[data-nine-edit-slot="8"]').press("Enter");
+    await page.locator('[data-object="8"]').press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.nineEditSlot),'8');
     const [download] = await Promise.all([page.waitForEvent('download',{timeout:15000}),page.locator('[data-download]').first().click()]);
     assert.match(download.suggestedFilename(),/\.png$/i);
     assert(await page.locator('[data-photo-sharing]').isVisible());

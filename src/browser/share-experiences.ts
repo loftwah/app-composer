@@ -1968,6 +1968,8 @@ function mountNine(
     markTarget();
     const input = objects[index];
     input.focus({ preventScroll: true });
+    const image = covers[index];
+    if (image && lastPhotos.get(image.url) === input.value) input.select();
     (fieldActions ?? input).scrollIntoView({ behavior: "instant", block: "nearest" });
   }
   root.querySelector("[data-nine-back-to-board]")?.addEventListener("click", () => returnToBoard(currentSlot()));
@@ -1990,6 +1992,16 @@ function mountNine(
   });
   objects.forEach((input, index) => {
     input.addEventListener("focus", () => selectSlot(index));
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (index === objects.length - 1) returnToBoard(index);
+      else {
+        editTitle(index + 1);
+        objects[index + 1].scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    });
   });
   tiles.forEach((button, index) => {
     button.addEventListener("click", () => {

@@ -976,12 +976,13 @@ const boardHref = (board: typeof exampleBoard) =>
         <p class="experience-note" data-music-coverage hidden>Films, TV series, games and programming languages come from Wikidata (CC0 data). Coverage is partial, and each result links to its item page.</p>
       </details>
     </div>
+    <p class="experience-note">Press Enter to move to the next title. After the ninth, you’ll return to the board.</p>
     <div class="exhibition-objects" data-exhibition-objects>
       {Array.from({length: 9}, (_, index) => <label data-nine-current={index === 0 ? "" : undefined}>
         <span class="exhibit-heading" draggable="true" data-drag-slot={index} title="Drag onto another slot to swap exhibits">
           <span class="exhibit-grip" aria-hidden="true"></span><span><em class="exhibit-rank" id={`exhibit-rank-${index}`} data-exhibit-rank={index} hidden>#{index + 1}</em><span class="exhibit-number" aria-hidden="true">{index + 1}</span><em class="exhibit-filling" data-exhibit-filling={index} aria-hidden="true" hidden>· filling</em></span>
         </span>
-        <input type="text" maxlength={nineItemLimit} data-object={index} aria-label={`Exhibit ${index + 1}`} />
+        <input type="text" maxlength={nineItemLimit} enterkeyhint={index === 8 ? "done" : "next"} data-object={index} aria-label={`Exhibit ${index + 1}`} />
         <span class="exhibit-link-state" data-music-slot-state={index} hidden></span>
         <span class="exhibit-page-state" data-page-slot-state={index} hidden></span>
         <span class="exhibit-cover-state" data-cover-slot-state={index} hidden></span>
