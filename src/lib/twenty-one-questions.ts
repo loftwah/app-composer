@@ -4,8 +4,8 @@ import {
 import { cleanText } from "./share-experience-draft.ts";
 
 /** One #1064 twenty-one-questions run. Answers are plain text held only in
- * the current screen’s memory: there is no draft storage, no result link and
- * no request, so nothing here ever needs to survive a reload. Kept pure so
+ * the current screen’s memory: only an explicit file download lets a player
+ * restore a run. No automatic storage, result link or request. Kept pure so
  * the answer, skip, back, edit and card-splitting contract can be checked
  * without a browser. */
 export type TwentyOneAnswers = readonly string[];
@@ -291,4 +291,35 @@ export function twentyOneShareFile(
   } catch {
     return null;
   }
+}
+
+/** A deliberate download, separate from answer-free prompt files and invites. */
+export const runSchema = "composer.twenty-one-run/1";
+export const runFileLimit = 24 * 1024;
+export interface QuestionRun {
+  schema: typeof runSchema;
+  questions: readonly string[];
+  answers: readonly string[];
+  included: readonly boolean[];
+  current: number;
+}
+
+export function readQuestionRun(text: string): QuestionRun | null {
+  if (new TextEncoder().encode(text).length > runFileLimit) return null;
+  let data;
+  try { data = JSON.parse(text); } catch { return null; }
+  if (data?.schema !== runSchema ||
+    Object.keys(data).sort().join() !== "answers,current,included,questions,schema" ||
+    !Number.isInteger(data.current) || data.current < 0 || data.current >= twentyOneCount) return null;
+  const { questions, answers, included, current } = data;
+  if (![questions, answers, included].every(rows => Array.isArray(rows) && rows.length === twentyOneCount)) return null;
+  const clean = readTwentyOnePrompts(questions).prompts;
+  if (!clean || clean.some((line, i) => line !== questions[i]) ||
+      !answers.every((line: unknown) => typeof line === "string" && cleanText(line, twentyOneAnswerLimit) === line) ||
+      !included.every((flag: unknown) => typeof flag === "boolean")) return null;
+  return { schema: runSchema, questions: clean, answers, included, current };
+}
+
+export function selectedAnswers(answers: TwentyOneAnswers, included: readonly boolean[]): string[] {
+  return answers.map((answer, index) => included[index] === true ? answer : "");
 }

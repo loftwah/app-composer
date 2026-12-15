@@ -583,8 +583,8 @@ const boardHref = (board: typeof exampleBoard) =>
         <button type="button" class="secondary" data-tq-finish disabled>See my answers</button>
       </div>
     </section>
-    <section hidden class="door-result tq-done" data-tq-done aria-label="All questions asked">
-      <h2 tabindex="-1">That’s all {twentyOneQuestions.length} questions.</h2>
+    <section hidden class="door-result tq-done" data-tq-done aria-label="End of questions">
+      <h2 tabindex="-1">End of the list</h2>
       <p data-tq-done-note></p>
       <div class="tq-controls">
         <button type="button" data-tq-finish disabled>See my answers</button>
@@ -595,6 +595,13 @@ const boardHref = (board: typeof exampleBoard) =>
     <section hidden class="door-result tq-summary" data-tq-summary aria-label="Your answers">
       <h2 tabindex="-1" data-tq-summary-title>{twentyOneResultTitle}</h2>
       <p hidden class="experience-note" data-tq-empty>No answers yet. Go back and answer at least one question.</p>
+      <div data-tq-selection hidden>
+        <p>Choose which answers to include in your cards and text. Unticked answers stay in your draft.</p>
+        <div class="tq-controls">
+          <button type="button" class="secondary" data-tq-toggle>Clear selection</button>
+          <span role="status" data-tq-count></span>
+        </div>
+      </div>
       <ol class="tq-picks" data-tq-list></ol>
       <div class="tq-controls">
         <button type="button" class="secondary" data-tq-resume>Back to questions</button>
@@ -614,6 +621,27 @@ const boardHref = (board: typeof exampleBoard) =>
         <p class="experience-note" role="status" data-tq-blank-status></p>
       </div>
     </section>
+    <details class="experience-custom tq-custom" data-tq-jump>
+      <summary>Jump to a question</summary>
+      <p class="experience-note">A tick marks each question you’ve answered.</p>
+      <div class="tq-jumps" data-tq-numbers></div>
+      <button type="button" class="secondary" data-tq-gap disabled>Next unanswered question</button>
+    </details>
+    <details class="experience-custom tq-custom" data-tq-draft>
+      <summary>Save or resume a draft</summary>
+      <p class="experience-note" id="tq-private">The draft includes your current questions and every answer, even the ones you left off your cards. Anyone with the file can read them. Keep it private.</p>
+      <div class="tq-controls tq-file-actions">
+        <button type="button" class="secondary" data-tq-save-run disabled>Save private draft</button>
+        <label class="tq-file-open">Open a draft
+          <input type="file" accept="application/json,.json" aria-describedby="tq-private" data-tq-open-run disabled />
+        </label>
+      </div>
+      <p role="status" class="experience-note" data-tq-run-status></p>
+      <div class="tq-controls" data-tq-replace hidden>
+        <button type="button" data-tq-restore>Replace and resume</button>
+        <button type="button" class="secondary" data-tq-cancel>Cancel</button>
+      </div>
+    </details>
     <details class="experience-custom tq-custom" data-tq-custom>
       <summary>Edit the 21 prompts</summary>
       <p class="experience-note" id="tq-custom-help">Enter 21 prompts, one per line, up to {twentyOnePromptLimit} characters each. Applying, switching or restoring a starter clears the current answers.</p>
@@ -1093,7 +1121,7 @@ const boardHref = (board: typeof exampleBoard) =>
       : isCurse
       ? "The card prints the current curse, its exact prompt, the constraint you picked and its consequence, plus any byline. There is no result link, public vote, comparison or stored history."
       : isTwentyOne
-      ? "Your answers stay in this tab. Save your cards to keep a copy."
+      ? "Save a private draft before closing the tab. Your starter link never includes answers."
       : isNine
       ? "A result link carries your title, subtitle, exhibits, source links, web page links, byline, optional date, profile link and ranked setting. Approved catalogue covers appear when a recipient opens the board. Save the PNG to keep custom artwork from this device. Social link previews show Top Nine’s artwork. The PNG footer includes your byline and any date you add."
       : isCloudflare

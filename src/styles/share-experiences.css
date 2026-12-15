@@ -1669,3 +1669,14 @@
 @media (prefers-reduced-motion: reduce) {
   .door-result:not([hidden]) { animation: none; }
 }
+
+.tq-jumps { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.4rem; max-width:34rem; margin-block:1rem; }
+.share-experience .tq-jumps button { padding:0; min-width:0; min-height:48px; font-size:1rem; font-variant-numeric:tabular-nums; }
+.tq-jumps [aria-current] { outline:2px solid currentColor; outline-offset:1px; }
+.tq-picks .tq-include { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; margin:0; cursor:pointer; }
+.share-experience .tq-include input { width:1.3rem; height:1.3rem; margin:0; }
+.tq-picks strong { overflow-wrap:anywhere; }
+.tq-controls [data-tq-count] { align-self:center; }
+.tq-controls[hidden] { display:none; }
+@media(max-width:450px){.tq-jumps { grid-template-columns:repeat(5,minmax(0,1fr)); }}
+@media(max-width:350px){.tq-jumps { grid-template-columns:repeat(4,minmax(0,1fr)); }}

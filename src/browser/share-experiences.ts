@@ -1,3 +1,5 @@
+import { questionFiles } from "./question-run.ts";
+import { runSchema, selectedAnswers } from "../lib/twenty-one-questions.ts";
 import { currentClipboard } from "../lib/current-clipboard.ts";
 import {
   agentBingo, developerBingo, doorEndings, experiencePath, experiences, internetBingo, mossWorkshopBingo, mossWorkshopDoorEndings,
@@ -3552,6 +3554,65 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
    * never replace newer text or disturb the active run. */
   let promptFileAttempt = 0;
   let promptRevision = 0;
+  let included = answers.map(() => true);
+  const exportAnswers = () => selectedAnswers(answers, included);
+  const selection = root.querySelector<HTMLElement>("[data-tq-selection]")!;
+  const toggle = root.querySelector<HTMLButtonElement>("[data-tq-toggle]")!;
+  const count = root.querySelector<HTMLElement>("[data-tq-count]")!;
+  const jump = root.querySelector<HTMLDetailsElement>("[data-tq-jump]")!;
+  const numbers = root.querySelector<HTMLElement>("[data-tq-numbers]")!;
+  const gap = root.querySelector<HTMLButtonElement>("[data-tq-gap]")!;
+  const files = questionFiles(root,
+    () => ({schema: runSchema, questions: activeQuestions, answers, current, included}),
+    run => {
+      promptFileAttempt++;
+      promptFileInput.value = "";
+      promptFileStatus.textContent = "";
+      applyPrompts(run.questions);
+      answers = [...run.answers];
+      included = [...run.included];
+      root.querySelector<HTMLDetailsElement>("[data-tq-draft]")!.open = false;
+      jumpTo(run.current);
+    });
+  function jumpTo(index: number) {
+    jump.open = false;
+    showQuestion(index, true);
+    update();
+  }
+  const buttons = answers.map((_, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.onclick = () => jumpTo(index);
+    numbers.append(button);
+    return button;
+  });
+  gap.onclick = () => {
+    for (let step = 1; step <= answers.length; step++) {
+      const index = (current + step) % answers.length;
+      if (!answers[index]) return jumpTo(index);
+    }
+  };
+  function syncSelection() {
+    const total = twentyOneAnswered(answers);
+    const chosen = twentyOneAnswered(exportAnswers());
+    count.textContent = chosen + " of " + total + " selected";
+    toggle.textContent = chosen ? "Clear selection" : "Select all";
+    copyAnswers.disabled = saveAnswers.disabled = chosen === 0;
+  }
+  function changeSelection() {
+    files.retire();
+    clearCopyAnswers();
+    syncSelection();
+    update();
+  }
+  toggle.onclick = () => {
+    const select = !twentyOneAnswered(exportAnswers());
+    for (const box of list.querySelectorAll<HTMLInputElement>("input")) {
+      included[Number(box.value)] = box.checked = select;
+    }
+    changeSelection();
+  };
 
   /** An invite belongs to one summary view. Leaving it, replaying or applying
    * a set retires any visible fallback field and an in-flight clipboard write. */
@@ -3593,13 +3654,22 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
 
   function syncBlankNote() {
     blankNote.textContent = activePack === null
-      ? "Copies the default built-in starter. Your edited questions and answers stay in this tab."
+      ? "Copies the default built-in starter. The link leaves out your edits and answers."
       : activePack === twentyOneDefaultPack
       ? "Copies the built-in 21 Questions starter with no answers."
       : `Copies the ${twentyOnePacks[activePack].name} starter with no answers.`;
   }
 
   function syncProgress() {
+    files.retire();
+    gap.disabled = answers.every(Boolean);
+    buttons.forEach((button, index) => {
+      const label = String(index + 1) + (answers[index] ? " ✓" : "");
+      if (button.textContent !== label) button.textContent = label;
+      button.setAttribute("aria-label", [index + 1, activeQuestions[index], answers[index] ? "Answered" : "Unanswered"].join(". "));
+      if (index === current && view === "questions") button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
     const answered = twentyOneAnswered(answers);
     const source = authored
       ? " · your prompts"
@@ -3609,7 +3679,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     progress.textContent = view === "questions"
       ? `Question ${current + 1} of ${twentyOneCount} · ${answered} answered${source}`
       : view === "done"
-      ? `All ${twentyOneCount} asked · ${answered} answered${source}`
+      ? `${answered} of ${twentyOneCount} answered${source}`
       : `${answered} of ${twentyOneCount} answered${source}`;
   }
 
@@ -3622,6 +3692,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     stage.hidden = false;
     done.hidden = true;
     summary.hidden = true;
+    list.replaceChildren();
     clearBlankOffer();
     clearCopyAnswers();
     copyAnswers.disabled = true;
@@ -3640,14 +3711,15 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     stage.hidden = true;
     done.hidden = false;
     summary.hidden = true;
+    list.replaceChildren();
     clearBlankOffer();
     clearCopyAnswers();
     copyAnswers.disabled = true;
     saveAnswers.disabled = true;
     const answered = twentyOneAnswered(answers);
     doneNote.textContent = answered === 0
-      ? "You skipped every question. You can still go back and answer any of them."
-      : `${answered} answered · ${twentyOneCount - answered} skipped.`;
+      ? "No answers yet. Jump to any question below."
+      : `${answered} answered · ${twentyOneCount - answered} unanswered.`;
     syncProgress();
     if (focus) doneHeading.focus();
   }
@@ -3666,8 +3738,8 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     list.replaceChildren();
     const pairs = twentyOnePairs(answers, activeQuestions);
     // The copy and the file save exist only when this summary has a response.
-    copyAnswers.disabled = pairs.length === 0;
-    saveAnswers.disabled = pairs.length === 0;
+    selection.hidden = pairs.length === 0;
+    syncSelection();
     empty.hidden = pairs.length > 0;
     for (const pair of pairs) {
       const item = document.createElement("li");
@@ -3685,7 +3757,19 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
         showQuestion(pair.index, true);
         update();
       });
-      item.append(ask, said, edit);
+      const label = document.createElement("label");
+      label.className = "tq-include";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = included[pair.index];
+      box.value = String(pair.index);
+      box.setAttribute("aria-label", "Include answer " + (pair.index + 1) + " in cards and text");
+      box.onchange = () => {
+        included[pair.index] = box.checked;
+        changeSelection();
+      };
+      label.append(box, "Include");
+      item.append(ask, said, edit, label);
       list.append(item);
     }
     syncProgress();
@@ -3699,7 +3783,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   }
 
   // The input is the live answer: every keystroke stays in this screen's
-  // memory only, and no draft, hash or request ever carries it away.
+  // memory until an explicit export. No hash or request carries it away.
   answer.addEventListener("input", () => {
     const recorded = setTwentyOneAnswer(answers, current, answer.value);
     if (!recorded) return;
@@ -3754,7 +3838,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
       await navigator.clipboard.writeText(href);
       if (attempt !== blankCopyAttempt) return;
       blankStatus.textContent = pack === null
-        ? "Default built-in starter link copied. Your edited questions and answers stay in this tab."
+        ? "Default built-in starter link copied. The link leaves out your edits and answers."
         : pack === twentyOneDefaultPack
         ? "Built-in starter link copied. It opens the built-in 21 questions with no answers."
         : `${twentyOnePacks[pack].name} starter link copied. It opens ${twentyOnePacks[pack].name} with no answers.`;
@@ -3773,7 +3857,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   // attempt, a prompt draft or a result cannot change what is written.
   copyAnswers.addEventListener("click", async () => {
     if (view !== "summary" || copyAnswers.disabled || copyingAnswers) return;
-    const pairs = twentyOnePairs(answers, activeQuestions);
+    const pairs = twentyOnePairs(exportAnswers(), activeQuestions);
     if (pairs.length === 0) return;
     const text = twentyOneAnswersText(pairs);
     clearCopyAnswers();
@@ -3799,6 +3883,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     // A replay asks the run’s active prompts again — written or built-in —
     // with fresh answers, until Reset returns to the built-in starter.
     answers = twentyOneStart();
+    included = answers.map(() => true);
     showQuestion(0, true);
     update();
   }));
@@ -3809,7 +3894,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   // clipboard denial and fallback above stay exactly as they were.
   saveAnswers.addEventListener("click", () => {
     if (view !== "summary" || saveAnswers.disabled) return;
-    const pairs = twentyOnePairs(answers, activeQuestions);
+    const pairs = twentyOnePairs(exportAnswers(), activeQuestions);
     if (pairs.length === 0) return;
     const text = twentyOneAnswersText(pairs);
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -3872,6 +3957,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     syncDescription();
     customPrompts.value = activeQuestions.join("\n");
     answers = twentyOneStart();
+    included = answers.map(() => true);
     customPanel.open = false;
     customStatus.textContent = "";
     showQuestion(0, true);
@@ -3896,6 +3982,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   // Selection only replaces the editor draft. The active prompts, title and
   // answers stay untouched until the separately labelled clear-answers action.
   packSelect.addEventListener("change", () => {
+    files.retire();
     const selected = restoreTwentyOnePack(packSelect.value);
     const name = twentyOnePacks[selected].name;
     customPrompts.value = twentyOnePacks[selected].questions.join("\n");
@@ -3965,6 +4052,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   /** Opening a file fills the textarea only. It never starts a run, rewrites
    * the address or touches the current answers, cards or built-in invite. */
   promptFileInput.addEventListener("change", async () => {
+    files.retire();
     const file = promptFileInput.files?.[0];
     if (!file) return;
     const attempt = ++promptFileAttempt;
@@ -4000,7 +4088,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   });
 
   // Any typed edit after a file was chosen outranks a slower read.
-  customPrompts.addEventListener("input", () => { promptRevision += 1; });
+  customPrompts.addEventListener("input", () => { files.retire(); promptRevision += 1; });
   promptFileSave.addEventListener("click", savePromptFile);
 
   packSelect.value = initialPack;
@@ -4012,9 +4100,9 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   return {
     // The card snapshot freezes the answers and the exact ordered prompts the
     // run asked. Preview and both formats draw from this one copy.
-    result: () => view !== "summary" || twentyOneAnswered(answers) === 0
+    result: () => view !== "summary" || twentyOneAnswered(exportAnswers()) === 0
       ? null
-      : { title: activeTitle(), items: [...answers], questions: [...activeQuestions] },
+      : { title: activeTitle(), items: exportAnswers(), questions: [...activeQuestions] },
     // Private answers never become a public link: URL sharing stays off for
     // the whole run, with the downloaded cards as the way out.
     linksAllowed: () => false,
@@ -4024,6 +4112,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
       // that this mount would then discard. This is the one ordinary entry
       // that releases them, after the handlers and initial state are ready.
       // Back keeps its own rule in showQuestion(), so question 1 stays backless.
+      files.activate();
       answer.disabled = false;
       next.disabled = false;
       skip.disabled = false;
@@ -6715,8 +6804,10 @@ export function mountShareExperience(root: HTMLElement) {
       }
     } catch {
       const current = packageAttempt === pngShareVersion;
+      const staleCards = cardDownloads && attempt !== cardVersion;
       busy = false;
       update();
+      if (staleCards) return;
       if (previewTopNine) {
         if (current && ninePreviewStatus) {
           ninePreviewStatus.textContent = "Couldn’t show the PNG preview. Try again or use Download PNG.";

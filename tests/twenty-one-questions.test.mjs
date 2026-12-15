@@ -179,7 +179,7 @@ test('the built-in invite is the bare canonical route, with no answers or result
   assert.match(controller, /new URL\(twentyOneBlankLink\(pack\), location\.origin\)\.href/);
   assert.match(controller, /if \(view !== "summary"\) return;/, 'only the summary offers the invite');
   assert.match(controller, /blankManual\.focus\(\);\s*blankManual\.select\(\);/, 'denied clipboard selects the readonly fallback');
-  assert.match(controller, /Your edited questions and answers stay in this tab/, 'an authored set is called out in the status');
+  assert.match(controller, /The link leaves out your edits and answers/, 'an authored set is called out in the status');
   assert.match(controller, /linksAllowed: \(\) => false/, 'private results still have no result link');
 
   const markup = read('src/components/share-experiences/ShareExperience.astro');
@@ -316,13 +316,13 @@ test('the signed-out summary copy writes only current pairs and retires stale re
   assert.ok(clear, 'one retirement helper');
   assert.match(clear[1], /copyAnswersAttempt \+= 1/);
   assert.match(clear[1], /copyAnswersManual\.hidden = true;\s*copyAnswersManual\.value = "";\s*copyAnswersStatus\.textContent = "";/);
-  assert.equal((mount.match(/clearCopyAnswers\(\);/g) ?? []).length, 6, 'every view, edit, apply and attempt retires it');
-  assert.ok(mount.includes('copyAnswers.disabled = pairs.length === 0;'), 'no response means no usable copy');
-  assert.equal((mount.match(/saveAnswers\.disabled = (true|pairs\.length === 0);/g) ?? []).length, 3, 'the file button is disabled outside a non-empty summary');
+  assert.equal((mount.match(/clearCopyAnswers\(\);/g) ?? []).length, 7, 'every view, selection, edit, apply and attempt retires it');
+  assert.ok(mount.includes('copyAnswers.disabled = saveAnswers.disabled = chosen === 0;'), 'no response means no usable copy');
+  assert.equal((mount.match(/saveAnswers\.disabled = (true|chosen === 0);/g) ?? []).length, 3, 'the file button is disabled outside a non-empty summary');
 
   const handler = mount.slice(mount.indexOf('copyAnswers.addEventListener'), mount.indexOf('restarts.forEach'));
   assert.match(handler, /if \(view !== "summary" \|\| copyAnswers\.disabled \|\| copyingAnswers\) return;/);
-  assert.match(handler, /const pairs = twentyOnePairs\(answers, activeQuestions\)/);
+  assert.match(handler, /const pairs = twentyOnePairs\(exportAnswers\(\), activeQuestions\)/);
   assert.match(handler, /const text = twentyOneAnswersText\(pairs\)/);
   assert.match(handler, /await navigator\.clipboard\.writeText\(text\)/);
   assert.equal((handler.match(/attempt !== copyAnswersAttempt/g) ?? []).length, 2, 'success and denial are both guarded');
@@ -331,7 +331,7 @@ test('the signed-out summary copy writes only current pairs and retires stale re
 
   const save = mount.slice(mount.indexOf('saveAnswers.addEventListener'), mount.indexOf('/** Every failure names its line'));
   assert.match(save, /if \(view !== "summary" \|\| saveAnswers\.disabled\) return;/);
-  assert.match(save, /const pairs = twentyOnePairs\(answers, activeQuestions\)/);
+  assert.match(save, /const pairs = twentyOnePairs\(exportAnswers\(\), activeQuestions\)/);
   assert.match(save, /const text = twentyOneAnswersText\(pairs\)/);
   assert.match(save, /new Blob\(\[text\], \{ type: "text\/plain;charset=utf-8" \}\)/);
   assert.match(save, /link\.download = twentyOneAnswersFileName;/);

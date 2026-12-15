@@ -110,7 +110,7 @@ test('the prompt file controls are local, bounded and leave play untouched', () 
   assert.match(tq, /const revision = promptRevision;/);
   assert.match(tq, /if \(revision !== promptRevision\)/);
   assert.match(tq, /promptRevision \+= 1;/);
-  assert.match(tq, /customPrompts\.addEventListener\("input", \(\) => \{ promptRevision \+= 1; \}\);/);
+  assert.match(tq, /customPrompts\.addEventListener\("input", \(\) => \{ files\.retire\(\); promptRevision \+= 1; \}\);/);
   assert.match(tq, /writeTwentyOnePromptFile\(read\.prompts\)/);
   assert.match(tq, /if \(!readTwentyOnePromptFile\(text\)\.prompts\)/);
   assert.match(tq, /readTwentyOnePromptFile\(text\)/);

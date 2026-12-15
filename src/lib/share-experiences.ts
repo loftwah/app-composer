@@ -31,7 +31,7 @@ export const experiences = {
   },
   "twenty-one-questions": {
     title: "21 Questions",
-    description: "A naturalist’s interview with your life online: twenty-one questions, one at a time. Answers stay in this tab.",
+    description: "Twenty-one questions about your life online. Choose which answers go on your cards.",
     // The stage reuses the owned Internet Workshop “internet-specimen” slide, a
     // museum label for a creature of the internet; see
     // public/campaign/internet-workshop-20261122/provenance.json.
@@ -463,7 +463,7 @@ export const twentyOnePacks = {
     name: "Moss workshop",
     questions: mossWorkshopPrompts,
     title: "Your Moss workshop notes",
-    description: "Walk through the deliveries, the repair and what you would try next. Answers stay in this tab.",
+    description: "Walk through the deliveries, the repair and what you would try next. Choose which answers go on your cards.",
   },
 } as const;
 export type TwentyOnePack = keyof typeof twentyOnePacks;

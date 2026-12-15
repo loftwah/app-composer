@@ -1305,7 +1305,7 @@ export async function renderExperienceCards(result: ShareExperienceResult, forma
     drawFit(ctx, result.title, margin, top + 14, inner, 96, 64);
     ctx.font = "600 24px system-ui";
     ctx.globalAlpha = .75;
-    ctx.fillText(`${answered} of ${twentyOneCount} answered · card ${card + 1} of ${cards.length}`, margin, top + 132, inner);
+    ctx.fillText(`${answered} of ${twentyOneCount} selected · card ${card + 1} of ${cards.length}`, margin, top + 132, inner);
     ctx.globalAlpha = 1;
     // Rows share the body evenly, so a short last card breathes and a full
     // card shrinks its longest answers to fit instead of clipping them.
@@ -1320,14 +1320,49 @@ export async function renderExperienceCards(result: ShareExperienceResult, forma
         ctx.fillRect(margin, y - 10, inner, 2);
         ctx.restore();
       }
+      if (group.length === 1) {
+        // A single answer is a pull quote. The 21 ticks identify its original
+        // position without disclosing which other prompts were answered.
+        const inset = 44;
+        const panel = rowH - 48;
+        ctx.fillStyle = ink;
+        ctx.fillRect(margin, y + 16, inner, panel);
+        ctx.fillStyle = paper;
+        const x = margin + inset;
+        const textWidth = inner - inset * 2;
+        const tick = textWidth / twentyOneCount;
+        for (let i = 0; i < twentyOneCount; i++) {
+          ctx.globalAlpha = i === pair.index ? 1 : .32;
+          ctx.fillRect(x + tick*i, y + 58, tick - 6, i === pair.index ? 24 : 8);
+        }
+        ctx.globalAlpha = 1;
+        ctx.font = "750 26px system-ui";
+        ctx.fillText("QUESTION " + String(pair.index + 1).padStart(2,"0"), x, y + 135);
+        const ask = fitText(ctx, pair.question, textWidth, panel * .26, 54, {breakWords:true});
+        ask.lines.forEach((line, i) => ctx.fillText(line, x, y + 150 + ask.size * (1 + i * 1.14), textWidth));
+        const edge = y + 180 + ask.lines.length * ask.size * 1.14;
+        ctx.globalAlpha = .4;
+        ctx.fillRect(x, edge, textWidth, 2);
+        ctx.globalAlpha = 1;
+        const room = y + panel - edge - 46;
+        const quote = fitText(ctx, pair.answer, textWidth, room, 116, {weight:850, lineHeight:1.05, breakWords:true});
+        const start = edge + 12 + (room - quote.lines.length * quote.size * 1.05) / 2;
+        quote.lines.forEach((line, i) => ctx.fillText(line, x, start + quote.size * (1 + i * 1.05), textWidth));
+        return;
+      }
       ctx.fillStyle = accent;
-      const ask = fitText(ctx, `${pair.index + 1}. ${pair.question}`, inner, rowH * .42, 30);
+      const ask = fitText(ctx, `${pair.index + 1}. ${pair.question}`, inner, rowH * .38, Math.min(44, Math.round(rowH * .19)), {breakWords:true});
+      const responseHeight = rowH - 32 - ask.lines.length * ask.size * 1.14;
+      const response = fitText(ctx, pair.answer, inner, responseHeight, Math.min(74, Math.round(rowH * .25)), {breakWords:true});
+      const offset = (responseHeight - response.lines.length * response.size * 1.14) / 2;
+      ctx.font = `700 ${ask.size}px system-ui`;
       ask.lines.forEach((line, lineIndex) => {
-        ctx.fillText(line, margin, y + 12 + ask.size + lineIndex * ask.size * 1.14, inner);
+        ctx.fillText(line, margin, y + offset + 8 + ask.size + lineIndex * ask.size * 1.14, inner);
       });
-      const answerTop = y + 12 + ask.lines.length * ask.size * 1.14 + 8;
+      const answerTop = y + offset + 16 + ask.lines.length * ask.size * 1.14;
       ctx.fillStyle = ink;
-      drawFit(ctx, pair.answer, margin, answerTop, inner, y + rowH - 14 - answerTop, 36);
+      ctx.font = `700 ${response.size}px system-ui`;
+      response.lines.forEach((line, i) => ctx.fillText(line, margin, answerTop + response.size * (1 + i * 1.14), inner));
     });
     signCard(ctx, mark, width, margin, footer, ink, result.byline);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
