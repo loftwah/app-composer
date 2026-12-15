@@ -186,6 +186,7 @@ interface CoverSlot {
   artworkId: number;
   kind: "png" | "jpeg" | "webp";
   fit: CoverFit;
+  focus?: number;
   approved?: ApprovedCover;
 }
 
@@ -737,6 +738,7 @@ function mountNine(
         // never writes a fit onto a slot that no longer exists.
         if (!current) return;
         current.fit = fitChoice.value === "contain" ? "contain" : "cover";
+        frame.hidden = current.fit !== "cover";
         renderPreview();
         update();
         coverNote(`Exhibit ${index + 1} ${current.fit === "contain"
@@ -759,6 +761,46 @@ function mountNine(
         cover.panel.querySelector("summary")?.focus({ preventScroll: true });
       });
       row.append(label, fitField, remove);
+      const frame = document.createElement("div");
+      if (!slot.approved && slot.art.width !== slot.art.height) {
+        frame.className = "photo-frame";
+        frame.hidden = slot.fit !== "cover";
+        const sample = document.createElement("img");
+        sample.src = slot.url;
+        sample.alt = "";
+        const vertical = slot.art.height > slot.art.width;
+        const move = document.createElement("input");
+        move.type = "range";
+        move.setAttribute("aria-label", `Crop position for photo ${index + 1}`);
+        move.value = String(slot.focus ?? 50);
+        const control = document.createElement("label");
+        control.append(vertical ? "Crop from top to bottom" : "Crop from left to right", move);
+        const centre = document.createElement("button");
+        centre.type = "button";
+        centre.className = "secondary";
+        centre.textContent = "Centre";
+        centre.setAttribute("aria-label", `Centre photo ${index + 1}`);
+        const paint = () => {
+          sample.style.objectPosition = `${move.value}% ${move.value}%`;
+          move.setAttribute("aria-valuetext", move.value === "50" ? "Centred"
+            : `${move.value}% from the ${vertical ? "top" : "left"}`);
+        };
+        const shift = () => {
+          if (covers[index] !== slot) return;
+          slot.focus = move.valueAsNumber;
+          paint();
+          renderPreview();
+          update();
+        };
+        move.addEventListener("input", shift);
+        centre.addEventListener("click", () => {
+          move.value = "50";
+          shift();
+        });
+        paint();
+        frame.append(sample, control, centre);
+        row.append(frame);
+      }
       cover.linked.append(row);
     });
     cover.linked.hidden = !cover.linked.childElementCount;
@@ -884,6 +926,7 @@ function mountNine(
    * board also numbers every occupied slot here, exactly as the export does. */
   function renderPreview() {
     root.querySelector<HTMLElement>("[data-photo-sharing]")!.hidden = !covers.some(slot => slot && !slot.approved);
+    root.querySelector<HTMLElement>("[data-photo-frame]")!.hidden = !covers.some(slot => slot && !slot.approved && slot.art.width !== slot.art.height);
     addPhotos.hidden = covers.every(Boolean);
     root.querySelector<HTMLElement>("#photo-help")!.hidden = addPhotos.hidden;
     undoPhotos.hidden = !covers.some(slot => slot && lastPhotos.has(slot.url));
@@ -952,6 +995,8 @@ function mountNine(
         return;
       }
       if (image.getAttribute("src") !== slot.url) image.src = slot.url;
+      const focus = slot.fit === "cover" ? slot.focus ?? 50 : 50;
+      image.style.objectPosition = `${focus}% ${focus}%`;
       image.hidden = false;
     });
     renderProfile();
@@ -966,7 +1011,7 @@ function mountNine(
     bytes: Blob,
     index: number,
     applies: () => boolean,
-    options: { approved?: ApprovedCover; fit?: CoverFit; fromDraft?: boolean } = {},
+    options: { approved?: ApprovedCover; fit?: CoverFit; focus?: number; fromDraft?: boolean } = {},
   ) {
     const { approved, fit = "cover", fromDraft = false } = options;
     const fail = (text: string) => { if (applies()) coverNote(approved ? "Artwork couldn’t load. You can add custom art." : text); };
@@ -1024,7 +1069,7 @@ function mountNine(
     disposeCover(index);
     // A fresh cover starts at the current cropped default; any fit chosen for
     // the art it replaced went with that slot.
-    covers[index] = { url, art, artworkId: artworkId(bytes), kind: sniffed.kind, fit, ...(approved ? { approved } : {}) };
+    covers[index] = { url, art, artworkId: artworkId(bytes), kind: sniffed.kind, fit, focus: options.focus ?? 50, ...(approved ? { approved } : {}) };
     renderCovers();
     renderPreview();
     if (!fromDraft) {
@@ -1130,7 +1175,7 @@ function mountNine(
     pendingCovers.set(index, request);
     const applies = () => pendingCovers.get(index) === request;
     try {
-      await hangCoverImage(cover.blob, index, applies, { fit: cover.fit, fromDraft: true });
+      await hangCoverImage(cover.blob, index, applies, { fit: cover.fit, focus: cover.focus, fromDraft: true });
     } catch {
       if (applies()) coverNote("A saved cover couldn’t be restored. You can add it again from this device.");
     } finally {
@@ -1972,6 +2017,13 @@ function mountNine(
     if (image && lastPhotos.get(image.url) === input.value) input.select();
     (fieldActions ?? input).scrollIntoView({ behavior: "instant", block: "nearest" });
   }
+  root.querySelector("[data-photo-frame]")!.addEventListener("click", () => {
+    cover.panel.open = true;
+    const field = cover.linked.querySelector<HTMLElement>(".photo-frame:not([hidden]) input, li:has(.photo-frame[hidden]) select");
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center", behavior: "instant" });
+  });
   root.querySelector("[data-photo-names]")!.addEventListener("click", () => {
     const pending = covers.findIndex((image, index) => image && lastPhotos.get(image.url) === objects[index].value);
     const start = pending >= 0 ? pending : covers.findIndex(image => image && !image.approved);
@@ -2375,7 +2427,7 @@ function mountNine(
 
   function currentFingerprint(file: string | null, slots: readonly (CoverSlot | null)[]): string {
     return JSON.stringify([file, slots.map((slot) => slot
-      ? [slot.approved?.id ?? slot.artworkId, slot.fit]
+      ? [slot.approved?.id ?? slot.artworkId, slot.fit, slot.focus ?? 50]
       : null)]);
   }
 
@@ -2385,9 +2437,9 @@ function mountNine(
     const approved = saved.board.approvedCovers ?? [];
     const slots = Array.from({ length: objects.length }, (_, index) => {
       const reference = approved[index];
-      if (reference) return [reference.id, reference.fit];
+      if (reference) return [reference.id, reference.fit, 50];
       const cover = saved.covers?.[index];
-      return cover ? [artworkId(cover.blob), cover.fit] : null;
+      return cover ? [artworkId(cover.blob), cover.fit, cover.focus ?? 50] : null;
     });
     return JSON.stringify([writeNineDraftFile(saved.board), slots]);
   }
@@ -2442,9 +2494,9 @@ function mountNine(
   function coverForDevice(cover: CoverSlot | null): Promise<DeviceCover | null> {
     if (!cover || cover.approved) return Promise.resolve(null);
     return new Promise((resolve, reject) => {
-      const fit = cover.fit;
+      const { fit, focus } = cover;
       cover.art.toBlob((blob) => {
-        if (blob) resolve({ blob, fit });
+        if (blob) resolve({ blob, fit, focus });
         else reject(new Error("Could not encode custom artwork"));
       }, "image/png");
     });
@@ -2551,7 +2603,7 @@ function mountNine(
   const boardSignature = () => JSON.stringify({
     draft: boardDraft(),
     coverRun,
-    covers: covers.map((cover) => cover ? [cover.url, cover.fit] : null),
+    covers: covers.map((cover) => cover ? [cover.url, cover.fit, cover.focus] : null),
   });
   const backupButton = root.querySelector<HTMLButtonElement>("[data-backup-nine]")!;
   const backupInput = root.querySelector<HTMLInputElement>("[data-backup-open]")!;
@@ -2754,7 +2806,7 @@ function mountNine(
     },
     exportAllowed: () => pendingCovers.size === 0,
     exportCovers: () => (covers.some(Boolean)
-      ? covers.map((slot) => slot ? { art: slot.art, fit: slot.fit } : null)
+      ? covers.map((slot) => slot ? { art: slot.art, fit: slot.fit, focus: slot.focus } : null)
       : null),
     restore(snapshot) {
       const items = snapshot.items;

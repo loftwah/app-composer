@@ -16,6 +16,7 @@ import type { CoverFit } from "../lib/top-nine-cover.ts";
 export interface DeviceCover {
   blob: Blob;
   fit: CoverFit;
+  focus?: number;
 }
 
 export interface DeviceDraft {
@@ -37,6 +38,7 @@ const coversTotalLimit = 20 * 1024 * 1024;
 interface StoredCover {
   bytes: ArrayBuffer;
   fit: CoverFit;
+  focus?: number;
 }
 
 interface StoredDraft {
@@ -62,6 +64,7 @@ function validateDraft(value: unknown): StoredDraft {
   for (const cover of draft.covers) {
     if (cover === null) continue;
     if (!cover || (cover.fit !== "cover" && cover.fit !== "contain")
+      || (cover.focus !== undefined && (!Number.isInteger(cover.focus) || cover.focus < 0 || cover.focus > 100))
       || !(cover.bytes instanceof ArrayBuffer) || !cover.bytes.byteLength
       || cover.bytes.byteLength > coverBlobLimit) return bad("invalid cover");
     total += cover.bytes.byteLength;
@@ -132,7 +135,7 @@ export async function readDeviceDraft(storage: IDBFactory): Promise<DeviceDraft 
     return {
       file: saved.file,
       covers: saved.covers.map((cover) => cover
-        ? { blob: new Blob([cover.bytes], { type: "image/png" }), fit: cover.fit }
+        ? { blob: new Blob([cover.bytes], { type: "image/png" }), fit: cover.fit, focus: cover.focus }
         : null),
     };
   } finally {
@@ -151,7 +154,7 @@ export async function writeDeviceDraft(storage: IDBFactory, draft: DeviceDraft |
       if (cover.blob.type !== "image/png" || cover.blob.size > coverBlobLimit) {
         throw new TypeError("Top Nine device draft: invalid PNG");
       }
-      return { bytes: await cover.blob.arrayBuffer(), fit: cover.fit };
+      return { bytes: await cover.blob.arrayBuffer(), fit: cover.fit, focus: cover.focus };
     }));
     record = { version: recordVersion, draft: validateDraft({ file: draft.file, covers }) };
   }

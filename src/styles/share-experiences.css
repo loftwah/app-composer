@@ -1684,3 +1684,21 @@
 .tq-controls[hidden] { display:none; }
 @media(max-width:450px){.tq-jumps { grid-template-columns:repeat(5,minmax(0,1fr)); }}
 @media(max-width:350px){.tq-jumps { grid-template-columns:repeat(4,minmax(0,1fr)); }}
+
+.photo-frame:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  flex-basis: 100%;
+}
+.photo-frame img { width: 4rem; height: 4rem; object-fit: cover; border-radius: .5rem; }
+.share-experience .photo-frame label { flex: 1 1 8rem; min-width: 0; margin: 0; font-size: .84rem; }
+.share-experience .photo-frame input[type="range"] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}

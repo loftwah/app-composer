@@ -102,6 +102,7 @@ export type ResultCover = HTMLCanvasElement;
 export interface ResultCoverSlot {
   art: ResultCover;
   fit: CoverFit;
+  focus?: number;
 }
 
 const inks = {
@@ -1217,7 +1218,8 @@ export async function renderExperienceResult(
         ctx.clip();
         const box = coverBox(cover.width, cover.height, cellW, cellH, slot?.fit ?? "cover");
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(cover, x + (cellW - box.width) / 2, y + (cellH - box.height) / 2, box.width, box.height);
+        const focus = slot?.fit === "cover" ? (slot.focus ?? 50) / 100 : .5;
+        ctx.drawImage(cover, x + (cellW - box.width) * focus, y + (cellH - box.height) * focus, box.width, box.height);
         ctx.restore();
         const fit = fitText(ctx, caption || "—", cellW - inset * 2, cellH * .5, 43);
         const captionH = fit.lines.length * fit.size * 1.14;

@@ -16,6 +16,8 @@ async function verifyPhotos(engine,width) {
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = 'hsl(' + (i*36) + ' 74% 50%)';
       ctx.fillRect(0,0,300,150);
+      ctx.fillStyle = 'black';
+      ctx.fillRect(225,0,75,150);
       return canvas.toDataURL().split(',')[1];
     }));
     const photos = files.map((data,i) => ({name:'private-photo-'+i+'.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')}));
@@ -42,6 +44,15 @@ async function verifyPhotos(engine,width) {
     assert.match(await page.locator('[data-photo-note]').innerText(),/3 skipped/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.APP_PROOF) await page.screenshot({path:process.env.APP_PROOF+width+'.png'});
+    await page.locator('[data-photo-frame]').click();
+    const crop = page.getByRole('slider',{name:'Crop position for photo 1',exact:true});
+    await crop.press('Home',{timeout:4000});
+    assert.equal(await crop.inputValue(),'0');
+    await page.getByRole('button',{name:'Centre photo 1',exact:true}).click();
+    assert.equal(await crop.inputValue(),'50');
+    await crop.press('End');
+    assert.equal(await grid.locator('img').first().evaluate(img=>img.style.objectPosition),'100% 100%');
+    if(process.env.APP_PROOF) await page.screenshot({path:process.env.APP_PROOF+'frame'+width+'.png'});
     await page.locator('[data-photo-names]').press('Enter');
     assert.equal(await page.locator('[data-object]:visible').count(),9);
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.object),'3');
@@ -83,6 +94,7 @@ async function verifyPhotos(engine,width) {
     await replace.click({timeout:5000});
     await fresh.waitForFunction(()=>document.querySelectorAll('[data-nine-preview] [data-covered]').length===9,null,{timeout:8000});
     assert.deepEqual(await fresh.locator('[data-object]').evaluateAll(inputs=>inputs.map(input=>input.value)),await labels());
+    assert.equal(await fresh.locator('.photo-frame input').first().inputValue(),'100');
     const [restored] = await Promise.all([fresh.waitForEvent('download',{timeout:15000}),fresh.locator('[data-download]').first().click()]);
     assert((await readFile(await restored.path())).equals(await readFile(await download.path())));
     await fresh.close();
