@@ -1,3 +1,4 @@
+import { bingoFileLimit, readBingo, shuffleBingo, validPhrases, writeBingo, type BingoBoard } from "../lib/bingo-board.ts";
 import { questionFiles } from "./question-run.ts";
 import { runSchema, selectedAnswers } from "../lib/twenty-one-questions.ts";
 import { currentClipboard } from "../lib/current-clipboard.ts";
@@ -6353,7 +6354,7 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
   };
 }
 
-function mountBingo(root: HTMLElement): Controller {
+function mountBingo(root: HTMLElement, update: () => void): Controller {
   const tiles = elements<HTMLButtonElement>(root, "[data-tile]");
   const grid = root.querySelector<HTMLElement>("[data-bingo-grid]")!;
   const score = root.querySelector<HTMLElement>("[data-score]")!;
@@ -6375,24 +6376,153 @@ function mountBingo(root: HTMLElement): Controller {
     score.textContent = lines === 0 ? "0 lines" : lines === 1 ? "Bingo! 1 line" : `Bingo! ${lines} lines`;
   }
 
-  function setBoard(entries: readonly string[]) {
+  function setBoard(entries: readonly string[], marks: readonly number[] = [], draft = entries.join("\n")) {
     items = [...entries.slice(0, 12), "Free space", ...entries.slice(12)];
-    marked = new Set([12]);
-    editor.value = entries.join("\n");
+    marked = new Set([12, ...marks]);
+    editor.value = draft;
     sync();
   }
 
+  const status = root.querySelector<HTMLElement>("[data-bingo-status]")!;
+  const files = root.querySelector<HTMLDetailsElement>("[data-bingo-files]")!;
+  const feedback = root.querySelector<HTMLElement>("[data-bingo-feedback]")!;
+  const review = root.querySelector<HTMLElement>("[data-bingo-review]")!;
+  const heading = review.querySelector("h2")!;
+  const list = review.querySelector("ol")!;
+  const file = root.querySelector<HTMLInputElement>("[data-bingo-file]")!;
+  const control = (key: string) => root.querySelector<HTMLButtonElement>("[data-bingo-" + key + "]")!;
+  const undo = control("undo");
+  const open = control("open");
+  let previous: { board: BingoBoard; draft: string; pack: string } | null = null;
+  let currentPack = "dev";
+  let revision = 0;
+  let pending: BingoBoard | null = null;
+
+  function snapshot(): BingoBoard {
+    return { phrases: items.filter((_, i) => i !== 12), marks: [...marked].filter(i => i !== 12) };
+  }
+
+  function cancelPreview() {
+    revision++;
+    pending = null;
+    review.hidden = true;
+    heading.textContent = "";
+    list.replaceChildren();
+    feedback.textContent = "";
+  }
+
+  function changed() {
+    cancelPreview();
+    undo.hidden = true;
+    previous = null;
+    status.textContent = "";
+    note.textContent = "";
+  }
+
+  function replace(board: BingoBoard, selected = "", draft = board.phrases.join("\n")) {
+    const backup = { board: snapshot(), draft: editor.value, pack: currentPack };
+    changed();
+    previous = backup;
+    setBoard(board.phrases, board.marks, draft);
+    currentPack = pack.value = selected;
+    update();
+    undo.hidden = false;
+    status.textContent = "Board updated. Undo restores the last board and editor until your next edit.";
+  }
+
   setBoard(developerBingo);
+  const listView = control("list");
+  listView.onclick = () => {
+    listView.setAttribute("aria-pressed", String(grid.classList.toggle("bingo-list")));
+  };
+  for (const key of ["list", "shuffle", "open", "template", "save"]) control(key).disabled = false;
+  editor.addEventListener("input", changed);
   pack.addEventListener("change", () => {
-    if (Object.hasOwn(pool, pack.value)) setBoard(pool[pack.value as keyof typeof pool]);
+    if (Object.hasOwn(pool, pack.value)) replace({ phrases: [...pool[pack.value as keyof typeof pool]] }, pack.value);
   });
   root.querySelector("[data-clear]")?.addEventListener("click", () => {
-    marked = new Set([12]);
-    sync();
+    if (marked.size > 1) replace({ phrases: snapshot().phrases }, currentPack, editor.value);
   });
+  control("shuffle").onclick = () => {
+    const board = snapshot();
+    const draft = editor.value === board.phrases.join("\n") ? undefined : editor.value;
+    replace({ phrases: shuffleBingo(board.phrases) }, "", draft);
+    status.textContent = "Same phrases, new layout. Marks cleared. Undo restores your last board.";
+  };
+  undo.onclick = () => {
+    if (!previous) return;
+    replace(previous.board, previous.pack, previous.draft);
+    changed();
+    status.textContent = "Board, marks and phrase editor restored.";
+    tiles[0].focus();
+  };
+
+  for (const key of ["template", "save"]) {
+    control(key).onclick = () => {
+      const board = snapshot();
+      const blank = key === "template";
+      const text = writeBingo(blank ? { phrases: board.phrases } : board);
+      if (!text) {
+        feedback.textContent = "Check the board has 24 distinct phrases of up to 42 characters each.";
+        return;
+      }
+      try {
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        link.href = url;
+        link.download = blank ? "bingo-template.json" : "bingo-game.json";
+        link.click();
+        feedback.textContent = blank ? "The template includes the 24 phrases without marks." : "Open bingo-game.json here to resume with your marks.";
+      } catch {
+        feedback.textContent = "The download couldn’t start. Keep this tab open and try again.";
+      }
+    };
+  }
+
+  open.onclick = () => file.click();
+  file.onchange = async () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    file.value = "";
+    cancelPreview();
+    const attempt = revision;
+    try {
+      const board = selected.size <= bingoFileLimit ? readBingo(await selected.text()) : null;
+      if (revision !== attempt || !files.open) return;
+      if (!board) {
+        feedback.textContent = "Choose a Bingo template or game up to 8 KB. Your board is unchanged.";
+        return;
+      }
+      pending = board;
+      const marks = board.marks;
+      heading.textContent = marks ? "Saved game · " + marks.length + (marks.length === 1 ? " mark" : " marks") : "Blank template";
+      board.phrases.forEach((phrase, index) => {
+        const row = document.createElement("li");
+        row.textContent = phrase + (marks?.includes(index < 12 ? index : index + 1) ? " (marked)" : "");
+        list.append(row);
+      });
+      review.hidden = false;
+      heading.focus();
+    } catch {
+      if (revision === attempt) feedback.textContent = "Couldn’t open this file. Your board is unchanged.";
+    }
+  };
+  files.addEventListener("toggle", () => { if (!files.open) cancelPreview(); });
+  control("cancel").onclick = () => {
+    cancelPreview();
+    open.focus();
+  };
+  control("apply").onclick = () => {
+    if (!pending) return;
+    replace(pending);
+    undo.focus();
+  };
   const centre = 12;
   const reachable = (from: number, step: number) => {
-    const horizontal = step === 1 || step === -1;
+    const linear = grid.classList.contains("bingo-list");
+    if (linear) step = Math.sign(step);
+    const horizontal = !linear && Math.abs(step) === 1;
     const row = Math.floor(from / 5);
     for (let next = from + step; next >= 0 && next < tiles.length; next += step) {
       if (horizontal && Math.floor(next / 5) !== row) return null;
@@ -6403,9 +6533,11 @@ function mountBingo(root: HTMLElement): Controller {
   tiles.forEach((tile, index) => {
     tile.addEventListener("click", () => {
       if (index === centre) return;
+      changed();
       if (marked.has(index)) marked.delete(index);
       else marked.add(index);
       sync();
+      update();
     });
   });
   grid.addEventListener("keydown", (event) => {
@@ -6424,14 +6556,14 @@ function mountBingo(root: HTMLElement): Controller {
   });
   editor.form?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const entries = editor.value.split(/\r?\n/).map((line) => entry(line, 42)).filter(Boolean);
-    if (entries.length !== 24 || new Set(entries).size !== 24) {
-      note.textContent = "Enter 24 distinct phrases.";
+    const entries = editor.value.split(/\r?\n/).map(line => line.trim().replace(/\s+/g, " ")).filter(Boolean);
+    if (!validPhrases(entries)) {
+      note.textContent = "Enter 24 different phrases of up to 42 characters each.";
       return;
     }
-    setBoard(entries);
-    pack.value = "";
+    replace({ phrases: entries });
     note.textContent = "Your custom board is ready.";
+    undo.focus();
   });
 
   return {
@@ -6440,11 +6572,9 @@ function mountBingo(root: HTMLElement): Controller {
       if (!Array.isArray(snapshot.items) || snapshot.items.length !== 25 || !Array.isArray(snapshot.marked)) return;
       const entries = snapshot.items.filter((_, index) => index !== 12).map((item) => entry(item, 42));
       if (entries.some((line) => !line)) return;
-      setBoard(entries);
-      pack.value = "";
+      currentPack = pack.value = "";
       const marks = snapshot.marked.filter((index) => Number.isInteger(index) && index >= 0 && index < 25);
-      marked = new Set([12, ...marks]);
-      sync();
+      setBoard(entries, marks);
     },
   };
 }
@@ -6873,7 +7003,7 @@ export function mountShareExperience(root: HTMLElement) {
     : game === "tech-tournament" ? mountTechTournament(root, update)
     : game === "cursed-choices" ? mountCursedChoices(root, update, cursedChoiceFromQuery(location.search))
     : persona ? mountPersona(root, update, persona)
-    : mountBingo(root);
+    : mountBingo(root, update);
   chooseSkin.addEventListener("change", () => {
     pickSkin();
     if (cardDownloads || personaPreview || preparePngShare) update();

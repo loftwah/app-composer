@@ -167,18 +167,46 @@ const boardHref = (board: typeof exampleBoard) =>
       <label for="bingo-pack">Play a pack</label>
       <select id="bingo-pack" data-bingo-pack>
         <option value="dev">Developer</option>
+        <option value="" disabled>Custom board</option>
         <option value="agents">Agent chaos</option>
         <option value="internet">Old internet</option>
         <option value="moss-workshop">Moss workshop checklist</option>
       </select>
       <button type="button" class="secondary" data-clear>Clear marks</button>
+      <button type="button" class="secondary" data-bingo-shuffle disabled>Shuffle squares</button>
+      <button type="button" class="secondary" data-bingo-undo hidden>Undo</button>
     </div>
-    <p class="bingo-score" role="status" data-score>0 lines</p>
-    <div class="bingo-grid" role="group" aria-describedby="bingo-hint" data-bingo-grid>
+    <p class="experience-note" data-bingo-status role="status"></p>
+    <div class="bingo-view">
+      <p class="bingo-score" role="status" data-score>0 lines</p>
+      <button type="button" class="secondary" data-bingo-list aria-pressed="false" aria-controls="bingo-board" disabled>List view</button>
+    </div>
+    <div class="bingo-grid" id="bingo-board" role="group" aria-describedby="bingo-hint" data-bingo-grid>
       {cells.map((value, index) => <button type="button" aria-pressed={index === 12 ? "true" : "false"}
-        disabled={index === 12} data-tile={index}>{value}</button>)}
+        disabled={index === 12} data-tile={index} data-position={String.fromCharCode(65 + Math.floor(index / 5)) + (1 + index % 5)}>{value}</button>)}
     </div>
     <p class="experience-note" id="bingo-hint">Arrow keys move between squares. Enter or Space marks the square.</p>
+    <details class="bingo-files" data-bingo-files>
+      <summary>Save a game or send a blank board</summary>
+      <p>Send a template to friends. Each player can shuffle the same 24 phrases into a different layout. Shuffling clears the marks.</p>
+      <p>Save a game to keep your layout and marks. Both files leave out your byline and unused edits.</p>
+      <div class="bingo-packs">
+        <button type="button" data-bingo-template disabled>Save template</button>
+        <button type="button" data-bingo-save disabled>Save game</button>
+        <button type="button" class="secondary" data-bingo-open disabled>Open file</button>
+        <input type="file" accept=".json,application/json" data-bingo-file hidden />
+      </div>
+      <p class="experience-note" data-bingo-feedback role="status"></p>
+      <section data-bingo-review hidden aria-labelledby="bingo-review-title">
+        <h2 id="bingo-review-title" tabindex="-1"></h2>
+        <p>This replaces the board and phrase editor. You can undo before your next edit.</p>
+        <ol></ol>
+        <div class="bingo-packs">
+          <button type="button" data-bingo-apply>Replace board</button>
+          <button type="button" class="secondary" data-bingo-cancel>Cancel</button>
+        </div>
+      </section>
+    </details>
   </section>}
 
   {isTier && <section data-play-panel class="tier-stage" aria-label="Build your tier list">
@@ -1295,7 +1323,7 @@ const boardHref = (board: typeof exampleBoard) =>
     <form data-custom-form>
       {isDoor && <button type="button" class="secondary" data-door-workshop disabled>Load Moss endings</button>}
       <label for="experience-custom">
-        {isDoor ? "Ten endings. Write one per line as Title | Story." : "Enter 24 phrases, one per line. The centre stays free."}
+        {isDoor ? "Ten endings. Write one per line as Title | Story." : "Enter 24 different phrases, one per line, up to 42 characters each. The centre stays free."}
       </label>
       <textarea id="experience-custom" required rows="9" maxlength={5500} data-custom></textarea>
       <button type="submit" disabled={isDoor}>Use this version</button>
