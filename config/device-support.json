@@ -2754,6 +2754,142 @@
           }
         }
       }
+    },
+    {
+      "id": "media-studio",
+      "revision": "599b5dafa5243e12e29526d7bc5ef5404eed1eff",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "599b5dafa5243e12e29526d7bc5ef5404eed1eff",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "599b5dafa5243e12e29526d7bc5ef5404eed1eff",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "linkcheck",
+      "revision": "7a01e5d8d83b3a9ac7e6db3c25ee32828dfdf6a4",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Inspect a public HTTPS page and compare its image with the original.",
+              "evidence": {
+                "revision": "7a01e5d8d83b3a9ac7e6db3c25ee32828dfdf6a4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Inspected a public example and verified the 1200 × 630 image, report focus and exports."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
+              "evidence": {
+                "revision": "7a01e5d8d83b3a9ac7e6db3c25ee32828dfdf6a4",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Inspected a public example and verified the 1200 × 630 image, report focus and exports."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "launch-kit",
+      "revision": "834109d2100cef44acf456a6d36fb911123fabe3",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Choose local artwork and save the package.",
+              "evidence": {
+                "revision": "834109d2100cef44acf456a6d36fb911123fabe3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome desktop. Compared layouts, reopened local artwork and checked exact project transfer with fictional files."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You’ll need a browser that can save PNGs and reopen ZIP files. Phone file handling was checked in emulation.",
+              "evidence": {
+                "revision": "834109d2100cef44acf456a6d36fb911123fabe3",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Compared layouts, reopened local artwork and checked exact project transfer with fictional files."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "media-studio",
+      "revision": "7f7980456c455fc8dd83b5d6c55b687dacc68ff8",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "7f7980456c455fc8dd83b5d6c55b687dacc68ff8",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1366px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Reorder images and save a PDF for Paperwork. Larger projects still need testing.",
+              "evidence": {
+                "revision": "7f7980456c455fc8dd83b5d6c55b687dacc68ff8",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px. Reordered two images, checked A4, Letter and A5 exports, added text in Paperwork and saved the result."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
