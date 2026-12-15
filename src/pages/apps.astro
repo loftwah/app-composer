@@ -80,6 +80,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       </div>
     </details>
     <button type="button" class="compact-view" aria-pressed="false"><Rows3 size={18} aria-hidden="true"/> Compact</button>
+    <button type="button" class="secondary" id="app-reset" hidden>Clear filters</button>
     <span id="app-results" role="status">{entries.length} destinations</span>
   </div>
 
@@ -115,6 +116,8 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
             {details && <DeviceSupport support={support} compact />}
             <div class="entry-actions">
               <a class="entry-open button" href={href}>{label} <ChevronRight size={16} aria-hidden="true" /></a>
+              {app.id === 'guestbook' && <a href="/guestbook/r/2056b6dd-bd53-4fe0-afeb-d2985cd417c4/c/11/contribute">Leave Loftwah a message</a>}
+              {app.id === 'guestbook' && <a href="/demo/connected-apps">Try owner review</a>}
               {isPrints && <a href="/prints-desktop/guide">Follow the tutorial</a>}
               {isWidgets && <a href="/widgets#bubbles-listening-card">Bubbles listening card</a>}
               {isWidgets && <a href="/widgets#top-tracks-share-card">Top Tracks share card</a>}
@@ -162,6 +165,17 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   const results = controls.querySelector<HTMLElement>('#app-results')!;
   const empty = document.querySelector<HTMLElement>('#app-empty')!;
 
+  const reset = controls.querySelector<HTMLButtonElement>('#app-reset')!;
+  const requested = new URL(location.href).searchParams.getAll('device');
+  if (requested.length === 1 && [...device.options].some(option => option.value === requested[0]))
+    device.value = requested[0];
+
+  function saveDevice() {
+    const url = new URL(location.href);
+    if (device.value) url.searchParams.set('device', device.value);
+    else url.searchParams.delete('device');
+    history.replaceState(history.state, '', url);
+  }
   function filter() {
     const query = search.value.trim().toLowerCase();
     let count = 0;
@@ -173,17 +187,24 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
       if (matches) count++;
     }
     const filters = [category.value, device.value].filter(Boolean).length;
-    controls.querySelector('#filter-count')!.textContent = filters ? ' (' + filters + ')' : '';
+    reset.hidden = !filters && !search.value;
+    controls.querySelector('#filter-count')!.textContent = device.value
+      ? ' · ' + device.selectedOptions[0].textContent + (category.value ? ' + 1' : '')
+      : filters ? ' (' + filters + ')' : '';
     results.textContent = count + (count === 1 ? ' destination' : ' destinations');
     empty.hidden = count !== 0;
   }
   controls.addEventListener('input', filter);
   controls.addEventListener('change', filter);
-  document.querySelector('#app-clear-filters')!.addEventListener('click', () => {
+  device.addEventListener('change', saveDevice);
+  function clearFilters() {
     search.value = category.value = device.value = '';
     filter();
+    saveDevice();
     search.focus();
-  });
+  }
+  reset.addEventListener('click', clearFilters);
+  document.querySelector('#app-clear-filters')!.addEventListener('click', clearFilters);
   const compact = controls.querySelector<HTMLButtonElement>('.compact-view')!;
   compact.addEventListener('click', () => {
     compact.setAttribute('aria-pressed', String(compact.getAttribute('aria-pressed') !== 'true'));

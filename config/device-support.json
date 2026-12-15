@@ -98,6 +98,54 @@
       }
     },
     {
+      "id": "ldraw",
+      "revision": "58841cb0696648cd80fff35d20f3469a0905073c",
+      "support": {
+        "version": 1,
+        "target": "both",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Drawing, editing and downloads worked in Chromium. Screen readers and styluses remain unchecked.",
+              "evidence": {
+                "revision": "58841cb0696648cd80fff35d20f3469a0905073c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 1440px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "requirements": [
+                "keyboard",
+                "pointer",
+                "file-download",
+                "file-picker"
+              ],
+              "note": "Use a keyboard and pointer to draw. Buttons worked with simulated taps. Physical touch drawing and phone file handling remain unchecked.",
+              "evidence": {
+                "revision": "58841cb0696648cd80fff35d20f3469a0905073c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 159 at 390px. Drew a rectangle, typed text, undid and redid it, opened Event trays, kept all 19 elements after a damaged import, reopened the editable file, downloaded PNG and SVG and reloaded the edit."
+              }
+            },
+            "tablet": {
+              "status": "unknown",
+              "note": "Tablet editing, stylus and file handling have not been checked."
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "paperwork",
       "revision": "130ebdd7d3c7fab2adbb27f8f93d25c4a3bd1e62",
       "support": {
@@ -155,6 +203,110 @@
                 "checked": "2026-12-06",
                 "method": "browser-emulation",
                 "journey": "Paperwork #83 verified signature controls and toolbar clearance at 320 × 568, 390 × 844 and 667 × 375."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "paperwork",
+      "revision": "01847b0b2828ec373289376b3231314e858f8479",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Use a browser that can open and download PDFs. Printing and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "01847b0b2828ec373289376b3231314e858f8479",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 1440 × 1000 with a pointer. Edited a name and checkbox in a four-page sample PDF, saved a copy, reopened it and edited the name again."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Phone file handling was tested in emulation. Physical phones, stylus input and assistive technology remain unchecked.",
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ],
+              "evidence": {
+                "revision": "01847b0b2828ec373289376b3231314e858f8479",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium and WebKit at 390 × 844 with emulated touch. Edited a name and checkbox in a four-page sample PDF, saved a copy, reopened it and edited the name again."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "guestbook",
+      "revision": "9682539450ee1889616746e10b042d29a1d76cd2",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "You can read and write a note. Sending and owner approval were checked locally.",
+              "evidence": {
+                "revision": "9682539450ee1889616746e10b042d29a1d76cd2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px with a pointer. Opened Loftwah’s book, entered text and checked that consent starts unchecked. Sending was tested separately with a local reply."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "You can read and write a note. Sending and owner approval were checked locally.",
+              "evidence": {
+                "revision": "9682539450ee1889616746e10b042d29a1d76cd2",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chromium 320px with simulated touch. Opened Loftwah’s book, entered text and checked that consent starts unchecked. Sending was tested separately with a local reply."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "showcase",
+      "revision": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px with a pointer. Opened the approved notes, returned to the profile and followed the invitation to write a note."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "c55cf2aba003a48aa76cfad15708dd58e1275f8c",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chromium 320px with simulated touch. Opened the approved notes, returned to the profile and followed the invitation to write a note."
               }
             }
           }
