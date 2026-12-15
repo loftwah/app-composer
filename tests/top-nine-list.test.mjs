@@ -206,7 +206,7 @@ test('a third column keeps the title and page and canonicalises only official mu
   ]);
   assert.deepEqual(plan.rows, rows);
   assert.deepEqual(plan.remaining, []);
-  assert.equal(plan.invalidMusic, 0);
+  assert.equal(plan.invalidSources, 0);
   assert.equal(
     nineListApplied(plan, 5),
     'Filled 4 exhibits · 5 empty slots left · 2 pages linked · 3 music links added.',
@@ -250,7 +250,7 @@ test('the repeatable nine-album fixture fills every empty slot with canonical of
   assert.deepEqual(plan.overflow, []);
   assert.deepEqual(plan.remaining, []);
   assert.deepEqual(plan.invalid, []);
-  assert.equal(plan.invalidMusic, 0);
+  assert.equal(plan.invalidSources, 0);
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -297,7 +297,7 @@ test('the repeatable nine-technical-book fixture keeps canonical Apple Books as 
   assert.deepEqual(plan.overflow, []);
   assert.deepEqual(plan.remaining, []);
   assert.deepEqual(plan.invalid, []);
-  assert.equal(plan.invalidMusic, 0);
+  assert.equal(plan.invalidSources, 0);
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -343,7 +343,7 @@ test('the repeatable nine-film and series fixture keeps distinct official Wikida
   assert.deepEqual(plan.overflow, []);
   assert.deepEqual(plan.remaining, []);
   assert.deepEqual(plan.invalid, []);
-  assert.equal(plan.invalidMusic, 0);
+  assert.equal(plan.invalidSources, 0);
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -388,7 +388,7 @@ for (const source of ninePageFixtures) {
     assert.deepEqual(plan.overflow, []);
     assert.deepEqual(plan.remaining, []);
     assert.deepEqual(plan.invalid, []);
-    assert.equal(plan.invalidMusic, 0);
+    assert.equal(plan.invalidSources, 0);
     assert.equal(fetch.mock.callCount(), 0);
   });
 }
@@ -426,7 +426,7 @@ test('the repeatable nine-mixed fixture keeps every documented row form without 
   assert.deepEqual(plan.overflow, []);
   assert.deepEqual(plan.remaining, []);
   assert.deepEqual(plan.invalid, []);
-  assert.equal(plan.invalidMusic, 0);
+  assert.equal(plan.invalidSources, 0);
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -452,7 +452,7 @@ test('invalid third-column sources stay verbatim with corrective music help', ()
   assert.deepEqual(plan.sources, [spotifyAlbum]);
   assert.deepEqual(plan.invalid, bad);
   assert.deepEqual(plan.remaining, bad);
-  assert.equal(plan.invalidMusic, bad.length);
+  assert.equal(plan.invalidSources, bad.length);
   assert.equal(plan.overflow.length, 0);
   assert.match(nineListSummary(plan, 9), /title TAB optional public HTTPS page TAB exact Apple Music or Spotify album\/track URL/);
   assert.match(nineListApplied(plan, 8), /1 music link added/);
@@ -616,8 +616,8 @@ test('the editor offers one compact paste affordance wired to the normal inputs'
 
 test('the paste box explains the optional page and music columns and holds nine full rows', () => {
   const component = read('src/components/share-experiences/ShareExperience.astro');
-  assert.match(component, /add a tab and a public HTTPS page/i);
-  assert.match(component, /another tab and an exact Apple Music or Spotify album or track link/i);
+  assert.match(component, /titles in column A and public HTTPS pages in B/i);
+  assert.match(component, /In C, paste an Apple Books, App Store or Wikidata link, or an exact album or track from Apple Music or Spotify/i);
   assert.match(component, /Leave the page column blank/i);
   assert.match(component, /<label for="exhibit-list">Titles<\/label>/);
   assert.ok(
@@ -638,4 +638,18 @@ test('the paste box explains the optional page and music columns and holds nine 
   assert.match(block, /plan\.remaining\.join\("\\n"\)/);
   assert.match(block, /hasFillBlocker/);
   assert.doesNotMatch(block, /fillSourceTitle|lookupApple|lookupSpotify|showPlayer|fetch\(|runSearch/);
+});
+
+test('different source kinds can be pasted together without turning a page into a player', () => {
+  const book = 'https://books.apple.com/us/book/a-wizard-of-earthsea/id1602695834';
+  const app = 'https://apps.apple.com/au/app/obsidian-connected-notes/id1557175442';
+  const film = 'https://www.wikidata.org/wiki/Q60834962';
+  const song = 'https://music.apple.com/au/album/697194953';
+  const bad = 'Wrong host\t\thttps://books.apple.com.example.org/us/book/example/id1602695834';
+  const rows = [`Book\t${app}\t${book}?uo=4`,`App\t\t${app}`,bad,`Film\t\t${film}`,`Music\t\t${song}`];
+  const plan = planNineList(rows.join('\n'),[0,1,3,5]);
+  assert.deepEqual(plan.urls, [app,null,null,null]);
+  assert.deepEqual(plan.sources, [book,app,film,song]);
+  assert.deepEqual(plan.remaining, [bad]);
+  assert.match(nineListApplied(plan,5), /1 music link added · 3 catalogue links added/);
 });

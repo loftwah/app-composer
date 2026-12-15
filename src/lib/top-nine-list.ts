@@ -3,17 +3,18 @@
 // exact title limit, and a fill only ever claims slots the board is still
 // waiting for. A spreadsheet row may carry one optional second column — a
 // public HTTPS page for that title — and one optional third column — an exact
-// Apple Music or Spotify album or track source. A page is an ordinary outbound
+// supported catalogue source. A page is an ordinary outbound
 // address, never a provider source, preview, fetch, lookup or embed. Nothing
 // here follows a link, searches, fetches a title or remembers the clipboard —
 // the caller passes the textarea's current value.
 
 import { cleanText, nineItemLimit } from "./share-experience-draft.ts";
+import { sourceLink } from "./top-nine-source.ts";
 import { musicPreview, musicUrlLimit } from "./top-nine-music.ts";
 import { pageLink, pageUrlLimit } from "./top-nine-pages.ts";
 
 /** The paste box is bounded, with room for nine rows of a bounded title, a
- * full-length page address and a full-length music source, plus the overdue
+ * full-length page address and a full-length catalogue source, plus the overdue
  * rows that deliberately stay in the editor after a partial fill. */
 export const nineListLimit = 9 * (nineItemLimit + pageUrlLimit + musicUrlLimit + 2) + 400;
 
@@ -26,20 +27,20 @@ export interface NineListPlan {
   titles: string[];
   /** One page per slot in `indexes`; null leaves that exhibit page-free. */
   urls: (string | null)[];
-  /** One canonical Apple Music or Spotify source per slot in `indexes`; null
-   * leaves that exhibit without an audition link. */
+  /** One canonical catalogue source per slot in `indexes`; null
+   * leaves that exhibit without a source link. */
   sources: (string | null)[];
   /** One raw row per slot in `indexes`, restored verbatim by Undo. */
   rows: string[];
   /** Lines that do not fit. They stay in the editor, raw and ordered. */
   overflow: string[];
   /** Rows whose columns are not a title, optional public HTTPS page and
-   * optional exact music source. They are never placed and stay exactly as
+   * optional exact catalogue source. They are never placed and stay exactly as
    * pasted. */
   invalid: string[];
   /** How many invalid rows used the new third-column format, so their help
-   * names the music source rather than only the legacy page column. */
-  invalidMusic: number;
+   * names the catalogue source rather than only the legacy page column. */
+  invalidSources: number;
   /** Every raw row still in the box after this fill, in original order. */
   remaining: string[];
 }
@@ -47,8 +48,8 @@ export interface NineListPlan {
 const label = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 /** The useful count beside the box for rows it will not place. */
-const invalidNote = (count: number, music: number) => music
-  ? `${label(count, "row")} not placed, ${count === 1 ? "needs" : "need"} title TAB optional public HTTPS page TAB exact Apple Music or Spotify album/track URL`
+const invalidNote = (count: number, withSource: number) => withSource
+  ? `${label(count, "row")} not placed, ${count === 1 ? "needs" : "need"} title TAB optional public HTTPS page TAB exact Apple Music or Spotify album/track URL, Apple Books, App Store or Wikidata link`
   : `${label(count, "row")} not placed, ${count === 1 ? "needs" : "need"} title TAB public HTTPS page`;
 
 interface NineListRow {
@@ -58,28 +59,28 @@ interface NineListRow {
   source: string | null;
   valid: boolean;
   /** A third or later column uses the extended format, including when invalid. */
-  musicColumn: boolean;
+  sourceColumn: boolean;
 }
 
 /** One pasted row: a plain title, title TAB public HTTPS page, or title TAB
- * optional page TAB optional exact music source. Old one/two-column values keep
- * their original meaning; only a third column is ever parsed as music. */
+ * optional page TAB optional exact catalogue source. Old one/two-column values keep
+ * their original meaning; only a third column is ever parsed as a catalogue link. */
 function readRow(raw: string, limit: number): NineListRow {
   const columns = raw.split("\t");
-  const musicColumn = columns.length >= 3;
+  const sourceColumn = columns.length >= 3;
   const invalid = (): NineListRow => ({
-    raw, title: "", page: null, source: null, valid: false, musicColumn,
+    raw, title: "", page: null, source: null, valid: false, sourceColumn,
   });
   const title = cleanText(columns[0], limit);
   const pageValue = columns[1]?.trim() ?? "";
-  if (!musicColumn && !pageValue) return { raw, title, page: null, source: null, valid: true, musicColumn };
+  if (!sourceColumn && !pageValue) return { raw, title, page: null, source: null, valid: true, sourceColumn };
   if (!title || columns.length > 3) return invalid();
   const page = pageValue ? pageLink(pageValue) : null;
   if (pageValue && !page) return invalid();
   const sourceValue = columns[2]?.trim() ?? "";
-  const source = sourceValue ? musicPreview(sourceValue)?.href ?? null : null;
+  const source = sourceValue ? sourceLink(sourceValue)?.href ?? null : null;
   if (sourceValue && !source) return invalid();
-  return { raw, title, page, source, valid: true, musicColumn };
+  return { raw, title, page, source, valid: true, sourceColumn };
 }
 
 /** Plan one fill against the slots that can still take a title. `open` is the
@@ -106,14 +107,14 @@ export function planNineList(
     rows: placeable.slice(0, placed).map((row) => row.raw),
     overflow: rest.filter((row) => row.valid && row.title).map((row) => row.raw),
     invalid: rest.filter((row) => !row.valid).map((row) => row.raw),
-    invalidMusic: rest.filter((row) => !row.valid && row.musicColumn).length,
+    invalidSources: rest.filter((row) => !row.valid && row.sourceColumn).length,
     remaining: rest.map((row) => row.raw),
   };
 }
 
 /** The live count beside the paste box: what is ready and what stays behind. */
 export function nineListSummary(plan: NineListPlan, openCount: number): string {
-  const invalid = plan.invalid.length ? invalidNote(plan.invalid.length, plan.invalidMusic) : "";
+  const invalid = plan.invalid.length ? invalidNote(plan.invalid.length, plan.invalidSources) : "";
   if (!plan.lines.length) {
     const base = openCount ? `${label(openCount, "empty slot")} in board order.` : "No empty slots are available.";
     return invalid ? `${base} ${invalid}.` : base;
@@ -135,9 +136,11 @@ export function nineListApplied(plan: NineListPlan, openAfter: number): string {
   const linked = plan.urls.filter(Boolean).length;
   if (linked) parts.push(`${label(linked, "page")} linked`);
   const sources = plan.sources.filter(Boolean).length;
-  if (sources) parts.push(`${label(sources, "music link")} added`);
+  const music = plan.sources.filter(link => link && musicPreview(link)).length;
+  if (music) parts.push(`${label(music, "music link")} added`);
+  if (sources > music) parts.push(`${label(sources - music, "catalogue link")} added`);
   if (plan.overflow.length) parts.push(`${label(plan.overflow.length, "line")} stayed in the editor`);
-  if (plan.invalid.length) parts.push(invalidNote(plan.invalid.length, plan.invalidMusic));
+  if (plan.invalid.length) parts.push(invalidNote(plan.invalid.length, plan.invalidSources));
   return `${parts.join(" · ")}.`;
 }
 
@@ -148,14 +151,14 @@ export interface NineListFill {
   titles: readonly string[];
   /** The page this fill attached to the slot, when it attached one. */
   urls?: readonly (string | null)[];
-  /** The canonical music source this fill attached, when it attached one. */
+  /** The canonical catalogue source this fill attached, when it attached one. */
   sources?: readonly (string | null)[];
   /** The raw row that produced each title, restored verbatim. */
   rows?: readonly string[];
 }
 
 /** One Undo reverses a whole fill. A slot still holding the exact title, page
- * and music source this fill wrote is cleared and its raw row returns to the
+ * and catalogue source this fill wrote is cleared and its raw row returns to the
  * editor; a later title, page, source link or cover is the person's own work and
  * is never removed or duplicated back into the box. `currentPages` and
  * `currentSources` are each slot's live attachments, so the fill's own links are

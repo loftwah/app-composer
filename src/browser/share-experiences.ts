@@ -2090,7 +2090,7 @@ function mountNine(
     const open = listSlots();
     const plan = planNineList(list.text.value, open);
     if (!plan.lines.length && !plan.invalid.length) {
-      list.status.textContent = "Paste at least one exhibit title, one per line. A second column can hold a public HTTPS page; a third can hold an exact Apple Music or Spotify album or track link.";
+      list.status.textContent = "Paste at least one exhibit title, one per line. A second column can hold a public HTTPS page; a third can hold an Apple Music, Spotify, Apple Books, App Store or Wikidata link.";
       list.text.focus();
       return;
     }
@@ -2107,7 +2107,7 @@ function mountNine(
       pageLinks[index] = url;
       pageTitles[index] = plan.titles[line];
     });
-    // Only the third column becomes a music source. Store its canonical href
+    // Only the third column becomes a catalogue source. Store its canonical href
     // directly: a list fill never looks up a title, mounts a player or fetches.
     plan.sources.forEach((source, line) => {
       if (source) hrefs[plan.indexes[line]] = source;
@@ -2163,7 +2163,7 @@ function mountNine(
     ).join("\n");
     discardFill();
     const cleared = plan.clear.length;
-    list.status.textContent = `Fill undone · ${cleared} exhibit${cleared === 1 ? "" : "s"} cleared${plan.pages ? ` · ${plan.pages} page${plan.pages === 1 ? "" : "s"} removed` : ""}${plan.sources ? ` · ${plan.sources} music link${plan.sources === 1 ? "" : "s"} removed` : ""} · ${staying} empty slot${staying === 1 ? "" : "s"}${plan.kept ? ` · ${plan.kept} kept your later edit` : ""}.`;
+    list.status.textContent = `Fill undone · ${cleared} exhibit${cleared === 1 ? "" : "s"} cleared${plan.pages ? ` · ${plan.pages} page${plan.pages === 1 ? "" : "s"} removed` : ""}${plan.sources ? ` · ${plan.sources} source link${plan.sources === 1 ? "" : "s"} removed` : ""} · ${staying} empty slot${staying === 1 ? "" : "s"}${plan.kept ? ` · ${plan.kept} kept your later edit` : ""}.`;
     list.fill.disabled = planNineList(list.text.value, listSlots()).indexes.length === 0;
     list.text.focus({ preventScroll: true });
   });
