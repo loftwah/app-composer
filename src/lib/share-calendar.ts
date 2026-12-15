@@ -1322,7 +1322,7 @@ export function localTimeLabel(
 // A datetime-local input has no timezone. The owner's calendar is kept in
 // Australia/Melbourne, so the entered wall clock is converted explicitly rather
 // than silently using the browser's zone. A spring-forward gap returns null; an
-// autumn-back overlap resolves to the first valid Melbourne instant.
+// autumn overlap offers two different instants.
 function zoneOffsetMinutes(time: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -1357,20 +1357,38 @@ function zonedParts(
   };
 }
 
-export function melbourneLocalInstant(value: string): string | null {
+// A skipped minute has no instant. The repeated hour has two, in UTC order.
+// The queue historically chose the later one. Keep that behaviour on all engines.
+type CalendarRuntime = {
+  ZonedDateTime: { from(value:string, options:{disambiguation:"earlier"|"later"}): {epochMilliseconds:number} };
+};
+export function wallClockInstants(value:string, zone:string,
+  runtime:CalendarRuntime|null = (globalThis as {Temporal?:CalendarRuntime}).Temporal ?? null): string[] {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return null;
+  if (!match) return [];
   const [, year, month, day, hour, minute] = match.map(Number);
+  if (year < 100 || hour > 23 || minute > 59) return [];
   const wall = Date.UTC(year, month - 1, day, hour, minute);
-  if (!Number.isFinite(wall)) return null;
-  const first = wall - zoneOffsetMinutes(wall, "Australia/Melbourne") * 60_000;
-  const second =
-    wall - zoneOffsetMinutes(first, "Australia/Melbourne") * 60_000;
-  const candidate = new Date(second);
-  const parts = zonedParts(second, "Australia/Melbourne");
-  if (parts.date !== value.slice(0, 10) || parts.time !== value.slice(11, 16))
-    return null;
-  return candidate.toISOString();
+  if (new Date(wall).toISOString().slice(0,16) !== value) return [];
+  const candidates = new Set<number>();
+  if (runtime) {
+    for (const disambiguation of ["earlier","later"] as const) {
+      candidates.add(runtime.ZonedDateTime.from(value+"["+zone+"]",{disambiguation}).epochMilliseconds);
+    }
+  } else {
+    // Engines without Temporal can sample both sides of the offset change.
+    for (const delta of [-86400000,86400000]) {
+      candidates.add(wall - zoneOffsetMinutes(wall+delta, zone)*60000);
+    }
+  }
+  return [...candidates].sort((a,b)=>a-b).filter(time=>{
+    const parts = zonedParts(time,zone);
+    return parts.date+"T"+parts.time === value;
+  }).map(time=>new Date(time).toISOString());
+}
+
+export function melbourneLocalInstant(value: string): string | null {
+  return wallClockInstants(value,"Australia/Melbourne").at(-1) ?? null;
 }
 
 export function melbourneLocalInput(value: string | null): string {

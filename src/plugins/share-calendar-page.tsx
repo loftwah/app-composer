@@ -1,3 +1,4 @@
+import { MelbourneSchedule, useMelbourneSchedule } from "./melbourne-schedule";
 import {
   ChevronDown, ChevronRight, ChevronUp, Search, ScanEye, Send, UserSearch, Undo2, CalendarPlus, ClipboardPaste,
   Check as CheckIcon,
@@ -30,7 +31,6 @@ import {
   MELBOURNE_WEEKDAYS,
   QUEUE_NEXT_HORIZON_WEEKS,
   melbourneLocalInput,
-  melbourneLocalInstant,
   primaryCaptionProblem,
   queueNextPreviewReplySchema,
   scheduleLabels,
@@ -1794,7 +1794,8 @@ function ShareCalendar({ search }: { search: string }) {
   const [caption, setCaption] = useState("");
   const [variants, setVariants] = useState<ShareCalendarVariant[]>([]);
   const [link, setLink] = useState("");
-  const [scheduledLocal, setScheduledLocal] = useState("");
+  const schedule = useMelbourneSchedule();
+  const { local: scheduledLocal, change: setScheduledLocal } = schedule;
   const [editing, setEditing] = useState<ShareCalendarItem>();
   const [packageFor, setPackageFor] = useState("");
   const [packageValue, setPackageValue] = useState<ShareApprovalPackage>();
@@ -1965,7 +1966,7 @@ function ShareCalendar({ search }: { search: string }) {
           })),
       );
       setLink(current.link);
-      setScheduledLocal(melbourneLocalInput(current.scheduledAt));
+      setScheduledLocal(melbourneLocalInput(current.scheduledAt), current.scheduledAt);
       return;
     }
     setChannel("instagram");
@@ -2306,7 +2307,7 @@ function ShareCalendar({ search }: { search: string }) {
     if (!local) return;
     // Form-local only: no request, no reservation, no change to approval or
     // send paths. The user can then edit the field before saving.
-    setScheduledLocal(local);
+    setScheduledLocal(local, instant);
     dateInputRef.current?.focus();
   }
 
@@ -2545,7 +2546,7 @@ function ShareCalendar({ search }: { search: string }) {
       }
       let scheduledAt: string | null = null;
       if (scheduledLocal) {
-        const time = melbourneLocalInstant(scheduledLocal);
+        const time = schedule.instant;
         if (!time) {
           setError(
             "Choose a real Australia/Melbourne date and time, or leave the date empty. A daylight-saving gap is not a valid local time.",
@@ -2647,7 +2648,7 @@ function ShareCalendar({ search }: { search: string }) {
     }
     let scheduledAt: string | null = null;
     if (scheduledLocal) {
-      const time = melbourneLocalInstant(scheduledLocal);
+      const time = schedule.instant;
       if (!time) {
         setError(
           "Choose a real Australia/Melbourne date and time, or leave the date empty. A daylight-saving gap is not a valid local time.",
@@ -2965,13 +2966,6 @@ function ShareCalendar({ search }: { search: string }) {
       );
     }
   }
-
-  const preview = scheduledLocal
-    ? (() => {
-        const time = melbourneLocalInstant(scheduledLocal);
-        return time ? scheduleLabels(time) : null;
-      })()
-    : null;
 
   const primaryUsage = captionUsage(channel, caption, true);
   const catalogueBody =
@@ -3648,21 +3642,7 @@ function ShareCalendar({ search }: { search: string }) {
                   />
                 </label>
               )}
-              <label className="sc-field">
-                Intended date and time (Australia/Melbourne, optional)
-                <input
-                  ref={dateInputRef}
-                  type="datetime-local"
-                  value={scheduledLocal}
-                  onChange={(event) => setScheduledLocal(event.target.value)}
-                  disabled={busy || !canWrite}
-                />
-              </label>
-              {preview && (
-                <p className="sc-preview-time">
-                  Melbourne {preview.melbourne} · UTC {preview.utc}
-                </p>
-              )}
+              <MelbourneSchedule field={schedule} disabled={busy || !canWrite} inputRef={dateInputRef} />
               <div className="sc-actions">
                 <button
                   type="submit"
@@ -4290,7 +4270,7 @@ function ShareCalendar({ search }: { search: string }) {
                                 setRightsConfirmed(false);
                                 setCaption(item.caption);
                                 setScheduledLocal(
-                                  melbourneLocalInput(item.scheduledAt),
+                                  melbourneLocalInput(item.scheduledAt), item.scheduledAt,
                                 );
                               } else if (stackId) {
                                 setSourceKind("stack");

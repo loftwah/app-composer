@@ -2028,3 +2028,22 @@ test("private Calendar links require one scoped saved item and carry no other ro
     `?workspace=${workspace}&item=not-an-item`,
   ]) assert.deepEqual(shareItemLinkSelection(search), { state: "invalid" });
 });
+
+import { wallClockInstants } from "../src/lib/share-calendar.ts";
+test("native and Intl local schedules agree across folds, gaps, leap days and UTC boundaries", () => {
+  for (const [zone,local,expected] of [
+    ["Australia/Melbourne","2027-04-04T02:30",["2027-04-03T15:30","2027-04-03T16:30"]],
+    ["Australia/Melbourne","2026-10-04T02:30",[]],
+    ["America/New_York","2026-11-01T01:30",["2026-11-01T05:30","2026-11-01T06:30"]],
+    ["America/New_York","2026-03-08T02:30",[]],
+    ["Australia/Melbourne","2028-02-29T00:00",["2028-02-28T13:00"]],
+    ["Australia/Melbourne","2027-02-29T00:00",[]],
+    ["Australia/Melbourne","2026-11-31T23:59",[]],
+    ["Australia/Melbourne","2027-01-01T00:01",["2026-12-31T13:01"]],
+  ]) {
+    for (const runtime of [null,globalThis.Temporal]) {
+      assert.deepEqual(wallClockInstants(local,zone,runtime),expected.map(time=>time+":00.000Z"));
+    }
+  }
+  assert.equal(melbourneLocalInstant("2027-04-04T02:30"),"2027-04-03T16:30:00.000Z");
+});
