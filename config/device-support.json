@@ -2466,6 +2466,46 @@
           }
         }
       }
+    },
+    {
+      "id": "paperwork",
+      "revision": "fddc9bb9f9e4fa8e2d0e35b41578de7a0f25a0fc",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Download the PDF to keep your work. Printing was inconsistent in automated Chrome tests.",
+              "evidence": {
+                "revision": "fddc9bb9f9e4fa8e2d0e35b41578de7a0f25a0fc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "Chrome 1440px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Save a copy before leaving. Physical phone printing and stylus input are untested.",
+              "evidence": {
+                "revision": "fddc9bb9f9e4fa8e2d0e35b41578de7a0f25a0fc",
+                "checked": "2026-12-15",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chrome 320px. Filled a fictional PDF in the larger form, cancelled and applied changes, checked undo and redo, downloaded and reopened the file."
+              },
+              "requirements": [
+                "file-picker",
+                "file-download"
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

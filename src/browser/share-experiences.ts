@@ -6313,6 +6313,14 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
   const copy = root.querySelector<HTMLButtonElement>("[data-tt-copy]")!;
   const copyManual = root.querySelector<HTMLInputElement>("[data-tt-copy-manual]")!;
   const copyStatus = root.querySelector<HTMLElement>("[data-tt-copy-status]")!;
+  const pass = root.querySelector<HTMLButtonElement>("[data-tt-pass]")!;
+  const hint = root.querySelector<HTMLElement>("[data-tt-hint]")!;
+  const compare = root.querySelector<HTMLElement>("[data-tt-compare]")!;
+  const historyList = root.querySelector<HTMLOListElement>("[data-tt-history]")!;
+  const verdict = root.querySelector<HTMLElement>("[data-tt-verdict]")!;
+  const localNote = root.querySelector<HTMLElement>("#tt-local-note")!;
+  const soloNote = localNote.textContent;
+  let first: (TechTournamentPick | null)[] | null = null;
   let picks: (TechTournamentPick | null)[] = techTournamentStart();
   let ready = false;
   const clipboard = currentClipboard();
@@ -6350,6 +6358,41 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
     }
     const outcome = techTournamentOutcome(picks);
     result.hidden = outcome === null;
+    pass.hidden = hint.hidden = first !== null;
+    localNote.textContent = first
+      ? "Player two · Pick your winners. Both brackets appear after the final."
+      : soloNote;
+    reset.textContent = first ? "Clear both brackets" : "Reset bracket";
+    compare.hidden = !first || !outcome;
+    historyList.replaceChildren();
+    verdict.textContent = "";
+    if (first && outcome) {
+      let same = 0;
+      for (const match of techTournamentMatches) {
+        const one = techTournamentWinner(first, match.id)!;
+        const two = techTournamentWinner(picks, match.id)!;
+        const row = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = techTournamentMatchLabel(match.id);
+        const winners = document.createElement("strong");
+        if (one.id === two.id) {
+          same++;
+          winners.textContent = "Both picked " + one.name;
+        } else {
+          winners.textContent = "P1 · " + one.name + " / P2 · " + two.name;
+        }
+        row.append(label, winners);
+        historyList.append(row);
+      }
+      const champion = techTournamentOutcome(first)!.winner;
+      verdict.textContent = (champion.id === outcome.winner.id
+        ? "You both crowned " + champion.name + "."
+        : "Player one crowned " + champion.name + ". Player two crowned " + outcome.winner.name + ".")
+        + " Same winner in " + same + " of 7 slots.";
+    }
+    if (!outcome) {
+      winnerName.textContent = winnerPair.textContent = runnerName.textContent = runnerPair.textContent = "";
+    }
     if (outcome) {
       winnerName.textContent = outcome.winner.name;
       winnerPair.textContent = `${outcome.winner.pair}.`;
@@ -6360,7 +6403,7 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
       progress.textContent = `${techTournamentMatchLabel(current)} · ${made} of ${techTournamentPickCount} picks`;
     }
     undo.disabled = made === 0;
-    reset.disabled = made === 0;
+    reset.disabled = made === 0 && !first;
     again.disabled = outcome === null;
     if (focus === "result" && outcome) winnerName.focus();
     else if (focus === "current" && current !== null) buttons[current * 2]?.focus();
@@ -6409,8 +6452,17 @@ function mountTechTournament(root: HTMLElement, update: () => void): Controller 
       return;
     }
     if (target.closest("[data-tt-reset]") || target.closest("[data-tt-again]")) {
+      first = null;
       restart("Bracket reset. First quarter-final: Terminal versus GUI.");
     }
+  });
+
+  pass.addEventListener("click", () => {
+    if (first || !techTournamentComplete(picks)) return;
+    first = picks.slice();
+    const byline = root.querySelector<HTMLInputElement>("[data-byline]")!;
+    byline.value = "";
+    restart("Player two starts with Terminal versus GUI.");
   });
 
   copy.addEventListener("click", async () => {

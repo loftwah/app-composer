@@ -445,7 +445,7 @@ const boardHref = (board: typeof exampleBoard) =>
       <h2 class="tt-title">Name your champion.</h2>
       <p class="tt-progress" role="status" data-tt-progress>Quarter-final 1 of {techTournamentPickCount} · 0 picks</p>
     </div>
-    <p class="experience-note tt-local-note" id="tt-local-note">Your picks stay in this tab.</p>
+    <p class="experience-note tt-local-note" id="tt-local-note">Your picks stay in this tab. Finish the bracket to challenge a second player on this device.</p>
     <div class="tt-bracket" data-tt-bracket aria-label="Seven-match bracket">
       {(["quarter-final", "semi-final", "final"] as const).map((round) => (
         <div class:list={["tt-column", `tt-round-${round}`]} data-tt-round={round}>
@@ -486,6 +486,14 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="tt-result-pair" data-tt-winner-pair></p>
       <p class="tt-runner-note">Runner-up: <strong data-tt-runner></strong> — <span data-tt-runner-pair></span></p>
       <p class="experience-note">Seven picks, one local champion. Download the portrait or wide card to keep it.</p>
+      <div data-tt-compare hidden>
+        <h3>How you picked</h3>
+        <p data-tt-verdict></p>
+        <ol data-tt-history></ol>
+        <p class="experience-note">The winner card below belongs to player two. Play again clears both brackets.</p>
+      </div>
+      <p class="experience-note" data-tt-hint>Save your card first. Passing the device hides your picks and clears your byline. Both brackets appear after the second final.</p>
+      <button type="button" data-tt-pass>Pass to player two</button>
       <button type="button" data-tt-again disabled>Play again</button>
     </section>
   </section>}
