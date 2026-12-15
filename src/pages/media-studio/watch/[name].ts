@@ -16,6 +16,8 @@ const files: Record<string, { type: string; key: string }> = {
   )),
   "tool-call-race-feature-f7be2613.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/feature-f7be2613.mp4" },
   "tool-call-race-portrait-874c588d.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/portrait-874c588d.mp4" },
+  "bodyboarding-e5304a3c.mp4": { type: "video/mp4", key: "articles/loftwah-pro-bodyboarding/20261215/film-e5304a3c.mp4" },
+  "bodyboarding-e4e9b501.mp4": { type: "video/mp4", key: "articles/loftwah-pro-bodyboarding/20261215/film-e4e9b501.mp4" },
   "developer-advocate-52bff8e1.mp4": {
     type: "video/mp4",
     key: "articles/developer-advocate-2027/20261213/film-52bff8e1.mp4",

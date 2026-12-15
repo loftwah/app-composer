@@ -1,0 +1,98 @@
+---
+import Base from "../../layouts/Base.astro";
+import { bodyboarding } from "../../lib/bodyboarding.mjs";
+import { publicPageCanonical } from "../../lib/public-pages.mjs";
+const { title, description, cover, path, film, short, play, published } = bodyboarding;
+const url = publicPageCanonical(path);
+const absolute = (src: string) => new URL(src, url).href;
+const schema = {
+  "@context": "https://schema.org", "@type": "Article", headline: title, description,
+  mainEntityOfPage: url.href, datePublished: published, image: absolute(cover),
+  author: { "@type": "Person", name: "Dean Lofts", url: "https://loftwah.com/dean/" },
+  about: { "@type": "VideoGame", name: "Loftwah Pro Bodyboarding", url: play },
+  video: { "@type": "VideoObject", name: "Loftwah Pro Bodyboarding", description,
+    contentUrl: absolute(film), thumbnailUrl: absolute(cover), duration: "PT44S", uploadDate: published },
+};
+---
+<Base title={title + " | Dean Lofts"} description={description} shareImage={cover} ogType="article"
+  shareAlt="Wrong Way Right. A bodyboarder flies down a turquoise wall of water.">
+  <Fragment slot="head">
+    <meta name="author" content="Dean Lofts" />
+    <meta property="article:published_time" content={published} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+  <article class="reef">
+    <header>
+      <div class="by"><a rel="author" href="https://loftwah.com/dean/">Dean Lofts</a> · <time datetime={published}>15 December 2026</time></div>
+      <h1>{title}</h1>
+      <p>If you grew up playing bodyboarding games, I reckon you’ll love this. It’s called Loftwah Pro Bodyboarding and you can play it in your browser.</p>
+      <a class="play" href={play}>Play Loftwah Pro Bodyboarding ↗</a>
+    </header>
+    <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="Wrong Way Right gameplay trailer"
+      poster={cover} src={film}>
+      <track kind="captions" src={path + "/wide.vtt"} srclang="en" label="English" />
+      <a href={film}>Watch the 44-second trailer</a>
+    </video>
+    <p>I wanted one wave. A bloody big one. I wanted to be able to ride it prone or dropknee and when I’d had enough I wanted to sit in the boat and watch someone else have a go.</p>
+    <p>That last bit started as a question. Where do you go when you press pause in a bodyboarding game?</p>
+    <p>Well, you’d be in the boat, wouldn’t you?</p>
+    <p>So that’s the menu. While you’re in there mucking around with the size of your board or picking a song, a bloke’s getting towed into a bomb behind you. You can put the menu away, get the long lens out and film him getting absolutely flogged.</p>
+    <p>There’s a stand-up surfer in there too. He gets a turn.</p>
+    <figure>
+      <img src={path + "/barrel.jpg"} width="1600" height="900" loading="lazy" alt="A dropknee rider under the lip as the barrel timer hits 2.7 seconds." />
+      <figcaption>Two seconds in the tube on dropknee. That’s the dare. This one earned 750 bonus points.</figcaption>
+    </figure>
+    <h2>Yes, it goes the wrong way</h2>
+    <p>Before anyone points out which way the wave breaks at Teahupo’o, I know. I made it a right. It’s called Wrong Way Right.</p>
+    <p>If you remember the old No Friends videos, you’ll probably understand why I wanted the camera in the game. Half the fun of pulling something ridiculous off is being able to go back and see what the hell you actually did.</p>
+    <p>And sometimes the best photo of the whole session is taken about half a second before everything goes to shit.</p>
+    <div class="pair">
+      <img src={path + "/roll.jpg"} width="1600" height="900" loading="lazy" alt="The rider and board roll together high over the lip." />
+      <img src={path + "/drag.jpg"} width="1600" height="900" loading="lazy" alt="The board flies free as the rider goes headfirst into the water." />
+    </div>
+    <h2>I want to see your cover</h2>
+    <p>Make it all the way to the channel or score 2,000 points on a wave and you get the cover of Fin First. It’s a magazine I made up. That’s you on the cover. Save it.</p>
+    <div class="issue">
+      <a href={path + "/fin-first.jpg"}><img src={path + "/fin-first.jpg"} width="960" height="1200" loading="lazy" alt="Fin First issue two. A dropknee triple reverse roll on a 153-metre ride." /></a>
+      <div>
+        <p>The dropknee run on this one scored 6,270. It ended in a wipeout.</p>
+        <p>If you want a score to beat, the three waves in the heat were 6,270, 6,134 and 7,546. Your best two count. That’s 13,816.</p>
+        <p>You can also take a dare from the crew. If you stuff it up they give you shit. That’s it.</p>
+      </div>
+    </div>
+    <h2>Have a go</h2>
+    <p>On a laptop, press K on the boat to switch between prone and dropknee. Press O to ride, hold W to paddle and follow the green line. When you hit the gold, press Space and hold Q for an El Rollo. Let go to land. Leave the landing assist on for your first few waves.</p>
+    <p>The graphics are a bit rough in places. I’m starting to think that’s part of the charm. I still reckon the wave could be bigger.</p>
+    <p>If you bodyboard, I’m particularly interested in what your hands are doing when you come off the bottom and hit the lip. Have a look at the replay. Where would you put them?</p>
+    <p>Send me your cover. And if you got absolutely annihilated, I want to see that replay as well.</p>
+    <footer><a class="play" href={play}>Go to the boat ↗</a><a href="https://loftwah.com/dean/">Find me online</a></footer>
+    <details>
+      <summary>Watch the heat in portrait · 38 seconds</summary>
+      <video controls playsinline preload="none" width="1080" height="1920" aria-label="Three-wave heat highlights" poster={path + "/portrait.jpg"} src={short}>
+        <track kind="captions" src={path + "/short.vtt"} srclang="en" label="English" />
+        <a href={short}>Watch the vertical trailer</a>
+      </video>
+    </details>
+  </article>
+</Base>
+<style>
+  .reef{max-width:68rem;margin:clamp(1.5rem,5vw,5rem) auto;line-height:1.63;font-size:clamp(1.06rem,1.6vw,1.27rem)}
+  .reef :is(p,h2,header,footer,details){max-width:42rem;margin-inline:auto}
+  .reef h1,.reef h2{letter-spacing:-.045em;line-height:1.04;text-wrap:balance}
+  .reef h1{font-size:clamp(2.2rem,5vw,4.4rem);margin-block:.35em}
+  .reef h2{font-size:clamp(1.9rem,4vw,3rem);margin-block-start:1.3em}
+  .by,figcaption{font-size:.94rem;font-weight:600}
+  .reef video,.reef img{display:block;width:100%;height:auto;border-radius:14px}
+  .reef video,.reef figure,.pair,.issue{margin:2rem auto}
+  .reef video{background:#06142f}
+  .reef figcaption{margin-block-start:.65rem;text-align:center}
+  .reef a.play{display:inline-block;color:#06142f;background:#ffe232;padding:.72rem 1.25rem;font-weight:900;border-radius:9px;box-shadow:4px 4px #ff604c}
+  .reef .play:hover{background:#54ffd0}
+  .pair,.issue{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center}
+  .issue{max-width:51rem;gap:2rem;grid-template-columns:40% 1fr}
+  .issue img{transform:rotate(-2deg);box-shadow:5px 5px #ff604c}
+  .reef footer{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;margin-block:2rem}
+  .reef summary{cursor:pointer;font-weight:700}
+  .reef details video{max-width:23rem}
+  @media(max-width:650px){.pair,.issue{grid-template-columns:1fr;gap:.8rem}.issue img{width:83%;margin:auto}}
+</style>

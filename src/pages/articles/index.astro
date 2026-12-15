@@ -27,7 +27,9 @@ interface ArticleSummary {
 import { advocate } from "../../lib/developer-advocate.mjs";
 
 import { interview } from "../../lib/raz-interview.mjs";
+import { bodyboarding } from "../../lib/bodyboarding.mjs";
 const articles = [
+  { frontmatter: bodyboarding, href: bodyboarding.path },
   { frontmatter: interview, href: interview.path },
   { frontmatter: advocate, href: advocate.path },
   {
