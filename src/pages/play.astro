@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { ArrowUpRight } from '@lucide/astro';
+import { spinBrandFiles, spinDiscovery } from '../lib/spin-site.mjs';
+import { experiences, experienceArt, experiencePath, type ExperienceId } from '../lib/share-experiences';
+
+const groups = [
+  { title: 'Play', id: 'play', ids: ['top-nine', 'spin'] },
+  { title: 'Make a list or a card', id: 'make', ids: ['tier-list', 'twenty-one-questions', 'tech-bingo', 'hot-take-factory', 'wrong-answers'] },
+  { title: 'Pick a side', id: 'choose', ids: ['this-or-that', 'one-must-go', 'tech-tournament', 'red-flag-court', 'cursed-choices'] },
+  { title: 'Find your type or try your luck', id: 'try', ids: ['developer-type', 'language-type', 'pick-a-door'] },
+] as const;
+function card(id: ExperienceId | 'spin') {
+  if (id === 'spin') return { title: 'Spin', href: spinDiscovery.href, image: spinBrandFiles.icon,
+    description: 'Put your choices on a wheel and let it pick dinner, a game or a winner.' };
+  const { title, description } = experiences[id];
+  return { title, href: id === 'top-nine' ? '/top-nine' : experiencePath(id),
+    image: experienceArt(id).replace('.jpg', '-480.webp'),
+    description: id === 'top-nine' ? 'Arrange nine favourites on a board and download it as a picture.' : description };
+}
+---
+<Base title="Play" description="Make a Top Nine board, spin a wheel, build a tier list or answer a quiz. Pick one to start.">
+  {groups.map(({ title, ids, id }, index) => (
+    <section aria-labelledby={id}>
+      {index === 0 ? <h1 id={id}>{title}<span>.</span></h1> : <h2 id={id}>{title}</h2>}
+      <div class:list={['choices', { featured: index === 0 }]}>
+        {ids.map(key => {
+          const item = card(key);
+          return <a href={item.href} data-play={key}>
+            <img src={item.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+            <div><strong>{item.title} <ArrowUpRight size={22} aria-hidden="true" /></strong>
+              <p>{item.description}</p></div>
+          </a>;
+        })}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  section { margin-bottom:clamp(2rem,5vw,4rem) }
+  h1 { margin:0 0 1rem; font-size:clamp(3rem,6vw,6rem); line-height:1 }
+  h1 span { color:var(--color-accent) }
+  h2 { font-size:clamp(1.55rem,3vw,2.25rem); margin:0 0 1rem }
+  .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem }
+  .choices a { display:flex; background:var(--color-field); color:inherit; border-radius:1.3rem; overflow:hidden; text-decoration:none; align-items:center }
+  .choices img { width:30%; align-self:stretch; object-fit:contain; min-width:0; max-height:15rem; background:#170d28 }
+  .choices a div { flex:1; padding:1.2rem }
+  strong { display:flex; justify-content:space-between; align-items:center; gap:.35rem; font-size:1.27rem; line-height:1.1 }
+  svg { flex:none }
+  p { margin:.6rem 0 0; font-size:.96rem; line-height:1.4 }
+  a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.15em }
+  .featured { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .featured a { background:#cfacff; color:#201039 }
+  .featured a + a { background:#ffb45f }
+  .featured img { width:40%; max-height:18rem }
+  .featured a + a img { background:transparent; padding:.6rem }
+  .featured strong { font-size:clamp(1.6rem,3vw,2.8rem); letter-spacing:-.04em }
+  .featured p { font-size:1.08rem }
+  @media(max-width:800px) {
+    .featured { grid-template-columns:1fr }
+    .choices img { width:30%; max-height:12rem }
+    .choices a div { padding:1rem }
+    .featured p { font-size:.96rem }
+  }
+</style>

@@ -93,7 +93,7 @@ if (catalogue) Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/cam
       )}
       {internetWorkshop && (
         <nav class="workshop-play" aria-label="Remix an Internet Workshop experience">
-          <strong>Play and remix</strong>
+          <a href="/play"><strong>Browse Play →</strong></a>
           <a href={spinDiscovery.href}>{spinDiscovery.name} →</a>
           {Object.entries(experiences).map(([id, item]) => <a href={experiencePath(id as ExperienceId)}>{item.title} →</a>)}
         </nav>

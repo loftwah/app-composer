@@ -73,6 +73,8 @@ const sites = new Map([
       'Write up to 160 characters without links or contact details. Loftwah reviews the message before it can appear in public.'],
     ['Try guestbook review', '/demo/connected-apps', 'guestbook review moderation approve messages note demo example owner profile hide feature',
       'Approve a sample message, feature it on the example profile and hide it again. The demo leaves the live profile alone.'],
+    ['Your Top Nine', '/top-nine', 'top 9 nine favourites 3x3 grid board collage', 'Arrange nine favourites and download your board.'],
+    ['Play', '/play', 'social play', 'Open Spin, Top Nine, quizzes and other short activities.'],
     ['21 Questions', '/share/experiences/twenty-one-questions', 'twenty one questions quiz interview private draft save resume jump skipped answers cards select',
       'Jump to an unanswered question or return to a saved draft. Untick an answer to leave it off your cards and text. The private draft keeps all your answers.'],
     ['Try a completed PDF', 'https://paperwork.loftwah.com/?sample=completed', 'sample garden form filled example pdf paperwork edit checkbox signature',

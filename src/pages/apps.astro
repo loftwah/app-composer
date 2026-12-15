@@ -38,13 +38,14 @@ const dockDrop = {
   description: 'Stack cargo with a tap. Try a faster crossing or make your own game with different rules.',
   href: 'https://composer-dock-drop.loftwah.workers.dev/',
 } as const;
-const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscovery, ...apps.filter(app => app.id === 'showcase'), topNine, dockDrop, spin, share, benchmarks,
+const entries = [...apps.filter(app => app.id === 'media-studio'), printsDiscovery, ...apps.filter(app => app.id === 'showcase'), topNine, spin, dockDrop, share, benchmarks,
   ...apps.filter(app => app.id !== 'media-studio' && app.id !== 'showcase'), widgets];
 const covers: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'media-studio': '/media-studio/low-tide-teaser-art-20261128.webp',
   'composer-share': '/brand/campaign/composer-family-atlas.webp',
   'prints-desktop': printsShare,
   'dock-drop': '/games/dock-drop.png',
+  'top-nine': '/campaign/internet-workshop-20261122/top-nine-v1.jpg',
   spin: spinArtwork,
 };
 const actions: Record<string, string> = {
@@ -56,7 +57,8 @@ const actions: Record<string, string> = {
 const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   'prints-desktop': printsDiscovery.keywords,
   'dock-drop': 'one tap game · tower stack · ice run · remix · make a game · play a game',
-  spin: spin.keywords,
+  'top-nine': 'play · top 9 · 3x3 board · nine favourites · photo grid',
+  spin: 'play · ' + spin.keywords,
   'media-studio': 'media studio script captions sample clip · caption a sample clip · Image Tools · clip and caption a video · subtitle a clip · SRT · WebVTT · import timed LRC lyrics · import subtitles · export transcript · make a sprite sheet · sprite atlas',
   'composer-share': 'portfolio report kits · portfolio analytics · public report cards · 21 questions · resume quiz · private draft',
   benchmarks: 'benchmark benchmarks evaluate model comparison test app test suites recorded runs compare results',
@@ -73,6 +75,9 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
     <div>
       <h1>App library<span>.</span></h1>
       <p>Try a sample or star an app to keep it handy on this device.</p>
+    </div>
+    <div>
+      <a class="button secondary" href="/play">Play · Top Nine, Spin and more <ArrowRight size={18} aria-hidden="true"/></a>
     </div>
 
   </header>
@@ -327,6 +332,7 @@ const taskSearch: Partial<Record<(typeof entries)[number]['id'], string>> = {
   .entry-cover { display:block;margin-bottom:1rem; }
   .entry-cover img { display:block;width:100%;aspect-ratio:1200/630;height:auto;object-fit:contain;border-radius:8px;background:#101114; }
   .app-symbol { display:grid;place-items:center;aspect-ratio:1200/630;border-radius:8px;background:#b59aff;color:#16171a; }
+  #top-nine .entry-cover img {object-fit:contain;background:#280a32}
   #top-nine .app-symbol { background:#fe664d; }
   #composer-widgets .app-symbol { background:#43e1ba; }
   .entry-cover:hover :is(img,.app-symbol) { outline:3px solid var(--color-action);outline-offset:3px; }
