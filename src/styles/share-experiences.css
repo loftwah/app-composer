@@ -276,8 +276,8 @@
   border-top: 1px solid currentColor;
 }
 .tot-compare-result h3 { color: inherit; margin: .2rem 0 .4rem; font-size: clamp(1.1rem, 2.6vw, 1.5rem); }
-.tot-compare-rows { margin: .4rem 0 0; padding-inline-start: 1.5rem; }
-.tot-compare-rows li { margin-block: .55rem; max-width: 46ch; color: inherit; }
+.tot-compare-rows { list-style: none; margin: .6rem 0 0; padding: 0; overflow-wrap: anywhere; }
+.tot-compare-rows li { border-top: 1px solid color-mix(in srgb,currentColor 24%,transparent); padding-block: .7rem; max-width: 46ch; color: inherit; }
 .tot-compare-question { display: block; font-size: .88rem; opacity: .78; margin-block-end: .1rem; }
 .tq-progress { margin: 1.25rem 0 0; font-weight: 700; }
 .tq-question {

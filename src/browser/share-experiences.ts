@@ -2845,10 +2845,12 @@ function mountThisOrThat(
   const compareResult = result.querySelector<HTMLElement>("[data-tot-compare-result]");
   const compareSummary = result.querySelector<HTMLElement>("[data-tot-compare-summary]");
   const compareRows = result.querySelector<HTMLElement>("[data-tot-compare-rows]");
-  /** The validated prior choices of one shared built-in result, held only in
+  const passPanel = result.querySelector<HTMLElement>("[data-tot-pass-panel]")!;
+  const pass = result.querySelector<HTMLButtonElement>("[data-tot-pass]")!;
+  /** One finished run, either passed in person or opened from a shared result. Held only in
    * this tab. Any starter change, custom play, restart or restore clears it,
    * so a count can never describe two different runs. */
-  let comparison: { pack: ThisOrThatPack; picks: ThisOrThatSide[] } | null = null;
+  let comparison: { pack: ThisOrThatPack; picks: ThisOrThatSide[]; local?: boolean } | null = null;
   /** True only during the replay started by the explicit compare action. */
   let comparing = false;
   const blank = root.querySelector<HTMLElement>("[data-tot-blank]")!;
@@ -2973,7 +2975,7 @@ function mountThisOrThat(
   /** Show the concrete counts and the small per-question breakdown. Every row
    * is one actual shared position of the same built-in starter; nothing is
    * scored and no preference is implied. */
-  function renderComparison(summary: ThisOrThatComparison) {
+  function renderComparison(summary: ThisOrThatComparison, local: boolean) {
     if (!compareResult || !compareSummary || !compareRows) return;
     if (comparePanel) comparePanel.hidden = true;
     compareSummary.textContent = summary.total === 1
@@ -2986,7 +2988,9 @@ function mountThisOrThat(
       prompt.className = "tot-compare-question";
       prompt.textContent = row.prompt;
       const answer = document.createElement("strong");
-      answer.textContent = row.same
+      answer.textContent = local
+        ? row.same ? `Both picked ${row.own}` : `Player one picked ${row.shared}. Player two picked ${row.own}.`
+        : row.same
         ? `Same choice: ${row.own}`
         : `Different choices: your run picked ${row.own}; the shared result picked ${row.shared}`;
       item.append(prompt, answer);
@@ -3003,10 +3007,10 @@ function mountThisOrThat(
     const prior = comparison;
     comparing = false;
     comparison = null;
-    if (!prior || custom || pack !== prior.pack) return;
+    if (!prior || (custom && !prior.local) || pack !== prior.pack) return;
     if (picks.length !== prior.picks.length) return;
-    const summary = compareThisOrThatChoices(prior.picks, picks, thisOrThatPacks[prior.pack].questions);
-    if (summary) renderComparison(summary);
+    const summary = compareThisOrThatChoices(prior.picks, picks, activeQuestions());
+    if (summary) renderComparison(summary, !!prior.local);
   }
 
   /** Swapping starters only retexts the panels it will ask: one controller, the
@@ -3157,7 +3161,7 @@ function mountThisOrThat(
     const state = thisOrThatProgress(picks);
     progress.textContent = thisOrThatComplete(picks, activeQuestions().length)
       ? `All ${state.total} chosen`
-      : `Question ${state.question} of ${state.total}`;
+      : `${comparison?.local ? "Player two · " : ""}Question ${state.question} of ${state.total}`;
   }
 
   /** The reveal lists every exact selection next to its question. */
@@ -3201,6 +3205,7 @@ function mountThisOrThat(
   function showReveal(focus: boolean) {
     panels.forEach((panel) => { panel.hidden = true; });
     result.hidden = false;
+    passPanel.hidden = !!comparison;
     restart.hidden = false;
     blank.hidden = custom !== null;
     syncProgress();
@@ -3360,6 +3365,21 @@ function mountThisOrThat(
       blankManual.focus();
       blankManual.select();
     }
+  });
+
+  // Keep the applied questions and photo URLs intact. Editing a draft cannot
+  // change this run, and applying a different set clears the comparison.
+  pass.addEventListener("click", () => {
+    if (result.hidden || comparison || !thisOrThatComplete(picks, activeQuestions().length)) return;
+    const first = picks.filter((pick): pick is ThisOrThatSide => pick !== null);
+    comparison = { pack, picks: first, local: true };
+    comparing = true;
+    picks = thisOrThatStart(first.length);
+    revealPicks.replaceChildren();
+    dropSharedByline();
+    showQuestion(0, false);
+    update();
+    panels[0].querySelector<HTMLButtonElement>("[data-choice]")?.focus();
   });
 
   // The comparison is an explicit, local replay of the exact shared built-in
