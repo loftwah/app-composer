@@ -1,0 +1,38 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "SCOUT-04",
+  "name": "Can Maestro check this page without sharing a screenshot?",
+  "description": "Compare Get Ready’s local accessibility and layout results with the deployed Worker’s connections. The public service would store a screenshot. Maestro had no private Scout connection. Keep the check local.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "scout-04",
+      "id": "local"
+    },
+    {
+      "module": "scout-04",
+      "id": "bindings"
+    },
+    {
+      "module": "scout-04",
+      "id": "usage"
+    }
+  ],
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/scout-04.json",
+    "source": "a77c91430d4c37a0415c7af1d0a5fe65b7bf63d0",
+    "recordedAt": "2026-12-20T05:58:48.944Z"
+  },
+  "limits": [
+    "The checks replay saved evidence from 20 December 2026. They do not inspect your account.",
+    "Only the local tool scanned Get Ready. The public health response does not identify its source commit.",
+    "No hosted scan, private RPC, billed browser session or report storage was tested."
+  ]
+}
