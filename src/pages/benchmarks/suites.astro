@@ -116,7 +116,7 @@ const stateClass = (state: string) =>
     </p>
     <div class="packs-grid">
       {packs.map(({ file, summary, results }) => (
-        <article id={summary.id === "AI-GOV-42001-01" ? "agent-review" : undefined} class={`pack ${stateClass(summary.evidenceState)}`} data-pack={summary.id} data-state={summary.evidenceState}>
+        <article id={summary.id === "AI-GOV-42001-01" ? "agent-review" : summary.id.toLowerCase()} class={`pack ${stateClass(summary.evidenceState)}`} data-pack={summary.id} data-state={summary.evidenceState}>
           <header>
             <div>
               <p class="eyebrow">{summary.id} · {file}</p>

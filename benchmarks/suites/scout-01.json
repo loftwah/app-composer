@@ -5,12 +5,32 @@
   "description": "Replay the evidence from Get Ready. Scout spotted the missing button name and the page running off the phone screen. A keyboard test also caught an old clipboard error replacing a newer success.",
   "kind": "deterministic",
   "providerFree": true,
-  "requirements": {"network": false, "credentials": [], "spendMicro": 0},
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
   "checks": [
-    {"module": "scout-01", "id": "compare"},
-    {"module": "scout-01", "id": "repeat"},
-    {"module": "scout-01", "id": "order"}
+    {
+      "module": "scout-01",
+      "id": "compare"
+    },
+    {
+      "module": "scout-01",
+      "id": "repeat"
+    },
+    {
+      "module": "scout-01",
+      "id": "order"
+    }
   ],
-  "evidence": {"status": "not-run", "note": "Waiting for the recorded comparison."},
-  "limits": ["These checks read saved results. The faults were introduced on a local copy of the guide. The public page was read only."]
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/scout-01.json",
+    "source": "2f3b86adc672992ca2b95544b626527ff1d88a3f",
+    "recordedAt": "2026-12-20T05:52:10.926Z"
+  },
+  "limits": [
+    "These checks read saved results. The faults were introduced on a local copy of the guide. The public page was read only."
+  ]
 }
