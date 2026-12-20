@@ -1,0 +1,12 @@
+{
+  "schema":"benchmark-suite/v1",
+  "id":"SPIN-COPY-01",
+  "name":"What happens when a phone refuses to copy a result?",
+  "description":"Spin used to open Share and wait for another tap. A design draft even reported success after a refusal. Try Copy link in Spin now. If the browser refuses, the link is already selected for you.",
+  "kind":"deterministic",
+  "providerFree":true,
+  "requirements":{"network":false,"credentials":[],"spendMicro":0},
+  "checks":[{"module":"spin-copy-01","id":"denied"},{"module":"spin-copy-01","id":"coverage"},{"module":"spin-copy-01","id":"retry"}],
+  "evidence":{"status":"not-run","note":"Awaiting the first evidence replay."},
+  "limits":["These checks replay saved observations. They do not run a live browser.","We simulated clipboard refusal in Chrome and WebKit. Physical phone behaviour and owner preference remain unverified.","Only two routes ran. The existing draft used a different wheel and external styles were blocked. These results cannot rank tools."]
+}
