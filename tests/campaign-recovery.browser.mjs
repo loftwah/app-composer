@@ -52,6 +52,7 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
     if(process.env.REVIEW)await page.locator(".x-handoff").screenshot({path:process.env.REVIEW+width+".png"});
     await page.goto(url,{waitUntil:"domcontentloaded"});
     await keep.waitFor();
+    await page.waitForLoadState("load");
     assert.notEqual(await edit.inputValue(),"Fictional offline update");
     await keep.check();
     await page.evaluate(()=>{
