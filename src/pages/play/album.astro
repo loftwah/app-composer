@@ -1,11 +1,12 @@
 ---
+import PlayControls from "../../components/share-experiences/PlayControls.astro";
 import Base from '../../layouts/Base.astro';
 import { demos } from '../../browser/record-sleeve';
 Astro.csp?.insertDirective("media-src 'self' blob:");
 ---
 <Base title="Make a fake album" description="Turn a sound into a landscape. Design a fictional album cover and make a vertical poster from the same recording.">
 <section class="press">
-<a href="/play">← Play</a>
+<PlayControls />
 <h1>Make a fake album</h1>
 <p>Give a record that doesn’t exist a sleeve. Add your own sound to draw the ridges.</p>
 <div class="bench">

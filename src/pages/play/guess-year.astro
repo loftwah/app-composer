@@ -1,10 +1,11 @@
 ---
+import PlayControls from "../../components/share-experiences/PlayControls.astro";
 import Base from '../../layouts/Base.astro';
 import { milestones } from '../../lib/web-years';
 ---
 <Base title="Guess the Year" description="Five rounds of web history. Pick a year, see the original source and challenge a friend." shareImage="/campaign/internet-workshop-20261122/guess-year-og-v1.jpg" shareAlt="Guess the Year on a retro television. When did the web go public?">
 <div class="arcade">
-  <a href="/play">← Play</a>
+  <PlayControls />
   <h1>Guess the Year</h1>
   <div class="cabinet">
     <div class="screen">

@@ -1,4 +1,5 @@
 ---
+import PlayControls from "../../components/share-experiences/PlayControls.astro";
 import "../../styles/workshop-pitch.css";
 import Base from '../../layouts/Base.astro';
 import {ideas,exampleIndex} from '../../lib/workshop-projects';
@@ -6,7 +7,7 @@ const active=exampleIndex(Astro.url.search);
 const art='/campaign/internet-workshop-20261122/five-minute-startup';
 ---
 <Base title="Five-Minute Startup" description="Turn a small idea into a brief and a preview spec you can open in Maestro Init." shareImage={art+"-og-v1.jpg"} shareAlt="A vintage magazine pitch for the Cancellation Club.">
-<article data-material="solid" class="pitch press"><a href="/play">← Play</a>
+<article data-material="solid" class="pitch press"><PlayControls />
 <div class="spread">
 <aside><img src={art+"-v1.jpg"} alt="A fictional magazine cover for the Cancellation Club." />
 <p>Try a fictional example or write your own. Your edits stay in this tab until you copy or download them.</p>

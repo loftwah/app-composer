@@ -1,4 +1,5 @@
 ---
+import PlayControls from "../../components/share-experiences/PlayControls.astro";
 import "../../styles/workshop-pitch.css";
 import Base from '../../layouts/Base.astro';
 import {ideas, tracks,exampleIndex} from '../../lib/workshop-projects';
@@ -7,7 +8,7 @@ const active=exampleIndex(Astro.url.search);
 ---
 <Base title="The Million-Dollar Question" description="Take a year off or a million dollars. Spend ten tokens on a fictional project and see what you left out." shareImage={art+'-og-v1.jpg'} shareAlt="A maker at a game show desk chooses time or money.">
 <article data-material="solid" class="pitch show">
-<a href="/play">← Play</a>
+<PlayControls />
 <div class="spread">
 <aside><img src={art+'-v1.jpg'} alt="A game show offers one year of free time or a million dollars." /></aside>
 <section>

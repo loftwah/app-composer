@@ -97,7 +97,7 @@
   flex-wrap: wrap;
   align-items: stretch;
 }
-.pitch button {
+.pitch button:where(:not([data-workshop-solid])) {
   border: 2px solid #231333;
   border-radius: 0.75rem;
   min-height: 46px;
@@ -112,7 +112,7 @@
 .pitch .buttons button {
   flex: 1 1 8rem;
 }
-.pitch button[aria-pressed="true"] {
+.pitch button[data-mode][aria-pressed="true"] {
   background: #8dffd4;
   outline: 3px solid white;
   outline-offset: 2px;

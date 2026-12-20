@@ -1,10 +1,11 @@
 ---
+import PlayControls from "../../components/share-experiences/PlayControls.astro";
 import Base from '../../layouts/Base.astro';
 const art="/campaign/internet-workshop-20261122/arcade-wars";
 ---
 <Base title="Arcade Wars" description="Two players, one phone. Pick a side and guess what your mate will choose." shareImage={art+"-og-v1.jpg"} shareAlt="An orange arcade scorecard pits Ruby against Python.">
 <article id="wars">
-<a href="/play">← Play</a>
+<PlayControls />
 <div class="marquee"><img src={art+"-v1-480.webp"} alt="Ruby versus Python on an orange arcade scorecard" /><div><h1>Arcade Wars</h1><p>Two players. Five rounds. Pick your side, then predict your mate’s pick. Each correct guess earns a point.</p></div></div>
 <section aria-label="Game">
 <div class="strip"><strong id="player"></strong><span id="meter"></span></div>
