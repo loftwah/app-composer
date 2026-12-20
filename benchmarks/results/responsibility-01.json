@@ -1,0 +1,59 @@
+{
+  "source": "bee39ef49fa4033b1088d801f0884ba5d997e740",
+  "generatedAt": "2026-12-20T04:42:13.688Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "RESPONSIBILITY-01",
+      "name": "Who catches a stray file before a release?",
+      "status": "pass",
+      "durationMs": 2,
+      "checks": [
+        {
+          "id": "balance",
+          "name": "Repeat each method in both orders with clean and stale staging",
+          "status": "pass",
+          "detail": "12 loopback trials. Each had one support interruption and a wrong release.",
+          "module": "responsibility-01"
+        },
+        {
+          "id": "review",
+          "name": "Locate each rejected preparation and retry",
+          "status": "pass",
+          "detail": "The kit and explicit inventory caught the extra file before final review. All three paths retried once.",
+          "module": "responsibility-01"
+        },
+        {
+          "id": "recovery",
+          "name": "Match every response to the intended board, injected fault and recovery",
+          "status": "pass",
+          "detail": "Every stale response returned 200. All 12 restored the original and then served the intended update.",
+          "module": "responsibility-01"
+        },
+        {
+          "id": "limits",
+          "name": "Keep reviewer work and release authority separate from script timing",
+          "status": "pass",
+          "detail": "No human participants. A shift in detection does not establish less work for the owner.",
+          "module": "responsibility-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "RESPONSIBILITY-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Pending independent receipt verification."
+    }
+  }
+}
