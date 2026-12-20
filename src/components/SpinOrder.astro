@@ -3,7 +3,7 @@ import { ListOrdered, X, Copy, Download, Zap, ArrowRight } from '@lucide/astro';
 import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
 ---
 <button type="button" data-order-open aria-haspopup="dialog">
-  <ListOrdered size={23}/><span>Draw without repeats</span><small data-order-summary>Pick a shortlist or set the turn order</small><ArrowRight size={20}/>
+  <ListOrdered size={23}/><span>Draw without repeats</span><small data-order-summary>Shortlists, turn order and teams</small><ArrowRight size={20}/>
 </button>
 <dialog data-order aria-labelledby="order-title">
   <header>
@@ -11,18 +11,30 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
     <button type="button" data-order-close aria-label="Close draw"><X size={21}/></button>
   </header>
   <form data-order-form>
+    <div class="order-modes" role="group" aria-label="Draw type">
+      <button type="button" data-order-single aria-pressed="true">Turn order</button>
+      <button type="button" data-order-split aria-pressed="false">Split teams</button>
+    </div>
     <div class="row">
       <label for="order-list">One name per line</label>
       <button type="button" data-order-current>Use current list</button>
     </div>
-    <textarea id="order-list" data-order-list rows="7" maxlength={spinChoiceLimit*60} autocomplete="off" spellcheck="false" placeholder="Paste names or choices"></textarea>
+    <textarea id="order-list" data-order-list rows="5" maxlength={spinChoiceLimit*60} autocomplete="off" spellcheck="false" placeholder="Paste names or choices"></textarea>
     <div class="row">
       <output data-order-count></output>
       <button type="button" data-order-clear>Clear list</button>
     </div>
-    <div class="row">
+    <div class="row" data-order-size>
       <label for="order-limit">How many?</label>
       <select id="order-limit" data-order-limit></select>
+    </div>
+    <div data-order-teams hidden>
+      <div class="row">
+        <label for="team-names">Team names</label>
+        <button type="button" data-order-pairs>Make pairs</button>
+      </div>
+      <textarea data-order-names id="team-names" spellcheck="false" rows="3" placeholder="One team per line" autocomplete="off"></textarea>
+      <p data-order-sizes></p>
     </div>
     <p data-order-error role="alert"></p>
     <p data-order-storage>This draw stays in this tab. It won’t create a public replay.</p>
@@ -46,10 +58,11 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
     </section>
     <section class="sheet">
       <div class="row">
-        <h3>Draw order</h3>
+        <h3 data-order-heading>Draw order</h3>
         <button type="button" data-order-edit>New draw</button>
       </div>
       <p data-order-hint>Draw one at a time or reveal the whole list.</p>
+      <div data-order-groups hidden></div>
       <ol data-order-results></ol>
       <div class="actions">
         <button type="button" data-order-copy><Copy size={16}/> Copy</button>
@@ -109,7 +122,16 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
   [data-order] progress::-webkit-progress-value {background:#60fff0;border-radius:6px}
   [data-order] [data-order-result] {text-align:center;overflow-wrap:anywhere;color:#ffe361;font-size:1.3rem;font-weight:900}
   [data-order] :is(.actions,details),[data-order] :global(li) {margin:0}
-  [data-order] .actions:has([hidden]):not(:has(button:not([hidden]))) {display:none}
+  [data-order] .actions:not(:has(button:not([hidden]))) {display:none}
+  [data-order] .order-modes {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  :global(.spin[data-spin]) [data-order] button[aria-pressed=true] {background:#e0ff5a;color:#17072f}
+  [data-order-teams]:not([hidden]),[data-order-groups]:not([hidden]) {display:grid;gap:8px}
+  [data-order-groups] {max-height:40dvh;overflow:auto}
+  [data-order-groups] :global(div) {padding:8px 12px;background:#311c55;border-left:5px solid var(--team);border-radius:9px;overflow-wrap:anywhere}
+  [data-order-groups] :global(strong) {color:var(--team)}
+  :global(.spin[data-spin]) [data-order-groups] :global(ul) {padding-left:19px;margin:3px 0 0;max-height:none;overflow:visible}
+  :global(.spin[data-spin]) [data-order-groups] :global(li) {padding:2px 0;margin:0;line-height:1.25}
+  [data-order-groups] :global(li:last-child) {font-weight:800}
   [data-order] .actions button {flex:1 1 auto}
   [data-order] :is(ol,ul) {max-height:32dvh;overflow:auto;margin:0;padding:0 0 0 32px;overflow-wrap:anywhere}
   [data-order] :global(li) {color:white;font-weight:650;padding:5px 0}

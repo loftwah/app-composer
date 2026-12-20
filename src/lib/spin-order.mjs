@@ -32,6 +32,11 @@ export function restoreOrder(value) {
     picks.some((i) => !Number.isInteger(i) || i < 0 || i >= entries.length)
   )
     return null;
+  if (value.teams !== undefined) {
+    const validTeams = validateSpinConfig({ entries: value.teams, question: 'Teams', bestOf: 1 });
+    if (!validTeams || limit !== entries.length || validTeams.entries.length > entries.length) return null;
+    return { entries: valid.entries, limit, picks, teams: validTeams.entries };
+  }
   return { entries: valid.entries, limit, picks };
 }
 
@@ -52,6 +57,16 @@ export function drawOrder(state, count = 1, random = () => crypto.getRandomValue
   return { ...state, picks };
 }
 
-export function orderText({ entries, picks }) {
+export function splitTeams({ teams, entries, picks }) {
+  const groups = teams.map((name) => ({ name, members: [] }));
+  picks.forEach((id, i) => groups[i % teams.length].members.push(entries[id]));
+  return groups;
+}
+
+export function orderText({ entries, picks, teams }) {
+  if (teams)
+    return splitTeams({ teams, entries, picks })
+      .map(({ name, members }) => [name, ...members.map((label) => '• ' + label)].join('\n'))
+      .join('\n\n');
   return picks.map((id, i) => i + 1 + '. ' + entries[id]).join('\n');
 }

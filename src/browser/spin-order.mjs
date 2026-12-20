@@ -1,4 +1,4 @@
-import { drawOrder, orderText, readNames, remaining, restoreOrder } from '../lib/spin-order.mjs';
+import { splitTeams, drawOrder, orderText, readNames, remaining, restoreOrder } from '../lib/spin-order.mjs';
 import { paintSpinWheel, spinAngleAt, spinDistance, winnerAngle } from './spin-wheel.mjs';
 import { paintSlots } from './spin-slots.mjs';
 
@@ -23,6 +23,10 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   const copy = find('copy');
   const save = find('save');
   const results = find('results');
+  const groups = find('groups');
+  const names = find('names');
+  const defaultSummary = find('summary').textContent;
+  let teamMode = false;
   let state, slots, frame;
   try {
     state = restoreOrder(JSON.parse(sessionStorage.getItem(key)));
@@ -43,14 +47,49 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     const n = entries?.length ?? 0;
     find('count').textContent = n ? n + ' choices' : '';
     find('error').textContent = list.value.trim() ? (error ?? '') : '';
-    find('start').disabled = limit.disabled = !n;
+    find('size').hidden = teamMode;
+    find('teams').hidden = !teamMode;
+    find('single').setAttribute('aria-pressed', String(!teamMode));
+    find('split').setAttribute('aria-pressed', String(teamMode));
+    find('pairs').disabled = n < 4;
+    const teams = teamMode && readNames(names.value).entries;
+    let teamError = '';
+    if (n && teamMode) {
+      if (!teams) teamError = 'Give each team a different name, one per line. Use at least two teams.';
+      else if (teams.length > n) teamError = 'You need at least one person per team.';
+      if (teamError) find('error').textContent = teamError;
+    }
+    const sizes = find('sizes');
+    sizes.textContent = '';
+    if (teams && n && !teamError) {
+      const min = Math.floor(n / teams.length);
+      sizes.textContent =
+        teams.length + ' teams · ' + min + (n % teams.length ? ' or ' + (min + 1) : '') + ' per team';
+    }
+    find('start').disabled = limit.disabled = !n || !!teamError;
     const before = limit.value;
     limit.replaceChildren(new Option('Everyone', 'all'));
     for (let i = 1; i < n; i++) limit.add(new Option(String(i), String(i)));
     if (Number(before) < n && before) limit.value = before;
-    return entries;
+    return teamError ? undefined : entries;
   }
+  find('single').onclick = () => {
+    teamMode = false;
+    validate();
+  };
+  find('split').onclick = () => {
+    teamMode = true;
+    validate();
+  };
+  names.oninput = validate;
+  find('pairs').onclick = () => {
+    const n = readNames(list.value).entries.length;
+    names.value = Array.from({ length: Math.floor(n / 2) }, (_, i) => 'Team ' + (i + 1)).join('\n');
+    validate();
+  };
   function edit(entries) {
+    teamMode = Boolean(state?.teams);
+    names.value = (state?.teams ?? ['Team 1', 'Team 2']).join('\n');
     list.value = entries.join('\n');
     game.hidden = true;
     form.hidden = false;
@@ -66,7 +105,10 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     validate();
     list.focus();
   };
-  find('current').onclick = () => edit(current());
+  find('current').onclick = () => {
+    list.value = current().join('\n');
+    validate();
+  };
   find('edit').onclick = () => {
     edit(state.entries);
     list.focus();
@@ -80,7 +122,8 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
       return;
     }
     state = undefined;
-    find('summary').textContent = 'Pick a shortlist or set the turn order';
+    find('summary').textContent = defaultSummary;
+    groups.replaceChildren();
     results.replaceChildren();
     find('pool').replaceChildren();
     find('fallback').value = '';
@@ -116,6 +159,10 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     const entries = validate();
     if (!entries) return;
     state = { entries, limit: limit.value === 'all' ? entries.length : Number(limit.value), picks: [] };
+    if (teamMode) {
+      state.teams = readNames(names.value).entries;
+      state.limit = entries.length;
+    }
     resume();
     persist();
   };
@@ -153,7 +200,36 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
       ? picks.length + '. ' + entries[last]
       : entries.length + ' choices';
     find('hint').hidden = Boolean(picks.length);
-    results.replaceChildren(...picks.map((i) => item(entries[i])));
+    results.hidden = Boolean(state.teams);
+    groups.hidden = !state.teams;
+    find('heading').textContent = state.teams ? 'Teams' : 'Draw order';
+    groups.replaceChildren();
+    if (state.teams) {
+      const active = (picks.length - 1) % state.teams.length;
+      find('result').textContent = picks.length
+        ? entries[last] + ' → ' + state.teams[active]
+        : 'First up · ' + state.teams[0];
+      const colours = ['#63fff1', '#ffe864', '#ff9ed6', '#ccff6b', '#c4b1ff'];
+      for (const [i, team] of splitTeams(state).entries()) {
+        const block = document.createElement('div');
+        block.style.setProperty('--team', colours[i % colours.length]);
+        const title = document.createElement('strong');
+        title.textContent = team.name + ' · ' + team.members.length;
+        const members = document.createElement('ul');
+        members.append(...team.members.map(item));
+        block.append(title, members);
+        groups.append(block);
+      }
+      if (active >= 0) {
+        const block = groups.children[active];
+        groups.scrollTop =
+          block.getBoundingClientRect().bottom -
+          groups.getBoundingClientRect().top +
+          groups.scrollTop -
+          groups.clientHeight;
+      }
+    }
+    results.replaceChildren(...(state.teams ? [] : picks.map((i) => item(entries[i]))));
     results.scrollTop = results.scrollHeight;
     find('pool').replaceChildren(...pool.map((i) => item(entries[i])));
     find('left').textContent = pool.length + (done ? ' left out' : ' remaining');
@@ -223,7 +299,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     const text = orderText(state);
     try {
       await navigator.clipboard.writeText(text);
-      find('notice').textContent = 'Copied draw order.';
+      find('notice').textContent = state.teams ? 'Copied teams.' : 'Copied draw order.';
     } catch {
       const area = find('fallback');
       area.hidden = false;
@@ -234,7 +310,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
   save.onclick = () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([orderText(state)], { type: 'text/plain;charset=utf-8' }));
-    link.download = 'spin-order.txt';
+    link.download = state.teams ? 'spin-teams.txt' : 'spin-order.txt';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   };

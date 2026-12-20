@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readNames, remaining, restoreOrder, drawOrder, orderText } from '../src/lib/spin-order.mjs';
+import {
+  splitTeams,
+  readNames,
+  remaining,
+  restoreOrder,
+  drawOrder,
+  orderText,
+} from '../src/lib/spin-order.mjs';
 
 const start = { entries: ['Blue', 'Red', 'Gold'], limit: 3, picks: [] };
 
@@ -36,4 +43,25 @@ test('tab restore enforces a unique shortlist of valid indices', () => {
     { entries: ['a', 'A'] },
   ])
     assert.equal(restoreOrder({ ...start, ...data }), null);
+});
+test('all team sizes stay balanced throughout partial and full draws', () => {
+  for (const n of [2, 3, 5, 8, 159, 160]) {
+    const entries = Array.from({ length: n }, (_, i) => String(i));
+    for (const count of [2, Math.max(2, Math.floor(n / 2)), n]) {
+      const teams = entries.slice(0, count);
+      for (const k of [0, 1, n - 1, n]) {
+        const result = drawOrder({ entries, teams, limit: n, picks: [] }, k);
+        assert.deepEqual(restoreOrder(result), result);
+        const groups = splitTeams(result);
+        const sizes = groups.map((g) => g.members.length);
+        assert(Math.max(...sizes) - Math.min(...sizes) <= 1);
+        assert.equal(new Set(groups.flatMap((g) => g.members)).size, k);
+      }
+    }
+  }
+});
+test('invalid saved team labels or partial team limits cannot be resumed', () => {
+  for (const teams of [[], ['A'], ['A', 'a'], ['A', 'B', 'C', 'D'], null, 42])
+    assert.equal(restoreOrder({ ...start, teams }), null);
+  assert.equal(restoreOrder({ ...start, teams: ['A', 'B'], limit: 2 }), null);
 });

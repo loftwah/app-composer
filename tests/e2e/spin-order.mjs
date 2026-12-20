@@ -73,8 +73,40 @@ try {
     await press('all');
     await at('results').locator('li').nth(4).waitFor();
     assert.deepEqual((await at('results').locator('li').allTextContents()).sort(), roster.sort());
+    await press('edit');
+    await press('split');
+    await at('names').fill('Day\nDAY');
+    assert(await at('start').isDisabled());
+    await press('pairs');
+    assert.equal(await at('names').inputValue(), 'Team 1\nTeam 2');
+    await at('names').fill('East\nWest');
+    await fits();
+    await press('start');
+    await press('all');
+    await at('groups').locator('li').nth(4).waitFor();
+    await fits();
+    const groups = at('groups').locator('div');
+    assert.equal(await groups.nth(0).locator('li').count(), 3);
+    assert.equal(await groups.nth(1).locator('li').count(), 2);
+    assert.deepEqual((await at('groups').locator('li').allTextContents()).sort(), roster);
+    await press('close');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-spin-now]:enabled');
+    await press('open');
+    assert.deepEqual((await at('groups').locator('li').allTextContents()).sort(), roster);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await press('copy');
+    assert.match(await at('fallback').inputValue(), /^East\n(?:• .+\n){3}\nWest\n• .+\n• .+$/);
+    await press('edit');
+    page.once('dialog', (dialog) => dialog.accept());
+    await press('forget');
+    assert.equal(await at('list').inputValue(), '');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('spin-order-v1')), null);
     assert.deepEqual(errors, []);
-    console.log(width, 'wheel/slots, shortlist, resume, export, clipboard fallback and full draw passed');
+    console.log(
+      width,
+      'wheel/slots, shortlist, resume, export, clipboard fallback, full draw, teams and deletion passed',
+    );
     await page.close();
   }
 } finally {
