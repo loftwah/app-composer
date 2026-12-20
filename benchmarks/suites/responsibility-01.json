@@ -29,8 +29,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Pending independent receipt verification."
+    "status": "recorded",
+    "file": "benchmarks/results/responsibility-01.json",
+    "source": "bee39ef49fa4033b1088d801f0884ba5d997e740",
+    "recordedAt": "2026-12-20T04:42:13.688Z"
   },
   "limits": [
     "These checks verify recorded loopback trials. See the source for a fresh browser run.",
