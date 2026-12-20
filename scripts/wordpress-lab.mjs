@@ -40,6 +40,7 @@ if (
     "down",
     "snapshot",
     "companion",
+    "retime",
     "destination",
     "transport",
     "exporter",
@@ -49,7 +50,7 @@ if (
   !isAbsolute(args[1])
 ) {
   console.error(
-    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|companion|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. No remote deployment is implemented.",
+    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|companion|retime|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. No remote deployment is implemented.",
   );
   process.exit(1);
 }
@@ -923,6 +924,21 @@ try {
           2,
         ),
       );
+    if (action === "retime") {
+      if (run.stage !== "source-exported" || run.sourceOrigin !== "http://localhost:" + run.port)
+        throw Error("Use only the disposable Weekender source.");
+      wp(run, ["eval", `
+        $page = get_page_by_path('weekender-market-checklist');
+        if (get_option('composer_weekender_fixture') !== '1'
+          || !preg_match('~^http://localhost:[0-9]+$~', get_option('siteurl'))
+          || !$page || $page->post_title !== 'Market opens Saturday')
+            WP_CLI::error('Use a fresh companion page.');
+        wp_set_current_user(get_user_by('login', 'fictional-editor')->ID);
+        if (!current_user_can('edit_page', $page->ID)
+          || !wp_update_post(['ID'=>$page->ID, 'post_title'=>'Market opens Saturday at six']))
+            WP_CLI::error('Could not update the companion page.');
+      `]);
+    }
     if (action === "companion") {
       if (run.stage !== "source-exported" || run.sourceOrigin !== "http://localhost:" + run.port)
         throw Error("The companion task needs a fresh local Weekender export.");
