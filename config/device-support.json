@@ -2581,7 +2581,7 @@
     },
     {
       "id": "hello",
-      "revision": "d2d3e0ee043d28fdf03f0755b4797f769a9463b6",
+      "revision": "96b839a21cc8caf0529a7cade6a1249cb007edc1",
       "support": {
         "version": 1,
         "target": "unknown",
@@ -2591,18 +2591,18 @@
               "status": "supported",
               "note": "Try a greeting, save it and open it again.",
               "evidence": {
-                "revision": "d2d3e0ee043d28fdf03f0755b4797f769a9463b6",
-                "checked": "2026-12-15",
+                "revision": "96b839a21cc8caf0529a7cade6a1249cb007edc1",
+                "checked": "2026-12-20",
                 "method": "browser-emulation",
-                "journey": "Chrome 1440px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
+                "journey": "Chromium 1440px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
               }
             },
             "phone": {
               "status": "supported",
               "note": "Checked in a mobile browser emulator. Physical devices remain untested.",
               "evidence": {
-                "revision": "d2d3e0ee043d28fdf03f0755b4797f769a9463b6",
-                "checked": "2026-12-15",
+                "revision": "96b839a21cc8caf0529a7cade6a1249cb007edc1",
+                "checked": "2026-12-20",
                 "method": "browser-emulation",
                 "journey": "WebKit 390px. Edited a local greeting, checked the build through failure, mismatch and retry, confirming the full revision with the draft intact."
               }
