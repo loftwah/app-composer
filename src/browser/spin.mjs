@@ -1263,7 +1263,17 @@ function mount(root) {
   get('preset-picker').addEventListener('change', event => openPreset(event.currentTarget.value,event.detail?.question));
   get('clear-wheel').addEventListener('click', () => openPreset('custom'));
   get('reset-wheel').addEventListener('click', () => openPreset(spinDefaultPreset));
+  function showReplayStage() {
+    const stage = get('home-stage').getBoundingClientRect();
+    const result = get('result').getBoundingClientRect();
+    const top = Math.min(stage.top, result.top);
+    const bottom = Math.max(stage.bottom, result.bottom);
+    if (top < 0 || bottom > innerHeight) {
+      window.scrollBy({ top: (top + bottom - innerHeight) / 2, behavior: 'instant' });
+    }
+  }
   function replayLast() {
+    showReplayStage();
     armSound();
     void perform(async () => {
       const next = session;
@@ -1281,6 +1291,7 @@ function mount(root) {
   get('stage-replay').addEventListener('click', replayLast);
   get('replay-last').addEventListener('click', replayLast);
   get('replay-series').addEventListener('click', () => {
+    showReplayStage();
     armSound();
     void perform(async () => {
       const next = session;

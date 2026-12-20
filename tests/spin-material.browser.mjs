@@ -44,6 +44,17 @@ for (const [engine, width] of [[chromium, 1440], [webkit, 390], [chromium, 320]]
     await activate("stage-replay");
     await page.locator("[data-share]:enabled").waitFor();
     assert.equal(await at("result").innerText(), "Heads");
+    await activate("session-heading");
+    await activate("replay-series");
+    for (const round of [1, 2]) {
+      await page.waitForFunction((round) =>
+        document.querySelector("[data-result]").innerText === "Round " + round + ": Heads", round);
+      for (const target of ["home-stage", "result"]) {
+        const box = await at(target).boundingBox();
+        assert(box.y >= 0 && box.y + box.height <= 844, target + " should be visible during replay");
+      }
+    }
+    await page.waitForFunction(() => document.querySelector("[data-result]").innerText === "Heads");
     const image = await save();
     await activate("spin-solid");
     await mode("solid");
