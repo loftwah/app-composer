@@ -1,6 +1,7 @@
 """Read local X Content and Overview CSVs. Write the report only to a private path.
 
 python3 scripts/review-x-outcomes.py CONTENT.csv OVERVIEW.csv > PRIVATE.md
+python3 scripts/review-x-outcomes.py --coverage WIDE.csv WEEK1.csv WEEK2.csv ... > PRIVATE.md
 Use matching account and date filters. Neither input nor output belongs in Git.
 """
 import csv
@@ -90,13 +91,65 @@ def review(posts, daily):
     return "\n\n".join(result[:6]) + "\n\n" + "\n".join(result[6:])
 
 
+def load(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def coverage(paths):
+    """Compare a wide X export against adjacent segments without assuming completeness."""
+    account = None
+    previous = None
+    segments = {}
+    evidence = []
+    for i, path in enumerate(paths):
+        match = re.fullmatch(r"account_analytics_content_(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})\.csv", path.name)
+        if not match:
+            raise ValueError("Use the original X Content filenames with both dates")
+        start, end = map(dt.date.fromisoformat, match.groups())
+        if i == 0:
+            first, last = start, end
+        elif (first if i == 1 else previous + dt.timedelta(days=1)) != start:
+            raise ValueError("Use consecutive exports in date order without gaps or overlaps")
+        if end < start or end > last:
+            raise ValueError("Check the content window")
+        previous = end
+        rows = load(path)
+        ids = {}
+        for row in rows:
+            key = row["Post id"]
+            link = re.fullmatch(r"https://x\.com/([A-Za-z0-9_]{1,15})/status/([0-9]+)", row["Post Link"])
+            if not link or link[2] != key or key in ids or (i and key in segments):
+                raise ValueError("Duplicate or inconsistent post ID")
+            account = account or link[1].lower()
+            if link[1].lower() != account or not start <= day(row) <= end:
+                raise ValueError("Mixed accounts or rows outside the selected dates")
+            ids[key] = metric(row, "Impressions")
+        if i == 0:
+            wide = ids
+        else:
+            segments.update(ids)
+        evidence.append(f"| {start} | {end} | {len(ids)} | {len(set(day(r) for r in rows))} | {hashlib.sha256(path.read_bytes()).hexdigest()} |")
+    if previous != last or not wide or not segments:
+        raise ValueError("Provide nonempty exports covering the same period")
+    common = wide.keys() & segments.keys()
+    return "\n".join([
+        f"# X export coverage · @{account} · private", "",
+        f"{len(wide)} IDs across the full window and {len(segments)} across the consecutive exports.",
+        f"{len(common)} shared, {len(wide)-len(common)} only in the full window and {len(segments)-len(common)} only in the segments.",
+        f"Impression totals differ for {sum(wide[k] != segments[k] for k in common)} shared IDs.",
+        "Counts can change between exports. Neither source proves complete coverage. Match the dates, account and filters before comparing performance.",
+        "", "| From | Through | IDs | Days represented | SHA-256 |", "|---|---|---:|---:|---|", *evidence,
+    ])
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if sys.argv[1:2] == ["--coverage"] and len(sys.argv) >= 5:
+        print(coverage(list(map(Path, sys.argv[2:]))))
+    elif len(sys.argv) == 3:
+        paths = list(map(Path, sys.argv[1:]))
+        print(review(*map(load, paths)))
+        for name, path in zip(("Content", "Overview"), paths):
+            print(f"\n{name} SHA-256 `{hashlib.sha256(path.read_bytes()).hexdigest()}`")
+    else:
         sys.exit(__doc__)
-    paths = list(map(Path, sys.argv[1:]))
-    def load(path):
-        with path.open(encoding="utf-8-sig", newline="") as stream:
-            return list(csv.DictReader(stream))
-    print(review(*map(load, paths)))
-    for name, path in zip(("Content", "Overview"), paths):
-        print(f"\n{name} SHA-256 `{hashlib.sha256(path.read_bytes()).hexdigest()}`")

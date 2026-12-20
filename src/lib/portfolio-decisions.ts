@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import { maestroBrandDecisionBriefs } from "../data/maestro-brand-decisions.ts";
+import { spinCopyDecision } from "../data/spin-copy-decision.ts";
 import { scoutDecision } from "../data/scout-decision.ts";
 import { signalRoomDecisions } from "../data/signal-room-decisions.ts";
 import { maestroSecondEdit } from "../data/maestro-creator-jobs.ts";
@@ -100,6 +101,7 @@ const scored: Decision[] = [
 const initial: Decision[] = [
   ...signalRoomDecisions,
   scoutDecision,
+  spinCopyDecision,
   maestroSecondEdit,
   ...maestroBrandDecisionBriefs,
   ...tinnitusLabDecisions,
