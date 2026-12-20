@@ -287,10 +287,23 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
   if(briefStatus) briefStatus.textContent='';
   update();
  };
+ // Reload the same task without persisting an idea, file or report.
+ const rememberChoice=()=>{
+  if(!container.dataset.useSetupPreferences||!Object.hasOwn(readyTasks,selector.value))return;
+  try{
+   const url=new URL(location.href);
+   url.searchParams.set('task',selector.value);
+   const id=handoffAgent(agentSelector?.value);
+   if(id==='any')url.searchParams.delete(handoffAgentParam);
+   else url.searchParams.set(handoffAgentParam,id);
+   history.replaceState(history.state,'',url);
+  }catch{/* The current handoff works even when history changes are blocked. */}
+ };
  const openLocalTask=(event:MouseEvent,task:keyof typeof readyTasks)=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   selector.value=task;
+  rememberChoice();
   updateAfterIdeaChange();
   selector.focus();
  };
@@ -302,8 +315,8 @@ for(const container of document.querySelectorAll<HTMLElement>('[data-ready-hando
  recheckTaskAnchor?.addEventListener('click',event=>{
   openLocalTask(event,recheckTaskAnchor.dataset.readyRecheckTask==='resume'?'resume':'check');
  });
- selector.addEventListener('change',updateAfterIdeaChange);
- agentSelector?.addEventListener('change',update);
+ selector.addEventListener('change',()=>{rememberChoice();updateAfterIdeaChange();});
+ agentSelector?.addEventListener('change',()=>{rememberChoice();update();});
  conceptInput?.addEventListener('input',updateAfterIdeaChange);
  revisionInput?.addEventListener('input',update);
  // Native form restoration may finish after the module first executes.

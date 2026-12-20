@@ -25,6 +25,8 @@ html[data-composer-public] body.home-shell .composer-home {
     max-width:42ch;
     line-height:1.42;
   }
+  & .home-agent-start { display:flex; flex-direction:column; align-items:flex-start; gap:.5rem; }
+  & .home-agent-start .home-text-link { min-height:44px; font-weight:650; color:inherit; }
   & .campaign-copy .home-button {
     width:fit-content;
     max-width:100%;
@@ -153,7 +155,7 @@ html[data-composer-public] body.home-shell .composer-home {
     & .campaign-copy {align-items:center;text-align:center;}
     & .campaign-copy #home-heading {font-size:clamp(2.45rem,13.3vw,4.65rem);}
     & .campaign-copy > p {font-size:1rem;margin-top:.75rem;max-width:35ch;text-wrap:balance;}
-    & .home-agent-start {margin-top:.85rem;}
+    & .home-agent-start {margin-top:.85rem;align-items:center;}
     & .campaign-copy .home-button {font-size:.97rem;min-height:48px;gap:.65rem;padding:.35rem .4rem .35rem 1rem;}
     & .campaign-copy .home-button svg {width:2.15rem;height:2.15rem;}
     & .home-starter {padding:.85rem;}
