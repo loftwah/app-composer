@@ -1,0 +1,59 @@
+{
+  "source": "33417854a94b0e5e70666084f2141ceaf4346cd3",
+  "generatedAt": "2026-12-20T04:22:40.499Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "GITHUB-PORTFOLIO-01",
+      "name": "Can a GitHub visitor reach the product?",
+      "status": "pass",
+      "durationMs": 1,
+      "checks": [
+        {
+          "id": "public-sample",
+          "name": "Separate repository signals from adoption",
+          "status": "pass",
+          "detail": "12 public repositories. No usage estimate from stars, forks or the external rating.",
+          "module": "github-portfolio-01"
+        },
+        {
+          "id": "published-weights",
+          "name": "Separate the weighted subtotal from the final rating",
+          "status": "pass",
+          "detail": "The displayed weights give 74.65. The provider reports 80.4 after its own adjustments.",
+          "module": "github-portfolio-01"
+        },
+        {
+          "id": "entry-points",
+          "name": "Compare product links on the same sample",
+          "status": "pass",
+          "detail": "HTTPS homepage fields rose from 6 to 8 of 12. Paperwork and Launch Kit opened signed out.",
+          "module": "github-portfolio-01"
+        },
+        {
+          "id": "studio-path",
+          "name": "Catch a product link pointing back to GitHub",
+          "status": "pass",
+          "detail": "Two later Studio revisions keep the corrected image link. The separate browser check exported a 1400 × 900 PNG.",
+          "module": "github-portfolio-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "GITHUB-PORTFOLIO-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Run the pinned sample before using the result."
+    }
+  }
+}

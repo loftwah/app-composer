@@ -29,8 +29,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Run the pinned sample before using the result."
+    "status": "recorded",
+    "file": "benchmarks/results/github-portfolio-01.json",
+    "source": "33417854a94b0e5e70666084f2141ceaf4346cd3",
+    "recordedAt": "2026-12-20T04:22:40.499Z"
   },
   "limits": [
     "This replays public evidence from 20 December 2026. It cannot establish new adoption or reproduce private model judgments."
