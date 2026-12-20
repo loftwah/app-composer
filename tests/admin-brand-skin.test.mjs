@@ -742,3 +742,123 @@ test("a saved test appearance publishes, reopens and restores the previous one",
   assert.equal(stale.ok, false);
   assert.equal(stale.code, "CONFLICT");
 });
+
+test("OpenDesign handoff reopens one exact private Brand Studio draft after an interrupted save", async (t) => {
+  const { createBrandPatch, renderBrandPreview } =
+    await import("../scripts/brand-patch.mjs");
+  const { join } = await import("node:path");
+  const { db } = fixture(t);
+  const service = runtime(db);
+  const save = (config, expectedRevision) =>
+    manageAdminBrand(
+      {
+        user: admin,
+        request: writeRequest("save"),
+        input: {
+          action: "save",
+          expectedBuild: build.commit,
+          config,
+          expectedRevision,
+        },
+      },
+      service,
+    );
+  const read = () =>
+    manageAdminBrand(
+      { user: admin, request: readRequest(), input: { action: "read" } },
+      service,
+    );
+  const first = await save(brandDefaults(target), 0);
+  const input = {
+    action: "preview-handoff",
+    revision: "1",
+    screen: "overview",
+    build: build.commit,
+  };
+  const exact = await manageAdminBrand(
+    {
+      user: admin,
+      request: new Request(
+        `${origin}/_emdash/api/plugins/composer-stacks/brandRead?${new URLSearchParams(input)}`,
+      ),
+      input,
+    },
+    service,
+  );
+  const base = {
+    origin,
+    target: exact.target,
+    build: exact.build,
+    revision: exact.revision,
+    screen: exact.screen,
+    viewport: "Phone",
+  };
+  const request = { schema: brandReturnVersion, base, changes: {} };
+  assert.throws(() =>
+    createBrandPatch(brandDefaults({ ...target, account: "other" }), request),
+  );
+  assert.throws(() =>
+    createBrandPatch({ ...first.draft, mark: "custom" }, request),
+  );
+  assert.throws(() =>
+    createBrandPatch(first.draft, {
+      ...request,
+      base: { ...base, build: "b".repeat(40) },
+    }),
+  );
+  const load = (path, file) =>
+    JSON.parse(readFileSync(join(path, file), "utf8"));
+  const { rmSync } = await import("node:fs");
+  const manual = createBrandPatch(first.draft, request);
+  assert.equal(load(manual, "result.json").transport, "manual");
+  const folder = process.env.BRAND_PATCH_ATOM
+    ? createBrandPatch(first.draft, request, process.env.BRAND_PATCH_ATOM)
+    : manual;
+  if (!process.env.BRAND_PATCH_ATOM)
+    t.after(() => rmSync(manual, { recursive: true }));
+  const source = load(folder, "return.json");
+  if (folder !== manual) {
+    assert.deepEqual(source, load(manual, "return.json"));
+    assert.deepEqual(load(folder, "plan/receipts/step-reading.json").files, [
+      "return.json",
+    ]);
+    console.log({ folder, manual });
+  }
+  assert.deepEqual(load(folder, "mapping.json").base, base);
+  const start = performance.now();
+  const stage = stageBrandAppearanceReturn(
+    source,
+    first,
+    build.commit,
+    origin,
+    base,
+  );
+  if (folder !== manual)
+    console.log("Native return validation (ms)", performance.now() - start);
+  assert.deepEqual(
+    stage.differences.map((d) => d.key),
+    ["siteName", "typeScale"],
+  );
+  // Drop the save response. Reconcile against the saved revision before retrying.
+  await save(stage.candidate, first.revision);
+  const reopened = await read();
+  assert.equal(
+    renderBrandPreview(reopened.draft),
+    readFileSync(join(folder, "after.html"), "utf8"),
+  );
+  assert.equal(reopened.revision, 2);
+  assert.equal(reopened.publishedVersion, null);
+  assert.equal(reopened.history.length, 2);
+  assert.deepEqual(reopened.draft, {
+    ...first.draft,
+    siteName: "Maestro Studio",
+    typeScale: "large",
+  });
+  assert.throws(
+    () =>
+      stageBrandAppearanceReturn(source, reopened, build.commit, origin, base),
+    /original preview changed/,
+  );
+  assert.equal((await save(stage.candidate, 1)).code, "CONFLICT");
+  assert.deepEqual(await read(), reopened);
+});
