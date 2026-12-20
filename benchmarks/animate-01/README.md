@@ -64,3 +64,36 @@ ffmpeg -i picture.mp4 -i score.m4a -map 0:v:0 -map 1:a:0 -c copy -movflags +fast
 Use the same mastered AAC for the other cuts when comparing exact decoded
 audio. The explicit stream mapping avoids retaining the silent track that
 the Remotion picture export contains.
+
+## Show the check
+
+[Open the storyboard and style comparison](feed.md) ·
+[Use the brief in Media Studio](https://github.com/loftwah/composer-media-studio/blob/main/docs/recipes/show-the-check.json)
+
+Use a fresh scratch copy of `source/` with the font as above. For this run
+use local Chrome, Playwright resolvable from Node and FFmpeg on PATH.
+The check streams frames directly to FFmpeg. No upstream checkout is
+needed for these four exports.
+
+```sh
+python3 embed.py
+python3 score.py --stems
+node check-feed.mjs
+for f in outputs/*.mp4; do
+  ffmpeg -v error -i "$f" -vf "select='eq(n,45)+eq(n,195)+eq(n,375)',scale=390:-2,tile=3x1" -frames:v 1 "$f.jpg"
+done
+```
+
+Open `picture.html?format=4:5` or `picture.html?format=1:1` for a standalone
+offline picture proof. Call `renderFrame(11.2)` in the browser console to
+see the match. Add `&receipt=original` to compare. For playback use the
+MP4s. The source makes `score.wav`, `bed.wav` and `melody.wav`. The original
+[three caption cues](../../public/benchmarks/animate-01/captions.vtt) use
+the same cut times. Keep them as a separate track so the player can
+position them around its controls.
+
+For a clean check repeat in a second fresh copy and run
+`diff -qr first/outputs second/outputs` before generating contact sheets.
+Each JSON file contains 450 PNG hashes in frame order. The checker
+compares every frame before encoding so compression cannot disguise an
+unintended change. [Measured results](feed-results.json)

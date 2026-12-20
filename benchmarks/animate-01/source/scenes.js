@@ -6,8 +6,9 @@ const params = new URLSearchParams(location.search);
 const portrait = params.get('format') === '9:16';
 const ticket = params.get('treatment') === 'ticket' || params.get('format') === 'ticket';
 const titleRevision = params.get('title') === 'use';
-const W = portrait ? 1080 : 1920;
-const H = portrait ? 1920 : 1080;
+const compact = !ticket && ['1:1','4:5'].includes(params.get('format'));
+const W = portrait || compact ? 1080 : 1920;
+const H = compact && params.get('format') === '4:5' ? 1350 : portrait ? 1920 : 1080;
 canvas.width = W;
 canvas.height = H;
 const orange = '#fc5b05';
@@ -65,6 +66,46 @@ function imageAt(image, clip, x, y, w, h) {
   context.drawImage(image, sx, sy, sw, sh, x + (w - drawnW) / 2, y + (h - drawnH) / 2, drawnW, drawnH);
   context.restore();
 }
+// Signal, composed for feed embeds. The picture stays still while the proof arrives.
+function feed(scene, index, time, enter, ready, hello) {
+  const tall = H > W;
+  const x = 80, w = W - 2*x, y = tall ? 425 : 262, h = tall ? 555 : 485;
+  const elapsed = time - scene.from;
+  box(0,0,W,H,palette.background);
+  text(['GET READY','HELLO APP','BUILD RECEIPT'][index]+' · 1 DEC 2026',x,111,36,'#ff863f',700);
+  text('0'+(index+1)+'/03',850,111,36,palette.muted,600);
+  const left = x + 18*(1-enter);
+  if (tall) {
+    scene.title.forEach((line,n) => text(line,left,248+n*103,107,palette.text,700));
+  } else {
+    text(scene.title.join(' '),left,211,65,palette.text,700);
+  }
+  if (scene.source === 'ready') imageAt(ready,[0,384,530,220],x,y,w,h);
+  else if (scene.source === 'hello') imageAt(hello,[15,55,1038,505],x,y,w,h);
+  else if (params.get('receipt') === 'original') receipt(x,y,w,h,elapsed);
+  else {
+    box(x,y,w,h,palette.panel,24);
+    text('ready.loftwah.com',x+42,y+h*.19,60,palette.text,700);
+    for (const [n,label,revision] of [[0,'Git release',released],[1,'Live build',served]]) {
+      if (n && elapsed < .62) continue;
+      const baseline = y+h*(.42+n*.19);
+      text(label,x+42,baseline,43,palette.muted,500);
+      text(revision,x+336,baseline,58,palette.text,700);
+    }
+    if (elapsed >= 1.2 && released === served) {
+      text('Both revisions match.',x+42,y+h*.86,57,'#ff8a53',700);
+    }
+  }
+  border(x,y,w,h,palette.rule,24);
+  text(scene.detail,x,y+h+91,43,palette.muted,500);
+  for (let n=0;n<3;n++) {
+    const start = x+n*312;
+    box(start,H-148,296,9,palette.rule,4);
+    box(start,H-148,296*clamp(time/5-n),9,orange,4);
+    text(['Agent','Live page','Build check'][n],start,H-80,40,n===index?palette.text:palette.muted);
+  }
+}
+
 function dispatch(scene, index, enter, ready, hello, elapsed) {
   box(0,0,W,H,'#f6f3e9');
   box(89,80,1742,915,'#fffdf5',30);
@@ -157,6 +198,7 @@ Promise.all([loadImage('ready.png'), loadImage('hello.png'), new FontFace('Studi
       const index = Math.min(2,Math.floor(time/5));
       const scene = scenes[index];
       const enter = ease((time - scene.from) / .63);
+      if (compact && !ticket) return feed(scene,index,time,enter,ready,hello);
       if (ticket) { dispatch(scene, index, enter, ready, hello, time - scene.from); return; }
       box(0,0,W,H,palette.background);
       const x = portrait ? 90 : 110;
