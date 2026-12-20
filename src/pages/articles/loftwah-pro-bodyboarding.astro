@@ -37,7 +37,7 @@ const schema = {
     </video>
     <nav aria-label="Game walkthrough">
       <a href="#boat">The boat</a><a href="#first-wave">First wave</a><a href="#barrel">Barrel to air</a>
-      <a href="#replay">Replay</a><a href="#heats">Heats</a><a href="#story">Story</a>
+      <a href="#specials">Specials</a><a href="#replay">Replay</a><a href="#heats">Heats</a><a href="#story">Story</a>
     </nav>
     <h2 id="boat">Wrong Way Right</h2>
     <p>I wanted one wave. A bloody big one. I wanted to be able to ride it prone or dropknee and when I’d had enough I wanted to sit in the boat and watch someone else have a go.</p>
@@ -59,10 +59,26 @@ const schema = {
     <p>On a phone, push up on the stick to paddle. Once you’re riding, push up and right to climb. Tap <strong>Air</strong> when the lip goes gold. The trick buttons appear once you’re in the air.</p>
 
     <h2 id="barrel">How long can you stay in there?</h2>
-    <p>Same wave. See the water curling over his head? He’s in the barrel. Tap <kbd>A</kbd> to tuck in. Watch the timer. When it says <strong>Exit Ready</strong>, hold <kbd>W</kbd> and <kbd>D</kbd> together to drive out.</p>
+    <p>Same wave. See the water curling over his head? He’s in the barrel. Tap <kbd>A</kbd> to tuck in. Hold <kbd>X</kbd> to trim. If you want to slide a bit deeper, hold <kbd>Shift</kbd> in the barrel instead. On a phone, hold <strong>Trim</strong> and push left.</p>
+    <p>Watch the timer. When it says <strong>Exit Ready</strong>, hold <kbd>W</kbd> and <kbd>D</kbd> together to drive out.</p>
     <BodyboardingClip shot="exit">3.7 seconds in the tube. Watch the yellow strip when he lands the Superman.</BodyboardingClip>
     <p>Try a roll first. Press <kbd>Space</kbd> at the gold lip and hold <kbd>Q</kbd>. Let go early enough to get the board back underneath you.</p>
     <p>For the Superman, hold <kbd>Q</kbd> and <kbd>E</kbd> together instead. See <strong>Tube Exit</strong>? You’ve got three seconds to take off. Land the trick cleanly and you get another 1,000 points for <strong>Inside Out</strong>. That’s part of the 3,070 you see here.</p>
+    <h2 id="specials">Is a Superman a real bodyboarding trick?</h2>
+    <p>Buggered if I know. That’s what I’ve called it in the game. You’re hanging onto the nose of the board with both hands and your fins are sticking straight out behind you.</p>
+    <p>Now watch the little bar under the speedo in Tahiti. Time in the barrel fills it up. So do clean airs. When it says <strong>Ready</strong>, hit <kbd>Space</kbd> off the lip, tap <kbd>A</kbd> twice and hold <kbd>Q</kbd>. Let go before you land.</p>
+    <BodyboardingClip shot="special">Same Superman, different way to get there. See the star? That’s the arcade special. Landing it clean is worth an extra 500 points.</BodyboardingClip>
+    <table>
+      <caption>Arcade specials · Tap the directions, then hold the last button</caption>
+      <thead><tr><th>Move</th><th>Keyboard</th><th>Touch</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Superman</th><td>A A Q</td><td>← ← ↶</td></tr>
+        <tr><th scope="row">No Hands</th><td>A D E</td><td>← → ↷</td></tr>
+        <tr><th scope="row">Double Helix</th><td>D D V</td><td>→ → ARS</td></tr>
+        <tr><th scope="row">Air 720</th><td>D A F</td><td>→ ← 360</td></tr>
+      </tbody>
+    </table>
+    <p>Forgot the order? Open <strong>Controls</strong> or press <kbd>T</kbd> on the water. On a phone, flick the stick for the arrows and hold the matching trick pad.</p>
     <p><a class="play" href={play}>Try it on Spawn ↗</a></p>
 
     <h2 id="replay">Did I actually land that?</h2>
@@ -118,6 +134,10 @@ const schema = {
   </article>
 </Base>
 <style>
+  .reef table{margin:1.6rem auto;max-width:42rem;width:100%;font-size:clamp(.9rem,2vw,1.05rem);border-collapse:collapse}
+  .reef caption{text-align:left;font-weight:700;margin-bottom:.6rem}
+  .reef th,.reef td{text-align:left;padding:.55rem .35rem;border-bottom:1px solid currentColor}
+  .reef td{white-space:pre;font-weight:700}
   .reef nav{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;max-width:42rem;margin:2rem auto;font-size:1rem;font-weight:700;border-block:1px solid currentColor;padding-block:.8rem}
   .reef nav a{text-underline-offset:.24rem}
   .reef h2{scroll-margin-top:6rem}

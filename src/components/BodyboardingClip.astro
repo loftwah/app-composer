@@ -4,6 +4,7 @@ const clips = {
   deck: ["6ab6d883", "14s", "The view from the boat at Wrong Way Right"],
   paddle: ["aebfcd46", "8s", "Paddling into the wave at Apollo Bay"],
   exit: ["e1330fc1", "9s", "From the barrel to a Superman and a clean landing"],
+  special: ["a3f5034b", "8s", "The special meter fills in Tahiti before a Superman earns a clean landing bonus"],
   lens: ["1d9e0e79", "6s", "Apollo Bay takeoff seen from beside the rider"],
 } as const;
 interface Props { shot: keyof typeof clips }
@@ -17,11 +18,11 @@ const src = "/media-studio/watch/bodyboarding-" + hash + ".mp4";
     <a href={src}>{label}</a>
   </video>
   <figcaption id={shot + "-caption"}><span>{duration} · Silent</span> <slot /></figcaption>
-  {shot === "exit" && (
+  {(shot === "exit" || shot === "special") && (
     <div class="moments" role="group" aria-label="Replay part of the ride" hidden>
       <button type="button" data-start="0">Barrel</button>
-      <button type="button" data-start="3.2">Exit</button>
-      <button type="button" data-start="4.6">Superman</button>
+      <button type="button" data-start={shot === "exit" ? "3.2" : "3.8"}>Exit</button>
+      <button type="button" data-start={shot === "exit" ? "4.6" : "5.1"}>Superman</button>
       <button type="button" data-start="6.6">Landing</button>
       <button type="button" data-slow aria-pressed="false">½ speed</button>
     </div>
