@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-20",
+  "source": "Public web search sample, English, default location, no forced geography. Five returned links per query. Underlying index and version unknown.",
+  "queries": [
+    {
+      "query": "Maestro",
+      "results": [
+        "https://www.netflix.com/title/81171868",
+        "https://amblin.com/movie/maestro/",
+        "https://www.oxfordlearnersdictionaries.com/us/definition/english/maestro",
+        "https://www.collinsdictionary.com/dictionary/english/maestro",
+        "https://en.wikipedia.org/wiki/Maestro_%28disambiguation%29"
+      ]
+    },
+    {
+      "query": "Maestro by Loftwah",
+      "results": [
+        "https://github.com/loftwah/app-composer",
+        "https://maestro.loftwah.com/docs",
+        "https://composer.loftwah.com/release",
+        "https://maestro.loftwah.com/tour",
+        "https://composer.loftwah.com/for/platform-team"
+      ]
+    },
+    {
+      "query": "App Composer",
+      "results": [
+        "https://kb.joget.org/jw/web/userview/jdocs/docs/DX9/app-composer",
+        "https://kb.on.joget.cloud/jw/web/userview/jdocs/docs/DX8/app-composer",
+        "https://docs.oracle.com/en/cloud/saas/applications-common/26b/oacex/about-application-composer.html",
+        "https://woodhouse.loftwah.com/projects/app-composer/",
+        "https://docs.oracle.com/en/cloud/saas/applications-common/26b/oacex/configuring-applications-using-application-composer.pdf#page=13"
+      ]
+    },
+    {
+      "query": "deploy owned Cloudflare app",
+      "results": [
+        "https://appflare.dev/",
+        "https://appflare.dev/start/browser-install/",
+        "https://appflare.dev/start/install/",
+        "https://clients.thecalda.com/docs/deployment/cloudflare",
+        "https://appflare.dev/start/deploy-button/"
+      ]
+    },
+    {
+      "query": "build an app with my own AI coding agent Cloudflare Workers GitHub keep source",
+      "results": [
+        "https://www.tomsguide.com/ai/antigravity-vs-gpt-6-3-astra-i-put-both-new-ai-builders-through-5-real-world-tests",
+        "https://www.itpro.com/software-engineering/cohere-just-unveiled-a-new-sovereign-ai-coding-platform",
+        "https://www.tomshardware.com/tech-industry/artificial-intelligence/developers-build-an-open-source-os-that-runs-ai-agents-inside-an-nvidia-gpu-gcpu-ditches-cpu-round-trips-to-run-bash-git-and-python-in-vram-claims-sandboxes-130x-faster-than-on-a-cpu",
+        "https://github.com/cloudflare/vibesdk",
+        "https://github.com/inaridiy/CF-Open-Agents-API"
+      ]
+    }
+  ]
+}
