@@ -75,7 +75,7 @@ for (const [engine, width] of [
     await first.selectOption("l");
     await p.click("#invite");
     const link = await p.inputValue("#wars input");
-    assert.equal(link, base + "/play/arcade-wars?v1=lbcde");
+    assert.equal(link, new URL(p.url()).origin + "/play/arcade-wars?v1=lbcde");
     await p.goto(link, { waitUntil: "domcontentloaded" });
     await p.waitForSelector("#pads button:enabled");
     assert.match(await p.textContent("#scene"), /extra feature/);
@@ -87,6 +87,12 @@ for (const [engine, width] of [
     for (const [i, n] of [3, 5, 2].entries())
       for (let k = 0; k < n; k++)
         await p.locator(".track button:last-child").nth(i).click();
+    assert.equal(
+      await p.evaluate(() =>
+        document.activeElement.getAttribute("aria-describedby"),
+      ),
+      "lesson receipt",
+    );
     assert.match(await p.textContent("#receipt"), /15 weeks/);
     await p.click("[data-mode=money]");
     assert.match(await p.textContent("#receipt"), /300,000/);
@@ -113,6 +119,19 @@ for (const [engine, width] of [
       await snap("press" + theme);
     }
     await p.fill("input[name=title]", "Friday Games");
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await p.waitForFunction(
+      () =>
+        document.querySelector("input[name=title]")?.value === "Friday Games",
+    );
+    await p.goBack({ waitUntil: "domcontentloaded" });
+    await p.waitForSelector("#receipt:not(:empty)");
+    assert.match(await p.textContent("#receipt"), /300,000/);
+    await p.goForward({ waitUntil: "domcontentloaded" });
+    await p.waitForFunction(
+      () =>
+        document.querySelector("input[name=title]")?.value === "Friday Games",
+    );
     await p.click(".press form button");
     await p.waitForSelector("#brief");
     await p.click("#copy");
@@ -136,6 +155,9 @@ for (const [engine, width] of [
     );
     const exported = validateSpec(JSON.parse(await download("#download")));
     assert.deepEqual(exported.projectDirection, spec.projectDirection);
+    await p.goBack({ waitUntil: "domcontentloaded" });
+    await p.waitForSelector("#brief");
+    assert.match(await p.textContent("#brief pre"), /Changed title/);
     assert.deepEqual(errors, []);
     console.log(
       width,

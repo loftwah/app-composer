@@ -46,13 +46,61 @@ export function mountPitch(root: HTMLElement) {
         "The plan was unavailable. You can still add your own budget.";
     }
   }
+  // Keep each history entry separate so a fresh challenge starts blank.
+  const draftId = history.state?.pitchId || crypto.randomUUID();
+  history.replaceState({ ...history.state, pitchId: draftId }, "");
+  const key = "startup-draft-v1:" + draftId;
+  const names = ["title", "people", "offer", "test", "plan", "preset"];
+  let restorePreview = false;
+  function storeDraft(preview: boolean) {
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({
+          preview,
+          example: examples.value,
+          fields: Object.fromEntries(new FormData(form)),
+        }),
+      );
+    } catch {
+      status.textContent =
+        "Tab storage is unavailable. Download your brief before leaving.";
+    }
+  }
+  function remember() {
+    clear();
+    storeDraft(false);
+  }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (
+      saved &&
+      ideas[saved.example as number] &&
+      names.every(
+        (n) =>
+          typeof saved.fields[n] === "string" &&
+          (n === "preset"
+            ? ["guestbook", "composition", "showcase"].includes(saved.fields[n])
+            : saved.fields[n].length <= field(n).maxLength),
+      )
+    ) {
+      restorePreview = saved.preview === true;
+      examples.value = saved.example;
+      for (const name of names) field(name).value = saved.fields[name];
+      status.textContent = "Draft restored from this tab.";
+    }
+  } catch {
+    status.textContent =
+      "This tab couldn’t restore a draft. Download your brief before leaving.";
+  }
   get("#replace").onclick = () => {
     useExample();
+    remember();
     get<HTMLDetailsElement>("details").open = false;
     field("title").focus();
   };
-  form.oninput = clear;
-  form.onchange = clear;
+  form.oninput = remember;
+  form.onchange = remember;
   const download = (name: string, text: string, type: string) => {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], { type }));
@@ -158,6 +206,7 @@ export function mountPitch(root: HTMLElement) {
           }
         }
       };
+      storeDraft(true);
       brief.hidden = false;
       get("#brief h2").focus();
     } catch (error) {
@@ -165,4 +214,5 @@ export function mountPitch(root: HTMLElement) {
         error instanceof Error ? error.message : "Check the project details.";
     }
   };
+  if (restorePreview) form.requestSubmit();
 }

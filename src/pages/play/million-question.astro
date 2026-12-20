@@ -19,7 +19,7 @@ const active=exampleIndex(Astro.url.search);
 <p id="rules"></p>
 {tracks.map((name)=><div class="track"><strong>{name}</strong><button aria-label={'Remove from '+name}>−</button><output></output><button aria-label={'Add to '+name}>+</button></div>)}
 <p id="left" role="status"></p>
-<div id="result" hidden><h2>Your first move</h2><p id="lesson"></p><p id="receipt"></p><button id="take">Make the project brief →</button></div>
+<div id="result" hidden><h2 tabindex="-1" aria-describedby="lesson receipt">Your first move</h2><p id="lesson"></p><p id="receipt"></p><button id="take">Make the project brief →</button></div>
 </div>
 <p id="warning" role="alert"></p>
 <button id="challenge">Copy a blank challenge</button>
@@ -35,7 +35,14 @@ const modes=document.querySelectorAll<HTMLButtonElement>("[data-mode]");
 const rows=document.querySelectorAll<HTMLElement>(".track");
 let mode="", units=[0,0,0];
 const fallback=document.querySelector<HTMLInputElement>(".pitch input")!;
+const prior=history.state?.allocation;
+if(prior && ["money","time"].includes(prior.mode) && Array.isArray(prior.units) && prior.units.length===3 &&
+ prior.units.every((n:number)=>Number.isInteger(n)&&n>=0) && prior.units.reduce((a:number,b:number)=>a+b,0)<=10 &&
+ Number.isInteger(prior.index) && ideas[prior.index]){
+ mode=prior.mode;units=prior.units;concept.selectedIndex=prior.index;
+}
 function draw(){
+ if(mode)history.replaceState({...history.state,allocation:{mode,units,index:concept.selectedIndex}},"");
  const [,audience,action,test]=ideas[concept.selectedIndex];
  get("idea").textContent=audience+". "+action;
  get("deal").hidden=!mode;
@@ -57,7 +64,9 @@ function draw(){
 }
 concept.onchange=()=>{fallback.hidden=true;get("warning").textContent="";draw()};
 modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode!;draw()});
-rows.forEach((row,i)=>row.querySelectorAll("button").forEach((b,j)=>b.onclick=()=>{units[i]+=j?1:-1;draw()}));
+rows.forEach((row,i)=>row.querySelectorAll("button").forEach((b,j)=>b.onclick=()=>{units[i]+=j?1:-1;draw();
+ if(!get("result").hidden)get("result").querySelector("h2")!.focus();
+ else if(!units[i])row.querySelectorAll("button")[1].focus()}));
 get("take").onclick=()=>{
  const id=concept.value;
  try{sessionStorage.setItem("pitch-plan-v1",JSON.stringify({id,mode,units}));location.assign("/play/five-minute-startup?v1="+id+"#plan")}
