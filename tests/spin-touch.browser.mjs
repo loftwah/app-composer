@@ -89,11 +89,13 @@ for (const [engine, width, height] of [
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator("[data-spin-hub]:enabled").waitFor();
-    const speaker = locator("mute");
+    const speaker = (await locator("mute").isVisible())
+      ? locator("mute")
+      : locator("sound");
     await speaker.tap();
     assert(await locator("test-sound").isDisabled());
     await speaker.tap();
-    assert.match(await locator("sound-status").innerText(), /didn’t start/);
+    assert.match(await locator("sound-status").textContent(), /didn’t start/);
     assert(await locator("test-sound").isEnabled());
     assert.deepEqual(errors, []);
     console.log(
