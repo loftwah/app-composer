@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 const {chromium, webkit}=await import(process.env.PLAYWRIGHT_MODULE||"playwright");
 const url=process.argv[2]+"/share/campaigns/top-nine?placement=x";
 for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
@@ -52,6 +53,24 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
     await page.goto(url,{waitUntil:"domcontentloaded"});
     await keep.waitFor();
     assert.notEqual(await edit.inputValue(),"Fictional offline update");
+    await keep.check();
+    await page.evaluate(()=>{
+      const key=Object.keys(sessionStorage).find(key=>key.startsWith("campaign-x:"));
+      sessionStorage.setItem(key, JSON.stringify({scope:"previous",caption:"Earlier private words",handoff:"reported"}));
+    });
+    await page.reload({waitUntil:"domcontentloaded"});
+    const previous=page.locator("[data-x-previous]");
+    await previous.waitFor();
+    assert(await keep.isDisabled());
+    assert.notEqual(await edit.inputValue(),"Earlier private words");
+    assert(await intent.isVisible());
+    assert(!decodeURIComponent(await intent.getAttribute("href")).includes("Earlier"));
+    const [download]=await Promise.all([page.waitForEvent("download"),previous.click()]);
+    assert.equal(await readFile(await download.path(),"utf8"),"Earlier private words");
+    assert.equal(await snapshot(),1);
+    await page.locator("[data-x-discard]").click();
+    assert.equal(await snapshot(),0);
+    assert(await keep.isEnabled());
     assert.deepEqual(remote,[]);
     console.log(width,"offline opt-in, refresh, unchecked handoff, user note, undo, clear, stale copy and no X requests passed");
   }finally{await browser.close()}

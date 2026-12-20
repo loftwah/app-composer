@@ -112,6 +112,13 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                     <p role="status" data-x-state></p>
                     <button type="button" class="secondary" data-x-record>I posted this draft</button>
                     <label class="x-keep"><input type="checkbox" data-x-keep /> Keep my draft and status in this tab</label>
+                    <div data-x-earlier hidden>
+                      <p>A previous draft couldn’t be restored. Download it before clearing this tab’s saved copy. Your current edits stay on this page.</p>
+                      <div class="campaign-links">
+                        <a download="previous-campaign.txt" data-x-previous>Download previous draft (TXT)</a>
+                        <button type="button" class="secondary" data-x-discard>Discard previous draft</button>
+                      </div>
+                    </div>
                     <p class="small" data-x-storage role="status">Anyone using this tab can read saved edits. Uncheck to clear the saved copy.</p>
                   </div>
                 </div>}
@@ -205,9 +212,32 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
       const warning=storage.textContent;
       const key='campaign-x:v1:'+location.pathname;
       const scope=JSON.stringify([recovery.dataset.revision,data.link,data.credit,caption.defaultValue]);
+      const earlier=recovery.querySelector<HTMLElement>('[data-x-earlier]')!;
+      const previous=earlier.querySelector<HTMLAnchorElement>('[data-x-previous]')!;
+      const discard=earlier.querySelector<HTMLButtonElement>('[data-x-discard]')!;
+      const preserve=(raw:string)=>{
+        earlier.hidden=false;
+        previous.href='data:text/plain;charset=utf-8,'+encodeURIComponent(raw.toWellFormed());
+        keep.checked=false;
+        keep.disabled=true;
+        storage.textContent='Saving is paused until you clear the previous draft.';
+      };
+      discard.onclick=()=>{
+        try{
+          sessionStorage.removeItem(key);
+          earlier.hidden=true;
+          previous.removeAttribute('href');
+          keep.disabled=false;
+          keep.focus();
+          storage.textContent=warning;
+        }catch{
+          storage.textContent='Could not clear the previous draft. Check browser storage settings.';
+        }
+      };
       keep.checked=false;
+      let raw:string|null=null;
       try{
-        const raw=sessionStorage.getItem(key);
+        raw=sessionStorage.getItem(key);
         if(raw){
           const saved=JSON.parse(raw);
           if(saved?.scope===scope && typeof saved.caption==='string' && saved.caption.length<=caption.maxLength &&
@@ -215,13 +245,11 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
             keep.checked=true;
             caption.value=saved.caption;
             handoff=saved.handoff;
-          }else{
-            sessionStorage.removeItem(key);
-            storage.textContent='The campaign changed. The previous saved copy was cleared.';
-          }
+          }else preserve(typeof saved?.caption==='string'?saved.caption:raw);
         }
       }catch{
-        storage.textContent='Tab storage is unavailable. Download your draft before leaving.';
+        if(raw!==null)preserve(raw);
+        else storage.textContent='Tab storage is unavailable. Download your draft before leaving.';
       }
       syncHandoff=(valid)=>{
         record.disabled=!valid;
@@ -229,7 +257,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         intent.hidden=!valid || handoff==='reported';
         state.textContent=!valid?'':handoff==='reported'?'You marked this draft as posted. Unverified by X.':
           handoff==='requested'?'Review requested. Check X before retrying. Posting is unconfirmed.':'Draft ready. Posting is unconfirmed.';
-        if(!keep.checked)return;
+        if(!keep.checked || keep.disabled)return;
         try{
           sessionStorage.setItem(key,JSON.stringify({scope,caption:caption!.value,handoff}));
           storage.textContent=warning;
