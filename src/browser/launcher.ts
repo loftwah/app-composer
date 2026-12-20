@@ -55,7 +55,7 @@
     brand.href = composerHome.href;
     brand.setAttribute("aria-label", "Maestro home");
     const image = document.createElement("img");
-    image.src = new URL("composer-icon-20261022b-96.png", assetBase).href;
+    image.src = new URL("maestro-ink.svg", assetBase).href;
     image.alt = "";
     image.width = image.height = 40;
     const wordmark = document.createElement("span");

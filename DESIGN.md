@@ -1,11 +1,11 @@
 ---
 name: Maestro
-description: Approved orange-and-white identity, editorial campaign and native administration extension
+description: Ink blue identity, editorial campaign and native administration extension
 colors:
-  brand-orange: "#fc5b05"
-  brand-orange-text: "#c74400"
-  brand-action-pressed: "#e85404"
-  brand-focus: "#fc5b05"
+  brand-ink: "#22527a"
+  brand-ink-dark: "#85b9e2"
+  brand-action-pressed: "#15364f"
+  brand-focus: "#22527a"
   native-control-border: "color-mix(in srgb,currentColor 30%,transparent)"
   native-rule: "color-mix(in srgb,currentColor 18%,transparent)"
 typography:
@@ -18,8 +18,8 @@ Reviewed 22 October 2026. Ordinary creative direction delegated by MP.
 
 ## Liquid glass · 13 December 2026
 
-Maestro keeps its orange actions and campaign artwork. Cyan, violet and pink
-reflections cross the page over midnight (#090520) or frost (#f4f2ff).
+Use Ink blue for actions. Preserve the colour of published campaign artwork. Use soft
+reflections over white or graphite.
 Use `src/styles/liquid-glass.css` for the surface shapes and
 `src/styles/spectrum.css` for colour and movement. Let the light follow the
 pointer over the campaign print. Keep the reading column still and leave the
@@ -193,27 +193,25 @@ MP approved the orange-and-white merging-block icon as App Composer's canonical 
 
 The PHP2Shell campaign uses a flat orange-and-white editorial surface: large Space Grotesk type, simple geometry, generous negative space, thin white rules and a clear action. The supplied campaign artwork is the approved asset. Its square and vertical exports are deliberate reflows of the same copy, not crops or stretches. Campaign surfaces may be brighter and flatter than the operational UI; operational screens keep their existing tokens, controls and mini-app identities. Avoid neon, glows, gradients, fake 3D, circuit-board decoration and generic AI illustration.
 
-## Colour roles, reviewed 23 October 2026
+## Maestro and Academy colour roles, 20 December 2026
 
-`#FC5B05` is the single canonical App Composer orange. It is an identity and action colour, not a universal text colour. `src/styles/global.css` owns the public tokens; `public/brand/launcher.css`, `src/lib/stack-theme.mjs`, the generated content-site template and the native Composer admin panels consume the same roles.
+Use [the shared Ink blue palette](public/brand/maestro-palette.css) for both first-party shells. The launcher distributes these roles to the public page styles. Academy imports the same sheet. Use the [blue tile](public/brand/maestro-ink.svg) with the existing merging-block geometry. Keep colour out of long reading surfaces. Reserve red for danger and errors, with a visible label.
 
-| Role | Dark | Light | Declared pair |
-| --- | --- | --- | --- |
-| Brand identity / primary action fill | `#fc5b05` | `#fc5b05` | Ink `#17181b` on fill: 5.61:1 |
-| Action hover | `#ff7a33` | `#ff7a33` | Ink `#17181b`: 6.83:1 |
-| Action pressed | `#e85404` | `#e85404` | Ink `#17181b`: 4.82:1 |
-| Links and text accents | `#fc5b05` | `#c74400` | `#fc5b05` on `#17181b`: 5.61:1; `#c74400` on `#ffffff`: 4.94:1 |
-| Link hover | `#ff7a33` | `#a63a00` | 6.83:1; 6.51:1 |
-| Focus / non-text indicator | `#fc5b05` | `#fc5b05` | 5.61:1 on dark, 3.16:1 on `#ffffff` |
-| Selected surface | `#3b2b21` | `#fff0e5` | Paired with foreground, not brand text |
+| Role | Light | Dark |
+| --- | --- | --- |
+| Action, focus, text link | #22527a | #85b9e2 |
+| Hover | #194469 | #9ac8ee |
+| Pressed | #15364f | #75aad5 |
+| On action | #fff | #17181b |
+| Selected | #e8f0f7 | #233644 |
 
-The launcher uses `#fc5b05` on its dark paper and `#c74400` on its light paper because the same variable also labels “You’re here”. Composer-default generated sites split `--accent` (text) from `--action` (fill), so a custom owner palette can change both deliberately. Independent Here / there, Linkarooie, Link Check, Hello World and Carry / forward keep their own artwork and accent colours.
+Earlier orange references describe original artwork and historical releases. Leave vendor marks, independent app artwork, custom themes and released campaigns intact.
 
 The product's unique mechanism is connecting independently owned pieces into working software. The audience works between an idea, a repository and a live site. Grounded visual directions considered: modular Swiss identity manual; publishing paste-up; transit interchange diagram; audio routing console; annotated engineering notebook; exhibition catalogue; film edit timeline. The design seed assigned the third direction. Transit interchange carries cross-app routing with clearer product meaning than the bitmap specimen, layered reference manual or star-atlas challengers.
 
-Use a clean neutral-white reading surface in new light-theme work, with charcoal text and signal orange. Use dark ink for dark work areas. Follow the [portfolio colour guidance](docs/visual-direction.md#portfolio-design-bar). Source connections are crisp geometric routes; independent modules retain colours. Self-hosted Space Grotesk display and native sans body. No decorative dashboards, fabricated metrics or glow. Wide open typography and substantial rules; compact task controls stay predictable. The canonical mark is MP's approved orange-and-white merging-block icon: two rounded blocks joined into a forward arrow. Use the supplied geometry, not a reinterpretation or the retired interlocking-squares mark. Main landing mode: Persuade; Get Ready, Init and Explorer: Operate; docs: Read. Small motion traces the joining route only, disabled under reduced motion.
+Use a clean neutral-white reading surface in new light-theme work, with charcoal text and Ink blue. Use dark ink for dark work areas. Follow the [portfolio colour guidance](docs/visual-direction.md#portfolio-design-bar). Source connections are crisp geometric routes; independent modules retain colours. Self-hosted Space Grotesk display and native sans body. No decorative dashboards, fabricated metrics or glow. Wide open typography and substantial rules; compact task controls stay predictable. The canonical mark is MP's approved merging-block icon: two rounded blocks joined into a forward arrow. Use the supplied geometry, not a reinterpretation or the retired interlocking-squares mark. Main landing mode: Persuade; Get Ready, Init and Explorer: Operate; docs: Read. Small motion traces the joining route only, disabled under reduced motion.
 
-The `/learn` tutorial (reviewed 14 October 2026) is Read/Operate within the existing transit world: an open numbered route beside one focused lesson, orange for the current stop, restrained task panels and native observation/answer controls. On phones, enhanced navigation uses a sticky native chapter picker with previous/next controls; the two-column index remains the JavaScript-free fallback. Native fragment links support keyboard navigation and direct entry; all lessons remain readable without JavaScript, and enhanced navigation focuses the lesson title. Both themes reuse the product tokens. Progress describes personal observations saved on the device, while actual setup results use the existing Get Ready report component.
+The `/learn` tutorial (reviewed 14 October 2026) is Read/Operate within the existing transit world: an open numbered route beside one focused lesson, Ink blue for the current stop, restrained task panels and native observation/answer controls. On phones, enhanced navigation uses a sticky native chapter picker with previous/next controls; the two-column index remains the JavaScript-free fallback. Native fragment links support keyboard navigation and direct entry; all lessons remain readable without JavaScript, and enhanced navigation focuses the lesson title. Both themes reuse the product tokens. Progress describes personal observations saved on the device, while actual setup results use the existing Get Ready report component.
 
 Reviewed 14 October 2026: inline lesson rationales use open prose and a labelled definition list for benefit, fit and trade-off. Essential choices remain visible; technical requests and secondary detail use native disclosures. The composition comparison is a native two-column table with row/column headers and wrapping text at phone widths. Project setup and recovery advice extend the existing reading surface without adding progression gates, new state or a second wizard.
 

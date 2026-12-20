@@ -1,77 +1,18 @@
 /* Keep the printed page, high contrast and solid workspaces free of reflections. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   html[data-composer-public] {
-    --glass-sky: #090520;
-    --glass-edge: #c0b5ff59;
-    --glass-glint: #eeffffa6;
-    --glass-shadow: #010012a8;
-    --glass-base: #161031cc;
-    --glass-dense: #100d26ef;
-    --glass-wash: #a292ff22;
-    --glass-shine:
-      radial-gradient(ellipse at var(--beam-x, 14%) 0%, #ff73ce22, transparent 52%),
-      linear-gradient(130deg,#7486ff31,transparent 44%,#0de0ff12 96%,#59efff33);
-    --glass-depth: 0 12px 26px -12px var(--glass-shadow), 0 5px 21px -10px #7e42ff80;
-    --spectrum: linear-gradient(106deg,#ff6710 4%,#ff3369 28%,#f340ff 49%,#7146ff 66%,#00dfff 89%,#6bffda);
-    --spark: #5ff7ff;
-    --pulse: #ff87d3;
-    --haze: #5612bf;
-    --ember: #dc155e;
-    --pool: #005dbe;
-    --color-muted: #c7c7e3;
-    --color-accent: #ff945e;
-    --color-accent-hover: #ffb991;
-    --color-focus: #60efff;
-    --color-selected: #3c1f59;
-    --color-surface: #211b3a;
-    --color-field: #140e2b;
-    --color-background: var(--glass-sky);
-    --color-foreground: #fbfaff;
-    --chrome: linear-gradient(177deg,white 12%,#dceaff 38%,#89ceff 48%,#ab95ff 52%,#ffefff 72%,#ff8fce 94%);
-    --halo: linear-gradient(90deg,transparent,#fa458f 28%,#ffb886 44%,#916fff 66%,#14eaff 82%,transparent);
-    --paper: #090520de;
-
-    &[data-theme=light] {
-      --glass-sky: #f4f2ff;
-      --glass-edge: #5341a544;
-      --glass-glint: #fff;
-      --glass-shadow: #33166e4d;
-      --glass-base: #ffffffdc;
-      --glass-dense: #ffffffef;
-      --glass-wash: #ffffffa6;
-      --spark: #004c9a;
-      --pulse: #ad005c;
-      --haze: #9761ff;
-      --ember: #ff6ca9;
-      --pool: #00ddff;
-      --color-muted: #494264;
-      --color-accent: #a12c00;
-      --color-accent-hover: #791163;
-      --color-focus: #4015a3;
-      --color-surface: #ebe9ff;
-      --color-field: white;
-      --color-selected: #ffe0ee;
-      --color-foreground: #191035;
-      --chrome: linear-gradient(170deg,#11082c 22%,#4f21b4 48%,#16023c 54%,#9c0047);
-      --paper: #f6f3ffe6;
-    }
+    --glass-sky: var(--maestro-paper);
+    --glass-base: color-mix(in srgb, var(--maestro-surface) 90%, transparent);
+    --glass-dense: color-mix(in srgb, var(--maestro-paper) 94%, transparent);
+    --glass-wash: color-mix(in srgb,var(--maestro-ink) 7%,transparent);
+    --glass-shine: linear-gradient(130deg,#ffffff14,transparent 52%);
+    --spark: var(--maestro-accent);
+    --pulse: var(--maestro-hover);
+    --chrome: linear-gradient(var(--maestro-ink),var(--maestro-ink));
+    --halo: linear-gradient(90deg,transparent,var(--maestro-accent),transparent);
+    --spectrum: var(--maestro-surface);
     & body:not(.prints-product,.spin-experience) {
-      background-image:
-        linear-gradient(transparent 70%,var(--glass-sky)),
-        radial-gradient(ellipse 64% 120% at 50% 42%,var(--paper) 46%,color-mix(in srgb, var(--paper) 66%, transparent) 73%,transparent 97%),
-        url('/brand/maestro-prism.svg'),
-        radial-gradient(ellipse 56% 76% at 0 18%,var(--ember),transparent 92%),
-        radial-gradient(ellipse 48% 82% at 105% 54%,var(--pool),transparent),
-        radial-gradient(ellipse 75% 60% at 46% 0,var(--haze),transparent);
-      background-color: var(--glass-sky);
-      background-size: 100% max(65rem, 105svh);
-      background-repeat: no-repeat;
-    }
-    & body.home-shell {
-      background-image: linear-gradient(transparent 75%,var(--glass-sky)),url('/brand/maestro-prism.svg'),
-        radial-gradient(ellipse 66% 84% at -4% 14%,var(--ember),transparent),
-        radial-gradient(ellipse 64% 82% at 105% 54%,var(--pool),transparent),
-        radial-gradient(ellipse 75% 70% at 46% 0,var(--haze),transparent);
+      background: var(--maestro-paper);
     }
     & body.home-shell .home-miniapps {
       padding-block-start: clamp(3rem,6vw,5.75rem);
@@ -81,25 +22,19 @@
       background: none;
     }
     & .site-header .brand img {
-      box-shadow: 0 4px 18px -4px #ff4026ad;
+      box-shadow: 0 4px 18px -4px var(--glass-shadow);
       rotate: -6deg;
     }
     & .site-header .brand { font-weight: 700; }
     & .site-navigation .nav-direct[aria-current=page] { color: var(--spark); }
     & .site-header :is(.nav-direct,summary):hover { color: var(--pulse); }
     & .site-header .theme-toggle { box-shadow: none; border-radius: 50%; }
-    & #app-navigation { box-shadow: var(--glass-depth),0 30px 80px -28px #8f27ffb3; }
+    & #app-navigation { box-shadow: var(--glass-depth),0 30px 80px -28px var(--glass-shadow); }
     & body > footer { background: var(--glass-shine),var(--glass-base); }
 
     & :is(.directory-entry, .project-card, .home-features article, .articles [data-article-entry], .discovery-pick) {
-      --tint: #00ddff;
-      background: radial-gradient(ellipse at 95% 0, color-mix(in srgb,var(--tint) 17%,transparent),transparent 62%),var(--glass-shine),var(--glass-base);
-      box-shadow: var(--glass-depth);
-    }
-    & :is(.directory-entry, .project-card, .home-features article, .articles [data-article-entry], .discovery-pick):nth-child(3n+2) { --tint: #ff489d; }
-    & :is(.directory-entry, .project-card, .home-features article, .articles [data-article-entry], .discovery-pick):nth-child(3n) { --tint: #a879ff; }
-    & :is(.directory-entry, .project-card, .home-features article, .articles [data-article-entry], .discovery-pick):is(:hover,:focus-within) {
-      box-shadow: var(--glass-depth),0 15px 38px -22px var(--tint);
+      background: var(--maestro-surface);
+      box-shadow: none;
     }
     & :is(.articles, .directory-intro, .field-note, .family-intro, .art-hero, .depot-guide, .guide-heading, .create) h1 {
       font-weight: 700;
@@ -116,10 +51,6 @@
       background-clip: text;
       color: transparent;
       padding-bottom: .07em;
-    }
-    & body :is(.discovery-heading,.manage-hero,.campaign-apps) {
-      background: linear-gradient(166deg,#fff7,transparent 33%),
-        linear-gradient(107deg,#ffba3c,#ff6916 36%,#ff738d 79%,#fb9be3);
     }
     & .home-shell {
       --home-hero-fg: var(--color-foreground);
@@ -243,7 +174,7 @@
       color:var(--color-foreground);
       &:hover {background:color-mix(in srgb,var(--color-foreground) 17%,transparent);}
     }
-    & #main :is(.button, .home-button):not(.secondary) {box-shadow:0 6px 22px -12px #ff542ab0;}
+    & #main :is(.button, .home-button):not(.secondary) {box-shadow:0 6px 22px -12px var(--glass-shadow);}
     & :is(.site-header,#main) :is(button,.button,summary,a):focus-visible {outline:3px solid var(--spark);outline-offset:3px;}
   }
 }

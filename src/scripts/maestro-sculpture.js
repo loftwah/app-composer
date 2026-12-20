@@ -23,7 +23,7 @@ varying vec3 p;
 uniform float metal;
 uniform float phase;
 vec3 prism(float t) {
-  return .52 + .48*cos(6.28318*(vec3(.0,.34,.66)+t));
+  return mix(vec3(.09,.22,.42),vec3(.81,.91,.98),.5+.5*cos(6.28318*t));
 }
 void main(){
   vec3 N=normalize(n);
@@ -35,10 +35,10 @@ void main(){
   vec3 hue=prism(.74+.19*r.x+.16*r.y+.06*p.x+.04*p.y+phase*.09);
   vec3 light=mix(vec3(.045,.018,.14),hue,.41+.38*sin(12.*a));
   light+=strip*(.29+hue*.55)+sharp*.38+rim*vec3(.35,.74,.95);
-  light+=smoothstep(.81,.99,-r.x)*vec3(.9,.25,.16);
+  light+=smoothstep(.81,.99,-r.x)*vec3(.26,.48,.71);
   if(metal==1.){
-    vec3 lava=mix(vec3(1.,.14,.035),vec3(1.,.65,.08),clamp(.55+p.y*.22-p.x*.12,0.,1.));
-    light=mix(light,lava, .80-.65*rim)+vec3(.13,.04,.01);
+    vec3 enamel=mix(vec3(.04,.16,.32),vec3(.24,.57,.81),clamp(.55+p.y*.22-p.x*.12,0.,1.));
+    light=mix(light,enamel, .80-.65*rim)+vec3(.01,.04,.08);
     light+=.42*smoothstep(.79,1.,r.y)+.23*sharp;
   }
   if(metal==2.) light=mix(light,vec3(1.,.99,1.),.89-.71*rim);
@@ -54,7 +54,7 @@ export function mountSculpture(stage) {
   const camera = new T.PerspectiveCamera(30, 1.6, .1, 40);
   camera.position.z = 12;
   const phase = { value:0 };
-  const [chrome, orange, pearl] = [0,1,2].map(value => new T.ShaderMaterial({
+  const [chrome, ink, pearl] = [0,1,2].map(value => new T.ShaderMaterial({
     vertexShader, fragmentShader, uniforms:{metal:{value},phase}
   }));
   const badge = new T.Group();
@@ -67,7 +67,7 @@ export function mountSculpture(stage) {
     return part;
   };
   const plates = [];
-  for (const [z,depth,material] of [[-.60,.24,chrome],[-.38,.16,pearl],[-.18,.28,chrome],[.13,.46,orange]]) {
+  for (const [z,depth,material] of [[-.60,.24,chrome],[-.38,.16,pearl],[-.18,.28,chrome],[.13,.46,ink]]) {
     plates.push(mesh(badge,new RoundedBoxGeometry(3.72,3.72,depth,7,.62),material,0,0,z));
   }
   const svg = new DOMParser().parseFromString(tile,"image/svg+xml");
@@ -81,7 +81,7 @@ export function mountSculpture(stage) {
   const path=svg.querySelector("#join-arrow").getAttribute("d").match(/\d+/g).map(Number);
   const points=[];
   for(let i=0;i<path.length;i+=2) points.push(new T.Vector2(path[i]*unit-1.86,1.86-path[i+1]*unit));
-  const arrow=mesh(badge,new T.ExtrudeGeometry(new T.Shape(points),{depth:.022,bevelThickness:.012,bevelSize:.009,bevelSegments:3}),orange,0,0,.613);
+  const arrow=mesh(badge,new T.ExtrudeGeometry(new T.Shape(points),{depth:.022,bevelThickness:.012,bevelSize:.009,bevelSegments:3}),ink,0,0,.613);
 
   // Inclined elliptical tubes with a second hairline of light along the edge.
   const tau=2*Math.PI;
@@ -96,14 +96,14 @@ export function mountSculpture(stage) {
   };
   rail(4.08,.103,1.04,.37,chrome);
   rail(4.30,.019,1.04,.37,pearl);
-  rail(3.92,.027,1.04,.37,orange);
+  rail(3.92,.027,1.04,.37,ink);
   rail(3.49,.054,1.09,-.51,chrome);
   rail(3.60,.014,1.09,-.51,pearl);
   let seed=923;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   const sphere=new T.SphereGeometry(1,24,16);
   // Group the 90 orbiting drops by finish, preserving the seeded arrangement.
-  const drops=[chrome,pearl,orange].map(material=>{
+  const drops=[chrome,pearl,ink].map(material=>{
     const batch=new T.InstancedMesh(sphere,material,30);
     rails.add(batch);
     return batch;

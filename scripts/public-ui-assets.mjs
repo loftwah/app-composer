@@ -13,6 +13,8 @@ export const publicUiFiles = Object.freeze([
   'theme-control.css',
   'launcher.js',
   'launcher.css',
+  'maestro-palette.css',
+  'maestro-ink.svg',
   'space-latin-20261018.woff2',
   'apps/linkarooie-small-20261018.webp',
   'apps/herethere-small-20261018.webp',

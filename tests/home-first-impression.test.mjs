@@ -62,5 +62,5 @@ test('the shared header leads with Prompts and preserves setup, mobile and app n
 });
 
 test('the sculpted mark uses the launcher artwork', () => {
-  assert.equal(readSource('../src/assets/maestro-tile.svg'), readSource('../public/brand/composer-icon-tile-20261022b.svg'));
+  assert.equal(readSource('../src/assets/maestro-tile.svg'), readSource('../public/brand/maestro-ink.svg'));
 });

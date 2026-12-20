@@ -166,7 +166,7 @@ html[data-composer-public][data-theme="light"] {
 
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   html[data-composer-public] body {
-    & .manage-hero h1 { color: #17181b; letter-spacing: -.04em; }
+    & .manage-hero h1 { color: var(--maestro-ink); letter-spacing: -.04em; }
     & .discovery-heading nav a:is(:first-child,:hover) { border-radius: 1rem; box-shadow: var(--glass-depth); }
     & .composer-home .campaign-opening { background: transparent; }
     & .campaign-frame {
@@ -175,12 +175,9 @@ html[data-composer-public][data-theme="light"] {
       align-items: stretch;
     }
     & .campaign-copy, & .campaign-apps, & .discovery-heading, & .manage-hero {
-      background:
-        radial-gradient(ellipse 118% 71% at 17% -32%, transparent 78%, #fff1 93%, #fffffe40 99.5%, #ff591500 100%),
-        radial-gradient(ellipse 105% 58% at 10% -14%, #ffddad 0, transparent 92%),
-        radial-gradient(ellipse 92% 100% at 110% 125%, #ffb056, transparent 78%),
-        linear-gradient(142deg, #ff812d, var(--color-action) 55%, #fb6020);
-      box-shadow: 0 18px 42px -22px #fc5b0561;
+      background: var(--maestro-surface);
+      color: var(--maestro-ink);
+      box-shadow: 0 18px 42px -22px color-mix(in srgb, var(--maestro-accent) 38%, transparent);
       border-radius: 2rem;
     }
   }
