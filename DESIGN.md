@@ -40,8 +40,9 @@ frame when its caption has its own padding. Open menus and disclosures to
 check the controls inside them.
 
 With Astro running locally, run `pnpm test:panels http://127.0.0.1:4321`.
-Append paths such as `/story /guide` to check additional routes. Use the
-local server’s actual port. The script uses Playwright with installed Chrome.
+On the default port, `pnpm test:panels -- /story /guide` adds both routes
+to the standard checks. For a different port, put the full server origin
+before the paths. The script uses Playwright with installed Chrome.
 Set `WEBKIT_PATH` to the Playwright WebKit executable to repeat in WebKit.
 It measures rendered text at 320, 390, 768 and 1440px in both themes. It
 flags horizontal gaps under 4px on detected panels and under 8px on named

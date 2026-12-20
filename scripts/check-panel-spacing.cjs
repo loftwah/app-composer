@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const origin = process.argv[2] || "http://127.0.0.1:4321";
 
 const panels = [
   ["/", ".home-case"],
@@ -22,13 +21,41 @@ const panels = [
   ["/jobs/pdf", ".job-context", ".job-context summary"],
   ["/spin", ".replay-tools", "button[data-share]"],
 ];
-for (const path of process.argv.slice(3)) {
-  assert.ok(
-    path.startsWith("/") &&
-      new URL(path, origin).origin === new URL(origin).origin,
-  );
-  if (!panels.some(([existing]) => existing === path)) panels.push([path]);
+function panelTargets(args) {
+  const paths = args[0] === "--" ? args.slice(1) : [...args];
+  const base =
+    paths.length && !paths[0].startsWith("/")
+      ? paths.shift()
+      : "http://127.0.0.1:4321";
+  if (!URL.canParse(base))
+    throw Error("Supply a server origin or paths beginning with /.");
+  const url = new URL(base);
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  )
+    throw Error(
+      "Supply an HTTP(S) server origin without credentials or a path.",
+    );
+  const targets = new Map(panels.map((panel) => [panel[0], panel]));
+  for (const path of paths) {
+    if (
+      !path.startsWith("/") ||
+      path.startsWith("//") ||
+      path.includes("\\") ||
+      new URL(path, url).origin !== url.origin
+    )
+      throw Error("Each additional route must be a path on the same server.");
+    if (!targets.has(path)) targets.set(path, [path]);
+  }
+  return { origin: url.origin, routes: [...targets.values()] };
 }
+
+module.exports = { panelTargets };
 
 function measure(required) {
   const failures = [];
@@ -91,6 +118,7 @@ function measure(required) {
 }
 
 async function check() {
+  const { origin, routes } = panelTargets(process.argv.slice(2));
   const { launchLayoutBrowser } = await import("./lib/playwright.mjs");
   const browser = await launchLayoutBrowser();
   const failures = [];
@@ -111,7 +139,7 @@ async function check() {
       (await page.evaluate(measure)).map((hit) => hit.panel),
       ["#flush"],
     );
-    for (const [path, selector, trigger] of panels) {
+    for (const [path, selector, trigger] of routes) {
       try {
         await page.setViewportSize({ width: 390, height: 844 });
         const response = await page.goto(new URL(path, origin).href, {
@@ -160,10 +188,12 @@ async function check() {
   if (failures.length) console.table(failures);
   assert.equal(failures.length, 0);
   console.log(
-    `${panels.length} routes passed at four widths in light and dark themes`,
+    `${routes.length} routes passed at four widths in light and dark themes`,
   );
 }
-check().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  check().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
