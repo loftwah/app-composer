@@ -1,0 +1,39 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "DELIVERY-CAPACITY-01",
+  "name": "Can the release check catch a lost draft?",
+  "description": "Compare two historical workshop builds using the original browser review and two extra checks for lost work and keyboard focus. A separate webhook fixture shows how a passing control can still hide a tenant error.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "delivery-capacity-01",
+      "id": "raw"
+    },
+    {
+      "module": "delivery-capacity-01",
+      "id": "global"
+    },
+    {
+      "module": "delivery-capacity-01",
+      "id": "scoped"
+    },
+    {
+      "module": "delivery-capacity-01",
+      "id": "paired-review"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "Waiting for the first local browser replay."
+  },
+  "limits": [
+    "The pack checks saved browser evidence. Follow the replay guide to run the browsers again.",
+    "Two revisions of one workflow cannot establish labour savings or general review quality."
+  ]
+}
