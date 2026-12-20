@@ -108,6 +108,12 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                   <p>Only the draft text and link go to X. Check the image rights, attach the saved image and add its alt text before posting.</p>
                   <a class="button" data-x-draft data-astro-prefetch="false" href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
                   <p class="small">You decide whether to post. No X API key or payment is needed here.</p>
+                  <div data-x-recovery hidden data-revision={revision}>
+                    <p role="status" data-x-state></p>
+                    <button type="button" class="secondary" data-x-record>I posted this draft</button>
+                    <label class="x-keep"><input type="checkbox" data-x-keep /> Keep my draft and status in this tab</label>
+                    <p class="small" data-x-storage role="status">Anyone using this tab can read saved edits. Uncheck to clear the saved copy.</p>
+                  </div>
                 </div>}
                 <details data-reminder data-placement={placement.id} hidden>
                   <summary>Remind me to review this draft</summary>
@@ -145,6 +151,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
 <script>
   import {shareXIntentUrl} from '../../../lib/share-x-handoff';
   import {blueskyUsage, portfolioBlueskyText, campaignFile} from '../../../lib/share-text';
+  let copyRequest=0;
   const caption=document.querySelector<HTMLTextAreaElement>('#campaign-caption');
   if(caption){
     const editor=document.querySelector<HTMLDetailsElement>('[data-caption-editor]')!;
@@ -187,7 +194,71 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         }finally{save.disabled=false}
       };
     }
+    const recovery=document.querySelector<HTMLElement>('[data-x-recovery]');
+    let handoff:'ready'|'requested'|'reported'='ready';
+    let syncHandoff=(_valid:boolean)=>{};
+    if(intent && recovery){
+      const state=recovery.querySelector<HTMLElement>('[data-x-state]')!;
+      const keep=recovery.querySelector<HTMLInputElement>('[data-x-keep]')!;
+      const record=recovery.querySelector<HTMLButtonElement>('[data-x-record]')!;
+      const storage=recovery.querySelector<HTMLElement>('[data-x-storage]')!;
+      const warning=storage.textContent;
+      const key='campaign-x:v1:'+location.pathname;
+      const scope=JSON.stringify([recovery.dataset.revision,data.link,data.credit,caption.defaultValue]);
+      keep.checked=false;
+      try{
+        const raw=sessionStorage.getItem(key);
+        if(raw){
+          const saved=JSON.parse(raw);
+          if(saved?.scope===scope && typeof saved.caption==='string' && saved.caption.length<=caption.maxLength &&
+            ['ready','requested','reported'].includes(saved.handoff)){
+            keep.checked=true;
+            caption.value=saved.caption;
+            handoff=saved.handoff;
+          }else{
+            sessionStorage.removeItem(key);
+            storage.textContent='The campaign changed. The previous saved copy was cleared.';
+          }
+        }
+      }catch{
+        storage.textContent='Tab storage is unavailable. Download your draft before leaving.';
+      }
+      syncHandoff=(valid)=>{
+        record.disabled=!valid;
+        record.textContent=handoff==='reported'?'Undo my note':'I posted this draft';
+        intent.hidden=!valid || handoff==='reported';
+        state.textContent=!valid?'':handoff==='reported'?'You marked this draft as posted. Unverified by X.':
+          handoff==='requested'?'Review requested. Check X before retrying. Posting is unconfirmed.':'Draft ready. Posting is unconfirmed.';
+        if(!keep.checked)return;
+        try{
+          sessionStorage.setItem(key,JSON.stringify({scope,caption:caption!.value,handoff}));
+          storage.textContent=warning;
+        }catch{
+          storage.textContent='Could not save these changes. Download your draft before leaving.';
+        }
+      };
+      keep.onchange=()=>{
+        if(!keep.checked){
+          try{
+            sessionStorage.removeItem(key);
+            storage.textContent='Saved copy cleared. Your current edits are still here.';
+          }catch{
+            storage.textContent='Could not clear the saved copy. Check your browser storage settings.';
+          }
+        }else syncHandoff(!copy.disabled);
+      };
+      intent.addEventListener('click',()=>{
+        handoff='requested';
+        syncHandoff(!copy.disabled);
+      });
+      record.onclick=()=>{
+        handoff=handoff==='reported'?'ready':'reported';
+        syncHandoff(!copy.disabled);
+      };
+      recovery.hidden=false;
+    }
     function sync(input: HTMLTextAreaElement){
+      copyRequest++;
       feedback.textContent="";
       const body=input.value.trim();
       const text=body ? portfolioBlueskyText(body,{credit:data.credit!,projectUrl:data.link!}) : '';
@@ -208,10 +279,11 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         intent?.removeAttribute('href');
       }
       file.hidden=!valid;
-      if(intent)intent.hidden=!valid;
+      syncHandoff(valid);
     }
-    caption.addEventListener('input',()=>sync(caption));
+    caption.addEventListener('input',()=>{handoff='ready';sync(caption)});
     reset.addEventListener('click',()=>{
+      handoff='ready';
       caption.value=caption.defaultValue;
       sync(caption);
       caption.focus();
@@ -227,10 +299,12 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
     if (button && field && status) {
       button.hidden = false;
       button.addEventListener('click', async () => {
+        const request=++copyRequest;
         try {
           await navigator.clipboard.writeText(field.value);
-          status.textContent = label + ' copied.';
+          if(request===copyRequest)status.textContent = label + ' copied.';
         } catch {
+          if(request!==copyRequest)return;
           field.focus();
           field.select();
           status.textContent = label + ' selected. Copy the text from here.';
@@ -277,6 +351,8 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-links svg { flex: none; }
   .campaign-sources { padding-block-start: .15rem; border-top: 1px solid var(--color-border); }
   .x-handoff {margin-block:1rem;padding-top:1rem;border-top:1px solid var(--color-border)}
+  .x-keep {display:flex;align-items:center;gap:.65rem;min-height:44px;margin-top:.65rem;cursor:pointer}
+  .x-keep input {flex:none;width:1.2rem;height:1.2rem}
   .copy-status { margin: 0; color: var(--color-muted); }
   .copy-status:not(:empty) { padding-block: .4rem; }
   @media (max-width: 47rem) {
