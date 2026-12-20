@@ -148,7 +148,7 @@ const sites = new Map([
       'dean lofts tekz spawn music video hip hop vinyl perth optimystic jr timbo king bertie anderson games',
       'Watch Which Eva Way Tha Windz Blow with lyrics, play the album and browse ten records.'],
     ['Play Loftwah Pro Bodyboarding', '/articles/loftwah-pro-bodyboarding',
-      'dean lofts spawn tahiti bodyboarding dropknee prone arcade surf games wrong way right fin first',
+      'dean lofts spawn tahiti bodyboarding dropknee prone arcade surf games wrong way right fin first bodyboard game heats pro tour story hold the pocket margaret river apollo bay torquay jan juc bells beach kennett river skenes creek warrnambool victoria',
       'Watch the crew from the boat, ride three waves in a heat and save your own magazine cover.'],
     ['Why I’d make a great developer advocate in 2027', '/articles/developer-advocate-2027',
       'dean lofts loftwah devrel developer relations education advocate workshops pangram eddiehub depot',

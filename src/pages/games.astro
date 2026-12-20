@@ -17,7 +17,7 @@ const spawnGames = [
     related: tekz.path, label: 'Watch the lyric video',
   },
   {
-    id: 'bodyboarding', title: 'Loftwah Pro Bodyboarding', url: bodyboarding.play,
+    id: 'bodyboarding', title: bodyboarding.name, url: bodyboarding.play,
     image: '/games/after-dark.jpg', width: 1920, height: 1080,
     description: 'Press R to paddle out. Chase your best ride at nine breaks, take on three rivals or surf Margaret River under lights.',
     related: bodyboarding.path, label: 'Read the story',
@@ -61,7 +61,8 @@ const games = [
   },
 ];
 ---
-<Base title="Game Studio" description="Play real browser games, inspect the source and write a brief for your own game with Maestro.">
+<Base title="Game Studio | Loftwah’s browser games" shareImage="/games/after-dark.jpg" shareWidth={1920} shareHeight={1080}
+  shareAlt="Loftwah Pro Bodyboarding. Night surf at Margaret River." description="Play real browser games, inspect the source and write a brief for your own game with Maestro.">
   <section class="games-opening" aria-labelledby="games-title">
     <div>
       <h1 id="games-title">Make a game.</h1>
