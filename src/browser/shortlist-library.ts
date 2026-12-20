@@ -34,6 +34,54 @@ export function mountReviews(wall: HTMLElement, board: HTMLDialogElement) {
   const name = editor.querySelector("input")!;
   const status = editor.querySelector<HTMLElement>("[role=status]")!;
   let ids: string[] = [];
+  const sheet = board.querySelector<HTMLElement>(".sheet-export")!;
+  const trigger = sheet.querySelector("button")!;
+  const report = sheet.querySelector<HTMLElement>("[role=status]")!;
+  let request: AbortController | undefined;
+  function stop() {
+    request?.abort();
+    request = undefined;
+    report.textContent = "";
+    trigger.textContent = "Download contact sheet";
+  }
+  board.addEventListener("close", stop);
+  trigger.onclick = async () => {
+    if (request) {
+      stop();
+      return;
+    }
+    const job = (request = new AbortController());
+    const currentIds = [...ids];
+    trigger.textContent = "Cancel download";
+    const progress = (text: string) => {
+      if (request === job) report.textContent = text;
+    };
+    progress("Checking artwork…");
+    try {
+      const { contactSheet } = await import("./contact-sheet");
+      const file = await contactSheet(
+        currentIds,
+        AbortSignal.any([job.signal, AbortSignal.timeout(60000)]),
+        progress,
+      );
+      if (request !== job) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = "maestro-contact-sheet.zip";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      progress("Download requested.");
+    } catch {
+      progress(
+        "Couldn’t prepare the whole sheet. Retry or open each artwork to download it separately.",
+      );
+    } finally {
+      if (request === job) {
+        request = undefined;
+        trigger.textContent = "Download contact sheet";
+      }
+    }
+  };
   const current = () =>
     readReview({
       ids,
@@ -167,6 +215,8 @@ export function mountReviews(wall: HTMLElement, board: HTMLDialogElement) {
   window.addEventListener("pageshow", refresh);
   refresh();
   return (pieces: { id: string; title: string }[]) => {
+    stop();
+    sheet.hidden = !pieces.length;
     const selected = choice.value;
     ids = pieces.map((p) => p.id);
     editor.hidden = !pieces.length;
