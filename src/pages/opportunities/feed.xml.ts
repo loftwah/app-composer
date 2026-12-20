@@ -1,3 +1,4 @@
+import { calendarEngine, melbournePublication } from '../../lib/calendar-day.ts';
 import type { APIRoute } from 'astro';
 import { categories, filterOpportunities, opportunityFeedScope, opportunityPath, opportunityStatus, regions, statuses } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
@@ -17,11 +18,11 @@ export const GET: APIRoute = ({ url }) => {
   records.sort((a, b) => b.updatedOn.localeCompare(a.updatedOn));
   const items = records.map(item => {
     const url = publicPageCanonical(opportunityPath(item.id)).href;
-    const date = new Date(item.updatedOn + 'T00:00:00+11:00').toUTCString();
+    const date = melbournePublication(item.updatedOn);
     const status = statuses[opportunityStatus(item, now)];
     return `<item><title>${xml(item.title)}</title><link>${xml(url)}</link><guid>${xml(url)}</guid><pubDate>${date}</pubDate><description>${xml(`${status} · ${item.location}. ${item.summary}`)}</description></item>`;
   }).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${xml(title)}</title><link>${xml(home.href)}</link><description>Verified opportunities and status changes.</description>${items}</channel></rss>\n`, {
-    headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },
+    headers: { 'X-Calendar-Engine': calendarEngine, 'Content-Type': 'application/rss+xml; charset=utf-8' },
   });
 };
