@@ -7,6 +7,8 @@ Direction confirmed 17 November 2026 from the owner's technical architecture and
 
 App Composer is the control plane for creating and operating projects across independent systems. Composer owns discovery, project relationships, composition contracts and the shared view of activity and evidence. Each connected system remains authoritative for its own records, operations, permissions, credentials and releases.
 
+[Capability ownership and the noticeboard release trial](docs/portfolio/capability-ownership.md) shows which app owns each change and what another app can safely reuse.
+
 ### Choose storage by workload
 
 A completion receipt must survive a retry. A progress counter can usually wait. A file can be much larger than either. Keep the source system in charge of access, retention and deletion across all three. Scope keys to the authorised project and environment. Check current visibility at read time, even when a cached reference still exists.
