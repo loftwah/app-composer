@@ -280,7 +280,7 @@ const receipt = await releaseRun.finish({
   liveRevision: sha,
 });
 console.log(
-  "Release " +
+  "Release guard " +
     receipt.status +
     ": " +
     (receipt.totalMs / 1000).toFixed(1) +
@@ -290,6 +290,17 @@ console.log(
     (receipt.limitMs / 1000).toFixed(0) +
     "s)",
 );
+const editMs = receipt.notes.firstEditToLiveIdentityMs;
+if (Number.isFinite(editMs)) {
+  console.log(
+    "First edit to verified production " + (editMs / 1000).toFixed(3) + "s (" +
+    (receipt.notes.firstEditToGuardStartMs / 1000).toFixed(3) + "s before checks). " +
+    (editMs >= receipt.limitMs ? "Release time limit reached." :
+      ((receipt.limitMs - editMs) / 1000).toFixed(1) + "s left for the live workflow."),
+  );
+} else {
+  console.log("First edit time unknown. Set COMPOSER_FIRST_EDIT_AT for the next release.");
+}
 if (receipt.status === "over-budget") {
   const slowest = receipt.stages.reduce((a, b) =>
     b.durationMs > a.durationMs ? b : a,

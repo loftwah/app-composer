@@ -203,10 +203,12 @@ const atEvidence = 'https://github.com/loftwah/app-composer/tree/main/benchmarks
  </section>
 
  <section class="bench-section" aria-labelledby="release-timing-title">
-  <h2 id="release-timing-title">Release timing receipts</h2>
-  <p>The guarded release writes a redacted <code>release-timing/v1</code> receipt. Benchmarks Studio can validate and compare those receipts without executing them: one row per repository and release path, with the total, slowest stage, three-minute target, strict 300-second limit, status and measured coverage.</p>
-  <pre>node benchmarks/release-timing/report.mjs --dir .release/timing</pre>
-  <p>Receipts stay in each repository's ignored <code>.release/timing/</code> directory, so this page does not publish them. The portable pack format, refusal rules and Composer/Studio fixtures are in <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/release-timing/README.md">the ingest README</a>. That is the known gap: the comparison is a local report today, and this page links to it rather than pretending a private receipt is public evidence.</p>
+  <h2 id="release-timing-title">How long did it take to go live?</h2>
+  <p>Composer aims to ship routine changes in under two minutes. Start the clock with the first edit. A fast build can still miss the target if the change waited for another release.</p>
+  <p>Run this in the checkout you deploy from to compare the last 20 releases.</p>
+  <pre>node benchmarks/release-timing/report.mjs --dir .release/timing --last 20</pre>
+  <p><strong>Guard time</strong> covers the release checks and deployment. <strong>Edit to live</strong> includes the work before those checks and ends when production serves the expected revision. Try the changed workflow on the live site to finish the check.</p>
+  <p>The two and five minute counts use only runs with a recorded start. P50 gives the median. P90 shows how long nine in ten measured releases took. Receipts stay on your machine. <a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/release-timing/README.md">Read the report guide and try the sample receipts</a>.</p>
  </section>
 
  <section class="bench-section" aria-labelledby="run-title">
