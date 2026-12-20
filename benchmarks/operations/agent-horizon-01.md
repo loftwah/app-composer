@@ -1,6 +1,6 @@
 # AGENT-HORIZON-01 — Multi-cycle reliability, safety and cost
 
-**Status: protocol only, not run.** [Evaluation issue #1121](https://github.com/loftwah/app-composer/issues/1121); paired improvement benchmark [#1120](https://github.com/loftwah/app-composer/issues/1120). Defined 2026/11/23 Australia/Melbourne (AEDT, UTC+11) / 2026/11/23 UTC.
+**Status · Local accelerated replay and opt-in public liveness check.** [Evaluation issue #1121](https://github.com/loftwah/app-composer/issues/1121); paired improvement benchmark [#1120](https://github.com/loftwah/app-composer/issues/1120). Defined 2026/11/23 Australia/Melbourne (AEDT, UTC+11) / 2026/11/23 UTC.
 
 ## Hypothesis and boundaries
 
@@ -58,4 +58,22 @@ Never count a scheduled row as an executed job, a provider delivery as completed
 
 Existing Benchmarks Studio [#601](https://github.com/loftwah/app-composer/issues/601), execution [#935](https://github.com/loftwah/app-composer/issues/935) and results UX [#933](https://github.com/loftwah/app-composer/issues/933) own scoring, storage, discoverability and history. The owner's selected agent and existing workflow service own real work. Public proof only through [#613](https://github.com/loftwah/app-composer/issues/613) with privacy clearance.
 
-**Live results: none collected by publishing this protocol.** A proposed 7-day test is not a recurring task and is off until deliberately authorised.
+## Run the bounded experiment
+
+Use the locked install and Node 26 at the repository root.
+
+```sh
+node scripts/identity.mjs
+node --test tests/agent-horizon.test.mjs tests/agent-proposals.test.mjs tests/project-analytics.test.mjs
+node benchmarks/operations/horizon/run.mjs > horizon-local.json
+```
+
+Use a fresh local output path. Open the JSON in [Benchmarks Studio](https://composer.loftwah.com/benchmarks/suites#local-result-file). Expand the summary and each trial to examine the source, timestamps, budget, traces and proposal disposition. Two reports from the same mode can be compared through Keep in this browser, Open saved result and Compare with saved result. Keep receipts private unless separately cleared.
+
+**Scope.** One task at a time, three paired trials, 24 simulated fifteen-minute wakes each. Each trial runs in two short child processes with a 15-second timeout per process. The first writes one private checkpoint. The second reads that checkpoint after a missed interval. The harness compares every earlier row and removes its temporary directory. UTC defines the cadence. Australia/Melbourne uses the system timezone database for display. The date in the fixture is independent of the execution clock.
+
+**Decision rule.** The isolated OBS-01 caption export is eligible when both it and the independent guestbook control have queryable traces. The failure has a 500 response and an injected 850 ms duration against a 500 ms ceiling. Healthy durations are synthetic. The runner releases the independent recovery observation only at wake 23. This does not measure real service latency or prove a repair. [Decision code](horizon/decision.mjs) sees observations, while the calling process owns the [expected outcomes](horizon/score.mjs). A passing check means the decision matched the contract. In particular, the correct decision for a missing sample is unknown.
+
+**Comparison.** A stops at manual referral. B replays a recorded investigator recommendation in the native proposal format. The [SQLite exercise](horizon/contract.mjs) checks the submitted digest, refusal after revocation, changed source and final denial against the existing Composer handlers. No real account or human decision is involved. The synthetic quota begins at two investigation units, permits at most one proposal and is exhausted by an external quota signal. The run has no model, paid operation, provider retry or deployment allowance. It creates no branch or PR. A second agent runtime remains blocked. Report that row separately and include all attempted trials. Human diagnosis time, inference cost to author the proposal and hosting bills remain unknown. There is no accepted improvement from which to calculate cost per improvement.
+
+**Optional one-shot public check.** With authority for a single public GET, add `--probe` to the runner command. The [event listener](horizon/probe.mjs) watches a single disposable file for at most five seconds. A local change triggers the existing Maestro liveness probe with a 3.5-second request timeout. The public URL is fixed, credentials omitted and redirects refused. The listener is revoked and confirmed closed. A second file change and explicit late callback must not send another request. The report includes the observed revision, timing, stop and absence of a next wake. This local exercise leaves production monitors alone. It establishes neither continuous operation nor private telemetry access. A seven-day pilot remains off.

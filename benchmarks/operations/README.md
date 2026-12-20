@@ -1,6 +1,6 @@
 # Continuous operations evaluation
 
-**PERF-HILL-01 and AGENT-HORIZON-01 are protocol definitions. AGENT-IMPROVE-01 has a local synthetic replay.**
+**PERF-HILL-01 is a protocol. AGENT-HORIZON-01 and AGENT-IMPROVE-01 have local replays.**
 
 Recorded 2026/11/23 Australia/Melbourne (AEDT, UTC+11) / 2026/11/23 UTC.
 
