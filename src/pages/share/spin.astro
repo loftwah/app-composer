@@ -113,10 +113,19 @@ const demo = spinOrigin + '/?example=any-choice-demo';
           <p>Edits stay here until you leave. Save the ZIP to keep your text and poster. In X, attach the image and add its description before you post.</p>
           <div class="feature-actions">
             <button type="button" class="button" data-post-save>Save post ZIP</button>
-            <a data-post-x target="_blank" rel="noopener noreferrer">Open draft in X ↗</a>
+            <a data-post-x data-astro-prefetch="false" target="_blank" rel="noopener noreferrer">Open draft in X ↗</a>
             <a data-post-feedback>Give feedback</a>
           </div>
           <div role="status" data-post-status></div>
+          <details data-post-reminder hidden>
+            <summary>Remind me to review this post</summary>
+            <p>Import one reminder into your calendar. Nothing posts automatically.</p>
+            <label>Review time in <span data-post-zone></span><input type="datetime-local" data-post-time /></label>
+            <label class="include"><input type="checkbox" data-post-include /> Include my caption and image description</label>
+            <small>The reminder links to the original poster. Anyone with access to the event can read text you include.</small>
+            <button type="button" class="secondary" data-post-calendar>Download reminder (.ics)</button>
+            <div role="status" data-post-reminder-status></div>
+          </details>
         </div>
       </section>
       <div class="wheel-gallery">
@@ -203,6 +212,11 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 
 <style>
   .post-editor:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:18px;margin:20px 0 32px}
+  .post-editor summary,.post-editor details button {cursor:pointer;min-height:44px;margin-top:10px;padding-block:10px;font-weight:700}
+  .post-editor details label {display:block;margin:12px 0}
+  .post-editor details input[type=datetime-local] {display:block;margin-top:6px;max-width:100%;width:100%;box-sizing:border-box;font:inherit;min-height:44px}
+  .post-editor details small {display:block}
+  .post-editor .include input {vertical-align:middle;width:20px;height:20px}
   .post-editor img {width:100%;height:auto;border-radius:12px}
   .post-editor label {display:grid;gap:4px;font-weight:700;margin-top:10px}
   .poster-filter input,.post-editor textarea {min-width:0;width:100%;padding:9px;border:1px solid var(--color-border);border-radius:10px;font:inherit;background:transparent;color:inherit;min-height:44px}

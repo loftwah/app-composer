@@ -11,6 +11,64 @@ const image = field<HTMLImageElement>("image");
 const play = field<HTMLAnchorElement>("play");
 const status = field("status");
 const save = field<HTMLButtonElement>("save");
+const reminder = field<HTMLDetailsElement>("reminder");
+const include = field<HTMLInputElement>("include");
+const time = field<HTMLInputElement>("time");
+const feedback = field("reminder-status");
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+if (zone) {
+  reminder.hidden = false;
+  field("zone").textContent = zone;
+  reminder.oninput = () => {
+    feedback.textContent = "";
+  };
+  field("calendar").onclick = async () => {
+    if (!time.value) {
+      feedback.textContent = "Choose a date and time.";
+      time.focus();
+      return;
+    }
+    const selected = current;
+    const local = time.value;
+    const draft = include.checked ? fullText() + "\n\n" + alt.value : undefined;
+    try {
+      const { campaignReminder } = await import("../lib/campaign-reminder");
+      if (
+        current !== selected ||
+        time.value !== local ||
+        draft !==
+          (include.checked ? fullText() + "\n\n" + alt.value : undefined)
+      )
+        return;
+      const key = current.dataset.prepare!;
+      const page = new URL("/share/spin", location.origin);
+      page.searchParams.set("poster", key);
+      page.hash = "local-wheels";
+      const event = campaignReminder({
+        title: "Spin · " + image.alt.split(" · ")[0].slice(0, 65),
+        zone,
+        local,
+        page: page.href,
+        draft,
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([event], { type: "text/calendar;charset=utf-8" }),
+      );
+      link.download = "spin-" + key + ".ics";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      feedback.textContent =
+        "Open the file in your calendar to add the reminder.";
+    } catch (error) {
+      if (current === selected)
+        feedback.textContent =
+          error instanceof Error && /^(Choose|That hour)/.test(error.message)
+            ? error.message
+            : "Could not create a reminder. Check the time and try again.";
+    }
+  };
+}
 const buttons = [
   ...document.querySelectorAll<HTMLButtonElement>("[data-prepare]"),
 ];
@@ -19,10 +77,15 @@ let current: HTMLButtonElement;
 const fullText = () =>
   [caption.value.trim(), play.href].filter(Boolean).join("\n");
 function update() {
+  feedback.textContent = "";
   drafts.set(current.dataset.prepare!, [caption.value, alt.value]);
   field<HTMLAnchorElement>("x").href = shareXIntentUrl(fullText());
 }
 function choose(button: HTMLButtonElement, focus: boolean) {
+  reminder.open = false;
+  include.checked = false;
+  time.value = "";
+  feedback.textContent = "";
   current = button;
   const key = button.dataset.prepare!;
   const card = button.closest("article")!;
