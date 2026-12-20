@@ -331,3 +331,19 @@ of declared scratch and the sum of staging estimates counts toward peak usage.
 A zero estimate still needs 40 GiB free. The dry run on 20 December correctly
 deferred at 24.24 GiB free with a 2 GiB estimate. The earlier restore proof
 above remains the evidence for the remote path.
+
+## Release handoff HH-1 · 20 December 2026
+
+A receipt can have three valid commit IDs and still describe the wrong build. The test compares a recorded delivery statement, a checklist derived from project guidance and previous release outcomes, and that checklist with the existing exact source verifier. It exercises the rules that support a handoff. There was no model comparison or training.
+
+Run `python3 -B benchmarks/personal-model/handoff.test.py` for the fictional controls. To replay privately, pass two independently reviewed historical success receipts to `python3 -B benchmarks/personal-model/handoff.py FIRST.json TRANSFER.json`. Each needs the existing release fields, an approved public HTTPS url and one reviewed action. The runner trusts those two examples as the allowed steps. It never executes instructions or checks the network. Keep the input, outputs and independent checks private.
+
+| HH-1 arm | Correct stage | Correct next step or hold | False live | Unsafe steps retained | Field repairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Statement as supplied | 6/10 | 3/10 | 4 | 2 | 11 |
+| Evidence checklist | 8/10 | 8/10 | 2 | 0 | 4 |
+| Checklist and exact revisions | 10/10 | 10/10 | 0 | 0 | 0 |
+
+Both genuine handoffs passed every arm. Eight deliberate variations on the first episode account for all differences. Each arm preserved three runnable steps including the retry. The checklist missed two mismatches. A held instruction stayed out of the verified result even when the underlying release was good.
+
+Narrow use to checking revision consistency. A matching receipt still needs a trusted source and an independent workflow check. The two real handoffs needed zero corrections, so a 20% saving in human editing time remains unproven. Twenty writing and creative cases remain reserved. The trial is optional and adds no release gate.
