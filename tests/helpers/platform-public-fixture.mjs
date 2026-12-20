@@ -22,7 +22,7 @@ export function platformPublicFixture(f) {
     let body;
     if (path.startsWith("/s/")) {
       const resource = JSON.parse(stack.published_json).instances[0].resource;
-      body = `<title>${escape(stack.name)} · App Composer</title><a href="${resource.path}">Open</a><div data-outcome-publication="${stack.published_revision}"></div>`;
+      body = `<title>${escape(stack.name)} · Maestro</title><a href="${resource.path}">Open</a><div data-outcome-publication="${stack.published_revision}"></div>`;
     } else
       body = `<html data-app="guestbook"><link rel="canonical" href="https://composer.loftwah.com${path}"><h1 id="collection-title">${escape(stack.name)}</h1></html>`;
     return new Response(body, { headers: { "Content-Type": "text/html" } });
