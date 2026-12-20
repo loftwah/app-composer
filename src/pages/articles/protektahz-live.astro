@@ -69,7 +69,7 @@ const schema = {
       <div aria-live="polite">{crate.map(r=><div class="record" id={"record-"+r.rank}>
         <div class="sleeve"><a href={asset(r.rank+".webp")}><img width="720" height="720" src={asset(r.rank+".webp")} alt={r.title+" cover"} loading="lazy"/></a>
           {r.variants.length>0 && <div class="step" hidden>
-            {[{asset:r.rank+".webp",label:"Front"},...r.variants].map((pic,i)=><button data-pic={asset(pic.asset)} aria-pressed={String(i===0)}>{pic.label}</button>)}
+            {[{asset:r.rank+".webp",label:"Front"},...r.variants].map((pic,i)=><button data-pic={asset(pic.asset)} aria-pressed={i===0 ? "true" : "false"}>{pic.label}</button>)}
           </div>}
         </div>
         <div>
