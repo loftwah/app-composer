@@ -34,6 +34,28 @@ const run = (command, args, cwd) =>
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
+// Only for an owned temporary installation. Compile Astro with the current
+// cf adapter and serve its bundle with the original local Wrangler bindings.
+function buildLocal(dir) {
+  const file = join(dir, "wrangler.local.jsonc");
+  const cfg = JSON.parse(readFileSync(file, "utf8"));
+  if (cfg.name !== "composer-invited-composer" || cfg.routes.length)
+    throw Error("Expected the isolated Composer configuration");
+  const result = run("pnpm", ["exec", "cf", "build", "--mode", "production"], dir);
+  const base = ".cloudflare/output/v1/workers/default/";
+  const built = JSON.parse(readFileSync(join(dir, base, "worker.config.json"), "utf8"));
+  if (built.name !== cfg.name || built.manifest.mainModule !== "entry.mjs")
+    throw Error("Unexpected local Worker bundle");
+  const runtime = { ...cfg, main: base + "bundle/entry.mjs",
+    assets: {...cfg.assets, directory: base + "assets"},
+    no_bundle: true, find_additional_modules: true, rules: [
+      {type:"ESModule",globs:["**/*.mjs"],fallthrough:true},
+      {type:"Data",globs:["**/*.bin"],fallthrough:true},
+      {type:"CompiledWasm",globs:["**/*.wasm"],fallthrough:true},
+    ] };
+  writeFileSync(join(dir,"lab-runtime.jsonc"),JSON.stringify(runtime),{mode:0o600});
+  return result;
+}
 async function available(port) {
   await new Promise((yes, no) => {
     const s = createServer();
@@ -248,7 +270,7 @@ if (action === "refresh-composer") {
   });
   writeFileSync(
     join(meta.root, "refresh-build.log"),
-    run("pnpm", ["build"], dest),
+    buildLocal(dest),
   );
   const log = openSync(join(meta.root, "composer.log"), "a");
   const child = spawn(
@@ -258,7 +280,7 @@ if (action === "refresh-composer") {
       "wrangler",
       "dev",
       "--config",
-      "dist/server/wrangler.json",
+      "lab-runtime.jsonc",
       "--port",
       String(meta.ports.composer),
       "--persist-to",
@@ -361,7 +383,7 @@ if (action === "reset-accounts") {
       "wrangler",
       "dev",
       "--config",
-      "dist/server/wrangler.json",
+      "lab-runtime.jsonc",
       "--port",
       String(meta.ports.composer),
       "--persist-to",
@@ -581,6 +603,21 @@ try {
         ts.createPrinter().printFile(transformed.transformed[0]),
       );
       transformed.dispose();
+      // No external services, production secrets, queues or schedules.
+      writeFileSync(join(dest, "cloudflare.config.ts"), `import {defineConfig, bindings} from "cf/config";
+import {readFileSync} from "node:fs";
+const cfg=JSON.parse(readFileSync(new URL("./wrangler.jsonc",import.meta.url),"utf8"));
+export default defineConfig({worker:{
+  name:cfg.name, entrypoint:cfg.main, workersDev:false, previewUrls:false,
+  compatibilityDate:cfg.compatibility_date, compatibilityFlags:cfg.compatibility_flags,
+  assets:{runWorkerFirst:cfg.assets.run_worker_first},
+  env:{ ASSETS:bindings.assets(), PUBLIC_ORIGIN:bindings.text(cfg.vars.PUBLIC_ORIGIN),
+    DB:bindings.d1({name:cfg.d1_databases[0].database_name,id:cfg.d1_databases[0].database_id}),
+    MEDIA:bindings.r2({name:cfg.r2_buckets[0].bucket_name}),
+    SESSION:bindings.kv({id:cfg.kv_namespaces[0].id})
+  }
+}});`);
+
       run("git", ["init", "-q"], dest);
       run("git", ["add", "."], dest);
       run(
@@ -673,7 +710,7 @@ try {
   );
   writeFileSync(
     join(root, "build.log"),
-    run("pnpm", ["build"], join(root, "composer")),
+    buildLocal(join(root, "composer")),
   );
   const detached = (name, command, args, cwd) => {
     const log = openSync(join(root, name + ".log"), "a");
@@ -704,7 +741,7 @@ try {
         "dev",
         "--config",
         name === "composer"
-          ? "dist/server/wrangler.json"
+          ? "lab-runtime.jsonc"
           : "wrangler.local.jsonc",
         "--port",
         String(meta.ports[name]),
