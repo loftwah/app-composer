@@ -1,5 +1,6 @@
 ---
 import { costOfLiving as game } from '../lib/cost-of-living';
+import { tekz } from '../lib/tekz.mjs';
 import { bodyboarding } from '../lib/bodyboarding.mjs';
 import DeviceSupport from '../components/DeviceSupport.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
@@ -10,6 +11,11 @@ import { rapperTycoonShareArtwork } from '../lib/site-share-artwork.mjs';
 import '../styles/control-material.css';
 
 const spawnGames = [
+  {
+    id: 'protektahz-live', title: 'Protektahz Live', url: tekz.play,
+    image: tekz.cover, width: 1200, height: 630, description: tekz.description,
+    related: tekz.path, label: 'Watch the lyric video',
+  },
   {
     id: 'bodyboarding', title: 'Loftwah Pro Bodyboarding', url: bodyboarding.play,
     image: '/games/after-dark.jpg', width: 1920, height: 1080,
@@ -267,7 +273,8 @@ const games = [
   .game-links a { display: inline-flex; align-items: center; min-height: 44px; gap: .3rem; text-decoration: underline; }
 
   .games-library .spawn-grid { width: 100%; max-width: none; max-inline-size: none; }
-  .spawn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spawn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 74rem) { .spawn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .spawn-grid article { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 1rem; }
   .spawn-grid img { aspect-ratio: 16 / 9; }
   .spawn-grid .game-copy { display: flex; flex-direction: column; height: 100%; }

@@ -14,6 +14,7 @@ test('product questions return canonical Markdown sources for the requested host
     [composer, 'Maestro by Loftwah', '/docs/how-it-works'],
     [composer, 'What does App Composer do?', '/docs/how-it-works'],
     [composer, 'How do I set up my own coding agent?', '/setup'],
+    [composer, 'Protektahz Live', '/articles/protektahz-live'],
     [composer, 'NOTHIN BUT NET', '/games#spawn'],
     [composer, 'Cost of Living', '/games#spawn'],
     [composer, 'spin', '/articles/why-we-built-spin'],
