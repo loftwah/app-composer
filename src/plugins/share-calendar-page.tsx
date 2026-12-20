@@ -1,4 +1,5 @@
 import "../styles/loading.css";
+import { PrivateCaptionFile } from "./share-caption-file";
 import { MelbourneSchedule, useMelbourneSchedule } from "./melbourne-schedule";
 import {
   ChevronDown, ChevronRight, ChevronUp, Search, ScanEye, Send, UserSearch, Undo2, CalendarPlus, ClipboardPaste,
@@ -3490,6 +3491,13 @@ function ShareCalendar({ search }: { search: string }) {
                   </p>
                 </>
               )}
+              {catalogueMode && snapshot && isOwner && previewAsset && !editing && !busy &&
+                !rightsConfirmed && !catalogueChecking && (
+                  <PrivateCaptionFile
+                    key={JSON.stringify([snapshot.workspace.id, previewAsset.assetId, previewAsset.assetRevision, previewAsset.bytesSha256])}
+                    workspace={snapshot.workspace.id} asset={previewAsset} caption={caption}
+                    onRestore={setCaption} />
+                )}
               <fieldset
                 className="sc-variants"
                 hidden={catalogueMode}
