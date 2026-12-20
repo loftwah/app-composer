@@ -96,7 +96,7 @@ async function trial(method, stale) {
     event('resume', digest(readFileSync(html)));
     await deploy(1);
     const fault = performance.now();
-    release = pages[0];
+    release = Buffer.from(boardHtml(boardExamples.games, ""));
     const staleRead = await fetch(url);
     assert.equal(staleRead.status, 200);
     assert.notEqual(digest(await staleRead.text()), digest(pages[1]));
