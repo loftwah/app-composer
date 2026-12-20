@@ -487,9 +487,8 @@ try {
       head: run("git", ["rev-parse", "HEAD"], source).trim(),
       dirty: run("git", ["status", "--porcelain"], source).trim() !== "",
     };
-    const config = JSON.parse(
-      readFileSync(join(dest, "wrangler.jsonc"), "utf8"),
-    );
+    const { memberConfig } = await import(join(repo, "scripts/promotion-boundary.mjs"));
+    const config = memberConfig(name, dest);
     config.name = "composer-invited-" + name;
     config.routes = [];
     config.workers_dev = false;
