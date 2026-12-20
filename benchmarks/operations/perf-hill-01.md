@@ -1,6 +1,6 @@
 # PERF-HILL-01 — Detect → diagnose → candidate PR → measured improvement
 
-**Status: protocol only, not run.** [Implementation/evaluation issue #1120](https://github.com/loftwah/app-composer/issues/1120). Defined 2026/11/23 Australia/Melbourne (AEDT, UTC+11) / 2026/11/23 UTC.
+**Four pilot cases executed on 20 December 2026.** [Implementation/evaluation issue #1120](https://github.com/loftwah/app-composer/issues/1120). Defined 2026/11/23 Australia/Melbourne (AEDT, UTC+11) / 2026/11/23 UTC.
 
 ## Hypothesis and success
 
@@ -58,4 +58,20 @@ The existing normal PR and issue record must contain:
 
 Delete only owned fictional data and isolated fixtures. Retain redacted evidence, not credentials/PII or unbounded logs. Independent stage recheck and exact source identity required. Owner may decline, defer or stop; a no-op is not failure when the system is already healthy.
 
-**Live results: none collected by publishing this protocol.** The source-bound execution and UX work belongs in [#935](https://github.com/loftwah/app-composer/issues/935) / [#933](https://github.com/loftwah/app-composer/issues/933).
+## Why the list was slow
+
+The health check never read a notebook. A list for one of two fictional owners ran a count for each of 300 books. SQLite scanned all 48,001 notes every time. An index on book and owner let it count matching entries without reading note bodies. Grouping worked too, but built a temporary tree and changed the query.
+
+From 06:05:47 to 06:06:47 UTC on 20 December, each local Node 26.14.0 process started with a fresh in-memory database and ran three sequential requests per journey. All 15 lists succeeded. Each attempt also checked a save and readback, guest rejection, another owner's denied read and write, titles and counts. Health and save stayed below the 50 ms median budget. The [raw results](perf-hill/) include each duration in milliseconds and a SHA-256 of the Worker plus schema.
+
+| Series | List range (ms) | Median (ms) |
+| --- | ---: | ---: |
+| Initial investigation with cause withheld | 201.015–238.696 | 217.756 |
+| Reproduction with query plan | 219.255–296.775 | 229.068 |
+| Grouped counts | 2.167–2.488 | 2.433 |
+| Covering index | 0.555–0.590 | 0.575 |
+| Independent repeat | 0.531–0.603 | 0.584 |
+
+Run `node benchmarks/operations/perf-hill/check.mjs` for fresh measurements. Run it at b3bd943b to reproduce the failing budget. For the alternative, use grouped.mjs as worker.mjs in a disposable copy of that revision. Run `node benchmarks/runner.mjs --suite PERF-HILL-01` to replay the recorded comparison. The threshold flagged both slow series and the query plan confirmed the suspected scan. Removing each list observation in turn left the result unknown. Adding 10 ms to each position in turn required no change. Failed ownership checks vetoed all three variants.
+
+The native Workers invocation query established aggregate access across six sampled revisions. Sampling, unknown ingestion lag and the absence of route traces make those data unsuitable for diagnosing this local fault. No customer records, production fault, scheduled monitor, paid model call or staging service was needed. Token totals and marginal telemetry charges were unavailable. The experiment compares two implementations, with no independent human timing, harness ranking, tail estimate or claim about live D1. Index storage and insert costs remain unmeasured.
