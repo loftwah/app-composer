@@ -1,5 +1,7 @@
 # Tinnitus Lab evaluation
 
+[Versioned study design](study-design.md) · [Reproducible synthetic dashboard](synthetic-dashboard.md)
+
 2 December 2026 AEDT · Synthetic engineering and editorial evidence for [Tinnitus Lab](https://composer.loftwah.com/tinnitus-lab) and [evaluation issue #1531](https://github.com/loftwah/app-composer/issues/1531).
 
 ## What ran
