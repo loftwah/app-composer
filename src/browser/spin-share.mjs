@@ -204,6 +204,15 @@ ${link}`;
     configure(data);
     if (!dialog.open) dialog.showModal();
     content.scrollTop = 0;
+    if (data.manualCopy) selectLink();
+  }
+
+  function selectLink() {
+    get('link-field').hidden = false;
+    url.focus({ preventScroll: true });
+    url.select();
+    url.scrollIntoView({ block: 'center', behavior: 'instant' });
+    feedback.textContent = 'Link selected. Use your device’s Copy command.';
   }
 
   function setClipboardBusy(value) {
@@ -219,8 +228,8 @@ ${link}`;
       await navigator.clipboard.writeText(value);
       feedback.textContent = success;
     } catch {
+      if (field === url) return selectLink();
       if (field) {
-        if (field === url) get('link-field').hidden = false;
         field.focus();
         field.select();
       }

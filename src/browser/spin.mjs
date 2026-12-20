@@ -962,29 +962,44 @@ function mount(root) {
     ask.showModal();
     ask.scrollTop=0;
   };
-  function openShare() {
+  let copyAttempt = 0;
+  function openShare(manualCopy = false) {
+    copyAttempt++;
+    get('fast-copy').querySelector('span').textContent = 'Copy link';
     const config = session?.config ?? draftConfig();
     if (!config) {
       showError(`Add a question and 2–${spinChoiceLimit} distinct choices to share this wheel.`);
       return;
     }
     sharing.open({
-      session, link: session ? shareUrl(session.id) : templateLink(config),
+      manualCopy, session, link: session ? shareUrl(session.id) : templateLink(config),
       question: config.question, entries: config.entries, isDraft: !session,
       challenge: session && challenge?.id===session.id ? {...challenge,link:templateLink(config)} : null,
     });
   }
-  get('fast-copy').onclick=async()=>{
-    const text=get('fast-copy').querySelector('span');
-    const config=session?.config??draftConfig();
-    if(!config)return;
-    try{
-      await navigator.clipboard.writeText(session?shareUrl(session.id):templateLink(config));
-      text.textContent='Copied!';
-      setTimeout(()=>text.textContent='Copy link',1400);
-    }catch{openShare();}
+  function currentLink() {
+    if (session) return shareUrl(session.id);
+    const config = draftConfig();
+    return config && templateLink(config);
+  }
+  get('fast-copy').onclick = async () => {
+    const button = get('fast-copy');
+    const text = button.querySelector('span');
+    const link = currentLink();
+    if (!link) return;
+    const attempt = ++copyAttempt;
+    text.textContent = 'Copy link';
+    const current = () => attempt === copyAttempt && !button.disabled && link === currentLink();
+    try {
+      await navigator.clipboard.writeText(link);
+      if (!current()) return;
+      text.textContent = 'Copied!';
+      setTimeout(() => { if (attempt === copyAttempt) text.textContent = 'Copy link'; }, 1400);
+    } catch {
+      if (current() && !document.querySelector('dialog[open]')) openShare(true);
+    }
   };
-  get('share').addEventListener('click', openShare);
+  get('share').addEventListener('click', () => openShare());
   get('wheel-options').addEventListener('click', event => {
     const expanded = get('play').toggleAttribute('data-options-open');
     event.currentTarget.setAttribute('aria-expanded', String(expanded));
