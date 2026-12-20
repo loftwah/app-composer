@@ -1,4 +1,5 @@
 ---
+import WorkshopMaterial from "../../components/share-experiences/WorkshopMaterial.astro";
 import Base from "../../layouts/Base.astro";
 import {composerShareCollection,publicShareArtwork,artworkRevision,SHARE_CATALOGUE_ORIGIN} from "../../lib/share-catalogue-asset";
 import {criteria,parseIds,sets,type Criterion} from "../../lib/artwork-faceoff";
@@ -23,7 +24,7 @@ const art="/campaign/internet-workshop-20261122/blind-taste";
 ---
 <Base title="Artwork face-off" description="Compare up to four artworks in pairs. See your ranking, then compare it with a friend’s picks." noindex={q.size>0} shareImage={art+"-og-v1.jpg"} shareAlt="A dossier of three anonymous designs.">
 <article class="face" data-material="solid">
-<nav><a href="/share">← Share</a><a href="/play">All activities</a></nav>
+<nav class="workshop-controls composer-control-material"><a href="/share">← Share</a><a href="/play">All activities</a><WorkshopMaterial /></nav>
 <h1>Artwork face-off</h1>
 {ready && ids ? <div data-match={JSON.stringify(entries)} data-look={criterion}>
  <p>Pick a favourite in each pair. Titles and credits appear at the end. Your votes stay in this tab.</p>

@@ -1,4 +1,5 @@
 ---
+import WorkshopMaterial from "../../components/share-experiences/WorkshopMaterial.astro";
 import Base from '../../layouts/Base.astro';
 import { questions, questionSets } from '../../lib/workshop-questions';
 ---
@@ -14,12 +15,13 @@ import { questions, questionSets } from '../../lib/workshop-questions';
     <nav aria-label="Question cards"><button class="secondary" id="previous">← Previous</button><span id="position" aria-live="polite"></span><button class="secondary" id="next">Next →</button></nav>
     <label>Question or caption<textarea rows="4" maxlength="155" id="words"></textarea></label>
     <label>Picture size<select id="size"><option value="post">Post · 1080 × 1350</option><option value="story">Story · 1080 × 1920</option></select></label>
-    <div class="actions">
+    <div class="actions workshop-controls composer-control-material">
       <button id="download">Save PNG</button>
       <button class="secondary" id="copy-question">Copy text</button>
       <button class="secondary" id="copy-original">Copy original link</button>
       <button class="secondary" id="send-card" hidden>Share image</button>
       <button class="secondary" id="reset-question">Restore question</button>
+      <WorkshopMaterial />
     </div>
     <p id="image-status" role="status"></p>
     <p class="small">Your edits stay in this tab. The link opens the original question. Copy the text for a caption or image description.</p>
