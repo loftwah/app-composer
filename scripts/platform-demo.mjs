@@ -87,7 +87,7 @@ function sqliteD1(path) {
   return { sqlite, db };
 }
 
-export async function runPlatformDemo({ serve = false, onReady } = {}) {
+export async function runPlatformDemo({ serve = false, compare = false, onReady } = {}) {
   assert.equal(git('rev-parse', 'HEAD'), pin, 'Select the exact reviewed Guestbook source.');
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '', 'Preserve and separately review Guestbook changes before running.');
   assert.match(pin, /^[a-f0-9]{40}$/, 'The selected composition requires an exact Guestbook source pin.');
@@ -180,6 +180,7 @@ export async function runPlatformDemo({ serve = false, onReady } = {}) {
     for (let i = 0; i < 2; i++) assert.equal((await call(actors[i], { action: 'configure', workspace: teams[i].id, expectedRevision: 0, profile })).ok, true);
     const requested = name => ({ version: 1, name, recipe: 'guestbook', environment: 'preview', dataClass: 'synthetic', location: 'provider-default', quota: 'small' });
     const created = [];
+    const governedStart = performance.now();
     for (let i = 0; i < 2; i++) {
       const key = crypto.randomUUID(), request = requested(i ? 'Fictional Beacon' : 'Fictional Atlas');
       const result = await call(actors[i], { action: 'submit', workspace: teams[i].id, key, request });
@@ -188,6 +189,7 @@ export async function runPlatformDemo({ serve = false, onReady } = {}) {
       const repeat = await call(actors[i], { action: 'submit', workspace: teams[i].id, key, request });
       assert.equal(repeat.requests[0].id, created[i].id); assert.equal(app.sqlite.prepare('SELECT COUNT(*) AS n FROM guestbook_resource_operations').get().n, before);
     }
+    const governedMs = performance.now() - governedStart;
     assert.notEqual(created[0].resources[0].resource, created[1].resources[0].resource);
     report.checks.twoTeamCreateAndDuplicateSubmission = true;
     assert.equal((await call(actors[1], { action: 'list', workspace: teams[0].id }, true)).code, 'FORBIDDEN');
@@ -231,6 +233,41 @@ export async function runPlatformDemo({ serve = false, onReady } = {}) {
     report.services = created.map((row, i) => ({ team: i ? 'Fictional Beacon' : 'Fictional Atlas', workspace: teams[i].id, request: row.id, stack: row.stackId, resource: row.resources[0].resource, canonicalPage: row.url, localPage: localOrigin + row.url, localApp: localOrigin + (i ? created[i] : recovered.requests[0]).resources[0].configuration.path }));
     report.export = { format: exported.format, items: exported.items.length, mediaSha256: exported.items[0].media.sha256, sourceBuild: exported.source.build };
     report.operations = { resources: app.sqlite.prepare('SELECT COUNT(*) AS n FROM guestbook_resources').get().n, durableOperations: app.sqlite.prepare('SELECT COUNT(*) AS n FROM guestbook_resource_operations').get().n, lostAcknowledgementOperation: lostOperation, lostAcknowledgementDispatches: report.http.filter(row => row.method === 'POST' && row.operationId === lostOperation).length };
+    if (compare) {
+      const { compareGuestbook } = await import('../benchmarks/operations/guestbook-comparison.mjs');
+      // A synthetic directory grants two distinct identities in Beacon only.
+      const workspaceId = teams[1].id;
+      const editor = { id: 'fictional-beacon-editor', role: 50, name: 'Fictional requester' };
+      const reviewer = { id: 'fictional-beacon-reviewer', role: 50, name: 'Fictional reviewer' };
+      const grant = cms.sqlite.prepare('INSERT INTO creator_members(workspace_id,user_id,role) VALUES(?,?,?)');
+      grant.run(workspaceId, editor.id, 'editor');
+      grant.run(workspaceId, reviewer.id, 'owner');
+      assert.equal((await call(actors[1], { action: 'configure', workspace: workspaceId, expectedRevision: 1,
+        profile: { ...profile, reviewRequired: true } })).ok, true);
+      const count = () => app.sqlite.prepare('SELECT COUNT(*) AS n FROM guestbook_resource_operations').get().n;
+      const before = count();
+      const submitted = await call(editor, { action: 'submit', workspace: workspaceId, key: crypto.randomUUID(),
+        request: requested('Fictional review queue') });
+      const pending = submitted.requests.find(row => row.name === 'Fictional review queue');
+      assert.equal(pending.status, 'waiting');
+      const accept = { action: 'review', workspace: workspaceId, id: pending.id,
+        expectedRevision: pending.revision, decision: 'accept', reason: 'Fictional policy review' };
+      assert.equal((await call(editor, accept)).code, 'FORBIDDEN');
+      assert.equal(count(), before);
+      const approved = await call(reviewer, accept);
+      assert.equal(approved.requests.find(row => row.id === pending.id).status, 'complete');
+      assert.equal(count() - before, 3);
+      cms.sqlite.prepare('DELETE FROM creator_members WHERE workspace_id=? AND user_id=?').run(workspaceId, editor.id);
+      assert.equal((await call(editor, { action: 'list', workspace: workspaceId }, true)).code, 'FORBIDDEN');
+      report.independentReview = { pendingWrites: 0, selfReview: 'refused', approvedWrites: 3, afterRemoval: 'refused' };
+      report.comparison = await compareGuestbook({
+        runtime, teams, forward, origin, governedMs, pin,
+        simulateLostReply: () => { loseActivation = true; },
+        count,
+      });
+      assert.deepEqual(cms.sqlite.prepare('PRAGMA foreign_key_check').all(), []);
+      assert.deepEqual(app.sqlite.prepare('PRAGMA foreign_key_check').all(), []);
+    }
     if (onReady) await onReady(report);
     if (serve) {
       process.stdout.write(JSON.stringify({ ...report, phase: 'serving-local-fixture', ownedTemporaryRootRemoved: false }, null, 2) + '\n');
@@ -254,6 +291,6 @@ export async function runPlatformDemo({ serve = false, onReady } = {}) {
   return report;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assert.ok(process.argv.slice(2).every(value => value === '--serve'), 'Usage: node --experimental-transform-types scripts/platform-demo.mjs [--serve]');
-  process.stdout.write(JSON.stringify(await runPlatformDemo({ serve: process.argv.includes('--serve') }), null, 2) + '\n');
+  assert.ok(process.argv.slice(2).every(value => ['--serve', '--compare'].includes(value)), 'Usage: node --experimental-transform-types scripts/platform-demo.mjs [--serve] [--compare]');
+  process.stdout.write(JSON.stringify(await runPlatformDemo({ serve: process.argv.includes('--serve'), compare: process.argv.includes('--compare') }), null, 2) + '\n');
 }
