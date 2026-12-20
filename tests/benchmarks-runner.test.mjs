@@ -138,6 +138,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
     suites.map((suite) => suite.id),
     [
       "agent-improve-01",
+      "ai-gov-42001-01",
       "appearance-skin",
       "blueprint-roundtrip",
       "delivery-capacity-01",
