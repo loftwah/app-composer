@@ -12,6 +12,7 @@ const watch = (file: string) => "/media-studio/watch/" + file;
 const url = publicPageCanonical(path);
 const song = "Which Eva Way Tha Windz Blow";
 const cues = [[0,"0:00","Intro"],[34,"0:34","Timbo King"],[74,"1:14","Bertie Anderson"],[95,"1:35","JR"],[161,"2:41","OptiMystic"],[225,"3:45","Outro"]];
+const clock = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 const games = [["loftwah-pro-bodyboarding","Loftwah Pro Bodyboarding"],["nothin-but-net","Nothin But Net"],["cost-of-living-loftwah-tv","Cost of Living | Loftwah TV"]];
 const schema = {
   "@context":"https://schema.org","@type":"VideoObject",name:song,
@@ -32,7 +33,7 @@ const schema = {
         <div class="actions"><a class="gold" href={play}>▶ Play on Spawn</a><button data-try hidden>Try 10 notes</button></div>
       </div>
     </header>
-    <nav aria-label="Protektahz"><a href="#play">How to play</a><a href="#film">Lyric video</a><a href="#album">15 tracks</a><a href="#vinyl">Top 10 vinyl</a><a href="#nine">Top Nine</a><a href="#games">More games</a></nav>
+    <nav aria-label="Protektahz"><a href="#play">How to play</a><a href="#film">Lyric video</a><a href="#setlist">Setlist</a><a href="#vinyl">Top 10 vinyl</a><a href="#nine">Top Nine</a><a href="#games">More games</a></nav>
     <dialog class="test" aria-labelledby="test-title">
       <div class="top">
         <h2 id="test-title">Soundcheck</h2>
@@ -106,10 +107,10 @@ const schema = {
           <h2>It took two copies</h2>
           <p>Andrew Wakely gave JR a CD of Loftwah’s beats. It got left in a taxi. So Andrew brought him another copy and made sure he listened.</p>
           <p>JR’s <i>Such Iz Life</i> became Loftwah’s first release. Years later, the Tekz dedicated <i>Protektahz Of Da Lost Art</i> to Cory Smith and Andrew Wakely.</p>
-          <p>Listen to <button class="inline" data-sample="2" hidden>▶ Still Spitt’n Fire</button><noscript>Still Spitt’n Fire</noscript> for one of Loftwah’s six beats on the album.</p>
+          <p>Listen to <button class="inline" data-sample="2" hidden>▶ Still Spitt’n Fire</button><noscript>Still Spitt’n Fire</noscript> for one of Loftwah’s beats on the album.</p>
         </div>
       </div>
-      <h2>Protektahz Of Da Lost Art</h2>
+      <h2 id="setlist">Protektahz Of Da Lost Art</h2>
       <p>17 April 2020 · Mixed by Dean Lofts &amp; Rob Lake · Mastered by Rob Lake at Shake Down Studio · Cuts by Rob Shaker &amp; DJ Messy</p>
       <div class="album-grid">
         <div class="deck">
@@ -118,6 +119,11 @@ const schema = {
             <figcaption>Cover art · Justin Roach</figcaption>
           </figure>
           <div class="monitor" hidden>
+            <div class="sequence" role="group" aria-label="Album previews">
+              <button data-prev aria-label="Previous preview">‹</button>
+              <button data-sequence aria-pressed="false">Preview all 15</button>
+              <button data-next aria-label="Next preview">›</button>
+            </div>
             <small data-now aria-live="polite">Choose a 12-second preview</small>
             <audio id="preview" aria-label="Album preview" controls preload="none"></audio>
           </div>
@@ -126,10 +132,14 @@ const schema = {
         </div>
         <div>
           <div class="top"><span>15 tracks</span><span>Full songs on YouTube ↗</span></div>
-          <ol class="songs">{songs.map((s,i)=><li>
-            <button data-sample={i} data-src={watch(samples[i])} data-title={s.title} aria-label={"Preview "+s.title} hidden>▶</button>
-            <a href={s.url}><small>{String(i+1).padStart(2,"0")}</small><span>{s.title}{s.feat&&<b> feat. {s.feat}</b>}<span class="prod">Prod. {s.prod}</span></span><span>↗</span></a>
+          <ol class="songs">{songs.map((s,i)=><li id={"song-"+(i+1)}>
+            <button data-sample={i} data-src={watch(samples[i])} data-title={s.title} data-clock={clock(s.cut)} aria-label={"Preview "+s.title} hidden>▶</button>
+            <a href={s.url}><small>{String(i+1).padStart(2,"0")}</small><span>{s.title}{s.feat&&<b> feat. {s.feat}</b>}<span class="prod">{i===7 || i===10 ? "Bandcamp · " : "Prod. "}{s.prod}</span><small class="tempo">{clock(s.seconds)} · {s.bpm} BPM · Cut 2 at {clock(s.cut)}</small></span><span>↗</span></a>
           </li>)}</ol>
+          <details class="credits"><summary>Producer credits for 08 and 11</summary>
+            <p><a href="https://optimystic-mc.bandcamp.com/album/protektahz-of-da-lost-art">Bandcamp</a><br />08 · Endemic Emerald<br />11 · Loftwah The Beatsmiff</p>
+            <p>Distributor<br /><a href={songs[7].url}>08 · Kid Tsu</a><br /><a href={songs[10].url}>11 · Endemic Emerald</a></p>
+          </details>
         </div>
       </div>
     </section>
@@ -352,6 +362,13 @@ const schema = {
   .deck{position:sticky;top:5rem}
   .deck img{aspect-ratio:1}
   .monitor{margin:1rem 0;background:#231e1d;padding:.8rem;border-radius:6px}
+  .sequence{display:flex;gap:.5rem;margin-bottom:.7rem}
+  .sequence button{min-width:44px;min-height:44px;padding:.4rem;font-size:1rem}
+  .sequence [data-sequence]{flex:1}
+  .sequence [aria-pressed=true]{background:var(--mint);color:var(--ink)}
+  .songs .tempo{display:block;color:#dad8d6;font-size:.8rem;font-variant-numeric:tabular-nums}
+  .songs li:has([aria-pressed=true]),.songs li:target{border-top-color:var(--mint)}
+  #setlist,.songs li{scroll-margin-top:6rem}
   .monitor audio{width:100%;display:block;margin-top:.5rem}
   .songs li{display:flex;align-items:center;gap:.7rem}
   .songs li button{min-width:44px;padding:.65rem}

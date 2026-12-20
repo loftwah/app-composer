@@ -4,6 +4,7 @@ export {};
 const root = document.querySelector<HTMLElement>(".tekz")!;
 const media = root.querySelectorAll<HTMLMediaElement>("video,audio");
 media.forEach(item => item.addEventListener("play", () => {
+  if (item !== deck && !item.paused) setSequence(false);
   if (!item.paused) media.forEach(other => { if (item !== other) other.pause(); });
 }));
 
@@ -24,22 +25,54 @@ function updateDeck() {
 }
 root.querySelector<HTMLElement>(".monitor")!.hidden = false;
 deck.onplay = deck.onpause = updateDeck;
+const sequence = root.querySelector<HTMLButtonElement>("[data-sequence]")!;
+let continuous = false;
+function setSequence(on: boolean) {
+  continuous = on;
+  sequence.setAttribute("aria-pressed", String(on));
+  sequence.textContent = on ? "Stop previews" : "Preview all 15";
+}
+function preview(index: number, restart = false) {
+  if (selection !== index || deck.error) {
+    selection = index;
+    deck.src = rows[index].dataset.src!;
+  } else if (restart) deck.currentTime = 0;
+  const { title, clock } = rows[index].dataset;
+  now.textContent = String(index+1).padStart(2, "0") + " · " + title + " · Cut 2 at " + clock;
+  deck.play().catch(error => {
+    if (error.name !== "AbortError" && index === selection) {
+      setSequence(false);
+      now.textContent = "Preview unavailable. Open the full song on YouTube.";
+      updateDeck();
+    }
+  });
+}
+sequence.onclick = () => {
+  setSequence(!continuous);
+  if (continuous) preview(0, true);
+  else deck.pause();
+};
+root.querySelector<HTMLButtonElement>("[data-prev]")!.onclick = () =>
+  preview(selection <= 0 ? rows.length - 1 : selection - 1, true);
+root.querySelector<HTMLButtonElement>("[data-next]")!.onclick = () =>
+  preview((selection + 1) % rows.length, true);
+deck.addEventListener("error", () => {
+  if (!deck.error || selection < 0) return;
+  setSequence(false);
+  now.textContent = "Preview unavailable. Open the full song on YouTube.";
+  updateDeck();
+});
+deck.onended = () => {
+  if (continuous && selection < rows.length - 1) preview(selection + 1);
+  else setSequence(false);
+};
 triggers.forEach(button => {
   button.hidden = false;
   button.onclick = () => {
+    setSequence(false);
     const index = Number(button.dataset.sample);
     if (index === selection && !deck.paused) return deck.pause();
-    if (selection !== index) {
-      selection = index;
-      deck.src = rows[index].dataset.src!;
-    }
-    now.textContent = rows[index].dataset.title + " · 12 seconds";
-    deck.play().catch(error => {
-      if (error.name !== "AbortError" && index === selection) {
-        now.textContent = "Preview unavailable. Open the full song on YouTube.";
-        updateDeck();
-      }
-    });
+    preview(index);
   };
 });
 

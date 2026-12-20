@@ -346,91 +346,136 @@
       "title": "Intro.",
       "feat": "",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=CctGpMXb1Bk"
+      "url": "https://www.youtube.com/watch?v=CctGpMXb1Bk",
+      "seconds": 110,
+      "bpm": 91,
+      "cut": 41
     },
     {
       "title": "Prophetic Visionz",
       "feat": "Cella Dwellas",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=PpbkuAHz-Xg"
+      "url": "https://www.youtube.com/watch?v=PpbkuAHz-Xg",
+      "seconds": 268,
+      "bpm": 89.33,
+      "cut": 88
     },
     {
       "title": "Still Spitt'n Fire",
       "feat": "Rockness Monsta",
       "prod": "Loftwah The Beatsmiff",
-      "url": "https://www.youtube.com/watch?v=NPnAUAR7-gk"
+      "url": "https://www.youtube.com/watch?v=NPnAUAR7-gk",
+      "seconds": 213,
+      "bpm": 98,
+      "cut": 74
     },
     {
       "title": "When Tha Ink Flowz",
       "feat": "KRS-One & Sadat X",
       "prod": "Kid Tsunami",
-      "url": "https://www.youtube.com/watch?v=MpYXGb-JXbw"
+      "url": "https://www.youtube.com/watch?v=MpYXGb-JXbw",
+      "seconds": 318,
+      "bpm": 92,
+      "cut": 97
     },
     {
       "title": "Which Eva Way Tha Windz Blow",
       "feat": "Timbo King & Bertie Anderson",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=LegoynpSULY"
+      "url": "https://www.youtube.com/watch?v=LegoynpSULY",
+      "seconds": 251,
+      "bpm": 94,
+      "cut": 34
     },
     {
       "title": "Tekz-N-Effect",
       "feat": "",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=3KUQ2YRKkSk"
+      "url": "https://www.youtube.com/watch?v=3KUQ2YRKkSk",
+      "seconds": 255,
+      "bpm": 94,
+      "cut": 82
     },
     {
       "title": "Madd Rush (Remix)",
       "feat": "Onyx",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=qDzXwgASFqM"
+      "url": "https://www.youtube.com/watch?v=qDzXwgASFqM",
+      "seconds": 306,
+      "bpm": 96,
+      "cut": 105
     },
     {
       "title": "Hood On Da Map",
       "feat": "Ruste Juxx & Supreme the Eloheem",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=asWg-GSBZBU"
+      "url": "https://www.youtube.com/watch?v=asWg-GSBZBU",
+      "seconds": 243,
+      "bpm": 91,
+      "cut": 77
     },
     {
       "title": "Oxygen",
       "feat": "",
       "prod": "Loftwah The Beatsmiff",
-      "url": "https://www.youtube.com/watch?v=fxkDreulg18"
+      "url": "https://www.youtube.com/watch?v=fxkDreulg18",
+      "seconds": 245,
+      "bpm": 86,
+      "cut": 80
     },
     {
       "title": "Protekted Speciez (Rare Breed)",
       "feat": "Mic Handz & BoBlakk",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=xee871Vazas"
+      "url": "https://www.youtube.com/watch?v=xee871Vazas",
+      "seconds": 312,
+      "bpm": 93,
+      "cut": 92
     },
     {
       "title": "Culture Shock (Remix)",
       "feat": "Killah Priest & Prodigal Sunn",
       "prod": "Loftwah The Beatsmiff",
-      "url": "https://www.youtube.com/watch?v=cJi8QO_8W4A"
+      "url": "https://www.youtube.com/watch?v=cJi8QO_8W4A",
+      "seconds": 266,
+      "bpm": 103,
+      "cut": 78
     },
     {
       "title": "Dayz of Cassettes",
       "feat": "",
       "prod": "Loftwah The Beatsmiff",
-      "url": "https://www.youtube.com/watch?v=eHFrSvLpGE4"
+      "url": "https://www.youtube.com/watch?v=eHFrSvLpGE4",
+      "seconds": 233,
+      "bpm": 91,
+      "cut": 85
     },
     {
       "title": "Obey Da Codez",
       "feat": "Lords of the Underground",
       "prod": "Loftwah The Beatsmiff",
-      "url": "https://www.youtube.com/watch?v=KYv9W6YjIjA"
+      "url": "https://www.youtube.com/watch?v=KYv9W6YjIjA",
+      "seconds": 368,
+      "bpm": 92,
+      "cut": 128
     },
     {
       "title": "Prophetic Visionz (Remix)",
       "feat": "Cella Dwellas",
       "prod": "Loftwah The Beatsmiff",
-      "url": "https://www.youtube.com/watch?v=DbfbFYuJ7Fw"
+      "url": "https://www.youtube.com/watch?v=DbfbFYuJ7Fw",
+      "seconds": 332,
+      "bpm": 89.31,
+      "cut": 119
     },
     {
       "title": "Outro.",
       "feat": "",
       "prod": "Endemic Emerald",
-      "url": "https://www.youtube.com/watch?v=-D7VGoxufkk"
+      "url": "https://www.youtube.com/watch?v=-D7VGoxufkk",
+      "seconds": 176,
+      "bpm": 92,
+      "cut": 46
     }
   ]
 }
