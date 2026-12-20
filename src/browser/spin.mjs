@@ -660,10 +660,28 @@ function mount(root) {
     });
   }
 
+  let restoreSoundLabel;
+  function showSoundFailure() {
+    get('sound-status').textContent = audioUnavailable;
+    restoreSoundLabel?.();
+    const label = get('result-label');
+    const previous = label.textContent;
+    const warning = 'Audio didn’t start';
+    label.textContent = warning;
+    const timer = setTimeout(() => restoreSoundLabel?.(), 4000);
+    restoreSoundLabel = () => {
+      clearTimeout(timer);
+      if (label.textContent === warning) label.textContent = previous;
+      restoreSoundLabel = undefined;
+    };
+  }
+
   function soundButton() {
+    restoreSoundLabel?.();
     openingAudio = undefined;
     get('test-sound').disabled = !sound;
-    if (!sound) get('sound-status').textContent = 'Sound is off. Tap the speaker to turn it on.';
+    if (sound) get('sound-status').textContent = 'Play the win chime without starting a draw.';
+    else get('sound-status').textContent = 'Sound is off. Tap the speaker to turn it on.';
     deck.mute(!sound);
     get('mute').setAttribute('aria-pressed', String(sound));
     get('loud').toggleAttribute('hidden', !sound);
@@ -1137,7 +1155,7 @@ function mount(root) {
       const confirm = () => {
         if (!sound || (ready && ready !== openingAudio)) return;
         if (audio?.state === 'running') chime();
-        else get('sound-status').textContent = audioUnavailable;
+        else showSoundFailure();
       };
       if (ready) void ready.then(confirm);
       else confirm();

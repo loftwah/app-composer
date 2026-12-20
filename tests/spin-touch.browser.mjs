@@ -92,11 +92,18 @@ for (const [engine, width, height] of [
     const speaker = (await locator("mute").isVisible())
       ? locator("mute")
       : locator("sound");
+    const result = await locator("result").textContent();
+    const label = await locator("result-label").textContent();
     await speaker.tap();
     assert(await locator("test-sound").isDisabled());
     await speaker.tap();
     assert.match(await locator("sound-status").textContent(), /didn’t start/);
     assert(await locator("test-sound").isEnabled());
+    assert.equal(await locator("result-label").innerText(), "Audio didn’t start");
+    assert(await locator("result-label").isVisible());
+    assert.equal(await locator("result").textContent(), result);
+    await speaker.tap();
+    assert.equal(await locator("result-label").textContent(), label);
     assert.deepEqual(errors, []);
     console.log(
       width,
