@@ -1,7 +1,7 @@
 export const bodyboarding = {
   name: "Loftwah Pro Bodyboarding",
-  release: "410",
-  releaseName: "Arcade Specials",
+  release: "412",
+  releaseName: "Rail Grab",
   title: "I made a bodyboarding game and my favourite bit is sitting in the boat",
   description: "Play Loftwah Pro Bodyboarding on Spawn. Follow a wave at Apollo Bay from paddle to replay with gameplay clips, controls and screenshots of Heats and Story.",
   path: "/articles/loftwah-pro-bodyboarding",
