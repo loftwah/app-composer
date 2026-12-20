@@ -1,0 +1,38 @@
+{
+  "observedUTC": "2026-12-20T05:01Z",
+  "source": {
+    "fictional": true,
+    "nativeWordPressExport": true,
+    "wxrSHA256": "078d8d00a042c74a5e9424667157f8566261151815fe646e94a4cf0c57385ca8",
+    "wxrBytes": 35712,
+    "runtime": {
+      "core": "7.1.3",
+      "cli": "WP-CLI 2.12.0",
+      "php": "8.3.35",
+      "database": "mariadb from 11.4.8-MariaDB, client 15.2 for debian-linux-gnu (aarch64) using  EditLine wrapper"
+    },
+    "publicArticles": 4,
+    "privateArticles": 4,
+    "pages": 3
+  },
+  "browser": [
+    {
+      "width": 390,
+      "wp": "7.1.3",
+      "chromium": "159.0.8154.108",
+      "htmlBytes": 2144,
+      "sourceLinkIntact": true
+    },
+    {
+      "width": 1440,
+      "wp": "7.1.3",
+      "chromium": "159.0.8154.108",
+      "htmlBytes": 2144,
+      "sourceLinkIntact": true
+    }
+  ],
+  "cleanup": {
+    "dockerDownSucceeded": true,
+    "rootRemoved": true
+  }
+}

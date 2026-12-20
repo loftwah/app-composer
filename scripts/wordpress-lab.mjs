@@ -39,6 +39,7 @@ if (
     "source-off",
     "down",
     "snapshot",
+    "companion",
     "destination",
     "transport",
     "exporter",
@@ -48,7 +49,7 @@ if (
   !isAbsolute(args[1])
 ) {
   console.error(
-    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. No remote deployment is implemented.",
+    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|companion|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. No remote deployment is implemented.",
   );
   process.exit(1);
 }
@@ -922,6 +923,15 @@ try {
           2,
         ),
       );
+    if (action === "companion") {
+      if (run.stage !== "source-exported" || run.sourceOrigin !== "http://localhost:" + run.port)
+        throw Error("The companion task needs a fresh local Weekender export.");
+      const { boardExamples, boardFragment } = await import("../src/lib/noticeboard.mjs");
+      const reader = "https://maestro.loftwah.com/noticeboard" + boardFragment(boardExamples.market);
+      const page = JSON.parse(wp(run, ["eval-file", "/fixture/companion.php", reader]));
+      if (new URL(page.url).origin !== run.sourceOrigin) throw Error("Unexpected lab page origin.");
+      console.log(JSON.stringify(page));
+    }
     if (action === "transport") await transport(run);
     if (action === "exporter") await exporter(run);
     if (action === "snapshot")
