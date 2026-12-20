@@ -1,0 +1,17 @@
+{
+  "observed": "2026-12-20",
+  "target": "https://composer.loftwah.com/ready/start-for-free",
+  "upstream": "eeaaf83fa0e67071ff0d44478e78ac9ae57b23b2",
+  "publicHealth": { "version": "0.1.0", "schemaVersion": 2, "scan": "not-run" },
+  "composer": {
+    "source": "52db83b6ecbae7e0180fc70f7ff49d5ab48b5b9b",
+    "workerVersion": "fb9bb5f5-2725-4f14-9713-a836342b374b",
+    "trafficPercent": 100,
+    "services": ["CREATOR_HUB_GUESTBOOK", "CREATOR_HUB_SHOWCASE", "GUESTBOOK", "GUESTBOOK_MEMBERS", "SHOWCASE"],
+    "configuredServices": ["CREATOR_HUB_GUESTBOOK", "CREATOR_HUB_SHOWCASE", "GUESTBOOK", "GUESTBOOK_MEMBERS", "SHOWCASE"],
+    "browserBindings": 0,
+    "rpc": "unsupported"
+  },
+  "usage": { "hostedScans": 0, "browserSessions": 0, "r2Reads": 0, "r2Writes": 0, "workersAiCalls": 0 },
+  "recommendation": "defer"
+}
