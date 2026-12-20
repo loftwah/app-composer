@@ -45,85 +45,139 @@ triggers.forEach(button => {
 
 const dialog = root.querySelector<HTMLDialogElement>(".test")!;
 const trial = dialog.querySelector<HTMLAudioElement>("#trial")!;
-const rail = dialog.querySelector<HTMLElement>(".rail")!;
-const pad = dialog.querySelector<HTMLButtonElement>("[data-hit]")!;
+const pads = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-hit]"));
+const lanes = dialog.querySelectorAll<HTMLElement>("[data-lane]");
+const levels = dialog.querySelectorAll<HTMLButtonElement>("[data-level]");
 const hits = dialog.querySelector<HTMLElement>("[data-hits]")!;
 const response = dialog.querySelector<HTMLElement>("[data-response]")!;
 const outcome = dialog.querySelector<HTMLElement>("[data-outcome]")!;
-// Easy chart, track five, cut two. Omit the downbeat so the first target has a lead-in.
-const notes = [4,8,12,14,16,20,24,28,30,32].map(slot => {
-  const note = document.createElement("span");
-  rail.append(note);
-  return { at: slot * 30 / 94, note, hit: false };
-});
-let frame = 0;
-let count = 0;
-let active = false;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+// Track five, Timbo King. Leave the downbeat out for a playable lead-in.
+const cuts = [
+  [[1.28,0],[2.55,0],[3.185,0],[4.455,0],[5.1,0],[6.35,0],[7.65,0],[8.29,0],[9.565,0],[10.205,0]],
+  [[0.63,1],[0.95,2],[1.59,3],[1.905,2],[2.55,0],[3.185,1],[4.145,3],[4.455,2],[5.1,0],[5.735,1],[6.065,2],[6.69,3],[7.01,2],[7.65,0],[8.29,1],[8.61,2],[9.25,3],[9.565,0],[9.565,3],[10.205,3],[10.84,2],[11.17,1]]
+];
+let notes: {at:number; lane:number; el:HTMLElement; done:boolean}[] = [];
+let frame = 0, count = 0, perfect = 0, combo = 0, best = 0, run = 0;
+let active = false, hard = false, ready = false;
 function draw() {
   const time = trial.currentTime;
   for (const n of notes) {
+    if (n.done) continue;
     const offset = n.at - time;
-    n.note.hidden = n.hit || offset < -.21 || offset > 1.48;
-    if (!n.note.hidden) n.note.style.left = (17 + offset * 54) + "%";
+    if (offset < -(hard ? .120001 : .190001)) {
+      combo = 0;
+      n.done = n.el.hidden = true;
+      response.textContent = "Miss";
+    } else {
+      n.el.hidden = offset > 1.54;
+      if (!n.el.hidden) n.el.style.top = (89 - offset * 58) + "%";
+    }
   }
   if (active && !trial.paused) frame = requestAnimationFrame(draw);
 }
 function stop() {
-  active = false;
+  ++run;
+  ready = active = false;
   cancelAnimationFrame(frame);
   trial.pause();
 }
-function start() {
+function start(level = hard) {
   stop();
-  notes.forEach(n => { n.hit = false; n.note.hidden = true; });
-  count = 0;
-  hits.textContent = "0 / 10";
+  const id = run;
+  hard = level;
+  levels.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===Number(hard))));
+  pads.forEach((pad,i)=>{
+    pad.hidden = lanes[i].hidden = !hard && i > 0;
+    pad.textContent = hard ? "ASDF"[i] : "Tap or press Space";
+    lanes[i].replaceChildren();
+  });
+  const chart = cuts[Number(hard)];
+  notes = chart.map(([at,lane])=>{
+    const el = document.createElement("span");
+    el.className = chart.some(([t,l])=>t===at && lane!==l) ? "beat double" : "beat";
+    el.hidden = true;
+    lanes[lane].append(el);
+    return {at,lane,el,done:false};
+  });
+  count = perfect = combo = best = 0;
+  hits.textContent = "0 / " + notes.length;
   response.textContent = "Loading…";
-  outcome.textContent = "Practice only. Gold records and scores count in Spawn.";
+  outcome.textContent = "Timbo King · Which Eva Way Tha Windz Blow";
+  if (trial.error) trial.load();
   trial.currentTime = 0;
   active = true;
-  pad.focus({preventScroll:true});
-  trial.play().catch(error => {
-    if (error.name !== "AbortError") {
-      stop();
-      response.textContent = "Audio unavailable";
-      outcome.textContent = "Try again or open the full game.";
-    }
+  pads[0].focus({preventScroll:true});
+  trial.play().catch(() => {
+    if (id !== run) return;
+    stop();
+    response.textContent = "Audio unavailable";
+    outcome.textContent = "Try again or open the full game.";
   });
 }
-trial.onplaying = () => {
+trial.onerror = () => {
   if (!active) return;
-  response.textContent = "Ready";
+  stop();
+  response.textContent = "Audio unavailable";
+  outcome.textContent = "Try again or open the full game.";
+};
+trial.onwaiting = () => {
+  if (!active) return;
+  ready = false;
+  response.textContent = "Loading…";
+};
+trial.onplaying = () => {
+  if (!active || trial.paused) return;
+  ready = true;
+  response.textContent = "Tap on the line";
   cancelAnimationFrame(frame);
   draw();
 };
 trial.onended = () => {
+  if (!active || !trial.ended) return;
   stop();
-  response.textContent = count === 10 ? "Full combo" : "Soundcheck over";
-  outcome.textContent = count + " out of 10. Press Z in Spawn for the full 20 notes.";
+  response.textContent = perfect === notes.length && combo === notes.length ? "Perfect run" : combo === notes.length ? "Full combo" : "Soundcheck over";
+  outcome.textContent = perfect + " perfect · Best combo " + best + " · Practice only";
 };
-function hit() {
-  if (!active || trial.paused) return;
+function hit(i:number) {
+  if (!ready || trial.paused) return;
   const time = trial.currentTime;
-  const target = notes.find(n => !n.hit && Math.abs(time - n.at) <= .21);
+  const target = notes.find(n => n.lane===i && !n.done && Math.abs(time - n.at) <= (hard ? .120001 : .190001));
   if (target) {
-    target.hit = true;
-    hits.textContent = ++count + " / 10";
-    response.textContent = Math.abs(time-target.at) < .078 ? "Perfect" : "Hit";
-  } else response.textContent = "Off beat";
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    pad.animate([{backgroundColor:target?"#82eed0":"#ff9582"},{backgroundColor:"#ffbd56"}],160);
+    target.done = target.el.hidden = true;
+    hits.textContent = ++count + " / " + notes.length;
+    best = Math.max(best, ++combo);
+    const error = time - target.at;
+    if (Math.abs(error) <= .062001) {
+      ++perfect;
+      response.textContent = "Perfect × " + combo;
+    } else response.textContent = error < 0 ? "Early" : "Late";
+  } else {
+    if (notes.some(n=>!n.done)) combo = 0;
+    response.textContent = "Off beat";
+  }
+  if (!reduce.matches) {
+    lanes[i].animate([{boxShadow:target?"inset 0 -65px 55px #fff8":"inset 0 -20px 20px #ff655549"},{boxShadow:"none"}],220);
+    pads[i].animate([{transform:"translateY(4px)"},{transform:"none"}],130);
+  }
 }
-pad.onpointerdown = e => { if (e.button === 0) hit(); };
-pad.onclick = e => { if (e.detail === 0) hit(); };
-pad.onkeydown = e => {
-  if (e.code !== "Space" && e.code !== "Enter") return;
+pads.forEach((pad,i)=>{
+  pad.onpointerdown = e => { if (e.button === 0) hit(i); };
+  pad.onclick = e => { if (e.detail === 0) hit(i); };
+});
+dialog.onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.code==="KeyR") {e.preventDefault();if(!e.repeat)start();return;}
+  const lane = hard ? ["KeyA","KeyS","KeyD","KeyF"].indexOf(e.code) :
+    e.code==="Space" && e.target===pads[0] ? 0 : -1;
+  if (lane<0) return;
   e.preventDefault();
-  if (!e.repeat) hit();
+  if (!e.repeat) hit(lane);
 };
-dialog.querySelector<HTMLButtonElement>("[data-replay]")!.onclick = start;
-dialog.querySelector<HTMLButtonElement>("[data-close]")!.onclick = () => dialog.close();
-dialog.onclose = stop;
+levels.forEach((button,i)=>button.onclick=()=>start(i===1));
+dialog.querySelector<HTMLButtonElement>("[data-replay]")!.onclick = () => start();
+dialog.querySelector<HTMLButtonElement>("[data-close]")!.onclick = () => {stop();dialog.close();};
+dialog.onclose = () => {if (!dialog.open) stop();};
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && dialog.open) dialog.close();
 });
@@ -131,7 +185,7 @@ root.querySelectorAll<HTMLButtonElement>("[data-try]").forEach(button => {
   button.hidden = false;
   button.onclick = () => {
     dialog.showModal();
-    start();
+    start(false);
   };
 });
 
@@ -140,7 +194,7 @@ const feedback = root.querySelector<HTMLElement>("[data-copy]")!;
 share.hidden = false;
 share.onclick = async () => {
   const url = location.origin + location.pathname;
-  const text = "Can you hit 16 of 20 on Protektahz Live? Try the soundcheck, then play on Spawn.";
+  const text = "Can you hit 80% on Protektahz Live? Try the soundcheck, then play on Spawn.";
   try {
     if (navigator.share) await navigator.share({ title:"Protektahz Live", text, url });
     else {

@@ -3,11 +3,16 @@ export const tekz = {
   title: "Protektahz Live • Play the album on Spawn",
   description: "Tap along to the Tekz, watch the full lyric video and find Loftwah’s ten favourite records on the back wall of The Vault.",
   path,
-  cover: path + "/cover.jpg",
+  cover: path + "/vault-live.jpg",
   published: "2026-12-20",
   play: "https://www.spawn.co/@loftwah/protektahz-live",
 };
 export const films = {
+  play: "tekz-play-d64b954bc0.mp4",
+  vertical: "tekz-vertical-7964f39abc.mp4",
+  hero: "tekz-hero-f045797b02.mp4",
+  perfect: "tekz-perfect-c54a3a4d5d.mp4",
+  remaster: "tekz-remaster-27c255e686.mp4",
   full: "tekz-lyrics-8ef0e9d8a5.mp4",
   easy: "tekz-easy-cd9d812d73.mp4",
   hard: "tekz-hard-0fedf64b56.mp4",
