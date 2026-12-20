@@ -113,3 +113,33 @@ The command still exits with code 2 for local edits. Open `style.folder` under `
 * If there is no style result, read the app's entry in `issues`. Resolve any other changes separately.
 
 Test the customised version before asking for approval. The official installation still requires a reviewed upstream commit. A private merge never changes a pin or starts a build.
+
+## Recover an interrupted change to mounted apps
+
+Apply migration `0059_mount_promotion.sql` through the usual Composer release on the existing pins before the next mount change. It adds one private operator table to the existing Composer database. Reverting the scripts leaves that table unused. Stop outstanding promotions and reconcile the release first. No app data needs to change.
+
+When the reviewed mount differs from the active one, the Composer deploy command claims one slot before auditing or building the root Worker. Other operators must wait. The claim checks both exact manifests again before upload. A failed build frees its slot. Once the upload begins, a missing response leaves the slot occupied. The provider may already have changed the live Worker. A timer cannot settle that question.
+
+Use the existing authorised Composer D1 connection to inspect the pending operation privately.
+
+```sql
+SELECT claim, source_sha, base_id, target_id, phase, started_at
+FROM composer_mount_promotion WHERE slot=1;
+SELECT id, state FROM composer_releases WHERE state IN ('active','staged');
+```
+
+Confirm the original process has stopped and the provider has finished processing its request. Compare the current Worker version, both public build identities, mounted app revisions and active record. Keep the release on hold if they disagree unexpectedly.
+
+* If the uploaded candidate is live and the old record is still active, run `node scripts/deploy.mjs --resume-mount "$claim"` on the same clean, pushed main. This repeats the live source, mounted app, privacy and administration checks. Only the matching claim and revision pair can activate. The command skips build, migrations and upload.
+* If the previous release is still live and active, or the new release is already verified and active, an interrupted process may have left a claim behind. After confirming those facts, remove only the observed row. Bind the six values below from the inspection, using the verified active ID last. Require exactly one returned claim. If the old release is active, review the source again before retrying.
+* If the live candidate fails verification, preserve the evidence and restore the reviewed compatible Worker through the authorised provider recovery process. Check its root and mounted revisions against the active record before clearing the claim. An unchanged database flag alone cannot restore a Worker.
+
+```sql
+DELETE FROM composer_mount_promotion
+WHERE slot=1 AND claim=? AND source_sha=? AND base_id=? AND target_id=? AND phase=?
+  AND (SELECT count(*) FROM composer_releases WHERE state='active')=1
+  AND EXISTS (SELECT 1 FROM composer_releases WHERE id=? AND state='active')
+RETURNING claim;
+```
+
+The slot coordinates changes through this root deploy command. It does not lock standalone builds, the earlier app service preparation step, direct provider operations or emergency rollbacks. Coordinate those separately.

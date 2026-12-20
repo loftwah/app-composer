@@ -10,6 +10,7 @@ import { maestroPublicOrigin } from "../src/lib/public-pages.mjs";
 import { auditPublication } from "./audit-publication.mjs";
 import { readFileSync } from "node:fs";
 import { readCfOutput } from "./cf-output.mjs";
+import { claimMount } from "./mount-promotion.mjs";
 import { query } from "./records.mjs";
 import {
   activateCompositionRelease,
@@ -33,8 +34,10 @@ import {
 } from "./deployment-target.mjs";
 assertProductionEnvironment(process.env);
 const extra = process.argv.slice(2);
+const resume = extra.length === 2 && extra[0] === "--resume-mount" &&
+  /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(extra[1]) ? extra[1] : undefined;
 if (
-  extra.some((arg) => !["--miniapp-secrets", "--emdash-key"].includes(arg)) ||
+  (!resume && extra.some((arg) => !["--miniapp-secrets", "--emdash-key"].includes(arg))) ||
   new Set(extra).size !== extra.length
 )
   throw new Error("Unsupported deploy option");
@@ -139,6 +142,7 @@ const stage = async (name, work) => {
   );
   return result;
 };
+let promotion;
 try {
 const credential = await stage("production D1 access", async () => {
   const token = productionCredential(cfg, process.cwd(), process.env);
@@ -163,6 +167,8 @@ const releaseQuery = (sql, params) => query(sql, params, credential);
 const compositionRelease = await stage("exact composition release record", () =>
   readCompositionRelease(releaseQuery, lock),
 );
+promotion = await claimMount(releaseQuery,compositionRelease,sha,resume);
+if (!resume) {
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
 );
@@ -201,6 +207,10 @@ if (replacingEmdashKey) {
   );
   guard();
 }
+if (promotion) {
+  await promotion.upload();
+  guard();
+}
 const snapshot = validatedSecrets
   ? snapshotAdminSecrets(validatedSecrets, process.cwd())
   : null;
@@ -223,6 +233,7 @@ await stage("Worker upload", () => {
     snapshot?.remove();
   }
 });
+}
 await stage("live source and pinned services", () =>
   verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
 );
@@ -268,8 +279,10 @@ await stage("anonymous administration boundary", async () => {
   }
 });
 await stage("release record", async () => {
-  await activateCompositionRelease(releaseQuery, compositionRelease);
+  if (promotion) guard();
+  await activateCompositionRelease(releaseQuery, compositionRelease, promotion);
   await verifyActiveCompositionRecord(cfg.vars.PUBLIC_ORIGIN, compositionRelease.target);
+  if (promotion) await promotion.finish();
 });
 console.log("Verified active composition " + lock.id + " with manifest " +
   compositionManifestDigest(compositionRelease.target.manifest_json));
@@ -317,6 +330,10 @@ if (receipt.status === "over-budget") {
   );
 }
 } catch (error) {
+  if (promotion) {
+    try { await promotion.abandon(); }
+    catch { console.error("Mount cleanup unconfirmed. Inspect composer_mount_promotion before retrying."); }
+  }
   await releaseRun.fail(error);
   throw error;
 }

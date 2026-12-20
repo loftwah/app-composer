@@ -41,7 +41,7 @@ export async function readCompositionRelease(query, lock) {
   return { target, current: active[0] ?? null };
 }
 
-export async function activateCompositionRelease(query, { target, current }) {
+export async function activateCompositionRelease(query, { target, current }, promotion) {
   // Match the observed immutable manifests and states in the same statement
   // that moves the active flag. If either record changed, update neither.
   const response = await query(
@@ -51,6 +51,10 @@ export async function activateCompositionRelease(query, { target, current }) {
         AND (? IS NULL OR EXISTS (
           SELECT 1 FROM composer_releases WHERE id=? AND state='active' AND manifest_json=?
         ))
+        ${promotion ? `AND EXISTS (
+          SELECT 1 FROM composer_mount_promotion WHERE slot=1 AND phase='uploading'
+            AND claim=? AND source_sha=? AND base_id=? AND target_id=?
+        )` : ""}
     )
     UPDATE composer_releases
       SET state=CASE WHEN id=? THEN 'active' ELSE 'superseded' END
@@ -59,6 +63,7 @@ export async function activateCompositionRelease(query, { target, current }) {
     [
       target.id, target.manifest_json, target.state, current ? 1 : 0,
       current?.id ?? null, current?.id ?? null, current?.manifest_json ?? null,
+      ...(promotion ? [promotion.claim,promotion.source,current.id,target.id] : []),
       target.id, target.id, current?.id ?? null,
     ],
   );

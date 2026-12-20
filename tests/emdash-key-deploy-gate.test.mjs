@@ -18,7 +18,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { compositionServices } from "../scripts/deployment-target.mjs";
-import { mountedCompositionManifest } from "../scripts/composition-release.mjs";
+import { DatabaseSync } from "node:sqlite";
+import { compositionManifestDigest, mountedCompositionManifest } from "../scripts/composition-release.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const synthetic = "emdash_enc_v1_" + Buffer.alloc(32, 13).toString("base64url");
 function fixture(t, nonempty = false, credential = "token", rollback = false, previous = "matching") {
@@ -133,10 +134,22 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
       writeFileSync(${JSON.stringify(join(root, ".private/rollback-upload"))}, body.versions[0].version_id);
     `);
   }
+  const changedMount = previous === "changed mount";
+  if (changedMount) {
+    const database = new DatabaseSync(join(root,".private/test.sqlite"));
+    for (const file of ["0001_composer","0059_mount_promotion"])
+      database.exec(readFileSync(join(source,"migrations",file+".sql"),"utf8"));
+    const insert = database.prepare("INSERT INTO composer_releases(id,state,manifest_json) VALUES (?,?,?)");
+    const prior = JSON.stringify({apps:[]});
+    insert.run(compositionManifestDigest(prior),"active",prior);
+    insert.run(lock.id,"staged",JSON.stringify({contract:1,apps:lock.apps,spec:null}));
+    database.close();
+  }
   const preloader = `import{registerHooks}from'node:module';
  import{existsSync}from'node:fs';
  import{DatabaseSync}from'node:sqlite';
  registerHooks({resolve(specifier,context,next){
+  if(${changedMount}&&specifier==='./audit-publication.mjs')return{url:'data:text/javascript,export const auditPublication=async()=>({ok:true})',shortCircuit:true};
   if(specifier==='./package-get-ready.mjs')return{url:'data:text/javascript,export const assertReleasePackage=()=>{}',shortCircuit:true};
   if(specifier==='./package-get-ready-mcp.mjs')return{url:'data:text/javascript,export const assertMcpReleasePackage=()=>{}',shortCircuit:true};
   if(specifier==='../lib/usage/schema.mjs')return{url:'data:text/javascript,export const assertReceiptCounterSchema=()=>{}',shortCircuit:true};
@@ -144,12 +157,22 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  }});
  const lock=${JSON.stringify(lock)};
  const previousId='b'.repeat(64);
- const database=new DatabaseSync(':memory:');
+ const database=new DatabaseSync(${changedMount}?'.private/test.sqlite':':memory:');
+ if(!${changedMount}){
  database.exec('CREATE TABLE composer_releases (id TEXT PRIMARY KEY,state TEXT NOT NULL,manifest_json TEXT NOT NULL)');
  database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,${JSON.stringify(previous === "stale deploy" ? '{"apps":[]}' : activeManifest)});
  if(${previous !== "missing"})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(${previous === "mismatch"} ? {apps:[]} : ${JSON.stringify(legacyLock)}));
+ }
  let verified=false;
  globalThis.fetch=async(url,init)=>{
+ if(${changedMount}&&['https://composer.loftwah.com','https://maestro.loftwah.com'].includes(new URL(url).origin)){
+  const path=new URL(url).pathname;
+  if(path==='/api/composition.json')return Response.json({releases:database.prepare('SELECT * FROM composer_releases').all()});
+  if(path==='/build.json')return Response.json({commit:'${git(["rev-parse","HEAD"])}'});
+  const app=lock.apps.find(app=>path==='/'+app.id+'/build.json');
+  if(app)return Response.json({app:app.id,revision:app.commit,dataVersion:app.manifest.dataVersion});
+  return new Response(null,{status:new URL(url).hostname.startsWith('maestro.')?404:403});
+ }
  if(${rollback}&&new URL(url).origin==='https://composer.loftwah.com'){
   const path=new URL(url).pathname;
   if(path==='/api/composition.json')return Response.json({releases:database.prepare('SELECT * FROM composer_releases').all()});
@@ -162,7 +185,8 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
   if(app)return Response.json({app:app.id,revision:app.commit,dataVersion:app.manifest.dataVersion});
  }
  if(String(url)!==${JSON.stringify(`https://api.cloudflare.com/client/v4/accounts/${config.account_id}/d1/database/${config.d1_databases[0].database_id}/query`)})throw Error('Unexpected provider');if(new Headers(init.headers).get('Authorization')!=='Bearer '+${JSON.stringify(expectedToken)})throw Error('The D1 call did not receive the selected credential');const {sql,params}=JSON.parse(init.body);
- if(sql.includes('composer_releases')&&(sql.startsWith('SELECT')||(${rollback}&&verified))){
+ if((${changedMount}&&/composer_(releases|mount_promotion)/.test(sql))||
+    (sql.includes('composer_releases')&&(sql.startsWith('SELECT')||(${rollback}&&verified)))){
   const results=database.prepare(sql).all(...params);
   return Response.json({success:true,result:[{results}]});
  }
@@ -367,4 +391,29 @@ test("a signed-out rollback fails before a cf write", (t) => {
     return true;
   });
   assert.equal(existsSync(join(f.root, ".private")), false);
+});
+
+test("a lost changed-mount upload response blocks duplicate build and resumes live checks without uploading",t=>{
+  const f = fixture(t,false,"token",false,"changed mount");
+  const db = new DatabaseSync(join(f.root,".private/test.sqlite"));
+  t.after(()=>db.close());
+  const active = ()=>db.prepare("SELECT id FROM composer_releases WHERE state='active'").get().id;
+  const old = active();
+  assert.throws(()=>f.deploy([]),error=>{
+    assert.match(error.stdout,/fixture code-only upload/);
+    return true;
+  });
+  const record = db.prepare("SELECT claim,target_id,phase FROM composer_mount_promotion").get();
+  assert.equal(record.phase,"uploading");
+  assert.equal(active(),old);
+  assert.throws(()=>f.deploy([]),error=>{
+    assert.match(error.stderr,/busy or changed/);
+    assert.doesNotMatch(error.stdout,/fixture command/);
+    return true;
+  });
+  const output = f.deploy(["--resume-mount",record.claim]);
+  assert.match(output,/Verified exact live Composer source/);
+  assert.doesNotMatch(output,/fixture command/);
+  assert.equal(active(),record.target_id);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM composer_mount_promotion").get().n,0);
 });
