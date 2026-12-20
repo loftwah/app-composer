@@ -15,9 +15,12 @@ import {
   prepareAgentHandoff,
   submitAgentProposal,
   verifyAgentProposal,
+  issueAgentGrantConnection,
+  readAgentGrantScope,
+  revokeAgentGrant,
 } from "../../../src/lib/agent-proposals.ts";
 
-export async function withHandoffs(run) {
+export async function withHandoffs(run, config) {
   const f = fixture();
   try {
     const { db, sqlite } = f;
@@ -35,7 +38,7 @@ export async function withHandoffs(run) {
     const jobs = [];
     const now = "2026-12-20T01:00:00Z";
     const root = fileURLToPath(new URL("../../../", import.meta.url));
-    for (const suite of ["flow-01", "obs-01"]) {
+    for (const suite of config?.projects ?? ["flow-01", "obs-01"]) {
       const owner = { id: "owner-" + suite, name: "Fixture " + suite };
       const workspace = (await workspaceForUser(db, { ...user, ...owner })).id;
       const environment = {
@@ -45,7 +48,7 @@ export async function withHandoffs(run) {
       };
       const scope = {
         workspace,
-        app: "benchmarks",
+        app: config?.app ?? "benchmarks",
         rolePack: "programmer",
         agent: { id: "agent:local", name: "Fixture editor" },
         environment,
@@ -61,7 +64,20 @@ export async function withHandoffs(run) {
         },
         { now },
       );
-      const path = "benchmarks/suites/" + suite + ".json";
+      const auth = config
+        ? {
+            workspace,
+            grant: grant.id,
+            token: (
+              await issueAgentGrantConnection(
+                db,
+                { workspace, grant: grant.id, actor: owner },
+                { now },
+              )
+            ).connection.token,
+          }
+        : null;
+      const path = config?.path ?? "benchmarks/suites/" + suite + ".json";
       const source = inspectSource({ kind: "local-path", path }, root, now);
       const evidence = [
         {
@@ -70,7 +86,9 @@ export async function withHandoffs(run) {
           environment: environment.id,
           observedAt: now,
           source: "local://" + path,
-          summary: "Repository suite definition for this isolated export.",
+          summary:
+            config?.summary ??
+            "Repository suite definition for this isolated export.",
         },
       ];
       const brief = await createAgentBriefing(
@@ -78,7 +96,7 @@ export async function withHandoffs(run) {
         { workspace, grant: grant.id, asOf: now, evidence },
         { now },
       );
-      const change = {
+      const change = config?.change ?? {
         kind: "actions",
         summary: "Prepare a portable list of checks.",
         actions: [
@@ -119,7 +137,7 @@ export async function withHandoffs(run) {
           action: "review",
           decision: "accept",
           expectedVersion: view.version,
-          reason: "Only the fictional offline export is permitted.",
+          reason: "Only this local fixture may change.",
         },
         options,
       );
@@ -131,12 +149,29 @@ export async function withHandoffs(run) {
       assert.equal(artifact.execution, "not-performed");
       jobs.push({
         job: artifact.id,
+        owner,
+        async revoke() {
+          await revokeAgentGrant(
+            db,
+            {
+              workspace,
+              grant: grant.id,
+              actor: owner,
+              reason: "The test is complete.",
+            },
+            { now },
+          );
+        },
         workspace,
         source: readFileSync(
           new URL("../../../" + path, import.meta.url),
           "utf8",
         ),
         async authorise(selected) {
+          if (auth) {
+            const scopeCheck = await readAgentGrantScope(db, auth, { now });
+            assert.equal(scopeCheck.app, scope.app);
+          }
           const verified = await verifyAgentProposal(
             db,
             { workspace: selected, proposal: view.id },
@@ -147,7 +182,7 @@ export async function withHandoffs(run) {
       });
     }
     assert.notEqual(jobs[0].workspace, jobs[1].workspace);
-    await run(jobs);
+    await run(jobs, f);
   } finally {
     f.close();
   }
