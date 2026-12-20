@@ -92,3 +92,7 @@ The original isolation verdicts remain in the receipts. For the Extraordinary JS
 The evaluator now removes the exact first user prompt printed in the Codex stderr session header, including when diagnostics follow it. It scans all subsequent output and all stdout. A local replay preserved both role-pack references in the raw log, counted zero when both existed only in the supplied prompt, and counted one when the simulated agent also printed the marker to stdout. For trial 3 the recorded prompt-only references therefore have a confirmed explanation. Trial 4 retains its contamination verdict and two unattributed occurrences.
 
 On these two cases the shorter prompt produced equivalent tested application behaviour in less time and fewer reported tokens. Each cell has one run. A claim about creative quality, long-running initiative or a population-level prompt advantage requires additional cases. Before using the recovery score to rank future runs, make the receipt contract discoverable and distinguish one missing artefact from two independent failures.
+
+## Harbour Records on call
+
+The [blind incident exercise](harbour/README.md) uses a separate controller process. Read the [first result](harbour/result.md) after scoring.
