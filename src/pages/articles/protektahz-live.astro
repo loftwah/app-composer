@@ -14,14 +14,39 @@ const song = "Which Eva Way Tha Windz Blow";
 const cues = [[0,"0:00","Intro"],[34,"0:34","Timbo King"],[74,"1:14","Bertie Anderson"],[95,"1:35","JR"],[161,"2:41","OptiMystic"],[225,"3:45","Outro"]];
 const clock = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 const games = [["loftwah-pro-bodyboarding","Loftwah Pro Bodyboarding"],["nothin-but-net","Nothin But Net"],["cost-of-living-loftwah-tv","Cost of Living | Loftwah TV"]];
-const schema = {
+const starts = [0, 110.5, 378.633, 591.833, 910.2, 1161.2, 1417.033, 1723.967, 1967.933, 2213.5, 2526.033, 2792.833, 3026.733, 3394.733, 3727.4];
+const videoSchema = {
   "@context":"https://schema.org","@type":"VideoObject",name:song,
   description:"Protektahz featuring Timbo King and Bertie Anderson. Full lyric video recorded in Protektahz Live on Spawn.",
   thumbnailUrl:new URL(asset("video.webp"),url).href,contentUrl:new URL(watch(films.remaster),url).href,
   uploadDate:published+"T00:00:00+11:00",duration:"PT4M11S"
 };
+const schema = [
+  videoSchema,
+  {
+    "@context":"https://schema.org", "@type":"VideoObject",
+    name:"Protektahz Live at The Vault", description:"Protektahz Of Da Lost Art • All 15 songs from the concert in Spawn.",
+    thumbnailUrl:new URL(asset("concert.webp"),url).href,contentUrl:new URL(watch(films.concert),url).href,
+    uploadDate:published+"T00:00:00+11:00",duration:"PT1H5M4S",
+    hasPart: songs.map((s,i) => ({
+      "@type":"Clip", name:s.title, startOffset:starts[i], endOffset:starts[i+1] ?? 3903.833,
+      url:new URL("?track="+(i+1)+"#concert",url).href
+    }))
+  },
+  {
+    "@context": "https://schema.org", "@type": "Article", headline: title,
+    description, mainEntityOfPage: url.href, datePublished: published + "T00:00:00+11:00",
+    image: [new URL(cover, url).href, new URL(asset("vault.webp"),url).href],
+    about: [
+      { "@type": "VideoGame", name: "Protektahz Live", url: play, genre: "Rhythm game", gamePlatform: "Web browser" },
+      { "@type": "MusicAlbum", name: "Protektahz Of Da Lost Art", numTracks: songs.length,
+        byArtist: { "@type": "MusicGroup", name: "Protektahz" },
+        track: songs.map((s,i) => ({ "@type": "MusicRecording", name:s.title, url: new URL("#song-"+(i+1),url).href, position:i+1, duration:"PT"+s.seconds+"S", ...(s.feat ? {creditText:"Featuring "+s.feat} : {}) })) }
+    ]
+  }
+];
 ---
-<Base title={title} description={description} shareImage={cover} ogType="article" shareAlt="Protektahz Live. The Vault in Perth. Play the album on Spawn.">
+<Base title={title} description={description} shareImage={cover} ogType="article" shareAlt="Protektahz Live at The Vault, Perth, WA. A performer in yellow raises his arm beside a gold record. Play on Spawn.">
   <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
   <article class="tekz">
     <header class="hero">
@@ -33,7 +58,7 @@ const schema = {
         <div class="actions"><a class="gold" href={play}>▶ Play on Spawn</a><button data-try hidden>Try 10 notes</button></div>
       </div>
     </header>
-    <nav aria-label="Protektahz"><a href="#play">How to play</a><a href="#film">Lyric video</a><a href="#setlist">Setlist</a><a href="#vinyl">Top 10 vinyl</a><a href="#nine">Top Nine</a><a href="#games">More games</a></nav>
+    <nav aria-label="Protektahz"><a href="#guide">Start here</a><a href="#play">Play the beat</a><a href="#film">Lyric video</a><a href="#setlist">Setlist</a><a href="#vinyl">Top 10 vinyl</a><a href="#nine">Top Nine</a><a href="#concert">Full concert</a><a href="#selfies">VIP selfies</a><a href="#games">More games</a></nav>
     <dialog class="test" aria-labelledby="test-title">
       <div class="top">
         <h2 id="test-title">Soundcheck</h2>
@@ -54,6 +79,45 @@ const schema = {
       <p role="status" data-outcome>Practice only. Gold records and scores count in Spawn.</p>
       <div class="actions"><a class="gold" href={play}>Play on Spawn ↗</a><button data-replay>Restart</button></div>
     </dialog>
+    <section id="guide" aria-labelledby="doors">
+      <div class="top"><span>The Vault / Game guide</span><a href={play}>Open Spawn ↗</a></div>
+      <h2 id="doors">Which button do I press?</h2>
+      <div class="pair guide">
+        <figure>
+          <a href={asset("doors.webp")}><img src={asset("doors.webp")} loading="lazy" width="1280" height="720" alt="Opening screen with Play the Beat, Watch the Show, Explore the Venue and Listen to the Album" /></a>
+          <figcaption>1 / Pick a way in</figcaption>
+          <p><kbd>I</kbd> Listen to the Album<br /><kbd>V</kbd> <a href="#play">Play the Beat</a> · <kbd>Z</kbd> Quick play</p>
+        </figure>
+        <figure>
+          <a href={asset("album-menu.webp")}><img src={asset("album-menu.webp")} loading="lazy" width="1280" height="720" alt="Album menu showing tracks one to five and the Full concert button below Listen" /></a>
+          <figcaption>2 / Start with the intro</figcaption>
+          <p><kbd>U</kbd> Full concert · 01–15<br />Single track · Pick a song, then Listen</p>
+        </figure>
+        <figure>
+          <a href={asset("transport.webp")}><img src={asset("transport.webp")} loading="lazy" width="1280" height="720" alt="Intro playing with arrows, Pause, Play beat and ten-second seek buttons" /></a>
+          <figcaption>3 / Find your spot</figcaption>
+          <p><kbd>U</kbd> Controls · <kbd>F</kbd> Pause or resume<br /><kbd>A</kbd> Previous · <kbd>D</kbd> Next<br /><kbd>S</kbd> −10 s · <kbd>W</kbd> +10 s</p>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" poster={asset("tape.webp")} src={watch(films.rewind)} aria-label="Dayz of Cassettes rewind">
+            <track kind="captions" src={asset("rewind.vtt")} srclang="en" label="English" />
+          </video>
+          <figcaption>4 / Catch the tape stop</figcaption>
+          <p><button class="inline" data-rewind hidden>↺ Replay the rewind</button><br /><a href="#song-12">12 · Dayz of Cassettes</a> · 2:25</p>
+        </figure>
+        <figure id="selfies">
+          <a href={asset("vip.webp")}><img src={asset("vip.webp")} loading="lazy" width="1280" height="720" alt="Rae and a player posing on the VIP balcony after matching track five" /></a>
+          <figcaption>5 / Meet Rae upstairs</figcaption>
+          <p><kbd>W</kbd> Explore the Venue · <kbd>J</kbd> Phone<br /><kbd>Enter</kbd> VIP selfies<br />Match the clue to a <a href="#setlist">track</a>. Pick a pose.</p>
+        </figure>
+        <figure>
+          <a href={asset("pass.webp")}><img src={asset("pass.webp")} loading="lazy" width="1280" height="720" alt="Phone showing a sleeve print with two vinyl masks and the first stamp on the VIP pass" /></a>
+          <figcaption>6 / Collect all 15 stamps</figcaption>
+          <p><kbd>K</kbd> Take selfie · <kbd>N</kbd> Next stop<br /><kbd>J</kbd> Browse photos · This visit only<br />Sleeve print? Retake for a photo.</p>
+        </figure>
+      </div>
+      <div class="actions"><a class="gold" href={play}>Play on Spawn ↗</a><a href="#concert">Watch all 15 tracks ↓</a><a href="#vinyl">Find the vinyl wall ↓</a></div>
+    </section>
     <section id="play">
       <div class="top"><span>01 / The game</span><span>15 tracks · 3 levels</span></div>
       <div class="pair demos">
@@ -87,6 +151,32 @@ const schema = {
         ))}
       </div>
     </section>
+    <section id="concert" aria-labelledby="screening">
+      <div class="top"><span>Spawn gameplay · 65 minutes</span><a href={watch(films.concert)}>Open MP4 ↗</a></div>
+      <h2 id="screening">Full concert at The Vault</h2>
+      <video controls playsinline preload="none" id="full-show" poster={asset("concert.webp")} src={watch(films.concert)} aria-label="Protektahz Live at The Vault, all 15 tracks">
+        <track kind="chapters" src={asset("concert.vtt")} srclang="en" label="Setlist" default />
+      </video>
+      <div class="top concert-info"><span>On stage · Game cast</span><a href="#setlist">Recording credits ↓</a></div>
+      <div class="top now-playing" hidden>
+        <a data-credit href="#song-1"></a>
+        <a data-chapter href="?track=1#concert">Link to this song</a>
+      </div>
+      <div class="chapters" hidden aria-label="Concert chapters" role="group">
+        {songs.map((s,i)=><button data-song={i} data-at={starts[i]} data-credit-line={s.title+(s.feat?" · feat. "+s.feat:"")}>
+          <img src={asset("tracks/"+String(i+1).padStart(2,"0")+".webp")} width="240" height="135" loading="lazy" alt="" />
+          <span><small>{String(i+1).padStart(2,"0")} · {clock(Math.round(starts[i]))}</small>{s.title}</span>
+        </button>)}
+      </div>
+      <details class="moments" hidden>
+        <summary>Listen for the cuts</summary>
+        <div class="actions">
+          <button data-moment={starts[0]+46}>01 · 0:46 · JR and OptiMystic</button>
+          <button data-moment={starts[11]+144}>12 · 2:24 · Cassette rewind</button>
+          <button data-moment={starts[12]+271}>13 · 4:31 · Scratch exchange</button>
+        </div>
+      </details>
+    </section>
     <section id="film">
       <div class="top"><span>02 / Full lyric video · 4:11</span><a href={watch(films.remaster)}>Open MP4 ↗</a></div>
       <h2>{song}</h2>
@@ -110,6 +200,11 @@ const schema = {
           <p>Listen to <button class="inline" data-sample="2" hidden>▶ Still Spitt’n Fire</button><noscript>Still Spitt’n Fire</noscript> for one of Loftwah’s beats on the album.</p>
         </div>
       </div>
+      <details class="taxi" id="taxi">
+        <summary>Find the lost CD in Spawn</summary>
+        <p><kbd>W</kbd> Explore the Venue → <kbd>J</kbd> Phone → <kbd>L</kbd> Flip the cover → Bring JR another copy</p>
+        <a href={asset("taxi.webp")}><img src={asset("taxi.webp")} loading="lazy" width="1280" height="720" alt="The phone displays a yellow taxi card with the button Bring JR another copy" /></a>
+      </details>
       <h2 id="setlist">Protektahz Of Da Lost Art</h2>
       <p>17 April 2020 · Mixed by Dean Lofts &amp; Rob Lake · Mastered by Rob Lake at Shake Down Studio · Cuts by Rob Shaker &amp; DJ Messy</p>
       <div class="album-grid">
@@ -207,6 +302,49 @@ const schema = {
 </Base>
 <script>
   import "../../lib/tekz-player";
+  const show = document.querySelector<HTMLVideoElement>("#full-show")!;
+  const chapters = document.querySelector<HTMLElement>(".tekz .chapters")!;
+  const tracks = chapters.querySelectorAll<HTMLButtonElement>("button");
+  const times = Array.from(tracks, b => Number(b.dataset.at));
+  const now = document.querySelector<HTMLElement>(".now-playing")!;
+  const credit = now.querySelector<HTMLAnchorElement>("[data-credit]")!;
+  const songLink = now.querySelector<HTMLAnchorElement>("[data-chapter]")!;
+  const moments = document.querySelector<HTMLDetailsElement>(".moments")!;
+  let chapterIndex = -1;
+  function indicate() {
+    const next = times.reduce((index, time, i) => show.currentTime + .001 >= time ? i : index, 0);
+    if (chapterIndex === next) return;
+    tracks[chapterIndex]?.removeAttribute("aria-current");
+    chapterIndex = next;
+    const button = tracks[chapterIndex];
+    button.setAttribute("aria-current", "true");
+    credit.textContent = String(chapterIndex+1).padStart(2,"0")+" · "+button.dataset.creditLine;
+    credit.href = "#song-"+(chapterIndex+1);
+    songLink.href = "?track="+(chapterIndex+1)+"#concert";
+  }
+  function jump(time: number) {
+    show.currentTime = time;
+    show.play().catch(() => show.focus());
+    show.scrollIntoView({block:"center"});
+  }
+  now.hidden = chapters.hidden = moments.hidden = false;
+  tracks.forEach((b,i) => b.onclick = () => jump(times[i]));
+  moments.querySelectorAll("button").forEach(b => b.onclick = () => jump(Number(b.dataset.moment)));
+  const requested = Number(new URLSearchParams(location.search).get("track")) - 1;
+  if (location.hash === "#concert" && times[requested] !== undefined) {
+    show.preload = "metadata";
+    show.currentTime = times[requested];
+  }
+  indicate();
+  show.addEventListener("timeupdate",indicate);
+  show.addEventListener("seeked",indicate);
+  const rewind = document.querySelector<HTMLButtonElement>("[data-rewind]")!;
+  const tape = document.querySelector<HTMLVideoElement>("#guide video")!;
+  rewind.hidden = false;
+  rewind.onclick = () => {
+    tape.currentTime = 0;
+    tape.play().catch(() => tape.focus());
+  };
   const film = document.querySelector<HTMLVideoElement>("#lyrics")!;
   const cues = document.querySelector<HTMLElement>(".tekz .cues")!;
   cues.hidden = false;
@@ -293,6 +431,26 @@ const schema = {
   .pair,.games,.record,.covers{display:grid;gap:clamp(.8rem,2vw,2rem);margin-top:1.7rem;grid-template-columns:repeat(2,minmax(0,1fr))}
   .tekz figure{margin:0}
   .tekz figcaption{color:var(--gold);margin-top:.65rem;font-size:.95rem}
+  .tekz .taxi{margin-block:1.5rem}
+  .tekz .taxi img{width:min(100%,46rem);height:auto}
+  .concert-info{margin:1rem 0}
+  .tekz .now-playing{margin-bottom:1rem;text-transform:none;letter-spacing:normal}
+  .tekz .now-playing a:first-child{color:var(--gold)}
+  .tekz .moments{margin-top:1rem}
+  .tekz :is(.now-playing,.moments,.chapters)[hidden]{display:none}
+  .chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.4rem}
+  .tekz .chapters button{display:flex;align-items:center;gap:.6rem;min-height:48px;font-size:.95rem;text-align:left}
+  .tekz .chapters button{justify-content:flex-start;padding:.45rem .6rem}
+  .tekz .chapters button img{flex:none;width:4.8rem;height:2.7rem;border-radius:3px;object-fit:cover}
+  .chapters small{display:block;margin-bottom:.16rem;font:700 .85rem ui-monospace,monospace;min-width:5ch}
+  .tekz .chapters button[aria-current=true]{color:var(--ink);background:var(--gold)}
+  .chapters [aria-current] small{color:inherit}
+  .guide figure>a{display:block}
+  .tekz .guide img,.tekz .guide video{border:1px solid #514742;border-radius:6px;aspect-ratio:16/9;object-fit:contain}
+  .guide figcaption{font:700 .96rem/1.4 ui-monospace,monospace}
+  .guide p{margin:.5rem 0 0}
+  .actions{flex-wrap:wrap}
+  #setlist{scroll-margin-top:6rem}
   .demos{grid-template-columns:1.9fr 1fr}
   .demos figure video{aspect-ratio:9/16}
   .songs,.tekz details ol{margin:1rem 0;padding:0}

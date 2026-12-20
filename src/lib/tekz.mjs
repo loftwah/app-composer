@@ -1,13 +1,15 @@
 const path = "/articles/protektahz-live";
 export const tekz = {
-  title: "Protektahz Live • Play the album on Spawn",
-  description: "Tap along to the Tekz, watch the full lyric video and find Loftwah’s ten favourite records on the back wall of The Vault.",
+  title: "Protektahz Live • Hip-hop rhythm game and concert on Spawn",
+  description: "Play all 15 tracks from Protektahz Of Da Lost Art. Try the rhythm game, watch the Perth crew at The Vault and explore Loftwah’s vinyl collection.",
   path,
   cover: path + "/vault-live.jpg",
   published: "2026-12-20",
   play: "https://www.spawn.co/@loftwah/protektahz-live",
 };
 export const films = {
+  concert: "tekz-vault-abc1293f8bb3.mp4",
+  rewind: "tekz-rewind-bd9beb02b1.mp4",
   play: "tekz-play-d64b954bc0.mp4",
   vertical: "tekz-vertical-7964f39abc.mp4",
   hero: "tekz-hero-f045797b02.mp4",
