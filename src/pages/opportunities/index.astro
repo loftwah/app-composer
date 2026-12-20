@@ -135,7 +135,8 @@ const upcoming = result.matches.flatMap(item => {
       <p class="dates">{scope.size ? 'The feeds below follow your selected region and type.' : 'Choose a region or type above for a more focused feed.'} Confirm dates, eligibility and terms with the organiser before applying.</p>
       <nav class="quick-links" aria-label="Directory feeds">
         <a href={feedHref}>Subscribe by RSS</a>
-        <a href={dataHref}>Get listings as JSON</a>
+        <a href={dataHref}>Current listings as JSON</a>
+        <a href={dataHref + (scope.size ? '&' : '?') + 'show=all'}>Include closed and past listings as JSON</a>
       </nav>
     </section>
   </section>

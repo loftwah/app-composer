@@ -227,19 +227,19 @@
     "region": "australia",
     "location": "Australia-wide",
     "category": "funding",
-    "status": "paused",
-    "summary": "Commercialisation advice and related grant pathways for eligible SMEs. The official programme is paused to new grant applications.",
-    "eligibility": "Australian incorporated SMEs meeting the programme’s turnover, entity and National Reconstruction Fund priority criteria.",
-    "terms": "Grant ranges depend on stage and eligibility. Check the official page for the current pause.",
+    "status": "closed",
+    "summary": "The Industry Growth Program closed on 11 December 2026. Existing grant recipients will continue to receive funding.",
+    "eligibility": "The program no longer accepts applications.",
+    "terms": "Current participants can check the closure notice for details about their agreements.",
     "source": "https://business.gov.au/grants-and-programs/industry-growth-program",
     "sourceMarkers": [
-      "paused to new grant applications",
-      "National Reconstruction Fund"
+      "closed on 11 December 2026",
+      "Your grant funding will continue"
     ],
     "action": "https://business.gov.au/grants-and-programs/industry-growth-program",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
     "startsAt": null
   },
   {

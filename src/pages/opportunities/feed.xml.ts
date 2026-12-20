@@ -1,6 +1,6 @@
 import { calendarEngine, melbournePublication } from '../../lib/calendar-day.ts';
 import type { APIRoute } from 'astro';
-import { categories, filterOpportunities, opportunityFeedScope, opportunityPath, opportunityStatus, regions, statuses } from '../../lib/opportunities';
+import { categories, filterOpportunities, opportunityFeedScope, opportunityPath, opportunityStatus, regions, staleOpportunity, statuses } from '../../lib/opportunities';
 import { publicPageCanonical } from '../../lib/public-pages.mjs';
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
@@ -20,7 +20,8 @@ export const GET: APIRoute = ({ url }) => {
     const url = publicPageCanonical(opportunityPath(item.id)).href;
     const date = melbournePublication(item.updatedOn);
     const status = statuses[opportunityStatus(item, now)];
-    return `<item><title>${xml(item.title)}</title><link>${xml(url)}</link><guid>${xml(url)}</guid><pubDate>${date}</pubDate><description>${xml(`${status} · ${item.location}. ${item.summary}`)}</description></item>`;
+    const checked = `Source checked ${item.verifiedOn}${staleOpportunity(item, now) ? ' · Needs recheck' : ''}`;
+    return `<item><title>${xml(item.title)}</title><link>${xml(url)}</link><guid>${xml(url)}</guid><pubDate>${date}</pubDate><description>${xml(`${status} · ${item.location}. ${item.summary} ${checked}. ${item.source}`)}</description></item>`;
   }).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${xml(title)}</title><link>${xml(home.href)}</link><description>Verified opportunities and status changes.</description>${items}</channel></rss>\n`, {
     headers: { 'X-Calendar-Engine': calendarEngine, 'Content-Type': 'application/rss+xml; charset=utf-8' },
