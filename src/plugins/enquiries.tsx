@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -671,7 +672,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
       aria-busy={busy || detailBusy || (!options && !error)}
     >
       {(busy || (!options && !error)) && (
-        <p role="status">Loading private app data…</p>
+        <p role="status" data-skeleton={options ? undefined : "rows"}>Loading private app data…</p>
       )}
       <header>
         <p className="ce-kicker">
@@ -1156,7 +1157,7 @@ function WorkspaceEnquiries({ search }: { search: string }) {
               </p>
             )
           ) : (
-            <p role="status">Loading page summary…</p>
+            <p role="status" data-skeleton="detail">Loading page summary…</p>
           )}
         </section>
       )}

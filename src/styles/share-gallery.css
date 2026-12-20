@@ -411,6 +411,9 @@
 .gallery-pages a[hidden] {
   display: none;
 }
+.gallery-pages [data-skeleton] {
+  flex-basis: 100%;
+}
 .gallery-pages [role="status"] {
   color: var(--color-muted);
   font-size: 0.85rem;

@@ -243,7 +243,7 @@ export default function ReadyPlatform({
           </div>
         </>
       )}
-      <p role="status" className="small">
+      <p role="status" className="small" data-skeleton={busy && !report ? "report" : undefined}>
         {status}
       </p>
       {error && <p role="alert">{error}</p>}

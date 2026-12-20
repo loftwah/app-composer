@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -166,7 +167,7 @@ export function Connections({ search }: { search: string }) {
         </button>
       </header>
       {!snapshot && !error && (
-        <p className="cn-status" role="status">
+        <p className="cn-status" role="status" data-skeleton="rows">
           Loading this workspace’s connections…
         </p>
       )}

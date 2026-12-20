@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { maintenanceCall } from "./maintenance/api";
@@ -164,7 +165,7 @@ export function Maintenance({ search }: { search: string }) {
           change your saved draft or public page.
         </p>
       </header>
-      <p role="status" aria-live="polite">
+      <p role="status" aria-live="polite" data-skeleton={busy && !workspace ? "report" : undefined}>
         {busy
           ? "Checking the selected workspace…"
           : workspace

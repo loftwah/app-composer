@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -291,7 +292,7 @@ function ShareConnections({ search }: { search: string }) {
         </p>
       )}
       {loading && !status && (
-        <p role="status">Checking the saved Bluesky connection…</p>
+        <p role="status" data-skeleton="detail">Checking the saved Bluesky connection…</p>
       )}
       {status && (
         <>

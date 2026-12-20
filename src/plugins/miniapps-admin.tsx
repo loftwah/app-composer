@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import { ProfileSettings } from "./profile-settings-admin";
 import type { PluginAdminExports } from "emdash";
@@ -139,7 +140,7 @@ function AppPage() {
           </button>
         </div>
       ) : !snapshot ? (
-        <p role="status">Loading the app’s current records…</p>
+        <p role="status" data-skeleton="rows">Loading the app’s current records…</p>
       ) : (
         <>
           <div className="ca-app-heading">

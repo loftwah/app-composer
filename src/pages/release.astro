@@ -35,7 +35,7 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
 <p><a href="/discover">Open the working tools and walkthroughs →</a></p>
 <section id="recent-releases" class="section" aria-labelledby="recent-releases-title">
   <h2 id="recent-releases-title">Recent release receipts</h2>
-  <RecentReleaseReceipts server:defer />
+  <RecentReleaseReceipts server:defer><p slot="fallback" role="status" data-skeleton="rows">Loading release records…</p></RecentReleaseReceipts>
   <p><a href="https://github.com/loftwah/app-composer/issues/11">Open the full release ledger →</a></p>
 </section>
 <section class="section" id="sources">
@@ -60,7 +60,7 @@ const lockDate = new Date(composition.reviewed + 'T00:00:00Z').toLocaleDateStrin
   </div>
   <details>
     <summary>Recent source reviews and release history</summary>
-    <CompositionHistory server:defer><p slot="fallback">Loading release records…</p></CompositionHistory>
+    <CompositionHistory server:defer><p slot="fallback" role="status" data-skeleton="rows">Loading release records…</p></CompositionHistory>
   </details>
   <UpdateReview />
   <PublicSourceCheck />

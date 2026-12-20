@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { LinkButton } from "@cloudflare/kumo";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useRouter } from "@tanstack/react-router";
@@ -2094,7 +2095,7 @@ export function CommandCentreBoard({
         {view === "pulse" && full && <PulseLens report={full} />}
         {view === "plan" && full && <PlanLens report={full} />}
         {view === "delivery" && full && <DeliveryLens report={full} />}
-        {view !== "understanding" && !full && loading && <p role="status">Reading issues and reviews…</p>}
+        {view !== "understanding" && !full && loading && <p role="status" data-skeleton="rows">Reading issues and reviews…</p>}
       </div>
 
       {mapIsOpen && <div className="cc-map-project-details">
@@ -2244,7 +2245,7 @@ function CommandCentre({ repository, view, station, issueNumber, issueSource }: 
           onSelect={(href) => router.history.push(href)}
         />
       </header>
-      {!report && !error && <p role="status">Reading the source…</p>}
+      {!report && !error && <p role="status" data-skeleton="report">Reading the source…</p>}
 
       {error && (
         <div role="alert" className="cc-alert">

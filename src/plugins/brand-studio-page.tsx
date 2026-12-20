@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import {
   useEffect,
   useRef,
@@ -465,7 +466,7 @@ export function BrandStudioPage() {
           {error}
         </p>
       )}
-      <p ref={result} tabIndex={-1} role="status" className="bs-notice">
+      <p ref={result} tabIndex={-1} role="status" className="bs-notice" data-skeleton={busy && !saved ? "detail" : undefined}>
         {busy ? "Confirming saved appearance…" : notice}
       </p>
       {!saved || !form ? (

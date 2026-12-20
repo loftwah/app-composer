@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import {
   Archive as ArchiveIcon,
@@ -1015,7 +1016,7 @@ function WorkspaceStudio({ search }: { search: string }) {
         <p role="status">Workspace operation mode could not be confirmed. Refresh before editing a stack.</p>
       )}
       {initialLoading && (
-        <p role="status" className="ca-muted">Loading your workspace and saved stacks…</p>
+        <p role="status" className="ca-muted" data-skeleton="rows">Loading your workspace and saved stacks…</p>
       )}
       <p role="status" aria-live="polite" className="ca-message">
         {message}

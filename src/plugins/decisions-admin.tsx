@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import {
   Eraser as EraserIcon,
@@ -1634,7 +1635,7 @@ function DecisionsPage({ search }: { search: string }) {
       </p>
       {!research && !showingPriorities && (
         <div aria-busy={loading}>
-          {loading && <p role="status">Loading question…</p>}
+          {loading && <p role="status" data-skeleton="detail">Loading question…</p>}
           {!loading && loadError && (
             <div className="decision-error" role="alert">
               <p>{loadError}</p>
@@ -1769,7 +1770,7 @@ function SavedDecisionRevision({ id, revision }: { id: string | null; revision: 
             }}><RefreshCwIcon size={16} aria-hidden="true" /> Retry</button>
           </div>
         ) : !result ? (
-          <p role="status">Loading saved response…</p>
+          <p role="status" data-skeleton="detail">Loading saved response…</p>
         ) : (
           <>
             <h2>{result.decision.reviewCopy?.title ?? result.decision.question}</h2>

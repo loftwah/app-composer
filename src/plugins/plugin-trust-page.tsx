@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { z } from "zod";
@@ -677,7 +678,7 @@ export function PluginTrustPage() {
         <p>Composer production · administrator-only · read-only</p>
       </header>
       {!report && !error && (
-        <p role="status">Loading this site's inventory and curated evidence…</p>
+        <p role="status" data-skeleton="report">Loading this site's inventory and curated evidence…</p>
       )}
       {error && (
         <div role="alert">

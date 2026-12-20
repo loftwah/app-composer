@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -214,7 +215,7 @@ export function Overview({ search }: { search: string }) {
       </header>
 
       {!snapshot && !error && (
-        <p className="co-status" role="status">
+        <p className="co-status" role="status" data-skeleton="report">
           Checking saved records…
         </p>
       )}

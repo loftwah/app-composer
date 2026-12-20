@@ -57,7 +57,7 @@ export default function People() {
   const [resource, setResource] = useState("new-profile");
   const [capability, setCapability] = useState("create");
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("Loading your workspace access…");
+  const [status, setStatus] = useState<string>();
   const [error, setError] = useState("");
   const pending = useRef(false),
     generation = useRef(0),
@@ -182,6 +182,7 @@ export default function People() {
   };
   const owners: Workspace[] =
     account?.workspaces.filter((w) => w.role === "owner") ?? [];
+  const opening = status === undefined && !error;
   return (
     <div className="member-workbench">
       <div className="member-heading">
@@ -198,10 +199,10 @@ export default function People() {
           {error}
         </p>
       )}
-      <p role="status" aria-live="polite">
-        {status}
+      <p role="status" aria-live="polite" data-skeleton={opening ? "rows" : undefined}>
+        {opening ? "Loading your workspace access…" : status}
       </p>
-      {!account && (
+      {!account && !opening && (
         <p>
           <a className="button" href="/_emdash/admin/login?redirect=/people">
             Sign in with EmDash <ChevronRightIcon size={16} aria-hidden="true" />

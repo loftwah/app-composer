@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
@@ -538,14 +539,14 @@ function WorkspaceOutcomes({ search }: { search: string }) {
           </a>
         </div>
       </header>
-      <p className="co-scope">
+      <p className="co-scope" data-skeleton={!snapshot && !error ? "rows" : undefined}>
         {snapshot ? (
           <>
             <strong>{snapshot.reply.workspace.name}</strong> ·{" "}
             {snapshot.reply.workspace.role} access · private to this workspace
           </>
         ) : (
-          "Checking workspace membership…"
+          !error && "Checking workspace membership…"
         )}
       </p>
       <div className="co-report-tools">

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import type { z } from "zod";
 import {
@@ -351,7 +352,7 @@ export function DecisionResearch({
           </button>
         </form>
       )}
-      {busy && <p role="status">Loading…</p>}
+      {busy && <p role="status" data-skeleton="rows">Loading…</p>}
       {error && (
         <div className="decision-error" role="alert">
           <p>{error}</p>

@@ -116,7 +116,7 @@ export function ProjectEvidenceRequests({ project, refresh }: {
   return <div>
     <h4>Recent evidence requests</h4>
     {error ? <p role="status">Requests could not be loaded. <a href={feedbackInbox + "#owner-feedback"}>Open Inbox</a></p>
-      : !result ? <p role="status">Loading evidence requests…</p>
+      : !result ? <p role="status" data-skeleton="rows">Loading evidence requests…</p>
       : !result.items.length ? <p>No evidence requests for this project.</p>
       : <>
         <ul className="owner-feedback-list owner-feedback-project-requests">
@@ -299,7 +299,7 @@ export default function OwnerFeedback({ target, label, player, openAt, autoOpen 
       </form>
       <details>
         <summary>Feedback at this target {threads.length ? `(${threads.length})` : ""}</summary>
-        {loading ? <p role="status">Loading feedback…</p> : readError ? <p role="alert">{readError}</p> :
+        {loading ? <p role="status" data-skeleton="rows">Loading feedback…</p> : readError ? <p role="alert">{readError}</p> :
           threads.length ? <ThreadList threads={threads} /> : <p>No feedback here yet.</p>}
       </details>
       <a href={feedbackInbox + "#owner-feedback"}>Owner Inbox</a>
@@ -536,9 +536,9 @@ function WeeklyReviewSources({ lists, history }: {
         <WeeklyReviewThreads list={lists.projectRequests} title="Project evidence requests"
           empty="No project evidence requests are open for follow-up." followUp="Evidence request open" />
       )}
-    </> : <p role="status">Reading Inbox…</p>}
+    </> : <p role="status" data-skeleton="report">Reading Inbox…</p>}
     <h3>Recent release receipts</h3>
-    {history === undefined ? <p role="status">Reading GitHub receipts…</p> :
+    {history === undefined ? <p role="status" data-skeleton="rows">Reading GitHub receipts…</p> :
       !history || history.state === "unknown" ? <p role="status">Recent release receipts could not be checked.</p> :
       <>
         <p>Up to five receipts from the recent seven-day sample.</p>
@@ -569,7 +569,7 @@ function WeeklyReviewChanges({ id }: { id: string }) {
     return () => request.abort();
   }, [id]);
   if (error) return <p role="alert">{error}</p>;
-  if (comparison === undefined) return <p role="status">Comparing saved reviews…</p>;
+  if (comparison === undefined) return <p role="status" data-skeleton="report">Comparing saved reviews…</p>;
   if (!comparison) return <p>No earlier saved review is available.</p>;
   const { previous, threads, threadsLimited, projectRequestChanges, receipts, receiptReadIncomplete } = comparison;
   return <>
@@ -661,7 +661,7 @@ function SavedWeeklyReview({ id, record, onAcknowledge, busy, error }: {
         {showChanges && <WeeklyReviewChanges id={saved.id} />}
       </details>
       <WeeklyReviewSources lists={saved.snapshot} history={saved.snapshot.history} />
-    </> : readError ? <p role="alert">{readError}</p> : <p role="status">Reading saved review…</p>}
+    </> : readError ? <p role="alert">{readError}</p> : <p role="status" data-skeleton="detail">Reading saved review…</p>}
   </>;
 }
 
@@ -674,7 +674,7 @@ function SavedWeeklyReviewList() {
       .catch(() => { if (!request.signal.aborted) setReviews(null); });
     return () => request.abort();
   }, []);
-  return reviews === undefined ? <p role="status">Reading saved reviews…</p> :
+  return reviews === undefined ? <p role="status" data-skeleton="rows">Reading saved reviews…</p> :
     reviews === null ? <p role="status">Saved reviews could not be read.</p> :
     reviews.length ? <>
       <ul className="owner-feedback-list">
@@ -714,7 +714,7 @@ function WeeklyReviewSchedule() {
   }
   if (readError) return <p role="status">The weekly schedule could not be checked.{" "}
     <button type="button" onClick={refresh}>Reload schedule</button></p>;
-  if (schedule === undefined) return <p role="status">Reading the weekly schedule…</p>;
+  if (schedule === undefined) return <p role="status" data-skeleton="detail">Reading the weekly schedule…</p>;
   if (!schedule) return <p>Weekly preparation is available in production.</p>;
   const { revision, dueAt, retryAt, lastState, lastAttemptAt, lastReviewId, lastPreparedAt, attempts } = schedule;
   const enabled = schedule.enabled === 1;
@@ -788,7 +788,7 @@ function WeeklyReview({ selection }: { selection: string | null }) {
 export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("Loading owner feedback…");
+  const [status, setStatus] = useState<string>();
   const [threads, setThreads] = useState<FeedbackThread[]>([]);
   const [thread, setThread] = useState<FeedbackThread>();
   const [filter, setFilter] = useState<"all" | "incidents" | "review" | "research">("all");
@@ -802,7 +802,7 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setStatus("Loading owner feedback…");
+    setStatus(undefined);
     setThread(undefined);
     setThreads([]);
     const params = new URLSearchParams(selected ? { thread: selected } : { query: search });
@@ -836,7 +836,8 @@ export function OwnerFeedbackInbox({ selected }: { selected: string | null }) {
         </select>
       </label>
     </>}
-    {status ? <p role="status">{status}</p> : thread ?
+    {status === undefined ? <p role="status" data-skeleton={selected ? "detail" : "rows"}>Loading owner feedback…</p> :
+      status ? <p role="status">{status}</p> : thread ?
       <ThreadDetail key={thread.id} initial={thread} /> : threads.length ?
       <>
         <ThreadList threads={threads} />

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { MelbourneSchedule, useMelbourneSchedule } from "./melbourne-schedule";
 import {
   ChevronDown, ChevronRight, ChevronUp, Search, ScanEye, Send, UserSearch, Undo2, CalendarPlus, ClipboardPaste,
@@ -3050,7 +3051,7 @@ function ShareCalendar({ search }: { search: string }) {
         <p className="sc-hint">Choose a workspace you own to preview the linked artwork.</p>
       )}
       {loading && (
-        <p role="status">Loading published stacks and saved shares…</p>
+        <p role="status" data-skeleton={snapshot ? undefined : "rows"}>Loading published stacks and saved shares…</p>
       )}
       {snapshot && !sources.length && !loading && !isOwner && (
         <div className="sc-empty">

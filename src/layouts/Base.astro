@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/loading.css";
 import "../styles/header.css";
 import "../styles/prints-theme.css";
 import "../styles/liquid-glass.css";
@@ -388,6 +389,9 @@ Astro.csp?.insertScriptResource(
     </footer>}
     <script>
       import "../browser/spectrum";
+      import { markPendingImages } from "../browser/loading-images";
+      const main = document.querySelector("main");
+      if (main) markPendingImages(main);
       const toggle =
         document.querySelector<HTMLButtonElement>("#theme-toggle")!;
       const root = document.documentElement;

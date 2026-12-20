@@ -372,7 +372,7 @@ export default function TeamHub() {
         <h1>Team Hub</h1>
         <p>Your team’s actions, assigned work and the decisions behind them.</p>
       </header>
-      <p role="status">{busy ? "Confirming current team access…" : notice}</p>
+      <p role="status" data-skeleton={busy && !scope ? "rows" : undefined}>{busy ? "Confirming current team access…" : notice}</p>
       {error && (
         <p role="alert" className="th-error">
           {error}

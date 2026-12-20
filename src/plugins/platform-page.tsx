@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
@@ -294,7 +295,7 @@ export function PlatformWorkspace({ search }: { search: string }) {
         <a href="/platform">Read the platform guide</a>
       </header>
       <div className="ca-platform-context">
-        <p role="status" aria-live="polite">
+        <p role="status" aria-live="polite" data-skeleton={busy && !snapshot ? "detail" : undefined}>
           {snapshot ? (
             <>
               <strong>{snapshot.workspace.name}</strong> ·{" "}

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { useNavigationGuard } from "./stacks/use-navigation-guard";
@@ -261,6 +262,7 @@ export function ShareArtworkPage() {
       </div>
       <div className="curation-results">
         <div>
+          {loading && !results && <div aria-hidden="true" data-skeleton="cards" />}
           <ul aria-label="Artwork results" aria-busy={loading}>
             {results?.items.map((row) => (
               <li key={row.assetId}>

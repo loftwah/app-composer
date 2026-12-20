@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -249,7 +250,7 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
           Refresh inventory
         </button>
       </div>
-      <div className="ri-scope">
+      <div className="ri-scope" data-skeleton={!snapshot && !error ? "rows" : undefined}>
         {snapshot ? (
           <>
             Workspace <strong>{snapshot.workspace.name}</strong> ·{" "}
@@ -295,7 +296,7 @@ export function ResourceInventory({ search, hash }: { search: string; hash: stri
             </details>
           </>
         ) : (
-          "Confirming the selected workspace…"
+          !error && "Confirming the selected workspace…"
         )}
       </div>
       {error && (

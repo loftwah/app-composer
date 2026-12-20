@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
@@ -339,7 +340,7 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
     </p>}
     <div className={`aud-body${showingDetail ? " aud-open" : ""}${hasListRows || showingDetail ? " aud-split" : ""}`}>
       <section className="aud-queue" aria-label={visibleFolder} tabIndex={-1} ref={listRef}>
-        {!result && inbox.loading && <p className="aud-placeholder" role="status">Checking for Bluesky replies…</p>}
+        {!result && inbox.loading && <p className="aud-placeholder" role="status" data-skeleton="rows">Checking for Bluesky replies…</p>}
         {folder === "posts" && posts.length > 0 && <ul className="aud-list">
           {posts.map((post) => <li key={postKey(post)}>
             <button type="button" className="aud-list-row" data-audience-row={postKey(post)} onClick={() => openPost(post)}
@@ -382,7 +383,7 @@ function WorkspaceInbox({ workspace, deepLink }: { workspace?: string; deepLink:
           busy={saving || inbox.loading || activity.loading} onSaving={setSaving} onSave={updateReply} />}
         {selectedReply && !selected && <p className="aud-placeholder">This reply is no longer in the latest Bluesky results.</p>}
         {folder === "posts" && selectedPost && !selectedReply && <>
-          {activity.loading && !activityValue && <p className="aud-placeholder" role="status">Checking post activity…</p>}
+          {activity.loading && !activityValue && <p className="aud-placeholder" role="status" data-skeleton="detail">Checking post activity…</p>}
           {activity.error && <p role="alert" className="aud-error">{activity.error}</p>}
           {activityValue && <PostedDetail conversation={activityValue} openReply={openReply} />}
         </>}

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
@@ -470,7 +471,7 @@ export function FollowingReviewPage() {
         <Button type="submit" variant="secondary">Find accounts</Button>
       </form>}
       <h2 className="fr-results-heading" ref={listHeading} tabIndex={-1}>{linkedAccount ? "Account evidence" : tab === "review" ? reviewCohortCopy[cohort].title : tabs[tab]}</h2>
-      {(result === undefined || Boolean(result && !groupLoaded)) && !error && <p role="status">Opening the private snapshot…</p>}
+      {(result === undefined || Boolean(result && !groupLoaded)) && !error && <p role="status" data-skeleton="rows">Opening the private snapshot…</p>}
       {result === null && <><p>Import the review snapshot from your existing X archive to begin.</p><ImportSnapshot onSuccess={retry} /></>}
       {result && groupLoaded && (
         <>

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { PluginAdminExports } from "emdash";
@@ -276,7 +277,7 @@ export function MediaPage() {
     return (
       <main className="composer-media">
         <h1>Images &amp; video</h1>
-        <p role="status">{message || "Reading the saved capability…"}</p>
+        <p role="status" data-skeleton={!message ? "detail" : undefined}>{message || "Reading the saved capability…"}</p>
       </main>
     );
 

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import {
@@ -201,7 +202,7 @@ export function ShopifyCataloguePanel({ workspace }: { workspace: string }) {
         </>
       ) : (
         !error && (
-          <p role="status">Checking the selected workspace configuration…</p>
+          <p role="status" data-skeleton="detail">Checking the selected workspace configuration…</p>
         )
       )}
       <details>

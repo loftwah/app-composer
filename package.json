@@ -30,6 +30,7 @@
     "compose:promote": "node scripts/promote.mjs",
     "check:types": "pnpm source:check && astro check",
     "test:agents": "node --test tests/agent-grants.test.mjs tests/agent-proposals.test.mjs",
+    "test:loading": "node scripts/check-loading.mjs",
     "test:panels": "node scripts/check-panel-spacing.cjs",
     "test:analytics-layout": "node scripts/check-mobile-analytics.cjs",
     "test:core": "node --test tests/core.test.mjs",

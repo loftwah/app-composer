@@ -6,7 +6,7 @@ const { film, kind = "film" } = Astro.props;
 <section class="film-feedback" aria-labelledby="my-feedback" data-feedback-kind={kind} data-feedback-asset-id={film?.id} data-feedback-asset-revision={film?.revision}>
   <h3 id="my-feedback">Your {kind} feedback</h3>
   <p>Your votes and notes are private. Copy a saved review to bring it into a conversation with your agent.</p>
-  <p data-feedback-status role="status">Loading your feedback…</p>
+  <p data-skeleton="detail" data-feedback-status role="status">Loading your feedback…</p>
   <button type="button" class="secondary" data-feedback-retry hidden>Reload feedback</button>
   <ul data-feedback-items role="list" hidden></ul>
   <textarea data-feedback-copy-fallback aria-label="Feedback to copy" rows="5" readonly hidden></textarea>
@@ -205,6 +205,7 @@ const { film, kind = "film" } = Astro.props;
 
     async function load() {
       retry.hidden = true;
+      status.dataset.skeleton = "detail";
       status.textContent = "Loading your feedback…";
       try {
         const result = await feedbackRequest();
@@ -219,6 +220,8 @@ const { film, kind = "film" } = Astro.props;
           status.textContent = "Your feedback could not be loaded.";
           retry.hidden = false;
         }
+      } finally {
+        delete status.dataset.skeleton;
       }
     }
 

@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useState } from "react";
 import { apiFetch, parseApiResponse } from "emdash/plugin-utils";
 import { z } from "zod";
@@ -151,7 +152,7 @@ export function StackStatusPage() {
         <p>Composer production · administrator-only · read-only</p>
       </header>
       {!report && !error && (
-        <p role="status">Loading the saved version report…</p>
+        <p role="status" data-skeleton="report">Loading the saved version report…</p>
       )}
       {error && (
         <div role="alert" className="ss-error">

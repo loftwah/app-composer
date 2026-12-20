@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { withFinder } from "./admin-finder";
 import {
   useEffect,
@@ -1054,7 +1055,7 @@ function AnalyticsReport({ search }: { search: string }) {
         </p>
       )}
       {busy && (
-        <p role="status">
+        <p role="status" data-skeleton={!report ? "report" : undefined}>
           {report
             ? "Refreshing report…"
             : "Reading project data and endpoint checks…"}

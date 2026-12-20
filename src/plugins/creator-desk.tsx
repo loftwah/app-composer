@@ -1,3 +1,4 @@
+import "../styles/loading.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import {
@@ -240,7 +241,7 @@ export function CreatorDeskPage() {
             {editorialStages.map((stage) => <option key={stage} value={stage}>{stageLabels[stage]}</option>)}
           </select>
         </label>
-        {loading && <p role="status">Loading private stories…</p>}
+        {loading && <p role="status" data-skeleton={stories ? undefined : "rows"}>Loading private stories…</p>}
         {listError && <p role="alert">{listError}</p>}
         {!loading && !listError && stories && !visible?.length &&
           <p className="cd-empty">{stories.cursor ? "No matching stories in this batch. Check older briefs or capture a lead." :
