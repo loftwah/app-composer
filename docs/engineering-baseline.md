@@ -193,3 +193,7 @@ pnpm dev                     # prints the 127.0.0.1:4321 address, then `pnpm exe
 A single `Invalid hook call` can still indicate two React copies in a consumer's
 dependency tree. Nothing in this check proves otherwise for a composed or mounted
 app; it establishes the standalone dev server only.
+
+### Reviewing a simpler implementation
+
+For a project or template change, count all decisions in the same authored files, including callbacks. Preserve untrusted input checks and replay the real failure before comparing sizes. [Share and Hello](../benchmarks/operations/simplicity/README.md) show why a smaller function can still cost more bytes.

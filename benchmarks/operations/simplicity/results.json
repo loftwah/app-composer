@@ -1,0 +1,408 @@
+{
+  "results": [
+    {
+      "label": "91708e93",
+      "lines": 66,
+      "gzip": 817,
+      "decisions": 7,
+      "complexity": [
+        {
+          "line": 19,
+          "paths": 6
+        },
+        {
+          "line": 40,
+          "paths": 1
+        },
+        {
+          "line": 41,
+          "paths": 1
+        },
+        {
+          "line": 45,
+          "paths": 2
+        },
+        {
+          "line": 48,
+          "paths": 1
+        },
+        {
+          "line": 52,
+          "paths": 1
+        },
+        {
+          "line": 57,
+          "paths": 1
+        },
+        {
+          "line": 59,
+          "paths": 1
+        },
+        {
+          "line": 60,
+          "paths": 1
+        },
+        {
+          "line": 63,
+          "paths": 2
+        }
+      ],
+      "p95": 6,
+      "max": 6,
+      "lint": []
+    },
+    {
+      "label": "296d7ef0",
+      "lines": 58,
+      "gzip": 742,
+      "decisions": 5,
+      "complexity": [
+        {
+          "line": 13,
+          "paths": 5
+        },
+        {
+          "line": 31,
+          "paths": 1
+        },
+        {
+          "line": 32,
+          "paths": 1
+        },
+        {
+          "line": 36,
+          "paths": 1
+        },
+        {
+          "line": 37,
+          "paths": 1
+        },
+        {
+          "line": 41,
+          "paths": 1
+        },
+        {
+          "line": 46,
+          "paths": 1
+        },
+        {
+          "line": 48,
+          "paths": 1
+        },
+        {
+          "line": 49,
+          "paths": 1
+        },
+        {
+          "line": 52,
+          "paths": 2
+        }
+      ],
+      "p95": 5,
+      "max": 5,
+      "lint": []
+    },
+    {
+      "label": "d2d3e0ee",
+      "lines": 228,
+      "gzip": 2374,
+      "decisions": 54,
+      "complexity": [
+        {
+          "line": 2,
+          "paths": 7
+        },
+        {
+          "line": 7,
+          "paths": 3
+        },
+        {
+          "line": 21,
+          "paths": 3
+        },
+        {
+          "line": 36,
+          "paths": 1
+        },
+        {
+          "line": 49,
+          "paths": 2
+        },
+        {
+          "line": 62,
+          "paths": 2
+        },
+        {
+          "line": 72,
+          "paths": 3
+        },
+        {
+          "line": 84,
+          "paths": 2
+        },
+        {
+          "line": 90,
+          "paths": 1
+        },
+        {
+          "line": 100,
+          "paths": 2
+        },
+        {
+          "line": 110,
+          "paths": 1
+        },
+        {
+          "line": 111,
+          "paths": 2
+        },
+        {
+          "line": 127,
+          "paths": 17
+        },
+        {
+          "line": 155,
+          "paths": 3
+        },
+        {
+          "line": 165,
+          "paths": 2
+        },
+        {
+          "line": 179,
+          "paths": 1
+        },
+        {
+          "line": 187,
+          "paths": 7
+        },
+        {
+          "line": 195,
+          "paths": 13
+        },
+        {
+          "line": 201,
+          "paths": 1
+        }
+      ],
+      "p95": 17,
+      "max": 17,
+      "lint": [
+        {
+          "line": 65,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 66,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 67,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 68,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 69,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 70,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 71,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 75,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 76,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 80,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 81,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 127,
+          "rule": "complexity",
+          "message": "Async arrow function has a complexity of 17. Maximum allowed is 10."
+        },
+        {
+          "line": 155,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        },
+        {
+          "line": 195,
+          "rule": "complexity",
+          "message": "Async arrow function has a complexity of 13. Maximum allowed is 10."
+        }
+      ]
+    },
+    {
+      "label": "96b839a2",
+      "lines": 227,
+      "gzip": 2487,
+      "decisions": 50,
+      "complexity": [
+        {
+          "line": 2,
+          "paths": 7
+        },
+        {
+          "line": 8,
+          "paths": 2
+        },
+        {
+          "line": 13,
+          "paths": 2
+        },
+        {
+          "line": 24,
+          "paths": 2
+        },
+        {
+          "line": 36,
+          "paths": 1
+        },
+        {
+          "line": 46,
+          "paths": 1
+        },
+        {
+          "line": 55,
+          "paths": 6
+        },
+        {
+          "line": 59,
+          "paths": 1
+        },
+        {
+          "line": 79,
+          "paths": 3
+        },
+        {
+          "line": 94,
+          "paths": 2
+        },
+        {
+          "line": 100,
+          "paths": 1
+        },
+        {
+          "line": 109,
+          "paths": 2
+        },
+        {
+          "line": 117,
+          "paths": 2
+        },
+        {
+          "line": 133,
+          "paths": 2
+        },
+        {
+          "line": 135,
+          "paths": 13
+        },
+        {
+          "line": 161,
+          "paths": 1
+        },
+        {
+          "line": 165,
+          "paths": 2
+        },
+        {
+          "line": 179,
+          "paths": 1
+        },
+        {
+          "line": 187,
+          "paths": 7
+        },
+        {
+          "line": 195,
+          "paths": 12
+        },
+        {
+          "line": 201,
+          "paths": 1
+        }
+      ],
+      "p95": 12,
+      "max": 13,
+      "lint": [
+        {
+          "line": 135,
+          "rule": "complexity",
+          "message": "Async arrow function has a complexity of 13. Maximum allowed is 10."
+        },
+        {
+          "line": 195,
+          "rule": "complexity",
+          "message": "Async arrow function has a complexity of 12. Maximum allowed is 10."
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "label": "ordinary",
+      "findings": [],
+      "diagnostics": []
+    },
+    {
+      "label": "unchecked",
+      "findings": [
+        {
+          "line": 1,
+          "rule": "@typescript-eslint/no-non-null-assertion",
+          "message": "Forbidden non-null assertion."
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "label": "escape",
+      "findings": [
+        {
+          "line": 1,
+          "rule": "@typescript-eslint/no-explicit-any",
+          "message": "Unexpected any. Specify a different type."
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "label": "growth",
+      "findings": [],
+      "diagnostics": [
+        2366
+      ]
+    }
+  ],
+  "lintMs": 3.7701670000001286,
+  "tsMs": 366.837499
+}
