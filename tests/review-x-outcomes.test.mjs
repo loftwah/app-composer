@@ -33,3 +33,26 @@ test('X review rejects duplicate, mixed, stale or incomplete data', () => {
     assert.notEqual(analyse([first,other]).status,0);
   }
 });
+
+test('X coverage checks disjoint periods, changed counts and missing IDs without exposing posts', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'x-coverage-'));
+  try {
+    function save(from, to, rows) {
+      const file = join(dir, `account_analytics_content_2026-12-${from}_2026-12-${to}.csv`);
+      writeFileSync(file, 'Post id,Date,Post text,Post Link,Impressions,URL Clicks,Profile visits,New follows,Bookmarks,Likes\n' + rows.join('\n'));
+      return file;
+    }
+    const wide = save(19,20,[first]);
+    const earlier = save(19,19,[second.replace('Sun, Dec 20','Sat, Dec 19')]);
+    const later = save(20,20,[first.replace(',200,',',201,')]);
+    const run = (...parts) => spawnSync('python3',['scripts/review-x-outcomes.py','--coverage',wide,...parts],{encoding:'utf8'});
+    const report = run(earlier,later);
+    assert.equal(report.status,0,report.stderr);
+    assert.match(report.stdout,/1 shared, 0 only in the full window and 1 only in the segments/);
+    assert.match(report.stdout,/differ for 1 shared/);
+    assert.doesNotMatch(report.stdout,/Private|status\/|Try it/);
+    assert.notEqual(run(later,earlier).status,0);
+    assert.notEqual(run(earlier,earlier).status,0);
+    assert.notEqual(run(earlier,save(20,20,[first,first])).status,0);
+  } finally { rmSync(dir, {recursive:true, force:true}); }
+});
