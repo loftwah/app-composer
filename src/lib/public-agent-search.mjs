@@ -22,7 +22,7 @@ const afterlightCopy = [
 
 const sites = new Map([
   [composerOrigin, [
-    ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare product create ship run software',
+    ['What Maestro (App Composer) does', '/docs/how-it-works', 'maestro by loftwah app composer application build compose composition cloudflare deploy owned product create ship run software',
       'Maestro by Loftwah, originally App Composer, brings independent apps, reusable recipes and an existing coding agent together. Each app keeps its own source, data and release. Cloudflare is the supported deployment path.'],
     ['Projects', '/projects', 'projects portfolio showcase browse project family', 'Browse public Maestro project records and open their working sites.'],
     ...creationSearchEntries,
