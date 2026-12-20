@@ -1,5 +1,5 @@
 /**
- * Read-only, zero-subscription SEO pilot for the owner's canonical Composer site.
+ * Read-only, zero-subscription SEO pilot for the owner's two canonical Composer sites.
  * No credentials, third-party domains, publishing, or recursive crawling.
  */
 import { resolve } from 'node:path';
@@ -32,11 +32,11 @@ function metadata(html) {
   return { title, description: getMeta('description'), canonical, robots: getMeta('robots'), ogTitle: getMeta('og:title'), ogDescription: getMeta('og:description'), ogImage: getMeta('og:image'), ogImageAlt: getMeta('og:image:alt'), ogUrl: getMeta('og:url'), twitterImage: getMeta('twitter:image'), twitterImageAlt: getMeta('twitter:image:alt'), twitterCard: getMeta('twitter:card'), h1Count: [...html.matchAll(/<h1\b/gi)].length };
 }
 
-function safePage(raw) {
+function safePage(raw, base) {
   try {
     if (typeof raw !== 'string' || raw.length > 2048 || /[\\\u0000-\u001f]/.test(raw)) return null;
     const parsed = new URL(raw);
-    if (parsed.origin !== PILOT_ORIGIN || parsed.username || parsed.password || parsed.search || parsed.hash || /%[a-f0-9]{2}/i.test(parsed.pathname) || privatePath.test(parsed.pathname)) return null;
+    if (parsed.origin !== base || parsed.username || parsed.password || parsed.search || parsed.hash || /%[a-f0-9]{2}/i.test(parsed.pathname) || privatePath.test(parsed.pathname)) return null;
     return parsed.href;
   } catch { return null; }
 }
@@ -68,18 +68,18 @@ async function fetchText(url, fetcher) {
 }
 
 /** Returns observations, not instructions or publishing authorisation. */
-export async function auditComposerSEO({ fetcher = fetch, now = () => new Date(), maxPages = MAX_PAGES } = {}) {
+export async function auditComposerSEO({ fetcher = fetch, now = () => new Date(), maestro = false, maxPages = MAX_PAGES } = {}) {
   if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > MAX_PAGES) throw Error(`maxPages must be 1–${MAX_PAGES}`);
   const findings = [];
   const pages = [];
   const add = (severity, url, code, advice) => findings.push({ severity, url, code, advice });
-  const base = PILOT_ORIGIN;
+  const base = maestro === true ? 'https://maestro.loftwah.com' : PILOT_ORIGIN;
   let sitemap;
   try {
     const robots = await fetchText(base + '/robots.txt', fetcher);
     if (robots.status !== 200) add('warning', base + '/robots.txt', 'robots-unavailable', `HTTP ${robots.status}`);
     else {
-      if (!/Sitemap:\s*https:\/\/composer\.loftwah\.com\/sitemap\.xml/i.test(robots.body)) add('warning', base + '/robots.txt', 'sitemap-not-declared', 'Declare the canonical XML sitemap.');
+      if (!robots.body.split(/\r?\n/).some(line => /^sitemap:\s*(\S+)\s*$/i.exec(line)?.[1] === base + '/sitemap.xml')) add('warning', base + '/robots.txt', 'sitemap-not-declared', 'Declare the canonical XML sitemap.');
       if (!/Disallow:\s*\/_emdash\//i.test(robots.body)) add('warning', base + '/robots.txt', 'admin-not-disallowed', 'Review robots controls; authentication must still protect admin.');
     }
   } catch (err) { add('warning', base + '/robots.txt', 'robots-unavailable', String(err.message)); }
@@ -95,7 +95,7 @@ export async function auditComposerSEO({ fetcher = fetch, now = () => new Date()
   const seen = new Set();
   let rejected = false;
   for (const loc of locs) {
-    const href = safePage(loc);
+    const href = safePage(loc, base);
     if (!href) { rejected = true; add('warning', base + '/sitemap.xml', 'unsafe-sitemap-entry', 'Sitemap contains a private, external, invalid or query-bearing URL.'); continue; }
     if (!seen.has(href)) { accepted.push(href); seen.add(href); }
   }
@@ -117,7 +117,7 @@ export async function auditComposerSEO({ fetcher = fetch, now = () => new Date()
       if (!m.description) add('warning', url, 'missing-description', 'Provide an accurate page-specific meta description.');
       if (m.h1Count !== 1) add('warning', url, 'heading-count', `Found ${m.h1Count} h1 elements; review document hierarchy.`);
       if (!m.canonical) add('error', url, 'missing-canonical', 'Declare the intended canonical page URL.');
-      else if (safePage(m.canonical) !== url) add('warning', url, 'canonical-mismatch', `Declared canonical does not equal the sitemap URL: ${m.canonical.slice(0, 180)}`);
+      else if (safePage(m.canonical, base) !== url) add('warning', url, 'canonical-mismatch', `Declared canonical does not equal the sitemap URL: ${m.canonical.slice(0, 180)}`);
       if (/\bnoindex\b/i.test(m.robots + ',' + page.xrobots)) add('error', url, 'sitemap-noindex', 'An advertised sitemap page is marked noindex.');
       if (!m.ogTitle || !m.ogDescription || !m.ogImage) add('warning', url, 'incomplete-social-metadata', 'Review Open Graph title, description and image.');
       if (m.twitterCard !== 'summary_large_image') add('warning', url, 'unexpected-twitter-card', 'Declare a large-image X card.');
@@ -142,8 +142,8 @@ export async function auditComposerSEO({ fetcher = fetch, now = () => new Date()
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.some((arg) => !['--json'].includes(arg))) throw Error('Usage: node scripts/seo-pilot.mjs [--json]');
-  const report = await auditComposerSEO();
+  if (args.some((arg) => !['--json', '--maestro'].includes(arg))) throw Error('Usage: node scripts/seo-pilot.mjs [--json] [--maestro]');
+  const report = await auditComposerSEO({ maestro: args.includes('--maestro') });
   if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else {
     console.log(`App Composer SEO pilot: ${report.checkedPages}/${report.advertisedPages} URLs (${report.complete ? 'complete' : 'partial'})`);
