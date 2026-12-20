@@ -95,10 +95,10 @@ html[data-composer-public][data-theme="light"] {
       border-radius: .9rem;
       box-shadow: inset 0 2px 5px rgb(3 10 20 / .13);
     }
-    & :is(.composer-control-material:not([data-material=solid]), .directory-tools, .library-controls,
+    & :is(.composer-control-material:not([data-material=solid], :where(.spin *)), .directory-tools, .library-controls,
       .gallery-focus-bar, .gallery-lightbox-bar, .lesson-toolbar, .editor-bar, .model-toolbar,
       .portfolio-controls, .games-controls, .report-bar, .care-toolbar, .draft-toolbar,
-      .replay-tools, .family-jump, .manage-jump, .spin .wheel-settings, .analytics-app-bar) {
+      .replay-tools, .family-jump, .manage-jump, .analytics-app-bar) {
       background: var(--glass-shine), var(--glass-base);
       backdrop-filter: var(--glass-blur);
       border-radius: 1.25rem;

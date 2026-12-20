@@ -19,7 +19,7 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
             <p data-image-status role="status">Preparing image…</p>
           </div>
     <div class="post" data-share-social hidden>
-      <div class="actions image-actions">
+      <div class="actions image-actions composer-control-material">
         <button class="button" type="button" data-copy-image disabled><Copy size={18} aria-hidden="true" /> Copy image</button>
         <button class="button secondary" type="button" data-save-image disabled><Download size={18} aria-hidden="true" /> Save PNG</button>
         <button type="button" class="secondary" data-native-image hidden>Send image <ChevronDown size={17} aria-hidden="true" /></button>
@@ -42,7 +42,7 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
 
     <div class="replay-tools">
       <label data-link-field>Link <input type="text" data-share-url readonly spellcheck="false" /></label>
-      <div class="actions link-actions">
+      <div class="actions link-actions composer-control-material">
         <button class="button secondary" type="button" data-copy-link><Link2 size={17} aria-hidden="true" /> <span data-copy-link-label>Copy link</span></button>
         <button type="button" class="secondary" data-replay-video hidden><Video size={18} aria-hidden="true" /> Save video</button>
         <button type="button" class="secondary" data-native-share hidden>Send link <ChevronDown size={17} aria-hidden="true" /></button>
@@ -124,6 +124,13 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
   .format strong, .format small { display: block; }
   .format small { margin-top: 2px; font: 500 .76rem/1.15 var(--composer-text, system-ui); font-variant-numeric: tabular-nums; }
   .post:not([hidden]) + .replay-tools { margin-top: 3px; padding-top: 11px; border-top: 1px solid var(--color-border); }
+  .actions.composer-control-material {
+    --control-material-solid: var(--color-field);
+    --control-material-ink: var(--color-foreground);
+    --control-material-edge: var(--color-border);
+    padding: 5px;
+    border-radius: 15px;
+  }
   .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
   button, .actions a { min-height: 44px; padding: 5px 10px; border: 1px solid var(--color-border); border-radius: 7px; }
   button:not(.button):hover { background: var(--color-field); }

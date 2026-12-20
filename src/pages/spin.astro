@@ -3,6 +3,7 @@ import { publicBoard, boardEntries, boardPath, boardLimit } from '../lib/artwork
 import { listShareArtwork, normalizeShareAssetId, SHARE_CATALOGUE_ORIGIN } from '../lib/share-catalogue-asset';
 import { composerOrigin } from '../lib/public-pages.mjs';
 import build from '../lib/build.json';
+import '../styles/control-material.css';
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import { sounds, soundLink } from '../lib/spin-sounds.mjs';
@@ -65,11 +66,12 @@ const application = JSON.stringify({
   <meta slot="head" property="og:locale" content="en_AU" />
   {!replay && <script slot="head" type="application/ld+json" set:html={application} />}
   <section class="spin" data-spin data-display={slots ? "slots" : "wheel"} data-spin-path={spinPath} data-spin-example={example || undefined}>
-    <nav class="jumpbar" aria-label="Spin shortcuts">
+    <nav class="jumpbar composer-control-material" aria-label="Spin shortcuts">
       <button type="button" data-jump-packs data-browse-wheels aria-haspopup="dialog"><Compass size={19}/><span>Explore<span data-browse-label> wheels</span></span></button>
       <button type="button" data-local-open><Utensils size={17}/> Food</button>
       <button type="button" data-travel><Plane size={17}/> Travel</button>
       <button type="button" data-fast-copy><Copy size={16}/><span>Copy link</span></button>
+      <button type="button" data-spin-solid aria-label="Solid controls" aria-pressed="false" hidden>Solid</button>
     </nav>
     <dialog class="lineup" data-lineup aria-labelledby="lineup-title">
       <form method="dialog"><h2 id="lineup-title">All choices</h2><button type="submit" aria-label="Close choices"><X size={20}/></button></form>
@@ -102,7 +104,7 @@ const application = JSON.stringify({
       <div class="wheel-panel" data-wheel-panel>
         <div class="stage-controls">
           <div class="stage-nav">
-          <div class="view-switch" role="group" aria-label="Spin display">
+          <div class="view-switch composer-control-material" role="group" aria-label="Spin display">
             <button type="button" data-view="wheel" aria-pressed={!slots}>
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M3.4 7l17.2 10m0-10L3.4 17"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
               Wheel
@@ -267,7 +269,7 @@ const application = JSON.stringify({
           <span id="spin-sound-status" data-sound-status role="status">Play the win chime without starting a draw.</span>
         </div>
         <div data-rounds-home></div>
-            <div class="wheel-settings" id="spin-settings">
+            <div class="wheel-settings composer-control-material" id="spin-settings">
               <button type="button" data-clear-wheel aria-label="Clear choices"><Trash size={16} aria-hidden="true" /> Clear all</button>
               <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
             </div>
@@ -531,6 +533,20 @@ const application = JSON.stringify({
 
 <script>
   import '../browser/spin.mjs';
+  import { bindControlMaterial } from '../browser/control-material';
+
+  const shortcuts = document.querySelector<HTMLElement>('[data-spin] .jumpbar');
+  const solid = shortcuts?.querySelector<HTMLButtonElement>('[data-spin-solid]');
+  if (shortcuts && solid) {
+    bindControlMaterial(shortcuts, solid);
+    const syncMaterial = () => {
+      for (const group of document.querySelectorAll<HTMLElement>('[data-spin] .composer-control-material')) {
+        group.dataset.material = shortcuts.dataset.material;
+      }
+    };
+    syncMaterial();
+    solid.addEventListener('click', syncMaterial);
+  }
 </script>
 
 <style>
@@ -737,7 +753,7 @@ const application = JSON.stringify({
     color: #1a0a35; background: #5bfff1; border-radius: 12px;
   }
   .spin .sound-check button[data-test-sound]:is(:hover, :focus-visible) { background: white; color: #1a0a35; }
-  .wheel-settings { display:flex; align-items:center; gap:4px; background:#eeeaff; border-radius:12px; }
+  .wheel-settings { display:flex; align-items:center; gap:4px; --control-material-solid:#eeeaff; --control-material-ink:#14092e; border:0; border-radius:12px; }
   .spin [data-wheel-options] { display: none; }
   .wheel-tools button, .wheel-tools a { gap: 5px; }
   .wheel-tools a { min-height: 44px; padding-inline: 8px; align-items: center; font-size: .85rem; }
@@ -1078,7 +1094,7 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin-artwork [data-picked-piece] {color:#ffe34a}
   .spin-artwork [hidden] {display:none}
   .wheel-panel:has(.spin-artwork:not([hidden])) .choice-preview {display:none}
-  .view-switch {display:flex;gap:4px;padding:4px;border-radius:15px;background:#090522a8;width:fit-content;order:-4}
+  .view-switch {display:flex;gap:4px;padding:4px;border-radius:15px;--control-material-solid:#13082f;--control-material-ink:white;border:0;width:fit-content;order:-4}
   .spin .view-switch button {display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:44px;font-size:1rem;font-weight:750;color:#e2dcff;border-radius:11px;background:transparent;border:0;padding-inline:14px}
   .spin .view-switch button:hover {background:#ffffff20}
   .spin .view-switch button[aria-pressed=true] {color:#1b0836;background:#f6f3ff;box-shadow:inset 0 -3px #bea3ff}
