@@ -1,5 +1,7 @@
 # Platform buyers: what DevOps, platform and enterprise teams actually need
 
+[December two-team comparison](../2026-12-20/two-team.md) adds a direct resource baseline, a separate reviewer and removal checks.
+
 **Issue:** [#359](https://github.com/loftwah/app-composer/issues/359) · **Companion report:** [349-cloudflare-patterns.md](349-cloudflare-patterns.md)
 **Research date:** 2026-10-25 Australia/Melbourne (AEDT, UTC+11) / 2026-10-25 UTC
 **Product baseline inspected:** production Composer `5e012f98e15dceb009e98468d0e541e00401d918`, Worker `57c5873f-77a9-4c0c-a413-bd1d1ad4b2b4` ([#11 receipt, 2026-10-25 03:04 UTC](https://github.com/loftwah/app-composer/issues/11)); local inspection tree `d9f4dfd1456da10ead2d65951079f1e9606e9fc0` (PR #378 analytics naming only). This repository owns implementation; exact live identity remains #11's.
