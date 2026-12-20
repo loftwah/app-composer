@@ -2,6 +2,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { PluginRouteError } from "emdash";
 import { maestroBrandDecisionBriefs } from "../data/maestro-brand-decisions.ts";
 import { signalRoomDecisions } from "../data/signal-room-decisions.ts";
+import { maestroSecondEdit } from "../data/maestro-creator-jobs.ts";
 import { tinnitusLabDecisions } from "../data/tinnitus-lab-decisions.ts";
 import { openingEvidenceFor } from "../data/decision-opening-evidence.ts";
 import briefs from "../data/portfolio-decisions.json" with { type: "json" };
@@ -97,6 +98,7 @@ const scored: Decision[] = [
 
 const initial: Decision[] = [
   ...signalRoomDecisions,
+  maestroSecondEdit,
   ...maestroBrandDecisionBriefs,
   ...tinnitusLabDecisions,
   shareDesignReview,

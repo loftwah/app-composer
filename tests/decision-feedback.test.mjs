@@ -387,6 +387,11 @@ test("a follow-up keeps earlier answers and private media across revisions", asy
   const ready = (entries) =>
     entries.filter(({ readiness }) => readiness === "ready");
   const initial = await queue();
+  const research = await read("maestro-second-edit");
+  assert.equal(research.response, null);
+  assert.equal(research.decision.options.length, 3);
+  assert.ok(research.decision.sources.some(({ url }) => url.endsWith("depot-educator-lab/issues/118")));
+  assert.ok(initial.some(({ id }) => id === research.decision.id));
   assert.deepEqual(ready(initial), []);
   for (const [id, score] of [
     ["composer-opening-design", 90],
