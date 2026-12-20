@@ -1,0 +1,97 @@
+{
+  "node": "v26.14.0",
+  "os": "darwin",
+  "arch": "arm64",
+  "coldMs": [
+    51.264,
+    59.862,
+    59.385,
+    52.105,
+    51.988
+  ],
+  "warm": [
+    {
+      "size": 1,
+      "inputBytes": 85,
+      "outputBytes": 52,
+      "samples": [
+        {
+          "ms": 0.043,
+          "cpuUs": 115
+        },
+        {
+          "ms": 0.005,
+          "cpuUs": 6
+        },
+        {
+          "ms": 0.005,
+          "cpuUs": 7
+        },
+        {
+          "ms": 0.003,
+          "cpuUs": 4
+        },
+        {
+          "ms": 0.004,
+          "cpuUs": 6
+        }
+      ]
+    },
+    {
+      "size": 100,
+      "inputBytes": 8401,
+      "outputBytes": 5101,
+      "samples": [
+        {
+          "ms": 0.301,
+          "cpuUs": 524
+        },
+        {
+          "ms": 0.468,
+          "cpuUs": 840
+        },
+        {
+          "ms": 0.234,
+          "cpuUs": 236
+        },
+        {
+          "ms": 0.352,
+          "cpuUs": 484
+        },
+        {
+          "ms": 0.224,
+          "cpuUs": 240
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "inputBytes": 840001,
+      "outputBytes": 510001,
+      "samples": [
+        {
+          "ms": 22.463,
+          "cpuUs": 43651
+        },
+        {
+          "ms": 20.405,
+          "cpuUs": 38573
+        },
+        {
+          "ms": 15.317,
+          "cpuUs": 30155
+        },
+        {
+          "ms": 12.127,
+          "cpuUs": 14956
+        },
+        {
+          "ms": 12.964,
+          "cpuUs": 16475
+        }
+      ]
+    }
+  ],
+  "peakRssKiB": 178784,
+  "blood": null
+}

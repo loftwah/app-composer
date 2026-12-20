@@ -1,0 +1,7 @@
+{"version": 2, "width": 100, "height": 16, "timestamp": 1797741348, "title": "Local Spin tally and independent WebAssembly control"}
+[0, "o", "$ node benchmarks/blood/run.mjs\r\n"]
+[0.0622, "o", "{\"node\":\"v26.14.0\",\"cases\":18,\"fixture\":{\"version\":\"spin-tally/1\",\"choices\":[\"A\",\"B\",\"C\",\"D\"],\"bestOf\":3,\"draws\":[1,2,3,3]},\"score\":{\"rounds\":[1,2,3,3],\"totals\":[0,1,1,2],\"winner\":3}}\r\n"]
+[0.0831, "o", "workerd 2026-12-08\r\n"]
+[0.1631, "o", "workerd/server/server/run.rs:761: debug: [ TEST ] spin\r\n"]
+[0.1762, "o", "workerd/server/server/run.rs:768: debug: [ PASS ] spin (12.253292ms)\r\n"]
+[0.1832, "o", "{\"workerdCases\":18,\"controlBytes\":41,\"controlSum\":42,\"blood\":null}\r\n"]
