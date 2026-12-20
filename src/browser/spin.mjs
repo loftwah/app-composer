@@ -1,3 +1,4 @@
+import { mountOrder } from './spin-order.mjs';
 import { mountSpinRecord } from './spin-record.mjs';
 import { skins, setSkin } from './spin-skins.mjs';
 import { sparkRound } from './spin-spark.mjs';
@@ -696,6 +697,8 @@ function mount(root) {
     if(sound)deck.celebrate(chime);
   };
   const chime = () => { if (sound && audio?.state === 'running') spinChime(audio, mix); };
+
+  mountOrder(root, () => session?.config.entries ?? localEntries(), reduced, armSound, tick, chime);
 
   function animate(next, last, spinDirection = 1, outgoing) {
     const choices = next.config.entries;

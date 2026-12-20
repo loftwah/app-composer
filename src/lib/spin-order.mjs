@@ -1,0 +1,57 @@
+import { spinChoiceLimit, unbiasedIndex, validateSpinConfig } from './spin-protocol.mjs';
+
+export function readNames(text) {
+  const entries = text
+    .split(/\r\n?|\n/)
+    .map((s) => s.trim().normalize('NFC'))
+    .filter(Boolean);
+  if (entries.length < 2 || entries.length > spinChoiceLimit)
+    return { error: 'Enter 2 to ' + spinChoiceLimit + ' names, one per line.' };
+  const seen = new Set();
+  for (const [i, label] of entries.entries()) {
+    const key = label.toLocaleLowerCase('en-AU');
+    if (seen.has(key)) return { error: 'Name ' + (i + 1) + ' repeats. Add an initial to tell them apart.' };
+    if (label.length > 56) return { error: 'Shorten name ' + (i + 1) + ' to 56 characters.' };
+    seen.add(key);
+  }
+  const valid = validateSpinConfig({ entries, question: 'Draw order', bestOf: 1 });
+  return valid ? { entries } : { error: 'Remove hidden control characters from the list.' };
+}
+
+export function restoreOrder(value) {
+  if (!Array.isArray(value?.entries) || !Array.isArray(value.picks)) return null;
+  const { entries, picks, limit } = value;
+  const valid = validateSpinConfig({ entries, question: 'Draw order', bestOf: 1 });
+  if (
+    !valid ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > entries.length ||
+    picks.length > limit ||
+    new Set(picks).size !== picks.length ||
+    picks.some((i) => !Number.isInteger(i) || i < 0 || i >= entries.length)
+  )
+    return null;
+  return { entries: valid.entries, limit, picks };
+}
+
+export function remaining({ entries, picks }) {
+  const drawn = new Set(picks);
+  return entries.map((_, i) => i).filter((i) => !drawn.has(i));
+}
+
+export function drawOrder(state, count = 1, random = () => crypto.getRandomValues(new Uint32Array(1))[0]) {
+  const pool = remaining(state);
+  const picks = [...state.picks];
+  while (picks.length < state.limit && count > 0) {
+    const index = pool.length === 1 ? 0 : unbiasedIndex(random(), pool.length);
+    if (index < 0) continue;
+    picks.push(pool.splice(index, 1)[0]);
+    count--;
+  }
+  return { ...state, picks };
+}
+
+export function orderText({ entries, picks }) {
+  return picks.map((id, i) => i + 1 + '. ' + entries[id]).join('\n');
+}

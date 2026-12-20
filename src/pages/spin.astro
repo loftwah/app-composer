@@ -6,6 +6,7 @@ import build from '../lib/build.json';
 import Base from '../layouts/Base.astro';
 import SpinTasteCloud from '../components/SpinTasteCloud.astro';
 import { sounds, soundLink } from '../lib/spin-sounds.mjs';
+import SpinOrder from '../components/SpinOrder.astro';
 import SpinDeck from '../components/SpinDeck.astro';
 import SpinShareDialog from '../components/SpinShareDialog.astro';
 import { Compass, Search, AudioLines, Plane, Shuffle, Check, ListPlus, Bookmark, ListOrdered, MapPin, Zap, Maximize, Minimize, ArrowUpRight, CalendarDays, ChevronDown, Gamepad2, Pencil, Plus, RotateCw, Utensils, Volume2, VolumeX, ChevronRight, Copy, ListChecks, ListRestart, ListX, RefreshCw, RotateCcw, Save, Star, Trash, Undo2, X } from '@lucide/astro';
@@ -271,6 +272,7 @@ const application = JSON.stringify({
               <button type="button" data-reset-wheel aria-label="Reset wheel"><RotateCcw size={16} aria-hidden="true" /> Reset</button>
             </div>
       </div>
+      <SpinOrder />
       <div class="preset-quick" id="spin-presets" role="group" aria-label="Wheel presets" data-spin-presets>
         <button type="button" data-new-wheel><ListPlus size={19} aria-hidden="true" /> <span data-new-label>New wheel</span></button>
         <button type="button" data-quick-chains aria-pressed="false"><Utensils size={16} aria-hidden="true" /> Fast food</button>
