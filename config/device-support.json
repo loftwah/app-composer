@@ -2954,6 +2954,38 @@
           }
         }
       }
+    },
+    {
+      "id": "showcase",
+      "revision": "50758bdba6ced5e7081253a2a5f0574c3d068dc2",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "50758bdba6ced5e7081253a2a5f0574c3d068dc2",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px. Copied Featured by keyboard, checked focus clearance and selected the address after clipboard denial. Reopened all eight picks."
+              }
+            },
+            "phone": {
+              "status": "supported",
+              "note": "Follow links and visit the guestbook. Profile editing requires owner access.",
+              "evidence": {
+                "revision": "50758bdba6ced5e7081253a2a5f0574c3d068dc2",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chromium 320px. Copied Featured by keyboard, checked focus clearance and selected the address after clipboard denial. Reopened all eight picks."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

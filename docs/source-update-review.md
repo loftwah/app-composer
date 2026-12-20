@@ -78,3 +78,17 @@ collection and contribution form in Chromium and WebKit on the old version,
 the update and the rollback. Set `REVIEW=1` to keep the six screenshots
 under `.private/candidates/`. This exercises the app handlers and assets
 in isolation. It never sends a postcard or contacts a live installation.
+
+## Prepare the code-only change
+
+After reviewing the diff and checking the standalone release, run the following from the Composer checkout. The trusted app directories must be its siblings named `app-composer-guestbook` and `app-composer-showcase`. Use the full review ID from the previous step.
+
+```sh
+node scripts/prepare-mounted-update.mjs "$review_id" > .private/candidates/mounted.patch &&
+git apply --index --whitespace=nowarn .private/candidates/mounted.patch &&
+git diff --cached --stat
+```
+
+The command checks both current heads again, compares the app-owned adapter bytes, verifies the new service pair and tests the whole patch against the index. A moved head needs a new review. An edited pin file needs a separate merge. A changed adapter needs review before updating the vendored code. Preserve the old app and local edits while resolving either case.
+
+The patch covers six files. Review the source lock, services, blueprint, inventory, adapter references and injection fixture. Update the independent test expectations from reviewed hashes and add fresh device evidence separately. Old observations belong to the old release. Run the source and promotion tests and the credential-free `pnpm compose:promote --dry-run`. Preparing a patch makes no change to the live installation. The existing staged release and production checks still apply.
