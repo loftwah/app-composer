@@ -72,6 +72,13 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
     await page.locator("[data-x-discard]").click();
     assert.equal(await snapshot(),0);
     assert(await keep.isEnabled());
+    await keep.check();
+    await page.goto(url+"&return=1");
+    await keep.uncheck();
+    await page.goBack();
+    await keep.waitFor();
+    assert.equal(await keep.isChecked(),false);
+    assert.equal(await snapshot(),0);
     assert.deepEqual(remote,[]);
     console.log(width,"offline opt-in, refresh, unchecked handoff, user note, undo, clear, stale copy and no X requests passed");
   }finally{await browser.close()}

@@ -111,7 +111,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                   <div data-x-recovery hidden data-revision={revision}>
                     <p role="status" data-x-state></p>
                     <button type="button" class="secondary" data-x-record>I posted this draft</button>
-                    <label class="x-keep"><input type="checkbox" data-x-keep /> Keep my draft and status in this tab</label>
+                    <label class="x-keep"><input type="checkbox" autocomplete="off" data-x-keep /> Keep my draft and status in this tab</label>
                     <div data-x-earlier hidden>
                       <p>A previous draft couldn’t be restored. Download it before clearing this tab’s saved copy. Your current edits stay on this page.</p>
                       <div class="campaign-links">
@@ -234,6 +234,9 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
           storage.textContent='Could not clear the previous draft. Check browser storage settings.';
         }
       };
+      // History can restore form controls after scripts initialise. A restored
+      // checkbox is never permission to recreate an explicitly cleared draft.
+      let optedIn=false;
       keep.checked=false;
       let raw:string|null=null;
       try{
@@ -242,6 +245,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
           const saved=JSON.parse(raw);
           if(saved?.scope===scope && typeof saved.caption==='string' && saved.caption.length<=caption.maxLength &&
             ['ready','requested','reported'].includes(saved.handoff)){
+            optedIn=true;
             keep.checked=true;
             caption.value=saved.caption;
             handoff=saved.handoff;
@@ -251,13 +255,23 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         if(raw!==null)preserve(raw);
         else storage.textContent='Tab storage is unavailable. Download your draft before leaving.';
       }
+      window.addEventListener('pageshow',event=>{
+        if(event.persisted && optedIn){
+          try{
+            const stored=JSON.parse(sessionStorage.getItem(key) || 'null');
+            optedIn=stored?.scope===scope && stored.caption===caption.value && stored.handoff===handoff;
+          }catch{optedIn=false}
+          if(!optedIn) storage.textContent='Saving paused. Reload to see the latest saved copy.';
+        }
+        keep.checked=optedIn;
+      });
       syncHandoff=(valid)=>{
         record.disabled=!valid;
         record.textContent=handoff==='reported'?'Undo my note':'I posted this draft';
         intent.hidden=!valid || handoff==='reported';
         state.textContent=!valid?'':handoff==='reported'?'You marked this draft as posted. Unverified by X.':
           handoff==='requested'?'Review requested. Check X before retrying. Posting is unconfirmed.':'Draft ready. Posting is unconfirmed.';
-        if(!keep.checked || keep.disabled)return;
+        if(!optedIn || keep.disabled)return;
         try{
           sessionStorage.setItem(key,JSON.stringify({scope,caption:caption!.value,handoff}));
           storage.textContent=warning;
@@ -266,7 +280,8 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         }
       };
       keep.onchange=()=>{
-        if(!keep.checked){
+        optedIn=keep.checked;
+        if(!optedIn){
           try{
             sessionStorage.removeItem(key);
             storage.textContent='Saved copy cleared. Your current edits are still here.';
