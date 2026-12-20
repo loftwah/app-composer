@@ -49,7 +49,7 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
     await page.locator('[data-copy-'+key+']').click();
     assert.equal(await page.evaluate(()=>window.copied??document.activeElement.value),text);
    }
-   const [file]=await Promise.all([page.waitForEvent('download'),page.locator('.x-handoff a[download]').click()]);
+   const [file]=await Promise.all([page.waitForEvent('download'),page.locator('.x-handoff').getByRole('link',{name:'Save image',exact:true}).click()]);
    assert((await readFile(await file.path())).length>1000);
    await link.scrollIntoViewIfNeeded();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
