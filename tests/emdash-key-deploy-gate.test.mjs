@@ -140,7 +140,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
     for (const file of ["0001_composer","0059_mount_promotion"])
       database.exec(readFileSync(join(source,"migrations",file+".sql"),"utf8"));
     const insert = database.prepare("INSERT INTO composer_releases(id,state,manifest_json) VALUES (?,?,?)");
-    const prior = JSON.stringify({apps:[]});
+    const prior = JSON.stringify({apps:lock.apps});
     insert.run(compositionManifestDigest(prior),"active",prior);
     insert.run(lock.id,"staged",JSON.stringify({contract:1,apps:lock.apps,spec:null}));
     database.close();
@@ -149,6 +149,7 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  import{existsSync}from'node:fs';
  import{DatabaseSync}from'node:sqlite';
  registerHooks({resolve(specifier,context,next){
+  if(${changedMount}&&specifier==='./promotion-boundary.mjs')return{url:'data:text/javascript,export const promoteComposition=()=>console.log("fixture services")',shortCircuit:true};
   if(${changedMount}&&specifier==='./audit-publication.mjs')return{url:'data:text/javascript,export const auditPublication=async()=>({ok:true})',shortCircuit:true};
   if(specifier==='./package-get-ready.mjs')return{url:'data:text/javascript,export const assertReleasePackage=()=>{}',shortCircuit:true};
   if(specifier==='./package-get-ready-mcp.mjs')return{url:'data:text/javascript,export const assertMcpReleasePackage=()=>{}',shortCircuit:true};
@@ -165,6 +166,10 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  }
  let verified=false;
  globalThis.fetch=async(url,init)=>{
+ if(${changedMount}&&String(url).endsWith('/workers/scripts/app-composer/deployments')){
+   const id='00000000-0000-0000-0000-000000000001';
+   return Response.json({success:true,result:{deployments:[{id,strategy:'percentage',annotations:{'workers/message':'App Composer ${git(["rev-parse","HEAD"])}'},versions:[{version_id:id,percentage:100}]}]}});
+ }
  if(${changedMount}&&['https://composer.loftwah.com','https://maestro.loftwah.com'].includes(new URL(url).origin)){
   const path=new URL(url).pathname;
   if(path==='/api/composition.json')return Response.json({releases:database.prepare('SELECT * FROM composer_releases').all()});
@@ -399,21 +404,22 @@ test("a lost changed-mount upload response blocks duplicate build and resumes li
   t.after(()=>db.close());
   const active = ()=>db.prepare("SELECT id FROM composer_releases WHERE state='active'").get().id;
   const old = active();
-  assert.throws(()=>f.deploy([]),error=>{
+  assert.throws(()=>f.deploy(["--promote-mount"]),error=>{
+    assert.match(error.stdout,/fixture services/);
     assert.match(error.stdout,/fixture code-only upload/);
     return true;
   });
   const record = db.prepare("SELECT claim,target_id,phase FROM composer_mount_promotion").get();
   assert.equal(record.phase,"uploading");
   assert.equal(active(),old);
-  assert.throws(()=>f.deploy([]),error=>{
+  assert.throws(()=>f.deploy(["--promote-mount"]),error=>{
     assert.match(error.stderr,/busy or changed/);
-    assert.doesNotMatch(error.stdout,/fixture command/);
+    assert.doesNotMatch(error.stdout,/fixture command|fixture services/);
     return true;
   });
   const output = f.deploy(["--resume-mount",record.claim]);
   assert.match(output,/Verified exact live Composer source/);
-  assert.doesNotMatch(output,/fixture command/);
+  assert.doesNotMatch(output,/fixture command|fixture services/);
   assert.equal(active(),record.target_id);
   assert.equal(db.prepare("SELECT count(*) AS n FROM composer_mount_promotion").get().n,0);
 });

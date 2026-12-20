@@ -34,10 +34,11 @@ import {
 } from "./deployment-target.mjs";
 assertProductionEnvironment(process.env);
 const extra = process.argv.slice(2);
+const prepareMount = extra.length === 1 && extra[0] === "--promote-mount";
 const resume = extra.length === 2 && extra[0] === "--resume-mount" &&
   /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(extra[1]) ? extra[1] : undefined;
 if (
-  (!resume && extra.some((arg) => !["--miniapp-secrets", "--emdash-key"].includes(arg))) ||
+  (!prepareMount && !resume && extra.some((arg) => !["--miniapp-secrets", "--emdash-key"].includes(arg))) ||
   new Set(extra).size !== extra.length
 )
   throw new Error("Unsupported deploy option");
@@ -143,6 +144,7 @@ const stage = async (name, work) => {
   return result;
 };
 let promotion;
+let recoverMount;
 try {
 const credential = await stage("production D1 access", async () => {
   const token = productionCredential(cfg, process.cwd(), process.env);
@@ -168,6 +170,32 @@ const compositionRelease = await stage("exact composition release record", () =>
   readCompositionRelease(releaseQuery, lock),
 );
 promotion = await claimMount(releaseQuery,compositionRelease,sha,resume);
+if (prepareMount !== Boolean(promotion && !resume))
+  throw Error("For a staged mount change use pnpm compose:promote exactly once. For unchanged pins use pnpm deploy.");
+let checkBase, prepareServices;
+if (prepareMount) {
+  const {deployment,history,restoreMount,verifyBase} = await import("./mount-recovery.mjs");
+  const read = () => history(cfg,credential);
+  const before = deployment((await read())[0]);
+  const current = compositionRelease.current;
+  const {isDeepStrictEqual} = await import("node:util");
+  const installation = apps => apps.map(({commit,...app})=>app);
+  if (!isDeepStrictEqual(installation(JSON.parse(current.manifest_json).apps),installation(lock.apps)) ||
+      (JSON.parse(current.manifest_json).serviceNamespace ?? current.id.slice(0,16)) === (lock.serviceNamespace ?? lock.id.slice(0,16)))
+    throw Error("Automatic promotion requires unchanged installation settings and new service names.");
+  const verify = () => verifyBase(before,current,cfg.vars.PUBLIC_ORIGIN,maestroPublicOrigin);
+  await verify();
+  checkBase = async () => {
+    if (deployment((await read())[0]).id !== before.id) throw Error("Serving deployment changed during preparation.");
+  };
+  const {promoteComposition} = await import("./promotion-boundary.mjs");
+  prepareServices = () => promoteComposition({workspace:process.cwd(),
+    env:{...process.env,CLOUDFLARE_API_TOKEN:credential}});
+  recoverMount = () => restoreMount({before,source:sha,read,verify,
+    verifyClaim:()=>claimMount(releaseQuery,compositionRelease,sha,promotion.claim),
+    restore:body=>runReleaseCf(["workers","deployments","create","--worker",cfg.name,"--body",JSON.stringify(body)],"pipe"),
+  });
+}
 if (!resume) {
 await stage("dependency audit", () =>
   runPnpm(["run", "audit"]),
@@ -208,6 +236,10 @@ if (replacingEmdashKey) {
   guard();
 }
 if (promotion) {
+  await checkBase();
+  await stage("paired service preparation", prepareServices);
+  guard();
+  await checkBase();
   await promotion.upload();
   guard();
 }
@@ -234,6 +266,7 @@ await stage("Worker upload", () => {
   }
 });
 }
+try {
 await stage("live source and pinned services", () =>
   verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
 );
@@ -278,6 +311,17 @@ await stage("anonymous administration boundary", async () => {
       );
   }
 });
+} catch (failure) {
+  if (recoverMount) {
+    try {
+      await recoverMount();
+      console.error("Previous Worker and both mounted revisions restored and verified. Reconcile the held claim before retrying.");
+    } catch {
+      console.error("Recovery unconfirmed. Hold the promotion and reconcile Cloudflare traffic and D1 before retrying.");
+    }
+  }
+  throw failure;
+}
 await stage("release record", async () => {
   if (promotion) guard();
   await activateCompositionRelease(releaseQuery, compositionRelease, promotion);

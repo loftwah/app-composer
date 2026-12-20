@@ -31,7 +31,7 @@ Maestro uses Astro 7.5.1, EmDash 1.7.0, the Cloudflare adapter 15.0.0 and Cloudf
 - [Hello World reference](https://github.com/loftwah/app-composer-hello), https://ready.loftwah.com.
 - [Carry / forward](https://github.com/loftwah/app-composer-state), https://ai.loftwah.com. Fictional portable assistant state; synthetic-only pending full security gates.
 
-The first pair mounts through declared, separately pinned integrated Worker services. `pnpm compose:promote` compiles the exact reviewed pins, deploys those services and leaves standalone upstream version changes outside the composition code. Approved items become featured cards through a generic provider API. Current privacy is resolved on every public request. Code rollback does not restore old data or permissions.
+The first pair mounts through declared, separately pinned integrated Worker services. `pnpm compose:promote` compiles the exact reviewed pins, deploys those services and the guarded root release together, and leaves standalone upstream version changes outside the composition code. Approved items become featured cards through a generic provider API. Current privacy is resolved on every public request. Code rollback does not restore old data or permissions.
 
 ## Follow along
 
