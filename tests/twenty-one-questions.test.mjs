@@ -316,7 +316,7 @@ test('the signed-out summary copy writes only current pairs and retires stale re
   assert.ok(clear, 'one retirement helper');
   assert.match(clear[1], /copyAnswersAttempt \+= 1/);
   assert.match(clear[1], /copyAnswersManual\.hidden = true;\s*copyAnswersManual\.value = "";\s*copyAnswersStatus\.textContent = "";/);
-  assert.equal((mount.match(/clearCopyAnswers\(\);/g) ?? []).length, 7, 'every view, selection, edit, apply and attempt retires it');
+  assert.equal((mount.match(/clearCopyAnswers\(\);/g) ?? []).length, 9, 'every view, selection, edit, apply and copy attempt retires it');
   assert.ok(mount.includes('copyAnswers.disabled = saveAnswers.disabled = chosen === 0;'), 'no response means no usable copy');
   assert.equal((mount.match(/saveAnswers\.disabled = (true|chosen === 0);/g) ?? []).length, 3, 'the file button is disabled outside a non-empty summary');
 

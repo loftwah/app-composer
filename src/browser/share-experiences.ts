@@ -3943,6 +3943,11 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   let copyAnswersAttempt = 0;
   let copyingAnswers = false;
   // One invite action for the built-in game, wherever the summary is shown.
+  const friend = root.querySelector<HTMLElement>("[data-tq-friend]")!;
+  const friendCopy = friend.querySelector<HTMLButtonElement>("[data-tq-friend-copy]")!;
+  const friendManual = friend.querySelector<HTMLTextAreaElement>("[data-tq-friend-manual]")!;
+  const inviteHeader = "Your turn! Paste this whole message into “Edit the 21 prompts” at " +
+    new URL(twentyOneBlankLink(null), location.origin).href;
   const blankCopy = root.querySelector<HTMLButtonElement>("[data-tq-blank-copy]")!;
   const blankManual = root.querySelector<HTMLInputElement>("[data-tq-blank-manual]")!;
   const blankNote = root.querySelector<HTMLElement>("[data-tq-blank-note]")!;
@@ -4045,6 +4050,8 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
    * a set retires any visible fallback field and an in-flight clipboard write. */
   function clearBlankOffer() {
     blankCopyAttempt += 1;
+    friendManual.hidden = true;
+    friendManual.value = "";
     blankManual.hidden = true;
     blankManual.value = "";
     blankStatus.textContent = "";
@@ -4080,6 +4087,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   }
 
   function syncBlankNote() {
+    friend.hidden = activePack !== null;
     blankNote.textContent = activePack === null
       ? "Copies the default built-in starter. The link leaves out your edits and answers."
       : activePack === twentyOneDefaultPack
@@ -4250,6 +4258,25 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     update();
   });
 
+  friendCopy.addEventListener("click", async () => {
+    if (view !== "summary" || activePack !== null) return;
+    clearBlankOffer();
+    clearCopyAnswers();
+    const attempt = blankCopyAttempt;
+    const text = [inviteHeader, "", ...activeQuestions].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      if (attempt === blankCopyAttempt) blankStatus.textContent = "Invitation copied. Paste the message into your chat.";
+    } catch {
+      if (attempt !== blankCopyAttempt) return;
+      friendManual.value = text;
+      friendManual.hidden = false;
+      friendManual.focus();
+      friendManual.select();
+      blankStatus.textContent = "Copy the selected message to invite a friend.";
+    }
+  });
+
   // The invite names only the built-in starter on stage. The default and any
   // custom run keep the bare route; Creative life adds only its exact pack
   // fragment. No answer, result, byline, authored prompt or saved state travels.
@@ -4257,6 +4284,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     if (view !== "summary") return;
     const pack = activePack;
     const href = new URL(twentyOneBlankLink(pack), location.origin).href;
+    clearCopyAnswers();
     clearBlankOffer();
     const attempt = blankCopyAttempt;
     try {
@@ -4285,6 +4313,7 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
     const pairs = twentyOnePairs(exportAnswers(), activeQuestions);
     if (pairs.length === 0) return;
     const text = twentyOneAnswersText(pairs);
+    clearBlankOffer();
     clearCopyAnswers();
     const attempt = copyAnswersAttempt;
     copyingAnswers = true;
@@ -4513,7 +4542,15 @@ function mountTwentyQuestions(root: HTMLElement, update: () => void): Controller
   });
 
   // Any typed edit after a file was chosen outranks a slower read.
-  customPrompts.addEventListener("input", () => { files.retire(); promptRevision += 1; });
+  customPrompts.addEventListener("input", () => {
+    files.retire();
+    promptRevision += 1;
+    const lines = customPrompts.value.split("\n");
+    if (lines[0] === inviteHeader && lines[1] === "") {
+      customPrompts.value = lines.slice(2).join("\n");
+      customStatus.textContent = "Check the questions, then choose Apply and start fresh. Your current answers are unchanged.";
+    } else customStatus.textContent = "";
+  });
   promptFileSave.addEventListener("click", savePromptFile);
 
   packSelect.value = initialPack;

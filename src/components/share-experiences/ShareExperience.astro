@@ -739,6 +739,11 @@ const boardHref = (board: typeof exampleBoard) =>
         <p class="experience-note" role="status" data-tq-save-answers-status></p>
       </div>
       <div class="tot-blank" data-tq-blank>
+        <section aria-label="Invite a friend" class="tot-blank" hidden data-tq-friend>
+          <button type="button" class="secondary" data-tq-friend-copy>Copy 21 questions for a friend</button>
+          <p class="experience-note">The message includes all 21 questions you played, even skipped ones. Your answers and other edits stay out.</p>
+          <textarea hidden readonly rows="6" aria-label="Invitation with questions only" data-tq-friend-manual></textarea>
+        </section>
         <button type="button" class="secondary" data-tq-blank-copy>Copy built-in starter link</button>
         <input hidden readonly aria-label="Built-in starter link" data-tq-blank-manual />
         <p class="experience-note" data-tq-blank-note>Copies the built-in 21 Questions starter with no answers.</p>
@@ -768,7 +773,7 @@ const boardHref = (board: typeof exampleBoard) =>
     </details>
     <details class="experience-custom tq-custom" data-tq-custom>
       <summary>Edit the 21 prompts</summary>
-      <p class="experience-note" id="tq-custom-help">Enter 21 prompts, one per line, up to {twentyOnePromptLimit} characters each. Applying, switching or restoring a starter clears the current answers.</p>
+      <p class="experience-note" id="tq-custom-help">Paste a friend’s whole invitation here or enter 21 prompts, one per line, up to {twentyOnePromptLimit} characters each. Applying, switching or restoring a starter clears the current answers.</p>
       <div class="tq-packs">
         <label for="tq-pack">Built-in starter
           <select id="tq-pack" data-tq-pack disabled aria-describedby="tq-pack-help">
