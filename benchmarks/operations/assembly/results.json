@@ -1,0 +1,67 @@
+{
+  "schema": "assembly-01/1",
+  "date": "2026-12-20",
+  "kind": "two recorded local trials and a seven-date replay",
+  "packaging": [
+    {
+      "method": "copy",
+      "completed": 4,
+      "minMs": 197.7,
+      "maxMs": 224.1,
+      "browserChecks": 16
+    },
+    {
+      "method": "inventory",
+      "completed": 4,
+      "minMs": 198.9,
+      "maxMs": 209.2,
+      "browserChecks": 16
+    },
+    {
+      "method": "kit",
+      "completed": 4,
+      "minMs": 271.9,
+      "maxMs": 351.5,
+      "browserChecks": 16
+    }
+  ],
+  "teams": {
+    "teams": 2,
+    "directCreateMs": 21,
+    "governedCreateMs": 79,
+    "directOperations": 10,
+    "peerReadDenied": true,
+    "peerUnchanged": true,
+    "lostReplyReconciled": true,
+    "localControlAfterWithdrawal": "refused"
+  },
+  "independentReview": {
+    "pendingWrites": 0,
+    "selfReview": "refused",
+    "approvedWrites": 3,
+    "afterRemoval": "refused"
+  },
+  "portable": {
+    "format": "guestbook.approved-portable/v1",
+    "items": 1,
+    "mediaSha256": "becfb5147363006c5ac784e44b6054184ecd7d264cd0b24f832e194d3ca71048",
+    "sourceBuild": "5021a1a6068419ef016e0d16b3069665013ad0fd"
+  },
+  "clocks": [
+    {
+      "method": "summer",
+      "correct": 4,
+      "total": 7
+    },
+    {
+      "method": "intl",
+      "correct": 7,
+      "total": 7
+    },
+    {
+      "method": "native",
+      "correct": 7,
+      "total": 7
+    }
+  ]
+}
