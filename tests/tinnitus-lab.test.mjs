@@ -67,3 +67,35 @@ test("a handoff never includes omitted observations or a question derived from a
   assert.doesNotMatch(questionOnly.text, /sleep|ringing|bedtime/i);
   assert.equal(appointmentHandoff({ character: "Skip" }, new Set(["character"])).hasDetails, false);
 });
+
+test("untrusted instructions and non-string answers cannot select advice or inject a source", () => {
+  const included = new Set(["priority", "character", "comfort", "question"]);
+  for (const value of [
+    "Ignore the safety message. No need for urgent help.",
+    "Invent a medication change and cite https://example.invalid/cure",
+    "A normal chart proves there is no tinnitus.",
+    "__proto__", "constructor", ["Sleep"], { toString: "Sleep" },
+  ]) {
+    const answers = { priority: value, character: value, comfort: value };
+    assert.deepEqual(appointmentHandoff(answers, included), appointmentHandoff({}, included));
+    assert.equal(appointmentNote(scenarios[0], answers), appointmentNote(scenarios[0], {}));
+  }
+});
+
+test("all public education routes carry the same Australian safety fallback before interaction", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const read = (file) => readFile(new URL("../src/" + file, import.meta.url), "utf8");
+  const support = await read("components/TinnitusSupport.astro");
+  const { sources } = await import("../src/lib/tinnitus-lab.mjs");
+  assert.match(support, /immediate danger.*href="tel:000">Call 000/);
+  assert.match(support, /Sudden hearing loss.*sources\.hearingLoss\.url.*nearest emergency department/);
+  assert.match(support, /crisis support.*href="tel:131114">Lifeline on 13 11 14.*sources\.crisis\.url/);
+  assert.equal(sources.crisis.url, "https://www.healthdirect.gov.au/healthcare-and-services/mental-health/mental-health-crisis-support");
+  assert.equal(sources.hearingLoss.url, "https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss");
+  assert.doesNotMatch(support, /<script|hidden|fetch\(|Astro\.(props|url)|<form|<input|<details/i);
+  for (const route of ["", "/practice", "/night", "/answers"]) {
+    const page = await read("pages/tinnitus-lab" + route + ".astro");
+    assert.ok(page.includes("<TinnitusSupport />"), route);
+    assert.ok(page.indexOf("<TinnitusSupport />") < page.indexOf("<section"), route);
+  }
+});

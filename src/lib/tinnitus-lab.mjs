@@ -57,7 +57,7 @@ export function appointmentNote(scenario, observations) {
 
 /** @param {string} [priority] */
 function appointmentQuestion(priority = "") {
-  return Object.hasOwn(questions, priority)
+  return typeof priority === "string" && Object.hasOwn(questions, priority)
     ? questions[/** @type {keyof typeof questions} */ (priority)]
     : "What would be helpful to cover in this appointment?";
 }
@@ -95,6 +95,7 @@ export const education = [
 
 export const sources = {
   healthdirect: { title: "healthdirect · Tinnitus", url: "https://www.healthdirect.gov.au/symptoms/tinnitus" },
+  crisis: { title: "healthdirect · Mental health crisis support", url: "https://www.healthdirect.gov.au/healthcare-and-services/mental-health/mental-health-crisis-support" },
   hearingLoss: { title: "healthdirect · Hearing loss", url: "https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss" },
   nice: { title: "NICE NG155 · Assessment and management", url: "https://www.nice.org.uk/guidance/ng155/chapter/Recommendations" },
   va: { title: "VA/DoD · Tinnitus guideline", url: "https://www.healthquality.va.gov/guidelines/CD/tinnitus/index.asp" },

@@ -1,4 +1,5 @@
 ---
+import TinnitusSupport from "../../components/TinnitusSupport.astro";
 import Base from "../../layouts/Base.astro";
 import { sources, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
 import "../../styles/tinnitus-lab.css";
@@ -38,7 +39,7 @@ const steps = [
       <a href="/tinnitus-lab/night">← Night guide</a>
       <h1>Try a CBT example.</h1>
       <p>Follow Sam, a fictional person who wakes and notices tinnitus. The choices explore Sam’s thoughts and next steps. Use this educational example to see how a conversation could work with a professional.</p>
-      <div class="lab-urgent-note"><strong>Sudden hearing loss?</strong> <a href="https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss">Go to your nearest emergency department</a>.</div>
+      <TinnitusSupport />
     </header>
     <section class="lab-wrap lab-guide-section lab-practice">
       <tinnitus-practice>

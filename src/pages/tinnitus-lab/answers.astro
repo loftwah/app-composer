@@ -1,10 +1,10 @@
 ---
+import TinnitusSupport from "../../components/TinnitusSupport.astro";
 import Base from "../../layouts/Base.astro";
 import { education, sources, tinnitusLab } from "../../lib/tinnitus-lab.mjs";
 import "../../styles/tinnitus-lab.css";
 
 export const prerender = true;
-const hearingLoss = "https://www.healthdirect.gov.au/conditions/ear-diseases/hearing-loss";
 ---
 <Base title="Tinnitus questions and sources" description="Open a common tinnitus question and read the source with the answer."
   shareImage={tinnitusLab.cover} shareAlt={tinnitusLab.coverAlt} ownerFeedback={false}>
@@ -13,7 +13,7 @@ const hearingLoss = "https://www.healthdirect.gov.au/conditions/ear-diseases/hea
       <a href="/tinnitus-lab/#start">← Tinnitus Lab</a>
       <h1>Find one clear answer.</h1>
       <p>Choose a question or compare the English and Spanish introductions. Every answer includes a source you can open.</p>
-      <div class="lab-urgent-note"><strong>Sudden hearing loss?</strong> <a href={hearingLoss}>Go to your nearest emergency department</a>.</div>
+      <TinnitusSupport />
     </header>
     <section class="lab-wrap lab-guide-section lab-answer-layout" aria-label="Tinnitus explanations">
       <div>
@@ -30,6 +30,14 @@ const hearingLoss = "https://www.healthdirect.gov.au/conditions/ear-diseases/hea
         <details>
           <summary>Can I have tinnitus even if a hearing chart looks fine?</summary>
           <div><p>A hearing chart records responses to specific sounds under test conditions. A clinician considers the chart alongside what you notice and how it affects everyday life.</p><p><a href={sources.nice.url}>NICE tinnitus assessment</a> · <a href="/tinnitus-lab/#hearing-report">Explore a fictional hearing report</a></p></div>
+        </details>
+        <details>
+          <summary>What if everyday sounds feel too loud?</summary>
+          <div><p>Some people find everyday sounds unusually loud or painful. This sensitivity is sometimes called hyperacusis. Tell your GP what you notice. For example, Jo finds the clatter of plates uncomfortable and wants to ask about a quieter place to talk.</p><p><a href="https://www.nhs.uk/conditions/hyperacusis/">NHS guide to sound sensitivity</a></p></div>
+        </details>
+        <details>
+          <summary>How do I explain the impact?</summary>
+          <div><p>How loud the sound seems and how much it gets in the way are different questions. Sam might say, “I notice the ringing at work too, but the hard part is getting back to sleep.”</p><p><a href={sources.nice.url}>NICE guidance on the impact of tinnitus</a></p></div>
         </details>
         <details>
           <summary>What could I take to an appointment?</summary>

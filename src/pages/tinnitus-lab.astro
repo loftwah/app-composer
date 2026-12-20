@@ -1,6 +1,7 @@
 ---
 import { ArrowDown, ArrowDownToLine, ArrowRight, Plus } from "@lucide/astro";
 import Base from "../layouts/Base.astro";
+import TinnitusSupport from "../components/TinnitusSupport.astro";
 import TinnitusFilm from "../components/TinnitusFilm.astro";
 import TinnitusCareDemo from "../components/TinnitusCareDemo.astro";
 import { appointmentHandoff, choices, defaultScenario, education, frequencies, scenarios, sources, tinnitusLab } from "../lib/tinnitus-lab.mjs";
@@ -40,6 +41,7 @@ const defaultHandoff = appointmentHandoff(defaultScenario, new Set(handoffChoice
         </nav>
       </div>
     </header>
+    <div class="lab-wrap"><TinnitusSupport /></div>
 
     <section class="lab-journey" aria-labelledby="lab-journey-title">
       <div class="lab-wrap">
