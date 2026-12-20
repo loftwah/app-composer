@@ -167,3 +167,9 @@ of publishing receipts: the canonical receipts live in each repository's ignored
 `.release/timing/` directory, so the page has no public-safe run to display yet.
 A future slice can publish a reviewed, explicitly selected pack and render the
 same report. No hosted inference is required for any part of this importer.
+
+## Check recent delivery times
+
+Run `pnpm bench:release-timing --dir .release/timing --last 20` to compare the latest 20 finished runs per release path. The guard clock starts when release checks begin. Edit to live includes the time spent before those checks and ends at verified production identity. Check the changed workflow separately.
+
+The two and five minute columns count measured runs strictly below each threshold. P50 and P90 use nearest ranks. Missing edit times remain unknown and stay out of both denominators. The JSON report includes their count. The five minute comparison does not change the two minute release limit.
