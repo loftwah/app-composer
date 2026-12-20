@@ -86,7 +86,11 @@ const workers = [
 const settings = {
   placement: {},
   compatibility_date: "2026-10-13",
-  compatibility_flags: ["nodejs_compat", "global_fetch_strictly_public"],
+  compatibility_flags: [
+    "nodejs_compat",
+    "global_fetch_strictly_public",
+    "temporal",
+  ],
   tags: ["cf:service=app-composer"],
   limits: { cpu_ms: 1000 },
   observability: { enabled: true, head_sampling_rate: 0.1 },
@@ -1239,6 +1243,7 @@ test("the declared expectations match wrangler.jsonc, composition.lock.json and 
   assert.deepEqual(wrangler.compatibility_flags, [
     "nodejs_compat",
     "global_fetch_strictly_public",
+    "temporal",
   ]);
   assert.equal(wrangler.routes[0].pattern, "composer.loftwah.com");
   assert.equal(wrangler.routes[0].custom_domain, true);

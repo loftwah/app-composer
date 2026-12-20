@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { invitationCapture, currentCapture } from './invitation-report.ts';
 import { appSettings, validateScopedConfigurationPatch } from './app-settings.mjs';
 import { StackError } from './stacks.mjs';
 import { portableGuestbook } from '../plugins/maintenance/protocol.ts';
@@ -115,7 +116,7 @@ export function resourceConnection(runtime: ResourceRuntime, workspace: string) 
   }));
   async function verify() {
     const response = await service!.fetch(new Request(target + '/build.json', { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'X-Composer-Verification': '1' } }));
-    const build = z.object({ app: z.literal('guestbook'), revision: z.literal(source as string), dataVersion: z.literal(1), resourceContract: z.literal(1), resourcesEnabled: z.literal(true), resourceAccount: z.literal(account as string), resourceEnvironment: z.literal(environment as string), portabilityContract: z.literal(1).optional() }).parse(await boundedJSON(response));
+    const build = z.object({ app: z.literal('guestbook'), revision: z.literal(source as string), dataVersion: z.literal(1), resourceContract: z.literal(1), resourcesEnabled: z.literal(true), resourceAccount: z.literal(account as string), resourceEnvironment: z.literal(environment as string), portabilityContract: z.literal(1).optional(), diagnosticContract: z.unknown().optional() }).parse(await boundedJSON(response));
     if (!response.ok || build.revision !== source) throw Error('The connected app source or runtime does not match.');
     return build;
   }
@@ -135,6 +136,17 @@ export function resourceConnection(runtime: ResourceRuntime, workspace: string) 
   }
   return {
     account, environment, source, target,
+    async diagnose(resourceId: string) {
+      const build = await verify();
+      if (build.diagnosticContract !== 1) throw new StackError('UNAVAILABLE','The installed Guestbook does not support invitation checks.');
+      const response = await send('/api/resources/' + id.parse(resourceId) + '/diagnosis');
+      if (!response.ok) throw new StackError('UNAVAILABLE','The invitation could not be checked. Refresh App resources and try again.');
+      const report = invitationCapture.parse(await boundedJSON(response, 2048));
+      const scope = report.scope;
+      if (!currentCapture(report) || scope.resource !== resourceId || scope.workspace !== workspace || scope.account !== account ||
+          scope.environment !== environment || scope.source !== source || scope.target !== target) throw new StackError('UNAVAILABLE','The check is old or belongs to a different Guestbook. Refresh and try again.');
+      return report;
+    },
     async inspect(resourceId: string) {
       const build = await verify();
       return { actual: await this.status(resourceId), portabilitySupported: build.portabilityContract === 1 };

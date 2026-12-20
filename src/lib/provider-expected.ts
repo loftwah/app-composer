@@ -26,6 +26,7 @@ export const EXPECTED_COMPATIBILITY_DATE = "2026-10-13";
 export const EXPECTED_COMPATIBILITY_FLAGS = [
   "nodejs_compat",
   "global_fetch_strictly_public",
+  "temporal",
 ];
 export const EXPECTED_CPU_MS = 1000;
 export const EXPECTED_OBSERVABILITY = {
