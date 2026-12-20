@@ -159,6 +159,7 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
       art.src = packArtwork(spark?'slots':pack.id);
       art.alt = spark?'Triple spark':pack.label;
       get('pack-save').href = art.src;
+      get('pack-post').href = 'https://composer.loftwah.com/share/spin?poster=' + encodeURIComponent(spark ? 'slots' : pack.id) + '#local-wheels';
     }
     get('story').hidden=!isDraft && !completed;
     const challenge=get('challenge');

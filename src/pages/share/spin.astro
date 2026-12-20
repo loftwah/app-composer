@@ -13,6 +13,7 @@ const context = [subject?.label ?? 'Spin',Astro.url.searchParams.get('display')=
 const redirect = '/share/spin?'+new URLSearchParams({feedback:'1',...(subject?{preset:subject.id}:{}),...(Astro.url.searchParams.get('display')==='slots'?{display:'slots'}:{})})+'#spin-feedback';
 import gallery from '../../lib/spin-share-20261127.json';
 const cards = gallery.filter(card => /^composer-spin-(arcade|rotation|atlas)-/.test(card.id));
+const posterId = (url:string) => new URL(url).searchParams.get('preset') || 'slots';
 const campaign = '/campaign/spin/';
 const caption = `What’s for dinner? Let the wheel pick. ${spinDiscovery.href}`;
 const formats = [
@@ -85,6 +86,7 @@ const demo = spinOrigin + '/?example=any-choice-demo';
     <section class="launch-kit" id="local-wheels">
       <div class="kit-heading"><h2>Pick a wheel</h2><a href="/share?tag=spin">All Spin artwork ↗</a></div>
       <div class="poster-filter">
+        <label>Find a poster<input type="search" data-poster-search placeholder="Try Sunbury or Triple spark" /></label>
         <label>Browse posters
           <select data-poster-filter>
             <option value="">All {cards.length} posters</option>
@@ -94,14 +96,38 @@ const demo = spinOrigin + '/?example=any-choice-demo';
             {rotations.map(([id,label])=><option value={id}>{label}</option>)}
           </select>
         </label>
+        <button type="button" class="secondary" data-poster-reset>Show all</button>
+        <output data-poster-count></output>
         <a data-open-group href={spinOrigin+'/?explore=1'}>Open in Spin ↗</a>
       </div>
+      <section class="post-editor" data-post-editor hidden aria-labelledby="post-title">
+        <div>
+          <img data-post-image alt="" width="1200" height="630" />
+          <a data-post-play>Try it in Spin ↗</a>
+        </div>
+        <div>
+          <h3 id="post-title" tabindex="-1">Prepare a post</h3>
+          <label>Caption<textarea data-post-text maxlength="220" rows="2"></textarea></label>
+          <small>The Spin link follows your caption.</small>
+          <label>Image description<textarea data-post-alt maxlength="800" rows="3"></textarea></label>
+          <p>Edits stay here until you leave. Save the ZIP to keep your text and poster. In X, attach the image and add its description before you post.</p>
+          <div class="feature-actions">
+            <button type="button" class="button" data-post-save>Save post ZIP</button>
+            <a data-post-x target="_blank" rel="noopener noreferrer">Open draft in X ↗</a>
+            <a data-post-feedback>Give feedback</a>
+          </div>
+          <div role="status" data-post-status></div>
+        </div>
+      </section>
       <div class="wheel-gallery">
         {cards.map(card => <article data-poster-group={card.id.startsWith('composer-spin-arcade-') ? 'food' : card.tags[2]}>
           <a href={card.projectUrl}>
             <img src={new URL(card.thumbnailUrl).pathname} loading="lazy" alt={card.alt} width="600" height="315" />
             <strong>{card.title.split(' · ')[0]} ↗</strong>
           </a>
+          <button type="button" class="secondary" data-prepare={posterId(card.projectUrl)}
+            data-caption={card.caption.replace(card.projectUrl,'').trim()} data-version={card.original.version}
+            data-sha={card.original.sha256}>Prepare post</button>
           <a href={'/share/artwork/'+card.id}>Share</a>
           <a href={new URL(card.previewUrl).pathname} download>Save image <ArrowDownToLine size={15}/></a>
         </article>)}
@@ -130,17 +156,30 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </Base>
 
 <script>
+  import '../../browser/spin-post';
   const filter = document.querySelector<HTMLSelectElement>('[data-poster-filter]');
   const open = document.querySelector<HTMLAnchorElement>('[data-open-group]');
   if (filter && open) {
     const url = new URL(open.href);
+    const search = document.querySelector<HTMLInputElement>('[data-poster-search]')!;
     const update = () => {
+      let total = 0;
+      const term = search.value.trim().toLowerCase();
       document.querySelectorAll<HTMLElement>('[data-poster-group]').forEach(card => {
-        card.hidden = Boolean(filter.value && filter.value !== card.dataset.posterGroup);
+        card.hidden = Boolean(filter.value && filter.value !== card.dataset.posterGroup) ||
+          !card.querySelector('strong')!.textContent!.toLowerCase().includes(term);
+        if (!card.hidden) total++;
       });
+      document.querySelector('output[data-poster-count]')!.textContent = total ? total+' matching' : 'No posters found. Try another name.';
       url.search = filter.value === 'slots' ? '?display=slots&play=spark' : '?explore='+(filter.value || '1');
       open.href = url.href;
     };
+    search.addEventListener('input',update);
+    document.querySelector('[data-poster-reset]')?.addEventListener('click',()=>{
+      search.value=filter.value='';
+      update();
+      search.focus();
+    });
     filter.addEventListener('change',update);
     update();
   }
@@ -163,6 +202,12 @@ const demo = spinOrigin + '/?example=any-choice-demo';
 </script>
 
 <style>
+  .post-editor:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:18px;margin:20px 0 32px}
+  .post-editor img {width:100%;height:auto;border-radius:12px}
+  .post-editor label {display:grid;gap:4px;font-weight:700;margin-top:10px}
+  .poster-filter input,.post-editor textarea {min-width:0;width:100%;padding:9px;border:1px solid var(--color-border);border-radius:10px;font:inherit;background:transparent;color:inherit;min-height:44px}
+  .post-editor p {margin:12px 0}
+  .wheel-gallery button,.poster-filter button {min-height:44px;margin-right:10px;cursor:pointer}
   .poster-filter {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-block:16px}
   .poster-filter label {display:grid;gap:6px;max-width:100%;font-weight:700}
   .poster-filter select {width:100%;min-width:0;min-height:44px;border-radius:10px;padding:6px}
