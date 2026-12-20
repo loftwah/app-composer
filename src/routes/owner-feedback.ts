@@ -159,14 +159,16 @@ const route: APIRoute = async ({ locals, request, url }) => {
       if (kind === "weekly-threads" || kind === "weekly-releases") {
         if (thread || target || query) return json({ error: "Open the weekly review without a thread or search filter." }, 400);
         if (kind === "weekly-releases") return json({ history: await readComposerReceiptHistory() });
-        const [review, incidents, projectRequests] = await Promise.allSettled([
+        const [review, incidents, projectRequests, research] = await Promise.allSettled([
           listInboxReview(db, owner.id, "review"),
           listInboxReview(db, owner.id, "incident-follow-up"),
           listInboxReview(db, owner.id, "project-requests"),
+          listInboxReview(db, owner.id, "research"),
         ]);
         return json({
           review: review.status === "fulfilled" ? review.value : null,
           incidents: incidents.status === "fulfilled" ? incidents.value : null,
+          research: research.status === "fulfilled" ? research.value : null,
           projectRequests: projectRequests.status === "fulfilled" ? projectRequests.value : null,
         });
       }

@@ -66,8 +66,8 @@ export async function readThread(
   return results.length ? feedbackThread(results.map(decode)) : null;
 }
 
-type InboxReviewView = "review" | "incident-follow-up" | "project-requests";
-type FeedbackView = InboxReviewView | "research" | "feedback" | "incidents" | "";
+type InboxReviewView = "research" | "review" | "incident-follow-up" | "project-requests";
+type FeedbackView = InboxReviewView | "feedback" | "incidents" | "";
 const inboxThreadLimit = 25;
 
 // Match feedbackThread's state before the result limit. A reply clears a
@@ -181,12 +181,13 @@ export async function listInboxReview(db: D1Database, owner: string, view: Inbox
 }
 
 export async function captureInboxReviewThreads(db: D1Database, owner: string) {
-  const [review, incidents, projectRequests, projectChanges] = await db.batch<
+  const [review, incidents, projectRequests, research, projectChanges] = await db.batch<
     InboxReviewThread & { change?: InboxProjectRequestChange["change"] }
   >([
     inboxRowsStatement(db, owner, "", "", "review", inboxThreadLimit + 1),
     inboxRowsStatement(db, owner, "", "", "incident-follow-up", inboxThreadLimit + 1),
     inboxRowsStatement(db, owner, "", "", "project-requests", inboxThreadLimit + 1),
+    inboxRowsStatement(db, owner, "", "", "research", inboxThreadLimit + 1),
     db.prepare(`SELECT event.thread_id AS id, event.revision, event.kind AS change,
       event.created_at AS updatedAt, NULL AS needsReview,
       json_extract(first.context, '$.title') AS title, json_extract(first.context, '$.project') AS project
@@ -204,6 +205,7 @@ export async function captureInboxReviewThreads(db: D1Database, owner: string) {
     review: reviewList(review.results),
     incidents: reviewList(incidents.results),
     projectRequests: reviewList(projectRequests.results),
+    research: reviewList(research.results),
     projectRequestChanges: reviewList(projectChanges.results.filter(
       (event): event is InboxProjectRequestChange => event.change !== undefined,
     )),
@@ -299,9 +301,10 @@ export async function saveResearchFinding(
   const hex = Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const threadId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20)}`;
   const decision = input.decision ? await resolveDecision(input.decision) : undefined;
+  const source = input.source === "agent" ? "agent" as const : undefined;
   const sameFinding = (thread: FeedbackThread) => {
     const { title, target } = thread.context;
-    if (target.type === "research" && title === input.title &&
+    if (target.type === "research" && target.source === source && title === input.title &&
       thread.events[0].note === input.note && target.decision?.id === decision?.id &&
       target.decision?.responseRevision === decision?.responseRevision) return thread;
     throw new FeedbackError("This evidence is already in the Inbox. Find it by issue link and add a reply, or save a new evidence revision.", 409);
@@ -315,7 +318,7 @@ export async function saveResearchFinding(
         ...context, incident: false, key: `research:${issue}`,
         project: new URL(issue).pathname.split("/")[2],
         title: input.title, url: issue,
-        target: { type: "research", report, ...(decision ? { decision } : {}) },
+        target: { type: "research", report, ...(source ? { source } : {}), ...(decision ? { decision } : {}) },
       },
     });
   } catch (error) {

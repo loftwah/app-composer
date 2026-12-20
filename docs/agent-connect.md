@@ -419,6 +419,12 @@ GitHub issue, an exact evidence permalink, and the finding with its next
 step. Include the existing Decision link when owner judgement is needed.
 The Inbox records the linked brief revision at filing time.
 
+Select **Agent analysis** when filing a finding prepared by an agent.
+The record keeps the signed-in account and distinguishes the source of
+the analysis. Filing a finding records no owner verdict. Weekly review
+links to the latest 25 findings. Comparing saved reviews highlights new
+or changed findings where both snapshots include research.
+
 Use the private Inbox thread link for follow-up. Search by issue link or
 choose **Research findings** in the Inbox view. Refiling the same issue
 and evidence opens the existing thread. Reply to that thread for

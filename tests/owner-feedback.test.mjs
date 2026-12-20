@@ -846,3 +846,40 @@ test("delivery feedback stays with the exact receipt across versions and retains
   assert.equal((await listThreads(db, "other-admin", "delivery:" + receipt)).length, 0);
   assert.equal(feedbackMutation.safeParse({ ...input, target: { ...target, id: receipt + "&x=1" } }).success, false);
 });
+
+test("a research update appears once in the owner's weekly comparison without requiring an answer", async (t) => {
+  const { db, sql } = fixture(t);
+  t.after(clearCommandCentreCache);
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const build = "e".repeat(40);
+  const capture = async (day) => {
+    const { id } = await saveInboxReview(db, "admin", crypto.randomUUID(), build);
+    sql.prepare("UPDATE composer_inbox_weekly_reviews SET saved_at=? WHERE id=?")
+      .run(`2026-11-0${day}T01:00:00.000Z`, id);
+    return readSavedInboxReview(db, "admin", id);
+  };
+  const before = await capture(1);
+  const input = researchFinding.parse({
+    action: "research", requestId: crypto.randomUUID(), title: "The slow step was the export",
+    issue: "https://github.com/example/fixture/issues/2", report: "https://example.org/run/1",
+    source: "agent", note: "Measure the second export.",
+  });
+  const persist = (value) => saveResearchFinding(db, "admin", value, { build, environment: "local" },
+    async () => assert.fail("No decision should be recorded"));
+  const finding = await persist(input);
+  assert.equal(finding.context.target.source, "agent");
+  assert.equal(finding.events[0].isOwner, true);
+  assert.equal(finding.next, null);
+  assert.equal(researchFinding.safeParse({ ...input, source: "someone-else" }).success, false);
+  await assert.rejects(persist({ ...input, source: "owner" }), { status: 409 });
+  assert.deepEqual((await listInboxReview(db, "other", "research")).items, []);
+  const current = await capture(2);
+  assert.equal(current.snapshot.review.items.length, 0);
+  assert.equal(current.snapshot.research.items[0].id, finding.id);
+  assert.equal(JSON.stringify(current.snapshot).includes(input.note), false);
+  const delta = await compareSavedInboxReview(db, "admin", current);
+  assert.deepEqual(delta.researchChanges.items.map(row => row.id), [finding.id]);
+  const next = await capture(3);
+  assert.deepEqual((await compareSavedInboxReview(db, "admin", next)).researchChanges.items, []);
+  assert.equal(before.snapshot.research.items.length, 0);
+});

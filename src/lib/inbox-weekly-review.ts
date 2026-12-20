@@ -48,6 +48,13 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
     return !described && previousRevision !== undefined && thread.revision > previousRevision
       ? [{ ...thread, previousRevision }] : [];
   });
+  const currentResearch = review.snapshot.research;
+  const priorResearch = earlier.research;
+  const researchChanges = currentResearch && priorResearch ? {
+    items: currentResearch.items.filter((entry) =>
+      !priorResearch.items.some((old) => old.id === entry.id && old.revision === entry.revision)),
+    hasMore: currentResearch.hasMore || priorResearch.hasMore,
+  } : null;
   const history = review.snapshot.history;
   const priorReceipts = earlier.history.state === "ok" ? earlier.history.items : [];
   const receipts = history.state !== "ok" ? null :
@@ -67,6 +74,7 @@ export async function compareSavedInboxReview(db: D1Database, owner: string, rev
     threads,
     threadsLimited: [...before, ...after].some((list) => !list || list.hasMore),
     projectRequestChanges,
+    researchChanges,
     receipts,
     receiptReadIncomplete: earlier.history.state !== "ok" || Boolean(earlier.history.reason) ||
       (history.state === "ok" && Boolean(history.reason)),

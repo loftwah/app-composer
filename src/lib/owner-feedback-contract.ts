@@ -65,6 +65,7 @@ export const feedbackEvidenceUrl = z.url({ protocol: /^https$/, hostname: z.rege
 
 export const researchFinding = z.strictObject({
   action: z.literal("research"),
+  source: z.enum(["owner", "agent"]).optional(),
   requestId: z.uuid(),
   title: z.string().trim().min(1).max(160),
   issue: z.string().trim().max(300).regex(
@@ -141,6 +142,7 @@ export type FeedbackContext = {
   build: string;
   target: FeedbackTarget | {
     type: "research";
+    source?: "agent";
     report: string;
     decision?: ResearchDecisionReference;
   };
@@ -218,6 +220,7 @@ export type InboxReviewThreads = {
   review: InboxReviewList | null;
   incidents: InboxReviewList | null;
   projectRequests?: InboxReviewList | null;
+  research?: InboxReviewList | null;
 };
 export type InboxReleaseHistory = NonNullable<CommandCentreRepo["receiptHistory"]>;
 type InboxReleaseReceipt = Extract<InboxReleaseHistory, { state: "ok" }>["items"][number];
@@ -237,6 +240,7 @@ export type InboxReviewComparison = {
   previous: Pick<InboxReviewRecord, "id" | "savedAt">;
   threads: (InboxReviewThread & { previousRevision: number })[];
   threadsLimited: boolean;
+  researchChanges: InboxReviewList | null;
   projectRequestChanges: InboxProjectRequestChanges | null;
   receipts: ({
     kind: "posted" | "verification-confirmed";

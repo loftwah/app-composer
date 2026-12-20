@@ -322,6 +322,12 @@ function ResearchFindingForm() {
       <label>GitHub issue link <input name="issue" type="url" required maxLength={300} /></label>
       <label>Report or evaluation link <input name="report" type="url" required maxLength={2048} /></label>
       <label>Decision or saved response link (optional) <input name="decision" type="url" maxLength={2048} /></label>
+      <label>Research source
+        <select name="source">
+          <option value="owner">My research</option>
+          <option value="agent">Agent analysis</option>
+        </select>
+      </label>
       <label>Finding and next step <textarea name="note" rows={3} required maxLength={4000} /></label>
       <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save finding"}</button>
       {error && <p role="alert">{error}</p>}
@@ -435,7 +441,8 @@ function ThreadDetail({ initial }: { initial: FeedbackThread }) {
     {context.annotation && <p>Annotation · {context.annotation}</p>}
     <ol className="owner-feedback-history" aria-label="Feedback history">{events.map((entry) => (
       <li key={entry.id}>
-        <strong>{entry.isOwner ? "You" : entry.actor}</strong>
+        <strong>{entry.kind === "research" && target.type === "research" && target.source === "agent"
+          ? "Agent analysis via owner account" : entry.isOwner ? "You" : entry.actor}</strong>
         {" · "}{(projectRequest && entry.kind === "return" ? "More evidence requested" :
           projectRequest && entry.kind === "attempt" ? "Evidence submitted" : ownerActions[entry.kind as keyof typeof ownerActions]) ?? feedbackKinds[entry.kind as keyof typeof feedbackKinds] ?? (isAgentOutcomeKind(entry.kind) ? agentOutcomeLabels[entry.kind] : entry.kind === "research" ? "Research finding" : entry.kind)}
         {" · "}<time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString("en-AU", { timeZone: "Australia/Melbourne" })}</time>
@@ -508,7 +515,7 @@ function CurrentWeeklyReview({ onSave, busy, error }: {
     const request = new AbortController();
     void call<InboxReviewThreads>(undefined, new URLSearchParams({ kind: "weekly-threads" }), request.signal)
       .then((value) => { if (!request.signal.aborted) setLists(value); })
-      .catch(() => { if (!request.signal.aborted) setLists({ review: null, incidents: null, projectRequests: null }); });
+      .catch(() => { if (!request.signal.aborted) setLists({ review: null, incidents: null, projectRequests: null, research: null }); });
     void call<{ history: InboxReleaseHistory }>(undefined, new URLSearchParams({ kind: "weekly-releases" }), request.signal)
       .then((value) => { if (!request.signal.aborted) setHistory(value.history); })
       .catch(() => { if (!request.signal.aborted) setHistory(null); });
@@ -535,6 +542,10 @@ function WeeklyReviewSources({ lists, history }: {
       {lists.projectRequests !== undefined && (
         <WeeklyReviewThreads list={lists.projectRequests} title="Project evidence requests"
           empty="No project evidence requests are open for follow-up." followUp="Evidence request open" />
+      )}
+      {lists.research !== undefined && (
+        <WeeklyReviewThreads list={lists.research} title="Latest research findings"
+          empty="No findings recorded yet." followUp="Research update" />
       )}
     </> : <p role="status" data-skeleton="report">Reading Inbox…</p>}
     <h3>Recent release receipts</h3>
@@ -594,6 +605,17 @@ function WeeklyReviewChanges({ id }: { id: string }) {
       </ul>
       {projectRequestChanges.hasMore && <p>This review sampled the 25 most recent project evidence actions.</p>}
     </>}
+    {comparison.researchChanges === null ? <p>Research was unavailable in one of these reviews.</p> :
+      comparison.researchChanges && <>
+        <h4>Research changes in the saved sample</h4>
+        {comparison.researchChanges.items.length > 0 ? <ul className="owner-feedback-list">
+          {comparison.researchChanges.items.map((entry) => <li key={entry.id}>
+            <a href={feedbackInbox + "?feedback=" + entry.id}>{entry.title}</a>
+            <p>{entry.project} · Revision {entry.revision}</p>
+          </li>)}
+        </ul> : <p>No research updates in this sample.</p>}
+        {comparison.researchChanges.hasMore && <p>Only the latest 25 findings per review were compared.</p>}
+      </>}
     <h4>Release evidence from the saved sample</h4>
     <p>Each review samples up to five receipts from a seven-day GitHub lookup.</p>
     {receipts === null ? <p>Release evidence was unavailable when this review was saved.</p> :
