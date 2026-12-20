@@ -47,6 +47,24 @@ for (const [engine, width, count] of [[webkit, 390, 5], [chromium, 320, 9], [chr
     const message = await author.evaluate(() => window.message);
     assert.equal(message.split("\n")[0], address + "#open-quiz");
     assert.doesNotMatch(message, /Private|Hidden|private-image/);
+    // The first request can fail while the newer one is still waiting.
+    const stale = await author.evaluate(async () => {
+      const jobs = [];
+      navigator.clipboard.writeText = () => new Promise((resolve, reject) => jobs.push({resolve, reject}));
+      const copy = document.querySelector("[data-tot-copy-invite]");
+      const prompt = document.querySelector("[data-tot-custom-prompt]");
+      const original = prompt.value;
+      prompt.value = "Private revision";
+      copy.click();
+      prompt.value = original;
+      copy.click();
+      jobs[0].reject();
+      await Promise.resolve();
+      jobs[1].resolve();
+      await Promise.resolve();
+      return Boolean(document.querySelector("[data-tot-custom-form] [data-custom-status] textarea"));
+    });
+    assert.equal(stale, false);
     const [direct] = await Promise.all([
       author.waitForEvent("download"), author.click("[data-tot-export-quiz]"),
     ]);

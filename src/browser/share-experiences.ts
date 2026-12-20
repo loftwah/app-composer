@@ -3549,13 +3549,13 @@ function mountThisOrThat(
 
   async function copyQuiz(questions: readonly ThisOrThatDraftRow[], status: HTMLElement) {
     const message = quizMessage(questions, location.origin);
-    const note = "Copying the blank quiz…";
-    status.textContent = note;
+    const note = document.createTextNode("Copying the blank quiz…");
+    status.replaceChildren(note);
     try {
       await navigator.clipboard.writeText(message);
-      if (status.textContent === note) status.textContent = "Paste the whole message in your chat. Your friend can open the link and paste the message to play.";
+      if (note.parentNode === status) status.textContent = "Paste the whole message in your chat. Your friend can open the link and paste the message to play.";
     } catch {
-      if (status.textContent !== note) return;
+      if (note.parentNode !== status) return;
       status.textContent = "Select and copy the message below, or download the blank quiz.";
       const field = document.createElement("textarea");
       field.readOnly = true;
