@@ -1,11 +1,11 @@
 {
-  "id": "f006c133e6e0215c97bae01c75cc7df5b1fd66a6e04b09cb4cc1369390270313",
+  "id": "25f4638da8fb5f7a8d7b403df4e316893384d0d1125c14c2f3316eccfee6ec93",
   "reviewed": "2026-12-20",
   "apps": [
     {
       "id": "guestbook",
       "repository": "https://github.com/loftwah/app-composer-guestbook",
-      "commit": "5021a1a6068419ef016e0d16b3069665013ad0fd",
+      "commit": "afc209886eb732d073603ff0774076ad66bd7291",
       "url": "https://guestbook.loftwah.com",
       "manifest": {
         "contract": 1,
@@ -16,6 +16,17 @@
         "runtime": "cloudflare-worker",
         "entry": "src/worker.ts",
         "dataVersion": 1,
+        "diagnostics": {
+          "version": 1,
+          "scope": "owner-resource",
+          "identity": "/build.json",
+          "observations": [
+            "invitation-capacity"
+          ],
+          "commands": [],
+          "maxBytes": 2048,
+          "maxAgeSeconds": 600
+        },
         "routes": [
           "/guestbook"
         ],
@@ -168,7 +179,7 @@
           }
         }
       },
-      "manifestDigest": "sha256:f2d0c5ec56470eee092caccc430a93422ef6eff5ce34e67e53c909df16c7b5c5"
+      "manifestDigest": "sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b"
     },
     {
       "id": "showcase",

@@ -2986,6 +2986,38 @@
           }
         }
       }
+    },
+    {
+      "id": "guestbook",
+      "revision": "afc209886eb732d073603ff0774076ad66bd7291",
+      "support": {
+        "version": 1,
+        "target": "unknown",
+        "activities": {
+          "core": {
+            "desktop": {
+              "status": "limited",
+              "note": "Frame your photo and save the postcard before sending it for review.",
+              "evidence": {
+                "revision": "afc209886eb732d073603ff0774076ad66bd7291",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "Chromium 1440px. Moved a fictional photo, checked the consent reset, decoded the 1200 × 900 postcard and removed the image without losing the message. No public submission."
+              }
+            },
+            "phone": {
+              "status": "limited",
+              "note": "Frame your photo and save the postcard before sending it for review.",
+              "evidence": {
+                "revision": "afc209886eb732d073603ff0774076ad66bd7291",
+                "checked": "2026-12-20",
+                "method": "browser-emulation",
+                "journey": "WebKit 390px and Chromium 320px. Moved a fictional photo, checked the consent reset, decoded the 1200 × 900 postcard and removed the image without losing the message. No public submission."
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
