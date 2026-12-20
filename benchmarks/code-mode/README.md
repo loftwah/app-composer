@@ -28,3 +28,29 @@ node benchmarks/code-mode/run.mjs output/code-mode-replay.json
 The runner binds a static GET-only fixture to an ephemeral loopback port. It serves the public role manifest and six named role packs from memory. The existing agent-search MCP reads pages from that origin, with six requests allowed per run. Each archived CLI session has a 120-second wall-clock limit. No environment API keys are forwarded. The tool policy denies actions by default and permits the public page reader. The native arm also enables `execute` and the server’s Code Mode exposure. The direct arm denies `execute` and sets `codemode: false`. OpenCode documents these controls and the enforcement of nested MCP permissions. The four traces contain the named catalogue operations and one failed tool-name attempt. Permission-enforcement testing across the full runtime is outside this sample. [OpenCode tools](https://opencode.ai/docs/tools/) · [Permission matching](https://opencode.ai/docs/permissions/)
 
 Every recorded time is an offset from the start of that trial’s CLI subprocess. The MCP aligns its process-relative timestamps to the subprocess start using its monotonic clock’s epoch. A step timestamp marks when OpenCode emitted the step finish. It does not identify the provider’s inference start time. Outer tool attempts, MCP reads and reported model steps are separate counts. Blank end-to-end time attribution includes startup, provider latency and other uninstrumented work. The two samples per mode cannot establish cold-cache speed, a latency percentile or a commercial cost advantage.
+
+## A three-file coding task
+
+Run the offline checks from the Composer repository with a local copy of [Dock Drop at the pinned revision](https://github.com/loftwah/app-composer-dock-drop/tree/c09bc7e7d7faa1f69acad820eefce3b8246bb3f2).
+
+```sh
+node benchmarks/code-mode/edit-pilot.mjs check ../app-composer-dock-drop
+```
+
+The runner fetches the pinned commit from disk into a temporary bare repository. Each case gets a detached worktree. The requested change replaces “Start stacking” with “Stack the first load” in the initial HTML, game code and smoke assertion. Eleven MCP calls inspect three files, edit them, verify the results, run checks and report the diff. A separate judge compares every byte against the expected substitutions, checks for extra paths and reruns the engine tests and JavaScript syntax checks. The browser smoke script gets a syntax check only. The original checkout stays untouched.
+
+On 20 December 2026 the deterministic run passed both in process and over stdio. The controls denied edits before inspection, rejected invalid requests, refused stale edits and recognised an edit after a lost acknowledgement and reconnect. Expiry, refusal of writes and exhaustion of the 16-call allowance were exercised locally. This is a serial fixture with predefined effects. It does not test concurrent clients or establish the security of a hosted execution service.
+
+The first direct run on OpenCode 2.3.2 stopped after 3.987 seconds. The provider reported a free usage limit before returning a single model step. There were no tool events or file changes. Cost is unknown. We stopped the comparison and retained direct calls as the baseline. No native time or token saving can be estimated. After this attempt the runner gained an extra disposable worktree guard and the stdio check.
+
+### Repeat the model comparison
+
+Check that the pinned model remains available at zero incremental cost and that the account permits this use. The following command starts archived OpenCode sessions and requires a fresh output directory. The CLI digest and model name are pinned in the runner.
+
+```sh
+OPENCODE_CLI="$(command -v opencode)" node benchmarks/code-mode/edit-pilot.mjs collect ../app-composer-dock-drop output/dock-comparison
+```
+
+The order is direct, native, native, direct. The same prompt and fixture run in each arm. The tool policy permits only the scoped step tool and, in the native arm, execute. Each CLI process gets 120 seconds. A timeout, malformed event stream, missing steps or any step with nonzero or unknown reported cost stops further sessions. The provider controls billing. Checking reported cost after a session cannot enforce a provider spending cap.
+
+Compare median uncached input tokens and wall time only after all four runs pass every check. The proposed threshold is at least 20% lower median input or 25% lower median wall time with no quality, cost or permission regression. Report cache usage separately. Count step finishes, outer tools and underlying actions separately. This task measures orchestration of a prescribed edit. A free-form coding trial would also need to test whether the agent chooses the right edit.
