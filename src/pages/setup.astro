@@ -75,13 +75,50 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
     <div><h2 id="tested-setups-heading">Tested setups</h2><p>The maintained Hello recipe has its own <a href="https://github.com/loftwah/app-composer/issues/11">release evidence</a>. Read the recorded local trials below. Continued reliability and provider setup need separate evidence.</p></div>
     <div class="setup-evidence"><strong>{corePaths.every((entry) => entry.completed + entry.rescued >= 3) ? 'Recorded local fresh-agent trials' : 'Fresh-agent evaluation pending'}</strong>{corePaths.map((entry) => <p><b>{entry.path === 'new' ? 'New project' : 'Existing external project'}</b>: {entry.attempts} recorded runs; {entry.completed} completed without rescue, {entry.rescued} after rescue, {entry.blocked} blocked, {entry.failed} failed, {entry.simulated} simulated.{entry.latest && <> Latest: {entry.latest.outcome}, {entry.latestDates?.melbourne} / {entry.latestDates?.utc} · <a href={entry.latest.evidence}>evidence</a>.</>}</p>)}{otherPaths.length > 0 && <p><b>Other paths</b>: {otherPaths.map((entry) => <span>{pathLabels[entry.path as keyof typeof pathLabels] ?? entry.path} — {entry.attempts} recorded, {entry.completed} completed, {entry.rescued} after rescue</span>)}.</p>}<p>Coverage for <code>{setupGuideVersion}</code> comes from the recorded attempts. Interrupted setup now has one recorded local observation; later changes, other clients, provider onboarding and continued reliability need their own observations.</p><p>Rescue includes autonomous tool or local recovery; human actions are recorded separately. Three earlier new-project observations lacked complete clock receipts and are disclosed in the linked evidence rather than counted here. Export checks exercise guide generation and boundaries. They do not count as agent setup attempts.</p><a href="https://github.com/loftwah/app-composer/issues/292">Follow the evaluation and remaining coverage <ArrowRight size={16} aria-hidden="true" /></a></div>
   </section>
+  <details id="model-catalogue">
+    <summary>Check a model catalogue report</summary>
+    <p>Open the <code>summary.json</code> from <code>pnpm intelligence:models</code>. Check when the list was last refreshed before choosing a model. The file stays in this tab.</p>
+    <label>Catalogue report<input type="file" accept=".json,application/json" disabled data-catalogue-file /></label>
+    <p role="status" data-catalogue-status></p>
+    <button type="button" class="secondary" data-catalogue-clear hidden>Clear report</button>
+    <noscript>Use <code>get-ready --inspect-catalogue summary.json</code> to check the report offline.</noscript>
+  </details>
   <p class="setup-next">Prefer the supported first-app walkthrough? <a href="/ready">Open Get Ready</a>. Already have a model to build? <a href="/init">Open Init</a>. Working as an agent? <a href="/roles">Choose a role pack</a>.</p>
 </Base>
 <script>
   import { initProjectSetup } from '../browser/project-setup';
+  import { inspectCatalogue, catalogueLimit } from '../../lib/get-ready/inspect.mjs';
   initProjectSetup();
+  const file=document.querySelector<HTMLInputElement>('[data-catalogue-file]')!;
+  const status=document.querySelector<HTMLElement>('[data-catalogue-status]')!;
+  const clear=document.querySelector<HTMLButtonElement>('[data-catalogue-clear]')!;
+  let selection=0;
+  const reset=()=>{
+    selection++;
+    status.textContent='';
+    clear.hidden=true;
+  };
+  clear.onclick=()=>{reset();file.value='';file.focus();};
+  file.onchange=async()=>{
+    reset();
+    const current=selection, report=file.files?.[0];
+    if(!report)return;
+    clear.hidden=false;
+    try{
+      if(report.size>catalogueLimit)throw Error();
+      const summary=inspectCatalogue(await report.text());
+      if(current===selection)status.textContent=summary;
+    }catch{
+      if(current===selection)status.textContent='Choose a models.dev summary.json up to 512 KB.';
+    }
+  };
+  file.disabled=false;
 </script>
 <style>
+  #model-catalogue {margin-block:1.5rem;overflow-wrap:anywhere}
+  #model-catalogue summary {cursor:pointer;font-weight:650;padding-block:.85rem}
+  #model-catalogue input {display:block;max-width:100%;margin-top:.5rem}
+  [data-catalogue-status] {white-space:pre-line;line-height:1.65}
   .setup-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; margin-bottom:36px; }
   .setup-heading h1 { font-size:clamp(2.4rem,4.7vw,4rem); margin:0 0 16px; max-width:none; }
   .setup-heading .lede { max-width:58ch; margin:0; font-size:1.08rem; }

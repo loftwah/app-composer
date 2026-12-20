@@ -196,3 +196,24 @@ absence of an authorization header.
 
 Those gates stay on #19 and are recorded in
 [the 8 November evidence](evidence/models-dev-adapter-20261108/README.md).
+
+## Scheduled checks and offline review
+
+Use the existing local scheduler with a reviewed copy of the source and the
+absolute Node executable from `node -p process.execPath`. A version manager
+shim may fail outside the shell. Run from the same workspace each time.
+
+```sh
+node scripts/models-intelligence.mjs --if-due --attempts 1
+node scripts/ready.mjs --inspect-catalogue output/models-dev-intelligence/summary.json
+```
+
+A daily invocation skips the request while the last check is under 48 hours
+old. Outages use their own retry time. Only one process should own a store.
+Keep the last good snapshot alongside state when moving between releases.
+Pause the job in the scheduler to stop checks. The reader also works with
+the downloaded Get Ready package. On [Setup](https://composer.loftwah.com/setup#model-catalogue)
+expand the catalogue check and choose the same summary. Both readers work
+offline on the supplied file and recalculate age when it opens. A report
+describes the catalogue at the time of the check. Test the actual chosen
+agent and account separately.
