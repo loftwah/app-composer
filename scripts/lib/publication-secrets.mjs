@@ -243,7 +243,11 @@ export function archiveMembers(name, bytes) {
   return null;
 }
 
-export function scanPublication({ roots, values = privateValues() }) {
+export function scanPublication(options) {
+  return inspectPublication(options);
+}
+
+function inspectPublication({ roots, values = privateValues() }, enqueue) {
   const findings = [];
   let files = 0,
     members = 0;
@@ -291,6 +295,7 @@ export function scanPublication({ roots, values = privateValues() }) {
         count++;
         files++;
         if (stat.size > maxBytes) add(name, "oversized publication file");
+        else if (enqueue) enqueue(file, stat.size);
         else inspect(name, readFileSync(file));
       } else add(name, "unsupported publication path");
     }
@@ -337,4 +342,40 @@ export function trackedPathFindings({
         findings.push({ path: name, label });
   }
   return findings;
+}
+
+// Walk directories once. Distribute whole files, keeping each archive and
+// its nested members together. Workers recheck each path before reading.
+export async function scanParallel({ roots, values = privateValues() }) {
+  const jobs = [];
+  const result = inspectPublication({ roots, values }, (file, size) => jobs.push({ file, size }));
+  if (!jobs.length) return result;
+  const { Worker } = await import("node:worker_threads");
+  const { availableParallelism } = await import("node:os");
+  const groups = Array.from({ length: Math.min(6, availableParallelism(), jobs.length) },
+    () => ({ files: [], bytes: 0 }));
+  for (const job of jobs.sort((a, b) => b.size - a.size)) {
+    const group = groups.reduce((a, b) => a.bytes <= b.bytes ? a : b);
+    group.files.push(job.file);
+    group.bytes += job.size + 1024;
+  }
+  const reports = await Promise.all(groups.map(({ files }) => new Promise((accept, reject) => {
+    const worker = new Worker(new URL("./publication-worker.mjs", import.meta.url), {
+      workerData: { roots: files, values }, env: {}, execArgv: [],
+    });
+    let report;
+    const fail = () => reject(new Error("Publication inspection did not complete"));
+    worker.once("error", fail);
+    worker.once("message", data => { report = data; });
+    worker.once("exit", code => {
+      if (code !== 0 || !report || report.files !== files.length) return fail();
+      accept(report);
+    });
+  })));
+  for (const report of reports) {
+    result.members += report.members;
+    for (const finding of report.findings) result.findings.push(finding);
+  }
+  result.ok = !result.findings.length;
+  return result;
 }

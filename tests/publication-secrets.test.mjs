@@ -414,3 +414,20 @@ test("rejects trailing compressed payload hidden inside a ZIP packed member", (t
   f.put("dist/tail.zip", Buffer.concat([local, tail, directory]));
   assert.equal(f.scan().ok, false);
 });
+
+test("parallel inspection keeps every file, archive member and refusal", async t => {
+  const { scanParallel } = await import("../scripts/lib/publication-secrets.mjs");
+  const { root, put, scan } = fixture(t);
+  put("dist/download.tgz", tar("nested.tgz", tar("note.txt", canary)));
+  put("dist/broken.zip", "not a zip");
+  put("dist/.env", canary);
+  put("dist/tiny", "");
+  symlinkSync("index.html", join(root, "dist/link"));
+  const parallel = await scanParallel({ roots: [join(root, "dist")], values: [canary] });
+  const serial = scan();
+  assert.equal(serial.ok, false);
+  assert.equal(serial.members, 2);
+  for (const r of [parallel, serial]) r.findings.sort((a,b) => a.path.localeCompare(b.path));
+  assert.deepEqual(parallel, serial);
+  assert.equal(JSON.stringify(parallel).includes(canary), false);
+});
