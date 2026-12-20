@@ -280,3 +280,12 @@ test("exact app names outrank longer titles with the same words", () => {
   assert.ok(score("Media Studio") > score("Media Studio Image Tools"));
   assert.equal(score("Studio"), -1);
 });
+
+test("players can find Bodyboarding from Maestro search", () => {
+  for (const viewer of ["public", "member"]) {
+    for (const query of ["bodyboarding", "Loftwah Pro Bodyboarding", "wrong way right", "bodyboarding game"]) {
+      assert.equal(ranked(query, viewer)[0], "Loftwah Pro Bodyboarding");
+    }
+    assert.equal(ranked("games", viewer)[0], "Game Studio");
+  }
+});
