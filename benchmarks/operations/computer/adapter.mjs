@@ -12,9 +12,9 @@ const { Miniflare, convertV4MiniflareOptions } = require(
 );
 const { build } = require(join(modules, "esbuild@0.28.2/node_modules/esbuild"));
 
-export async function bundle(scratch) {
+export async function bundle(scratch, entry = join(dir, "worker.mjs")) {
   const result = await build({
-    entryPoints: [join(dir, "worker.mjs")],
+    entryPoints: [entry],
     nodePaths: [join(scratch, "node_modules")],
     bundle: true,
     format: "esm",
