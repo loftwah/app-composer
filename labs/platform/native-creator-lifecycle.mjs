@@ -61,7 +61,7 @@ export async function qualifyNativeCreatorLifecycle({
       const label = probe.getByLabel("Label", { exact: true });
       await label.waitFor({ state: "visible" });
       if (name === "creator-governed-read-only") {
-        await probe.getByRole("heading", {
+        await probe.getByRole("region", {name:"Governed stack workflow"}).getByRole("heading", {
           name: "Changes use application requests", exact: true,
         }).waitFor();
         assert.equal(await label.isDisabled(), true);
@@ -114,7 +114,8 @@ export async function qualifyNativeCreatorLifecycle({
       "/_emdash/admin/plugins/composer-stacks/stacks?" +
       new URLSearchParams({ workspace: controlWorkspace, stack: controlStack }),
   );
-  await page
+  const governed = page.getByRole("region", {name:"Governed stack workflow"});
+  await governed
     .getByRole("heading", {
       name: "Changes use application requests",
       exact: true,
@@ -133,7 +134,7 @@ export async function qualifyNativeCreatorLifecycle({
     true,
   );
   assert.match(
-    await page
+    await governed
       .getByRole("link", {
         name: "Open this workspace’s application requests",
         exact: true,
@@ -178,7 +179,7 @@ export async function qualifyNativeCreatorLifecycle({
   );
   assert.ok(["applied", "unchanged"].includes(applied.outcome));
   await awaitWrite("publish", () =>
-    page.getByRole("button", { name: "Publish", exact: true }).click(),
+    page.locator("#ca-stack-actions").getByRole("button", { name: "Publish", exact: true }).click(),
   );
   const before = await open(),
     instance = before.draft.instances[0].id,
@@ -245,13 +246,13 @@ export async function qualifyNativeCreatorLifecycle({
   assert.equal(stillPublic.text.includes(firstCaption), false);
   await capture(page, "creator-owner-unsaved-preview");
   await awaitWrite("save", () =>
-    page.getByRole("button", { name: "Save draft", exact: true }).click(),
+    page.locator("#ca-stack-actions").getByRole("button", { name: "Save draft", exact: true }).click(),
   );
   const firstDraft = await open();
   assert.equal(firstDraft.publishedRevision, before.publishedRevision);
   assert.deepEqual(firstDraft.draft.instances[0].config, selected.config);
   await awaitWrite("publish", () =>
-    page.getByRole("button", { name: "Publish", exact: true }).click(),
+    page.locator("#ca-stack-actions").getByRole("button", { name: "Publish", exact: true }).click(),
   );
   const first = await open();
   assert.equal(first.publishedRevision, firstDraft.revision);
@@ -266,13 +267,13 @@ export async function qualifyNativeCreatorLifecycle({
     .getByText(secondCaption, { exact: true })
     .waitFor();
   await awaitWrite("save", () =>
-    page.getByRole("button", { name: "Save draft", exact: true }).click(),
+    page.locator("#ca-stack-actions").getByRole("button", { name: "Save draft", exact: true }).click(),
   );
   const secondDraft = await open();
   assert.equal(secondDraft.publishedRevision, first.publishedRevision);
   await publicState("second-draft-remains-private", firstCaption);
   await awaitWrite("publish", () =>
-    page.getByRole("button", { name: "Publish", exact: true }).click(),
+    page.locator("#ca-stack-actions").getByRole("button", { name: "Publish", exact: true }).click(),
   );
   const second = await open();
   assert.equal(second.publishedRevision, secondDraft.revision);

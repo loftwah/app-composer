@@ -43,3 +43,9 @@ Two creators accepted editor invitations to separate workspaces. The ordinary me
 The first team submitted a 1200 × 900 postcard. Anonymous reads returned 404 pending, 200 approved, 404 hidden, then 200 after reapproval and 200 after the title update. Every public PNG had SHA-256 `d1622361bb53c8faf9fd7ee9ad5cab7e882b4483504c5258ba7b62d6cd0e9aff`. The approved export retained that digest. Team B, the app resource and the existing contribution remained intact. Light and dark captures covered 390 and 1440 CSS pixels in Chromium. The browser closed and the isolated root and pointer were removed.
 
 [The earlier production editor check](https://github.com/loftwah/app-composer/issues/679#issuecomment-6936442824) covers native draft history and restore. This local run covered application edits, publication and media. Both use specific authorised roles. Neither grants a second person production access.
+
+## What happens to the next edit after rollback?
+
+Repeat the native run with `--creator-lifecycle`. On the same three source pins the creator previewed an unsaved change, saved it and published versions 11 and 13. Restoring 11 kept draft 15, both publications and the owner’s settings. The ordinary book started empty. The separate governed book still had its original postcard and configuration. Its editor directed changes through application requests. The test selects that specific region and the editor action bar because other controls share their names.
+
+All four actor recordings completed. The local receipt had SHA-256 `e195bf5ea627d0c5054c84b71f017680256353194877dd3d00154e4f97a59d30`. The runner verified cleanup. This restored a stored publication. It did not roll back a Worker deployment or reverse a database migration.
