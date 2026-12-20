@@ -305,3 +305,60 @@ GitLab, Buildkite, Azure Pipelines, CircleCI and CodeBuild stay templates until
 one is exercised the same way; the repository ships no generator for them.
 
 The same commands are importable for an agent through `runDeliveryJourney()` in `scripts/delivery-journey.mjs`; the CLI is the supported human interface.
+
+## Cloudflare CLI migration evidence, 20 December 2026
+
+The Maestro Worker, generated content sites and Riverton lab now build with
+`cf 1.1.0`. This is the App Composer result for [#2289](https://github.com/loftwah/app-composer/issues/2289)
+in the [portfolio rollout](https://github.com/loftwah/app-composer/issues/2288).
+Get Ready and the mounted Worker compiler retain their pinned Wrangler tooling.
+The root `wrangler.jsonc` still supplies resource IDs, service pins and account
+selection to the typed configuration, record queries and rollback checks.
+
+### What the migration flagged
+
+For each source below, the check used a fresh archive of its parent revision,
+installed the locked dependencies and ran
+`cf migrate --dry-run --wrangler-config wrangler.jsonc` in the project.
+All three runs exited 1 with required follow-up work. Each proposed the same
+three paths, `cloudflare.config.ts`, `package.json` and `pnpm-lock.yaml`.
+
+| Migration | Follow-up and resolution |
+| --- | --- |
+| [Maestro](https://github.com/loftwah/app-composer/commit/91e0c3eb) | Both D1 migration directories needed manual handling. The release passes the reviewed production UUID and explicit `--dir migrations`. The build compares both modes’ D1 inventories. The environment notice maps to explicit mode selection. |
+| [Content site](https://github.com/loftwah/app-composer/commit/c898dfb8) | Astro and Vite emit the client assets. A generated starter passed four tests, the type checks, build and prebuilt dry run with DB, MEDIA, SESSION and ASSETS. Its identifiers remain local placeholders. |
+| [Riverton](https://github.com/loftwah/app-composer/commit/92a5d03a) | The [local recipe](self-use-club.md#exact-reproduction) passes the migration directory and keeps the same local persistence path. Both migrations, seed, 18 tests, build, dry run and the local health check passed. Wrangler remains the bundler. |
+
+### Repeat the production and preview checks
+
+At [d644b2ed](https://github.com/loftwah/app-composer/tree/d644b2ed), Node
+26.14.0 and pnpm 12.25.1, the root type check and 121 focused tests passed.
+The local `cf dev` server returned the expected source at `/build.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm generate-types
+node --test tests/{content-model,content-project,delivery-journey,delivery-runs,emdash-key-deploy-gate,verify-live,promotion-boundary,publication-secrets}.test.mjs
+CLOUDFLARE_ENV=preview pnpm build
+pnpm cf deploy --mode preview --prebuilt --dry-run --no-provision
+pnpm build
+pnpm cf deploy --mode production --prebuilt --dry-run --no-provision
+```
+
+Both builds passed the publication scan and the [manifest comparison](../scripts/cf-output.mjs).
+Both dry runs read 3,890 assets. Preview had its own D1, KV and R2, with no
+production services, domains or cron. Production included all five service
+bindings, including the Guestbook member entry point. The comparison checks
+secret declarations without reading their values.
+
+The guarded release of [f8ed08ff](https://github.com/loftwah/app-composer/commit/f8ed08ff)
+verified Worker version `f2ed01db-577d-4595-ae15-574296485f77` in 81.5 seconds.
+A later [release receipt](https://github.com/loftwah/app-composer/issues/2403)
+records the 85.4-second guard and the separate edit-to-live overrun. Independent
+readback matched `736c3b0c` and both mounted app pins before the next release.
+
+The rollback tests exercised accepted and refused requests against fixtures.
+A separate `cf workers deployments create --dry-run` produced the expected
+single-version deployment request for that earlier Worker. No live rollback
+ran. For an actual recovery use the [guarded operator path](operator-reference.md)
+with a reviewed compatible lock and version. The Worker change leaves data in place.
