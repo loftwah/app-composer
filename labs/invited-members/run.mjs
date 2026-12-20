@@ -462,23 +462,17 @@ try {
   for (const [name, source] of Object.entries(sources)) {
     const dest = join(root, name);
     mkdirSync(dest);
-    run(
-      "rsync",
-      [
-        "-a",
-        "--exclude=.git",
-        "--exclude=node_modules",
-        "--exclude=.wrangler",
-        "--exclude=.astro",
-        "--exclude=dist",
-        "--exclude=output",
-        "--exclude=.dev.vars*",
-        "--exclude=.env*",
-        source + "/",
-        dest + "/",
-      ],
-      repo,
-    );
+    // Materialise the reviewed index only. A recursive checkout copy also
+    // picked up local credentials, private drafts and generated build trees.
+    const files = execFileSync("git", [
+      "ls-files", "--cached", "-z", "--", ".",
+      ...[".private", ".env*", ".dev.vars*", ".cloudflare", ".wrangler",
+        ".astro", "node_modules", "output", "dist"].flatMap(
+        (pattern) => [":(exclude,glob)**/" + pattern, ":(exclude,glob)**/" + pattern + "/**"],
+      ),
+    ], { cwd: source, maxBuffer: 16 * 1024 * 1024 });
+    execFileSync("git", ["checkout-index", "-z", "--stdin", "--prefix=" + dest + "/"],
+      { cwd: source, input: files });
     run(
       "cp",
       [
