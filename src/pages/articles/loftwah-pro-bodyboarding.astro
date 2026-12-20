@@ -1,4 +1,5 @@
 ---
+import BodyboardingClip from "../../components/BodyboardingClip.astro";
 import Base from "../../layouts/Base.astro";
 import { bodyboarding } from "../../lib/bodyboarding.mjs";
 import { publicPageCanonical } from "../../lib/public-pages.mjs";
@@ -7,14 +8,14 @@ const url = publicPageCanonical(path);
 const absolute = (src: string) => new URL(src, url).href;
 const schema = {
   "@context": "https://schema.org", "@type": "Article", headline: title, description,
-  mainEntityOfPage: url.href, datePublished: published, image: absolute(cover),
+  mainEntityOfPage: url.href, datePublished: published, dateModified: "2026-12-20", image: absolute(cover),
   author: { "@type": "Person", name: "Dean Lofts", url: "https://loftwah.com/dean/" },
   about: { "@type": "VideoGame", name: bodyboarding.name, url: play, gamePlatform: "Web browser", image: absolute(cover) },
   video: { "@type": "VideoObject", name: "Loftwah Pro Bodyboarding", description,
     contentUrl: absolute(film), thumbnailUrl: absolute(cover), duration: "PT26S", uploadDate: "2026-12-20" },
 };
 ---
-<Base title={bodyboarding.name + " | Play on Spawn"} shareWidth={1600} shareHeight={900} description={description} shareImage={cover} ogType="article"
+<Base title={bodyboarding.name + " | How to play on Spawn"} shareWidth={1600} shareHeight={900} description={description} shareImage={cover} ogType="article"
   shareAlt="Loftwah Pro Bodyboarding. Wrong Way Right. A bodyboarder flies down a turquoise wall of water.">
   <Fragment slot="head">
     <meta name="author" content="Dean Lofts" />
@@ -25,7 +26,7 @@ const schema = {
     <header>
       <div class="by"><a rel="author" href="https://loftwah.com/dean/">Dean Lofts</a> · <time datetime={published}>15 December 2026</time></div>
       <h1>{title}</h1>
-      <p>If you grew up playing bodyboarding games, I reckon you’ll love this. It’s called Loftwah Pro Bodyboarding and you can play it in your browser.</p>
+      <p>You can play Loftwah Pro Bodyboarding in your browser. I’ll show you how to get out of a barrel at Apollo Bay, land a Superman and save the replay.</p>
       <a class="play" href={play}>Play {bodyboarding.name} ↗</a>
       <p class="release">v{bodyboarding.release} · {bodyboarding.releaseName} · Arcade / Heats / Story</p>
     </header>
@@ -34,39 +35,79 @@ const schema = {
       <track kind="captions" src={path + "/wide.vtt"} srclang="en" label="English" />
       <a href={film}>Watch the 26-second trailer</a>
     </video>
+    <nav aria-label="Game walkthrough">
+      <a href="#boat">The boat</a><a href="#first-wave">First wave</a><a href="#barrel">Barrel to air</a>
+      <a href="#replay">Replay</a><a href="#heats">Heats</a><a href="#story">Story</a>
+    </nav>
+    <h2 id="boat">Wrong Way Right</h2>
     <p>I wanted one wave. A bloody big one. I wanted to be able to ride it prone or dropknee and when I’d had enough I wanted to sit in the boat and watch someone else have a go.</p>
-    <p>That last bit started as a question. Where do you go when you press pause in a bodyboarding game?</p>
-    <p>Well, you’d be in the boat, wouldn’t you?</p>
+    <p>Where do you go when you press pause in a bodyboarding game? Well, you’d be in the boat, wouldn’t you?</p>
     <p>So that’s the menu. While you’re in there mucking around with the size of your board or picking a song, a bloke’s getting towed into a bomb behind you. You can put the menu away, get the long lens out and film him getting absolutely flogged.</p>
-    <p>There’s a stand-up surfer in there too. He gets a turn.</p>
-    <figure>
-      <img src={path + "/barrel.jpg"} width="1600" height="900" loading="lazy" alt="A dropknee rider under the lip as the barrel timer hits 2.7 seconds." />
-      <figcaption>Two seconds in the tube on dropknee. That’s the dare. This one earned 750 bonus points.</figcaption>
+    <p>Go into <strong>Arcade</strong>, choose <strong>Pick a Break</strong> and select <strong>Tahiti</strong>. Choose <strong>Watch from Boat</strong>, then press <kbd>H</kbd> for Just Watch.</p>
+    <BodyboardingClip shot="deck">That’s Tahiti from the deck.</BodyboardingClip>
+    <p>Before anyone points out which way the wave breaks at Teahupo’o, I know. I made it a right.</p>
+
+    <h2 id="first-wave">Catch your first wave at Apollo Bay</h2>
+    <p>Still in the boat? Press <kbd>H</kbd> again and choose <strong>Change Break</strong>.</p>
+    <figure class="pair">
+      <a href={path + "/arcade.jpg"}><img src={path + "/arcade.jpg"} width="1216" height="720" loading="lazy" alt="Arcade selected on the title screen, with Pick a Break in yellow." /></a>
+      <a href={path + "/breaks.jpg"}><img src={path + "/breaks.jpg"} width="1216" height="720" loading="lazy" alt="Apollo Bay highlighted at the bottom left of the nine breaks, with Prone selected." /></a>
+      <figcaption>Arcade → Pick a Break → Apollo Bay → Prone. Hit the big yellow button underneath. Tap either picture to enlarge.</figcaption>
     </figure>
-    <h2>Yes, it goes the wrong way</h2>
-    <p>Before anyone points out which way the wave breaks at Teahupo’o, I know. I made it a right. It’s called Wrong Way Right.</p>
+    <p>There’s no tow here. Hold <kbd>W</kbd> to paddle. See those yellow arrows out in front of the board? Steer with <kbd>A</kbd> and <kbd>D</kbd> to line them up. Keep paddling when they go green.</p>
+    <BodyboardingClip shot="paddle">Watch the nose of the board. As soon as it drops, the wave’s got you. Now <kbd>W</kbd> takes you up the face.</BodyboardingClip>
+    <p>On a phone, push up on the stick to paddle. Once you’re riding, push up and right to climb. Tap <strong>Air</strong> when the lip goes gold. The trick buttons appear once you’re in the air.</p>
+
+    <h2 id="barrel">How long can you stay in there?</h2>
+    <p>Same wave. See the water curling over his head? He’s in the barrel. Tap <kbd>A</kbd> to tuck in. Watch the timer. When it says <strong>Exit Ready</strong>, hold <kbd>W</kbd> and <kbd>D</kbd> together to drive out.</p>
+    <BodyboardingClip shot="exit">3.7 seconds in the tube. Watch the yellow strip when he lands the Superman.</BodyboardingClip>
+    <p>Try a roll first. Press <kbd>Space</kbd> at the gold lip and hold <kbd>Q</kbd>. Let go early enough to get the board back underneath you.</p>
+    <p>For the Superman, hold <kbd>Q</kbd> and <kbd>E</kbd> together instead. See <strong>Tube Exit</strong>? You’ve got three seconds to take off. Land the trick cleanly and you get another 1,000 points for <strong>Inside Out</strong>. That’s part of the 3,070 you see here.</p>
+    <p><a class="play" href={play}>Try it on Spawn ↗</a></p>
+
+    <h2 id="replay">Did I actually land that?</h2>
     <p>If you remember the old No Friends videos, you’ll probably understand why I wanted the camera in the game. Half the fun of pulling something ridiculous off is being able to go back and see what the hell you actually did.</p>
+    <p>Press <kbd>L</kbd> while you’re still riding. Pick a camera along the bottom. Pause and use <strong>−1f</strong> and <strong>+1f</strong> to go through it a frame at a time.</p>
+    <figure>
+      <a href={path + "/tape.jpg"}><img src={path + "/tape.jpg"} width="1216" height="720" loading="lazy" alt="Replay paused at Apollo Bay with Track selected, camera angles above the timeline and Photo and Video at the top." /></a>
+      <figcaption>Press 1 for a photo or 2 for video. When the clip’s ready, choose Save. The video comes out silent.</figcaption>
+    </figure>
+    <BodyboardingClip shot="lens">Another run at Apollo Bay. From the side you can see the fins clear the lip. Press <kbd>X</kbd> to hide the controls and <kbd>Space</kbd> to play.</BodyboardingClip>
     <p>And sometimes the best photo of the whole session is taken about half a second before everything goes to shit.</p>
     <div class="pair">
-      <img src={path + "/roll.jpg"} width="1600" height="900" loading="lazy" alt="The rider and board roll together high over the lip." />
+      <img src={path + "/roll.jpg"} width="1600" height="900" loading="lazy" alt="The rider and board roll upside down above the lip." />
       <img src={path + "/drag.jpg"} width="1600" height="900" loading="lazy" alt="The board flies free as the rider goes headfirst into the water." />
     </div>
+
+    <h2 id="heats">Three waves. Which two count?</h2>
+    <p>Pick <strong>Heats</strong> on the main menu. Your best two waves count. Here’s the final against Kit.</p>
+    <figure>
+      <a href={path + "/kit.jpg"}><img src={path + "/kit.jpg"} width="1216" height="720" loading="lazy" alt="Tahiti final against Kit Halfmast. Wave two is crossed out and waves one and three count." /></a>
+      <figcaption>12,674 + 19,238 = 31,912. Kit got 32,672. Lost by 760.</figcaption>
+    </figure>
+    <p>That 9,850 on the second wave might as well have been zero. So if you’ve already got two good ones in the bank, what are you going to try on the third?</p>
+
+    <h2 id="story">The long way to Margaret River</h2>
+    <p>Choose <strong>Story</strong>. Win the Torquay Open and you’re off to Jan Juc. That green tick next to Torquay means you’ve won there.</p>
+    <figure>
+      <a href={path + "/story.jpg"}><img src={path + "/story.jpg"} width="1216" height="720" loading="lazy" alt="Story map with Torquay ticked off and the Jan Juc Open in progress against Micky." /></a>
+      <figcaption>One wave down at Jan Juc. Choose Continue to paddle back out for wave two.</figcaption>
+    </figure>
+    <p>Win all seven Victorian Opens and you’re off to WA. Make it to the end of Main Break at Margaret River and you’ll find Downsyde playing at The River.</p>
+    <p>If you just want to surf Margaret River, it’s there in Arcade from the start.</p>
     <h2>I want to see your cover</h2>
     <p>Make it all the way to the channel or score 2,000 points on a wave and you get the cover of Fin First. It’s a magazine I made up. That’s you on the cover. Save it.</p>
     <div class="issue">
       <a href={path + "/fin-first.jpg"}><img src={path + "/fin-first.jpg"} width="960" height="1200" loading="lazy" alt="Fin First issue two. A dropknee triple reverse roll on a 153-metre ride." /></a>
       <div>
         <p>The dropknee run on this one scored 6,270. It ended in a wipeout.</p>
-        <p>If you want a score to beat, the three waves in the heat were 6,270, 6,134 and 7,546. Your best two count. That’s 13,816.</p>
-        <p>You can also take a dare from the crew. If you stuff it up they give you shit. That’s it.</p>
+        <p>Choose Drop Knee instead of Prone to have a crack at it.</p>
       </div>
     </div>
-    <h2>Have a go</h2>
-    <p>On a laptop, press K on the boat to switch between prone and dropknee. Press O to ride, hold W to paddle and follow the green line. When you hit the gold, press Space and hold Q for an El Rollo. Let go to land. Leave the landing assist on for your first few waves.</p>
-    <p>The graphics are a bit rough in places. I’m starting to think that’s part of the charm. I still reckon the wave could be bigger.</p>
+
     <p>If you bodyboard, I’m particularly interested in what your hands are doing when you come off the bottom and hit the lip. Have a look at the replay. Where would you put them?</p>
     <p>Send me your cover. And if you got absolutely annihilated, I want to see that replay as well.</p>
-    <footer><a class="play" href={play}>Go to the boat ↗</a><a href="https://loftwah.com/dean/">Find me online</a></footer>
+    <footer><a class="play" href={play}>Play on Spawn ↗</a><a href="https://loftwah.com/dean/">Find me online</a></footer>
     <details>
       <summary>Watch the vertical trailer · 18 seconds</summary>
       <video controls playsinline preload="none" width="1080" height="1920" aria-label="Inside Out vertical trailer" poster={path + "/portrait.jpg"} src={short}>
@@ -77,6 +118,13 @@ const schema = {
   </article>
 </Base>
 <style>
+  .reef nav{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;max-width:42rem;margin:2rem auto;font-size:1rem;font-weight:700;border-block:1px solid currentColor;padding-block:.8rem}
+  .reef nav a{text-underline-offset:.24rem}
+  .reef h2{scroll-margin-top:6rem}
+  .reef kbd{font:bold .87em ui-monospace,monospace;border:1px solid currentColor;border-bottom-width:3px;border-radius:5px;padding:.05em .32em;white-space:nowrap}
+  .reef figure:not(.pair){max-width:52rem}
+  .reef figure.pair figcaption{grid-column:1/-1}
+  .reef figure a{display:block;cursor:zoom-in}
   .reef .release{font-size:.9rem;margin-top:.75rem}
   .reef{max-width:68rem;margin:clamp(1.5rem,5vw,5rem) auto;line-height:1.63;font-size:clamp(1.06rem,1.6vw,1.27rem)}
   .reef :is(p,h2,header,footer,details){max-width:42rem;margin-inline:auto}
@@ -89,6 +137,7 @@ const schema = {
   .reef video{background:#06142f}
   .reef figcaption{margin-block-start:.65rem;text-align:center}
   .reef a.play{display:inline-block;color:#06142f;background:#ffe232;padding:.72rem 1.25rem;font-weight:900;border-radius:9px;box-shadow:4px 4px #ff604c}
+  .reef a.play,.reef a.play:hover{color:#06142f}
   .reef .play:hover{background:#54ffd0}
   .pair,.issue{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center}
   .issue{max-width:51rem;gap:2rem;grid-template-columns:40% 1fr}

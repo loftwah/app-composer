@@ -3,7 +3,7 @@ export const bodyboarding = {
   release: "408",
   releaseName: "Hold the pocket",
   title: "I made a bodyboarding game and my favourite bit is sitting in the boat",
-  description: "Play Loftwah Pro Bodyboarding on Spawn. Ride a 520-metre Tahitian right, take a dare from the crew and get your photo on the cover of Fin First.",
+  description: "Play Loftwah Pro Bodyboarding on Spawn. Follow a wave at Apollo Bay from paddle to replay with gameplay clips, controls and screenshots of Heats and Story.",
   path: "/articles/loftwah-pro-bodyboarding",
   cover: "/articles/loftwah-pro-bodyboarding/cover.jpg",
   film: "/media-studio/watch/bodyboarding-1e557cb2.mp4",

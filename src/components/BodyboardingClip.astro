@@ -1,0 +1,60 @@
+---
+import { bodyboarding } from "../lib/bodyboarding.mjs";
+const clips = {
+  deck: ["6ab6d883", "14s", "The view from the boat at Wrong Way Right"],
+  paddle: ["aebfcd46", "8s", "Paddling into the wave at Apollo Bay"],
+  exit: ["e1330fc1", "9s", "From the barrel to a Superman and a clean landing"],
+  lens: ["1d9e0e79", "6s", "Apollo Bay takeoff seen from beside the rider"],
+} as const;
+interface Props { shot: keyof typeof clips }
+const { shot } = Astro.props;
+const [hash, duration, label] = clips[shot];
+const src = "/media-studio/watch/bodyboarding-" + hash + ".mp4";
+---
+<figure>
+  <video aria-label={label} aria-describedby={shot + "-caption"} controls muted playsinline
+    width="1216" height="720" preload="none" poster={bodyboarding.path + "/" + shot + ".jpg"} src={src}>
+    <a href={src}>{label}</a>
+  </video>
+  <figcaption id={shot + "-caption"}><span>{duration} · Silent</span> <slot /></figcaption>
+  {shot === "exit" && (
+    <div class="moments" role="group" aria-label="Replay part of the ride" hidden>
+      <button type="button" data-start="0">Barrel</button>
+      <button type="button" data-start="3.2">Exit</button>
+      <button type="button" data-start="4.6">Superman</button>
+      <button type="button" data-start="6.6">Landing</button>
+      <button type="button" data-slow aria-pressed="false">½ speed</button>
+    </div>
+  )}
+</figure>
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>(".moments")) {
+    const video = group.closest("figure")?.querySelector("video");
+    if (!video) continue;
+    group.hidden = false;
+    for (const button of group.querySelectorAll("button")) {
+      button.addEventListener("click", () => {
+        if (button.hasAttribute("data-slow")) {
+          video.playbackRate = video.playbackRate === 1 ? .5 : 1;
+          button.setAttribute("aria-pressed", String(video.playbackRate === .5));
+        } else {
+          video.currentTime = Number(button.dataset.start);
+        }
+        video.play().catch(() => {});
+      });
+    }
+  }
+</script>
+<style>
+  figure{margin:2rem auto;max-width:52rem}
+  video{width:100%;height:auto;display:block;border-radius:14px;background:#06142f}
+  figcaption{margin:.7rem auto 0;max-width:42rem;font-size:1rem;line-height:1.55}
+  .moments:not([hidden]){display:flex;flex-wrap:wrap;gap:.45rem;max-width:42rem;margin:.8rem auto 0}
+  .moments button{color:inherit;font:inherit;font-size:.95rem;font-weight:700;background:transparent;border:1px solid var(--color-border,currentColor);padding:.45rem .8rem;min-height:44px;border-radius:.5rem;cursor:pointer}
+  .moments button:hover,.moments button[aria-pressed=true]{color:#06142f;background:#54ffd0}
+  @media(max-width:560px){
+    .moments:not([hidden]){display:grid;grid-template-columns:repeat(2,1fr)}
+    .moments button:last-child{grid-column:1/-1}
+  }
+  span{display:inline-block;background:#06304a;color:#78ffdd;border-radius:.32rem;padding:.1rem .5rem;font-size:.82rem;font-weight:750;margin-right:.4rem}
+</style>
