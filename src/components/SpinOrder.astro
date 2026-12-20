@@ -1,5 +1,5 @@
 ---
-import { ListOrdered, X, Copy, Download, Zap, ArrowRight } from '@lucide/astro';
+import { FolderOpen, ListOrdered, X, Copy, Download, Zap, ArrowRight } from '@lucide/astro';
 import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
 ---
 <button type="button" data-order-open aria-haspopup="dialog">
@@ -76,6 +76,31 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
       </details>
     </section>
   </div>
+  <button type="button" data-order-manage aria-haspopup="dialog"><FolderOpen size={18}/> Draw files</button>
+  <dialog data-order-files aria-labelledby="order-files-title">
+    <header>
+      <h2 id="order-files-title">Draw files</h2>
+      <button type="button" data-order-file-close aria-label="Close draw files"><X size={20}/></button>
+    </header>
+    <p data-order-file-current></p>
+    <div data-order-export hidden>
+      <p>Progress includes every name and pick. A roster keeps the names and settings for a fresh draw.</p>
+      <div class="actions">
+        <button type="button" data-order-backup><Download size={16}/> Save progress</button>
+        <button type="button" data-order-roster><Download size={16}/> Save roster</button>
+      </div>
+    </div>
+    <p>Spin checks the file on this device. Anyone with a copy can read or edit it.</p>
+    <input type="file" accept=".json,application/json" data-order-file hidden />
+    <button class="main" type="button" data-order-import><FolderOpen size={18}/> Choose a file</button>
+    <output data-order-file-message role="status"></output>
+    <div data-order-review hidden>
+      <h3 data-order-file-heading tabindex="-1"></h3>
+      <pre data-order-file-summary tabindex="0" aria-label="Draw preview"></pre>
+      <p data-order-warning></p>
+      <button class="main" type="button" data-order-accept></button>
+    </div>
+  </dialog>
 </dialog>
 <style>
   :global(html:has([data-order][open])) { overflow:hidden }
@@ -93,7 +118,19 @@ import { spinChoiceLimit } from '../lib/spin-protocol.mjs';
     border:2px solid #ac91ff;border-radius:24px;box-shadow:0 12px 60px #07001799;
   }
   :global(.spin[data-spin]) dialog[data-order]:has([data-order-game][hidden]) {width:min(94vw,500px)}
-  [data-order]::backdrop {background:#0e0527d9}
+  :global(.spin[data-spin]) [data-order] button[data-order-manage] {margin:12px auto 0;width:100%}
+  [data-order] dialog[data-order-files] {
+    box-sizing:border-box;margin:auto;padding:16px;width:min(94vw,460px);max-height:90dvh;
+    background:#1c0d3e;color:white;border:2px solid #b4a1ff;border-radius:18px;overscroll-behavior:contain;overflow:auto;
+  }
+  [data-order-files][open],[data-order-export]:not([hidden]),[data-order-review]:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  [data-order-files] header {margin:0}
+  [data-order-files] [data-order-file-summary] {
+    white-space:pre-wrap;overflow-wrap:anywhere;max-height:30dvh;overflow:auto;
+    border-radius:12px;background:#0c0525;color:white;font:500 1rem/1.4 system-ui;padding:14px;margin:0;
+  }
+  [data-order-files] [data-order-file-message] {color:#ffe569}
+  [data-order-files]::backdrop,[data-order]::backdrop {background:#0e0527d9}
   [data-order] :is(header,.row,.actions) {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   [data-order] :is(h2,h3,label,p,output,form,section) {color:white;margin:0;line-height:1.3}
   [data-order] header {margin-bottom:14px;flex-wrap:nowrap}

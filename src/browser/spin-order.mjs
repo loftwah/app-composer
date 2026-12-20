@@ -1,3 +1,4 @@
+import { mountOrderFiles } from './spin-order-files.mjs';
 import { splitTeams, drawOrder, orderText, readNames, remaining, restoreOrder } from '../lib/spin-order.mjs';
 import { paintSpinWheel, spinAngleAt, spinDistance, winnerAngle } from './spin-wheel.mjs';
 import { paintSlots } from './spin-slots.mjs';
@@ -241,6 +242,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     find('fallback').hidden = true;
     find('notice').textContent = '';
     game.removeAttribute('aria-busy');
+    find('manage').disabled = false;
   }
   function resume() {
     form.hidden = true;
@@ -254,6 +256,15 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     slots = !slots;
     render();
   };
+  mountOrderFiles(
+    find,
+    () => state,
+    (draw) => {
+      state = draw;
+      resume();
+      persist();
+    },
+  );
   function draw(batch) {
     if (frame || state.picks.length === state.limit) return;
     arm();
@@ -284,6 +295,7 @@ export function mountOrder(root, current, reduced, arm, tick, chime) {
     }
     find('result').textContent = 'Drawing…';
     game.setAttribute('aria-busy', 'true');
+    find('manage').disabled = true;
     frame = requestAnimationFrame(move);
   }
   next.onclick = () => draw(false);
