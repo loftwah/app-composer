@@ -1,0 +1,189 @@
+{
+  "checkedAt": "2026-12-20T04:22:34.701304+00:00",
+  "report": "https://www.ratemygithub.com/u/loftwah",
+  "analysis": "2026-11-30",
+  "rubric": 2,
+  "overall": 80.4,
+  "rank": 85,
+  "dimensions": {
+    "impact": [
+      68,
+      25
+    ],
+    "consistency": [
+      88,
+      20
+    ],
+    "quality": [
+      79,
+      20
+    ],
+    "depth": [
+      65,
+      15
+    ],
+    "breadth": [
+      80,
+      10
+    ],
+    "community": [
+      65,
+      10
+    ]
+  },
+  "sample": {
+    "card-collector-bot": {
+      "rating": 72,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-13T13:49:03Z",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": null
+    },
+    "liferaft": {
+      "rating": 67,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-15T04:03:47Z",
+      "stargazers_count": 3,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": "https://liferaft.loftwah.com/"
+    },
+    "app-composer-linkcheck": {
+      "rating": 64,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-20T02:23:49Z",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": "https://share.loftwah.com"
+    },
+    "app-composer-paperwork": {
+      "rating": 62,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-20T03:14:38Z",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": null
+    },
+    "app-composer": {
+      "rating": 61,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-20T04:20:02Z",
+      "stargazers_count": 1,
+      "forks_count": 4,
+      "has_issues": true,
+      "homepage": "https://composer.loftwah.com"
+    },
+    "app-composer-launch-kit": {
+      "rating": 60,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-20T02:16:20Z",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": null
+    },
+    "app-composer-state": {
+      "rating": 54,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-15T09:31:20Z",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": "https://ai.loftwah.com"
+    },
+    "composer-media-studio": {
+      "rating": 52,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-20T03:14:40Z",
+      "stargazers_count": 0,
+      "forks_count": 1,
+      "has_issues": true,
+      "homepage": "https://media.loftwah.com/"
+    },
+    "depot-educator-lab": {
+      "rating": 48,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-12T06:03:16Z",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": null
+    },
+    "prints-desktop": {
+      "rating": 48,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-15T04:27:54Z",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": "https://prints.loftwah.com/"
+    },
+    "loftwah": {
+      "rating": 38,
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-15T01:37:02Z",
+      "stargazers_count": 2,
+      "forks_count": 3,
+      "has_issues": true,
+      "homepage": ""
+    },
+    "repo-template": {
+      "rating": 35,
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T22:54:08Z",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "has_issues": true,
+      "homepage": null
+    }
+  },
+  "verifiedHomepages": {
+    "app-composer-launch-kit": "https://composer-launch-kit.loftwah.workers.dev/",
+    "app-composer-paperwork": "https://paperwork.loftwah.com/"
+  },
+  "studio": [
+    {
+      "revision": "34e214bbe1d16bb38fcdead3edfae4904309e72d",
+      "sha256": "5e679e8393a7441c0d05687cbf9fd5ea6b8607f4d347fd704ce1bd41356271bc",
+      "imageLink": "/tools/images"
+    },
+    {
+      "revision": "c5e6e2923e34103f58cad41ec17ab9a2eee9a265",
+      "sha256": "2efef6ad5b68f976b915f37770f0aaed636a576522691c671d3dd93bd17c026f",
+      "imageLink": "https://media.loftwah.com/tools/images"
+    },
+    {
+      "revision": "7709d6ecb0afefe6e36cc77013bbfc1a7e324735",
+      "sha256": "04c43c7adcb5046a7a139c8de60c09e31ab4289fb278999159f08d6cd67e9893",
+      "imageLink": "https://media.loftwah.com/tools/images"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "GITHUB-PORTFOLIO-01",
+  "name": "Can a GitHub visitor reach the product?",
+  "description": "Replay the published rating arithmetic and compare public product links across a frozen sample of twelve repositories.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
+  "checks": [
+    {
+      "module": "github-portfolio-01",
+      "id": "public-sample"
+    },
+    {
+      "module": "github-portfolio-01",
+      "id": "published-weights"
+    },
+    {
+      "module": "github-portfolio-01",
+      "id": "entry-points"
+    },
+    {
+      "module": "github-portfolio-01",
+      "id": "studio-path"
+    }
+  ],
+  "evidence": {
+    "status": "not-run",
+    "note": "Run the pinned sample before using the result."
+  },
+  "limits": [
+    "This replays public evidence from 20 December 2026. It cannot establish new adoption or reproduce private model judgments."
+  ]
+}
