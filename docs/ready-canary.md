@@ -91,3 +91,17 @@ On 20 December 2026 UTC, `fde388c8` passed all four checks in 4.214 seconds.
 Restoring the original digest passed four in 4.698 seconds. The repaired
 archive matched the released download for that revision. These results
 describe that run only. Each successful readiness report expires after an hour.
+
+## Report a reviewed recovery
+
+Run `python3 -B scripts/ready-incident.py RECEIPT.json` to preview the
+public-safe summary of this specific drill. Only an authorised owner should
+add `--post`. That updates the existing issue #1126 with a comment. It never
+opens or closes an issue. The command checks the two pinned archive identities
+and all twelve observations. Review the original run independently before
+posting. A local file is evidence supplied by its operator.
+
+One owner machine serialises posts across checkouts. The command checks the
+remote fingerprint again on every restart. Use a single reporting machine.
+The local lock cannot coordinate simultaneous writers on different hosts.
+The scheduled catalogue check has no issue-writing capability.
