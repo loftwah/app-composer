@@ -572,7 +572,9 @@ test("expiry and rotation refuse the credential a stale client still holds", asy
     code("SELF_APPROVAL"),
   );
 
-  const expiredAt = new Date(Date.parse(f.created.grant.expiresAt) + 1000).toISOString();
+  const expiredAt = new Date(
+    Date.parse(f.created.grant.expiresAt) + 1000,
+  ).toISOString();
   await assert.rejects(
     () => readAgentGrantScope(f.db, fresh, { now: expiredAt }),
     code("GRANT_EXPIRED"),
@@ -880,4 +882,134 @@ test("owner-facing EmDash MCP tools stay bound to the grant and the accountable 
   const queue = await f.read({ action: "list", workspace: f.workspace.id });
   assert.equal(queue.proposals.length, 1);
   assert.equal(queue.proposals[0].id, submitted.proposal.id);
+});
+
+test("role handoff preserves a blocked citation through installed EmDash inputs and a separate review", async (t) => {
+  const { prepareRoleHandoff } =
+    await import("../scripts/lib/role-handoff.mjs");
+  const { roleTools } = await import("../scripts/lib/role-tools.mjs");
+  const tools = await roleTools();
+  assert.deepEqual(
+    tools.map((tool) => tool.name),
+    [
+      "composer-stacks__agent_scope",
+      "composer-stacks__agent_brief",
+      "composer-stacks__agent_submit",
+    ],
+  );
+  const f = await ownerWorkspace(t);
+  const created = await f.write(f.grantRequest({ rolePack: "qa" }));
+  const tool = (action, input) =>
+    manageAgentTools(
+      {
+        user,
+        input,
+        request: new Request(origin + "/_emdash/api/mcp", { method: "POST" }),
+      },
+      f.runtime,
+      action,
+    );
+  const scope = await tool("scope", {
+    workspace: f.workspace.id,
+    grant: created.grant.id,
+    agent: AGENT,
+  });
+  const bundle = JSON.parse(
+    readFileSync(
+      new URL(
+        "../examples/role-packs/fictional-trail-notes.json",
+        import.meta.url,
+      ),
+    ),
+  );
+  // Instantiate fictional observations for the native handler's real clock.
+  const now = new Date().toISOString();
+  bundle.workspace.id = scope.workspace;
+  bundle.application.id = scope.app;
+  bundle.environment.id = scope.environment.id;
+  bundle.asOf = bundle.capturedAt = now;
+  for (const item of bundle.evidence) {
+    item.environment = bundle.environment.id;
+    item.observedAt = now;
+  }
+  for (const mismatch of [
+    { app: "wrong-app" },
+    { workspace: "wrong-workspace" },
+    { owner: FALLBACK },
+    { environment: { ...ENVIRONMENT, account: "other-account" } },
+    { environment: { ...ENVIRONMENT, id: "wrong-preview" } },
+    { expiresAt: NOW },
+    { rolePackVersion: "outdated" },
+    { capabilities: [] },
+  ])
+    assert.throws(
+      () => prepareRoleHandoff(bundle, { ...scope, ...mismatch }),
+      /current proposal|disagree/,
+    );
+  assert.throws(
+    () =>
+      prepareRoleHandoff(
+        { ...bundle, release: { ...bundle.release, id: "other" } },
+        scope,
+      ),
+    /matching release/,
+  );
+  const input = prepareRoleHandoff(bundle, scope);
+  assert.deepEqual(
+    Object.keys(input),
+    tools.find((tool) => tool.action === "brief").required,
+  );
+  const brief = await tool("brief", input);
+  assert.match(brief.markdown, /qa blocked/);
+  const { proposal } = await tool("submit", {
+    workspace: scope.workspace,
+    grant: scope.grant,
+    agent: scope.agent,
+    briefing: brief.briefing.id,
+    repository: "fiction/trail-notes",
+    commit: "7f3a9c2",
+    evidence: ["ev-04"],
+    risk: "high",
+    change: {
+      kind: "actions",
+      summary:
+        "Repeat the failed postcard visibility check after Preview isolation.",
+      actions: [
+        {
+          op: "edit",
+          target: "tests/postcards.test.mjs",
+          detail:
+            "Assert that the approved postcard is visible in the public list.",
+        },
+      ],
+    },
+  });
+  const review = await f.write({
+    action: "review",
+    workspace: scope.workspace,
+    proposal: proposal.id,
+    environment: scope.environment.id,
+    decision: "request-changes",
+    reason:
+      "Resolve the production binding before repeating the visibility check.",
+    expectedDigest: proposal.digest,
+    expectedVersion: proposal.version,
+  });
+  assert.equal(review.execution, "not-performed");
+  const saved = await f.read({
+    action: "show",
+    workspace: scope.workspace,
+    proposal: proposal.id,
+  });
+  assert.equal(saved.state, "changes-requested");
+  assert.equal(saved.reviews[0].actor.id, user.id);
+  assert.equal(saved.app, scope.app);
+  assert.deepEqual(saved.environment, scope.environment);
+  assert.equal(saved.source.commit, "7f3a9c2");
+  assert.equal(saved.evidence.length, 1);
+  assert.equal(saved.evidence[0].source, bundle.evidence[3].source);
+  assert.match(
+    saved.evidence[0].summary,
+    /Fictional .*svc-trail-notes-web .*7f3a9c2 .*rel-20261023-3 .*release blocked .*qa blocked .*no writes/,
+  );
 });

@@ -25,6 +25,66 @@ Exit codes: `0` brief emitted and unblocked, `2` input refused with a human acti
 
 Use the [fictional bundle](../examples/role-packs/fictional-trail-notes.json) for local checks. Keep private workspace evidence out of shared fixtures.
 
+## Send evidence for review
+
+Run these in a checkout with dependencies installed. The first command
+records the checkout revision. The second asks the installed EmDash
+runtime which proposal tools this plugin declares.
+
+```sh
+node scripts/identity.mjs
+node scripts/roles.mjs tools
+```
+
+Compare those names with `tools/list` on the owner's existing connection.
+If a tool is absent, ask the owner to check access or stay with the local
+brief. Local stdio and EmDash have different discovery calls. See
+[Connect your agent](agent-connect.md) for the two paths.
+
+1. Read the granted scope. Store just the response object in a private
+   `scope.json`. Keep credentials out of both files.
+2. With fresh, redacted evidence, run
+   `node scripts/roles.mjs handoff --scope scope.json --input bundle.json`.
+   Inspect the JSON locally. This prints the EmDash briefing arguments
+   without contacting the server. The saved scope can expire or be revoked.
+3. Use the briefing tool on that same connection. Check the service, source,
+   release and blockers on each citation. Submit a proposal with the returned
+   briefing ID, cited IDs, repository and commit. The server checks the
+   grant again. A separate human reviews the saved version in EmDash.
+
+For an isolated SQLite rehearsal, the existing
+[proposal CLI](agent-proposals.md) also accepts the full bundle as
+`brief --evidence`. Match `--as-of` to the observation clock. Plain arrays
+and an object containing only `evidence` still work for individual citations.
+A full bundle must match the workspace, application, account, environment
+and named owner and fallback. The service and release are reported evidence
+covered by the digest. They confer no permissions. Keep each summary on
+one line and under 500 characters including the scope label.
+
+### What the replay caught
+
+On 20 December 2026 the [CLI regression](../tests/agent-proposals.test.mjs)
+reproduced a wrong-app import in an isolated local Preview. The command
+accepted a different app with the same environment ID. It now stops with
+exit 2 and a request to check the grant. Correcting the app lets the
+proposal reach a separate review. The Programmer brief now uses the
+reported defect instead of prescribing the example postcard test.
+
+The [six-pack replay](../tests/role-handoff.test.mjs) uses the same seven
+fictional citations. The Preview claims isolation but names a production
+database. DevOps flags that conflict. Security records the approval bypass
+and unconfirmed header rotation. QA blocks the failed visibility check.
+Sam owns the service repair and Ada owns the release decision. Architect
+compares the shared service, inline code and library. Programmer keeps
+the patch local until the binding is verified.
+
+In [the local EmDash test](../tests/agent-grants.test.mjs) the installed
+runtime listed three proposal tools. The native handlers stored a single
+QA citation and a separate request for changes. Reopening it retained the
+release, source, account and blocked verdict. This used a disposable
+database and fictional identities. Production grants and provider scans
+were outside the test.
+
 ## Service Owner reliability advice
 
 Service Owner pack 1.1 reads the existing `composer.role-evidence/1` bundle.
@@ -90,7 +150,7 @@ The 25 October role-journey pass re-captured the hub, the QA pack and `/setup` a
 
 ## Boundaries and remaining gates
 
-Proposal only. Nothing here deploys, merges, spends, sends, invites, deletes, rotates a credential or changes access. The accountable human accepts. The local proposal channel now persists a versioned record, review decision and separate handoff; connected-agent authentication and production execution remain #311/#315 work. See [agent proposals](agent-proposals.md). Provider read-only credentials, live Sentry/Wiz/Snyk data and physical-device QA are not claimed.
+Proposal only. Nothing here deploys, merges, spends, sends, invites, deletes, rotates a credential or changes access. The accountable human accepts. The local proposal channel now persists a versioned record, review decision and separate handoff; production connection acceptance remains with #311. Execution requires a separate authorised workflow. See [agent proposals](agent-proposals.md). Provider read-only credentials, live Sentry/Wiz/Snyk data and physical-device QA are not claimed.
 
 The runner is repository-local. Downloaded packs are portable instructions; the refusal checks require the checkout. The proposal CLI reuses the same role-pack definitions for its deterministic briefing, persists the exact digest and records only a human decision.
 

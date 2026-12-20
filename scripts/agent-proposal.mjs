@@ -41,6 +41,8 @@ import {
   verifyAgentProposal,
 } from "../src/lib/agent-proposals.ts";
 import { AgentProposalError } from "../src/lib/agent-proposal-contract.ts";
+import { roleEvidence } from "./lib/role-handoff.mjs";
+import { RolePackError } from "../src/lib/role-packs.ts";
 import { StackError } from "../src/lib/stacks.mjs";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -111,16 +113,27 @@ function writeOut(path, text) {
   return absolute;
 }
 
-function evidenceList(path) {
+function evidenceList(path, grant, asOf) {
   const parsed = readJson(path, "Evidence file");
-  const evidence = Array.isArray(parsed)
-    ? parsed
-    : parsed && Array.isArray(parsed.evidence)
-      ? parsed.evidence
-      : null;
-  if (!evidence)
-    throw new Error("Evidence file must be an array or {evidence:[...]}.");
-  return evidence;
+  if (Array.isArray(parsed)) return parsed;
+  if (Array.isArray(parsed?.evidence) && Object.keys(parsed).length === 1)
+    return parsed.evidence;
+  return roleEvidence(
+    parsed,
+    {
+      workspace: grant.workspace_id,
+      app: grant.app,
+      rolePack: grant.role_pack,
+      environment: {
+        id: grant.environment_id,
+        kind: grant.environment_kind,
+        account: grant.account_id,
+      },
+      owner: { name: grant.owner_name },
+      fallback: { name: grant.fallback_name },
+    },
+    asOf,
+  );
 }
 
 function ids(value) {
@@ -360,7 +373,7 @@ function run(options, local) {
         workspace: grant.workspace_id,
         grant: grantId,
         asOf,
-        evidence: evidenceList(flag(options, "evidence", true)),
+        evidence: evidenceList(flag(options, "evidence", true), grant, asOf),
       },
       { now: asOf },
     ).then((briefing) => {
@@ -666,7 +679,7 @@ try {
             : "Correct the input; no record was changed.";
     process.stderr.write(`Human action: ${action}\n`);
     process.exitCode = 2;
-  } else if (error instanceof SourceError) {
+  } else if (error instanceof SourceError || error instanceof RolePackError) {
     process.stderr.write(
       `Refused (${error.code}): ${error.message}\nHuman action: ${error.humanAction}\n`,
     );

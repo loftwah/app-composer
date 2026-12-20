@@ -1023,7 +1023,10 @@ ${priorities.slice(0, 3).map((priority, index) => `${index + 1}. ${priority}`).j
     return { decision, blocked, body, stops };
   }
 
+  const unsafePreview = input.environment.kind === 'preview' &&
+    (input.environment.isolatedResources !== true || input.drift?.some(row => row.productionBindingInPreview === true));
   if (pack.id === 'programmer') {
+    if (unsafePreview) stops.push('Keep the patch local. Ask the service owner to verify Preview isolation before running the reproduction.');
     const defect = input.defect!;
     blocked = false;
     const body = `### Defect brief ${clean(defect.id, 40)}
@@ -1036,12 +1039,12 @@ ${priorities.slice(0, 3).map((priority, index) => `${index + 1}. ${priority}`).j
 - **Failing check:** ${clean(defect.failingCheck, 200)}
 - **Suspected owner:** ${clean(defect.suspectedFile ?? 'not isolated; locate the smallest module', 200)}
 
-**Reproduction**
+${unsafePreview ? '**Do not run these steps on this Preview.** Confirm isolated resources with the service owner first.' : '**Reproduction**'}
 ${defect.reproduction.map((step, index) => `${index + 1}. ${clean(step, 240)}`).join('\n')}
 
 **Proposed patch**
-1. Add the missing guard at the owning module; keep the change inside the failing path.
-2. Add regression test \`${slug(defect.id, 40)}-empty-after-trim\` asserting the validation error rather than a 500.
+1. Trace the failed check to its owning module. Limit the patch to the failing path.
+2. Add regression test \`${slug(defect.id, 40)}-regression\`. Reproduce the recorded failure first, then assert the expected result above.
 3. Run the maintained test command and record the before/after result.
 
 **PR:** draft, under the agent’s own repository identity. Reviewer: ${owner}. No merge or deploy in this brief.
@@ -1153,7 +1156,13 @@ ${security.accessPaths.map((path) => `- ${clean(path.path, 160)} — ${clean(pat
   const unknownState = gates.filter((gate) => !['pass', 'fail', 'not-run'].includes(gate.status));
   const failed = gates.filter((gate) => gate.status === 'fail');
   const notRun = gates.filter((gate) => gate.status === 'not-run');
-  blocked = failed.length > 0 || unknownState.length > 0;
+  const blockers = failed.map(gate => clean(gate.id, 30));
+  if (notRun.length === gates.length) blockers.push('No checks ran');
+  if (unsafePreview) blockers.push('Preview isolation needs verification');
+  if (input.release?.status === 'blocked') blockers.push('Release marked blocked');
+  if (unknownState.length) blockers.push('Unknown gate status');
+  blocked = blockers.length > 0;
+  if (blocked) stops.push(...blockers);
   if (unknownState.length) stops.push(`Gate ${unknownState.map((gate) => clean(gate.id, 30)).join(', ')} has an unrecognised state. Verdict is blocked; an unknown state is never a pass.`);
   if (failed.length) stops.push(`Gate ${failed.map((gate) => clean(gate.id, 30)).join(', ')} failed. Verdict is blocked; a pass count never overrides it.`);
   if (notRun.length) stops.push(`Gate ${notRun.map((gate) => clean(gate.id, 30)).join(', ')} was not run. Record it as a gap, not a pass.`);
@@ -1172,9 +1181,9 @@ ${failed.length ? failed.map((gate) => `- ${clean(gate.id, 30)} ${clean(gate.nam
 
 **Accessibility:** phone and desktop layouts, both themes, keyboard focus, zoom and reduced motion where the change touches the interface. A missing check is a gap.
 
-**Coverage gaps:** hidden-after-approval, physical-device input and any journey marked not-run above.
+**Coverage gaps:** ${notRun.length ? notRun.map(gate => clean(gate.name, 120)).join(', ') : 'No gaps recorded within the listed checks.'} Journeys outside this list remain unverified.
 
-**Release blocker:** ${blocked ? failed.map((gate) => clean(gate.id, 30)).join(', ') : 'none recorded; the named gaps remain'}.
+**Release blocker:** ${blocked ? blockers.join(', ') : 'none recorded within this scope'}.
 
 **Measured in the bundle:** ${gates.filter((gate) => gate.status === 'pass').length} passing gate(s), ${failed.length} failing, ${notRun.length} not run. Verdict ${blocked ? 'blocked' : 'pass with gaps'}.`;
   return { decision: blocked ? 'blocked' : 'pass-with-gaps', blocked, body, stops };

@@ -1222,6 +1222,38 @@ test("CLI journey records the decision and refuses execute or self-approval", as
       "--json",
     ]),
   );
+  const bundle = JSON.parse(
+    readFileSync(
+      new URL(
+        "../examples/role-packs/fictional-trail-notes.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  Object.assign(bundle, { asOf: NOW, evidence });
+  bundle.environment.id = ENVIRONMENT.id;
+  bundle.application.id = "another-app";
+  writeFileSync(evidenceFile, JSON.stringify(bundle));
+  const wrong = cli([
+    "brief",
+    "--db",
+    db,
+    "--grant",
+    grant.id,
+    "--evidence",
+    evidenceFile,
+    "--as-of",
+    NOW,
+  ]);
+  assert.equal(
+    wrong.status,
+    2,
+    "A matching environment cannot authorise another app",
+  );
+  assert.match(wrong.stderr, /Ask the owner/);
+  bundle.application.id = "trail-notes";
+  writeFileSync(evidenceFile, JSON.stringify(bundle));
   const briefing = json(
     cli([
       "brief",
@@ -1261,6 +1293,15 @@ test("CLI journey records the decision and refuses execute or self-approval", as
     ]),
   );
   const v1 = submitted.proposal;
+  for (const item of v1.evidence) {
+    assert.match(item.summary, /svc-trail-notes-web/);
+    assert.match(item.summary, /rel-20261023-3/);
+    assert.match(item.summary, /blocked/);
+    assert.equal(
+      item.source,
+      evidence.find((row) => row.id === item.id).source,
+    );
+  }
   assert.equal(readFileSync(join(root, "proposals.sqlite")).length > 0, true);
   const self = cli([
     "review",
@@ -1507,4 +1548,3 @@ test("a review decision is not retained when the proposal changes before its bat
     "submitted",
   );
 });
-
