@@ -784,7 +784,7 @@ export async function nativeJourney({
       .getByRole("combobox", { name: /^Action/ })
       .selectOption(capability);
     await owner
-      .getByRole("combobox", { name: /^Existing visitor-book resource/ })
+      .getByRole("combobox", { name: /^Visitor book/ })
       .selectOption(resource.resource);
     const response = owner.waitForResponse(
       (reply) =>
@@ -1037,7 +1037,7 @@ export async function nativeJourney({
       );
       if (expectedStatus === 200)
         check(
-          text.includes("Fictional demonstration"),
+          text.includes("Fictional example"),
           "Approved postcard lost synthetic public label.",
         );
       result.visibility.push(evidence);
@@ -1052,7 +1052,7 @@ export async function nativeJourney({
     await a.goto(lab.origins.composer + "/me?view=apps&workspace=" + wa);
     await a
       .getByRole("button", {
-        name: "Load contributions to review",
+        name: "Load contributions",
         exact: true,
       })
       .click();

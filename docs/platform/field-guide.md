@@ -8,6 +8,8 @@ Source baseline: [`29fc65c2983769f140bad3bdef298a20c0185b0e`](https://github.com
 
 For the December release of workerd clustering and its implications for the celld candidate, see the [current workerd evaluation](workerd-cluster.md).
 
+[December runtime decision](ordinary-workers.md) covers ordinary Workers, the two-team browser run, the sandbox hook and the remaining Workers for Platforms questions.
+
 ## 1. The practical answer
 
 App Composer can become the place where a team requests an application, receives approved resources, manages its content and configuration, sees releases and operating health, and retires the service safely. The business can adopt that operating model while keeping workloads on several suitable runtimes. This is the proposed Platform Teams extension in [#216](https://github.com/loftwah/app-composer/issues/216).

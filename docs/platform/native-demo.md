@@ -1,8 +1,8 @@
 # Native local two-team qualification
 
-This fixture selects the actual reviewed composition, including independently
-released Guestbook `e097e4dd46abe5dd49a0ee1209276cc506e601fa`. Preparation is not
-native acceptance: retain the actual run receipt and its exact Composer head.
+[December qualification and exact pins](ordinary-workers.md). Always use
+the current reviewed composition. Preparation alone cannot establish
+native acceptance. Retain the run receipt and its exact Composer head.
 `run` refuses an unqualified member-service contract before creating temporary
 storage or starting services. There is no source-pin override, simulated service
 response or closed-mode substitute.
