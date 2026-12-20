@@ -1798,3 +1798,40 @@
 .persona-route li { margin-block: .75rem; overflow-wrap:anywhere; }
 .persona-route button.secondary { margin-top:.3rem; display:block; min-height:44px; max-width:100%; text-align:left; white-space:normal; overflow-wrap:anywhere; }
 .persona-remix-map { overflow-wrap:anywhere; }
+
+/* Keep the entire tile tappable in the two Protektahz recipient previews.
+   Scope every rule to the recipient so Edit returns to the ordinary grid. */
+.nine-workspace[data-nine-recipient] .nine-canvas:has([data-tekz-board]) { width: min(100%, 45rem); }
+.nine-workspace[data-nine-recipient] [data-tekz-board] {
+  gap: clamp(4px, 1vw, 10px);
+  container-type: inline-size;
+}
+.nine-workspace[data-nine-recipient] [data-tekz-board] .nine-preview-cell:not([data-covered]) {
+  background: #191418 var(--tekz-sleeve) center / cover;
+  border-radius: 5px;
+}
+.nine-workspace[data-nine-recipient] [data-tekz-board] .nine-preview-cell:not([data-covered]) a[data-nine-preview-caption] {
+  display: flex;
+  align-items: flex-end;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 1.45cqi;
+  background: linear-gradient(transparent 18%, #0b090944 34%, #0b0909e8 75%, #0b0909 100%);
+  color: #fff2d8;
+  font: 800 clamp(.68rem, 3.1cqi, 1.22rem)/1.1 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #000;
+  text-decoration: none;
+}
+.nine-workspace[data-nine-recipient] [data-tekz-board] .nine-preview-cell a:is(:hover,:focus-visible) {
+  box-shadow: inset 0 0 0 3px #ffbd56;
+}
+.nine-workspace[data-nine-recipient] [data-tekz-board] + .nine-preview-profile a {
+  display: block;
+  padding: .8rem;
+  background: #ffbd56;
+  color: #171116;
+  font-weight: 800;
+  text-align: center;
+  border-radius: 5px;
+}

@@ -7416,6 +7416,30 @@ export function mountShareExperience(root: HTMLElement) {
     const makeOwn = root.querySelector<HTMLAnchorElement>("[data-nine-make-own]");
     const editBoard = root.querySelector<HTMLButtonElement>("[data-nine-edit-result]");
     root.setAttribute("data-nine-recipient", "");
+    // First-party illustrations are confined to these two shared previews.
+    // Editing, personal covers, backups and exported files remain independent.
+    const received = shared.snapshot;
+    if (received.byline === "Protektahz Live") {
+      void import("../lib/tekz-nine.mjs").then(({ tekzPreviewArt }) => {
+        const artwork = tekzPreviewArt(received);
+        if (!artwork || !root.hasAttribute("data-nine-recipient")) return;
+        const grid = root.querySelector<HTMLElement>("[data-nine-preview]")!;
+        grid.setAttribute("data-tekz-board", "");
+        const play = root.querySelector<HTMLAnchorElement>("[data-nine-preview-profile-link]");
+        if (play) {
+          const label = play.getAttribute("aria-label")!;
+          play.textContent = "Play Protektahz Live on Spawn ↗";
+          play.setAttribute("aria-label", "Play Protektahz Live on Spawn in a new tab");
+          editBoard?.addEventListener("click", () => {
+            play.textContent = play.href;
+            play.setAttribute("aria-label", label);
+          }, { once: true });
+        }
+        elements<HTMLElement>(grid, "[data-nine-preview-cell]").forEach((cell, i) => {
+          cell.style.setProperty("--tekz-sleeve", `url("${artwork[i]}")`);
+        });
+      }).catch(() => { /* The standard text board stays available offline. */ });
+    }
     if (makeOwn) makeOwn.hidden = false;
     if (editBoard) {
       editBoard.hidden = false;

@@ -1,7 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { publicPageCanonical } from "../../lib/public-pages.mjs";
-import { tekz, films } from "../../lib/tekz.mjs";
+import { tekzNine, hipHopNine } from "../../lib/tekz-nine.mjs";
+import { samples } from "../../lib/tekz-samples.mjs";
+import { cases, sleeveNotes, tekz, films } from "../../lib/tekz.mjs";
 import { crate, songs } from "../../lib/tekz.json";
 
 const { title, description, path, cover, play, published } = tekz;
@@ -21,50 +23,96 @@ const schema = {
 <Base title={title} description={description} shareImage={cover} ogType="article" shareAlt="Protektahz Live. One key, twenty notes and a gold record.">
   <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(schema)} /></Fragment>
   <article class="tekz">
-    <header>
-      <div class="top"><a href="/articles">← Articles</a><span>Perth, WA &nbsp; / &nbsp; The Tekz</span></div>
-      <h1>Protektahz <em>Live</em></h1>
-      <nav aria-label="Protektahz"><a class="gold" href={play}>▶ Play on Spawn</a><a href="#film">Lyric video</a><a href="#album">The album</a><a href="#vinyl">Top 10 vinyl</a><a href="#games">More games</a></nav>
+    <header class="hero">
+      <img class="stage" src={asset("vault.webp")} width="1600" height="900" fetchpriority="high" alt="Protektahz on stage at The Vault in Spawn" />
+      <div class="hero-main">
+        <span class="label">The Vault &nbsp; / &nbsp; Perth, WA</span>
+        <h1>Protektahz <em>Live</em></h1>
+        <p>Tap along to Timbo King’s verse. Hit 16 of 20 notes to earn your first gold record.</p>
+        <div class="actions"><a class="gold" href={play}>▶ Play on Spawn</a><button data-try hidden>Try 10 notes</button></div>
+      </div>
     </header>
+    <nav aria-label="Protektahz"><a href="#play">How to play</a><a href="#film">Lyric video</a><a href="#album">15 tracks</a><a href="#vinyl">Top 10 vinyl</a><a href="#nine">Top Nine</a><a href="#games">More games</a></nav>
+    <dialog class="test" aria-labelledby="test-title">
+      <div class="top"><span>Soundcheck / 12 seconds</span><button data-close aria-label="Close soundcheck">✕</button></div>
+      <h2 id="test-title">Tap on the line</h2>
+      <p>Timbo King · {song}</p>
+      <audio id="trial" src={watch(samples[4])} preload="none"></audio>
+      <div class="rail" aria-hidden="true"><div class="target"></div></div>
+      <button class="pad" data-hit>Tap or press Space</button>
+      <div class="top"><span data-response>Ready</span><span data-hits>0 / 10</span></div>
+      <p role="status" data-outcome>Practice only. Gold records and scores count in Spawn.</p>
+      <div class="actions"><a class="gold" href={play}>Play on Spawn ↗</a><button data-replay>Restart</button></div>
+    </dialog>
+    <section id="play">
+      <div class="top"><span>01 / The game</span><span>15 tracks · 3 levels</span></div>
+      <div class="pair demos">
+        <figure><video controls playsinline preload="none" poster={asset("OneKey.webp")} src={watch(films.easy)} aria-label="One Key, Easy gameplay"></video>
+          <figcaption>Easy · 20/20 · Soundtrack · Tekz-N-Effect</figcaption>
+          <h2>Start with Space</h2>
+          <p>In Spawn, press <kbd>Z</kbd> to start. Hit <kbd>Space</kbd> when the note lands on the line. On a phone, tap <b>Play Beat</b>, choose Easy and tap the Space pad.</p>
+          <details><summary>Change level or record a run</summary>
+            <p><kbd>V</kbd> opens the level picker. Press <kbd>R</kbd> there to turn recording on. Pick Easy with <kbd>Z</kbd>, Normal with <kbd>X</kbd> or Hard with <kbd>C</kbd>. Once the music starts, R restarts the round.</p>
+            <p>Play Normal with A S D or Hard with A S D F. After a recorded run, <kbd>H</kbd> shares the clip. <kbd>Q</kbd> copies a score challenge.</p>
+          </details>
+          <a class="gold" href={play}>Play Protektahz Live ↗</a>
+        </figure>
+        <figure><video controls playsinline preload="none" poster={asset("FortyFour.webp")} src={watch(films.hard)} aria-label="Hard demo, 44 perfect notes"></video><figcaption>Hard · 44/44 · Unranked demo</figcaption></figure>
+      </div>
+    </section>
     <section id="film">
+      <div class="top"><span>02 / Full lyric video · 4:11</span><a href={watch(films.full)}>Open MP4 ↗</a></div>
+      <h2>{song}</h2>
+      <p>Protektahz feat. Timbo King &amp; Bertie Anderson · Produced by Endemic Emerald</p>
       <div class="player">
         <video id="lyrics" controls playsinline preload="none" poster={asset("video.webp")} src={watch(films.full)} aria-label={song}>
           <track kind="captions" src={asset("lyrics.vtt")} srclang="en" label="English" />
         </video>
       </div>
-      <div class="top"><span>Full lyric video &nbsp; / &nbsp; 4:11</span><a href={watch(films.full)}>Open MP4 ↗</a></div>
-      <h2>{song}</h2>
-      <p>Protektahz feat. Timbo King &amp; Bertie Anderson · Produced by Endemic Emerald · Recorded in Spawn</p>
-      <div class="cues" hidden>{cues.map(([t,time,who])=><button data-time={t}><small>{time}</small> {who}</button>)}</div>
-    </section>
-    <section id="play">
-      <div class="top"><span>01 / The game</span><a href={play}>Play Protektahz Live ↗</a></div>
-      <h2>One key. Twenty notes.</h2>
-      <p>Press <kbd>Z</kbd> to start. Tap <kbd>Space</kbd> as each note hits the line. Land 16 to earn the first gold record. Collect all 15 for Solid Gold.</p>
-      <div class="pair demos">
-        <figure><video controls playsinline preload="none" poster={asset("OneKey.webp")} src={watch(films.easy)} aria-label="One Key, Easy gameplay"></video>
-        <figcaption>Easy · Space · 20/20</figcaption>
-        <p><kbd>V</kbd> Choose Easy, Normal (A S D) or Hard (A S D F). <kbd>I</kbd> opens the album.</p>
-        <p><kbd>R</kbd> Record before you start. <kbd>H</kbd> Share the clip after your run. <kbd>Q</kbd> Copy a score challenge.</p>
-        <a class="gold" href={play}>Play on Spawn ↗</a></figure>
-        <figure><video controls playsinline preload="none" poster={asset("FortyFour.webp")} src={watch(films.hard)} aria-label="Hard demo, 44 perfect notes"></video><figcaption>Hard · 44/44 · Unranked demo</figcaption></figure>
-      </div>
+      <div class="cues" hidden>{cues.map(([t,time,who],i)=><button data-time={t}><img loading="lazy" alt="" src={asset("stage-"+[9,45,93,99,177,21][i]+".webp")}/><small>{time}</small> {who}</button>)}</div>
+      <p>The whole video was shot in the room you play in. Skip to JR at 1:35 and check out his shirt. Then have a look at the bloke in the middle of the photo.</p>
     </section>
     <section id="album">
-      <div class="top"><span>02 / Perth · 17 April 2020</span><a href="https://optimystic-mc.bandcamp.com/album/protektahz-of-da-lost-art">Bandcamp ↗</a></div>
-      <h2>Protektahz Of Da Lost Art</h2>
-      <div class="pair">
+      <div class="top"><span>03 / The Tekz</span><a href="https://optimystic-mc.bandcamp.com/album/protektahz-of-da-lost-art">Bandcamp ↗</a></div>
+      <div class="pair bio">
         <figure><img src={asset("crew.webp")} width="447" height="447" loading="lazy" alt="OptiMystic in green, JR in the middle and Loftwah in a cap on the right" /><figcaption>From left · OptiMystic, JR and Loftwah The Beatsmiff</figcaption></figure>
-        <figure><a href={asset("album.webp")}><img src={asset("album.webp")} width="1100" height="1100" loading="lazy" alt="Protektahz Of Da Lost Art album cover" /></a><figcaption>Cover art · Justin Roach</figcaption></figure>
+        <div>
+          <h2>It took two copies</h2>
+          <p>Andrew Wakely gave JR a CD of Loftwah’s beats. It got left in a taxi. So Andrew brought him another copy and made sure he listened.</p>
+          <p>JR’s <i>Such Iz Life</i> became Loftwah’s first release. Years later, the Tekz dedicated <i>Protektahz Of Da Lost Art</i> to Cory Smith and Andrew Wakely.</p>
+          <p>Listen to <button class="inline" data-sample="2" hidden>▶ Still Spitt’n Fire</button><noscript>Still Spitt’n Fire</noscript> for one of Loftwah’s six beats on the album.</p>
+        </div>
       </div>
-      <p>Mixed by Dean Lofts &amp; Rob Lake · Mastered by Rob Lake at Shake Down Studio · Cuts by Rob Shaker &amp; DJ Messy</p>
-      <h3>15 tracks on YouTube</h3>
-      <ol class="songs">{songs.map((s,i)=><li><a href={s.url}><small>{String(i+1).padStart(2,"0")}</small><span>{s.title}{s.feat&&<b> feat. {s.feat}</b>}</span><span class="prod">Prod. {s.prod} ↗</span></a></li>)}</ol>
+      <h2>Protektahz Of Da Lost Art</h2>
+      <p>17 April 2020 · Mixed by Dean Lofts &amp; Rob Lake · Mastered by Rob Lake at Shake Down Studio · Cuts by Rob Shaker &amp; DJ Messy</p>
+      <div class="album-grid">
+        <div class="deck">
+          <figure>
+            <a href={asset("album.webp")}><img src={asset("album.webp")} width="1100" height="1100" loading="lazy" alt="Protektahz Of Da Lost Art album cover" /></a>
+            <figcaption>Cover art · Justin Roach</figcaption>
+          </figure>
+          <div class="monitor" hidden>
+            <small data-now aria-live="polite">Choose a 12-second preview</small>
+            <audio id="preview" aria-label="Album preview" controls preload="none"></audio>
+          </div>
+          <p>The play buttons give you 12 seconds of each track. Press <kbd>I</kbd> in Spawn to pick one of four cuts per song.</p>
+          <a class="gold" href={play}>Play the album on Spawn ↗</a>
+        </div>
+        <div>
+          <div class="top"><span>15 tracks</span><span>Full songs on YouTube ↗</span></div>
+          <ol class="songs">{songs.map((s,i)=><li>
+            <button data-sample={i} data-src={watch(samples[i])} data-title={s.title} aria-label={"Preview "+s.title} hidden>▶</button>
+            <a href={s.url}><small>{String(i+1).padStart(2,"0")}</small><span>{s.title}{s.feat&&<b> feat. {s.feat}</b>}<span class="prod">Prod. {s.prod}</span></span><span>↗</span></a>
+          </li>)}</ol>
+        </div>
+      </div>
     </section>
     <section id="vinyl">
-      <div class="top"><span>03 / Loftwah’s top 10 on vinyl</span><span>1988–2000</span></div>
-      <h2>From Mobb Deep to Redman</h2>
-      <p>Pick a sleeve for a track to start with. Onyx are in here twice. Put on <i>Slam</i>, then <a href={songs[6].url}>Madd Rush (Remix)</a> with the Tekz.</p>
+      <div class="top"><span>04 / Loftwah’s top 10 on vinyl</span><span>1988–2000</span></div>
+      <h2>The wall behind you</h2>
+      <p>Onyx turn up on track seven, <a href={songs[6].url}>Madd Rush (Remix)</a>. Turn your back on the stage in Spawn and you’ll find their first album in case 04. Look at the cover next to N.W.A’s. Both crews are staring straight down at you.</p>
+      <img class="wall" src={asset("stage-13.webp")} loading="lazy" alt="The Vinyl Hall of Fame on the back wall of The Vault" />
+      <p>Dr. Dre’s <i>2001</i> and Eminem’s <i>The Marshall Mathers LP</i> were two of the records that got Loftwah into hip-hop. They sit side by side in cases 09 and 10. The wall runs by year. Pick a sleeve below to find its case.</p>
       <div class="covers" hidden>{crate.map(r=><button data-rank={r.rank} aria-label={r.rank+" • "+r.title}><img src={asset(r.rank+".webp")} loading="lazy" alt="" width="110" height="110"/><span>{r.rank}</span></button>)}</div>
       <div aria-live="polite">{crate.map(r=><div class="record" id={"record-"+r.rank}>
         <div class="sleeve"><a href={asset(r.rank+".webp")}><img width="720" height="720" src={asset(r.rank+".webp")} alt={r.title+" cover"} loading="lazy"/></a>
@@ -73,25 +121,56 @@ const schema = {
           </div>}
         </div>
         <div>
-          <small>{r.rank} / 10 &nbsp; • &nbsp; {r.year}</small>
+          <small>#{r.rank} &nbsp; / &nbsp; {r.year} &nbsp; / &nbsp; Spawn case {String(cases[r.rank-1]).padStart(2,"0")}</small>
           <h3>{r.title}</h3><strong>{r.artist}</strong>
+          <p>{sleeveNotes[r.rank-1]}</p>
           <p>Start with <i>{r.song}</i><br/>Prod. {r.producer.replaceAll("; ", " & ")}</p>
           <div class="step" hidden><button data-delta="-1">← Prev</button><button data-delta="1">Next record →</button></div>
           <details><summary>Track list · {r.tracks.length}</summary><ol>{r.tracks.map(t=><li>{t}</li>)}</ol></details>
           <a href={r.source}>Album notes ↗</a> · <a href={r.art}>Art source ↗</a>
         </div>
       </div>)}</div>
-      <p>Track lists vary by pressing. The original <i>Straight Outta Compton</i> LP leaves off three tracks from the 13 listed here.</p>
+      <p>Track lists vary by pressing.</p>
+      <h3>Which one gets your vote?</h3>
+      <p>Walk up to the sleeve in Spawn. Press <kbd>E</kbd> or tap Inspect, then choose <b>★ Pick as my #1</b>. The crowd’s favourite goes up above the wall. You can change your pick.</p>
+      <a class="gold" href={play}>Visit the wall in Spawn ↗</a>
+    </section>
+    <section id="nine">
+      <div class="top"><span>05 / Top Nine</span></div>
+      <h2>One square per artist</h2>
+      <p>Dr. Dre has two records in the ten. Give him one square and the whole collection fits a Top Nine. On the Tekz board, each guest line-up gets one turn.</p>
+      <div class="pair boards">
+        <a href={tekzNine}>
+          <div class="mosaic">{[45,93,117,21,9,177,135,99,213].map(t=><img alt="" loading="lazy" src={asset("stage-"+t+".webp")}/>)}</div>
+          <strong>Tekz · Nine guest cuts →</strong>
+          <span>Open the board to play each track on YouTube.</span>
+        </a>
+        <a href={hipHopNine}>
+          <div class="mosaic">{crate.filter((r,i)=>crate.findIndex(a=>a.artist===r.artist)===i).map(r=><img alt="" loading="lazy" src={asset(r.rank+".webp")}/>)}</div>
+          <strong>Hip-hop · Nine artists →</strong>
+          <span>Each square takes you back to its sleeve.</span>
+        </a>
+      </div>
+      <p>Open either board to make your own version and share it.</p>
     </section>
     <section id="games">
-      <div class="top"><span>04 / More games by Loftwah</span></div>
-      <h2>Play on Spawn</h2>
+      <div class="top"><span>06 / Spawn</span></div>
+      <h2>More games by Loftwah</h2>
       <div class="games">{games.map(([slug,name])=><a href={"https://www.spawn.co/@loftwah/"+slug}><img loading="lazy" src={asset(slug+".webp")} alt=""/>{name} ↗</a>)}</div>
-      <p><a href="/articles/loftwah-pro-bodyboarding">Inside Loftwah Pro Bodyboarding →</a></p>
+      <p><a href="/games#spawn">All Spawn games →</a> &nbsp; <a href="/articles/loftwah-pro-bodyboarding">Inside Loftwah Pro Bodyboarding →</a></p>
+    </section>
+    <section class="last" id="challenge">
+      <img alt="" loading="lazy" src={asset("gold.webp")}/>
+      <div><span class="label">Protektahz Live</span><h2>Go for gold</h2>
+      <p>Start with 16 hits on Easy. Earn a gold record on every track to unlock Solid Gold.</p>
+      <a class="gold" href={play}>Play on Spawn ↗</a>
+      <button data-share hidden>Share the challenge</button>
+      <p role="status" data-copy></p></div>
     </section>
   </article>
 </Base>
 <script>
+  import "../../lib/tekz-player";
   const film = document.querySelector<HTMLVideoElement>("#lyrics")!;
   const cues = document.querySelector<HTMLElement>(".tekz .cues")!;
   cues.hidden = false;
@@ -99,6 +178,14 @@ const schema = {
     film.currentTime = Number(button.dataset.time);
     film.play().catch(() => film.focus());
     film.scrollIntoView({block:"center"});
+  });
+  film.addEventListener("timeupdate", () => {
+    const times = cues.querySelectorAll("button");
+    times.forEach((button, i) => {
+      const active = film.currentTime >= Number(button.dataset.time) &&
+        (!times[i+1] || film.currentTime < Number(times[i+1].dataset.time));
+      button.setAttribute("aria-current", String(active));
+    });
   });
   const art = document.querySelector<HTMLElement>(".tekz .covers")!;
   const records = Array.from(document.querySelectorAll<HTMLElement>(".tekz .record"));
@@ -132,15 +219,15 @@ const schema = {
   });
   const openRecord = () => {
     const index = records.findIndex(r => "#"+r.id === location.hash);
-    if(index !== -1) choose(index);
+    if (index !== -1) {
+      choose(index);
+      requestAnimationFrame(() => art.scrollIntoView({block:"start",behavior:"instant"}));
+    }
   };
   choose(0);
   openRecord();
   window.addEventListener("hashchange",openRecord);
   art.hidden = false;
-  document.querySelectorAll(".tekz video").forEach(v => v.addEventListener("play", () => {
-    document.querySelectorAll<HTMLVideoElement>(".tekz video").forEach(other => { if (v !== other) other.pause(); });
-  }));
 </script>
 <style>
   .tekz{--ink:#121113;--paper:#fff2d8;--gold:#ffbd56;--mint:#82eed0;
@@ -148,7 +235,6 @@ const schema = {
     padding:clamp(1rem,4vw,3.6rem);border-top:7px solid var(--gold);font:1.08rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
   .tekz [hidden]{display:none!important}
   .tekz :is(h1,h2,h3){color:var(--paper);font-weight:950;line-height:1.02;letter-spacing:-.045em;margin:.35em 0;text-wrap:balance}
-  .tekz h1{font-size:clamp(2rem,7.6vw,6.6rem);text-transform:uppercase;letter-spacing:-.06em;font-style:italic}
   .tekz em,.tekz i,.tekz strong,.tekz small{color:var(--gold)}
   .tekz h2{font-size:clamp(2rem,4vw,3.7rem)}
   .tekz h3{font-size:clamp(1.5rem,3.1vw,2.7rem);margin-top:1.2em}
@@ -158,7 +244,6 @@ const schema = {
   .tekz a:hover{text-decoration:underline}
   .tekz :is(section,.covers){scroll-margin-top:6rem}
   .tekz section{margin-top:3rem;border-top:2px solid #806345;padding-top:1.25rem}
-  .tekz #film{margin-top:1.6rem;padding:0;border:0}
   .top,.tekz nav,.cues,.step{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
   .top{justify-content:space-between;text-transform:uppercase;color:var(--gold);font:700 .9rem/1.45 ui-monospace,monospace;letter-spacing:.05em}
   .tekz nav a,.tekz button,.tekz .gold,.tekz summary{display:inline-block;background:#292526;color:var(--paper);border:1px solid #514742;padding:.7rem .97rem;border-radius:5px;font:700 .98rem/1.4 system-ui;cursor:pointer;text-decoration:none}
@@ -203,5 +288,82 @@ const schema = {
     .pair,.games,.record{grid-template-columns:1fr;gap:1.4rem}
     .demos figure+figure{max-width:19rem;margin:auto}
     .record img{max-width:18rem;margin:auto}
+  }
+  @font-face{font-family:Vault;src:url("/articles/protektahz-live/bc.woff2") format("woff2");font-display:swap}
+  .tekz{--inset:clamp(1rem,4vw,3.6rem);padding:0 var(--inset) var(--inset);margin-top:0;border:0;max-width:78rem}
+  .tekz :is(h1,h2,h3){font-family:Vault,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.014em;max-width:none;font-weight:400;font-style:normal}
+  .hero{position:relative;isolation:isolate;overflow:hidden;margin-inline:calc(0px - var(--inset));padding:clamp(2rem,5vw,5rem) var(--inset);border-top:6px solid var(--gold)}
+  .hero .stage{position:absolute;inset:0 0 0 auto;width:78%;height:100%;object-position:55% center;z-index:-2}
+  .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#121113 0%,#121113 23%,#121113e6 38%,transparent 71%),linear-gradient(0deg,#121113,transparent 26%);z-index:-1}
+  .tekz h1{font-size:clamp(4rem,8.7vw,7.6rem);line-height:.89;margin:.22em 0;text-shadow:2px 4px 0 #100b08}
+  .tekz h1 em{display:block;font-style:normal}
+  .label{font:800 .9rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mint)}
+  .hero p{max-width:30ch;font-weight:650;line-height:1.36;font-size:clamp(1.08rem,1.8vw,1.38rem)}
+  .tekz .hero .actions{margin-bottom:0}
+  .tekz .actions{display:flex;flex-wrap:wrap;gap:.62rem;margin-top:1.7rem}
+  .tekz .actions a.gold,.tekz .actions button,.tekz a.gold{padding:.85rem 1.2rem;font-weight:850;border-radius:6px}
+  .tekz a.gold{display:inline-block;background:var(--gold);color:#161110;border:0;text-decoration:none}
+  .tekz a.gold:hover{background:var(--mint)}
+  .tekz nav{border-block:1px solid #534736;gap:.2rem;justify-content:space-between;padding-block:.4rem}
+  .tekz nav a{font-size:1rem;background:none;border:0;color:var(--paper);padding:.6rem}
+  .tekz nav a:hover{background:#383230;color:var(--mint)}
+  .tekz #play{border:0;padding-top:0;margin-top:2rem}
+  .tekz #film{margin-top:3rem;padding-top:1.4rem;border-top:2px solid #806345}
+  .tekz .demos{margin-top:1rem}
+  .demos figure+figure{max-width:22rem;margin:auto}
+  .tekz .demos video,.tekz .player video{border-radius:6px}
+  .tekz .cues{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem}
+  .tekz .cues button{overflow:hidden;display:flex;flex-direction:column;align-items:start;gap:.15rem;font-size:.92rem;padding:0 0 .65rem}
+  .cues button img{aspect-ratio:2;object-fit:cover}
+  .tekz .cues button{text-indent:.6rem}
+  .tekz .cues [aria-current=true]{border-color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+  .tekz [data-share]{margin-block:.5rem}
+  .tekz .last [data-copy]:empty{display:none}
+  .cues small{padding-top:.32rem;color:inherit}
+  .bio{grid-template-columns:38% 1fr;align-items:center;margin-block:2rem 3.5rem}
+  .tekz button.inline{display:inline;background:none;padding:0;font:inherit;text-decoration:underline;color:var(--mint);border:0}
+  .album-grid{display:grid;gap:2rem;grid-template-columns:36% 1fr;align-items:start;margin-top:2rem}
+  .deck{position:sticky;top:5rem}
+  .deck img{aspect-ratio:1}
+  .monitor{margin:1rem 0;background:#231e1d;padding:.8rem;border-radius:6px}
+  .monitor audio{width:100%;display:block;margin-top:.5rem}
+  .songs li{display:flex;align-items:center;gap:.7rem}
+  .songs li button{min-width:44px;padding:.65rem}
+  .tekz [data-sample][aria-pressed=true]{background:var(--mint);color:#100e0a}
+  .songs li a{display:grid;grid-template-columns:1.8rem 1fr auto;flex:1;gap:.25rem}
+  .songs li .prod{display:block;font-size:.84rem}
+  .tekz .wall{max-height:22rem;object-position:50% 0%;aspect-ratio:3.8;object-fit:cover}
+  .tekz .record{scroll-margin-top:6rem}
+  .boards a{display:grid;gap:.8rem;align-content:start;text-decoration:none}
+  .boards strong{font:clamp(1.7rem,3vw,2.4rem)/1 Vault,Impact,sans-serif;text-transform:uppercase}
+  .mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .boards a:hover strong{color:var(--mint)}
+  .tekz .mosaic img{aspect-ratio:1;object-fit:cover}
+  .last{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:2rem}
+  .last img{max-width:20rem}
+  .test{border:1px solid #7b603a;background:#151215;color:var(--paper);border-radius:12px;width:min(40rem,94vw);padding:clamp(1rem,3vw,2rem);margin:auto;max-height:92dvh}
+  .test::backdrop{background:#0a0708dd}
+  .test .rail{height:5rem;background:#2e2826;position:relative;overflow:hidden;margin-bottom:.7rem}
+  .rail span,.target{display:block;position:absolute;top:50%;transform:translate(-50%,-50%)}
+  .rail span{background:var(--gold);width:1.5rem;height:1.5rem;box-shadow:0 0 14px #ffbd5699;border-radius:50%}
+  .target{left:17%;height:100%;width:4px;background:var(--mint);box-shadow:0 0 0 12px #82eed025}
+  .tekz .pad{width:100%;background:var(--gold);padding:1rem;font-size:1.35rem;color:#141013;margin-bottom:.75rem;touch-action:manipulation;user-select:none}
+  @media(max-width:800px){
+    .tekz nav{display:grid;grid-template-columns:repeat(3,1fr)}
+    .tekz nav a{font-size:.89rem;text-align:center;padding:.65rem 0}
+    .hero{padding-top:clamp(9rem,44vw,18rem);padding-bottom:1.5rem}
+    .hero .stage{width:100%;height:auto;aspect-ratio:16/9;object-position:top center}
+    .hero:before{background:linear-gradient(to bottom,transparent 0,#12111300 26vw,#121113 57vw)}
+    .tekz h1{font-size:clamp(2.55rem,10.3vw,5rem);margin:.2em 0}
+    .tekz h1 em{display:inline}
+    .hero p{max-width:36ch}
+    .tekz .actions{margin-top:1rem;gap:.4rem}
+    .tekz .actions a.gold,.tekz .actions button{padding:.85rem .65rem;font-size:.93rem}
+    .bio,.album-grid{grid-template-columns:1fr;gap:1rem}
+    .deck{position:static}
+    .tekz .cues{grid-template-columns:repeat(3,1fr);gap:.4rem}
+    .tekz .cues button{font-size:clamp(.68rem,2.8vw,.9rem);text-indent:.22rem}
+    .tekz .wall{aspect-ratio:2}
+    .last{grid-template-columns:1fr;gap:1rem}.last img{width:50%;margin:auto}
   }
 </style>

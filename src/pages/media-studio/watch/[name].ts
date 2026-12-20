@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { appComposerTourHistoricalMedia, appComposerTourMedia } from "../../../lib/app-composer-tour.mjs";
 import { doomEdgePlayback } from "../../../lib/doom-edge.mjs";
 
+import { samples } from "../../../lib/tekz-samples.mjs";
 import { films } from "../../../lib/tekz.mjs";
 
 type StoredMetadata = { size: number; httpEtag: string };
@@ -20,6 +21,9 @@ const files: Record<string, { type: string; key: string }> = {
   "tool-call-race-portrait-874c588d.mp4": { type: "video/mp4", key: "articles/tool-call-race/20261201/portrait-874c588d.mp4" },
   "bodyboarding-40364a84.mp4": { type: "video/mp4", key: "articles/loftwah-pro-bodyboarding/20261220/film-40364a84.mp4" },
   "bodyboarding-cd82cc42.mp4": { type: "video/mp4", key: "articles/loftwah-pro-bodyboarding/20261220/film-cd82cc42.mp4" },
+  ...Object.fromEntries(samples.map(name => [
+    name, { type: "audio/mpeg", key: "articles/protektahz-live/20261220/" + name },
+  ])),
   ...Object.fromEntries(Object.values(films).map(name => [
     name, { type: "video/mp4", key: "articles/protektahz-live/20261220/" + name },
   ])),
