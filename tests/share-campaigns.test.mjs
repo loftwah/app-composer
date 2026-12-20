@@ -46,3 +46,19 @@ test("drafts require their own public source and retain the full credit when ref
   assert.equal(campaignDraft(plan, bluesky, { ...artwork, sourceUrl: null }), null);
   assert.equal(campaignDraft(plan, { ...bluesky, caption: "a".repeat(300) }, artwork), null);
 });
+
+test("both challenges retain the exact preset or audio excerpt through QR and placement tags", async () => {
+  const { campaignCodes } = await import("../src/lib/share-campaigns.ts");
+  for (const id of ["build-break", "two-intros"]) {
+    const plan = shareCampaign(id);
+    const { artwork } = await publicShareArtwork(plan.artworkId);
+    const codes = campaignCodes(plan, "1".repeat(64));
+    assert.equal(codes.length, 2);
+    for (const { link } of [...codes, ...plan.placements.map(p => campaignDraft(plan, p, artwork))]) {
+      const url = new URL(link);
+      assert.equal(url.searchParams.get("utm_campaign"), id);
+      if (id === "build-break") assert.equal(url.searchParams.get("preset"), "tech-films");
+      else assert.equal(url.hash, "#example=after-hours");
+    }
+  }
+});

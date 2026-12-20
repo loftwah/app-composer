@@ -21,7 +21,7 @@ export interface ShareCampaign {
   action: string;
   evidenceUrl: string;
   artworkId: string;
-  landing: { url: string };
+  landing: { url: string; queryKeys?: readonly string[] };
   placements: readonly [CampaignPlacement, CampaignPlacement, CampaignPlacement];
 }
 
@@ -189,6 +189,88 @@ export const shareCampaigns = [
         caption: "Which experiment worked long after you thought it would break?",
         medium: "social",
         angle: "experiment",
+      },
+    ],
+  },
+  {
+    id: "build-break",
+    title: "Pick a film after the build",
+    outcome: "Five tech films are on the wheel. Swap one for your own pick before the build finishes.",
+    action: "Open the movie wheel",
+    evidenceUrl: "https://composer.loftwah.com/share/spin#local-wheels",
+    artworkId: "composer-spin-rotation-tech-films",
+    landing: { url: "https://spin.loftwah.com/?preset=tech-films", queryKeys: ["preset"] },
+    placements: [
+      {
+        id: "message",
+        label: "Group chat",
+        audience: "A team picking a film for the end of the week",
+        reason: "Give everyone a veto before the wheel decides.",
+        effort: "Drop the link into the movie chat.",
+        caption: "Five films, one veto each. Open Edit wheel, swap the one you refuse to watch and send back your version.",
+        medium: "referral",
+        angle: "one-veto",
+      },
+      {
+        id: "bluesky",
+        label: "Bluesky",
+        audience: "Developers who trade film recommendations",
+        reason: "Give people a choice they can change straight away.",
+        effort: "One post with the Tech on film poster.",
+        caption: "The build’s running. The Matrix and Hackers are on the wheel. Which film gets booted for your pick?",
+        medium: "social",
+        angle: "movie-swap",
+      },
+      {
+        id: "x",
+        label: "X",
+        audience: "People arguing over movie night",
+        reason: "The two names give people a reason to check the other three.",
+        effort: "Attach the poster and include its alt text.",
+        caption: "Hackers or The Matrix? There are three more films on the wheel. Give it a spin.",
+        medium: "social",
+        angle: "film-duel",
+      },
+    ],
+  },
+  {
+    id: "two-intros",
+    title: "Cut two intros",
+    outcome: "Make two openings from After Hours and listen to them back to back in one WAV.",
+    action: "Open Audio Trim",
+    evidenceUrl: "https://composer.loftwah.com/media-studio/tutorial#audio-trim-demo",
+    artworkId: "maestro-brand-card-private-press",
+    landing: { url: "https://media.loftwah.com/tools/audio-trim#example=after-hours" },
+    placements: [
+      {
+        id: "bluesky",
+        label: "Bluesky",
+        audience: "Musicians trying out a cold open",
+        reason: "Give the listener two precise starting points.",
+        effort: "One post with the Maestro cover.",
+        caption: "Load After Hours. Cut seconds 1–4 and 8–11. Play the two starts back to back. Which one gets another bar?",
+        medium: "social",
+        angle: "another-bar",
+      },
+      {
+        id: "message",
+        label: "Direct message",
+        audience: "A collaborator choosing the opening of a track",
+        reason: "Agree on one shared excerpt before comparing edits.",
+        effort: "Send the exercise to a collaborator who wants to try it.",
+        caption: "Can you pick an opening? Load the After Hours excerpt and try two three-second cuts. Tell me which start time you’d keep.",
+        medium: "referral",
+        angle: "start-time",
+      },
+      {
+        id: "x",
+        label: "X",
+        audience: "Editors who cut to music",
+        reason: "Test whether changing the order changes the favourite.",
+        effort: "Attach the cover with its alt text.",
+        caption: "Make two three-second intros from After Hours. Swap the order and listen again. Still prefer the first one?",
+        medium: "social",
+        angle: "reverse-order",
       },
     ],
   },
