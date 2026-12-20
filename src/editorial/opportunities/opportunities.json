@@ -286,5 +286,51 @@
     "verifiedOn": "2026-12-02",
     "updatedOn": "2026-12-02",
     "startsAt": null
+  },
+  {
+    "id": "csiro-kick-start",
+    "title": "CSIRO Kick-Start",
+    "organiser": "CSIRO",
+    "region": "australia",
+    "location": "Australia",
+    "category": "funding",
+    "status": "open",
+    "summary": "Bring a research question to CSIRO. A minimum project costs A$40,000, with at least A$20,000 in cash from your business. Expressions of interest are open year-round.",
+    "eligibility": "Australian businesses with an ACN or ICN and GST registration. Check the trading history or turnover and expenditure tests. CSIRO also needs a suitable research team.",
+    "terms": "CSIRO matches A$20,000 to A$60,000 per voucher for agreed research. Staff time cannot replace cash. Confirm IP and publication terms before signing.",
+    "source": "https://business.gov.au/Grants-and-Programs/CSIRO-KickStart",
+    "sourceMarkers": [
+      "cash contribution",
+      "GST",
+      "Kick-Start"
+    ],
+    "action": "https://www.csiro.au/en/work-with-us/funding-programs/SME/CSIRO-Kick-Start/FAQs",
+    "endsAt": null,
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null
+  },
+  {
+    "id": "victor-ai",
+    "title": "VICTOR:AI",
+    "organiser": "HEX, MLAI and Stone & Chalk",
+    "region": "victoria",
+    "location": "Victoria, with sessions in Melbourne",
+    "category": "funding",
+    "status": "watch",
+    "summary": "The first intake closed on 6 August 2026. The organiser offers a waiting list for the next round. Check for new dates before setting aside eight weeks.",
+    "eligibility": "The first round welcomed early-stage Victorian founders building a product that depends on AI. The format included Thursday sessions and a live demo.",
+    "terms": "Teams could compete for up to A$5,000 in equity-free prize money. Workspace and credits were separate benefits. Next-round terms remain unconfirmed.",
+    "source": "https://www.startwithhex.com/blog/launchvic-backs-hex-victorai-pre-accelerator",
+    "sourceMarkers": [
+      "VICTOR:AI",
+      "Stone & Chalk",
+      "MLAI"
+    ],
+    "action": "https://victorai.win/",
+    "endsAt": null,
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null
   }
 ]
