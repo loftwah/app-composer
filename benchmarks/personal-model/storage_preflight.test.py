@@ -70,6 +70,29 @@ class PreflightTests(unittest.TestCase):
                                    estimate(retained=3 * GIB, scratch=0), free=100 * GIB)
         self.assertIn("retained_over_programme", result["reasons"])
 
+    def test_zero_cannot_bypass_headroom(self):
+        result = storage.preflight(pathlib.Path("/tmp/run"), estimate(), free=39 * GIB)
+        self.assertIn("insufficient_headroom", result["reasons"])
+
+    def test_scratch_cannot_hide_checkpoint_writes(self):
+        report = storage.preflight(pathlib.Path("/tmp/run"),
+                                   estimate(checkpoints=3 * GIB, scratch=1), free=42 * GIB)
+        self.assertEqual(report["peakBytes"], 3 * GIB)
+        self.assertIn("scratch_over_policy", report["reasons"])
+        self.assertIn("insufficient_headroom", report["reasons"])
+
+    def test_negative_and_nonfinite_estimates_refused(self):
+        for number in (-1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                storage.to_bytes(number)
+            with self.assertRaises(ValueError):
+                estimate(downloads=number)
+
+    def test_retained_budget_counts_earlier_runs(self):
+        result = storage.preflight(pathlib.Path("/tmp/run"), estimate(retained=1),
+                                   retained_before=2 * GIB, free=100 * GIB)
+        self.assertIn("retained_over_programme", result["reasons"])
+
     def test_real_free_space_is_positive(self):
         self.assertGreater(storage.free_bytes(), 0)
 
@@ -117,6 +140,12 @@ class ScratchTests(unittest.TestCase):
 
 
 class RecorderTests(unittest.TestCase):
+    def setUp(self):
+        for name, value in (("free_bytes", 50 * GIB), ("cache_bytes", 0)):
+            patch = mock.patch.object(storage, name, return_value=value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
     def test_receipt_records_peak_free_and_cache_delta(self):
         with tempfile.TemporaryDirectory() as root:
             run = pathlib.Path(root)

@@ -305,3 +305,29 @@ across a directory, a single file or the text members of a zip. A remote restore
 that fails returns the command context and a bounded error rather than a claim of
 success. This proof covers one public-safe receipts bundle; no sensitive dataset
 has been restored or retired under this tool yet.
+
+### Trace a withdrawal without deleting the original
+
+After a successful run, prepare an owner-only JSON plan outside Git. Use the
+[fixture](run_inventory.test.py) for the field layout. Set the run ID to the
+receipt ID and record the source revision, issue and cost in micro-AUD.
+List the inputs, models, splits, checkpoints, results and exports in dependency
+order. Use an opaque ID, exact version, relative file path, SHA-256, allowed use,
+retention status and parent IDs for each entry. An archived entry needs the
+matching successful remote restore receipt. Keep local-only inputs local.
+
+```sh
+python3 benchmarks/personal-model/run_inventory.py "$PRIVATE_FACTORY_RUN" --plan "$PRIVATE_PLAN"
+python3 benchmarks/personal-model/run_inventory.py "$PRIVATE_FACTORY_RUN" --withdrawal-impact source-id
+```
+
+The first command checks private files against the plan and seals one inventory.
+Use a fresh directory for each re-run. The second command lists affected IDs
+including the source. It changes no files. Keep the list private and reconcile
+every dependent version before reuse. It can trace only recorded dependencies.
+
+The factory checks the programme directory under the heavy-run lock. The larger
+of declared scratch and the sum of staging estimates counts toward peak usage.
+A zero estimate still needs 40 GiB free. The dry run on 20 December correctly
+deferred at 24.24 GiB free with a 2 GiB estimate. The earlier restore proof
+above remains the evidence for the remote path.
