@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import BenchmarksNav from '../../components/BenchmarksNav.astro';
+import registry from '../../../benchmarks/cloudflare-composition/feedback.json';
+const entries = registry.entries;
+const query = (Astro.url.searchParams.get('q') || '').trim().slice(0,100);
+const states = [...new Set(entries.map(row => row.status))];
+const status = Astro.url.searchParams.get('status');
+const rows = entries.filter(row => (!status || status === row.status) &&
+  query.toLowerCase().split(/\s+/).every(word => Object.values(row).join(' ').toLowerCase().includes(word)));
+const exportUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({...registry,entries:rows},null,2));
+---
+<Base title="Cloudflare feedback" description="Compare the requests we’re considering with the Cloudflare tools that already work.">
+  <section class="feedback">
+    <BenchmarksNav current="feedback" />
+    <h1>Cloudflare feedback</h1>
+    <p>What got in the way, what worked and what we’d change. These local tests use fictional reports. Nothing here sends feedback to Cloudflare.</p>
+    <form method="get">
+      <label>Find a report<input name="q" type="search" maxlength="100" value={query} placeholder="Try CLI or preview"/></label>
+      <label>Status<select name="status"><option value="">All</option>{states.map(state => <option selected={state === status}>{state}</option>)}</select></label>
+      <button class="button" type="submit">Filter</button>
+    </form>
+    <div class="links"><strong>{rows.length} of {entries.length} reports</strong>
+      {(query || status) && <a href="/benchmarks/feedback">Clear filters</a>}
+      {rows.length>0 && <a download="cloudflare-feedback.json" href={exportUrl}>Export results (JSON)</a>}</div>
+    {rows.map(row => <article id={row.id}>
+      <div class="links"><strong>{row.status}</strong><span>{row.area}</span><a href={'/benchmarks/feedback#'+row.id}>{row.id}</a></div>
+      <h2>{row.title}</h2>
+      <p>{row.outcome}</p>
+      <h3>What worked</h3><p>{row.alternative}</p>
+      {row.request && <section>
+        <h3>Proposed change</h3>
+        <p data-request>{row.request}</p>
+        <button type="button" class="button secondary" data-copy-request hidden>Copy request</button>
+        <span role="status"></span>
+      </section>}
+      <details>
+        <summary>Evidence and decision</summary>
+        <p>{row.observed}</p>
+        <p>{row.priority} priority. {row.decision}</p>
+        <ul>{row.history.map(note=><li>{note}</li>)}</ul>
+        <div class="links"><a href={row.source}>Official guide</a><a href={row.evidence}>Reproduce the check</a><a href="https://github.com/loftwah/app-composer/issues/1037">Discuss the evidence</a></div>
+      </details>
+    </article>)}
+  </section>
+</Base>
+<script>
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-request]')) {
+    button.hidden=false;
+    button.onclick=async()=>{
+      const text=button.parentElement!.querySelector('[data-request]')!;
+      const status=button.nextElementSibling!;
+      try { await navigator.clipboard.writeText(text.textContent || ''); status.textContent=' Request copied.'; }
+      catch { window.getSelection()?.selectAllChildren(text); status.textContent=' Select and copy the request above.'; }
+    };
+  }
+</script>
+<style>
+  .feedback {max-width: 52rem; margin:auto; overflow-wrap:anywhere;}
+  h1 {font-size:clamp(2.1rem,6vw,4rem);line-height:1.03;letter-spacing:-.045em;margin-bottom:.4em}
+  h2 {font-size:clamp(1.45rem,3vw,2rem);line-height:1.15;letter-spacing:-.03em;margin:12px 0}
+  h3 {font-size:1rem;margin:1.25rem 0 0}
+  p {line-height:1.55;margin:.4em 0 1em}
+  form,.links {display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+  form {align-items:flex-end;margin:24px 0 14px}
+  label {display:grid;gap:5px;min-width:0;flex:1 1 10rem}
+  input,select {min-height:46px;min-width:0;border:1px solid var(--color-border);background:var(--color-background);color:inherit;border-radius:8px;font:inherit;padding:8px}
+  article {border-top:1px solid var(--color-border);padding:26px 0;margin-top:22px;scroll-margin-top:100px}
+  article:target {border-color:var(--color-accent)}
+  .links {font-size:.94rem}
+  .links strong {font-weight:700}
+  summary {cursor:pointer;min-height:44px;line-height:1.5;padding:12px 0;font-weight:650}
+  [hidden] {display:none}
+</style>

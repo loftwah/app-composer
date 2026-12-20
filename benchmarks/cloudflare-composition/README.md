@@ -399,3 +399,32 @@ proof, [#623](https://github.com/loftwah/app-composer/issues/623) human journeys
 Keep production fixes in their existing owners. This benchmark supplies
 repeatable observations and acceptance outcomes; it adds no dashboard,
 scheduler, deployment system or general release requirement.
+
+### Public Cloudflare feedback
+
+[Browse reports](https://composer.loftwah.com/benchmarks/feedback) or edit
+[the registry](feedback.json). The directory reads only this reviewed file.
+It contains no account data. Keep raw previews and internal diagnostics out
+of the file. Use the next unused CF-GAP number. Record the smallest tested
+outcome, observed version, official source, workaround, priority, history,
+reproduction and next decision. The history stays with the ID after closure.
+
+Use Candidate until there is evidence of a decision. A native solution can
+move straight to Supported, and an application issue to Not a Cloudflare gap.
+Use Requested only after the owner approves the text and submits it, with the
+approval date and public upstream link. Retain declined or deferred decisions
+in history. Never include customer examples or publish an internal receipt.
+Copying a request or downloading a selection sends nothing.
+
+The [official example](https://developers.cloudflare.com/cf/agent-feedback/)
+works with the two required flags. To replay the two omissions and the
+successful local control twice with the pinned CLI, run from the root.
+
+```sh
+node --test benchmarks/cloudflare-composition/feedback.test.mjs
+```
+
+This checks CLI parsing only. There is no plan, region or production limit
+claim. The Worker serves the reports with the existing Benchmarks pages.
+Filtering reads the query string. Export runs in the browser. No feedback
+service, application database or additional credentials are required.
