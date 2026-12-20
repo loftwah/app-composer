@@ -11,7 +11,7 @@ const schema = {
   author: { "@type": "Person", name: "Dean Lofts", url: "https://loftwah.com/dean/" },
   about: { "@type": "VideoGame", name: bodyboarding.name, url: play, gamePlatform: "Web browser", image: absolute(cover) },
   video: { "@type": "VideoObject", name: "Loftwah Pro Bodyboarding", description,
-    contentUrl: absolute(film), thumbnailUrl: absolute(cover), duration: "PT44S", uploadDate: published },
+    contentUrl: absolute(film), thumbnailUrl: absolute(cover), duration: "PT26S", uploadDate: "2026-12-20" },
 };
 ---
 <Base title={bodyboarding.name + " | Play on Spawn"} shareWidth={1600} shareHeight={900} description={description} shareImage={cover} ogType="article"
@@ -29,10 +29,10 @@ const schema = {
       <a class="play" href={play}>Play {bodyboarding.name} ↗</a>
       <p class="release">v{bodyboarding.release} · {bodyboarding.releaseName} · Arcade / Heats / Story</p>
     </header>
-    <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="Wrong Way Right gameplay trailer"
+    <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="Inside Out gameplay trailer"
       poster={cover} src={film}>
       <track kind="captions" src={path + "/wide.vtt"} srclang="en" label="English" />
-      <a href={film}>Watch the 44-second trailer</a>
+      <a href={film}>Watch the 26-second trailer</a>
     </video>
     <p>I wanted one wave. A bloody big one. I wanted to be able to ride it prone or dropknee and when I’d had enough I wanted to sit in the boat and watch someone else have a go.</p>
     <p>That last bit started as a question. Where do you go when you press pause in a bodyboarding game?</p>
@@ -68,8 +68,8 @@ const schema = {
     <p>Send me your cover. And if you got absolutely annihilated, I want to see that replay as well.</p>
     <footer><a class="play" href={play}>Go to the boat ↗</a><a href="https://loftwah.com/dean/">Find me online</a></footer>
     <details>
-      <summary>Watch the heat in portrait · 38 seconds</summary>
-      <video controls playsinline preload="none" width="1080" height="1920" aria-label="Three-wave heat highlights" poster={path + "/portrait.jpg"} src={short}>
+      <summary>Watch the vertical trailer · 18 seconds</summary>
+      <video controls playsinline preload="none" width="1080" height="1920" aria-label="Inside Out vertical trailer" poster={path + "/portrait.jpg"} src={short}>
         <track kind="captions" src={path + "/short.vtt"} srclang="en" label="English" />
         <a href={short}>Watch the vertical trailer</a>
       </video>
