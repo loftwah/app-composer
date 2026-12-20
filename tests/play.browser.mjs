@@ -11,14 +11,14 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
  await p.locator('main a[href="/play"]').click()
  await p.waitForURL(origin+'/play',{timeout:7500})
  const cards=p.locator('[data-play]')
- assert.equal(await cards.count(),16)
+ assert.equal(await cards.count(),20)
  assert.equal(await cards.nth(0).getAttribute('href'),'/top-nine')
  assert.equal(await cards.nth(1).getAttribute('href'),'https://spin.loftwah.com/')
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await cards.evaluateAll(nodes=>Promise.all(nodes.map(a=>{const i=a.querySelector('img'); i.loading='eager';return i.decode()})))
  if(width===1440){
  const links=await cards.evaluateAll(nodes=>nodes.map(a=>a.href))
- assert.equal(new Set(links).size,16)
+ assert.equal(new Set(links).size,20)
  for (const href of links) {const res=await p.request.get(href);assert.equal(res.status(),200,href);await res.dispose()}
  }
  const starters=p.locator('.featured nav a')
@@ -40,6 +40,6 @@ for(const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]){
  await p.locator('.site-menu summary').click({timeout:8000})
  for(const target of ['/play','/top-nine'])assert(await p.locator('.spin-menu-links a[href$="'+target+'"]').isVisible())
  assert.deepEqual(errors,[])
- console.log(width,'16 activities, themed boards, images and return links passed')
+ console.log(width,'20 activities, themed boards, images and return links passed')
  }finally{await b.close()}
 }

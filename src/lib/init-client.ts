@@ -414,6 +414,14 @@ if (start === 'creator-hub') {
  reviewCandidate(creatorHubEventSpec(), 'Load the event setup and add your own event details and links.', 'Load event setup');
 } else if (start === 'first-signal') {
  reviewCandidate(validateSpec(firstSignalStarter), 'First signal is ready to review.', 'Load First signal');
+} else if (start === 'five-minute-startup') {
+ try {
+  const candidate = validateSpec(JSON.parse(sessionStorage.getItem('startup-spec-v1') || 'null'));
+  if (candidate.deployment.mode !== 'preview') throw Error();
+  reviewCandidate(candidate, 'Review the Five-Minute Startup preview before replacing your draft.');
+ } catch {
+  message.textContent = 'No valid startup preview in this tab. Import a downloaded spec or return to Five-Minute Startup.';
+ }
 } else if (start === 'workbench') {
  try{
   const raw=sessionStorage.getItem(HANDOFF_KEY);

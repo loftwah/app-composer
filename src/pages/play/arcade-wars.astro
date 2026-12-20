@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+const art="/campaign/internet-workshop-20261122/arcade-wars";
+---
+<Base title="Arcade Wars" description="Two players, one phone. Pick a side and guess what your mate will choose." shareImage={art+"-og-v1.jpg"} shareAlt="An orange arcade scorecard pits Ruby against Python.">
+<article id="wars">
+<a href="/play">← Play</a>
+<div class="marquee"><img src={art+"-v1-480.webp"} alt="Ruby versus Python on an orange arcade scorecard" /><div><h1>Arcade Wars</h1><p>Two players. Five rounds. Pick your side, then predict your mate’s pick. Each correct guess earns a point.</p></div></div>
+<section aria-label="Game">
+<div class="strip"><strong id="player"></strong><span id="meter"></span></div>
+<progress max="10" value="0" aria-label="Turn progress"></progress>
+<h2 tabindex="-1" id="scene">Pick a side</h2>
+<p id="cue"></p>
+<div id="pads"><button disabled></button><button disabled></button></div>
+<button id="pass" hidden>Start player 2’s turn</button>
+<button id="back" hidden>Undo last pick</button>
+<div id="recap" hidden>
+<ol></ol>
+<button id="picture">Save scorecard PNG</button>
+<button id="again">Play again</button>
+</div>
+<noscript>Turn on JavaScript to play.</noscript>
+</section>
+<details><summary>Make a challenge</summary>
+<p>Choose five different rounds. The link carries only those questions. Starting a new match clears both turns.</p>
+<form></form><button id="invite">Copy challenge link</button> <button id="start">Start these rounds</button>
+<button id="shuffle">Deal five fresh rounds</button>
+<input aria-label="Challenge link" readonly hidden />
+</details>
+<p role="status"></p>
+</article>
+</Base>
+<script>
+import { mountWars } from "../../browser/arcade-wars";
+mountWars(document.querySelector<HTMLElement>("#wars")!);
+</script>
+<style>
+#wars {max-width:46rem;margin:auto;padding-bottom:3rem;--ink:#170e27;--fire:#ff964d;--ice:#83f5dc}
+#wars [hidden]{display:none}
+.marquee,.strip,#pads{display:flex;align-items:center;gap:1rem}
+.marquee{margin:1rem 0}
+.marquee img{width:24%;max-height:10rem;object-fit:contain;border-radius:12px}
+#wars h1{font-size:clamp(2rem,6vw,4rem);line-height:1;letter-spacing:-.05em;margin:0}
+#wars p{line-height:1.45;margin:.65rem 0}
+#wars section{padding:clamp(1rem,4vw,2rem);color:white;background:repeating-linear-gradient(#221839 0 2px,#261b3d 2px 4px);border:4px solid var(--fire);border-radius:20px;box-shadow:0 7px #b44421}
+.strip{justify-content:space-between;color:var(--ice);font:700 1rem monospace;text-transform:uppercase}
+#wars progress{width:100%;accent-color:var(--fire);height:.6rem}
+#wars h2{font-size:clamp(1.45rem,4vw,2.3rem);line-height:1.12;margin:1rem 0;color:white}
+#cue{color:var(--ice);font-weight:bold}
+#wars button,#wars summary{cursor:pointer;min-height:46px;font-weight:750;padding:.75rem;border-radius:12px}
+#wars button{background:var(--fire);color:var(--ink);border:2px solid var(--ink);box-shadow:0 4px #a03d23;margin:.35rem 0}
+#wars button:focus-visible,#wars summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+#wars section button:focus-visible{outline-color:white}
+#wars button:active{transform:translateY(3px);box-shadow:none}
+#pads{align-items:stretch;gap:.6rem}
+#pads button{flex:1;min-width:0;min-height:6rem;font-size:clamp(1.05rem,3vw,1.5rem);line-height:1.14;overflow-wrap:anywhere}
+#pads button+button,#wars #again,#wars #start{background:var(--ice);box-shadow:0 4px #248274}
+#wars #back{color:white;background:transparent;border:1px solid #ae9ac5;box-shadow:none;margin-top:1rem}
+#wars details{margin-top:1.6rem}
+#wars summary{background:var(--color-field)}
+#wars :global(select),#wars input{width:100%;min-height:46px;font-size:1rem;margin:.35rem 0}
+#recap ol{padding-left:1.4rem}
+#recap :global(li){margin:1rem 0}
+#recap :global(strong){display:block;color:var(--ice)}
+@media(max-width:480px){.marquee{display:grid;grid-template-columns:4rem 1fr;gap:.6rem}.marquee img{width:100%}.marquee div{display:contents}.marquee p{grid-column:1/-1}#wars .marquee p{margin:0;font-size:.94rem}}
+</style>

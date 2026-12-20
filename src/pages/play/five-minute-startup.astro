@@ -1,0 +1,42 @@
+---
+import "../../styles/workshop-pitch.css";
+import Base from '../../layouts/Base.astro';
+import {ideas,exampleIndex} from '../../lib/workshop-projects';
+const active=exampleIndex(Astro.url.search);
+const art='/campaign/internet-workshop-20261122/five-minute-startup';
+---
+<Base title="Five-Minute Startup" description="Turn a small idea into a brief and a preview spec you can open in Maestro Init." shareImage={art+"-og-v1.jpg"} shareAlt="A vintage magazine pitch for the Cancellation Club.">
+<article data-material="solid" class="pitch press"><a href="/play">← Play</a>
+<div class="spread">
+<aside><img src={art+"-v1.jpg"} alt="A fictional magazine cover for the Cancellation Club." />
+<p>Try a fictional example or write your own. Your edits stay in this tab until you copy or download them.</p>
+</aside>
+<section>
+<h1>Five-Minute Startup</h1>
+<details><summary>Start from an example</summary>
+<select aria-label="Example">{ideas.map(([title],i)=><option selected={i===active} value={i}>{title}</option>)}</select>
+<button id="replace">Replace form with example</button>
+</details>
+<form>
+<label>Project name<input name="title" maxlength="80" required /></label>
+<label>Who does this by hand now?<input name="people" maxlength="90" required /></label>
+<label>What’s the smallest thing you could offer?<textarea name="offer" rows="2" maxlength="140" required></textarea></label>
+<label>How will you know it worked?<textarea name="test" rows="2" maxlength="210" required></textarea></label>
+<label>Time or budget, if you have one<input name="plan" maxlength="200" /></label>
+<label>Start with<select name="preset"><option value="guestbook">Here / there · Collect notes for review</option><option value="showcase">Linkarooie · Curate useful links</option><option value="composition">Both · Links and a moderated guestbook</option></select></label>
+<button>Preview brief</button>
+</form>
+<div id="brief" hidden>
+<h2 tabindex="-1">Project brief</h2>
+<pre></pre>
+<div class="buttons"><button id="copy">Copy brief</button><button id="save">Save Markdown</button><button id="spec">Download Init spec</button><button id="load">Review in Init →</button></div>
+<textarea hidden readonly aria-label="Brief to copy"></textarea>
+<p>Init opens a preview for review. You choose whether to replace your draft. Nothing gets published.</p>
+</div>
+<p role="status"></p>
+<noscript>Turn on JavaScript to prepare a brief.</noscript>
+</section></div></article></Base>
+<script>
+import {mountPitch} from "../../browser/workshop-pitch";
+mountPitch(document.querySelector<HTMLElement>(".press")!);
+</script>

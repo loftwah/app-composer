@@ -19,11 +19,20 @@ const starters = {
 };
 const groups = [
   { title: 'Play', id: 'play', ids: ['top-nine', 'spin'] },
-  { title: 'Make a list or a card', id: 'make', ids: ['album','tier-list', 'twenty-one-questions', 'tech-bingo', 'hot-take-factory', 'wrong-answers'] },
-  { title: 'Pick a side', id: 'choose', ids: ['this-or-that', 'one-must-go', 'tech-tournament', 'red-flag-court', 'cursed-choices'] },
+  { title: 'Make a list or a card', id: 'make', ids: ['five-minute-startup','album','tier-list', 'twenty-one-questions', 'tech-bingo', 'hot-take-factory', 'wrong-answers'] },
+  { title: 'Pick a side', id: 'choose', ids: ['arcade-wars','million-question','this-or-that', 'one-must-go', 'tech-tournament', 'red-flag-court', 'cursed-choices'] },
   { title: 'Find your type or try your luck', id: 'try', ids: ['developer-type', 'language-type', 'pick-a-door', 'guess-year'] },
 ] as const;
-function card(id: ExperienceId | 'spin' | 'guess-year' | 'album') {
+const workshop = {
+  'arcade-wars':['Arcade Wars','Pass the phone. See who can predict the other player’s picks.'],
+  'million-question':['The Million-Dollar Question','Choose time or money and decide how to spend it.'],
+  'five-minute-startup':['Five-Minute Startup','Pick a project, write the first test and take your brief into Init.'],
+};
+function card(id: keyof typeof workshop | ExperienceId | 'spin' | 'guess-year' | 'album') {
+  if (id === 'arcade-wars' || id === 'million-question' || id === 'five-minute-startup') {
+    const [title,description]=workshop[id];
+    return {title,description,href:'/play/'+id,image:'/campaign/internet-workshop-20261122/'+id+'-v1-480.webp'};
+  }
   if (id === 'album') return {title:'Make a fake album', href:'/play/album', image:'/campaign/internet-workshop-20261122/fake-album-v1-480.webp', description:'Turn ten seconds of sound into a sleeve, a poster and liner notes.'};
   if (id === 'guess-year') return {title:'Guess the Year', href:'/play/guess-year', image:'/campaign/internet-workshop-20261122/guess-year-v1-480.webp', description:'Five questions from web history. Send a friend the same round.'};
   if (id === 'spin') return { title: 'Spin', href: spinDiscovery.href, image: spinBrandFiles.icon,

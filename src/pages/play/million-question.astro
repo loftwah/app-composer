@@ -1,0 +1,71 @@
+---
+import "../../styles/workshop-pitch.css";
+import Base from '../../layouts/Base.astro';
+import {ideas, tracks,exampleIndex} from '../../lib/workshop-projects';
+const art='/campaign/internet-workshop-20261122/million-question';
+const active=exampleIndex(Astro.url.search);
+---
+<Base title="The Million-Dollar Question" description="Take a year off or a million dollars. Spend ten tokens on a fictional project and see what you left out." shareImage={art+'-og-v1.jpg'} shareAlt="A maker at a game show desk chooses time or money.">
+<article data-material="solid" class="pitch show">
+<a href="/play">← Play</a>
+<div class="spread">
+<aside><img src={art+'-v1.jpg'} alt="A game show offers one year of free time or a million dollars." /></aside>
+<section>
+<h1>The Million-Dollar Question</h1>
+<label>What would you start?<select id="concept">{ideas.map(([title],i)=><option selected={i===active} value={i}>{title}</option>)}</select></label>
+<p id="idea"></p>
+<div class="buttons"><button data-mode="time">A free year</button><button data-mode="money">$1 million</button></div>
+<div id="deal" hidden>
+<p id="rules"></p>
+{tracks.map((name)=><div class="track"><strong>{name}</strong><button aria-label={'Remove from '+name}>−</button><output></output><button aria-label={'Add to '+name}>+</button></div>)}
+<p id="left" role="status"></p>
+<div id="result" hidden><h2>Your first move</h2><p id="lesson"></p><p id="receipt"></p><button id="take">Make the project brief →</button></div>
+</div>
+<p id="warning" role="alert"></p>
+<button id="challenge">Copy a blank challenge</button>
+<input hidden readonly aria-label="Blank challenge link" />
+<noscript>Turn on JavaScript to play.</noscript>
+</section></div></article>
+</Base>
+<script>
+import {ideas,plan} from '../../lib/workshop-projects';
+const get=(id:string)=>document.getElementById(id)!;
+const concept=get("concept") as HTMLSelectElement;
+const modes=document.querySelectorAll<HTMLButtonElement>("[data-mode]");
+const rows=document.querySelectorAll<HTMLElement>(".track");
+let mode="", units=[0,0,0];
+const fallback=document.querySelector<HTMLInputElement>(".pitch input")!;
+function draw(){
+ const [,audience,action,test]=ideas[concept.selectedIndex];
+ get("idea").textContent=audience+". "+action;
+ get("deal").hidden=!mode;
+ modes.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+ const time=mode==="time";
+ get("rules").textContent="Spend ten tokens. Each buys "+(time?"five weeks, with two weeks left for a break.":"$100,000 of fictional help.")+" Split them between listening to people, making the thing and trying it out.";
+ const left=10-units.reduce((a,b)=>a+b,0);
+ rows.forEach((row,i)=>{
+ const [minus,plus]=row.querySelectorAll("button");
+ minus.disabled=!units[i];plus.disabled=!left;
+ row.querySelector("output")!.textContent=time?units[i]*5+" wk":"$"+units[i]*100+"k";
+ });
+ get("left").textContent=left?left+" of 10 tokens left.":"All ten spent. Move a token to change your plan.";
+ get("result").hidden=!!left;
+ if(!left){
+ get("receipt").textContent=plan(mode,units);
+ get("lesson").textContent= !units[0]?"Nobody’s told you they need it yet. Find one person doing this by hand.":!units[1]?"You’ve left nothing for a prototype. Try delivering it by hand once.":!units[2]?"You won’t see anyone use it. Set aside a trial before committing the rest.":"Start with one person. Here’s what success might look like. "+test;
+ }
+}
+concept.onchange=()=>{fallback.hidden=true;get("warning").textContent="";draw()};
+modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode!;draw()});
+rows.forEach((row,i)=>row.querySelectorAll("button").forEach((b,j)=>b.onclick=()=>{units[i]+=j?1:-1;draw()}));
+get("take").onclick=()=>{
+ const id=concept.value;
+ try{sessionStorage.setItem("pitch-plan-v1",JSON.stringify({id,mode,units}));location.assign("/play/five-minute-startup?v1="+id+"#plan")}
+ catch{get("warning").textContent="This browser blocked the handoff. Copy your plan and open Five-Minute Startup from Play."}
+};
+get("challenge").onclick=async()=>{
+ const url=location.origin+location.pathname+"?v1="+concept.value;
+ try{await navigator.clipboard.writeText(url);get("warning").textContent="Blank challenge copied."}catch{fallback.value=url;fallback.hidden=false;fallback.select()}
+};
+draw();
+</script>
