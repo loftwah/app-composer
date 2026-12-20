@@ -39,7 +39,10 @@ try {
     await get("text").fill("Check, it; now🧩\nBEGIN:VEVENT");
     await get("alt").fill("Private image description");
     await get("reminder").locator("summary").press("Enter");
-    assert.equal(await get("zone").textContent(), timezoneId);
+    assert.equal(
+      await get("zone").textContent(),
+      await p.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone),
+    );
     await get("time").fill("2001-01-01T10:00");
     await get("calendar").click();
     await get("reminder-status").filter({ hasText: "future" }).waitFor();
