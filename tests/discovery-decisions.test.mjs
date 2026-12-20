@@ -24,3 +24,15 @@ test("Discovery can open investigation and implementation questions in the exist
     await assert.rejects(askAboutArtwork(db, "owner-a", resolved.artwork.assetId, "a".repeat(64)), { code: "ARTWORK_CHANGED" });
   } finally { db.cleanup(); }
 });
+
+test("The workerd trial links the evidence and a recommendation in Discovery", async () => {
+  const db = sqliteD1({ schema: migration("0047_portfolio_decisions.sql") });
+  try {
+    const brief = await getBrief(db, "owner-a", "workerd-private-job");
+    assert.equal(brief.category, "Discovery");
+    assert.ok(brief.sources.some(({ url }) => url.endsWith("/issues/1874")));
+    assert.ok(brief.options.some(({ id }) => id === brief.recommendation.choice));
+  } finally {
+    db.cleanup();
+  }
+});

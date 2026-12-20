@@ -19,15 +19,16 @@ import subprocess
 import sys
 import tempfile
 import time
+import journey
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-VERSION = "v1.20261202.1"
+VERSION = "v1.20261217.1"
 RELEASE = "https://github.com/cloudflare/workerd/releases/download"
 PACKAGES = {
-    ("Darwin", "arm64"): ("darwin-arm64", "061c93ecc1a2d67270bd8e02d006e03bcb559771cd82a42146ab32278146267b"),
-    ("Linux", "aarch64"): ("linux-arm64", "34f096d35bb416a503d72e58fb16283509249539dad40134a40308c6090fea89"),
-    ("Linux", "x86_64"): ("linux-64", "a018d27096bb20770b3bef24dfd4d9e6d8cca3859390423b7353e4946af5c3e5"),
+    ("Darwin", "arm64"): ("darwin-arm64", "bd10451c0a34f10db8588f47ac330e68b4333bb131b095a06117e730f11b7441"),
+    ("Linux", "aarch64"): ("linux-arm64", "c216e78da8d7bcd61785d83ab0ba6e878e96f9d996d4639a10a1158c64d500a8"),
+    ("Linux", "x86_64"): ("linux-64", "12fac0041fb75f73db5e0d31860ae27c328d6d9f39ae7be6894f64cad8c78ea8"),
 }
 S3_IMAGE = "docker.io/rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c"
 BUCKET = "composer-portability"
@@ -57,10 +58,13 @@ def ports(count):
         return [listener.getsockname()[1] for listener in sockets]
 
 
-def local_request(port, path, method="GET", timeout=3):
+TOKEN = secrets.token_hex(24)
+
+
+def local_request(port, path, method="GET", timeout=3, body=None, authorised=True):
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
-        connection.request(method, path)
+        connection.request(method, path, body, {"Authorization": "Bearer " + TOKEN} if authorised else {})
         response = connection.getresponse()
         return response.status, response.read()
     except (OSError, http.client.HTTPException):
@@ -165,6 +169,15 @@ def replay(root, receipt, stack):
         "containerImageId": docker("inspect", "--format", "{{.Image}}", created).stdout.strip(),
     }
 
+    config = root / "probe.json"
+    shutil.copyfile(HERE / "wrangler.json", config)
+    compiler = os.environ.get("ESBUILD", "esbuild")
+    receipt["compiler"] = run(compiler, "--version").stdout.strip()
+    run(compiler, str(HERE / "journey.mjs"), "--bundle", "--format=esm", "--external:cloudflare:workers",
+        "--outfile=" + str(root / "worker.mjs"))
+    bundle = root / "worker.mjs"
+    bundle.write_text("const LAB_TOKEN=" + json.dumps(TOKEN) + ";\n" + bundle.read_text())
+
     def stop(proc, sig=signal.SIGKILL):
         if proc.poll() is None:
             proc.send_signal(sig)
@@ -175,7 +188,7 @@ def replay(root, receipt, stack):
         log_path = root / f"{label}.log"
         with log_path.open("wb") as log:
             proc = subprocess.Popen(
-                [binary, "serve", "--experimental", str(HERE / "wrangler.json"),
+                [binary, "serve", "--experimental", str(config),
                  "--data-dir", str(root / label), "--cluster-addr", f"127.0.0.1:{peer}",
                  "-s", f"http=127.0.0.1:{app}"], env=env, cwd=root,
                 stdout=log, stderr=subprocess.STDOUT,
@@ -194,6 +207,24 @@ def replay(root, receipt, stack):
     standby, second = node("second")
     require(request(second, "/state") == initial, "Second node read a different job")
     receipt["routing"] = "write on first node visible through second"
+
+    receipt["local"] = journey.sample(lambda path: request(first, path))
+    if os.environ.get("COMPARE_PUBLIC") == "1":
+        receipt["managed"] = journey.managed()
+        require(receipt["managed"]["sha256"] == receipt["local"]["sha256"], "Public mismatch")
+    require(local_request(first, "/review/export", authorised=False)[0] == 403, "Anonymous read")
+    ids = sorted(item["id"] for item in request(second, journey.ROUTE)["items"])
+    require(request(first, "/review/collect", "POST") == ids, "Review queue mismatch")
+    backup = request(second, "/review/export")
+    require(backup == {"schema": 1, "ids": ids}, "Export mismatch")
+    require(local_request(first, "/review/import", "POST", body=b'{}')[0] == 422, "Invalid import")
+    require(request(second, "/review/recovered") == [], "Invalid import changed queue")
+    for port in [first, second]:
+        status, data = local_request(port, "/review/import", "POST", body=json.dumps(backup))
+        require(status == 200 and json.loads(data) == ids, "Import or retry failed")
+    receipt["review"] = {"anonymous": 403, "invalidImport": 422, "repeatedImportRows": len(ids)}
+    receipt["nodeRssKiB"] = [int(run("ps", "-o", "rss=", "-p", str(proc.pid)).stdout)
+                             for proc in [leader, standby]]
 
     def write(index):
         started = time.monotonic()
@@ -240,6 +271,8 @@ def replay(root, receipt, stack):
         return status == 200 and set(json.loads(body)) in (set(expected), {*expected, "interrupted"})
 
     wait_for(from_bucket, "Fresh node could not restore job from the bucket", timeout=45)
+    require(request(restarted, "/review/recovered") == ids, "Backup missing after recovery")
+    receipt["review"]["afterRestart"] = len(ids)
     before_retry = request(restarted, "/state")
     next_state = sorted([*expected, "interrupted"])
     require(request(restarted, "/step/interrupted", "POST") == next_state, "Retry lost job state")
@@ -249,15 +282,18 @@ def replay(root, receipt, stack):
 
 
 def main():
-    receipt = {}
+    started = time.monotonic()
+    receipt = {"probeSha256": {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+                               for name in ["replay.py", "journey.py", "journey.mjs", "worker.mjs", "wrangler.json"]}}
     with tempfile.TemporaryDirectory(prefix="composer-workerd-cluster-") as directory:
         root = Path(directory)
         try:
             with contextlib.ExitStack() as stack:
                 replay(root, receipt, stack)
-        except (RuntimeError, subprocess.SubprocessError, OSError) as err:
+        except (RuntimeError, subprocess.SubprocessError, OSError, ValueError, http.client.HTTPException) as err:
             receipt["error"] = str(err)
     receipt["temporaryRootRemoved"] = not root.exists()
+    receipt["elapsedSeconds"] = round(time.monotonic() - started, 2)
     print(json.dumps(receipt, indent=2))
     return int("error" in receipt or not receipt["temporaryRootRemoved"]
                or not receipt.get("objectStoreRemoved"))
