@@ -68,10 +68,12 @@ function regular(path, directory = false) {
   return stat;
 }
 
+const launcherFile = name => name.startsWith('launcher.') || name === 'maestro-palette.css' || name === 'maestro-ink.svg';
+
 export function maintainPublicUiAssets(directories, { write = false, launcherOnly = false } = {}) {
   if (!directories.length) throw Error('Select at least one absolute app checkout path.');
   launcherAsset();
-  const sources = publicUiFiles.filter(name => !launcherOnly || name.startsWith('launcher.') || versionedAssets.has(name)).map(name => {
+  const sources = publicUiFiles.filter(name => !launcherOnly || launcherFile(name) || versionedAssets.has(name)).map(name => {
     const path = join(sourceDirectory, name);
     regular(path);
     const bytes = readFileSync(path);
@@ -101,7 +103,7 @@ export function maintainPublicUiAssets(directories, { write = false, launcherOnl
       regular(dirname(path), true);
       const stat = existsSync(path) ? regular(path) : (() => {
         try { lstatSync(path); throw Error('Preserve linked destination: ' + path); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-        if (!name.startsWith('launcher.') && !versionedAssets.has(name)) throw Error('Expected an existing unlinked file: ' + path);
+        if (!launcherFile(name) && !versionedAssets.has(name)) throw Error('Expected an existing unlinked file: ' + path);
         return null;
       })();
       if (stat && stat.nlink !== 1) throw Error('Preserve linked destination: ' + path);
