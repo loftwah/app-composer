@@ -1,4 +1,5 @@
 ---
+import {scoutReview} from '../../lib/scout-review';
 import assembly from '../../../benchmarks/operations/assembly/results.json';
 import Base from '../../layouts/Base.astro';
 import BenchmarksNav from '../../components/BenchmarksNav.astro';
@@ -131,6 +132,14 @@ const stateClass = (state: string) =>
               <p><a href={governanceReport}>Check supplier claims and test limits</a></p>
               {summary.evidenceState === 'recorded' && <p><a download="agent-review.json" href={governanceEvidence(results)}>Download the review evidence (JSON)</a></p>}
             </div>
+          )}
+          {summary.id === 'SCOUT-01' && (
+            <details>
+              <summary>What could the agent verify?</summary>
+              <p>{scoutReview.summary}</p>
+              <p>Local browser, no paid calls. CLI took 5.1 seconds. MCP stopped after 34.6 seconds. The keyboard test also checked which message the reader saw.</p>
+              <a href={scoutReview.evidence}>{scoutReview.run} · {scoutReview.finding}</a>
+            </details>
           )}
           {summary.id === "RESPONSIBILITY-01" && <a id="responsibility" href="/share/noticeboard-release">Try the checklist and download both files</a>}
           <dl class="pack-facts">

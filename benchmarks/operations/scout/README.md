@@ -64,3 +64,18 @@ scout_trial diff-live "$guide" "$base/preview" --layers a11y:wcag,ui:matrix
 ```
 
 Expect failing exits for the seeded defects. Inspect the JSON before interpreting an exit code. Only the loopback copy gets the fast pack, simulated clipboard and self-test. Stop the preview when finished.
+
+## Ask a local agent to replay the finding
+
+Leave the preview in fault mode for this step. From the Composer root set SCOUT_CLI to the absolute path of the reviewed scout.dist.mjs above and SCOUT_PLAYWRIGHT_PATH to the trusted installed module. No browser credentials or third-party account are needed.
+
+```sh
+node benchmarks/operations/scout/probe.mjs cli > output/scout/cli.json
+node benchmarks/operations/scout/probe.mjs mcp > output/scout/mcp.json
+```
+
+Open either file in [Inspect a local run result](https://composer.loftwah.com/benchmarks/suites#local-result). The recorded pack checks the experiment. These two optional runs check the actual seeded button. Exit 1 means the defect reproduced. Exit 2 means the check was blocked or unavailable. A missing tool or wrong preview cannot pass. Both commands use the same pinned preview and stylesheet, two local browser launches at most and an isolated working directory. Each call has a 45 second wait limit. No remote target or customer session is accepted.
+
+The CLI reproduced f_cea5e195 in 5.1 seconds including the sweep. The MCP client called tools/list, scout_sweep and scout_verify. The sweep found the same button. The first 20 second limit expired on verification. A second run with a longer allowance stopped after 34.6 seconds overall. At this revision the [verify mapping](https://github.com/acoyfellow/scout/blob/eeaaf83fa0e67071ff0d44478e78ac9ae57b23b2/packages/scout/src/mcp.ts#L116-L118) omits the injection flag required for a plain page. Use the CLI for verification. Neither route added a finding beyond the keyboard check. No scanner runs on release.
+
+In EmDash open the App Composer project map, choose Hand off and expand Developer. Review the proposed regression test against #1127. Edit the notes and download the Markdown to keep the same run and finding key. This draft has no GitHub write capability.

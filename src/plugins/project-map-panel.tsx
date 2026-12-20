@@ -1,3 +1,4 @@
+import { scoutReview, scoutProposal } from "../lib/scout-review";
 import { useState } from "react";
 import { CopyProjectBrief, ProjectMap, type MapStation } from "../components/ProjectMap";
 import { findIssueOpenPullRequest, findIssueReleaseReceipt, projectHandoffBrief, releasePullRequestUrl, type CommandCentreReport } from "../lib/command-centre-contract";
@@ -147,6 +148,7 @@ export function ProjectMapPanel({
             <a href="/docs#project-map">API and MCP guidance</a>
             <a href="/share/project-map">Open public replay</a>
           </div>
+          {repo.repository === "loftwah/app-composer" && <PreviewFinding />}
           <details open={automationOpen} onToggle={(event) => setAutomationOpen(event.currentTarget.open)}>
             <summary>Workspace automations</summary>
             {automationOpen && <WorkspaceAutomation />}
@@ -154,5 +156,29 @@ export function ProjectMapPanel({
         </>
       )}
     </ProjectMap>
+  );
+}
+
+function PreviewFinding() {
+  const [notes, setNotes] = useState("");
+  return (
+    <details>
+      <summary>Developer · Get Ready preview check</summary>
+      <div className="project-map-brief">
+        <p>{scoutReview.summary}</p>
+        <p>{scoutReview.layer} · {scoutReview.finding} · guide {scoutReview.source.slice(0,8)} · 5.1 s CLI · 34.6 s MCP · no paid calls</p>
+        <div className="project-map-actions">
+          <a href={scoutReview.evidence}>{scoutReview.run}</a>
+          <a href="/benchmarks/suites#scout-01">Compare the checks</a>
+          <a href="https://github.com/loftwah/app-composer/issues/1127">Check existing work</a>
+        </div>
+        <p>With the isolated preview running, try <code>{scoutReview.command}</code>. Replace mcp with cli to repeat the finding.</p>
+        <label>Issue draft for review
+          <textarea rows={3} maxLength={1200} value={notes} placeholder="Add constraints or a different fix" onChange={event => setNotes(event.currentTarget.value)} />
+        </label>
+        <p>Notes stay here until you copy or download the draft. Nothing is filed on GitHub.</p>
+        <CopyProjectBrief brief={scoutProposal(notes)} fileName={scoutReview.run + "-" + scoutReview.finding + ".md"} />
+      </div>
+    </details>
   );
 }

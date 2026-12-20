@@ -23,7 +23,7 @@ export async function loadCommandCentrePage(t) {
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const compile = (sourcePath, output) => {
     const source = readFileSync(join(root, sourcePath), "utf8")
-      .replace(/^import "\.\/[^"]+\.css";$/gm, "")
+      .replace(/^import "\.\.?\/[^"]+\.css";$/gm, "")
       .replace('from "../components/OwnerFeedback"', 'from "./feedback.mjs"')
       .replace('from "../components/Explain"', 'from "./explain.mjs"')
       .replace(/^import \{ mapStations, type MapStation \} from "[^"]+";$/m, 'const mapStations = ["work", "review", "live", "handoff"];')

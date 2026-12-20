@@ -2332,7 +2332,8 @@ test("the route rejects non-creators, writes and target overrides", async () => 
   );
 });
 
-test("the route reads a real allowlisted selection and never returns the token", async () => {
+test("the route reads a real allowlisted selection and never returns the token", async (t) => {
+  t.mock.method(Date, "now", () => checkedNow);
   clearCommandCentreCache();
   const body = await manageCommandCentre(
     {
