@@ -1,0 +1,436 @@
+{
+  "crate": [
+    {
+      "rank": 1,
+      "artist": "Mobb Deep",
+      "title": "The Infamous",
+      "year": 1995,
+      "song": "Shook Ones, Pt. II",
+      "producer": "Mobb Deep",
+      "source": "https://en.wikipedia.org/wiki/The_Infamous",
+      "art": "https://coverartarchive.org/release/fc6ef0f1-5dc9-4b30-bdad-22cb9db92220/20158533713.jpg",
+      "tracks": [
+        "The Start of Your Ending (41st Side)",
+        "The Infamous Prelude",
+        "Survival of the Fittest",
+        "Eye for a Eye (Your Beef Is Mines)",
+        "Just Step Prelude",
+        "Give Up the Goods (Just Step)",
+        "Temperature's Rising",
+        "Up North Trip",
+        "Trife Life",
+        "Q.U. – Hectic",
+        "Right Back at You",
+        "The Grave Prelude",
+        "Cradle to the Grave",
+        "Drink Away the Pain (Situations)",
+        "Shook Ones, Pt. II",
+        "Party Over"
+      ],
+      "variants": [
+        {
+          "asset": "1-back.webp",
+          "label": "Back"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "artist": "Onyx",
+      "title": "Bacdafucup",
+      "year": 1993,
+      "song": "Slam",
+      "producer": "Chyskillz; Jam Master Jay",
+      "source": "https://en.wikipedia.org/wiki/Bacdafucup",
+      "art": "https://coverartarchive.org/release/a9e22e42-8019-4282-90dd-cde6c3e45e98/30013286746.jpg",
+      "tracks": [
+        "Bacdafucup",
+        "Bichasniguz",
+        "Throw Ya Gunz",
+        "Here 'N' Now",
+        "Bust Dat Ass",
+        "Atak of da Bal-Hedz",
+        "Da Mad Face Invasion",
+        "Blac Vagina Finda",
+        "Da Bounca Nigga",
+        "Nigga Bridges",
+        "Onyx Is Here",
+        "Slam",
+        "Stik 'N' Muve",
+        "Bichasbootleguz",
+        "Shifftee",
+        "Phat ('N' All Dat)",
+        "Da Nex Niguz",
+        "Getdafucout"
+      ],
+      "variants": []
+    },
+    {
+      "rank": 3,
+      "artist": "Dr. Dre",
+      "title": "The Chronic",
+      "year": 1992,
+      "song": "Nuthin' but a 'G' Thang",
+      "producer": "Dr. Dre",
+      "source": "https://en.wikipedia.org/wiki/The_Chronic",
+      "art": "https://coverartarchive.org/release/924a0c96-6967-4452-9d27-f04987b55b69/8671573092.jpg",
+      "tracks": [
+        "The Chronic (Intro)",
+        "Fuck wit Dre Day (And Everybody's Celebratin')",
+        "Let Me Ride",
+        "The Day the Niggaz Took Over",
+        "Nuthin' but a 'G' Thang",
+        "Deeez Nuuuts",
+        "Lil' Ghetto Boy",
+        "A Nigga Witta Gun",
+        "Rat-Tat-Tat-Tat",
+        "The $20 Sack Pyramid (Skit)",
+        "Lyrical Gangbang",
+        "High Powered",
+        "The Doctor's Office (Skit)",
+        "Stranded on Death Row",
+        "The Roach (The Chronic Outro)",
+        "Bitches Ain't Shit"
+      ],
+      "variants": []
+    },
+    {
+      "rank": 4,
+      "artist": "Snoop Doggy Dogg",
+      "title": "Doggystyle",
+      "year": 1993,
+      "song": "Gin and Juice",
+      "producer": "Dr. Dre",
+      "source": "https://en.wikipedia.org/wiki/Doggystyle",
+      "art": "https://www.deezer.com/album/415485177",
+      "tracks": [
+        "Bathtub",
+        "G Funk Intro",
+        "Gin and Juice",
+        "W Balls",
+        "Tha Shiznit",
+        "Domino Intro",
+        "Lodi Dodi",
+        "Murder Was the Case (DeathAfterVisualizingEternity)",
+        "Serial Killa",
+        "Who Am I? (What's My Name?)",
+        "For All My Niggaz & Bitches",
+        "Ain't No Fun (If the Homies Can't Have None)",
+        "Chronic Relief Intro",
+        "Doggy Dogg World",
+        "Class Room Intro",
+        "Gz and Hustlas",
+        "Checkin'",
+        "Gz Up, Hoes Down",
+        "Pump Pump"
+      ],
+      "variants": []
+    },
+    {
+      "rank": 5,
+      "artist": "Dr. Dre",
+      "title": "2001",
+      "year": 1999,
+      "song": "Still D.R.E.",
+      "producer": "Dr. Dre; Mel-Man",
+      "source": "https://en.wikipedia.org/wiki/2001_(Dr._Dre_album)",
+      "art": "https://coverartarchive.org/release/3b45a8bc-d0a2-376f-9e36-10f091617351/8671180964.jpg",
+      "tracks": [
+        "Lolo (Intro)",
+        "The Watcher",
+        "Fuck You",
+        "Still D.R.E.",
+        "Big Ego's",
+        "Xxplosive",
+        "What's the Difference",
+        "Bar One (Skit)",
+        "Light Speed",
+        "Forgot About Dre",
+        "The Next Episode",
+        "Let's Get High",
+        "Bitch Niggaz",
+        "The Car Bomb (Skit)",
+        "Murder Ink",
+        "Ed-Ucation",
+        "Some L.A. Niggaz",
+        "Pause 4 Porno (Skit)",
+        "Housewife",
+        "Ackrite",
+        "Bang Bang",
+        "The Message",
+        "Outro"
+      ],
+      "variants": [
+        {
+          "asset": "5-back.webp",
+          "label": "Back"
+        },
+        {
+          "asset": "5-cover-censored.webp",
+          "label": "Clean sleeve"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "artist": "N.W.A",
+      "title": "Straight Outta Compton",
+      "year": 1988,
+      "song": "Express Yourself",
+      "producer": "Dr. Dre; DJ Yella",
+      "source": "https://en.wikipedia.org/wiki/Straight_Outta_Compton",
+      "art": "https://music.apple.com/us/album/straight-outta-compton/1478946356",
+      "tracks": [
+        "Straight Outta Compton",
+        "Fuck tha Police",
+        "Gangsta Gangsta",
+        "If It Ain't Ruff",
+        "Parental Discretion Iz Advised",
+        "8 Ball (Remix)",
+        "Something Like That",
+        "Express Yourself",
+        "Compton's N the House (Remix)",
+        "I Ain't Tha 1",
+        "Dopeman (Remix)",
+        "Quiet on tha Set",
+        "Something 2 Dance 2"
+      ],
+      "variants": []
+    },
+    {
+      "rank": 7,
+      "artist": "2Pac",
+      "title": "All Eyez on Me",
+      "year": 1996,
+      "song": "California Love (Remix)",
+      "producer": "Dr. Dre",
+      "source": "https://en.wikipedia.org/wiki/All_Eyez_on_Me",
+      "art": "https://coverartarchive.org/release/ecb3560e-c8e1-4936-afae-b456b45f331c/42235530841.jpg",
+      "tracks": [
+        "Disc 1 · Ambitionz az a Ridah",
+        "Disc 1 · All About U",
+        "Disc 1 · Skandalouz",
+        "Disc 1 · Got My Mind Made Up",
+        "Disc 1 · How Do U Want It",
+        "Disc 1 · 2 of Amerikaz Most Wanted",
+        "Disc 1 · No More Pain",
+        "Disc 1 · Heartz of Men",
+        "Disc 1 · Life Goes On",
+        "Disc 1 · Only God Can Judge Me",
+        "Disc 1 · Tradin' War Stories",
+        "Disc 1 · California Love (Remix)",
+        "Disc 1 · I Ain't Mad at Cha",
+        "Disc 1 · What'z Ya Phone #",
+        "Disc 2 · Can't C Me",
+        "Disc 2 · Shorty Wanna Be a Thug",
+        "Disc 2 · Holla at Me",
+        "Disc 2 · Wonda Why They Call U Bytch",
+        "Disc 2 · When We Ride",
+        "Disc 2 · Thug Passion",
+        "Disc 2 · Picture Me Rollin'",
+        "Disc 2 · Check Out Time",
+        "Disc 2 · Ratha Be Ya Nigga",
+        "Disc 2 · All Eyez on Me",
+        "Disc 2 · Run tha Streetz",
+        "Disc 2 · Ain't Hard 2 Find",
+        "Disc 2 · Heaven Ain't Hard 2 Find"
+      ],
+      "variants": []
+    },
+    {
+      "rank": 8,
+      "artist": "Eminem",
+      "title": "The Marshall Mathers LP",
+      "year": 2000,
+      "song": "Stan",
+      "producer": "The 45 King; Eminem (co.)",
+      "source": "https://en.wikipedia.org/wiki/The_Marshall_Mathers_LP",
+      "art": "https://coverartarchive.org/release/e13db7c6-7291-45bc-9ce9-3a4f9c9b5f55/37454953221.jpg",
+      "tracks": [
+        "Public Service Announcement 2000",
+        "Kill You",
+        "Stan",
+        "Paul (Skit)",
+        "Who Knew",
+        "Steve Berman (Skit)",
+        "The Way I Am",
+        "The Real Slim Shady",
+        "Remember Me?",
+        "I'm Back",
+        "Marshall Mathers",
+        "Ken Kaniff (Skit)",
+        "Drug Ballad",
+        "Amityville",
+        "Bitch Please II",
+        "Kim",
+        "Under the Influence",
+        "Criminal",
+        "The Kids"
+      ],
+      "variants": [
+        {
+          "asset": "8-cover-alt-loading-dock.webp",
+          "label": "Loading dock"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "artist": "Big L",
+      "title": "Lifestylez ov da Poor & Dangerous",
+      "year": 1995,
+      "song": "Put It On",
+      "producer": "Buckwild",
+      "source": "https://en.wikipedia.org/wiki/Lifestylez_ov_da_Poor_%26_Dangerous",
+      "art": "https://www.deezer.com/album/111638",
+      "tracks": [
+        "Put It On",
+        "M.V.P.",
+        "No Endz, No Skinz",
+        "8 Iz Enuff",
+        "All Black",
+        "Danger Zone",
+        "Street Struck",
+        "Da Graveyard",
+        "Lifestylez ov da Poor & Dangerous",
+        "I Don't Understand It",
+        "Fed Up wit the Bullshit",
+        "Let 'Em Have It L"
+      ],
+      "variants": [
+        {
+          "asset": "9-back.webp",
+          "label": "Back"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "artist": "Redman",
+      "title": "Muddy Waters",
+      "year": 1996,
+      "song": "Whateva Man",
+      "producer": "Erick Sermon",
+      "source": "https://en.wikipedia.org/wiki/Muddy_Waters_(album)",
+      "art": "https://coverartarchive.org/release/eea4d4c5-1cf1-447d-a492-fb3e3a781f34/16156059778.jpg",
+      "tracks": [
+        "Intro",
+        "Iz He 4 Real",
+        "Rock Da Spot",
+        "Welcome (Interlude)",
+        "Case Closed",
+        "Pick It Up",
+        "N.I.N. (Skit)",
+        "Smoke Buddah",
+        "Whateva Man",
+        "Chicken Head Convention (Skit)",
+        "On Fire",
+        "Do What U Feel",
+        "The Stick Up (Skit)",
+        "Creepin'",
+        "It's Like That (My Big Brother)",
+        "Da Bump",
+        "Uncle Quilly (Skit)",
+        "Yesh Yesh Ya'll",
+        "What U Lookin' 4",
+        "Soopaman Luva 3 Interview (Skit)",
+        "Soopaman Luva 3",
+        "Rollin'",
+        "Da Ill Out"
+      ],
+      "variants": []
+    }
+  ],
+  "songs": [
+    {
+      "title": "Intro.",
+      "feat": "",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=CctGpMXb1Bk"
+    },
+    {
+      "title": "Prophetic Visionz",
+      "feat": "Cella Dwellas",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=PpbkuAHz-Xg"
+    },
+    {
+      "title": "Still Spitt'n Fire",
+      "feat": "Rockness Monsta",
+      "prod": "Loftwah The Beatsmiff",
+      "url": "https://www.youtube.com/watch?v=NPnAUAR7-gk"
+    },
+    {
+      "title": "When Tha Ink Flowz",
+      "feat": "KRS-One & Sadat X",
+      "prod": "Kid Tsunami",
+      "url": "https://www.youtube.com/watch?v=MpYXGb-JXbw"
+    },
+    {
+      "title": "Which Eva Way Tha Windz Blow",
+      "feat": "Timbo King & Bertie Anderson",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=LegoynpSULY"
+    },
+    {
+      "title": "Tekz-N-Effect",
+      "feat": "",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=3KUQ2YRKkSk"
+    },
+    {
+      "title": "Madd Rush (Remix)",
+      "feat": "Onyx",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=qDzXwgASFqM"
+    },
+    {
+      "title": "Hood On Da Map",
+      "feat": "Ruste Juxx & Supreme the Eloheem",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=asWg-GSBZBU"
+    },
+    {
+      "title": "Oxygen",
+      "feat": "",
+      "prod": "Loftwah The Beatsmiff",
+      "url": "https://www.youtube.com/watch?v=fxkDreulg18"
+    },
+    {
+      "title": "Protekted Speciez (Rare Breed)",
+      "feat": "Mic Handz & BoBlakk",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=xee871Vazas"
+    },
+    {
+      "title": "Culture Shock (Remix)",
+      "feat": "Killah Priest & Prodigal Sunn",
+      "prod": "Loftwah The Beatsmiff",
+      "url": "https://www.youtube.com/watch?v=cJi8QO_8W4A"
+    },
+    {
+      "title": "Dayz of Cassettes",
+      "feat": "",
+      "prod": "Loftwah The Beatsmiff",
+      "url": "https://www.youtube.com/watch?v=eHFrSvLpGE4"
+    },
+    {
+      "title": "Obey Da Codez",
+      "feat": "Lords of the Underground",
+      "prod": "Loftwah The Beatsmiff",
+      "url": "https://www.youtube.com/watch?v=KYv9W6YjIjA"
+    },
+    {
+      "title": "Prophetic Visionz (Remix)",
+      "feat": "Cella Dwellas",
+      "prod": "Loftwah The Beatsmiff",
+      "url": "https://www.youtube.com/watch?v=DbfbFYuJ7Fw"
+    },
+    {
+      "title": "Outro.",
+      "feat": "",
+      "prod": "Endemic Emerald",
+      "url": "https://www.youtube.com/watch?v=-D7VGoxufkk"
+    }
+  ]
+}
