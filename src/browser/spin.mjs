@@ -679,13 +679,14 @@ function mount(root) {
     return {audio,mix};
   }, () => audio?.state === 'running');
   soundButton();
+  const audioUnavailable = 'Audio didn’t start. Try again or open Spin in your browser.';
   get('test-sound').onclick = async () => {
     const status = get('sound-status');
     status.textContent = 'Starting sound…';
     await armSound();
     if (!sound) return;
     if (audio?.state !== 'running') {
-      status.textContent = 'Audio didn’t start. Try again or open Spin in your browser.';
+      status.textContent = audioUnavailable;
       return;
     }
     await deck.previewWin(chime, status);
@@ -1133,8 +1134,13 @@ function mount(root) {
     soundButton();
     if (sound) {
       const ready = armSound();
-      if (ready) void ready.then(() => chime());
-      else chime();
+      const confirm = () => {
+        if (!sound || (ready && ready !== openingAudio)) return;
+        if (audio?.state === 'running') chime();
+        else get('sound-status').textContent = audioUnavailable;
+      };
+      if (ready) void ready.then(confirm);
+      else confirm();
     }
   });
   const editor = get('wheel-editor');

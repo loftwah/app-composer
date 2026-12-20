@@ -82,6 +82,19 @@ for (const [engine, width, height] of [
       assert.equal(colors[0], "rgb(26, 10, 53)");
       assert(["rgb(91, 255, 241)", "rgb(255, 255, 255)"].includes(colors[1]));
     }
+    // An unavailable audio device must not look like a successful sound check.
+    await page.addInitScript(() => {
+      window.AudioContext = undefined;
+      window.webkitAudioContext = undefined;
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("[data-spin-hub]:enabled").waitFor();
+    const speaker = locator("mute");
+    await speaker.tap();
+    assert(await locator("test-sound").isDisabled());
+    await speaker.tap();
+    assert.match(await locator("sound-status").innerText(), /didn’t start/);
+    assert(await locator("test-sound").isEnabled());
     assert.deepEqual(errors, []);
     console.log(
       width,
