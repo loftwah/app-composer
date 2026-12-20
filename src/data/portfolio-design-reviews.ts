@@ -268,6 +268,10 @@ export const portfolioDesignReviews = [
     ],
     "sources": [
       {
+        "label": "Follow-up layout trials and working controls",
+        "url": "https://github.com/loftwah/app-composer/blob/main/docs/design-evidence/flavors/README.md"
+      },
+      {
         "label": "Capture hashes and Clef results",
         "url": "https://github.com/loftwah/app-composer/blob/main/docs/design-evidence/surface-design-pilot/wave/ready/review.json"
       },
@@ -553,6 +557,10 @@ export const portfolioDesignReviews = [
       }
     ],
     "sources": [
+      {
+        "label": "Follow-up layout trials and working controls",
+        "url": "https://github.com/loftwah/app-composer/blob/main/docs/design-evidence/flavors/README.md"
+      },
       {
         "label": "Capture hashes and Clef results",
         "url": "https://github.com/loftwah/app-composer/blob/main/docs/design-evidence/surface-design-pilot/wave/projects/review.json"

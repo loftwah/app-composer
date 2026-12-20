@@ -1,0 +1,545 @@
+{
+  "browser": "159.0.8154.108",
+  "trials": [
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "selected",
+      "y": 736,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 52
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "current",
+      "y": null,
+      "height": null,
+      "overflow": 0,
+      "layoutMs": 61
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "A",
+      "y": 790,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 52
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "B",
+      "y": 463,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 42
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "C",
+      "y": 852,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 84
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "D",
+      "y": 762,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 47
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "E",
+      "y": 834,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 51
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "F",
+      "y": 808,
+      "height": 47,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "G",
+      "y": 786,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 390,
+      "id": "H",
+      "y": 863,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 49
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "selected",
+      "y": 490,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "current",
+      "y": null,
+      "height": null,
+      "overflow": 0,
+      "layoutMs": 49
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "A",
+      "y": 544,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 51
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "B",
+      "y": 363,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 51
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "C",
+      "y": 606,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "D",
+      "y": 462,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "E",
+      "y": 595,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 51
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "F",
+      "y": 562,
+      "height": 47,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "G",
+      "y": 508,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 820,
+      "id": "H",
+      "y": 617,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "selected",
+      "y": 495,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 41
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "current",
+      "y": null,
+      "height": null,
+      "overflow": 0,
+      "layoutMs": 49
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "A",
+      "y": 495,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "B",
+      "y": 363,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 49
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "C",
+      "y": 599,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "D",
+      "y": 469,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "E",
+      "y": 511,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 49
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "F",
+      "y": 492,
+      "height": 47,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "G",
+      "y": 499,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 50
+    },
+    {
+      "route": "projects",
+      "width": 1440,
+      "id": "H",
+      "y": 610,
+      "height": 44,
+      "overflow": 0,
+      "layoutMs": 49
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "selected",
+      "y": 362,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 26
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "current",
+      "y": 362,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 24
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "A",
+      "y": 362,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "B",
+      "y": 362,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "C",
+      "y": 370,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "D",
+      "y": 357,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "E",
+      "y": 489,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "F",
+      "y": 378,
+      "height": 49,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "G",
+      "y": 483,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 390,
+      "id": "H",
+      "y": 387,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "selected",
+      "y": 378,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 32
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "current",
+      "y": 378,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 41
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "A",
+      "y": 378,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "B",
+      "y": 378,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 45
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "C",
+      "y": 386,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "D",
+      "y": 357,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 42
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "E",
+      "y": 423,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 46
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "F",
+      "y": 395,
+      "height": 49,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "G",
+      "y": 414,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 820,
+      "id": "H",
+      "y": 403,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "selected",
+      "y": 188,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 30
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "current",
+      "y": 188,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "A",
+      "y": 188,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "B",
+      "y": 388,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 42
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "C",
+      "y": 196,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 45
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "D",
+      "y": 188,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "E",
+      "y": 206,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "F",
+      "y": 205,
+      "height": 49,
+      "overflow": 0,
+      "layoutMs": 43
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "G",
+      "y": 224,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 45
+    },
+    {
+      "route": "ready",
+      "width": 1440,
+      "id": "H",
+      "y": 213,
+      "height": 45,
+      "overflow": 0,
+      "layoutMs": 44
+    }
+  ]
+}
