@@ -128,6 +128,7 @@ export interface ChangeRecord {
   removedProviders: string[];
   addedModels: FieldChange[];
   removedModels: FieldChange[];
+  materialByProvider?: Record<string, number>;
   material: FieldChange[];
   cosmetic: FieldChange[];
   counts: {
@@ -436,6 +437,7 @@ export interface ChangeReport {
   removedModels: FieldChange[];
   material: FieldChange[];
   cosmetic: FieldChange[];
+  materialByProvider: Record<string, number>;
   counts: ChangeRecord["counts"];
 }
 
@@ -506,7 +508,13 @@ export function classifyChanges(
   }
   // A removed provider is one material retirement, represented by one entry so
   // its per-model removals do not flood the retained change record.
+  const materialByProvider: Record<string, number> = Object.create(null);
+  for (const id of removedProviders) materialByProvider[id] = 1;
+  for (const changes of [removedModels, material])
+    for (const { provider } of changes)
+      materialByProvider[provider] = (materialByProvider[provider] ?? 0) + 1;
   return {
+    materialByProvider: {...materialByProvider},
     addedProviders,
     removedProviders,
     addedModels: addedModels.slice(0, MAX_CHANGE_SAMPLES),
@@ -1117,6 +1125,7 @@ export async function refreshModelsDev(
         addedModels: report.addedModels,
         removedModels: report.removedModels,
         material: report.material,
+        materialByProvider: report.materialByProvider,
         cosmetic: report.cosmetic,
         counts: report.counts,
       };

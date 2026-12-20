@@ -84,3 +84,24 @@ test("operator drill refuses unpaired stores, mixing fixture and live checks, an
   assert.match(run(["--review"],1),/do not match/);
   assert.deepEqual(bytes(),mismatch);
 });
+
+test("a routine check skips fresh data, rechecks when due and scopes repair to the affected routes", t => {
+  const {check, run, bytes} = drill(t);
+  check("v1","00");
+  const before = bytes();
+  const early = check("material","01","--if-due");
+  assert.equal(early.outcome,"not-due");
+  assert.equal(early.attempts,0);
+  assert.deepEqual(bytes(),before);
+  const change = check("material","02","--if-due","--now","2026-12-03T04:00:00Z");
+  assert.equal(change.outcome,"changed");
+  assert.equal(change.operator.lastMaterialChange.byProvider.openai,2);
+  assert.equal(change.operator.lastMaterialChange.byProvider.deepseek,0);
+  assert.equal(change.operator.lastMaterialChange.samples.length,2);
+  assert.deepEqual(run(["--review","--providers","deepseek"]).operator.lastMaterialChange.samples,[]);
+  const outage = check("partial","03","--now","2026-12-03T04:03:00Z");
+  assert.equal(outage.openIncidents,1);
+  const retry = check("material","04","--if-due","--now","2026-12-03T04:18:00Z");
+  assert.equal(retry.operator.incident.state,"recovered");
+  assert.deepEqual(retry.operator.lastMaterialChange,change.operator.lastMaterialChange);
+});

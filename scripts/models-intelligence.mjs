@@ -16,6 +16,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { recipe } from "../lib/get-ready/inspect.mjs";
 import {
+  FRESH_FOR_MS,
   MAX_ATTEMPTS,
   MAX_RESPONSE_BYTES,
   MODELS_DEV_URL,
@@ -67,6 +68,7 @@ try {
   options = parseArgs({options: {
     state: string, snapshot: string, publish: string, fixture: string,
     providers: string, attempts: string, now: string,
+    "if-due": {type: "boolean"},
     reset: {type: "boolean"}, review: {type: "boolean"},
   }}).values;
 } catch {
@@ -75,6 +77,7 @@ try {
 const { fixture, reset, review } = options;
 if (fixture !== undefined && !fixture.trim()) fail("Supply a fixture path.");
 if (review && (reset || options.publish)) fail("A review cannot reset or publish a store.");
+if (options["if-due"] && (review || reset)) fail("Use --if-due only for routine checks.");
 const attempts = Number(options.attempts ?? MAX_ATTEMPTS);
 if (!Number.isInteger(attempts) || attempts < 1 || attempts > MAX_ATTEMPTS)
   fail("Choose one to three attempts.");
@@ -122,6 +125,8 @@ try {
 }
 
 function operatorReport(state, snapshot, sourceMode) {
+  const change = state.lastMaterialChange;
+  const counts = change?.materialByProvider;
   const incident = state.incidents[0] ?? null;
   const outage = state.outage;
   const next = !outage
@@ -136,6 +141,13 @@ function operatorReport(state, snapshot, sourceMode) {
     lastAttempt: state.lastAttempt,
     scope: "models.dev catalogue metadata only",
     selectedProviders: selected.map(id => ({ id, retainedModels: snapshot?.providers[id] ? Object.keys(snapshot.providers[id].models).length : null })),
+    lastMaterialChange: change && {
+      at: change.at,
+      byProvider: Object.fromEntries(selected.map(id => [id,
+        counts ? (Object.hasOwn(counts, id) ? counts[id] : 0) : null])),
+      samples: change.material.filter(entry => selected.includes(entry.provider)),
+      truncated: change.counts.material > change.material.length,
+    },
     affectedUsers: null,
     impact: "This check has no user telemetry. It cannot establish account access or deployment readiness.",
     incident: incident && {
@@ -158,6 +170,18 @@ if (review) {
 }
 
 async function check() {
+  if (options["if-due"] && state.lastSuccess && !state.outage) {
+    const checked = Date.parse(state.lastSuccess.at);
+    const clock = now ?? Date.now();
+    if (checked <= clock && clock < checked + FRESH_FOR_MS) {
+      console.log(JSON.stringify({
+        mode, outcome: "not-due", fetched: false, attempts: 0, modelCalls: 0, issuesWritten: 0,
+        checkedAt: state.lastSuccess.at, dueAt: new Date(checked + FRESH_FOR_MS).toISOString(),
+        operator: operatorReport(state, snapshot, mode),
+      }, null, 2));
+      return;
+    }
+  }
   if (fixture) {
     try {
       const file = statSync(fixture);

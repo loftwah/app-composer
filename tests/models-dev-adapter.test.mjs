@@ -503,3 +503,14 @@ test("a local failure never puts private paths from an exception in the ledger",
   assert.equal(result.outcome,"network");
   assert(!JSON.stringify(result).includes("owner-data"));
 });
+
+test("a busy upstream change cannot hide a provider beyond the sample limit", () => {
+  const next = validateModelsDev(fixture("catalogue-material")).snapshot;
+  const prior = validateModelsDev(fixture("catalogue-v1")).snapshot;
+  for (let index = 0; index < 21; index++)
+    prior.providers["retired-" + index] = prior.providers.openai;
+  const result = classifyChanges(prior, next);
+  assert.equal(result.material.length,20);
+  assert.equal(result.materialByProvider.openai,2);
+  assert.equal(result.materialByProvider["retired-20"],1);
+});
