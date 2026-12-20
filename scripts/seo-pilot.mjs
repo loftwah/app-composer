@@ -28,8 +28,10 @@ function metadata(html) {
   const metas = tags(head, 'meta');
   const links = tags(head, 'link');
   const getMeta = (name) => metas.find((a) => a.name?.toLowerCase() === name || a.property?.toLowerCase() === name)?.content ?? '';
-  const canonical = links.find((a) => a.rel?.toLowerCase().split(/\s+/).includes('canonical'))?.href ?? '';
-  return { title, description: getMeta('description'), canonical, robots: getMeta('robots'), ogTitle: getMeta('og:title'), ogDescription: getMeta('og:description'), ogImage: getMeta('og:image'), ogImageAlt: getMeta('og:image:alt'), ogUrl: getMeta('og:url'), twitterImage: getMeta('twitter:image'), twitterImageAlt: getMeta('twitter:image:alt'), twitterCard: getMeta('twitter:card'), h1Count: [...html.matchAll(/<h1\b/gi)].length };
+  const canonicals = links.filter((a) => a.rel?.toLowerCase().split(/\s+/).includes('canonical'));
+  const canonical = canonicals[0]?.href ?? '';
+  const descriptions = metas.filter(a => a.name?.toLowerCase() === 'description');
+  return { canonicalCount: canonicals.length, descriptionCount: descriptions.length, title, description: getMeta('description'), canonical, robots: getMeta('robots'), ogTitle: getMeta('og:title'), ogDescription: getMeta('og:description'), ogImage: getMeta('og:image'), ogImageAlt: getMeta('og:image:alt'), ogUrl: getMeta('og:url'), twitterImage: getMeta('twitter:image'), twitterImageAlt: getMeta('twitter:image:alt'), twitterCard: getMeta('twitter:card'), h1Count: [...html.matchAll(/<h1\b/gi)].length };
 }
 
 function safePage(raw, base) {
@@ -114,6 +116,8 @@ export async function auditComposerSEO({ fetcher = fetch, now = () => new Date()
       const m = metadata(page.body);
       record.title = m.title;
       if (!m.title) add('error', url, 'missing-title', 'Add a unique, descriptive HTML title.');
+      if (m.canonicalCount > 1) add('error', url, 'multiple-canonicals', 'Declare one canonical URL in the page head.');
+      if (m.descriptionCount > 1) add('warning', url, 'multiple-descriptions', 'Keep one description in the page head.');
       if (!m.description) add('warning', url, 'missing-description', 'Provide an accurate page-specific meta description.');
       if (m.h1Count !== 1) add('warning', url, 'heading-count', `Found ${m.h1Count} h1 elements; review document hierarchy.`);
       if (!m.canonical) add('error', url, 'missing-canonical', 'Declare the intended canonical page URL.');
