@@ -28,6 +28,7 @@ export async function studioShareDraft(bytes, workspace, stack, channel) {
   const destination = `Studio r${pair.revision} · ${pair.preferredPair.toUpperCase()} · ${sourceSha256}`;
   const command = shareCalendarCommand.parse({
     action: "create",
+    studioSourceSha256: sourceSha256,
     workspace,
     stack,
     channel,

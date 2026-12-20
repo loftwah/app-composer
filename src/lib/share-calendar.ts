@@ -335,6 +335,7 @@ export const shareCalendarCommand = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("create"),
+      studioSourceSha256: catalogueDigest.optional(),
       workspace: workspaceId.optional(),
       stack: stackId,
       channel: shareCalendarChannel,

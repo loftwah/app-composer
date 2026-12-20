@@ -1425,11 +1425,38 @@ export async function manageShareCalendar(
       if (problem) return fail("INVALID", problem);
       const scheduledAt = command.scheduledAt ?? null;
       const id = crypto.randomUUID();
-      await db
+      const studio = command.studioSourceSha256;
+      if (
+        studio &&
+        (workspace.role !== "owner" ||
+          !command.workspace ||
+          !["facebook", "linkedin"].includes(command.channel) ||
+          scheduledAt ||
+          command.link ||
+          !/^Studio r[1-9][0-9]* · [ABC] · [a-f0-9]{64}$/.test(
+            command.destination ?? "",
+          ) ||
+          !command.destination?.endsWith(studio))
+      ) {
+        return fail(
+          "INVALID",
+          "Use the original Studio draft in its owner's workspace.",
+        );
+      }
+      // The digest identifies a retry. It grants no approval or asset access.
+      const handoff =
+        studio &&
+        (await sha256Bytes(
+          new TextEncoder().encode(
+            JSON.stringify([workspace.id, source.id, command.channel, studio]),
+          ),
+        ));
+      const insert = db
         .prepare(
           `INSERT INTO creator_share_calendar_items
-           (id,workspace_id,stack_id,stack_revision,channel,destination,caption,variants,link,scheduled_at,state,shared_at,created_by,updated_by,revision,created_at,updated_at)
-           VALUES (?,?,?,?,?,?,?,'[]',?,?,?,NULL,?,?,1,?,?)`,
+         (id,workspace_id,stack_id,stack_revision,channel,destination,caption,variants,link,scheduled_at,state,shared_at,created_by,updated_by,revision,created_at,updated_at)
+         SELECT ?,?,?,?,?,?,?,'[]',?,?,?,NULL,?,?,1,?,?
+         ${handoff ? "WHERE NOT EXISTS (SELECT 1 FROM creator_studio_share_handoffs WHERE workspace_id=? AND handoff=?)" : ""}`,
         )
         .bind(
           id,
@@ -1446,8 +1473,37 @@ export async function manageShareCalendar(
           ctx.user.id,
           now,
           now,
-        )
-        .run();
+          ...(handoff ? [workspace.id, handoff] : []),
+        );
+      if (handoff) {
+        // A single D1 batch keeps the first draft and receipt atomic. On retry
+        // the fresh random id never enters the calendar, even after deletion.
+        const [, , prior] = await db.batch([
+          insert,
+          db
+            .prepare(
+              `INSERT INTO creator_studio_share_handoffs(workspace_id,handoff,item_id)
+             SELECT workspace_id,?,id FROM creator_share_calendar_items
+             WHERE id=? AND workspace_id=?`,
+            )
+            .bind(handoff, id, workspace.id),
+          db
+            .prepare(
+              `SELECT i.id FROM creator_studio_share_handoffs h JOIN creator_share_calendar_items i
+             ON i.id=h.item_id AND i.workspace_id=h.workspace_id
+             WHERE h.workspace_id=? AND h.handoff=? AND i.created_by=? AND i.stack_id=?`,
+            )
+            .bind(workspace.id, handoff, ctx.user.id, source.id),
+        ]);
+        const existing = prior.results[0]?.id;
+        if (typeof existing !== "string")
+          return fail(
+            "CONFLICT",
+            "This handoff was already used. Check the original workspace or prepare a new Studio revision.",
+          );
+        return view(db, workspace, existing);
+      }
+      await insert.run();
       return view(db, workspace, id);
     }
 

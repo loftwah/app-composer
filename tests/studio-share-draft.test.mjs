@@ -69,6 +69,7 @@ const schema = [
   "0037_portfolio_no_stack.sql",
   "0039_share_x_export_caption.sql",
   "0038_queue_presets.sql",
+  "0058_studio_share_handoffs.sql",
 ]
   .map(migration)
   .join("\n");
@@ -202,4 +203,111 @@ test("refuse damaged ZIPs, unsupported channels and a title that changes on save
   await assert.rejects(build(pair(), "bluesky"));
   await assert.rejects(build(pair(1, " trim")));
   await assert.rejects(build(pair(1, "a".repeat(2201))));
+});
+
+test("lost Studio reply reopens one draft, never revives a deletion or exposes a different author's retry", async () => {
+  let drop = true;
+  const db = sqliteD1({
+    schema,
+    afterBatch(statements) {
+      if (
+        drop &&
+        statements.some((s) =>
+          s.sql.includes("INSERT INTO creator_studio_share_handoffs"),
+        )
+      ) {
+        drop = false;
+        throw Error("lost response after commit");
+      }
+    },
+  });
+  try {
+    const { workspace, stack } = await seeded(db);
+    const files = unzip(
+      await studioShareDraft(pair(), workspace.id, stack.id, "facebook"),
+    );
+    const command = parse(files.get("calendar-create.json"));
+    const send = (extra = {}) => write(db, owner, { ...command, ...extra });
+    assert.equal((await send({ channel: "bluesky" })).ok, false);
+    assert.equal((await send({ link: origin })).ok, false);
+    assert.equal(
+      (await send({ scheduledAt: "2030-11-20T09:30:00.000Z" })).ok,
+      false,
+    );
+    assert.equal((await send({ studioSourceSha256: hash("other") })).ok, false);
+    assert.equal((await send()).code, "UNAVAILABLE");
+    assert.equal(drop, false);
+    const first = await send();
+    assert.equal(first.items.length, 1);
+    const item = first.items[0];
+    assert.equal(first.changed, item.id);
+    const retry = await send({ caption: "Do not replace this caption." });
+    assert.deepEqual(retry.items, first.items);
+    await db
+      .prepare(
+        "INSERT INTO creator_members (workspace_id,user_id,role) VALUES (?,?,'owner')",
+      )
+      .bind(workspace.id, other.id)
+      .run();
+    const conflict = await write(db, other, command);
+    assert.equal(conflict.code, "CONFLICT");
+    assert.equal(conflict.items, undefined);
+    assert.equal(
+      (
+        await write(db, owner, {
+          action: "delete",
+          item: item.id,
+          expectedRevision: item.revision,
+        })
+      ).ok,
+      true,
+    );
+    assert.equal((await send()).code, "CONFLICT");
+    assert.equal((await read(db, owner)).items.length, 0);
+    assert.deepEqual(
+      await db
+        .prepare("SELECT item_id FROM creator_studio_share_handoffs")
+        .first(),
+      { item_id: null },
+    );
+    await db
+      .prepare("DELETE FROM creator_workspaces WHERE id=?")
+      .bind(workspace.id)
+      .run();
+    assert.equal(
+      await db.prepare("SELECT * FROM creator_studio_share_handoffs").first(),
+      null,
+    );
+  } finally {
+    db.cleanup();
+  }
+});
+
+test("same package races converge and explicit edits survive a retry", async () => {
+  const db = sqliteD1({ schema });
+  try {
+    const { workspace, stack } = await seeded(db);
+    const command = parse(
+      unzip(
+        await studioShareDraft(pair(), workspace.id, stack.id, "linkedin"),
+      ).get("calendar-create.json"),
+    );
+    const send = () => write(db, owner, command);
+    const [first, second] = await Promise.all([send(), send()]);
+    assert.equal(first.items.length, 1);
+    assert.equal(first.changed, second.changed);
+    const edited = await write(db, owner, {
+      action: "save",
+      item: first.changed,
+      expectedRevision: 1,
+      caption: "Owner edit",
+      destination: "Launch",
+      channel: "linkedin",
+      link: "",
+    });
+    assert.equal(edited.items[0].revision, 2);
+    assert.deepEqual((await send()).items, edited.items);
+  } finally {
+    db.cleanup();
+  }
 });
