@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowUpRight, Copy, Download } from '@lucide/astro';
 import {shareXIntentUrl} from '../../../lib/share-x-handoff';
+import XCampaignReview from '../../../components/XCampaignReview.astro';
 import CampaignCodes from '../../../components/CampaignCodes.astro';
 import Base from '../../../layouts/Base.astro';
 import { noindexFor } from '../../../lib/indexing.mjs';
@@ -103,9 +104,11 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                   <textarea id="campaign-alt" rows="3" readonly>{artwork.alt}</textarea>
                   <div class="campaign-links">
                     <button class="secondary" type="button" data-copy-alt hidden><Copy size={16} aria-hidden="true" /> Copy alt text</button>
-                    <a href={artworkDownload} download><Download size={16} aria-hidden="true" /> Save image</a>
+                    <a href={artworkDownload} data-x-save download><Download size={16} aria-hidden="true" /> Save image</a>
                   </div>
+                  <p data-x-media role="status"></p>
                   <p>Only the draft text and link go to X. Check the image rights, attach the saved image and add its alt text before posting.</p>
+                  <button class="secondary" type="button" data-x-checked hidden>I checked X and my scheduled posts</button>
                   <a class="button" data-x-draft data-astro-prefetch="false" href={shareXIntentUrl(draft.text)} target="_blank" rel="noopener noreferrer">Review draft in X <ArrowUpRight size={16} aria-hidden="true" /></a>
                   <p class="small">You decide whether to post. No X API key or payment is needed here.</p>
                   <div data-x-recovery hidden data-revision={revision}>
@@ -121,6 +124,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                     </div>
                     <p class="small" data-x-storage role="status">Anyone using this tab can read saved edits. Uncheck to clear the saved copy.</p>
                   </div>
+                  <XCampaignReview link={draft.link} />
                 </div>}
                 <details data-reminder data-placement={placement.id} hidden>
                   <summary>Remind me to review this draft</summary>
@@ -205,6 +209,30 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
     let handoff:'ready'|'requested'|'reported'='ready';
     let syncHandoff=(_valid:boolean)=>{};
     if(intent && recovery){
+      const image=document.querySelector<HTMLAnchorElement>('[data-x-save]')!;
+      const media=document.querySelector<HTMLElement>('[data-x-media]')!;
+      image.onclick=async event=>{
+        if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+        event.preventDefault();
+        if(image.hasAttribute('aria-busy'))return;
+        image.setAttribute('aria-busy','true');
+        media.textContent='Preparing the image…';
+        try{
+          const response=await fetch(image.href,{redirect:'error',signal:AbortSignal.timeout(20000)});
+          const filename=response.headers.get('content-disposition')?.match(/^attachment; filename="([a-z0-9_-]+\.(?:webp|png|jpe?g))"$/i)?.[1];
+          if(!response.ok||!filename||!/^image\/(?:jpeg|webp|png)$/.test(response.headers.get('content-type')??''))throw Error();
+          const blob=await response.blob();
+          if(!blob.size)throw Error();
+          const download=document.createElement('a');
+          download.href=URL.createObjectURL(blob);
+          download.download=filename;
+          download.click();
+          setTimeout(()=>URL.revokeObjectURL(download.href),30000);
+          media.textContent='Check your downloads before attaching the image.';
+        }catch{
+          media.textContent='Couldn’t save the image. Your draft is still here. Try Save image again or open the artwork record.';
+        }finally{image.removeAttribute('aria-busy')}
+      };
       const state=recovery.querySelector<HTMLElement>('[data-x-state]')!;
       const keep=recovery.querySelector<HTMLInputElement>('[data-x-keep]')!;
       const record=recovery.querySelector<HTMLButtonElement>('[data-x-record]')!;
@@ -393,6 +421,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
   .campaign-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .88rem; font-weight: 650; }
   .campaign-links svg { flex: none; }
   .campaign-sources { padding-block-start: .15rem; border-top: 1px solid var(--color-border); }
+  [data-x-checked]:not([hidden]) + [data-x-draft] { display:none }
   .x-handoff {margin-block:1rem;padding-top:1rem;border-top:1px solid var(--color-border)}
   .x-keep {display:flex;align-items:center;gap:.65rem;min-height:44px;margin-top:.65rem;cursor:pointer}
   .x-keep input {flex:none;width:1.2rem;height:1.2rem}
