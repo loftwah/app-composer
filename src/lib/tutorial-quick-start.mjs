@@ -341,7 +341,7 @@ Build requirements
 1. Check out the exact reviewed commit and follow the Init instructions to create a copy in a new directory. Initialise a Git repository on main in that directory, review and commit the files, then install with a frozen lockfile. Verify dist/build.json records the local commit.
 2. Keep processing in the browser. Documents and signatures must not be uploaded, stored in the cloud, sent to analytics or passed through a provider.
 3. Keep native form fields, text and tick additions, pen and highlighter, eraser, undo and redo, PNG signature placement, document properties, save and print.
-4. Keep the stated limits: ordinary PDFs up to 30 MB and 100 pages; refuse password-protected, XFA and already certificate-signed documents. Do not imply those refusals are redaction or a security review.
+4. Match the reviewed commit. It edits ordinary PDFs up to 30 MB and 100 pages and refuses password-protected, XFA and certificate-signed documents. The newer live site also has a separate reader. Do not imply those refusals are redaction or a security review.
 5. Keep the completed export as one PDF with the original page content and native values preserved.
 
 Verification
@@ -366,7 +366,7 @@ Build requirements
 1. Choose the smallest integration: an embedded editor, a dedicated route or a separately owned static app that my app links to. Prefer the last option when the privacy model differs.
 2. Keep PDF parsing, field editing, annotations, signature placement and export in the browser.
 3. Use reviewed PDF libraries and their licences; do not write a partial PDF parser. Keep native fields, text and tick additions, ink, undo and redo, document properties, save and print.
-4. Keep the limits and refusals: 30 MB, 100 pages, no password-protected, XFA or certificate-signed files. Show a helpful error that retains unrelated unsaved work.
+4. Limit editing to 30 MB and 100 pages. Exclude password-protected, XFA and certificate-signed files from editing. Show a helpful error that retains unrelated unsaved work.
 5. Keep the exported PDF as normal page content plus preserved native values; do not claim redaction or removal of hidden metadata unless you implement and test it.
 
 Verification
@@ -385,7 +385,7 @@ Prerequisites
 - Use only public source and published evidence.
 
 What to explain
-Follow a document from open to completed download. Explain native fields versus added page content, signature placement, document properties, save and print, and why password-protected, XFA and certificate-signed files are refused. Explain what stays in the browser and what a deployment adds. Distinguish filling and signing from redaction, certificate validation or a document-management system.
+Follow a document from open to completed download. Explain native fields versus added page content, signature placement, document properties, save and print, and why signed or encrypted files open for reading only. Compare the live reader (up to 500 pages) with the older reviewed commit, which refuses those files. Neither supports XFA forms. Explain what stays in the browser and what a deployment adds. Distinguish filling and signing from redaction, certificate validation or a document-management system.
 
 Verification
 Cite the exact file, test or acceptance result for each claim, and mark anything you cannot verify as unknown. Do not present the fictional sample as a legal or compliance certification.
