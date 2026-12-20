@@ -1,5 +1,8 @@
 ---
-import manifest from '../../benchmarks/fixtures/agent-improve-01.json';
+import workload from '../../benchmarks/fixtures/agent-improve-01.json?raw';
+import evaluator from '../../benchmarks/suites/_agent-improve-evaluator.mjs?raw';
+import { evaluateScenario } from '../../benchmarks/suites/_agent-improve-evaluator.mjs';
+const manifest = JSON.parse(workload) as (typeof import('../../benchmarks/fixtures/agent-improve-01.json'))['default'];
 import receipt from '../../benchmarks/results/agent-improve-01.json';
 
 const checks = receipt.suites[0]?.checks ?? [];
@@ -14,11 +17,45 @@ const scenarios = manifest.scenarios.map(scenario => {
   return { scenario, task, check, metric: task.metric as Metric };
 });
 const denominator = manifest.scenarios.length + 1;
-const verified = receipt.totals.pass === denominator && receipt.totals.checks === denominator &&
+const digest = async (text: string) => {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+};
+const [fixtureHash, baselineHash, evaluatorHash] = await Promise.all(
+  [workload, JSON.stringify(manifest.baselineConfiguration), evaluator].map(digest)
+);
+const verified = evaluatorHash === manifest.evaluatorSha256 &&
+  checks[0]?.detail.startsWith(`Fixture SHA-256 ${fixtureHash}; baseline SHA-256 ${baselineHash}; evaluator SHA-256 ${evaluatorHash}.`) &&
+  receipt.suites[0]?.status === 'pass' && receipt.suites[0].id === manifest.id &&
+  receipt.totals.blocked === 0 && receipt.totals.fail === 0 && checks.length === denominator &&
+  receipt.totals.pass === denominator && receipt.totals.checks === denominator &&
   checks[0]?.id === 'frozen-plan' && checks[0]?.status === 'pass' &&
   new Set(checks.map(check => check.id)).size === denominator &&
-  scenarios.every(({ scenario, check }) => check?.status === 'pass' &&
+  scenarios.every(({ scenario, task, check }) =>
+    evaluateScenario(scenario, task, manifest, baselineHash).decision === scenario.expected && check?.status === 'pass' &&
     check.detail.startsWith(scenario.expected + '.'));
+const evidence = 'https://github.com/loftwah/app-composer/blob/22d0a5b9e00b0b4fedfe9d8b1701c93b76ba6bb8/benchmarks/results/agent-improve-01.json';
+const quote = {
+  model: '@cf/meta/llama-3.2-3b-instruct', priceDate: '2026-12-20',
+  source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/',
+  attempts: 6, maxInput: 2000, maxOutput: 1000, retries: 0,
+  usdPerMillionInput: 0.051, usdPerMillionOutput: 0.335,
+  entitlement: null, totalAud: null, actualSpend: null,
+};
+const inferenceUsd = quote.attempts * (quote.maxInput * quote.usdPerMillionInput +
+  quote.maxOutput * quote.usdPerMillionOutput) / 1e6;
+const before = 'Leave free-text notes for the next agent.';
+const after = 'Record the decision, link the source and give the next agent one check to repeat with its expected result.';
+const choices = ['Retain current baseline', 'Run bounded pilot', 'Defer'];
+const exportDecision = (choice: string) => 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+  format: 'composer.agent-improvement-intent/1', choice, executed: false, authorisesAction: false,
+  pilotStatus: 'blocked', prerequisites: ['Confirm runner, model access and remaining programme budget',
+    'Confirm all-in AUD cost below the remaining cap', 'Reserve isolated fictional tasks and independent scoring'],
+  task: manifest.tasks.find(task => task.id === 'instruction'), before, after,
+  baseline: manifest.baselineConfiguration, rollback: manifest.baselineSource,
+  simulated: { receipt, evidence, fixtureHash, baselineHash, evaluatorHash, limits: manifest.budget },
+  proposedPilot: { ...quote, inferenceUsd, matchedPairs: 3, requiredChecks: manifest.requiredChecks },
+}, null, 2));
 const decisionLabel = {
   'accepted-in-simulation': 'Clears simulation',
   reject: 'Reject',
@@ -38,9 +75,10 @@ const decisionLabel = {
     <span>Zero provider calls · Real pilot unexecuted</span>
   </p>
   <ul class="lab-links">
+    <li><a href="#handoff-decision">Review the handoff pilot</a></li>
     <li><a href={runnerSource + '/benchmarks/fixtures/agent-improve-01.json'}>Frozen tasks and rubric</a></li>
     <li><a href={runnerSource + '/benchmarks/suites/_agent-improve-evaluator.mjs'}>Evaluator source</a></li>
-    <li><a href="https://github.com/loftwah/app-composer/blob/main/benchmarks/results/agent-improve-01.json">Recorded JSON</a></li>
+    <li><a href={evidence}>Recorded JSON</a></li>
   </ul>
   {scenarios.map(({ scenario, task, check, metric }, index) => (
     <details open={index === 0}>
@@ -67,8 +105,25 @@ const decisionLabel = {
     <div class="attempt">
       <pre><code>node benchmarks/runner.mjs --suite AGENT-IMPROVE-01</code></pre>
       <p>{checks[0]?.detail}</p>
-      <p>A real pilot needs a selected agent and model, authorised isolated fixtures, three matched repetitions, independent scoring and a confirmed spend cap. Prices and entitlements remain unknown for the unselected pilot.</p>
-      <p><a href="https://github.com/loftwah/app-composer/issues/1362">Record a pilot, retain or defer decision</a></p>
+      <p>Each simulated attempt allows 5 seconds, 3,000 tokens, 10 minutes of human effort and zero provider spend.</p>
+    </div>
+  </details>
+  <details id="handoff-decision">
+    <summary>Decide whether to test a structured handoff</summary>
+    <div class="attempt">
+      <p>Can the next agent resume an accessibility fix with two fewer minutes of help?</p>
+      <p><strong>Baseline example</strong> · {before}</p>
+      <p><strong>Proposed instruction</strong> · {after}</p>
+      <p>Keep routing and permissions fixed. Use one public practice case, then three unseen fictional cases in isolated worktrees. Run both instructions once per case with the same model and tools. Keep all six results. An independent reviewer checks correctness, quality, safety and recovery. Stop on a missing check, regression or exceeded limit. Keep the <a href={'https://github.com/loftwah/app-composer/tree/' + manifest.baselineSource}>original baseline</a> in place.</p>
+      <p><strong>Pilot estimate · US${inferenceUsd.toFixed(6)} for inference</strong> at the <a href={quote.source}>Workers AI rates</a> on 20 December 2026. Each run allows up to 2,000 input and 1,000 output tokens with {quote.model}, without retries. The rates per million tokens are US$0.051 in and US$0.335 out.</p>
+      <p><strong>Pilot blocked.</strong> Confirm the runner, model access, remaining allowance, hosting, tax and exchange rate first. The full cost in AUD is unknown. Total programme spending must stay below A$250.</p>
+      <p>Download your choice as JSON. Each file includes the replay and the proposed test. Nothing runs, changes or gets sent.</p>
+      <ul class="lab-links">
+        {choices.map(choice => choice === 'Run bounded pilot' && !verified ?
+          <li>Pilot unavailable until the replay passes.</li> :
+          <li><a download={`handoff-${choice.split(' ')[0].toLowerCase()}.json`} href={exportDecision(choice)}>{choice}</a></li>)}
+      </ul>
+      <p><a href="https://github.com/loftwah/app-composer/issues/1362">Review the pilot scope</a></p>
     </div>
   </details>
 </section>
