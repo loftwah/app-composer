@@ -21,6 +21,12 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  compareInventory,
+  requireLocalSource,
+  verifyRecoveredReader,
+} from "./lib/weekender-recovery.mjs";
+
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = join(repository, "labs/wordpress/weekender");
 const versions = JSON.parse(
@@ -34,6 +40,8 @@ const action = args.shift();
 if (
   ![
     "run",
+    "recover",
+    "verify-recovery",
     "resume",
     "status",
     "source-off",
@@ -45,12 +53,14 @@ if (
     "transport",
     "exporter",
   ].includes(action) ||
-  args.length !== 2 ||
+  (action === "recover"
+    ? args.length !== 4 || args[2] !== "--from" || !isAbsolute(args[3])
+    : args.length !== 2) ||
   args[0] !== "--run" ||
   !isAbsolute(args[1])
 ) {
   console.error(
-    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|companion|retime|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. No remote deployment is implemented.",
+    "Use node scripts/wordpress-lab.mjs run|resume|status|snapshot|verify-recovery|companion|retime|destination|transport|exporter|source-off|down --run /absolute/ignored-output/run.json. run owns finally cleanup; down ends only this run. Recovery uses recover --run /new/run.json --from /source/run.json. No remote deployment is implemented.",
   );
   process.exit(1);
 }
@@ -58,8 +68,8 @@ const runPath = args[1];
 function writeRun(run) {
   writeFileSync(runPath, JSON.stringify(run, null, 2) + "\n", { mode: 0o600 });
 }
-function loadRun() {
-  const run = JSON.parse(readFileSync(runPath, "utf8"));
+function loadRun(path = runPath) {
+  const run = JSON.parse(readFileSync(path, "utf8"));
   if (
     run.schema !== schema ||
     !/^composer-weekender-[a-f0-9]{12}$/.test(run.project) ||
@@ -523,7 +533,147 @@ function cleanup(run) {
   );
   if (failure) throw Error("Retained owned runtime for inspection: " + failure);
 }
-async function start(run) {
+// A fresh WordPress pair with its own empty volumes. No operation here writes
+// to the source. SQL and the archive stay in memory, outside the evidence.
+function recover(run, source) {
+  const startedAt = new Date().toISOString();
+  const original = JSON.parse(
+    readFileSync(join(source.root, "inventory.json"), "utf8"),
+  );
+  const readInventory = (target) =>
+    JSON.parse(wp(target, ["eval-file", "/fixture/inventory.php"]));
+  const checkSource = () => {
+    const active = loadRun(args[3]);
+    requireLocalSource(active, run);
+    if (active.nonce !== source.nonce || active.root !== source.root)
+      throw Error("Weekender source changed.");
+    compareInventory(
+      original,
+      readInventory(source),
+      source.sourceOrigin,
+      source.sourceOrigin,
+    );
+  };
+  checkSource();
+  if (
+    wp(source, ["option", "get", "stylesheet"]).trim() !==
+      "macedon-weekender-lab" ||
+    JSON.parse(
+      wp(source, ["plugin", "list", "--status=active", "--format=json"]),
+    ).length
+  ) {
+    throw Error(
+      "Use the stock Weekender theme without additional active plugins.",
+    );
+  }
+  // Shell expansion happens in the pinned container. The client user can only
+  // access this lab database. Do not print SQL or provider diagnostics.
+  const db = (target, command, input) =>
+    compose(
+      target,
+      [
+        "exec",
+        "-T",
+        "database",
+        "sh",
+        "-ec",
+        'export MYSQL_PWD="$MARIADB_PASSWORD"; exec ' +
+          command +
+          ' --user="$MARIADB_USER" "$MARIADB_DATABASE"',
+      ],
+      { encoding: null, maxBuffer: 16 * 1024 * 1024, input },
+    );
+  const archive = (target, command, input) =>
+    compose(
+      target,
+      [
+        "exec",
+        "-T",
+        "--user",
+        "33:33",
+        "wordpress",
+        "tar",
+        "-C",
+        "/var/www/html",
+        ...command,
+      ],
+      { encoding: null, maxBuffer: 32 * 1024 * 1024, input },
+    );
+  let sql, files;
+  try {
+    if (db(run, "mariadb -N -e 'SHOW TABLES'").length) throw Error();
+    sql = db(
+      source,
+      "mariadb-dump --single-transaction --skip-lock-tables --skip-add-drop-table --hex-blob",
+    );
+    files = archive(source, [
+      "-czf",
+      "-",
+      "wp-content/uploads",
+      "wp-content/themes/macedon-weekender-lab",
+    ]);
+    if (!sql.length || !files.length) throw Error();
+    db(run, "mariadb", sql);
+  } catch {
+    throw Error(
+      "Could not snapshot the local source or restore its database into an empty Weekender target.",
+    );
+  }
+  // The restored database already references files. Prove the inventory can
+  // tell the difference between a valid attachment record and actual bytes.
+  let missingMediaDetected = false;
+  try {
+    readInventory(run);
+  } catch (error) {
+    if (!error.message.includes("A source attachment is unavailable."))
+      throw Error("Unexpected database-only recovery failure.");
+    missingMediaDetected = true;
+  }
+  if (!missingMediaDetected)
+    throw Error("Expected missing uploads in the database-only recovery.");
+  archive(run, ["--keep-old-files", "--no-same-owner", "-xzf", "-"], files);
+  wp(run, [
+    "search-replace",
+    source.sourceOrigin,
+    run.sourceOrigin,
+    "--all-tables-with-prefix",
+    "--precise",
+  ]);
+  wp(run, ["rewrite", "flush", "--hard"]);
+  const counts = compareInventory(
+    original,
+    readInventory(run),
+    source.sourceOrigin,
+    run.sourceOrigin,
+  );
+  checkSource();
+  const result = snapshot(run);
+  const receipt = {
+    schema: "app-composer.weekender-recovery/1",
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    source: source.project,
+    recovery: run.project,
+    sourceBase: source.sourceBase,
+    runnerBase: run.sourceBase,
+    sourceInventorySHA256: hash(JSON.stringify(original)),
+    databaseBytes: sql.length,
+    filesBytes: files.length,
+    filesSHA256: hash(files),
+    missingMediaDetected,
+    counts,
+    sourceUnchanged: true,
+    localOnly: true,
+  };
+  writeFileSync(
+    join(dirname(runPath), "recovery.json"),
+    JSON.stringify(receipt, null, 2) + "\n",
+    { mode: 0o600, flag: "wx" },
+  );
+  return { ...result, recovery: receipt };
+}
+
+async function start(run, source) {
   const port = run.port;
   const composeConfig = {
     services: {
@@ -629,6 +779,7 @@ async function start(run) {
     "database",
     "wordpress",
   ]);
+  if (source) return recover(run, source);
   // A fresh installation only. The password is stdin, never an argument or evidence.
   wp(
     run,
@@ -649,7 +800,14 @@ async function start(run) {
 }
 
 try {
-  if (action === "run") {
+  if (action === "run" || action === "recover") {
+    const source = action === "recover" ? loadRun(args[3]) : null;
+    if (
+      source &&
+      (realpathSync(dirname(runPath)) === realpathSync(dirname(args[3])) ||
+        readdirSync(dirname(runPath)).length !== 0)
+    )
+      throw Error("Choose a separate recovery evidence directory.");
     if (existsSync(runPath))
       throw Error(
         "Use a new absent run registry. Existing lab sources are never overwritten.",
@@ -683,6 +841,10 @@ try {
         sourceOrigin: "",
       };
       run.sourceOrigin = "http://localhost:" + run.port;
+      if (source) {
+        requireLocalSource(source, run);
+        run.recoveryOf = source.project;
+      }
       for (const name of ["home", "tmp", "docker", "evidence"])
         mkdirSync(join(root, name));
       chmodSync(join(root, "evidence"), 0o777);
@@ -707,11 +869,12 @@ try {
           "\n",
         { mode: 0o600 },
       );
-      writeFileSync(
-        join(root, "wp-password"),
-        randomBytes(30).toString("base64url") + "\n",
-        { mode: 0o600 },
-      );
+      if (!source)
+        writeFileSync(
+          join(root, "wp-password"),
+          randomBytes(30).toString("base64url") + "\n",
+          { mode: 0o600 },
+        );
       writeRun(run);
       registered = true;
       const stopped = new Promise((accept) => {
@@ -719,7 +882,7 @@ try {
         process.once("SIGTERM", accept);
       });
       keepAlive = setInterval(() => {}, 60000);
-      console.log(JSON.stringify(await start(run), null, 2));
+      console.log(JSON.stringify(await start(run, source), null, 2));
       console.log(
         "Fictional WordPress ready at " +
           run.sourceOrigin +
@@ -784,6 +947,44 @@ try {
     }
   } else {
     const run = loadRun();
+    if (action === "verify-recovery") {
+      if (
+        !run.recoveryOf ||
+        run.stage !== "source-exported" ||
+        run.sourceOrigin !== "http://localhost:" + run.port
+      )
+        throw Error("Select an active local Weekender recovery run.");
+      const inventory = JSON.parse(
+        readFileSync(join(run.root, "inventory.json"), "utf8"),
+      );
+      compareInventory(
+        inventory,
+        JSON.parse(wp(run, ["eval-file", "/fixture/inventory.php"])),
+        run.sourceOrigin,
+        run.sourceOrigin,
+      );
+      const rows = await verifyRecoveredReader(
+        inventory,
+        run.sourceOrigin,
+        fetch,
+        hash,
+      );
+      const result = {
+        project: run.project,
+        recoveryOf: run.recoveryOf,
+        verifiedAt: new Date().toISOString(),
+        rows,
+      };
+      writeFileSync(
+        join(dirname(runPath), "recovery-reader.json"),
+        JSON.stringify(result, null, 2) + "\n",
+      );
+      console.log(
+        "Verified " +
+          rows.length +
+          " local WordPress reader and media responses.",
+      );
+    }
     if (action === "destination") {
       if (run.stage !== "source-exported")
         throw Error(
@@ -844,16 +1045,28 @@ try {
         };
       });
       const overlay = join(fixture, "destination");
+      const recipe = join(repository, "lib/content-model/site-template");
+      for (const [name, digest] of Object.entries(
+        versions.destination.recipeSHA256,
+      )) {
+        if (
+          existsSync(join(overlay, name)) ||
+          hash(readFileSync(join(recipe, name))) !== digest
+        )
+          throw Error(
+            "Review the changed Weekender destination toolchain before creating a project: " +
+              name,
+          );
+      }
       const targetPackage = JSON.parse(
-        readFileSync(join(overlay, "package.json"), "utf8"),
+        readFileSync(join(recipe, "package.json"), "utf8"),
       );
       if (
         targetPackage.dependencies?.emdash !== versions.destination.emdash ||
         targetPackage.dependencies?.["@emdash-cms/cloudflare"] !==
           versions.destination.emdash ||
         targetPackage.dependencies?.astro !== versions.destination.astro ||
-        targetPackage.devDependencies?.wrangler !==
-          versions.destination.wrangler ||
+        targetPackage.devDependencies?.cf !== versions.destination.cf ||
         targetPackage.packageManager !== "pnpm@" + versions.destination.pnpm
       )
         throw Error(
@@ -974,7 +1187,7 @@ try {
         );
       } else {
         if (
-          !["run", "resume"].some((mode) =>
+          !["run", "resume", "recover"].some((mode) =>
             command.includes(
               "scripts/wordpress-lab.mjs " + mode + " --run " + runPath,
             ),

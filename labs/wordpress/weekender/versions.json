@@ -15,9 +15,15 @@
   },
   "destination": {
     "emdash": "1.5.0",
-    "astro": "7.4.2",
-    "wrangler": "4.152.0",
-    "pnpm": "12.9.1"
+    "astro": "7.5.1",
+    "cf": "1.1.0",
+    "pnpm": "12.9.1",
+    "recipeSHA256": {
+      "package.json": "9aa8cc8d3c8d07bad3826fefdc34173bd4a091569552bf720748ebb401245bb7",
+      "pnpm-lock.yaml": "af15768171866293d0c36caed6b074c3820dd9ee77168c0d7f5ccc4a1117ab46",
+      "pnpm-workspace.yaml": "cc59ea361e38df59b1dca9cea9c4417ab10b97648f500efe33f9d0b8ea1906fc",
+      "cloudflare.config.ts": "33d0c0102d1268f41c45e8f8375b0d0397fc1d121baf7f311105698c43e89f08"
+    }
   },
   "cloudflared": {
     "version": "2026.10.1",

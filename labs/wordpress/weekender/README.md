@@ -4,7 +4,7 @@ This fictional publisher is the first local vertical slice for App Composer issu
 
 The initial scope is four complete public articles, four non-public status cases, three pages including a nested page, three guest-author identities, a hierarchical category, tags, two theme-provided photographs, a downloadable text guide and a threaded fictional comment. The approximately 30-article/full publishing scenario, Classic Editor, synced/dynamic block coverage, scheduling parity, retry/cutover/restore and hosted deployment remain separate unproven gates. Elementor, ACF and commerce are untouched.
 
-`versions.json` pins actual official multi-platform image digests: WordPress 7.1.3/PHP8.3, MariaDB 11.4.8 and WP-CLI 2.12.0. The lab-specific destination overlay pins EmDash 1.5.0 with the matching Cloudflare adapter 1.5.0 and Kumo 2.15.0, alongside Astro 7.4.2/Wrangler 4.152.0 with Node 22.23.4 and pnpm 12.9.1. Its independent manifest, frozen lockfile and package policy preserve this lab’s installation and fixture versions. The destination command checks the overlay against these recorded pins before creating a project. Image digests were resolved from the official Docker registry; no remote build is involved. Images can be acquired through ordinary `docker pull` by digest. No public customer source, real people or external private credentials are used.
+The source uses official image digests in `versions.json` for WordPress 7.1.3 on PHP 8.3, MariaDB 11.4.8 and WP-CLI 2.12.0. The publisher reader uses the maintained content-site recipe. Its manifest, frozen lockfile, installation policy and local Cloudflare configuration must match the recorded hashes before creation. They pin EmDash and its Cloudflare adapter at 1.5.0, Astro 7.5.1, cf 1.1.0 and pnpm 12.9.1. Use Node 22.23.4 for the generated site. A recipe change needs a fresh frozen install and reader rehearsal before updating the recorded hashes.
 
 ## Start the isolated source
 
@@ -57,3 +57,30 @@ After importing, use Content Types → the posts collection to choose the ordina
 In the 18 October 1.2.0 observation, the WXR path did not import comments or site settings. The official 1.2.0 exporter retry can skip existing content and reconstruct the source-ID map, adding threaded comments and site identity. The tested media import preserved bytes but left alt/caption blank, including a deduplicated exporter retry. The category names and article assignments survived, but the parent of Walks was flattened in both paths. Restore Walks → Field notes in the native Categories editor and explicitly record that manual reconciliation; automatic hierarchy fidelity remains unmet. The installed runtime retained the future article as scheduled with the same UTC instant, whereas current documentation describes a draft conversion. Execution at the future clock is untested. This remains an upstream automatic-metadata gap. For this small publisher, reconcile the exact source alt/caption in the native Media Library before accepting it. `owned-image.mts` then reads only the referenced ready image from this app’s native database, so current owner-edited metadata renders even when the importer left a rewritten local URL with an empty external ID. It neither fetches source media nor rewrites stored content. Its readable JS/declarations are checked by the independent project’s existing strict source guard.
 
 Draft editing and publication remain separate native actions. Verify the old public version while a revision is saved, use the native Preview action, then confirm Publish now. For a new story, choose an app-owned image, save, verify its public URL still returns 404, preview through the native owner session, publish and find it in the archive/search. Native crop-copy and replacement can be tested on a new owned copy while preserving all imported originals. A virtual authenticator exercises browser WebAuthn only; it proves neither a physical passkey nor hosted recovery.
+
+## Restore the fictional source into a second local project
+
+Keep the original lab controller running. Use the stock local fixture without a tunnel or added plugins. Freeze edits and take a fresh snapshot. Supply a new empty directory for each recovery. The original and restored projects use separate loopback ports, volumes and networks.
+
+```sh
+source_run="$PWD/output/wordpress-weekender/run.json"
+restored_run="$PWD/output/wordpress-recovery/run.json"
+mkdir -m 700 "$PWD/output/wordpress-recovery"
+node scripts/wordpress-lab.mjs snapshot --run "$source_run"
+node scripts/wordpress-lab.mjs recover --run "$restored_run" --from "$source_run"
+```
+
+Recovery checks the original inventory before and after the copy. A late edit such as a changed market time should stop the run. Preserve the old snapshot, review the edit, snapshot again and use a fresh directory. A successful run reports that the database alone failed the attachment check. It restores the uploads and Weekender theme, rewrites only the clone’s loopback address and compares the inventories. Database and archive bytes stay in memory. Keep both registries and all raw output private.
+
+Use a third terminal once the second controller reports ready.
+
+```sh
+source_run="$PWD/output/wordpress-weekender/run.json"
+restored_run="$PWD/output/wordpress-recovery/run.json"
+node scripts/wordpress-lab.mjs source-off --run "$source_run"
+node scripts/wordpress-lab.mjs verify-recovery --run "$restored_run"
+node scripts/wordpress-lab.mjs down --run "$restored_run"
+node scripts/wordpress-lab.mjs down --run "$source_run"
+```
+
+Inspect `recovery.json` and `recovery-reader.json` next to the new registry. The reader requires the actual public titles, 404s for unpublished records and exact attachment bytes. It refuses redirects. Confirm both cleanup receipts report Docker shutdown and runtime directory removal. This exercise restores a disposable WordPress source. It cannot restore a hosted destination or preserve post-cutover writes. See the [recorded rehearsal](RECOVERY.md).
