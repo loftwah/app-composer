@@ -1,5 +1,6 @@
 ---
 import { costOfLiving as game } from '../lib/cost-of-living';
+import { bodyboarding } from '../lib/bodyboarding.mjs';
 import DeviceSupport from '../components/DeviceSupport.astro';
 import { appDeviceSupport } from '../lib/app-device-support';
 import Base from '../layouts/Base.astro';
@@ -8,6 +9,20 @@ import { portfolioArt, portfolioProjects } from '../lib/portfolio-projects';
 import { rapperTycoonShareArtwork } from '../lib/site-share-artwork.mjs';
 import '../styles/control-material.css';
 
+const spawnGames = [
+  {
+    id: 'bodyboarding', title: 'Loftwah Pro Bodyboarding', url: bodyboarding.play,
+    image: '/games/after-dark.jpg', width: 1920, height: 1080,
+    description: 'Press R to paddle out. Chase your best ride at nine breaks, take on three rivals or surf Margaret River under lights.',
+    related: bodyboarding.path, label: 'Read the story',
+  },
+  { ...game, width: 1200, height: 630, related: '/share/previews/' + game.id, label: 'Preview posts' },
+  {
+    id: 'nothin-but-net', title: 'NOTHIN BUT NET', width: 1200, height: 630,
+    url: 'https://www.spawn.co/@loftwah/nothin-but-net', image: '/games/nothin-but-net.jpg',
+    description: 'Five racks, 25 shots, 30 points up for grabs. Shoot threes under the Sunbury Jets banners, after school at Sunbury College or in Madrid’s Parque del Oeste.',
+  },
+];
 const choices = [
   { id: 'fighter', description: 'Pick a Lineup and trade charged Moves in a real-time fight.', width: 1000, height: 563 },
   { id: 'bubbles', description: 'Bank a shot off the cabinet wall and match three before the stack rises.', width: 466, height: 760 },
@@ -47,6 +62,7 @@ const games = [
       <p class="lede">Start by playing. Then give your agent a brief for one complete game loop with its own source and play link.</p>
       <nav class="games-controls composer-control-material" aria-label="Game Studio actions">
         <a class="button" href="/prompts#build-game">Write a game brief <ArrowRight size={18} aria-hidden="true" /></a>
+        <a class="games-jump" href="#spawn">Spawn games</a>
         <a class="games-jump" href="#play">Play examples</a>
         <button type="button" class="games-solid" aria-label="Solid controls" data-games-material hidden>Solid</button>
       </nav>
@@ -54,6 +70,44 @@ const games = [
     <figure class="games-cover">
       <img src="/media-studio/fighter-across-the-ring-20261114.webp" width="544" height="680" alt="Across the Ring, a Loftwah Fighter poster with Viking and Grim Reaper" fetchpriority="high" decoding="async" />
     </figure>
+  </section>
+
+  <section class="games-library" id="spawn" tabindex="-1" aria-labelledby="spawn-title">
+    <h2 id="spawn-title">Loftwah’s games on Spawn</h2>
+    <ul class="games-grid spawn-grid">
+      {spawnGames.map(({ id, title, image, width, height, description, url, related, label }) => (
+        <li>
+          <article aria-labelledby={id + '-game'}>
+            <img src={image} width={width} height={height} alt="" loading="lazy" decoding="async" data-studio-cover />
+            <div class="game-copy">
+              <h3 id={id + '-game'}>{title}</h3>
+              <p>{description}</p>
+              <div class="game-links">
+                <a href={url} target="_blank" rel="noopener" aria-label={'Play ' + title + ' on Spawn'}>Play on Spawn <ArrowUpRight size={16} aria-hidden="true" /></a>
+                {related && <a href={related}>{label} <ArrowRight size={16} aria-hidden="true" /></a>}
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+    <details class="surf-films">
+      <summary>Watch the two Bodyboarding trailers</summary>
+      <div>
+        <figure>
+          <video controls playsinline preload="none" width="1920" height="1080" poster="/games/after-dark.jpg" aria-label="After Dark" src="/media-studio/watch/bodyboarding-40364a84.mp4">
+            <track kind="captions" src="/games/after-dark.vtt" srclang="en" label="English" />
+          </video>
+          <figcaption>After Dark · 22 seconds</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" width="1080" height="1920" poster="/games/one-more-wave.jpg" aria-label="One More Wave" src="/media-studio/watch/bodyboarding-cd82cc42.mp4">
+            <track kind="captions" src="/games/one-more-wave.vtt" srclang="en" label="English" />
+          </video>
+          <figcaption>One More Wave · 13 seconds</figcaption>
+        </figure>
+      </div>
+    </details>
   </section>
 
   <section class="games-library" id="play" tabindex="-1" aria-labelledby="play-title">
@@ -71,19 +125,6 @@ const games = [
             <p>Record a track, choose how to launch it and see what you can afford next week.</p>
             <div class="game-links">
               <a href="/games/rapper-tycoon">Play the first release <ArrowRight size={16} aria-hidden="true" /></a>
-            </div>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article aria-labelledby="cost-of-living-game">
-          <img src={game.image} width="1200" height="630" alt="" loading="lazy" decoding="async" data-studio-cover />
-          <div class="game-copy">
-            <h3 id="cost-of-living-game">{game.title}</h3>
-            <p>{game.description}</p>
-            <div class="game-links">
-              <a href={game.url} target="_blank" rel="noopener">Play on Spawn <ArrowUpRight size={16} aria-hidden="true" /></a>
-              <a href={'/share/previews/' + game.id}>Preview posts <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
           </div>
         </article>
@@ -225,8 +266,18 @@ const games = [
   .game-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
   .game-links a { display: inline-flex; align-items: center; min-height: 44px; gap: .3rem; text-decoration: underline; }
 
+  .spawn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spawn-grid article { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 1rem; }
+  .spawn-grid img { aspect-ratio: 16 / 9; }
+  .spawn-grid .game-copy { display: flex; flex-direction: column; height: 100%; }
+  .spawn-grid .game-links { margin-top: auto; }
+  .surf-films summary { cursor: pointer; padding-block: .85rem; font-weight: 700; }
+  .surf-films > div { display: grid; grid-template-columns: minmax(0, 16fr) minmax(0, 5fr); gap: 1rem; }
+  .surf-films figure { margin: 0; }
+  .surf-films video { display: block; width: 100%; height: auto; max-height: 72svh; background: black; }
+  .surf-films figcaption { margin-top: .5rem; }
   @media (max-width: 47rem) {
-    .games-opening, .games-grid { grid-template-columns: 1fr; }
+    .games-opening, .games-grid, .surf-films > div { grid-template-columns: 1fr; }
     .games-cover { justify-self: start; }
   }
 
