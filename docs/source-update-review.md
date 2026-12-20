@@ -92,3 +92,24 @@ git diff --cached --stat
 The command checks both current heads again, compares the app-owned adapter bytes, verifies the new service pair and tests the whole patch against the index. A moved head needs a new review. An edited pin file needs a separate merge. A changed adapter needs review before updating the vendored code. Preserve the old app and local edits while resolving either case.
 
 The patch covers six files. Review the source lock, services, blueprint, inventory, adapter references and injection fixture. Update the independent test expectations from reviewed hashes and add fresh device evidence separately. Old observations belong to the old release. Run the source and promotion tests and the credential-free `pnpm compose:promote --dry-run`. Preparing a patch makes no change to the live installation. The existing staged release and production checks still apply.
+
+## Keep a style change when the source moves
+
+For a local commit based on the installed revision, add one option to the original check.
+
+```sh
+node scripts/check-source-updates.mjs \
+  --local guestbook="$HOME/gits/app-composer-guestbook" \
+  --local showcase="$HOME/gits/app-composer-showcase" \
+  --replay-style showcase
+```
+
+Use `showcase` for `src/creator-style.ts` or `guestbook` for `public/brand/navigation.css`. The committed change must affect only that file. Keep the checkout clean. The check refuses changed permissions, links, binaries and files over 512 KiB.
+
+The command still exits with code 2 for local edits. Open `style.folder` under `.private/candidates/source-updates/`. Keep this directory private. It contains the three source files, the attempted merge in `result` and a review with the exact revisions and result digest. Repeating the same check reuses the result.
+
+* For `merged`, compare `upstream` with `result`. Try the result in a separate checkout at the recorded upstream commit.
+* For `conflict`, resolve the marked Local, Installed and Upstream sections in a separate copy. The original branch and both revisions remain available.
+* If there is no style result, read the app's entry in `issues`. Resolve any other changes separately.
+
+Test the customised version before asking for approval. The official installation still requires a reviewed upstream commit. A private merge never changes a pin or starts a build.

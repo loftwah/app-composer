@@ -6,6 +6,7 @@ import { lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, writeFileSyn
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
+import { replayStyle } from "./replay-source-style.mjs";
 import { validateSourcePlan } from "./compose-sources.mjs";
 import { compositionManifestDigest } from "./composition-release.mjs";
 import { guardPromotion } from "./contracts.mjs";
@@ -75,7 +76,7 @@ async function branch(app, previous, fetcher) {
   }
 }
 
-function checkTree(app, source, dir, lastSelected) {
+function checkTree(app, source, dir, lastSelected, replay) {
   checkout(app, dir);
   const {head} = source;
   if (git(dir,"rev-parse","refs/remotes/origin/main").trim() !== head)
@@ -100,6 +101,12 @@ function checkTree(app, source, dir, lastSelected) {
   for (const line of git(dir,"status","--porcelain=v1","--no-renames","-z","--untracked-files=all").split("\0"))
     if (line) edits.add(line.slice(3));
   if (edits.size) {
+    if (replay) {
+      replay.result = replayStyle({directory:replay.directory,git:(...args)=>git(dir,...args),id:app.id,base:app.commit,head});
+      throw Error(replay.result.status === "merged"
+        ? "Style merged privately. Review the result on a separate branch before publishing."
+        : "Style changes conflict. Compare Local, Installed and Upstream in the private result.");
+    }
     const incoming = new Set(changed(app.commit,head));
     const overlaps = (paths, other) => {
       for (const path of paths) {
@@ -119,7 +126,9 @@ function checkTree(app, source, dir, lastSelected) {
   }
 }
 
-export async function checkSourceUpdates({workspace = process.cwd(), locals, fetcher = fetch, expect} = {}) {
+export async function checkSourceUpdates({workspace = process.cwd(), locals, fetcher = fetch, expect, style} = {}) {
+  if (style !== undefined && (expect || !["guestbook","showcase"].includes(style)))
+    throw Error("Use --replay-style guestbook or showcase without --expect.");
   const lockFile = join(workspace,"composition.lock.json");
   const raw = readFileSync(lockFile,"utf8");
   const lock = JSON.parse(raw);
@@ -150,10 +159,11 @@ export async function checkSourceUpdates({workspace = process.cwd(), locals, fet
     const reviewId = hash({base:lock.id,target});
     const changed = target !== lock.id;
     const issues = [];
+    const replay = {directory};
     for (const [i,app] of lock.apps.entries()) {
       const lastSelected = prior?.base === lock.id && prior.sources.find(entry => entry.id === app.id)?.selected;
       try {
-        checkTree(app,sources[i],locals[app.id],lastSelected);
+        checkTree(app,sources[i],locals[app.id],lastSelected,style===app.id ? replay : null);
         sources[i].selected = sources[i].head;
       }
       catch (error) {
@@ -173,7 +183,7 @@ export async function checkSourceUpdates({workspace = process.cwd(), locals, fet
     const history = prior?.history.slice() ?? [];
     if (prior && (!same || (prior.status === "blocked" && status !== "blocked")) && prior.status !== "unchanged")
       history.unshift({base:prior.base,target:prior.target,status:prior.target === lock.id ? "pinned" : same ? "retried" : "superseded",issues:prior.issues});
-    const next = {version:1,reviewId,base:lock.id,target,status,sources,issues,plan,history:history.slice(0,10)};
+    const next = {version:1,reviewId,base:lock.id,target,status,sources,issues,plan,history:history.slice(0,10),...(replay.result ? {style:replay.result} : {})};
     const current = lstatSync(directory);
     if (current.dev !== initial.dev || current.ino !== initial.ino || !current.isDirectory())
       throw Error("The private review directory changed during inspection.");
@@ -197,7 +207,7 @@ export async function checkSourceUpdates({workspace = process.cwd(), locals, fet
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const {values} = parseArgs({options:{local:{type:"string",multiple:true},expect:{type:"string"}}});
+    const {values} = parseArgs({options:{local:{type:"string",multiple:true},expect:{type:"string"},"replay-style":{type:"string"}}});
     const locals = {};
     for (const pair of values.local ?? []) {
       const match = /^(guestbook|showcase)=(.+)$/.exec(pair);
@@ -205,7 +215,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       locals[match[1]] = resolve(match[2]);
     }
     if (values.expect !== undefined && !/^[0-9a-f]{64}$/.test(values.expect)) throw Error("Expected the reviewId from a current review.");
-    const review = await checkSourceUpdates({locals,expect:values.expect});
+    const review = await checkSourceUpdates({locals,expect:values.expect,style:values["replay-style"]});
     console.log(JSON.stringify(review,null,2));
     if (review.status === "blocked") process.exitCode = 2;
   } catch (error) {

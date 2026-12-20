@@ -168,3 +168,79 @@ test("concurrent check, lock movement, redirects and symlinked output are refuse
   symlinkSync(workspace,join(other.workspace,".private"));
   await assert.rejects(other.run(),/link/);
 });
+
+function styleFork(t, conflict) {
+  const fixtureData = fixture(t);
+  const {locals,update,lock,file} = fixtureData;
+  const dir = locals.showcase;
+  const path = "src/creator-style.ts";
+  const style = join(dir,path);
+  mkdirSync(join(dir,"src"));
+  const original = "brand: ink\n1\n2\n3\n4\n5\nspacing: compact\n";
+  const base = update("showcase",path,original);
+  lock.apps.find(app=>app.id==="showcase").commit = base;
+  lock.id = digest(lock.apps);
+  writeFileSync(file,JSON.stringify(lock));
+  const upstream = original.replace("compact","roomy");
+  update("showcase",path,upstream);
+  git(dir,"switch","--detach",base);
+  const local = original.replace(conflict?"compact":"ink","private-brand");
+  writeFileSync(style,local);
+  const localCommit = commit(dir);
+  return {...fixtureData,dir,style,original,local,upstream,localCommit};
+}
+
+for (const conflict of [false,true]) test("committed style replay keeps both inputs private and blocks promotion, conflict="+conflict,async t=>{
+  const {run,dir,workspace,style,localCommit,original,local,upstream,ledger,file,lock} = styleFork(t,conflict);
+  const replay = ()=>run({style:"showcase"});
+  const first = await replay();
+  assert.equal(first.status,"blocked");
+  assert.equal(first.plan,null);
+  assert.equal(first.style.status,conflict?"conflict":"merged");
+  assert.ok(!readFileSync(ledger,"utf8").includes("private-brand"));
+  const root = join(workspace,".private","candidates","source-updates",first.style.folder);
+  const result = join(root,"result");
+  for (const [name,value] of Object.entries({local,upstream,base:original}))
+    assert.equal(readFileSync(join(root,name),"utf8"),value);
+  assert.equal(statSync(result).mode & 0o077,0);
+  if (conflict) assert.match(readFileSync(result,"utf8"),/<<<<<<< Local.*private-brand.*\|{7} Installed.*compact.*roomy.*>>>>>>> Upstream/s);
+  else assert.equal(readFileSync(result,"utf8"),upstream.replace("ink","private-brand"));
+  const inode = statSync(result).ino;
+  assert.equal((await replay()).duplicate,true);
+  assert.equal(statSync(result).ino,inode);
+  assert.equal(git(dir,"rev-parse","HEAD"),localCommit);
+  assert.equal(readFileSync(style,"utf8"),local);
+  assert.deepEqual(JSON.parse(readFileSync(file)),lock);
+  await assert.rejects(run({expect:first.reviewId}),/no longer current/);
+  writeFileSync(result,"changed");
+  const retry = await replay();
+  assert.equal(retry.status,"blocked");
+  assert.equal(retry.style,undefined);
+  assert.equal(readFileSync(result,"utf8"),"changed");
+});
+
+test("style replay cannot include a second path, dirty worktree, symlink or permission change",async t=>{
+  const {dir,style,run,update,lock} = styleFork(t,false);
+  const check = async()=>{
+    const proposal = await run({style:"showcase"});
+    assert.equal(proposal.status,"blocked");
+    assert.equal(proposal.style,undefined);
+  };
+  const other = join(dir,"unreviewed.txt");
+  writeFileSync(other,"untouched");
+  await check();
+  commit(dir);
+  await check();
+  git(dir,"switch","--detach","HEAD^");
+  rmSync(style);
+  symlinkSync("../welcome.txt",style);
+  commit(dir);
+  await check();
+  git(dir,"switch","--detach","HEAD^");
+  const fork = git(dir,"rev-parse","HEAD");
+  git(dir,"switch","main");
+  update("showcase","app.manifest.json",JSON.stringify({...lock.apps.find(a=>a.id==="showcase").manifest,unexpected:true}));
+  git(dir,"switch","--detach",fork);
+  await check();
+  await assert.rejects(run({style:"showcase",expect:"a".repeat(64)}),/without --expect/);
+});
