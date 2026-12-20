@@ -1,0 +1,110 @@
+---
+import Base from "../../layouts/Base.astro";
+import {composerShareCollection,publicShareArtwork,artworkRevision,SHARE_CATALOGUE_ORIGIN} from "../../lib/share-catalogue-asset";
+import {criteria,parseIds,sets,type Criterion} from "../../lib/artwork-faceoff";
+import {boardPath} from "../../lib/artwork-board";
+const q=Astro.url.searchParams;
+const group=q.get("set")??"0";
+const sample=sets[Number(group)];
+const catalogue=composerShareCollection("internet-workshop")??[];
+const ids=q.has("board")?parseIds(q.get("board")!):/^[0-9]$/.test(group)&&sample ? sample.slice(1).map(n=>catalogue.find(item=>item.assetId.startsWith("composer-internet-"+String(n).padStart(2,"0")+"-"))?.assetId??""):null;
+const criterion=(q.get("look")??"small") as Criterion;
+const valid=Object.hasOwn(criteria,criterion)&&q.getAll("look").length<=1&&q.getAll("board").length+q.getAll("set").length<=1&&q.getAll("v").length<=1;
+const results=valid&&ids&&ids.every(Boolean)?await Promise.all(ids.map(id=>publicShareArtwork(id))):[];
+const entries=await Promise.all(results.flatMap(result=>{
+ if(result.status!==200||result.artwork.hiddenFromGallery)return [];
+ const art=result.artwork;
+ return [artworkRevision(art).then(revision=>({id:art.assetId,revision,title:art.title,credit:art.credit,alt:art.alt,image:art.previewUrl}))];
+}));
+const ready=ids&&entries.length===ids.length&&(!q.has('v')||q.get('v')===entries.map(item=>item.revision).join('.'));
+Astro.response.headers.set("Cache-Control","private, no-store");
+Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
+const art="/campaign/internet-workshop-20261122/blind-taste";
+---
+<Base title="Artwork face-off" description="Compare up to four artworks in pairs. See your ranking, then compare it with a friend’s picks." noindex={q.size>0} shareImage={art+"-og-v1.jpg"} shareAlt="A dossier of three anonymous designs.">
+<article class="face" data-material="solid">
+<nav><a href="/share">← Share</a><a href="/play">All activities</a></nav>
+<h1>Artwork face-off</h1>
+{ready && ids ? <div data-match={JSON.stringify(entries)} data-look={criterion}>
+ <p>Pick a favourite in each pair. Titles and credits appear at the end. Your votes stay in this tab.</p>
+ <div class="match-stage">
+ <div class="match-top"><span id="round"></span><button id="undo" disabled>Undo</button></div>
+ <h2 tabindex="-1" id="question" aria-describedby="round">{criteria[criterion]}</h2>
+ <div id="contest">
+ <div class="match-pair">{[0,1].map(i=><button disabled class="pick"><span><img alt="" referrerpolicy="no-referrer"/></span><b>{i?"Pick B":"Pick A"}</b></button>)}</div>
+ <div class="match-row"><button id="tie" disabled>Call it a tie</button><button id="zoom" aria-haspopup="dialog" disabled>Inspect A and B</button>
+ <dialog id="inspect" aria-labelledby="inspect-title">
+ <div class="match-top"><strong id="inspect-title" aria-live="polite"></strong><form method="dialog"><button>Close</button></form></div>
+ <div id="expanded"></div>
+ <div class="match-row"><button id="swap"></button><button id="select"></button></div>
+ </dialog><button id="retry" hidden>Retry images</button></div>
+ </div>
+ <div id="outcome" hidden>
+ <p>Two points for a win, one each for a tie. Equal scores share a place.</p>
+ <ol></ol>
+ <div class="match-row"><button id="export">Download my picks</button><button id="again">Start over</button><a href={boardPath(ids)}>Open shortlist</a></div>
+ <label>Compare a friend’s picks<input type="file" accept=".json,application/json" /></label>
+ <p>Choose the file they downloaded after playing your link. It stays on this device.</p>
+ <section id="agreement" aria-live="polite"></section>
+ </div>
+ <p id="notice" role="status"></p>
+ </div>
+ <div class="match-row"><button id="copy">Copy blank round link</button><span role="status" id="copied"></span><input hidden readonly aria-label="Blank round link"/></div>
+ <details><summary>Change the question or artwork</summary>
+ <h3>Same pieces, different question</h3>
+ {Object.entries(criteria).map(([key,text])=><a href={"/share/face-off?"+new URLSearchParams({board:ids.join(","),look:key})}>{text}</a>)}
+ <h3>Try a different set</h3>
+ <div class="match-sets">{sets.map(([name],i)=><a href={"/share/face-off?set="+i+"&look="+criterion}>{name}</a>)}</div>
+ <a href="/share">Or pin two to four pieces in Share and open Shortlist →</a>
+ </details>
+ <noscript>Turn on JavaScript for the comparisons.</noscript>
+ </div> : <p role="alert">This round is incomplete, unavailable or has changed since the link was made. <a href="/share/face-off">Try a fresh round</a> or <a href="/share">pick new artwork</a>.</p>}
+</article>
+</Base>
+<script>
+import {mountFaceoff} from "../../browser/artwork-faceoff";
+const root=document.querySelector<HTMLElement>("[data-match]");
+if(root)mountFaceoff(root);
+</script>
+<style>
+.face{max-width:60rem;margin:auto;padding-bottom:3rem}
+.face [hidden]{display:none}
+.face nav,.match-top,.match-row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.face nav,.match-top{justify-content:space-between}
+.face h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;line-height:1.03;margin:1rem 0}
+.face p{margin:.75rem 0;line-height:1.45}
+.match-stage{background:#171129;color:#fff;border:2px solid #76649a;padding:clamp(.85rem,2vw,1.5rem);border-radius:1.4rem;overflow-wrap:anywhere}
+.match-top{color:#87f5db;font:700 1rem monospace;text-transform:uppercase}
+.face h2{color:inherit;font-size:clamp(1.3rem,3.5vw,2rem);line-height:1.12;letter-spacing:-.02em;margin:.65rem 0 1.2rem;scroll-margin-top:6rem}
+.face button,.face summary,.match-row a{font-weight:750;cursor:pointer;padding:.6rem .85rem;min-height:44px;line-height:1.3;border:1px solid currentColor;border-radius:.8rem;background:transparent;color:inherit}
+.face button:disabled{opacity:.58;cursor:default}
+.face button:enabled:hover{border-color:#ff8937}
+.face :focus-visible{outline:3px solid #3989fd;outline-offset:3px}
+.match-pair,.match-sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.5rem,2vw,1rem)}
+.face .pick{display:grid;padding:.4rem;background:#302447;border-color:#54456f;color:white;gap:.45rem;align-items:center}
+.face .pick span{display:grid;place-items:center;min-width:0;height:clamp(170px,37vw,42vh)}
+.face .compact .pick span{height:clamp(122px,19vw,190px)}
+.pick :global(img){width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.compact .pick :global(img){max-width:112px;max-height:112px}
+.pick b{background:#ff9952;color:#180d25;padding:.8rem;border-radius:.5rem}
+.pick+.pick b{background:#8bf6dc}
+.match-row{margin:1rem 0}
+.face input{width:100%;min-width:0;font-size:1rem;padding:.6rem;background:var(--color-field);color:inherit;border-radius:.6rem}
+.face input[type=file]{display:block;background:#32254a;color:white;margin-top:.5rem}
+.face #outcome :global(a){color:#8bf6dc}
+.face #outcome ol{list-style:none;padding:0}
+.face #outcome :global(li){display:flex;gap:.75rem;align-items:center;border-bottom:1px solid #56456d;padding:1rem 0;font-size:.92rem}
+#outcome :global(li img){width:clamp(58px,15vw,135px);height:6rem;object-fit:contain}
+#outcome :global(li strong){color:#ff9952;font-size:1.2rem}
+#outcome :global(h3){color:white}
+#outcome :global(p strong){color:#8bf6dc}
+.face details a{display:block;min-height:44px;padding:.75rem 0}
+.face details h3{margin:1rem 0;font-size:1.2rem}
+.face details summary{background:var(--color-field)}
+#inspect{width:min(96vw,72rem);max-height:94dvh;max-width:96vw;background:#171129;color:white;margin:auto;padding:1rem;border:1px solid #9e80bc;border-radius:1rem}
+#inspect::backdrop{background:#0d0529e6}
+#expanded :global(img){display:block;width:100%;height:calc(90dvh - 11rem);object-fit:contain;margin-top:.5rem}
+#inspect .match-row{margin:.75rem 0 0}
+#inspect .match-row button{flex:1;padding:.5rem}
+#select{background:#8bf6dc;color:#171129}
+</style>

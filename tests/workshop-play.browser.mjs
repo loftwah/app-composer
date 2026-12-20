@@ -47,7 +47,7 @@ for (const [engine, width] of [
       return readFile(await d.path());
     };
     await p.goto(base + "/play", { waitUntil: "domcontentloaded" });
-    assert.equal(await p.locator("[data-play]").count(), 20);
+    assert.equal(await p.locator("[data-play]").count(), 21);
     await p.click("[data-play=arcade-wars]");
     await p.waitForSelector("#pads button:enabled");
     await snap("pick");

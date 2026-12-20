@@ -20,7 +20,7 @@ const starters = {
 const groups = [
   { title: 'Play', id: 'play', ids: ['top-nine', 'spin'] },
   { title: 'Make a list or a card', id: 'make', ids: ['five-minute-startup','album','tier-list', 'twenty-one-questions', 'tech-bingo', 'hot-take-factory', 'wrong-answers'] },
-  { title: 'Pick a side', id: 'choose', ids: ['arcade-wars','million-question','this-or-that', 'one-must-go', 'tech-tournament', 'red-flag-court', 'cursed-choices'] },
+  { title: 'Pick a side', id: 'choose', ids: ['face-off','arcade-wars','million-question','this-or-that', 'one-must-go', 'tech-tournament', 'red-flag-court', 'cursed-choices'] },
   { title: 'Find your type or try your luck', id: 'try', ids: ['developer-type', 'language-type', 'pick-a-door', 'guess-year'] },
 ] as const;
 const workshop = {
@@ -28,7 +28,8 @@ const workshop = {
   'million-question':['The Million-Dollar Question','Choose time or money and decide how to spend it.'],
   'five-minute-startup':['Five-Minute Startup','Pick a project, write the first test and take your brief into Init.'],
 };
-function card(id: keyof typeof workshop | ExperienceId | 'spin' | 'guess-year' | 'album') {
+function card(id: keyof typeof workshop | ExperienceId | 'face-off' | 'spin' | 'guess-year' | 'album') {
+  if (id === 'face-off') return {title:'Artwork face-off',href:'/share/face-off',image:'/campaign/internet-workshop-20261122/blind-taste-v1-480.webp', description:'Rank artwork in pairs. See where a friend agrees or picks a different favourite.'};
   if (id === 'arcade-wars' || id === 'million-question' || id === 'five-minute-startup') {
     const [title,description]=workshop[id];
     return {title,description,href:'/play/'+id,image:'/campaign/internet-workshop-20261122/'+id+'-v1-480.webp'};

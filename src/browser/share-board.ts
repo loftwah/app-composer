@@ -154,6 +154,11 @@ export function mountBoard(wall: HTMLElement) {
       ? "Shared shortlist"
       : "Shortlist";
     const spin = board.querySelector<HTMLAnchorElement>("[data-spin-board]")!;
+    const face = board.querySelector<HTMLAnchorElement>("[data-face-off]")!;
+    face.hidden = pieces.length < 2;
+    face.href =
+      "/share/face-off?" +
+      new URLSearchParams({ board: pieces.map((p) => p.id).join(",") });
     spin.hidden = pieces.length < 2;
     const reels = board.querySelector<HTMLAnchorElement>("[data-slots-board]")!;
     reels.hidden = pieces.length < 2;
