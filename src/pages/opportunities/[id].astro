@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SaveOpportunity from '../../components/opportunities/SaveOpportunity.astro';
-import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, staleOpportunity, statuses } from '../../lib/opportunities';
+import { categories, opportunities, opportunityCalendarDates, opportunityDate, opportunityDateTime, opportunityStatus, participationGuide, staleOpportunity, statuses } from '../../lib/opportunities';
 
 const item = opportunities().find(record => record.id === Astro.params.id);
 if (!item) return new Response('Opportunity not found', { status: 404 });
@@ -11,6 +11,7 @@ const eventDate = item.startsAt && opportunityDateTime(item.startsAt);
 const type = categories[item.category as keyof typeof categories];
 const deadline = item.closesAt && opportunityDateTime(item.closesAt);
 const calendarDates = opportunityCalendarDates(item, now);
+const guide = participationGuide(item, now);
 const watch = status === 'watch' || status === 'past' || status === 'paused' || status === 'closed';
 ---
 <Base title={item.title} description={item.summary}>
@@ -23,10 +24,24 @@ const watch = status === 'watch' || status === 'past' || status === 'paused' || 
       <dt>Organiser</dt><dd>{item.organiser}</dd>
       {eventDate && <><dt>Starts</dt><dd><time datetime={item.startsAt}>{eventDate}</time> Melbourne time</dd></>}
       {deadline && <><dt>Applications {status === 'closed' ? 'closed' : 'close'}</dt><dd><time datetime={item.closesAt}>{deadline}</time> Melbourne time</dd></>}
+      {item.lastDay && <><dt>Listed until</dt><dd><time datetime={item.lastDay}>{opportunityDate(item.lastDay)}</time> · No closing hour supplied</dd></>}
       <dt>Eligibility</dt><dd>{item.eligibility}</dd>
       <dt>Cost or funding</dt><dd>{item.terms}</dd>
+      <dt>First listed here</dt><dd><time datetime={item.firstListedOn}>{opportunityDate(item.firstListedOn)}</time></dd>
+      {item.change && <><dt>What changed</dt><dd>{item.change}</dd></>}
       <dt>Last source check</dt><dd><time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time>{staleOpportunity(item, now) && ' · Needs recheck'}</dd>
     </dl>
+    {guide && <section aria-labelledby="prepare">
+      <h2 id="prepare">What to prepare</h2>
+      <p>{guide.required}</p>
+      <h3>One way to get ready</h3>
+      <dl>
+        <dt>Starting point</dt><dd>{guide.evidence}</dd>
+        <dt>Evidence to gather</dt><dd>{guide.missing}</dd>
+        <dt>Try this</dt><dd>{guide.experiment}</dd>
+        <dt>Next step</dt><dd>{guide.next}</dd>
+      </dl>
+    </section>}
     <div class="actions">
       <a class="button" href={item.action}>{watch ? 'Read the organiser’s current status' : 'Continue to the organiser'}</a>
       <SaveOpportunity id={item.id} title={item.title} />

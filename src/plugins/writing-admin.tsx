@@ -8,6 +8,7 @@ import {
   creatorDeskPage, prepareWritingRun, writingDraftLinks, writingRead, writingDeskRoute, writingDeskScope, writingFormats, writingLanes, writingModes,
   type WritingBrief, type WritingDeskList, type WritingPlanInput, type WritingRecord,
 } from "../lib/writing-desk";
+import { OpportunityPicker } from "./opportunity-picker";
 import { CreatorDeskPage } from "./creator-desk";
 import { callDesk } from "./writing-client";
 import "./writing-admin.css";
@@ -307,6 +308,12 @@ function WritingDeskPage() {
           )}</p>}
           <form onSubmit={save}>
             <fieldset disabled={busy}>
+              {!current && !changed && !busy && !loading && drafts && !error &&
+                <OpportunityPicker onUse={(value) => {
+                  setBrief(value);
+                  setStatus("Listing copied into this brief. Check the sources before saving.");
+                  draftText.current?.focus();
+                }} />}
               <div className="wd-fields">
                 <label>Project<input required maxLength={120} value={brief.project} onChange={(e) => edit("project", e.target.value)} /></label>
                 <label>Audience<input required maxLength={160} value={brief.audience} onChange={(e) => edit("audience", e.target.value)} /></label>

@@ -29,6 +29,7 @@ const upcoming = result.matches.flatMap(item => {
       <div class="quick-links">
         <a class="button" href="#directory">Browse listings</a>
         <a href="#shortlist" data-shortlist-link hidden>Shortlist</a>
+        <a href="#participate">How to take part</a>
         <a href="#follow">Follow this directory</a>
       </div>
     </header>
@@ -64,6 +65,7 @@ const upcoming = result.matches.flatMap(item => {
             item.title,
             `${status} · ${item.location}`,
             ...(next ? [`${dateLabel} ${opportunityDateTime(next.date)}`] : []),
+            ...(item.lastDay ? [`Listed until ${opportunityDate(item.lastDay)} (no closing hour supplied)`] : []),
             `${needsRecheck ? 'Needs recheck. Last checked' : 'Source checked'} ${opportunityDate(item.verifiedOn)}`,
             `Listing ${publicPageCanonical(path).href}`,
             `Source ${item.source}`,
@@ -74,6 +76,7 @@ const upcoming = result.matches.flatMap(item => {
               <div class="dates">
                 {status}
                 {next && <> · {dateLabel} <time datetime={next.date}>{opportunityShortDate(next.date)}</time></>}
+                {item.lastDay && <> · Listed until <time datetime={item.lastDay}>{opportunityDate(item.lastDay)}</time></>}
                 {needsRecheck && ' · Needs recheck'}
               </div>
               {next && <a class="calendar-link" href={`/opportunities/calendar/${item.id}.ics?kind=${next.kind}`} download>Download {next.kind} (.ics)</a>}
@@ -124,12 +127,21 @@ const upcoming = result.matches.flatMap(item => {
               <SaveOpportunity id={item.id} title={item.title} />
             </div>
             <p>{item.summary}</p>
+            {item.lastDay && <p class="listing-deadline">Listed until <time datetime={item.lastDay}>{opportunityDate(item.lastDay)}</time> · No closing hour supplied</p>}
             {item.closesAt && <p class="listing-deadline">{opportunityStatus(item, now) === 'closed' ? 'Closed' : 'Closes'} <time datetime={item.closesAt}>{opportunityShortDate(item.closesAt)}</time></p>}
             <p class="dates">{item.organiser} · {staleOpportunity(item, now) ? 'Needs recheck. Last checked' : 'Source checked'} <time datetime={item.verifiedOn}>{opportunityDate(item.verifiedOn)}</time></p>
           </li>
         ))}
       </ul> : <p>No opportunities match. Try a different region or include watch and past entries.</p>}
     </section>
+    <article id="participate" aria-labelledby="participate-title">
+      <h2 id="participate-title">How to take part</h2>
+      <p class="dates"><time datetime="2026-12-20">20 December 2026</time></p>
+      <p>Say you’ve built a voice assistant that works in a browser. Can a judge call it? That’s the test for the <a href="/opportunities/twilio-voice-ai">Twilio Voice AI Hackathon</a>. For the <a href="/opportunities/elevenlabs-ambassador">ElevenLabs Ambassador programme</a>, you could turn the same demo into a lesson someone else can follow.</p>
+      <p>Start with eligibility. Save a listing in this browser, then open it and look for “What to prepare”. Pick one thing you can show. For a <a href="/opportunities/hume-mentoring-voucher">Hume mentor</a>, a before-and-after example of a task that takes too long could be enough to start the conversation.</p>
+      <p>The exercises are suggestions. A source check tells you when we read the listing. It can’t tell you whether there’s still a place. Check dates, costs and requirements with the organiser before you apply.</p>
+      <a href="#directory">Back to listings</a>
+    </article>
     <section id="follow" class="follow" aria-labelledby="follow-title">
       <h2 id="follow-title">Follow the directory</h2>
       <p class="dates">{scope.size ? 'The feeds below follow your selected region and type.' : 'Choose a region or type above for a more focused feed.'} Confirm dates, eligibility and terms with the organiser before applying.</p>
@@ -157,7 +169,8 @@ const upcoming = result.matches.flatMap(item => {
   .upcoming-date { font-weight: 750; font-variant-numeric: tabular-nums; color: var(--color-accent); }
   .upcoming-name { font-weight: 720; line-height: 1.25; }
   .upcoming-type { font-size: .84rem; color: var(--color-muted); }
-  #directory, #shortlist, #follow { scroll-margin-top: 100px; }
+  #participate { max-width: 68ch; margin-block: 36px; }
+  #directory, #shortlist, #participate, #follow { scroll-margin-top: 100px; }
   [hidden] { display: none; }
   [data-opportunity-save-error]:empty { margin: 0; }
   .shortlist, .follow { border-block: 1px solid var(--color-border); padding-block: 18px; margin-block: 24px 32px; }

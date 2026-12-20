@@ -17,9 +17,17 @@
     ],
     "action": "https://www.sbms.org.au/city-of-hume.html",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27",
+    "proof": {
+      "required": "A clinic booking for an eligible local business.",
+      "evidence": "An example of a repeated task gives the mentor a starting point.",
+      "missing": "A clear measure of whether a change would help.",
+      "experiment": "Time the task once using fictional customer details.",
+      "next": "Select Hume in the booking calendar and check the available sessions."
+    }
   },
   {
     "id": "vu-applied-ai",
@@ -39,9 +47,17 @@
     ],
     "action": "https://www.vu.edu.au/courses/browse-by-study-level/short-courses/applied-ai-for-business",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27",
+    "proof": {
+      "required": "An enrolment and a workplace project to practise on.",
+      "evidence": "A sample of a recurring task can illustrate the problem.",
+      "missing": "A way to compare the result with your usual process.",
+      "experiment": "Try the same fictional enquiry with two different instructions and compare errors.",
+      "next": "Confirm the intake date and fee with VU before enrolling."
+    }
   },
   {
     "id": "small-business-bus",
@@ -61,9 +77,17 @@
     ],
     "action": "https://business.gov.au/expertise-and-advice/small-business-bus",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27",
+    "proof": {
+      "required": "A session booking at a participating stop.",
+      "evidence": "A business idea or a short outline is enough to start planning.",
+      "missing": "The next decision you need help making.",
+      "experiment": "Write down what you would do with an extra hour each week.",
+      "next": "Check the current bus calendar for a nearby stop."
+    }
   },
   {
     "id": "ai-adopt-centres",
@@ -74,18 +98,26 @@
     "category": "adoption",
     "status": "ongoing",
     "summary": "Get help selecting a use case, testing a tool or preparing an adoption roadmap. Different centres cover different industries.",
-    "eligibility": "Australian small and medium organisations. Confirm sector and programme eligibility with the centre.",
+    "eligibility": "Australian SMEs trading interstate or internationally in National Reconstruction Fund priority sectors. Confirm eligibility with the individual centre.",
     "terms": "Free support is available to eligible organisations.",
     "source": "https://business.gov.au/expertise-and-advice/ai-adopt-centres",
     "sourceMarkers": [
       "free specialist services",
       "National Reconstruction Fund"
     ],
-    "action": "https://www.ai.gov.au/about/connect-us/ai-adopt-centres",
+    "action": "https://business.gov.au/expertise-and-advice/ai-adopt-centres",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27",
+    "proof": {
+      "required": "A business use case that fits a participating centre’s remit.",
+      "evidence": "A description of your sector and trading activity helps establish fit.",
+      "missing": "The data and expertise needed for a small trial.",
+      "experiment": "Test whether fictional examples can demonstrate the problem before sharing any business data.",
+      "next": "Choose the centre closest to your industry and confirm its entry criteria."
+    }
   },
   {
     "id": "eservices-register",
@@ -105,9 +137,17 @@
     ],
     "action": "https://www.buyingfor.vic.gov.au/eservices-suppliers",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27",
+    "proof": {
+      "required": "Supplier Hub onboarding, relevant insurance evidence and a register application.",
+      "evidence": "A recent project can show which ICT services you deliver.",
+      "missing": "Current certificates that meet the requirements for the selected service.",
+      "experiment": "Compare one service category with a completed engagement.",
+      "next": "Confirm the insurance requirements before starting the application."
+    }
   },
   {
     "id": "cloudflare-for-startups",
@@ -117,19 +157,29 @@
     "location": "Remote programme with tier eligibility",
     "category": "funding",
     "status": "open",
-    "summary": "Apply for Cloudflare platform credits to build a product. Review the coverage of the products your project actually needs.",
-    "eligibility": "Eligible early-stage product companies. Consultancies and service-based agencies are excluded.",
-    "terms": "Up to 350,000 in platform credits for a year, depending on tier. Credits are not paid compensation.",
+    "summary": "Cloudflare offers technology startups a year of platform credits. Workers AI is excluded from 1 December 2026. AI Gateway is also excluded.",
+    "eligibility": "First-time applicants building a technology product need a live website and public social profile. Check incorporation and funding limits for your tier. Consultancies and agencies are excluded.",
+    "terms": "Up to $350,000 in service credits by tier. Confirm the billing currency and eligible services before estimating costs. Credits end after one year or when used up.",
     "source": "https://www.cloudflare.com/startups/",
     "sourceMarkers": [
-      "350,000",
+      "Workers AI: Not covered",
+      "AI Gateway: Not covered",
       "consultancies"
     ],
     "action": "https://www.cloudflare.com/startups/",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27",
+    "change": "Added the December coverage exclusions for Workers AI and AI Gateway.",
+    "proof": {
+      "required": "A live product website, public profile and company details for the appropriate tier.",
+      "evidence": "The live site shows the product. A list of services shows which bills credits could offset.",
+      "missing": "A separate estimate for excluded services and for the month after credits expire.",
+      "experiment": "Price one typical day of traffic with model usage on a separate line.",
+      "next": "Review the exclusions and your funding history before choosing a tier."
+    }
   },
   {
     "id": "alice-anderson-fund",
@@ -152,7 +202,8 @@
     "endsAt": null,
     "verifiedOn": "2026-12-02",
     "updatedOn": "2026-12-02",
-    "startsAt": null
+    "startsAt": null,
+    "firstListedOn": "2026-11-27"
   },
   {
     "id": "melbourne-enterprise-agentic-ai",
@@ -174,7 +225,8 @@
     "endsAt": "2026-12-08T09:30:00Z",
     "verifiedOn": "2026-11-27",
     "updatedOn": "2026-11-27",
-    "startsAt": "2026-12-08T06:30:00Z"
+    "startsAt": "2026-12-08T06:30:00Z",
+    "firstListedOn": "2026-11-27"
   },
   {
     "id": "melbourne-building-ai-agents",
@@ -196,7 +248,8 @@
     "endsAt": "2026-12-10T09:00:00Z",
     "verifiedOn": "2026-11-27",
     "updatedOn": "2026-11-27",
-    "startsAt": "2026-12-10T07:00:00Z"
+    "startsAt": "2026-12-10T07:00:00Z",
+    "firstListedOn": "2026-11-27"
   },
   {
     "id": "openworks",
@@ -206,7 +259,7 @@
     "location": "United States pilot",
     "category": "consulting",
     "status": "watch",
-    "summary": "OpenWorks connects small businesses with local AI practitioners. Its published coverage is for US communities.",
+    "summary": "OpenAI recruits local practitioners to help independently owned small businesses in the US. No Australian intake has been confirmed.",
     "eligibility": "Australian eligibility and local launch timing are unconfirmed.",
     "terms": "Australian terms and compensation are unconfirmed.",
     "source": "https://openai.com/openworks/",
@@ -216,9 +269,10 @@
     ],
     "action": "https://openai.com/openworks/",
     "endsAt": null,
-    "verifiedOn": "2026-11-27",
-    "updatedOn": "2026-11-27",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-11-27"
   },
   {
     "id": "industry-growth-program",
@@ -240,7 +294,8 @@
     "endsAt": null,
     "verifiedOn": "2026-12-20",
     "updatedOn": "2026-12-20",
-    "startsAt": null
+    "startsAt": null,
+    "firstListedOn": "2026-11-27"
   },
   {
     "id": "acmd-pitch-2027",
@@ -250,20 +305,31 @@
     "location": "Fitzroy, Melbourne",
     "category": "funding",
     "status": "open",
-    "summary": "Funding and coaching to advance a diagnostic, medical device or digital health project with an existing proof of concept. Expressions of interest close on 11 January 2027.",
+    "summary": "Advance a diagnostic, medical device or digital health project beyond its first proof of concept. Expressions of interest close on 8 February 2027.",
     "eligibility": "A clinician, clinician-researcher or researcher at an ACMD partner organisation leads the project, with a collaborator from another ACMD partner organisation.",
-    "terms": "Two A$100,000 and two A$20,000 grants for projects of up to one year. The organiser’s guidelines explain eligible costs and programme support.",
+    "terms": "Two A$75,000 grants and two A$15,000 grants for projects lasting up to one year. ACMD lists 5 pm. The calendar assumes local Melbourne time. Confirm the time zone before submitting.",
     "source": "https://www.acmd.org.au/acmd-pitch-2027",
     "sourceMarkers": [
-      "11 January 2027",
+      "8 February 2027",
+      "75,000",
+      "15,000",
       "other ACMD partner organisation"
     ],
     "action": "https://www.acmd.org.au/acmd-pitch-2027",
     "endsAt": null,
-    "verifiedOn": "2026-12-02",
-    "updatedOn": "2026-12-02",
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
     "startsAt": null,
-    "closesAt": "2027-01-11T06:00:00Z"
+    "closesAt": "2027-02-08T06:00:00Z",
+    "firstListedOn": "2026-12-02",
+    "change": "The organiser now lists 8 February instead of 11 January and has revised both grant amounts. Replace any calendar entry you downloaded earlier.",
+    "proof": {
+      "required": "An expression of interest from an eligible lead with another partner organisation.",
+      "evidence": "An early result can show that the proposed diagnostic, device or software works in principle.",
+      "missing": "A defined milestone and a specific role for each collaborator.",
+      "experiment": "Write the result and the next unanswered question in language a non-specialist could follow.",
+      "next": "Check the partner list and download the current sample form."
+    }
   },
   {
     "id": "nvidia-inception",
@@ -283,9 +349,17 @@
     ],
     "action": "https://www.nvidia.com/en-au/startups/",
     "endsAt": null,
-    "verifiedOn": "2026-12-02",
-    "updatedOn": "2026-12-02",
-    "startsAt": null
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-12-02",
+    "proof": {
+      "required": "An incorporated startup, working website and developer on staff.",
+      "evidence": "A product demonstration can establish where accelerated computing might help.",
+      "missing": "A concrete technical question for the programme.",
+      "experiment": "Measure how long a representative task takes on your current hardware.",
+      "next": "Confirm the company eligibility rules and check which benefits are available."
+    }
   },
   {
     "id": "csiro-kick-start",
@@ -308,7 +382,15 @@
     "endsAt": null,
     "verifiedOn": "2026-12-20",
     "updatedOn": "2026-12-20",
-    "startsAt": null
+    "startsAt": null,
+    "firstListedOn": "2026-12-20",
+    "proof": {
+      "required": "An eligible business, a research question and a cash contribution.",
+      "evidence": "A baseline result can show why the business needs research expertise.",
+      "missing": "A specific research outcome and enough cash to match the funding.",
+      "experiment": "List the uncertainties that a small experiment could resolve.",
+      "next": "Review the eligibility and funding FAQs before preparing an expression of interest."
+    }
   },
   {
     "id": "victor-ai",
@@ -331,6 +413,102 @@
     "endsAt": null,
     "verifiedOn": "2026-12-20",
     "updatedOn": "2026-12-20",
-    "startsAt": null
+    "startsAt": null,
+    "firstListedOn": "2026-12-20"
+  },
+  {
+    "id": "twilio-voice-ai",
+    "title": "Twilio Voice AI Hackathon",
+    "organiser": "Twilio and Devpost",
+    "region": "australia",
+    "location": "Online · international competition",
+    "category": "challenge",
+    "status": "open",
+    "summary": "Build a voice agent that judges can call or trigger by phone. A browser demo alone cannot qualify.",
+    "eligibility": "Individuals of legal age where they live, eligible teams and organisations. Australia is outside the listed geographic exclusions. Check the full rules before entering.",
+    "terms": "US$30,000 in total prizes. Entry is free. Calls, hosting and model usage may cost money. Existing projects need substantial changes during the contest.",
+    "source": "https://twilio.devpost.com/rules",
+    "sourceMarkers": [
+      "January 25, 2027",
+      "phone number",
+      "open source license"
+    ],
+    "action": "https://twilio.devpost.com/",
+    "endsAt": null,
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "closesAt": "2027-01-26T01:00:00Z",
+    "firstListedOn": "2026-12-20",
+    "proof": {
+      "required": "A working phone path, public source with an open licence and setup steps, a written explanation and a public YouTube demo. Aim for under three minutes.",
+      "evidence": "A browser prototype can show the conversation. The judges need a phone number or an outbound call trigger.",
+      "missing": "A recording of the actual call and a setup another person can reproduce.",
+      "experiment": "Use fictional opening hours. Ask a follow-up, interrupt once and try a question the agent cannot answer.",
+      "next": "Check the account and promotion rules. Test the call from another phone and keep it available for judging."
+    }
+  },
+  {
+    "id": "elevenlabs-ambassador",
+    "title": "ElevenLabs Ambassador Program",
+    "organiser": "ElevenLabs",
+    "region": "australia",
+    "location": "Online or in your community",
+    "category": "community",
+    "status": "open",
+    "summary": "Teach others to use voice tools through tutorials, demos or local events. This is a community programme with no guaranteed pay.",
+    "eligibility": "Applicants must be 18 or older with an active ElevenLabs account, an audience or community and a plan to contribute.",
+    "terms": "Benefits depend on participation. They can include credits or event support. No fixed fee or deadline is listed. Confirm local terms before planning an event.",
+    "source": "https://elevenlabs.io/ambassador",
+    "sourceMarkers": [
+      "18 or older",
+      "Content Creator",
+      "Community Builder"
+    ],
+    "action": "https://elevenlabs.io/ambassador",
+    "endsAt": null,
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "firstListedOn": "2026-12-20",
+    "proof": {
+      "required": "Choose content creation, community events or both. Explain who will benefit and what you plan to contribute.",
+      "evidence": "A working demo shows what the tool can do. A tutorial or workshop shows how you would teach it.",
+      "missing": "A defined audience and one lesson they can repeat independently.",
+      "experiment": "Ask a beginner to recreate a short demo from written instructions. Record where they get stuck.",
+      "next": "Pick a track and prepare a sample lesson or event outline before applying."
+    }
+  },
+  {
+    "id": "hume-mentoring-voucher",
+    "title": "Hume business mentoring voucher",
+    "organiser": "Hume City Council and Small Business Mentoring Service",
+    "region": "north-west",
+    "location": "Hume, including Sunbury · online",
+    "category": "adoption",
+    "status": "open",
+    "summary": "Request a free 60 to 90 minute mentoring session. Bring a question about one business process you want to improve.",
+    "eligibility": "Hume residents, businesses and ratepayers, subject to the organiser’s criteria.",
+    "terms": "A voucher covers one online session. The listing runs to 31 January 2027. No closing hour is stated. Confirm availability before making plans.",
+    "source": "https://www.sbms.org.au/events/view/2867/Hume_Business_Mentoring_Voucher_Request",
+    "sourceMarkers": [
+      "31 Jan 2027",
+      "60-90 minute",
+      "ratepayers"
+    ],
+    "action": "https://www.sbms.org.au/events/view/2867/Hume_Business_Mentoring_Voucher_Request",
+    "endsAt": null,
+    "verifiedOn": "2026-12-20",
+    "updatedOn": "2026-12-20",
+    "startsAt": null,
+    "lastDay": "2027-01-31",
+    "firstListedOn": "2026-12-20",
+    "proof": {
+      "required": "A voucher request and a connection to Hume.",
+      "evidence": "A short description of the business gives the mentor context.",
+      "missing": "One question you want the session to resolve.",
+      "experiment": "Sketch a manual task and circle the slowest step.",
+      "next": "Check the voucher criteria and available dates."
+    }
   }
 ]
