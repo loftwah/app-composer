@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import snapshot from '../../docs/research/2026-12-20/plugin-comparison.json';
+
+type Candidate = keyof typeof snapshot.candidates;
+type Job = [name: string, action: string, detail: string, candidate?: Candidate];
+const jobs: Record<string, Job> = {
+  elementor: ['Elementor', 'Rebuild a sample', 'Use Astro components and the EmDash editor. Recreate your hardest layout and let an editor change it. Keep WordPress if the builder is essential.'],
+  'wordpress-seo': ['Yoast SEO', 'Test redirects', 'Compare the EmDash SEO fields and rendered metadata on one old URL. Check its canonical address and redirects before switching.', '@moorage.dev/seo'],
+  'contact-form-7': ['Contact Form 7', 'Keep the form', 'A Guestbook enquiry can collect a brief. For a general form, prove delivery, spam handling and what happens when mail fails.', '@masonjames.com/contact-forms'],
+  'classic-editor': ['Classic Editor', 'Try a story', 'Import an article into EmDash and edit it twice. Check shortcodes, HTML and the published address. Keep the old editor if the team still needs it.'],
+  'litespeed-cache': ['LiteSpeed Cache', 'Measure first', 'Compare your warm WordPress cache with a static Astro page. Check a new publication and a signed-in session. Moving hosts alone proves nothing about speed.'],
+  woocommerce: ['WooCommerce', 'Keep checkout on WordPress', 'Keep orders, payments and refunds together. A payment page cannot prove tax, inventory, shipping or subscriptions. Try a separate editorial section first.', '@ecommerceave.com/emdash-stripe-checkout'],
+  'google-site-kit': ['Site Kit by Google', 'Keep reporting', 'Maestro activity counters cover selected visits and actions. Keep Search Console and ad reporting until the same site and date range reconcile.', '@eisbachcode.de/analytics'],
+  akismet: ['Akismet', 'Keep spam filtering', 'Guestbook moderation lets a person approve posts. Check spam detection and false positives separately before moving an open form.'],
+  'wpforms-lite': ['WPForms', 'Rehearse a submission', 'Test required fields, notifications, consent and export in isolation. Keep the existing form until the destination can recover a missed lead.', '@solspace.com/freeform'],
+  wordfence: ['Wordfence', 'Review access', 'Map who can sign in, what gets logged and who handles an incident. Cloudflare Access and EmDash roles cover parts of the job. Neither checks PHP files for malware.'],
+};
+const stale = Date.now() - Date.parse(snapshot.checked) > 30 * 86400000;
+---
+<Base title="From WordPress plugins to EmDash" description="Look up ten popular WordPress plugins, see what to keep and find a test to run before you move.">
+  <article class="plugin-map">
+    <p class="eyebrow">Migration guide · Checked 20 December 2026</p>
+    <h1>From WordPress plugins to EmDash</h1>
+    <p class="lede">Start with the job you’d miss tomorrow. You can move the stories and keep the shop where it is.</p>
+    {stale && <p><strong>Over 30 days old.</strong> Check the directory and exact release before relying on these entries.</p>}
+    <section aria-labelledby="find-plugins">
+      <h2 id="find-plugins">What do you use?</h2>
+      <div id="plugin-filter" hidden>
+        <label for="lookup">Search by plugin or job</label>
+        <div class="search-row"><input id="lookup" type="search" placeholder="Try Yoast, spam or checkout" autocomplete="off"/><button type="button" class="button secondary">Clear search</button></div>
+        <p role="status">10 plugins</p>
+      </div>
+      <div class="plugin-list">
+        {snapshot.top.map(({ slug, active_installs }, i) => {
+          const [name, action, detail, key] = jobs[slug];
+          const candidate = key && snapshot.candidates[key];
+          return <section data-plugin={slug}>
+            <div>
+              <p class="rank">{i + 1} · {active_installs / 1000000}M+ active installs</p>
+              <h3><a href={'https://wordpress.org/plugins/' + slug + '/'}>{name}</a></h3>
+            </div>
+            <div>
+              <strong>{action}</strong>
+              <p>{detail}</p>
+              {candidate && <details>
+                <summary>Inspect an EmDash candidate</summary>
+                <a href={candidate.url}>{key} · {candidate.version}</a>
+                <p>Listed licence · {candidate.licence}</p>
+                <p>Requested permissions · {candidate.permissions.join(', ')}</p>
+                <p>Compatibility unknown. No installation or working migration verified for this package.</p>
+              </details>}
+            </div>
+          </section>;
+        })}
+      </div>
+    </section>
+    <section>
+      <h2>What moved in a real test?</h2>
+      <div class="case">
+        <a href="/migration-example"><img src="/evidence/weekender-reader-20261025.png" width="1440" height="2245" alt="Open the Macedon Weekender migration example" loading="lazy"/></a>
+        <div>
+          <p>A fictional magazine went through a local WordPress export and EmDash import. An editor revised a story and published it. Readers could still open it after the source was switched off. Image details and category structure needed repairs.</p>
+          <a class="button" href="/migration-example">Inspect the publisher trial</a>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>What to check first</h2>
+      <p>Publishers should test URLs, editing and restore first. For stores, start with a refund. Agencies should also check ACF fields, multilingual pages, membership permissions, consent, mail and reporting.</p>
+      <p>The ten names follow <a href="https://wordpress.org/plugins/browse/popular/">WordPress.org’s Popular directory</a>. Install counts are rounded bands. All-in-One WP Migration and Backup came eleventh, in the same band as Wordfence. Test a full restore separately.</p>
+      <p><a href="/plugin-trust">How plugin review works</a> · <a href="https://github.com/loftwah/app-composer/blob/main/docs/research/2026-12-20/plugin-comparison.md">Sources and refresh method</a></p>
+    </section>
+  </article>
+</Base>
+<script>
+  const filter = document.querySelector<HTMLElement>('#plugin-filter')!;
+  const field = filter.querySelector('input')!;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-plugin]'));
+  function update() {
+    const words = field.value.toLowerCase().trim().split(/\s+/);
+    for (const row of rows) {
+      const copy = (row.dataset.plugin + ' ' + row.textContent).toLowerCase();
+      row.hidden = !words.every(word => copy.includes(word));
+    }
+    const count = rows.filter(row => !row.hidden).length;
+    filter.querySelector('[role=status]')!.textContent = count ? count + (count === 1 ? ' plugin' : ' plugins') : 'No match in these ten. Try a job such as editing, mail or payments.';
+  }
+  field.addEventListener('input', update);
+  filter.querySelector('button')!.addEventListener('click', () => { field.value = ''; update(); field.focus(); });
+  filter.hidden = false;
+  update();
+</script>
+<style>
+  .plugin-map { max-width:54rem; margin:auto; padding: clamp(2rem, 5vw, 5rem) 0; }
+  h1 { font-size:clamp(2.2rem,6vw,4rem); line-height:1.04; letter-spacing:-.04em; margin:.75rem 0; }
+  h2 { font-size:clamp(1.5rem,4vw,2rem); margin:2.5rem 0 1rem; }
+  h3 { margin:.4rem 0; font-size:1.35rem; }
+  p { line-height:1.55; margin:.4rem 0 1rem; }
+  a { overflow-wrap:anywhere; text-decoration:underline; text-underline-offset:.2em; }
+  .button { text-decoration:none; }
+  .search-row { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+  input { flex:1 1 16rem; min-width:0; min-height:48px; padding:.65rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:.5rem; }
+  summary { cursor:pointer; padding:.8rem 0; font-weight:bold; }
+  .rank, [role=status] { color:var(--color-muted); font-size:.94rem; }
+  [data-plugin]:not([hidden]), .case { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:1.25rem; }
+  [data-plugin] { border-top:1px solid var(--color-border); padding:1.5rem 0; }
+  .case img { width:100%; height:12rem; object-fit:cover; object-position:top; border-radius:.5rem; }
+  @media(max-width:660px){[data-plugin]:not([hidden]),.case{ grid-template-columns:100%; gap:.5rem; }}
+</style>

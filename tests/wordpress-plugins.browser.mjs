@@ -6,7 +6,7 @@ try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: {width, height: 844} });
     page.setDefaultTimeout(25000);
-    await page.goto(process.argv[2] + '/wordpress-plugins', { waitUntil:'domcontentloaded' });
+    await page.goto(process.argv[2] + '/wordpress-plugins', { waitUntil:'load' });
     const input = page.getByRole('searchbox');
     const rows = page.locator('[data-plugin]:visible');
     assert.equal(await rows.count(), 10);
@@ -16,6 +16,7 @@ try {
     await rows.locator('summary').focus();
     await page.keyboard.press('Enter');
     assert.match(await rows.innerText(), /Manage content/i);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await input.fill('No such plugin');
     assert.equal(await rows.count(), 0);
     await page.getByRole('button',{name:'Clear search'}).click();
