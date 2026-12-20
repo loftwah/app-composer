@@ -29,8 +29,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Waiting for the first local browser replay."
+    "status": "recorded",
+    "file": "benchmarks/results/delivery-capacity-01.json",
+    "source": "1f5dc7d287accd2275b8672fd87af97687337026",
+    "recordedAt": "2026-12-20T04:27:20.047Z"
   },
   "limits": [
     "The pack checks saved browser evidence. Follow the replay guide to run the browsers again.",
