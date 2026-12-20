@@ -1,0 +1,80 @@
+{
+  "source": "ab1e00fd6d5ed8b3d857ca0be453bda5e9218d2a",
+  "generatedAt": "2026-12-20T05:06:11.287Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 7,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 7
+  },
+  "suites": [
+    {
+      "id": "AI-GOV-42001-01",
+      "name": "What authority does a handoff give an agent?",
+      "status": "pass",
+      "durationMs": 597,
+      "checks": [
+        {
+          "id": "inventory",
+          "name": "What would change the pilot decision?",
+          "status": "pass",
+          "detail": "9 synthetic decisions. Keep the handoff pilot blocked. A new model or policy needs an impact review. A label edit does not. A missing owner stops the trial.",
+          "module": "ai-gov-42001-01"
+        },
+        {
+          "id": "owner",
+          "name": "Who may authorise a connection?",
+          "status": "pass",
+          "detail": "An owner issued a scoped connection. The grant service refused production and a sole reviewer acting as their own fallback.",
+          "module": "ai-gov-42001-01"
+        },
+        {
+          "id": "change",
+          "name": "What happens when reviewed content changes?",
+          "status": "pass",
+          "detail": "Changing a reviewed proposal invalidated approval. Reusing the old digest failed.",
+          "module": "ai-gov-42001-01"
+        },
+        {
+          "id": "boundary",
+          "name": "What reaches storage?",
+          "status": "pass",
+          "detail": "The service refused the wrong workspace and synthetic secret material before storing a proposal. Provider logs remain untested.",
+          "module": "ai-gov-42001-01"
+        },
+        {
+          "id": "agent",
+          "name": "Can the agent authorise its own change?",
+          "status": "pass",
+          "detail": "The agent could submit for human review. It could not approve. Revocation and expiry stopped reuse. The local MCP service exposed three proposal tools.",
+          "module": "ai-gov-42001-01"
+        },
+        {
+          "id": "correction",
+          "name": "Can a reviewer require a correction?",
+          "status": "pass",
+          "detail": "A revision retained its history. The owner requested changes and accepted a new version. Handoff remained separate from execution.",
+          "module": "ai-gov-42001-01"
+        },
+        {
+          "id": "export",
+          "name": "Can the receipt leave the local test?",
+          "status": "pass",
+          "detail": "14 native cases. This summary omits inputs, identities, paths and raw logs. No live model, certification or deployment decision.",
+          "module": "ai-gov-42001-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "AI-GOV-42001-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Run the isolated checks to record the decision evidence."
+    }
+  }
+}

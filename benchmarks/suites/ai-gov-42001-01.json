@@ -41,8 +41,10 @@
     }
   ],
   "evidence": {
-    "status": "not-run",
-    "note": "Run the isolated checks to record the decision evidence."
+    "status": "recorded",
+    "file": "benchmarks/results/ai-gov-42001-01.json",
+    "source": "ab1e00fd6d5ed8b3d857ca0be453bda5e9218d2a",
+    "recordedAt": "2026-12-20T05:06:11.287Z"
   },
   "limits": [
     "Fictional identities and local databases only. No inference, remote logging check or certification.",

@@ -7,6 +7,14 @@ import { findBenchmarkCheck } from '../../lib/benchmark-suite.mjs';
 import selfRebuildProfiles from '../../../benchmarks/cloudflare-composition/cases/real-product-profiles.json';
 import build from '../../lib/build.json';
 
+const governanceReport = 'https://github.com/loftwah/app-composer/blob/main/benchmarks/operations/ai-gov-42001-01.md';
+const governanceEvidence = (result: unknown) => 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+  run: result, scope: 'Fictional test records in local SQLite', report: governanceReport,
+  supplier: 'Cloudflare Workers AI proposed. Model weights, logs, data region and DLP unverified.',
+  composer: 'Review a proposal again if its content changes. Never authorise a deployment from a test.',
+  customer: 'Choose the accountable reviewer. Confirm the full cost and permitted data before any inference.',
+  decision: 'Keep the handoff pilot blocked', inferenceCalls: 0, certification: null,
+}, null, 2));
 const selfRebuild = selfRebuildProfiles.profiles.find((profile) => profile.id === 'CF-R08');
 if (!selfRebuild) throw new Error('Missing CF-R08 self-rebuild profile');
 
@@ -108,7 +116,7 @@ const stateClass = (state: string) =>
     </p>
     <div class="packs-grid">
       {packs.map(({ file, summary, results }) => (
-        <article class={`pack ${stateClass(summary.evidenceState)}`} data-pack={summary.id} data-state={summary.evidenceState}>
+        <article id={summary.id === "AI-GOV-42001-01" ? "agent-review" : undefined} class={`pack ${stateClass(summary.evidenceState)}`} data-pack={summary.id} data-state={summary.evidenceState}>
           <header>
             <div>
               <p class="eyebrow">{summary.id} · {file}</p>
@@ -117,6 +125,13 @@ const stateClass = (state: string) =>
             <span class="pack-state">{stateLabel(summary.evidenceState)}</span>
           </header>
           <p class="pack-description">{summary.description}</p>
+          {summary.id === 'AI-GOV-42001-01' && (
+            <div>
+              <p><strong>In this test, the proposal changed after approval.</strong> Check the new version before accepting it. The old decision no longer applies. You can keep the current workflow while you review the <a href="/benchmarks#handoff-decision">handoff pilot</a>.</p>
+              <p><a href={governanceReport}>Check supplier claims and test limits</a></p>
+              {summary.evidenceState === 'recorded' && <p><a download="agent-review.json" href={governanceEvidence(results)}>Download the review evidence (JSON)</a></p>}
+            </div>
+          )}
           {summary.id === "RESPONSIBILITY-01" && <a id="responsibility" href="/share/noticeboard-release">Try the checklist and download both files</a>}
           <dl class="pack-facts">
             <div><dt>Provider free</dt><dd>{summary.providerFree ? 'Yes' : 'No'}</dd></div>
