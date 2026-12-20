@@ -591,6 +591,7 @@ const boardHref = (board: typeof exampleBoard) =>
           <span class="tot-reveal-download-note" aria-hidden="true" data-reveal-download-note></span>
         </div>
         <button type="button" class="secondary" data-tot-save-quiz hidden aria-describedby="tot-quiz-note">Download blank quiz</button>
+        <button type="button" class="secondary" data-tot-message hidden aria-describedby="tot-quiz-note">Copy quiz for chat</button>
         <div class="tot-blank" data-tot-blank>
           <button type="button" class="secondary" data-tot-blank-copy>Copy blank starter link</button>
           <input hidden readonly aria-label="Blank starter link" data-tot-blank-manual />
@@ -607,8 +608,11 @@ const boardHref = (board: typeof exampleBoard) =>
       <p class="experience-note" data-tot-reveal-note>Every answer is yours — there’s no score and nothing is stored. Download your result, or copy a blank starter link to invite someone to play the same five from the start.</p>
     </section>
     <button hidden type="button" class="secondary experience-reset" data-restart>Play again</button>
-    <details class="experience-custom tot-custom tot-open" data-tot-open>
-      <summary>Open a quiz file</summary>
+    <details class="experience-custom tot-custom tot-open" data-tot-open id="open-quiz">
+      <summary>Open a quiz file or message</summary>
+      <label>Paste the whole quiz message
+        <textarea rows="3" data-tot-invite autocomplete="off" spellcheck="false" disabled></textarea>
+      </label>
       <label>Choose a This or That file (.json)
         <input type="file" accept="application/json,.json" data-tot-quiz-file disabled />
       </label>
@@ -669,6 +673,7 @@ const boardHref = (board: typeof exampleBoard) =>
         ))}
         <div class="tot-controls">
           <button type="submit" disabled>Play my questions</button>
+          <button type="button" class="secondary" data-tot-copy-invite aria-describedby="tot-export-note" disabled>Copy quiz for chat</button>
           <button type="button" class="secondary" data-tot-export-quiz aria-describedby="tot-export-note" disabled>Download blank quiz</button>
         </div>
         <p class="experience-note" id="tot-export-note">A blank quiz includes only the questions and options shown here. Photos and hidden rows stay out.</p>

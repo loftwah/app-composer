@@ -482,3 +482,31 @@ export function parseQuestionList(text: string) {
   }
   return rows.length ? { rows } : { error: "Paste a pair of choices to get started." };
 }
+
+// Keep the web address identical for every invitation. Only the visible text
+// below it carries the blank questions, never the answers or a saved draft.
+export function quizMessage(questions: readonly ThisOrThatDraftRow[], origin: string) {
+  const url = new URL(thisOrThatBlankPath + "#open-quiz", origin);
+  return [
+    url.href,
+    `This or That · ${questions.length} · Paste this message to play`,
+    ...questions.map(([prompt, left, right]) => `\n? ${prompt}\nA. ${left}\nB. ${right}`),
+  ].join("\n");
+}
+
+export function readQuizMessage(text: string) {
+  if (text.length > 8192) return null;
+  const lines = text.split(/\r\n?|\n/).map(line => line.trim()).filter(Boolean);
+  if (lines[0]?.endsWith(thisOrThatBlankPath + "#open-quiz")) lines.shift();
+  const count = Number(/^This or That · (5|9|11) · Paste this message to play$/.exec(lines.shift() ?? "")?.[1]);
+  if (!isThisOrThatLength(count) || lines.length !== count * 3) return null;
+  const rows: ThisOrThatDraftRow[] = [];
+  for (let i = 0; i < lines.length; i += 3) {
+    const [prompt, left, right] = lines.slice(i, i + 3);
+    if (!prompt.startsWith("? ") || !left.startsWith("A. ") || !right.startsWith("B. ")) return null;
+    if (prompt.length > customThisOrThatPromptLimit + 2 ||
+        Math.max(left.length, right.length) > customThisOrThatOptionLimit + 3) return null;
+    rows.push([prompt.slice(2), left.slice(3), right.slice(3)]);
+  }
+  return readThisOrThatCustom(rows, count).questions;
+}

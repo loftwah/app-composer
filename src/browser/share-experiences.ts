@@ -9,7 +9,7 @@ import {
 } from "../lib/share-experiences.ts";
 import {
   pickThisOrThat, restoreThisOrThatLength, restoreThisOrThatPack, restoreThisOrThatPicks,
-  parseQuestionList, checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
+  quizMessage, readQuizMessage, parseQuestionList, checkThisOrThatPhoto, cleanThisOrThatAlt, customThisOrThatOptionLimit, customThisOrThatPromptLimit,
   customThisOrThatTitle, freezeThisOrThatPhotos,
   moveThisOrThatCustom, readThisOrThatCustom, readThisOrThatComparisonOffer,
   readThisOrThatDraftFile, writeThisOrThatDraftFile, writeThisOrThatQuiz,
@@ -2913,6 +2913,9 @@ function mountThisOrThat(
   const exportQuiz = customForm.querySelector<HTMLButtonElement>("[data-tot-export-quiz]")!;
   const quizNote = result.querySelector<HTMLElement>("[data-tot-quiz-note]")!;
   const openQuiz = root.querySelector<HTMLDetailsElement>("[data-tot-open]")!;
+  const invite = openQuiz.querySelector<HTMLTextAreaElement>("[data-tot-invite]")!;
+  const copyInvite = customForm.querySelector<HTMLButtonElement>("[data-tot-copy-invite]")!;
+  const copyPlayed = result.querySelector<HTMLButtonElement>("[data-tot-message]")!;
   const quizFile = openQuiz.querySelector<HTMLInputElement>("[data-tot-quiz-file]")!;
   const quizPreview = openQuiz.querySelector<HTMLElement>("[data-tot-quiz-preview]")!;
   const quizActions = openQuiz.querySelector<HTMLElement>("[data-tot-quiz-actions]")!;
@@ -3269,7 +3272,7 @@ function mountThisOrThat(
     syncProgress();
     undo.disabled = false;
     renderReveal();
-    saveQuiz.hidden = quizNote.hidden = !custom;
+    copyPlayed.hidden = saveQuiz.hidden = quizNote.hidden = !custom;
     quizNote.textContent = custom ? `The blank quiz includes the ${custom.length} questions you played and both options. Your picks, photos and unused drafts stay out.` : "";
     // The written set has no link to hand over; the note points at the text-only
     // download instead, and says plainly that photos stay in the tab.
@@ -3527,7 +3530,7 @@ function mountThisOrThat(
     packSelect.value = "custom";
     if (description) description.textContent = photos.length
       ? "You’re playing your own questions and photos. They stay in this tab."
-      : "You’re playing a quiz from a file. Your picks stay in this tab.";
+      : "You’re playing a shared quiz. Your picks stay in this tab.";
     retextPanels(custom, appliedPhotos);
     showQuestion(0, false);
     panels[0].querySelector<HTMLButtonElement>("[data-choice]")?.focus();
@@ -3543,6 +3546,33 @@ function mountThisOrThat(
     const questions = editorQuestions();
     if (questions) downloadQuiz(questions, customStatus);
   });
+
+  async function copyQuiz(questions: readonly ThisOrThatDraftRow[], status: HTMLElement) {
+    const message = quizMessage(questions, location.origin);
+    const note = "Copying the blank quiz…";
+    status.textContent = note;
+    try {
+      await navigator.clipboard.writeText(message);
+      if (status.textContent === note) status.textContent = "Paste the whole message in your chat. Your friend can open the link and paste the message to play.";
+    } catch {
+      if (status.textContent !== note) return;
+      status.textContent = "Select and copy the message below, or download the blank quiz.";
+      const field = document.createElement("textarea");
+      field.readOnly = true;
+      field.setAttribute("aria-label", "Blank quiz message");
+      field.value = message;
+      status.append(field);
+      field.focus();
+      field.select();
+    }
+  }
+  copyInvite.onclick = () => {
+    const questions = editorQuestions();
+    if (questions) void copyQuiz(questions, customStatus);
+  };
+  copyPlayed.onclick = () => {
+    if (custom && !result.hidden) void copyQuiz(custom, quizNote);
+  };
 
   function downloadQuiz(questions: readonly ThisOrThatDraftRow[], status: HTMLElement) {
     const text = writeThisOrThatQuiz(questions);
@@ -3565,8 +3595,15 @@ function mountThisOrThat(
     }
   }
 
-  function resetQuizPreview(keepFile = false) {
-    if (!keepFile) quizFile.value = "";
+  function previewQuiz(rows: readonly ThisOrThatDraftRow[]) {
+    stagedQuiz = rows;
+    const [prompt, left, right] = rows[0];
+    quizPreview.textContent = `${rows.length} questions. Playing replaces this round and keeps your editor intact.\n\n${prompt}\n${left} or ${right}`;
+    quizActions.hidden = false;
+  }
+  function resetQuizPreview(keep?: "file" | "message") {
+    if (keep !== "message") invite.value = "";
+    if (keep !== "file") quizFile.value = "";
     quizAttempt++;
     stagedQuiz = null;
     quizActions.hidden = true;
@@ -3575,10 +3612,22 @@ function mountThisOrThat(
   openQuiz.addEventListener("toggle", () => {
     if (!openQuiz.open) resetQuizPreview();
   });
+  invite.oninput = () => {
+    const value = invite.value;
+    resetQuizPreview("message");
+    if (!value.trim()) return;
+    const rows = readQuizMessage(value);
+    if (rows) previewQuiz(rows);
+    else quizPreview.textContent = "Paste the full message from Copy quiz for chat, including the This or That heading.";
+  };
+  if (location.hash === "#open-quiz") {
+    openQuiz.open = true;
+    openQuiz.scrollIntoView({ block: "start" });
+  }
   quizFile.addEventListener("change", async () => {
     const file = quizFile.files?.[0];
     if (!file) return;
-    resetQuizPreview(true);
+    resetQuizPreview("file");
     const attempt = quizAttempt;
     quizPreview.textContent = "Checking your file…";
     try {
@@ -3590,10 +3639,7 @@ function mountThisOrThat(
         quizPreview.textContent = "Choose a complete This or That quiz up to 8 KB. Open unfinished drafts under Write your own questions.";
         return;
       }
-      stagedQuiz = rows;
-      const [prompt, left, right] = rows[0];
-      quizPreview.textContent = `${rows.length} questions. Playing replaces this round and keeps your editor intact.\n\n${prompt}\n${left} or ${right}`;
-      quizActions.hidden = false;
+      previewQuiz(rows);
     } catch {
       if (attempt === quizAttempt) quizPreview.textContent = "Couldn’t read the quiz. Try opening the file again.";
     }
@@ -3609,6 +3655,9 @@ function mountThisOrThat(
     if (!stagedQuiz) return;
     dropSharedByline();
     openQuiz.open = false;
+    if (location.hash === "#open-quiz") {
+      try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* A blocked history still plays. */ }
+    }
     startWrittenQuiz(stagedQuiz, []);
   });
 
@@ -3842,7 +3891,7 @@ function mountThisOrThat(
       // independent disabled logic.
       packSelect.disabled = false;
       customForm.querySelector<HTMLButtonElement>("[type=submit]")!.disabled = false;
-      exportQuiz.disabled = quizFile.disabled = false;
+      copyInvite.disabled = invite.disabled = exportQuiz.disabled = quizFile.disabled = false;
       draftFileSave.disabled = false;
       draftFileInput.disabled = false;
       for (const button of elements<HTMLButtonElement>(root, "[data-choice]")) {

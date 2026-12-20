@@ -38,6 +38,15 @@ for (const [engine, width, count] of [[webkit, 390, 5], [chromium, 320, 9], [chr
       buffer: await readFile(new URL("../public/brand/composer-icon-20261022b-32.png", import.meta.url)),
     });
     await author.locator("[data-tot-custom-photo-alt]").first().fill("Private description");
+    await author.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async text => { window.message = text; } }, configurable: true,
+      });
+    });
+    await author.click("[data-tot-copy-invite]");
+    const message = await author.evaluate(() => window.message);
+    assert.equal(message.split("\n")[0], address + "#open-quiz");
+    assert.doesNotMatch(message, /Private|Hidden|private-image/);
     const [direct] = await Promise.all([
       author.waitForEvent("download"), author.click("[data-tot-export-quiz]"),
     ]);
@@ -57,6 +66,24 @@ for (const [engine, width, count] of [[webkit, 390, 5], [chromium, 320, 9], [chr
       rows: [...rows, ...Array.from({length: 11-count}, () => ["", "", ""])],
     });
 
+    await author.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error("blocked"); }; });
+    await author.click("[data-tot-message]");
+    assert.equal(await author.inputValue("[data-tot-quiz-note] textarea"), message);
+    const player = await visit();
+    await player.goto(address + "#open-quiz");
+    await player.reload();
+    const paste = player.locator("[data-tot-invite]");
+    await paste.fill(message);
+    await player.waitForSelector("[data-tot-quiz-start]");
+    assert.equal(await player.locator("[data-tot-quiz-preview] b").count(), 0);
+    await paste.fill(message.slice(0, message.lastIndexOf("B.")));
+    assert(await player.locator("[data-tot-quiz-start]").isHidden());
+    await paste.fill(message);
+    if (process.env.REVIEW) await player.locator("[data-tot-open]").screenshot({path:process.env.REVIEW + width + "-invite.jpg"});
+    await player.click("[data-tot-quiz-start]");
+    await play(player, 1);
+    assert.deepEqual(await player.locator("[data-reveal-picks] strong").allTextContents(), rows.map(row => row[2]));
+    await player.close();
     const friend = await visit();
     await friend.click("[data-choice]:visible");
     const progress = await friend.innerText("[data-tot-progress]");
@@ -96,7 +123,7 @@ for (const [engine, width, count] of [[webkit, 390, 5], [chromium, 320, 9], [chr
     assert.equal(await ownDraft.inputValue(), rows[0][0]);
     assert.equal(await friend.locator("[data-reveal-picks] li").count(), count);
     assert.deepEqual(errors, []);
-    console.log(width, count, "question-only transfer, invalid files, cancel, keyboard and independent replay passed");
+    console.log(width, count, "question-only chat and file transfer, invalid files, cancel, keyboard and independent replay passed");
   } finally {
     await browser.close();
   }

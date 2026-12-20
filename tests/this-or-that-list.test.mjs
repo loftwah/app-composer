@@ -17,3 +17,17 @@ test("every starter fits the editable fields",()=>{
     assert.deepEqual(parseQuestionList(questions.map(row=>row.join("\t")).join("\n")).rows,questions);
   }
 });
+
+test("chat messages survive newlines and punctuation and reject truncated or padded quizzes", async () => {
+  const { quizMessage, readQuizMessage } = await import("../src/lib/this-or-that.ts");
+  for (const count of [5, 9, 11]) {
+    const rows = Array.from({length: count}, (_, i) => [`Trip ${i} 🌊`, "A | B", "<b>coffee</b>"]);
+    const message = quizMessage(rows, "https://example.org");
+    assert.deepEqual(readQuizMessage(message.replaceAll("\n", "\r\n")), rows);
+    assert.deepEqual(readQuizMessage(message.slice(message.indexOf("\n"))), rows);
+    assert.equal(readQuizMessage(message.replace("A | B", "<b>coffee</b>")), null);
+    assert.equal(readQuizMessage(message.replace("A | B", "a".repeat(80))), null);
+    assert.equal(readQuizMessage(message + "\nB. Injected"), null);
+    assert.equal(readQuizMessage(message.split("\n").slice(0, -4).join("\n")), null);
+  }
+});
