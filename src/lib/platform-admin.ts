@@ -983,7 +983,7 @@ export async function runPlatformRequest(
     }
     await publicHTML("application", publicPath, [
       'data-app="guestbook"',
-      "<h1>" + escape(published.name) + "</h1>",
+      '<h1 id="collection-title">' + escape(published.name) + "</h1>",
       'rel="canonical" href="' + origin + publicPath + '"',
     ]);
     await guard();
