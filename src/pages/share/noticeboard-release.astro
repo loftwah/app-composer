@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import { boardDownload, boardExamples, boardFragment, boardMarkup } from '../../lib/noticeboard.mjs';
+import { noticeboardDeployment } from '../../lib/noticeboard-deployment.mjs';
+import '../../styles/noticeboard-app.css';
+
+const edition = { ...boardExamples.release, title: 'Release night at six' };
+const zip = noticeboardDeployment(edition, '');
+const source = 'https://github.com/loftwah/app-composer/blob/main/';
+---
+<Base title="The wrong page returned 200." description="Try a release checklist, download its source and see how twelve local trials caught a perfectly healthy page showing the wrong event.">
+  <article class="release-story">
+    <a href="/share">← Share</a>
+    <header>
+      <p class="eyebrow">Field notes · 12 local releases</p>
+      <h1>The wrong page returned 200.</h1>
+      <p class="lede">We asked for a record release checklist. The server sent a games night invitation. Both pages worked. Only one was meant to go out.</p>
+    </header>
+    <div class="board-pair">
+      <section>
+        <h2>Try the intended version</h2>
+        <p>Tick a box. Open an editable copy or take the original checklist with you. Your ticks stay on this page.</p>
+        <a class="button" data-edit-release href={'/jobs/first-app' + boardFragment(edition)}>Edit a copy</a>
+        <div class="downloads">
+          <a download="release-night.html" href={boardDownload(edition, '')}>Save plain HTML</a>
+          <a download="release-night.zip" href={'data:application/zip;base64,' + btoa(String.fromCharCode(...zip))}>Download deployment kit</a>
+        </div>
+      </section>
+      <div set:html={boardMarkup(edition)}></div>
+    </div>
+    <section class="explanation">
+      <h2>One file to check</h2>
+      <p>Open the HTML offline. Unzip the kit and open <code>index.html</code>. They’re the same file. Maestro’s editor supplies the text and checkboxes. The Launch Kit archive code adds instructions, a configuration file and a script that prepares a folder for hosting.</p>
+      <p>We compared the file we wanted with the one the server sent. The content changed every time we switched in the wrong board. The HTTP status never changed. In all twelve trials we restored the earlier release, checked a box and applied the update again.</p>
+      <h2>Where did the extra file go?</h2>
+      <p>In six trials we left a draft note in the folder. Each method got two turns.</p>
+      <dl>
+        <div><dt>Plain copy</dt><dd>Both notes reached final inspection.</dd></div>
+        <div><dt>Check filenames first</dt><dd>Both stopped before copying.</dd></div>
+        <div><dt>Noticeboard kit</dt><dd>Both stopped during preparation.</dd></div>
+      </dl>
+      <p>Every method needed a clean folder and a retry. Keep the check you already have if it catches stray files. Keep a copy of the release you can restore. These were local rehearsals. We didn’t measure anyone’s working time.</p>
+      <nav aria-label="Release evidence">
+        <a href="/benchmarks/suites#responsibility">See the benchmark</a>
+        <a href={source + 'benchmarks/operations/responsibility/README.md'}>Reproduce the trial</a>
+        <a href={source + 'docs/portfolio/capability-ownership.md'}>Who owns each part?</a>
+      </nav>
+    </section>
+  </article>
+</Base>
+<style>
+  .release-story { max-width: 62rem; margin: 0 auto; padding: 2rem 0 5rem; }
+  header { margin: 3rem 0; max-width: 46rem; }
+  h1 { font-size: clamp(2.6rem,6.5vw,5rem); line-height: 1.02; letter-spacing: -.045em; margin: .6rem 0 1.25rem; }
+  h2 { font-size: clamp(1.6rem,3vw,2.1rem); line-height: 1.1; margin: 0 0 1rem; letter-spacing: -.025em; }
+  p, dd, dt { line-height: 1.6; }
+  .board-pair { display:grid; grid-template-columns: 1fr 1.15fr; gap: 2rem; align-items:center; }
+  .board-pair section { min-width:0; }
+  .downloads, nav { display:flex; flex-wrap:wrap; gap: 0 1rem; margin-top: 1rem; }
+  a:not(.button) { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.2em; }
+  .explanation { max-width: 43rem; font-size: 1.1rem; }
+  .explanation h2 { margin-top: 2.75rem; }
+  dl div { display:grid; grid-template-columns: 2fr 3fr; gap:1rem; padding:1rem 0; border-block-start:1px solid var(--color-border); }
+  dt { font-weight:700; }
+  dd { margin:0; }
+  @media(max-width:720px) {
+    .board-pair, dl div { grid-template-columns:1fr; gap:.4rem; }
+    header { margin:1.5rem 0; }
+  }
+</style>

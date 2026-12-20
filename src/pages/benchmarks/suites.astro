@@ -101,6 +101,7 @@ const stateClass = (state: string) =>
             <span class="pack-state">{stateLabel(summary.evidenceState)}</span>
           </header>
           <p class="pack-description">{summary.description}</p>
+          {summary.id === "RESPONSIBILITY-01" && <a id="responsibility" href="/share/noticeboard-release">Try the checklist and download both files</a>}
           <dl class="pack-facts">
             <div><dt>Provider free</dt><dd>{summary.providerFree ? 'Yes' : 'No'}</dd></div>
             <div><dt>Network</dt><dd>{summary.requirements?.network === false ? 'Not used' : 'Not stated'}</dd></div>
