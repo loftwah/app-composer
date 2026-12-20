@@ -41,6 +41,7 @@ function buildLocal(dir) {
   const cfg = JSON.parse(readFileSync(file, "utf8"));
   if (cfg.name !== "composer-invited-composer" || cfg.routes.length)
     throw Error("Expected the isolated Composer configuration");
+  run("pnpm", ["source:check"], dir);
   const result = run("pnpm", ["exec", "cf", "build", "--mode", "production"], dir);
   const base = ".cloudflare/output/v1/workers/default/";
   const built = JSON.parse(readFileSync(join(dir, base, "worker.config.json"), "utf8"));
