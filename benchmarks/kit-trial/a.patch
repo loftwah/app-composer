@@ -1,0 +1,96 @@
+diff --git a/src/lib/benchmark-suite-file-browser.ts b/src/lib/benchmark-suite-file-browser.ts
+index f168baa5..3d0ab473 100644
+--- a/src/lib/benchmark-suite-file-browser.ts
++++ b/src/lib/benchmark-suite-file-browser.ts
+@@ -46,7 +46,7 @@ export function mountBenchmarkSuiteFile(useInProject: (definition: unknown) => v
+       const definition: unknown = JSON.parse(raw);
+       const { ok, issues, summary } = validateBenchmarkSuite(definition);
+       const list = element('ul');
+-      if (!ok || !summary) {
++      if (!ok) {
+         for (const issue of issues.slice(0, MAX_DETAILS)) list.append(element('li', issue.detail.slice(0, 200)));
+         view.append(list);
+         status.textContent = `Suite definition has ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'}.`;
+diff --git a/src/lib/benchmark-suite.mjs b/src/lib/benchmark-suite.mjs
+index db567b3b..1f3aec75 100644
+--- a/src/lib/benchmark-suite.mjs
++++ b/src/lib/benchmark-suite.mjs
+@@ -89,7 +89,7 @@ export function findBenchmarkCheck(results, check, packId) {
+ /**
+  * @param {any} spec
+  * @param {{results?: any, now?: number}} [options]
+- * @returns {{ok: boolean, issues: BenchmarkSuiteIssue[], summary: BenchmarkSuiteSummary | null}}
++ * @returns {{ok: true, issues: BenchmarkSuiteIssue[], summary: ValidBenchmarkSuiteSummary} | {ok: false, issues: BenchmarkSuiteIssue[], summary: BenchmarkSuiteSummary | null}}
+  */
+ export function validateBenchmarkSuite(spec, options = {}) {
+   /** @type {{code: string, detail: string}[]} */
+@@ -207,26 +207,25 @@ export function validateBenchmarkSuite(spec, options = {}) {
+     evidenceNote = "The committed results file was not supplied, so this pack is not proven.";
+   }
+
+-  return {
+-    ok: issues.length === 0,
+-    issues,
+-    summary: {
+-      id: text(spec.id) || "unknown",
+-      name: text(spec.name) || "Untitled suite",
+-      description: text(spec.description),
+-      kind: text(spec.kind) || "unknown",
+-      providerFree: spec.providerFree === true,
+-      requirements: requirements ?? null,
+-      checks: checks.map((check) => ({
+-        module: text(check?.module),
+-        id: text(check?.id),
+-      })),
+-      evidence: evidence ?? null,
+-      evidenceState,
+-      evidenceNote,
+-      limits: Array.isArray(limits) ? limits : [],
+-    },
++  const summary = {
++    id: text(spec.id) || "unknown",
++    name: text(spec.name) || "Untitled suite",
++    description: text(spec.description),
++    kind: text(spec.kind) || "unknown",
++    providerFree: spec.providerFree === true,
++    requirements: requirements ?? null,
++    checks: checks.map((check) => ({
++      module: text(check?.module),
++      id: text(check?.id),
++    })),
++    evidence: evidence ?? null,
++    evidenceState,
++    evidenceNote,
++    limits: Array.isArray(limits) ? limits : [],
+   };
++  if (issues.length) return { ok: false, issues, summary };
++  // Every limit passed the readable string check above.
++  return { ok: true, issues, summary: /** @type {ValidBenchmarkSuiteSummary} */ (summary) };
+ }
+
+ /**
+@@ -240,7 +239,5 @@ export function assertBenchmarkSuite(spec, options = {}) {
+     const detail = result.issues.map((issue) => `${issue.code}: ${issue.detail}`).join("\n- ");
+     throw new Error(`Refusing to publish a benchmark suite pack:\n- ${detail}`);
+   }
+-  if (!result.summary) throw new Error("Refusing to publish a benchmark suite pack: no summary");
+-  // An accepted suite has a readable string at every limit position.
+-  return /** @type {ValidBenchmarkSuiteSummary} */ (result.summary);
++  return result.summary;
+ }
+diff --git a/src/pages/api/benchmarks/private-suites.ts b/src/pages/api/benchmarks/private-suites.ts
+index 34220ca4..23d86642 100644
+--- a/src/pages/api/benchmarks/private-suites.ts
++++ b/src/pages/api/benchmarks/private-suites.ts
+@@ -100,9 +100,9 @@ const handle: APIRoute = async ({ request, locals }) => {
+     if (!input.ok) return fail(input.status, input.error);
+
+     const { ok, summary } = validateBenchmarkSuite(input.value);
+-    if (!ok || !summary) return fail(400, "Choose a valid native benchmark suite definition.");
++    if (!ok) return fail(400, "Choose a valid native benchmark suite definition.");
+
+-    const checks = summary.checks as { module: string; id: string }[];
++    const checks = summary.checks;
+     if (checks.length === 0 || checks.length > MAX_SUITE_CHECKS)
+       return fail(400, "Choose between one and 100 supported checks.");
+     const known = new Set<string>();
