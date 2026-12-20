@@ -1,4 +1,8 @@
-import { boardLimit as limit, boardPath, boardDraw } from "../lib/artwork-board";
+import {
+  boardLimit as limit,
+  boardPath,
+  boardDraw,
+} from "../lib/artwork-board";
 type Piece = {
   id: string;
   title: string;
@@ -38,6 +42,21 @@ export function mountBoard(wall: HTMLElement) {
   const status = board.querySelector<HTMLElement>('[role="status"]')!;
   const fallback = board.querySelector("textarea")!;
   const wipe = board.querySelector<HTMLElement>(".board-wipe")!;
+  const undo = board.querySelector<HTMLButtonElement>("[data-board-undo]")!;
+  const historyStack: { items: Piece[]; index: number }[] = [];
+  let revision = 0;
+  function remember(index: number) {
+    historyStack.push({ items: pieces.slice(), index });
+    if (historyStack.length > 20) historyStack.shift();
+  }
+  undo.onclick = () => {
+    const last = historyStack.pop();
+    if (!last) return;
+    pieces = last.items;
+    save();
+    show("Change undone.");
+    grid.children[last.index].querySelector("a")!.focus();
+  };
   const stage = wipe.querySelector<HTMLElement>(".wipe-stage")!;
   const compare = board.querySelector<HTMLButtonElement>("[data-wipe]")!;
   const range = wipe.querySelector("input")!;
@@ -120,6 +139,12 @@ export function mountBoard(wall: HTMLElement) {
     sync();
   }
   function show(message = "") {
+    revision++;
+    undo.hidden = viewingShared || !historyStack.length;
+    for (const control of board.querySelectorAll<HTMLElement>(
+      "[data-copy-shortlist], [data-copy-board]",
+    ))
+      control.hidden = !pieces.length;
     setComparison(false);
     board.querySelector("h2")!.textContent = viewingShared
       ? "Shared shortlist"
@@ -128,8 +153,10 @@ export function mountBoard(wall: HTMLElement) {
     spin.hidden = pieces.length < 2;
     const reels = board.querySelector<HTMLAnchorElement>("[data-slots-board]")!;
     reels.hidden = pieces.length < 2;
-    spin.href = boardDraw(pieces);
-    reels.href = boardDraw(pieces,true);
+    if (pieces.length >= 2) {
+      spin.href = boardDraw(pieces);
+      reels.href = boardDraw(pieces, true);
+    }
     status.textContent = message;
     fallback.hidden = true;
     grid.replaceChildren(
@@ -144,43 +171,69 @@ export function mountBoard(wall: HTMLElement) {
         const caption = document.createElement("small");
         caption.textContent = piece.caption;
         link.append(image, index + 1 + ". " + piece.title, caption);
+        card.append(link);
+        if (viewingShared) return card;
+        const actions = document.createElement("span");
+        actions.className = "board-edit";
+        if (pieces.length > 1) {
+          const rank = document.createElement("select");
+          rank.setAttribute("aria-label", "Position of " + piece.title);
+          rank.title = "Move artwork";
+          pieces.forEach((_, i) =>
+            rank.add(new Option("#" + (i + 1), String(i), false, i === index)),
+          );
+          rank.onchange = () => {
+            const target = rank.selectedIndex;
+            if (target === index) return;
+            remember(index);
+            pieces.splice(index, 1);
+            pieces.splice(target, 0, piece);
+            save();
+            show("Moved to position " + (target + 1) + ".");
+            grid.children[target].querySelector("select")!.focus();
+          };
+          actions.append(rank);
+        }
         const remove = document.createElement("button");
+        remove.type = "button";
         remove.textContent = "Remove";
         remove.setAttribute("aria-label", "Remove " + piece.title);
         remove.onclick = () => {
+          remember(index);
           pieces.splice(index, 1);
-          if (!pieces.length) board.close();
           save();
-          if (!pieces.length) {
-            const pin = wall.querySelector<HTMLButtonElement>(
-              "#artwork-" + piece.id + " [data-pin]",
-            );
-            (
-              pin ?? wall.querySelector<HTMLElement>('input[type="search"]')
-            )?.focus();
-            return;
-          }
-          show();
-          grid
-            .querySelectorAll("button")
-            [Math.min(index, pieces.length - 1)].focus();
+          show(pieces.length ? "Artwork removed." : "Your shortlist is empty.");
+          if (!pieces.length) undo.focus();
+          else
+            grid.children[Math.min(index, pieces.length - 1)]
+              .querySelector("button")!
+              .focus();
         };
-        card.append(link);
-        if (!viewingShared) card.append(remove);
+        actions.append(remove);
+        card.append(actions);
         return card;
       }),
     );
     if (!board.open) board.showModal();
   }
+  board.addEventListener("close", () => {
+    revision++;
+    if (!pieces.length)
+      wall.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+  });
   open.onclick = () => show();
   async function copy(text: string, success: string) {
+    const attempt = ++revision;
     try {
       await navigator.clipboard.writeText(text);
+      if (attempt !== revision) return;
       status.textContent = success;
       fallback.hidden = true;
     } catch {
+      if (attempt !== revision) return;
       fallback.value = text;
       fallback.hidden = false;
+      fallback.focus();
       fallback.select();
       status.textContent = "Select and copy the text below.";
     }
@@ -224,9 +277,10 @@ export function mountBoard(wall: HTMLElement) {
       ".gallery-thumbnail img",
     )!;
     const index = pieces.findIndex((piece) => piece.id === id);
-    if (index >= 0) pieces.splice(index, 1);
-    else if (pieces.length === limit)
+    if (index < 0 && pieces.length === limit)
       return show("Remove a piece to make room.");
+    historyStack.length = 0;
+    if (index >= 0) pieces.splice(index, 1);
     else
       pieces.push({
         id,
@@ -242,6 +296,7 @@ export function mountBoard(wall: HTMLElement) {
   if (gallery) new MutationObserver(sync).observe(gallery, { childList: true });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && !viewingShared) {
+      historyStack.length = 0;
       pieces = restore();
       sync();
       if (board.open) pieces.length ? show() : board.close();

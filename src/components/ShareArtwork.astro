@@ -243,7 +243,7 @@ const options = {
 
   <button class="open-board" type="button" aria-haspopup="dialog" hidden></button>
   <dialog class="art-board" aria-labelledby="board-title">
-    <header><h2 id="board-title">Shortlist</h2><form method="dialog"><button>Close</button></form></header>
+    <header><h2 id="board-title">Shortlist</h2><button type="button" data-board-undo hidden>Undo</button><form method="dialog"><button>Close</button></form></header>
     <div class="board-grid"></div>
     <div class="board-wipe" hidden>
       <div class="wipe-pair"><select aria-label="Left artwork"></select><select aria-label="Right artwork"></select></div>
