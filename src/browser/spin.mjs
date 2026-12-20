@@ -662,9 +662,7 @@ function mount(root) {
   function soundButton() {
     openingAudio = undefined;
     get('test-sound').disabled = !sound;
-    get('sound-status').textContent = sound
-      ? 'Play the win chime without starting a draw.'
-      : 'Sound is off. Tap the speaker to turn it on.';
+    if (!sound) get('sound-status').textContent = 'Sound is off. Tap the speaker to turn it on.';
     deck.mute(!sound);
     get('mute').setAttribute('aria-pressed', String(sound));
     get('loud').toggleAttribute('hidden', !sound);
@@ -689,8 +687,7 @@ function mount(root) {
       status.textContent = 'Audio didn’t start. Try again or open Spin in your browser.';
       return;
     }
-    spinChime(audio, mix);
-    status.textContent = 'No chime? Check media volume, silent mode and connected headphones.';
+    await deck.previewWin(chime, status);
   };
   const tick = strength => { if (sound && audio?.state === 'running') spinClick(audio, mix, strength); };
   const celebrate = () => {

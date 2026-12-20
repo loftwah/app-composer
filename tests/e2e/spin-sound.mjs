@@ -31,6 +31,12 @@ for (const [engine, width] of [
         }
         return connect.call(this, target, ...rest);
       };
+      window.clips = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        start.apply(this, args);
+        window.clips.push(this.buffer.duration);
+      };
       window.tones = 0;
       window.AudioContext = class extends Audio {
         constructor() {
@@ -72,6 +78,27 @@ for (const [engine, width] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    const board = get("console");
+    await board.locator("[data-win-choice]").selectOption("horn");
+    await get("quick-volume").fill("0");
+    await press("test-sound");
+    await page.waitForFunction(() =>
+      document.querySelector("[data-sound-status]").textContent.includes("zero"),
+    );
+    assert.equal(await page.evaluate(() => window.tones), 14);
+    assert.deepEqual(await page.evaluate(() => window.clips), []);
+    await get("quick-volume").fill("60");
+    await press("test-sound");
+    await page.waitForFunction(() => window.clips.length === 1);
+    assert(Math.abs((await page.evaluate(() => window.clips[0])) - 1.986) < 0.12);
+    assert.match(await get("sound-status").textContent(), /Air horn/);
+    await board.locator("[data-win-choice]").selectOption("arcade-0");
+    await press("test-sound");
+    await page.waitForFunction(() => window.tones === 19);
+    assert.match(await get("sound-status").textContent(), /Level up/);
+    await board.locator("[data-reset-pad]").click();
+    await press("test-sound");
+    await page.waitForFunction(() => window.tones === 26);
     await press("sound");
     assert(await get("test-sound").isDisabled());
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -92,7 +119,7 @@ for (const [engine, width] of [
     assert.deepEqual(errors, []);
     console.log(
       width,
-      "cold launch, test chime, resume, muted reload and unsupported audio passed",
+      "cold launch, win previews, zero volume, resume, muted reload and unsupported audio passed",
     );
   } finally {
     await browser.close();

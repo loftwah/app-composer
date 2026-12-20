@@ -159,17 +159,19 @@ export function mountDeck(root, connect, audioRunning) {
   }
   function stop() {
     silence();
+    describeWin();
     status.textContent = get('pad-status').textContent = 'Stopped';
   }
   volume.oninput = quickVolume.oninput = (event) => {
     quickVolume.value = volume.value = event.target.value;
     save('volume', volume.value);
+    if (win) describeWin();
     if (master) master.gain.value = Number(volume.value) / 100;
     status.textContent = get('pad-status').textContent = 'Volume · ' + volume.value + '%';
   };
   function canPlay(feedback) {
     if (muted) feedback.textContent = 'Sound off · tap the speaker to unmute';
-    else if (!Number(volume.value)) feedback.textContent = 'Volume is at zero';
+    else if (!Number(volume.value)) feedback.textContent = 'Soundboard volume is at zero.';
     else return true;
     return false;
   }
@@ -231,18 +233,18 @@ export function mountDeck(root, connect, audioRunning) {
       feedback.textContent = 'Couldn’t play the beat. Tap to retry.';
     }
   };
-  async function play(pad, fallback) {
-    const feedback = deck.open ? status : get('pad-status');
+  async function play(pad, { fallback, preview } = {}) {
+    const feedback = preview ?? (deck.open ? status : get('pad-status'));
     if (!canPlay(feedback)) return;
     // Invalidate previous work before awaiting audio unlock or a download.
     if (mode === 'cut') silence();
     const ticket = epoch;
     try {
       const audio = await prepare();
-      if (ticket !== epoch || muted) return;
+      if (ticket !== epoch || muted || (preview && pad !== win)) return;
       discard(pad.id);
       if (voices.size >= 4) discard(voices.keys().next().value);
-      const voice = { out: audio.createGain() };
+      const voice = { out: audio.createGain(), preview };
       voice.out.connect(master);
       voices.set(pad.id, voice);
       const started = () => {
@@ -282,9 +284,10 @@ export function mountDeck(root, connect, audioRunning) {
           throw error;
         }
       }
-      if (!deck.open && !fallback) feedback.textContent = pad.title;
+      if (preview) feedback.textContent = pad.title + ' · Soundboard volume ' + volume.value + '%';
+      else if (!deck.open && !fallback) feedback.textContent = pad.title;
     } catch {
-      if (ticket !== epoch || muted) return;
+      if (ticket !== epoch || muted || (preview && pad !== win)) return;
       feedback.textContent = 'Couldn’t play ' + pad.title + '. Tap to retry.';
       fallback?.();
     }
@@ -332,9 +335,17 @@ export function mountDeck(root, connect, audioRunning) {
     trigger((current.indexOf(selected) + 1 + Math.floor(Math.random() * 7)) % 8);
   get('quick-cut').onclick = get('cut').onclick = stop;
   get('quick-mute').onclick = get('deck-mute').onclick = () => get('sound').click();
+  function describeWin() {
+    if (muted) return;
+    get('sound-status').textContent = win
+      ? 'Test ' + win.title + ' at ' + volume.value + '% soundboard volume.'
+      : 'Play the win chime without starting a draw.';
+  }
   function setWin(pad) {
+    if (win && voices.get(win.id)?.preview) discard(win.id);
     win = pad;
     save('win', win?.id ?? '');
+    describeWin();
     if (win) warm([win]);
     refresh();
     const feedback = deck.open ? status : get('pad-status');
@@ -388,14 +399,20 @@ export function mountDeck(root, connect, audioRunning) {
   return {
     mute(value) {
       muted = value;
+      describeWin();
       get('quick-mute').setAttribute('aria-pressed', String(!muted));
       get('deck-mute').setAttribute('aria-pressed', String(!muted));
       if (muted) stop();
       get('pad-status').textContent = muted ? 'Sound off' : '';
       if (deck.open) status.textContent = muted ? 'Sound off' : selected.title;
     },
+    previewWin(chime, feedback) {
+      if (win) return play(win, { preview: feedback });
+      chime();
+      feedback.textContent = 'No chime? Check media volume, silent mode and connected headphones.';
+    },
     celebrate(fallback) {
-      if (win) void play(win, fallback);
+      if (win) void play(win, { fallback });
       else fallback();
     },
   };
