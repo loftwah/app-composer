@@ -1,0 +1,17 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "PERF-HILL-01",
+  "name": "Why did the notebooks take so long to open?",
+  "description": "A health check stayed green while the list read 48,001 notes for each of 300 books. Compare two fixes and see why a fast result still has to pass the ownership checks.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {"network": false, "credentials": [], "spendMicro": 0},
+  "checks": [
+    {"module":"perf-hill-01","id":"slow"},
+    {"module":"perf-hill-01","id":"unknown"},
+    {"module":"perf-hill-01","id":"repair"},
+    {"module":"perf-hill-01","id":"control"}
+  ],
+  "evidence": {"status":"not-run","note":"Awaiting the isolated comparison."},
+  "limits": ["Local Worker simulation with fictional notebooks and in-memory SQLite. These timings do not predict production D1 latency."]
+}
