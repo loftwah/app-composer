@@ -1,3 +1,4 @@
+import { mountReviews } from "./shortlist-library";
 import {
   boardLimit as limit,
   boardPath,
@@ -39,8 +40,10 @@ export function mountBoard(wall: HTMLElement) {
   const open = wall.querySelector<HTMLButtonElement>(".open-board")!;
   const board = wall.querySelector<HTMLDialogElement>(".art-board")!;
   const grid = board.querySelector<HTMLElement>(".board-grid")!;
-  const status = board.querySelector<HTMLElement>('[role="status"]')!;
-  const fallback = board.querySelector("textarea")!;
+  const status = board.querySelector<HTMLElement>('footer [role="status"]')!;
+  const fallback =
+    board.querySelector<HTMLTextAreaElement>("textarea[readonly]")!;
+  const updateReview = mountReviews(wall, board);
   const wipe = board.querySelector<HTMLElement>(".board-wipe")!;
   const undo = board.querySelector<HTMLButtonElement>("[data-board-undo]")!;
   const historyStack: { items: Piece[]; index: number }[] = [];
@@ -140,6 +143,7 @@ export function mountBoard(wall: HTMLElement) {
   }
   function show(message = "") {
     revision++;
+    updateReview(pieces);
     undo.hidden = viewingShared || !historyStack.length;
     for (const control of board.querySelectorAll<HTMLElement>(
       "[data-copy-shortlist], [data-copy-board]",

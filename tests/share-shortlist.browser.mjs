@@ -61,7 +61,7 @@ for (const [engine, width] of [
     );
     await compare.click();
     await board.locator("[data-copy-shortlist]").click();
-    const fallback = board.locator("textarea");
+    const fallback = board.locator("textarea[readonly]");
     await fallback.waitFor();
     const url = await fallback.inputValue();
     assert.equal(new URL(url).searchParams.get("board"), moved.join(","));

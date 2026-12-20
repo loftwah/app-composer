@@ -69,6 +69,14 @@ const options = {
     {catalogue?.items.length ? <a class="button gallery-shuffle" href={shuffle}><Shuffle size={18} aria-hidden="true" /> Shuffle</a> : null}
   </header>
 
+  <details class="saved-boards" hidden data-material="solid">
+    <summary>Saved shortlists</summary>
+    <p>Saved in this browser. Anyone using this profile can read the notes. Open a list to check the current artwork.</p>
+    <div class="review-list"></div>
+    <button type="button" data-save-file>Download lists and notes</button>
+    <label>Import shortlists <input type="file" accept=".json,application/json" data-read-file /></label>
+    <p role="status"></p>
+  </details>
   {catalogue && !related && !liked && !facets.length && <nav class="gallery-picks" aria-label="Artwork collections">
     <a href="/share" aria-current={sort === 'featured' ? 'page' : undefined}>Project mix</a>
     <a href="/share?sort=newest" aria-current={sort === 'newest' ? 'page' : undefined}>Latest</a>
@@ -251,6 +259,18 @@ const options = {
       <input type="range" min="0" max="100" value="50" aria-label="Reveal the first artwork" />
       <div class="wipe-labels"><span></span><span></span></div>
     </div>
+    <details class="save-board" data-material="solid">
+      <summary>Save shortlist and notes</summary>
+      <form>
+        <label>List name<input required maxlength="60" name="name" /></label>
+        <label>My pick<select name="choice"></select></label>
+        <label>Notes<textarea name="note" maxlength="500" rows="3"></textarea></label>
+        <p>The public link leaves out the list name, pick and notes. Anyone using this browser profile can read saved lists.</p>
+        <button type="submit">Save a copy here</button>
+        <button type="button" data-download-review>Download with notes</button>
+        <p role="status"></p>
+      </form>
+    </details>
     <footer><button type="button" data-wipe aria-pressed="false">Compare</button><button type="button" data-copy-shortlist>Copy shortlist link</button>
       <button type="button" data-copy-board>Copy all links</button>
       <a data-spin-board target="_blank" rel="noreferrer">Spin wheel ↗</a>
