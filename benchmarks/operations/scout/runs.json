@@ -1,0 +1,574 @@
+{
+  "run": "SCOUT-01-20261220",
+  "source": "9a205f7386915dba05cea456c02f98c1c33d6898",
+  "harness": "b2cedba7",
+  "scout": "eeaaf83fa0e67071ff0d44478e78ac9ae57b23b2",
+  "browser": "Chrome headless shell 159.0.8154.6",
+  "sha256": {
+    "css": "5e7fe80b128e76c88aa1a87edbfd8834e3ea11474eb6f1e79153b513c7acf7e8",
+    "control": "7e973accd9a4e4f35ccd994524defd967830c992ad4f798c99b46936608a3b5c",
+    "fault": "18feae1cf9ad462b00b6c3530bf7d137f03ffecf3b84fc186742942685693303"
+  },
+  "reports": {
+    "baseline": {
+      "url": "https://composer.loftwah.com/ready/start-for-free",
+      "timestamp": "2026-12-20T05:48:45.930Z",
+      "durationMs": 2518,
+      "findings": [
+        {
+          "id": "f_755057d5",
+          "layer": "core:invariants",
+          "kind": "bug",
+          "severity": "medium",
+          "confidence": 0.97,
+          "impactScore": 60,
+          "title": "[no_occluded_controls] Visible primary controls are clickable (not occluded)",
+          "attribution": "no_occluded_controls",
+          "detail": "Occluded controls: Get Ready, Create an app, Media Studio editor, My profile and apps, Browse by task",
+          "verifySpec": {
+            "url": "https://composer.loftwah.com/ready/start-for-free",
+            "layer": "core:invariants",
+            "checkId": "no_occluded_controls"
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "ui:matrix",
+          "status": "ok",
+          "durationMs": 547,
+          "findingsCount": 0
+        },
+        {
+          "id": "a11y:wcag",
+          "status": "ok",
+          "durationMs": 4,
+          "findingsCount": 0
+        }
+      ],
+      "summary": {
+        "total": 1,
+        "bugs": 1,
+        "perf": 0,
+        "critical": 0,
+        "high": 0
+      },
+      "wallSeconds": 3.11
+    },
+    "control": {
+      "url": "http://127.0.0.1:4589/control",
+      "timestamp": "2026-12-20T05:48:48.418Z",
+      "durationMs": 2149,
+      "findings": [],
+      "layers": [
+        {
+          "id": "cdp:coverage",
+          "status": "ok",
+          "durationMs": 13,
+          "findingsCount": 0
+        },
+        {
+          "id": "net:hygiene",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        },
+        {
+          "id": "ui:matrix",
+          "status": "ok",
+          "durationMs": 530,
+          "findingsCount": 0
+        },
+        {
+          "id": "a11y:wcag",
+          "status": "ok",
+          "durationMs": 2,
+          "findingsCount": 0
+        },
+        {
+          "id": "sec:hygiene",
+          "status": "ok",
+          "durationMs": 2,
+          "findingsCount": 0
+        },
+        {
+          "id": "spec:spock",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        },
+        {
+          "id": "static:semguard",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        }
+      ],
+      "summary": {
+        "total": 0,
+        "bugs": 0,
+        "perf": 0,
+        "critical": 0,
+        "high": 0
+      },
+      "wallSeconds": 2.48
+    },
+    "fault": {
+      "url": "http://127.0.0.1:4589/preview",
+      "timestamp": "2026-12-20T05:48:50.892Z",
+      "durationMs": 2146,
+      "findings": [
+        {
+          "id": "f_cea5e195",
+          "layer": "a11y:wcag",
+          "kind": "bug",
+          "severity": "high",
+          "confidence": 0.95,
+          "impactScore": 88,
+          "title": "[WCAG 4.1.2] Interactive button has no accessible name",
+          "attribution": "button-name on button.button.secondary",
+          "detail": "button.button.secondary has no visible text, aria-label, aria-labelledby, title, or img alt.",
+          "fixHint": "Add visible text or aria-label=\"...\" to button.button.secondary.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "a11y:wcag",
+            "checkId": "button-name:button.button.secondary"
+          }
+        },
+        {
+          "id": "f_bd181c84",
+          "layer": "ui:matrix",
+          "kind": "bug",
+          "severity": "high",
+          "confidence": 0.96,
+          "impactScore": 85,
+          "title": "Mobile horizontal overflow at 390x844: +250px",
+          "attribution": "viewport 390x844",
+          "detail": "At 390px mobile viewport, scrollWidth exceeds innerWidth by 250px.",
+          "metric": {
+            "name": "mobile_overflow_px",
+            "value": 250,
+            "unit": "px",
+            "threshold": 4
+          },
+          "repro": [
+            "Resize viewport to 390x844"
+          ],
+          "fixHint": "Add min-w-0, flex-wrap, or overflow-x-auto on wide grids/code blocks/header rows.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "ui:matrix",
+            "checkId": "mobile-390-overflow",
+            "baselineValue": 250
+          }
+        },
+        {
+          "id": "f_2ab3d128",
+          "layer": "a11y:wcag",
+          "kind": "bug",
+          "severity": "medium",
+          "confidence": 0.95,
+          "impactScore": 48,
+          "title": "[WCAG 2.5.8] Undersized touch target (18x42px < 24px) on \"button.button.secondary\"",
+          "attribution": "target-size on button.button.secondary",
+          "detail": "button.button.secondary measures 18x42px, below WCAG 2.2 AA minimum 24x24px.",
+          "fixHint": "Increase padding or min-w/min-h on button.button.secondary to at least 24x24px.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "a11y:wcag",
+            "checkId": "target-size:button.button.secondary"
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "cdp:coverage",
+          "status": "ok",
+          "durationMs": 17,
+          "findingsCount": 0
+        },
+        {
+          "id": "net:hygiene",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        },
+        {
+          "id": "ui:matrix",
+          "status": "ok",
+          "durationMs": 528,
+          "findingsCount": 1
+        },
+        {
+          "id": "a11y:wcag",
+          "status": "ok",
+          "durationMs": 2,
+          "findingsCount": 2
+        },
+        {
+          "id": "sec:hygiene",
+          "status": "ok",
+          "durationMs": 1,
+          "findingsCount": 0
+        },
+        {
+          "id": "spec:spock",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        },
+        {
+          "id": "static:semguard",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        }
+      ],
+      "summary": {
+        "total": 3,
+        "bugs": 3,
+        "perf": 0,
+        "critical": 0,
+        "high": 2
+      },
+      "wallSeconds": 2.47
+    },
+    "focused": {
+      "url": "http://127.0.0.1:4589/preview",
+      "timestamp": "2026-12-20T05:48:53.300Z",
+      "durationMs": 2129,
+      "findings": [
+        {
+          "id": "f_cea5e195",
+          "layer": "a11y:wcag",
+          "kind": "bug",
+          "severity": "high",
+          "confidence": 0.95,
+          "impactScore": 88,
+          "title": "[WCAG 4.1.2] Interactive button has no accessible name",
+          "attribution": "button-name on button.button.secondary",
+          "detail": "button.button.secondary has no visible text, aria-label, aria-labelledby, title, or img alt.",
+          "fixHint": "Add visible text or aria-label=\"...\" to button.button.secondary.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "a11y:wcag",
+            "checkId": "button-name:button.button.secondary"
+          }
+        },
+        {
+          "id": "f_bd181c84",
+          "layer": "ui:matrix",
+          "kind": "bug",
+          "severity": "high",
+          "confidence": 0.96,
+          "impactScore": 85,
+          "title": "Mobile horizontal overflow at 390x844: +250px",
+          "attribution": "viewport 390x844",
+          "detail": "At 390px mobile viewport, scrollWidth exceeds innerWidth by 250px.",
+          "metric": {
+            "name": "mobile_overflow_px",
+            "value": 250,
+            "unit": "px",
+            "threshold": 4
+          },
+          "repro": [
+            "Resize viewport to 390x844"
+          ],
+          "fixHint": "Add min-w-0, flex-wrap, or overflow-x-auto on wide grids/code blocks/header rows.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "ui:matrix",
+            "checkId": "mobile-390-overflow",
+            "baselineValue": 250
+          }
+        },
+        {
+          "id": "f_2ab3d128",
+          "layer": "a11y:wcag",
+          "kind": "bug",
+          "severity": "medium",
+          "confidence": 0.95,
+          "impactScore": 48,
+          "title": "[WCAG 2.5.8] Undersized touch target (18x42px < 24px) on \"button.button.secondary\"",
+          "attribution": "target-size on button.button.secondary",
+          "detail": "button.button.secondary measures 18x42px, below WCAG 2.2 AA minimum 24x24px.",
+          "fixHint": "Increase padding or min-w/min-h on button.button.secondary to at least 24x24px.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "a11y:wcag",
+            "checkId": "target-size:button.button.secondary"
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "ui:matrix",
+          "status": "ok",
+          "durationMs": 539,
+          "findingsCount": 1
+        },
+        {
+          "id": "a11y:wcag",
+          "status": "ok",
+          "durationMs": 2,
+          "findingsCount": 2
+        }
+      ],
+      "summary": {
+        "total": 3,
+        "bugs": 3,
+        "perf": 0,
+        "critical": 0,
+        "high": 2
+      },
+      "wallSeconds": 2.4
+    },
+    "self": {
+      "url": "http://127.0.0.1:4589/control",
+      "durationMs": 2866,
+      "sensitiveCount": 4,
+      "totalProbes": 4,
+      "results": [
+        {
+          "layerId": "a11y:wcag",
+          "faultName": "unnamed-button + missing-alt + low-contrast",
+          "status": "SENSITIVE",
+          "durationMs": 10,
+          "caughtTitle": "[WCAG 1.1.1] Image missing alt attribute (data:image/svg+xml,<svg xmlns='http://www.w3.org)"
+        },
+        {
+          "layerId": "ui:matrix",
+          "faultName": "horizontal-overflow-2200px",
+          "status": "SENSITIVE",
+          "durationMs": 1050,
+          "caughtTitle": "Mobile horizontal overflow at 390x844: +1810px"
+        },
+        {
+          "layerId": "sec:hygiene",
+          "faultName": "javascript-uri-link",
+          "status": "SENSITIVE",
+          "durationMs": 4,
+          "caughtTitle": "javascript: href link(s) found (1)"
+        },
+        {
+          "layerId": "mem:leaks",
+          "faultName": "idle-dom-mutation-storm",
+          "status": "SENSITIVE",
+          "durationMs": 1800,
+          "caughtTitle": "Idle DOM mutation storm: 372 mutations/sec with no user input"
+        }
+      ],
+      "wallSeconds": 4.45
+    },
+    "diff": {
+      "prodUrl": "https://composer.loftwah.com/ready/start-for-free",
+      "previewUrl": "http://127.0.0.1:4589/preview",
+      "durationMs": 5908,
+      "preExistingCount": 0,
+      "flakyMaskedCount": 0,
+      "regressions": [
+        {
+          "id": "f_cea5e195",
+          "layer": "a11y:wcag",
+          "kind": "bug",
+          "severity": "high",
+          "confidence": 0.95,
+          "impactScore": 88,
+          "title": "[WCAG 4.1.2] Interactive button has no accessible name",
+          "attribution": "button-name on button.button.secondary",
+          "detail": "button.button.secondary has no visible text, aria-label, aria-labelledby, title, or img alt.",
+          "fixHint": "Add visible text or aria-label=\"...\" to button.button.secondary.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "a11y:wcag",
+            "checkId": "button-name:button.button.secondary"
+          }
+        },
+        {
+          "id": "f_bd181c84",
+          "layer": "ui:matrix",
+          "kind": "bug",
+          "severity": "high",
+          "confidence": 0.96,
+          "impactScore": 85,
+          "title": "Mobile horizontal overflow at 390x844: +250px",
+          "attribution": "viewport 390x844",
+          "detail": "At 390px mobile viewport, scrollWidth exceeds innerWidth by 250px.",
+          "metric": {
+            "name": "mobile_overflow_px",
+            "value": 250,
+            "unit": "px",
+            "threshold": 4
+          },
+          "repro": [
+            "Resize viewport to 390x844"
+          ],
+          "fixHint": "Add min-w-0, flex-wrap, or overflow-x-auto on wide grids/code blocks/header rows.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "ui:matrix",
+            "checkId": "mobile-390-overflow",
+            "baselineValue": 250
+          }
+        },
+        {
+          "id": "f_2ab3d128",
+          "layer": "a11y:wcag",
+          "kind": "bug",
+          "severity": "medium",
+          "confidence": 0.95,
+          "impactScore": 48,
+          "title": "[WCAG 2.5.8] Undersized touch target (18x42px < 24px) on \"button.button.secondary\"",
+          "attribution": "target-size on button.button.secondary",
+          "detail": "button.button.secondary measures 18x42px, below WCAG 2.2 AA minimum 24x24px.",
+          "fixHint": "Increase padding or min-w/min-h on button.button.secondary to at least 24x24px.",
+          "verifySpec": {
+            "url": "http://127.0.0.1:4589/preview",
+            "layer": "a11y:wcag",
+            "checkId": "target-size:button.button.secondary"
+          }
+        }
+      ],
+      "resolved": [],
+      "newFailedRequests": [],
+      "wallSeconds": 6.18
+    },
+    "verify1": {
+      "id": "f_cea5e195",
+      "url": "http://127.0.0.1:4589/preview",
+      "layer": "a11y:wcag",
+      "status": "STILL_FAIL",
+      "durationMs": 1599,
+      "before": "[WCAG 4.1.2] Interactive button has no accessible name",
+      "after": "[WCAG 4.1.2] Interactive button has no accessible name",
+      "wallSeconds": 1.86
+    },
+    "verify2": {
+      "id": "f_cea5e195",
+      "url": "http://127.0.0.1:4589/preview",
+      "layer": "a11y:wcag",
+      "status": "STILL_FAIL",
+      "durationMs": 1588,
+      "before": "[WCAG 4.1.2] Interactive button has no accessible name",
+      "after": "[WCAG 4.1.2] Interactive button has no accessible name",
+      "wallSeconds": 1.87
+    },
+    "fixed": {
+      "id": "f_cea5e195",
+      "url": "http://127.0.0.1:4589/preview",
+      "layer": "a11y:wcag",
+      "status": "FIXED",
+      "durationMs": 1602,
+      "before": "[WCAG 4.1.2] Interactive button has no accessible name",
+      "after": null,
+      "wallSeconds": 1.89
+    },
+    "clean": {
+      "url": "http://127.0.0.1:4589/preview",
+      "timestamp": "2026-12-20T05:49:54.907Z",
+      "durationMs": 2156,
+      "findings": [],
+      "layers": [
+        {
+          "id": "cdp:coverage",
+          "status": "ok",
+          "durationMs": 13,
+          "findingsCount": 0
+        },
+        {
+          "id": "net:hygiene",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        },
+        {
+          "id": "ui:matrix",
+          "status": "ok",
+          "durationMs": 532,
+          "findingsCount": 0
+        },
+        {
+          "id": "a11y:wcag",
+          "status": "ok",
+          "durationMs": 2,
+          "findingsCount": 0
+        },
+        {
+          "id": "sec:hygiene",
+          "status": "ok",
+          "durationMs": 2,
+          "findingsCount": 0
+        },
+        {
+          "id": "spec:spock",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        },
+        {
+          "id": "static:semguard",
+          "status": "ok",
+          "durationMs": 0,
+          "findingsCount": 0
+        }
+      ],
+      "summary": {
+        "total": 0,
+        "bugs": 0,
+        "perf": 0,
+        "critical": 0,
+        "high": 0
+      },
+      "wallSeconds": 2.5
+    },
+    "after": {
+      "prodUrl": "https://composer.loftwah.com/ready/start-for-free",
+      "previewUrl": "http://127.0.0.1:4589/preview",
+      "durationMs": 6700,
+      "preExistingCount": 0,
+      "flakyMaskedCount": 0,
+      "regressions": [],
+      "resolved": [],
+      "newFailedRequests": [],
+      "wallSeconds": 7.01
+    }
+  },
+  "playwright": {
+    "before": [
+      {
+        "browser": "159.0.8154.108",
+        "route": "control",
+        "named": true,
+        "overflow": 0,
+        "latest": true,
+        "ms": 515
+      },
+      {
+        "browser": "159.0.8154.108",
+        "route": "preview",
+        "named": false,
+        "overflow": 250,
+        "latest": false,
+        "ms": 651
+      }
+    ],
+    "after": [
+      {
+        "browser": "159.0.8154.108",
+        "route": "control",
+        "named": true,
+        "overflow": 0,
+        "latest": true,
+        "ms": 810
+      },
+      {
+        "browser": "159.0.8154.108",
+        "route": "preview",
+        "named": true,
+        "overflow": 0,
+        "latest": true,
+        "ms": 1044
+      }
+    ]
+  }
+}

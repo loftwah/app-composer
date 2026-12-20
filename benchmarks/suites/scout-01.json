@@ -1,0 +1,16 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "SCOUT-01",
+  "name": "Can a browser check tell which copy worked?",
+  "description": "Replay the evidence from Get Ready. Scout spotted the missing button name and the page running off the phone screen. A keyboard test also caught an old clipboard error replacing a newer success.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": {"network": false, "credentials": [], "spendMicro": 0},
+  "checks": [
+    {"module": "scout-01", "id": "compare"},
+    {"module": "scout-01", "id": "repeat"},
+    {"module": "scout-01", "id": "order"}
+  ],
+  "evidence": {"status": "not-run", "note": "Waiting for the recorded comparison."},
+  "limits": ["These checks read saved results. The faults were introduced on a local copy of the guide. The public page was read only."]
+}
