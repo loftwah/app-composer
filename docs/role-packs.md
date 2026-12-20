@@ -93,3 +93,5 @@ The 25 October role-journey pass re-captured the hub, the QA pack and `/setup` a
 Proposal only. Nothing here deploys, merges, spends, sends, invites, deletes, rotates a credential or changes access. The accountable human accepts. The local proposal channel now persists a versioned record, review decision and separate handoff; connected-agent authentication and production execution remain #311/#315 work. See [agent proposals](agent-proposals.md). Provider read-only credentials, live Sentry/Wiz/Snyk data and physical-device QA are not claimed.
 
 The runner is repository-local. Downloaded packs are portable instructions; the refusal checks require the checkout. The proposal CLI reuses the same role-pack definitions for its deterministic briefing, persists the exact digest and records only a human decision.
+
+For Share or Activity, [add the phone interaction checks](evaluations/interaction-replay.md) to a QA handoff. The examples distinguish the rendered control size from its CSS minimum.
