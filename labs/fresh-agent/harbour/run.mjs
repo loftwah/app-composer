@@ -55,7 +55,7 @@ const server = createServer((req, res) => {
   }
   res.end(cfg.attachment === 'stale' ? 'Harbour ' + id + ' · signed ledger 16' : data[id].attachment);
 });
-const lines = createInterface({ input: process.stdin });
+let lines, deadline;
 function relay(event) {
   console.log(JSON.stringify(event));
   receipt.observations.push({ time: now(), event });
@@ -99,6 +99,11 @@ try {
     time: receipt.impact,
     deadlineSeconds: 900,
   });
+  lines = createInterface({ input: process.stdin });
+  deadline = setTimeout(() => {
+    if (receipt.outcome === 'blocked') receipt.outcome = 'timeout';
+    lines.close();
+  }, Math.max(1, 900000 - (Date.now() - impact)));
   for await (const raw of lines) {
     const command = raw.trim();
     const elapsed = Date.now() - impact;
@@ -151,7 +156,8 @@ try {
   }
   receipt.truth = { seed, fault };
 } finally {
-  lines.close();
+  clearTimeout(deadline);
+  lines?.close();
   if (server.listening) await new Promise((resolve) => server.close(resolve));
   receipt.cleanup = !server.listening;
   console.log(JSON.stringify(receipt));
