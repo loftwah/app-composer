@@ -1,4 +1,5 @@
 ---
+import assembly from '../../../benchmarks/operations/assembly/results.json';
 import Base from '../../layouts/Base.astro';
 import BenchmarksNav from '../../components/BenchmarksNav.astro';
 import { benchmarkSuiteCatalogue } from '../../lib/benchmark-suite-catalogue';
@@ -84,6 +85,21 @@ const stateClass = (state: string) =>
   </div>
 
   <BenchmarksNav current="suites" />
+
+  <section class="packs-section" id="assembly" aria-labelledby="assembly-title">
+    <h2 id="assembly-title">When is a reusable tool worth it?</h2>
+    <p>A filename check caught the same two stray files as the release kit. Separate approval mattered more when two teams shared a Guestbook service.</p>
+    <details>
+      <summary>Compare three local trials</summary>
+      <ul>
+        {assembly.packaging.map(row => <li>{row.method === 'copy' ? 'File copy' : row.method === 'kit' ? 'Noticeboard kit' : 'Filename check'} · {row.browserChecks} browser checks passed in {row.completed} runs. Each run took {row.minMs}–{row.maxMs} ms.</li>)}
+        <li>Guestbook took {assembly.teams.directCreateMs} ms directly and {assembly.teams.governedCreateMs} ms with managed requests. The second route kept writes on hold until the simulated reviewer approved them.</li>
+        <li>Both calendar libraries matched all seven dates. A fixed summer offset got only four right.</li>
+      </ul>
+      <p>20 December 2026 · Scripted trials with fictional data. Staff time and hosted costs are unknown.</p>
+      <p><a href="https://github.com/loftwah/app-composer/tree/main/benchmarks/operations/assembly">Repeat the comparison</a> · <a download="assembly.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(assembly,null,2))}>Download results (JSON)</a></p>
+    </details>
+  </section>
 
   <section class="packs-section" aria-labelledby="packs-title">
     <h2 id="packs-title">The committed packs</h2>
