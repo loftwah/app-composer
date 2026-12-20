@@ -2,7 +2,7 @@
 import workload from '../../benchmarks/fixtures/agent-improve-01.json?raw';
 import evaluator from '../../benchmarks/suites/_agent-improve-evaluator.mjs?raw';
 import { evaluateScenario } from '../../benchmarks/suites/_agent-improve-evaluator.mjs';
-const manifest = JSON.parse(workload) as (typeof import('../../benchmarks/fixtures/agent-improve-01.json'))['default'];
+import manifest from '../../benchmarks/fixtures/agent-improve-01.json';
 import receipt from '../../benchmarks/results/agent-improve-01.json';
 
 const checks = receipt.suites[0]?.checks ?? [];
