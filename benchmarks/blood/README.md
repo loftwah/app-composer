@@ -35,3 +35,16 @@ For A, B, C and D, the first three draws 1, 2, 3 leave B, C and D tied. A fourth
 Node and local workerd each passed 18 [cases](golden.mjs), including two-choice early wins, duplicate labels, invalid or missing draws and a 10,000-round open tally. On macOS arm64, five cold Node invocations took 51.3–59.9 ms including startup. Five in-process batches of 10,000 series took 12.1–22.5 ms each including JSON parsing and serialisation. Peak parent RSS was 178,784 KiB across the whole run. CPU and byte counts are in the raw timings. These are local baseline observations only.
 
 Retest once a compiler is published. Check the tiny export and inventory all imports, ABI and memory before trying the same 18 cases. Keep platform bindings in TypeScript. Consider adoption only after deployed parity and a repeatable reduction in total CPU including serialisation at useful batch sizes. No crossover or cost saving has been established.
+
+## Score recordings from a shell
+
+Run this from the repository root with Node 26.14.0. The reference runs directly with no build step.
+
+```sh
+echo '{"version":"spin-tally/1","choices":["A","B","C","D"],"bestOf":3,"draws":[1,2,3,3]}' | node benchmarks/blood/cli.mjs
+node --test benchmarks/blood/cli.test.mjs
+```
+
+Send one JSON record per line. The tool returns one result per line, in order. A malformed or blank line returns `{"error":"json"}`. A line over 1 MiB returns `{"error":"size"}`. Either error or an invalid recording sets exit status 1 after processing the rest of the batch. Preserve row order when joining the output back to the original choices.
+
+For [#2392](https://github.com/loftwah/app-composer/issues/2392), keep this headless reference and defer the native build. The upstream compiler check above failed. Try the native target when a compiler ships and require identical output for every row before trusting its times. The service and queue trial remains separate under [#2393](https://github.com/loftwah/app-composer/issues/2393).
