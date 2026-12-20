@@ -621,6 +621,7 @@ function mount(root) {
   }
 
   function armSound() {
+    openingAudio = undefined;
     const Audio = window.AudioContext ?? window.webkitAudioContext;
     if (!sound || !Audio) return;
     try {
@@ -715,7 +716,17 @@ function mount(root) {
     show.burst(slots);
     if(sound)deck.celebrate(chime);
   };
-  const chime = () => { if (sound && audio?.state === 'running') spinChime(audio, mix); };
+  function chime() {
+    if (!sound || !audio) return;
+    if (audio.state === 'running') return spinChime(audio, mix);
+    // Instant results can beat the first audio resume when motion is reduced.
+    // Keep the result instant. Muting or starting another turn cancels the cue.
+    const pending = openingAudio;
+    pending?.then(() => {
+      if (sound && pending === openingAudio && audio?.state === 'running' && !document.hidden)
+        spinChime(audio, mix);
+    });
+  }
 
   mountOrder(root, () => session?.config.entries ?? localEntries(), reduced, armSound, tick, chime);
 
