@@ -10,42 +10,31 @@ import {
 
 type AgendaDay = { date: string; items: ShareCalendarItem[] };
 
-type ScheduledEntry = {
-  item: ShareCalendarItem;
-  instant: number;
-  order: number;
-};
-
 export function shareCalendarAgenda(
   items: readonly ShareCalendarItem[],
 ): AgendaDay[] {
-  const days = new Map<string, ScheduledEntry[]>();
-
-  for (const [order, item] of items.entries()) {
+  const days = new Map<
+    string,
+    { item: ShareCalendarItem; instant: number }[]
+  >();
+  for (const item of items) {
     if (!item.scheduledAt) continue;
-    // The stored instant is the intended schedule. Its Melbourne wall-clock
-    // date is the day the owner sees in their calendar.
-    const local = melbourneLocalInput(item.scheduledAt);
-    if (!local) continue; // undated or invalid
-    const instant = Date.parse(item.scheduledAt);
-    if (Number.isNaN(instant)) continue;
-
-    const date = local.slice(0, 10); // YYYY-MM-DD
-    const entries = days.get(date);
-    if (entries) entries.push({ item, instant, order });
-    else days.set(date, [{ item, instant, order }]);
+    // The wall clock sets the day, even when two instants show the same time.
+    const date = melbourneLocalInput(item.scheduledAt).slice(0, 10);
+    if (!date) continue;
+    const group = days.get(date) ?? [];
+    group.push({ item, instant: Date.parse(item.scheduledAt) });
+    days.set(date, group);
   }
 
-  return [...days.entries()]
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([date, entries]) => ({
+  return [...days]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, group]) => ({
       date,
-      items: entries
-        .sort(
-          (left, right) =>
-            left.instant - right.instant || left.order - right.order,
-        )
-        .map((entry) => entry.item),
+      // Stable sort preserves the input order for equal instants.
+      items: group
+        .sort((a, b) => a.instant - b.instant)
+        .map(({ item }) => item),
     }));
 }
 

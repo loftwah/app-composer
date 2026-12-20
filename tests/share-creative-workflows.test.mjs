@@ -92,3 +92,19 @@ test("a stale artwork editor cannot overwrite, clear or recreate another tab's s
     db.cleanup();
   }
 });
+
+test("agenda preserves equal instants and orders the repeated Melbourne hour by instant", () => {
+  const rows = [
+    "2027-04-04T02:10:00+10:00",
+    null,
+    "bad",
+    "2027-04-04T02:45:00+11:00",
+    "2027-04-03T15:45:00Z",
+    "2027-04-02T09:00:00Z",
+  ].map((scheduledAt, id) => Object.freeze({ id, scheduledAt }));
+  const result = shareCalendarAgenda(Object.freeze(rows));
+  assert.deepEqual(result, [
+    { date: "2027-04-02", items: [rows[5]] },
+    { date: "2027-04-04", items: [rows[3], rows[4], rows[0]] },
+  ]);
+});
