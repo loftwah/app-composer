@@ -81,20 +81,44 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
     <label>Catalogue report<input type="file" accept=".json,application/json" disabled data-catalogue-file /></label>
     <p role="status" data-catalogue-status></p>
     <button type="button" class="secondary" data-catalogue-clear hidden>Clear report</button>
+    <div data-options hidden>
+      <label>Model<select data-model></select></label>
+      <p data-context></p>
+      <p>Only check API access if your project needs it. Your coding agent can keep its own sign-in.</p>
+      <code data-command></code>
+    </div>
+    <details>
+      <summary>Check an image price before generating</summary>
+      <p>For the Create example, check the current price per unit with your fal account. No image is made.</p>
+      <code>get-ready --check-model fal fal-ai/flux/dev</code>
+    </details>
+    <p>Run these checks locally with <a href="https://github.com/loftwah/app-composer/tree/main/lib/get-ready#optional-provider-checks">Get Ready and your secret manager</a>. Keep keys out of chat. A result cannot confirm available credit or permission to generate.</p>
     <noscript>Use <code>get-ready --inspect-catalogue summary.json</code> to check the report offline.</noscript>
   </details>
   <p class="setup-next">Prefer the supported first-app walkthrough? <a href="/ready">Open Get Ready</a>. Already have a model to build? <a href="/init">Open Init</a>. Working as an agent? <a href="/roles">Choose a role pack</a>.</p>
 </Base>
 <script>
   import { initProjectSetup } from '../browser/project-setup';
-  import { inspectCatalogue, catalogueLimit } from '../../lib/get-ready/inspect.mjs';
+  import { catalogueChoices, inspectCatalogue, catalogueLimit } from '../../lib/get-ready/inspect.mjs';
   initProjectSetup();
   const file=document.querySelector<HTMLInputElement>('[data-catalogue-file]')!;
   const status=document.querySelector<HTMLElement>('[data-catalogue-status]')!;
   const clear=document.querySelector<HTMLButtonElement>('[data-catalogue-clear]')!;
+  const options=document.querySelector<HTMLElement>('[data-options]')!;
+  const model=options.querySelector<HTMLSelectElement>('select')!;
+  const command=options.querySelector<HTMLElement>('code')!;
+  const context=options.querySelector<HTMLElement>('[data-context]')!;
+  const update=()=>{
+    command.textContent=model.value?'get-ready --check-model '+model.value:'';
+    context.textContent=model.selectedOptions[0]?.dataset.context||'';
+  };
+  model.onchange=update;
   let selection=0;
   const reset=()=>{
     selection++;
+    options.hidden=true;
+    model.replaceChildren();
+    update();
     status.textContent='';
     clear.hidden=true;
   };
@@ -106,8 +130,16 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
     clear.hidden=false;
     try{
       if(report.size>catalogueLimit)throw Error();
-      const summary=inspectCatalogue(await report.text());
-      if(current===selection)status.textContent=summary;
+      const text=await report.text();
+      if(current!==selection)return;
+      status.textContent=inspectCatalogue(text);
+      for(const choice of catalogueChoices(text)){
+        const option=new Option(choice.value,choice.value);
+        option.dataset.context=choice.context;
+        model.add(option);
+      }
+      options.hidden=!model.length;
+      update();
     }catch{
       if(current===selection)status.textContent='Choose a models.dev summary.json up to 512 KB.';
     }
@@ -117,7 +149,8 @@ const otherPaths = evaluation.filter((entry) => !corePaths.includes(entry) && en
 <style>
   #model-catalogue {margin-block:1.5rem;overflow-wrap:anywhere}
   #model-catalogue summary {cursor:pointer;font-weight:650;padding-block:.85rem}
-  #model-catalogue input {display:block;max-width:100%;margin-top:.5rem}
+  #model-catalogue select {min-height:44px;font-size:1rem;width:100%}
+  #model-catalogue select, #model-catalogue input {display:block;max-width:100%;margin-top:.5rem}
   [data-catalogue-status] {white-space:pre-line;line-height:1.65}
   .setup-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; margin-bottom:36px; }
   .setup-heading h1 { font-size:clamp(2.4rem,4.7vw,4rem); margin:0 0 16px; max-width:none; }
