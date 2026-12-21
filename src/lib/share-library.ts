@@ -1,0 +1,351 @@
+import {
+  artworkCategories,
+  artworkLabel,
+  type ArtworkCuration,
+} from "./share-gallery.ts";
+import {
+  artworkFiles,
+  shareCollectionName,
+  type CatalogueArtwork,
+} from "./share-catalogue-asset.ts";
+import {
+  feedbackFilms,
+  briefingAudioFeedback,
+  studioFilmPath,
+} from "./share-films.ts";
+import { appComposerTourMedia } from "./app-composer-tour.mjs";
+import { doomEdge, doomEdgePlayback } from "./doom-edge.mjs";
+import { tinnitusLabMedia } from "./tinnitus-lab.mjs";
+import { maestroAuthorship } from "./maestro-authorship.mjs";
+import { advocate } from "./developer-advocate.mjs";
+import { bodyboarding } from "./bodyboarding.mjs";
+import { tekz, films } from "./tekz.mjs";
+import womp from "../data/broadcast-kit-womp.json" with { type: "json" };
+import talk from "../data/broadcast-kit-talkback.json" with { type: "json" };
+import back from "../data/broadcast-kit-back-cue.json" with { type: "json" };
+import lock from "../data/broadcast-kit-lock-to-frame.json" with { type: "json" };
+import splice from "../data/broadcast-kit-edit-splice.json" with { type: "json" };
+
+export interface Media {
+  title: string;
+  project: string;
+  kind: "image" | "video" | "audio";
+  category: string;
+  detail: string;
+  tags: string[];
+  href: string;
+  thumb?: string;
+  file?: string;
+  captions?: string;
+  alt?: string;
+  social?: boolean;
+  filenames?: string[];
+}
+
+const playback: Record<string, [string, string]> = {
+  "app-composer-tour": [
+    appComposerTourMedia.film.url,
+    appComposerTourMedia.captions.url,
+  ],
+  "doom-edge": [doomEdgePlayback.feature.url, doomEdge.captions],
+  "tinnitus-lab": [tinnitusLabMedia.film, tinnitusLabMedia.captions],
+  [maestroAuthorship.id]: [maestroAuthorship.film, maestroAuthorship.captions],
+  "studio-social-kit": [studioFilmPath + ".mp4", studioFilmPath + ".vtt"],
+  "studio-teaser": [
+    "/media-studio/watch/media-studio-teaser-recut.mp4",
+    "/media-studio/watch/media-studio-teaser-recut.vtt",
+  ],
+  "take-it-with-you": [
+    "/brand/campaign/take-it-with-you-20261118.mp4",
+    "/brand/campaign/take-it-with-you-20261118.vtt",
+  ],
+  "depot-part-one": [
+    "/media-studio/watch/depot-built-for-the-way-we-build-now-20261129.mp4",
+    "/articles/depot-agent-feedback-loop/depot-english.vtt",
+  ],
+  "depot-part-two": [
+    "/media-studio/watch/depot-part-two-20261129.mp4",
+    "/articles/depot-agent-feedback-loop/part-two/depot-part-two.en.vtt",
+  ],
+};
+const posters: Record<string, string> = {
+  "app-composer-tour": appComposerTourMedia.poster.url,
+  "doom-edge": doomEdge.cover,
+  "tinnitus-lab": tinnitusLabMedia.poster,
+  [maestroAuthorship.id]: maestroAuthorship.poster,
+  "take-it-with-you": "/brand/campaign/take-it-with-you-20261118.webp",
+  "studio-teaser": "/media-studio/teaser-poster-20261117.jpg",
+  "studio-social-kit": studioFilmPath + ".jpg",
+  "depot-part-one":
+    "/articles/depot-agent-feedback-loop/film-poster-20261129.jpg",
+  "depot-part-two":
+    "/articles/depot-agent-feedback-loop/part-two/thumbnail-primary.jpg",
+};
+const studio = new Set(["pippa-clip", "after-hours-trim", "paper-light"]);
+const label = (s: string) =>
+  artworkLabel(s.replace(/-20\d{6}[a-z]?$/, "").replaceAll("_", "-"));
+const projectFor = (id: string) =>
+  id.startsWith("studio-") || studio.has(id)
+    ? "composer-media-studio"
+    : id.startsWith("depot-")
+      ? "depot"
+      : ["tinnitus-lab", "doom-edge", "creator-hub"].includes(id)
+        ? id
+        : "app-composer";
+
+export function publishedMedia(
+  items: CatalogueArtwork[],
+  edits: ArtworkCuration[],
+): Media[] {
+  const tags = new Map(edits.map((e) => [e.assetId, e.tags]));
+  const artwork: Media[] = items
+    .filter((a) => !a.hiddenFromGallery)
+    .map((a) => ({
+      title: a.title,
+      project: shareCollectionName(a.assetId) || a.project,
+      kind: "image",
+      category: artworkCategories[a.category] || a.category,
+      detail: a.description || a.alt,
+      tags: [...new Set([...a.tags, ...(tags.get(a.assetId) ?? [])])],
+      social: a.tags.some((t) =>
+        ["social", "share poster", "banner"].includes(t),
+      ),
+      href: "/share/artwork/" + a.assetId,
+      thumb: a.thumbnailUrl.replace("https://composer.loftwah.com/", "/"),
+      alt: a.alt,
+      file: a.previewUrl.replace("https://composer.loftwah.com/", "/"),
+      filenames: artworkFiles(a).map((f) => f.url.split("/").pop()!),
+    }));
+  const videos: Media[] = feedbackFilms.map((f) => ({
+    title: f.title,
+    project: projectFor(f.id),
+    kind: "video",
+    category: "Films",
+    detail:
+      "detail" in f
+        ? f.detail
+        : "duration" in f
+          ? f.part + " · " + f.duration
+          : f.title,
+    tags: [f.id],
+    href: f.href,
+    file: playback[f.id]?.[0],
+    captions: playback[f.id]?.[1],
+    thumb: posters[f.id],
+    social: f.id === "studio-social-kit",
+  }));
+  videos.unshift(
+    ...[advocate, bodyboarding].map((f) => ({
+      title: f.title,
+      project: f === bodyboarding ? "loftwah-pro-bodyboarding" : "app-composer",
+      kind: "video" as const,
+      category: "Films",
+      detail: f.description,
+      tags: ["feature"],
+      href: f.path,
+      thumb: f.cover,
+      file: f.film,
+    })),
+  );
+  videos.push({
+    title: "Make the call · Spin",
+    project: "spin",
+    kind: "video",
+    category: "Demos",
+    detail:
+      "Choose pizza and vegetarian food, add veggie pizza and spin the takeaway wheel.",
+    tags: ["food", "wheel", "takeaway"],
+    href: "/campaign/spin/wheel-demo-20261127e.mp4",
+    file: "/campaign/spin/wheel-demo-20261127e.mp4",
+    captions: "/campaign/spin/wheel-demo-20261127e.en.vtt",
+    thumb: "/campaign/spin/wheel-demo-poster-20261127e.webp",
+    social: true,
+  });
+  videos.push(
+    {
+      title: bodyboarding.name + " · Short",
+      project: "loftwah-pro-bodyboarding",
+      kind: "video",
+      category: "Films",
+      detail: bodyboarding.description,
+      tags: ["short"],
+      href: bodyboarding.short,
+      file: bodyboarding.short,
+      thumb: bodyboarding.cover,
+      social: true,
+    },
+    ...Object.entries(films).map(([cut, name]) => ({
+      title: "Protektahz Live · " + label(cut),
+      project: "protektahz-live",
+      kind: "video" as const,
+      category: "Films",
+      detail: tekz.description,
+      tags: [cut],
+      href: "/media-studio/watch/" + name,
+      file: "/media-studio/watch/" + name,
+      thumb: tekz.cover,
+      social: cut === "vertical",
+    })),
+    {
+      title: splice.title,
+      project: "broadcast-kit",
+      kind: "video",
+      category: "Transitions",
+      detail: "A cut between two shots with a sound cue.",
+      tags: ["stinger", "edit"],
+      href: splice.share,
+      thumb: splice.preview.poster,
+      file: splice.preview.path,
+    },
+  );
+  const sounds = new Map([
+    [womp.id, "Two trombone hits for the pause after a line."],
+    [talk.id, "A short mic handoff from the LoftwahFM rehearsal."],
+    [back.id, "A short platter stop for the pause after a question."],
+    [lock.id, "A relay click for the corrected Event Trays count."],
+  ]);
+  const audio: Media[] = [womp, talk, back, lock].map((a) => ({
+    title: a.title,
+    project: "broadcast-kit",
+    kind: "audio",
+    category: "Sound effects",
+    file: a.master,
+    detail:
+      sounds.get(a.id) +
+      " " +
+      a.durationSeconds.toFixed(2) +
+      " seconds · " +
+      a.format,
+    tags: [a.master.split("/").pop()!],
+    href: a.share,
+  }));
+  for (const a of briefingAudioFeedback)
+    audio.push({
+      title: a.title,
+      project: "app-composer",
+      kind: "audio",
+      category: "Briefings",
+      detail: a.title,
+      tags: ["briefing"],
+      href: a.href,
+    });
+  // Keep the first screen varied without repeating a title or dropping the tail.
+  const seen = new Map<string, number>();
+  const mix = artwork
+    .map((item) => {
+      const position = seen.get(item.project) ?? 0;
+      seen.set(item.project, position + 1);
+      return { item, position };
+    })
+    .sort((a, b) => a.position - b.position)
+    .map(({ item }) => item);
+  for (let i = 0; i < videos.length; i++) mix.splice(1 + i * 6, 0, videos[i]!);
+  for (let i = 0; i < audio.length; i++) mix.splice(8 + i * 15, 0, audio[i]!);
+  return mix;
+}
+
+export function webFile(path: string): Media {
+  const [, root = "", folder = ""] = path.split("/");
+  const name = path.split("/").pop()!;
+  const kind = /\.(mp4|webm|mov)$/i.test(name)
+    ? "video"
+    : /\.(wav|mp3|m4a|ogg|flac|opus|aac)$/i.test(name)
+      ? "audio"
+      : "image";
+  let project =
+    ["campaign", "articles", "creation"].includes(root) && !folder.includes(".")
+      ? folder.replace(/-20\d{6}[a-z]?$/, "")
+      : root;
+  if (project === "spin-brand") project = "spin";
+  if (project === "media-studio") project = "composer-media-studio";
+  if (project === "depot-agent-feedback-loop") project = "depot";
+  if (path.startsWith("/media-studio/watch/")) {
+    project = name.startsWith("bodyboarding-")
+      ? "loftwah-pro-bodyboarding"
+      : name.startsWith("tekz-")
+        ? "protektahz-live"
+        : name.startsWith("depot-")
+          ? "depot"
+          : name.startsWith("doom-")
+            ? "doom-edge"
+            : name.startsWith("tinnitus-")
+              ? "tinnitus-lab"
+              : /^(app-composer|maestro-|developer-advocate)/.test(name)
+                ? "app-composer"
+                : project;
+  }
+  return {
+    title: label(name.replace(/\.[^.]+$/, "")),
+    project,
+    kind,
+    category: "Web files",
+    detail: path,
+    tags: [name.split(".").pop()!],
+    href: path,
+    file: path,
+    thumb: kind === "image" ? path : undefined,
+    social: /(?:^|[\/_-])(share|social|og|vertical|banner)(?:[\/_.-]|$)/i.test(
+      path,
+    ),
+  };
+}
+
+const words = (s: string) => s.toLowerCase().replace(/[-_./]+/g, " ");
+export function mediaPage(all: Media[], params: URLSearchParams) {
+  const get = (key: string) => (params.get(key) ?? "").trim().slice(0, 120);
+  const query = words(get("q")).split(/\s+/).filter(Boolean);
+  const project = get("project"),
+    category = get("category"),
+    tag = get("tag");
+  const matches = all.filter((m) => {
+    if (
+      (project && project !== m.project) ||
+      (category && category !== m.category) ||
+      (tag && !m.tags.includes(tag))
+    )
+      return false;
+    if (!query.length) return true;
+    const text = words(
+      [
+        m.title,
+        m.project,
+        label(m.project),
+        m.kind,
+        m.category,
+        m.detail,
+        m.alt,
+        m.file,
+        ...m.tags,
+        ...(m.filenames ?? []),
+        m.social ? "social" : "",
+      ].join(" "),
+    );
+    return query.every((w) => text.includes(w));
+  });
+  const counts = {
+    all: matches.length,
+    image: 0,
+    video: 0,
+    audio: 0,
+    social: 0,
+  };
+  for (const m of matches) {
+    counts[m.kind]++;
+    if (m.social) counts.social++;
+  }
+  const kind = get("kind");
+  const found = matches.filter(
+    (m) => !kind || (kind === "social" ? m.social : m.kind === kind),
+  );
+  if (get("sort") === "title")
+    found.sort((a, b) => a.title.localeCompare(b.title));
+  const pages = Math.max(1, Math.ceil(found.length / 36));
+  const page = Math.min(pages, Math.max(1, parseInt(get("page"), 10) || 1));
+  return {
+    items: found.slice((page - 1) * 36, page * 36),
+    total: found.length,
+    counts,
+    pages,
+    page,
+  };
+}

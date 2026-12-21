@@ -2,7 +2,7 @@
 import ShareCollectionLinks from "./ShareCollectionLinks.astro";
 
 interface Props {
-  current: 'artwork' | 'films' | 'liked' | 'sites' | 'audio';
+  current: 'library' | 'artwork' | 'films' | 'liked' | 'sites' | 'audio';
   showLiked?: boolean;
   showCollections?: boolean;
 }
@@ -10,6 +10,7 @@ const { current, showLiked, showCollections = true } = Astro.props;
 ---
 
 <nav class="share-sections" aria-label="Explore Share">
+  <a href="/share/library" aria-current={current === 'library' ? 'page' : undefined}>Media library</a>
   <a href="/share" aria-current={current === 'artwork' ? 'page' : undefined}>Artwork</a>
   <a href="/share?view=films" aria-current={current === 'films' ? 'page' : undefined}>Videos</a>
   <a href="/share/sites" aria-current={current === 'sites' ? 'page' : undefined}>Personal sites</a>

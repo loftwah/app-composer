@@ -194,5 +194,9 @@ const watch: APIRoute = async ({ params, request }) => {
   return new Response(body, { status: range ? 206 : 200, headers });
 };
 
+export const watchMediaPaths = Object.entries(files)
+  .filter(([, file]) => /^(audio|video|image)\//.test(file.type))
+  .map(([name]) => "/media-studio/watch/" + encodeURIComponent(name));
+
 export const GET = watch;
 export const HEAD = watch;

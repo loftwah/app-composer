@@ -670,6 +670,14 @@ function composerCatalogue(records: Iterable<{ tag: string; record: ComposerShar
   });
 }
 
+export function shareCollectionName(id: string) {
+  return nativeRecords.get(id)?.tag;
+}
+
+export function nativeShareArtwork() {
+  return composerCatalogue(nativeRecords.values());
+}
+
 export function composerShareCollection(tag: string) {
   const records = nativeCollections.get(tag);
   return records ? composerCatalogue(records.map((record) => ({ tag, record }))) : null;

@@ -1495,7 +1495,7 @@ export async function manageShareCalendar(
             )
             .bind(workspace.id, handoff, ctx.user.id, source.id),
         ]);
-        const existing = prior.results[0]?.id;
+        const existing = (prior.results[0] as { id?: unknown } | undefined)?.id;
         if (typeof existing !== "string")
           return fail(
             "CONFLICT",
