@@ -244,6 +244,11 @@ export function publishedMedia(
   return mix;
 }
 
+export function combinedMedia(published: Media[], files: Media[]) {
+  const known = new Set(published.flatMap((m) => [m.href, m.file, m.thumb]));
+  return [...published, ...files.filter((m) => !known.has(m.href))];
+}
+
 export function webFile(path: string): Media {
   const [, root = "", folder = ""] = path.split("/");
   const name = path.split("/").pop()!;
@@ -274,8 +279,15 @@ export function webFile(path: string): Media {
                 ? "app-composer"
                 : project;
   }
+  const demo =
+    /^\/(campaign\/spin\/wheel|spin-brand\/demo\/takeaway)-demo-20261127[a-z]?\.mp4$/.test(
+      path,
+    );
+  const videoPoster = demo
+    ? path.replace("-demo-", "-demo-poster-").replace(".mp4", ".webp")
+    : undefined;
   return {
-    title: label(name.replace(/\.[^.]+$/, "")),
+    title: kind === "video" ? name : label(name.replace(/\.[^.]+$/, "")),
     project,
     kind,
     category: "Web files",
@@ -283,7 +295,7 @@ export function webFile(path: string): Media {
     tags: [name.split(".").pop()!],
     href: path,
     file: path,
-    thumb: kind === "image" ? path : undefined,
+    thumb: kind === "image" ? path : videoPoster,
     social: /(?:^|[\/_-])(share|social|og|vertical|banner)(?:[\/_.-]|$)/i.test(
       path,
     ),

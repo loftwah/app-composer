@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { nativeShareArtwork } from "../src/lib/share-catalogue-asset.ts";
 import {
+  combinedMedia,
   mediaPage,
   publishedMedia,
   webFile,
@@ -27,5 +28,18 @@ test("paging reaches the end, and files map to their project", () => {
   assert.equal(
     webFile("/media-studio/watch/bodyboarding-test.mp4").project,
     "loftwah-pro-bodyboarding",
+  );
+});
+
+test("combined view prefers the published record and retains prior exports", () => {
+  const clip = find("project=spin&kind=video").items[0];
+  const earlier = webFile("/campaign/spin/wheel-demo-20261127d.mp4");
+  assert.deepEqual(combinedMedia([clip], [webFile(clip.file), earlier]), [
+    clip,
+    earlier,
+  ]);
+  assert.equal(
+    earlier.thumb,
+    "/campaign/spin/wheel-demo-poster-20261127d.webp",
   );
 });

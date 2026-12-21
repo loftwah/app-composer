@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import ShareSections from '../../components/ShareSections.astro';
 import {listShareArtwork,nativeShareArtwork,SHARE_CATALOGUE_ORIGIN} from '../../lib/share-catalogue-asset.ts';
 import {artworkLabel,readArtworkCuration} from '../../lib/share-gallery.ts';
-import {mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
+import {combinedMedia,mediaPage,publishedMedia,webFile} from '../../lib/share-library.ts';
 import {watchMediaPaths} from '../media-studio/watch/[name].ts';
 import paths from 'virtual:share-web-files';
 
@@ -19,7 +19,7 @@ const get=(key:string)=>(params.get(key)??'').trim().slice(0,120);
 const [art,edits]=await Promise.all([listShareArtwork(),readArtworkCuration((env as unknown as {DB?:D1Database}).DB).catch(()=>[])]);
 const published=publishedMedia(art??nativeShareArtwork(),edits);
 const files=owner?[...new Set([...paths,...watchMediaPaths])].map(webFile):[];
-const all=owner && get("source")==="files"?files:owner && get("source")!=="published"?[...published,...files]:published;
+const all=owner && (get("source")==="files" || (get("category")==="Web files" && get("source")!=="published"))?files:owner && get("source")!=="published"?combinedMedia(published,files):published;
 const {items,total,counts,pages,page}=mediaPage(all,params);
 const list=get('view')==='list';
 const facets=(key:'project'|'category')=>[...new Set(all.map(m=>m[key]))].sort();
@@ -36,9 +36,9 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   <header><div><h1>Media library</h1><ShareSections current="library" showCollections={false} showLiked={Boolean(Astro.locals.user)}/></div>
     <a class="button" href="https://media.loftwah.com/studio?media=all">My Studio files <ArrowUpRight size={17}/></a></header>
   {owner && <nav class="sources" aria-label="Library sources">
-    <a href={href({source:''})} aria-current={!get('source')?'page':undefined}>All sources</a>
-    <a href={href({source:'published'})} aria-current={get('source')==='published'?'page':undefined}>Published in Share</a>
-    <a href={href({source:'files'})} aria-current={get('source')==='files'?'page':undefined}>Web files ({files.length})</a>
+    <a href={href({category:"",source:''})} aria-current={!get('source')?'page':undefined}>All sources</a>
+    <a href={href({category:"",source:'published'})} aria-current={get('source')==='published'?'page':undefined}>Published in Share</a>
+    <a href={href({category:"",source:'files'})} aria-current={get('source')==='files'?'page':undefined}>Web files ({files.length})</a>
   </nav>}
   {!art && <p role="status">The external artwork catalogue is unavailable. Showing Maestro’s own media. <a href={href({})}>Retry</a></p>}
   <form role="search">
@@ -82,7 +82,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   </div>
   <nav class="pages" aria-label="Results">
     {page>1&&<a class="button" href={href({page:String(page-1)})}>Previous</a>}
-    <span>{total} results · Page {page} of {pages}</span>
+    <span>{total} {total===1?"result":"results"} · Page {page} of {pages}</span>
     {page<pages&&<a class="button" href={href({page:String(page+1)})}>Next</a>}
   </nav>
   <dialog aria-labelledby="viewer-title">
