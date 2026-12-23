@@ -5,6 +5,7 @@
   "files": [
     "academy.css",
     "index.html",
+    "material.js",
     "publication.json"
   ]
 }

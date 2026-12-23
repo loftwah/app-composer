@@ -36,40 +36,68 @@ header {
   padding-block: 1.5rem 0;
 }
 nav {
-  width: fit-content;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+nav > * {
+  min-height: 44px;
+  padding: .5rem 1rem;
   border: 1px solid var(--edge);
   border-radius: 999px;
   background: var(--glass);
+  color: var(--maestro-accent, LinkText);
+  font: inherit;
+  font-weight: 650;
+  text-underline-offset: .18em;
+  cursor: pointer;
 }
-@supports (backdrop-filter: blur(12px)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    nav {
-      background: color-mix(in srgb, var(--glass) 84%, transparent);
-      backdrop-filter: blur(12px);
+a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+a span:last-child { text-decoration: underline; }
+button {
+  margin-inline-start: auto;
+}
+button::before {
+  content: "";
+  display: inline-block;
+  width: .75em;
+  height: .75em;
+  margin-inline-end: .5em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+button[aria-pressed="true"]::before {
+  background: currentColor;
+}
+@supports (backdrop-filter: blur(10px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    nav:where([data-material="system"]) > * {
+      background: color-mix(in srgb, var(--glass) 91%, transparent);
+      backdrop-filter: blur(10px);
     }
   }
 }
-a {
-  display: inline-flex;
-  min-height: 44px;
-  padding-inline: 1rem;
-  align-items: center;
-  border-radius: inherit;
-  color: var(--maestro-accent, LinkText);
-  font-weight: 650;
-  text-underline-offset: .18em;
-}
-a:hover {
+nav > :hover {
   color: var(--maestro-hover, LinkText);
   background: var(--maestro-selected, ButtonFace);
 }
-a:active {
+nav > :active, nav > button[aria-pressed="true"] {
   background: var(--maestro-pressed, Highlight);
   color: var(--maestro-on-action, HighlightText);
 }
-a:focus-visible {
+nav > :focus-visible {
   outline: 2px solid var(--maestro-accent, LinkText);
   outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  nav > * { border-color: ButtonText; }
+  button[aria-pressed="true"]::before { border-radius: 0; }
 }
 main {
   padding-block: clamp(3.5rem, 15vw, 11rem);
