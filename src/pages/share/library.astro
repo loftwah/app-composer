@@ -57,8 +57,10 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
       <a href={href({sort:get('sort')?'':'title'})} aria-current={get('sort')?'page':undefined}>A–Z</a>
       <a aria-label="Grid view" href={href({view:''})} aria-current={!list?'page':undefined}><Grid2X2 size={19}/></a>
       <a aria-label="List view" href={href({view:'list'})} aria-current={list?'page':undefined}><List size={20}/></a>
+      {(!owner || get('source')==='published') && total>0 && <button type="button" class="copy-results" data-copy={href({source:"published",page:String(page)})}><Link2 size={16}/>Copy results link</button>}
     </nav>
   </div>
+  <input hidden readonly aria-label="Copy this link" class="manual-copy"/>
   {!total && <p>No files match these filters. <a href="/share/library">Show all media</a></p>}
   <div class:list={["results",{list}]}>
     {items.map(m=><article>
@@ -89,9 +91,10 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   <dialog aria-labelledby="viewer-title">
     <div class="controls"><button data-prev>Previous</button><button data-next>Next</button><button data-close autofocus>Close</button></div>
     <div class="frame"></div>
-    <h2 id="viewer-title"></h2>
+    <div class="feedback"><span role="status"></span> <button hidden data-retry>Try again</button></div>
+    <h2 aria-live="polite" id="viewer-title"></h2>
     <p class="description"></p>
-    <a class="open">Open original page</a>
+    <div class="destinations"><a class="open">Open original page</a><a class="file">Open file</a><a class="captions">View captions</a></div>
   </dialog>
   <output hidden></output>
 </div>
@@ -102,8 +105,17 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')){
     button.onclick=async()=>{
       const link=new URL(button.dataset.copy!,location.origin).href;
+      const manual=document.querySelector<HTMLInputElement>('.library .manual-copy')!;
+      manual.hidden=true;
       try{await navigator.clipboard.writeText(link);status.textContent='Link copied';}
-      catch{status.textContent=link;}
+      catch{
+        status.hidden=true;
+        manual.value=link;
+        manual.hidden=false;
+        manual.select();
+        manual.focus();
+        return;
+      }
       status.hidden=false;
       clearTimeout(timeout);
       timeout=window.setTimeout(()=>status.hidden=true,5000);
@@ -112,7 +124,14 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
   const viewer=document.querySelector<HTMLDialogElement>('.library dialog')!;
   const frame=viewer.querySelector('.frame')!;
   const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('.library a[data-file]'));
+  const notice=viewer.querySelector<HTMLElement>('[role=status]')!;
+  const retry=viewer.querySelector<HTMLButtonElement>('[data-retry]')!;
   let current=0;
+  let opener:HTMLAnchorElement;
+  function clearMedia(){
+    frame.querySelector<HTMLMediaElement>('video,audio')?.pause();
+    frame.replaceChildren();
+  }
   function preview(index:number){
     current=(index+links.length)%links.length;
     const link=links[current]!;
@@ -122,39 +141,86 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     if(media instanceof HTMLImageElement) media.alt=link.querySelector('img')?.alt||title;
     else {
       media.controls=true;
-      if(media instanceof HTMLVideoElement) media.playsInline=true;
+      if(media instanceof HTMLVideoElement){
+        media.playsInline=true;
+        const poster=link.querySelector('img')?.src;
+        if(poster)media.poster=poster;
+      }
       if(captions){
         const track=document.createElement('track');
         track.kind='captions';track.srclang='en';track.label='English';track.src=captions;
         media.append(track);
       }
     }
+    clearMedia();
+    notice.textContent='Loading preview…';
+    retry.hidden=true;
+    media.addEventListener(media instanceof HTMLImageElement?'load':'loadedmetadata',()=>{
+      if(frame.contains(media))notice.textContent='';
+    });
+    media.onerror=()=>{
+      if(!frame.contains(media))return;
+      clearMedia();
+      notice.textContent='This preview couldn’t load.';
+      retry.hidden=false;
+    };
+    frame.append(media);
     media.src=file!;
-    frame.replaceChildren(media);
     viewer.querySelector('h2')!.textContent=title;
-    viewer.querySelector('p')!.textContent=description||'';
+    viewer.querySelector('.description')!.textContent=description||'';
     const open=viewer.querySelector('a')!;
     open.href=link.href;
     open.textContent=file===link.getAttribute('href')?'Open file':'Open original page';
+    const raw=viewer.querySelector<HTMLAnchorElement>('.file')!;
+    raw.href=file!;
+    raw.hidden=raw.href===open.href;
+    const transcript=viewer.querySelector<HTMLAnchorElement>('.captions')!;
+    transcript.hidden=!captions;
+    transcript.href=captions||'';
     if(!viewer.open)viewer.showModal();
     viewer.scrollTop=0;
   }
   links.forEach((link,i)=>link.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-    e.preventDefault();preview(i);
+    e.preventDefault();
+    opener=link;
+    history.pushState({...history.state,sharePreview:link.dataset.file,shareStart:link.dataset.file},'');
+    preview(i);
   });
-  viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>viewer.close();
+  function restore(){
+    const index=links.findIndex(link=>link.dataset.file===history.state?.sharePreview);
+    if(index>=0){
+      opener=links.find(link=>link.dataset.file===history.state.shareStart)||links[index]!;
+      preview(index);
+    }else if(viewer.open){
+      viewer.close();
+      clearMedia();
+      opener.focus({preventScroll:true});
+    }
+  }
+  window.addEventListener('popstate',restore);
+  if(history.state?.sharePreview)restore();
+  viewer.oncancel=e=>{e.preventDefault();history.back();};
+  viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>history.back();
+  retry.onclick=()=>{
+    viewer.querySelector<HTMLButtonElement>('[data-close]')!.focus();
+    preview(current);
+  };
+  function step(delta:number){
+    preview(current+delta);
+    history.replaceState({...history.state,sharePreview:links[current]!.dataset.file},'');
+  }
   for(const [selector,delta] of [['[data-prev]',-1],['[data-next]',1]] as const){
     const button=viewer.querySelector<HTMLButtonElement>(selector)!;
     button.hidden=links.length<2;
-    button.onclick=()=>preview(current+delta);
+    button.onclick=()=>step(delta);
   }
   viewer.onkeydown=e=>{
-    if(e.target instanceof HTMLMediaElement)return;
-    if(e.key==='ArrowLeft')preview(current-1);
-    if(e.key==='ArrowRight')preview(current+1);
+    if(e.target instanceof HTMLMediaElement||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='ArrowLeft')step(-1);
+    if(e.key==='ArrowRight')step(1);
   };
-  viewer.onclose=()=>frame.replaceChildren();
+
   document.querySelectorAll('.library details').forEach(d=>d.addEventListener('toggle',()=>{
     if(d.hasAttribute('open'))d.scrollIntoView({block:'nearest'});
   }));
@@ -182,8 +248,8 @@ article{position:relative;min-width:0;overflow-wrap:anywhere}
 h2{font-size:1.08rem;line-height:1.25;margin:.3rem 0}
 h2 a,.byline a{color:inherit;text-decoration:none}
 h2 a:hover,.byline a:hover{text-decoration:underline}
-button[data-copy]{position:absolute;right:0;bottom:auto;background:none;border:0;cursor:pointer;transform:translateY(0);top:0;background:#14151de6;color:white;border-radius:0 12px 0 10px}
-button[data-copy]:hover{color:var(--color-foreground)}
+article button[data-copy]{position:absolute;right:0;bottom:auto;background:none;border:0;cursor:pointer;transform:translateY(0);top:0;background:#14151de6;color:white;border-radius:0 12px 0 10px}
+article button[data-copy]:hover{color:var(--color-foreground)}
 details,p,.tags{font-size:.94rem;line-height:1.5;margin:.45rem 0}
 summary{cursor:pointer;padding-block:.25rem}
 audio{max-width:100%}
@@ -196,15 +262,24 @@ output{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);padding:.8
 dialog{background:#121319;color:#fff;border:0;border-radius:14px;padding:1rem;width:min(94vw,1100px);max-height:94dvh;margin:auto;overflow-wrap:anywhere}
 dialog::backdrop{background:#06070ae6}
 dialog .controls{display:flex;gap:.5rem;margin-bottom:.75rem}
-.controls button{background:#30313c;color:white;border:0;padding:.7rem .9rem;cursor:pointer;border-radius:9px}
+.controls button,.feedback button{background:#30313c;color:white;border:0;padding:.7rem .9rem;cursor:pointer;border-radius:9px}
 .controls button:last-child{margin-left:auto}
-.frame{display:grid;place-items:center;background:#07080c;min-height:8rem}
+.toolbar .copy-results{background:none;border:0;cursor:pointer;font:inherit;font-weight:600}
+.manual-copy{width:100%;padding:.75rem}
+.destinations{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}
+.feedback{line-height:2;text-align:center}
+.feedback button{margin-left:.5rem}
+.controls{flex-wrap:wrap}
+.frame:empty{display:none}
+.frame{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#07080c;min-height:8rem}
 .frame :global(img),.frame :global(video){width:100%;height:60dvh;object-fit:contain}
 .frame :global(audio){width:min(100%,32rem)}
+.frame :global(video::cue){background:#08090d;color:white}
 dialog h2{margin-top:1rem;font-size:1.25rem}
 dialog a{color:#a7d9ff;text-decoration:underline}
 @media(max-width:620px){
 .library{gap:.55rem}
+.controls button{padding:.7rem .55rem;font-size:.9rem}
 .library header{display:block;position:relative}
 .library header>a{font-size:.8rem;padding:.45rem .65rem;min-height:38px}
 .library header :global(.share-sections){display:none}
@@ -220,7 +295,7 @@ select{width:100%;max-width:none}
 
 .results:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .65rem}
 .info{padding-right:0}.list .info{padding-right:2.5rem}
-h2{font-size:.96rem}.toolbar a{font-size:.86rem;padding:.45rem}
+h2{font-size:.96rem}.toolbar a,.toolbar .copy-results{font-size:.875rem;padding:.45rem}
 form input{flex-basis:100%}select{flex:1 1 35%}form button{width:100%}
 article:has(details[open]){grid-column:1/-1}
 article:has(details[open]) .preview{max-height:9rem;width:100%}
