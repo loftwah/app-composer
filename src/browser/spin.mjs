@@ -1,3 +1,4 @@
+import {mountKeptDraws} from './spin-kept.mjs';
 import { mountOrder } from './spin-order.mjs';
 import { mountSpinRecord } from './spin-record.mjs';
 import { skins, setSkin } from './spin-skins.mjs';
@@ -44,6 +45,7 @@ function mount(root) {
   let session;
   // Remember only the public ID and expiry. The host key stays separate.
   const returnKey = 'composer-spin-unfinished';
+  const setKept = mountKeptDraws(root, get);
   const returnLink = get('return-draw');
   function updateReturnLink() {
     returnLink.hidden = true;
@@ -453,6 +455,7 @@ function mount(root) {
     const count = next.rounds.length;
     const canSpin = isOpen && Boolean(owner);
     rememberDraw(next);
+    setKept(showingExample ? null : next, slots);
     get('share-label').textContent = 'Share draw';
     get('remix').textContent = slots ? 'Edit a copy of these slots' : 'Edit a copy of this wheel';
     bestOf.value = String(next.config.bestOf);

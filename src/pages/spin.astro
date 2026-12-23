@@ -431,6 +431,13 @@ const application = JSON.stringify({
             </details>
           </form>
         </dialog>
+        <details class="draw-info" data-kept hidden>
+          <summary>Saved results<span data-kept-count></span></summary>
+          <p class="note">Anyone using this browser can see the question, result and draw link. Forget removes the shortcut. Draw links expire after {spinLifetimeDays} days.</p>
+          <button type="button" data-keep-result hidden>Keep this result</button>
+          <p role="status" data-kept-status></p>
+          <ul data-kept-list></ul>
+        </details>
         <details class="draw-info" data-session hidden>
           <summary data-session-heading>Draw details</summary>
           <p data-full-question></p>
@@ -616,6 +623,10 @@ const application = JSON.stringify({
   }
   .wheel-frame { width: 96%; aspect-ratio: 1; position: relative; user-select: none; }
   .controls { min-width: 0; }
+  [data-kept-list]{list-style:none;padding:0}
+  [data-kept-list] :global(li){display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.75rem;border-top:1px solid var(--color-border)}
+  [data-kept-list] :global(a){overflow-wrap:anywhere;min-width:0}
+  [data-kept-list] :global(button){min-height:44px}
   .draw-info { margin: 0; border-top: 1px solid var(--color-border); }
 
   .draw-info > summary {
