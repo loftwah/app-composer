@@ -43,3 +43,20 @@ test("combined view prefers the published record and retains prior exports", () 
     "/campaign/spin/wheel-demo-poster-20261127d.webp",
   );
 });
+
+test("film posters open as images without repeating the film or leaking raw files", () => {
+  const query = "q=developer+advocate&kind=image";
+  const { items, counts } = find(query);
+  assert.equal(items.length, 1);
+  assert.equal(counts.image, 1);
+  assert.equal(counts.video, 1);
+  assert.equal(counts.all, 1);
+  assert.equal(items[0].file, "/articles/developer-advocate-2027/cover.jpg");
+  assert.equal(items[0].kind, "image");
+  assert.equal(items[0].captions, undefined);
+  assert.equal(find("q=developer-advocate-2027+cover.jpg&kind=image").total, 1);
+  const cuts = find("project=loftwah-pro-bodyboarding&kind=video").items;
+  assert.equal(mediaPage(cuts, new URLSearchParams("kind=image")).total, 1);
+  const raw = webFile("/campaign/spin/wheel-demo-20261127d.mp4");
+  assert.equal(mediaPage([raw], new URLSearchParams("kind=image")).total, 0);
+});

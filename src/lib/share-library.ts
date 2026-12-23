@@ -327,6 +327,7 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
         m.detail,
         m.alt,
         m.file,
+        m.kind === "video" && m.thumb ? "poster " + m.thumb : "",
         ...m.tags,
         ...(m.filenames ?? []),
         m.social ? "social" : "",
@@ -345,10 +346,40 @@ export function mediaPage(all: Media[], params: URLSearchParams) {
     counts[m.kind]++;
     if (m.social) counts.social++;
   }
+  // A film stays one result in All. Its published poster can also be
+  // opened directly in Images. Several cuts can share the same artwork.
+  const images = matches.filter((m) => m.kind === "image");
+  const known = new Set(images.flatMap((m) => [m.file, m.thumb]));
+  for (const m of matches) {
+    if (
+      m.kind !== "video" ||
+      m.category === "Web files" ||
+      !m.thumb ||
+      known.has(m.thumb)
+    )
+      continue;
+    known.add(m.thumb);
+    images.push({
+      title: m.title + " · Poster",
+      project: m.project,
+      category: m.category,
+      kind: "image",
+      href: m.href,
+      detail: m.detail,
+      tags: m.tags,
+      file: m.thumb,
+      thumb: m.thumb,
+      alt: m.title,
+    });
+  }
+  counts.image = images.length;
   const kind = get("kind");
-  const found = matches.filter(
-    (m) => !kind || (kind === "social" ? m.social : m.kind === kind),
-  );
+  const found =
+    kind === "image"
+      ? images
+      : matches.filter(
+          (m) => !kind || (kind === "social" ? m.social : m.kind === kind),
+        );
   if (get("sort") === "title")
     found.sort((a, b) => a.title.localeCompare(b.title));
   const pages = Math.max(1, Math.ceil(found.length / 36));
