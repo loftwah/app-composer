@@ -1,0 +1,582 @@
+{
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v26.14.0",
+  "tool": "blood 0.0.19 (#54f5e63e, store vintage #c0ae8ad1)",
+  "build": {
+    "ms": 337.319,
+    "rssBytes": 251346944
+  },
+  "executableBytes": 284465,
+  "matchingRows": 525,
+  "duplicate": {
+    "version": "spin-tally/1",
+    "choices": [
+      "Café",
+      "Café"
+    ],
+    "bestOf": 1,
+    "draws": [
+      1
+    ]
+  },
+  "unicode": {
+    "node": {
+      "error": "config"
+    },
+    "blood": {
+      "rounds": [
+        1
+      ],
+      "totals": [
+        0,
+        1
+      ],
+      "winner": 1
+    }
+  },
+  "samples": [
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 0,
+      "ms": 57.941,
+      "rssBytes": 76054528,
+      "rowsPerSecond": 17
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 0,
+      "ms": 3.769,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 265
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 1,
+      "ms": 3.305,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 303
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 1,
+      "ms": 46.74,
+      "rssBytes": 75956224,
+      "rowsPerSecond": 21
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 2,
+      "ms": 47.969,
+      "rssBytes": 75972608,
+      "rowsPerSecond": 21
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 2,
+      "ms": 3.769,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 265
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 3,
+      "ms": 3.038,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 329
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 3,
+      "ms": 47.052,
+      "rssBytes": 76185600,
+      "rowsPerSecond": 21
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 4,
+      "ms": 53.296,
+      "rssBytes": 76316672,
+      "rowsPerSecond": 19
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 4,
+      "ms": 4.528,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 221
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 5,
+      "ms": 3.565,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 281
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 5,
+      "ms": 49.613,
+      "rssBytes": 76677120,
+      "rowsPerSecond": 20
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 0,
+      "ms": 56.558,
+      "rssBytes": 84377600,
+      "rowsPerSecond": 17681
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 0,
+      "ms": 4.966,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 201369
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 1,
+      "ms": 4.603,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 217250
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 1,
+      "ms": 56.604,
+      "rssBytes": 84492288,
+      "rowsPerSecond": 17667
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 2,
+      "ms": 55.109,
+      "rssBytes": 84819968,
+      "rowsPerSecond": 18146
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 2,
+      "ms": 4.739,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 211015
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 3,
+      "ms": 4.438,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 225327
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 3,
+      "ms": 63.108,
+      "rssBytes": 84951040,
+      "rowsPerSecond": 15846
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 4,
+      "ms": 82.53,
+      "rssBytes": 83738624,
+      "rowsPerSecond": 12117
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 4,
+      "ms": 5.597,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 178667
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 5,
+      "ms": 4.489,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 222767
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 5,
+      "ms": 56.755,
+      "rssBytes": 84918272,
+      "rowsPerSecond": 17620
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 0,
+      "ms": 94.361,
+      "rssBytes": 86212608,
+      "rowsPerSecond": 105976
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 0,
+      "ms": 16.078,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 621968
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 1,
+      "ms": 16.403,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 609645
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 1,
+      "ms": 92.09,
+      "rssBytes": 86900736,
+      "rowsPerSecond": 108589
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 2,
+      "ms": 91.536,
+      "rssBytes": 86884352,
+      "rowsPerSecond": 109247
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 2,
+      "ms": 13.365,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 748223
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 3,
+      "ms": 12.473,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 801732
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 3,
+      "ms": 83.569,
+      "rssBytes": 86179840,
+      "rowsPerSecond": 119662
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 4,
+      "ms": 90.788,
+      "rssBytes": 85917696,
+      "rowsPerSecond": 110147
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 4,
+      "ms": 16.591,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 602736
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 5,
+      "ms": 15.183,
+      "rssBytes": 1671168,
+      "rowsPerSecond": 658631
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 5,
+      "ms": 89.968,
+      "rssBytes": 86327296,
+      "rowsPerSecond": 111151
+    }
+  ],
+  "warm": [
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 0,
+      "ms": 0.175,
+      "rowsPerSecond": 5714
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 1,
+      "ms": 0.198,
+      "rowsPerSecond": 5051
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 2,
+      "ms": 0.149,
+      "rowsPerSecond": 6711
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 3,
+      "ms": 0.128,
+      "rowsPerSecond": 7813
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 4,
+      "ms": 0.076,
+      "rowsPerSecond": 13158
+    },
+    {
+      "name": "node",
+      "size": 1,
+      "pass": 5,
+      "ms": 0.087,
+      "rowsPerSecond": 11494
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 0,
+      "ms": 3.758,
+      "rowsPerSecond": 266099
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 1,
+      "ms": 3.602,
+      "rowsPerSecond": 277624
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 2,
+      "ms": 3.825,
+      "rowsPerSecond": 261438
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 3,
+      "ms": 3.518,
+      "rowsPerSecond": 284252
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 4,
+      "ms": 3.169,
+      "rowsPerSecond": 315557
+    },
+    {
+      "name": "node",
+      "size": 1000,
+      "pass": 5,
+      "ms": 3.803,
+      "rowsPerSecond": 262950
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 0,
+      "ms": 28.603,
+      "rowsPerSecond": 349614
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 1,
+      "ms": 35.114,
+      "rowsPerSecond": 284787
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 2,
+      "ms": 22.55,
+      "rowsPerSecond": 443459
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 3,
+      "ms": 21.742,
+      "rowsPerSecond": 459939
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 4,
+      "ms": 20.401,
+      "rowsPerSecond": 490172
+    },
+    {
+      "name": "node",
+      "size": 10000,
+      "pass": 5,
+      "ms": 19.502,
+      "rowsPerSecond": 512768
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 0,
+      "ms": 0.082,
+      "rowsPerSecond": 12195
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 1,
+      "ms": 0.039,
+      "rowsPerSecond": 25641
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 2,
+      "ms": 0.025,
+      "rowsPerSecond": 40000
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 3,
+      "ms": 0.023,
+      "rowsPerSecond": 43478
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 4,
+      "ms": 0.02,
+      "rowsPerSecond": 50000
+    },
+    {
+      "name": "blood",
+      "size": 1,
+      "pass": 5,
+      "ms": 0.018,
+      "rowsPerSecond": 55556
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 0,
+      "ms": 0.869,
+      "rowsPerSecond": 1150748
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 1,
+      "ms": 0.9,
+      "rowsPerSecond": 1111111
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 2,
+      "ms": 0.871,
+      "rowsPerSecond": 1148106
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 3,
+      "ms": 0.864,
+      "rowsPerSecond": 1157407
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 4,
+      "ms": 0.858,
+      "rowsPerSecond": 1165501
+    },
+    {
+      "name": "blood",
+      "size": 1000,
+      "pass": 5,
+      "ms": 1.231,
+      "rowsPerSecond": 812348
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 0,
+      "ms": 8.4,
+      "rowsPerSecond": 1190476
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 1,
+      "ms": 8.543,
+      "rowsPerSecond": 1170549
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 2,
+      "ms": 9.376,
+      "rowsPerSecond": 1066553
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 3,
+      "ms": 8.523,
+      "rowsPerSecond": 1173296
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 4,
+      "ms": 8.508,
+      "rowsPerSecond": 1175364
+    },
+    {
+      "name": "blood",
+      "size": 10000,
+      "pass": 5,
+      "ms": 8.479,
+      "rowsPerSecond": 1179384
+    }
+  ]
+}

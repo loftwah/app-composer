@@ -7,7 +7,7 @@ const choice = (bestOf, draws, choices = ["Red", "Blue"]) => ({
   draws,
 });
 const series = ["A", "B", "C", "D"];
-const cases = [
+export const cases = [
   [choice(1, [1]), { rounds: [1], totals: [0, 1], winner: 1 }],
   [choice(3, [0, 0]), { rounds: [0, 0], totals: [2, 0], winner: 0 }],
   [choice(3, [0, 1, 1]), { rounds: [0, 1, 1], totals: [1, 2], winner: 1 }],

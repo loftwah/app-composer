@@ -1,8 +1,8 @@
 # Can Spin run a Blood WebAssembly module?
 
-**Defer Blood for this workload.** On 20 December 2026 the [upstream repository](https://github.com/anomalyco/blood/tree/5a34411bb54248d821159028fedd37de91f726ec) offered five native utilities. Its complete tree contained four files and no compiler source. There were no GitHub releases or tags. The [language site](https://blood-lang.org/) described Wasm support but still listed the compiler and reference as forthcoming. The MIT repository licence doesn't establish the packaging terms of a future compiler.
+**Historical Wasm check.** On 20 December 2026 the [upstream repository](https://github.com/anomalyco/blood/tree/5a34411bb54248d821159028fedd37de91f726ec) offered five native utilities. Its complete tree contained four files and no compiler source. There were no GitHub releases or tags. The [language site](https://blood-lang.org/) described Wasm support but still listed the compiler and reference as forthcoming. The MIT repository licence doesn't establish the packaging terms of a future compiler.
 
-This is the blocked result requested by [BLOOD-04](https://github.com/loftwah/app-composer/issues/2396) for [#2391](https://github.com/loftwah/app-composer/issues/2391). The missing dependency is a released compiler that can emit a standalone Wasm module with a documented export ABI. There is no Blood module to inspect for imports, memory or startup. No custom binary, native container or production Worker was deployed.
+This is the blocked result requested by [BLOOD-04](https://github.com/loftwah/app-composer/issues/2396) for [#2391](https://github.com/loftwah/app-composer/issues/2391). The missing dependency is a released compiler that can emit a standalone Wasm module with a documented export ABI. There was no Blood module to inspect for imports, memory or startup. No custom binary, native container or production Worker was deployed.
 
 ## Reproduce the boundary
 
@@ -34,7 +34,7 @@ For A, B, C and D, the first three draws 1, 2, 3 leave B, C and D tied. A fourth
 
 Node and local workerd each passed 18 [cases](golden.mjs), including two-choice early wins, duplicate labels, invalid or missing draws and a 10,000-round open tally. On macOS arm64, five cold Node invocations took 51.3–59.9 ms including startup. Five in-process batches of 10,000 series took 12.1–22.5 ms each including JSON parsing and serialisation. Peak parent RSS was 178,784 KiB across the whole run. CPU and byte counts are in the raw timings. These are local baseline observations only.
 
-Retest once a compiler is published. Check the tiny export and inventory all imports, ABI and memory before trying the same 18 cases. Keep platform bindings in TypeScript. Consider adoption only after deployed parity and a repeatable reduction in total CPU including serialisation at useful batch sizes. No crossover or cost saving has been established.
+The native compiler is now available. Retest Wasm separately. Check the tiny export and inventory all imports, ABI and memory before trying the same 18 cases. Keep platform bindings in TypeScript. Consider adoption only after deployed parity and a repeatable reduction in total CPU including serialisation at useful batch sizes. No crossover or cost saving has been established.
 
 ## Score recordings from a shell
 
@@ -47,4 +47,26 @@ node --test benchmarks/blood/cli.test.mjs
 
 Send one JSON record per line. The tool returns one result per line, in order. A malformed or blank line returns `{"error":"json"}`. A line over 1 MiB returns `{"error":"size"}`. Either error or an invalid recording sets exit status 1 after processing the rest of the batch. Preserve row order when joining the output back to the original choices.
 
-For [#2392](https://github.com/loftwah/app-composer/issues/2392), keep this headless reference and defer the native build. The upstream compiler check above failed. Try the native target when a compiler ships and require identical output for every row before trusting its times. The service and queue trial remains separate under [#2393](https://github.com/loftwah/app-composer/issues/2393).
+## Native replay on Apple silicon
+
+**Keep TypeScript for Spin.** Blood won the speed test but accepted a recording that Spin rejects. The two labels in the [counterexample](native-results.json) both read “Café”. One uses a single é and the other uses e followed by a combining accent. Spin normalises them before comparing names. The native CLI treats them as distinct and names a winner. Use the reference for any real recording. This is the decision for [#2392](https://github.com/loftwah/app-composer/issues/2392). The earlier Wasm availability result above predates the compiler release.
+
+To repeat the comparison on macOS arm64, unpack the [MIT-licensed Blood 0.0.19 release](https://github.com/anomalyco/blood/releases/tag/v0.0.19) in a spare directory. Verify the macOS archive against SHA256SUMS.txt before running it. The tested archive has SHA-256 `7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128`. Keep the compiler and its standard library together.
+
+```sh
+export BLOOD=/absolute/path/to/blood
+node benchmarks/blood/compare.mjs
+(cd benchmarks/blood/native && "$BLOOD" build --release -o /tmp/spin-tally)
+echo '{"version":"spin-tally/1","choices":["A","B","C","D"],"bestOf":3,"draws":[1,2,3,3]}' | /tmp/spin-tally
+```
+
+The [native scorer](native/main.blood) takes only the number of choices, series length and draws. The CLI handles line framing and validation. The comparison checks 525 rows including the golden cases, damaged lines, a 10,000-round tally and the 160-choice boundary. It records the Unicode difference separately. Timings cover only the matching four-choice tie-break.
+
+| Six runs on macOS arm64 | Blood 0.0.19 | Node 26.14.0 |
+| --- | ---: | ---: |
+| Fresh process, one recording | 3.04–4.53 ms | 46.74–57.94 ms |
+| Fresh process, 10,000 recordings | 12.47–16.59 ms | 83.57–94.36 ms |
+| Warm process, 10,000 recordings | 8.40–9.38 ms | 19.50–35.11 ms |
+| Peak child RSS across fresh runs | 1.59 MiB | 82.88 MiB |
+
+[Raw samples and throughput](native-results.json) include pipe transfer, JSON decoding and output. Fresh runs alternate order and include the macOS time utility. Warm runs reuse a process after one untimed batch per size. The native release build took 337 ms with an installed toolchain and produced a 284,465-byte executable. Node ran the source directly. The next comparison needs Unicode parity before any deployment recommendation. [The service trial](https://github.com/loftwah/app-composer/issues/2393) is independent.
