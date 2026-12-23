@@ -30,7 +30,11 @@ for await (const chunk of process.stdin) {
   while (start < chunk.length) {
     const end = chunk.indexOf(10, start);
     const stop = end < 0 ? chunk.length : end;
-    if (size < buffer.length) chunk.copy(buffer, size, start, stop);
+    if (size < buffer.length)
+      buffer.set(
+        chunk.subarray(start, Math.min(stop, start + buffer.length - size)),
+        size,
+      );
     size += stop - start;
     if (end < 0) break;
     await finish();

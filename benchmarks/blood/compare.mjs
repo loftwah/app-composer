@@ -7,6 +7,7 @@ import {
   statSync,
   copyFileSync,
   readdirSync,
+  readFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -22,20 +23,32 @@ const cli = join(import.meta.dirname, "cli.mjs");
 const extended = process.argv.includes("--extended");
 const bun = process.env.BUN || "bun";
 const file = (name) => join(cwd, name);
-const commands = {
-  reference: [process.execPath, cli],
-  running: [process.execPath, cli, "--running"],
-  blood: [exe],
-  ...(extended
-    ? {
-        bundled: [process.execPath, file("node.mjs"), "--running"],
-        bun: [bun, cli, "--running"],
-        compiled: [file("bun-spin"), "--running"],
-        full: [file("full")],
-        trained: [file("trained")],
-      }
-    : {}),
-};
+const engines = process.argv.includes("--lumen");
+assert.ok(!(engines && extended));
+const lumen = engines ? resolve(process.env.LUMEN) : null;
+const commands = engines
+  ? {
+      interp: [lumen, "--tier=interp", file("spin.mjs"), "--running"],
+      bytecode: [lumen, "--tier=bytecode", file("spin.mjs"), "--running"],
+      jit: [lumen, "--tier=jit", file("spin.mjs"), "--running"],
+      node: [process.execPath, file("spin.mjs"), "--running"],
+      bun: [bun, file("spin.mjs"), "--running"],
+      blood: [exe],
+    }
+  : {
+      reference: [process.execPath, cli],
+      running: [process.execPath, cli, "--running"],
+      blood: [exe],
+      ...(extended
+        ? {
+            bundled: [process.execPath, file("node.mjs"), "--running"],
+            bun: [bun, cli, "--running"],
+            compiled: [file("bun-spin"), "--running"],
+            full: [file("full")],
+            trained: [file("trained")],
+          }
+        : {}),
+    };
 const names = Object.keys(commands);
 const passes = extended ? 16 : 12;
 const lines = (rows) =>
@@ -122,6 +135,12 @@ try {
     exe,
   ]);
   const builds = {};
+  if (engines) {
+    builds.bun = fresh([bun, "--version"]).output.toString().trim();
+    builds.lumenSHA256 = hash(readFileSync(lumen));
+    fresh([bun, "build", cli, "--target=node", "--outfile", file("spin.mjs")]);
+    builds.bundleSHA256 = hash(readFileSync(file("spin.mjs")));
+  }
   if (extended) {
     builds.bun = fresh([bun, "--version"]).output.toString().trim();
     builds.llvm = fresh(["xcrun", "llvm-profdata", "--version"])
@@ -204,6 +223,25 @@ try {
       expected,
     };
   });
+  // Optional separate diagnostic. Never include a mismatching runtime in timings.
+  if (engines && process.env.LUMEN_STOCK) {
+    const stock = resolve(process.env.LUMEN_STOCK);
+    const cmd = [stock, file("spin.mjs"), "--running"];
+    const got = fresh(cmd, input, 1).output.toString().split("\n");
+    const want = expected.toString().split("\n");
+    assert.equal(got.length, want.length);
+    const differences = want.flatMap((line, i) =>
+      line === got[i] ? [] : [{ row: i + 1, expected: line, actual: got[i] }],
+    );
+    for (const job of jobs)
+      check(fresh(cmd, job.input).output, job.expected, "stock " + job.id);
+    builds.stock = {
+      sha256: hash(readFileSync(stock)),
+      differences,
+      workloadParity: true,
+    };
+    console.error("Stock validation differences", differences);
+  }
   for (const [name, cmd] of Object.entries(commands)) {
     check(fresh(cmd, input, 1).output, expected, name + " validation");
     for (const job of jobs)
@@ -232,7 +270,7 @@ try {
         const [cmd, ...args] = commands[name];
         const child = spawn(cmd, args, {
           cwd,
-          timeout: 120000,
+          timeout: 600000,
           stdio: ["pipe", "pipe", "inherit"],
         });
         children.set(name, child);

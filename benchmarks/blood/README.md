@@ -1,6 +1,6 @@
 # Spin replay in Blood and TypeScript
 
-[The native retest](#native-replay-on-apple-silicon) fixes the duplicate café bug in Blood and compares eight configurations of three local programs. The WebAssembly notes describe an earlier experiment.
+[The native retest](#native-replay-on-apple-silicon) fixes the duplicate café bug in Blood and compares eight configurations of three local programs. The [Lumen follow-up](#lumen-and-the-invisible-character) runs the same JavaScript bundle in three engines. The WebAssembly notes describe an earlier experiment.
 
 ## Earlier Wasm availability check
 
@@ -126,3 +126,29 @@ node benchmarks/blood/summarize.mjs benchmarks/blood/matrix-{1,2}.json my-run.js
 The harness builds an instrumented binary, checks its training output and merges its profile with `xcrun llvm-profdata`. Blood reported 335 live functions without profiles and zero stale functions. The JSON records that warning and individual build times. Training and profile merging are outside the timed samples.
 
 Blood started fastest on every batch in both runs. With processes running, the trained build checked 2,000 varied games in 2.89 and 2.99 ms. Bun led on the international lists. Node with the running score led on long tallies. Compare the same workload and mode across columns. These observations include JSON and pipes and cannot isolate scoring speed.
+
+### Lumen and the invisible character
+
+The [Lumen nightly](https://github.com/lucid-softworks/lumen/tree/e4fa24acc5284c610658a2dbc3b92dd321766e24) matched all 13,113 workload rows. On validation row 9,433 it treated `a\u0085` and `a` as duplicates. The [trim probe](lumen-trim.mjs) checks trim, trimStart and trimEnd across all 65,536 BMP code units. The stock macOS arm64 lumen-cli disagreed only on U+0085. The [local patch](lumen-trim.patch) excludes it from the Rust helper for JavaScript whitespace. It applies to a separate checkout of Lumen.
+
+Use the original macOS arm64 setup above, Rust 1.99.1 and an empty temporary directory. Run from the App Composer root. The checkout is pinned because nightly downloads change.
+
+```sh
+lab=$(mktemp -d)
+git -C "$lab" init -q
+git -C "$lab" fetch --depth=1 https://github.com/lucid-softworks/lumen.git e4fa24acc5284c610658a2dbc3b92dd321766e24
+git -C "$lab" checkout -q --detach FETCH_HEAD
+git -C "$lab" apply "$PWD/benchmarks/blood/lumen-trim.patch"
+(cd "$lab" && cargo build --locked --release -p lumen-cli)
+export LUMEN="$lab/target/release/lumen-cli"
+export BUN=$(bun -p 'process.execPath')
+for tier in interp bytecode jit; do
+  "$LUMEN" --tier="$tier" benchmarks/blood/lumen-trim.mjs
+done
+node benchmarks/blood/compare.mjs --lumen > my-lumen.json
+node benchmarks/blood/summarize.mjs benchmarks/blood/lumen-{1,2}.json my-lumen.json
+```
+
+Set `LUMEN_STOCK` to the original unpatched executable to repeat the optional diagnostic before timing. The recorded binary was `lumen-cli-aarch64-apple-darwin` with SHA-256 `f0bbb08c3084d9e2089d1fc3e84dae3c78ae2c1c6770cf6a7273fb3f8ba68a3e`. The JSON records the stock differences separately. A disagreement from any timed program stops the run.
+
+Bun bundles the running checker once. Lumen, Node and Bun all read that file. The reader uses typed array operations because the chunks from Lumen lacked Buffer.copy. Blood runs its own native release build. The [first run](lumen-1.json) and [repeat](lumen-2.json) each contain 12 samples per cell across six programs, six batches and two startup modes. These runs have their own baselines. The [previous comparison](https://github.com/loftwah/app-composer/tree/f826fe9c05d22d093ae2791404ab25e42bedf9c9/benchmarks/blood) used the earlier reader.
