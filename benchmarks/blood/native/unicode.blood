@@ -118,10 +118,9 @@ fn ascii_key(src: [u8]) -> str {
 }
 
 fn label_key(text: str) -> str {
-    let ascii = true
-    for c in std.text.chars(text) {
-        if c > 127 { ascii = false; break }
-    }
+    let ascii = for c in std.text.chars(text) {
+        if c > 127 { break false }
+    } else { true }
     if ascii { return ascii_key(text) }
     let chars = nfc(text)
     let start: u64 = 0

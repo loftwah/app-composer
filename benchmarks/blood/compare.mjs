@@ -1,7 +1,13 @@
 // macOS, offline. All comparisons use the same generated inputs and exact output bytes.
 import { once } from "node:events";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, statSync, copyFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  rmSync,
+  statSync,
+  copyFileSync,
+  readdirSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
@@ -13,12 +19,25 @@ const cwd = mkdtempSync(join(tmpdir(), "spin-blood-"));
 const compiler = process.env.BLOOD ? resolve(process.env.BLOOD) : "blood";
 const exe = join(cwd, "spin");
 const cli = join(import.meta.dirname, "cli.mjs");
+const extended = process.argv.includes("--extended");
+const bun = process.env.BUN || "bun";
+const file = (name) => join(cwd, name);
 const commands = {
   reference: [process.execPath, cli],
   running: [process.execPath, cli, "--running"],
   blood: [exe],
+  ...(extended
+    ? {
+        bundled: [process.execPath, file("node.mjs"), "--running"],
+        bun: [bun, cli, "--running"],
+        compiled: [file("bun-spin"), "--running"],
+        full: [file("full")],
+        trained: [file("trained")],
+      }
+    : {}),
 };
 const names = Object.keys(commands);
+const passes = extended ? 16 : 12;
 const lines = (rows) =>
   Buffer.from(rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
 const hash = (b) => createHash("sha256").update(b).digest("hex");
@@ -37,7 +56,12 @@ function fresh(cmd, input = "", status = 0) {
     /(\d+)\s+maximum resident set size/.exec(child.stderr)?.[1],
   );
   assert.ok(rssBytes > 0);
-  return { output: child.stdout, ms, rssBytes };
+  const warnings = child.stderr
+    .toString()
+    .split("\n")
+    .filter((x) => /warning:|re-collect/.test(x));
+  if (warnings.length) console.error(warnings.join("\n"));
+  return { warnings, output: child.stdout, ms, rssBytes };
 }
 function check(actual, expected, label) {
   if (actual.equals(expected)) return;
@@ -97,16 +121,74 @@ try {
     "-o",
     exe,
   ]);
+  const builds = {};
+  if (extended) {
+    builds.bun = fresh([bun, "--version"]).output.toString().trim();
+    builds.llvm = fresh(["xcrun", "llvm-profdata", "--version"])
+      .output.toString()
+      .trim();
+    function build(name, command) {
+      const { ms, warnings } = fresh([...command, file(name)]);
+      builds[name] = { ms, warnings, bytes: statSync(file(name)).size };
+    }
+    build("node.mjs", [bun, "build", cli, "--target=node", "--outfile"]);
+    build("bun-spin", [bun, "build", cli, "--compile", "--outfile"]);
+    const opt = [compiler, "build", "--release", "--opt", "3", "--lto", "full"];
+    build("full", [...opt, "-o"]);
+    build("train", [...opt, "--pgo", "generate=" + cwd, "-o"]);
+    builds.trainingSeed = seed + 1;
+    const { varied, international, wide, long } = workloads(
+      builds.trainingSeed,
+    );
+    const training = [...varied, ...international, ...wide, ...long];
+    check(
+      fresh([file("train")], lines(training)).output,
+      lines(training.map(replay)),
+      "training",
+    );
+    const raw = readdirSync(cwd).filter((x) => x.endsWith(".profraw"));
+    assert.ok(raw.length);
+    fresh(["xcrun", "llvm-profdata", "merge", ...raw, "-o", "profile"]);
+    build("trained", [...opt, "--pgo", "use=" + file("profile"), "-o"]);
+  }
   const groups = workloads();
   const rows = [...correctness(groups), ...labels];
+  // Keep raw spellings that would disappear during a JSON round trip.
+  const game =
+    '{"version":"spin-tally/1","choices":["A","B"],"bestOf":1,"draws":[1]}';
+  const wire = [
+    "\ufeff" + game,
+    game.slice(0, -1) + ',"draws":[0]}',
+    game.slice(0, -1) + ',"dr\\u0061ws":[0]}',
+    game.replace("[1]", "[1e0]"),
+    game.replace("[1]", "[-0]"),
+    game + " trailing",
+    game.slice(0, -1),
+    game.replace("[1]", "[1,]"),
+    game.replace("[1]", "[01]"),
+    "null",
+    "[]",
+    "",
+    " ",
+    game + "\r",
+  ];
   const input = Buffer.concat([
     Buffer.from([255, 10]),
     Buffer.from(" ".repeat(1048577) + "\n"),
+    Buffer.from(wire.join("\n") + "\n"),
     lines(rows),
   ]);
   const expected = lines([
     { error: "json" },
     { error: "size" },
+    ...wire.map((line) => {
+      try {
+        return replay(JSON.parse(line.replace(/^\ufeff/, "")));
+      } catch (error) {
+        if (error instanceof SyntaxError) return { error: "json" };
+        throw error;
+      }
+    }),
     ...rows.map(replay),
   ]);
   const jobs = Object.entries(groups).map(([id, rows]) => {
@@ -137,7 +219,7 @@ try {
   }));
   console.error(
     "Exact parity on",
-    rows.length + 2,
+    rows.length + wire.length + 2,
     "validation rows and",
     summary.reduce((n, j) => n + j.rows, 0),
     "workload rows",
@@ -158,12 +240,17 @@ try {
           for (const job of jobs) await warm(name, job);
       }
     }
-    for (let pass = 0; pass < 12; pass++) {
+    for (let pass = 0; pass < passes; pass++) {
       for (let j = 0; j < jobs.length; j++) {
         const job = jobs[(pass + j) % jobs.length];
         for (let k = 0; k < names.length; k++) {
           const name =
-            names[(pass + j + (pass % 2 ? 2 * k : k)) % names.length];
+            names[
+              (pass +
+                j +
+                (Math.floor(pass / names.length) % 2 ? names.length - k : k)) %
+                names.length
+            ];
           let result;
           if (mode === "fresh") {
             result = fresh(commands[name], job.input);
@@ -190,6 +277,10 @@ try {
     JSON.stringify(
       {
         tool,
+        builds,
+        passes,
+        names,
+        validationInputSHA256: hash(input),
         node: process.version,
         platform: process.platform,
         arch: process.arch,
@@ -197,7 +288,7 @@ try {
         buildMs,
         buildRSS,
         executableBytes: statSync(exe).size,
-        validationRows: rows.length + 2,
+        validationRows: rows.length + wire.length + 2,
         validationSHA256: hash(expected),
         workloads: summary,
         samples,

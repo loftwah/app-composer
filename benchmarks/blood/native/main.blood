@@ -28,12 +28,8 @@ pub fn score(count: u64, best: u64, draws: Vec<i64>) -> str {
     "{\"rounds\":${std.json.encode(draws)},\"totals\":${std.json.encode(totals)},\"winner\":$winner}"
 }
 
-fn choices_of(root: std.json.Cursor) -> Vec<str> fails { std.json.Bad } {
-    root.field("choices")?.decode()?
-}
-
-fn draws_of(root: std.json.Cursor) -> Vec<i64> fails { std.json.Bad } {
-    let items = root.field("draws")?
+fn draws_of(cursor: std.json.Cursor) -> Vec<i64> fails { std.json.Bad } {
+    let items = cursor
     let values: Vec<i64> = Vec.new()
     while items.next_elem()? is .Some(item) {
         let value = item.as_f64() ?? -1.0
@@ -47,14 +43,27 @@ fn draws_of(root: std.json.Cursor) -> Vec<i64> fails { std.json.Bad } {
 }
 
 fn replay(src: [u8]) -> str fails { std.json.Bad } {
-    let root = std.json.Cursor.new(src)
-    let check = std.json.Cursor.new(src)
-    check.skip_value()?
-    if !check.at_end() { return "{\"error\":\"json\"}" }
-    let version = root.str_or("version", "") ?? ""
+    // TextDecoder strips one leading UTF-8 byte order mark per record.
+    let offset: u64 = if src.len >= 3 && src[0] == 239 && src[1] == 187 && src[2] == 191 { 3 } else { 0 }
+    let root = std.json.Cursor.new(src[offset..src.len])
+    if !(root.kind()? is .Object) {
+        root.skip_value()?
+        if !root.at_end() { return "{\"error\":\"json\"}" }
+        return "{\"error\":\"version\"}"
+    }
+    // Keep the last value of each property, including escaped property names.
+    let version = ""
+    let choices: Vec<str> = Vec.new()
+    let number = 99.0
+    let draws: Vec<i64> = Vec.new()
+    while root.next_field()? is .Some(field) {
+        if field.key_eq("version") { version = field.value.as_str() ?? "" }
+        else if field.key_eq("choices") { choices = field.value.decode() ?? Vec.new() }
+        else if field.key_eq("bestOf") { number = field.value.as_f64() ?? 99.0 }
+        else if field.key_eq("draws") { draws = draws_of(field.value) ?? Vec.new() }
+    }
+    if !root.at_end() { return "{\"error\":\"json\"}" }
     if version != "spin-tally/1" { return "{\"error\":\"version\"}" }
-    let choices: Vec<str> = choices_of(root) ?? Vec.new()
-    let number = root.f64_or("bestOf", 99.0) ?? 99.0
     if number < 0.0 || number > 21.0 || number.floor() != number { return "{\"error\":\"config\"}" }
     let best = number.to_u64()
     let bad = "{\"error\":\"config\"}"
@@ -66,7 +75,6 @@ fn replay(src: [u8]) -> str fails { std.json.Bad } {
         if labels.contains(key) { return bad }
         labels.insert(key, true)
     }
-    let draws: Vec<i64> = draws_of(root) ?? Vec.new()
     score(choices.len(), best, draws)
 }
 

@@ -1,8 +1,7 @@
 import { cases, fixture } from "./golden.mjs";
 import { spinProgress } from "../../src/lib/spin-protocol.mjs";
 export const seed = 0x51a7;
-export function workloads() {
-  let state = seed;
+export function workloads(state = seed) {
   const random = (n) => {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
     return Math.floor((state / 4294967296) * n);

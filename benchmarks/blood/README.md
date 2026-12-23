@@ -1,6 +1,6 @@
 # Spin replay in Blood and TypeScript
 
-[The native retest](#native-replay-on-apple-silicon) fixes the duplicate café bug in Blood and compares three local programs. The WebAssembly notes describe an earlier experiment.
+[The native retest](#native-replay-on-apple-silicon) fixes the duplicate café bug in Blood and compares eight configurations of three local programs. The WebAssembly notes describe an earlier experiment.
 
 ## Earlier Wasm availability check
 
@@ -69,7 +69,7 @@ echo '{"version":"spin-tally/1","choices":["A","B","C","D"],"bestOf":3,"draws":[
 
 The standalone [Blood CLI](native/main.blood) handles input, JSON, [Unicode comparison keys](native/unicode.blood), scoring and output. Building it requires the Blood toolchain alone. The [data tables](native/table.blood) ship with the source under the [Unicode licence](native/UNICODE-LICENSE.txt). Node runs the comparison harness and the two other programs. The [reference](replay.ts) calls Spin's own functions. The [running tally](running.ts) mirrors the native algorithm, with a fast path for ASCII lists and the product validator for international lists.
 
-All three matched on 9,431 validation rows and 13,113 workload rows in each run. That includes repeated rows. [The generator](workloads.mjs) enumerates every sequence through six draws for two and three choices at four series settings. It also creates truncated and overlong games. The harness checks exact bytes and process exit status before timing. It checks every timed response too.
+All three matched on 9,445 validation rows and 13,113 workload rows in each run. That includes repeated rows. [The generator](workloads.mjs) enumerates every sequence through six draws for two and three choices at four series settings. It also creates truncated and overlong games. The harness adds 14 raw lines including a UTF-8 byte order mark and repeated JSON keys. The first reader rejected the marker and took the first occurrence of a repeated key. The current reader strips one leading marker and takes the last value like the reference. The harness checks exact bytes and process exit status before timing. It checks every timed response too.
 
 ### Run the checks
 
@@ -94,11 +94,35 @@ To regenerate the tables, download UnicodeData.txt, DerivedCoreProperties.txt, D
 
 | Workload | Spin reference | Running TypeScript | Blood |
 | --- | ---: | ---: | ---: |
-| Fresh, one game | 50.02 / 49.77 | 50.66 / 50.39 | 3.93 / 3.69 |
-| Warm, 10,000 identical tie-breaks | 20.96 / 25.13 | 15.11 / 18.14 | 9.32 / 10.81 |
-| Warm, 2,000 varied games | 8.59 / 10.14 | 5.78 / 6.91 | 3.81 / 4.59 |
-| Warm, 1,000 international lists | 10.65 / 12.09 | 10.56 / 11.39 | 6.40 / 7.42 |
-| Warm, 100 games with 160 choices | 6.07 / 6.25 | 3.10 / 3.50 | 2.35 / 2.43 |
-| Warm, 12 games with 10,000 draws each | 1.84 / 2.01 | 1.40 / 1.44 | 2.39 / 2.50 |
+| Fresh, one game | 58.89 / 54.40 | 57.56 / 54.49 | 4.69 / 4.43 |
+| Warm, 10,000 identical tie-breaks | 26.51 / 25.28 | 19.81 / 20.01 | 7.83 / 9.62 |
+| Warm, 2,000 varied games | 10.73 / 9.83 | 7.03 / 7.08 | 4.12 / 4.25 |
+| Warm, 1,000 international lists | 12.67 / 12.34 | 12.00 / 11.98 | 6.87 / 6.89 |
+| Warm, 100 games with 160 choices | 6.60 / 6.38 | 3.67 / 3.27 | 2.26 / 2.29 |
+| Warm, 12 games with 10,000 draws each | 2.10 / 2.02 | 1.52 / 1.45 | 2.36 / 2.27 |
 
 The native executable was 515,809 bytes. Blood had the shortest fresh-process times in every workload. With processes running, the long open tallies favoured TypeScript. These local results do not measure network or container latency. The [service experiment](https://github.com/loftwah/app-composer/issues/2393) is separate.
+
+### Extended comparison with Bun and optimised Blood builds
+
+With the same Node and Blood versions, Bun 1.4.3 and Apple LLVM 21.0.0 installed, run these from the repository root. Set BUN to the executable to avoid timing a version manager. The harness launches Node directly too. On the test machine pnpm 12.25.1 resolved the same Node binary.
+
+```sh
+export BUN=$(bun -p 'process.execPath')
+node benchmarks/blood/compare.mjs --extended > my-run.json
+node benchmarks/blood/summarize.mjs benchmarks/blood/matrix-{1,2}.json my-run.json
+```
+
+[First run](matrix-1.json) and [repeat](matrix-2.json) each have 16 samples per cell and 1,536 measurements. Each program ran twice in each position for each workload and mode. The first three columns are the programs above. The other five are as follows.
+
+| Column | Build |
+| --- | --- |
+| bundled | Bun bundles the running TypeScript checker as JavaScript for Node |
+| bun | Bun runs the same TypeScript directly |
+| compiled | Bun packages it as a standalone executable |
+| full | Blood release with optimisation level 3 and full link-time optimisation |
+| trained | Same options with a profile from the varied, international, wide and long sets generated with seed 20904. The timed seed is 20903. |
+
+The harness builds an instrumented binary, checks its training output and merges its profile with `xcrun llvm-profdata`. Blood reported 335 live functions without profiles and zero stale functions. The JSON records that warning and individual build times. Training and profile merging are outside the timed samples.
+
+Blood started fastest on every batch in both runs. With processes running, the trained build checked 2,000 varied games in 2.89 and 2.99 ms. Bun led on the international lists. Node with the running score led on long tallies. Compare the same workload and mode across columns. These observations include JSON and pipes and cannot isolate scoring speed.
