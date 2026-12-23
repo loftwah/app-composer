@@ -1,0 +1,16 @@
+{
+  "id": "EMAIL-COMMS-01",
+  "reviewed": "2026-12-23",
+  "owner": "loftwah/app-composer#426",
+  "repository": "https://github.com/badass-courses/email-skills",
+  "commit": "672477a8844058093ec837864b1724f0d1fef4e0",
+  "licence": "MIT",
+  "attribution": ["LICENSE", "ATTRIBUTION.md"],
+  "entrypoint": "skills/email-mode/SKILL.md",
+  "sha256": "808444310dd8662da91d6075f39839e0f00f7c265d8e85570a783af605d2f04a",
+  "decision": "Use the pinned router as an opt-in deliverability reference. Keep provider cards out of default resolution.",
+  "node": "24.21.0",
+  "lintedSkills": 17,
+  "testsPassed": 165,
+  "triggerFixtures": 79
+}

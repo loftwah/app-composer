@@ -61,3 +61,7 @@ rewrites the evidence it just checked can always agree with itself.
   anything.
 - Not a claim about a provider account. Where account-level eligibility could not
   be read, the row says `unverified` and names the failing request.
+
+## Optional agent references
+
+[Email deliverability](email-skills.json) pins the reviewed router, attribution and offline test results for [#426](https://github.com/loftwah/app-composer/issues/426). Run the [checkout inspection](../email/README.md) before consulting a playbook. The entry stays out of the default agent installation.

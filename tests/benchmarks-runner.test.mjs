@@ -143,6 +143,7 @@ test("discovery runs the real suites in order and skips helpers", async () => {
       "blueprint-roundtrip",
       "delivery-capacity-01",
       "editorial-01",
+      "email-comms-01",
       "github-portfolio-01",
       "live-demo",
       "obs-01",
