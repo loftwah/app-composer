@@ -1,0 +1,19 @@
+{
+  "schema": "benchmark-suite/v1",
+  "id": "OPENGAME-01",
+  "name": "Did Fighter change even when the winner stayed the same?",
+  "description": "Compare tactical play, one repeated move and idle play over the same 20 Quick Fight seeds. Check the timing of an interruption, a timeout with both fighters alive and a Story reward after reload.",
+  "kind": "deterministic",
+  "providerFree": true,
+  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "checks": [
+    { "module": "opengame-01", "id": "policies" },
+    { "module": "opengame-01", "id": "timing" },
+    { "module": "opengame-01", "id": "rendered" }
+  ],
+  "evidence": { "status": "not-run", "note": "The first recorded run needs a committed source revision." },
+  "limits": [
+    "This pack checks saved Fighter reports from 2 and 23 December 2026. It runs offline and does not launch the game.",
+    "The phone used an emulated viewport. Sound, physical devices, player enjoyment and other games remain untested."
+  ]
+}

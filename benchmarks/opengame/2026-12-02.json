@@ -1,0 +1,1405 @@
+{
+  "schema": "fighter-playtest-evidence/v1",
+  "benchmarkCase": "OG-01D/Fighter",
+  "recordedAt": "2026-12-02T05:50:53.858886+00:00",
+  "runnerSource": "b704568a0acfe89ad931bfb441364186e3433b09",
+  "runtimeSource": "cf35a4ad6cd9cc02943d210853c99ef881b14744",
+  "runtimeUrl": "https://fighter.loftwah.com",
+  "checks": {
+    "seededPolicies": "pass",
+    "authoredInterruptWindow": "pass",
+    "timeoutWithLivingLineups": "pass",
+    "renderedHumanQuickFight": "pass",
+    "authoredExhibitionInterruptsInRenderedBout": "pass",
+    "naturalStoryReward": "pass",
+    "framePacing": "measured",
+    "nativeDevice": "not_run",
+    "audioListening": "not_run",
+    "funAndOwnerAcceptance": "not_run",
+    "composerSuiteRegistration": "not_run"
+  },
+  "headlessHardware": "Apple M4 Pro (Mac16,7), 48 GiB",
+  "pilot": {
+    "preset": "quick.full-power",
+    "lineups": [
+      [
+        "character.viking"
+      ],
+      [
+        "character.grim-reaper"
+      ]
+    ],
+    "seeds": [
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171
+    ],
+    "runsPerSeedAndPolicy": 2,
+    "results": [
+      {
+        "policy": "tactical",
+        "wins": 20,
+        "losses": 0,
+        "timeouts": 0,
+        "playerCommands": 136,
+        "playerMoves": 99,
+        "interruptions": 0,
+        "meanElapsedMs": 17170,
+        "runs": [
+          {
+            "seed": 152,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 16800,
+            "decisions": 11,
+            "ticks": 336,
+            "events": 307,
+            "remainingHealth": {
+              "player": 115,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "b6f34deeddd42ba65943d844a9403c337d9c48fcb00abcc127f9cadba7cc4655"
+          },
+          {
+            "seed": 153,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 18200,
+            "decisions": 10,
+            "ticks": 364,
+            "events": 326,
+            "remainingHealth": {
+              "player": 114,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "d383321d5463d1fd10bd5f3823fb723e166c2d86fbd4ee822aed9a8bd3a1a2cd"
+          },
+          {
+            "seed": 154,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 18900,
+            "decisions": 10,
+            "ticks": 378,
+            "events": 337,
+            "remainingHealth": {
+              "player": 98,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "ad15a18fa4f74ac5c2d48441172a2b5f2040968b2480066021136b900da9f32a"
+          },
+          {
+            "seed": 155,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 18900,
+            "decisions": 11,
+            "ticks": 378,
+            "events": 338,
+            "remainingHealth": {
+              "player": 112,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "c8a3ee25f7f98961d77da493a1133c358a6ac6ede0b03f0db84e77bca76fbe0c"
+          },
+          {
+            "seed": 156,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 16800,
+            "decisions": 10,
+            "ticks": 336,
+            "events": 301,
+            "remainingHealth": {
+              "player": 101,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 4,
+            "interruptions": 0,
+            "reportHash": "38b710cd18b09e0ce015e5012099d4acfb532ed7990d4059a654e42a92da9ea0"
+          },
+          {
+            "seed": 157,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 18200,
+            "decisions": 12,
+            "ticks": 364,
+            "events": 341,
+            "remainingHealth": {
+              "player": 180,
+              "enemy": 0
+            },
+            "playerCommands": 8,
+            "playerMoves": 6,
+            "interruptions": 0,
+            "reportHash": "41213b1c17921b5d36620a1b23cdccd684b2670afb289df20276ebca28c95057"
+          },
+          {
+            "seed": 158,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 14000,
+            "decisions": 8,
+            "ticks": 280,
+            "events": 264,
+            "remainingHealth": {
+              "player": 130,
+              "enemy": 0
+            },
+            "playerCommands": 5,
+            "playerMoves": 4,
+            "interruptions": 0,
+            "reportHash": "077a090e3f6aae7617ed57bb9c482558d9d1c1e7558941a52a1f1c3f3de9ed72"
+          },
+          {
+            "seed": 159,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 19600,
+            "decisions": 12,
+            "ticks": 392,
+            "events": 365,
+            "remainingHealth": {
+              "player": 133,
+              "enemy": 0
+            },
+            "playerCommands": 9,
+            "playerMoves": 6,
+            "interruptions": 0,
+            "reportHash": "3b93ddf256a3d2cf1dd30a239a0146400da5091b27c3e8b8bc2bf3c828f08850"
+          },
+          {
+            "seed": 160,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 18200,
+            "decisions": 11,
+            "ticks": 364,
+            "events": 330,
+            "remainingHealth": {
+              "player": 92,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "b4c341919d42db47ba34a51fd8703727cd5ba800ea42f8e6ebdfc4290c1b99e6"
+          },
+          {
+            "seed": 161,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 15100,
+            "decisions": 10,
+            "ticks": 302,
+            "events": 285,
+            "remainingHealth": {
+              "player": 84,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "e347204d46e973ccf161ffd40f77fbf273ef4f3210e460cc2cda54b76f5f74bb"
+          },
+          {
+            "seed": 162,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 16800,
+            "decisions": 10,
+            "ticks": 336,
+            "events": 317,
+            "remainingHealth": {
+              "player": 92,
+              "enemy": 0
+            },
+            "playerCommands": 6,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "e4fa4aa28583230466c9b477c31d63ff33d2f7c02ba6d4d9a5b6363aeee92506"
+          },
+          {
+            "seed": 163,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 15400,
+            "decisions": 10,
+            "ticks": 308,
+            "events": 297,
+            "remainingHealth": {
+              "player": 83,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "df10b2646b88859681368cf51bfccfb47867fb86756b5e3799c284a0f0f9c13a"
+          },
+          {
+            "seed": 164,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 14000,
+            "decisions": 8,
+            "ticks": 280,
+            "events": 260,
+            "remainingHealth": {
+              "player": 208,
+              "enemy": 0
+            },
+            "playerCommands": 5,
+            "playerMoves": 4,
+            "interruptions": 0,
+            "reportHash": "a4c714bd3430c138472d3b538548400d7987d948fbfa85ce2a82831158dcf600"
+          },
+          {
+            "seed": 165,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 16800,
+            "decisions": 9,
+            "ticks": 336,
+            "events": 297,
+            "remainingHealth": {
+              "player": 148,
+              "enemy": 0
+            },
+            "playerCommands": 6,
+            "playerMoves": 4,
+            "interruptions": 0,
+            "reportHash": "8435e97999e36ab3d794af9e9748ae747fb9426a2bc0fa7f4d4fe64d4f47e944"
+          },
+          {
+            "seed": 166,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 15400,
+            "decisions": 9,
+            "ticks": 308,
+            "events": 295,
+            "remainingHealth": {
+              "player": 92,
+              "enemy": 0
+            },
+            "playerCommands": 6,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "b3f65e2ca7e977ecb57870e0a1addaa59512fea6f109e13fe86174fd252f5b31"
+          },
+          {
+            "seed": 167,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 19600,
+            "decisions": 14,
+            "ticks": 392,
+            "events": 374,
+            "remainingHealth": {
+              "player": 120,
+              "enemy": 0
+            },
+            "playerCommands": 9,
+            "playerMoves": 7,
+            "interruptions": 0,
+            "reportHash": "2e725a79e5ba4d36c30374886791381846b885f290f277d7221e1730e88d5ad2"
+          },
+          {
+            "seed": 168,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 18200,
+            "decisions": 10,
+            "ticks": 364,
+            "events": 304,
+            "remainingHealth": {
+              "player": 130,
+              "enemy": 0
+            },
+            "playerCommands": 5,
+            "playerMoves": 4,
+            "interruptions": 0,
+            "reportHash": "ee8a87d3f15b3e4774d92359fa553e471ded4a55b9f978c8b8a6894ac1790317"
+          },
+          {
+            "seed": 169,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 21000,
+            "decisions": 11,
+            "ticks": 420,
+            "events": 355,
+            "remainingHealth": {
+              "player": 118,
+              "enemy": 0
+            },
+            "playerCommands": 6,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "9f00099bc8474c002c4f6f018714384253062e886f55856c56dd4a6aabebce81"
+          },
+          {
+            "seed": 170,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 14700,
+            "decisions": 11,
+            "ticks": 294,
+            "events": 287,
+            "remainingHealth": {
+              "player": 54,
+              "enemy": 0
+            },
+            "playerCommands": 8,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "28508b03995b62dd8db68d0346ee1f1e9a535dc3a9f6272843bf690282582ffc"
+          },
+          {
+            "seed": 171,
+            "outcome": "playerWon",
+            "timeout": false,
+            "elapsedMs": 16800,
+            "decisions": 10,
+            "ticks": 336,
+            "events": 312,
+            "remainingHealth": {
+              "player": 215,
+              "enemy": 0
+            },
+            "playerCommands": 7,
+            "playerMoves": 5,
+            "interruptions": 0,
+            "reportHash": "940f6ead6512a96b0bd34bf8a15e420c710165513d9caeb105fe315e63cc2814"
+          }
+        ]
+      },
+      {
+        "policy": "shield-bash-only",
+        "wins": 0,
+        "losses": 20,
+        "timeouts": 0,
+        "playerCommands": 262,
+        "playerMoves": 262,
+        "interruptions": 0,
+        "meanElapsedMs": 32740,
+        "runs": [
+          {
+            "seed": 152,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 28300,
+            "decisions": 18,
+            "ticks": 566,
+            "events": 478,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 12,
+            "playerMoves": 12,
+            "interruptions": 0,
+            "reportHash": "a89c4ba180bc1e6da892d7e76e353aaae1be7a9d5a93c0dd6fd4c18dd4fe5605"
+          },
+          {
+            "seed": 153,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 26300,
+            "decisions": 17,
+            "ticks": 526,
+            "events": 440,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 11,
+            "playerMoves": 11,
+            "interruptions": 0,
+            "reportHash": "e60d5ed09f852297c2bc2fb9ecc4351be4416adc941f944ae8b8fdfbb46afe68"
+          },
+          {
+            "seed": 154,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 27300,
+            "decisions": 17,
+            "ticks": 546,
+            "events": 450,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 11,
+            "playerMoves": 11,
+            "interruptions": 0,
+            "reportHash": "aba14c37615e2cfa4838745438a20336ed76e4c07ff66c272de848161f2feae3"
+          },
+          {
+            "seed": 155,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 50900,
+            "decisions": 31,
+            "ticks": 1018,
+            "events": 807,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 20,
+            "playerMoves": 20,
+            "interruptions": 0,
+            "reportHash": "046dd48c6895e6f9e757962c9209f4c9c5a0494d12030477d7a57e97730b45eb"
+          },
+          {
+            "seed": 156,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 48100,
+            "decisions": 29,
+            "ticks": 962,
+            "events": 766,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 18,
+            "playerMoves": 18,
+            "interruptions": 0,
+            "reportHash": "4cf30b3854431ac10b05e2afa9a54081b1a9f0e4e23f2d1bd24fb4df938dc74e"
+          },
+          {
+            "seed": 157,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 29900,
+            "decisions": 18,
+            "ticks": 598,
+            "events": 478,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 11,
+            "playerMoves": 11,
+            "interruptions": 0,
+            "reportHash": "87472a75d615962b4f62b32000f888755b664044e325e9d1792f3445ea4dd17d"
+          },
+          {
+            "seed": 158,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 28800,
+            "decisions": 17,
+            "ticks": 576,
+            "events": 503,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 11,
+            "playerMoves": 11,
+            "interruptions": 0,
+            "reportHash": "8f0c5f51b7912dd7cda9f569ace32c7db7918d884ae5aebfaf12c97c83144725"
+          },
+          {
+            "seed": 159,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 33000,
+            "decisions": 20,
+            "ticks": 660,
+            "events": 581,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 14,
+            "playerMoves": 14,
+            "interruptions": 0,
+            "reportHash": "0308fadbc5d5506df30a0b23a6feeeb85265fda7ffbc966ae0dba76cde77a794"
+          },
+          {
+            "seed": 160,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 37200,
+            "decisions": 21,
+            "ticks": 744,
+            "events": 607,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 14,
+            "playerMoves": 14,
+            "interruptions": 0,
+            "reportHash": "181cc49840fab57a43f14ef7abeba7c24f1b2b09b197e3d92305367ffd7104f0"
+          },
+          {
+            "seed": 161,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 37500,
+            "decisions": 24,
+            "ticks": 750,
+            "events": 633,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 16,
+            "playerMoves": 16,
+            "interruptions": 0,
+            "reportHash": "844a969567d22b60c0520946cc2c809eb38d54d1d1a8158078733ceaa89548cd"
+          },
+          {
+            "seed": 162,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31600,
+            "decisions": 18,
+            "ticks": 632,
+            "events": 553,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 12,
+            "playerMoves": 12,
+            "interruptions": 0,
+            "reportHash": "123bf5540f298398860d065207c340a1bf032214c419cf76d61893c75207655b"
+          },
+          {
+            "seed": 163,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 51200,
+            "decisions": 31,
+            "ticks": 1024,
+            "events": 862,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 20,
+            "playerMoves": 20,
+            "interruptions": 0,
+            "reportHash": "5de1e5c6cd9c35bc474844d4134f7cea8269a33bd6a2ec39d6fc3204418ca7ba"
+          },
+          {
+            "seed": 164,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 22100,
+            "decisions": 14,
+            "ticks": 442,
+            "events": 419,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 10,
+            "playerMoves": 10,
+            "interruptions": 0,
+            "reportHash": "c8db08ce6f982ed12f09825f19862566cfcea188a841881e817ffd5fd3b6e5c2"
+          },
+          {
+            "seed": 165,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 22100,
+            "decisions": 13,
+            "ticks": 442,
+            "events": 402,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 9,
+            "playerMoves": 9,
+            "interruptions": 0,
+            "reportHash": "8df413c988c4e88243c7a56e29b0202483fc7536163e3bb7999dafc91db3f982"
+          },
+          {
+            "seed": 166,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 35800,
+            "decisions": 22,
+            "ticks": 716,
+            "events": 605,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 15,
+            "playerMoves": 15,
+            "interruptions": 0,
+            "reportHash": "d8c162d26284e6106bc2803300d90e6119ffa472a019689066152c0d4f806a74"
+          },
+          {
+            "seed": 167,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31100,
+            "decisions": 19,
+            "ticks": 622,
+            "events": 527,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 13,
+            "playerMoves": 13,
+            "interruptions": 0,
+            "reportHash": "5c84cbd7fd5cbdf6f29c682fa6996cb5ce8b87cb1beb1a040946f8cc690a1abb"
+          },
+          {
+            "seed": 168,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 34400,
+            "decisions": 21,
+            "ticks": 688,
+            "events": 587,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 14,
+            "playerMoves": 14,
+            "interruptions": 0,
+            "reportHash": "91eff1ede4d95651f6177e96f7845871bce5b4a841e9b8487449021ebafbb60e"
+          },
+          {
+            "seed": 169,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 20300,
+            "decisions": 12,
+            "ticks": 406,
+            "events": 364,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 8,
+            "playerMoves": 8,
+            "interruptions": 0,
+            "reportHash": "6d0e21fbc52b066de76c5bc815cc325f10b7a4eb3d218b28c3e284d1e4189fcc"
+          },
+          {
+            "seed": 170,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 27300,
+            "decisions": 16,
+            "ticks": 546,
+            "events": 453,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 11,
+            "playerMoves": 11,
+            "interruptions": 0,
+            "reportHash": "71d874e1316a59663e499851509667fcd1e92d912d1a186ad0a0518847fba0bd"
+          },
+          {
+            "seed": 171,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31600,
+            "decisions": 18,
+            "ticks": 632,
+            "events": 553,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 12,
+            "playerMoves": 12,
+            "interruptions": 0,
+            "reportHash": "01faa3b9949e2ffd702d1dd8f2da7ce62d506a23b458195728b007030f3a4157"
+          }
+        ]
+      },
+      {
+        "policy": "idle",
+        "wins": 0,
+        "losses": 20,
+        "timeouts": 0,
+        "playerCommands": 0,
+        "playerMoves": 0,
+        "interruptions": 0,
+        "meanElapsedMs": 32305,
+        "runs": [
+          {
+            "seed": 152,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31600,
+            "decisions": 7,
+            "ticks": 632,
+            "events": 360,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "61bd746df6d386b4c78f4e83a39f714c678da3a008fdf6a23607d3ae6fe36ae6"
+          },
+          {
+            "seed": 153,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 22100,
+            "decisions": 6,
+            "ticks": 442,
+            "events": 276,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "ba21f3750bb573f15a129988f6ddeeda8d94bb0256e9220b7e088277984bda39"
+          },
+          {
+            "seed": 154,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 38300,
+            "decisions": 9,
+            "ticks": 766,
+            "events": 422,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "499179201fadafcd73364ed588948221c94bed39cc96a34cf8d323a6dfc1a8b6"
+          },
+          {
+            "seed": 155,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31600,
+            "decisions": 8,
+            "ticks": 632,
+            "events": 365,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "c60bad2bf36a15d6cf05052bfcde504c43568cb5684866178a145e769e44f404"
+          },
+          {
+            "seed": 156,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31600,
+            "decisions": 8,
+            "ticks": 632,
+            "events": 369,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "224d5a13d8539b0aba307a3eebe0b6e93d367ae1f9b879111d1d9556be7b89e8"
+          },
+          {
+            "seed": 157,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 68500,
+            "decisions": 17,
+            "ticks": 1370,
+            "events": 689,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "6fa99a75b9e31c174e0e7927627767f2e5afea7cf1ed969a5924f0ddd000300c"
+          },
+          {
+            "seed": 158,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 28800,
+            "decisions": 6,
+            "ticks": 576,
+            "events": 335,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "797bcfc5e5dc4fcf58b301e78915976bb7edca73a0c4f2da61a44eec597931f5"
+          },
+          {
+            "seed": 159,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 28800,
+            "decisions": 6,
+            "ticks": 576,
+            "events": 335,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "8ccbcfe739f8e48b36cce0939257749bd1460013629290b4e0be2176b658e395"
+          },
+          {
+            "seed": 160,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 42800,
+            "decisions": 12,
+            "ticks": 856,
+            "events": 468,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "c2a38a49295274316181a934f8292035bc0f4675e2710db77037f84182f70087"
+          },
+          {
+            "seed": 161,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 19300,
+            "decisions": 7,
+            "ticks": 386,
+            "events": 259,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "43b92fbf9db183ff2d1bb4304ac5b81f475d96b5a309011907042086ab140c8b"
+          },
+          {
+            "seed": 162,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 28800,
+            "decisions": 6,
+            "ticks": 576,
+            "events": 338,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "23b942e69207bdf91dbc6707e45bb14b1bc0bc7ca2221aff9a3b7f43565229f0"
+          },
+          {
+            "seed": 163,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 47000,
+            "decisions": 11,
+            "ticks": 940,
+            "events": 497,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "05cfdf9b436e0c97c657cffc2751b3ed82cb6e12b2c577a27e5ccdc2762dfcc9"
+          },
+          {
+            "seed": 164,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 22100,
+            "decisions": 4,
+            "ticks": 442,
+            "events": 273,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "e2ec9522a0fe5a39e9109016c8f349a801d8b8fcd80d5121a15910042e658676"
+          },
+          {
+            "seed": 165,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 22100,
+            "decisions": 4,
+            "ticks": 442,
+            "events": 272,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "def401857f1793a5adfd52b50bdaade719eb685be36122883853335714c24e00"
+          },
+          {
+            "seed": 166,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 27400,
+            "decisions": 7,
+            "ticks": 548,
+            "events": 325,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "5cd0973ad6617b3e4bcc2d8f5be7d60682eb045cfb02c75504d6f7cc57d73b32"
+          },
+          {
+            "seed": 167,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 26000,
+            "decisions": 7,
+            "ticks": 520,
+            "events": 319,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "dedf4536526bd2342598697d56dedbeb66b75f5c04f719cf9939082d160309a3"
+          },
+          {
+            "seed": 168,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 32200,
+            "decisions": 8,
+            "ticks": 644,
+            "events": 376,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "7395aa6cb54ec97e5a9af8c3b7ac274693331443df1b87c612a93c4f081b4096"
+          },
+          {
+            "seed": 169,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 39500,
+            "decisions": 10,
+            "ticks": 790,
+            "events": 439,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "dd544dd7fba09ef5881b5d2598f7580ec6726bedaa98d90fa8d48ab0a8ff36b7"
+          },
+          {
+            "seed": 170,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 26000,
+            "decisions": 8,
+            "ticks": 520,
+            "events": 317,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "167c6f4f3450394d36fa597c9340d8e7392bd225146dfd4700315b0784b89fc2"
+          },
+          {
+            "seed": 171,
+            "outcome": "enemyWon",
+            "timeout": false,
+            "elapsedMs": 31600,
+            "decisions": 6,
+            "ticks": 632,
+            "events": 362,
+            "remainingHealth": {
+              "player": 0,
+              "enemy": 208
+            },
+            "playerCommands": 0,
+            "playerMoves": 0,
+            "interruptions": 0,
+            "reportHash": "cfa234ed1f62a59997c32fdd746441b5fdaaa9713936339543ec621185003d68"
+          }
+        ]
+      }
+    ],
+    "witnesses": {
+      "interruption": {
+        "verified": true,
+        "schemaVersion": 3,
+        "mode": "dev",
+        "encounterId": "pilot.interrupt-window",
+        "seed": 20261102,
+        "outcome": null,
+        "elapsedMs": 800,
+        "decisions": 2,
+        "ticks": 16,
+        "events": 19,
+        "fixture": {
+          "playerCharacterIds": [
+            "character.viking"
+          ],
+          "enemyCharacterIds": [
+            "character.ned-kelly"
+          ],
+          "difficulty": "hard",
+          "playerStartingBar": 100,
+          "enemyStartingBar": 100,
+          "seed": 20261102
+        },
+        "interruptedByActionId": "action.viking.berserker-oath",
+        "interruptedActionId": "action.ned-kelly.warning-shot",
+        "damage": 46,
+        "interruptedAtMs": 700,
+        "originalResolveAtMs": 750,
+        "cancelledActionHit": false,
+        "reportHash": "9b74068d19f267be9a3dc2acc1fdb0bc648c9b02c43644f422cd824ff64831e1"
+      },
+      "timeout": {
+        "encounterId": "pilot.quick.timeout",
+        "policy": "idle",
+        "timeLimitMs": 30000,
+        "seed": 154,
+        "outcome": "enemyWon",
+        "timeout": true,
+        "elapsedMs": 30000,
+        "decisions": 7,
+        "ticks": 600,
+        "events": 341,
+        "remainingHealth": {
+          "player": 40,
+          "enemy": 208
+        },
+        "playerCommands": 0,
+        "playerMoves": 0,
+        "interruptions": 0,
+        "reportHash": "6ede7e561b642991479fff5855db12c8c32c4a7ff18a4f31de656011b1b79cff"
+      }
+    }
+  },
+  "rendered": {
+    "quickFightDesktop": {
+      "sourceSha": "cf35a4ad6cd9cc02943d210853c99ef881b14744",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "hardware": "Apple M4 Pro (Mac16,7), 48 GiB",
+      "browser": "153.0.8010.12",
+      "activeToResultWallMs": 46004,
+      "initialCharge": "81 / 100",
+      "moves": [
+        "action.viking.berserker-oath",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash",
+        "action.viking.shield-bash"
+      ],
+      "result": "The opposing Lineup takes it.",
+      "restart": true,
+      "frames": {
+        "sampleCount": 678,
+        "p50Ms": 66.7,
+        "p95Ms": 133.3,
+        "p99Ms": 183.3,
+        "maxMs": 350.1,
+        "over20Ms": 631,
+        "over25Ms": 631,
+        "over33Ms": 631,
+        "over50Ms": 511,
+        "over100Ms": 91,
+        "rollingFps": 14.63,
+        "currentFrameMs": 66.7,
+        "totalSamples": 678,
+        "droppedSamples": 0,
+        "units": "milliseconds"
+      },
+      "errors": [],
+      "httpFailures": []
+    },
+    "firstRunTouch": {
+      "sourceSha": "cf35a4ad6cd9cc02943d210853c99ef881b14744",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "hardware": "Apple M4 Pro (Mac16,7), 48 GiB",
+      "browser": "153.0.8010.12",
+      "wallMs": 10266,
+      "combatWallMs": 5530,
+      "frames": {
+        "sampleCount": 317,
+        "p50Ms": 16.7,
+        "p95Ms": 33.4,
+        "p99Ms": 50,
+        "maxMs": 333.3,
+        "over20Ms": 81,
+        "over25Ms": 81,
+        "over33Ms": 81,
+        "over50Ms": 2,
+        "over100Ms": 1,
+        "rollingFps": 44.45,
+        "currentFrameMs": 33.4,
+        "totalSamples": 317,
+        "droppedSamples": 0,
+        "units": "milliseconds"
+      },
+      "moves": [
+        "action.moses.part-the-strip"
+      ],
+      "firstClearReward": 70,
+      "deltaStamps": 108,
+      "persisted": true,
+      "errors": [],
+      "httpFailures": []
+    },
+    "watchFight": {
+      "sourceSha": "cf35a4ad6cd9cc02943d210853c99ef881b14744",
+      "production": "https://fighter.loftwah.com",
+      "checkedAt": "2026-12-02T05:40:44.198Z",
+      "wallMs": 44995,
+      "runs": [
+        {
+          "name": "phone",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "reducedMotion": true,
+          "frameDelay": 66,
+          "decisionsBySide": {
+            "player": 4,
+            "enemy": 7
+          },
+          "verification": {
+            "verified": true,
+            "schemaVersion": 3,
+            "mode": "spectator",
+            "encounterId": "exhibition.152",
+            "seed": 152,
+            "outcome": "enemyWon",
+            "elapsedMs": 15550,
+            "decisions": 11,
+            "ticks": 311,
+            "events": 282
+          },
+          "fingerprint": "07e4c77ca4e78cc2d78af458c2fe3bf811e2df6cc646f71a3b3cad0771d74c05",
+          "saveBytesUnchanged": true,
+          "analytics": [
+            "visitor_seen"
+          ],
+          "pageErrors": []
+        },
+        {
+          "name": "landscape",
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "reducedMotion": false,
+          "frameDelay": 0,
+          "decisionsBySide": {
+            "player": 4,
+            "enemy": 7
+          },
+          "verification": {
+            "verified": true,
+            "schemaVersion": 3,
+            "mode": "spectator",
+            "encounterId": "exhibition.152",
+            "seed": 152,
+            "outcome": "enemyWon",
+            "elapsedMs": 15550,
+            "decisions": 11,
+            "ticks": 311,
+            "events": 282
+          },
+          "fingerprint": "07e4c77ca4e78cc2d78af458c2fe3bf811e2df6cc646f71a3b3cad0771d74c05",
+          "saveBytesUnchanged": true,
+          "analytics": [
+            "visitor_seen"
+          ],
+          "pageErrors": []
+        },
+        {
+          "name": "desktop",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "reducedMotion": false,
+          "frameDelay": 0,
+          "decisionsBySide": {
+            "player": 4,
+            "enemy": 7
+          },
+          "verification": {
+            "verified": true,
+            "schemaVersion": 3,
+            "mode": "spectator",
+            "encounterId": "exhibition.152",
+            "seed": 152,
+            "outcome": "enemyWon",
+            "elapsedMs": 15550,
+            "decisions": 11,
+            "ticks": 311,
+            "events": 282
+          },
+          "fingerprint": "07e4c77ca4e78cc2d78af458c2fe3bf811e2df6cc646f71a3b3cad0771d74c05",
+          "saveBytesUnchanged": true,
+          "analytics": [
+            "visitor_seen"
+          ],
+          "pageErrors": []
+        }
+      ]
+    },
+    "sixFighter": {
+      "sourceRevision": "cf35a4ad6cd9cc02943d210853c99ef881b14744",
+      "seed": 11213,
+      "decisions": 62,
+      "events": 972,
+      "interruptEvents": [
+        {
+          "type": "actionInterrupted",
+          "side": "player",
+          "sourceId": "sandbox.player.character.the-doctor.1",
+          "actionId": "action.the-doctor.control",
+          "id": 29
+        },
+        {
+          "type": "actionInterrupted",
+          "side": "enemy",
+          "sourceId": "sandbox.opponent.character.dirty-old-bastard.1",
+          "actionId": "action.dirty-old-bastard.control",
+          "id": 426
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "name": "first-run-countdown.png",
+      "sha256": "faf9438eb7c5cef811a215b210b6f203fb92103712008e87650455243f897b2d"
+    },
+    {
+      "name": "first-run-receipt.png",
+      "sha256": "29df5a483bc553b2a1c90f5e29e6636abdd3b043c273ed3a3f2524862ca260ed"
+    },
+    {
+      "name": "quick-desktop-countdown.png",
+      "sha256": "f160f0dad988917705fb7b207a0cc5f190b81b90070c03ef2694929a0ecc3a29"
+    },
+    {
+      "name": "quick-desktop-result.png",
+      "sha256": "0d0250d1909f06eadfecffee363dacce6559666a6d26e63f28bba9dcc90c3ace"
+    },
+    {
+      "name": "live-phone-arena.png",
+      "sha256": "f65abace339b5e3393443bbe352a63db86fc4c13019167ddf2fd23a41905ae31"
+    },
+    {
+      "name": "live-six-fighter-report.json",
+      "sha256": "eb3c5364ceaa742d26aca2caff630a7feca2ea4f5874566da06d575a1d2bbca6"
+    }
+  ],
+  "knownLimits": [
+    "Frame times are observations on the named headless browser, with no physical-device acceptance threshold.",
+    "First Run portrait and Quick Fight desktop use different scenarios and are not an A/B performance comparison.",
+    "Composer has no registered OPENGAME-01 module that can ingest this artifact. The receipt is linked in #1392; the benchmark runner and second game were not executed."
+  ]
+}
