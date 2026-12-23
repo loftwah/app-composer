@@ -125,7 +125,9 @@ for (const [engine, width] of [
     if (width === 1440) {
       // Measure a real QA navigation and read it back as a private aggregate.
       // This never leaves the first-party domains or implies organic traffic.
-      const action = page.locator(".campaign-header .button");
+      assert.equal(await page.locator(".campaign-header .button").getAttribute("href"), "https://composer.loftwah.com/top-nine");
+      await page.locator("[data-campaign-record] summary").click();
+      const action = page.locator("[data-test-placement]");
       assert.equal(await action.getAttribute("href"), url.href);
       assert.equal(
         url.origin + url.pathname,

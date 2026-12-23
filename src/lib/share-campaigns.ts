@@ -1,7 +1,7 @@
 import { qrMatrix } from "./qr-code.ts";
 import { campaignLink } from "./campaign-links.ts";
 import { blueskyUsage, portfolioBlueskyText, campaignFile } from "./share-text.ts";
-import type { CatalogueArtwork } from "./share-catalogue-asset.ts";
+import { artworkRevision, sha256Bytes, type CatalogueArtwork } from "./share-catalogue-asset.ts";
 
 interface CampaignPlacement {
   id: "bluesky" | "message" | "x";
@@ -284,24 +284,41 @@ export function campaignPath(id: string, placement?: CampaignPlacement["id"]): s
   return "/share/campaigns/" + id + (placement ? "?" + new URLSearchParams({ placement }) : "");
 }
 
-export function campaignDraft(
+export async function campaignDraft(
   campaign: ShareCampaign,
   placement: CampaignPlacement,
-  artwork: Pick<CatalogueArtwork, "assetId" | "alt" | "credit" | "sourceUrl">,
+  artwork: CatalogueArtwork,
 ) {
   if (artwork.assetId !== campaign.artworkId || !artwork.sourceUrl) return null;
-  const link = campaignLink(campaign.landing, {
+  const revision = await artworkRevision(artwork);
+  const source = {
+    version: 1, project: artwork.project, campaign: campaign.id,
+    artwork: artwork.assetId, revision, placement: placement.id, medium: placement.medium,
+    destination: campaign.landing.url, goal: campaign.outcome, variant: placement.angle,
+    templateCaption: placement.caption, credit: artwork.credit, alt: artwork.alt, source: artwork.sourceUrl,
+  };
+  const hash = async (value: unknown) => sha256Bytes(new TextEncoder().encode(JSON.stringify(value)));
+  const content = placement.angle + "-" + (await hash(source)).slice(0, 16);
+  const direct = campaignLink(campaign.landing, {
     utm_source: placement.id,
     utm_medium: placement.medium,
     utm_campaign: campaign.id,
-    utm_content: placement.angle,
+    utm_content: content,
+    utm_id: campaign.id,
   });
+  // Resolve only this exact registered record. A changed URL gets a new path.
+  const stamp = (await hash([source, direct])).slice(0, 32);
+  const path = `/c/${campaign.id}/${placement.id}/${stamp}`;
+  const managed = "https://composer.loftwah.com" + path;
+  const link = placement.id === "bluesky" ? managed : direct;
+  const record = { ...source, content, stamp, direct, managed, link };
   const text = portfolioBlueskyText(placement.caption, { credit: artwork.credit, projectUrl: link });
   const usage = blueskyUsage(text);
   if (placement.id === "bluesky" && !usage.withinLimit) return null;
   return {
     text,
     link,
+    record,
     characters: usage.count,
     limit: placement.id === "bluesky" ? usage.limit : null,
     fileName: `${campaign.id}-${placement.id}-draft.txt`,

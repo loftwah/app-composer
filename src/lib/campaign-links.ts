@@ -31,6 +31,9 @@ export function campaignLink(landing: PublicLanding, tags: CampaignTags, destina
       throw new Error('Campaign link contains an unapproved query parameter.');
     }
   }
+  // Never rewrite a pasted attribution. A complete, exact match is idempotent.
+  const imported = new URL(url.href);
+  const tagged = managedTags.some(name => imported.searchParams.has(name));
   for (const name of managedTags) url.searchParams.delete(name);
 
   for (const name of [...requiredTags, ...optionalTags]) {
@@ -45,6 +48,10 @@ export function campaignLink(landing: PublicLanding, tags: CampaignTags, destina
     }
     url.searchParams.set(name, value);
   }
+  if (tagged && managedTags.some(name =>
+    imported.searchParams.getAll(name).length > 1 ||
+    imported.searchParams.get(name) !== url.searchParams.get(name)
+  )) throw new Error('Campaign tags differ. Check the original link or start with the approved destination.');
   if (url.href.length > 2048) throw new Error('Campaign link exceeds 2048 characters.');
   return url.href;
 }

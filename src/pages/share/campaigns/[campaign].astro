@@ -18,7 +18,7 @@ Astro.response.status = result.status;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.csp?.insertDirective(`img-src ${SHARE_CATALOGUE_ORIGIN}/campaign/`);
 
-const draft = plan && placement && artwork ? campaignDraft(plan, placement, artwork) : null;
+const draft = plan && placement && artwork ? await campaignDraft(plan, placement, artwork) : null;
 const revision = artwork ? await artworkRevision(artwork) : null;
 const artworkUrl = artwork ? `/share/artwork/${artwork.assetId}` : null;
 const artworkDownload = artwork && revision ? '/api/share-artwork-download?' + new URLSearchParams({
@@ -50,7 +50,7 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
         <header class="campaign-header">
           <h1>{plan.title}</h1>
           <p>{plan.outcome}</p>
-          <a class="button" href={draft?.link ?? plan.landing.url}>
+          <a class="button" href={plan.landing.url}>
             {plan.action} <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </header>
@@ -126,6 +126,31 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
                   </div>
                   <XCampaignReview link={draft.link} />
                 </div>}
+                <details class="campaign-record" data-campaign-record>
+                  <summary>Check the campaign link</summary>
+                  <p>{placement.label} · Artwork {draft.record.revision.slice(0,12)}</p>
+                  <p>Tags show where you meant to share this artwork. They can’t tell you who followed the link.</p>
+                  {placement.id === 'x' && <p>X is export only. A shorter link won’t publish your draft.</p>}
+                  <div class="draft-heading">
+                    <label for="campaign-direct">Direct link{placement.id !== 'bluesky' && ' · in draft'}</label>
+                    <button type="button" class="secondary" data-copy-direct hidden>Copy direct link</button>
+                  </div>
+                  <textarea id="campaign-direct" rows="6" data-direct-link readonly>{draft.record.direct}</textarea>
+                  <div class="draft-heading">
+                    <label for="campaign-short">Short link{placement.id === 'bluesky' && ' · in draft'}</label>
+                    <button type="button" class="secondary" data-copy-short hidden>Copy short link</button>
+                  </div>
+                  <textarea id="campaign-short" rows="3" data-managed-link readonly>{draft.record.managed}</textarea>
+                  <p class="small">The short link expires when this campaign version is removed.</p>
+                  <label hidden data-check-field>Check an existing link <input type="text" autocomplete="off" spellcheck="false" data-check-campaign maxlength="2048" /></label>
+                  <p role="status" data-campaign-match></p>
+                  <div class="campaign-links">
+                    <a href={draft.record.direct} data-test-placement rel="noreferrer" data-astro-prefetch="false">Test direct link</a>
+                    <a href={draft.record.managed} rel="noreferrer" target="_blank" data-astro-prefetch="false">Test short link <ArrowUpRight size={16} aria-hidden="true" /></a>
+                    <a href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(draft.record,null,2))} download={plan.id+'-'+placement.id+'-links.json'} data-link-record>Save links and artwork version (JSON)</a>
+                  </div>
+                  <a href={'/api/share-campaigns/'+plan.id+'/'+placement.id} class="small" data-record-api>Latest link record for agents</a>
+                </details>
                 <details data-reminder data-placement={placement.id} hidden>
                   <summary>Remind me to review this draft</summary>
                   <p>Import the file into your calendar for a single reminder. Nothing posts automatically.</p>
@@ -173,6 +198,16 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
     const status=document.querySelector<HTMLElement>('[data-copy-status]')!;
     const copy=document.querySelector<HTMLButtonElement>('[data-copy-draft]')!;
     const reset=document.querySelector<HTMLButtonElement>('[data-reset-caption]')!;
+    const check = document.querySelector<HTMLInputElement>('[data-check-campaign]')!;
+    document.querySelector<HTMLElement>('[data-check-field]')!.hidden = false;
+    const comparison = document.querySelector<HTMLElement>('[data-campaign-match]')!;
+    const exact = [...document.querySelectorAll<HTMLTextAreaElement>('[data-direct-link],[data-managed-link]')].map(field=>field.value);
+    check.oninput = () => {
+      const value = check.value.trim();
+      comparison.textContent = !value ? '' : exact.includes(value)
+        ? 'Exact match for this placement and artwork version.'
+        : 'Different link. Check the channel and artwork version before using it. Your draft is unchanged.';
+    };
     const data=editor.dataset;
     const reminder=document.querySelector<HTMLDetailsElement>('[data-reminder]')!;
     const time=reminder.querySelector<HTMLInputElement>('[data-review-time]')!;
@@ -363,10 +398,10 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
     sync(caption);
     editor.hidden=false;
   }
-  for (const [key, label] of [['draft', 'Draft'], ['alt', 'Alt text']]) {
+  for (const [key, label] of [['draft', 'Draft'], ['alt', 'Alt text'], ['direct', 'Direct link'], ['short','Short link']]) {
     const button = document.querySelector<HTMLButtonElement>(`[data-campaign-kit] [data-copy-${key}]`);
     const field = document.querySelector<HTMLTextAreaElement>(`#campaign-${key}`);
-    const status = document.querySelector<HTMLElement>('[data-campaign-kit] [data-copy-status]');
+    const status = document.querySelector<HTMLElement>(['direct','short'].includes(key) ? '[data-campaign-match]' : '[data-campaign-kit] [data-copy-status]');
     if (button && field && status) {
       button.hidden = false;
       button.addEventListener('click', async () => {
@@ -386,6 +421,12 @@ const unavailable = result.status === 503 ? 'Campaign temporarily unavailable' :
 </script>
 
 <style>
+  .campaign-record textarea { font-weight: 400; line-height: 1.35; min-height: 0; field-sizing: content; }
+  .campaign-record [data-campaign-match]:empty { display:none; }
+  .campaign-record summary { cursor:pointer; padding-block:.75rem; font-weight:650; }
+  .campaign-record .draft-heading { align-items:center; }
+  .campaign-record button { min-height:44px; font-size:.9rem; }
+  .campaign-record input { width:100%; display:block; min-height:44px; font-size:1rem; }
   .campaign-kit { max-width: 78rem; margin-inline: auto; padding-block-end: 3rem; }
   .share-back, .campaign-nav, .campaign-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
   .share-back { width: fit-content; min-height: 44px; margin-block-end: .15rem; font-weight: 650; }

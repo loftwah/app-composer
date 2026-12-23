@@ -10,7 +10,7 @@ for (const [engine, width] of [[webkit, 390], [chromium, 1366]]) {
   try {
     const plan = shareCampaign("build-break");
     const { artwork } = await publicShareArtwork(plan.artworkId);
-    const { link } = campaignDraft(plan, plan.placements[0], artwork);
+    const { link } = await campaignDraft(plan, plan.placements[0], artwork);
     const targets = [new URL(link).origin, link];
     if (width === 390) targets.reverse();
     for (const target of targets) {
