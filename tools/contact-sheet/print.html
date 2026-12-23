@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Contact sheet</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #101922;
+        --lit: #bcff79;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(circle at 40% 10%, #233342, #10161e 65%);
+        color: white;
+        font: 16px/1.4 system-ui;
+        min-height: 100vh;
+      }
+      main {
+        margin: auto;
+        max-width: 1000px;
+        padding: clamp(14px, 4vw, 42px);
+      }
+      header,
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      small,
+      summary {
+        font:
+          bold 13px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+        color: var(--lit);
+      }
+      header {
+        padding-bottom: 12px;
+        border-bottom: 1px solid #647281;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font: 500 clamp(33px, 6vw, 59px)/1.02 Georgia;
+        letter-spacing: -0.035em;
+        margin: 14px 0;
+      }
+      p {
+        margin: 9px 0 15px;
+        text-wrap: pretty;
+      }
+      button,
+      summary,
+      input {
+        cursor: pointer;
+        min-height: 44px;
+        accent-color: var(--lit);
+      }
+      button {
+        font: inherit;
+        font-weight: 650;
+        border: 1px solid #718099;
+        color: white;
+        background: #1d2a39;
+        border-radius: 9px;
+        padding: 10px;
+        flex: 1;
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--lit);
+        color: var(--lit);
+        box-shadow: inset 0 0 0 1px var(--lit);
+      }
+      button.primary {
+        background: var(--lit);
+        color: var(--ink);
+        border: none;
+        min-height: 50px;
+        width: 100%;
+        margin: 7px 0;
+      }
+      :focus-visible {
+        outline: 3px solid #ffae68;
+        outline-offset: 4px;
+      }
+      #view {
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
+        cursor: crosshair;
+        border-radius: 3px;
+        background: #081019;
+        margin: 6px 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+        pointer-events: none;
+        user-select: none;
+      }
+      #crop {
+        position: absolute;
+        box-shadow: 0 0 0 1300px #001020aa;
+        border: 2px solid white;
+        background:
+          linear-gradient(
+            90deg,
+            transparent 33%,
+            #ffffff69 33%,
+            transparent 34%,
+            transparent 66%,
+            #ffffff69 66%,
+            transparent 67%
+          ),
+          linear-gradient(
+            transparent 33%,
+            #ffffff69 33%,
+            transparent 34%,
+            transparent 66%,
+            #ffffff69 66%,
+            transparent 67%
+          );
+      }
+      #photo {
+        background: #080e14;
+        padding: 11px 10px 8px;
+        border-radius: 6px;
+      }
+      #photo:before,
+      #photo:after {
+        content: "";
+        display: block;
+        height: 6px;
+        background: repeating-linear-gradient(
+          to right,
+          #465363 0 8px,
+          transparent 8px 18px
+        );
+      }
+      #photo.printed {
+        background: white;
+        padding: 14px 14px 36px;
+        transform: rotate(-1deg);
+      }
+      .printed #view {
+        cursor: default;
+        touch-action: auto;
+      }
+      .printed#photo:after,
+      .printed#photo:before,
+      [hidden] {
+        display: none !important;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      input {
+        width: 100%;
+        min-width: 0;
+      }
+      #hint {
+        font-size: 14px;
+        color: #d5e4ef;
+      }
+      #result {
+        font-weight: 600;
+        color: #ffcb96;
+        min-height: 1.5em;
+      }
+      summary {
+        padding: 14px 0;
+      }
+      #status {
+        font-size: 13px;
+        color: #c1cedd;
+        min-height: 20px;
+      }
+      @media (max-width: 739px) {
+        #photo {
+          scroll-margin-top: 8px;
+        }
+        #hint {
+          margin: 6px 0;
+        }
+        #task {
+          margin: 8px 0;
+        }
+        #result:empty {
+          display: none;
+        }
+        #intro {
+          font-size: 15px;
+        }
+      }
+      @media (min-width: 740px) {
+        article {
+          display: grid;
+          grid-template-columns: 1.42fr 1fr;
+          gap: 32px;
+          align-items: start;
+        }
+        #intro {
+          max-width: 60ch;
+          font-size: 19px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><span>Contact sheet / 01</span><span id="date"></span></header>
+      <h1></h1>
+      <p id="intro"></p>
+      <article>
+        <div>
+          <div id="photo">
+            <div
+              id="view"
+              tabindex="0"
+              role="group"
+              aria-label="Print frame. Tap the photo or use arrow keys to move."
+            >
+              <img id="image" />
+              <div id="crop"></div>
+            </div>
+          </div>
+          <div id="adjust">
+            <label
+              >Closer
+              <input
+                id="zoom"
+                type="range"
+                aria-label="Frame width"
+                min="24"
+                max="100"
+              />
+              Wider</label
+            >
+          </div>
+        </div>
+        <div>
+          <div class="row" id="assignment">
+            <button></button><button></button>
+          </div>
+          <p id="task"></p>
+          <p id="hint">Tap or drag to move the frame, or use the arrow keys.</p>
+          <div id="result" role="status"></div>
+          <button class="primary" id="print">Make print</button
+          ><button id="retry" hidden>Play again</button>
+          <div id="status"></div>
+          <details>
+            <summary>Behind the picture</summary>
+            <p id="notes"></p>
+          </details>
+        </div>
+      </article>
+    </main>
+    <script type="application/json" id="data">
+      null
+    </script>
+    <script>
+      const { story, key, photo } = JSON.parse(
+        document.querySelector("#data").textContent,
+      );
+      const $ = (id) => document.getElementById(id);
+      const view = $("view"),
+        crop = $("crop"),
+        image = $("image"),
+        zoom = $("zoom");
+      const buttons = [...document.querySelectorAll("#assignment button")];
+      let state,
+        warning = "";
+      function reset() {
+        state = { x: 0.5, y: 0.5, w: 55, choice: 0, done: false, attempt: 0 };
+      }
+      reset();
+      try {
+        const s = JSON.parse(localStorage.getItem(key));
+        if (
+          s &&
+          [0, 1].includes(s.choice) &&
+          Number.isInteger(s.w) &&
+          s.w >= 24 &&
+          s.w <= 100 &&
+          [s.x, s.y].every(Number.isFinite) &&
+          Number.isSafeInteger(s.attempt) &&
+          typeof s.done === "boolean"
+        )
+          state = s;
+      } catch {
+        warning = "Storage unavailable. Keep this page open.";
+      }
+      $("date").textContent = story.date;
+      document.title = document.querySelector("h1").textContent = story.title;
+      for (const id of ["notes", "intro"]) $(id).textContent = story[id];
+      image.alt = story.description;
+      image.src = "data:image/jpeg;base64," + photo;
+      const clamp = (v, r) => Math.min(1 - r, Math.max(r, v));
+      function draw(message = "") {
+        const a = story.assignments[state.choice],
+          r = state.w / 200;
+        state.x = clamp(state.x, r);
+        state.y = clamp(state.y, r);
+        const left = state.x - r,
+          top = state.y - r;
+        zoom.value = state.w;
+        buttons.forEach((b, i) => {
+          b.textContent = story.assignments[i].label;
+          b.setAttribute("aria-pressed", state.choice === i);
+        });
+        crop.style.cssText =
+          "width:" +
+          state.w +
+          "%;height:" +
+          state.w +
+          "%;left:" +
+          left * 100 +
+          "%;top:" +
+          top * 100 +
+          "%";
+        image.style.transformOrigin = "0 0";
+        image.style.transform = state.done
+          ? "scale(" +
+            1 / (2 * r) +
+            ") translate(" +
+            -100 * left +
+            "%," +
+            -100 * top +
+            "%)"
+          : "";
+        $("photo").classList.toggle("printed", state.done);
+        for (const id of ["assignment", "adjust", "print", "hint", "crop"])
+          $(id).hidden = state.done;
+        $("retry").hidden = !state.done;
+        view.tabIndex = state.done ? -1 : 0;
+        $("task").textContent = state.done ? a.ending : a.task;
+        $("result").textContent = state.done
+          ? "Print ready · " + a.label
+          : message;
+        try {
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch {
+          warning = "Storage unavailable. Keep this page open.";
+        }
+        $("status").textContent =
+          warning || "On this device · " + state.attempt + " prints tried";
+      }
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            state.choice = i;
+            draw();
+          }),
+      );
+      zoom.oninput = () => {
+        state.w = +zoom.value;
+        draw();
+      };
+      function move(e) {
+        if (state.done) return;
+        const rect = view.getBoundingClientRect();
+        state.x = (e.clientX - rect.left) / rect.width;
+        state.y = (e.clientY - rect.top) / rect.height;
+        draw();
+      }
+      view.onpointerdown = (e) => {
+        if (!state.done) {
+          view.setPointerCapture(e.pointerId);
+          move(e);
+        }
+      };
+      view.onpointermove = (e) => {
+        if (view.hasPointerCapture(e.pointerId)) move(e);
+      };
+      view.onkeydown = (e) => {
+        if (
+          state.done ||
+          !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
+        )
+          return;
+        e.preventDefault();
+        state.x += 0.02 * ((e.key === "ArrowRight") - (e.key === "ArrowLeft"));
+        state.y += 0.02 * ((e.key === "ArrowDown") - (e.key === "ArrowUp"));
+        draw();
+      };
+      $("print").onclick = () => {
+        const a = story.assignments[state.choice],
+          size = state.w / 100;
+        state.attempt++;
+        const miss = a.marks.find(
+          ({ point: [x, y] }) =>
+            Math.abs(state.x - x) > size / 2 ||
+            Math.abs(state.y - y) > size / 2,
+        );
+        if (miss)
+          return draw("Outside the frame — " + miss.label + ". Try again.");
+        if (size > a.width[1]) return draw("Too distant. Come in closer.");
+        if (size < a.width[0]) return draw("Too tight. Leave some space.");
+        state.done = true;
+        draw();
+        $("retry").focus({ preventScroll: true });
+        $("photo").scrollIntoView({ block: "start" });
+      };
+      $("retry").onclick = () => {
+        reset();
+        draw();
+        buttons[0].focus({ preventScroll: true });
+        $("photo").scrollIntoView({ block: "start" });
+      };
+      draw();
+    </script>
+  </body>
+</html>
