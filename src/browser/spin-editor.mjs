@@ -440,6 +440,13 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   undo.addEventListener('click', () => {
     if (!beforeQuickEdit) return;
     const previous = beforeQuickEdit;
+    if (previous.paste) {
+      // Undo only our paste. Another tab may already have saved a newer draft.
+      const latest = readPreferences().draft;
+      prefs.draft = JSON.stringify(latest) === JSON.stringify(previous.imported)
+        ? previous.priorDraft : latest;
+      if (prefs.draft !== latest) storeField('draft', prefs.draft);
+    }
     showDraft(previous.draft, previous.usingDraft);
     if (previous.paste) {
       if (!paste.value) paste.value = previous.paste;
@@ -652,6 +659,9 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       adding ? 'New choices added.' : 'Wheel choices replaced.', event.currentTarget);
     if (!beforeQuickEdit) return;
     beforeQuickEdit.paste = source;
+    beforeQuickEdit.priorDraft = readPreferences().draft;
+    persist(true);
+    beforeQuickEdit.imported = prefs.draft;
     previewPaste();
     find('paste-summary').textContent = `${draft.choices.length} choices on the wheel.`;
     find('undo-paste').hidden = false;

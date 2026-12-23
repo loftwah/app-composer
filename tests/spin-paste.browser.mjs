@@ -33,6 +33,7 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
   assert.deepEqual(await read(),['Café','Tea','Bread, butter']);
   await undo.click();
   assert.deepEqual(await read(),initial);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('composer-spin-wheels-v1')).draft), null);
   assert.match(await box.inputValue(),/Café/);
   await box.fill(initial[0]+'\nA new place');
   await add.click();
@@ -44,6 +45,11 @@ for (const [engine,width] of [[chromium,1440],[webkit,390],[chromium,320]]) {
   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await p.click('[data-editor-done]');
   await edit.click();
+  assert.deepEqual(await read(),['Café','Tea','Bread, butter']);
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.locator('[data-spin-hub]:enabled').waitFor({state:'attached'});
+  await edit.click();
+  await p.click('[data-resume-draft]');
   assert.deepEqual(await read(),['Café','Tea','Bread, butter']);
   console.log(width,'unique spreadsheet cells, bounds, replacement, undo and reopen passed');
  }finally{await browser.close()}
