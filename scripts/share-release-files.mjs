@@ -12,6 +12,9 @@ export function releaseFiles(cwd = process.cwd()) {
       encoding: "utf8",
       maxBuffer: 8 * 1024 * 1024,
     });
+  // Documents and editable sources belong in the owner report only. The
+  // preview library would otherwise try to render them as images.
+  const attachment = /\.(?:zip|vtt|srt|ass|pdf|docx|pptx|excalidraw|d2|mmd)$/i;
   const paths = [],
     digests = [],
     extras = [];
@@ -25,16 +28,19 @@ export function releaseFiles(cwd = process.cwd()) {
     "--",
     "public",
   ).split("\0")) {
+    if (!/^public\/[a-z0-9_./-]+$/i.test(path)) continue;
+    const reportOnly =
+      attachment.test(path) ||
+      /^public\/media-studio\/watch\/(?:overview|walkthrough)\.txt$/.test(path);
     if (
-      !/^public\/[a-z0-9_.\/-]+\.(?:png|webp|jpe?g|svg|gif|mp4|mp3|wav|webm|ogg|m4a|mov|avif|flac|opus|aac|zip|vtt|srt)$/i.test(
-        path,
-      )
+      !reportOnly &&
+      !/\.(?:png|webp|jpe?g|svg|gif|mp4|mp3|wav|webm|ogg|m4a|mov|avif|flac|opus|aac)$/i.test(path)
     )
       continue;
     const file = join(cwd, path);
     if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) continue;
     const digest = hash("sha256", readFileSync(file), "base64");
-    if (/\.(?:zip|vtt|srt)$/i.test(path)) extras.push([path.slice(6), digest]);
+    if (reportOnly) extras.push([path.slice(6), digest]);
     else {
       paths.push(path.slice(6));
       digests.push(digest);

@@ -71,6 +71,18 @@ test("release, rescan, rename, replace and withdraw a committed file without adm
   assert.notEqual(inventory(release())[0].sha, rows[0].sha);
   rmSync(b);
   assert.deepEqual(inventory(release()), []);
+
+  for (const ext of ["excalidraw", "d2", "mmd", "ass", "pdf", "pptx", "docx"])
+    writeFileSync(join(folder, "edit." + ext), "original");
+  writeFileSync(join(folder, "notes.txt"), "unrelated");
+  const report = release();
+  assert.deepEqual(report.paths, []);
+  assert.equal(report.extras.length, 7);
+  for (const row of inventory(report)) {
+    assert.equal(row.sha, hash("sha256", "original"));
+    assert.equal(row.duplicates.length, 7);
+    assert.equal(row.state, "unlisted");
+  }
 });
 
 test("only verified bytes match within one project and declared watch links stay unverified", () => {
