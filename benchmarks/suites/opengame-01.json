@@ -5,13 +5,31 @@
   "description": "Compare tactical play, one repeated move and idle play over the same 20 Quick Fight seeds. Check the timing of an interruption, a timeout with both fighters alive and a Story reward after reload.",
   "kind": "deterministic",
   "providerFree": true,
-  "requirements": { "network": false, "credentials": [], "spendMicro": 0 },
+  "requirements": {
+    "network": false,
+    "credentials": [],
+    "spendMicro": 0
+  },
   "checks": [
-    { "module": "opengame-01", "id": "policies" },
-    { "module": "opengame-01", "id": "timing" },
-    { "module": "opengame-01", "id": "rendered" }
+    {
+      "module": "opengame-01",
+      "id": "policies"
+    },
+    {
+      "module": "opengame-01",
+      "id": "timing"
+    },
+    {
+      "module": "opengame-01",
+      "id": "rendered"
+    }
   ],
-  "evidence": { "status": "not-run", "note": "The first recorded run needs a committed source revision." },
+  "evidence": {
+    "status": "recorded",
+    "file": "benchmarks/results/opengame-01.json",
+    "source": "13e1173528791f820320ccc071a65b10fe296457",
+    "recordedAt": "2026-12-23T12:08:50.213Z"
+  },
   "limits": [
     "This pack checks saved Fighter reports from 2 and 23 December 2026. It runs offline and does not launch the game.",
     "The phone used an emulated viewport. Sound, physical devices, player enjoyment and other games remain untested."
