@@ -219,6 +219,7 @@ Run a reviewed copy of Get Ready on a trusted machine. Choose the intended accou
 
 | Recipe v1 | Variable | What you can verify |
 | --- | --- | --- |
+| [Hugging Face](https://huggingface.co/docs/huggingface_hub/quick-start#authentication) | HF_TOKEN | User token with read access to a public repository containing a single model.safetensors file |
 | [OpenAI](https://developers.openai.com/api/reference/resources/models/methods/retrieve/) | OPENAI_API_KEY | Project key with model read permission, exact model ID |
 | [Anthropic](https://platform.claude.com/docs/en/api/models/retrieve) | ANTHROPIC_API_KEY | Workspace key with model read access, canonical ID |
 | [fal](https://fal.ai/docs/platform-apis/v1/models/pricing) | FAL_AI_API_KEY | Account price per unit and an active endpoint in the [catalogue](https://fal.ai/docs/platform-apis/v1/models) |
@@ -228,6 +229,9 @@ Open a current models.dev report in [Setup](https://composer.loftwah.com/setup#m
 ```sh
 get-ready --check-model openai gpt-5.4-mini
 get-ready --check-model fal fal-ai/flux/dev
+get-ready --check-model huggingface answerdotai/ModernBERT-base
 ```
+
+For a local model, the Hugging Face check verifies your session and repository access, then checks the file at the exact revision. It reports the size in bytes without downloading the weights. A split model needs a different check. This result says nothing about your machine’s capacity to run it or access to hosted inference.
 
 A successful result covers the named read at that instant. The fal price is private and depends on the account. Multiply the unit price by the billable units for an estimate. Check the provider console for funding, model terms, rate limits and inference permissions before generating. No request here runs inference, purchases credits or tests output quality. Recheck after changing accounts. Missing or rejected credentials, unknown models and service failures return a nonzero status and a next step.

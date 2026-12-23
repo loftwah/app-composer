@@ -77,3 +77,31 @@ test('only current stable public IDs can appear in command hints',()=>{
  report.operator.mode='fixture';
  assert.deepEqual(catalogueChoices(JSON.stringify(report)),[]);
 });
+
+test('Hub session, repository and pinned weight must all pass without downloading or retaining identity',async()=>{
+ const token='fixture-only-token', id='example/model', sha='a'.repeat(40);
+ for(const mode of ['success','missing','rejected','denied','private','mismatch','not-found','wrong-revision','empty','redirect','quota']){
+  const calls=[];
+  const result=await checkModelAccess('huggingface',id,mode==='missing'?{}:{HF_TOKEN:token},async(url,options)=>{
+   calls.push([url,options.method,options.redirect,options.headers.Authorization]);
+   if(url.endsWith('whoami-v2'))return mode==='rejected'?new Response('',{status:401}):
+      Response.json({type:'user',id:'personal-fixture',email:'private-fixture'});
+   if(url.includes('expand'))return Response.json({id:mode==='mismatch'?'other':id,private:mode==='private',sha});
+   if(url.endsWith('auth-check'))return new Response('OK',{status:mode==='denied'?403:mode==='quota'?429:200});
+   return new Response(null,{status:mode==='not-found'?404:302,headers:{
+     'x-linked-size':mode==='empty'?'0':'599','x-repo-commit':mode==='wrong-revision'?'b'.repeat(40):sha,
+     location:mode==='redirect'?'':'https://example.test/private-fixture'}});
+  });
+  assert.equal(result.state==='verified',mode==='success',mode);
+  assert.doesNotMatch(JSON.stringify(result),/personal-fixture|private-fixture|fixture-only-token/);
+  assert(calls.every(([url,,redirect,auth])=>url.startsWith('https://huggingface.co/')&&redirect==='manual'&&auth==='Bearer '+token));
+  if(mode==='success'){
+   assert.equal(calls.length,4);
+   assert.deepEqual(calls[3].slice(0,2),['https://huggingface.co/'+id+'/resolve/'+sha+'/model.safetensors','HEAD']);
+   assert.equal(result.evidence.bytes,599);
+  }else assert.ok(result.action);
+  if(mode==='missing')assert.equal(calls.length,0);
+  if(mode==='denied')assert.equal(calls.length,3);
+ }
+ for(const name of ['../x','org/model?token','org/path/extra','x/%2f'])await assert.rejects(checkModelAccess('huggingface',name,{}));
+});
