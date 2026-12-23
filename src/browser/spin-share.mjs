@@ -1,7 +1,7 @@
 import { packArtwork } from '../lib/spin-dining.mjs';
 import { spinImageFormats } from '../lib/spin-site.mjs';
 import { lookupPack } from "../lib/spin-pack-links.mjs";
-import { inviteStory, encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
+import { spinQr, inviteStory, encodeSpinPng, renderSpinPoster, renderSpinVideo, replayVideoType } from './spin-export.mjs';
 
 export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotion) {
   const content = dialog.querySelector('[data-share-content]');
@@ -126,7 +126,45 @@ export function mountSpinShare(dialog, previewMount, getVideoAudio, reducedMotio
     }
   }
 
+  const room = get('room');
+  const showQr = get('show-qr');
+  const code = get('room-code');
+
+  function setRoom(open) {
+    room.hidden = !open;
+    showQr.setAttribute('aria-expanded', String(open));
+    showQr.querySelector('span').textContent = open ? 'Back' : 'QR';
+    showQr.setAttribute('aria-label', open ? 'Back to sharing' : 'Show QR code');
+    code.replaceChildren();
+    content.scrollTop = 0;
+  }
+
+  showQr.addEventListener('click', () => {
+    feedback.textContent = '';
+    if (!room.hidden) return setRoom(false);
+    try {
+      const canvas = spinQr(current.link);
+      setRoom(true);
+      get('room-question').textContent = current.question;
+      get('room-instruction').textContent = current.isDraft
+        ? 'Scan to edit a copy and spin.'
+        : current.session.status === 'completed' ? 'Scan to replay the result.' : 'Scan to see this draw.';
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'QR code for this Spin link');
+      code.append(canvas);
+    } catch {
+      feedback.textContent = 'Can’t make a QR code for this link. Copy the link to send all the choices.';
+    }
+  });
+  get('save-qr').addEventListener('click', () => {
+    code.querySelector('canvas')?.toBlob(blob => {
+      if (blob) download(blob, 'spin-qr.png');
+      else feedback.textContent = 'Couldn’t save the code. Copy the link instead.';
+    });
+  });
+
   function configure(data) {
+    setRoom(false);
     if (current?.session !== data.session || current?.link !== data.link) images.clear();
     current = data;
     const { session, link, question, isDraft } = data;
@@ -208,6 +246,7 @@ ${link}`;
   }
 
   function selectLink() {
+    if (!room.hidden) setRoom(false);
     get('link-field').hidden = false;
     url.focus({ preventScroll: true });
     url.select();

@@ -1,5 +1,5 @@
 ---
-import { Video, ChevronRight, Copy, Download, Link2, Lock, ChevronDown, X } from '@lucide/astro';
+import { QrCode, Video, ChevronRight, Copy, Download, Link2, Lock, ChevronDown, X } from '@lucide/astro';
 import { spinLifetimeDays } from '../lib/spin-protocol.mjs';
 import { spinImageFormats } from '../lib/spin-site.mjs';
 ---
@@ -8,10 +8,17 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
   <div class="share-inner" data-share-content>
     <header>
       <h2 id="spin-share-title" data-share-title tabindex="-1">Share wheel</h2>
+      <button type="button" class="button secondary" data-show-qr aria-expanded="false" aria-controls="spin-room"><QrCode size={18} aria-hidden="true" /><span>QR</span></button>
       <form method="dialog">
         <button class="close-share secondary" aria-label="Close sharing" autofocus><X size={21} aria-hidden="true" /></button>
       </form>
     </header>
+    <section id="spin-room" hidden data-room aria-labelledby="spin-room-question">
+      <h3 id="spin-room-question" data-room-question></h3>
+      <div data-room-code></div>
+      <p data-room-instruction></p>
+      <button type="button" class="button" data-save-qr><Download size={18} aria-hidden="true" /> Save QR code</button>
+    </section>
     <p class="note share-description" data-share-description></p>
 
           <div class="result-display" data-result-display hidden>
@@ -99,6 +106,14 @@ import { spinImageFormats } from '../lib/spin-site.mjs';
 
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   header h2 { margin: 0; font: 700 clamp(1.55rem, 5vw, 2.15rem)/1.05 Space, sans-serif; letter-spacing: -.03em; }
+  [data-show-qr], [data-save-qr] { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  [data-show-qr] { flex-shrink: 0; margin-left: auto; }
+  [data-show-qr][aria-expanded="true"] :global(svg) { display: none; }
+  [data-room] { padding: 0 6px 6px; text-align: center; overflow-wrap: anywhere; }
+  [data-room] h3 { font: 700 1.25rem/1.2 Space, sans-serif; margin: 0 0 12px; }
+  [data-room] p { margin: 12px 0; }
+  [data-room-code] :global(canvas) { width: min(100%, 56dvh); display: block; margin: auto; image-rendering: pixelated; }
+  .share-inner > [data-room]:not([hidden]) ~ * { display: none; }
   .close-share { width: 44px; padding: 0; }
   .note { color: var(--color-muted); font-size: .89rem; margin: 7px 0 0; }
   .share-description { margin-bottom: 12px; }

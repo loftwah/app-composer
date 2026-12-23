@@ -80,8 +80,12 @@ function fitBlock(target, value, x, y, width, height, maxSize, weight, colour, o
 function replayQr(url) {
   const targetUrl = new URL(url);
   if (targetUrl.href.length > 213) targetUrl.searchParams.delete('board');
-  const qr = qrMatrix(targetUrl.href);
-  const scale = 4;
+  return spinQr(targetUrl.href, 4);
+}
+
+// The room code must carry the exact shared URL, including draft fragments.
+export function spinQr(link, scale = 12) {
+  const qr = qrMatrix(link);
   const quiet = 4;
   const size = (qr.size + quiet * 2) * scale;
   const target = makeCanvas(size, size);
