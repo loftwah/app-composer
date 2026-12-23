@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { releaseFiles } from "./scripts/share-release-files.mjs";
 
 // Only committed web assets. Local exports and untracked files stay off the index.
 const shareFiles = {
@@ -6,10 +6,9 @@ const shareFiles = {
   resolveId(id) { if (id === "virtual:share-web-files") return "\0" + id; },
   load(id) {
     if (id !== "\0virtual:share-web-files") return;
-    const paths = execFileSync("git", ["ls-files", "-z", "--", "public"], {encoding:"utf8"})
-      .split("\0").filter(path => /^public\/[a-z0-9_.\/-]+\.(?:png|webp|jpe?g|svg|gif|mp4|mp3|wav|webm|ogg|m4a|mov|avif|flac|opus|aac)$/i.test(path))
-      .map(path => path.slice(6));
-    return "export default " + JSON.stringify(paths);
+    const {paths,digests,extras,revision} = releaseFiles();
+    return `export default ${JSON.stringify(paths)};
+      export const coverage = ${JSON.stringify({digests,extras,revision})};`;
   },
 };
 import tailwindcss from '@tailwindcss/vite';

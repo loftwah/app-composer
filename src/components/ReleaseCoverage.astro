@@ -1,0 +1,120 @@
+---
+import type {CoverageRow} from "../lib/share-coverage.ts";
+import {artworkLabel} from "../lib/share-gallery.ts";
+interface Props {rows:CoverageRow[];revision:string}
+const {rows,revision}=Astro.props;
+const params=Astro.url.searchParams;
+const projects=Array.from(new Set(rows.map(r=>r.project))).sort();
+const project=projects.find(p=>p===params.get("project"))??"";
+const selected=project?rows.filter(r=>r.project===project):rows;
+const states={missing:"Missing file",changed:"Digest changed",withdrawn:"Hidden from gallery",remote:"Bucket reference",unlisted:"Outside Share",listed:"In Share"};
+const filters=[...Object.entries(states),["duplicates","Identical files"],["description","Missing description"]] as [string,string][];
+const filter=filters.find(([key])=>key===params.get("show"))?.[0]??"";
+function matches(r:CoverageRow,key:string) {
+  if(key==="duplicates")return r.duplicates.length>1;
+  if(key==="description")return r.uses.some(u=>!u.hidden&&!u.description.trim());
+  return !key||r.state===key;
+}
+const results=selected.filter(r=>matches(r,filter));
+const perPage=24;
+const pages=Math.max(1,Math.ceil(results.length/perPage));
+const page=Math.max(1,Math.min(pages,parseInt(params.get("page")??"1",10)||1));
+const visible=results.slice((page-1)*perPage,page*perPage);
+const url=(n:number)=>"?"+new URLSearchParams({project,show:filter,page:String(n)});
+---
+<section class="coverage">
+  <a href="/share/library">Media library</a>
+  <h1>Release files</h1>
+  <p>Check the files behind Share, including posters, captions and social sizes. This report covers Maestro’s committed files and declared watch links. Check a bucket link to see if the file is available. Hiding artwork from the gallery leaves the web file in place.</p>
+  <p>Release <code>{revision.slice(0,12)}</code> · <a href="?download=1" download>Download all projects as JSON</a></p>
+  <details>
+    <summary>Find a local or Studio original</summary>
+    <p>Download an original from <a href="https://media.loftwah.com/studio?media=all">your Studio library</a> or choose a file you already have. Compare its bytes with this release across all projects. The file stays on this device. Limit 64 MiB.</p>
+    <label>Choose a file <input type="file" id="release-file" data-revision={revision}/></label>
+    <p role="status" id="file-match"></p>
+  </details>
+  <form>
+    <label>Project<select name="project">
+      <option value="">All projects</option>
+      {projects.map(p=><option value={p} selected={project===p}>{artworkLabel(p)}</option>)}
+    </select></label>
+    <label>Show<select name="show">
+      <option value="">All files ({selected.length})</option>
+      {filters.map(([key,name])=><option value={key} selected={filter===key}>{name} ({selected.filter(r=>matches(r,key)).length})</option>)}
+    </select></label>
+    <button type="submit">Apply</button>
+  </form>
+  <p>{results.length} {results.length===1?"file":"files"} · {selected.filter(r=>matches(r,"duplicates")).length} paths with identical bytes in the same project · {selected.filter(r=>matches(r,"description")).length} missing descriptions</p>
+  {!visible.length && <a href="?">Clear filters</a>}
+  {visible.map(r=><article>
+    <div><strong>{states[r.state]}</strong> · {artworkLabel(r.project)}</div>
+    <div>
+      {r.state==="withdrawn"||r.state==="missing"?<span>{r.path}</span>:<a href={r.path}>{r.path}</a>}
+      {r.uses.filter(u=>!u.hidden).map(u=><p><a href={u.href}>{u.title}</a> · {u.role}{u.version&&" · "+u.version}{u.credit&&" · "+u.credit}{!u.description&&" · Missing description"}</p>)}
+      {r.state==="remote"&&<button type="button" data-check={r.path}>Check availability</button>}
+      {r.sha&&<details><summary>SHA-256 {r.sha.slice(0,12)}{r.duplicates.length>1&&" · "+r.duplicates.length+" paths"}</summary>
+        <code>{r.sha}</code>
+        {r.uses.filter(u=>u.expected&&u.expected!==r.sha&&!u.hidden).map(u=><p>Expected <code>{u.expected}</code></p>)}
+        {r.duplicates.filter(path=>path!==r.path).map(path=><p>{path}</p>)}
+      </details>}
+    </div>
+  </article>)}
+  {pages>1&&<nav aria-label="Release files">
+    {page>1&&<a href={url(page-1)}>Previous</a>}
+    <span>Page {page} of {pages}</span>
+    {page<pages&&<a href={url(page+1)}>Next</a>}
+  </nav>}
+</section>
+<script>
+import type {CoverageRow} from "../lib/share-coverage.ts";
+const file=document.querySelector<HTMLInputElement>("#release-file")!;
+const result=document.querySelector<HTMLElement>("#file-match")!;
+file.addEventListener("change",async()=>{
+ const original=file.files?.[0];
+ if(!original)return;
+ if(original.size>64*1024*1024){result.textContent="Choose a file up to 64 MiB.";return}
+ file.disabled=true;
+ result.textContent="Checking this file…";
+ try{
+  const response=await fetch("?download=1",{cache:"no-store"});
+  if(!response.ok)throw Error();
+  const data=await response.json() as {revision:string;rows:CoverageRow[]};
+  if(data.revision!==file.dataset.revision){result.textContent="A new release is available. Refresh this page and try again.";return}
+  const hash=await crypto.subtle.digest("SHA-256",await original.arrayBuffer());
+  const sha=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+  const matches=data.rows.filter(r=>r.sha===sha&&r.state!=="withdrawn");
+  result.textContent=matches.length?matches.map(r=>r.project+" · "+r.path).join("\n"):"No exact match in the current web files. Private Studio files and bucket contents are outside this check.";
+ }catch{result.textContent="Couldn’t check this file. Refresh and check your sign-in."}
+ finally{file.disabled=false;file.value=""}
+});
+for(const button of document.querySelectorAll<HTMLButtonElement>("[data-check]")){
+ button.addEventListener("click",async()=>{
+  button.disabled=true;
+  button.textContent="Checking…";
+  try{
+   const response=await fetch(button.dataset.check!,{method:"HEAD",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000)});
+   button.textContent=response.ok?"Available · Check again":response.status===404?"Missing · Retry":"Couldn’t verify · Retry";
+  }catch{button.textContent="Couldn’t verify · Retry"}
+  finally{button.disabled=false}
+ });
+}
+</script>
+<style>
+.coverage{max-width:68rem;margin:auto;overflow-wrap:anywhere}
+.coverage>*{margin-block:1rem}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;letter-spacing:-.035em}
+p{max-width:74ch}
+details{margin-block:.5rem}
+summary{cursor:pointer;min-height:2.75rem;padding-block:.65rem;font-weight:600}
+form,nav{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}
+.coverage select{margin:0}
+label{display:grid;gap:.35rem;flex:1 1 14rem;min-width:0}
+input,select,button{max-width:100%;min-width:0;font:inherit;color:inherit}
+select,button{min-height:44px;padding:.55rem .75rem;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);background:var(--color-surface)}
+.coverage button{background:var(--color-foreground);color:var(--color-background);cursor:pointer}
+article{display:grid;gap:.4rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:1rem}
+article>div{min-width:0}
+article p{margin-block:.35rem}
+#file-match{white-space:pre-line}
+@media(min-width:46rem){article{grid-template-columns:16rem 1fr}}
+</style>

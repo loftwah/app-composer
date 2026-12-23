@@ -457,6 +457,8 @@ export async function searchShareCatalogueAssets(
 }
 
 export interface ArtworkFile {
+  sha256?: string;
+  version?: string;
   url: string;
   label: string;
   width: number | null;
@@ -502,6 +504,8 @@ function artworkFile(value: unknown, fallback: string, origin: string): ArtworkF
   if (!url) return null;
   return {
     url,
+    ...(origin === composerOrigin && typeof record?.sha256 === "string" && /^[a-f0-9]{64}$/.test(record.sha256) ? {sha256:record.sha256} : {}),
+    ...(origin === composerOrigin && boundedString(record?.version, 200) ? {version:boundedString(record?.version, 200)!} : {}),
     label: boundedString(record?.label, 100) ?? fallback,
     width: artworkDimension(record?.width),
     height: artworkDimension(record?.height),
@@ -662,9 +666,9 @@ export async function browseShareArtwork(
   }
 }
 
-function composerCatalogue(records: Iterable<{ tag: string; record: ComposerShareRecord }>): CatalogueArtwork[] {
+function composerCatalogue(records: Iterable<{ tag: string; record: ComposerShareRecord }>, includeHidden = false): CatalogueArtwork[] {
   return Array.from(records).flatMap(({ record, tag }) => {
-    if (record.hiddenFromGallery) return [];
+    if (record.hiddenFromGallery && !includeHidden) return [];
     const artwork = catalogueArtwork(record, composerOrigin, tag);
     return artwork ? [artwork] : [];
   });
@@ -672,6 +676,11 @@ function composerCatalogue(records: Iterable<{ tag: string; record: ComposerShar
 
 export function shareCollectionName(id: string) {
   return nativeRecords.get(id)?.tag;
+}
+
+// Only for the owner report. A hidden record must never re-enter public search.
+export function releaseArtwork() {
+  return composerCatalogue(nativeRecords.values(), true);
 }
 
 export function nativeShareArtwork() {

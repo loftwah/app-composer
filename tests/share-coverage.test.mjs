@@ -1,0 +1,115 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  renameSync,
+  symlinkSync,
+} from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { hash } from "node:crypto";
+import { releaseFiles } from "../scripts/share-release-files.mjs";
+import { releaseCoverage } from "../src/lib/share-coverage.ts";
+import {
+  nativeShareArtwork,
+  releaseArtwork,
+} from "../src/lib/share-catalogue-asset.ts";
+import { publishedMedia } from "../src/lib/share-library.ts";
+
+test("release, rescan, rename, replace and withdraw a committed file without admitting local files", (t) => {
+  const repo = mkdtempSync(join(tmpdir(), "release-fixture-"));
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        ...args,
+      ],
+      { cwd: repo },
+    );
+  git("init", "--quiet");
+  const folder = join(repo, "public/campaign/spin");
+  mkdirSync(folder, { recursive: true });
+  const a = join(folder, "a.jpg"),
+    b = join(folder, "b.jpg");
+  writeFileSync(a, "source");
+  writeFileSync(join(repo, "private.jpg"), "private");
+  symlinkSync("../../private.jpg", join(folder, "ignore.jpg"));
+  const release = () => {
+    git("add", "public");
+    git("commit", "-qm", "fixture");
+    return releaseFiles(repo);
+  };
+  function inventory(index) {
+    return releaseCoverage(index.paths, index, [], [], []);
+  }
+  const first = release();
+  writeFileSync(join(folder, "untracked.jpg"), "untracked");
+  assert.deepEqual(first, releaseFiles(repo));
+  rmSync(join(folder, "untracked.jpg"));
+  const rows = inventory(first);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].sha, hash("sha256", "source"));
+  renameSync(a, b);
+  const next = release();
+  assert.notEqual(next.revision, first.revision);
+  assert.equal(inventory(next)[0].sha, rows[0].sha);
+  assert.deepEqual(next.paths, ["/campaign/spin/b.jpg"]);
+  writeFileSync(b, "changed");
+  assert.notEqual(inventory(release())[0].sha, rows[0].sha);
+  rmSync(b);
+  assert.deepEqual(inventory(release()), []);
+});
+
+test("only verified bytes match within one project and declared watch links stay unverified", () => {
+  const digest = hash("sha256", "same", "base64");
+  const art = releaseArtwork().find(
+    (a) => a.assetId === "composer-spin-arcade-fast-food",
+  );
+  const path = new URL(art.original.url).pathname;
+  const rows = releaseCoverage(
+    [path, "/campaign/spin/repeat.jpg", "/campaign/demo/other.jpg"],
+    { digests: [digest, digest, digest], extras: [] },
+    ["/media-studio/watch/example.mp4"],
+    [art],
+    [],
+  );
+  const first = rows[0];
+  assert.equal(first.state, "changed");
+  assert.equal(first.uses[0].credit, art.credit);
+  assert.equal(first.uses[0].version, art.original.version);
+  assert.equal(first.duplicates.length, 2);
+  assert.equal(rows[2].duplicates.length, 1);
+  assert.equal(rows[3].state, "remote");
+  assert.equal(
+    rows.find((r) => r.path.endsWith("-thumb.webp")).state,
+    "missing",
+  );
+});
+
+test("withdrawn assets are private and cannot become a duplicate recommendation", () => {
+  const art = releaseArtwork().find((a) => a.hiddenFromGallery);
+  assert(!nativeShareArtwork().some((a) => a.assetId === art.assetId));
+  const path = new URL(art.original.url).pathname;
+  const rows = releaseCoverage(
+    [path],
+    { digests: [hash("sha256", "old", "base64")], extras: [] },
+    [],
+    [art],
+    publishedMedia([art], []),
+  );
+  assert.equal(rows[0].state, "withdrawn");
+  assert.deepEqual(rows[0].duplicates, []);
+});

@@ -39,6 +39,7 @@ const kinds={all:'All',image:'Images',video:'Videos',audio:'Audio',social:'Socia
     <a href={href({category:"",source:''})} aria-current={!get('source')?'page':undefined}>All sources</a>
     <a href={href({category:"",source:'published'})} aria-current={get('source')==='published'?'page':undefined}>Published in Share</a>
     <a href={href({category:"",source:'files'})} aria-current={get('source')==='files'?'page':undefined}>Web files ({files.length})</a>
+    <a href="/share/library/coverage">Check release files</a>
   </nav>}
   {!art && <p role="status">The external artwork catalogue is unavailable. Showing Maestro’s own media. <a href={href({})}>Retry</a></p>}
   <form role="search">
