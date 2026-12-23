@@ -387,10 +387,12 @@ const application = JSON.stringify({
             </details>
             <div data-roster>
               <label>Find a choice <input type="search" data-choice-search autocomplete="off" /></label>
+              <p class="note" role="status" data-filter-count hidden></p>
               <div class="button-row">
                 <button type="button" data-enable="all"><ListChecks size={16} aria-hidden="true" /> Select all</button>
                 <button type="button" data-enable="none"><ListX size={16} aria-hidden="true" /> Deselect all</button>
                 <button type="button" data-sample>Random six</button>
+                <button type="button" data-undo-roster disabled><Undo2 size={16} aria-hidden="true" /> Undo</button>
               </div>
             </div>
             <ol class="choice-list" data-choices-list aria-label="Wheel choices"></ol>
@@ -1131,7 +1133,9 @@ html:has(.spin .library[open]) {overflow:hidden}
   .spin [data-variants]:not([hidden]) {display:flex;gap:8px;overflow:auto;padding:4px;align-items:center}
   .spin [data-variants] a {flex:none;display:grid;place-items:center;padding:8px 15px;min-height:44px;background:#341271;color:white;text-decoration:none;border-radius:24px;font-weight:700}
   .spin [data-variants] a:is(:hover,:focus-visible,:active) {background:#7515ce;color:white}
-  .spin [data-roster] .button-row {margin-top:6px}
+  .spin [data-roster] .button-row {margin-top:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spin .wheel-editor [data-roster] button {min-height:44px;color:var(--color-foreground);background:var(--color-field);border:1px solid var(--color-border);border-radius:10px}
+  .spin .wheel-editor .choice-list :global(li > button) {color:inherit !important}
   .spin [data-roster] button {font-size:.85rem;padding-inline:8px}
   .spin .packs {min-width:0;padding:4px 0 16px}
   @media(max-width:760px){.spin .stage-heading:has([data-pack-badge]:not([hidden])) .wheel-question{font-size:1.35rem}.spin [data-pack-badge]{font-size:.75rem}.spin .pack-top h2{font-size:1.15rem}}

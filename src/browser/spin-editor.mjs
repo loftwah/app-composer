@@ -107,6 +107,29 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   const presets = play.querySelector('[data-spin-presets]');
   const undo = play.querySelector('[data-undo-wheel]');
   let beforeQuickEdit;
+  let previousChoices;
+  const restore = find('undo-roster');
+  const matching = () => {
+    const term = normalized(search.value);
+    return draft.choices.filter(row => normalized(row.label).includes(term));
+  };
+  function changeChoices(change, focus) {
+    const previous = structuredClone(draft.choices);
+    change();
+    renderRows(focus);
+    update();
+    previousChoices = previous;
+    restore.disabled = false;
+  }
+  restore.onclick = () => {
+    if (!previousChoices) return;
+    draft.choices = previousChoices;
+    renderRows();
+    update();
+    message.textContent = 'Choices restored.';
+    (search.closest('label').hidden ? question : search).focus();
+  };
+
   const fastFood = presets.querySelector('[data-quick-chains]');
   const quickPresets = [...presets.querySelectorAll('[data-quick-preset]')];
   const presetPickers = [...presets.querySelectorAll('[data-preset-picker]')];
@@ -140,6 +163,8 @@ export function mountSpinEditor(form, spinButton, onPreview) {
   };
 
   function discardUndo() {
+    previousChoices = undefined;
+    restore.disabled = true;
     if (beforeQuickEdit?.paste && !paste.value) find('paste-summary').textContent = '';
     beforeQuickEdit = undefined;
     undo.hidden = true;
@@ -151,7 +176,7 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     const entries = active();
     if (paste.value) previewPaste();
     const count = entries.length;
-    find('sample').hidden=draft.choices.length<=6;
+
     find('choice-search').closest('label').hidden=draft.choices.length<=6 && !search.value;
     list.dataset.numbered = String(count > 12);
     const distinct = new Set(entries.map(entry => entry.normalize('NFC').toLocaleLowerCase('en-AU'))).size === count;
@@ -247,11 +272,22 @@ export function mountSpinEditor(form, spinButton, onPreview) {
 
   function renderRows(focus) {
     list.replaceChildren();
-    const term = search.value.trim().toLocaleLowerCase('en-AU');
+    const term = normalized(search.value);
+    const matches = matching();
+    const count = find('filter-count');
+    count.hidden = !term;
+    count.textContent = matches.length
+      ? `Showing ${matches.length} of ${draft.choices.length}. Select, deselect or pick six from these matches.`
+      : 'No matches. Clear the search to see all choices.';
+    for (const button of form.querySelectorAll('[data-enable]')) {
+      button.disabled = !matches.length;
+      button.lastChild.textContent = (button.dataset.enable === 'all' ? ' Select ' : ' Deselect ') + (term ? '' : 'all');
+    }
+    find('sample').hidden = matches.filter(row => row.label.trim()).length <= 6;
     let enabledIndex = 0;
     draft.choices.forEach((choice, index) => {
       if (choice.enabled && choice.label.trim()) enabledIndex++;
-      if (term && !choice.label.toLocaleLowerCase('en-AU').includes(term)) return;
+      if (term && !normalized(choice.label).includes(term)) return;
       const item = document.createElement('li');
       const label = document.createElement('label');
       const check = document.createElement('input');
@@ -306,9 +342,8 @@ export function mountSpinEditor(form, spinButton, onPreview) {
       remove.textContent = '×';
       remove.setAttribute('aria-label', 'Remove choice ' + (index + 1));
       remove.addEventListener('click', () => {
-        draft.choices.splice(index, 1);
-        renderRows({ index: Math.min(index, draft.choices.length - 1), control: 'label' });
-        update();
+        changeChoices(() => draft.choices.splice(index, 1),
+          { index: Math.min(index, draft.choices.length - 2), control: 'label' });
       });
       label.append(check, order);
       item.dataset.index = String(index);
@@ -528,20 +563,17 @@ export function mountSpinEditor(form, spinButton, onPreview) {
     }
   }
 
-  find('sample').onclick=()=>{
-    const pool=draft.choices.filter(item=>item.label.trim());
-    for(const choice of draft.choices) choice.enabled=false;
-    for(let i=0;i<6 && pool.length;i++) pool.splice(Math.floor(Math.random()*pool.length),1)[0].enabled=true;
-    search.value='';
-    renderRows();
-    update();
-    message.textContent=active().join(' · ');
-  };
-  for (const button of form.querySelectorAll('[data-enable]')) button.addEventListener('click', () => {
-    message.textContent='';
-    for (const item of draft.choices) item.enabled = button.dataset.enable === 'all';
-    renderRows();
-    update();
+  find('sample').onclick = () => changeChoices(() => {
+    const pool = matching().filter(row => row.label.trim());
+    for (const row of pool) row.enabled = false;
+    for (let i = 0; i < 6 && pool.length; i++) {
+      pool.splice(Math.floor(Math.random() * pool.length), 1)[0].enabled = true;
+    }
+    message.textContent = 'Six choices picked.';
+  });
+  for (const button of form.querySelectorAll('[data-enable]')) button.onclick = () => changeChoices(() => {
+    message.textContent = '';
+    for (const row of matching()) row.enabled = button.dataset.enable === 'all';
   });
 
   function addChoices(values) {

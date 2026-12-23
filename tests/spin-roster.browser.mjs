@@ -1,0 +1,83 @@
+const { chromium, webkit } = await import(
+  process.env.PLAYWRIGHT_MODULE || "playwright"
+);
+import assert from "node:assert/strict";
+const url = process.argv[2];
+for (const [engine, w] of [
+  [chromium, 320],
+  [webkit, 390],
+  [chromium, 1440],
+]) {
+  const b = await engine.launch();
+  try {
+    const p = await b.newPage({
+      viewport: { width: w, height: 800 },
+      hasTouch: w < 500,
+      reducedMotion: "reduce",
+    });
+    p.setDefaultTimeout(6800);
+    const edit = () => p.click("[data-edit-choices]");
+    const rows = () =>
+      p
+        .locator("[data-choices-list] input[type=checkbox]")
+        .evaluateAll((es) => es.map((e) => e.checked));
+    const search = p.locator("[data-choice-search]");
+    const resume = p.locator("[data-resume-draft]");
+    await p.goto(url, { waitUntil: "domcontentloaded" });
+    await p.locator("[data-spin-hub]:enabled").waitFor();
+    await edit();
+    await p.click(".choice-editor summary");
+    await p.fill(
+      "textarea[name=paste]",
+      Array.from(
+        { length: 16 },
+        (_, i) => (i < 9 ? "Soup " : "Salad ") + i,
+      ).join("\n"),
+    );
+    await p.click("[data-replace-choices]");
+    await p.click(".choice-editor summary");
+    await search.fill("salad");
+    await p.click("[data-enable=none]");
+    await search.fill("");
+    console.log(w, "after deselect", (await rows()).filter(Boolean).length);
+
+    assert.equal((await rows()).filter(Boolean).length, 9);
+    await p.click("[data-undo-roster]");
+    assert.equal((await rows()).filter(Boolean).length, 16);
+    await search.fill("soup");
+    await p.click("[data-sample]");
+    assert.equal((await rows()).filter(Boolean).length, 6);
+    assert(
+      await p
+        .locator(".wheel-editor")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    );
+    await search.fill("");
+    assert.equal((await rows()).filter(Boolean).length, 13);
+    await p.click("[data-undo-roster]");
+    await search.fill("unknown");
+    assert(await p.locator("[data-enable=none]").isDisabled());
+    await search.fill("");
+    await p.click(
+      "[data-choices-list] li:first-child button[aria-label^=Remove]",
+    );
+    assert.equal((await rows()).length, 15);
+    await p.click("[data-undo-roster]");
+    assert.equal((await rows()).length, 16);
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await p.locator("[data-spin-hub]:enabled").waitFor();
+    await edit();
+    console.log(w, "resume", await resume.isVisible());
+    if (await resume.isVisible()) {
+      await resume.click();
+      console.log(
+        "restored",
+        (await rows()).length,
+        (await rows()).filter(Boolean).length,
+      );
+    }
+    assert.equal((await rows()).filter(Boolean).length, 16);
+  } finally {
+    await b.close();
+  }
+}
