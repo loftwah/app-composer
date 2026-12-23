@@ -49,6 +49,25 @@ try {
     await page.waitForFunction(() => document.activeElement.selectionEnd === document.activeElement.value?.length &&
       document.activeElement.selectionStart === 0);
     assert.equal(await prompt.inputValue(), custom);
+    const keep = page.locator('[data-keep-starters]');
+    assert.equal(await keep.isChecked(), false);
+    await keep.check();
+    await examples.nth(1).click();
+    await reset.click();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await copy.waitFor();
+    assert.equal(await keep.isChecked(), true);
+    assert.equal(await examples.nth(1).getAttribute('aria-pressed'), 'true');
+    await reset.click();
+    assert.equal(await prompt.inputValue(), 'My club');
+    await examples.first().click();
+    assert.equal(await prompt.inputValue(), custom);
+    await keep.uncheck();
+    assert.equal(await prompt.inputValue(), custom);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await copy.waitFor();
+    assert.equal(await prompt.inputValue(), original);
+    assert.equal(await keep.isChecked(), false);
     const menu = page.locator('.site-menu summary');
     await menu.click();
     const links = await page.locator('.site-menu-panel a:visible').evaluateAll(items =>

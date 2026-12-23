@@ -88,6 +88,10 @@ const siteSchema = {
                 )}
               </div>
               <textarea id="starter-prompt" data-home-starter-text rows="4" autocomplete="off" spellcheck="false" aria-describedby="starter-status">{starterPrompt}</textarea>
+              <label class="starter-retention" hidden>
+                <input type="checkbox" autocomplete="off" data-keep-starters />
+                Keep my edits in this tab
+              </label>
               <div class="starter-tools">
                 <button class="secondary" type="button" data-home-starter-copy hidden><Copy size={16} aria-hidden="true" /> Copy starter prompt</button>
                 <button class="secondary" type="button" data-home-starter-reset hidden><RotateCcw size={16} aria-hidden="true" /> <span>Reset</span></button>
@@ -248,14 +252,62 @@ const siteSchema = {
         prompt.scrollTop = 0;
         previous = draft?.undo;
         refresh();
+        save();
       });
     }
+    // Keep drafts off disk by default. Only restore against the same examples.
+    const keep = starter.querySelector<HTMLInputElement>("[data-keep-starters]")!;
+    const key = "maestro:home-starters:v1";
+    const examples = Array.from(buttons);
+    const defaults = examples.map(button => button.dataset.examplePrompt);
+    const save = () => {
+      if (!keep.checked) return;
+      drafts.set(active, { text: prompt.value, undo: previous });
+      try {
+        sessionStorage.setItem(key, JSON.stringify({
+          defaults, selected: examples.indexOf(active), edits: examples.map(button => drafts.get(button)),
+        }));
+      } catch {
+        status.textContent = "Couldn’t save these edits. Copy your prompt before leaving.";
+      }
+    };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? "null");
+      if (saved && JSON.stringify(saved.defaults) === JSON.stringify(defaults) &&
+          Number.isInteger(saved.selected) && examples[saved.selected] &&
+          Array.isArray(saved.edits) && saved.edits.length === examples.length &&
+          saved.edits.every((edit: {text?: unknown; undo?: unknown} | null) =>
+            edit === null || (typeof edit.text === "string" && (edit.undo === undefined || typeof edit.undo === "string")))) {
+        examples.forEach((button, index) => {
+          if (saved.edits[index]) drafts.set(button, saved.edits[index]);
+          button.setAttribute("aria-pressed", String(index === saved.selected));
+        });
+        active = examples[saved.selected];
+        prompt.defaultValue = active.dataset.examplePrompt!;
+        prompt.value = drafts.get(active)?.text ?? prompt.defaultValue;
+        previous = drafts.get(active)?.undo;
+        keep.checked = true;
+      }
+    } catch { /* Storage may be disabled. The in-memory editor still works. */ }
+    keep.addEventListener("change", () => {
+      refresh();
+      if (keep.checked) return save();
+      try {
+        sessionStorage.removeItem(key);
+        status.textContent = "Saved edits cleared. You can still copy this prompt.";
+      } catch {
+        keep.checked = true;
+        status.textContent = "Couldn’t clear saved edits. Close this tab to discard them.";
+      }
+    });
+    keep.closest("label")!.hidden = false;
     choices.hidden = false;
     copy.hidden = false;
     refresh();
     prompt.addEventListener("input", () => {
       previous = undefined;
       refresh();
+      save();
     });
     reset.addEventListener("click", () => {
       if (previous === undefined) {
@@ -266,6 +318,7 @@ const siteSchema = {
         previous = undefined;
       }
       refresh();
+      save();
       prompt.focus();
     });
     copy.addEventListener("click", async () => {

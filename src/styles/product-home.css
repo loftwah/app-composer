@@ -451,3 +451,7 @@
   .home-features, .home-resource-index {grid-template-columns: 1fr;}
   .home-features article + article {padding-top: 10px;}
 }
+
+.home-starter .starter-retention { min-height: 44px; font-size: .875rem; cursor: pointer; font-weight: 500; }
+.home-starter .starter-retention[hidden] { display: none; }
+.home-starter .starter-retention input { width: 18px; height: 18px; margin: 0; accent-color: var(--home-hero-accent); }
