@@ -120,6 +120,8 @@ Apply migration `0059_mount_promotion.sql` through the usual Composer release on
 
 For a reviewed code-only change, stage the checked pair with `node scripts/compose.mjs --stage-revisions`. Run **pnpm compose:promote** once with the existing authorised app connections. This command now includes the root release. A second invocation on the installed pair stops before building. Use `pnpm deploy` for ordinary changes on the same pins.
 
+If Composer already holds the four owner and member connections in its private mini-app file, use `pnpm compose:promote --installed-connections` for that step. This selects the two sibling checkouts and passes only each service’s existing connections. It leaves the original file and the sibling checkouts untouched. Use `pnpm compose:promote --dry-run --installed-connections` to check the build without reading the file.
+
 When the reviewed mount differs from the active one, the Composer deploy command claims one slot before auditing or building the root Worker. Other operators must wait. The claim checks both exact manifests again before upload. A failed build frees its slot. Once the upload begins, a missing response leaves the slot occupied. The provider may already have changed the live Worker. A timer cannot settle that question.
 
 Use the existing authorised Composer D1 connection to inspect the pending operation privately.

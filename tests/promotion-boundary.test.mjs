@@ -43,12 +43,12 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  const sources=JSON.parse(readFileSync(join(root,'src/vendor/workbench/sources.json'),'utf8'));
  assert.equal(lock.serviceNamespace,undefined);
  assert.equal(lock.id,createHash('sha256').update(JSON.stringify({contract:1,apps:lock.apps,spec:null})).digest('hex'));
- assert.equal(lock.id,'d87466b0e97d8d05b20a4f2d0ce91908e52edd4b636ebe142eccdbf12cf9eac1');
+ assert.equal(lock.id,'a5b9166bb15c5e8c280e493e6b56244051e85593bf5c23685dc2fc1c042160d6');
  const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
  assertProductionTarget(config,config,lock);
  const reviewed={
-  guestbook:{commit:'384a1b29e3ee26b78ada1e3231643bf81ddfc39b',digest:'sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b'},
-  showcase:{commit:'cb57f454a6ad7831ce31b9cd041aec9ea668800c',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
+  guestbook:{commit:'40b4b3b92cbad04b781983091544005a742de3a4',digest:'sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b'},
+  showcase:{commit:'93d59c86db86c83e2e68eaf0339ebef458991ff5',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
  };
  assert.deepEqual(lock.apps.map(app=>app.id),['guestbook','showcase']);
  for(const app of lock.apps){
@@ -144,4 +144,30 @@ test('changed Linkarooie config is refused without executing the upstream module
   assert.throws(()=>memberConfig('showcase',snapshot),/Review the Linkarooie configuration/);
   assert.throws(()=>memberConfig('guestbook',snapshot),/wrangler.jsonc/);
  }finally{rmSync(snapshot,{recursive:true,force:true});}
+});
+
+test('installed connections stay out of compilation and only reach their two reviewed services',()=>{
+ const f=fixture({members:true});
+ try {
+  const options={...f,sources:undefined,installedConnections:true};
+  assert.throws(()=>promoteComposition({...f,installedConnections:true}),/sibling checkouts/);
+  for(const source of Object.values(f.sources))rmSync(join(source,'.private'),{recursive:true});
+  promoteComposition({...options,dryRun:true});
+  assert.ok(f.calls().every(call=>!['secret','upload'].includes(call.kind)));
+  mkdirSync(join(f.workspace,'.private'),{mode:0o700});
+  const file=join(f.workspace,'.private/miniapp-admin-secrets.json');
+  const owner={GUESTBOOK_OWNER_TOKEN:'wall',SHOWCASE_OWNER_TOKEN:'links'};
+  writeFileSync(file,JSON.stringify(owner),{mode:0o600});
+  assert.throws(()=>promoteComposition(options),/selected app connection/);
+  assert.ok(f.calls().every(call=>!['secret','upload'].includes(call.kind)));
+  writeFileSync(file,JSON.stringify({...owner,GUESTBOOK_MEMBER_TOKEN:'visitor',COMPOSER_PROFILE_BRIDGE_TOKEN:'profile',
+   CREATOR_HUB_GUESTBOOK_OWNER_TOKEN:'unused-wall',CREATOR_HUB_SHOWCASE_OWNER_TOKEN:'unused-links'}));
+  const link=join(f.root,'alias');
+  linkSync(file,link);
+  assert.throws(()=>promoteComposition(options),/unlinked/);
+  assert.ok(f.calls().every(call=>!['secret','upload'].includes(call.kind)));
+  rmSync(link);
+  promoteComposition(options);
+  assert.deepEqual(f.calls().filter(call=>call.kind==='secret').map(call=>call.selectedOwner),['wall','visitor','links','profile']);
+ }finally{f.cleanup();}
 });

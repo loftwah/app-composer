@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {validateComposition} from './contracts.mjs';
 import {installedWrangler,wranglerEnvironment} from '../lib/get-ready/local-checks.mjs';
 import {referenceCloneEnvironment,referenceInstallEnvironment} from '../lib/get-ready/local.mjs';
-import {compositionServices} from './deployment-target.mjs';
+import {compositionServices,parseAdminSecrets} from './deployment-target.mjs';
 
 export function memberConfig(id, snapshot) {
  const legacy=resolve(snapshot,'wrangler.jsonc');
@@ -22,10 +22,31 @@ export function memberConfig(id, snapshot) {
  return JSON.parse(config.toString('utf8'));
 }
 
+// Keep the existing connections in Composer. Only the two reviewed apps
+// receive their respective owner and member bindings, via Wrangler stdin.
+function installedTokens(workspace) {
+ const path=resolve(workspace,'.private','miniapp-admin-secrets.json');
+ const check=(stat)=>stat.uid===process.getuid() && !(stat.mode & 0o077);
+ if(realpathSync(path)!==path || !check(lstatSync(dirname(path))))
+  throw Error('Use the private Composer connection directory.');
+ const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try {
+  const file=fstatSync(fd);
+  if(!file.isFile()||file.nlink!==1||file.size>65536||!check(file))
+   throw Error('Use a private, unlinked Composer connection file.');
+  const data=JSON.parse(parseAdminSecrets(readFileSync(fd,'utf8')));
+  return {
+   guestbook:{OWNER_API_TOKEN:data.GUESTBOOK_OWNER_TOKEN,MEMBER_SERVICE_TOKEN:data.GUESTBOOK_MEMBER_TOKEN},
+   showcase:{OWNER_API_TOKEN:data.SHOWCASE_OWNER_TOKEN,COMPOSER_PROFILE_BRIDGE_TOKEN:data.COMPOSER_PROFILE_BRIDGE_TOKEN},
+  };
+ } finally {closeSync(fd);}
+}
+
 // Compile captured reviewed bytes without credentials, ignored owner files,
 // package scripts or inherited Node controls. Upload gets selected credentials.
-export function promoteComposition({workspace,dryRun=false,env=process.env,sources={}}){
+export function promoteComposition({workspace,dryRun=false,env=process.env,sources={},installedConnections=false}){
  workspace=realpathSync(workspace);
+ if(installedConnections && Object.keys(sources).length)throw Error('Use the installed sibling checkouts.');
  const lockPath=resolve(workspace,'composition.lock.json'),rootConfigPath=resolve(workspace,'wrangler.jsonc');
  const rootFile=lstatSync(rootConfigPath);
  if(!rootFile.isFile()||rootFile.nlink!==1||realpathSync(rootConfigPath)!==rootConfigPath)throw Error('Composer target must be its own unlinked regular file.');
@@ -52,6 +73,8 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
   const gitEnv=referenceCloneEnvironment(env,home);
   const prepared=lock.apps.map(app=>{
    const source=realpathSync(sources[app.id]??resolve(dirname(workspace),'app-composer-'+app.id));
+   if(installedConnections && (source!==resolve(dirname(workspace),'app-composer-'+app.id) || app.url!=='https://'+app.id+'.loftwah.com'))
+    throw Error('The installed connection requires the canonical sibling and origin.');
    const git=(args,encoding='utf8')=>execFileSync('git',['--no-replace-objects','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-c','core.attributesFile=/dev/null',...args],{cwd:source,env:gitEnv,encoding,timeout:20000,maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
    const repo='https://github.com/loftwah/app-composer-'+app.id;
    if(app.repository!==repo||app.manifest.repository!==repo||app.manifest.id!==app.id||!/^[a-f0-9]{40}$/.test(app.commit)||app.manifestDigest!=='sha256:'+createHash('sha256').update(JSON.stringify(app.manifest)).digest('hex'))throw Error('The source pin or manifest is not the reviewed authored app.');
@@ -108,9 +131,10 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    const verifyAll=()=>{for(const other of prepared){other.verify();other.verifyArtifact();}};
    // Read the finite selected connection set before the first cloud mutation.
    // No credentials are passed to compilation or included in snapshot assets.
+   const installed=installedConnections ? installedTokens(workspace) : null;
    const credentials=prepared.map(item=>{
     const names=['OWNER_API_TOKEN',...(item.app.manifest.memberProfiles?['COMPOSER_PROFILE_BRIDGE_TOKEN']:[]),...(item.app.manifest.memberService?['MEMBER_SERVICE_TOKEN']:[])];
-    const values=names.map(name=>{const token=readFileSync(resolve(item.source,'.private',name),'utf8').trim();if(!token||token.length>4096||/[\r\n]/.test(token))throw Error('Missing or invalid selected app connection.');return {name,token};});
+    const values=names.map(name=>{const token=installed ? installed[item.app.id][name] : readFileSync(resolve(item.source,'.private',name),'utf8').trim();if(!token||token.length>4096||/[\r\n]/.test(token))throw Error('Missing or invalid selected app connection.');return {name,token};});
     if(new Set(values.map(value=>value.token)).size!==values.length)throw Error('Member and owner connections must use separate credentials.');
     return values;
    });

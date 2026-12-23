@@ -34,7 +34,9 @@ import {
 } from "./deployment-target.mjs";
 assertProductionEnvironment(process.env);
 const extra = process.argv.slice(2);
-const prepareMount = extra.length === 1 && extra[0] === "--promote-mount";
+const installedConnections = extra.length === 2 && extra[0] === "--promote-mount" &&
+  extra[1] === "--installed-connections";
+const prepareMount = installedConnections || (extra.length === 1 && extra[0] === "--promote-mount");
 const resume = extra.length === 2 && extra[0] === "--resume-mount" &&
   /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(extra[1]) ? extra[1] : undefined;
 if (
@@ -189,7 +191,7 @@ if (prepareMount) {
     if (deployment((await read())[0]).id !== before.id) throw Error("Serving deployment changed during preparation.");
   };
   const {promoteComposition} = await import("./promotion-boundary.mjs");
-  prepareServices = () => promoteComposition({workspace:process.cwd(),
+  prepareServices = () => promoteComposition({workspace:process.cwd(),installedConnections,
     env:{...process.env,CLOUDFLARE_API_TOKEN:credential}});
   recoverMount = () => restoreMount({before,source:sha,read,verify,
     verifyClaim:()=>claimMount(releaseQuery,compositionRelease,sha,promotion.claim),
