@@ -486,3 +486,24 @@ test("only stale hashed assets get a bounded full publication recheck", async ()
     assert.ok(!JSON.stringify(result).includes(canary));
   }
 });
+
+test("shell assets overlap in threes without losing a late failure", async () => {
+  let active = 0, peak = 0;
+  const paths = [1,2,3,4,5].map(n => "/script" + n + ".js");
+  const result = await auditPublication("https://fixture.example.test", {
+    values: [],
+    fetcher: async url => {
+      if (url.pathname === "/")
+        return new Response(paths.map(path => '<script src="' + path + '"></script>').join(""));
+      if (!paths.includes(url.pathname)) return new Response("", {status:404});
+      peak = Math.max(peak, ++active);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      active--;
+      return new Response("", {status:url.pathname === paths[4] ? 503 : 200});
+    },
+  });
+  assert.equal(peak, 3);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.records.filter(r => paths.includes(r.path)).map(r => r.path), paths.slice(0,4));
+  assert.deepEqual(result.findings, [{path:paths[4], label:"public asset unavailable"}]);
+});
