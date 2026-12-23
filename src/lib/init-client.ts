@@ -1,3 +1,4 @@
+import {pocketPage} from './pocket-page';
 import {initMaintenance} from './init-maintenance';
 import firstSignalStarter from '../../config/init-first-signal-v1.json';
 import { creatorHubEventSpec, eventHubStart } from './creator-hub-event.mjs';
@@ -21,7 +22,8 @@ const prompt = document.querySelector<HTMLElement>('#prompt')!;
 const shareButton = document.querySelector<HTMLButtonElement>('#share-handoff')!;
 const copyButton = document.querySelector<HTMLButtonElement>('#copy')!;
 const downloadButton = document.querySelector<HTMLButtonElement>('#download')!;
-const exportButtons = [shareButton, copyButton, downloadButton];
+const pageButton = document.querySelector<HTMLButtonElement>('#download-page')!;
+const exportButtons = [shareButton, copyButton, downloadButton, pageButton];
 const workflowPanel = document.querySelector<HTMLElement>('#delivery-workflow')!;
 const workflowButton = document.querySelector<HTMLButtonElement>('#download-delivery-workflow')!;
 shareButton.hidden = typeof navigator.share !== 'function';
@@ -300,7 +302,8 @@ function show(save=false){
  } catch {
   referenceEvidence.update([]);
  }
- try{conditions();const s=read();renderBuildPlan(s);renderAppPreview(s);renderProjectDirection(s.projectDirection);validationMessage.textContent='';document.querySelector('#preview-caption')!.textContent='Layout preview · sample content';for(const button of exportButtons)button.disabled=false;document.querySelector('#preview-title')!.textContent=s.config.title;document.querySelector('#preview-intro')!.textContent=s.config.intro;document.querySelector('#preview-apps')!.textContent=s.apps.map((id:string)=>id==='media-studio'?'Media Studio':appSettings[id]?.name??'Hello World reference').join(' + ');const preview=document.querySelector('#preview-settings')!;preview.replaceChildren();for(const id of s.apps.filter((id:string)=>Object.hasOwn(appSettings,id))){const c=appConfiguration(s,id),section=document.createElement('section'),heading=document.createElement('h3'),text=document.createElement('p'),appearance=document.createElement('p');heading.textContent=appSettings[id].name;text.textContent=c.title+(c.intro?' — '+c.intro:'');appearance.className='small';appearance.textContent=c.theme+' · '+c.layout+(s.appSettings[id]?' · separate settings':' · shared settings');section.append(heading,text,appearance);preview.append(section);}const deliveryNote=document.createElement('p');deliveryNote.className='small';deliveryNote.textContent='Project checks · '+(s.delivery.profile==='existing-runner'?deliveryModes['existing-runner'].label+' ('+s.delivery.runner+')':deliveryModes[s.delivery.profile].label);preview.append(deliveryNote);const maintenanceNote=document.createElement('p');maintenanceNote.className='small';maintenanceNote.textContent=s.maintenance?'Maintenance · '+s.maintenance.task+' · '+s.maintenance.scope+' · revision '+s.maintenance.revision:'Maintenance · no task selected';preview.append(maintenanceNote);if(s.mediaStudio){const mediaNote=document.createElement('p');mediaNote.className='small';mediaNote.textContent='Media Studio · '+s.mediaStudio.imageModel+' still · '+s.mediaStudio.videoModel+' video · '+s.mediaStudio.audioModel+' sound · '+s.mediaStudio.aspect+' · '+s.mediaStudio.durationSeconds+'s clips · '+s.mediaStudio.audioSeconds+'s sound · fal-backed generation and provider renders need the studio’s own funded fal.ai key; compatible browsers can render saved storyboards on-device';preview.append(mediaNote);}document.querySelector('#spec')!.textContent=JSON.stringify(s,null,2);document.querySelector('#prompt')!.textContent=initAgentHandoff(s);if(save)saveDraft(s);updateDraftStatus();}catch(e){document.querySelector('#spec')!.textContent='Complete the current fields before exporting.';document.querySelector('#prompt')!.textContent='Complete the current fields before copying a handoff.';for(const button of exportButtons)button.disabled=true;document.querySelector('#preview-caption')!.textContent='Preview paused · last valid draft';validationMessage.textContent=(e instanceof Error?e.message:String(e))+'. The last valid preview stays visible while you finish editing.';updateDraftStatus();}}
+ try{conditions();const s=read();document.getElementById('pocket-page')!.hidden = !['hello','showcase'].includes(s.preset);
+ renderBuildPlan(s);renderAppPreview(s);renderProjectDirection(s.projectDirection);validationMessage.textContent='';document.querySelector('#preview-caption')!.textContent='Layout preview · sample content';for(const button of exportButtons)button.disabled=false;document.querySelector('#preview-title')!.textContent=s.config.title;document.querySelector('#preview-intro')!.textContent=s.config.intro;document.querySelector('#preview-apps')!.textContent=s.apps.map((id:string)=>id==='media-studio'?'Media Studio':appSettings[id]?.name??'Hello World reference').join(' + ');const preview=document.querySelector('#preview-settings')!;preview.replaceChildren();for(const id of s.apps.filter((id:string)=>Object.hasOwn(appSettings,id))){const c=appConfiguration(s,id),section=document.createElement('section'),heading=document.createElement('h3'),text=document.createElement('p'),appearance=document.createElement('p');heading.textContent=appSettings[id].name;text.textContent=c.title+(c.intro?' — '+c.intro:'');appearance.className='small';appearance.textContent=c.theme+' · '+c.layout+(s.appSettings[id]?' · separate settings':' · shared settings');section.append(heading,text,appearance);preview.append(section);}const deliveryNote=document.createElement('p');deliveryNote.className='small';deliveryNote.textContent='Project checks · '+(s.delivery.profile==='existing-runner'?deliveryModes['existing-runner'].label+' ('+s.delivery.runner+')':deliveryModes[s.delivery.profile].label);preview.append(deliveryNote);const maintenanceNote=document.createElement('p');maintenanceNote.className='small';maintenanceNote.textContent=s.maintenance?'Maintenance · '+s.maintenance.task+' · '+s.maintenance.scope+' · revision '+s.maintenance.revision:'Maintenance · no task selected';preview.append(maintenanceNote);if(s.mediaStudio){const mediaNote=document.createElement('p');mediaNote.className='small';mediaNote.textContent='Media Studio · '+s.mediaStudio.imageModel+' still · '+s.mediaStudio.videoModel+' video · '+s.mediaStudio.audioModel+' sound · '+s.mediaStudio.aspect+' · '+s.mediaStudio.durationSeconds+'s clips · '+s.mediaStudio.audioSeconds+'s sound · fal-backed generation and provider renders need the studio’s own funded fal.ai key; compatible browsers can render saved storyboards on-device';preview.append(mediaNote);}document.querySelector('#spec')!.textContent=JSON.stringify(s,null,2);document.querySelector('#prompt')!.textContent=initAgentHandoff(s);if(save)saveDraft(s);updateDraftStatus();}catch(e){document.querySelector('#spec')!.textContent='Complete the current fields before exporting.';document.querySelector('#prompt')!.textContent='Complete the current fields before copying a handoff.';for(const button of exportButtons)button.disabled=true;document.querySelector('#preview-caption')!.textContent='Preview paused · last valid draft';validationMessage.textContent=(e instanceof Error?e.message:String(e))+'. The last valid preview stays visible while you finish editing.';updateDraftStatus();}}
 
 function fill(input:unknown){const recovery=mediaStudioRecovery(input);const s=validateSpec(input);maintenancePrompt.clear();importedStudioSource=s.sources.find(source=>source.id==='media-studio');fillProjectDirection(s.projectDirection);displayedPreset=s.preset;const media=s.mediaStudio??defaultMediaStudio(s.config);for(const [name,v] of Object.entries({...s.config,preset:s.preset,deviceTarget:s.deviceTarget??'unknown',target:s.deployment.mode,hostname:s.deployment.hostname,deliveryProfile:s.delivery.profile,deliveryRunner:s.delivery.runner||'jenkins',maintenanceTask:s.maintenance?.task??'',maintenanceScope:s.maintenance?.scope??'assess',mediaProjectName:media.projectName,mediaFocus:media.focus,mediaImageModel:media.imageModel,mediaVideoModel:media.videoModel,mediaAudioModel:media.audioModel,mediaAudioSeconds:String(media.audioSeconds),mediaAspect:media.aspect,mediaDuration:String(media.durationSeconds)}))(form.elements.namedItem(name) as HTMLInputElement).value=String(v);document.querySelector('#card-rows')!.replaceChildren();s.cards.forEach((c:any)=>row(c.title,c.url));for(const id of Object.keys(appSettings)){const toggle=form.querySelector<HTMLInputElement>(`[data-separate-settings="${id}"]`)!;toggle.checked=Object.hasOwn(s.appSettings,id);delete toggle.dataset.initialised;const fields=form.querySelector<HTMLFieldSetElement>(`[data-app-fields="${id}"]`)!;for(const control of fields.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('[data-app-field]'))control.value=s.appSettings[id]?.[control.dataset.appField!]??s.config[control.dataset.appField as keyof typeof s.config]??'';if(toggle.checked)toggle.dataset.initialised='true';}decisions=s.decisions;const recoveryNode=document.querySelector<HTMLElement>('#media-recovery');if(recoveryNode){recoveryNode.hidden=!recovery;recoveryNode.textContent=recovery;}if(decisions.target==='existing-domain'&&s.deployment.mode==='preview')(form.elements.namedItem('target') as HTMLInputElement).value='existing-domain';show();}
 const recommendationRoot=document.querySelector<HTMLElement>('[data-init-recommendation]')!;
@@ -394,6 +397,28 @@ workflowButton.addEventListener('click', () => {
  link.download = 'maestro-checks.yml';
  link.click();
  setTimeout(() => URL.revokeObjectURL(url), 0);
+});
+pageButton.addEventListener('click', () => {
+ exportAttempt++;
+ clearHandoffStatus();
+ try {
+  const spec = read();
+  if (spec.preset !== 'hello' && spec.preset !== 'showcase') return;
+  const html = spec.preset === 'hello'
+    ? pocketPage(spec.config, [])
+    : pocketPage(appConfiguration(spec, 'showcase'), spec.cards);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+  link.download = 'my-page.html';
+  try {
+   link.click();
+   handoffStatus.textContent = 'Open my-page.html in your browser to check it before sharing. Nothing was published.';
+  } finally {
+   window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+ } catch (error) {
+  handoffStatus.textContent = 'Could not prepare the page. ' + (error instanceof Error ? error.message : String(error));
+ }
 });
 downloadButton.addEventListener('click', () => {
  exportAttempt++;

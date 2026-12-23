@@ -126,7 +126,13 @@ const deviceExamples = [
   <button id="share-handoff" type="button" hidden disabled>Share agent handoff <ChevronDown size={16} aria-hidden="true" /></button>
   <button id="copy" type="button" disabled><Copy size={16} aria-hidden="true" /> Copy agent handoff</button>
   <button id="download" type="button" class="secondary" disabled><Download size={16} aria-hidden="true" /> Download spec</button>
-</div><div class="app-layout-preview" data-layout-preview><div class="preview-caption" id="preview-caption">Layout preview · sample content</div><div data-app-layout></div></div><div class="ink preview-detail"><h2 id="preview-title">Our corner</h2><p id="preview-intro" class="lede">A shared collection of moments worth keeping.</p><p id="preview-apps">Guestbook + Linkarooie</p><div id="preview-settings"></div><p class="small" id="preset-story">Here / there collects and reviews the photos. Linkarooie gives approved moments and curated links a place together.</p></div><section id="project-direction-preview" hidden aria-labelledby="project-direction-heading"><h2 id="project-direction-heading">Creative direction</h2><dl id="project-direction-summary"></dl></section><section id="build-plan-section" class="build-plan" aria-labelledby="build-plan-heading"><h2 id="build-plan-heading">What happens next</h2>
+</div>
+<section id="pocket-page" hidden>
+  <h2>Keep a page you can open offline</h2>
+  <p class="small">Anyone with the HTML file can read the title, introduction and any card links. Links need internet access. Download the spec separately to edit the page later.</p>
+  <button type="button" id="download-page" disabled>Download HTML page</button>
+</section>
+<div class="app-layout-preview" data-layout-preview><div class="preview-caption" id="preview-caption">Layout preview · sample content</div><div data-app-layout></div></div><div class="ink preview-detail"><h2 id="preview-title">Our corner</h2><p id="preview-intro" class="lede">A shared collection of moments worth keeping.</p><p id="preview-apps">Guestbook + Linkarooie</p><div id="preview-settings"></div><p class="small" id="preset-story">Here / there collects and reviews the photos. Linkarooie gives approved moments and curated links a place together.</p></div><section id="project-direction-preview" hidden aria-labelledby="project-direction-heading"><h2 id="project-direction-heading">Creative direction</h2><dl id="project-direction-summary"></dl></section><section id="build-plan-section" class="build-plan" aria-labelledby="build-plan-heading"><h2 id="build-plan-heading">What happens next</h2>
  <div id="pair-release-note" hidden>
   <p><strong>Test both apps locally.</strong> Choose Copy agent handoff and paste it into your coding agent. It can check your settings and links without a Cloudflare account. The test discards its temporary data when it finishes.</p>
   <p>Want to try a change? Keep the first handoff, edit either app and copy again. Ask your agent to test the second version against the first.</p>
@@ -203,6 +209,8 @@ const deviceExamples = [
 
  .build-paths{display:flex;flex-wrap:wrap;gap:0 32px;margin:28px 0 16px}.build-paths a{flex:1 1 180px;display:grid;gap:4px;padding:16px 0;min-height:44px;color:var(--color-foreground);text-decoration:none}.build-paths a[aria-current]{box-shadow:inset 0 -2px var(--color-accent)}.build-paths a:hover strong{color:var(--color-accent)}.build-paths span{font-size:13px;line-height:1.5;color:var(--color-muted)}
 
+ #pocket-page{padding:1rem;border:1px solid var(--color-border);border-radius:12px;margin-block:1rem}
+ #pocket-page h2{font-size:1.25rem;margin:0}
  .draft-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;margin-bottom:24px}.draft-toolbar p{margin:6px 0 0}.draft-toolbar strong{font-size:1rem}.draft-toolbar button{flex-shrink:0}.import-review{padding:24px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;margin-bottom:28px}.import-review h2{font-size:1.5rem;max-width:none;margin-bottom:16px}.import-review p{overflow-wrap:anywhere}.import-review .actions{margin-bottom:0}.init-workspace button:disabled,.draft-toolbar button:disabled{cursor:not-allowed}#validation-message:empty{display:none}
  #share-handoff[hidden]{display:none}
  .handoff-status{margin:0 0 12px;max-width:54ch;font-size:.9rem;line-height:1.5}.handoff-status:empty{margin:0}.handoff-status[data-state=copied]{color:var(--color-success)}.handoff-status[data-state=manual]{color:var(--color-foreground);font-weight:600}
