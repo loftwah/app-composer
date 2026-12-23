@@ -45,6 +45,7 @@ const referenceTemplate = document.querySelector<HTMLTemplateElement>('#project-
 const addReference = document.querySelector<HTMLButtonElement>('#add-project-reference')!;
 const referenceEvidence = bindReferenceEvidence(() => { edited(); show(); previewRecommendation(); });
 let savedDraftUnreadable = false;
+let storageFailure: 'read' | 'write' | null = null;
 let loadedDraft: string | null = null;
 const conflict = document.querySelector<HTMLElement>('#draft-conflict')!;
 const keepEdits = document.querySelector<HTMLButtonElement>('#keep-edits')!;
@@ -53,6 +54,7 @@ keepEdits.addEventListener('click', () => downloadButton.click());
 
 function checkDraft(focus = false) {
  const stored = localStorage.getItem(key);
+ if (storageFailure === 'read') storageFailure = null;
  conflict.hidden = stored === loadedDraft;
  if (!conflict.hidden) {
   const title = savedInitDraftTitle(stored);
@@ -66,7 +68,7 @@ function checkDraft(focus = false) {
 }
 
 function refreshDraft() {
- try { checkDraft(); } catch { draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.'; }
+ try { checkDraft(); } catch { if (!storageFailure) storageFailure = 'read'; updateDraftStatus(); }
 }
 window.addEventListener('storage', event => {
  if (event.key === key || event.key === null) refreshDraft();
@@ -82,7 +84,8 @@ async function changeDraft(change: () => void) {
   if (navigator.locks) await navigator.locks.request(key, apply);
   else apply();
  } catch {
-  draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.';
+  storageFailure = 'write';
+  updateDraftStatus();
   message.textContent = 'Your edits are still here. Download the spec to keep a copy.';
  }
 }
@@ -91,6 +94,10 @@ let pendingWorkbench: string | null = null;
 function snapshot(){return JSON.stringify({fields:Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input:not([type=file]),textarea:not(#reference-report-json):not(#maintenance-focus):not(#maintenance-period),select')).map(control=>[control.name,control.value,'checked' in control?control.checked:null]),decisions,importedStudioSource,referenceEvidence:referenceEvidence.snapshot()});}
 function updateDraftStatus(){
  keepEdits.disabled = downloadButton.disabled;
+ if (storageFailure && conflict.hidden) {
+  draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.';
+  return;
+ }
  draftStatus.textContent=!conflict.hidden?'Another tab changed the saved draft':savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?'Saved on this device':'Unsaved changes';}
 // The handoff changes with the draft and the assistance level, so its feedback
 // belongs beside the buttons that produce it and must not outlive that content.
@@ -135,6 +142,7 @@ function saveDraft(spec:ReturnType<typeof validateSpec>){
  void changeDraft(() => {
   const raw = JSON.stringify(spec);
   localStorage.setItem(key, raw);
+  storageFailure = null;
   loadedDraft = raw;
   savedSnapshot = snapshot();
   revision++;
@@ -339,6 +347,7 @@ form.addEventListener('submit',e=>{e.preventDefault();show(true);});form.addEven
  if(!confirm('Discard the current and saved draft on this device?'))return;
  void changeDraft(() => {
  localStorage.removeItem(key);
+ storageFailure = null;
  loadedDraft = null;
  revision++;dismissImport();savedDraftUnreadable=false;form.reset();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
  });
@@ -506,5 +515,6 @@ if (start === 'creator-hub') {
  }catch{message.textContent='The workbench starting point could not be validated. Your current and saved drafts are unchanged.';}
 }
 
+refreshDraft();
 form.inert = false;
 saveDraftButton.disabled = false;

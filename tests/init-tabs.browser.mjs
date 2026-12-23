@@ -41,7 +41,9 @@ await Promise.all([[chromium,320],[webkit,390],[chromium,1440]].map(async ([engi
   assert.equal(await first.evaluate(()=>localStorage.getItem('composer:init:v1')),null);
   const blocked=await open(true);
   await blocked.fill(title,'Private edits');
+  assert.match(await blocked.textContent('#draft-status'), /storage unavailable/);
   await blocked.click('#save-draft');
+  await blocked.locator('#message').filter({hasText:'Your edits are still here'}).waitFor();
   await blocked.locator('#draft-status').filter({hasText:'storage unavailable'}).waitFor();
   const [download]=await Promise.all([blocked.waitForEvent('download'),blocked.click('#download')]);
   assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).config.title,'Private edits');
