@@ -455,3 +455,34 @@ test("publication probes overlap in small batches and retain failures", async ()
   assert.deepEqual(result.findings.map(f => f.path).sort(), ["/.env", "/.env.local"]);
   assert.ok(!JSON.stringify(result).includes(canary));
 });
+
+test("only stale hashed assets get a bounded full publication recheck", async () => {
+  for (const [scenario, expectedReads] of [
+    ["recovered", 3], ["still missing", 2], ["regression", 3],
+    ["private", 1], ["server error", 1], ["ordinary", 1],
+  ]) {
+    let reads = 0;
+    const result = await auditPublication("https://fixture.example.test", {
+      values: [canary], propagationDelay: 0,
+      fetcher: async url => {
+        const path = url.pathname;
+        if (path === "/") {
+          reads++;
+          const stale = reads === 1 || scenario === "still missing" || (scenario === "regression" && reads === 3);
+          return new Response(stale
+            ? '<script src="' + (scenario === "ordinary" ? "/missing.js" : "/_astro/home.a1b2c3d4.js") + '"></script>'
+            : '<script src="/_astro/home.b2c3d4e5.js"></script>');
+        }
+        if (path.endsWith("b2c3d4e5.js")) return new Response("export {}");
+        if (path.endsWith(".js")) return new Response(scenario === "private" ? canary : "", {
+          status: scenario === "server error" ? 500 : 404,
+        });
+        return new Response("", { status: 404 });
+      },
+    });
+    assert.equal(reads, expectedReads, scenario);
+    assert.equal(result.ok, scenario === "recovered", scenario);
+    if (reads > 1) assert.equal(result.initialFindings[0].label, "missing Astro asset");
+    assert.ok(!JSON.stringify(result).includes(canary));
+  }
+});

@@ -19,7 +19,19 @@ const risky = [
   "/.npmrc",
   "/service-account.json",
 ];
-export async function auditPublication(
+// A stale HTML response can point at the previous build's hashed assets.
+// Re-read the entire shell and all probes twice. Never retry a privacy finding.
+export async function auditPublication(origin, options = {}) {
+  const first = await inspectPublication(origin, options);
+  if (first.ok || !first.findings.every(f => f.label === "missing Astro asset")) return first;
+  await delay(options.propagationDelay ?? 2000);
+  const next = await inspectPublication(origin, options);
+  if (!next.ok) return { ...next, initialFindings: first.findings };
+  const final = await inspectPublication(origin, options);
+  return { ...final, initialFindings: first.findings };
+}
+
+async function inspectPublication(
   origin,
   {
     fetcher = fetch,
@@ -129,7 +141,10 @@ export async function auditPublication(
     }
     if (!result) continue;
     if (!result.response.ok) {
-      findings.push({ path, label: "public asset unavailable" });
+      inspect(path, result.bytes);
+      const missingBuildAsset = result.response.status === 404 &&
+        !downloads.includes(path) && /^\/_astro\/[\w.-]+\.[\w-]{8}\.(?:css|js)$/.test(path);
+      findings.push({ path, label: missingBuildAsset ? "missing Astro asset" : "public asset unavailable" });
       continue;
     }
     inspect(path, result.bytes);
