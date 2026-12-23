@@ -69,13 +69,15 @@ overrides:
   # cannot move past 1.162.2 without splitting the host's React context.
   '@tanstack/history@1.161.4': 1.162.2
   # GHSA-c9rx-x947-fp3h; patched 2.18.1, reviewed 22 October 2026.
-  sanitize-html: 2.18.1
+  sanitize-html: 2.18.2
+  'domutils@>=3 <4.1.0': 4.1.0
+  'parse5@7': 8.1.1
   # GHSA-hrxw-jjj6-2g2j; first patched in 3.5.0.
   dompurify: 3.5.1
   # GHSA-qv5m-9pm6-hqp3 / GHSA-jpvv-r467-5p4w; patched 2.1.6, reviewed 13 November 2026.
   '@hono/node-server': 2.1.8
   # GHSA-4h7h-rv7c-7m2v / GHSA-3gg2-335m-rxc6; patched 4.13.16, reviewed 13 November 2026.
-  hono: 4.13.18
+  hono: 4.13.26
   # Release audit blockers, reviewed 24 October 2026: preserve Zod 4 and body-parser 2.
   # GHSA-mrhx-c7xc-m3w5 and GHSA-27r3-jxmh-p828.
   'zod@>=4.0.0 <4.6.6': 4.6.7
