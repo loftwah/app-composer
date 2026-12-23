@@ -1,7 +1,7 @@
 import {initMaintenance} from './init-maintenance';
 import firstSignalStarter from '../../config/init-first-signal-v1.json';
 import { creatorHubEventSpec, eventHubStart } from './creator-hub-event.mjs';
-import { INIT_DRAFT_KEY as key } from './init-resume.mjs';
+import { INIT_DRAFT_KEY as key, savedInitDraftTitle } from './init-resume.mjs';
 import { HANDOFF_KEY } from './workbench';
 import {renderAppPreview} from './app-preview';
 import {currentAssistance} from './assistance';
@@ -45,10 +45,53 @@ const referenceTemplate = document.querySelector<HTMLTemplateElement>('#project-
 const addReference = document.querySelector<HTMLButtonElement>('#add-project-reference')!;
 const referenceEvidence = bindReferenceEvidence(() => { edited(); show(); previewRecommendation(); });
 let savedDraftUnreadable = false;
+let loadedDraft: string | null = null;
+const conflict = document.querySelector<HTMLElement>('#draft-conflict')!;
+const keepEdits = document.querySelector<HTMLButtonElement>('#keep-edits')!;
+const conflictDetail = document.querySelector<HTMLElement>('#conflict-detail')!;
+keepEdits.addEventListener('click', () => downloadButton.click());
+
+function checkDraft(focus = false) {
+ const stored = localStorage.getItem(key);
+ conflict.hidden = stored === loadedDraft;
+ if (!conflict.hidden) {
+  const title = savedInitDraftTitle(stored);
+  conflictDetail.textContent = stored === null ? 'The saved copy was removed.' :
+   title ? 'The saved copy is now “' + title + '”. Your edits are still here.' :
+   'The saved copy could not be read. Your edits are still here.';
+  if (focus) conflict.focus();
+ }
+ updateDraftStatus();
+ return conflict.hidden;
+}
+
+function refreshDraft() {
+ try { checkDraft(); } catch { draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.'; }
+}
+window.addEventListener('storage', event => {
+ if (event.key === key || event.key === null) refreshDraft();
+});
+
+// Read again inside the lock. Another tab may have saved before the storage event arrived.
+async function changeDraft(change: () => void) {
+ const expected = revision;
+ const apply = () => {
+  if (expected === revision && checkDraft(true)) change();
+ };
+ try {
+  if (navigator.locks) await navigator.locks.request(key, apply);
+  else apply();
+ } catch {
+  draftStatus.textContent = 'Browser storage unavailable. Download your edits to keep them.';
+  message.textContent = 'Your edits are still here. Download the spec to keep a copy.';
+ }
+}
 let observedSnapshot='',savedSnapshot:string|null=null,revision=0,pendingImport:ReturnType<typeof validateSpec>|null=null;
 let pendingWorkbench: string | null = null;
 function snapshot(){return JSON.stringify({fields:Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input:not([type=file]),textarea:not(#reference-report-json):not(#maintenance-focus):not(#maintenance-period),select')).map(control=>[control.name,control.value,'checked' in control?control.checked:null]),decisions,importedStudioSource,referenceEvidence:referenceEvidence.snapshot()});}
-function updateDraftStatus(){draftStatus.textContent=savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?'Saved on this device':'Unsaved changes';}
+function updateDraftStatus(){
+ keepEdits.disabled = downloadButton.disabled;
+ draftStatus.textContent=!conflict.hidden?'Another tab changed the saved draft':savedDraftUnreadable?'Saved draft could not be loaded':savedSnapshot===null?'New draft · not saved yet':savedSnapshot===snapshot()?'Saved on this device':'Unsaved changes';}
 // The handoff changes with the draft and the assistance level, so its feedback
 // belongs beside the buttons that produce it and must not outlive that content.
 function clearHandoffStatus(){handoffStatus.textContent='';delete handoffStatus.dataset.state;}
@@ -89,8 +132,16 @@ function saveDraft(spec:ReturnType<typeof validateSpec>){
   message.textContent = 'Your original draft is still saved. Download the current edits first, or choose Start a fresh draft to explicitly discard the unreadable draft.';
   return;
  }
- try{localStorage.setItem(key,JSON.stringify(spec));savedSnapshot=snapshot();revision++;dismissImport();updateDraftStatus();message.textContent='Draft saved on this device. Nothing was deployed.';}
- catch{message.textContent='This browser could not save your draft. Your edits are still here; download the spec to keep a copy.';}
+ void changeDraft(() => {
+  const raw = JSON.stringify(spec);
+  localStorage.setItem(key, raw);
+  loadedDraft = raw;
+  savedSnapshot = snapshot();
+  revision++;
+  dismissImport();
+  updateDraftStatus();
+  message.textContent = 'Draft saved on this device. Nothing was deployed.';
+ });
 }
 function renderBuildPlan(s:ReturnType<typeof validateSpec>){
  const section=document.querySelector<HTMLElement>('#build-plan-section');if(!section)return;
@@ -273,8 +324,8 @@ window.addEventListener('composer:assistance-choice',()=>{
  previewRecommendation();
 });
 form.addEventListener('input',event=>{if(['reference-report-json','maintenance-focus','maintenance-period'].includes((event.target as HTMLElement).id))return;edited();show();previewRecommendation();});form.addEventListener('change',event=>{if(event.target===importInput||['maintenance-focus','maintenance-period'].includes((event.target as HTMLElement).id))return;edited();previewRecommendation();});
-try{const saved=localStorage.getItem(key);if(saved){savedDraftUnreadable=true;fill(JSON.parse(saved));savedSnapshot=snapshot();savedDraftUnreadable=false;}else{const choice=localStorage.getItem(setupPreferenceKey);if(choice){const preference=validateSetupPreferences(JSON.parse(choice));(form.elements.namedItem('target') as HTMLSelectElement).value=preference.destination;(form.elements.namedItem('hostname') as HTMLInputElement).value=preference.hostname;}}}catch(e){report(e);}
-window.addEventListener('pageshow',()=>{show();previewRecommendation();});
+try{const saved=localStorage.getItem(key);loadedDraft=saved;if(saved!==null){savedDraftUnreadable=true;fill(JSON.parse(saved));savedSnapshot=snapshot();savedDraftUnreadable=false;}else{const choice=localStorage.getItem(setupPreferenceKey);if(choice){const preference=validateSetupPreferences(JSON.parse(choice));(form.elements.namedItem('target') as HTMLSelectElement).value=preference.destination;(form.elements.namedItem('hostname') as HTMLInputElement).value=preference.hostname;}}}catch(e){report(e);}
+window.addEventListener('pageshow',()=>{show();previewRecommendation();refreshDraft();});
 for(const id of Object.keys(appSettings)){const toggle=form.querySelector<HTMLInputElement>(`[data-separate-settings="${id}"]`)!;toggle.addEventListener('change',()=>{if(toggle.checked&&!toggle.dataset.initialised){for(const control of form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>(`[data-app-fields="${id}"] [data-app-field]`))control.value=(form.elements.namedItem(control.dataset.appField!) as HTMLInputElement|null)?.value??appSettings[id].fields.find(field=>field.key===control.dataset.appField)?.default??'';toggle.dataset.initialised='true';}show();});form.querySelector(`[data-app-defaults="${id}"]`)!.addEventListener('click',()=>{for(const field of appSettings[id].fields)(form.elements.namedItem(id+'-'+field.key) as HTMLInputElement).value=field.default??value(field.key);edited();show();previewRecommendation();});}
 addReference.addEventListener('click', () => {
  const row = addReferenceRow();
@@ -284,9 +335,13 @@ addReference.addEventListener('click', () => {
  previewRecommendation();
 });
 form.addEventListener('submit',e=>{e.preventDefault();show(true);});form.addEventListener('change',()=>show());form.querySelector('[name=preset]')!.addEventListener('change',()=>{const next=value('preset');(form.elements.namedItem('preset') as HTMLSelectElement).value=displayedPreset;try{applyStartingPoint(next);}catch(e){report(e);}});document.querySelector('#add-card')!.addEventListener('click',()=>{if(document.querySelectorAll('.repeat-row').length<8){row();edited();show();previewRecommendation();}else report('Eight cards is the supported limit.');});document.querySelector('#reset')!.addEventListener('click',()=>{
+ if (!conflict.hidden) { conflict.focus(); return; }
  if(!confirm('Discard the current and saved draft on this device?'))return;
- try{localStorage.removeItem(key);}catch{report(new Error('This browser could not remove the saved draft. Your current edits are preserved.'));return;}
+ void changeDraft(() => {
+ localStorage.removeItem(key);
+ loadedDraft = null;
  revision++;dismissImport();savedDraftUnreadable=false;form.reset();fillProjectDirection();for(const toggle of form.querySelectorAll<HTMLInputElement>('[data-separate-settings]'))delete toggle.dataset.initialised;decisions={};importedStudioSource=undefined;savedSnapshot=null;document.querySelector('#card-rows')!.replaceChildren();displayedPreset=value('preset');goal.value=displayedPreset;edited();show();previewRecommendation();
+ });
 });
 copyButton.addEventListener('click', async () => {
  let text:string;try{text=initAgentHandoff(read());}catch(e){handoffStatus.dataset.state='manual';handoffStatus.textContent=(e instanceof Error?e.message:String(e))+' Nothing was copied.';return;}

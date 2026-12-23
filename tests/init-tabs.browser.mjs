@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const url = new URL('/init?agent=opencode', process.argv[2]).href;
+await Promise.all([[chromium,320],[webkit,390],[chromium,1440]].map(async ([engine,width])=>{
+ const browser=await engine.launch();
+ try {
+  const context=await browser.newContext({viewport:{width,height:740},hasTouch:width<500});
+  context.setDefaultTimeout(15000);
+  const open=async(denied=false)=>{
+   const p=await context.newPage();
+   if(denied) await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError');}}));
+   await p.goto(url,{waitUntil:'domcontentloaded'});
+   await p.waitForSelector('#init-form:not([inert])');
+   return p;
+  };
+  const [first,other]=await Promise.all([open(),open()]);
+  const title='[name=title]';
+  await other.fill(title,'South coast');
+  await first.fill(title,'North <i>coast</i>');
+  await first.click('#save-draft');
+  await other.waitForSelector('#draft-conflict');
+  await other.click('#save-draft');
+  assert.equal(await other.inputValue(title),'South coast');
+  assert.match(await other.textContent('#conflict-detail'),/North <i>coast<\/i>/);
+  assert.equal(await other.locator('#conflict-detail i').count(),0);
+  await other.click('#reset');
+  assert.equal(await other.inputValue(title),'South coast');
+  assert(await other.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.REVIEW) await other.locator('#draft-conflict').screenshot({path:process.env.REVIEW+width+'.png'});
+  const [file]=await Promise.all([other.waitForEvent('download'),other.click('#keep-edits')]);
+  assert.equal(JSON.parse(await readFile(await file.path(),'utf8')).config.title,'South coast');
+  const [latest]=await Promise.all([context.waitForEvent('page'),other.click('#draft-conflict a')]);
+  await latest.waitForSelector('#init-form:not([inert])');
+  assert.equal(await latest.inputValue(title),'North <i>coast</i>');
+  assert.equal(new URL(latest.url()).searchParams.get('agent'),'opencode');
+  latest.once('dialog',d=>d.accept());
+  await latest.click('#reset');
+  await first.waitForSelector('#draft-conflict');
+  await first.click('#save-draft');
+  assert.equal(await first.evaluate(()=>localStorage.getItem('composer:init:v1')),null);
+  const blocked=await open(true);
+  await blocked.fill(title,'Private edits');
+  await blocked.click('#save-draft');
+  await blocked.locator('#draft-status').filter({hasText:'storage unavailable'}).waitFor();
+  const [download]=await Promise.all([blocked.waitForEvent('download'),blocked.click('#download')]);
+  assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).config.title,'Private edits');
+  console.log(width,'stale save/reset prevented, both drafts recoverable, removal protected, blocked storage export passed');
+ } finally {await browser.close();}
+}));
