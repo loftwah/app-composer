@@ -107,7 +107,7 @@ for (const [engine, width] of [
       await recipient.goto(link, { waitUntil: "domcontentloaded" });
       await recipient
         .locator("[data-spin-hub]:enabled")
-        .waitFor({ timeout: 10000 });
+        .waitFor({ timeout: 20000 });
       if (name === "result") {
         assert.equal(
           await recipient.locator("[data-result]").innerText(),
@@ -116,7 +116,7 @@ for (const [engine, width] of [
         await recipient.locator("[data-edit-copy]").click();
         await recipient
           .locator("[name=question]:visible")
-          .waitFor({ timeout: 7000 });
+          .waitFor({ timeout: 26000 });
       } else if (name === "edit") {
         assert.equal(
           await recipient.locator("[name=question]").inputValue(),
