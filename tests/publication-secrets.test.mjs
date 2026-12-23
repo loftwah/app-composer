@@ -431,3 +431,27 @@ test("parallel inspection keeps every file, archive member and refusal", async t
   assert.deepEqual(parallel, serial);
   assert.equal(JSON.stringify(parallel).includes(canary), false);
 });
+
+test("publication probes overlap in small batches and retain failures", async () => {
+  let active = 0, peak = 0;
+  const seen = [];
+  const result = await auditPublication("https://fixture.example.test", {
+    values: [canary],
+    fetcher: async ({ pathname }) => {
+      seen.push(pathname);
+      peak = Math.max(peak, ++active);
+      await Promise.resolve();
+      active--;
+      if (pathname === "/.env.local") throw Error("offline");
+      if (pathname === "/.env") return new Response(canary);
+      if (pathname === "/") return new Response("public");
+      return new Response(null, { status: 404 });
+    },
+  });
+  assert.equal(peak, 3);
+  assert.equal(new Set(seen).size, 10);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.records.map(r => r.path), seen.filter(p => p !== "/" && p !== "/.env.local"));
+  assert.deepEqual(result.findings.map(f => f.path).sort(), ["/.env", "/.env.local"]);
+  assert.ok(!JSON.stringify(result).includes(canary));
+});

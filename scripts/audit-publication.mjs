@@ -59,25 +59,31 @@ export async function auditPublication(
   function inspect(path, bytes) {
     if (textFindings(path, values).length)
       findings.push({ path, label: "private value in public asset path" });
-    for (const label of textFindings(bytes, values))
-      findings.push({ path, label });
+    const labels = textFindings(bytes, values);
+    for (const label of labels) findings.push({ path, label });
+    return labels.length > 0;
   }
-  for (const path of risky) {
-    const result = await get(path);
-    if (!result) continue;
-    const { response, bytes } = result;
-    inspect(path, bytes);
-    const secret = textFindings(bytes, values).length > 0;
-    let outcome = secret
-      ? "exposed"
-      : [403, 404, 410].includes(response.status)
-        ? "absent"
-        : /^text\/html\b/i.test(response.headers.get("content-type") ?? "")
-          ? "HTML fallback; local artifact proof still required"
-          : "unexpected response";
-    records.push({ path, status: response.status, outcome });
-    if (outcome === "unexpected response")
-      findings.push({ path, label: outcome });
+  // Bound concurrent response buffers and consume each batch in request order.
+  const batchSize = 3;
+  for (let i = 0; i < risky.length; i += batchSize) {
+    const paths = risky.slice(i, i + batchSize);
+    const results = await Promise.all(paths.map(get));
+    for (const [index, path] of paths.entries()) {
+      const result = results[index];
+      if (!result) continue;
+      const { response, bytes } = result;
+      const secret = inspect(path, bytes);
+      const outcome = secret
+        ? "exposed"
+        : [403, 404, 410].includes(response.status)
+          ? "absent"
+          : /^text\/html\b/i.test(response.headers.get("content-type") ?? "")
+            ? "HTML fallback; local artifact proof still required"
+            : "unexpected response";
+      records.push({ path, status: response.status, outcome });
+      if (outcome === "unexpected response")
+        findings.push({ path, label: outcome });
+    }
   }
   const shellUrl = new URL(shellPath, base);
   if (shellUrl.origin !== base.origin) throw Error("Select a shell on the audited origin");

@@ -311,6 +311,10 @@ await stage("anonymous administration boundary", async () => {
       );
   }
 });
+// An edge can still serve the previous revision after the first successful read.
+await stage("confirm live identity after publication checks", () =>
+  verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
+);
 } catch (failure) {
   if (recoverMount) {
     try {
