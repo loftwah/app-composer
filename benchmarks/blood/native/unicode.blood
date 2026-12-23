@@ -1,0 +1,164 @@
+namespace spin
+
+// Each Unicode scalar fits in 21 bits. Zero means no mapping.
+const BASE: u64 = 2097152
+
+fn lookup(table: [u8], cp: u64) -> u64 {
+    let lo: u64 = 0
+    let hi = table.len() / 16
+    while lo < hi {
+        let mid = (lo + hi) / 2
+        let key = std.bytes.load_u64_le(table, mid * 16)
+        if key == cp { return std.bytes.load_u64_le(table, mid * 16 + 8) }
+        if key < cp { lo = mid + 1 } else { hi = mid }
+    }
+    0
+}
+
+// Canonical decomposition, including Hangul syllables (UAX #15).
+fn decompose(cp: u64, mut out: Vec<u64>) {
+    if cp >= 0xac00 && cp < 0xac00 + 11172 {
+        let s = cp - 0xac00
+        out.push(0x1100 + s / 588)
+        out.push(0x1161 + (s % 588) / 28)
+        if s % 28 != 0 { out.push(0x11a7 + s % 28) }
+        return
+    }
+    let pair = if cp < 192 { 0 } else { lookup(DECOMP, cp) }
+    if pair == 0 { out.push(cp); return }
+    decompose(pair / BASE, mut out)
+    if pair % BASE != 0 { decompose(pair % BASE, mut out) }
+}
+
+fn compose(a: u64, b: u64) -> u64 {
+    if a >= 0x1100 && a < 0x1100 + 19 && b >= 0x1161 && b < 0x1161 + 21 {
+        return 0xac00 + ((a - 0x1100) * 21 + b - 0x1161) * 28
+    }
+    if a >= 0xac00 && a < 0xac00 + 11172 && (a - 0xac00) % 28 == 0 &&
+        b > 0x11a7 && b < 0x11a7 + 28 {
+        return a + b - 0x11a7
+    }
+    lookup(PAIR, a * BASE + b)
+}
+
+fn combining(cp: u64) -> u64 {
+    if cp < 768 { 0 } else { lookup(CLASS, cp) }
+}
+
+fn nfc(text: str) -> Vec<u64> {
+    let points: Vec<u64> = Vec.new()
+    for c in std.text.chars(text) { decompose(c.to_u64(), mut points) }
+    // Sort only adjacent non-starters. The original index breaks ties.
+    // A 1 MiB input row leaves ample room in the 32-bit index field.
+    let marks: Vec<u64> = Vec.new()
+    let pos: u64 = 0
+    while pos < points.len() {
+        if combining(points[pos]) == 0 { pos += 1; continue }
+        let start = pos
+        while pos < points.len() {
+            let cc = combining(points[pos])
+            if cc == 0 { break }
+            marks.push((cc * 4294967296 + pos) * BASE + points[pos])
+            pos += 1
+        }
+        if marks.len() > 1 {
+            marks.sort_u64()
+            for i in 0..marks.len() { points[start+i] = marks[i] % BASE }
+        }
+        marks.clear()
+    }
+    let result: Vec<u64> = Vec.new()
+    let starter: u64 = 0
+    let previous: u64 = 0
+    for cp in points {
+        let cc = combining(cp)
+        if starter > 0 && (previous == 0 || previous < cc) {
+            let composite = compose(result[starter-1], cp)
+            if composite != 0 {
+                result[starter-1] = composite
+                continue
+            }
+        }
+        result.push(cp)
+        if cc == 0 { starter = result.len() }
+        previous = cc
+    }
+    result
+}
+
+fn space(cp: u64) -> bool {
+    (cp >= 9 && cp <= 13) || cp == 32 || cp == 160 || cp == 0x1680 ||
+    (cp >= 0x2000 && cp <= 0x200a) || cp == 0x2028 || cp == 0x2029 ||
+    cp == 0x202f || cp == 0x205f || cp == 0x3000 || cp == 0xfeff
+}
+
+fn final_sigma(chars: Vec<u64>, start: u64, end: u64, index: u64) -> bool {
+    let left = index
+    while left > start && lookup(IGNORED, chars[left-1]) != 0 { left -= 1 }
+    if left == start || lookup(CASED, chars[left-1]) == 0 { return false }
+    let right = index + 1
+    while right < end && lookup(IGNORED, chars[right]) != 0 { right += 1 }
+    right == end || lookup(CASED, chars[right]) == 0
+}
+
+// ASCII has no canonical decompositions. Keep the same trim and control rules.
+fn ascii_key(src: [u8]) -> str {
+    let start: u64 = 0
+    let end = src.len()
+    while start < end && space(src[start].to_u64()) { start += 1 }
+    while end > start && space(src[end-1].to_u64()) { end -= 1 }
+    if end - start > 56 { return "" }
+    let key = ""
+    for i in start..end {
+        let c = src[i]
+        if c < 32 || c == 127 { return "" }
+        key.push_scalar((if c >= 65 && c <= 90 { c + 32 } else { c }).to_u32())
+    }
+    key
+}
+
+fn label_key(text: str) -> str {
+    let ascii = true
+    for c in std.text.chars(text) {
+        if c > 127 { ascii = false; break }
+    }
+    if ascii { return ascii_key(text) }
+    let chars = nfc(text)
+    let start: u64 = 0
+    let end = chars.len()
+    while start < end && space(chars[start]) { start += 1 }
+    while end > start && space(chars[end-1]) { end -= 1 }
+    let units: u64 = 0
+    let key = ""
+    for i in start..end {
+        let c = chars[i]
+        if c < 32 || c == 127 || (c >= 8234 && c <= 8238) || (c >= 8294 && c <= 8297) { return "" }
+        units += if c > 65535 { 2 } else { 1 }
+        if units > 56 { return "" }
+        if c == 0x130 {
+            key.push_scalar(105)
+            key.push_scalar(0x307)
+        } else if c == 0x3a3 && final_sigma(chars, start, end, i) {
+            key.push_scalar(0x3c2)
+        } else {
+            let lower = lookup(LOWER, c)
+            key.push_scalar((if lower == 0 { c } else { lower }).to_u32())
+        }
+    }
+    key
+}
+
+test "canonical duplicates and distinct accents" {
+    assert label_key("Café") == label_key(" Café ")
+    assert label_key("Café") != label_key("Cafe")
+    assert label_key("Å") == label_key("Å")
+    assert label_key("각") == label_key("각")
+    assert label_key("Ａ") != label_key("A")
+}
+
+test "lowercase matches Spin rather than full case folding" {
+    assert label_key("ΟΣ") == "ος"
+    assert label_key("ΟΣΑ") == "οσα"
+    assert label_key("İ") == "i̇"
+    assert label_key("ß") != label_key("ss")
+}

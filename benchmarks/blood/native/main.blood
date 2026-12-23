@@ -59,21 +59,15 @@ fn replay(src: [u8]) -> str fails { std.json.Bad } {
     let best = number.to_u64()
     let bad = "{\"error\":\"config\"}"
     if choices.len() < 2 || choices.len() > 160 || best > 21 || (best > 0 && best % 2 == 0) { return bad }
-    let labels: Vec<str> = Vec.new()
+    let labels: Map<str, bool> = Map.new()
     for choice in choices {
-        let label = std.text.trim(choice)
-        let units: u64 = 0
-        for c in std.text.chars(label) {
-            if c < 32 || c == 127 || (c >= 8234 && c <= 8238) || (c >= 8294 && c <= 8297) { return bad }
-            units += if c > 65535 { 2 } else { 1 }
-        }
-        if units == 0 || units > 56 { return bad }
-        let key = std.text.lower(label)
-        for previous in labels { if key == previous { return bad } }
-        labels.push(key)
+        let key = label_key(choice)
+        if key == "" { return bad }
+        if labels.contains(key) { return bad }
+        labels.insert(key, true)
     }
     let draws: Vec<i64> = draws_of(root) ?? Vec.new()
-    score(labels.len(), best, draws)
+    score(choices.len(), best, draws)
 }
 
 pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
@@ -101,4 +95,14 @@ pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
         if n == 0 { break }
     }
     status
+}
+
+test "reject the second cafe before scoring" {
+    let duplicate = b"{\"version\":\"spin-tally/1\",\"choices\":[\"Caf\\u00e9\",\"Cafe\\u0301\",\"Pizza\"],\"bestOf\":1,\"draws\":[1]}"
+    assert replay(duplicate)? == "{\"error\":\"config\"}"
+}
+
+test "a trailing choice cannot reenter a tie-break" {
+    let game = b"{\"version\":\"spin-tally/1\",\"choices\":[\"A\",\"B\",\"C\",\"D\"],\"bestOf\":3,\"draws\":[1,2,3,0]}"
+    assert replay(game)? == "{\"error\":\"ineligible\"}"
 }

@@ -1,5 +1,8 @@
 import { once } from "node:events";
-import { replay } from "./replay.ts";
+const replay =
+  process.argv[2] === "--running"
+    ? (await import("./running.ts")).running
+    : (await import("./replay.ts")).replay;
 
 // Frame before decoding so one damaged line can't consume the next recording.
 const decoder = new TextDecoder("utf-8", { fatal: true });

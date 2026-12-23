@@ -1,0 +1,18 @@
+namespace spin
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.sys.Stdio.read_all_bytes(33554432)?
+    let src = input.view_of()
+    let at: u64 = 0
+    let output = std.bytes.Bytes.new()
+    while at < src.len() {
+        let end = std.bytes.find_byte(src, at, src.len(), '\n')
+        let text: str = std.json.decode_bytes(src[at..end]) ?? ""
+        let normalized = ""
+        for c in nfc(text) { normalized.push_scalar(c.to_u32()) }
+        output.push_str(std.json.encode(normalized))
+        output.push_byte('\n')
+        at = end + 1
+    }
+    std.sys.Stdio.write_out(output)?
+    0
+}

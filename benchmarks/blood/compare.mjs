@@ -1,166 +1,213 @@
-// Local macOS experiment. No network, browser or product state.
-import { deepStrictEqual, equal, ok } from "node:assert/strict";
+// macOS, offline. All comparisons use the same generated inputs and exact output bytes.
 import { once } from "node:events";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, statSync, copyFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
-import { cases, fixture, verify } from "./golden.mjs";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { verify } from "./golden.mjs";
 import { replay } from "./replay.ts";
-
+import { workloads, correctness, labels, seed } from "./workloads.mjs";
 const cwd = mkdtempSync(join(tmpdir(), "spin-blood-"));
 const compiler = process.env.BLOOD ? resolve(process.env.BLOOD) : "blood";
-const binary = join(cwd, "spin");
+const exe = join(cwd, "spin");
+const cli = join(import.meta.dirname, "cli.mjs");
 const commands = {
-  node: [process.execPath, join(import.meta.dirname, "cli.mjs")],
-  blood: [binary],
+  reference: [process.execPath, cli],
+  running: [process.execPath, cli, "--running"],
+  blood: [exe],
 };
-function run(command, input = "", status = 0) {
+const names = Object.keys(commands);
+const lines = (rows) =>
+  Buffer.from(rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
+const hash = (b) => createHash("sha256").update(b).digest("hex");
+function fresh(cmd, input = "", status = 0) {
   const start = performance.now();
-  const child = spawnSync("/usr/bin/time", ["-l", ...command], {
+  const child = spawnSync("/usr/bin/time", ["-l", ...cmd], {
     cwd,
     input,
     timeout: 30000,
-    maxBuffer: 16 * 1024 ** 2,
+    maxBuffer: 32 * 1024 ** 2,
   });
-  const ms = +(performance.now() - start).toFixed(3);
+  const ms = performance.now() - start;
   if (child.error) throw child.error;
-  equal(child.status, status, child.stderr.toString());
+  assert.equal(child.status, status, child.stderr.toString());
   const rssBytes = Number(
     /(\d+)\s+maximum resident set size/.exec(child.stderr)?.[1],
   );
-  ok(rssBytes > 0);
-  return { stdout: child.stdout.toString(), measurement: { ms, rssBytes } };
+  assert.ok(rssBytes > 0);
+  return { output: child.stdout, ms, rssBytes };
 }
-
-const lines = (rows) => rows.map((x) => JSON.stringify(x)).join("\n") + "\n";
-try {
-  equal(process.platform, "darwin");
-  equal(verify(), 18);
-  const version = spawnSync(compiler, ["-V"], { encoding: "utf8" });
-  equal(version.status, 0, "Set BLOOD to the compiler executable");
-  const tool = (version.stdout + version.stderr).trim();
-  ok(tool.startsWith("blood 0.0.19 "));
-  for (const name of ["main.blood", "package.blood"])
-    copyFileSync(join(import.meta.dirname, "native", name), join(cwd, name));
-  const build = run([compiler, "build", "--release", "-o", binary]).measurement;
-  const sessions = cases.map(([data]) => data);
-  sessions.push({
-    ...fixture,
-    bestOf: 0,
-    draws: Array.from({ length: 10000 }, (_, i) => i % 4),
-  });
-  for (const count of [2, 3, 4, 160]) {
-    const choices = Array.from({ length: count }, (_, i) => "Choice " + i);
-    for (const bestOf of [0, 1, 3, 5, 21])
-      for (let length = 0; length <= 24; length++)
-        sessions.push({
-          ...fixture,
-          choices,
-          bestOf,
-          draws: Array.from({ length }, (_, i) => i % count),
-        });
+function check(actual, expected, label) {
+  if (actual.equals(expected)) return;
+  const a = actual.toString().split("\n"),
+    b = expected.toString().split("\n");
+  const i = b.findIndex((v, i) => v !== a[i]);
+  throw Error(
+    label +
+      " output differs on row " +
+      (i + 1) +
+      " expected " +
+      b[i]?.slice(0, 160) +
+      " received " +
+      a[i]?.slice(0, 160),
+  );
+}
+const children = new Map();
+async function warm(name, job) {
+  const child = children.get(name);
+  const start = performance.now();
+  child.stdin.write(job.input);
+  const chunks = [];
+  let length = 0;
+  while (length < job.expected.length) {
+    const chunk = child.stdout.read();
+    if (chunk) {
+      chunks.push(chunk);
+      length += chunk.length;
+    } else {
+      if (child.stdout.readableEnded)
+        throw Error("Short response from " + name);
+      await once(child.stdout, "readable");
+    }
   }
-  for (const draws of [[1.5], [null], ["2"], [1, 2, -1], [1, 2, 3, 4]])
-    sessions.push({ ...fixture, draws });
-  const batch = Buffer.concat([
+  const ms = performance.now() - start;
+  check(Buffer.concat(chunks), job.expected, name + " warm " + job.id);
+  return { ms };
+}
+try {
+  assert.equal(process.platform, "darwin");
+  assert.equal(verify(), 18);
+  const version = spawnSync(compiler, ["-V"], { encoding: "utf8" });
+  assert.equal(version.status, 0, "Set BLOOD to the compiler executable");
+  const tool = (version.stdout + version.stderr).trim();
+  assert.ok(tool.startsWith("blood 0.0.19 "));
+  for (const file of [
+    "package.blood",
+    "main.blood",
+    "unicode.blood",
+    "table.blood",
+  ])
+    copyFileSync(join(import.meta.dirname, "native", file), join(cwd, file));
+  const { ms: buildMs, rssBytes: buildRSS } = fresh([
+    compiler,
+    "build",
+    "--release",
+    "-o",
+    exe,
+  ]);
+  const groups = workloads();
+  const rows = [...correctness(groups), ...labels];
+  const input = Buffer.concat([
     Buffer.from([255, 10]),
-    Buffer.from(" ".repeat(1048577) + "\n" + lines(sessions)),
+    Buffer.from(" ".repeat(1048577) + "\n"),
+    lines(rows),
   ]);
   const expected = lines([
     { error: "json" },
     { error: "size" },
-    ...sessions.map(replay),
+    ...rows.map(replay),
   ]);
-  const duplicate = {
-    ...fixture,
-    choices: ["Café", "Cafe\u0301"],
-    bestOf: 1,
-    draws: [1],
-  };
-  const unicode = {};
+  const jobs = Object.entries(groups).map(([id, rows]) => {
+    const scores = rows.map(replay);
+    assert.ok(scores.every((x) => !x.error));
+    const input = lines(rows);
+    const expected = lines(scores);
+    return {
+      id,
+      rows: rows.length,
+      draws: rows.reduce((n, r) => n + r.draws.length, 0),
+      input,
+      expected,
+    };
+  });
   for (const [name, cmd] of Object.entries(commands)) {
-    const output = run(cmd, batch, 1).stdout.split("\n");
-    deepStrictEqual(output, expected.split("\n"));
-    unicode[name] = JSON.parse(
-      run(cmd, lines([duplicate]), name === "node" ? 1 : 0).stdout,
-    );
+    check(fresh(cmd, input, 1).output, expected, name + " validation");
+    for (const job of jobs)
+      check(fresh(cmd, job.input).output, job.expected, name + " " + job.id);
   }
+  const summary = jobs.map(({ id, rows, draws, input, expected }) => ({
+    id,
+    rows,
+    draws,
+    bytes: input.length,
+    inputSHA256: hash(input),
+    outputSHA256: hash(expected),
+  }));
+  console.error(
+    "Exact parity on",
+    rows.length + 2,
+    "validation rows and",
+    summary.reduce((n, j) => n + j.rows, 0),
+    "workload rows",
+  );
   const samples = [];
-  for (const size of [1, 1000, 10000]) {
-    const input = lines([fixture]).repeat(size);
-    const result = lines([replay(fixture)]).repeat(size);
-    for (let pass = 0; pass < 6; pass++) {
-      const names = Object.keys(commands);
-      for (const name of pass % 2 ? names.reverse() : names) {
-        const { stdout, measurement } = run(commands[name], input);
-        ok(stdout === result);
-        samples.push({
-          name,
-          size,
-          pass,
-          ...measurement,
-          rowsPerSecond: Math.round((size * 1000) / measurement.ms),
+  // Each program occupies each position equally often. Rotate workload order too.
+  for (const mode of ["fresh", "warm"]) {
+    if (mode === "warm") {
+      for (const name of names) {
+        const [cmd, ...args] = commands[name];
+        const child = spawn(cmd, args, {
+          cwd,
+          timeout: 120000,
+          stdio: ["pipe", "pipe", "inherit"],
         });
+        children.set(name, child);
+        for (let i = 0; i < 3; i++)
+          for (const job of jobs) await warm(name, job);
       }
     }
-  }
-  const warm = [];
-  for (const [name, [exe, ...args]] of Object.entries(commands)) {
-    const child = spawn(exe, args, { cwd, timeout: 30000 });
-    try {
-      for (const size of [1, 1000, 10000]) {
-        const input = lines([fixture]).repeat(size);
-        const result = lines([replay(fixture)]).repeat(size);
-        for (let pass = -1; pass < 6; pass++) {
-          const start = performance.now();
-          child.stdin.write(input);
-          let received = "";
-          while (received.length < result.length) {
-            const chunk = child.stdout.read();
-            if (chunk) received += chunk.toString();
-            else {
-              if (child.stdout.readableEnded) throw Error("Incomplete batch");
-              await once(child.stdout, "readable");
-            }
-          }
-          const ms = +(performance.now() - start).toFixed(3);
-          ok(received === result);
-          if (pass >= 0)
-            warm.push({
-              name,
-              size,
-              pass,
-              ms,
-              rowsPerSecond: Math.round((size * 1000) / ms),
-            });
+    for (let pass = 0; pass < 12; pass++) {
+      for (let j = 0; j < jobs.length; j++) {
+        const job = jobs[(pass + j) % jobs.length];
+        for (let k = 0; k < names.length; k++) {
+          const name =
+            names[(pass + j + (pass % 2 ? 2 * k : k)) % names.length];
+          let result;
+          if (mode === "fresh") {
+            result = fresh(commands[name], job.input);
+            check(result.output, job.expected, name + " fresh " + job.id);
+          } else result = await warm(name, job);
+          samples.push({
+            mode,
+            job: job.id,
+            pass,
+            name,
+            ms: +result.ms.toFixed(6),
+            ...(mode === "fresh" ? { rssBytes: result.rssBytes } : {}),
+          });
         }
       }
-      child.stdin.end();
-      equal((await once(child, "exit"))[0], 0);
-    } finally {
-      child.kill();
     }
+  }
+  for (const child of children.values()) {
+    const exit = once(child, "exit");
+    child.stdin.end();
+    assert.equal((await exit)[0], 0);
   }
   console.log(
     JSON.stringify(
       {
+        tool,
+        node: process.version,
         platform: process.platform,
         arch: process.arch,
-        node: process.version,
-        tool,
-        build,
-        executableBytes: statSync(binary).size,
-        matchingRows: sessions.length + 2,
-        duplicate,
-        unicode,
+        seed,
+        buildMs,
+        buildRSS,
+        executableBytes: statSync(exe).size,
+        validationRows: rows.length + 2,
+        validationSHA256: hash(expected),
+        workloads: summary,
         samples,
-        warm,
       },
       null,
       2,
     ),
   );
 } finally {
+  for (const child of children.values())
+    if (child.exitCode === null) child.kill();
   rmSync(cwd, { recursive: true, force: true });
 }

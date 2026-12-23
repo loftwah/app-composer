@@ -1,4 +1,9 @@
-# Can Spin run a Blood WebAssembly module?
+# Spin replay in Blood and TypeScript
+
+[The native retest](#native-replay-on-apple-silicon) fixes the duplicate café bug in Blood and compares three local programs. The WebAssembly notes describe an earlier experiment.
+
+## Earlier Wasm availability check
+
 
 **Historical Wasm check.** On 20 December 2026 the [upstream repository](https://github.com/anomalyco/blood/tree/5a34411bb54248d821159028fedd37de91f726ec) offered five native utilities. Its complete tree contained four files and no compiler source. There were no GitHub releases or tags. The [language site](https://blood-lang.org/) described Wasm support but still listed the compiler and reference as forthcoming. The MIT repository licence doesn't establish the packaging terms of a future compiler.
 
@@ -49,7 +54,7 @@ Send one JSON record per line. The tool returns one result per line, in order. A
 
 ## Native replay on Apple silicon
 
-**Keep TypeScript for Spin.** Blood won the speed test but accepted a recording that Spin rejects. The two labels in the [counterexample](native-results.json) both read “Café”. One uses a single é and the other uses e followed by a combining accent. Spin normalises them before comparing names. The native CLI treats them as distinct and names a winner. Use the reference for any real recording. This is the decision for [#2392](https://github.com/loftwah/app-composer/issues/2392). The earlier Wasm availability result above predates the compiler release.
+**The corrected Blood CLI now rejects the duplicate Café and accepts Cafe alongside Café.** The [original result](native-results.json) captured a missing normalisation step in our code. That result applies to [the original implementation](https://github.com/loftwah/app-composer/tree/e999289d5c09733d154f06a71dc6919fded48a35/benchmarks/blood). No production code or selection rule changed.
 
 To repeat the comparison on macOS arm64, unpack the [MIT-licensed Blood 0.0.19 release](https://github.com/anomalyco/blood/releases/tag/v0.0.19) in a spare directory. Verify the macOS archive against SHA256SUMS.txt before running it. The tested archive has SHA-256 `7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128`. Keep the compiler and its standard library together.
 
@@ -60,13 +65,40 @@ node benchmarks/blood/compare.mjs
 echo '{"version":"spin-tally/1","choices":["A","B","C","D"],"bestOf":3,"draws":[1,2,3,3]}' | /tmp/spin-tally
 ```
 
-The [native scorer](native/main.blood) takes only the number of choices, series length and draws. The CLI handles line framing and validation. The comparison checks 525 rows including the golden cases, damaged lines, a 10,000-round tally and the 160-choice boundary. It records the Unicode difference separately. Timings cover only the matching four-choice tie-break.
+### What runs where
 
-| Six runs on macOS arm64 | Blood 0.0.19 | Node 26.14.0 |
-| --- | ---: | ---: |
-| Fresh process, one recording | 3.04–4.53 ms | 46.74–57.94 ms |
-| Fresh process, 10,000 recordings | 12.47–16.59 ms | 83.57–94.36 ms |
-| Warm process, 10,000 recordings | 8.40–9.38 ms | 19.50–35.11 ms |
-| Peak child RSS across fresh runs | 1.59 MiB | 82.88 MiB |
+The standalone [Blood CLI](native/main.blood) handles input, JSON, [Unicode comparison keys](native/unicode.blood), scoring and output. Building it requires the Blood toolchain alone. The [data tables](native/table.blood) ship with the source under the [Unicode licence](native/UNICODE-LICENSE.txt). Node runs the comparison harness and the two other programs. The [reference](replay.ts) calls Spin's own functions. The [running tally](running.ts) mirrors the native algorithm, with a fast path for ASCII lists and the product validator for international lists.
 
-[Raw samples and throughput](native-results.json) include pipe transfer, JSON decoding and output. Fresh runs alternate order and include the macOS time utility. Warm runs reuse a process after one untimed batch per size. The native release build took 337 ms with an installed toolchain and produced a 284,465-byte executable. Node ran the source directly. The next comparison needs Unicode parity before any deployment recommendation. [The service trial](https://github.com/loftwah/app-composer/issues/2393) is independent.
+All three matched on 9,431 validation rows and 13,113 workload rows in each run. That includes repeated rows. [The generator](workloads.mjs) enumerates every sequence through six draws for two and three choices at four series settings. It also creates truncated and overlong games. The harness checks exact bytes and process exit status before timing. It checks every timed response too.
+
+### Run the checks
+
+From the repository root, with BLOOD set to an absolute path and Node 26.14.0 on PATH, run the following. The download is only needed for the additional conformance test.
+
+```sh
+(cd benchmarks/blood/native && "$BLOOD" test --release)
+node --test benchmarks/blood/cli.test.mjs
+node benchmarks/blood/summarize.mjs benchmarks/blood/retest-{1,2}.json
+ucd=$(mktemp -d)
+curl -fsSL https://www.unicode.org/Public/17.0.0/ucd/NormalizationTest.txt -o "$ucd/NormalizationTest.txt"
+node benchmarks/blood/verify-unicode.mjs "$ucd/NormalizationTest.txt"
+```
+
+The verifier checks the file digest and tests all five NFC expectations for 20,034 rows against the actual Blood normaliser. It also compares every single Unicode scalar with Node's Unicode 17 NFC result. All 100,170 column checks and 1,112,064 single scalars passed. This checks NFC. Case conversion, whitespace, control characters and the UTF-16 length limit have separate example coverage.
+
+To regenerate the tables, download UnicodeData.txt, DerivedCoreProperties.txt, DerivedNormalizationProps.txt and SpecialCasing.txt from [Unicode 17](https://www.unicode.org/Public/17.0.0/ucd/) into the same directory. Run `(cd benchmarks/blood/native && node ../generate-unicode.mjs "$ucd")`. The generator checks the four hashes. A rebuild reproduced the committed table byte for byte.
+
+### Results
+
+[Run one](retest-1.json) and [run two](retest-2.json) each contain 432 end-to-end measurements on an Apple M4 Pro with macOS 26.6.2. Each cell below gives the two medians in milliseconds, 12 samples per median. Fresh runs include process start, the macOS time utility and exit. Each warm process received three untimed passes over all six workloads. We rotated job and program order. Pipe transfer, parsing, validation, scoring and output are included.
+
+| Workload | Spin reference | Running TypeScript | Blood |
+| --- | ---: | ---: | ---: |
+| Fresh, one game | 50.02 / 49.77 | 50.66 / 50.39 | 3.93 / 3.69 |
+| Warm, 10,000 identical tie-breaks | 20.96 / 25.13 | 15.11 / 18.14 | 9.32 / 10.81 |
+| Warm, 2,000 varied games | 8.59 / 10.14 | 5.78 / 6.91 | 3.81 / 4.59 |
+| Warm, 1,000 international lists | 10.65 / 12.09 | 10.56 / 11.39 | 6.40 / 7.42 |
+| Warm, 100 games with 160 choices | 6.07 / 6.25 | 3.10 / 3.50 | 2.35 / 2.43 |
+| Warm, 12 games with 10,000 draws each | 1.84 / 2.01 | 1.40 / 1.44 | 2.39 / 2.50 |
+
+The native executable was 515,809 bytes. Blood had the shortest fresh-process times in every workload. With processes running, the long open tallies favoured TypeScript. These local results do not measure network or container latency. The [service experiment](https://github.com/loftwah/app-composer/issues/2393) is separate.

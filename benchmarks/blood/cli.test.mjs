@@ -43,3 +43,17 @@ test("recover after corrupt bytes, invalid draws and huge lines", () => {
     score,
   ]);
 });
+
+test("the running tally agrees with Spin on complete and rejected games", async () => {
+  const { running } = await import("./running.ts");
+  const { replay } = await import("./replay.ts");
+  const { workloads, correctness, labels } = await import("./workloads.mjs");
+  const groups = workloads();
+  for (const record of [
+    ...correctness(groups),
+    ...labels,
+    ...Object.values(groups).flat(),
+  ]) {
+    deepStrictEqual(running(record), replay(record));
+  }
+});
