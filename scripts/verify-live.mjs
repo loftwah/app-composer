@@ -43,7 +43,8 @@ export async function verifyLive(source, lock, origin = 'https://composer.loftwa
       return;
     } catch (error) {
       reason = error.message;
-      if (attempt < 19) await pause(1500);
+      // Poll early for a fast edge. Keep 20 attempts and the full 28.5s wait budget.
+      if (attempt < 19) await pause(attempt < 3 ? 500 : attempt < 18 ? 1700 : 1500);
     }
   }
   throw Error('Live source verification failed after bounded propagation checks: ' + reason);

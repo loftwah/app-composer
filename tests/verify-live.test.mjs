@@ -55,10 +55,20 @@ test('verification waits for independently propagating identities and alias refu
   try {
     const pauses = [];
     await verifyLive(source, {apps}, 'https://example.test', alias, ms => pauses.push(ms));
-    assert.deepEqual(pauses, [1500, 1500, 1500]);
+    assert.deepEqual(pauses, [500, 500, 500]);
     assert.equal(batch, 4, 'waits for direct alias denial after all identities are current');
     assert.equal(peakInFlight, 6, 'every identity and refusal is checked in parallel');
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test('persistent mismatch exhausts the original propagation budget', async (t) => {
+  const pauses = [];
+  const read = t.mock.method(globalThis, 'fetch', async () => Response.json({commit: 'old'}));
+  await assert.rejects(verifyLive('new', {apps: []}, 'https://example.test', undefined,
+    ms => pauses.push(ms)), /still old/);
+  assert.equal(read.mock.callCount(), 20);
+  assert.equal(pauses.length, 19);
+  assert.equal(pauses.reduce((sum, ms) => sum + ms, 0), 28500);
 });
