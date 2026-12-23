@@ -39,6 +39,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
    <h1 data-ready-heading>{platformSelected ? 'Prepare your internal platform.' : 'Set up your first app'}</h1>
    <p class="lede" data-ready-introduction>{platformSelected ? 'Prepare the workspace and standing rules once, then give teams an approved way to request applications. Start with the current installation; no application idea is needed here.' : 'Your coding agent checks your tools, then helps put a Hello page on your Cloudflare account. Keep GitHub and Cloudflare handy for sign-in.'}</p>
    {!platformSelected && <>
+    <p class="small setup-support"><a href="https://ready.loftwah.com/#hello-greeting">Edit Hello</a>, download your greeting and compare it with the <a href="https://composer-owned-reference.loftwah.workers.dev/">Ready Example</a>. Both demos keep your changes on this device.</p>
     <p class="lede" data-ready-return hidden></p>
     <p class="small setup-support">Setup tested with Codex on an Apple Silicon Mac. On a phone, <a href="#agent-start">prepare a request for your agent</a>.</p>
    </>}
@@ -102,7 +103,7 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   <p>Get Ready prepares the environment. Init supplies structure. EmDash runs editable content. The application lifecycle begins after release and stays the owner’s responsibility.</p>
   <DiagramFigure {...diagramByName('get-ready-lifecycle')} />
  </section>
- <section class="readiness-outcome"><div><h2>Keep what you build.</h2><p>Your first app is a small, configurable Hello page with its own source. You can keep it, change the greeting or use the verified environment for a larger project.</p><div class="actions"><a class="button secondary" href="https://ready.loftwah.com">Open the launch reference <ChevronRight size={16} aria-hidden="true" /></a><a href="/apps">Explore the building blocks</a></div><p class="small">The launch reference belongs to this operator. Opening it does not verify your environment.</p></div><ol class="readiness-map" aria-label="What your agent verifies">{stages.map(({icon:Icon,title,detail})=><li><Icon size={22} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol></section>
+ <section class="readiness-outcome"><div><h2>Keep what you build.</h2><p>Your first app is a small, configurable Hello page with its own source. You can keep it, change the greeting or use the verified environment for a larger project.</p><div class="actions"><a class="button secondary" href="https://ready.loftwah.com">Open Hello <ChevronRight size={16} aria-hidden="true" /></a><a href="/apps">Explore the building blocks</a></div><p class="small">The launch reference belongs to this operator. Opening it does not verify your environment.</p></div><ol class="readiness-map" aria-label="What your agent verifies">{stages.map(({icon:Icon,title,detail})=><li><Icon size={22} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol></section>
  <noscript><p>Saved address choices, progress reports and copied handoffs require JavaScript. You can still read the request, use the guide and explore all public apps.</p></noscript>
  </>)}
 </Base>
