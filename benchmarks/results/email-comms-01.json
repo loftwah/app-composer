@@ -1,0 +1,59 @@
+{
+  "source": "2e0ecece6b445ab4757064bce09df42e24194b5a",
+  "generatedAt": "2026-12-23T10:25:28.933Z",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "totals": {
+    "pass": 4,
+    "fail": 0,
+    "blocked": 0,
+    "checks": 4
+  },
+  "suites": [
+    {
+      "id": "EMAIL-COMMS-01",
+      "name": "Can a reply close an incident?",
+      "status": "pass",
+      "durationMs": 88,
+      "checks": [
+        {
+          "id": "routing",
+          "name": "Match the delivery",
+          "status": "pass",
+          "detail": "One exact reply matched. Ten unrelated or restricted examples withheld.",
+          "module": "email-comms-01"
+        },
+        {
+          "id": "transport",
+          "name": "Stop after an unknown result",
+          "status": "pass",
+          "detail": "One simulated timeout. No retry, fallback send or uninvited recipient.",
+          "module": "email-comms-01"
+        },
+        {
+          "id": "recovery",
+          "name": "Simulate a bounce and provider switch",
+          "status": "pass",
+          "detail": "Simulated suppression, unknown delivery and bounce prevented repeat sends across two providers.",
+          "module": "email-comms-01"
+        },
+        {
+          "id": "handoff",
+          "name": "Keep the incident open",
+          "status": "pass",
+          "detail": "One note and one recommendation in the same open thread. Duplicate, stale and revoked writes added nothing.",
+          "module": "email-comms-01"
+        }
+      ]
+    }
+  ],
+  "pack": {
+    "id": "EMAIL-COMMS-01",
+    "schema": "benchmark-suite/v1",
+    "providerFree": true,
+    "evidence": {
+      "status": "not-run",
+      "note": "Run the local Inbox replay to record the first result."
+    }
+  }
+}
