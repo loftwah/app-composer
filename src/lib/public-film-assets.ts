@@ -56,8 +56,13 @@ for (const { file, bytes, sha256 } of [
   const href = mapFilmRoot + file;
   films.set(href, { href, bytes, sha256 });
 }
-// Versioned article recordings share the reviewed static range transport.
+// Reviewed library and article recordings share the reviewed static range transport.
 for (const [href, bytes, sha256] of [
+  ["/campaign/spin/wheel-demo-20261127e.mp4", 888945, "3c4283bab2d97fef7972f367c74cf21ba76daf7fb16fd0e4f78b6bd5c7844b9f"],
+  ["/creation/broadcast-kit/01-womp-womp.wav", 136672, "7011fc1c1e4aa807f4332a0ce3de9c8cc48fbe63351c2d16d636f32c5c764b61"],
+  ["/creation/broadcast-kit/02-radio-squelch.wav", 34062, "a73d0476ab24d7054088554c2181322d6730e4109e7be405182efda32ffddc3f"],
+  ["/creation/broadcast-kit/03-relay-click.wav", 58986, "b1d20843f1abfdc27c43f812413df62ebc40191ee8e1db1ec3da043827e8b5c1"],
+  ["/creation/broadcast-kit/06-scratch-stop.wav", 86934, "638e415e29cfec76e19a50905f9f25e42867f10fd59e65b6c53f89a8f3739bbb"],
   ["/articles/raz/reading-us-20261215.mp3", 8005977, "17aab8f317a14e9902eca5eedf29bb70cfdac74af2ca1c219dfb64437faf32f5"],
   ["/articles/agent-search-discovery-replay-20261127.mp4", 197245, "a44f2532fe22eaa739df0313e8418575bb769779c2a64848f78f798f923b0d32"],
   ["/articles/agent-search-live-20261127.mp4", 115946, "2cd0c10107ab861645577717aeff8659332aa0ceff8f4e888fc89dabb170f379"],
@@ -192,7 +197,7 @@ export async function publicFilmAsset(
 ): Promise<Response | null> {
   const film = films.get(new URL(request.url).pathname);
   if (!film) return null;
-  const contentType = film.href.endsWith(".mp3") ? "audio/mpeg" : "video/mp4";
+  const contentType = film.href.endsWith(".wav") ? "audio/wav" : film.href.endsWith(".mp3") ? "audio/mpeg" : "video/mp4";
   if (!["GET", "HEAD"].includes(request.method))
     return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!assets || film.bytes > 10 * 1024 * 1024) return failure();

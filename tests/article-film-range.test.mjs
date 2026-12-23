@@ -17,10 +17,16 @@ const files = [
   'prints-creator-workflow-050.mp4',
 ];
 
-for (const file of files) {
-  test(`the article player can seek in the reviewed ${file}`, async () => {
-    const mime = file.endsWith('.mp3') ? 'audio/mpeg' : 'video/mp4';
-    const path = '/articles/' + file;
+for (const path of [
+  ...files.map(file => '/articles/' + file),
+  '/campaign/spin/wheel-demo-20261127e.mp4',
+  '/creation/broadcast-kit/01-womp-womp.wav',
+  '/creation/broadcast-kit/02-radio-squelch.wav',
+  '/creation/broadcast-kit/03-relay-click.wav',
+  '/creation/broadcast-kit/06-scratch-stop.wav',
+]) {
+  test(`the player can seek in the reviewed ${path}`, async () => {
+    const mime = path.endsWith('.wav') ? 'audio/wav' : path.endsWith('.mp3') ? 'audio/mpeg' : 'video/mp4';
     const url = 'https://composer.loftwah.com' + path;
     const bytes = await readFile(new URL('public' + path, root));
     const digest = createHash('sha256').update(bytes).digest('hex');
