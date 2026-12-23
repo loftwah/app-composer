@@ -1,7 +1,7 @@
 // Run the actual clean-main guard with inert local tools/provider responses.
 // Build/package checks are fixture stubs; release ordering, private-file input,
 // empty-store refusal, upload redaction and snapshot cleanup remain real.
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
@@ -22,30 +22,16 @@ import { DatabaseSync } from "node:sqlite";
 import { compositionManifestDigest, mountedCompositionManifest } from "../scripts/composition-release.mjs";
 const source = fileURLToPath(new URL("..", import.meta.url));
 const synthetic = "emdash_enc_v1_" + Buffer.alloc(32, 13).toString("base64url");
+// Build one immutable source commit per test process. Clone it without hard
+// links so the worktree, object store, origin and private inputs stay independent.
+let seed;
+after(() => {
+  if (seed) rmSync(seed, { recursive: true, force: true });
+});
 function fixture(t, nonempty = false, credential = "token", rollback = false, previous = "matching") {
   const root = mkdtempSync(join(tmpdir(), "composer-key-deploy-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
-  mkdirSync(bin);
-  for (const entry of [
-    "scripts",
-    "lib",
-    "src",
-    "wrangler.jsonc",
-    "composition.lock.json",
-  ])
-    cpSync(join(source, entry), join(root, entry), { recursive: true });
-  const lock = JSON.parse(
-      readFileSync(join(root, "composition.lock.json"), "utf8"),
-    ),
-    config = JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8"));
-  config.services = compositionServices(lock);
-  const activeManifest = lock.serviceNamespace === undefined
-    ? JSON.stringify({ apps: lock.apps })
-    : mountedCompositionManifest(lock).manifestJson;
-  const legacyLock = { ...lock };
-  delete legacyLock.serviceNamespace;
-  writeFileSync(join(root, "wrangler.jsonc"), JSON.stringify(config));
   const env = {
     PATH: bin + ":" + process.env.PATH,
     HOME: root,
@@ -63,24 +49,54 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
       encoding: "utf8",
       stdio: "pipe",
     }).trim();
-  git(["init", "-b", "main"]);
-  git([
-    "add",
-    "scripts",
-    "lib",
-    "src",
-    "wrangler.jsonc",
-    "composition.lock.json",
-  ]);
-  git([
-    "-c",
-    "user.name=Fixture",
-    "-c",
-    "user.email=fixture@example.invalid",
-    "commit",
-    "-m",
-    "Fictional release",
-  ]);
+  if (!seed) {
+    for (const entry of [
+      "scripts",
+      "lib",
+      "src",
+      "wrangler.jsonc",
+      "composition.lock.json",
+    ])
+      cpSync(join(source, entry), join(root, entry), { recursive: true });
+    const settings = join(root, "wrangler.jsonc");
+    const cfg = JSON.parse(readFileSync(settings, "utf8"));
+    cfg.services = compositionServices(JSON.parse(readFileSync(join(root, "composition.lock.json"), "utf8")));
+    writeFileSync(settings, JSON.stringify(cfg));
+    git(["init", "-b", "main"]);
+    git([
+      "add",
+      "scripts",
+      "lib",
+      "src",
+      "wrangler.jsonc",
+      "composition.lock.json",
+    ]);
+    git([
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "commit",
+      "-m",
+      "Fictional release",
+    ]);
+    seed = mkdtempSync(join(tmpdir(), "composer-source-"));
+    git(["clone", "--quiet", "--bare", "--no-hardlinks", root, seed]);
+    git(["-C", seed, "repack", "-ad"]);
+  } else {
+    git(["clone", "--quiet", "--no-hardlinks", seed, "."]);
+    git(["remote", "remove", "origin"]);
+  }
+  mkdirSync(bin);
+  const lock = JSON.parse(
+      readFileSync(join(root, "composition.lock.json"), "utf8"),
+    ),
+    config = JSON.parse(readFileSync(join(root, "wrangler.jsonc"), "utf8"));
+  const activeManifest = lock.serviceNamespace === undefined
+    ? JSON.stringify({ apps: lock.apps })
+    : mountedCompositionManifest(lock).manifestJson;
+  const legacyLock = { ...lock };
+  delete legacyLock.serviceNamespace;
   const remote = join(root, ".git/fixture.git");
   git(["init", "--bare", remote]);
   git(["remote", "add", "origin", remote]);
