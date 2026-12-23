@@ -71,11 +71,11 @@ function dismissImport() {
  }
  pendingWorkbench = null;
 }
-function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string, loadLabel = 'Replace current draft') {
+function reviewCandidate(candidate: ReturnType<typeof validateSpec>, status: string, loadLabel = 'Replace current draft', summary?: string) {
  pendingImport = candidate;
  const names = candidate.apps.map((id: string) => id === 'media-studio' ? 'Media Studio' : appSettings[id]?.name ?? 'Hello World reference');
  const count = candidate.cards.length;
- document.querySelector('#import-summary')!.textContent =
+ document.querySelector('#import-summary')!.textContent = summary ??
   `${candidate.config.title} · ${names.join(' + ')} · ${count} curated ${count === 1 ? 'link' : 'links'}${candidate.projectDirection ? ' · includes creative direction' : ''}${candidate.projectDirection?.evidence ? ' · includes a reference report' : ''}${candidate.maintenance ? ` · maintenance: ${candidate.maintenance.task}` : ''}`;
  document.querySelector('#replace-import')!.textContent = loadLabel;
  importReview.hidden = false;
@@ -354,12 +354,30 @@ importInput.addEventListener('change',async()=>{
  const file=importInput.files?.[0];if(!file)return;importInput.value='';
  const selectedRevision=++revision;dismissImport();message.textContent='Reading the selected spec…';
  try{
-  if(file.size>65536)throw new Error('Spec is too large. Use a file up to 64 KB.');
+  if(file.size>65536)throw new Error('Choose a JSON file up to 64 KB.');
   const text=await file.text();
   if(selectedRevision!==revision)return;
   let spec:unknown;
-  try{spec=JSON.parse(text);}catch{throw new Error('This file is not valid JSON. Choose an app spec downloaded from App Composer.');}
-  reviewCandidate(validateSpec(spec), 'Spec checked. Review it before replacing your current draft.');
+  try{spec=JSON.parse(text);}catch{throw new Error('This file is not valid JSON. Choose a saved spec or a Hello config.json.');}
+  // Hello exports only the three editable fields. Never inherit deployment or delivery from the file.
+  if (spec && typeof spec === 'object' && !Array.isArray(spec) && !('version' in spec)) {
+   if (!('title' in spec && 'intro' in spec && 'theme' in spec) || Object.keys(spec).length !== 3) {
+    throw new Error('Choose a saved spec or a Hello config.json containing only title, intro and theme.');
+   }
+   const candidate = validateSpec({
+    ...firstSignalStarter,
+    config: {title: spec.title, intro: spec.intro, theme: spec.theme},
+    deployment: {mode: 'preview', hostname: ''},
+    delivery: {profile: 'local', runner: ''},
+   });
+   const {title, intro, theme} = candidate.config;
+   reviewCandidate(candidate, 'Check your Hello greeting before loading it.', 'Load greeting',
+    `${title} · Hello · ${theme === 'midnight' ? 'Midnight' : 'Daylight'} · Preview only. ${intro}`);
+  } else {
+   reviewCandidate(validateSpec(spec), 'Spec checked. Review it before replacing your current draft.');
+  }
+  // WebKit can leave the file input in view even after focus moves to the review.
+  importReview.scrollIntoView({block: 'center', behavior: 'instant'});
  }catch(e){if(selectedRevision===revision)report(e);}
 });
 document.querySelector('#replace-import')!.addEventListener('click',()=>{

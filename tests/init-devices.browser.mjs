@@ -39,6 +39,33 @@ for(const [engine,width] of [[webkit,390],[chromium,320],[chromium,1440]]){
   await page.waitForSelector('#init-form:not([inert])');
   assert.equal(await target.inputValue(),'mobile');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  // Hello's config.json carries content only. It must never replace a saved draft on import.
+  const greeting={title:'Wind <b>and</b> water',intro:'Across the bay',theme:'midnight'};
+  const upload=async data=>{
+   await page.locator('#import').scrollIntoViewIfNeeded();
+   await page.setInputFiles('#import',{name:'config.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  };
+  await upload(greeting);
+  const review=page.locator('#import-review');
+  await review.waitFor();
+  assert(await review.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight}));
+  assert.equal(await review.locator('b').count(),0);
+  assert.match(await page.textContent('#import-summary'),/Wind <b>and<\/b> water.*Midnight.*Preview only.*Across the bay/);
+  await page.click('#cancel-import');
+  assert.equal(await target.inputValue(),'mobile');
+  await upload({...greeting,deployment:{mode:'existing-domain',hostname:'example.org'}});
+  await page.getByText(/containing only title, intro and theme/).waitFor();
+  assert(await review.isHidden());
+  await upload(greeting);
+  await page.click('#replace-import');
+  const loaded=JSON.parse(await page.textContent('#spec'));
+  assert.equal(loaded.preset,'hello');
+  assert.deepEqual(loaded.config,{...greeting,layout:'grid'});
+  assert.deepEqual(loaded.deployment,{mode:'preview',hostname:'',approval:'verification-required'});
+  assert.equal(loaded.delivery.profile,'local');
+  await page.reload();
+  await page.waitForSelector('#init-form:not([inert])');
+  assert.equal(await target.inputValue(),'mobile');
   assert.deepEqual(errors,[]);
   console.log(width,'handoff, change starter, download, import and reload passed');
  }finally{await browser.close()}
