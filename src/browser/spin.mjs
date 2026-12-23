@@ -20,7 +20,7 @@ import { playPad, spinClick, spinChime, spinLaunch, reelStop } from './spin-audi
 import { readSpinExample } from '../lib/spin-examples.mjs';
 import { spinOrigin } from '../lib/spin-site.mjs';
 import { spinDefaultPreset, spinPresetById } from '../lib/spin-presets.mjs';
-import { openSpinMode, spinChoiceLimit, spinModeLabel, validateSpinConfig, verifySpin } from '../lib/spin-protocol.mjs';
+import { spinIdPattern, spinSecretPattern, openSpinMode, spinChoiceLimit, spinModeLabel, validateSpinConfig, verifySpin } from '../lib/spin-protocol.mjs';
 
 const root = document.querySelector('[data-spin]');
 if (root) mount(root);
@@ -42,6 +42,39 @@ function mount(root) {
   const key = id => 'composer-spin-owner:' + id;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let session;
+  // Remember only the public ID and expiry. The host key stays separate.
+  const returnKey = 'composer-spin-unfinished';
+  const returnLink = get('return-draw');
+  function updateReturnLink() {
+    returnLink.hidden = true;
+    returnLink.removeAttribute('href');
+    if (currentId || example || session || location.hash) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(returnKey));
+      if (!saved || typeof saved.id !== 'string' || !spinIdPattern.test(saved.id) ||
+          !(Date.parse(saved.expiresAt) > Date.now()) ||
+          !spinSecretPattern.test(localStorage.getItem(key(saved.id)))) return;
+      const url = new URL(root.dataset.spinPath, location.origin);
+      url.searchParams.set('session', saved.id);
+      if (saved.slots === true) url.searchParams.set('display', 'slots');
+      returnLink.href = url.href;
+      returnLink.hidden = false;
+    } catch { /* Storage is optional. */ }
+  }
+  function rememberDraw(next) {
+    returnLink.hidden = true;
+    if (example) return;
+    try {
+      if (next.status === 'open' && owner) {
+        localStorage.setItem(returnKey, JSON.stringify({ id: next.id, expiresAt: next.expiresAt, slots }));
+      } else if (JSON.parse(localStorage.getItem(returnKey))?.id === next.id) {
+        localStorage.removeItem(returnKey);
+      }
+    } catch { /* The session URL still works without a bookmark. */ }
+  }
+  updateReturnLink();
+  addEventListener('pageshow', updateReturnLink);
+  addEventListener('storage', updateReturnLink);
   let animating;
   let verification = 'pending';
   mountSpinRecord(get, () => ({
@@ -419,6 +452,7 @@ function mount(root) {
     const completed = next.status === 'completed';
     const count = next.rounds.length;
     const canSpin = isOpen && Boolean(owner);
+    rememberDraw(next);
     get('share-label').textContent = 'Share draw';
     get('remix').textContent = slots ? 'Edit a copy of these slots' : 'Edit a copy of this wheel';
     bestOf.value = String(next.config.bestOf);
