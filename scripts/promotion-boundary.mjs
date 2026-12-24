@@ -1,3 +1,4 @@
+import {rehearseMount} from "./mount-rehearsal.mjs";
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,lstatSync,realpathSync,readdirSync,openSync,closeSync,fstatSync,ftruncateSync,constants} from 'node:fs';
@@ -126,6 +127,7 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
    // Exercise the upload configuration without credentials or recompilation.
    item.wrangler(['deploy','--config',item.uploadConfigPath,'--no-bundle','--dry-run']);item.verify();item.verifyArtifact();
   }
+  for(const item of prepared){item.verifyArtifact();rehearseMount(item,temp,buildEnv);item.verifyArtifact();item.verify();}
   if(!dryRun){
    // Every app must compile before the first secret or deployment mutation.
    const verifyAll=()=>{for(const other of prepared){other.verify();other.verifyArtifact();}};

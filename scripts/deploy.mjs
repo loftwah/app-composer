@@ -174,7 +174,14 @@ const compositionRelease = await stage("exact composition release record", () =>
 promotion = await claimMount(releaseQuery,compositionRelease,sha,resume);
 if (prepareMount !== Boolean(promotion && !resume))
   throw Error("For a staged mount change use pnpm compose:promote exactly once. For unchanged pins use pnpm deploy.");
-let checkBase, prepareServices;
+let checkBase, prepareServices, confirmMount;
+if (promotion) {
+  const {history, servingMount} = await import("./mount-recovery.mjs");
+  let observed;
+  confirmMount = async () => {
+    observed = servingMount(await history(cfg,credential),sha,observed);
+  };
+}
 if (prepareMount) {
   const {deployment,history,restoreMount,verifyBase} = await import("./mount-recovery.mjs");
   const read = () => history(cfg,credential);
@@ -272,6 +279,7 @@ try {
 await stage("live source and pinned services", () =>
   verifyLive(sha, lock, cfg.vars.PUBLIC_ORIGIN, maestroPublicOrigin),
 );
+if (promotion) await stage("serving mount deployment", confirmMount);
 const publication = await stage("live publication privacy", () =>
   Promise.all([
     auditPublication(maestroPublicOrigin),
@@ -329,7 +337,10 @@ await stage("confirm live identity after publication checks", () =>
   throw failure;
 }
 await stage("release record", async () => {
-  if (promotion) guard();
+  if (promotion) {
+    await confirmMount();
+    guard();
+  }
   await activateCompositionRelease(releaseQuery, compositionRelease, promotion);
   await verifyActiveCompositionRecord(cfg.vars.PUBLIC_ORIGIN, compositionRelease.target);
   if (promotion) await promotion.finish();

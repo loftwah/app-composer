@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {deployment,restoreMount} from "../scripts/mount-recovery.mjs";
+import {deployment,restoreMount,servingMount} from "../scripts/mount-recovery.mjs";
 
 const uuid = n => "00000000-0000-0000-0000-00000000000"+n;
 const row = (n,sha) => ({id:uuid(n),strategy:"percentage",annotations:{"workers/message":"App Composer "+sha.repeat(40)},
@@ -40,4 +40,15 @@ test("unconfirmed restoration never reports success or retries",async()=>{
   const {options,events}=rehearsal();
   await assert.rejects(restoreMount({...options,read:async()=>[live,base]}),/Cannot attribute/);
   assert.deepEqual(events,["owned","restore"]);
+});
+
+test("a matching edge response cannot excuse different provider traffic",()=>{
+  const source="b".repeat(40);
+  const first=servingMount([live], source);
+  assert.deepEqual(servingMount([live],source,first),first);
+  for(const candidate of [other, {...live,id:other.id}, {...live,versions:other.versions},
+      {...live,versions:[...live.versions,...other.versions]}]) {
+    assert.throws(()=>servingMount([candidate],source,first),/Cannot attribute/);
+  }
+  assert.throws(()=>servingMount([other],source),/Cannot attribute/);
 });

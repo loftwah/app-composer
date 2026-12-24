@@ -180,10 +180,11 @@ function fixture(t, nonempty = false, credential = "token", rollback = false, pr
  database.prepare("INSERT INTO composer_releases VALUES (?,'active',?)").run(lock.id,${JSON.stringify(previous === "stale deploy" ? '{"apps":[]}' : activeManifest)});
  if(${previous !== "missing"})database.prepare("INSERT INTO composer_releases VALUES (?,'superseded',?)").run(previousId,JSON.stringify(${previous === "mismatch"} ? {apps:[]} : ${JSON.stringify(legacyLock)}));
  }
- let verified=false;
+ let verified=false, historyReads=0;
  globalThis.fetch=async(url,init)=>{
  if(${changedMount}&&String(url).endsWith('/workers/scripts/app-composer/deployments')){
-   const id='00000000-0000-0000-0000-000000000001';
+   const drift=existsSync('.private/drift')&&++historyReads>1;
+   const id=drift?'00000000-0000-0000-0000-000000000002':'00000000-0000-0000-0000-000000000001';
    return Response.json({success:true,result:{deployments:[{id,strategy:'percentage',annotations:{'workers/message':'App Composer ${git(["rev-parse","HEAD"])}'},versions:[{version_id:id,percentage:100}]}]}});
  }
  if(${changedMount}&&['https://composer.loftwah.com','https://maestro.loftwah.com'].includes(new URL(url).origin)){
@@ -433,6 +434,18 @@ test("a lost changed-mount upload response blocks duplicate build and resumes li
     assert.doesNotMatch(error.stdout,/fixture command|fixture services/);
     return true;
   });
+  // A replacement deployment of the same source can have different bindings.
+  // The build responses stay unchanged throughout this rehearsal.
+  const drift=join(f.root,'.private/drift');
+  writeFileSync(drift,'change after first read');
+  assert.throws(()=>f.deploy(["--resume-mount",record.claim]),error=>{
+    assert.match(error.stderr,/Cannot attribute/);
+    assert.doesNotMatch(error.stdout,/fixture command|fixture services/);
+    return true;
+  });
+  assert.equal(active(),old);
+  assert.deepEqual(db.prepare("SELECT claim,target_id,phase FROM composer_mount_promotion").get(),record);
+  rmSync(drift);
   const output = f.deploy(["--resume-mount",record.claim]);
   assert.match(output,/Verified exact live Composer source/);
   assert.doesNotMatch(output,/fixture command|fixture services/);

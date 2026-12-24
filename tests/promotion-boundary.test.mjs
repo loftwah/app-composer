@@ -11,7 +11,24 @@ import {memberConfig,promoteComposition} from '../scripts/promotion-boundary.mjs
 import {activateCompositionRelease,readCompositionRelease} from '../scripts/composition-release.mjs';
 import {assertProductionTarget} from '../scripts/deployment-target.mjs';
 
-function fixture({auditFailure=false,snapshotEdit=false,artifactEdit=false,extraAsset=false,customBuild=false,members=false}={}){
+// A real Worker runs under workerd behind the inert Wrangler recorder.
+function syntheticWorker(id, revision, manifest, fault) {
+ return {
+  async fetch(req, env) {
+   const path=new URL(req.url).pathname;
+   if(path==='/'+id+'/build.json') {
+    if(fault==='throw')throw Error('fictional private error');
+    return Response.json({app:id,revision:fault==='stale'?'0'.repeat(40):revision,contract:1,dataVersion:fault==='schema'?2:1});
+   }
+   if(path==='/'+id+'/app.manifest.json')return Response.json(fault==='grant'?{...manifest,capabilities:['extra']}:manifest);
+   if(path==='/'+id+'/owner')return Response.redirect(fault==='owner'?'https://example.invalid':env.OWNER_STUDIO_URL);
+   if(path==='/'+id+'/api/config'&&req.method==='POST')return new Response(null,{status:fault==='write'?200:403});
+   return new Response(null,{status:404});
+  }
+ };
+}
+
+function fixture({fault=null,auditFailure=false,snapshotEdit=false,artifactEdit=false,extraAsset=false,customBuild=false,members=false}={}){
  const root=mkdtempSync(join(tmpdir(),'composer-promotion-test-')),workspace=join(root,'composer'),bin=join(root,'bin'),log=join(root,'calls.jsonl'),sources={};
  const account='a'.repeat(32),env={PATH:bin+':'+process.env.PATH,HOME:root,CLOUDFLARE_API_TOKEN:'synthetic-selected-upload',CLOUDFLARE_ACCOUNT_ID:account,UNRELATED_SECRET:'synthetic-unrelated',NODE_EXTRA_CA_CERTS:'synthetic-unrelated-file',CI_WORKER_NAME:'wrong-target',CLOUDFLARE_API_BASE_URL:'https://fictional.invalid'};
  mkdirSync(workspace);mkdirSync(bin);mkdirSync(join(workspace,'node_modules/wrangler/bin'),{recursive:true});
@@ -20,7 +37,7 @@ function fixture({auditFailure=false,snapshotEdit=false,artifactEdit=false,extra
   const repository='https://github.com/loftwah/app-composer-'+id,url='https://'+id+'.loftwah.com';
   const manifest={contract:1,id,repository,runtime:'cloudflare-worker',entry:'src/worker.ts',dataVersion:1,routes:['/'+id],capabilities:[]};
   if(members)Object.assign(manifest,id==='guestbook'?{memberService:{version:1,entrypoint:'GuestbookMemberService',transport:'service-binding',path:'/__composer/member'}}:{memberProfiles:{version:1,ownership:'installation-account',publication:'explicit-snapshot',publicPath:'/p/:handle/',bridge:'/api/member-profiles'}});
-  const config={name:'composer-'+id,account_id:account,main:'./src/worker.ts',vars:{PUBLIC_ORIGIN:url},assets:{directory:'./public',binding:'ASSETS'},d1_databases:[{binding:'DB',database_id:'fixture-'+id}]};
+  const config={name:'composer-'+id,account_id:account,main:'./src/worker.ts',compatibility_date:'2026-10-13',vars:{PUBLIC_ORIGIN:url,OWNER_STUDIO_URL:'https://composer.loftwah.com/_emdash/admin/plugins/composer-miniapps/apps?app='+id},assets:{directory:'./public',binding:'ASSETS'},d1_databases:[{binding:'DB',database_id:'fixture-'+id}]};
   if(customBuild)config.build={command:'unsupported build hook'};writeFileSync(join(source,'public/fixture.txt'),'fictional public asset');writeFileSync(join(source,'wrangler.jsonc'),JSON.stringify(config));writeFileSync(join(source,'app.manifest.json'),JSON.stringify(manifest,null,2));writeFileSync(join(source,'src/worker.ts'),'export default {};');
   writeFileSync(join(source,'.gitignore'),'.private/\n.env\n.npmrc\n');writeFileSync(join(source,'.env'),'UNRELATED_SECRET=synthetic-local\n');writeFileSync(join(source,'.npmrc'),'fictional-owner-settings');writeFileSync(join(source,'.private/OWNER_API_TOKEN'),'synthetic-owner-'+id);
   if(members)writeFileSync(join(source,'.private',id==='guestbook'?'MEMBER_SERVICE_TOKEN':'COMPOSER_PROFILE_BRIDGE_TOKEN'),'synthetic-member-'+id);
@@ -32,7 +49,7 @@ function fixture({auditFailure=false,snapshotEdit=false,artifactEdit=false,extra
  writeFileSync(join(workspace,'node_modules/wrangler/package.json'),JSON.stringify({name:'wrangler',version:'4.158.0',bin:{wrangler:'./bin/wrangler.js'}}));
  const record=`require('node:fs').appendFileSync(${JSON.stringify(log)},JSON.stringify(record)+'\\n');`;
  writeFileSync(join(bin,'pnpm'),`#!/usr/bin/env node\nconst record={kind:'audit',args:process.argv.slice(2),registry:process.env.NPM_CONFIG_REGISTRY,credential:!!process.env.CLOUDFLARE_API_TOKEN,unrelated:!!process.env.UNRELATED_SECRET};${record}process.exit(${auditFailure?1:0});`,{mode:0o700});
- writeFileSync(join(workspace,'node_modules/wrangler/bin/wrangler.js'),`const fs=require('node:fs');const args=process.argv.slice(2),cfg=JSON.parse(fs.readFileSync(args[args.indexOf('--config')+1]));const record={kind:args.includes('--dry-run')?(args.includes('--no-bundle')?'validate':'build'):args[0]==='secret'?'secret':'upload',app:cfg.name,credential:process.env.CLOUDFLARE_API_TOKEN??null,account:process.env.CLOUDFLARE_ACCOUNT_ID??null,unrelated:!!process.env.UNRELATED_SECRET,nodeControl:!!process.env.NODE_EXTRA_CA_CERTS,apiOverride:!!process.env.CLOUDFLARE_API_BASE_URL,ciOverride:!!process.env.CI_WORKER_NAME,noBundle:args.includes('--no-bundle'),dotenvDisabled:args.includes('--env-file=/dev/null'),ignoredFiles:fs.existsSync('.env')||fs.existsSync('.npmrc')||fs.existsSync('.private/OWNER_API_TOKEN'),selected:args.includes('--secrets-file')?JSON.parse(fs.readFileSync(args[args.indexOf('--secrets-file')+1],'utf8')):null,selectedOwner:args[0]==='secret'?fs.readFileSync(0,'utf8'):null};${record}if(record.kind==='build'){const out=args[args.indexOf('--outdir')+1];fs.mkdirSync(out,{recursive:true});fs.writeFileSync(require('node:path').join(out,'worker.js'),'export default {};');}${snapshotEdit?"if(record.kind==='build')fs.appendFileSync(cfg.main,'// changed snapshot');":''}${artifactEdit?"if(record.kind==='validate')fs.appendFileSync(cfg.main,'// changed artifact');":''}${extraAsset?"if(record.kind==='build')fs.writeFileSync(require('node:path').join(cfg.assets.directory,'unreviewed.txt'),'synthetic unrelated asset');":''}`);
+ writeFileSync(join(workspace,'node_modules/wrangler/bin/wrangler.js'),`const fs=require('node:fs');const args=process.argv.slice(2),cfg=JSON.parse(fs.readFileSync(args[args.indexOf('--config')+1]));const record={kind:args.includes('--dry-run')?(args.includes('--no-bundle')?'validate':'build'):args[0]==='secret'?'secret':'upload',app:cfg.name,credential:process.env.CLOUDFLARE_API_TOKEN??null,account:process.env.CLOUDFLARE_ACCOUNT_ID??null,unrelated:!!process.env.UNRELATED_SECRET,nodeControl:!!process.env.NODE_EXTRA_CA_CERTS,apiOverride:!!process.env.CLOUDFLARE_API_BASE_URL,ciOverride:!!process.env.CI_WORKER_NAME,noBundle:args.includes('--no-bundle'),dotenvDisabled:args.includes('--env-file=/dev/null'),ignoredFiles:fs.existsSync('.env')||fs.existsSync('.npmrc')||fs.existsSync('.private/OWNER_API_TOKEN'),selected:args.includes('--secrets-file')?JSON.parse(fs.readFileSync(args[args.indexOf('--secrets-file')+1],'utf8')):null,selectedOwner:args[0]==='secret'?fs.readFileSync(0,'utf8'):null};${record}if(record.kind==='build'){const out=args[args.indexOf('--outdir')+1];fs.mkdirSync(out,{recursive:true});const app=${JSON.stringify(apps)}.find(a=>cfg.name.startsWith('composer-'+a.id+'-'));const fault=app.id==='showcase'?${JSON.stringify(fault)}:null;const params=[app.id,app.commit,app.manifest,fault].map(value=>JSON.stringify(value));fs.writeFileSync(require('node:path').join(out,'worker.js'),'export default ('+${JSON.stringify(syntheticWorker.toString())}+')('+params.join(',')+')');}${snapshotEdit?"if(record.kind==='build')fs.appendFileSync(cfg.main,'// changed snapshot');":''}${artifactEdit?"if(record.kind==='validate')fs.appendFileSync(cfg.main,'// changed artifact');":''}${extraAsset?"if(record.kind==='build')fs.writeFileSync(require('node:path').join(cfg.assets.directory,'unreviewed.txt'),'synthetic unrelated asset');":''}`);
  const calls=()=>existsSync(log)?readFileSync(log,'utf8').trim().split('\n').map(row=>JSON.parse(row)):[];
  return {root,workspace,sources,env,calls,cleanup:()=>rmSync(root,{recursive:true,force:true})};
 }
@@ -171,4 +188,21 @@ test('installed connections stay out of compilation and only reach their two rev
   promoteComposition(options);
   assert.deepEqual(f.calls().flatMap(c=>c.selected?Object.values(c.selected):c.kind==='secret'?[c.selectedOwner]:[]),['wall','visitor','links','profile']);
  }finally{f.cleanup();}
+});
+
+test('a broken second Worker stops the entire pair before any connection or upload',async t=>{
+ for(const fault of ['throw','stale','schema','grant','owner','write'])await t.test(fault,()=>{
+  const f=fixture({fault});
+  try{
+   const target=join(f.workspace,'wrangler.jsonc'),before=readFileSync(target);
+   for(const source of Object.values(f.sources))rmSync(join(source,'.private/OWNER_API_TOKEN'));
+   assert.throws(()=>promoteComposition(f),error=>{
+    assert.match(error.message,/showcase failed the local Worker check/);
+    assert.doesNotMatch(error.message,/fictional private error/);
+    return true;
+   });
+   assert.deepEqual(f.calls().map(c=>c.kind),['audit','build','validate','build','validate']);
+   assert.deepEqual(readFileSync(target),before);
+  }finally{f.cleanup();}
+ });
 });

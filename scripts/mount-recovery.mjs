@@ -13,6 +13,15 @@ export function deployment(row) {
   return {id:row.id, version:version.version_id, sha:match[1]};
 }
 
+// A repeated source SHA can denote a different deployment with different
+// bindings. Pin the provider view across the live verification window.
+export function servingMount(rows, source, observed) {
+  const current = deployment(rows[0]);
+  if (current.sha !== source || (observed &&
+      (current.id !== observed.id || current.version !== observed.version))) throw uncertain();
+  return current;
+}
+
 export async function history(config, token) {
   const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" +
     config.account_id + "/workers/scripts/" + config.name + "/deployments", {
