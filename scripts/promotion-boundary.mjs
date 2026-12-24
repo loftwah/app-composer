@@ -138,7 +138,23 @@ export function promoteComposition({workspace,dryRun=false,env=process.env,sourc
     if(new Set(values.map(value=>value.token)).size!==values.length)throw Error('Member and owner connections must use separate credentials.');
     return values;
    });
-   for(const [index,item] of prepared.entries()){verifyAll();for(const {name,token} of credentials[index]){item.wrangler(['secret','put',name,'--config',item.uploadConfigPath],true,token);verifyAll();}item.wrangler(['deploy','--config',item.uploadConfigPath,'--no-bundle','--message','Pinned composition '+lock.id],true);verifyAll();}
+   for(const [index,item] of prepared.entries()){
+    verifyAll();
+    const deploy=['deploy','--config',item.uploadConfigPath,'--no-bundle','--message','Pinned composition '+lock.id];
+    // Darwin allows the CLI to reopen the inherited stdin descriptor. Send
+    // only this service's values with its reviewed build, never as arguments.
+    if(process.platform==='darwin'){
+     const input=Object.fromEntries(credentials[index].map(({name,token})=>[name,token]));
+     item.wrangler([...deploy,'--secrets-file','/dev/stdin'],true,JSON.stringify(input));
+    }else{
+     for(const {name,token} of credentials[index]){
+      item.wrangler(['secret','put',name,'--config',item.uploadConfigPath],true,token);
+      verifyAll();
+     }
+     item.wrangler(deploy,true);
+    }
+    verifyAll();
+   }
    unchangedRoot();rootConfig.services=compositionServices(lock);
    const fd=openSync(rootConfigPath,constants.O_WRONLY|constants.O_NOFOLLOW);try{const file=fstatSync(fd);if(file.dev!==rootFile.dev||file.ino!==rootFile.ino||file.nlink!==1)throw Error('Composer target changed before binding preparation.');ftruncateSync(fd,0);writeFileSync(fd,JSON.stringify(rootConfig,null,2)+'\n');}finally{closeSync(fd);}
   }

@@ -32,7 +32,7 @@ function fixture({auditFailure=false,snapshotEdit=false,artifactEdit=false,extra
  writeFileSync(join(workspace,'node_modules/wrangler/package.json'),JSON.stringify({name:'wrangler',version:'4.158.0',bin:{wrangler:'./bin/wrangler.js'}}));
  const record=`require('node:fs').appendFileSync(${JSON.stringify(log)},JSON.stringify(record)+'\\n');`;
  writeFileSync(join(bin,'pnpm'),`#!/usr/bin/env node\nconst record={kind:'audit',args:process.argv.slice(2),registry:process.env.NPM_CONFIG_REGISTRY,credential:!!process.env.CLOUDFLARE_API_TOKEN,unrelated:!!process.env.UNRELATED_SECRET};${record}process.exit(${auditFailure?1:0});`,{mode:0o700});
- writeFileSync(join(workspace,'node_modules/wrangler/bin/wrangler.js'),`const fs=require('node:fs');const args=process.argv.slice(2),cfg=JSON.parse(fs.readFileSync(args[args.indexOf('--config')+1]));const record={kind:args.includes('--dry-run')?(args.includes('--no-bundle')?'validate':'build'):args[0]==='secret'?'secret':'upload',app:cfg.name,credential:process.env.CLOUDFLARE_API_TOKEN??null,account:process.env.CLOUDFLARE_ACCOUNT_ID??null,unrelated:!!process.env.UNRELATED_SECRET,nodeControl:!!process.env.NODE_EXTRA_CA_CERTS,apiOverride:!!process.env.CLOUDFLARE_API_BASE_URL,ciOverride:!!process.env.CI_WORKER_NAME,noBundle:args.includes('--no-bundle'),dotenvDisabled:args.includes('--env-file=/dev/null'),ignoredFiles:fs.existsSync('.env')||fs.existsSync('.npmrc')||fs.existsSync('.private/OWNER_API_TOKEN'),selectedOwner:args[0]==='secret'?fs.readFileSync(0,'utf8'):null};${record}if(record.kind==='build'){const out=args[args.indexOf('--outdir')+1];fs.mkdirSync(out,{recursive:true});fs.writeFileSync(require('node:path').join(out,'worker.js'),'export default {};');}${snapshotEdit?"if(record.kind==='build')fs.appendFileSync(cfg.main,'// changed snapshot');":''}${artifactEdit?"if(record.kind==='validate')fs.appendFileSync(cfg.main,'// changed artifact');":''}${extraAsset?"if(record.kind==='build')fs.writeFileSync(require('node:path').join(cfg.assets.directory,'unreviewed.txt'),'synthetic unrelated asset');":''}`);
+ writeFileSync(join(workspace,'node_modules/wrangler/bin/wrangler.js'),`const fs=require('node:fs');const args=process.argv.slice(2),cfg=JSON.parse(fs.readFileSync(args[args.indexOf('--config')+1]));const record={kind:args.includes('--dry-run')?(args.includes('--no-bundle')?'validate':'build'):args[0]==='secret'?'secret':'upload',app:cfg.name,credential:process.env.CLOUDFLARE_API_TOKEN??null,account:process.env.CLOUDFLARE_ACCOUNT_ID??null,unrelated:!!process.env.UNRELATED_SECRET,nodeControl:!!process.env.NODE_EXTRA_CA_CERTS,apiOverride:!!process.env.CLOUDFLARE_API_BASE_URL,ciOverride:!!process.env.CI_WORKER_NAME,noBundle:args.includes('--no-bundle'),dotenvDisabled:args.includes('--env-file=/dev/null'),ignoredFiles:fs.existsSync('.env')||fs.existsSync('.npmrc')||fs.existsSync('.private/OWNER_API_TOKEN'),selected:args.includes('--secrets-file')?JSON.parse(fs.readFileSync(args[args.indexOf('--secrets-file')+1],'utf8')):null,selectedOwner:args[0]==='secret'?fs.readFileSync(0,'utf8'):null};${record}if(record.kind==='build'){const out=args[args.indexOf('--outdir')+1];fs.mkdirSync(out,{recursive:true});fs.writeFileSync(require('node:path').join(out,'worker.js'),'export default {};');}${snapshotEdit?"if(record.kind==='build')fs.appendFileSync(cfg.main,'// changed snapshot');":''}${artifactEdit?"if(record.kind==='validate')fs.appendFileSync(cfg.main,'// changed artifact');":''}${extraAsset?"if(record.kind==='build')fs.writeFileSync(require('node:path').join(cfg.assets.directory,'unreviewed.txt'),'synthetic unrelated asset');":''}`);
  const calls=()=>existsSync(log)?readFileSync(log,'utf8').trim().split('\n').map(row=>JSON.parse(row)):[];
  return {root,workspace,sources,env,calls,cleanup:()=>rmSync(root,{recursive:true,force:true})};
 }
@@ -43,12 +43,12 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
  const sources=JSON.parse(readFileSync(join(root,'src/vendor/workbench/sources.json'),'utf8'));
  assert.equal(lock.serviceNamespace,undefined);
  assert.equal(lock.id,createHash('sha256').update(JSON.stringify({contract:1,apps:lock.apps,spec:null})).digest('hex'));
- assert.equal(lock.id,'a5b9166bb15c5e8c280e493e6b56244051e85593bf5c23685dc2fc1c042160d6');
+ assert.equal(lock.id,'75be524e37a559a9ef84743271cac7884246da8cb84c917b559db236fec5f127');
  const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
  assertProductionTarget(config,config,lock);
  const reviewed={
   guestbook:{commit:'40b4b3b92cbad04b781983091544005a742de3a4',digest:'sha256:bb3292ac7df558fc76d674e47779c9f69fbb6bf4b89b5628d70ae1a97b1a169b'},
-  showcase:{commit:'93d59c86db86c83e2e68eaf0339ebef458991ff5',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
+  showcase:{commit:'e3169dc0bea5076560cc8916efdd28fd744323c8',digest:'sha256:265eeb8cf4c81b01d7a5b41c8282847c176ff0e785d2c08d1209ac876612f02c'},
  };
  assert.deepEqual(lock.apps.map(app=>app.id),['guestbook','showcase']);
  for(const app of lock.apps){
@@ -72,8 +72,8 @@ test('the active mounted pins and workbench adapters select the exact reviewed a
 
 test('promotion compiles both verified snapshots without credentials before selected uploads',()=>{
  const f=fixture();try{
-  promoteComposition(f);const calls=f.calls();assert.deepEqual(calls.map(c=>c.kind),['audit','build','validate','build','validate','secret','upload','secret','upload']);assert.deepEqual(calls.find(c=>c.kind==='audit').args,['run','audit']);assert.equal(calls.find(c=>c.kind==='audit').registry,'https://registry.npmjs.org');
-  for(const c of calls){assert.equal(c.unrelated,false);if(c.kind==='audit'){assert.equal(c.credential,false);continue;}assert.equal(c.nodeControl,false);assert.equal(c.apiOverride,false);assert.equal(c.ciOverride,false);assert.equal(c.dotenvDisabled,true);assert.equal(c.ignoredFiles,false);assert.equal(c.credential,['build','validate'].includes(c.kind)?null:'synthetic-selected-upload');if(c.kind==='upload')assert.equal(c.noBundle,true);if(c.kind==='secret')assert.equal(c.selectedOwner,c.app.includes('guestbook')?'synthetic-owner-guestbook':'synthetic-owner-showcase');}
+  promoteComposition(f);const calls=f.calls();assert.deepEqual(calls.map(c=>c.kind),['audit','build','validate','build','validate',...(process.platform==='darwin'?['upload','upload']:['secret','upload','secret','upload'])]);assert.deepEqual(calls.find(c=>c.kind==='audit').args,['run','audit']);assert.equal(calls.find(c=>c.kind==='audit').registry,'https://registry.npmjs.org');
+  for(const c of calls){assert.equal(c.unrelated,false);if(c.kind==='audit'){assert.equal(c.credential,false);continue;}assert.equal(c.nodeControl,false);assert.equal(c.apiOverride,false);assert.equal(c.ciOverride,false);assert.equal(c.dotenvDisabled,true);assert.equal(c.ignoredFiles,false);assert.equal(c.credential,['build','validate'].includes(c.kind)?null:'synthetic-selected-upload');if(c.kind==='upload')assert.equal(c.noBundle,true);if(c.kind==='secret'||c.selected)assert.equal(c.selected?.OWNER_API_TOKEN??c.selectedOwner,c.app.includes('guestbook')?'synthetic-owner-guestbook':'synthetic-owner-showcase');}
   const config=JSON.parse(readFileSync(join(f.workspace,'wrangler.jsonc')));assert.equal(config.services.length,4);
  }finally{f.cleanup();}
 });
@@ -122,7 +122,8 @@ test('linked root targets are refused before any build or cloud mutation',()=>{
 test('member promotion connects only the reviewed named service and finite separate credentials',()=>{
  const f=fixture({members:true});try{
   promoteComposition(f);
-  assert.deepEqual(f.calls().filter(c=>c.kind==='secret').map(c=>c.selectedOwner),['synthetic-owner-guestbook','synthetic-member-guestbook','synthetic-owner-showcase','synthetic-member-showcase']);
+  assert.deepEqual(f.calls().flatMap(c=>c.selected?Object.values(c.selected):c.kind==='secret'?[c.selectedOwner]:[]),['synthetic-owner-guestbook','synthetic-member-guestbook','synthetic-owner-showcase','synthetic-member-showcase']);
+  if(process.platform==='darwin')assert.deepEqual(f.calls().filter(c=>c.selected).map(c=>Object.keys(c.selected)),[['OWNER_API_TOKEN','MEMBER_SERVICE_TOKEN'],['OWNER_API_TOKEN','COMPOSER_PROFILE_BRIDGE_TOKEN']]);
   const connected=JSON.parse(readFileSync(join(f.workspace,'wrangler.jsonc')));
   assert.equal(connected.services.length,5);
   assert.deepEqual(connected.services[2],{binding:'GUESTBOOK_MEMBERS',service:'composer-guestbook-'+ 'b'.repeat(16),entrypoint:'GuestbookMemberService'});
@@ -168,6 +169,6 @@ test('installed connections stay out of compilation and only reach their two rev
   assert.ok(f.calls().every(call=>!['secret','upload'].includes(call.kind)));
   rmSync(link);
   promoteComposition(options);
-  assert.deepEqual(f.calls().filter(call=>call.kind==='secret').map(call=>call.selectedOwner),['wall','visitor','links','profile']);
+  assert.deepEqual(f.calls().flatMap(c=>c.selected?Object.values(c.selected):c.kind==='secret'?[c.selectedOwner]:[]),['wall','visitor','links','profile']);
  }finally{f.cleanup();}
 });
