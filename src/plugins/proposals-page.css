@@ -511,3 +511,27 @@
     gap: 8px;
   }
 }
+
+.ap-brief {
+  max-width: 65ch;
+  margin-block: 0.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+.ap-brief summary {
+  cursor: pointer;
+  padding-block: 0.65rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ap-brief summary:focus-visible {
+  outline: 2px solid var(--ap-ink);
+  outline-offset: 2px;
+}
+.ap-brief button,
+.ap-brief label {
+  margin-top: 0.75rem;
+}
+.ap-brief [role="status"]:not(:empty) {
+  margin-top: 0.5rem;
+}

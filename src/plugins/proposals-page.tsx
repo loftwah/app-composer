@@ -455,6 +455,10 @@ export function Proposals({
                     <IncidentSitrep incident={current.change.incident} />
                   )}
                   <dl className="ap-facts">
+                    <dt>Proposal</dt>
+                    <dd>
+                      <code>{current.id}</code> · version {current.version}
+                    </dd>
                     <dt>Scope</dt>
                     <dd>
                       {current.workspace} · {current.app} ·{" "}

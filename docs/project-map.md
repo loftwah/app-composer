@@ -33,3 +33,26 @@ Native workflow calls use the signed-in Composer admin origin and `X-EmDash-Requ
 A stale revision requires reading saved state again. Use the resulting snapshot to confirm the new revision and state. The Map's automation controls explicitly target your default workspace. Select another workspace from Workspace access. Use Workflows to scan missed events or inspect the full run history.
 
 These rules prepare private drafts or attention items after supported native events. They stop capturing new events when paused. The recipe's scope, event conditions and recovery are described in [Native workflows](workflows.md). The public replay only reads published evidence. The agent handoff is a brief for an existing agent. It has no hosted agent run or stop control.
+
+## Ask for a change and review the result
+
+Suppose a guestbook says “Done” after someone submits an entry. You want to tell them when they can leave the page. The map's Hand off station gives you project context. To ask a connected agent for a specific change, open [Agent proposals](https://composer.loftwah.com/_emdash/admin/plugins/composer-stacks/proposals), choose **Use an existing connection** and check the workspace, app, account and environment. Choose **Ask for a proposal** on that connection.
+
+Enter a goal like this one.
+
+> Explain what happens after a guestbook entry is saved. Tell the visitor when they can leave the page. Avoid promising publication.
+
+Select **Prepare brief**. Composer checks the connection again. Read the scope, then choose **Copy brief** and paste it into your agent. If clipboard access fails, copy the selected text manually. Give the agent only the approved source and dated observations for this project. Keep credentials out of the brief.
+
+| Action | Who can do it | Record or limit |
+| --- | --- | --- |
+| Choose a station or issue, copy or download a map brief | A reader of that map | The address records the selection. The clipboard or file stays local. Neither grants access. |
+| Prepare a proposal brief | The current workspace owner named on an active connection | The goal stays in the page until you copy it. The scope comes from the saved connection. Site administrator access is unnecessary. |
+| Check scope, read a briefing and submit a proposal | The connected agent on its local or Preview grant | `agent_capabilities` locally or `agent_scope` in EmDash, then `agent_brief` and `agent_submit`. The [typed contract](../src/lib/agent-proposal-contract.ts) uses `composer.agent-connection/1` and `composer.agent-proposal/1`. |
+| Inspect the result | A member of that workspace | Refresh the queue or use `proposalsRead?action=show&workspace=WORKSPACE&proposal=ID` under the same plugin API. Compare the ID, version, digest, source and evidence with the agent's receipt. |
+| Request changes, reject or accept | A named human reviewer who still has the required workspace role | `proposalsWrite` with `action: review` requires the exact version, digest, environment and a reason. Acceptance requires a current owner and live grant. A designated editor can request changes or reject. Viewers cannot decide. |
+| Pause or resume a rule | Workspace owner or editor | Use the workflow controls above. A proposal connection cannot manage rules, cancel an external agent, publish, spend or administer the site. |
+
+The agent can create up to 30 briefings and 30 proposal versions per minute per grant. If a submission times out, repeat the exact input. If a reviewer requests changes, submit the revision with the same proposal ID. Reopen the record after a conflict. Revoking a connection stops future agent operations and blocks acceptance. Review history remains available. Acceptance records a decision. It leaves the source untouched.
+
+[Replay the fictional guestbook](../tests/ordinary-proposal.browser.mjs) from the repository root with dependencies, Chrome and Playwright installed. Run `node scripts/identity.mjs`, `node tests/ordinary-proposal.browser.mjs` and `pnpm test:agents`. The replay mounts the native controls against isolated SQLite data, drives the local MCP endpoint over stdio and compares two copies from the first receipt. It supplies fictional session identities locally and makes no hosted request.

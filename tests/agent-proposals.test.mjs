@@ -1548,3 +1548,105 @@ test("a review decision is not retained when the proposal changes before its bat
     "submitted",
   );
 });
+
+test("a late revision cannot undo a reviewer who just accepted this exact version", async (t) => {
+  const f = await prepared(t);
+  const first = (await f.submit()).view;
+  f.beforeBatch(async () => {
+    f.beforeBatch(undefined);
+    await f.review(first);
+  });
+  await assert.rejects(
+    f.submit({
+      proposal: first.id,
+      change: { ...change, summary: "This edit arrives too late." },
+    }),
+    code("CONFLICT"),
+  );
+  const saved = f.sqlite
+    .prepare(
+      "SELECT state,current_version,accepted_digest FROM creator_agent_proposals",
+    )
+    .get();
+  assert.equal(saved.state, "accepted");
+  assert.equal(saved.accepted_digest, first.digest);
+  assert.equal(saved.current_version, 1);
+  assert.equal(
+    f.sqlite
+      .prepare("SELECT count(*) n FROM creator_agent_proposal_versions")
+      .get().n,
+    1,
+  );
+});
+
+test("withdrawal while a submission or owner acceptance is in flight leaves no new write", async (t) => {
+  for (const phase of ["submit", "accept"]) {
+    const f = await prepared(t);
+    const first = phase === "accept" ? (await f.submit()).view : null;
+    f.beforeBatch(async () => {
+      f.beforeBatch(undefined);
+      f.sqlite
+        .prepare(
+          "UPDATE creator_agent_grants SET revision=revision+1,revoked_at=? WHERE id=?",
+        )
+        .run(NOW, f.grant.id);
+    });
+    await assert.rejects(
+      first ? f.review(first) : f.submit(),
+      code("GRANT_REVOKED"),
+    );
+    assert.equal(
+      f.sqlite
+        .prepare("SELECT count(*) n FROM creator_agent_proposal_reviews")
+        .get().n,
+      0,
+    );
+    assert.equal(
+      f.sqlite
+        .prepare("SELECT count(*) n FROM creator_agent_proposal_versions")
+        .get().n,
+      first ? 1 : 0,
+    );
+  }
+});
+
+test("burst limits preserve exact replay and roll back a new proposal without storing its parent", async (t) => {
+  const f = await prepared(t);
+  const first = (await f.submit()).view;
+  for (let n = 1; n < 30; n++) {
+    await f.submit({ change: { ...change, summary: "Bounded proposal " + n } });
+  }
+  assert.equal((await f.submit()).view.id, first.id);
+  const extra = { change: { ...change, summary: "Excess proposal" } };
+  await assert.rejects(f.submit(extra), code("RATE_LIMIT"));
+  assert.equal(
+    f.sqlite.prepare("SELECT count(*) n FROM creator_agent_proposals").get().n,
+    30,
+  );
+  assert.equal((await f.submit(extra, LATER)).view.state, "submitted");
+});
+
+test("briefing bursts respect grant revision and preserve exact saved briefings", async (t) => {
+  const f = await prepared(t);
+  const brief = (input, options = {}) =>
+    createAgentBriefing(
+      f.db,
+      {
+        workspace: f.workspace.id,
+        grant: f.grant.id,
+        asOf: NOW,
+        evidence: input,
+      },
+      options,
+    );
+  await assert.rejects(
+    brief(evidence, { verifiedGrantRevision: f.grant.revision + 1 }),
+    code("CONFLICT"),
+  );
+  const observation = (n) => [
+    { ...evidence[0], summary: "Fictional interaction " + n },
+  ];
+  for (let i = 1; i < 30; i++) await brief(observation(i));
+  await assert.rejects(brief(observation(30)), code("RATE_LIMIT"));
+  assert.equal((await brief(evidence)).id, f.briefing.id);
+});

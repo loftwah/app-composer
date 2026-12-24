@@ -1013,3 +1013,38 @@ test("role handoff preserves a blocked citation through installed EmDash inputs 
     /Fictional .*svc-trail-notes-web .*7f3a9c2 .*rel-20261023-3 .*release blocked .*qa blocked .*no writes/,
   );
 });
+
+test("ordinary creator can prepare only their own active connection without copying secrets", async (t) => {
+  const { proposalGoal } = await import("../src/plugins/proposals/goal.ts");
+  const f = await ownerWorkspace(t);
+  const contributor = { ...user, role: 20 };
+  const created = await f.write(f.grantRequest(), contributor);
+  const snapshot = await f.read(
+    { action: "grants", workspace: f.workspace.id },
+    contributor,
+  );
+  const g = created.grant;
+  const goal = "Confirm the message after saving an entry.";
+  const brief = proposalGoal(snapshot, g, goal);
+  assert.ok(brief.includes(g.id) && brief.includes(goal));
+  assert.ok(!brief.includes(g.connection.prefix));
+  for (const change of [
+    { revision: g.revision + 1 },
+    { workspace: "other-workspace" },
+    { app: "another-app" },
+    { state: "revoked" },
+    { expiresAt: NOW },
+    { owner: FALLBACK },
+  ]) {
+    assert.throws(() =>
+      proposalGoal({ ...snapshot, grants: [{ ...g, ...change }] }, g, goal),
+    );
+  }
+  assert.throws(() =>
+    proposalGoal({ ...snapshot, self: FALLBACK.id }, g, goal),
+  );
+  assert.throws(() => proposalGoal(snapshot, g, created.connection.token));
+  assert.throws(() =>
+    proposalGoal(snapshot, g, "Check password=secret-placeholder"),
+  );
+});
