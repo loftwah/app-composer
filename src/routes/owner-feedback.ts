@@ -18,7 +18,7 @@ import {
   feedbackKey, feedbackMutation, feedbackTarget, inboxReviewMutation, inboxScheduleMutation, projectFeedbackId, researchDecisionLink, researchFinding,
   type FeedbackTarget, type ProjectFeedbackTarget, type ProjectProductionComparison,
 } from "../lib/owner-feedback-contract.ts";
-import { FeedbackError, decisionAgentOutcomes, listInboxReview, listProjectEvidenceRequests, listThreads, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
+import { FeedbackError, decisionAgentOutcomes, listInboxReview, listProjectEvidenceRequests, listThreads, projectAgents, readThread, saveOwnerFeedback, saveResearchFinding } from "../lib/owner-feedback.ts";
 
 export const prerender = false;
 
@@ -30,7 +30,7 @@ const readInput = z.strictObject({
   target: z.string().max(512).optional(),
   query: z.string().max(150).optional(),
   project: projectFeedbackId.optional(),
-  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "project-requests", "project-production", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
+  kind: z.enum(["research", "incidents", "review", "agent-outcomes", "project-requests", "project-agents", "project-production", "weekly-threads", "weekly-releases", "weekly-saved", "weekly-comparison", "weekly-schedule"]).optional(),
 });
 
 class ProjectRevisionChanged extends FeedbackError {
@@ -114,6 +114,10 @@ const route: APIRoute = async ({ locals, request, url }) => {
   try {
     if (request.method === "GET") {
       const { thread, target, query, kind, project, review: reviewId } = readInput.parse(Object.fromEntries(url.searchParams));
+      if (kind === "project-agents") {
+        if (url.searchParams.size !== 1) return json({ error: "Read the project agent list separately." }, 400);
+        return json({ agents: await projectAgents(db, owner.id) });
+      }
       if (kind === "project-requests") {
         if (!project || url.searchParams.getAll("project").length !== 1 || thread || target || query || reviewId)
           return json({ error: "Choose one project to read its evidence requests." }, 400);

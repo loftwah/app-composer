@@ -1,3 +1,4 @@
+import { projectControls, type ProjectRun } from "./project-run.ts";
 import { z } from "zod";
 import { adminDecisions, decisionResponseRevision, readDecisions } from "./portfolio-decision-contract.ts";
 import { composerProjectRepository, mediaStudioProjectRepository } from "./composer-priority-decision.ts";
@@ -24,7 +25,7 @@ export type ProjectEvidenceRequest = {
   id: string;
   source: string;
   summary: string;
-  state: "open" | "review" | "resolved";
+  state: "open" | ProjectRun["state"];
   updatedAt: string;
 };
 export type ProjectProductionComparison = ReturnType<typeof compareReleaseToProduction> & { checkedAt?: string };
@@ -95,6 +96,7 @@ export type ResearchDecisionReference = {
 };
 
 export const ownerActions = {
+  ...projectControls,
   reply: "Add a reply",
   keep: "Keep improving",
   return: "Return with feedback",
@@ -107,6 +109,10 @@ export const ownerActions = {
 } as const;
 
 export const feedbackMutation = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("delegate"), requestId: z.uuid(), threadId: z.uuid(),
+    revision: z.number().int().positive(), agentId: z.string().min(1).max(200), note,
+  }),
   z.strictObject({
     action: z.literal("open"),
     requestId: z.uuid(),
@@ -125,7 +131,7 @@ export const feedbackMutation = z.discriminatedUnion("action", [
     evidence: z.array(feedbackEvidenceUrl).min(1).max(6),
   }),
   z.strictObject({
-    action: z.enum(["reply", "keep", "return", "partial", "satisfied", "reopen", "resolve-evidence", "reopen-evidence"]),
+    action: z.enum(["pause", "resume", "stop", "redirect", "takeover", "reply", "keep", "return", "partial", "satisfied", "reopen", "resolve-evidence", "reopen-evidence"]),
     requestId: z.uuid(),
     threadId: z.uuid(),
     revision: z.number().int().positive(),
@@ -182,10 +188,11 @@ export type FeedbackEvent = {
   isOwner: boolean;
   note: string;
   createdAt: string;
-  context: FeedbackContext | { evidence?: string[]; rationale?: string; outcomeId?: string; supersedes?: string };
+  context: FeedbackContext | { run?: ProjectRun; proposal?: string; evidence?: string[]; rationale?: string; outcomeId?: string; supersedes?: string };
 };
 
 export type FeedbackThread = {
+  run?: ProjectRun;
   id: string;
   context: FeedbackContext;
   state: "open" | "closed";

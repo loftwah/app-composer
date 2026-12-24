@@ -69,3 +69,13 @@
 .owner-feedback-outcomes > ul > li + li { margin-block-start: 1rem; }
 .owner-feedback-outcome-body p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .owner-feedback-outcome-body a { overflow-wrap: anywhere; }
+
+.owner-goal { display: grid; gap: .5rem; padding-block: .75rem; }
+.owner-goal h4 { margin: 0; white-space: pre-wrap; }
+.owner-goal p { white-space: pre-wrap; }
+.owner-goal-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+.owner-feedback-inbox :where(form, label, select, textarea, input, .owner-goal, .owner-goal > *) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}

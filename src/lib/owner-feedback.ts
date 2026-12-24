@@ -1,3 +1,7 @@
+import {
+  controlsFor, lastRun, leaseMinutes, projectControls, projectScope, retryMinutes, runPolicy,
+  type ProjectAgent, type ProjectControl, type ProjectRun,
+} from "./project-run.ts";
 import { deliveryFeedback } from "../../lib/delivery/owner-email.mjs";
 import type { D1Database } from "@cloudflare/workers-types";
 import type { z } from "zod";
@@ -49,7 +53,12 @@ export function feedbackThread(events: FeedbackEvent[]): FeedbackThread {
       awaiting = null;
     }
   }
-  return { id: first.threadId, context: first.context as FeedbackContext, state, next, awaiting, events };
+  const run = lastRun(events);
+  if (run && run.state !== "review") {
+    next = ["working", "queued", "blocked"].includes(run.state) ? "agent" : null;
+    awaiting = null;
+  }
+  return { id: first.threadId, ...(run ? { run } : {}), context: first.context as FeedbackContext, state, next, awaiting, events };
 }
 
 export async function readThread(
@@ -85,7 +94,7 @@ const needsOwnerReview = `(
   FROM composer_owner_feedback review
   WHERE review.owner_id=first.owner_id AND review.thread_id=first.thread_id
     AND review.revision>1
-    AND review.kind IN ('attempt','agent-question','keep','return','partial','satisfied','reopen','resolve-evidence','reopen-evidence')
+    AND review.kind IN ('attempt','agent-question','keep','return','partial','satisfied','reopen','resolve-evidence','reopen-evidence','takeover','delegate')
   ORDER BY review.revision DESC LIMIT 1
 )`;
 const openIncident = `json_extract(first.context, '$.incident')=1 AND (
@@ -102,6 +111,17 @@ const openProjectRequest = `${projectEvidenceRequest} AND (
       AND request.revision>1 AND request.kind IN ('resolve-evidence','reopen-evidence')
     ORDER BY request.revision DESC LIMIT 1
   ) IS NOT 'resolve-evidence'`;
+
+// Owner replies are annotations. Only a run event moves the lease or its retry clock.
+const projectRunValue = (field: string) => `(
+  SELECT ${field} FROM composer_owner_feedback r
+  WHERE r.owner_id=first.owner_id AND r.thread_id=first.thread_id
+    AND json_type(r.context,'$.run')='object'
+  ORDER BY r.revision DESC LIMIT 1
+)`;
+const runState = projectRunValue("json_extract(r.context,'$.run.state')");
+const runTime = projectRunValue("r.created_at");
+const runAgent = projectRunValue("json_extract(r.context,'$.run.agent.id')");
 
 function inboxRowsStatement(
   db: D1Database, owner: string, key: string, query: string, view: FeedbackView, limit: number,
@@ -128,6 +148,7 @@ function inboxRowsStatement(
         WHEN 'incidents' THEN ${openIncident}
         WHEN 'incident-follow-up' THEN ${openIncident} AND NOT COALESCE(needsReview,0)
         WHEN 'project-requests' THEN ${openProjectRequest} AND NOT COALESCE(needsReview,0)
+          AND COALESCE(${runState}, 'open') NOT IN ('paused','manual','stopped')
         WHEN 'review' THEN needsReview
         ELSE 1
       END
@@ -148,16 +169,17 @@ export async function listThreads(db: D1Database, owner: string, key = "", query
 
 export async function listProjectEvidenceRequests(
   db: D1Database, owner: string, project: Extract<FeedbackTarget, { type: "project" }>["id"],
-  options?: { awaitingAgent?: boolean; before?: Pick<ProjectEvidenceRequest, "updatedAt" | "id"> },
+  options?: { awaitingAgent?: boolean; grantId?: string; before?: Pick<ProjectEvidenceRequest, "updatedAt" | "id"> },
 ) {
   const limit = 5;
   const before = options?.before;
   const { results } = await db.prepare(`WITH project_requests AS (
     SELECT first.thread_id AS id,
     json_extract(first.context, '$.target.revision') AS source,
-    substr(trim(first.note), 1, 120) AS summary,
+    substr(trim(COALESCE(${projectRunValue("json_extract(r.context,'$.run.goal')")},first.note)), 1, 120) AS summary,
+    ${runTime} AS runTime, ${runAgent} AS agentId,
     CASE WHEN NOT (${openProjectRequest}) THEN 'resolved'
-      WHEN ${needsOwnerReview} THEN 'review' ELSE 'open' END AS state,
+      WHEN ${needsOwnerReview} THEN 'review' ELSE COALESCE(${runState},'open') END AS state,
     (SELECT latest.created_at FROM composer_owner_feedback latest
       WHERE latest.owner_id=first.owner_id AND latest.thread_id=first.thread_id
       ORDER BY latest.revision DESC LIMIT 1) AS updatedAt
@@ -166,10 +188,13 @@ export async function listProjectEvidenceRequests(
       AND json_extract(first.context, '$.target.id')=?
     )
     SELECT id, source, summary, state, updatedAt FROM project_requests
-    WHERE (?=0 OR state='open')
+    WHERE (?=0 OR state='open' OR (agentId=? AND (
+      state='queued' OR (state='blocked' AND julianday(runTime,'+${retryMinutes} minutes')<=julianday('now'))
+      OR (state='working' AND julianday(runTime,'+${leaseMinutes} minutes')<=julianday('now'))
+    )))
       AND (? IS NULL OR updatedAt<? OR (updatedAt=? AND id>?))
     ORDER BY updatedAt DESC, id LIMIT ?`)
-    .bind(owner, project, options?.awaitingAgent ? 1 : 0, before?.updatedAt ?? null,
+    .bind(owner, project, options?.awaitingAgent ? 1 : 0, options?.grantId ?? null, before?.updatedAt ?? null,
       before?.updatedAt ?? null, before?.updatedAt ?? null, before?.id ?? null, limit + 1)
     .all<ProjectEvidenceRequest>();
   return { items: results.slice(0, limit), hasMore: results.length > limit };
@@ -265,21 +290,28 @@ export async function appendFeedback(
   const { requestId, threadId, revision, kind, actor, note } = input;
   const actorId = input.actorId ?? owner;
   const scopeGuard = grantScope
-    ? "AND json_array_length(scopes)=1 AND json_extract(scopes, '$[0]')=?"
+    ? "AND json_array_length(scopes)=1 AND json_extract(scopes, '$[0]')=? AND length(trim(name))>0 AND julianday(expires_at)<=julianday('now','+30 days')"
     : "";
   const guard = grantId ? `AND EXISTS (SELECT 1 FROM _emdash_api_tokens
-      WHERE user_id=? AND id=? AND julianday(expires_at)>julianday(?) ${scopeGuard})` : "";
-  const bindings = grantId ? [owner, grantId, new Date().toISOString(), ...(grantScope ? [grantScope] : [])] : [];
+      WHERE user_id=? AND id=? AND julianday(expires_at)>julianday('now') ${scopeGuard})` : "";
+  const bindings = grantId ? [owner, grantId, ...(grantScope ? [grantScope] : [])] : [];
+  const throttle = grantScope === projectScope && grantId && actorId !== owner;
+  const room = `(SELECT COUNT(*) FROM composer_owner_feedback WHERE owner_id=? AND actor_id=?
+    AND julianday(created_at)>julianday('now','-1 minute')) < 30`;
   const context = JSON.stringify(input.context ?? {});
   await db.prepare(`INSERT INTO composer_owner_feedback
       (owner_id,event_id,thread_id,revision,kind,actor,actor_id,note,context,created_at)
     SELECT ?,?,?,?,?,?,?,?,?,? WHERE COALESCE((
       SELECT MAX(revision) FROM composer_owner_feedback WHERE owner_id=? AND thread_id=?
-    ),0)=? ${guard} ON CONFLICT DO NOTHING`)
+    ),0)=? ${guard} ${throttle ? "AND " + room : ""} ON CONFLICT DO NOTHING`)
     .bind(owner, requestId, threadId, revision + 1, kind, actor, actorId, note, context,
-      new Date().toISOString(), owner, threadId, revision, ...bindings).run();
+      new Date().toISOString(), owner, threadId, revision, ...bindings, ...(throttle ? [owner, actorId] : [])).run();
   const stored = await db.prepare(`SELECT ${fields} FROM composer_owner_feedback
     WHERE owner_id=? AND event_id=? ${guard}`).bind(owner, requestId, ...bindings).first<Row>();
+  if (!stored && throttle) {
+    const limit = await db.prepare(`SELECT 1 AS throttled WHERE NOT (${room})`).bind(owner, actorId).first();
+    if (limit) throw new FeedbackError("Thirty project updates in the past minute. Retry after a minute.", 429);
+  }
   if (stored?.threadId !== threadId || stored.revision !== revision + 1 ||
     stored.kind !== kind || stored.actorId !== actorId || stored.actor !== actor || stored.note !== note || stored.context !== context)
     throw new FeedbackError("The thread changed. Reload it before adding your update.", 409);
@@ -329,6 +361,62 @@ export async function saveResearchFinding(
   }
 }
 
+export async function projectAgents(db: D1Database, owner: string) {
+  const { results } = await db.prepare(`SELECT id, name, expires_at AS expiresAt FROM _emdash_api_tokens
+    WHERE user_id=? AND length(trim(name))>0 AND json_array_length(scopes)=1 AND json_extract(scopes,'$[0]')=?
+    AND julianday(expires_at)>julianday('now') AND julianday(expires_at)<=julianday('now','+30 days')
+    ORDER BY name, id`).bind(owner, projectScope).all<ProjectAgent>();
+  return results;
+}
+
+async function ownerRun(
+  db: D1Database, owner: string, thread: FeedbackThread,
+  input: Exclude<z.infer<typeof feedbackMutation>, { action: "open" }>,
+): Promise<ProjectRun | undefined> {
+  const run = thread.run;
+  const goal = run?.goal ?? thread.events[0].note;
+  const action = input.action;
+  const project = thread.context.target.type === "project" && !thread.context.incident;
+  if (Object.hasOwn(projectControls, action) && (!project || thread.state !== "open" ||
+    !controlsFor(run).includes(action as ProjectControl) || (thread.awaiting && action !== "takeover")))
+    throw new FeedbackError("Read the current goal before changing control.", 409);
+  switch (action) {
+    case "delegate": {
+      const agent = (await projectAgents(db, owner)).find(a => a.id === input.agentId);
+      if (!agent) throw new FeedbackError("Choose a current project evidence grant.", 409);
+      return { id: input.requestId, policy: runPolicy, goal: input.note, agent, state: "queued", next: "Claim this goal before starting." };
+    }
+    case "takeover":
+    case "stop":
+      return { ...run, policy: runPolicy, id: run?.id ?? input.requestId, goal, lease: undefined,
+        state: action === "stop" ? "stopped" : "manual",
+        next: action === "stop" ? "No agent work pending." : "Record your own evidence or delegate again." };
+    case "pause":
+      return { ...run!, state: "paused", lease: undefined };
+    case "redirect":
+      return { id: input.requestId, policy: runPolicy, goal: input.note, agent: run!.agent,
+        state: "queued", next: "Claim the revised goal. Check the new scope before continuing." };
+    case "resume":
+      return { ...run!, state: "queued", lease: undefined };
+    case "attempt":
+      if (run) return { ...run, state: "review", lease: undefined, next: "Review the evidence." };
+      break;
+    case "return":
+      if (run) {
+        if (!run.agent || !(await projectAgents(db, owner)).some(agent => agent.id === run.agent?.id))
+          throw new FeedbackError("Take over before assigning another agent.", 409);
+        return { id: input.requestId, policy: runPolicy, goal: input.note, agent: run.agent,
+          state: "queued", next: "Check the earlier evidence before continuing." };
+      }
+      break;
+    case "reopen-evidence":
+      if (run) return { ...run, state: "manual", lease: undefined, next: "Record your own evidence or delegate again." };
+      break;
+    case "resolve-evidence":
+      if (run) return { ...run, state: "resolved", lease: undefined, next: "No further work." };
+  }
+}
+
 export async function saveOwnerFeedback(
   db: D1Database,
   owner: string,
@@ -353,10 +441,20 @@ export async function saveOwnerFeedback(
   }
   const thread = await readThread(db, owner, input.threadId);
   if (!thread) throw new FeedbackError("Feedback thread unavailable.", 404);
-  const retry = thread.events.some((event) => event.id === input.requestId);
-  if (!retry) {
-    if (thread.events.at(-1)?.revision !== input.revision)
-      throw new FeedbackError("The thread changed. Reload it before adding your update.", 409);
+  const retry = thread.events.find((event) => event.id === input.requestId);
+  if (retry) {
+    if (!retry.isOwner || retry.kind !== input.action || retry.note !== input.note ||
+      retry.revision !== input.revision + 1 ||
+      (input.action === "delegate" && (!("run" in retry.context) || retry.context.run?.agent?.id !== input.agentId)) ||
+      (input.action === "attempt" && (!("evidence" in retry.context) ||
+        JSON.stringify(retry.context.evidence) !== JSON.stringify(input.evidence))))
+      throw new FeedbackError("Use the original request for a retry.", 409);
+    return thread;
+  }
+  if (thread.events.at(-1)?.revision !== input.revision)
+    throw new FeedbackError("The thread changed. Reload it before adding your update.", 409);
+  const run = await ownerRun(db, owner, thread, input);
+  if (!Object.hasOwn(projectControls, input.action)) {
     const projectRequest = thread.context.target.type === "project" && !thread.context.incident;
     const allowed = input.action === "resolve-evidence" ? projectRequest && thread.state === "open" :
       input.action === "reopen-evidence" ? projectRequest && thread.state === "closed" :
@@ -368,9 +466,10 @@ export async function saveOwnerFeedback(
         (input.action !== "satisfied" || thread.events.some((event) => event.kind === "attempt"))));
     if (!allowed) throw new FeedbackError("That action is unavailable for this thread.", 409);
   }
+  const grantId = run?.state === "queued" ? run.agent?.id : undefined;
   return appendFeedback(db, owner, {
     requestId: input.requestId, threadId: input.threadId, revision: input.revision,
     kind: input.action, note: input.note, actor: "owner",
-    context: input.action === "attempt" ? { evidence: input.evidence } : undefined,
-  });
+    context: { ...(input.action === "attempt" ? { evidence: input.evidence } : {}), ...(run ? { run } : {}) },
+  }, grantId, grantId ? projectScope : undefined);
 }
