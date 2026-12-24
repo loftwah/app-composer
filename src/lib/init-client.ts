@@ -553,5 +553,6 @@ if (start === 'creator-hub') {
 }
 
 refreshDraft();
+document.getElementById('init-wait')?.remove();
 form.inert = false;
 saveDraftButton.disabled = false;

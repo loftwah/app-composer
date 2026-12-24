@@ -67,6 +67,7 @@ const deviceExamples = [
    </section>
   </div>
  ) : (<>
+<p id="init-wait" role="status">Opening the editor… If the form stays unavailable, check your connection and <a href={'/init'+Astro.url.search}>try opening it again</a>. Your saved draft stays on this device.</p>
 <p>Already have an app? <a href="#maintenance-field">Check it with your agent</a> without building a new one.</p>
 <p>Making a game? <a href="/init/dock-drop">Remix Dock Drop</a> and play with your own rules.</p>
 <section id="starting-point" class="init-recommendation" data-init-recommendation><div><h2>What should the app do?</h2><label>Your goal<select data-recommendation-goal disabled>{questions.find(q=>q.id==='goal')!.options.map(([id,label])=><option value={id}>{label}</option>)}</select></label><p data-recommendation-reason></p><p data-recommendation-limit class="small"></p><p data-assistance-guided class="small">Choose an outcome. Your agent handles the technical setup. You can inspect another starting point before applying it. Your title, introduction, appearance, address and shared app settings are preserved where they apply.</p><details data-assistance-detail><summary>Apps and source contracts</summary><div data-recommendation-sources></div></details></div><div class="recommendation-visual"><p class="preview-caption">Recommendation preview · fictional content</p><div data-recommendation-preview></div></div><div class="recommendation-actions"><button data-recommendation-use type="button" disabled>Use this starting point</button><p data-recommendation-message role="status" aria-live="polite"></p></div></section><div class="init-setup"><InitReadiness readyHref={'/ready'+agentQuery}/><p class="init-alternatives"><a href={'/init/website'+agentQuery}>Try a new website with Astro and Markdown</a><a href={'/init/paperwork'+agentQuery}>Configure Paperwork, the browser-local PDF editor</a><a href={'/init/content'+agentQuery}>Design an EmDash content model and try its form</a></p></div><AssistanceControl/><section class="draft-toolbar" aria-label="Draft actions"><div><strong id="draft-status" role="status" aria-live="polite">Loading the draft editor…</strong><p class="small">Saving keeps this draft in this browser. Download a spec to move it elsewhere.</p><p id="validation-message" class="small" role="status" aria-live="polite"></p></div><button type="submit" form="init-form" id="save-draft" disabled><Save size={16} aria-hidden="true" /> Save draft</button><nav class="jump-links" aria-label="Draft shortcuts"><a class="jump-link" href="#draft-preview">Preview &amp; export</a></nav></section>
@@ -147,6 +148,7 @@ const deviceExamples = [
 </Base>
 
 <style>
+ #init-wait{position:sticky;top:1rem;z-index:8;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);padding:1rem;border-radius:12px;overflow-wrap:anywhere}
  .platform-request-entry {
   max-width:1000px
  }
