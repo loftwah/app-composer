@@ -21,6 +21,12 @@ export function keptDraws(storage, now = Date.now()) {
 
 export function mountKeptDraws(root, get) {
   const panel = get('kept'), list = get('kept-list'), save = get('keep-result');
+  const shortcut = get('open-kept');
+  shortcut.onclick = () => {
+    panel.open = true;
+    panel.querySelector('summary').focus({preventScroll:true});
+    panel.scrollIntoView({block:'center',behavior:'instant'});
+  };
   let current;
   function refresh() {
     list.replaceChildren();
@@ -58,6 +64,8 @@ export function mountKeptDraws(root, get) {
         list.append(item);
       }
     } catch { unavailable(); }
+    shortcut.hidden = panel.hidden;
+    shortcut.textContent = current && !save.disabled ? 'Keep or revisit' : 'Saved results';
   }
   function unavailable() {
     if (current) get('kept-status').textContent = 'This browser couldn’t update the list. Copy the draw link instead.';

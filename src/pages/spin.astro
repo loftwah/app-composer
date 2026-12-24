@@ -182,6 +182,7 @@ const application = JSON.stringify({
               </button>
 
             {!replay && <button type="button" data-edit-choices aria-controls="spin-wheel-editor" aria-expanded="false"><Pencil size={15} aria-hidden="true" /> <span data-edit-label>{slots ? "Edit slots" : "Edit wheel"}</span></button>}
+            <button type="button" data-open-kept aria-controls="saved-draws" hidden>Saved results</button>
             <a data-edit-copy hidden>Edit copy <ChevronRight size={16} aria-hidden="true" /></a>
             <button type="button" data-wheel-options aria-expanded="false" aria-controls="spin-mode spin-settings">Style &amp; options <ChevronDown size={15} aria-hidden="true" /></button>
               <button type="button" data-undo-wheel hidden><Undo2 size={16} aria-hidden="true" /> Undo</button>
@@ -431,7 +432,7 @@ const application = JSON.stringify({
             </details>
           </form>
         </dialog>
-        <details class="draw-info" data-kept hidden>
+        <details class="draw-info" id="saved-draws" data-kept hidden>
           <summary>Saved results<span data-kept-count></span></summary>
           <p class="note">Anyone using this browser can see the question, result and draw link. Forget removes the shortcut. Draw links expire after {spinLifetimeDays} days.</p>
           <button type="button" data-keep-result hidden>Keep this result</button>
