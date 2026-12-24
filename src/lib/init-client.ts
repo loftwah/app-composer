@@ -1,4 +1,4 @@
-import {pocketPage} from './pocket-page';
+import {pocketPage,recoverPocketPage} from './pocket-page';
 import {initMaintenance} from './init-maintenance';
 import firstSignalStarter from '../../config/init-first-signal-v1.json';
 import { creatorHubEventSpec, eventHubStart } from './creator-hub-event.mjs';
@@ -443,9 +443,21 @@ importInput.addEventListener('change',async()=>{
  const file=importInput.files?.[0];if(!file)return;importInput.value='';
  const selectedRevision=++revision;dismissImport();message.textContent='Reading the selected spec…';
  try{
-  if(file.size>65536)throw new Error('Choose a JSON file up to 64 KB.');
+  if(file.size>65536)throw new Error('Choose a file up to 64 KB.');
   const text=await file.text();
   if(selectedRevision!==revision)return;
+  if (text.startsWith('<!doctype html>')) {
+   const {config,cards} = recoverPocketPage(text);
+   const preset = cards.length ? 'showcase' : 'hello';
+   const apps = presets[preset].apps;
+   const restored = validateSpec({...firstSignalStarter, preset, apps, config:{...config,layout:'grid'}, cards,
+    sources:selectedSources(apps), decisions:{goal:preset}});
+   reviewCandidate(restored, 'Check this page before loading it.', 'Load page',
+    [config.title, config.intro, ...cards.map(c=>c.title+' → '+c.url),
+     'Preview only. Project settings stay out of the HTML file.'].join(' · '));
+   importReview.scrollIntoView({block:'center',behavior:'instant'});
+   return;
+  }
   let spec:unknown;
   try{spec=JSON.parse(text);}catch{throw new Error('This file is not valid JSON. Choose a saved spec or a Hello config.json.');}
   // Hello exports only the three editable fields. Never inherit deployment or delivery from the file.

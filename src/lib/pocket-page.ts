@@ -33,3 +33,20 @@ a:hover,a:focus-visible{text-decoration:underline}
 </style>
 <main><header aria-hidden="true"></header><h1>${escape(title)}</h1><p>${escape(intro)}</p>${links.length ? '<nav>'+links.join('')+'</nav>' : ''}</main></html>`;
 }
+
+// Treat the upload as plain text. Never create a document from a visitor's file.
+// Require the exact original template, including every displayed destination.
+export function recoverPocketPage(text:string) {
+  const decode = (s:string) => s.replaceAll('&lt;','<').replaceAll('&gt;','>')
+    .replaceAll('&quot;','"').replaceAll('&amp;','&');
+  const heading = /<h1>([^<]*)<\/h1><p>([^<]*)<\/p>/.exec(text);
+  const invalid = 'Choose an unchanged HTML page downloaded from Init, or import its saved spec.';
+  if (!heading || text.length > 65536) throw Error(invalid);
+  const cards = Array.from(text.matchAll(/<a rel="noopener noreferrer" href="([^"]*)">([^<]*)<small>/g),
+    m => ({title:decode(m[2]),url:decode(m[1])}));
+  for (const theme of ['midnight','daylight']) {
+    const config = {title:decode(heading[1]),intro:decode(heading[2]),theme};
+    if (pocketPage(config,cards) === text) return {config,cards};
+  }
+  throw Error(invalid);
+}
