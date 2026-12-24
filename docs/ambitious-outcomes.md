@@ -30,6 +30,21 @@ Documentation-only work finishes on main with its focused diff/link/contract che
 
 Retain the relevant source, decision, accepted and rejected elements, result and next action in the existing issue or product record. A resumed agent should use the lesson and improve the next attempt. Creating another issue or acknowledgement alone is not learning.
 
+## Resume from the owning issue
+
+Start with the result the person needs. Read the owning issue and follow only the links that could change the next action. Check the current source or destination before repeating a diagnosis. Keep a reported failure distinct from one you reproduced. A prior decision can explain why a shortcut failed. It cannot grant new access.
+
+When opening or updating the issue, write enough for someone without the chat to continue. Explain what happened, what the team tried and which decision still applies. Label superseded advice as history. Name who can make the smallest useful repair and how to recognise success. If the same fault returns, add the observation to its original issue and reopen it where appropriate. Keep private feedback in its authorised home.
+
+After the repair, link the result once. Say what shipped, which check would have caught the original failure and what remains open. Put a recurring lesson in the existing default, instructions or focused test where the next person will need it. Use ordinary prose. No form, new approval step or recurring report is required.
+
+### Two handoffs worth keeping
+
+- [Paired release](https://github.com/loftwah/app-composer/issues/2418#issuecomment-8014477103). The guard took 115.817 seconds. The same change took 156.901 seconds from first edit. Keep the first timestamp when picking up a release. The guard explains part of the wait. The full clock determines whether the delivery met its budget.
+- [Linkarooie retry](https://github.com/loftwah/depot-educator-lab/issues/74#issuecomment-8015998087). A reviewer could guess the next answer from its position. The exercise now changes the order and asks for both customer totals before revealing them. [The worker test](https://github.com/loftwah/spring-boot-microservices-lab/issues/2#issuecomment-8015997013) establishes the counts. [Independent learning](https://github.com/loftwah/depot-educator-lab/issues/2#issuecomment-8015996207) still needs its own evidence.
+
+Use the [shared project guidance](https://github.com/loftwah/repo-template/issues/2#issuecomment-8013970240) when starting a repository. For an existing project, keep these notes with its current owner.
+
 ## Apply through existing owners
 
 | Work | Outcome and existing owner |
