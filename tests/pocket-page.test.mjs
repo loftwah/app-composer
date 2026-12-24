@@ -31,3 +31,13 @@ test('refuse disguised hosts and unsafe destinations',()=>{
  for(const changed of [html.replace('example.org/','evil.org/'),html.replace('https://','http://')])
   assert.throws(()=>recoverPocketPage(changed));
 });
+test('only an embedded PNG travels with an illustrated page',()=>{
+ const picture={png:'data:image/png;base64,iVBORw0KGgo'+'A'.repeat(69000),alt:'<img> "hello" & tea'};
+ const html=pocketPage(page,[],picture);
+ assert.deepEqual(recoverPocketPage(html).picture,picture);
+ assert.match(html,/img-src data:;/);
+ assert.match(html,/alt="&lt;img&gt; &quot;hello&quot; &amp; tea"/);
+ for(const png of ['https://example.org','data:image/svg+xml;base64,iVBORw0KGgoA',picture.png+'" onload="1'])
+  assert.throws(()=>recoverPocketPage(html.replace(picture.png,png)));
+ assert.throws(()=>recoverPocketPage(html+'<script>'));
+});
