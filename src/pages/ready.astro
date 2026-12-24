@@ -87,6 +87,20 @@ const firstAgentGuide = `/ready/guide?${firstAgentQuery}#first-agent`;
   </div>
  ) : (<>
  <AssistanceControl/>
+ <details id="receipt-tools" style="padding:1rem;overflow-wrap:anywhere">
+  <summary>Check the tools for a release checker</summary>
+  <p>Unzip either <a href="/init#receipt-check">release checker</a>. In that folder, run <code>node ready.mjs</code>. It checks the installed Node and pnpm versions against the starter before you install anything. Use Node 26.14 or a later 26 release and pnpm 12.25.1.</p>
+  <p>Review the source, then run <code>pnpm install --frozen-lockfile</code>, <code>pnpm test</code> and <code>pnpm build</code>. The build checks your TypeScript and prepares a local Worker bundle. Nothing is published.</p>
+  <p><a href="https://github.com/loftwah/app-composer/tree/main/examples/release-check">Compare the code and test cases</a></p>
+ </details>
+ <script>
+  function revealReceipt(){
+    const panel=document.getElementById("receipt-tools");
+    if(panel instanceof HTMLDetailsElement && location.hash==='#'+panel.id) panel.open=true;
+  }
+  revealReceipt();
+  window.addEventListener('hashchange',revealReceipt);
+ </script>
 
  <nav class="journey-nav" aria-label="Your application journey"><a href="#agent-start" aria-current="step"><span>1</span>Get Ready</a><a href={initHref} data-ready-agent-link data-ready-open-init><span>2</span><span>Configure<span data-ready-init-tab hidden> (opens in a new tab)</span></span></a><a href="/demo"><span>3</span>See composition</a><a href="/docs/how-it-works#updates-and-rollback"><span>4</span>Own & update</a></nav>
  <div class="ready-workspace">

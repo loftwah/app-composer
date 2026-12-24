@@ -33,3 +33,4 @@ src/lib/get-ready-mcp-package.json
 /tools/pangram-humanizer/
 
 .cloudflare/
+/public/downloads/receipt-*.zip
