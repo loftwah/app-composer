@@ -43,7 +43,7 @@ export function rehearseRoot({workspace, prepared, temp, source}) {
     if (env[key]?.type!=='worker'||env[key].exportName) throw Error('Missing mounted service '+app.id);
     bindings.push(`(name=${q(key)},service=${q(env[key].worker)})`);
     return `(name=${q(config.name)},worker=(
-      compatibilityDate=${q(config.compatibility_date)},compatibilityFlags=${q(config.compatibility_flags)},
+      compatibilityDate=${q(config.compatibility_date)},compatibilityFlags=${q(config.compatibility_flags ?? [])},
       modules=[(name="worker.js",esModule=embed "build-${app.id}/worker.js")],
       bindings=[${['PUBLIC_ORIGIN','OWNER_STUDIO_URL'].map(k=>text(k,config.vars[k]))}]
     ))`;
